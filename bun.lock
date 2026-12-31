@@ -497,7 +497,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/db-indexes-shared": "workspace:*",
-        "@platform/fs-server": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -2420,6 +2420,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/spec-languages/formal-tools-server": {
+      "name": "@platform/formal-tools-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/spec-languages/gherkin-server": {
       "name": "@platform/gherkin-server",
       "version": "0.0.0",
@@ -2492,6 +2505,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/os-shared": "workspace:*",
         "@platform/quint-shared": "workspace:*",
@@ -2571,7 +2585,6 @@
       "name": "@platform/postgres-emulates-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/dev-owner-server": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/postgres-local-shared": "workspace:*",
@@ -2856,8 +2869,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/os-shared": "workspace:*",
-        "@platform/sql-client-shared": "workspace:*",
-        "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-client-sqlite-web-shared": "workspace:*",
         "@sqlite.org/sqlite-wasm": "catalog:",
       },
@@ -2889,7 +2900,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
-        "vite": "catalog:",
       },
     },
     "platform/sql/sql-context-client": {
@@ -3708,7 +3718,6 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
-        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
@@ -3867,7 +3876,6 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
-        "happy-dom": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -4053,6 +4061,25 @@
         "storybook-solidjs-vite": "catalog:",
         "typescript": "catalog:",
       },
+    },
+    "platform/ui/dinosaur-pet-client": {
+      "name": "@platform/dinosaur-pet-client",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@solidjs/web": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "solid-js": "catalog:",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "optionalPeers": [
+        "@solidjs/web",
+        "solid-js",
+      ],
     },
     "platform/ui/solid-context-client": {
       "name": "@platform/solid-context-client",
@@ -4270,7 +4297,9 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/i18n-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -4280,6 +4309,7 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
+        "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "storybook": "catalog:",
@@ -4594,8 +4624,6 @@
         "web-vitals": "catalog:",
       },
       "devDependencies": {
-        "@dicebear/collection": "catalog:",
-        "@dicebear/core": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
@@ -5311,6 +5339,7 @@
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -7622,7 +7651,6 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@product/game-session-client": "workspace:*",
-        "@product/profile-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
@@ -9844,11 +9872,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
+        "@platform/i18n-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/secure-storage-client": "workspace:*",
@@ -9857,7 +9886,6 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
-        "@platform/uuid-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
         "@product/auth-client": "workspace:*",
@@ -10405,6 +10433,7 @@
         "@platform/design-system-client": "workspace:*",
         "@platform/device-client": "workspace:*",
         "@platform/device-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -11466,6 +11495,8 @@
 
     "@platform/device-shared": ["@platform/device-shared@workspace:platform/device/device-shared"],
 
+    "@platform/dinosaur-pet-client": ["@platform/dinosaur-pet-client@workspace:platform/ui/dinosaur-pet-client"],
+
     "@platform/dmn-server": ["@platform/dmn-server@workspace:platform/spec-languages/dmn-server"],
 
     "@platform/dmn-shared": ["@platform/dmn-shared@workspace:platform/spec-languages/dmn-shared"],
@@ -11477,6 +11508,8 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
     "@platform/fs-server": ["@platform/fs-server@workspace:platform/system/fs-server"],
 

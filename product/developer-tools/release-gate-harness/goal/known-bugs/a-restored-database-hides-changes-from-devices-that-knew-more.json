@@ -1,0 +1,4 @@
+{
+  "summary": "A device that had seen higher topic numbers than a restored database held took every later change for old news.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/list-positions.test.ts"
+}

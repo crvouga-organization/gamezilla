@@ -2,7 +2,14 @@ import {
   openBilling,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
-import { openProfileEdit } from '@product/profile-harness/profile-actions';
+import {
+  cancelAvatarEdits,
+  chooseDinosaur,
+  leaveAvatarEditor,
+  openAvatarEditor,
+  openProfileEdit,
+  saveAvatar,
+} from '@product/profile-harness/profile-actions';
 import {
   openProfileAddress,
   pressProfileControl,
@@ -16,7 +23,11 @@ import { otherDevice } from '@product/test-world-harness/platform';
 async function appearance(s: ProductHarness, actor: string, card: string) {
   const ui = await actorUi(s, actor);
   return {
-    theme: await ui.get(card).attribute('data-theme-banner'),
+    species: (await ui.get(card).isVisible())
+      ? await ui
+          .get(card)
+          .attribute(card === 'pet-preview' ? 'data-species' : 'data-kind')
+      : null,
     badge: await ui.get('profile-badge').isVisible(),
   };
 }
@@ -30,47 +41,48 @@ Given(
 );
 
 When(
-  '{actor} previews the Aurora theme in Edit profile',
+  '{actor} previews a triceratops in Dinosaur studio',
   async (w, actor: Actor) => {
     await w.s.apply(openProfileEdit, actor);
-    await w.s.apply(pressProfileControl, actor, 'profile-preview-aurora');
+    await w.s.apply(openAvatarEditor, actor);
+    await w.s.apply(chooseDinosaur, actor, 'triceratops');
   }
 );
 
-Then(
-  '{actor} sees an Aurora preview and a sample badge',
-  async (w, actor: Actor) => {
-    await w.s.until((s) => appearance(s, actor, 'profile-theme-preview'), {
-      pred: (shown) => shown.theme === 'aurora' && shown.badge,
-    });
-  }
-);
+Then('{actor} sees a triceratops preview', async (w, actor: Actor) => {
+  await w.s.until((s) => appearance(s, actor, 'pet-preview'), {
+    pred: (shown) => shown.species === 'triceratops',
+  });
+});
 
 Then(
-  "{actor}'s profile still uses the default theme without a profile badge",
+  "{actor}'s profile still has the default dinosaur and no badge",
   async (w, actor: Actor) => {
+    await w.s.apply(cancelAvatarEdits, actor, true);
     await w.s.apply(openProfileAddress, actor, '/profile');
     await w.s.until((s) => appearance(s, actor, 'profile-appearance'), {
-      pred: (shown) => shown.theme === 'default' && !shown.badge,
+      pred: (shown) => shown.species === 'rex' && !shown.badge,
     });
   }
 );
 
 When(
-  '{actor} applies Aurora and turns on their profile badge',
+  '{actor} shares the triceratops and turns on their profile badge',
   async (w, actor: Actor) => {
-    await w.s.apply(pressProfileControl, actor, 'profile-apply-theme');
+    await w.s.apply(pressProfileControl, actor, 'profile-share-pet');
+    await w.s.apply(saveAvatar, actor);
+    await w.s.apply(leaveAvatarEditor, actor);
     await w.s.apply(pressProfileControl, actor, 'profile-show-badge');
   }
 );
 
 Then(
-  "{actor}'s other device shows Aurora and their profile badge",
+  "{actor}'s other device shows the triceratops and their profile badge",
   async (w, actor: Actor) => {
     const device = otherDevice(actor);
     await w.s.apply(openProfileAddress, device, '/profile');
     await w.s.until((s) => appearance(s, device, 'profile-appearance'), {
-      pred: (shown) => shown.theme === 'aurora' && shown.badge,
+      pred: (shown) => shown.species === 'triceratops' && shown.badge,
     });
   }
 );

@@ -105,7 +105,7 @@ function AppearanceChoices(props: {
       />
       <Entry
         behavior="visit"
-        title={t`Avatar`}
+        title={t`Dinosaur studio`}
         identity={<Subject subject="theme" />}
         valueKind="pending"
         value={
@@ -153,8 +153,8 @@ function PrivacyChoices(
 /**
  * The edit menu: how the person appears (name, picture, place and play
  * style) with the current name and picture on their rows, then who may see
- * them and what happens to their data. Badge and theme are known last, so
- * they come last: nothing already shown moves when they arrive.
+ * them and what happens to their data. The badge and dinosaur settings load
+ * last and appear below the links so that existing rows stay in place.
  */
 export function ProfileEditScreenView(
   props: ProfileEditScreenViewProps
@@ -170,17 +170,10 @@ export function ProfileEditScreenView(
     >
       <AppearanceChoices profile={props} />
       <PrivacyChoices onNavigate={props.onNavigate} />
-      <Show when={props.status === 'ready' && props.identity} keyed>
-        {(identity) => (
-          <Show when={props.preferences}>
-            {(settings) => (
-              <ProfileAppearanceEditor
-                identity={identity}
-                settings={settings()}
-              />
-            )}
-          </Show>
-        )}
+      <Show
+        when={props.status === 'ready' && props.identity && props.preferences}
+      >
+        {(settings) => <ProfileAppearanceEditor settings={settings()} />}
       </Show>
       <Show when={props.status === 'failed'}>
         <Failure

@@ -5,7 +5,10 @@ import { createLogger } from '@platform/logger-shared/logger';
 import { pruneSettledOutbox } from '@platform/outbox-shared/prune-settled';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { forgetOldestMonths } from '@platform/sync-engine-server/known-mutations';
+import {
+  forgetOldestMonths,
+  forgetSettledReceipts,
+} from '@platform/sync-engine-server/known-mutations';
 import { pruneObservabilityEvents } from '@platform/sync-engine-server/prune-observability-events';
 import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
 import { isMissingTable } from './missing-table';
@@ -87,6 +90,11 @@ function historiesOf({ db, reconcileSinceMs }: HistoryArgs): History[] {
       name: 'investigation trail',
       atMinute: BOOKKEEPING_AT_MINUTE,
       prune: (nowMs, limit) => pruneObservabilityEvents(db, { nowMs, limit }),
+    },
+    {
+      name: 'receipts of saved changes',
+      atMinute: SAVED_CHANGES_AT_MINUTE,
+      prune: (nowMs, limit) => forgetSettledReceipts(db, { nowMs, limit }),
     },
     {
       name: 'marks of saved changes',

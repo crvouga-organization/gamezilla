@@ -39,8 +39,7 @@ test('checkout can operate without granting any feature', () => {
     access: {
       grants: {
         badge: 'manual',
-        spaceTheme: 'manual',
-        profileTheme: 'manual',
+        pet: 'manual',
       },
     },
   });
@@ -48,7 +47,7 @@ test('checkout can operate without granting any feature', () => {
   expect(allowed(policy, PERMISSION.billingSubscribe)).toBe(true);
   expect(allowed(policy, PERMISSION.billingSubscribe, active)).toBe(false);
   expect(allowed(policy, PERMISSION.profileShowBadge, active)).toBe(false);
-  expect(allowed(policy, PERMISSION.profileApplyTheme, active)).toBe(false);
+  expect(allowed(policy, PERMISSION.profileCustomizePet, active)).toBe(false);
   expect(allowed(policy, PERMISSION.billingSubscribe, guest)).toBe(false);
 });
 
@@ -60,40 +59,23 @@ test('a deployment without checkout grants features independently and preserves 
           checkout: false,
           grants: {
             badge: 'manual',
-            spaceTheme: 'account',
-            profileTheme: 'account',
+            pet: 'account',
           },
         },
       })
     )
   );
   for (const facts of [regular, entitled, active]) {
-    expect(allowed(policy, PERMISSION.profileApplyTheme, facts)).toBe(true);
+    expect(allowed(policy, PERMISSION.profileCustomizePet, facts)).toBe(true);
     expect(allowed(policy, PERMISSION.profileShowBadge, facts)).toBe(false);
     expect(allowed(policy, PERMISSION.billingSubscribe, facts)).toBe(false);
     expect(allowed(policy, PERMISSION.adminAccess, facts)).toBe(false);
   }
-  expect(allowed(policy, PERMISSION.profileApplyTheme, guest)).toBe(false);
+  expect(allowed(policy, PERMISSION.profileCustomizePet, guest)).toBe(false);
   expect(allowed(policy, PERMISSION.billingView, guest)).toBe(false);
   expect(allowed(policy, PERMISSION.billingView)).toBe(false);
   expect(allowed(policy, PERMISSION.billingView, active)).toBe(true);
   expect(allowed(policy, PERMISSION.billingManage, active)).toBe(true);
-  const host = {
-    policy,
-    actorId: 'alice',
-    key: PERMISSION.spacesApplyTheme,
-    facts: regular,
-  };
-  expect(decideGrant(host).allowed).toBe(false);
-  expect(
-    decideGrant({ ...host, scope: { spacePresence: 'host' } }).allowed
-  ).toBe(true);
-  expect(
-    decideGrant({
-      ...host,
-      scope: { spacePresence: 'host', spaceInControl: false },
-    }).allowed
-  ).toBe(false);
   const row = {
     id: ruleOwnerKey('alice'),
     owner_id: 'alice',
@@ -115,8 +97,7 @@ test('an entitlement can exist independently of an outstanding purchase', () => 
     access: {
       grants: {
         badge: 'entitled',
-        profileTheme: 'account',
-        spaceTheme: 'manual',
+        pet: 'account',
       },
     },
   });

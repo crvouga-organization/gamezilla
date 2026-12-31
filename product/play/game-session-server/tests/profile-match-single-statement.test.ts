@@ -161,7 +161,10 @@ test('profile match runners prefetch finished games in parallel for non-self vie
 
   const failingDb = attachRequestReadScope({
     async query(statement: Sql<unknown>): Promise<Record<string, unknown>[]> {
-      if (statement.sql.includes('chess_multiplayer_games')) {
+      if (
+        statement.sql.includes('chess_multiplayer_games') ||
+        statement.sql.includes('game_finished_sessions')
+      ) {
         throw new Error('prefetch failed');
       }
       return [];

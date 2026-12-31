@@ -1,8 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { ownerTopic } from '@platform/sync-engine-shared/owner-changes';
-import { ACCESS_SOURCES } from '@product/permissions-shared/access-facts';
-import { APPEARANCE_THEMES } from '@product/permissions-shared/appearance-themes';
 import * as z from 'zod';
 import {
   actorVisibleSpacesPredicateSql,
@@ -12,22 +10,10 @@ import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
 
-export function spaceThemeViewerSql(actorId: string) {
-  return sql`LEFT JOIN spaces_users AS viewer
-    ON viewer.space_id = s.id AND viewer.user_id = ${actorId}`;
-}
-
-export function spaceThemeHostSql(actorId: string) {
-  return sql`CASE WHEN s.theme_host_id = s.host_account_id
-    AND COALESCE(s.host_member_id, s.host_account_id) = s.theme_host_id
-    AND (s.host_account_id = ${actorId} OR viewer.joined = ${true})
-    THEN s.theme_host_id END AS theme_host_id`;
-}
-
-export function spaceDetailsSql(actorId: string) {
+export function spaceDetailsSql() {
   return sql`SELECT s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility, s.discoverable,
-      s.host_account_id, s.host_member_id, s.deleted_at, ${spaceThemeHostSql(actorId)}
-    FROM spaces AS s ${spaceThemeViewerSql(actorId)}`;
+      s.host_account_id, s.host_member_id, s.deleted_at
+    FROM spaces AS s`;
 }
 
 export const spaceByLink = defineQuery({
@@ -43,7 +29,7 @@ export const spaceByLink = defineQuery({
   limit: 1,
   async run(ctx, { spaceId }) {
     const visible = actorVisibleSpacesPredicateSql(ctx.env.actorId);
-    const details = spaceDetailsSql(ctx.env.actorId);
+    const details = spaceDetailsSql();
     const rows = await ctx.db.query(sql`
       ${details} WHERE s.id = ${spaceId} AND s.visibility = 'public'
       UNION
@@ -51,16 +37,4 @@ export const spaceByLink = defineQuery({
       ORDER BY 1`);
     return { spaces: rows };
   },
-});
-
-const ACCESS_RECHECK_MS = 30_000;
-
-export const spaceTheme = defineQuery({
-  name: 'spaceTheme',
-  params: spaceParams,
-  sampleParams: { spaceId: 'friday-games' },
-  result: z.object({ theme: z.enum(APPEARANCE_THEMES) }),
-  sources: ['spaces', 'spaces_users', ...ACCESS_SOURCES],
-  entryChannel: ({ spaceId }) => [roomTopic(spaceId), 'system:client_config'],
-  staleAfterMs: ACCESS_RECHECK_MS,
 });

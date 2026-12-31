@@ -76,7 +76,7 @@ const selections = new Map([
       'screens-profile-dashboard--first-visit',
       'screens-profile-edit--menu',
       'screens-profile-handle--ready',
-      'screens-profile-avatar--pristine',
+      'screens-profile-avatar--ready',
       'screens-profile-tab--quick-actions',
       'profile-match-leaderboard--tied-leaders',
     ]),

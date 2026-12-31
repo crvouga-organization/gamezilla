@@ -1,0 +1,4 @@
+{
+  "summary": "The offline copy could keep the page of a new release next to files of the old one, so the app could not start without a connection.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/offline-play.test.ts"
+}

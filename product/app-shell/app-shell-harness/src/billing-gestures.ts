@@ -41,7 +41,7 @@ export async function expectOfferPrices(ui: Driver): Promise<void> {
   const benefits = ui.get(Handles.billingBenefits);
   for (const text of [
     SUBSCRIPTION_OFFER.product.name,
-    'Everyone can play and host games for free without ads.',
+    SUBSCRIPTION_OFFER.product.description,
   ]) {
     await benefits.expect.text(text, {
       exact: false,

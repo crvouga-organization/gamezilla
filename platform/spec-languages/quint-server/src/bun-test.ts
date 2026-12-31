@@ -3,6 +3,7 @@ import { describe, test } from 'bun:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { quintReplayBudget } from '@platform/quint-shared/options';
 import type {
   QuintBinding,
   TraceContext,
@@ -20,7 +21,6 @@ import {
 } from '@platform/quint-shared/replay-budget';
 import { modelShapeIssues } from '@platform/quint-shared/shape';
 import { formatModelShapeIssue } from '@platform/quint-shared/shape-model';
-import { quintReplayBudget } from '@platform/quint-shared/wall';
 import { registerModelChecks } from './model-checks';
 import type { RecordObligation } from './model-evidence';
 import { decide, modelEvidence } from './model-evidence';

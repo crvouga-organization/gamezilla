@@ -16,7 +16,6 @@ import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import * as z from 'zod';
 import { applyPreferredUsernameIfAvailable } from './apply-preferred-username';
 import { assignUniqueUsernameIfEmpty } from './assign-unique-username';
-import { serializeDefaultAvatarConfig } from './avatar-config';
 import { avatarConfigArg, avatarConfigJson } from './avatar-mutation-argument';
 import { normalizeUsername, validateUsername } from './username';
 import {
@@ -284,7 +283,7 @@ export const ensureProfileMutation = defineMutation({
     });
     const avatar =
       avatarConfig === undefined
-        ? serializeDefaultAvatarConfig(profileId)
+        ? null
         : await avatarConfigJson(avatarConfig, rules, profileId);
     await finishWriteWave(
       tx,

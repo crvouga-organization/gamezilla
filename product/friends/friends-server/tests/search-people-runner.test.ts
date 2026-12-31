@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { bulk, retypeSql } from '@platform/sql-shared/sql';
+import sql, { bulk, Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
@@ -32,7 +32,7 @@ type SearchDb = Awaited<ReturnType<typeof openSearchDb>>;
 function queryDbOf(db: SearchDb): QueryCtx['db'] {
   return {
     query: (statement) =>
-      db.query(retypeSql<Record<string, unknown>>(statement)),
+      db.query(Sql.retype<Record<string, unknown>>(statement)),
   };
 }
 

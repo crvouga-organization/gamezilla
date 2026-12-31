@@ -247,6 +247,7 @@ test('what was known at the last visit is taken up again, with its code', () => 
   expect(positions.isBehind('spaces')).toBe(true);
 });
 
+// regression: a-restored-database-hides-changes-from-devices-that-knew-more
 test('numbers that stay lower than the known ones are believed at the second look', () => {
   const positions = answered();
   const restored = numbers({ [ME]: '3', [SPACE]: '2', [CONFIG]: '9' });
@@ -290,6 +291,7 @@ test('a look that crossed an own save does not count as numbers going back', () 
   expect(late(positions)).toEqual([]);
 });
 
+// regression: an-old-reading-placed-again-reloads-everything
 test('numbers read when the link opened are not news when they are placed again', () => {
   const positions = answered();
   positions.saving()(save({ notes: ['n1'] }, '6', ['notes']));

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { mySpaceUsers } from '@product/spaces-shared/my-space-users-query';
 
 const SPACES = 30;
@@ -56,7 +56,7 @@ test("a person's space members are read in one pass over the memberships", async
       {
         db: {
           query: (query: Sql<unknown>) =>
-            client.query(retypeSql<Record<string, unknown>>(query)),
+            client.query(Sql.retype<Record<string, unknown>>(query)),
         },
         env: {
           actorId: 'm7',

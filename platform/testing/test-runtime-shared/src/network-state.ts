@@ -1,5 +1,5 @@
 import type { SeededRng } from '@platform/uuid-shared/seeded-rng';
-import type { Decisions } from './decisions';
+import type { Decisions, NetworkDecision } from './decisions';
 import type { Scheduler } from './scheduler';
 import type { TraceRecorder } from './trace';
 
@@ -140,10 +140,10 @@ export function setPartition(
   state: NetworkState,
   a: EndpointId,
   b: EndpointId,
-  on: boolean
+  partition: NonNullable<NetworkDecision['partition']>
 ): void {
   const k = edgeKey(a, b);
-  if (on) state.partitioned.add(k);
+  if (partition === 'cut') state.partitioned.add(k);
   else state.partitioned.delete(k);
 }
 

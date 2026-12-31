@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { retypeSql } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import { requireMatchedGameAllowanceInMutation } from '@product/permissions-shared/matched-game-allowance';
@@ -87,7 +87,7 @@ test('query authorization observes a policy change while preserving the caller s
   try {
     const ctx: QueryCtx = {
       db: {
-        query: (query) => db.query(retypeSql<Record<string, unknown>>(query)),
+        query: (query) => db.query(Sql.retype<Record<string, unknown>>(query)),
       },
       env,
     };

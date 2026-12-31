@@ -164,3 +164,27 @@ test('a week without traffic gives no readings instead of made-up ones', () => {
   const silent = { ...MEASURED_PRODUCTION_WEEK, workerRequests: 0 };
   expect(readAssumptions(silent)).toEqual([]);
 });
+
+test('more online matches than app opens do not count extra app opens', () => {
+  const base = {
+    ...scenarioValues('expected'),
+    serverFree: 0.001,
+    opens: 14,
+    botGames: 0.001,
+    friendGames: 0.001,
+    puzzles: 0.001,
+    spaces: 0.001,
+    signIns: 0.001,
+    firstVisits: 0.001,
+  };
+  const at14 = forecastAt(100, { ...base, onlineMatches: 14 });
+  const at48 = forecastAt(100, { ...base, onlineMatches: 48 });
+  const extraMatches = 48 - 14;
+  const extraReqsPerKnown =
+    (at48.requestsPerPerson - at14.requestsPerPerson) / (1 - base.serverFree);
+  const requestsPerExtraMatch = 4.5 + 1 + 3;
+  expect(extraReqsPerKnown).toBeCloseTo(
+    extraMatches * requestsPerExtraMatch,
+    1
+  );
+});

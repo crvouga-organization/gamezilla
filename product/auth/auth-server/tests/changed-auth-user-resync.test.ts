@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { ChangedAuthUserResync } from '@product/auth-server/changed-auth-user-resync';
 import { ownAccountDevices } from '@product/auth-shared/own-account-devices-query';
@@ -13,7 +13,7 @@ import {
 } from './changed-auth-user-fixture';
 
 function rowQuery(query: Sql<unknown>): Sql<QueryRow> {
-  return retypeSql<QueryRow>(query);
+  return Sql.retype<QueryRow>(query);
 }
 
 describe('a device signed out of an account is signed into it nowhere', () => {

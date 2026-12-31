@@ -34,6 +34,7 @@ type TraceStepMeta = {
 };
 
 export type QuintWorld<W> = {
+  readonly variants?: TraceVariants | undefined;
   create(ctx: TraceContext): Promise<W>;
   dispose(world: W): Promise<void>;
   settle?(
@@ -85,7 +86,6 @@ export const DEFAULT_VERIFY_TIMEOUT_MS = 240_000;
 
 type Registry = {
   world: QuintWorld<unknown> | null;
-  variants: TraceVariants | null;
   readonly bindings: Map<string, QuintBinding<unknown>>;
 };
 
@@ -96,7 +96,6 @@ function isRegistry(value: unknown): value is Registry {
     typeof value === 'object' &&
     value !== null &&
     'world' in value &&
-    'variants' in value &&
     'bindings' in value &&
     value.bindings instanceof Map
   );
@@ -107,7 +106,6 @@ function registry(): Registry {
   if (isRegistry(existing)) return existing;
   const created: Registry = {
     world: null,
-    variants: null,
     bindings: new Map(),
   };
   Reflect.set(globalThis, REGISTRY_KEY, created);
@@ -131,7 +129,7 @@ export function quintWorld(): QuintWorld<unknown> {
 export function traceVariants(
   model: VariedModel
 ): readonly TraceVariant[] | null {
-  return registry().variants?.(model) ?? null;
+  return registry().world?.variants?.(model) ?? null;
 }
 
 export function bindQuintModel<W>(binding: QuintBinding<W>): void {
