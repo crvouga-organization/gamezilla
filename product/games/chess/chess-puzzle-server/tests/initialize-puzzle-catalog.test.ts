@@ -327,3 +327,34 @@ test('runInitializePuzzleCatalog retries connection and query timeouts on a fres
     await catalog.close();
   }
 });
+
+test('an earlier release gains missing library rows once, preserving edits and removals', async () => {
+  const catalog = await openCatalog(csv('starter', 1200));
+  try {
+    await catalog.initialize.run();
+    const file = 'scripts/fixtures/chess-library.csv.zst';
+    const extra =
+      'new01,6Qk/p1p3pp/4N3/1p6/2q1r1n1/2B5/PP4PP/3R1R1K b - - 0 28,h8g8 f1f8,598,75,99,5000,mate mateIn1,,';
+    const source = [csv('starter', 1800), extra].join('\n');
+    await catalog.store.put(
+      file,
+      new Uint8Array(Bun.zstdCompressSync(source)),
+      'application/zstd'
+    );
+    expect((await catalog.initialize.run())?.rowsInserted).toBe(1);
+    expect(await catalog.initialize.run()).toBeNull();
+    const [original] = await catalog.db.query(
+      sql<{
+        rating: number;
+      }>`SELECT rating FROM chess_puzzles WHERE id = 'starter'`
+    );
+    expect(original?.rating).toBe(1200);
+    await catalog.db.run(
+      sql`UPDATE chess_puzzles SET deleted_at = '2026-12-01T00:00:00Z' WHERE id = 'new01'`
+    );
+    expect(await catalog.initialize.run()).toBeNull();
+    expect(catalog.pushes).toHaveLength(2);
+  } finally {
+    await catalog.close();
+  }
+});

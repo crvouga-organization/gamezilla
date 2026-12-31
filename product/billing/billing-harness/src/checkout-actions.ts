@@ -15,12 +15,12 @@ import {
   releaseConfirmationLookups,
   STRIPE_PAGE,
 } from './billing-gestures';
-import { billingProviders } from './billing-provider-driver';
 import {
   billingButtonEnabled,
   subscribeRefusalShown,
   subscriptionEntitlement,
 } from './billing-reads';
+import { billingProviders } from './subscriber-accounts';
 
 export const fillTestCheckout = scenarioAction({
   name: 'fillTestCheckout',
