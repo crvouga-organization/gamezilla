@@ -140,7 +140,7 @@ async function openRoom(
   const refusal = roomRefusal(topic, grants);
   if (refusal !== null) return c.json({ error: refusal }, 403);
   const clientId = parseClientId(c.req.raw, topic);
-  const stub = ns.get(ns.idFromName(topic));
+  const stub = ns.get(ns.idFromName(topic), { locationHint: 'enam' });
   const headers = new Headers(c.req.raw.headers);
   injectRequestHeaders(headers);
   headers.delete('Authorization');

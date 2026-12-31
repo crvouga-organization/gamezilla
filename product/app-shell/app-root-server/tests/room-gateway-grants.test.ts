@@ -444,15 +444,18 @@ describe('room gateway rejects invalid tickets', () => {
 
 function countingRoomNamespace() {
   const calls: string[] = [];
+  const getOptions: ({ readonly locationHint?: string } | undefined)[] = [];
   return {
     calls,
+    getOptions,
     ROOM: {
       idFromName: (name: string) => {
         calls.push(`idFromName:${name}`);
         return { name };
       },
-      get: () => {
+      get: (_id: object, options?: { readonly locationHint?: string }) => {
         calls.push('get');
+        getOptions.push(options);
         return {
           fetch: () => {
             calls.push('fetch');
@@ -478,7 +481,7 @@ async function askTopic(
       { ROOM: host.ROOM }
     )
   );
-  return { response, calls: host.calls };
+  return { response, calls: host.calls, getOptions: host.getOptions };
 }
 
 describe('room gateway: topics that are not a space or a match', () => {
@@ -515,6 +518,7 @@ describe('room gateway: topics that are not a space or a match', () => {
       const result = await askTopic(topic, ['chess:multiplayer-watch'], true);
       expect(result.response.status).toBe(200);
       expect(result.calls[0]).toBe(`idFromName:${topic}`);
+      expect(result.getOptions).toEqual([{ locationHint: 'enam' }]);
     }
   });
 
@@ -524,5 +528,6 @@ describe('room gateway: topics that are not a space or a match', () => {
     const result = await askTopic(topic, ['spaces:participate'], true);
     expect(result.response.status).toBe(200);
     expect(result.calls[0]).toBe(`idFromName:${topic}`);
+    expect(result.getOptions).toEqual([{ locationHint: 'enam' }]);
   });
 });

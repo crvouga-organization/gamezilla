@@ -26,17 +26,22 @@ const DOOR = 'space:room-1';
 const openPubSub = () => createInMemoryPubSub({ logger: createNoopLogger() });
 
 function recordingHub() {
-  const visits: { readonly hub: string; readonly request: Request }[] = [];
+  const visits: {
+    readonly hub: string;
+    readonly request: Request;
+    readonly options: { readonly locationHint?: string } | undefined;
+  }[] = [];
   return {
     visits,
     bindings: {
       PUBSUB_HUB: {
         idFromName: (name: string) => ({ name }),
-        get: (id: object) => ({
+        get: (id: object, options?: { readonly locationHint?: string }) => ({
           fetch: async (request: Request) => {
             visits.push({
               hub: 'name' in id ? String(id.name) : 'unnamed',
               request,
+              options,
             });
             return new Response(null, { status: 200 });
           },
@@ -83,6 +88,7 @@ test('anyone can listen at one space door as listen-only, and hears that door on
   expect(answer.status).toBe(200);
   expect(server.visits).toHaveLength(1);
   expect(server.visits[0]?.hub).toBe(doorbellHubName(doorbellTopic(DOOR)));
+  expect(server.visits[0]?.options).toEqual({ locationHint: 'enam' });
   expect(
     decodeHubGrants(
       server.visits[0]?.request.headers.get(HUB_GRANTS_HEADER) ?? null

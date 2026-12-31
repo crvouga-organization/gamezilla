@@ -26,9 +26,16 @@ declare interface DurableObjectStub {
   fetch(request: Request): Promise<Response>;
 }
 
+declare interface DurableObjectGetOptions {
+  readonly locationHint?: string;
+}
+
 declare interface DurableObjectNamespace {
   idFromName(name: string): DurableObjectId;
-  get(id: DurableObjectId): DurableObjectStub;
+  get(
+    id: DurableObjectId,
+    options?: DurableObjectGetOptions
+  ): DurableObjectStub;
 }
 
 interface DurableObjectStorage {
