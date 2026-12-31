@@ -1,6 +1,13 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@platform/sync-engine-shared/mutations-types';
+import {
+  LANGUAGE_CHOICES,
+  type LanguageChoice,
+} from '@product/app-module-shared/language';
 import { userTextArg } from '@product/moderation-shared/moderated-args';
 import { requireInMutation } from '@product/permissions-shared/mutation-permission';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -10,6 +17,7 @@ import { petName, profilePet } from './profile-appearance';
 const MAX_BOARD_CHOICES_LENGTH = 4096;
 
 const args = z.union([
+  z.strictObject({ language: z.enum(LANGUAGE_CHOICES) }),
   z.strictObject({
     board: z.union([
       z.strictObject({
@@ -47,10 +55,24 @@ const args = z.union([
 
 export type UpdateProfileAppearanceInput = z.infer<typeof args>;
 
+async function saveLanguage(ctx: MutationCtx, language: LanguageChoice) {
+  const id = ctx.env.actorId;
+  const languages =
+    language === 'device' ? null : JSON.stringify({ ui: language });
+  await ctx.tx.run(sql`
+    INSERT INTO profile_details (id, owner_id, languages)
+    VALUES (${id}, ${id}, ${languages})
+    ON CONFLICT (owner_id) DO UPDATE SET
+      languages = EXCLUDED.languages
+    WHERE profile_details.deleted_at IS NULL
+  `);
+}
+
 export const updateProfileAppearanceMutation = defineMutation({
   name: 'updateProfileAppearance',
   args,
   async run(ctx, change) {
+    if ('language' in change) return saveLanguage(ctx, change.language);
     const id = ctx.env.actorId;
     if ('board' in change) {
       const patch = JSON.stringify({ [change.board.key]: change.board.value });

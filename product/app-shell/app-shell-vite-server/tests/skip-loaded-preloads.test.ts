@@ -91,3 +91,17 @@ test('scripts that need each other are each listed once', () => {
     'c.js',
   ]);
 });
+
+test('a selected language is imported once without a separate preload', async () => {
+  const files = await buildSources(
+    {
+      'virtual:entry':
+        "globalThis.load = () => import('virtual:language-catalogue-pl');",
+      'virtual:language-catalogue-pl': "export const message = 'Język';",
+    },
+    ['language-catalogue-pl'],
+    [skipLoadedPreloads()]
+  );
+  const entry = files.find((file) => file.isEntry);
+  expect(entry?.code.match(/language-catalogue-pl\.js/g)).toHaveLength(1);
+});

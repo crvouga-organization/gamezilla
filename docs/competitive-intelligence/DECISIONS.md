@@ -37,6 +37,7 @@ Being built, or next to be built.
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | Rivals open with a fleet already placed, so one press starts the game. Ours has better tools but starts empty. |  |  |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | The games exist but nobody can browse them before creating a space. All ten get a place on the home screen. |  |  |
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | The first hint is often a general line that points at nothing. Computed clues will always be shown, with or without a recording. |  |  |
+| Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | A marked draft now covers Settings and Connection status. Native readers still need to review it before the rollout reaches the most used screens, especially rules and refusals. |  |  |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
@@ -81,7 +82,6 @@ Not now, on purpose. The last column says when to look again.
 
 | Feature | Verdict | Ours | Why | Pull requests | Look again |
 | --- | --- | --- | --- | --- | --- |
-| Languages | missing | [absent 1/5](OURS.md#ourslanguage-support) | A careless translation of rules is worse than none, and nobody who knows the games has been named to read one. The text is ready for translation. |  | As soon as the owner names a reader, or accepts machine translation marked as such. |
 | Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | An empty event looks abandoned, and nothing yet shows that enough people are online at one hour. The daily puzzle builds that habit first. |  | When at least 20 people play at the same hour on most days for two weeks. |
 | Recovery after interruption | behind | [present 4/5](OURS.md#oursreconnect-recovery) | Recovery already never invents or loses a move. The remaining wait for a host is how a shared space works, and challenge links avoid it. |  | After challenge links have been used for a month. |
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | The rival evidence is a general player count in a catalogue and not a game with four paddles. |  | When a rival game with more than two paddles has been studied. |

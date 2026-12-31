@@ -19,6 +19,7 @@ import {
   dinosaurFromAvatar,
   savedProfileAppearance,
 } from '@product/profile-shared/profile-appearance';
+import { readLanguage } from '@product/profile-shared/saved-language';
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { updateProfileAppearanceMutation } from '@product/profile-shared/update-profile-appearance-mutation';
@@ -27,6 +28,10 @@ import { updateProfileDetailsMutation } from '@product/profile-shared/update-pro
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
     {},
+    { language: 'fr' },
+    { language: 'pl', ownerId: 'bob' },
+    { language: 'ar', pet: null },
+    { language: 'pl', board: { key: 'chess:theme', value: 'ocean' } },
     { board: { key: 'chess:theme', value: 'url(image)' } },
     { board: { key: 'chess:theme', value: 'emerald' }, ownerId: 'bob' },
     { board: { key: 'chess:pieces', value: 'a'.repeat(65) } },
@@ -60,11 +65,16 @@ test('only one approved choice may be changed and callers cannot supply an owner
 });
 
 function ownerQuery(
-  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>,
+  widths?: number[][]
 ): QueryCtx {
   return {
     db: attachRequestReadScope({
-      query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+      query: async (q) => {
+        const rows = await db.query(sql<Record<string, unknown>>`${q}`);
+        widths?.push(rows.map((row) => Object.keys(row).length));
+        return rows;
+      },
     }),
     env: {
       actorId: 'alice',
@@ -87,6 +97,42 @@ const SAVED_CHOICES = {
   'sound:muted': 'on',
   'sound:volume': '25',
 };
+
+test('an avatar and a private language share one startup read without widening the rows', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+    const avatar = JSON.stringify({ style: 'dinosaur', seed: 'abc' });
+    const language = JSON.stringify({ ui: 'ar' });
+    await db.run(
+      sql`INSERT INTO profile (id, avatar_config) VALUES ('alice', ${avatar})`
+    );
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, languages)
+      VALUES ('alice', 'alice', ${language})
+    `);
+    const widths: number[][] = [];
+    const ctx = ownerQuery(db, widths);
+    requestReadSharing.setBatchQueryNames(
+      ctx.db,
+      new Set(['ownProfile', 'ownProfileDetails'])
+    );
+    const [profile, details] = await Promise.all([
+      ownProfile.run(ctx, {}),
+      ownProfileDetails.run(ctx, {}),
+    ]);
+    expect(profile['profile']?.[0]).toMatchObject({ avatar_config: avatar });
+    expect(profile['profile']?.[0]).not.toHaveProperty('languages');
+    expect(details['profile_details']?.[0]).toMatchObject({
+      languages: language,
+    });
+    expect(details['profile_details']?.[0]).not.toHaveProperty('avatar_config');
+    expect(widths).toEqual([[34, 34]]);
+  } finally {
+    await db.disconnect();
+  }
+});
 
 async function saveBoardChoices(
   ctx: Parameters<typeof updateProfileAppearanceMutation.run>[0]
@@ -143,6 +189,15 @@ async function checkBatch(ctx: QueryCtx) {
   return together.details;
 }
 
+function expectSavedAppearance(row: Record<string, unknown> | undefined) {
+  expect(row?.['languages']).toBe('{"ui":"pl"}');
+  expect(JSON.parse(String(row?.['profile_theme']))).toEqual(SAVED_CHOICES);
+  expect(savedProfileAppearance(row)).toEqual({
+    showBadge: true,
+    pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
+  });
+}
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -161,6 +216,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
         createId: () => 'unused',
       },
     };
+    await updateProfileAppearanceMutation.run(mutation, { language: 'pl' });
     await saveBoardChoices(mutation);
     await savePresets(mutation);
     await db.run(
@@ -170,25 +226,32 @@ test('only the owner syncs saved preferences, including when the profile reads a
       sql`INSERT INTO profile_privacy_settings (id, owner_id, account_private) VALUES ('alice', 'alice', TRUE)`
     );
     const batched = await checkBatch(ctx);
-    expect(batched['profile_details']?.[0]?.['setup_presets']).toBe(
-      JSON.stringify({ race: 'chill', tiles: '5+3' })
-    );
+    const presets = JSON.stringify({ race: 'chill', tiles: '5+3' });
+    expect(batched['profile_details']?.[0]?.['setup_presets']).toBe(presets);
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
-    for (const row of [batched['profile_details']?.[0], local]) {
-      expect(JSON.parse(String(row?.['profile_theme']))).toEqual(SAVED_CHOICES);
-      expect(savedProfileAppearance(row)).toEqual({
-        showBadge: true,
-        pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
-      });
-    }
+    expectSavedAppearance(batched['profile_details']?.[0]);
+    expectSavedAppearance(local);
     const other = await ownProfileDetails.run(
       { ...ctx, env: { ...ctx.env, actorId: 'bob', accountId: 'bob' } },
       {}
     );
     expect(other['profile_details']).toEqual([]);
     await updateProfileAppearanceMutation.run(mutation, { pet: null });
+    await updateProfileAppearanceMutation.run(mutation, { language: 'device' });
+    const reset = await checkBatch(ownerQuery(db));
+    expect(reset['profile_details']?.[0]).toMatchObject({
+      languages: null,
+      profile_theme: local?.['profile_theme'],
+      setup_presets: presets,
+    });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
-      { city: 'Paris', show_badge: 1, profile_pet: null },
+      {
+        city: 'Paris',
+        show_badge: 1,
+        profile_pet: null,
+        languages: null,
+        profile_theme: local?.['profile_theme'],
+      },
     ]);
   } finally {
     await db.disconnect();
@@ -207,4 +270,11 @@ test('missing, old and malformed looks resolve to the same neutral dinosaur', ()
   ]) {
     expect(dinosaurFromAvatar(avatar)).toEqual(FIRST_PET.look);
   }
+});
+
+test('a missing, malformed or unsupported language follows the device', () => {
+  for (const value of [null, '', '{', '[]', { ui: 'pt' }, { ui: 1 }])
+    expect(readLanguage(value)).toBe('device');
+  expect(readLanguage('{"ui":"en"}')).toBe('en');
+  expect(readLanguage({ ui: 'ar' })).toBe('ar');
 });
