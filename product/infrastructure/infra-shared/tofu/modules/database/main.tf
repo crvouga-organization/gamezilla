@@ -71,6 +71,48 @@ resource "planetscale_postgres_branch" "standard" {
   deletion_protected = false
 }
 
+resource "planetscale_postgres_backup_policy" "production_daily" {
+  organization    = var.organization
+  database        = var.database_name
+  name            = "Production daily"
+  target          = "production"
+  frequency_unit  = "hour"
+  frequency_value = 12
+  retention_unit  = "day"
+  retention_value = 2
+  schedule_time   = "12:05"
+
+  depends_on = [
+    planetscale_postgres_branch.production,
+    planetscale_postgres_branch.standard,
+  ]
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "planetscale_postgres_backup_policy" "development_daily" {
+  organization    = var.organization
+  database        = var.database_name
+  name            = "Development daily"
+  target          = "development"
+  frequency_unit  = "hour"
+  frequency_value = 12
+  retention_unit  = "day"
+  retention_value = 2
+  schedule_time   = "16:55"
+
+  depends_on = [
+    planetscale_postgres_branch.production,
+    planetscale_postgres_branch.standard,
+  ]
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "planetscale_postgres_branch_role" "migrate" {
   organization    = var.organization
   database        = var.database_name

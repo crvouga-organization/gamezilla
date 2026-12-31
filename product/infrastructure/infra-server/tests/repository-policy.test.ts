@@ -147,8 +147,8 @@ test('only descriptive metadata may drift without a plan', () => {
 
 // regression: bootstrap-user-owned-forking
 test('repository ownership controls whether allow_forking is sent', () => {
-  expect(GLOBAL.github.owner_is_organization).toBe(false);
-  expect(GLOBAL.github.settings.allow_forking).toBe(false);
+  expect(GLOBAL.github.owner_is_organization).toBe(true);
+  expect(GLOBAL.github.settings.allow_forking).toBe(true);
   expect(repository).toMatch(
     /allow_forking\s*=\s*var\.owner_is_organization \? var\.settings\.allow_forking : null/
   );

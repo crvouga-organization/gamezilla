@@ -51,6 +51,7 @@ const PROTECTED: ReadonlySet<string> = new Set([
   'github_repository_vulnerability_alerts',
   'github_repository_dependabot_security_updates',
   'github_repository',
+  'planetscale_postgres_backup_policy',
   'planetscale_postgres_branch',
   'planetscale_postgres_branch_role',
   'postgresql_extension',
