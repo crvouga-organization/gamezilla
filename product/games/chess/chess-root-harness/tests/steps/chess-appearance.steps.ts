@@ -56,3 +56,22 @@ Then(
     await preview(w, device, 'emerald high-contrast');
   }
 );
+
+const always = 'chess-moves-confirm-moves-control-always';
+When('{actor} chooses to confirm every chess move', async (w, actor: Actor) => {
+  const ui = await w.s.read(actorUi, actor);
+  await ui.get(always).tap();
+});
+
+Then(
+  "{actor}'s other device shows Always for move confirmation",
+  async (w, actor: Actor) => {
+    const device = otherDevice(actor);
+    await settings(w, device);
+    await w.s.until(
+      async (s) =>
+        (await actorUi(s, device)).get(always).attribute('aria-checked'),
+      { pred: (value) => value === 'true', maxMs: 30000 }
+    );
+  }
+);

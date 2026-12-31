@@ -51,3 +51,13 @@ Feature: Check a chess move before sharing it
       When one second passes in multiplayer chess
       Then the multiplayer game is still won by Bob because White ran out of time
       And Alice has no chess move left to confirm
+
+  Rule: A signed-in player's choice follows their account
+    No counter-example: a player's saved choice applies on each device.
+
+    Scenario: Keep confirmation on for every clock on another device
+      Given Alice is signed in
+      And Alice opens chess settings
+      When Alice chooses to confirm every chess move
+      And Alice's account opens on another device
+      Then Alice's other device shows Always for move confirmation
