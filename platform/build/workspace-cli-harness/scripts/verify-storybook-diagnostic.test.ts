@@ -5,11 +5,6 @@ import { asRecord, asStringMap, requiredField } from './json-checks';
 import { isJsonRecord, jsonField } from './json-fields';
 import { STORYBOOK_PARTS } from './turbo-ci-catalog';
 import { readTurboTasks } from './turbo-config';
-import {
-  failedGroups,
-  nightlyGroupNames,
-  nightlyGroups,
-} from './verify-nightly-verdict';
 import { verifyAggregatorTasks } from './verify-profile';
 
 type Step = {
@@ -78,15 +73,12 @@ function isNightlyWorkflow(value: unknown): value is NightlyWorkflow {
 function nightlyWorkflow(): NightlyWorkflow {
   const parsed: unknown = Bun.YAML.parse(
     readFileSync(
-      new URL(
-        '../../../../.github/workflows/verify-nightly.yml',
-        import.meta.url
-      ),
+      new URL('../../../../.github/workflows/storybook.yml', import.meta.url),
       'utf8'
     )
   );
   if (!isNightlyWorkflow(parsed))
-    throw new TypeError('verify-nightly.yml has an unexpected workflow shape');
+    throw new TypeError('storybook.yml has an unexpected workflow shape');
   return parsed;
 }
 
@@ -97,9 +89,7 @@ test("the Storybook diagnostic runs the gate's browser states, or the selected o
     workflow.jobs['verify-nightly-storybook'],
     "workflow.jobs['verify-nightly-storybook']"
   );
-  expect(job.if).toBe(
-    "${{ github.event_name == 'workflow_dispatch' && inputs.group == 'storybook' }}"
-  );
+  expect(job.if).toBeUndefined();
   expect(job['runs-on']).toBe('ubuntu-24.04');
   expect(
     Object.keys(workflow.on.workflow_dispatch.inputs).filter((input) =>
@@ -145,58 +135,6 @@ test("the Storybook diagnostic runs the gate's browser states, or the selected o
     '${{ always() && !cancelled() && !inputs.storybook-evidence-run }}'
   );
   expect(String(upload.with?.['name'])).toContain('verify-nightly-storybook-');
-});
-
-test('manual Storybook diagnostics preserve every ordinary nightly gate', () => {
-  const ordinary = Object.fromEntries(
-    Object.keys(workflow.jobs)
-      .filter(
-        (job) =>
-          job !== 'verify-nightly-end' && job !== 'verify-nightly-pr-load'
-      )
-      .map((job) => [job, { result: 'success' }])
-  );
-  const skipped = {
-    ...ordinary,
-    'verify-nightly-storybook': { result: 'skipped' },
-  };
-  expect(nightlyGroups(skipped)).toHaveLength(nightlyGroupNames().length);
-  expect(failedGroups(nightlyGroups(skipped))).toEqual([]);
-  expect(nightlyGroupNames('storybook')).toEqual(['storybook']);
-  expect(
-    workflow.jobs['verify-nightly-end']?.permissions?.['issues']
-  ).toBeUndefined();
-  for (const result of [undefined, 'skipped', 'failure', 'cancelled']) {
-    const needs = {
-      ...ordinary,
-      'verify-nightly-storybook': result === undefined ? {} : { result },
-    };
-    expect(failedGroups(nightlyGroups(needs, 'storybook'))).toHaveLength(1);
-  }
-  expect(
-    failedGroups(
-      nightlyGroups({
-        ...ordinary,
-        'verify-nightly-storybook': { result: 'failure' },
-      })
-    )
-  ).toHaveLength(1);
-});
-
-test('Verify Nightly leaves the visual verdict to its own workflow', () => {
-  expect(
-    Object.keys(workflow.jobs).filter((job) =>
-      job.startsWith('verify-nightly-visual')
-    )
-  ).toEqual([]);
-  const success = Object.fromEntries(
-    Object.keys(workflow.jobs).map((job) => [job, { result: 'success' }])
-  );
-  expect(nightlyGroups(success).map(({ name }) => name)).not.toContain(
-    'visual'
-  );
-  expect(failedGroups(nightlyGroups(success))).toEqual([]);
-  expect(() => nightlyGroupNames('visual')).toThrow('Unknown nightly group');
 });
 
 test('all twelve visual partitions execute the same browser checks and the MCP server runs once', () => {

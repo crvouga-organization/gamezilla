@@ -1,5 +1,3 @@
-import { OBJECT_CODE_UPDATE_ARGS } from '@product/infra-shared/worker-lifecycle';
-import { smokeCheck } from './release-health';
 import {
   type Guard,
   list,
@@ -18,8 +16,6 @@ export type WranglerResult = {
 
 export type ReleasePorts = {
   readonly wrangler: (args: readonly string[]) => Promise<WranglerResult>;
-  readonly probe: (url: string, timeoutMs: number) => Promise<boolean>;
-  readonly sleep: (ms: number) => Promise<void>;
   readonly log: (line: string) => void;
 };
 
@@ -28,19 +24,6 @@ export type ReleaseRequest = {
   readonly config: string;
   readonly secretsFile?: string;
   readonly message: string;
-  readonly healthUrls: readonly string[];
-  readonly route?: ReleaseRoute;
-};
-
-export type ReleaseRoute = {
-  readonly check: () => Promise<void>;
-  readonly point: () => Promise<void>;
-};
-
-export type ReleaseResult = {
-  readonly versionId: string;
-  readonly previousVersionId: string | undefined;
-  readonly mode: 'version' | 'migration';
 };
 
 const PENDING_MIGRATION = /pending Durable Object migration/i;
@@ -59,16 +42,6 @@ function failure(label: string, result: WranglerResult): Error {
   return new Error(
     `wrangler ${label} failed (exit ${String(result.exitCode)}): ${detail.join(' | ')}`
   );
-}
-
-async function wranglerOk(
-  ports: ReleasePorts,
-  label: string,
-  args: readonly string[]
-): Promise<WranglerResult> {
-  const result = await ports.wrangler(args);
-  if (result.exitCode !== 0) throw failure(label, result);
-  return result;
 }
 
 function liveVersion(deployment: Deployment): string | undefined {
@@ -116,74 +89,6 @@ function outputVersionId(
   return id;
 }
 
-function failedVersionRead(result: WranglerResult): boolean {
-  const output = `${result.stdout}\n${result.stderr}`;
-  return (
-    /\[code: 10500\]/.test(output) &&
-    /Cloudflare API \(\/accounts\/[^/\s]+\/workers\/scripts\/[^/\s]+\/versions\/[0-9a-f-]+\) failed/.test(
-      output
-    ) &&
-    output.includes('Fetching latest deployment') &&
-    !output.includes('Your current deployment has')
-  );
-}
-
-async function deployVersion(
-  ports: ReleasePorts,
-  deployment: {
-    readonly workerName: string;
-    readonly versionId: string;
-    readonly message: string;
-    readonly previous: string | undefined;
-    readonly updates?: readonly string[];
-  }
-): Promise<void> {
-  if (!VERSION_ID.test(deployment.versionId)) {
-    throw new Error(`'${deployment.versionId}' is not a Worker version id`);
-  }
-  const args = [
-    'versions',
-    'deploy',
-    `${deployment.versionId}@100%`,
-    '--name',
-    deployment.workerName,
-    '--message',
-    deployment.message,
-    ...(deployment.updates ?? []),
-    '--yes',
-  ];
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const result = await ports.wrangler(args);
-    if (result.exitCode === 0) return;
-    if (attempt === 2 || !failedVersionRead(result)) {
-      throw failure('versions deploy', result);
-    }
-    const delay = 2000 * (attempt + 1);
-    ports.log(
-      `Cloudflare version read failed (10500); retrying in ${delay}ms (${attempt + 1}/2).`
-    );
-    await ports.sleep(delay);
-    await requireUnchangedVersion(
-      ports,
-      deployment.workerName,
-      deployment.previous
-    );
-  }
-}
-
-async function requireUnchangedVersion(
-  ports: ReleasePorts,
-  workerName: string,
-  previous: string | undefined
-): Promise<void> {
-  const live = await currentVersionId(ports, workerName);
-  if (live !== previous) {
-    throw new Error(
-      `${workerName} moved from ${previous ?? 'none'} to ${live ?? 'none'} during this release (a rollback?); not releasing over it`
-    );
-  }
-}
-
 function secretsArgs(request: ReleaseRequest): readonly string[] {
   return request.secretsFile === undefined
     ? []
@@ -216,86 +121,6 @@ export async function uploadVersion(
   if (!PENDING_MIGRATION.test(`${upload.stderr}\n${upload.stdout}`)) {
     throw failure('versions upload', upload);
   }
-  ports.log(
-    'This release adds a Durable Object migration: it ships with `wrangler deploy`.'
-  );
+  ports.log('This Worker needs a separate Durable Object migration.');
   return { mode: 'migration' };
-}
-
-async function ship(
-  ports: ReleasePorts,
-  request: ReleaseRequest,
-  upload: Upload,
-  previous: string | undefined
-): Promise<string> {
-  const config = ['--config', request.config];
-  if (upload.mode === 'version') {
-    await deployVersion(ports, {
-      workerName: request.workerName,
-      versionId: upload.versionId,
-      message: request.message,
-      previous,
-      updates: OBJECT_CODE_UPDATE_ARGS,
-    });
-    await wranglerOk(ports, 'triggers deploy', [
-      'triggers',
-      'deploy',
-      ...config,
-    ]);
-    return upload.versionId;
-  }
-  const deployed = await wranglerOk(ports, 'deploy', [
-    'deploy',
-    ...config,
-    ...secretsArgs(request),
-    '--message',
-    request.message,
-  ]);
-  return outputVersionId(deployed, 'deploy');
-}
-
-export async function goLive(
-  ports: ReleasePorts,
-  request: ReleaseRequest,
-  upload: Upload,
-  previous: string | undefined
-): Promise<ReleaseResult> {
-  await requireUnchangedVersion(ports, request.workerName, previous);
-  await request.route?.check();
-  const versionId = await ship(ports, request, upload, previous);
-  await request.route?.point();
-  ports.log(`Version ${versionId} is live; smoke-checking.`);
-  const failed = await smokeCheck(ports, request.healthUrls);
-  if (failed.length === 0) {
-    return { versionId, previousVersionId: previous, mode: upload.mode };
-  }
-  if (previous === undefined) {
-    throw new Error(
-      `${failed.join(', ')} did not answer ok, and there is no earlier version to roll back to`
-    );
-  }
-  await deployVersion(ports, {
-    workerName: request.workerName,
-    versionId: previous,
-    message: `rollback: ${request.message} failed its smoke check`,
-    previous: versionId,
-  });
-  const recoveryFailed = await smokeCheck(ports, request.healthUrls);
-  if (recoveryFailed.length > 0) {
-    throw new Error(
-      `version ${versionId} failed its smoke check; rollback to ${previous} did not restore health: ${recoveryFailed.join(', ')}`
-    );
-  }
-  throw new Error(
-    `${failed.join(', ')} did not answer ok after version ${versionId}; rolled back to ${previous}; recovery health checks passed`
-  );
-}
-
-export async function releaseWorker(
-  ports: ReleasePorts,
-  request: ReleaseRequest
-): Promise<ReleaseResult> {
-  const previous = await currentVersionId(ports, request.workerName);
-  const upload = await uploadVersion(ports, request);
-  return goLive(ports, request, upload, previous);
 }

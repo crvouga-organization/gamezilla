@@ -70,8 +70,7 @@
         "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/fixtures/**",
         "$TURBO_ROOT$/apps/stack/wrangler.toml",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",
-        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/**",
-        "$TURBO_ROOT$/platform/build/workspace-cli-harness/ci-budgets.json"
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/**"
       ],
       "outputLogs": "errors-only",
       "outputs": [],

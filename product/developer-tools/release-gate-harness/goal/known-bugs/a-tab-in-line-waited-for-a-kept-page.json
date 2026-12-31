@@ -1,0 +1,4 @@
+{
+  "summary": "In Chromium, a tab that was already waiting for the database lock while the tab holding it moved on stayed in line behind that kept page, so a page that was still starting could not create its table for more than five seconds. A tab that hears of no owner now asks for the lock again, which makes the browser give up the kept page.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/waiting-for-a-kept-owner.test.ts"
+}

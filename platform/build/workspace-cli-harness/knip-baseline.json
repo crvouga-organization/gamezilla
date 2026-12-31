@@ -1,5 +1,4 @@
 [
-  "platform/build/workspace-cli-harness/scripts/factory/entry/console-worker.ts exports default",
   "platform/pubsub/pubsub-websocket-server/src/hub.ts exports MAX_CLIENT_FRAME_BYTES",
   "platform/room/room-adapter-durable-object-server/src/adapter.ts types RoomUsageSink",
   "platform/room/room-adapter-durable-object-server/src/adapter.ts types RoomUsageSummary",

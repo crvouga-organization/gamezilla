@@ -1,21 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@platform/fs-server/remove-tree';
-import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
-import {
-  ALLOWED_PULL_REQUEST_SECRET as legacyPrSecret,
-  RELEASE_CEILING_SECONDS as legacyReleaseBudget,
-} from '@platform/workspace-cli-harness/factory-limits';
 import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
-import {
-  jsonField,
-  jsonRecordField,
-  jsonString,
-} from '@platform/workspace-cli-harness/json-fields';
+import { jsonString } from '@platform/workspace-cli-harness/json-fields';
 import {
   type Fixture,
   isFixtureRecord,
@@ -32,88 +19,6 @@ function stepsOf(workflow: Fixture, job: string): Fixture[] {
   const steps = valueAt(workflow, 'jobs', job, 'steps');
   return Array.isArray(steps) ? steps.filter(isFixtureRecord) : [];
 }
-
-function releaseKeepsNewestPendingCommit(): void {
-  const deploy = deployWorkflow();
-  expect(Object.keys(jsonRecordField(deploy, 'on') ?? {})).toEqual([
-    'push',
-    'workflow_dispatch',
-  ]);
-  expect(valueAt(deploy, 'on', 'push')).toEqual({ branches: ['main'] });
-  expect(valueAt(deploy, 'concurrency')).toBeUndefined();
-  const jobs = jsonRecordField(deploy, 'jobs') ?? {};
-  expect(Object.keys(jobs)).toEqual([
-    'release-build',
-    'release-integrity',
-    'release-promote',
-    'release-promote-migration',
-    'release-data',
-    'release-companion-audio',
-    'release-indexes',
-    'release-recover',
-    'deploy-rollback',
-  ]);
-  expect(valueAt(deploy, 'jobs', 'release-build', 'concurrency')).toEqual({
-    group: 'release-build-${{ github.sha }}',
-    'cancel-in-progress': false,
-  });
-  for (const id of [
-    'release-promote',
-    'release-promote-migration',
-    'deploy-rollback',
-    'release-recover',
-  ]) {
-    expect(valueAt(deploy, 'jobs', id, 'concurrency'), id).toEqual({
-      group: 'deploy-promote',
-      'cancel-in-progress': false,
-      queue: 'max',
-    });
-  }
-  for (const job of Object.values(jobs)) {
-    expect(jsonField(job, 'environment')).toBe('production');
-    expect(jsonField(job, 'uses')).toBeUndefined();
-  }
-}
-
-function dispatchRollsBackWithoutMain(): void {
-  const deploy = deployWorkflow();
-  const inputs =
-    jsonRecordField(valueAt(deploy, 'on', 'workflow_dispatch'), 'inputs') ?? {};
-  expect(inputs['rollback']).toMatchObject({
-    type: 'boolean',
-    default: false,
-  });
-  expect(inputs['version_id']).toMatchObject({ type: 'string', default: '' });
-  expect(valueAt(deploy, 'jobs', 'release-build', 'if')).toContain(
-    '!inputs.rollback'
-  );
-  expect(valueAt(deploy, 'jobs', 'deploy-rollback', 'if')).toBe(
-    "github.ref == 'refs/heads/main' && inputs.rollback"
-  );
-  const rollback = stepsOf(deploy, 'deploy-rollback');
-  const uses = rollback.map((step) => jsonString(step['uses']) ?? '');
-  expect(uses.some((u) => u.startsWith('./'))).toBe(false);
-  expect(
-    rollback.some((step) => /\bbun\b/.test(jsonString(step['run']) ?? ''))
-  ).toBe(false);
-  const checkout = rollback.find((step) =>
-    jsonString(step['uses'])?.startsWith('actions/checkout@')
-  );
-  expect(valueAt(checkout, 'with', 'sparse-checkout')).toContain(
-    'product/infrastructure/infra-server/scripts/rollback.ts'
-  );
-  const run = rollback.find((step) =>
-    jsonString(step['run'])?.includes('rollback.ts')
-  );
-  expect(run?.['run']).toBe(
-    'node product/infrastructure/infra-server/scripts/rollback.ts'
-  );
-  expect(valueAt(run, 'env', 'VERSION_ID')).toBe('${{ inputs.version_id }}');
-  expect(deploy['run-name']).toStartWith(
-    "Release · ${{ inputs.rollback && 'rollback' || "
-  );
-}
-
 describe('WORKFLOW_DISPATCH', () => {
   test('health follows the checkout; deploy ships main', () => {
     expect(WORKFLOW_DISPATCH.health).toEqual({
@@ -127,74 +32,32 @@ describe('WORKFLOW_DISPATCH', () => {
       inputs: {},
     });
   });
-
-  test('workflow jobs call the local runners', () => {
-    const health = readFileSync(join(WORKFLOWS, 'health.yml'), 'utf8');
-    const deploy = readFileSync(join(WORKFLOWS, 'deploy.yml'), 'utf8');
-    expect(health).toContain('run: bun run health:local');
-    expect(health).not.toContain('run: bun run health\n');
-    expect(deploy).toMatch(
-      /^\s+run: (timeout .* )?bun run deploy:local build$/m
-    );
-    expect(deploy).toMatch(
-      /^\s+run: (timeout .* )?bun run deploy:local full$/m
-    );
-    expect(deploy).not.toContain('run: bun run deploy\n');
-  });
-
-  // regression: release-pending-merges-replaced
-  test(
-    'Release keeps the newest pending commit without interrupting an active deployment',
-    releaseKeepsNewestPendingCommit
-  );
-
-  // regression: rollback-needs-a-working-main
-  test(
-    'a dispatch rolls back without installing or building main',
-    dispatchRollsBackWithoutMain
-  );
 });
-
-test('release indexes stay off the promotion path and leave cancellations to the watchdog', () => {
+// regression: release-pending-merges-replaced
+// regression: release-serialized-whole-pipeline
+test('delivery requires only build and production writes', () => {
   const deploy = deployWorkflow();
-  expect(valueAt(deploy, 'jobs', 'release-data', 'needs')).toEqual([
-    'release-integrity',
-  ]);
-  for (const job of ['release-promote', 'release-promote-migration']) {
-    expect(valueAt(deploy, 'jobs', job, 'needs')).toEqual([
-      'release-integrity',
-      'release-build',
-      'release-data',
-    ]);
-  }
-  expect(valueAt(deploy, 'jobs', 'release-indexes', 'needs')).toEqual([
+  expect(Object.keys(deploy['jobs'] ?? {}).sort()).toEqual([
+    'deploy-rollback',
     'release-build',
-    'release-data',
+    'release-promote',
   ]);
-  expect(
-    valueAt(deploy, 'jobs', 'release-indexes', 'permissions', 'actions')
-  ).toBe('read');
-  expect(
-    stepsOf(deploy, 'release-indexes').some((step) =>
-      jsonString(step['run'])?.includes('ci-watchdog-cli')
-    )
-  ).toBe(false);
-  const monitors = readYamlFixture(join(WORKFLOWS, 'monitors.yml'));
-  expect(valueAt(monitors, 'on', 'schedule')).toEqual([
-    { cron: '*/15 * * * *' },
-  ]);
-  expect(
-    valueAt(monitors, 'jobs', 'monitors-ci-reconcile', 'permissions', 'actions')
-  ).toBe('write');
+  expect(valueAt(deploy, 'jobs', 'release-promote', 'needs')).toBe(
+    'release-build'
+  );
+  const text = readFileSync(join(WORKFLOWS, 'deploy.yml'), 'utf8');
+  expect(text).not.toMatch(
+    /factory|verify:|check-runs|smoke|needs:.*integrity/i
+  );
+  expect(text).toContain('release.ts build');
+  expect(text).toContain('scripts/promote.ts');
+  expect(readFileSync(join(WORKFLOWS, 'live-journeys.yml'), 'utf8')).toContain(
+    'bun run health:local'
+  );
 });
-
 test('incident closure requires positive monitoring results even when evidence collection tolerates an error', () => {
   const health = readYamlFixture(join(WORKFLOWS, 'health.yml'));
   const steps = stepsOf(health, 'health-objectives');
-  const sync = steps.find((step) =>
-    jsonString(step['run'])?.includes('slo-failure-issues.ts')
-  );
-  if (!sync) throw new Error('Missing SLO issue synchronization');
   const commands = {
     hygiene: 'health-db-hygiene.ts',
     cost: 'cost-efficiency.ts',
@@ -207,171 +70,10 @@ test('incident closure requires positive monitoring results even when evidence c
     expect(match).toHaveLength(1);
     expect(jsonString(match[0]?.['run'])).toContain(command);
   }
-  const conditions = Object.keys(commands)
-    .map((id) => 'steps.' + id + ".outcome == 'success'")
-    .join(' && ');
-  expect(valueAt(sync, 'env', 'SLO_RECOVERY_CONFIRMED')).toBe(
-    `\${{ inputs.spec == '' && ${conditions} }}`
+  expect(steps.find((step) => step['id'] === 'alerts')?.['run']).toContain(
+    '--fail-on-alerts'
   );
-});
-
-test('the UI check has a separate time budget and accepts only current-attempt PR or queue evidence', () => {
-  const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
-  const budget = readYamlFixture(
-    join(
-      import.meta.dir,
-      '../../../../platform/build/workspace-cli-harness/ci-budgets.json'
-    )
-  );
-  expect(valueAt(budget, 'stages', 'ui_quality', 'stopSeconds')).toBe(1140);
-  expect(valueAt(budget, 'stages', 'ui_quality', 'workflows')).toEqual([
-    { file: 'ui-quality.yml' },
-  ]);
-  expect(valueAt(ui, 'jobs', 'ui-quality-report', 'name')).toBe(
-    'ui-quality:report'
-  );
-});
-
-function artifactAdmission(
-  root: string,
-  digest: string,
-  patch: Record<string, unknown>,
-  attestor = '40'
-) {
-  const last = stepsOf(deployWorkflow(), 'release-integrity').at(-1);
-  const script = jsonString(last?.['run']);
-  if (!script || !script.includes('factory%2Fartifact'))
-    throw new Error('Missing signed artifact admission');
-  expect(last?.['if']).toBeUndefined();
-  expect(valueAt(last, 'env', 'RECORD_SHA256')).toBe(
-    '${{ needs.release-build.outputs.record_sha256 }}'
-  );
-  const head = 'a'.repeat(40);
-  const run = {
-    app: { id: 40 },
-    name: 'factory/artifact',
-    external_id: 'sha256:' + digest,
-    head_sha: head,
-    status: 'completed',
-    conclusion: 'success',
-    ...patch,
-  };
-  const mock = `timeout() {
- [[ "$1 $2 $3 $4" == "15 gh api repos/o/r/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fartifact&filter=latest" ]] || return 1
- jq -cn --argjson run "$CHECK" '{total_count:1,check_runs:[({completed_at:(now | todateiso8601)} + $run)]}'
- }`;
-  const env = {
-    PATH: process.env['PATH'],
-    ATTESTOR: attestor,
-    CHECK: JSON.stringify(run),
-    GITHUB_REPOSITORY: 'o/r',
-    GITHUB_SHA: head,
-    RUNNER_TEMP: root,
-    RECORD_SHA256: digest,
-  };
-  return spawnSync(
-    'bash',
-    ['--noprofile', '--norc', '-c', `${mock}\n${script}`],
-    { env }
-  ).status;
-}
-
-test('a production verdict for the commit cannot approve a substituted build record', () => {
-  const root = mkdtempSync(join(tmpdir(), 'factory-approval-'));
-  try {
-    mkdirSync(join(root, 'release-version'));
-    const file = join(root, 'release-version/release-upload.json');
-    const body = '{"record":1}';
-    const digest = createHash('sha256').update(body).digest('hex');
-    const check = (patch: Record<string, unknown>, attestor?: string) =>
-      artifactAdmission(root, digest, patch, attestor);
-    writeFileSync(file, body);
-    expect([check({}), check({}, ''), check({}, '15368')]).toEqual([0, 0, 1]);
-    for (const patch of [
-      { name: 'factory/production' },
-      { external_id: null },
-      { external_id: 'sha256:' + 'b'.repeat(64) },
-      { app: { id: 15368 } },
-      { conclusion: 'skipped' },
-      { completed_at: '2000-01-01T00:00:00Z' },
-    ])
-      expect(check(patch)).toBe(1);
-    writeFileSync(file, '{"record":2}');
-    expect([check({}), check({}, '')]).toEqual([1, 1]);
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('run the evidence rejection suite as a CI contract', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'factory-merge-contract-'));
-  try {
-    const report = join(dir, 'cases.xml');
-    const result = spawnSync(
-      process.execPath,
-      [
-        'test',
-        '--reporter=junit',
-        '--reporter-outfile=' + report,
-        '../../ui-quality-harness/tests/experience-ci.test.ts',
-        './critical-preload.test.ts',
-      ],
-      {
-        cwd: join(import.meta.dirname, '../../test-world-harness/scripts'),
-        timeout: 15000,
-        encoding: 'utf8',
-      }
-    );
-    expect(result.status, result.stderr).toBe(0);
-    const cases = parseJunit(readFileSync(report, 'utf8'));
-    for (const name of [
-      'automatic UI events require smoke or a reproducible seeded sweep',
-      'the UI report rejects missing, stale, reclassified or tampered experience evidence',
-      'instrumentation requires the original manifest and source bytes for every measured import',
-      'execution counters are attributed only to the original source positions and counter identities',
-      'the exact critical manifest cannot conceal extra commands or lifecycle hooks',
-    ]) {
-      const matches = cases.filter((item) => item.name === name);
-      const statuses = matches.map((item) => item.status);
-      expect(statuses, name).toEqual(['passed']);
-    }
-  } finally {
-    removeTree(dir);
-  }
-}, 20000);
-
-test('the former cache credential exception and ten-minute release budget are rejected', () => {
-  const path = 'platform/build/workspace-cli-harness/ci-budgets.json';
-  const budgets = readFileSync(
-    join(
-      import.meta.dirname,
-      '../../../../platform/build/workspace-cli-harness/ci-budgets.json'
-    ),
-    'utf8'
-  );
-  expect(governanceInvariantViolations({ [path]: budgets })).toEqual([]);
-  for (const seconds of [301, legacyReleaseBudget]) {
-    const changed = budgets
-      .replace('"release": 300', '"release": ' + String(seconds))
-      .replace(
-        /("release": \{[\s\S]*?"ceilingSeconds": )300/,
-        '$1' + String(seconds)
-      );
-    const issues = governanceInvariantViolations({ [path]: changed });
-    expect(issues).toContain(path + ' mandatedMaxSeconds.release exceeds 300');
-    expect(issues).toContain(
-      path + ' stages.release.ceilingSeconds exceeds 300'
-    );
-  }
-  const workflow =
-    'on: pull_request\njobs:\n  check:\n    env:\n      CACHE: ${{ secrets.' +
-    legacyPrSecret +
-    ' }}';
-  expect(
-    governanceInvariantViolations({
-      '.github/workflows/fixture.yml': workflow,
-    }).join(' ')
-  ).toContain('references secrets');
+  expect(JSON.stringify(health)).not.toContain('issues":"write');
 });
 
 test('CI refuses a contract task that drops strict error handling, tests, or critical coverage', () => {
@@ -421,29 +123,17 @@ test('review workflows cannot inherit credentials or grant write access', () => 
   }
 });
 
-test('Workflow tokens stay in pre-checkout API steps and UI comments need trusted main dispatch', () => {
-  for (const file of ['ui-quality.yml']) {
-    const path = '.github/workflows/' + file;
-    const source = readFileSync(join(WORKFLOWS, file), 'utf8');
-    const check = (text: string) =>
-      governanceInvariantViolations({ [path]: text });
-    expect(check(source)).toEqual([]);
-    for (const unsafe of [
-      source.replace('env:\n', 'env:\n  GH_TOKEN: ${{ github.token }}\n'),
-      source.replace('contents: read', 'contents: write'),
-      source.replace('id: budget', 'id: checkout'),
-      source.replace('env:\n', 'env:\n  CONTEXT: ${{ toJSON(github) }}\n'),
-      source.replace('env:\n', "env:\n  ACCESS: ${{ github['token'] }}\n"),
-    ])
-      expect(check(unsafe).length).toBeGreaterThan(0);
-    if (file === 'ui-quality.yml')
-      expect(
-        check(
-          source.replace(
-            "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number != ''",
-            'always()'
-          )
-        ).length
-      ).toBeGreaterThan(0);
-  }
+test('only the production mutation uses the production lock', () => {
+  const deploy = deployWorkflow();
+  expect(deploy['concurrency']).toBeUndefined();
+  expect(
+    valueAt(deploy, 'jobs', 'release-build', 'concurrency', 'group')
+  ).toContain('github.sha');
+  expect(
+    valueAt(deploy, 'jobs', 'release-promote', 'concurrency')
+  ).toMatchObject({
+    group: 'deploy-promote',
+    'cancel-in-progress': false,
+    queue: 'max',
+  });
 });

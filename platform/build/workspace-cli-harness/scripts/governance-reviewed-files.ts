@@ -13,13 +13,13 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'platform/build/workspace-cli-harness/scripts/p10-policy.ts':
       '3011f880a1da184a295d1339bab135f6ec8f81227d3544032e58724835c30cf6',
     'platform/build/workspace-cli-harness/scripts/p10-config-policy.ts':
-      '5205efa3dbe4bac84e053d55819d8ec469d812d6e166ae86092e5263bc06fc21',
+      '63c8271ae0eaae8bd22b839255850e36ba1745c01650a365c39c62d0b393c342',
     'platform/build/workspace-cli-harness/scripts/source-comments.ts':
       'da6da04bdbd408caa7a5a9971fa944d14741884e8e291baac282c0faa9622419',
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
       'd5567d4c6a3e94d7fd36a8a2e9c644f7f50522e3bda79697ecb3254d019e187c',
     'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts':
-      '79175a8a8c2442ab1aaa39c8ed224570eb22116406069603d02fa4b70a983fd8',
+      '79175a8a8c2442ab1aaa39c8ed224570eb22116406069603d02fa4b70a983fd8 e14f6191157b3ecdb9b74ae17ba3fb12a484bc0764e5fa50f6316aca9d84717c',
     'platform/build/workspace-cli-harness/scripts/dbc-rules.ts':
       'a45c1d9cee4519fcd238d21a61d4c416ade62423ce7e53e25c4f8ec3d1e69860',
     'platform/build/workspace-cli-harness/scripts/dbc-analyze.ts':

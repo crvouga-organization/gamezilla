@@ -4,6 +4,12 @@ import {
 } from '@product/infra-server/cloudflare-wire';
 import type { PromotePorts } from '@product/infra-server/promote';
 import type { CommitRelation } from '@product/infra-server/promotion';
+import {
+  confirmRecovery,
+  inspect,
+  recover,
+} from '@product/infra-server/recover';
+import type { HealthPorts } from '@product/infra-server/release-health';
 import { type CloudflareCall, healthy } from '@product/infra-server/rollback';
 import {
   dict,
@@ -33,21 +39,6 @@ export const REQUEST = {
   manifest: 'e'.repeat(64),
   commit: NEW_COMMIT,
   crons: ['* * * * *'],
-  canary: {
-    canaryPercentage: 10,
-    baselineSamples: 2,
-    canarySamples: 2,
-    canaryWarmupSamples: 0,
-    sampleIntervalMs: 0,
-    probeTimeoutMs: 5000,
-    settleMs: 0,
-    propagationTimeoutMs: 5000,
-    maxErrorRate: 0,
-    maxLatencyMultiplier: 3,
-    minLatencyHeadroomMs: 1000,
-    absoluteLatencyCeilingMs: 4000,
-    toleratedSlowProbes: 1,
-  },
 };
 
 const postedShape = shape({
@@ -68,12 +59,6 @@ type WorldOptions = {
       readonly percentage: number;
     }[]
   ) => boolean;
-  readonly probeLatencyMs?: (
-    versions: readonly {
-      readonly version_id: string;
-      readonly percentage: number;
-    }[]
-  ) => number;
   readonly moveAfterFirstRead?: boolean;
   readonly schedules?: readonly string[];
 };
@@ -138,7 +123,7 @@ function versionFor(path: string) {
 
 export function world(options: WorldOptions) {
   let live = options.noInitialDeployment ? '' : OLD_VERSION;
-  let clockMs = 1_000;
+
   let activeVersions: readonly { version_id: string; percentage: number }[] =
     options.noInitialDeployment
       ? []
@@ -175,16 +160,13 @@ export function world(options: WorldOptions) {
     const moved = options.moveAfterFirstRead === true && reads > 1;
     return { deployments: deploymentsFor(options, posts, moved) };
   };
-  const ports: PromotePorts = {
+  const ports: PromotePorts & HealthPorts = {
     call,
     relation: async () => options.relation,
     probe: async () => {
-      clockMs += options.probeLatencyMs?.(activeVersions) ?? 10;
       return (options.healthy ?? (() => true))(live, activeVersions);
     },
     sleep: async () => undefined,
-    log: () => undefined,
-    now: () => clockMs,
   };
   return { ports, posts, postPaths, puts, live: () => live };
 }
@@ -202,7 +184,7 @@ export function lostRollbackResponse(
   const probes: string[] = [];
   let writes = 0;
   let confirmations = 0;
-  const ports: PromotePorts = {
+  const ports: PromotePorts & HealthPorts = {
     ...w.ports,
     probe: async (url) => {
       if (writes === 0) return w.posts.length === 0;
@@ -343,4 +325,13 @@ export function readinessFixture() {
     readyHeaders,
     checkProduction,
   };
+}
+
+export async function exerciseRecovery(options: Parameters<typeof recover>[0]) {
+  const status = await inspect(options);
+  if (status !== 'unhealthy') return { action: 'none' } as const;
+  const outcome = await recover(options);
+  if (outcome.action === 'rolled-back')
+    await confirmRecovery(options.ports, options.healthUrls);
+  return outcome;
 }

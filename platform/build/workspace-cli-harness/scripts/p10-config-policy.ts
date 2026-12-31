@@ -202,7 +202,7 @@ export function oxlintViolations(configSource: string): string[] {
 export const BLOCKING_WORKFLOWS = [
   'ui-quality.yml',
   'deploy.yml',
-  'verify-nightly.yml',
+  'unit-tests.yml',
   'infra.yml',
 ] as const;
 const EVASIONS = [
@@ -210,19 +210,6 @@ const EVASIONS = [
   /\|\|\s*true\b/,
   /^\s*if:\s*false\s*$/m,
 ];
-
-function blockingText(name: string, text: string): string {
-  if (name !== 'verify-nightly.yml') return text;
-  return text
-    .replaceAll(
-      /(- name: Build shared prerequisites and warm their cache\n[ \t]*continue-on-error:[ \t]*)true/g,
-      '$1false'
-    )
-    .replaceAll(
-      /continue-on-error:[ \t]*true(?=[ \t]*\n[ \t]*uses:[ \t]*actions\/upload-artifact@[^\n]*\n[ \t]*with:[ \t]*\n[ \t]*name:[ \t]*(?:observability-traces-|turbo-summary-))/g,
-      'continue-on-error: false'
-    );
-}
 
 export function workflowViolations(
   workflows: ReadonlyMap<string, string>
@@ -234,7 +221,7 @@ export function workflowViolations(
       issues.push(`.github/workflows/${name}: a required workflow is missing`);
       continue;
     }
-    const text = blockingText(name, raw);
+    const text = raw;
     for (const evasion of EVASIONS)
       if (evasion.test(text))
         issues.push(

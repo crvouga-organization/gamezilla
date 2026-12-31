@@ -73,7 +73,15 @@ test('ordinary test scripts leave browser integration to explicit live suites', 
 });
 
 test('CI never selects a live host across an entire verification lane', () => {
-  for (const file of ['verify-nightly.yml', 'deploy.yml']) {
+  for (const file of [
+    'unit-tests.yml',
+    'games.yml',
+    'full-unit-tests.yml',
+    'full-contracts.yml',
+    'contracts.yml',
+    'behavior.yml',
+    'deploy.yml',
+  ]) {
     const source = readFileSync(join(root, '.github/workflows', file), 'utf8');
     expect(source, file).not.toMatch(/\bHARNESS_MODE\s*[:=]/);
   }

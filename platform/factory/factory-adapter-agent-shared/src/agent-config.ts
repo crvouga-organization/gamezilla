@@ -8,7 +8,6 @@ export type AgentConfig = {
   readonly guideFile: string | undefined;
   readonly findExample: string;
   readonly runExample: string;
-  readonly checks: string;
   readonly scope: string;
   readonly conventions: string;
 };

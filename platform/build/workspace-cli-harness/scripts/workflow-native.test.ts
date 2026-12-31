@@ -2,104 +2,31 @@ import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
-import {
-  specParallelism,
-  testConcurrency,
-} from '@platform/os-server/test-concurrency';
 import { jsonField, jsonRecordField } from './json-fields';
-import { CI_RUNNER } from './package-hosts';
 import { readYamlFixture, valueAt } from './yaml-fixture';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
-// regression: github-verify-test-concurrency-oversubscription
-// regression: github-spec-workers-ignore-concurrency
-// regression: github-model-phase-concurrency-starvation
-test('a two-core Verification runner never starts twenty concurrent test processes', () => {
-  const workflow = readYamlFixture(
-    join(ROOT, '.github/workflows/verify-nightly.yml')
-  );
-  const gateEnv = ['jobs', 'verify-nightly-gate-start', 'env'] as const;
-  const env = {
-    VERIFY_TEST_CONCURRENCY: String(
-      valueAt(workflow, ...gateEnv, 'VERIFY_TEST_CONCURRENCY')
-    ),
-  };
-  expect(testConcurrency(env, 20)).toBe(1);
-  expect(testConcurrency(env, 2)).toBe(1);
-  expect(specParallelism(env)).toBe(1);
-  expect(
-    readFileSync(
-      join(
-        ROOT,
-        'product/developer-tools/test-world-harness/scripts/test-spec.ts'
-      ),
-      'utf8'
-    )
-  ).toContain('specParallelism(process.env)');
-  expect(valueAt(workflow, ...gateEnv, 'MODEL_VERIFY_CONCURRENCY')).toBe(2);
-  expect(valueAt(workflow, ...gateEnv, 'VERIFY_SOLVER_SLOTS')).toBe(1);
-  expect(valueAt(workflow, ...gateEnv, 'JVM_GC_ARGS')).toContain('-Xmx2048m');
-});
-
-const EXPECTED_WORKFLOW_FILES = [
-  'browser-contracts.yml',
-  'ci-failure-issues.yml',
-  'code-scanning.yml',
-  'deploy.yml',
-  'exploratory-testing.yml',
-  'factory.yml',
-  'health.yml',
-  'infra.yml',
-  'mobile.yml',
-  'monitors.yml',
-  'ops.yml',
-  'prod-sql.yml',
-  'regression-testing.yml',
-  'ui-quality.yml',
-  'verify-nightly-visual.yml',
-  'verify-nightly.yml',
-  'walkthroughs.yml',
-];
-
+// regression: health-objectives-on-pull-request
+// regression: public-repository-self-hosted-runner
 // regression: ci-provider-native-ci-runner-routing
-test('only GitHub Actions owns the Verify, Release, Infra and Health triggers', () => {
-  expect(readdirSync(join(ROOT, '.github/workflows')).sort()).toEqual(
-    EXPECTED_WORKFLOW_FILES
-  );
-  const allowedReusable = new Set<string>();
-  const mobileMacRunners: Record<string, string> = {
-    'mobile-ios': 'macos-26',
-    'mobile-testflight': 'xcode-27',
-  };
-  const runners: unknown[] = [];
-  for (const file of readdirSync(join(ROOT, '.github/workflows')).filter(
-    (entry) => /\.ya?ml$/.test(entry)
+test('all workflow jobs run on hosted runners and no PR or merge queue triggers exist', () => {
+  for (const file of readdirSync(join(ROOT, '.github/workflows')).filter((f) =>
+    /\.ya?ml$/.test(f)
   )) {
     const workflow = readYamlFixture(join(ROOT, '.github/workflows', file));
-    for (const [id, job] of Object.entries(
-      jsonRecordField(workflow, 'jobs') ?? {}
-    )) {
-      const uses = jsonField(job, 'uses');
-      if (uses !== undefined) {
-        expect(allowedReusable.has(String(uses)), String(uses)).toBe(true);
-        continue;
-      }
-      const expectedMacRunner =
-        file === 'mobile.yml' ? mobileMacRunners[id] : undefined;
-      if (expectedMacRunner !== undefined) {
-        expect(jsonField(job, 'runs-on')).toBe(expectedMacRunner);
-      } else {
-        runners.push(jsonField(job, 'runs-on') ?? '');
-      }
+    const events = Object.keys(jsonRecordField(workflow, 'on') ?? {});
+    expect(events.length, file).toBeGreaterThan(0);
+    for (const trigger of events)
+      expect(trigger, file).not.toMatch(/^(pull_request.*|merge_group)$/);
+    for (const job of Object.values(jsonRecordField(workflow, 'jobs') ?? {})) {
+      if (jsonField(job, 'uses')) continue;
+      expect(['ubuntu-24.04', 'macos-26'], file).toContain(
+        String(jsonField(job, 'runs-on'))
+      );
     }
   }
-  // regression: public-repository-self-hosted-runner
-  expect(runners.length).toBeGreaterThan(0);
-  for (const runner of runners) expect(runner).toBe(CI_RUNNER);
-  expect(CI_RUNNER).toBe('ubuntu-24.04');
 });
-
 // regression: ci-provider-native-ci-missing-local-action
 test('every native local action reference has a committed manifest, including nested actions', () => {
   const pending = readdirSync(join(ROOT, '.github/workflows'))
@@ -144,7 +71,10 @@ test('walkthrough recording runs journeys in parallel so a full scope fits the o
 });
 
 test('the iOS offline startup suite gets a second attempt when a starved simulator misses its cold launch', () => {
-  const text = readFileSync(join(ROOT, '.github/workflows/mobile.yml'), 'utf8');
+  const text = readFileSync(
+    join(ROOT, '.github/workflows/mobile-tests.yml'),
+    'utf8'
+  );
   const offline = text
     .split('\n')
     .find((line) =>
@@ -159,4 +89,25 @@ test('the iOS offline startup suite gets a second attempt when a starved simulat
   expect(suite).toContain('waitForExistence(timeout: 25)');
   expect(suite).toContain('XCTAssertLessThan(coldAfterLaunch, 20');
   expect(suite).toContain('XCTAssertLessThan(warmAfterLaunch, 20');
+});
+
+// regression: github-verify-test-concurrency-oversubscription
+// regression: github-spec-workers-ignore-concurrency
+// regression: github-model-phase-concurrency-starvation
+test('test and formal model runners limit concurrency independently', () => {
+  for (const file of ['behavior', 'unit-tests', 'contracts']) {
+    const workflow = readYamlFixture(
+      join(ROOT, '.github/workflows', file + '.yml')
+    );
+    for (const key of [
+      'VERIFY_TEST_CONCURRENCY',
+      'MODEL_VERIFY_CONCURRENCY',
+      'VERIFY_SOLVER_SLOTS',
+    ]) {
+      expect(
+        valueAt(workflow, 'jobs', file, 'env', key),
+        file + ' ' + key
+      ).toBe('1');
+    }
+  }
 });

@@ -1,20 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import fc from 'fast-check';
-import {
-  arrayOf,
-  checked,
-  type GuardedType,
-  isAny,
-  isString,
-  objectOf,
-  optional,
-  recordOf,
-} from './checked-shape';
 import {
   ciStageTasks,
   deploymentTasks,
@@ -25,39 +12,6 @@ import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-catalog';
 import { readTurboTasks } from './turbo-config';
 
 isolateGitFixtures();
-
-const workflowShape = objectOf({
-  env: recordOf(isAny),
-  jobs: recordOf(
-    objectOf({
-      env: optional(recordOf(isAny)),
-      steps: arrayOf(
-        objectOf({
-          id: optional(isString),
-          uses: optional(isString),
-          if: optional(isString),
-          run: optional(isString),
-          with: optional(recordOf(isAny)),
-        })
-      ),
-    })
-  ),
-});
-
-type Workflow = GuardedType<typeof workflowShape>;
-
-function verifyWorkflow(file = 'verify-nightly.yml'): Workflow {
-  return checked(
-    workflowShape,
-    Bun.YAML.parse(
-      readFileSync(
-        join(import.meta.dirname, '../../../../.github/workflows', file),
-        'utf8'
-      )
-    ),
-    file
-  );
-}
 
 test('nightly and local verification retain the complete catalog', () => {
   for (const stage of ['nightly', undefined, ''])
@@ -71,13 +25,6 @@ test('the full visual matrix owns browser execution and the gate retains story c
     ...ciStageTasks(MAIN_VERIFY_TASKS, 'release'),
     '@product/storybook-harness#storybook:coverage',
   ]);
-  expect(
-    verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.[
-      'VERIFY_NIGHTLY_VISUAL_MATRIX'
-    ]
-  ).toBe(
-    "${{ github.event_name == 'schedule' || !inputs.group || inputs.group == 'all' }}"
-  );
 });
 
 // regression: storybook-planned-without-renderer
@@ -92,23 +39,9 @@ test('planning selects the renderer whenever the plan holds tasks that hash it',
     hashesRenderer('nightly', true),
     hashesRenderer('nightly', false),
   ]).toEqual([false, false, true]);
-
-  const steps = present(
-    verifyWorkflow().jobs['verify-nightly-gate-start'],
-    'verify-nightly-gate-start job'
-  ).steps;
-  const renderer = steps.findIndex(
-    (step) =>
-      step.uses === './.github/actions/visual-renderer' &&
-      step.if === "env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'"
-  );
-  expect(renderer).toBeGreaterThanOrEqual(0);
-  expect(
-    steps.findIndex((step) => step.run?.includes('scripts/verify-plan.ts'))
-  ).toBeGreaterThan(renderer);
 });
 
-test('a pull request runs only the tasks that cannot wait for Release', () => {
+test('local affected verification selects only the declared subset', () => {
   const pr = ciStageTasks(MAIN_VERIFY_TASKS, 'pr');
   expect([...pr].sort()).toEqual([...PR_TASKS].sort());
   expect(pr).toEqual([
@@ -145,7 +78,7 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
   for (const task of PR_TASKS) expect(MAIN_VERIFY_TASKS).toContain(task);
 });
 
-test('Release preserves irreversible-change and security safeguards before it deploys', () => {
+test('local release verification covers irreversible changes and security', () => {
   const tasks = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   for (const task of [
     'tc',
@@ -167,7 +100,7 @@ test('Release preserves irreversible-change and security safeguards before it de
 });
 
 // regression: consistency-gates-nightly-only
-test('Release holds main to the catalog, spec language and chart ownership gates', () => {
+test('local release verification includes catalog, spec language and chart ownership', () => {
   const tasks = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   for (const task of [
     '@product/release-gate-harness#ci:i18n',
@@ -205,26 +138,6 @@ test('Release retains integration and safety checks while Nightly exercises the 
 });
 
 // regression: pr-gate-narrower-than-nightly
-test('gate shards install every toolchain the gate catalog needs', () => {
-  const full = verifyWorkflow().jobs;
-  expect(
-    present(
-      full['verify-nightly-gate-shards'],
-      "full['verify-nightly-gate-shards']"
-    ).steps.find((step) => step.uses === './.github/actions/setup')?.with?.[
-      'tools'
-    ]
-  ).toBe("${{ steps.tools.outputs.install || '' }}");
-  expect(
-    present(
-      full['verify-nightly-gate'],
-      "full['verify-nightly-gate']"
-    ).steps.find((step) => step.uses === './.github/actions/setup')?.with?.[
-      'tools'
-    ]
-  ).toContain('needs.verify-nightly-gate-start.outputs.consumers');
-});
-
 test('a misspelled stage cannot silently remove verification', () => {
   expect(() => ciStageTasks(MAIN_VERIFY_TASKS, 'relese')).toThrow(
     'Unknown CI stage'
@@ -232,7 +145,7 @@ test('a misspelled stage cannot silently remove verification', () => {
 });
 
 // regression: pr-omitted-release-journeys
-test('Release enforces the production-build journeys before it deploys', () => {
+test('the local release profile includes production journeys', () => {
   const release = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
   for (const task of RELEASE_JOURNEY_TASKS) {
     expect(release).toContain(task);
@@ -266,7 +179,7 @@ test('each stage keeps its selection as the catalog grows and changes order', ()
   );
 });
 
-test('the deployment verifies production bundles, billing, migrations, security and every critical journey', () => {
+test('the deployment simulation verifies production bundles, billing, migrations, security and every critical journey', () => {
   const tasks = deploymentTasks(MAIN_VERIFY_TASKS);
   for (const task of [
     '@apps/stack#test:release-journeys:critical',

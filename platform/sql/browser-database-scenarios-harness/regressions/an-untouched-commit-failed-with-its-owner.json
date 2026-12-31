@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "55b2a1d511e77373036d9600e05568cb87733e54",
   "minimumSteps": 3,
-  "supersededBy": null,
+  "supersededBy": "starting-page-waited-for-a-leaving-leader",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

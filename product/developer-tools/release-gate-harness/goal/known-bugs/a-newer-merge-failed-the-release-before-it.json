@@ -1,4 +1,4 @@
 {
   "summary": "A release that was overtaken by a newer merge just before its data write ended as failed instead of superseded, which turned main red.",
-  "regressionTest": "product/developer-tools/release-gate-harness/scripts/factory-readiness.test.ts"
+  "regressionTest": "product/infrastructure/infra-server/tests/promote.test.ts"
 }

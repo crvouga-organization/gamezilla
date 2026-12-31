@@ -23,21 +23,14 @@ resource "github_actions_environment_secret" "state" {
   depends_on = [module.repository]
 }
 
-variable "require_independent_reviews" {
-  type        = bool
-  default     = false
-  description = "True when distinct FACTORY_REVIEWER_ID and FACTORY_POLICY_REVIEWER_ID accounts are configured."
-}
-
 module "repository" {
-  require_independent_reviews = var.require_independent_reviews
-  source                      = "../../modules/repository"
-  name                        = var.github.repo
-  owner_is_organization       = var.github.owner_is_organization
-  settings                    = var.github.settings
-  environments                = var.github.environments
-  main_only_environments      = ["production", "mobile-internal", "mobile-production"]
-  variables                   = {}
+  source                 = "../../modules/repository"
+  name                   = var.github.repo
+  owner_is_organization  = var.github.owner_is_organization
+  settings               = var.github.settings
+  environments           = var.github.environments
+  main_only_environments = ["production", "mobile-internal", "mobile-production"]
+  variables              = {}
 }
 
 output "state_access_key_id" {

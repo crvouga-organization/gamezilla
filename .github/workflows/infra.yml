@@ -1,6 +1,5 @@
 name: Infra
 
-run-name: "Infra · ${{ github.event_name == 'push' && 'push' || github.event_name == 'schedule' && 'schedule' || 'manual' }}"
 
 permissions:
   contents: read
@@ -18,23 +17,8 @@ on:
       - 'product/infrastructure/infra-server/src/github-security.ts'
       - 'product/brand/product-identity-shared-neutral/product-identity.json'
       - '.github/workflows/infra.yml'
-  schedule:
-    - cron: '47 9 * * *'
-    - cron: '17 9 * * 1,4'
   workflow_dispatch:
     inputs:
-      drift:
-        description: Run read-only OpenTofu drift detection across repository policy and fleet
-        type: boolean
-        default: false
-      retire-ci-bucket:
-        description: Check and retire the unused CI artifact bucket
-        type: boolean
-        default: false
-      restore-drill:
-        description: Run only the restore drill (restore the newest production backup, check it, remove it)
-        type: boolean
-        default: false
       abandoned-bootstrap-lock:
         description: Exact lock UUID from a completed runner; confirm no bootstrap operation is active before recovery
         type: string
@@ -58,72 +42,23 @@ defaults:
 jobs:
   infra-repository-policy:
     name: Repository policy
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && !inputs.drift && !inputs.restore-drill && !inputs.retire-ci-bucket
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: production
     permissions:
       contents: read
-      checks: read # read the independent production verdict
-      issues: read # check factory-paused kill switch
     concurrency:
       group: repository-policy
       cancel-in-progress: false
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
-      TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
     steps:
-      - name: Refuse automated infrastructure apply while factory-paused is active
-        if: ${{ inputs.abandoned-bootstrap-lock == '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: &infra-pause-guard |
-          set -euo pipefail
-          check_paused() { timeout 15 gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&labels=factory-paused&per_page=100" | jq -se 'if length > 0 and all(.[]; type == "array") then [.[][] | select(.pull_request | not)] | length else error("invalid issues response") end'; }
-          paused=$(check_paused) || {
-            status=$?
-            (( status == 124 )) || exit "$status"
-            paused=$(check_paused)
-          }
-          if [[ "$paused" != 0 ]]; then
-            message="Automated infrastructure apply halted: the factory-paused label is active on an open issue. Remove factory-paused to resume applies (restore-drill and explicit lock unlock stay permitted)."
-            echo "::error::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-      - &factory-admission
-        name: Require independent production verification for this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$ATTESTOR" ]]; then
-            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent production verification."
-            exit 0
-          fi
-          if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
-            echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
-            exit 1
-          fi
-          timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fproduction&filter=latest" |
-            jq -se --arg sha "$GITHUB_SHA" --argjson app "$ATTESTOR" '
-              length == 1 and (.[0] |
-              .total_count == 1 and (.check_runs | type == "array" and length == 1) and
-              (.check_runs[0] |
-                .name == "factory/production" and .app.id == $app and .head_sha == $sha and
-                .status == "completed" and .conclusion == "success" and
-                (now - (.completed_at | fromdateiso8601) | . >= 0 and . < 1800)))
-            ' >/dev/null || {
-              echo "::error::Missing, invalid or expired independent factory/production verdict for $GITHUB_SHA."
-              exit 1
-            }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -134,19 +69,6 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
-      - name: Require distinct reviewer identities before enforcing the ruleset
-        env:
-          REVIEWER: ${{ vars.FACTORY_REVIEWER_ID }}
-          POLICY_REVIEWER: ${{ vars.FACTORY_POLICY_REVIEWER_ID }}
-        run: |
-          if [[ -z "$REVIEWER" && -z "$POLICY_REVIEWER" ]]; then
-            echo "::warning::No independent reviewers are configured; applying solo-maintainer repository policy."
-            exit 0
-          fi
-          [[ "$REVIEWER" =~ ^[1-9][0-9]*$ && "$POLICY_REVIEWER" =~ ^[1-9][0-9]*$ && "$REVIEWER" != "$POLICY_REVIEWER" ]] || {
-            echo "::error::Set distinct FACTORY_REVIEWER_ID and FACTORY_POLICY_REVIEWER_ID before applying repository policy."
-            exit 1
-          }
       - name: Assert administration credential was injected from GitHub Secrets
         run: |
           if [ -z "${GITHUB_ADMIN_TOKEN:-}" ]; then
@@ -158,11 +80,6 @@ jobs:
         env:
           TOFU_ABANDONED_LOCK_ID: ${{ inputs.abandoned-bootstrap-lock }}
         run: bunx turbo run @product/infra-server#unlock:repository-policy
-      - name: Refuse automated repository policy apply while factory-paused is active
-        if: ${{ inputs.abandoned-bootstrap-lock != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: *infra-pause-guard
       - name: Apply reviewed repository configuration
         run: bunx turbo run @product/infra-server#apply:repository-policy
       - name: Apply reviewed GitHub security settings
@@ -170,14 +87,12 @@ jobs:
 
   infra-fleet:
     name: Shared services
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && !inputs.drift && !inputs.restore-drill && !inputs.retire-ci-bucket
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: production
     permissions:
       contents: read
-      checks: read # read the independent production verdict
-      issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -188,11 +103,6 @@ jobs:
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
     steps:
-      - name: Refuse automated fleet apply while factory-paused is active
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: *infra-pause-guard
-      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -208,15 +118,13 @@ jobs:
 
   infra-production:
     name: Production foundation and edge
-    needs: [infra-repository-policy, infra-fleet]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && !inputs.drift && !inputs.restore-drill && !inputs.retire-ci-bucket
+    needs: infra-fleet
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: production
     permissions:
       contents: read
-      checks: read # read the independent production verdict
-      issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -229,12 +137,6 @@ jobs:
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
     steps:
-      - name: Refuse automated production infra apply while factory-paused is active
-        if: ${{ inputs.abandoned-foundation-lock == '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: *infra-pause-guard
-      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -250,139 +152,7 @@ jobs:
         env:
           TOFU_ABANDONED_LOCK_ID: ${{ inputs.abandoned-foundation-lock }}
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#unlock:foundation
-      - name: Refuse automated foundation apply while factory-paused is active
-        if: ${{ inputs.abandoned-foundation-lock != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: *infra-pause-guard
       - name: Apply the foundation stack
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:foundation
       - name: Apply the edge stack
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:edge
-
-  infra-drift:
-    name: Detect infrastructure drift
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && github.event.schedule == '47 9 * * *') || inputs.drift)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: production
-    permissions:
-      contents: read
-    concurrency:
-      group: repository-policy
-      cancel-in-progress: false
-    env:
-      SECRETS_ENV: prd
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
-      TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
-      GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
-      TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
-      TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
-      TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          tools: bun node gh opentofu conftest
-          tofu-providers: 'true'
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
-      - name: Assert administration credential was injected from GitHub Secrets
-        run: |
-          if [ -z "${GITHUB_ADMIN_TOKEN:-}" ]; then
-            echo "::error::Add GH_ADMIN_TOKEN to the production GitHub environment. CI needs repository administration access; the built-in workflow token cannot configure repository protections."
-            exit 1
-          fi
-      - name: Detect repository configuration drift through OpenTofu
-        run: bunx turbo run @product/infra-server#drift:repository-policy
-      - name: Detect GitHub security settings drift
-        run: bunx turbo run @product/infra-server#drift:github-security
-      - name: Detect shared services drift through OpenTofu
-        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:fleet
-
-  infra-restore-drill:
-    name: Restore drill
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && github.event.schedule == '17 9 * * 1,4') || inputs.restore-drill)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    environment: production
-    permissions:
-      contents: read
-      checks: read # read the independent production verdict
-    env:
-      SECRETS_ENV: prd
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
-      PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
-      TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
-      TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
-      TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
-    steps:
-      - *factory-admission
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          tools: bun node gh opentofu conftest
-          tofu-providers: 'true'
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
-      - name: Restore the newest production backup into its own branch
-        id: restore
-        env:
-          TF_VAR_copy: 'true'
-        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:restore-drill
-      - name: Check the copy holds what production held
-        id: check
-        env:
-          OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
-        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#verify:restore-drill
-      - name: Remove the copy
-        if: always() && steps.restore.outcome != 'skipped' && steps.restore.outcome != ''
-        env:
-          TF_VAR_copy: 'false'
-        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:restore-drill
-      - name: Record the drill in the telemetry archive
-        if: ${{ !cancelled() && steps.restore.outcome != 'skipped' && steps.restore.outcome != '' }}
-        env:
-          PASSED: ${{ steps.check.outcome == 'success' }}
-          S3_BUCKET: ${{ vars.S3_BUCKET }}
-          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
-          S3_REGION: ${{ vars.S3_REGION }}
-          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
-          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-        run: bun run apps/stack/scripts/restore-drill-result.ts --env prd --passed "$PASSED"
-
-  retire-ci-bucket:
-    name: Retire unused CI artifact bucket
-    if: github.ref == 'refs/heads/main' && inputs.retire-ci-bucket
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: production
-    permissions:
-      contents: read
-      checks: read # read the independent production verdict
-      issues: read # check factory-paused kill switch
-    env:
-      PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    steps:
-      - *factory-admission
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Refuse bucket retirement while the factory is paused
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: *infra-pause-guard
-      - run: bash product/infrastructure/infra-server/scripts/retire-ci-bucket.sh

@@ -1,0 +1,43 @@
+name: Schema Evolution
+on:
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read # find the last successful scheduled check on main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  schema:
+    name: Schema
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Find the last successful scheduled check
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/schema.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || base=''
+          if [[ "$base" =~ ^[0-9a-f]{40}$ ]]; then echo "sha=$base" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun
+          generate: runtime
+      - name: Check schema evolution
+        env:
+          BEFORE: ${{ steps.previous.outputs.sha }}
+        run: |
+          base="$BEFORE"
+          if [[ ! "$base" =~ ^[0-9a-f]{40}$ || "$base" == "$GITHUB_SHA" ]] || ! git merge-base --is-ancestor "$base" HEAD; then
+            changed=$(git log -1 --format=%H -- product/app-shell/app-shell-server/schema-snapshot.json)
+            base=$(git rev-parse "${changed:-HEAD}^")
+          fi
+          PR_BASE="$base" bun product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts

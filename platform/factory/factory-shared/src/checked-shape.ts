@@ -22,7 +22,7 @@ export type ShapeValue<S extends Shape> = {
   -readonly [K in OptionalKey<S>]?: Exclude<GuardedType<S[K]>, undefined>;
 };
 
-export function isObjectValue(
+function isObjectValue(
   value: unknown
 ): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -30,9 +30,6 @@ export function isObjectValue(
 
 export const isString: Guard<string> = (value): value is string =>
   typeof value === 'string';
-
-export const isBoolean: Guard<boolean> = (value): value is boolean =>
-  typeof value === 'boolean';
 
 export const isAny: Guard<unknown> = (value): value is unknown =>
   value !== undefined;

@@ -1,6 +1,6 @@
 name: Experience Walkthroughs
 
-run-name: "Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'release' && format('release {0}', github.event.release.tag_name) || 'manual' }}"
+run-name: "Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
 
 on:
   workflow_dispatch:
@@ -11,9 +11,7 @@ on:
         default: full
         options: [full, all, games, social, spaces, matchmaking, multiplayer]
   schedule:
-    - cron: '23 10 1 * *'
-  release:
-    types: [published]
+    - cron: '23 */6 * * *'
 permissions:
   contents: read
 concurrency:

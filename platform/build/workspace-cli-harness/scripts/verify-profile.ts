@@ -15,7 +15,6 @@ export type VerifyProfile = {
   readonly continueAfterFailure: boolean;
 };
 
-export const NIGHTLY_JOB_MINUTES = 45;
 const SHARD_DEADLINE_SECONDS = 2280;
 
 const PROFILES: Readonly<Record<VerifyProfileName, VerifyProfile>> = {
@@ -42,51 +41,38 @@ const PROFILES: Readonly<Record<VerifyProfileName, VerifyProfile>> = {
 };
 
 export type NightlySuite = {
-  readonly summary: string;
   readonly tasks: readonly string[];
   readonly deadlineSeconds: number;
   readonly shards: number;
-  readonly nightlyScope: 'whole' | 'rotating';
-  readonly workflow: 'verify-nightly.yml' | 'verify-nightly-visual.yml';
   readonly depth?: VerifyProfileName;
 };
 
 const STORYBOOK_MCP_TEST = '@product/storybook-harness#storybook:mcp:test';
 
+const COVERAGE_TASK = '//#task:verify:coverage';
+
 export const NIGHTLY_SUITES = {
   random: {
-    summary:
-      'Randomized hunting: fresh-seed property runs and the determinism fuzz',
     tasks: ['//#task:test:pbt:random', '@apps/stack#test:fuzz'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
   },
   browser: {
-    summary:
-      'Every spec suite in real browsers against a booted localhost stack, four rotating partitions a night',
     tasks: ['@apps/stack#test:stack'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
-    nightlyScope: 'rotating',
-    workflow: 'verify-nightly.yml',
   },
   visual: {
-    summary: 'Every Storybook story rendered and tested in a real browser',
     tasks: [
       '@product/storybook-harness#storybook:partition',
       STORYBOOK_MCP_TEST,
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 12,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly-visual.yml',
   },
   coverage: {
-    summary: 'Unit coverage, scripted mutants and formal verification',
     tasks: [
-      '//#task:verify:coverage',
+      COVERAGE_TASK,
       '@platform/db-indexes-shared#mutants',
       '@platform/sync-engine-harness#mutation-evidence',
       '@platform/sync-engine-harness#formal-nightly',
@@ -95,14 +81,10 @@ export const NIGHTLY_SUITES = {
       '@platform/db-indexes-formal-harness#formal-nightly',
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
-    shards: 2,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
+    shards: 3,
     depth: 'release',
   },
   performance: {
-    summary:
-      'Hot-path benchmarks, the production Lighthouse audit and the widest schema model',
     tasks: [
       '@platform/room-harness#bench',
       '@platform/room-formal-harness#bench',
@@ -114,8 +96,6 @@ export const NIGHTLY_SUITES = {
     ],
     deadlineSeconds: 1800,
     shards: 1,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
   },
 } as const satisfies Readonly<Record<string, NightlySuite>>;
 
@@ -145,17 +125,33 @@ export function activeProfile(
   return PROFILES[name];
 }
 
+export function coveragePackagePart(shard: string | undefined): {
+  readonly index: number;
+  readonly count: number;
+} {
+  if (!shard) return { index: 0, count: 1 };
+  const count = NIGHTLY_SUITES.coverage.shards - 1;
+  const match = /^(\d+)\/(\d+)$/.exec(shard);
+  const place = Number(match?.[1]);
+  if (
+    match === null ||
+    Number(match[2]) !== NIGHTLY_SUITES.coverage.shards ||
+    place < 2 ||
+    place > NIGHTLY_SUITES.coverage.shards
+  )
+    throw new Error(`Unexpected coverage shard: ${shard}`);
+  return { index: place - 2, count };
+}
+
 function coverageTasksForShard(shard: string | undefined): readonly string[] {
-  if (!shard) return NIGHTLY_SUITES.coverage.tasks;
-  if (shard === '1/2')
-    return NIGHTLY_SUITES.coverage.tasks.filter((task) =>
-      task.endsWith('#formal-nightly')
-    );
-  if (shard === '2/2')
-    return NIGHTLY_SUITES.coverage.tasks.filter(
-      (task) => !task.endsWith('#formal-nightly')
-    );
-  throw new Error(`Unexpected coverage shard: ${shard}`);
+  const { tasks, shards } = NIGHTLY_SUITES.coverage;
+  if (!shard) return tasks;
+  if (shard === `1/${String(shards)}`)
+    return tasks.filter((task) => task.endsWith('#formal-nightly'));
+  const { index } = coveragePackagePart(shard);
+  if (index === 0)
+    return tasks.filter((task) => !task.endsWith('#formal-nightly'));
+  return [COVERAGE_TASK];
 }
 
 export function verifyAggregatorTasks(

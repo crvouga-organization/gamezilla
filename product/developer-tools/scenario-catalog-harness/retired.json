@@ -303,5 +303,10 @@
     "retired": "regression finished-match-room-keeps-nothing",
     "reason": "Two records for #4259 replay the same failed room call after a game ends. Keep the one linked from the known bug so the suite runs this case once.",
     "evidence": "product/game-catalog/match-scenarios-harness/regressions/matched-room-emptied-after-failed-call.json retains the same replay b24bed333b2ee52d, all 14 required steps and the match-room.keeps-nothing-of-a-game-that-is-over invariant. Only the original record's ID and summary differed."
+  },
+  {
+    "retired": "regression an-untouched-commit-failed-with-its-owner",
+    "reason": "The corpus keeps one active case per fingerprint, and the case starting-page-waited-for-a-leaving-leader (#4455) has the same fingerprint (058fb09f583e9b7f) and the same broken contract (browser-database.calm-requests-succeed) on browser-database/leader-election, for a request that waits too long after its owner moves on.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/an-untouched-commit-failed-with-its-owner.json is marked superseded by starting-page-waited-for-a-leaving-leader. The defect it caught stays covered by platform/sql/sql-client-sqlite-web-client/tests/transactions-outlive-their-owner.test.ts, which carries its regression mark."
   }
 ]

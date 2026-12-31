@@ -42,7 +42,7 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
   bun run --silent exploratory detection --merge <folder> [--out <file>]
                                             one result from the result files of all shards
 
-The workflow exploratory-testing.yml uses: plan, shard, compare, merge, next. The health workflow uses: health.
+The workflow exploratory-testing.yml uses: plan, shard, compare, merge. The health workflow uses: health.
 `;
 
 const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
@@ -60,10 +60,9 @@ const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
   shard: async () => (await import('../src/shard-command')).shardCommand,
   compare: async () => (await import('../src/compare-command')).compareCommand,
   merge: async () => (await import('../src/merge-command')).mergeCommand,
-  next: async () => (await import('../src/next-command')).nextCommand,
 };
 
-const WAIT_FOR_GITHUB = ['plan', 'next'];
+const WAIT_FOR_GITHUB = ['plan'];
 
 function print(text: string): void {
   process.stdout.write(`${text}\n`);

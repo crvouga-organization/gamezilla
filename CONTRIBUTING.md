@@ -25,11 +25,11 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Pull requests run no checks. Local checks are optional. Every merge to `main` releases.
-Failed scheduled checks open an issue. Agents fix it.
+Merge completed work into `main` immediately. Every push starts Release.
+GitHub Actions runs verification independently and records failures as issues.
+Agents merge repairs through the same path. See [delivery](docs/DELIVERY.md).
 
-Entry points in `apps`. No `product` imports in `platform`. Check manifests and tests.
-Run `bun install --frozen-lockfile` then `mise run` with `check -- @scope/package`,
-`ci-contracts` for CI edits, `verify-pr` cached before review and `verify` for release.
-
-See the [factory ledger](product/developer-tools/release-gate-harness/factory-hardening.json) and [BDD](docs/BDD.md).
+For optional local checks run `bun install --frozen-lockfile`, then
+`bun agent check`, `mise run ci-contracts` or `bun verify`.
+Entry points live in `apps`. Keep product imports out of platform.
+See [BDD](docs/BDD.md) for behavior specifications.

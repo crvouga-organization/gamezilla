@@ -1,0 +1,66 @@
+name: Coverage and Formal Models
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-nightly-coverage:
+    name: verify-nightly:coverage (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      NIGHTLY_SHARD: ${{ matrix.shard }}/3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node opentofu conftest java http:alloy http:apalache http:lean
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: verify-nightly:coverage
+        timeout-minutes: 40
+        env:
+          VERIFY_COVERAGE_JOBS: '3'
+          VERIFY_TEST_CONCURRENCY: '1'
+          TURBO_LOG_ORDER: stream
+          TURBO_OUTPUT_LOGS: full
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:coverage
+      - name: Retain the coverage report
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-coverage-${{ github.run_id }}-${{ matrix.shard }}
+          path: |
+            .cache/coverage
+            .cache/architecture/*.json
+            .turbo/runs/*.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

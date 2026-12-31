@@ -656,12 +656,6 @@
       "replays": "a4eae59d30c47155",
       "minimumSteps": 3
     },
-    "an-untouched-commit-failed-with-its-owner": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.calm-requests-succeed",
-      "replays": "6ce6792757b15938",
-      "minimumSteps": 3
-    },
     "busy-shared-worker-started-successor": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-tab-shows-the-same",
@@ -733,6 +727,12 @@
       "invariant": "browser-database.work-happens-once",
       "replays": "d9d76d222bdabd66",
       "minimumSteps": 9
+    },
+    "starting-page-waited-for-a-leaving-leader": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.calm-requests-succeed",
+      "replays": "2584604301226143",
+      "minimumSteps": 1
     },
     "tab-could-not-save-after-an-interruption": {
       "target": "browser-database/leader-election",

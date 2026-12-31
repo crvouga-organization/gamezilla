@@ -54,12 +54,12 @@ function commitOf(
   return messages.find((message) => message && COMMIT_SHA.test(message));
 }
 
-export function promotionMessage(commit: string): string {
-  return commit;
+export function versionAnnotation(commit: string, digest: string): string {
+  return `${commit} sha256:${digest}`;
 }
 
-export function rollbackMessage(commit: string): string {
-  return `rollback: ${commit} failed its smoke check`;
+export function promotionMessage(commit: string): string {
+  return commit;
 }
 
 const ROLLBACK_MESSAGE = /^rollback\b/i;

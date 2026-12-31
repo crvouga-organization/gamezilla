@@ -1,0 +1,175 @@
+import { expect, test } from 'bun:test';
+import { join } from 'node:path';
+import { due, reconcile } from './failure-reconciliation';
+import {
+  missingObservers,
+  observedRun,
+  type Run,
+  stalled,
+} from './workflow-evidence';
+
+const run: Run = {
+  id: 10,
+  path: '.github/workflows/tests.yml',
+  head_sha: 'a'.repeat(40),
+  html_url: 'https://github.com/example/repo/actions/runs/10',
+  event: 'push',
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:01:00Z',
+  conclusion: 'failure',
+  run_attempt: 1,
+};
+const jobs = [
+  { name: 'A', conclusion: 'failure' },
+  { name: 'B', conclusion: 'timed_out' },
+  { name: 'C', conclusion: 'skipped' },
+];
+const report = (
+  r = run,
+  j = jobs,
+  issues: Map<string, { number: number; body: string }> = new Map()
+) => reconcile(r, j, issues);
+const failures = report();
+const open = new Map(
+  failures.map(({ key, body }, i) => [key, { number: i + 1, body }])
+);
+// regression: release-red-for-days-unnoticed
+// regression: important-ci-failures-without-issues
+// regression: ci-failure-issue-titled-by-run-name
+test('discovers jobs, ignores conditional skips and deduplicates retries', () => {
+  expect(failures).toHaveLength(2);
+  expect(report(run, jobs, open)).toEqual([]);
+  expect(report({ ...run, id: 11 }, jobs, open).map((a) => a.number)).toEqual([
+    1, 2,
+  ]);
+});
+test('only a later matching pass resolves the failure', () => {
+  const success = [{ name: 'A', conclusion: 'success' }];
+  const green = { ...run, id: 11, conclusion: 'success' };
+  expect(report(green, success, open).map((a) => [a.number, a.state])).toEqual([
+    [1, 'closed'],
+  ]);
+  for (const r of [
+    { ...green, id: 9 },
+    { ...green, event: 'workflow_dispatch' },
+    { ...green, path: 'other.yml' },
+  ])
+    expect(report(r, success, open)).toEqual([]);
+  expect(report(green, [{ name: 'A', conclusion: 'skipped' }], open)).toEqual(
+    []
+  );
+});
+test('startup, cancel and jobs that never start remain actionable', () => {
+  expect(report(run, [])).toHaveLength(1);
+  expect(report({ ...run, conclusion: 'cancelled' }, [])).toHaveLength(1);
+  expect(report({ ...run, conclusion: 'success' }, [])).toHaveLength(0);
+});
+// regression: health-schedule-fired-a-day-late-leaving-a-day-unchecked
+// regression: missed-nightly-waits-for-manual-dispatch
+test('a late schedule gets grace and missed execution is detectable', () => {
+  const start = Date.parse('2026-12-01T00:00Z');
+  expect(due('5 * * * *', start, start + 4 * 60000)).toBe(false);
+  expect(due('5 * * * *', start, start + 6 * 60000)).toBe(true);
+});
+
+test('a delayed deployment observer identifies the actual source and clears only its own gap', () => {
+  const source = { ...run, name: 'publish', conclusion: 'success' };
+  const now = Date.parse(source.updated_at) + 46 * 60000;
+  const expected = new Map([['publish', ['check.yml', 'smoke.yml']]]);
+  const observer = {
+    ...source,
+    id: 11,
+    name: 'check',
+    event: 'workflow_run',
+    head_sha: 'b'.repeat(40),
+    path: 'check.yml',
+    display_title: 'check · source run 10 · ' + run.head_sha,
+  };
+  expect(observedRun(observer).head_sha).toBe(run.head_sha);
+  expect(
+    missingObservers([source, observer], expected, now - 120000, now).map(
+      (r) => r.path
+    )
+  ).toEqual(['smoke.yml']);
+  expect(
+    missingObservers([source], expected, now - 120000, now - 90000)
+  ).toEqual([]);
+});
+test('a scheduled skip and an execution past its deadline are observable', () => {
+  const pending = { ...run, conclusion: '' };
+  const now = Date.parse(run.created_at) + 60 * 60000;
+  expect(stalled(pending, 'timeout-minutes: 10', now)).toBe(true);
+  expect(stalled(pending, 'timeout-minutes: 30', now)).toBe(false);
+  expect(stalled(run, 'timeout-minutes: 10', now)).toBe(false);
+  expect(
+    report({ ...run, event: 'schedule', conclusion: 'skipped' }, [])
+  ).toHaveLength(1);
+});
+
+// regression: failure-issue-waits-for-a-shard-name-that-no-longer-exists
+test('retired shards recover only when all replacement shards pass', () => {
+  const failed = report(run, [{ name: 'test (3/3)', conclusion: 'failure' }]);
+  const prior = new Map(
+    failed.map((c) => [c.key, { number: 1, body: c.body }])
+  );
+  const first = { name: 'test (1/2)', conclusion: 'success' };
+  const second = { name: 'test (2/2)', conclusion: 'success' };
+  const next = { ...run, id: 15, conclusion: 'success' };
+  expect(
+    report(next, [first, { ...second, conclusion: 'skipped' }], prior)
+  ).toEqual([]);
+  expect(report(next, [first, second], prior)[0]?.state).toBe('closed');
+});
+
+// regression: release-issue-tracks-a-job-that-never-ran
+test('cancelled jobs without steps do not strand a conditional job issue', () => {
+  const failed = report({ ...run, conclusion: 'cancelled' }, [
+    { name: 'migration', conclusion: 'cancelled' },
+  ]);
+  expect(failed[0]?.title).toContain('workflow execution');
+});
+
+// regression: nightly-issue-reporting-silent-failure
+// regression: failure-issues-assigned-to-organization
+test('replays an interrupted issue write without assigning the repository owner', () => {
+  const script = `
+ const failed={...${JSON.stringify(run)},updated_at:new Date().toISOString()};
+ const issues=[];
+ let reject=true;
+ globalThis.fetch=async (url,options)=>{
+  const {pathname,searchParams}=new URL(url);
+  if(pathname.endsWith('/issues')){
+    if(!options.method)return Response.json(searchParams.get('state')==='open'?[...issues,{number:1,state:'open',body:null,user:{login:'user'}}]:[]);
+    if(reject)return new Response(null,{status:403});
+    const body=JSON.parse(options.body);
+    if('assignees' in body||body.labels[0]!=='ci-failure')throw Error('unexpected issue fields');
+    const issue={...body,state:'open',number:42,user:{login:'github-actions[bot]'}};
+    issues.push(issue);
+    return Response.json(issue);
+  }
+  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:'failure'}]});
+  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed]});
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
+  throw Error(pathname);
+ };
+ const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+ await sweep().then(()=>{throw Error('expected error')},e=>{if(!e.message.includes('403'))throw e});
+ reject=false;
+ await sweep();
+ await sweep();
+ if(issues.length!==1)throw Error('duplicate or missing issue');
+ `;
+  const result = Bun.spawnSync(
+    [process.execPath, '--no-install', '-e', script],
+    {
+      cwd: join(import.meta.dir, '../../../..'),
+      env: {
+        GH_TOKEN: 'fixture',
+        GITHUB_REPOSITORY: 'example/repo',
+        GITHUB_RUN_ID: '151',
+        GITHUB_RUN_ATTEMPT: '1',
+      },
+    }
+  );
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
+});

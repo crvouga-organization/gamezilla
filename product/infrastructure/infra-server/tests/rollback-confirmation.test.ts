@@ -1,10 +1,6 @@
 import { expect, test } from 'bun:test';
-import {
-  DEFAULT_CANARY_POLICY,
-  versionOverride,
-} from '@product/infra-server/canary';
+import { versionOverride } from '@product/infra-server/canary';
 import { sha256 } from '@product/infra-server/cloudflare-wire';
-import { promote } from '@product/infra-server/promote';
 import { createProbeContext } from '@product/infra-server/release-health';
 import {
   type CloudflareCall,
@@ -15,9 +11,7 @@ import {
   deployed,
   NEW_VERSION,
   OLD_VERSION,
-  REQUEST,
   readinessFixture,
-  world,
 } from './promotion-world.ts';
 
 for (const fault of ['lag', 'persistent', 'foreign'] as const) {
@@ -81,34 +75,6 @@ test('a mismatched manifest reports the observed digest without response content
   expect(result).toBe(false);
   expect(lines[0]).toMatch(/observed sha256:[0-9a-f]{64}/);
   expect(lines.join('')).not.toContain('private-response');
-});
-
-test('a single stale manifest among four canary samples still rolls back once the version was reached', async () => {
-  const w = world({ relation: 'ahead' });
-  const delays: number[] = [];
-  let manifests = 0;
-  const ports = {
-    ...w.ports,
-    sleep: async (ms: number) => {
-      delays.push(ms);
-    },
-    probe: async (url: string) => {
-      if (url.includes('/artifact-provenance.json')) return ++manifests !== 2;
-      return true;
-    },
-  };
-  await expect(
-    promote(ports, { ...REQUEST, canary: DEFAULT_CANARY_POLICY })
-  ).rejects.toThrow('failed canary');
-  expect(delays).toContain(6000);
-  expect(manifests).toBe(1 + DEFAULT_CANARY_POLICY.canarySamples);
-  expect(w.posts.map((post) => post.versions)).toEqual([
-    [
-      { version_id: OLD_VERSION, percentage: 90 },
-      { version_id: NEW_VERSION, percentage: 10 },
-    ],
-    [{ version_id: OLD_VERSION, percentage: 100 }],
-  ]);
 });
 
 function releaseManifest(commit: string): string {

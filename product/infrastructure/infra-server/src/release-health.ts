@@ -1,15 +1,7 @@
-import {
-  type Deployment,
-  deploymentsOf,
-  isDigest,
-  latestDeployment,
-  requireSameDeployment,
-  sha256,
-} from './cloudflare-wire.ts';
+import { isDigest, sha256 } from './cloudflare-wire.ts';
 import { COMMIT_SHA } from './promotion.ts';
 import { list, literal, parseShape, shape, text } from './wire-shape.ts';
 
-export const SMOKE_ATTEMPTS = 6;
 const SMOKE_INTERVAL_MS = 8000;
 const SMOKE_PROBE_TIMEOUT_MS = 5000;
 
@@ -20,7 +12,7 @@ export type SmokePolicy = {
 };
 
 export const DEFAULT_SMOKE_POLICY: SmokePolicy = {
-  attempts: SMOKE_ATTEMPTS,
+  attempts: 6,
   intervalMs: SMOKE_INTERVAL_MS,
   probeTimeoutMs: SMOKE_PROBE_TIMEOUT_MS,
 };
@@ -120,7 +112,6 @@ export async function smokeCheck(
 }
 
 export const MANIFEST_PATH = '/artifact-provenance.json';
-export const PROPAGATION_MANIFEST_CONFIRMATIONS = 4;
 export const MANIFEST_CONFIRMATION_DELAY_MS = 500;
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
   400, 800, 1200, 800, 1000, 1000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
@@ -303,7 +294,7 @@ type HealthTargets = {
   readonly manifest: string;
 };
 
-export function candidateManifestUrl(candidate: HealthTargets): string {
+function candidateManifestUrl(candidate: HealthTargets): string {
   const [web] = candidate.healthUrls;
   if (!web || !/^[a-f0-9]{64}$/.test(candidate.manifest))
     throw new Error('Missing release health targets or asset digest');
@@ -316,94 +307,4 @@ export function candidateHealthUrls(
   candidate: HealthTargets
 ): readonly string[] {
   return [...candidate.healthUrls, candidateManifestUrl(candidate)];
-}
-
-export function trafficWindowMs(canary?: {
-  readonly canarySamples: number;
-  readonly probeTimeoutMs: number;
-  readonly sampleIntervalMs: number;
-  readonly settleMs: number;
-  readonly propagationTimeoutMs: number;
-}): number {
-  const full =
-    ROLLBACK_SWITCH_TIMEOUT_MS +
-    2 * ROLLBACK_READ_TIMEOUT_MS +
-    1000 *
-      (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS);
-  if (!canary) return full;
-  return (
-    full +
-    ROLLBACK_SWITCH_TIMEOUT_MS +
-    2 * ROLLBACK_READ_TIMEOUT_MS +
-    canary.canarySamples * canary.probeTimeoutMs +
-    (canary.canarySamples - 1) * canary.sampleIntervalMs +
-    canary.settleMs +
-    canary.propagationTimeoutMs
-  );
-}
-
-export async function confirmationDeployments(
-  read: () => Promise<unknown>,
-  ports: Pick<HealthPorts, 'sleep'> & { readonly remainingMs?: () => number },
-  expected?: Deployment
-) {
-  const history = deploymentsOf(await read());
-  const latest = latestDeployment(history);
-  if (expected?.versions.length !== 2 || latest?.versions.length !== 2)
-    return history;
-  requireSameDeployment(latest, expected);
-  const reserve =
-    ROLLBACK_CONFIRMATION_DELAY_MS +
-    ROLLBACK_READ_TIMEOUT_MS +
-    1000 *
-      (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS);
-  if (ports.remainingMs) {
-    const remaining = ports.remainingMs();
-    if (!Number.isFinite(remaining) || remaining < reserve) return history;
-  }
-  await ports.sleep(ROLLBACK_CONFIRMATION_DELAY_MS);
-  return deploymentsOf(await read());
-}
-
-export const CANARY_VISIBILITY_DELAYS_MS = [250, 500, 1000] as const;
-
-function isDeployment(
-  current: Deployment | undefined,
-  expected: Deployment | undefined
-): boolean {
-  try {
-    requireSameDeployment(current, expected);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export async function canaryDeployments(
-  ports: Pick<HealthPorts, 'sleep'> & {
-    readonly call: (method: 'GET', path: string) => Promise<unknown>;
-    readonly remainingMs?: () => number;
-  },
-  path: string,
-  previous: Deployment | undefined
-) {
-  const read = () => ports.call('GET', path);
-  let history = deploymentsOf(await read());
-  for (const delayMs of CANARY_VISIBILITY_DELAYS_MS) {
-    if (!previous || !isDeployment(latestDeployment(history), previous))
-      return history;
-    if (ports.remainingMs) {
-      const remaining = ports.remainingMs();
-      const reserve =
-        delayMs +
-        ROLLBACK_READ_TIMEOUT_MS +
-        1000 *
-          (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) +
-            ROLLBACK_BUDGET_SECONDS);
-      if (!Number.isFinite(remaining) || remaining < reserve) return history;
-    }
-    await ports.sleep(delayMs);
-    history = deploymentsOf(await read());
-  }
-  return history;
 }

@@ -202,8 +202,7 @@ export function toolContract(node: ts.Node, name: string) {
   );
 }
 
-const REACT_TOOL =
-  /^(?:apps\/(?:review|factory)-console|platform\/factory\/factory-console-harness)\//;
+const REACT_TOOL = /^apps\/review-console\//;
 
 export function reactTool(path: string): boolean {
   return REACT_TOOL.test(path);

@@ -338,7 +338,7 @@ describe('workload accounting', () => {
         workload.split.nightlyOnlySeconds
     ).toBe(workload.load.coldSeconds);
     expect(workload.workflows.map((w) => w.file)).toEqual(
-      expect.arrayContaining(['deploy.yml', 'health.yml', 'verify-nightly.yml'])
+      expect.arrayContaining(['deploy.yml', 'health.yml', 'unit-tests.yml'])
     );
   });
 });

@@ -13,7 +13,6 @@ export const rules: Rules = {
   guideFile: 'GUIDE.md',
   findExample: 'example',
   runExample: 'run-tests path/to/a.test.ts',
-  checks: 'the checks',
   scope: 'You may edit source files.',
   conventions: 'Keep functions short.',
 };

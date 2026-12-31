@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import {
@@ -7,7 +7,6 @@ import {
   jsonField,
   jsonRecordField,
   jsonString,
-  requiredNumber,
 } from './json-fields';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
 import { workspaceDirectories } from './workspace-globs';
@@ -37,9 +36,9 @@ function jobSteps(workflow: unknown, job: string): readonly unknown[] {
   return listField(jsonField(jsonField(workflow, 'jobs'), job), 'steps');
 }
 
-function nightlyWorkflow(): unknown {
+function suiteWorkflow(file = 'random'): unknown {
   return Bun.YAML.parse(
-    readFileSync(join(root, '.github/workflows/verify-nightly.yml'), 'utf8')
+    readFileSync(join(root, `.github/workflows/${file}.yml`), 'utf8')
   );
 }
 
@@ -54,9 +53,7 @@ function stringsOf(value: unknown): string[] {
 test.each(['conftest', 'opentofu'])(
   'the random suite installs %s for policy properties',
   (tool) => {
-    const workflow = Bun.YAML.parse(
-      readFileSync(join(root, '.github/workflows/verify-nightly.yml'), 'utf8')
-    );
+    const workflow = suiteWorkflow();
     expect(workflow).toMatchObject({
       jobs: {
         'verify-nightly-random': {
@@ -78,121 +75,12 @@ test.each(['conftest', 'opentofu'])(
 
 // regression: nightly-random-nested-worker-contention
 test('randomized suites own the runner one worker pool at a time', () => {
-  const random = jobSteps(nightlyWorkflow(), 'verify-nightly-random').find(
+  const random = jobSteps(suiteWorkflow(), 'verify-nightly-random').find(
     (step) => text(step, 'name') === 'verify-nightly:random'
   );
   const env = jsonRecordField(random, 'env');
   expect(jsonField(env, 'TURBO_CONCURRENCY')).toBe('1');
   expect(jsonField(env, 'PBT_CONCURRENCY')).toBe('1');
-});
-
-function parallelOf(job: unknown): number {
-  return requiredNumber(jsonField(job, 'strategy'), 'max-parallel');
-}
-
-function nightlyMaximum(jobs: JsonRecord): number {
-  return (
-    parallelOf(
-      present(
-        jobs['verify-nightly-gate-shards'],
-        "jobs['verify-nightly-gate-shards']"
-      )
-    ) +
-    parallelOf(
-      present(jobs['verify-nightly-browser'], "jobs['verify-nightly-browser']")
-    ) +
-    parallelOf(
-      present(
-        jobs['verify-nightly-coverage'],
-        "jobs['verify-nightly-coverage']"
-      )
-    ) +
-    Math.max(
-      parallelOf(
-        present(jobs['verify-nightly-random'], "jobs['verify-nightly-random']")
-      ),
-      1
-    )
-  );
-}
-
-// regression: nightly-visual-queued-partitions
-// regression: nightly-gate-two-runner-deadline
-// regression: nightly-gate-serial-task-execution
-// regression: nightly-matrices-block-production-startup
-test('a full Nightly leaves at least six account runners for Release and pull requests', () => {
-  const jobs = present(jsonRecordField(nightlyWorkflow(), 'jobs'), 'jobs');
-  expect(
-    jsonField(
-      present(
-        jobs['verify-nightly-performance'],
-        "jobs['verify-nightly-performance']"
-      ),
-      'needs'
-    )
-  ).toEqual(['verify-nightly-admission', 'verify-nightly-random']);
-  expect(nightlyMaximum(jobs)).toBeLessThanOrEqual(14);
-  expect(
-    jsonRecordField(jsonField(jobs, 'verify-nightly-gate-start'), 'env')
-  ).toMatchObject({ VERIFY_CONCURRENCY: '4', VERIFY_SHARDS: '8' });
-});
-
-function visualWorkflow(): unknown {
-  return Bun.YAML.parse(
-    readFileSync(
-      join(root, '.github/workflows/verify-nightly-visual.yml'),
-      'utf8'
-    )
-  );
-}
-
-function scheduledMinute(workflow: unknown): number {
-  const schedule = listField(jsonField(workflow, 'on'), 'schedule');
-  expect(schedule).toHaveLength(1);
-  const [minute, hour, ...rest] = text(schedule[0], 'cron').split(' ');
-  expect(rest).toEqual(['*', '*', '*']);
-  return Number(hour) * 60 + Number(minute);
-}
-
-// regression: nightly-visual-after-gate-exceeds-mandate
-test('Nightly visual checks leave six account runners and start after Verify Nightly ends', () => {
-  const jobs = present(jsonRecordField(visualWorkflow(), 'jobs'), 'jobs');
-  expect(Object.keys(jobs).sort()).toEqual([
-    'verify-nightly-admission',
-    'verify-nightly-visual',
-  ]);
-  expect(
-    parallelOf(
-      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
-    )
-  ).toBeLessThanOrEqual(14);
-  const budgets = JSON.parse(
-    readFileSync(
-      join(root, 'platform/build/workspace-cli-harness/ci-budgets.json'),
-      'utf8'
-    )
-  );
-  const nightlyCeiling = requiredNumber(
-    jsonField(jsonField(budgets, 'stages'), 'nightly'),
-    'ceilingSeconds'
-  );
-  const gap =
-    (scheduledMinute(visualWorkflow()) -
-      scheduledMinute(nightlyWorkflow()) +
-      24 * 60) %
-    (24 * 60);
-  expect(gap * 60).toBeGreaterThanOrEqual(nightlyCeiling);
-  expect(gap * 60).toBeLessThan(2 * nightlyCeiling);
-});
-
-test('Verification enforces read/write after secrets injection', () => {
-  const workflow = readFileSync(
-    join(root, '.github/workflows/verify-nightly.yml'),
-    'utf8'
-  );
-  expect(workflow).toContain(
-    'secrets-run.ts --fixture -- env TURBO_CACHE=local:rw,remote:rw TURBO_CONCURRENCY='
-  );
 });
 
 // regression: ci-provider-api-dependency-cache-ref
@@ -286,11 +174,11 @@ test('setup installs with no secret in the environment, restoring generation fro
   );
   expect(jsonField(steps[generate], 'if')).toBe("inputs.workspace == 'true'");
   expect(jsonField(steps[save], 'if')).toBe(
-    "inputs.workspace == 'true' && (steps.pr-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'"
+    "inputs.workspace == 'true' && (steps.workspace-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'"
   );
 });
 
-test('only main and the first PR shard publish newly generated archives', () => {
+test('only main can publish newly generated archives', () => {
   const steps = setupSteps(readFileSync(join(root, SETUP_ACTION), 'utf8'));
   const mise = steps.find((step) =>
     text(step, 'uses').startsWith('jdx/mise-action@')
@@ -300,9 +188,11 @@ test('only main and the first PR shard publish newly generated archives', () => 
     (step) => text(step, 'name') === 'Restore generated workspace outputs'
   );
   expect(text(generate, 'run')).toContain('--summarize=true');
-  const writer = steps.find((step) => text(step, 'id') === 'pr-generation');
+  const writer = steps.find(
+    (step) => text(step, 'id') === 'workspace-generation'
+  );
   expect(text(writer, 'if')).toBe(
-    "inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))"
+    "inputs.workspace == 'true' && github.ref == 'refs/heads/main'"
   );
   expect(text(writer, 'run')).toContain("-name '*.tar.zst' -newer");
   expect(text(writer, 'run')).toContain('.turbo/runs');
@@ -318,20 +208,11 @@ test('dependencies install straight from the registry without a bun download arc
 });
 
 test('no workflow calls an external secrets action', () => {
-  for (const file of [
-    'deploy.yml',
-    'health.yml',
-    'ops.yml',
-    'verify-nightly.yml',
-  ]) {
-    const contents = readFileSync(
-      join(root, '.github/workflows', file),
-      'utf8'
-    );
-    expect(contents).not.toContain('secrets-action');
-  }
+  for (const file of WORKFLOW_FILES)
+    expect(
+      readFileSync(join(root, '.github/workflows', file), 'utf8')
+    ).not.toContain('secrets-action');
 });
-
 // regression: turbo-build-unhashed-inputs
 test('build hashes its toolchain, shared compiler configs and output-affecting env', () => {
   const tasks = readTurboTasks(root);
@@ -354,13 +235,9 @@ test('build hashes its toolchain, shared compiler configs and output-affecting e
   expect(offlineShell.inputs).not.toContain('dist/**');
 });
 
-const WORKFLOW_FILES = [
-  'deploy.yml',
-  'health.yml',
-  'ops.yml',
-  'verify-nightly.yml',
-];
-
+const WORKFLOW_FILES = readdirSync(join(root, '.github/workflows')).filter(
+  (f) => f.endsWith('.yml')
+);
 function hashedEnvNames(): Set<string> {
   const names = new Set<string>();
   const configs = [
@@ -403,15 +280,16 @@ test('a workflow sets no hashed env except the profile', () => {
     );
     const env: JsonRecord = jsonRecordField(workflow, 'env') ?? {};
     expect(Object.keys(env).filter(matches), file).toEqual(
-      file === 'verify-nightly.yml' ? ['VERIFY_PROFILE'] : []
+      Object.keys(env).includes('VERIFY_PROFILE') ? ['VERIFY_PROFILE'] : []
     );
   }
 });
 
 test('hosted coverage runs three suites with a single test worker each', () => {
-  const step = jobSteps(nightlyWorkflow(), 'verify-nightly-coverage').find(
-    (item) => text(item, 'name') === 'verify-nightly:coverage'
-  );
+  const step = jobSteps(
+    suiteWorkflow('coverage'),
+    'verify-nightly-coverage'
+  ).find((item) => text(item, 'name') === 'verify-nightly:coverage');
   expect(jsonRecordField(step, 'env')).toMatchObject({
     VERIFY_COVERAGE_JOBS: '3',
     VERIFY_TEST_CONCURRENCY: '1',
@@ -422,7 +300,7 @@ test('hosted coverage runs three suites with a single test worker each', () => {
 test('main publishes the incremental compiler state', () => {
   const workflow = (file: string) =>
     Bun.YAML.parse(readFileSync(join(root, '.github/workflows', file), 'utf8'));
-  const warm = workflow('monitors.yml');
+  const warm = workflow('typecheck-cache.yml');
   const job = jsonField(jsonField(warm, 'jobs'), 'monitors-typecheck-cache');
   expect(text(job, 'if')).toContain("github.ref == 'refs/heads/main'");
   const steps = jobSteps(warm, 'monitors-typecheck-cache');

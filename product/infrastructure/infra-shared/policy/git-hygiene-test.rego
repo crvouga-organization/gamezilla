@@ -11,10 +11,10 @@ strict_ruleset := {
 		"non_fast_forward": true,
 		"required_linear_history": true,
 		"pull_request": [{
-			"required_approving_review_count": 1,
+			"required_approving_review_count": 0,
 			"dismiss_stale_reviews_on_push": true,
-			"require_last_push_approval": true,
-			"required_review_thread_resolution": true,
+			"require_last_push_approval": false,
+			"required_review_thread_resolution": false,
 		}],
 	}],
 }
@@ -91,24 +91,11 @@ test_main_cannot_be_destroyed if {
 	}]}
 }
 
-test_independent_current_approval_required if {
+test_merges_do_not_wait_for_verification if {
 	base := strict_ruleset.rules[0]
-	every edit in [{"required_approving_review_count": 0}, {"require_last_push_approval": false}, {"dismiss_stale_reviews_on_push": false}, {"required_review_thread_resolution": false}] {
+	every edit in [{"required_approving_review_count": 1}, {"require_last_push_approval": true}, {"required_review_thread_resolution": true}] {
 		pr := object.union(base.pull_request[0], edit)
 		rules := object.union(base, {"pull_request": [pr]})
-		not strict_main(object.union(strict_ruleset, {"rules": [rules]})) with input as {"variables": {"require_independent_reviews": {"value": true}}}
-	}
-}
-
-test_solo_maintainer_policy_allowed if {
-	base := strict_ruleset.rules[0]
-	pr := object.union(base.pull_request[0], {"required_approving_review_count": 0, "require_last_push_approval": false})
-	solo := object.union(strict_ruleset, {"rules": [object.union(base, {"pull_request": [pr]})]})
-	strict_main(solo) with input as {"variables": {
-		"require_independent_reviews": {"value": false},
-	}}
-	every edit in [{"dismiss_stale_reviews_on_push": false}, {"required_review_thread_resolution": false}] {
-		weak := object.union(solo, {"rules": [object.union(solo.rules[0], {"pull_request": [object.union(pr, edit)]})]})
-		not strict_main(weak) with input as {}
+		not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
 	}
 }

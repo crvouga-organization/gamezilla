@@ -1,4 +1,4 @@
 {
-  "summary": "Workers merged main into every PR that fell behind, so each merge restarted CI on all the others. Only the merge lane updates PRs now, one at a time.",
-  "regressionTest": "platform/factory/factory-shared/tests/merge-queue.test.ts"
+  "summary": "Workers merged main into every PR that fell behind, so each merge restarted CI on all the others. The worker now merges its exact proposed commit immediately without a queue, branch updates or verification waits.",
+  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
 }

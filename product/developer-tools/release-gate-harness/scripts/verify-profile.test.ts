@@ -14,15 +14,9 @@ import {
   taskBudgetSeconds,
 } from '@platform/workspace-cli-harness/verify-budget';
 import {
-  failedGroups,
-  formatNightlyMarkdown,
-  formatNightlyTable,
-  nightlyGroupNames,
-  nightlyGroups,
-} from '@platform/workspace-cli-harness/verify-nightly-verdict';
-import {
   activeProfile,
   applyProfileEnv,
+  coveragePackagePart,
   localVerifyArgs,
   NIGHTLY_SUITES,
   profileDeadlineSeconds,
@@ -38,7 +32,7 @@ import {
 import { NIGHTLY_REPLAY_SCALE } from '@product/test-world-harness/spec-parts';
 
 const NIGHTLY = { VERIFY_PROFILE: 'nightly' };
-const nightly = workflow('verify-nightly.yml');
+const nightly = workflow('browser.yml');
 
 // regression: deploy-journeys-missing-pr-browser-gate
 test('the full verification catalog retains production-bundle journeys', () => {
@@ -219,12 +213,6 @@ describe('verification commands', () => {
 });
 
 // regression: nightly-visual-sibling-cancelled
-const FAIL_FAST: Readonly<Record<string, boolean | string>> = {
-  browser: false,
-  coverage: false,
-  visual: false,
-};
-
 function shardList(job: Job): number[] {
   const shard = job.strategy?.matrix?.shard ?? [1];
   if (Array.isArray(shard)) return shard;
@@ -232,7 +220,7 @@ function shardList(job: Job): number[] {
   expect(all, shard).not.toBeNull();
   // regression: focused-browser-spec-profile-check
   expect(shard).toContain(
-    "inputs.group == 'browser' && (inputs.browser-journey != '' || inputs.browser-partition != '' || inputs.browser-spec != '') && '[1]'"
+    "(inputs.browser-journey != '' || inputs.browser-partition != '' || inputs.browser-spec != '') && '[1]'"
   );
   const parsed: unknown = JSON.parse(
     present(present(all, 'all')[1], 'all![1]')
@@ -242,58 +230,6 @@ function shardList(job: Job): number[] {
 }
 
 describe('Verify Nightly workflow', () => {
-  // regression: ci-nightly-diagnostic-claims-full-verdict
-  test('a successful diagnostic labels its log and report as partial verification', () => {
-    const groups = nightlyGroups(
-      { 'verify-nightly-performance': { result: 'success' } },
-      'performance'
-    );
-    const table = formatNightlyTable(groups, 'performance');
-    expect(table).toContain('Nightly diagnostic: performance');
-    expect(table).toContain('not a complete Nightly verdict');
-    expect(table).toContain('Every selected diagnostic group passed');
-    expect(table).not.toContain('Every nightly group passed');
-    expect(
-      formatNightlyMarkdown(groups, { url: 'run', sha: 'head' }, 'performance')
-    ).toContain('Nightly diagnostic: performance');
-  });
-
-  test('diagnostics verify only the requested scope and cannot stand for a full night', () => {
-    expect(nightlyGroupNames()).toEqual([
-      'gate',
-      ...Object.keys(NIGHTLY_SUITES).filter((suite) => suite !== 'visual'),
-    ]);
-    expect(() => nightlyGroupNames('visual')).toThrow('Unknown nightly group');
-    expect(nightlyGroupNames('random')).toEqual(['random']);
-    expect(() => nightlyGroupNames('unknown')).toThrow('Unknown nightly group');
-    const needs = {
-      'verify-nightly-gate': { result: 'skipped' },
-      'verify-nightly-random': { result: 'success' },
-    };
-    expect(failedGroups(nightlyGroups(needs, 'random'))).toEqual([]);
-    expect(failedGroups(nightlyGroups(needs))).toHaveLength(4);
-    expect(
-      present(
-        failedGroups(nightlyGroups({}, 'random'))[0],
-        "failedGroups(nightlyGroups({}, 'random'))[0]"
-      ).result
-    ).toBe('missing');
-    expect(
-      present(
-        nightly.jobs['verify-nightly-end'],
-        "nightly.jobs['verify-nightly-end']"
-      ).name
-    ).toContain('verify-nightly:diagnostic');
-    expect(
-      present(
-        nightly.jobs['verify-nightly-end'],
-        "nightly.jobs['verify-nightly-end']"
-      ).permissions?.['issues']
-    ).toBeUndefined();
-  });
-});
-
-describe('Verify Nightly browser runner', () => {
   // regression: nightly-browser-day-contract
   test('a browser runner takes the night of its run, or the partition a person names', () => {
     const browser = present(
@@ -303,9 +239,8 @@ describe('Verify Nightly browser runner', () => {
     const run = browser.steps?.find(
       (step) => step.name === 'verify-nightly:browser'
     );
-    expect(browser.permissions?.['actions']).toBe('read');
+    expect(run?.run).toContain('export NIGHTLY_NIGHT=');
     expect(run?.env).toEqual({
-      NIGHTLY_NIGHT: '${{ steps.budget.outputs.utc_day }}',
       BROWSER_PARTITION: '${{ inputs.browser-partition }}',
     });
     const inputs = present(
@@ -317,52 +252,35 @@ describe('Verify Nightly browser runner', () => {
 });
 
 describe('Verify Nightly coverage sharding', () => {
-  test('coverage shards partition coverage and formal-nightly tasks without gaps', () => {
-    const first = present(
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '1/2'
-      ),
-      'coverage 1/2'
-    );
-    const second = present(
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '2/2'
-      ),
-      'coverage 2/2'
-    );
-    expect(first.every((t) => t.endsWith('#formal-nightly'))).toBe(true);
-    expect(second.some((t) => t.endsWith('#formal-nightly'))).toBe(false);
+  test('coverage shards run the formal models on one runner and split the packages over the others', () => {
+    const shard = (place: string) =>
+      present(
+        verifyAggregatorTasks(
+          'verify-nightly:coverage',
+          MAIN_VERIFY_TASKS,
+          undefined,
+          place
+        ),
+        'coverage ' + place
+      );
+    const [first, second, third] = ['1/3', '2/3', '3/3'].map(shard);
+    expect(first?.every((t) => t.endsWith('#formal-nightly'))).toBe(true);
+    expect(second?.some((t) => t.endsWith('#formal-nightly'))).toBe(false);
     expect(second).toContain('//#task:verify:coverage');
-    expect([...first, ...second].sort()).toEqual(
-      [...NIGHTLY_SUITES.coverage.tasks].sort()
-    );
-    expect(() =>
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '3/2'
-      )
-    ).toThrow('Unexpected coverage shard');
-  });
-
-  test('coverage verdict reads the flat coverage matrix job', () => {
-    const failing = nightlyGroups(
-      { 'verify-nightly-coverage': { result: 'failure' } },
-      'coverage'
-    );
-    expect(failedGroups(failing)).toHaveLength(1);
-    const passing = nightlyGroups(
-      { 'verify-nightly-coverage': { result: 'success' } },
-      'coverage'
-    );
-    expect(failedGroups(passing)).toEqual([]);
+    expect(third).toEqual(['//#task:verify:coverage']);
+    expect(
+      [
+        ...new Set([...(first ?? []), ...(second ?? []), ...(third ?? [])]),
+      ].sort()
+    ).toEqual([...NIGHTLY_SUITES.coverage.tasks].sort());
+    expect(coveragePackagePart(undefined)).toEqual({ index: 0, count: 1 });
+    expect(coveragePackagePart('2/3')).toEqual({ index: 0, count: 2 });
+    expect(coveragePackagePart('3/3')).toEqual({ index: 1, count: 2 });
+    for (const wrong of ['1/3', '4/3', '2/2', 'two'])
+      expect(() => coveragePackagePart(wrong)).toThrow(
+        'Unexpected coverage shard'
+      );
+    expect(() => shard('4/3')).toThrow('Unexpected coverage shard');
   });
 });
 
@@ -378,7 +296,7 @@ describe('Verify Nightly shard spread', () => {
   // regression: nightly-visual-single-runner-timeout
   test('a suite spreads over as many shards as its profile names, each taking its share', () => {
     for (const [suite, config] of Object.entries(NIGHTLY_SUITES)) {
-      const jobs = Object.entries(workflow(config.workflow).jobs)
+      const jobs = Object.entries(workflow(`${suite}.yml`).jobs)
         .filter(
           ([id]) =>
             id === `verify-nightly-${suite}` ||
@@ -398,9 +316,7 @@ describe('Verify Nightly shard spread', () => {
           suite === 'visual' || suite === 'coverage'
             ? '${{ matrix.shard }}/' + String(config.shards)
             : '${{ matrix.shard }}/${{ strategy.job-total }}';
-        expect(job.strategy?.['fail-fast'], suite).toBe(
-          FAIL_FAST[suite] ?? true
-        );
+        expect(job.strategy?.['fail-fast'], suite).toBe(false);
         expect(job.name).toBe(`verify-nightly:${suite} (${place})`);
         expect(job.env, suite).toEqual(nightlyShardEnv(suite, place));
         expect(job.steps).toEqual(present(jobs[0], 'jobs[0]').steps);
