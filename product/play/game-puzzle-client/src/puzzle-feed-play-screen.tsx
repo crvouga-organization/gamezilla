@@ -319,12 +319,28 @@ export function DailyPuzzlePlayScreen(): JSX.Element {
 
 type PuzzlePlayProps = { readonly mode?: PuzzlePlayMode };
 
-/** Shows the board, hints and result for a Puzzle Feed or Daily Puzzle attempt. */
-export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
+function useFlushWaitingOnLeave(): void {
   const sync = useSyncEngineInstance();
   onCleanup(() => {
     void sync.shareWaitingChanges?.();
   });
+}
+
+function PuzzleFeedProbe(props: {
+  readonly state: PuzzleFeedPlayScreenModel;
+  readonly timing: PuzzleReadinessTiming;
+}): JSX.Element {
+  return (
+    <>
+      <PuzzleTestLoadingStatus selection={props.state.testLoadingStatus()} />
+      <PuzzleReadinessProbe timing={props.timing} />
+    </>
+  );
+}
+
+/** Shows the board, hints and result for a Puzzle Feed or Daily Puzzle attempt. */
+export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
+  useFlushWaitingOnLeave();
   const label = usePuzzleModeLabel();
   const mode = props.mode ?? PUZZLE_SCREEN.puzzleFeed;
   const daily = mode === PUZZLE_SCREEN.daily;
@@ -335,12 +351,6 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
     if (from !== null) timing.moveOn(from);
     state.onRequestNext();
   };
-  const probe = (
-    <>
-      <PuzzleTestLoadingStatus selection={state.testLoadingStatus()} />
-      <PuzzleReadinessProbe timing={timing} />
-    </>
-  );
   return (
     <>
       <ModeScreens
@@ -355,7 +365,10 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
               onStart={state.startDaily}
             />
           ) : (
-            <PuzzleFeedSetup state={state} probe={probe} />
+            <PuzzleFeedSetup
+              state={state}
+              probe={<PuzzleFeedProbe state={state} timing={timing} />}
+            />
           )
         }
         play={() => (
@@ -367,7 +380,7 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
             readyGeneration={state.readyGeneration()}
             startNonce={state.startNonce()}
             onRequestNext={daily ? state.onRequestNext : moveOn}
-            probe={probe}
+            probe={<PuzzleFeedProbe state={state} timing={timing} />}
           />
         )}
       />
