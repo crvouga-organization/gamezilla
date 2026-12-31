@@ -29,6 +29,14 @@ Feature: Flip the multiplayer board
       Then both multiplayer boards show the knights on f3 and c6 after four moves
       And Alice has the multiplayer turn
 
+    @regression:second-queued-reply-lost-while-the-first-is-sent
+    Scenario: The second queued reply keeps waiting after the first one is sent
+      Given Bob has queued b8 to c6 on his multiplayer board
+      And Bob has also queued g8 to f6 on his multiplayer board
+      When Alice plays g1 to f3 as a multiplayer move
+      Then both multiplayer boards show the knights on f3 and c6 after four moves
+      And Bob has only g8 to f6 queued on his multiplayer board
+
     Scenario: A watcher flips the board from White's side to Black's
       Given Carol is a guest watching Alice's multiplayer game
       When Carol flips the board
