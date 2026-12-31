@@ -107,57 +107,58 @@ test('deleting an account takes its name out of the games of stopped spaces', as
   expect(left).not.toContain(account);
 }, 120_000);
 
+type ConformanceWorld = Awaited<ReturnType<typeof openConformanceHarness>>;
+
+async function startBotChessInSpace(world: ConformanceWorld): Promise<void> {
+  await world.apply(startSpace, 'bob');
+  await world.apply(pickGame, 'bob', 'chess');
+  await world.apply(openGameChoice, 'bob', 'vs-bot');
+  await world.apply(startAgainstBot);
+  await world.until((w) => gameSessionView(w, 'bob'), {
+    pred: (view) => view.current?.status === 'active',
+  });
+}
+
+async function expectNoSpaceRooms(world: ConformanceWorld): Promise<void> {
+  expect(
+    await world.read(({ harness }) =>
+      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
+    )
+  ).toEqual([]);
+}
+
+async function expectServerSpaceCount(
+  world: ConformanceWorld,
+  expected: string
+): Promise<void> {
+  expect(
+    await world.read(({ harness }) =>
+      harness.serverSql.sqlClient.query<{ readonly n: string }>(
+        sql`SELECT count(*)::text AS n FROM spaces`
+      )
+    )
+  ).toEqual([{ n: expected }]);
+}
+
 test('a signed-in solo space stays off Postgres, DO rooms, and R2 across restart until shared', async () => {
   await using world = await openConformanceHarness();
   await world.apply(spawnActor, 'bob');
   await world.apply(signInWithGoogle, 'bob');
-  await world.apply(startSpace, 'bob');
-  await world.apply(pickGame, 'bob', 'chess');
-  await world.apply(openGameChoice, 'bob', 'vs-bot');
-  await world.apply(startAgainstBot);
-  await world.until((w) => gameSessionView(w, 'bob'), {
-    pred: (view) => view.current?.status === 'active',
-  });
+  await startBotChessInSpace(world);
   await world.apply(restartApp, 'bob');
   await world.until((w) => gameSessionView(w, 'bob'), {
     pred: (view) => view.current?.status === 'active',
   });
-  expect(
-    await world.read(({ harness }) =>
-      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
-    )
-  ).toEqual([]);
-  expect(
-    await world.read(({ harness }) =>
-      harness.serverSql.sqlClient.query<{ readonly n: string }>(
-        sql`SELECT count(*)::text AS n FROM spaces`
-      )
-    )
-  ).toEqual([{ n: '0' }]);
+  await expectNoSpaceRooms(world);
+  await expectServerSpaceCount(world, '0');
 
   await world.apply(operateGameSession, 'bob', { operation: 'resign' });
   await world.apply(stopSpace, 'bob');
   await world.apply(returnToLobby, 'bob');
-  expect(
-    await world.read(({ harness }) =>
-      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
-    )
-  ).toEqual([]);
-  expect(
-    await world.read(({ harness }) =>
-      harness.serverSql.sqlClient.query<{ readonly n: string }>(
-        sql`SELECT count(*)::text AS n FROM spaces`
-      )
-    )
-  ).toEqual([{ n: '0' }]);
+  await expectNoSpaceRooms(world);
+  await expectServerSpaceCount(world, '0');
 
-  await world.apply(startSpace, 'bob');
-  await world.apply(pickGame, 'bob', 'chess');
-  await world.apply(openGameChoice, 'bob', 'vs-bot');
-  await world.apply(startAgainstBot);
-  await world.until((w) => gameSessionView(w, 'bob'), {
-    pred: (view) => view.current?.status === 'active',
-  });
+  await startBotChessInSpace(world);
   await world.apply(openSpaceMembers, 'bob');
   await world.apply(closeSpaceMembers, 'bob');
   const promotedTopic = await world.until(
@@ -167,16 +168,10 @@ test('a signed-in solo space stays off Postgres, DO rooms, and R2 across restart
     { pred: (name) => name !== null }
   );
   expect(promotedTopic).toBeDefined();
+  await expectServerSpaceCount(world, '1');
   expect(
-    await world.read(({ harness }) =>
-      harness.serverSql.sqlClient.query<{ readonly n: string }>(
-        sql`SELECT count(*)::text AS n FROM spaces`
-      )
-    )
-  ).toEqual([{ n: '1' }]);
-  expect((await world.read((w) => gameSessionView(w, 'bob'))).current?.status).toBe(
-    'active'
-  );
+    (await world.read((w) => gameSessionView(w, 'bob'))).current?.status
+  ).toBe('active');
   await world.apply(operateGameSession, 'bob', { operation: 'resign' });
   await world.apply(stopSpace, 'bob');
   const kept = `rooms/${String(promotedTopic).replace(':', '/')}.json`;
