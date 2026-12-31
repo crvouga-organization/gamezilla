@@ -12,6 +12,7 @@ import {
   computePgnDelta,
   encodePgnDelta,
   isDoAuthoritativeTurnGame,
+  MATCH_NOT_IN_ROOM,
 } from '@product/game-matchmaking-shared/match-intent';
 import {
   MatchMoveApplied,
@@ -21,6 +22,7 @@ import {
   matchRoomModule,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 
 const accepted: MatchRoomGame = {
   id: 'accepted-match',
@@ -381,4 +383,27 @@ test('SubmitMatchMove validates the active turn in matchRoomModule.decide', asyn
     'alice'
   );
   expect(wrongTurn.ok).toBe(false);
+});
+
+test('a decision about the match in the room is left for the server to settle', async () => {
+  const room = (await deliver({}, accepted)).state;
+  const decide = (gameId: string) =>
+    matchRoomModule.decide(
+      room,
+      {
+        id: `decide-${gameId}`,
+        ts: 1,
+        payload: SubmitMatchDecision({
+          gameId,
+          kind: 'resign',
+          spaceId: 'alice-space',
+        }),
+      },
+      'alice'
+    );
+  expect(await decide(accepted.id)).toEqual({ ok: true, events: [] });
+  expect(await decide('another-match')).toMatchObject({
+    ok: false,
+    error: { code: MATCH_NOT_IN_ROOM },
+  });
 });
