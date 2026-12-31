@@ -4,7 +4,7 @@ import { Then } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { togetherBadgeText } from './friends-ui-reads';
-import { expectPersonScreen } from './person-actions';
+import { expectPersonScreen } from './known-person-view';
 
 async function achievement(w: HarnessWorld, viewer: Actor, earned: boolean) {
   await w.s.apply(pressProfileControl, viewer, 'profile-tabs-badges');
