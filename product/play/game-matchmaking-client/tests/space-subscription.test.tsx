@@ -83,79 +83,26 @@ function createSubscriptionSpyEngine() {
   };
 }
 
-function mountSubscriptionHook(
-  hook: 'data' | 'host',
-  options?: {
-    readonly spaceId?: () => string | null;
-    readonly canWatch?: () => boolean;
-    readonly localSolo?: localSoloModule.LocalSoloSpaces | null;
-  }
-) {
-  const time = createHarnessClock();
+type MountOptions = {
+  readonly spaceId?: () => string | null;
+  readonly canWatch?: () => boolean;
+  readonly localSolo?: localSoloModule.LocalSoloSpaces | null;
+};
+
+function createSubscriptionControls() {
   const [spaceId, setSpaceId] = createSignal<string | null>('space-1');
-  const [canWatch, setCanWatch] = createSignal(true);
+  const [canWatch] = createSignal(true);
   const [ready, setReady] = createSignal(true);
   const [localIds, setLocalIds] = createSignal<ReadonlySet<string>>(new Set());
   const [room] = createSignal<matchRoomModule.MatchRoomClient | null>(null);
-  const spy = createSubscriptionSpyEngine();
-
-  const localSolo =
-    options && 'localSolo' in options
-      ? (options.localSolo ?? null)
-      : makeLocalSoloDouble(ready, (id) => localIds().has(id));
-
-  const stubs = [
-    spyOn(currentUser, 'useMyId').mockReturnValue(() => 'alice'),
-    spyOn(spaceRoomModule, 'useSpaceRoomSessionId').mockReturnValue(
-      options?.spaceId ?? spaceId
-    ),
-    spyOn(spaceCanModule, 'useSpaceCan').mockImplementation(
-      (_spaceId, permission) =>
-        permission === PERMISSION.gameMultiplayerWatch
-          ? (options?.canWatch ?? canWatch)
-          : () => false
-    ),
-    spyOn(matchRoomModule, 'useMatchRoom').mockReturnValue({
-      game: () => null,
-      presence: () => ({}),
-      room,
-      opening: () => false,
-    }),
-    spyOn(localSoloModule, 'useOptionalLocalSoloSpaces').mockReturnValue(
-      localSolo
-    ),
-  ];
-
-  function Probe() {
-    if (hook === 'data') {
-      useMultiplayerData(() => 'chess');
-    } else {
-      useMultiplayerHost();
-    }
-    return null;
-  }
-
-  render(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <SyncEngineProvider value={spy.engine}>
-        <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
-          <Probe />
-        </TurnGamesProvider>
-      </SyncEngineProvider>
-    </ClockProvider>
-  ));
-  flush();
-
   return {
-    subscriptions: spy.subscriptions,
-    refreshReasons: spy.refreshReasons,
-    unsubscribes: spy.unsubscribes,
+    spaceId,
+    canWatch,
+    ready,
+    localIds,
+    room,
     setSpaceId: (next: string | null) => {
       setSpaceId(next);
-      flush();
-    },
-    setCanWatch: (next: boolean) => {
-      setCanWatch(next);
       flush();
     },
     setReady: (next: boolean) => {
@@ -166,6 +113,79 @@ function mountSubscriptionHook(
       setLocalIds(next);
       flush();
     },
+  };
+}
+
+function stubSubscriptionHooks(
+  controls: ReturnType<typeof createSubscriptionControls>,
+  options?: MountOptions
+) {
+  const localSolo =
+    options && 'localSolo' in options
+      ? (options.localSolo ?? null)
+      : makeLocalSoloDouble(controls.ready, (id) =>
+          controls.localIds().has(id)
+        );
+  return [
+    spyOn(currentUser, 'useMyId').mockReturnValue(() => 'alice'),
+    spyOn(spaceRoomModule, 'useSpaceRoomSessionId').mockReturnValue(
+      options?.spaceId ?? controls.spaceId
+    ),
+    spyOn(spaceCanModule, 'useSpaceCan').mockImplementation(
+      (_spaceId, permission) =>
+        permission === PERMISSION.gameMultiplayerWatch
+          ? (options?.canWatch ?? controls.canWatch)
+          : () => false
+    ),
+    spyOn(matchRoomModule, 'useMatchRoom').mockReturnValue({
+      game: () => null,
+      presence: () => ({}),
+      room: controls.room,
+      opening: () => false,
+    }),
+    spyOn(localSoloModule, 'useOptionalLocalSoloSpaces').mockReturnValue(
+      localSolo
+    ),
+  ];
+}
+
+function renderSubscriptionProbe(
+  hook: 'data' | 'host',
+  engine: ReturnType<typeof fakeSyncEngine>
+): void {
+  const time = createHarnessClock();
+  function Probe() {
+    if (hook === 'data') {
+      useMultiplayerData(() => 'custom');
+    } else {
+      useMultiplayerHost();
+    }
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <SyncEngineProvider value={engine}>
+        <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
+          <Probe />
+        </TurnGamesProvider>
+      </SyncEngineProvider>
+    </ClockProvider>
+  ));
+  flush();
+}
+
+function mountSubscriptionHook(hook: 'data' | 'host', options?: MountOptions) {
+  const controls = createSubscriptionControls();
+  const spy = createSubscriptionSpyEngine();
+  const stubs = stubSubscriptionHooks(controls, options);
+  renderSubscriptionProbe(hook, spy.engine);
+  return {
+    subscriptions: spy.subscriptions,
+    refreshReasons: spy.refreshReasons,
+    unsubscribes: spy.unsubscribes,
+    setSpaceId: controls.setSpaceId,
+    setReady: controls.setReady,
+    setLocalIds: controls.setLocalIds,
     [Symbol.dispose]: () => {
       cleanup();
       for (const stub of stubs) stub.mockRestore();
