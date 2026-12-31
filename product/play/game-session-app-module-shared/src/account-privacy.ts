@@ -22,6 +22,7 @@ const PERSONAL_TABLES = [
   'chess_multiplayer_setups',
   'chess_multiplayer_hands',
   'chess_game_session_seats',
+  'game_controls',
   'game_lesson_completions',
 ] as const;
 
@@ -69,6 +70,9 @@ export function gameSessionPrivacy(
     erase: async (ctx) => {
       await eraseMultiplayer(ctx);
       await eraseFinishedSessions(ctx);
+      await ctx.tx.run(
+        sql`UPDATE game_controls SET deleted_at = ${ctx.env.now().toISOString()} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
+      );
       await ctx.tx.run(
         sql`UPDATE game_lesson_completions SET deleted_at = ${ctx.env.now().toISOString()} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
       );

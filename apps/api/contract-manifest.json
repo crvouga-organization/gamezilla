@@ -62,6 +62,7 @@
     "resignMultiplayer",
     "restartPuzzleAttempt",
     "reviewReport",
+    "saveGameControl",
     "savePuzzleContentDraft",
     "savePuzzleFeedSettings",
     "sendFriendRequest",
@@ -90,6 +91,7 @@
     "withdrawPuzzleContent"
   ],
   "queries": [
+    "accessRulePreview",
     "billingSummary",
     "chessMultiplayerSession",
     "chessMultiplayerSpace",
@@ -113,8 +115,8 @@
     "matchLeaderboard",
     "matchRecord",
     "matchmakingStats",
-    "accessRulePreview",
     "myCancellationFeedback",
+    "myGameControls",
     "myLessonCompletions",
     "mySpaceUsers",
     "mySpaces",

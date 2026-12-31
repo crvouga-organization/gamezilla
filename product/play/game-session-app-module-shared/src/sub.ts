@@ -22,6 +22,11 @@ import {
   FINISHED_SESSIONS_TOPIC_MAP,
   finishedSessionsQuery,
 } from './finished-sessions-query';
+import {
+  gameControlTopic,
+  myGameControls,
+  saveGameControl,
+} from './game-controls';
 import { noteGameSessionSeatsMutation } from './game-session-seats';
 import {
   GAME_SESSION_SEATS_TOPIC_MAP,
@@ -34,7 +39,11 @@ import {
   myLessonCompletions,
   resetGameLessonProgress,
 } from './lesson-completions';
-import { finishedSessions, GAME_SESSION_SEATS_TABLES } from './tables';
+import {
+  finishedSessions,
+  GAME_SESSION_SEATS_TABLES,
+  gameControls,
+} from './tables';
 
 const GAME_SESSION_PARTS = {
   name: 'game-session' as const,
@@ -42,6 +51,7 @@ const GAME_SESSION_PARTS = {
     ...MULTIPLAYER_TABLES,
     ...GAME_SESSION_SEATS_TABLES,
     finishedSessions,
+    gameControls,
     lessonCompletions,
   ],
   readsForeign: ['profile', 'spaces'],
@@ -49,6 +59,7 @@ const GAME_SESSION_PARTS = {
     ...MULTIPLAYER_TOPIC_MAP,
     ...GAME_SESSION_SEATS_TOPIC_MAP,
     ...FINISHED_SESSIONS_TOPIC_MAP,
+    game_controls: gameControlTopic,
     game_lesson_completions: lessonCompletionTopic,
   },
   foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
@@ -57,6 +68,7 @@ const GAME_SESSION_PARTS = {
     multiplayerSpaceQuery,
     gameSessionSeatsQuery,
     finishedSessionsQuery,
+    myGameControls,
     myLessonCompletions,
     matchmakingStats,
     ...PROFILE_MATCH_QUERIES,
@@ -64,6 +76,7 @@ const GAME_SESSION_PARTS = {
   sessionQueries: [
     'chessMultiplayerSession',
     gameSessionSeatsQuery.name,
+    myGameControls.name,
     myLessonCompletions.name,
   ],
 };
@@ -76,6 +89,7 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
     mutations: async () => [
       ...MULTIPLAYER_MUTATIONS,
       noteGameSessionSeatsMutation,
+      saveGameControl,
       completeGameLesson,
       resetGameLessonProgress,
     ],
@@ -126,6 +140,13 @@ export function createDeferredGameSessionSub(
           loadTurnGames,
           'server'
         ),
+<<<<<<< HEAD
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+        withServerTurnGames(noteGameSessionSeatsMutation, loadTurnGames),
+=======
+        withServerTurnGames(noteGameSessionSeatsMutation, loadTurnGames),
+        saveGameControl,
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
         completeGameLesson,
         resetGameLessonProgress,
       ];

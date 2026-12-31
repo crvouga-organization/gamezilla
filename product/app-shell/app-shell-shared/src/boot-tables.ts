@@ -8,6 +8,7 @@ import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   finishedSessions,
   GAME_SESSION_SEATS_TABLES,
+  gameControls,
   lessonCompletions,
 } from '@product/game-session-app-module-shared/tables';
 import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
@@ -31,6 +32,7 @@ export const BOOT_TABLES = {
     ...MULTIPLAYER_TABLES,
     ...GAME_SESSION_SEATS_TABLES,
     finishedSessions,
+    gameControls,
     lessonCompletions,
   ],
   billing: BILLING_TABLES,

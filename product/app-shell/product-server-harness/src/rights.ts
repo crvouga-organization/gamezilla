@@ -65,6 +65,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'renameSpace',
     'resetGameLessonProgress',
     'restartPuzzleAttempt',
+    'saveGameControl',
     'savePuzzleContentDraft',
     'startPuzzlePlaytest',
     'stopSpace',

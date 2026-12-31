@@ -18,6 +18,7 @@ export type ShapePreview = {
 export type UserShapes = {
   readonly shapes: Accessor<readonly BoardShape[]>;
   readonly arrows: Accessor<readonly BoardArrow[]>;
+  readonly start: Accessor<Square | null>;
   readonly preview: Accessor<ShapePreview | null>;
   readonly toggle: (from: Square, to: Square, brush: ShapeBrush) => void;
   readonly begin: (from: Square, brush: ShapeBrush) => void;
@@ -42,16 +43,18 @@ function shapesToArrows(shapes: readonly BoardShape[]): readonly BoardArrow[] {
   return out;
 }
 
+type Stroke = {
+  readonly from: Square;
+  readonly brush: ShapeBrush;
+  readonly to: Square | null;
+};
+
 export function createUserShapes(args?: {
   readonly onToggle?: UserShapes['toggle'] | undefined;
   readonly onChange?: ((shapes: readonly BoardShape[]) => void) | undefined;
 }): UserShapes {
   const [shapes, setShapes] = createSignal<readonly BoardShape[]>([]);
-  const [stroke, setStroke] = createSignal<{
-    readonly from: Square;
-    readonly brush: ShapeBrush;
-    readonly to: Square | null;
-  } | null>(null);
+  const [stroke, setStroke] = createSignal<Stroke | null>(null);
 
   const commit = (next: readonly BoardShape[]): void => {
     setShapes(next);
@@ -81,6 +84,7 @@ export function createUserShapes(args?: {
   return {
     shapes,
     arrows,
+    start: () => stroke()?.from ?? null,
     preview,
     toggle,
     begin(square, brush) {

@@ -8,6 +8,7 @@ import type { Kv, KvRecord } from '@platform/kv-shared/interface';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
+  GameControls,
   type GamePreference,
   gamePreferences,
   preferencesGroup,
@@ -26,6 +27,7 @@ import {
 import { GameSettingsScreenView } from '@product/game-menu-client/game-settings-screen-view';
 
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 const race = gamePreferences('race');
 const coordinates = race.toggle('coordinates', {
@@ -370,4 +372,54 @@ describe('the saved values of preferences', () => {
     expect(view.getByTestId('read').textContent).toBe('classic');
     view.unmount();
   });
+});
+
+test('a synced toggle updates the board and its accessible switch together', () => {
+  const { kv, saved } = memoryKv();
+  const [level, setLevel] = createSignal(0);
+  const pref = race.toggle('premoves', {
+    title: () => 'Premoves',
+    default: true,
+  });
+  const edits: string[] = [];
+  function Reader(): JSX.Element {
+    const show = pref.use();
+    const defaults = useGamePreferencesReset([pref]);
+    return (
+      <>
+        <Observation testId="read">{String(show())}</Observation>
+        <GamePreferenceRows
+          gameId="race"
+          place={BOARD}
+          preferences={[pref]}
+          states={defaults.states}
+        />
+      </>
+    );
+  }
+  const view = inDevice(kv, () => (
+    <GameControls.Provider
+      value={(key) => ({
+        read: () => level() > 0,
+        save: (next) => {
+          edits.push(key);
+          setLevel(Number(next));
+        },
+      })}
+    >
+      <Reader />
+    </GameControls.Provider>
+  ));
+  const control = view.getByTestId('race-board-premoves-switch');
+  expect(control.getAttribute('aria-checked')).toBe('false');
+  expect(view.getByTestId('read').textContent).toBe('false');
+  control.click();
+  flush();
+  expect(view.getByTestId('read').textContent).toBe('true');
+  setLevel(0);
+  flush();
+  expect(control.getAttribute('aria-checked')).toBe('false');
+  expect(edits).toEqual(['race-premoves']);
+  expect(saved.has(pref.storageKey)).toBe(false);
+  view.unmount();
 });

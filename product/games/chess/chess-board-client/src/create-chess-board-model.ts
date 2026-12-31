@@ -46,7 +46,7 @@ export type ChessBoardModelArgs = {
   readonly orientation: Accessor<BoardOrientation>;
   readonly animated: Accessor<boolean>;
   readonly moveDurationMs: Accessor<number>;
-  readonly onMove: (move: Move) => void;
+  readonly onMove: (move: Move, origin: 'manual' | 'premove') => void;
   readonly onIllegal: () => void;
   readonly sounds: ChessMoveSoundPlayer & { readonly cancel: () => void };
   readonly timers: Timers;
@@ -74,10 +74,27 @@ function createExternalFenSync(
   let prevFenProp: string | undefined;
   let prevKey: number | undefined;
   let seen = false;
+<<<<<<< HEAD
   createSteadyEffect(
     () => [args.fen(), args.fenSyncKey()] as const,
     ([fen, key]) => {
       if (fen === undefined || fen.length === 0) return;
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+  createEffect(
+    () => [args.fen(), args.fenSyncKey()] as const,
+    ([fen, key]) => {
+      if (fen === undefined || fen.length === 0) return;
+=======
+  createEffect(
+    () =>
+      [
+        args.fen(),
+        args.fenSyncKey(),
+        args.interactive() && args.premoves(),
+      ] as const,
+    ([fen, key, canReply]) => {
+      if (!fen) return;
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
       if (seen && fen === prevFenProp && key === prevKey) return;
       const localFen = args.game.getSnapshot().fen;
       seen = true;
@@ -90,7 +107,15 @@ function createExternalFenSync(
       interaction.clear({ retainPremove: result.moved !== null });
       if (result.moved !== null) {
         playMove(result.moved, result);
+<<<<<<< HEAD
         interaction.flushPremove();
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+        interaction.flushPremmove();
+=======
+        if (canReply && !result.isGameOver) {
+          untrack(() => interaction.flushPremmove());
+        } else interaction.cancelAll();
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
         return;
       }
       interaction.clear();
@@ -308,9 +333,9 @@ function createBoardActions(
   const actions = new BoardInteraction(
     chessGameRules(args.game, () => untrack(() => args.seat?.() ?? null)),
     {
-      onApplied: (result) => {
+      onApplied: (result, origin) => {
         sounds.playMove(result.move, result);
-        args.onMove(result.move);
+        args.onMove(result.move, origin);
       },
       onIllegal: () => {
         if (sounds.soundOn()) args.sounds.playIllegal();
@@ -334,6 +359,7 @@ function createBoardActions(
   return actions;
 }
 
+<<<<<<< HEAD
 function createPremoveFlush(
   game: Accessor<ChessGameSnapshot>,
   actions: BoardInteraction
@@ -347,6 +373,22 @@ function createPremoveFlush(
   );
 }
 
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+function createPremoveFlush(
+  game: Accessor<ChessGameSnapshot>,
+  actions: BoardInteraction
+): void {
+  createEffect(
+    () => game().turn,
+    () => {
+      actions.flushPremmove();
+    },
+    { defer: true }
+  );
+}
+
+=======
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
 function createRows(
   game: Accessor<ChessGameSnapshot>
 ): Accessor<readonly ChessPieceRow[]> {
@@ -382,7 +424,6 @@ export function createChessBoardModel(
 
   createExternalFenSync(args, actions, sounds.playMove, sounds.cancelSound);
   createArrivalSound(args, sounds.playMove);
-  createPremoveFlush(game, actions);
 
   const rows = createRows(game);
   const captureTargets = createCaptureTargets(args, game, interaction);

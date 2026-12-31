@@ -4,8 +4,20 @@ import {
   booleanKvCodec,
   enumKvCodec,
 } from '@platform/kv-shared/kv-state-codec';
+import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
+
+type SyncedToggle = {
+  readonly read: (fallback: Accessor<boolean>) => boolean;
+  readonly save: (enabled: boolean) => void;
+};
+export const GameControls =
+  defineContext<(key: string) => SyncedToggle | undefined>('GameControls');
+
+function syncedToggle(game: string, name: string) {
+  return GameControls.useOptional()?.(`${game}-${name}`);
+}
 
 const KEBAB = /^[a-z][a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const VALUE_ATTR = asKeyword('ui.prefs/value');
@@ -116,7 +128,8 @@ export function gamePreferences(gameId: string): GamePreferenceBinder {
             default: spec.default,
             codec: booleanKvCodec(VALUE_ATTR),
           });
-          return value;
+          const synced = syncedToggle(gameId, name);
+          return synced ? () => synced.read(value) : value;
         },
       };
     },
@@ -160,7 +173,9 @@ export function usePreferenceState(
       default: preference.default,
       codec: booleanKvCodec(VALUE_ATTR),
     });
-    return [value, (next) => setValue(next === true)];
+    const synced = syncedToggle(preference.gameId, preference.name);
+    if (!synced) return [value, (next) => setValue(next === true)];
+    return [() => synced.read(value), (next) => synced.save(next === true)];
   }
   const keys = preference.options.map((option) => option.key);
   const [value, setValue] = createKvState<string>({

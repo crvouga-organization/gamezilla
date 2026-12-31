@@ -390,8 +390,8 @@ export class ChessGame {
   applyExternalFen(nextFen: string): ApplyExternalFenResult | null {
     if (nextFen === this.snapshot.fen) return null;
     if (!validateFen(nextFen).ok) return null;
-    if (new Chess(nextFen).fen() === this.snapshot.fen) return null;
     const next = new Chess(nextFen);
+    if (next.fen() === this.snapshot.fen) return null;
     const position = positionFromChess(next);
     const inferred = inferLastMoveFromPositionDiff(
       this.snapshot.position,

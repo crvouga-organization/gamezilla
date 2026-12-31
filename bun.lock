@@ -9392,6 +9392,8 @@
         "@platform/kv-client": "workspace:*",
         "@platform/kv-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
+        "@platform/solid-context-client": "workspace:*",
+        "@platform/sounds-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",

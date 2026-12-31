@@ -192,6 +192,7 @@ function createModel(args: {
     fenSyncKey: () => props.fenSyncKey,
     onMove: (m) => untrack(reads.onMove)?.(m),
   });
+  const sounds = createChessBoardSounds(() => props.sound !== false, cues);
   return createChessBoardModel({
     game: untrack(() => new ChessGame(props.fen, props.variantStudy)),
     fen: () => props.fen,
@@ -202,11 +203,24 @@ function createModel(args: {
       args.boardPx() <= 16384,
     animated: () => motion().slides,
     moveDurationMs: () => motion().durationMs,
-    onMove: deliverMove,
+    onMove: (move, origin) => {
+      if (origin === 'premove') props.onMove?.(move);
+      else deliverMove(move);
+    },
     onIllegal,
+<<<<<<< HEAD
     sounds: createChessBoardSounds(reads.sound, cues),
     soundEnabled: reads.sound,
     endSound: reads.endSound,
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+    sounds: createChessBoardSounds(() => props.sound !== false, cues),
+    soundEnabled: () => props.sound !== false,
+    endSound: () => props.endSound !== false,
+=======
+    sounds,
+    soundEnabled: () => props.sound !== false && sounds.canPlay(),
+    endSound: () => props.endSound !== false,
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
     arrival: () => props.arrival,
     orientation: () => props.orientation ?? 'white',
     timers,
@@ -242,6 +256,7 @@ type InputParts = Pick<
 };
 
 type InputArgs = {
+  readonly timers: Timers;
   readonly props: ChessBoardProps;
   readonly host: Accessor<HTMLElement | undefined>;
   readonly parts: InputParts;
@@ -263,6 +278,7 @@ function createBoardPointer(
   });
   onCleanup(drag.dispose);
   return new BoardPointer({
+    timers: args.timers,
     review: (square, e, box) =>
       props.onBrowse
         ? beginReview(
@@ -320,6 +336,17 @@ function createInput(args: InputArgs): Input {
     cursor,
     setCursor,
     clearAnnotations: parts.userShapes.clear,
+    mark: (square) => {
+      if (
+        !props.enableUserArrows ||
+        parts.model.actions.getSnapshot().pendingPromotion
+      )
+        return;
+      pointer.cancelPress();
+      parts.model.actions.cancelAll();
+      if (parts.userShapes.start()) parts.userShapes.end(square);
+      else parts.userShapes.begin(square, 'primary');
+    },
     cancel: () => {
       pointer.cancelPress();
       parts.userShapes.abort();
@@ -442,6 +469,7 @@ export function createBoardController(
     turn,
     props,
     host,
+    timers: ports.timers,
     cues: ports.cues,
     parts: {
       model,

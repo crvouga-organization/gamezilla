@@ -16,6 +16,7 @@ import { warmGamesWith } from '@product/app-shell-shared/game-warmup';
 import { BILLING_CLIENT } from '@product/billing-client/sub-client';
 import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
 import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import { SyncedGameControls } from '@product/game-menu-client/game-settings-controls';
 import { createDeferredPuzzleCatalogueClient } from '@product/game-puzzle-client/deferred-catalogue-client';
 import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
 import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
@@ -120,6 +121,7 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
       { path: PLAY_GAME_ROUTE, component: PlayLinkScreen },
     ],
     chrome: QuickPlayGames,
+    session: SyncedGameControls,
   }),
   SPACES_CLIENT,
   createPuzzleLinkClient(() =>

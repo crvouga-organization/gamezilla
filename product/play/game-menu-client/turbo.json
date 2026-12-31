@@ -13,6 +13,8 @@
         "@platform/kv-client#src",
         "@platform/kv-shared#src",
         "@platform/lingui-solid-client#src",
+        "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",
         "@platform/sync-engine-snapshots-client#src",

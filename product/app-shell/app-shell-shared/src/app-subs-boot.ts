@@ -50,6 +50,10 @@ import {
   finishedSessionsQuery,
 } from '@product/game-session-app-module-shared/finished-sessions-query';
 import {
+  gameControlTopic,
+  myGameControls,
+} from '@product/game-session-app-module-shared/game-controls';
+import {
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
 } from '@product/game-session-app-module-shared/game-session-seats-query';
@@ -236,6 +240,7 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
       ...MULTIPLAYER_TOPIC_MAP,
       ...GAME_SESSION_SEATS_TOPIC_MAP,
       ...FINISHED_SESSIONS_TOPIC_MAP,
+      game_controls: gameControlTopic,
       game_lesson_completions: lessonCompletionTopic,
     },
     foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
@@ -244,6 +249,7 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
       finishedSessionsQuery,
+      myGameControls,
       myLessonCompletions,
       matchmakingStats,
       ...PROFILE_MATCH_QUERIES,
@@ -251,6 +257,7 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
     sessionQueries: [
       'chessMultiplayerSession',
       gameSessionSeatsQuery.name,
+      myGameControls.name,
       myLessonCompletions.name,
     ],
     mutations: NO_BOOT_MUTATIONS,

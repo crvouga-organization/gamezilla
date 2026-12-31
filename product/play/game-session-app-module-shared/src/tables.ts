@@ -44,3 +44,14 @@ export const lessonCompletions = defineTable({
   },
   uniqueIndexes: [['owner_id', 'game_id', 'lesson_id']],
 });
+
+export const gameControls = defineTable({
+  domain: 'game',
+  name: 'game_controls',
+  columns: {
+    owner_id: 'text',
+    control: 'text',
+    level: 'integer',
+  },
+  uniqueIndexes: [['owner_id', 'control']],
+});

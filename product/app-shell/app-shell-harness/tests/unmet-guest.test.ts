@@ -37,6 +37,7 @@ const MAY_WAIT_ON_THE_DEVICE = [
   'renameSpace',
   'resetGameLessonProgress',
   'restartPuzzleAttempt',
+  'saveGameControl',
   'savePuzzleFeedSettings',
   'startPuzzleAttempt',
   'startSpace',

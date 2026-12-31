@@ -274,7 +274,27 @@ describe('BoardInteraction premoves', () => {
     expect(game.getSnapshot().turn).toBe('b');
   });
 
+<<<<<<< HEAD
   test('flushPremove applies when it becomes your turn', () => {
+||||||| parent of 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
+  test('flushPremmove applies when it becomes your turn', () => {
+=======
+  test('a queued reply cannot survive the loss of its seat', () => {
+    const { game, interaction } = setup();
+    interaction.setPremovesEnabled(true);
+    interaction.setPlayerColor('w');
+    interaction.drop('e2', 'e4');
+    interaction.drop('d2', 'd4');
+    expect(interaction.getSnapshot().premove).not.toBeNull();
+    interaction.setPlayerColor(null);
+    interaction.setPlayerColor('w');
+    game.tryMove({ from: 'e7', to: 'e5' });
+    expect(interaction.flushPremmove()).toBeNull();
+    expect(game.getSnapshot().lastMove?.to).toBe('e5');
+  });
+
+  test('flushPremmove applies when it becomes your turn', () => {
+>>>>>>> 5442bc49a1 (Enable live chess premoves, accessible marks and synced board and sound controls)
     const { game, interaction, events } = setup();
     interaction.setPremovesEnabled(true);
     interaction.setPlayerColor('w');

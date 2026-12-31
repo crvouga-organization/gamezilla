@@ -46,6 +46,7 @@ export const MUTATION_ACTIONS: Readonly<
   declineMultiplayerRematch: PERMISSION.gameMultiplayerPlay,
   settleMultiplayerClock: PERMISSION.gameMultiplayerPlay,
   synchronizeLiveMatch: PERMISSION.gameMultiplayerPlay,
+  saveGameControl: 'public',
   completeGameLesson: 'public',
   resetGameLessonProgress: 'public',
   noteGameSessionSeats: 'public',
