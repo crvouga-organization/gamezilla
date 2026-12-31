@@ -246,7 +246,7 @@ Then(
 );
 
 When(
-  'Alice presses M on {word} and again on {word}',
+  'Alice marks {word} and again {word} from the keyboard',
   async (w, from: Square, to: Square) => {
     for (const square of [from, to]) {
       await w.apply(focusBoardSquare, square);
@@ -254,11 +254,8 @@ When(
     }
   }
 );
-When(
-  'Alice holds e2 for half a second and drags to e4 on a touch screen',
-  async (w) => {
-    await w.apply(touchMark, 'e2', 'start');
-    await w.advanceTime(500);
-    await w.apply(touchMark, 'e4', 'finish');
-  }
-);
+When('Alice holds e2 for half a second and drags to e4 by touch', async (w) => {
+  await w.apply(touchMark, 'e2', 'start');
+  await w.advanceTime(500);
+  await w.apply(touchMark, 'e4', 'finish');
+});

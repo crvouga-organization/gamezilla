@@ -59,7 +59,7 @@ Then(
 );
 
 When(
-  '{actor} chooses the rating board for that match',
+  '{actor} chooses the rating board for that matched game',
   async (w, viewer: string) => {
     await profileStats(w, viewer);
     const pool = present(
