@@ -9,7 +9,12 @@ import type {
   DurableObjectClass,
   DurableObjectInstanceState,
   DurableObjectTelemetry,
+  RoomUsageSink,
+  RoomUsageSummary,
+  RoomUsageTrigger,
 } from '@platform/room-adapter-durable-object-shared/types';
+
+export type { RoomUsageSink, RoomUsageSummary, RoomUsageTrigger };
 import type { EntryHolders } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
 import { ROOM_GRANTS_HEADER } from '@platform/room-server/grants-header';
 import type { RoomEffectHandler } from '@platform/room-shared/handler';
@@ -71,6 +76,7 @@ export type CreateDurableObjectAdapterOptions<
     topic: string,
     online: boolean
   ) => Promise<void>;
+  onUsageSummary?: RoomUsageSink | undefined;
 };
 
 function defaultParseIdentity(raw: string): string | null {
@@ -125,6 +131,7 @@ function resolveOptions<S extends RoomState, Env>(
     telemetry: options.telemetry,
     serviceIdentity: options.serviceIdentity ?? null,
     onAuthorityChange: options.onAuthorityChange,
+    onUsageSummary: options.onUsageSummary,
   };
 }
 

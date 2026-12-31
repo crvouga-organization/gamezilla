@@ -5,15 +5,68 @@ import {
   SpanKind,
   SpanStatusCode,
 } from '@opentelemetry/api';
+import { Assert } from '@platform/assert-shared/assert';
 import { extractRequestContext } from '@platform/observability-server/worker-worker';
 import { ATTR } from '@platform/observability-shared/attributes';
 import { linkFromTraceparent } from '@platform/observability-shared/correlation';
-import { recordStructuredError } from '@platform/observability-shared/log';
+import {
+  recordStructuredError,
+  recordStructuredLog,
+} from '@platform/observability-shared/log';
 import { recordException, withSpan } from '@platform/observability-shared/span';
+import type {
+  RoomUsageSink,
+  RoomUsageSummary,
+} from '@platform/room-adapter-durable-object-shared/types';
 
 import type { WsMeta } from './hibernation-restore';
 
+const crash: Assert = Assert.crash();
 const LOGGER_NAME = 'room-adapter.durable-object';
+
+export function emitRoomUsageSummary(
+  summary: RoomUsageSummary,
+  sink?: RoomUsageSink | undefined
+): void {
+  crash.nonEmptyString(
+    summary.moduleName,
+    'room usage summary moduleName must be non-empty'
+  );
+  crash.nonNegativeInteger(
+    summary.storageWrites,
+    'room usage summary storageWrites must be a non-negative integer'
+  );
+  crash.nonNegativeInteger(
+    summary.storageReads,
+    'room usage summary storageReads must be a non-negative integer'
+  );
+  crash.nonNegativeInteger(
+    summary.connectionsOpened,
+    'room usage summary connectionsOpened must be a non-negative integer'
+  );
+  crash.nonNegativeInteger(
+    summary.commandsHandled,
+    'room usage summary commandsHandled must be a non-negative integer'
+  );
+  crash.nonNegativeInteger(
+    summary.hibernationRestores,
+    'room usage summary hibernationRestores must be a non-negative integer'
+  );
+  crash.ok(
+    Number.isFinite(summary.awakeMs) && summary.awakeMs >= 0,
+    'room usage summary awakeMs must be a finite non-negative number'
+  );
+  if (sink !== undefined) {
+    sink(summary);
+    return;
+  }
+  recordStructuredLog({
+    severity: 'info',
+    loggerName: `${LOGGER_NAME}.usage`,
+    message: JSON.stringify(summary),
+    context: { [ATTR.APP_ROOM_MODULE]: summary.moduleName },
+  });
+}
 
 export function recordSocketFailure(error: unknown, operation: string): void {
   recordStructuredError(
