@@ -1,0 +1,4 @@
+{
+  "summary": "A failure issue tracked shard jobs by their exact names, such as ui-quality:shard (1/15). Once the workflow ran with a different number of shards, those names never appeared again, so the UI Quality issue could not close even on a fully green night. A tracked shard now also passes when the run has no job of that exact name and every shard of the same job in the run succeeded.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-failure-issues.test.ts"
+}
