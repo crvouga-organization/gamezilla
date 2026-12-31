@@ -161,11 +161,15 @@ function DeviceList(props: { readonly devices: MemberDevices }): JSX.Element {
   );
 }
 
-function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
+function DeviceRoles(props: {
+  readonly devices: MemberDevices;
+  readonly idle: JSX.Element;
+}): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   return (
     <>
       <Section purpose="attributes">
+        {props.idle}
         <Section purpose="acknowledgement">
           <Action
             scope="item"
@@ -189,60 +193,79 @@ function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
   );
 }
 
+function MemberIdle(props: { readonly member: SpaceMemberRow }): JSX.Element {
+  return (
+    <Show when={props.member.idle}>
+      <Phrase purpose="metadata">
+        <Phrase
+          purpose="citation"
+          testId={Handles.spaceMemberIdle(props.member.actor.id)}
+        >
+          <Trans>Idle</Trans>
+        </Phrase>
+      </Phrase>
+    </Show>
+  );
+}
+
+function BotPresence(props: { readonly member: SpaceMemberRow }): JSX.Element {
+  return (
+    <Show
+      when={!props.member.idle}
+      fallback={<MemberIdle member={props.member} />}
+    >
+      <Phrase purpose="metadata">
+        <Trans>Online</Trans>
+      </Phrase>
+    </Show>
+  );
+}
+
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
   const devices = (): MemberDevices | null =>
     props.member.devices === 'unknown' ? null : props.member.devices;
   return (
-    <Switch>
-      <Match when={props.member.devices === 'unknown'}>
-        <Phrase purpose="metadata">–</Phrase>
-      </Match>
-      <Match when={devices() === null}>
-        <Phrase purpose="metadata">
-          <Trans>Offline</Trans>
-        </Phrase>
-      </Match>
-      <Match when={devices()?.connected.length === 0}>
-        <Phrase purpose="metadata">
-          <Trans>In lobby</Trans>
-        </Phrase>
-      </Match>
-      <Match when={devices()}>
-        {(connected) => (
-          <>
-            <Show when={props.member.idle}>
-              <Phrase purpose="metadata">
-                <Phrase
-                  purpose="citation"
-                  testId={Handles.spaceMemberIdle(props.member.actor.id)}
-                >
-                  <Trans>Idle</Trans>
+    <Section
+      purpose={props.member.person?.bot ? 'acknowledgement' : 'attendance'}
+    >
+      <Switch>
+        <Match when={props.member.devices === 'unknown'}>
+          <Phrase purpose="metadata">–</Phrase>
+        </Match>
+        <Match when={devices() === null}>
+          <Phrase purpose="metadata">
+            <Trans>Offline</Trans>
+          </Phrase>
+        </Match>
+        <Match when={devices()?.connected.length === 0}>
+          <Phrase purpose="metadata">
+            <Trans>In lobby</Trans>
+          </Phrase>
+        </Match>
+        <Match when={devices()}>
+          {(connected) => (
+            <>
+              <Show
+                when={!props.member.person?.bot}
+                fallback={<BotPresence member={props.member} />}
+              >
+                <DeviceRoles
+                  devices={connected()}
+                  idle={<MemberIdle member={props.member} />}
+                />
+              </Show>
+              <Show when={connected().controllerAbsent}>
+                <Phrase purpose="annotation" meaning="warning">
+                  <Trans>Controlling device offline</Trans>
                 </Phrase>
-              </Phrase>
-            </Show>
-            <Show
-              when={!props.member.person?.bot}
-              fallback={
-                <Show when={!props.member.idle}>
-                  <Phrase purpose="metadata">
-                    <Trans>Online</Trans>
-                  </Phrase>
-                </Show>
-              }
-            >
-              <DeviceRoles devices={connected()} />
-            </Show>
-            <Show when={connected().controllerAbsent}>
-              <Phrase purpose="annotation" meaning="warning">
-                <Trans>Controlling device offline</Trans>
-              </Phrase>
-            </Show>
-          </>
-        )}
-      </Match>
-    </Switch>
+              </Show>
+            </>
+          )}
+        </Match>
+      </Switch>
+    </Section>
   );
 }
 
