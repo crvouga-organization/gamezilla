@@ -211,7 +211,7 @@ test('session routes size database connections for cold and warm handshakes', as
     { connections: 1 },
     { connections: 2, expectedReads: 1 },
     { connections: 1 },
-    { connections: 2, expectedReads: 1 },
+    { connections: 1 },
     { connections: 1 },
   ]);
 });

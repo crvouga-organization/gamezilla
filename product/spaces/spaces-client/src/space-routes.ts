@@ -1,11 +1,20 @@
 import { changeDestination } from '@platform/ui-semantic-client/semantic-action';
-import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  type AppRouter,
+  normalizePath,
+  useLocalSearchParams,
+} from '@platform/ui-semantic-client/semantic-navigation';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function spaceDetailHref(spaceId: string): string {
   return `/space/${spaceId}`;
+}
+
+export function isSpaceDetailHref(href: string, spaceId: string): boolean {
+  if (spaceId.length === 0) return false;
+  const path = normalizePath(href.split(/[?#]/, 1)[0] ?? '');
+  return path === spaceDetailHref(spaceId);
 }
 
 export const SPACE_GAME_PARAM = 'game';

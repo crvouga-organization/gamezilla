@@ -6,7 +6,7 @@ import {
   items,
   text,
   texts,
-} from '@product/game-session-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
 import { TLA_DIR } from '@product/game-session-formal-harness/paths';
 import {
   runTlc,

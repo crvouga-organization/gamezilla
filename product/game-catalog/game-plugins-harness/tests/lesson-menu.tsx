@@ -10,7 +10,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { GameCue } from '@platform/turn-game-shared/game-cue';
 import type { SpeakingAvatarSpeaker } from '@platform/ui-client/speaking-avatar';
@@ -37,9 +37,10 @@ function LessonMenu(props: {
   onOpen: (place: GameMenuPlace) => void;
   i18n: ReturnType<typeof setupI18n>;
 }) {
+  const time = props.time;
   return (
     <I18nProvider i18n={props.i18n}>
-      <ClockProvider {...props.time}>
+      <ClockProvider clock={time.clock} timers={time.timers} frame={time.frame}>
         <ThemeProvider
           fixedLayout={
             props.viewport ?? {

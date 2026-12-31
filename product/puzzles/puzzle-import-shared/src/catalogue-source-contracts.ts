@@ -7,9 +7,11 @@ import * as z from 'zod';
 import {
   CATALOGUE_SOURCE_CONTENT_TYPE,
   CATALOGUE_SOURCE_MAX_BYTES,
+} from './catalogue-load';
+import {
   catalogueSourceKeySchema,
   savedCatalogueSourceSchema,
-} from './catalogue-load';
+} from './source-storage';
 
 const CATALOGUE_SOURCE_STALE_MS = 5 * 60 * 1000;
 

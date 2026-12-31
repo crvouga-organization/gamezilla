@@ -16,6 +16,19 @@ const indexRaces = {
   pattern: '.',
 };
 
+const foreignShapes = {
+  file: '../../db-schema-shared/tests/catalog-hazards.test.ts',
+  pattern: '.',
+};
+const sqliteShapes = {
+  file: '../../db-schema-sqlite-harness/tests/catalog-hazards.test.ts',
+  pattern: '.',
+};
+const postgresShapes = {
+  file: '../../db-schema-postgres-shared/tests/catalog-hazards.test.ts',
+  pattern: '.',
+};
+
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'trust-unique-index-name',
@@ -101,6 +114,88 @@ const MUTANTS: readonly Mutant[] = [
     search: 'if (missing.length > 0) {',
     replace: 'if (Boolean(0)) {',
     killedBy: [indexRaces],
+  },
+  {
+    id: 'server-ignores-what-it-did-not-create',
+    package: '@platform/db-schema-shared',
+    file: 'plan-server.ts',
+    search: '    ...catalogHazardDrift(declared, catalog),\n',
+    replace: '',
+    killedBy: [foreignShapes],
+  },
+  {
+    id: 'client-ignores-what-it-did-not-create',
+    package: '@platform/db-schema-shared',
+    file: 'plan-client.ts',
+    search: '    ...catalogHazardDrift(declared, catalog),\n',
+    replace: '',
+    killedBy: [foreignShapes],
+  },
+  {
+    id: 'trust-plain-index-name-that-enforces-uniqueness',
+    package: '@platform/db-schema-shared',
+    file: 'catalog-hazards.ts',
+    search: 'if (ix.unique === true && declaredTables.has(ix.table)) {',
+    replace: 'if (Boolean(0)) {',
+    killedBy: [foreignShapes],
+  },
+  {
+    id: 'trust-plain-index-definition-by-name',
+    package: '@platform/db-schema-shared',
+    file: 'catalog-hazards.ts',
+    search: 'if (want === undefined || matchesItsName(ix, want)) continue;',
+    replace: 'if (Boolean(1)) continue;',
+    killedBy: [foreignShapes],
+  },
+  {
+    id: 'preserve-required-column-nobody-writes',
+    package: '@platform/db-schema-shared',
+    file: 'compatibility.ts',
+    search: 'if (col.nullable || col.isPrimaryKey) return;',
+    replace: 'if (Boolean(1)) return;',
+    killedBy: [foreignShapes],
+  },
+  {
+    id: 'sqlite-commits-without-looking-again',
+    package: '@platform/db-schema-sqlite-shared',
+    file: 'driver.ts',
+    search:
+      '        assertReachedDeclaredSchema(schema, await readSqliteCatalog(tx, owned));\n',
+    replace: '',
+    killedBy: [sqliteShapes],
+  },
+  {
+    id: 'sqlite-runs-any-statement',
+    package: '@platform/db-schema-sqlite-shared',
+    file: 'emit.ts',
+    search:
+      'if (PERMITTED_CLIENT_SQL.some((shape) => shape.test(statementSql))) return;',
+    replace: 'if (Boolean(1)) return;',
+    killedBy: [sqliteShapes],
+  },
+  {
+    id: 'sqlite-skips-table-definitions',
+    package: '@platform/db-schema-sqlite-shared',
+    file: 'catalog.ts',
+    search: "add(row.table_name, tableDdlHazards(row.ddl ?? ''));",
+    replace: '',
+    killedBy: [sqliteShapes],
+  },
+  {
+    id: 'postgres-commits-without-looking-again',
+    package: '@platform/db-schema-postgres-shared',
+    file: 'driver.ts',
+    search: '    assertReachedDeclaredTables(declared, reached);\n',
+    replace: '',
+    killedBy: [postgresShapes],
+  },
+  {
+    id: 'postgres-skips-foreign-relations',
+    package: '@platform/db-schema-postgres-shared',
+    file: 'catalog.ts',
+    search: '      ...(relationHazards.get(name) ?? []),\n',
+    replace: '',
+    killedBy: [postgresShapes],
   },
 ];
 

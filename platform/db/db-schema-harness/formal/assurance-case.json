@@ -557,6 +557,45 @@
           "classification": "runtime-enforced"
         },
         {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-shared/src/catalog-hazards.ts",
+          "symbol": "reconcile never creates this",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-sqlite-shared/src/table-ddl-hazards.ts",
+          "symbol": "tableDdlHazards",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-postgres-shared/src/catalog.ts",
+          "symbol": "unknown relation kind",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/db/db-schema-shared/tests/catalog-hazards.test.ts",
+          "name": "planner refuses what reconcile never creates",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/db/db-schema-sqlite-harness/tests/catalog-hazards.test.ts",
+          "name": "sqlite refuses a table shape it did not create",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/db/db-schema-postgres-shared/tests/catalog-hazards.test.ts",
+          "name": "postgres refuses a table shape it did not create",
+          "classification": "empirical"
+        },
+        {
           "kind": "test",
           "role": "negative",
           "file": "platform/db/db-schema-harness/tests/negative-space.test.ts",
@@ -579,7 +618,10 @@
         }
       ],
       "limitations": [
-        "Rejection of schema drift is proved for the modelled drifts (unknown column, type change, retired shape, unique on existing table, nullable key); other drifts are covered by the differential vectors."
+        "Rejection of schema drift is proved for the modelled drifts (unknown column, type change, retired shape, unique on existing table, nullable key); other drifts are covered by the differential vectors.",
+        "The model has no triggers, constraints, defaults, generated columns, collations or row security. A declared table that carries one, or a plain index name whose index enforces uniqueness or has another definition, is refused by the catalog readers and the planners; this is tested on SQLite and the emulator, not proved.",
+        "SQLite finds CHECK, DEFAULT, COLLATE, REFERENCES, generated columns and ON CONFLICT by the words of the stored table definition outside quotes and comments. A trigger on another table that writes to a declared table is not seen.",
+        "The PostgreSQL catalog query for triggers, constraints, generated and identity columns, collations, row security and rules was run read-only against production once (no rows); tests run it against the emulator and a scripted catalog (A-PG-EMULATOR)."
       ]
     },
     {
@@ -735,6 +777,45 @@
           "classification": "runtime-enforced"
         },
         {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-sqlite-shared/src/emit.ts",
+          "symbol": "assertClientSqlAllowed",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-sqlite-shared/src/driver.ts",
+          "symbol": "refused to commit",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/db/db-schema-postgres-shared/src/driver.ts",
+          "symbol": "refused to commit",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/db/db-schema-sqlite-harness/tests/catalog-hazards.test.ts",
+          "name": "sqlite runs only the statement shapes reconcile writes",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "integration",
+          "file": "platform/db/db-schema-sqlite-harness/tests/catalog-hazards.test.ts",
+          "name": "sqlite commits only a database that reached the declared schema",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/db/db-schema-postgres-shared/tests/catalog-hazards.test.ts",
+          "name": "postgres commits only a database that reached the declared tables",
+          "classification": "empirical"
+        },
+        {
           "kind": "test",
           "role": "negative",
           "file": "platform/db/db-schema-harness/tests/negative-space.test.ts",
@@ -757,7 +838,7 @@
         }
       ],
       "limitations": [
-        "The emitters that turn a closed operation into SQL text are part of the trusted computing base.",
+        "The emitters that turn a closed operation into SQL text are part of the trusted computing base for what a statement does to stored values. The tables and columns they leave behind are not taken on trust: both drivers read the catalog again inside the transaction and roll back unless it matches the declared schema, and SQLite runs a statement only if it matches one of five fixed shapes.",
         "The proof is about a plan and the catalog it was made from. An index that becomes valid in the one round trip between the driver's check and the drop can still be dropped (see CONCURRENCY)."
       ]
     },

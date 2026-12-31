@@ -17,7 +17,6 @@ import {
   ANON_ID_HEADER,
   sessionAccountId,
 } from '@product/auth-shared/auth-context';
-import { readAccessConfig } from '@product/permissions-shared/read-access';
 import { type Context, Hono } from 'hono';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
@@ -44,23 +43,11 @@ async function handlePubSubUpgrade(
   const store = requireRequestStore();
   const db = withPostgresReadBatching(store.sqlClient, { lanes: 1 });
   const hub = c.env?.PUBSUB_HUB;
-  const shouldPrefetchConfig =
-    isWebSocketUpgrade(c.req.raw) && hub !== undefined;
-  const prefetchedConfig = shouldPrefetchConfig
-    ? readAccessConfig(db).catch(() => undefined)
-    : undefined;
-  let auth: Awaited<ReturnType<typeof resolveSessionReplayAuth>>;
-  try {
-    auth = await apiRequestAsyncLocalStorage.run(
-      { ...store, sqlClient: db },
-      () => resolveSessionReplayAuth(sessionRequest(c.req.raw))
-    );
-  } catch (error) {
-    await prefetchedConfig;
-    throw error;
-  }
+  const auth = await apiRequestAsyncLocalStorage.run(
+    { ...store, sqlClient: db },
+    () => resolveSessionReplayAuth(sessionRequest(c.req.raw))
+  );
   if (isAuthErrorBody(auth)) {
-    await prefetchedConfig;
     return c.json(auth, 401);
   }
   if (!isWebSocketUpgrade(c.req.raw)) {

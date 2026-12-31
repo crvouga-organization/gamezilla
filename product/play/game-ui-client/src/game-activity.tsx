@@ -34,12 +34,9 @@ const chapters = {
 };
 function chapterName(request: Topic): JSX.Element {
   if (request.topic === 'progress') return request.subject;
-  return {
-    standings: <Trans>Match leaderboard</Trans>,
-    'match-moves': <Trans>Moves</Trans>,
-    'session-moves': <Trans>Moves</Trans>,
-    'private-setup': <Trans>Private setups</Trans>,
-  }[request.topic];
+  if (request.topic === 'standings') return <Trans>Match leaderboard</Trans>;
+  if (request.topic === 'private-setup') return <Trans>Private setups</Trans>;
+  return <Trans>Moves</Trans>;
 }
 /** Associate supplemental information with its topic in the current game. */
 export function GameInformation(
@@ -131,6 +128,7 @@ function playTitle(req: Play): JSX.Element {
   return req.name;
 }
 function playSource(req: Play) {
+  if (req.activity === 'result') return { activity: 'result' };
   if (req.activity === 'match')
     return { testid: 'multiplayer-screen', stage: req.stage };
   if (req.activity === 'puzzle')
@@ -208,6 +206,7 @@ function ActivityScreen(props: ActivityProps): JSX.Element {
             when={
               props.activity === 'puzzle' ||
               props.activity === 'practice' ||
+              props.activity === 'result' ||
               (props.activity === 'play' && !props.preparing) ||
               (props.activity === 'match' && MATCH_HELP_STAGES.has(props.stage))
             }

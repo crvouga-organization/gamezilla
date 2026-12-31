@@ -37,10 +37,13 @@ import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
 import { LIVE_PEOPLE } from './live-people';
-import { PlayBotsScreenView } from './play-bots-screen-view';
-import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
-import { framePlays, SessionDenial } from './session-screen-view';
+import {
+  framePlays,
+  PlayBotsScreenView,
+  PlayFriendScreenView,
+  SessionDenial,
+} from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
 import { useBotDraft } from './use-bot-draft';
 import { useBotSettingsMemory } from './use-bot-settings-memory';

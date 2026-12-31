@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { sessionCampaign } from './scripted-mutants';
+import { campaign } from './scripted-mutants';
 
 test('live room controls, restart safety, delivery budgets and finished matches detect scripted regressions', () => {
-  expect(verifyMutations(sessionCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'accept-previous-epoch-controls',
       'accept-spectator-controls',

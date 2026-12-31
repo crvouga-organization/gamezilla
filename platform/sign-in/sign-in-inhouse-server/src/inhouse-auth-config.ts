@@ -1,9 +1,11 @@
 import type {
   AppleOauthEndpoints,
   GoogleOauthEndpoints,
-} from '@platform/sign-in-inhouse-shared/auth-constants';
-import { GOOGLE_PRODUCTION_ENDPOINTS } from '@platform/sign-in-inhouse-shared/auth-constants';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+} from '@platform/sign-in-inhouse-shared/identity-providers';
+import {
+  GOOGLE_PRODUCTION_ENDPOINTS,
+  IDP_PROVIDER_LABEL,
+} from '@platform/sign-in-inhouse-shared/identity-providers';
 import type { AuthProviderEnv } from '@platform/sign-in-shared/auth-provider-module';
 import { AuthProviderConfigError } from '@platform/sign-in-shared/auth-provider-module';
 import type { AppleProviderConfig } from './apple-oauth';
