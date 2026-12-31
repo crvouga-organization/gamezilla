@@ -1,3 +1,4 @@
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
@@ -65,7 +66,9 @@ function selectedDefinition(
   const followsCurrent =
     current !== null &&
     (!gameSessionTerminal(current) || previous?.current?.id === current.id);
-  return followsCurrent ? rules.forPosition(current.fen) : rules.byId(gameId());
+  return followsCurrent
+    ? (findPositionRules(rules, current.fen) ?? rules.byId(gameId()))
+    : rules.byId(gameId());
 }
 
 function placeSelection(
@@ -93,10 +96,15 @@ function useSelectedGameSessions(
     const { current, history } = visible();
     const definition = selectedDefinition(rules, current, previous, gameId);
     const recognized =
-      current !== null && definition.recognizes(current.fen) ? current : null;
+      current !== null &&
+      findPositionRules(rules, current.fen)?.id === definition.id
+        ? current
+        : null;
     return {
       ...placeSelection(recognized, mode),
-      history: history.filter((game) => definition.recognizes(game.fen)),
+      history: history.filter(
+        (game) => findPositionRules(rules, game.fen)?.id === definition.id
+      ),
     };
   });
 }
@@ -194,7 +202,7 @@ function useOtherGame(
   const rules = useTurnGames();
   return createMemo(() => {
     const game = current();
-    return game !== null && !rules.byId(gameId()).recognizes(game.fen);
+    return game !== null && findPositionRules(rules, game.fen)?.id !== gameId();
   });
 }
 function useAwayParticipants() {

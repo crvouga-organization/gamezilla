@@ -1,6 +1,8 @@
 import { present } from '@platform/assert-shared/present';
 import type { Message } from '@platform/message-shared/message';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import type { GroupedSaves } from '@product/spaces-shared/game';
 import {
   GameSessionProgressed,
@@ -72,6 +74,8 @@ export function progressedGameSessions(
   if (
     before === null ||
     before.id !== progress.game.id ||
+    before.status !== 'active' ||
+    positionEdition(before.fen) !== positionEdition(progress.game.fen) ||
     before.moves.length !== progress.base
   )
     return games;
@@ -79,6 +83,35 @@ export function progressedGameSessions(
     ...games,
     current: { ...progress.game, moves: [...before.moves, ...progress.moves] },
   };
+}
+
+export function preservesSessionHistory(
+  previous: GameSessions,
+  next: GameSessions
+): boolean {
+  const before = previous.current;
+  if (
+    previous.history.length > next.history.length ||
+    !previous.history.every((game, index) =>
+      plainDeepEqual(game, next.history[index])
+    )
+  )
+    return false;
+  if (
+    next.current &&
+    previous.history.some((game) => game.id === next.current?.id)
+  )
+    return false;
+  if (!before) return true;
+  if (next.current?.id !== before.id)
+    return (
+      next.history.length === previous.history.length + 1 &&
+      plainDeepEqual(before, next.history[previous.history.length])
+    );
+  if (next.history.length !== previous.history.length) return false;
+  if (before.status === 'completed' || before.status === 'cancelled')
+    return plainDeepEqual(before, next.current);
+  return positionEdition(before.fen) === positionEdition(next.current.fen);
 }
 
 export const gameSessionGroupedSaves: GroupedSaves = {

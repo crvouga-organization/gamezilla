@@ -9,6 +9,7 @@ import {
 import type {
   GamePositionRules,
   RecordedMove,
+  TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { decodeTurnTimes } from '@product/game-matchmaking-shared/multiplayer-clock';
@@ -130,7 +131,8 @@ function prepare<T extends Game>(
 
 export function useHistoryReplays<T extends Game>(
   games: () => readonly T[],
-  selected: () => GamePositionRules
+  selected: () => GamePositionRules,
+  catalogue?: TurnGames
 ) {
   const timers = useOptionalTimers();
   const now = useOptionalFramePort()?.monotonicNow;
@@ -163,6 +165,7 @@ export function useHistoryReplays<T extends Game>(
     if (!missing.length) return;
     return loadReplays(current.rules, missing, {
       timers,
+      catalogue,
       now,
       done: (lines) =>
         setPage({ source: current, replays: finish(lines), loading: false }),

@@ -359,6 +359,7 @@ test('saved positions select their own rules across upgrade, rollback and redepl
   function edition(tag: string, step: number): GameRules {
     return {
       ...game,
+      ...(step === 2 ? { edition: 'v2' } : {}),
       initial: () => tag + '0',
       recognizes: (position) => position.startsWith(tag),
       replay: (_actions, ply) => tag + String(ply * step),
@@ -368,13 +369,13 @@ test('saved positions select their own rules across upgrade, rollback and redepl
     };
   }
   const a = edition('counter:', 1);
-  const b = edition('counter-v2:', 2);
+  const b = edition('@rules/counter/v2:', 2);
   const old = createTurnGames([{ ...registration({}, a), retainedRules: [b] }]);
   const next = createTurnGames([
     { ...registration({}, b), retainedRules: [a] },
   ]);
   await prepareTurnGames(next);
-  expect(prepared.sort()).toEqual(['counter-v2:', 'counter:']);
+  expect(prepared.sort()).toEqual(['@rules/counter/v2:', 'counter:']);
   let first = a.initial();
   let second = b.initial();
   const actions: string[] = [];
@@ -397,7 +398,7 @@ test('saved positions select their own rules across upgrade, rollback and redepl
     expect(registry.forPosition(second)).toBe(b);
   }
   expect(first).toBe('counter:4');
-  expect(second).toBe('counter-v2:8');
+  expect(second).toBe('@rules/counter/v2:8');
 });
 
 test('a retained edition cannot replace another game or ambiguously own a position', () => {
@@ -411,8 +412,13 @@ test('a retained edition cannot replace another game or ambiguously own a positi
     recognizes: (position: string) =>
       position === 'old' || position === 'counter:8',
   };
-  expect(findPositionRules(register(previous), 'counter:8')).toBeUndefined();
-  expect(() => register(previous).forPosition('counter:8')).toThrow(
-    'ambiguous'
+  expect(() => register(previous)).toThrow(
+    'duplicate or invalid rules edition'
   );
+  const overlapping = createTurnGames([
+    registration({}),
+    registration({}, { ...previous, id: 'other' }),
+  ]);
+  expect(findPositionRules(overlapping, 'counter:8')).toBeUndefined();
+  expect(() => overlapping.forPosition('counter:8')).toThrow('ambiguous');
 });

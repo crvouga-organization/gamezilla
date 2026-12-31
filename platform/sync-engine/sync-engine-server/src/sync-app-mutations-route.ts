@@ -24,6 +24,7 @@ import {
   MAX_MUTATIONS_BATCH,
   MAX_MUTATIONS_BODY_BYTES,
   SYNC_PROTOCOL_VERSION,
+  versionedContract,
 } from '@platform/sync-engine-shared/v2';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -471,6 +472,16 @@ async function postMutations(
   if (protocolErr !== null) return c.json(protocolErr, 401);
   const parsed = parseMutationsBatchBody(await c.req.json().catch(() => null));
   if (!isSavableBatch(parsed)) return authFailureResponse(c, deps, parsed);
+  if (
+    parsed?.mutations.some(
+      ({ name }) =>
+        versionedContract(name) && !Object.hasOwn(deps.mutations, name)
+    )
+  ) {
+    const auth = await deps.resolveAuth(c.req.raw);
+    if (isAuthErrorBody(auth)) return c.json(auth, 401);
+    return c.json({ error: 'contract_unavailable' }, 503);
+  }
   const saved = await runMutationBatch(c, deps, db, parsed);
   if (!saved.ok) return saved.response;
   bindIdentity({

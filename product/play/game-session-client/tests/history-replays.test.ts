@@ -242,3 +242,58 @@ test('worker failure keeps completed history and bounds the remaining work per t
     host.uninstall();
   }
 });
+
+test('saved editions replay independently through rollback with and without a worker', async () => {
+  const tag = '@rules/example/v2:';
+  const second: GameRules = {
+    ...rules,
+    edition: 'v2',
+    initial: () => tag + 'start',
+    recognizes: (fen) => fen.startsWith(tag),
+    moves: (fen) => [{ before: tag + 'start', after: fen, label: 'v2' }],
+  };
+  const rows = [
+    { fen: 'final', pgn: 'original', actions: [] },
+    { fen: '@rules/example/v3:future', pgn: 'foreign', actions: [] },
+    { fen: tag + 'end', pgn: 'new', actions: [] },
+  ];
+  for (const current of [rules, second, rules, second]) {
+    const catalogue = createTurnGames([
+      {
+        rules: current,
+        retainedRules: [current === rules ? second : rules],
+        capabilities: {},
+      },
+    ]);
+    const done = mock((_lines: unknown) => undefined);
+    loadReplays(current, rows, {
+      catalogue,
+      done,
+      failed: () => {
+        throw new Error('local failure');
+      },
+    });
+    const expected = [
+      [{ before: '', after: 'final', label: 'original' }],
+      null,
+      [{ before: tag + 'start', after: tag + 'end', label: 'v2' }],
+    ];
+    expect(done).toHaveBeenCalledWith(expected);
+    const host = replayHost(catalogue);
+    try {
+      done.mockClear();
+      loadReplays(current, rows, {
+        catalogue,
+        done,
+        failed: () => {
+          throw new Error('worker failure');
+        },
+      });
+      expect(host.sent).toHaveLength(1);
+      await host.drain();
+      expect(done).toHaveBeenCalledWith(expected);
+    } finally {
+      host.uninstall();
+    }
+  }
+});

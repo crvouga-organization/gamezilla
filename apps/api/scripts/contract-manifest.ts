@@ -1,46 +1,30 @@
 // @io-wall-ok filesystem process
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { APP } from '@product/app-shell-shared/app-subs';
+import published from '../contract-manifest.json';
+import {
+  assertRetainedContracts,
+  type ContractManifest,
+  publishedContracts,
+  readerInventory,
+  requireEditions,
+} from '../src/published-contracts';
 
-export type ContractManifest = {
-  readonly mutations: readonly string[];
-  readonly queries: readonly string[];
+type ReleaseManifest = ContractManifest & {
+  readonly editions: readonly string[];
 };
 
-const MANIFEST_PATH = resolve(import.meta.dir, '..', 'contract-manifest.json');
-
-export async function buildContractManifest(): Promise<ContractManifest> {
+export async function buildContractManifest(): Promise<ReleaseManifest> {
+  const editions = readerInventory(APP.turnGames);
   return {
-    mutations: Object.keys(await APP.mutations()).sort(),
-    queries: Object.keys(APP.queries).sort(),
+    ...publishedContracts(await APP.mutations(), APP.queries),
+    editions,
   };
 }
 
-function isNameList(value: unknown): value is readonly string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === 'string')
-  );
-}
-
-function parseContractManifest(value: unknown): ContractManifest {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'mutations' in value &&
-    'queries' in value &&
-    isNameList(value.mutations) &&
-    isNameList(value.queries)
-  ) {
-    return { mutations: value.mutations, queries: value.queries };
-  }
-  throw new Error(
-    `${MANIFEST_PATH} must hold mutations and queries as lists of names`
-  );
-}
-
-export function readCommittedContractManifest(): ContractManifest {
-  return parseContractManifest(JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')));
+export function readCommittedContractManifest(): ReleaseManifest {
+  return published;
 }
 
 export function missingNames(
@@ -57,6 +41,11 @@ export function missingNames(
 
 if (import.meta.main) {
   const manifest = await buildContractManifest();
-  writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+  assertRetainedContracts(published, manifest, 'publish');
+  requireEditions(published.editions, manifest.editions, 'publish');
+  writeFileSync(
+    resolve(import.meta.dir, '..', 'contract-manifest.json'),
+    `${JSON.stringify(manifest, null, 2)}\n`
+  );
   process.stdout.write('contract manifest written\n');
 }

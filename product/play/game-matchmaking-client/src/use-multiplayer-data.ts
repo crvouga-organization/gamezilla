@@ -3,6 +3,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql, { idents } from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -157,12 +158,8 @@ function useOwnGame(
   return () =>
     games
       .rows()
-      .find(
-        (row) =>
-          rules.games
-            .find((game) => game.rules.id === gameId())
-            ?.rules.recognizes(row.fen) === true
-      ) ?? null;
+      .find((row) => findPositionRules(rules, row.fen)?.id === gameId()) ??
+    null;
 }
 
 function useOptimisticReconcile(

@@ -1,4 +1,5 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -57,7 +58,7 @@ export function FindOpponentOffer(props: {
                 .some(
                   (row) =>
                     row.outcome === 'ongoing' &&
-                    rules.byId(props.gameId).recognizes(row.fen)
+                    findPositionRules(rules, row.fen)?.id === props.gameId
                 )
             }
           >

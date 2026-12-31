@@ -1,5 +1,6 @@
 import type { ActorDefinition } from '@platform/actor-shared/actor';
 import {
+  contractBatchKey,
   MAX_QUERY_BATCH,
   MAX_QUERY_BODY_BYTES,
   type MutationRequestItem,
@@ -31,13 +32,18 @@ const emptyBytes = encoder.encode('{"queries":[]}').length;
 
 function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
   const chunks: Chunk[] = [];
+  let end = 0;
   let items: string[] = [];
   let bytes = emptyBytes;
   function flush() {
     if (!items.length) return;
+    const key = contractBatchKey(
+      'queries',
+      rows.slice(end - items.length, end)
+    );
     chunks.push({
       count: items.length,
-      body: '{"queries":[' + items.join(',') + ']}',
+      body: '{"' + key + '":[' + items.join(',') + ']}',
     });
     items = [];
     bytes = emptyBytes;
@@ -52,6 +58,7 @@ function queryBodies(rows: readonly QueryRequestItem[]): Chunk[] {
       flush();
     bytes += size + (items.length ? 1 : 0);
     items.push(item);
+    end += 1;
   }
   flush();
   return chunks;
@@ -67,7 +74,12 @@ export async function processWire(
     const mutations = task.fit ? fitUploadBatch(task.rows) : task.rows;
     return {
       kind: task.kind,
-      chunk: { count: mutations.length, body: JSON.stringify({ mutations }) },
+      chunk: {
+        count: mutations.length,
+        body: JSON.stringify({
+          [contractBatchKey('mutations', mutations)]: mutations,
+        }),
+      },
     };
   }
   try {

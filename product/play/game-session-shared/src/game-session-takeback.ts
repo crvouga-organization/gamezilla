@@ -122,7 +122,8 @@ function lastDecision(game: GameSession, actor: string, rules: TurnGames) {
 function restore(game: GameSession, rules: TurnGames) {
   try {
     const turns = publicTurns(game, rules);
-    return turns && verifiedPosition(game, turns);
+    const prior = turns && verifiedPosition(game, turns);
+    return prior && rules.forPosition(prior.fen) === turns ? prior : null;
   } catch {
     return null;
   }

@@ -203,6 +203,25 @@ test('generic payload omits player identifiers and rejects bad versions', () => 
   });
 });
 
+test('compact payloads reject embedded people and a binary codec for the wrong game', () => {
+  expect(
+    decodeGenericHistoryPayload(
+      '{"v":1,"g":"quoridor","m":[],"r":{"creator":"player"}}'
+    )
+  ).toMatchObject({ kind: 'error', code: 'invalid-envelope' });
+  const meta = MATCH_HISTORY_META.pack({
+    codecVersion: 1,
+    gameKind: 'connect-four',
+    timeControlId: 0,
+    outcome: 'white',
+    reasonCode: 0,
+    flags: META_FLAG.chessBinary,
+  });
+  expect(
+    decodeMatchHistoryPayload({ meta, payload: 'AQIHJ2OEEBHQjnW6YJE' })
+  ).toMatchObject({ kind: 'error', code: 'game-mismatch' });
+});
+
 test('topic map detects erased meta bits', () => {
   const erasedMeta = MATCH_HISTORY_META.pack({
     codecVersion: 1,

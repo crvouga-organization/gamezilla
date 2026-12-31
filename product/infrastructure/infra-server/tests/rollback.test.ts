@@ -330,7 +330,7 @@ const published = {
   ...original,
   protocol: 4,
   fingerprints: { 'mutations:save': 'one', 'queries:load': 'two' },
-  editions: [],
+  editions: ['chess@0_legacy'],
 };
 
 async function attemptRestore(source: unknown, target: unknown) {

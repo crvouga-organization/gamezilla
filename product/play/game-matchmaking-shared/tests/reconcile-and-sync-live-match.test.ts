@@ -12,7 +12,10 @@ import {
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MATCH_GAME_KEY,
+  MatchMoveApplied,
   type MatchRoomGame,
+  MultiplayerGameChanged,
+  matchRoomModule,
 } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -31,7 +34,7 @@ import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const OPEN_RULES: GameRules = {
   id: 'open-reconcile',
-  recognizes: (fen) => fen.startsWith('open:'),
+  recognizes: (fen) => fen.startsWith('open:') || fen === 'ambiguous',
   initial: () => 'open:0',
   play: () => null,
   replay: () => 'open:0',
@@ -164,8 +167,10 @@ const mixedGames = createTurnGames([
     retainedRules: [
       {
         ...OPEN_RULES,
-        initial: () => 'prior:0',
-        recognizes: (fen) => fen.startsWith('prior:') || fen === 'ambiguous',
+        edition: 'prior',
+        initial: () => '@rules/open-reconcile/prior:0',
+        recognizes: (fen) =>
+          fen.startsWith('@rules/open-reconcile/prior:') || fen === 'ambiguous',
       },
     ],
     capabilities: {},
@@ -183,7 +188,7 @@ const mixedGames = createTurnGames([
 
 test('prior positions keep their identity and an unavailable or ambiguous position has no attributed game', () => {
   const identify = matchGameIdOf(mixedGames);
-  for (const fen of ['prior:1', 'open:2'])
+  for (const fen of ['@rules/open-reconcile/prior:1', 'open:2'])
     expect(identify({ time_control: null, fen })).toBe('open-reconcile');
   for (const fen of ['unknown:1', 'ambiguous'])
     expect(identify({ time_control: null, fen })).toBeNull();
@@ -277,7 +282,7 @@ test('a delayed terminal receipt or a different position format cannot replace t
     for (const [revision, fen] of [
       [0, 'open:0'],
       [2, 'other:1'],
-      [2, 'prior:1'],
+      [2, '@rules/open-reconcile/prior:1'],
       [2, 'unknown:1'],
       [2, 'ambiguous'],
     ] as const) {
@@ -300,6 +305,44 @@ test('a delayed terminal receipt or a different position format cannot replace t
       expect(result).toBe(stored);
     }
     expect(await repository.byId(storedGame.id)).toEqual(stored);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('repository and room replay both reject replacing a saved edition', async () => {
+  const { db, storedGame, actorId } = await openFixture();
+  try {
+    const repo = new MultiplayerGameRepository(db);
+    const stored = await repo.owned(storedGame.id, actorId, CASE_NOW_MS);
+    const changed = {
+      ...stored,
+      revision: 2,
+      fen: '@rules/open-reconcile/prior:2',
+    };
+    const state = { [MATCH_GAME_KEY]: storedGame };
+    expect(matchRoomModule.reduce(state, MultiplayerGameChanged(changed))).toBe(
+      state
+    );
+    expect(
+      matchRoomModule.reduce(
+        state,
+        MatchMoveApplied({ ...changed, pgnDelta: 'step' })
+      )
+    ).toBe(state);
+    await expect(
+      repo.save(stored, changed, CASE_NOW_MS, { server: false })
+    ).rejects.toMatchObject({ code: 'CHESS_GAME_CONFLICT' });
+    expect(await repo.byId(stored.id)).toEqual(stored);
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET fen='open:2' WHERE id=${stored.id}`
+    );
+    await expect(
+      repo.save(stored, { ...stored, revision: 2 }, CASE_NOW_MS, {
+        server: false,
+      })
+    ).rejects.toMatchObject({ code: 'CHESS_GAME_CONFLICT' });
+    expect((await repo.byId(stored.id))?.fen).toBe('open:2');
   } finally {
     await db.disconnect();
   }

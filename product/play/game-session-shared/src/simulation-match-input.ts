@@ -325,6 +325,10 @@ export function applyCompactMatchMove(
     turns.play(current.fen, uci, current.pgn, []),
     'compact match move must be legal'
   );
+  assert.ok(
+    rules.forPosition(played.position) === turns,
+    'compact match move changed rules edition'
+  );
   assert.ok(played.winner === null, 'compact match move must remain ongoing');
   return {
     ...state,

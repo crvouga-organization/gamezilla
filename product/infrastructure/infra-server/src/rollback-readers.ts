@@ -7,7 +7,7 @@ import {
   requireSameDeployment,
 } from './cloudflare-wire.ts';
 import { COMMIT_SHA, isRollbackMessage } from './promotion.ts';
-import { githubRelation, sendReleaseRequest } from './release-context.ts';
+import { sendReleaseRequest } from './release-context.ts';
 import {
   dict,
   fieldOf,
@@ -20,7 +20,32 @@ import {
   shape,
 } from './wire-shape.ts';
 
-const baseline = 'b2defd89c8e8b9b8862edebdc0475176e99916f4';
+const legacyReleases = new Set([
+  '2889ac2077d48a42e0e5390de150c4b193366db4',
+  'bd3b84b4c025d0de43c53169a7cfd28aef74b412',
+  '816ae95fc959a6e7ab0f2a758ef9889ce90e0ce6',
+  '829dfca896136a45571644cfd715bb29919a610a',
+  'e9a90e1827b381951c07e51474dcfc9c097396ef',
+  '56434cf234aaf9e761bdc0ab4dd8ccd3ab980567',
+  'd2a865c8b1f907cad2a791ab18464d70d8d3ad03',
+  'b2defd89c8e8b9b8862edebdc0475176e99916f4',
+]);
+const baselineEditions = [
+  'battleship@0_legacy',
+  'chess@0_legacy',
+  'connect-four@0_legacy',
+  'hearts@0_legacy',
+  'light-cycles-3@0_legacy',
+  'light-cycles-4@0_legacy',
+  'light-cycles@0_legacy',
+  'pong@0_legacy',
+  'quoridor-four@0_legacy',
+  'quoridor-hill@0_legacy',
+  'quoridor@0_legacy',
+  'word-tiles-3@0_legacy',
+  'word-tiles-4@0_legacy',
+  'word-tiles@0_legacy',
+];
 const ledger = shape({
   protocol: optional(literal(4)),
   mutations: list(nonEmptyText),
@@ -37,7 +62,9 @@ function contracts(raw: unknown) {
     throw new Error('Empty rollback reader manifest');
   if (parsed.protocol === 4 && (!parsed.fingerprints || !parsed.editions))
     throw new Error('Incomplete rollback reader manifest');
-  return parsed;
+  return parsed.protocol === undefined
+    ? { ...parsed, editions: baselineEditions }
+    : parsed;
 }
 
 function fingerprint(manifest: Ledger, key: string) {
@@ -94,11 +121,8 @@ export async function readRollbackLedger(
   );
   if (!response.ok) throw new Error('Unavailable rollback reader manifest');
   const result = contracts(await response.json());
-  if (!result.protocol) {
-    const relation = await githubRelation(repository, token)(baseline, commit);
-    if (relation !== 'ahead' && relation !== 'identical')
-      throw new Error('Unsupported legacy rollback version');
-  }
+  if (!result.protocol && !legacyReleases.has(commit))
+    throw new Error('Unsupported legacy rollback version');
   return result;
 }
 
