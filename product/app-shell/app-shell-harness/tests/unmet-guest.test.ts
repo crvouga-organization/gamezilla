@@ -5,6 +5,7 @@ import {
   openFilledTables,
 } from '@platform/db-schema-sqlite-harness/filled-tables';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
 import { resolveQueryStubParams } from '@platform/sync-engine-shared/define-query';
 import { concernsOnlyOwner } from '@platform/sync-engine-shared/owner-changes';
 import {
@@ -50,6 +51,7 @@ type Rows = 'open' | 'finished';
 const ROW_KINDS: readonly Rows[] = ['open', 'finished'];
 const YESTERDAY = '2026-01-01T00:00:00.000Z';
 const ALWAYS_SET = new Set(['created_at', 'updated_at']);
+const SOMEONE_ELSE = '-blocked';
 const PACK_IN_THE_APP = bundledDocumentId('game', 'pack');
 
 const PLAIN_CELLS: Readonly<Record<string, string | number>> = {
@@ -68,6 +70,13 @@ function cellsOf(owner: string, rows: Rows): CellOf {
     if (type === 'boolean') return isFinished ? 1 : 0;
     return PLAIN_CELLS[type] ?? owner;
   };
+}
+
+async function blockingSomeoneElse(db: SqlClient): Promise<SqlClient> {
+  await db.run(
+    sql<void>`UPDATE friends_blocks SET blocked_id = blocker_id || ${SOMEONE_ELSE} WHERE blocker_id = blocked_id`
+  );
+  return db;
 }
 
 type HeldQuery = { readonly query: QueryDef; readonly params: unknown };
@@ -128,10 +137,12 @@ test('a server full of other people has nothing for an account it never met', as
     ]),
   ].filter((owner) => owner.length > 0);
   const servers = await Promise.all(
-    ROW_KINDS.map((rows) =>
-      openFilledTables(
-        appSchema,
-        owners.map((owner) => cellsOf(owner, rows))
+    ROW_KINDS.map(async (rows) =>
+      blockingSomeoneElse(
+        await openFilledTables(
+          appSchema,
+          owners.map((owner) => cellsOf(owner, rows))
+        )
       )
     )
   );
