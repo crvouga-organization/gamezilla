@@ -128,6 +128,10 @@
     "acknowledgeWriteRejection": {
       "excluded": "A command of the sync engine itself: a device says that somebody read why a save was refused. It hides that message and changes nothing else.",
       "checkedBy": "platform/sync-engine/sync-engine-harness/tests/write-refusal-acknowledgement.test.ts"
+    },
+    "takeMultiplayerDeviceControl": {
+      "excluded": "Additive read-first foundation for standalone matchmaking device control; no client invokes it until the standalone rollout enables it in a follow-up.",
+      "checkedBy": "product/play/game-matchmaking-shared/tests/multiplayer-device-control.test.ts"
     }
   },
   "boundaries": {
