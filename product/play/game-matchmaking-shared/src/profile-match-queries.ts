@@ -1,14 +1,13 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { MULTIPLAYER_SPEEDS } from '@product/game-matchmaking-search-shared/pool-names';
+import { PLAY_STAKES } from '@product/game-matchmaking-search-shared/search-stakes';
 import * as z from 'zod';
-import { PLAY_STAKES } from './match-choice';
-import { MULTIPLAYER_SPEEDS } from './time-control';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });
 
 export const PROFILE_ACTIVITY_LIMIT = 5;
-export const PROFILE_BOARD_LIMIT = 25;
-export const PROFILE_BOARD_GAMES_LIMIT = 16;
+export const PROFILE_BOARD_LIMITS = { players: 25, games: 16 } as const;
 
 const standing = z.object({
   person: z.string().min(1),
@@ -19,7 +18,7 @@ const standing = z.object({
 
 const board = z.object({
   outsideLeaders: standing.optional(),
-  entries: z.array(standing).max(PROFILE_BOARD_LIMIT),
+  entries: z.array(standing).max(PROFILE_BOARD_LIMITS.players),
   total: count,
 });
 
@@ -110,7 +109,7 @@ const gameBoard = board.extend({
 const leaderboardParams = ownParams.extend({ filter: speedFilter.optional() });
 const leaderboardResult = z.object({
   overall: board,
-  games: z.array(gameBoard).max(PROFILE_BOARD_GAMES_LIMIT),
+  games: z.array(gameBoard).max(PROFILE_BOARD_LIMITS.games),
   filter: speedFilter.optional(),
 });
 
@@ -134,6 +133,55 @@ export type MatchBoard = z.infer<typeof board>;
 export type MatchSpeedFilter = z.infer<typeof speedFilter>;
 export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
+
+const ratingParams = z.strictObject({
+  pool: z.string().min(1).max(128),
+  audience: z.enum(['friends', 'everyone']),
+});
+const rank = z.number().int().positive();
+const rating = z.number().int().positive();
+const ratingResult = z.object({
+  entries: z
+    .array(
+      z.object({
+        person: z.string(),
+        name: z.string(),
+        mine: z.boolean(),
+        rank,
+        rating,
+      })
+    )
+    .max(PROFILE_BOARD_LIMITS.players),
+  self: z.object({
+    rank: rank.nullable(),
+    rating: rating.nullable(),
+    games: count.nullable(),
+    hidden: z.boolean(),
+  }),
+  limited: z.boolean(),
+});
+export type RatingBoard = z.infer<typeof ratingResult>;
+export type RatingFilter = z.infer<typeof ratingParams>;
+
+export const ratingLeaderboard = defineQuery<
+  'ratingLeaderboard',
+  RatingFilter,
+  RatingBoard
+>({
+  name: 'ratingLeaderboard',
+  params: ratingParams,
+  sampleParams: { pool: 'blitz', audience: 'everyone' },
+  result: ratingResult,
+  entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
+  sources: [
+    'chess_multiplayer_ratings',
+    'chess_puzzle_profiles',
+    'profile',
+    'profile_privacy_settings',
+    'friends_friendships',
+    'friends_blocks',
+  ],
+});
 
 const MATCHMAKING_STATS_REFRESH_MS = 10_000;
 export const MATCHMAKING_ONLINE_COUNT_LIMIT = 1_000;
@@ -173,4 +221,5 @@ export const PROFILE_MATCH_QUERIES = [
   matchActivity,
   matchLeaderboard,
   headToHead,
+  ratingLeaderboard,
 ] as const;

@@ -18,6 +18,9 @@ Feature: Play a matched game casually or for a rating
       Then Alice sees 1 finished game, 1 win and 0 draws on the profile
       And Alice sees a win in recent matched game activity
       And Alice sees no places on the matched game leaderboard
+      When Alice chooses the rating board for that match
+      And Alice chooses everyone on the rating leaderboard
+      Then Alice sees no rated games towards a public place
 
   Rule: Only people seeking the same stakes can play together
     Waiting widens the rating range within each pool. A player can restart the search at the same clock with different stakes.

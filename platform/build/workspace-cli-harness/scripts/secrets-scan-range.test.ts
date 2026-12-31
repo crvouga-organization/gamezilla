@@ -39,3 +39,26 @@ test('a missing base ref falls back to the tip', () => {
   const { run } = git(undefined);
   expect(secretsScanRange({}, run)).toBe(`${HEAD}~1..${HEAD}`);
 });
+
+test('a queue revision scans the complete group and never falls back to its tip', () => {
+  const head = 'a'.repeat(40);
+  const env = {
+    GITHUB_EVENT_NAME: 'merge_group',
+    GITHUB_SHA: head,
+    PR_HEAD: head,
+    PR_BASE: BASE,
+  };
+  const { run, calls } = git(BASE);
+  expect(secretsScanRange(env, run)).toBe(`${BASE}..${head}`);
+  expect(calls).toEqual([`merge-base ${BASE} ${head}`]);
+  for (const override of [
+    { PR_HEAD: '' },
+    { PR_BASE: '' },
+    { PR_BASE: head },
+    { GITHUB_SHA: BASE },
+    { PR_HEAD: 'HEAD', GITHUB_SHA: 'HEAD' },
+  ])
+    expect(() => secretsScanRange({ ...env, ...override }, run)).toThrow();
+  for (const base of [undefined, MAIN_TIP, head])
+    expect(() => secretsScanRange(env, git(base).run)).toThrow();
+});

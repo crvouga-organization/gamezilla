@@ -2,7 +2,7 @@ import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import type { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   PROFILE_ACTIVITY_LIMIT,
-  PROFILE_BOARD_LIMIT,
+  PROFILE_BOARD_LIMITS,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
 import { blockBetweenSql } from '@product/spaces-shared/host-block-sql';
@@ -274,7 +274,7 @@ export async function finishedSummarySql(
       CAST(NULL AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
       CAST(wins AS BIGINT) AS w, CAST(games AS BIGINT) AS n, CAST(rnk AS BIGINT) AS d,
       CAST(total AS BIGINT) AS t, CAST(NULL AS TEXT) AS g, CAST(NULL AS TEXT) AS sp, 'o' AS k
-    FROM overall_ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN person = ${userId} THEN 1 ELSE 0 END = 1
+    FROM overall_ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1 WHEN person = ${userId} THEN 1 ELSE 0 END = 1
     UNION ALL
     SELECT CAST(NULL AS TEXT) AS id, CAST(NULL AS TEXT) AS ts, CAST(NULL AS TEXT) AS tc,
       CAST(fallback_fen AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
@@ -285,7 +285,7 @@ export async function finishedSummarySql(
       WHEN game_shape.fallback_count > 0 THEN 1
       WHEN game_shape.game_count < 2 AND game_shape.speed_count < 2 THEN 0
       WHEN game_ranked.game_key = '' THEN 0
-      WHEN game_ranked.rn <= ${PROFILE_BOARD_LIMIT} THEN 1
+      WHEN game_ranked.rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1
       WHEN game_ranked.person = ${userId} THEN 1
       ELSE 0
     END = 1
@@ -344,7 +344,7 @@ export async function filteredBoardSql(
         total_rows.t
       FROM counts INNER JOIN total_rows ON 1 = 1
     )
-    SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
+    SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
 }
 
 export async function keptSummarySql(userId: string): Promise<Sql<unknown>> {

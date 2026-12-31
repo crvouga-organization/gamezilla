@@ -123,6 +123,9 @@
       "@platform/factory-adapter-memory-shared/*": [
         "./platform/factory/factory-adapter-memory-shared/src/*"
       ],
+      "@platform/factory-console-shared/*": [
+        "./platform/factory/factory-console-shared/src/*"
+      ],
       "@platform/factory-server/*": ["./platform/factory/factory-server/src/*"],
       "@platform/factory-shared/*": ["./platform/factory/factory-shared/src/*"],
       "@platform/formal-tools-server/*": [

@@ -130,7 +130,7 @@ How is skill measured, shown and compared?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Skill rating | level | [present 4/5](OURS.md#oursskill-rating) | [board-game-arena.skill-rating](rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 24 |
-| Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
+| Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Casual or rated choice | ahead | [present 4/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 
 ## Tournaments

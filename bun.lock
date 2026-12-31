@@ -928,6 +928,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/factory/factory-console-shared": {
+      "name": "@platform/factory-console-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/factory/factory-server": {
       "name": "@platform/factory-server",
       "version": "0.0.0",
@@ -9932,6 +9945,7 @@
         "@product/auth-shared": "workspace:*",
         "@product/game-matchmaking-shared": "workspace:*",
         "@product/game-matchmaking-upkeep-shared": "workspace:*",
+        "@product/game-puzzle-shared": "workspace:*",
         "@product/game-session-app-module-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
         "@product/match-history-shared": "workspace:*",
@@ -9949,7 +9963,9 @@
         "@platform/db-schema-postgres-server": "workspace:*",
         "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
+        "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
+        "@platform/sql-client-sqlite-server": "workspace:*",
         "@product/billing-shared": "workspace:*",
         "@product/fair-play-server": "workspace:*",
         "@product/friends-shared": "workspace:*",
@@ -12029,6 +12045,8 @@
     "@platform/factory-adapter-github-shared": ["@platform/factory-adapter-github-shared@workspace:platform/factory/factory-adapter-github-shared"],
 
     "@platform/factory-adapter-memory-shared": ["@platform/factory-adapter-memory-shared@workspace:platform/factory/factory-adapter-memory-shared"],
+
+    "@platform/factory-console-shared": ["@platform/factory-console-shared@workspace:platform/factory/factory-console-shared"],
 
     "@platform/factory-server": ["@platform/factory-server@workspace:platform/factory/factory-server"],
 

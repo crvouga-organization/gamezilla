@@ -38,7 +38,6 @@ Being built, or next to be built.
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | The games exist but nobody can browse them before creating a space. All ten get a place on the home screen. |  |  |
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | The first hint is often a general line that points at nothing. Computed clues will always be shown, with or without a recording. |  |  |
 | Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | A marked draft now covers Settings and Connection status. Native readers still need to review it before the rollout reaches the most used screens, especially rules and refusals. |  |  |
-| Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | An enabled Hint button that does nothing damages trust in every other button. Every hint must answer and mark the board. |  |  |
@@ -54,6 +53,7 @@ Being built, or next to be built.
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | A shared challenge exists without a streak, a number or a result to share. It joins the common daily format. |  |  |
+| Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | Friends and public ratings now cover the leaders. A player below the public window still needs a way to compare with nearby players without counting the whole pool. |  |  |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | Passing with one tap gives away a turn without a question. It will ask first by default. |  |  |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space. |  |  |
 | Private game | behind | [present 3/5](OURS.md#oursprivate-game) | New spaces already stay out of public discovery by default. Make clear who can watch before an invited player starts a game in a shared room. |  |  |
