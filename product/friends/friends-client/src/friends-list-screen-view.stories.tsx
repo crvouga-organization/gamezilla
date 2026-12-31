@@ -7,6 +7,7 @@ import {
   storedText,
 } from '@product/moderation-shared/user-written';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
+import { GameOutlinesContext } from '@product/spaces-client/game-registry-source';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -17,7 +18,10 @@ import {
   FriendRequestsAsideView,
 } from './friend-requests-aside';
 import { FriendRequestsEntryView } from './friend-requests-entry';
-import { FriendsListScreenView } from './friends-list-screen-view';
+import {
+  FriendsListScreenView,
+  type FriendsListScreenViewProps,
+} from './friends-list-screen-view';
 import {
   FriendRoomJoinView,
   FriendRoomStatusView,
@@ -175,6 +179,38 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function renderWithRequests(args: FriendsListScreenViewProps): JSX.Element {
+  return (
+    <FriendsListScreenView
+      status={args.status}
+      friends={args.friends}
+      denial={args.denial}
+      notice={args.notice}
+      friendStatus={args.friendStatus}
+      friendTrailing={args.friendTrailing}
+      playing={args.playing}
+      recent={args.recent}
+      onPlay={args.onPlay}
+      onOpenFriend={args.onOpenFriend}
+      onFindFriends={args.onFindFriends}
+      onRetry={args.onRetry}
+      aside={
+        <FriendRequestsAsideView
+          incomingIds={ASKERS.map((entry) => entry.userId)}
+          outgoingCount={1}
+          request={askerRow}
+        />
+      }
+      requests={
+        <FriendRequestsEntryView
+          incomingIds={ASKERS.map((entry) => entry.userId)}
+          request={askerRow}
+        />
+      }
+    />
+  );
+}
+
 /**
  * Friends are known: one row each, in two titled panels while anyone
  * plays: "Playing now" (friends in one room side by side, its host first)
@@ -205,33 +241,7 @@ export const Populated: Story = {
       <FriendRoomJoinView friend={item} room={LIVE.get(item.userId)?.room} />
     ),
   },
-  render: (args) => (
-    <FriendsListScreenView
-      status={args.status}
-      friends={args.friends}
-      denial={args.denial}
-      notice={args.notice}
-      friendStatus={args.friendStatus}
-      friendTrailing={args.friendTrailing}
-      playing={args.playing}
-      onOpenFriend={args.onOpenFriend}
-      onFindFriends={args.onFindFriends}
-      onRetry={args.onRetry}
-      aside={
-        <FriendRequestsAsideView
-          incomingIds={ASKERS.map((entry) => entry.userId)}
-          outgoingCount={1}
-          request={askerRow}
-        />
-      }
-      requests={
-        <FriendRequestsEntryView
-          incomingIds={ASKERS.map((entry) => entry.userId)}
-          request={askerRow}
-        />
-      }
-    />
-  ),
+  render: renderWithRequests,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const username of [
@@ -428,4 +438,75 @@ export const RefusedChange: Story = {
       }
     />
   ),
+};
+
+/** Live rooms come first. One recent game or lesson for each other active friend. */
+export const RecentActivity: Story = {
+  args: {
+    friends: [
+      'jordan_plays',
+      'casey',
+      'nadia',
+      'kai_99',
+      'ellis',
+      'rowan_b',
+    ].map(friendNamed),
+    playing: (friend) => LIVE.has(friend.userId),
+    friendStatus: Populated.args?.friendStatus,
+    friendTrailing: Populated.args?.friendTrailing,
+    recent: [
+      {
+        userId: personId('12'),
+        gameId: 'four-in-a-line',
+        kind: 'won',
+        at: '2026-12-30T12:00:00Z',
+        canInvite: true,
+      },
+      {
+        userId: personId('13'),
+        gameId: 'cards',
+        kind: 'played',
+        at: '2026-12-29T12:00:00Z',
+        canInvite: true,
+      },
+      {
+        userId: personId('14'),
+        gameId: 'checkmate',
+        kind: 'lesson',
+        at: '2026-12-28T12:00:00Z',
+        canInvite: false,
+      },
+      {
+        userId: personId('15'),
+        gameId: 'walls',
+        kind: 'draw',
+        at: '2026-12-27T12:00:00Z',
+        canInvite: true,
+      },
+    ],
+    onPlay: fn(async () => undefined),
+  },
+  render: (args) => (
+    <GameOutlinesContext
+      value={[
+        { id: 'checkmate', title: 'Chess', bots: true },
+        { id: 'four-in-a-line', title: 'Connect Four', bots: true },
+        { id: 'cards', title: 'Hearts', bots: true },
+        { id: 'walls', title: 'Quoridor', bots: true },
+      ]}
+    >
+      {renderWithRequests(args)}
+    </GameOutlinesContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Recent activity')).toBeVisible();
+    await expect(canvas.getByText(/Won Connect Four/)).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Play with @nadia' })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Play with @ellis' })
+    ).toBeNull();
+  },
 };
