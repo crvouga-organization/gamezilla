@@ -28,15 +28,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "chess-opening-explorer",
-      "game": "chess",
-      "choice": "leave",
-      "reason": "A table of public games needs a large database that has to be hosted and kept current. Your own games are covered.",
-      "revisit": "When the owner accepts the storage cost.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "clock-options",
       "game": "chess",
       "choice": "leave",

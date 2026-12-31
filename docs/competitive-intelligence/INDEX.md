@@ -33,11 +33,11 @@ One verdict per feature, or per feature and game where our audit went game by ga
 
 | Verdict | Features |
 | --- | --- |
+| level | 41 |
 | unrated | 41 |
-| level | 40 |
 | unknown | 40 |
 | behind | 35 |
-| incomplete | 34 |
+| incomplete | 33 |
 | missing | 12 |
 | ahead | 11 |
 | unmatched | 5 |
@@ -50,9 +50,9 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 26 | 5 | 5 | 12 | 101 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 30 | 11 | 13 | 34 | 30 |
-| [Chess.com](rivals/CHESS_COM.md) | 38 | 10 | 11 | 3 | 28 |
+| [Chess.com](rivals/CHESS_COM.md) | 37 | 10 | 11 | 3 | 29 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
-| [Lichess](rivals/LICHESS.md) | 28 | 1 | 0 | 6 | 55 |
+| [Lichess](rivals/LICHESS.md) | 27 | 2 | 0 | 6 | 55 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 1 | 0 | 0 | 61 | 25 |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | 22 | 16 | 5 | 13 | 31 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 9 | 0 | 0 | 11 | 64 |
