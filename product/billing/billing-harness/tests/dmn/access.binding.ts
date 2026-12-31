@@ -23,6 +23,9 @@ bindDecisions({
       tables: BILLING_ROUTE_TABLES,
       seed: seedBillingCustomer,
       routes: {
+        'see the subscription offer': queryGuardOperation(
+          PERMISSION.billingView
+        ),
         subscribe,
         'use the billing portal': openBillingPortal,
         'get notifications': routeGuardOperation(
@@ -39,10 +42,6 @@ bindDecisions({
           PERMISSION.matchmakingChangeRange
         ),
         'use people search': queryGuardOperation(PERMISSION.peopleSearch),
-      },
-      ungoverned: {
-        'see the subscription offer':
-          'no server boundary: the app supplies the offer',
       },
     }),
     'client gating': accessClientLayer({ tables: BILLING_TABLES }),

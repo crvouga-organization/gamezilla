@@ -1,7 +1,9 @@
-// @io-wall-ok clock random filesystem process
+// @io-wall-ok random filesystem process
+
 import type { ChildProcess } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
 import { processFailureDocument } from '@platform/observability-shared/process-failure';
 
 type Source = { readonly instanceId: string; readonly dataDir: string };
@@ -30,7 +32,7 @@ export function recordProcessFailure(
   }
 ): void {
   const directory = join(source.dataDir, 'observability');
-  const nowMs = Date.now();
+  const nowMs = wallClock.now();
   const document = processFailureDocument({
     ...args,
     instanceId: source.instanceId,

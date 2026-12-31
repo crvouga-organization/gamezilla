@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'bun:test';
-import { storyRoute } from '../src/storybook-route';
+import { describe, expect, expectTypeOf, test } from 'bun:test';
+import type { beforeAll, parameters } from '../src/storybook-preview.example';
+import { type StoryRoute, storyRoute } from '../src/storybook-route';
 
 describe('screen story shell routes', () => {
   test('profile editors and account dialogs retain their real navigation context', () => {
@@ -70,4 +71,12 @@ test('game setup, history and puzzle stories retain the space shell', () => {
       spaceBody: 'shell',
     });
   }
+});
+
+test('the preview accepts the resolved shell route and returns a cleanup hook', () => {
+  type ShellProps = Parameters<typeof parameters.productShell>[0];
+  expectTypeOf<typeof beforeAll>().toExtend<() => () => void>();
+  expectTypeOf<NonNullable<ShellProps['route']>>().toEqualTypeOf<StoryRoute>();
+  const route: ShellProps['route'] = storyRoute('screens-matchmaking-link');
+  expect(route.pathname).toBe('/chess/multiplayer');
 });

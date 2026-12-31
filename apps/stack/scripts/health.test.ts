@@ -6,11 +6,11 @@ import { join, relative, resolve } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { parseFeature } from '@platform/gherkin-shared/parse';
+import { checkObjectiveDocument } from '@platform/openslo-server/bun-test';
 import {
   bindingIssues,
   checkObjectiveSpec,
 } from '@platform/openslo-shared/check';
-import { parseOpenSlo } from '@platform/openslo-shared/parse';
 import {
   objectiveSpecStem,
   objectivesBinding,
@@ -27,6 +27,7 @@ import { runHealthRunTests } from '../tests/health/health-runs-suite';
 import { runHealthSelectionTests } from '../tests/health/health-selection-suite';
 import { laneRuns, runLanes } from './health';
 import { HOST_LIMITS } from './health-hosts';
+import { OBJECTIVE_DIRS } from './health-paths';
 import { allSpecs, parseCli, scopedSpecs, selectSpecs } from './health-scope';
 import type { StackManifest } from './manifest';
 import { RELEASE_ENVIRONMENT, releaseSpecs } from './release-selection';
@@ -300,10 +301,14 @@ describe('the live objectives', () => {
     await import('./../tests/openslo/index');
     expect(objectives().length).toBeGreaterThanOrEqual(3);
     for (const path of objectives()) {
-      const parsed = parseOpenSlo(readFileSync(path, 'utf8'));
-      if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
+      const doc = checkObjectiveDocument({
+        packageName: '@apps/stack',
+        specUri: slashPath(relative(REPO_ROOT, path)),
+        specPath: path,
+        reportDir: join(OBJECTIVE_DIRS.reportDir, 'validation'),
+      });
       expect(
-        bindingIssues(parsed.doc, objectivesBinding(objectiveSpecStem(path)))
+        bindingIssues(doc, objectivesBinding(objectiveSpecStem(path)))
       ).toEqual([]);
     }
   });
