@@ -1,5 +1,10 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { squareOf } from '@product/chess-root-harness/chess-board-input';
+import {
+  moveMultiplayerPieceWithKeyboard,
+  multiplayerPosition,
+} from '@product/chess-root-harness/chess-multiplayer-board';
 import {
   acceptedMoves,
   bothBoards,
@@ -39,4 +44,37 @@ Then('both multiplayer boards still show two moves', async (w) => {
 Then(
   'both people see {actor} won the multiplayer game by checkmate',
   (w, actor: Actor) => winner(w, actor, 'checkmate')
+);
+
+Given(
+  '{actor} has queued {word} to {word} on his multiplayer board',
+  async (w, actor: Actor, from: string, to: string) => {
+    const before = await bothBoards(w);
+    await w.s.apply(moveMultiplayerPieceWithKeyboard, actor, from + to);
+    expect((await w.s.read(multiplayerPosition, actor)).premoves).toEqual([
+      { from: squareOf(from), to: squareOf(to) },
+    ]);
+    expect((await bothBoards(w)).revision).toBe(before.revision);
+  }
+);
+
+Then(
+  '{actor} has no queued multiplayer reply and his knight remains on c3',
+  async (w, actor: Actor) => {
+    const board = await w.s.read(multiplayerPosition, actor);
+    expect(board.premoves).toEqual([]);
+    expect(board.pieces).toContainEqual(
+      expect.objectContaining({ square: 'c3', piece: 'bn' })
+    );
+  }
+);
+
+Then(
+  'both multiplayer boards show the knights on f3 and c6 after four moves',
+  async (w) => {
+    const game = await bothBoards(w, (g) => g.revision === 4);
+    expect(game.fen.split(' ')[0]).toBe(
+      'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R'
+    );
+  }
 );

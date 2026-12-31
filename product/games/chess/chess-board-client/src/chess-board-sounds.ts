@@ -231,10 +231,15 @@ function boardLoudness(enabled: Accessor<boolean>) {
   return { effectiveVolume, effectiveEnabled };
 }
 
+type BoardSounds = ChessMoveSoundPlayer & {
+  readonly cancel: () => void;
+  readonly canPlay: () => boolean;
+};
+
 export function createChessBoardSounds(
   enabled: Accessor<boolean>,
   cues?: GameCuePort
-): ChessMoveSoundPlayer & { readonly cancel: () => void } {
+): BoardSounds {
   const port = useAudioPlaybackPort();
   const fallbackCues = useGameCuePort();
   const hapticCues = cues ?? fallbackCues;
@@ -243,7 +248,8 @@ export function createChessBoardSounds(
   const boardOwner = getOwner();
   let loaded: Bank | undefined;
   let closed = false;
-  const audible = (): boolean => !closed && untrack(effectiveEnabled);
+  const audible = (): boolean =>
+    !closed && port.canPlayCues?.() !== false && untrack(effectiveEnabled);
   const owner = Symbol('board-audio');
   const handles = createPlayFromStartHandles(
     boardPlayers({
@@ -280,8 +286,11 @@ export function createChessBoardSounds(
     cancel();
     if (loaded !== undefined) releaseBank(port, loaded);
   });
-  return buildBoardPlayerApi(cancel, (key) => {
-    if (audible()) handles[key].play();
-    if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_CUES[key]);
-  });
+  return {
+    ...buildBoardPlayerApi(cancel, (key) => {
+      if (audible()) handles[key].play();
+      if (!closed && untrack(enabled)) hapticCues.feel?.(BOARD_CUES[key]);
+    }),
+    canPlay: () => port.canPlayCues?.() !== false,
+  };
 }

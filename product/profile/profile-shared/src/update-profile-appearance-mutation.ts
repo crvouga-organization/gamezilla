@@ -19,16 +19,31 @@ const MAX_BOARD_CHOICES_LENGTH = 4096;
 const args = z.union([
   z.strictObject({ language: z.enum(LANGUAGE_CHOICES) }),
   z.strictObject({
-    board: z.strictObject({
-      key: z
-        .string()
-        .max(72)
-        .regex(/^[a-z][a-z0-9-]*:(theme|pieces|confirmation)$/),
-      value: z
-        .string()
-        .max(64)
-        .regex(/^[a-z][a-z0-9-]*$/),
-    }),
+    board: z.union([
+      z.strictObject({
+        key: z
+          .string()
+          .max(72)
+          .regex(/^[a-z][a-z0-9-]*:(theme|pieces|confirmation)$/),
+        value: z
+          .string()
+          .max(64)
+          .regex(/^[a-z][a-z0-9-]*$/),
+      }),
+      z.strictObject({
+        key: z.enum([
+          'chess:premoves',
+          'chess:legal-moves',
+          'chess:last-move',
+          'sound:muted',
+        ]),
+        value: z.enum(['on', 'off']),
+      }),
+      z.strictObject({
+        key: z.literal('sound:volume'),
+        value: z.string().regex(/^(?:0|[1-9][0-9]?|100)$/),
+      }),
+    ]),
   }),
   z.strictObject({ showBadge: z.boolean() }),
   z.strictObject({

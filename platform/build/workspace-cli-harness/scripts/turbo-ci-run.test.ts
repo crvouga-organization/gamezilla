@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  assertPrRun,
   defaultVerifyConcurrency,
   flattenVerifyAggregators,
   hasRemoteCreds,
@@ -292,4 +293,24 @@ test('prExecutionBudget saturates all CPUs when wide PRs have more heavy tasks t
       ],
     })
   ).toEqual({ concurrency: 4, threads: 1 });
+});
+
+test('queue builds require assigned shards and keep the remote cache isolated', () => {
+  const env = {
+    GITHUB_EVENT_NAME: 'merge_group',
+    VERIFY_CI_STAGE: 'pr',
+    VERIFY_PR_SHARD: '2/4',
+    VERIFY_PROFILE: 'release',
+    VERIFY_DEADLINE_SECONDS: '300',
+  };
+  const args = ['verify:ci'];
+  assertPrRun(env, args);
+  expect(() => assertPrRun({ ...env, VERIFY_PR_SHARD: '' }, args)).toThrow();
+  expect(() => assertPrRun(env, [...args, '--plan'])).toThrow();
+  expect(() =>
+    assertPrRun({ ...env, VERIFY_CI_STAGE: 'release' }, args)
+  ).toThrow();
+  const child = turboChildEnv({ ...env, TURBO_TOKEN: 'unused' });
+  expect(child['TURBO_TOKEN']).toBeUndefined();
+  expect(child['TURBO_CACHE']).toBe('local:rw');
 });

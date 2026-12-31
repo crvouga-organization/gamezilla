@@ -17,12 +17,14 @@ export const chessCoordinates = chess.toggle('coordinates', {
 });
 
 export const chessLastMove = chess.toggle('last-move', {
+  synced: true,
   title: () => t`Highlight the last move`,
   caption: () => t`Mark the squares the previous move left and reached.`,
   default: true,
 });
 
 export const chessLegalMoves = chess.toggle('legal-moves', {
+  synced: true,
   title: () => t`Show legal moves`,
   caption: () => t`Mark where a selected piece can go.`,
   default: true,
