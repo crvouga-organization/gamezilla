@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import type { ConnectFour } from './connect-four';
 import { connectFourTacticalColumns } from './connect-four-bot-tactics';
 import {
@@ -8,9 +9,6 @@ import {
 } from './connect-four-solver';
 import type { ConnectFourStep } from './connect-four-steps';
 import { chooseVariantStep } from './connect-four-variant-bot';
-
-export const BOT_DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
-export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
 
 const SEARCH_PROFILE = {
   medium: { maxDepth: 4, maxNodes: 8_000, useBook: false },

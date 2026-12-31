@@ -80,10 +80,10 @@
     "SRP-PKG-DEPS": 1
   },
   "product/games/battleship/battleship-harness": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/games/battleship/battleship-shared": {
-    "SRP-MOD-EXPORTS": 3
+    "SRP-MOD-EXPORTS": 0
   },
   "product/billing/billing-client": {
     "SRP-PKG-DEPS": 1,
@@ -115,7 +115,7 @@
   "product/games/chess/chess-puzzle-harness": {
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
-    "SRP-PKG-FILES": 1,
+    "SRP-PKG-FILES": 0,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/chess/chess-puzzle-server": {
@@ -129,14 +129,14 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/chess/chess-root-harness": {
-    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-COHESION": 0,
     "SRP-PKG-DEPS": 1
   },
   "product/games/connect-four/connect-four-harness": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/games/connect-four/connect-four-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-database-server": {
     "SRP-PKG-COHESION": 1
@@ -173,7 +173,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/play/game-matchmaking-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -191,8 +191,8 @@
     "SRP-PKG-DEPS": 1
   },
   "product/puzzles/puzzle-import-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/play/game-puzzle-client": {
@@ -213,8 +213,8 @@
     "SRP-PKG-DEPS": 1
   },
   "product/play/game-puzzle-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 4,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -228,7 +228,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/play/game-session-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 9,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -239,14 +239,14 @@
     "SRP-PKG-DEPS": 1
   },
   "product/play/game-session-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/game-catalog/game-plugins-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-DEPS": 1
   },
   "product/developer-tools/test-world-harness": {
@@ -259,15 +259,15 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/hearts/hearts-client": {
-    "SRP-FN-BOOL-FLAG": 2,
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-DEPS": 1
   },
   "product/games/hearts/hearts-harness": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 0
   },
   "product/games/hearts/hearts-shared": {
-    "SRP-MOD-EXPORTS": 3
+    "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-server": {
     "SRP-MOD-EXPORTS": 4,
@@ -304,7 +304,7 @@
     "SRP-PKG-COHESION": 1
   },
   "product/games/numberlink/numberlink-harness": {
-    "SRP-FN-BOOL-FLAG": 1
+    "SRP-FN-BOOL-FLAG": 0
   },
   "product/games/numberlink/numberlink-shared": {
     "SRP-PKG-FILES": 1,
@@ -368,12 +368,12 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/quoridor/quoridor-client": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
   "product/games/quoridor/quoridor-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/developer-tools/release-gate-harness": {
     "SRP-MOD-IO-CAPS": 4,
@@ -418,11 +418,11 @@
     "SRP-PKG-COHESION": 1
   },
   "product/games/sokoban/sokoban-harness": {
-    "SRP-MOD-EXPORTS": 2,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/games/sokoban/sokoban-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-client": {
@@ -465,7 +465,7 @@
     "SRP-PKG-FILES": 1
   },
   "product/games/word-tiles/word-tiles-harness": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/games/word-tiles/word-tiles-shared": {
     "SRP-MOD-EXPORTS": 2,
@@ -485,21 +485,21 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sign-in/sign-in-inhouse-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sign-in/sign-in-harness": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/payments/payments-paddle-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/payments/payments-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/payments/payments-stripe-server": {
-    "SRP-FN-BOOL-FLAG": 1
+    "SRP-FN-BOOL-FLAG": 0
   },
   "platform/payments/payments-stripe-shared": {
     "SRP-PKG-COHESION": 1
@@ -509,9 +509,9 @@
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-board-core-shared": {
-    "SRP-FN-BOOL-FLAG": 3,
-    "SRP-MOD-EXPORTS": 2,
-    "SRP-PKG-FILES": 1
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
+    "SRP-PKG-FILES": 0
   },
   "product/games/chess/chess-board-client": {
     "SRP-PKG-COHESION": 1,
@@ -526,11 +526,11 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/chess/chess-board-shared": {
-    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-rules-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/room/collab-shared": {
     "SRP-PKG-COHESION": 1
@@ -596,10 +596,10 @@
     "SRP-MOD-EXPORTS": 0
   },
   "platform/matchmaking/matchmaking-harness": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/object-store/object-store-s3-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "product/infrastructure/observability-cli-server": {
     "SRP-MOD-IO-CAPS": 1
@@ -608,8 +608,8 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/observability/observability-client": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/observability/observability-server": {
@@ -646,17 +646,17 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-formal-harness": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-EXPORTS": 0,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-client": {
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
-    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-COHESION": 0,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -709,15 +709,15 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sync-engine/sync-engine-harness": {
-    "SRP-MOD-EXPORTS": 8,
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-EXPORTS": 5,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sync-engine/sync-engine-results-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -734,14 +734,14 @@
     "SRP-PKG-FILES": 1
   },
   "platform/sync-engine/sync-engine-snapshots-client": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/turn-game/turn-game-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/ui/ui-devtools-client": {
     "SRP-PKG-COHESION": 1,
@@ -749,13 +749,13 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/ui/ui-devtools-shared": {
-    "SRP-FN-BOOL-FLAG": 2,
-    "SRP-MOD-EXPORTS": 2,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/ui/ui-client": {
-    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 5,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -768,7 +768,7 @@
     "SRP-PKG-DEPS": 1
   },
   "platform/ui/ui-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,

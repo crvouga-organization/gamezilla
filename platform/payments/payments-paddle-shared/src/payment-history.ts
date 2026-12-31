@@ -1,14 +1,14 @@
 import type { SubscriptionPayment } from '@platform/payments-shared/subscription';
 import type { PaddleApi } from './paddle-api';
+import { checkRefundAmounts } from './paddle-subscription-fields';
+import { minorAmount, planPaddleRefund } from './refund-plan';
 import {
   isPaddleAdjustmentRow,
   isPaddlePaidTransaction,
   isPaddleRefundTransaction,
   isRefundAdjustment,
   type PaddlePaidTransaction,
-} from './paddle-guards';
-import { checkRefundAmounts } from './paddle-subscription-fields';
-import { minorAmount, planPaddleRefund } from './refund-plan';
+} from './settlement-guards';
 
 export function requireUniqueRows(
   rows: readonly { readonly id: string }[]

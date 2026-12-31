@@ -12,6 +12,7 @@ import { open } from './actions/people';
 const firstMove = 'game-session-review-move-1';
 const botReply = 'game-session-review-move-2';
 const column = 'game-session-board-column-4';
+const pawn = 'game-session-board-square-e2';
 
 async function readyBoard(p: Player) {
   await expectGameSessionReady(p.ui);
@@ -77,6 +78,39 @@ async function seeLobby(d: Director) {
   );
 }
 
+async function followPlayLink(d: Director) {
+  await open(d);
+  const a = d.actor('A');
+  await d.step(
+    ['link', 'Chess', 'A'],
+    'Follow a link to Chess',
+    'An untouched board is ready and the guest moves first',
+    async () => {
+      await a.goto('/play/chess');
+      await readyBoard(a);
+      await a.see(pawn);
+    }
+  );
+  await d.step(
+    ['return', 'Chess', 'A'],
+    'Come back through Play now on the icon of the app',
+    'The same game is shown, not a new one',
+    async () => {
+      await a.goto('/play');
+      await readyBoard(a);
+    }
+  );
+  await d.step(
+    ['nowhere', 'Play', 'A'],
+    'Follow a link to a game the app does not have',
+    'The guest is told so and can go home',
+    async () => {
+      await a.goto('/play/ludo');
+      await a.see('play-link-unavailable');
+    }
+  );
+}
+
 export const quickPlay: Plan[] = [
   {
     spec: journey({
@@ -91,6 +125,20 @@ export const quickPlay: Plan[] = [
       sources: ['app-shell/play-from-lobby'],
     }),
     perform: seeLobby,
+  },
+  {
+    spec: journey({
+      id: 'play-link',
+      title: 'Open a board from a link',
+      description:
+        'A guest follows a link to Chess and gets a ready board, returns to it through Play now, then follows a link to a game the app does not have.',
+      features: ['games', 'navigation', 'chess'],
+      roles: ['Guest'],
+      routes: ['/play', '/play/:gameId', ...spaceRoutes],
+      states: ['ready board', 'game not here'],
+      sources: ['app-shell/play-link'],
+    }),
+    perform: followPlayLink,
   },
   {
     spec: journey({

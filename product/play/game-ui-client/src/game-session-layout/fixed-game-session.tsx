@@ -44,9 +44,12 @@ import { GameActions } from '../game-section/index';
 import companionStyles from './command-bar.module.css';
 import styles from './fixed-stage.module.css';
 import {
+  BoardReplaces,
   createGameResultDialog,
   GameResultDialog,
   ShowResultButton,
+  useBoardReplaces,
+  useStageInView,
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
@@ -155,8 +158,14 @@ export function useCompanionTurn(): Accessor<boolean> {
   return useContext(CompanionTurn);
 }
 
-export function useDeferredBoard(): boolean {
-  return useContext(Slots).deferBoard;
+export function useBoardReady(later: Accessor<boolean>): Accessor<boolean> {
+  const replaces = useBoardReplaces();
+  const slots = useContext(Slots);
+  return useStageReady(
+    !replaces && untrack(() => slots.deferBoard || later())
+      ? 'after-controls'
+      : 'immediate'
+  );
 }
 
 /** Players and board tools share the template grid with status and history. */
@@ -218,6 +227,9 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       props.source.statusSpokenOnly !== true &&
       status.present()) ||
     (props.outcome.present() && !props.dialog.open());
+  const reserveStatus = () =>
+    showStatus() ||
+    (props.source.activity === 'match' && props.outcome.present());
   const hasHistory = (): boolean =>
     history.present() || props.source.allMoves !== undefined;
   return (
@@ -225,7 +237,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
-      data-has-status={showStatus() ? 'true' : undefined}
+      data-has-status={reserveStatus() ? 'true' : undefined}
     >
       <HistoryStrip
         history={history.content()}
@@ -347,7 +359,8 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-bar=""
       data-controls-covered={
         props.source.controlsCovered ||
-        (props.source.detailsOnly && props.covered)
+        ((props.source.detailsOnly || props.source.activity === 'match') &&
+          props.covered)
           ? ''
           : undefined
       }
@@ -430,20 +443,25 @@ function useSessionStageReady(source: FixedGameSessionProps) {
 function SessionStage(
   props: StageInformationProps & { readonly ready: boolean }
 ): JSX.Element {
+  const { leaving, show } = useStageInView();
   return (
     <div
+      ref={show}
       class={styles['stage']}
       data-game-slot="stage"
       aria-busy={props.ready ? undefined : 'true'}
+      inert={props.ready ? undefined : true}
     >
-      <Show when={props.ready}>
-        {props.source.children(
-          <StageInformation
-            source={props.source}
-            outcome={props.outcome}
-            dialog={props.dialog}
-          />
-        )}
+      <Show when={props.ready} fallback={leaving}>
+        <BoardReplaces leaving={leaving}>
+          {props.source.children(
+            <StageInformation
+              source={props.source}
+              outcome={props.outcome}
+              dialog={props.dialog}
+            />
+          )}
+        </BoardReplaces>
       </Show>
     </div>
   );

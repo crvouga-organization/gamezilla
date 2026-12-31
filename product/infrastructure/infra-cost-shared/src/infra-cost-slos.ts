@@ -20,40 +20,40 @@ export type CostLimit = {
 };
 
 export const MONTHLY_LIMITS_USD: Readonly<Record<ForecastPeople, number>> = {
-  1: 10.05,
-  10: 10.05,
-  100: 10.05,
-  1_000: 10.3,
-  10_000: 18,
-  100_000: 135,
-  1_000_000: 1_500,
-  4_000_000: 6_100,
-  10_000_000: 15_500,
-  100_000_000: 150_000,
-  1_000_000_000: 1_450_000,
+  1: 10.01,
+  10: 10.01,
+  100: 10.01,
+  1_000: 10.22,
+  10_000: 17.2,
+  100_000: 126,
+  1_000_000: 1_430,
+  4_000_000: 5_850,
+  10_000_000: 15_000,
+  100_000_000: 144_500,
+  1_000_000_000: 1_400_000,
 };
 
 export const ACTION_LIMITS_USD: Readonly<Record<ActionId, number>> = {
   firstVisit: 0,
-  signIn: 28,
-  openAfterPlay: 6,
-  openAfterGame: 0.5,
-  openAfterPuzzles: 0.5,
-  openAfterFriend: 9,
-  openAgain: 0.5,
+  signIn: 27.3,
+  openAfterPlay: 5.65,
+  openAfterGame: 0.35,
+  openAfterPuzzles: 0.35,
+  openAfterFriend: 8.9,
+  openAgain: 0.35,
   openSharedAgain: 10,
-  openUnchanged: 2.8,
-  openSpace: 0.2,
-  stopSpace: 0.1,
-  botGame: 2.4,
-  puzzleFeed: 7,
-  puzzle: 4.8,
-  onlineMatch: 20.5,
-  joinFriend: 23,
-  friendGame: 30,
+  openUnchanged: 2.72,
+  openSpace: 0.09,
+  stopSpace: 0.05,
+  botGame: 2.15,
+  puzzleFeed: 5.8,
+  puzzle: 4.37,
+  onlineMatch: 19.9,
+  joinFriend: 22.6,
+  friendGame: 29.7,
 };
 
-const WORTH_TIGHTENING = 0.8;
+const WORTH_TIGHTENING = 0.95;
 const FLAT_USD = 10;
 
 function atMost(

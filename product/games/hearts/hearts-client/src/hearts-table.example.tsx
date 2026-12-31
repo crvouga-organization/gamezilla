@@ -4,7 +4,7 @@ import {
   type GameTableStory,
   renderGameTable,
 } from '@product/game-session-client/game-frame-table.example';
-import { cardLabel } from '@product/hearts-shared/hearts-cards';
+import { cardLabel } from '@product/hearts-shared/card-values';
 import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import type { JSX } from '@solidjs/web';
 import { merge } from 'solid-js';

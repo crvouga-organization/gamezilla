@@ -180,6 +180,7 @@
     "@product/quick-play-client": 56,
     "@product/room-app-shared": 55,
     "@product/space-doorbell-client": 56,
+    "@product/solo-spaces-client": 57,
     "@product/space-membership-shared": 100,
     "@product/space-ui-client": 60,
     "@product/spaces-client": 55,
@@ -203,7 +204,7 @@
       },
       "@product/game-puzzle-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
-        "files": 109
+        "files": 110
       },
       "@product/game-session-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",

@@ -111,13 +111,13 @@ test('an edit without effect survives, an unused module is not reached and a bro
         placed({
           id: 'unused-module',
           file: 'platform/room/room-client/src/room-sync-retry.ts',
-          find: 'retries = 0;\n      args.reconnect();',
-          replace: 'retries = 0;',
+          find: 'retries += 1;\n      args.reconnect();',
+          replace: 'retries += 1;',
         }),
         placed({
           id: 'does-not-load',
           file: RULES,
-          find: "export const CONNECT_FOUR_ID = 'connect-four';",
+          find: "const CONNECT_FOUR_PREFIX = 'c4:1:';",
           replace: "throw new Error('planted');",
         }),
         placed({ ...WITHOUT_EFFECT, id: 'never-starts' }, 'games/none/rules'),

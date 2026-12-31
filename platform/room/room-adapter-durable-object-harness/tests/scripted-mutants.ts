@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const server = 'platform/room/room-server/src';
@@ -34,8 +35,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'nobody-waits-for-the-second-player',
     file: `${server}/missing-entries.ts`,
-    find: 'export const PLAYERS_WAIT_MS = 10_000;',
-    replace: 'export const PLAYERS_WAIT_MS = 1;',
+    find: 'const PLAYERS_WAIT_MS = 10_000;',
+    replace: 'const PLAYERS_WAIT_MS = 1;',
     test: grouped,
     evidence: /\(fail\).*waits ten seconds for the second player/,
   },
@@ -66,9 +67,9 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'an-old-app-hears-of-moves-at-risk',
-    file: `${server}/room-server.ts`,
-    find: 'else await this.storage.unsaved?.save(this.topic);',
-    replace: 'else await this.storage.unsaved?.read(this.topic);',
+    file: `${server}/room-server-session.ts`,
+    find: 'else await deps.storage.unsaved?.save(deps.topic);',
+    replace: 'else await deps.storage.unsaved?.read(deps.topic);',
     test: grouped,
     evidence:
       /\(fail\).*is only told what is saved by an app that keeps no moves/,
@@ -148,9 +149,10 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'a-phone-with-another-story-is-believed',
-    file: `${stored}/unsaved-tail.ts`,
-    find: "if (!followsOn(own, returned)) return { outcome: 'refused' };",
-    replace: "if (!followsOn(own, returned)) return { outcome: 'known' };",
+    file: `${stored}/storage.ts`,
+    find: "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';",
+    replace:
+      "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'known';",
     test: grouped,
     evidence: /\(fail\).*starts over when the room went on without it/,
   },
@@ -199,9 +201,9 @@ const mutants: readonly Mutant[] = [
   {
     id: 'notes-grow-without-end',
     file: `${adapter}/entry-holders.ts`,
-    find: 'if (JSON.stringify(held).length > MAX_HELD_CHARACTERS) return false;',
+    find: 'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return false;',
     replace:
-      'if (JSON.stringify(held).length > MAX_HELD_CHARACTERS) return true;',
+      'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return true;',
     test: grouped,
     evidence: /\(fail\).*that is too long for the note of a connection/,
   },
@@ -347,7 +349,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  entry: import.meta,
+  mutants,
+  poolId: 'room-adapter-durable-object-harness-ts',
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'room-adapter-durable-object-harness-ts';

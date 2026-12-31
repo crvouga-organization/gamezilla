@@ -6,9 +6,9 @@ import {
   reconcilePaddleOffer,
 } from '@platform/payments-paddle-shared/offer-reconcile';
 import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
-import { isRecord } from '@platform/payments-paddle-shared/paddle-guards';
 import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
 import { paddlePriceFields } from '@platform/payments-paddle-shared/paddle-subscription-fields';
+import { isRecord } from '@platform/payments-paddle-shared/value-guards';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
@@ -178,6 +178,9 @@ test('Paddle startCheckout supports priceKey selection and trialEligible=false s
           data: {
             id: 'txn_1',
             status: 'ready',
+            items: [
+              { quantity: 1, price: { ...yearlyPrice, trial_period: null } },
+            ],
             customer_id: 'ctm_1',
             checkout: { url: 'https://pay.test/txn_1' },
           },

@@ -1,3 +1,4 @@
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import type {
   GamePresentation,
   PortableGame,
@@ -6,7 +7,6 @@ import {
   type GamePositionRules,
   type GameSide,
   gameSides,
-  isTurnRules,
 } from '@platform/turn-game-shared/game-rules';
 import type { GameHistoryRecord } from './use-game-records';
 

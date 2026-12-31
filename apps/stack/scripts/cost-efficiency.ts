@@ -10,6 +10,7 @@ import type { ProductionUsage } from '@product/infra-cost-shared/infra-cost-assu
 import {
   projectFromProduction,
   readAssumptions,
+  TARGET_USD_PER_MILLION_MATCHES,
 } from '@product/infra-cost-shared/infra-cost-projection';
 import {
   judgeMeasuredCost,
@@ -18,7 +19,12 @@ import {
 import { COST_EFFICIENCY_CHECK } from '@product/infra-observability-server/slo-indicators';
 import { ENV_FILES } from '@product/infra-shared/envs';
 import { envResourceNames } from '@product/infra-shared/naming';
-import { lastCompleteDays, readCloudflareUsage } from './cloudflare-usage';
+import {
+  type CloudflareUsageReport,
+  lastCompleteDays,
+  namespaceUsageReport,
+  readCloudflareUsageReport,
+} from './cloudflare-usage';
 import { runtimeCheckRequest } from './database-hygiene-result';
 import { recordMetrics } from './telemetry-archive-record';
 
@@ -48,16 +54,17 @@ export function costReport(cost: MeasuredCost): string {
 export function projectionReport(production: ProductionUsage): string {
   if (production.days === 0) return '';
   const usd = (value: number) => `$${value.toFixed(0)}`;
+  const rate = (value: number) => `$${value.toFixed(2)}`;
   return [
     '### Projected monthly cost with more people',
     '',
-    'Eight in ten draws of the assumptions fall in the likely range.',
+    `Eight in ten draws of the assumptions fall in the likely range. Target: ${rate(TARGET_USD_PER_MILLION_MATCHES)}/M matches (public prices without free allowances, 0% guests).`,
     '',
-    '| Monthly people | Middle | Likely range | Every guess best to worst |',
-    '| --- | --- | --- | --- |',
+    '| Monthly people | Middle | Likely range | Every guess best to worst | $/M matches (likely range) |',
+    '| --- | --- | --- | --- | --- |',
     ...projectFromProduction(production).map(
       (range) =>
-        `| ${range.mau.toLocaleString('en-US')} | ${usd(range.middleUsd)} | ${usd(range.likelyLowUsd)} to ${usd(range.likelyHighUsd)} | ${usd(range.bestUsd)} to ${usd(range.worstUsd)} |`
+        `| ${range.mau.toLocaleString('en-US')} | ${usd(range.middleUsd)} | ${usd(range.likelyLowUsd)} to ${usd(range.likelyHighUsd)} | ${usd(range.bestUsd)} to ${usd(range.worstUsd)} | ${rate(range.matchCost.expectedUsdPerMillion)} (${rate(range.matchCost.likelyLowUsdPerMillion)} to ${rate(range.matchCost.likelyHighUsdPerMillion)}, ${range.matchCost.ratioToTarget.toFixed(2)}x target) |`
     ),
     '',
     '| Assumption production can check | Measured | Range we assume | Result |',
@@ -76,6 +83,15 @@ function required(name: string): string {
   return value;
 }
 
+export function dailyCostOutput(
+  window: { readonly from: string; readonly to: string },
+  report: CloudflareUsageReport,
+  cost: MeasuredCost
+): string {
+  const namespaces = namespaceUsageReport(report.namespaces);
+  return `${costReport(cost)}\n${namespaces === '' ? '' : `${namespaces}\n`}${projectionReport(report.usage)}\n${window.from} to ${window.to}: ${JSON.stringify(report.usage)}\n`;
+}
+
 async function measure(
   fetch: ReturnType<typeof createDeadlineFetch>
 ): Promise<boolean> {
@@ -84,7 +100,7 @@ async function measure(
       present(ENV_FILES[PRODUCTION], 'production environment')
     );
     const window = lastCompleteDays(wallClock.now());
-    const usage = await readCloudflareUsage({
+    const report = await readCloudflareUsageReport({
       fetch,
       accountId: required('CLOUDFLARE_ACCOUNT_ID'),
       token: required('CLOUDFLARE_ANALYTICS_TOKEN'),
@@ -93,10 +109,8 @@ async function measure(
       database: required('HYPERDRIVE_ID'),
       window,
     });
-    const cost = judgeMeasuredCost(usage);
-    process.stdout.write(
-      `${costReport(cost)}\n${projectionReport(usage)}\n${window.from} to ${window.to}: ${JSON.stringify(usage)}\n`
-    );
+    const cost = judgeMeasuredCost(report.usage);
+    process.stdout.write(dailyCostOutput(window, report, cost));
     return cost.passed;
   } catch (cause) {
     process.stdout.write(

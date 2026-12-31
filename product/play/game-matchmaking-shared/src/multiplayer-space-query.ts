@@ -28,6 +28,12 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 }
 
 export const multiplayerSpaceQuery = defineQuery({
+  hydrates: [
+    'chess_multiplayer_games',
+    'chess_multiplayer_players',
+    'chess_opponent_searches',
+    'profile',
+  ],
   name: 'chessMultiplayerSpace',
   changesWith: 'followed',
   heldByNewOwner: isOwnSpaceHere,

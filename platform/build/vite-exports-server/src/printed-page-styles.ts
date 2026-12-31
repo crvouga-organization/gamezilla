@@ -180,7 +180,7 @@ function hasCharacterIn(range: string, text: string): boolean {
   });
 }
 
-export type PrintedPageFonts = {
+type PrintedPageFonts = {
   readonly faces: readonly string[];
   readonly others: readonly string[];
   readonly without: string;

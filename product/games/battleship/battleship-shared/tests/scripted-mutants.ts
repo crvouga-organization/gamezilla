@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const rules =
@@ -227,7 +228,9 @@ const mutants: readonly Mutant[] = [
     replace: '',
   },
 ];
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'battleship-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'battleship-shared-ts';

@@ -85,7 +85,7 @@
     "install:cli": "mise install opentofu conftest",
     "lint": "bun run ./scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts holdouts/*.test.ts reorg/*.test.ts",
+    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts scripts/factory/tests/*.test.ts holdouts/*.test.ts reorg/*.test.ts",
     "test:posix": "bun test scripts/verify-actionlint.test.ts scripts/verify-snapshot.test.ts scripts/workspace-run.test.ts",
     "verify:actionlint": "bun run scripts/verify-actionlint.ts",
     "verify:holdouts": "bun test holdouts/*.test.ts",
@@ -100,11 +100,13 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/conformance-shared": "workspace:*"
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/factory-server": "workspace:*"
   },
   "devDependencies": {
     "@platform/conformance-server": "workspace:*",
     "@platform/dev-owner-server": "workspace:*",
+    "@platform/factory-adapter-agent-shared": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/notification-adapter-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",

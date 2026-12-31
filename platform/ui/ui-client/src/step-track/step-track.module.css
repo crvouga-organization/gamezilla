@@ -3,8 +3,8 @@
 }
 .track {
   display: grid;
-  grid-template-columns: var(--ui-space-6) minmax(0, 1fr) minmax(
-      min(10rem, 54%),
+  grid-template-columns: var(--ui-space-6) minmax(min-content, 1fr) minmax(
+      min(10rem, 46%),
       max-content
     );
   column-gap: var(--ui-space-3);
@@ -54,7 +54,7 @@
   grid-column: 2 / -1;
 }
 .name {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   color: var(--ui-color-text);
   font-size: var(--ui-font-size-base);
   font-weight: var(--ui-font-weight-semibold);

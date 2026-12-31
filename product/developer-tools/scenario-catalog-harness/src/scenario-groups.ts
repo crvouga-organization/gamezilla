@@ -71,6 +71,12 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [],
   },
   {
+    name: 'solo-spaces',
+    home: 'product/spaces/solo-spaces-scenarios-harness',
+    targets: 'SOLO_SPACES_TARGETS',
+    preloads: [],
+  },
+  {
     name: 'infrastructure',
     home: 'platform/testing/storage-and-pubsub-scenarios-harness',
     targets: 'INFRASTRUCTURE_TARGETS',

@@ -256,6 +256,10 @@ export class LocalSimulationRelay {
     snapshot: SimulationSnapshotPayload,
     audience?: readonly string[]
   ): void {
+    assert.nonNegativeInteger(
+      this.revision,
+      'A simulation revision cannot precede the initial state'
+    );
     this.ports.broadcast(
       SimulationStateChanged({
         ...snapshot,

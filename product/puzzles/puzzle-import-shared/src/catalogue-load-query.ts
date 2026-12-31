@@ -3,13 +3,11 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
-import {
-  CATALOGUE_LOAD_QUERY,
-  catalogueLoadId,
-  catalogueNamespaceSchema,
-} from './catalogue-load';
+import { CATALOGUE_LOAD_QUERY, catalogueLoadId } from './catalogue-load';
+import { catalogueNamespaceSchema } from './source-storage';
 
 export const catalogueLoadQuery = defineQuery({
+  hydrates: ['chess_puzzle_load'],
   name: CATALOGUE_LOAD_QUERY,
   params: z.object({ namespace: catalogueNamespaceSchema }),
   sampleParams: { namespace: '' },

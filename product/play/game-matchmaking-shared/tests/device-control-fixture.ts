@@ -8,11 +8,16 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import type { ReplicatedMutationInput } from '@platform/sync-engine-shared/mutations-types';
 import { authUsers } from '@product/auth-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import {
+  DecideMultiplayerGame,
+  MATCH_NOT_IN_ROOM,
+} from '@product/game-matchmaking-shared/match-intent';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
@@ -54,6 +59,18 @@ async function readGame(db: SqlClient) {
   return rows[0];
 }
 
+const sendEmptyRoom: RoomServicePort['send'] = async (_topic, _id, payload) =>
+  DecideMultiplayerGame.is(payload)
+    ? {
+        ok: false,
+        error: {
+          type: ROOM_ERROR_TYPE.conflict,
+          code: MATCH_NOT_IN_ROOM,
+          reason: 'this game is unavailable',
+        },
+      }
+    : { ok: true, state: {} };
+
 export async function deviceControlFixture() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
@@ -79,7 +96,7 @@ export async function deviceControlFixture() {
       reads.push(topic);
       return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
     },
-    send: async () => ({ ok: true, state: {} }),
+    send: sendEmptyRoom,
     hasAuthority: async () => false,
     setAvailability: async () => {},
     disconnect: async () => {},
@@ -108,7 +125,7 @@ export async function deviceControlFixture() {
     transfer: (next = CURRENT_CONTROL) => {
       control = next;
     },
-    run: <A>(mutation: Mutation<A>, args: A) =>
+    run: <A>(mutation: ReplicatedMutationInput<A>, args: A) =>
       db.transaction((tx) => mutation.run({ tx, env }, args)),
     game: () => readGame(db),
   };

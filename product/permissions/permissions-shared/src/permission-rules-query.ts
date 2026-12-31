@@ -86,6 +86,7 @@ export function permissionRuleRows(
 }
 
 export const permissionRulesQuery = defineQuery({
+  hydrates: ['permissions_rules'],
   name: 'permissionRules',
   changesWith: 'followed',
   entryChannel: (_, ctx) => [clientConfigTopic(), `user:${ctx.actorId}`],

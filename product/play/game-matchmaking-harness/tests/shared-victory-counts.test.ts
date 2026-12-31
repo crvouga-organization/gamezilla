@@ -132,6 +132,7 @@ async function openPlayedGames() {
 
 const friendGames = defineQuery({
   name: 'friendGames',
+  hydrates: ['game_finished_sessions'],
   async run({ db, env }) {
     const rows = await requestReadSharing.shareRows(
       db,

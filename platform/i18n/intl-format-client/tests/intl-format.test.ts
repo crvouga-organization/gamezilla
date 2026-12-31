@@ -4,6 +4,7 @@ import {
   dateTimeFormat,
   numberFormat,
   pluralRules,
+  relativeTimeFormat,
   segmenter,
 } from '@platform/intl-format-client/intl-format';
 
@@ -44,4 +45,17 @@ test('the cache is bounded: the least recently used formatter is rebuilt', () =>
 
 test('an invalid locale throws instead of caching a broken formatter', () => {
   expect(() => numberFormat('not a locale!', {})).toThrow(RangeError);
+});
+
+test('an invalid empty locale cannot reuse the default locale formatter', () => {
+  relativeTimeFormat(undefined);
+  expect(() => relativeTimeFormat('')).toThrow(RangeError);
+});
+
+test('omitted and empty options use the same relative time formatter', () => {
+  const base = relativeTimeFormat('en');
+  expect(relativeTimeFormat('en', {})).toBe(base);
+  const spoken = relativeTimeFormat('en', { numeric: 'auto' });
+  expect(spoken.format(-1, 'day')).toBe('yesterday');
+  expect(base.format(-1, 'day')).toBe('1 day ago');
 });

@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
-import { defineTable } from '@platform/db-schema-shared/define-table';
-import { registerTables } from '@platform/db-schema-shared/register-tables';
-import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
@@ -20,67 +16,10 @@ import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-c
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
-const notes = defineTable({
-  domain: 'rebase',
-  name: 'rebase_notes',
-  columns: {
-    body: 'text',
-  },
-});
-const notesSchema = registerTables([notes]);
-
-const saveNote = defineMutation({
-  name: 'saveRebaseNote',
-  args: {
-    '~standard': {
-      version: 1 as const,
-      vendor: 'test',
-      validate: (value: unknown) => {
-        if (
-          typeof value === 'object' &&
-          value !== null &&
-          'id' in value &&
-          'body' in value &&
-          typeof value.id === 'string' &&
-          typeof value.body === 'string'
-        ) {
-          return { value: { id: value.id, body: value.body } };
-        }
-        return { issues: [{ message: 'invalid args' }] };
-      },
-    },
-  },
-  async run({ tx }, args) {
-    await tx.run(sql`
-      INSERT INTO rebase_notes (id, body)
-      VALUES (${args.id}, ${args.body})
-      ON CONFLICT (id) DO UPDATE SET body = excluded.body
-    `);
-  },
-});
-
-async function openFixture() {
-  const raw = SqlClientImplEmulatesSqlite.open();
-  await raw.connect();
-  await ensureFrameworkSchema(raw);
-  await reconcileSqliteSchema(raw, notesSchema);
-  let seq = 0;
-  const createId = () =>
-    `00000000-0000-4000-8000-${(++seq).toString(16).padStart(12, '0')}`;
-  const env = {
-    actorId: 'alice',
-    accountId: 'alice',
-    deviceId: 'device-1',
-    isAnon: false,
-    now: () => new Date('2026-12-16T00:00:00.000Z'),
-    createId,
-  };
-  return { raw, env, createId };
-}
+import { openFixture, saveNote } from './rebase-notes.fixture';
 
 function observeTransactions(raw: SqlClient) {
   let inTx = false;
@@ -469,6 +408,60 @@ test('result worker rolls back an eviction pinned during dispatch, then evicts a
     expect(events).toEqual(
       Array(3).fill(['sync_engine_query_snapshots', 'sync_engine_scope_meta'])
     );
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('local application and replay use one sampled choice time', async () => {
+  const { raw, env, createId } = await openFixture();
+  let ms = env.now().getTime();
+  env.now = () => new Date((ms += 20));
+  const timed = defineMutation({
+    name: 'saveChoiceTime',
+    args: saveNote.args,
+    async run(ctx, args) {
+      await saveNote.run(ctx, { ...args, body: ctx.env.now().toISOString() });
+    },
+  });
+  const clientId = 'device-1';
+  try {
+    const client = createMutationClient({
+      db: raw,
+      env,
+      ids: { clientId },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+    const read = async () =>
+      (
+        await raw.query(
+          sql<{
+            body: string;
+          }>`SELECT body FROM rebase_notes WHERE id = ${'n1'}`
+        )
+      )[0]?.body;
+    expect((await client.mutate(timed, { id: 'n1', body: 'mine' })).ok).toBe(
+      true
+    );
+    const initial = await read();
+    expect(initial).toBeDefined();
+    await applyFullMerge(
+      {
+        db: raw,
+        registry: async () => ({ [timed.name]: timed }),
+        env,
+        bus: createTableChangeBus(),
+        clientId,
+      },
+      {
+        scopeHash: 'scope-1',
+        checkpoint: '1',
+        hash: 'h1',
+        tables: { rebase_notes: [noteRow('old')] },
+      }
+    );
+    expect(await read()).toBe(initial);
   } finally {
     await raw.disconnect();
   }

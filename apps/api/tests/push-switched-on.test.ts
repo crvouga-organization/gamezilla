@@ -4,7 +4,7 @@ import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-fl
 import { mountedEnv, noRooms } from './mounted-api.fixture';
 
 async function pushSetupWith(featureFlags: FeatureFlagOverrides) {
-  const { servers } = mountProductApp({
+  const { servers } = await mountProductApp({
     serverEnv: { ...mountedEnv(), featureFlags },
     billing: null,
     rooms: noRooms,

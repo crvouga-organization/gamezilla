@@ -12,6 +12,10 @@ export function daysInARow(days: number): string {
   return plural(days, { one: '# day in a row', other: '# days in a row' });
 }
 
+export function dayRun(days: number): string {
+  return t`${days}-day run`;
+}
+
 function movesText(moves: number): string {
   return plural(moves, { one: '# move', other: '# moves' });
 }

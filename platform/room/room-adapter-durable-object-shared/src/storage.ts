@@ -16,10 +16,11 @@ import type {
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
 import type { LogEntry, RoomModuleName } from '@platform/room-shared/types';
-import type {
-  ReturnedEntries,
-  TakenBack,
-  UnsavedStore,
+import {
+  MAX_UNSAVED_ENTRIES,
+  type ReturnedEntries,
+  type TakenBack,
+  type UnsavedStore,
 } from '@platform/room-shared/unsaved';
 import {
   encodeEventBatch,
@@ -448,8 +449,20 @@ export class DurableObjectRoomStorage
     topic: string,
     returned: ReturnedEntries
   ): Promise<TakenBack> {
-    if (returned.after > (await this.readLastSeq())) return 'refused';
-    const own = await this.loadEventsAfter(topic, returned.after);
+    if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';
+    const lastSeq = await this.readLastSeq();
+    if (
+      !Number.isSafeInteger(returned.after) ||
+      returned.after < 0 ||
+      returned.after > lastSeq ||
+      lastSeq - returned.after > MAX_UNSAVED_ENTRIES
+    )
+      return 'refused';
+    const own = await this.loadEventsAfter(
+      topic,
+      returned.after,
+      MAX_UNSAVED_ENTRIES
+    );
     const beyond = await this.tail.beyond(topic, own, returned);
     if (beyond.outcome !== 'restored') return beyond.outcome;
     const last = present(beyond.entries.at(-1), 'a returned entry');

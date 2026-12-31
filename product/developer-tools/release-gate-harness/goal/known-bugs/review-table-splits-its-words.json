@@ -1,0 +1,4 @@
+{
+  "summary": "On narrow phones the game review read “Inaccurac/y” and “76.8/%”, because the columns of its table could shrink below their longest word.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

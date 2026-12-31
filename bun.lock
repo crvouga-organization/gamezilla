@@ -466,10 +466,12 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
+        "@platform/factory-adapter-agent-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/notification-adapter-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
@@ -878,6 +880,83 @@
         "typescript": "catalog:",
       },
     },
+    "platform/factory/factory-adapter-agent-shared": {
+      "name": "@platform/factory-adapter-agent-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-docker-server": {
+      "name": "@platform/factory-adapter-docker-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-github-shared": {
+      "name": "@platform/factory-adapter-github-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-memory-shared": {
+      "name": "@platform/factory-adapter-memory-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-server": {
+      "name": "@platform/factory-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-adapter-agent-shared": "workspace:*",
+        "@platform/factory-adapter-docker-server": "workspace:*",
+        "@platform/factory-adapter-github-shared": "workspace:*",
+        "@platform/factory-adapter-memory-shared": "workspace:*",
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-shared": {
+      "name": "@platform/factory-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/i18n/i18n-shared": {
       "name": "@platform/i18n-shared",
       "version": "0.0.0",
@@ -1025,6 +1104,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/matchmaking-harness": "workspace:*",
         "@platform/matchmaking-shared": "workspace:*",
         "@platform/matchmaking-sql-server": "workspace:*",
@@ -1340,8 +1420,6 @@
         "@opentelemetry/instrumentation": "catalog:",
         "@opentelemetry/instrumentation-fetch": "catalog:",
         "@opentelemetry/otlp-transformer": "catalog:",
-        "@opentelemetry/sdk-logs": "catalog:",
-        "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@opentelemetry/sdk-trace-web": "catalog:",
         "@platform/assert-shared": "workspace:*",
@@ -1497,6 +1575,7 @@
       "name": "@platform/outbox-formal-harness",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
       },
@@ -1968,6 +2047,7 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
@@ -3271,7 +3351,6 @@
         "@platform/deterministic-scenario-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
-        "@platform/os-shared": "workspace:*",
         "@platform/pubsub-contract-harness": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
@@ -3292,6 +3371,7 @@
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/exploratory-testing-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/gherkin-server": "workspace:*",
         "@platform/gherkin-shared": "workspace:*",
@@ -3345,7 +3425,6 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
-        "@standard-schema/spec": "catalog:",
         "hono": "catalog:",
         "zod": "catalog:",
       },
@@ -3471,6 +3550,22 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/test-runtime-shared": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/system/browser-scenarios-harness": {
+      "name": "@platform/browser-scenarios-harness",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/browser-model-harness": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/deterministic-scenario-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "fast-check": "catalog:",
       },
@@ -4202,7 +4297,6 @@
       "name": "@platform/ui-catalog-client",
       "version": "0.0.0",
       "dependencies": {
-        "@lingui/core": "catalog:",
         "@platform/i18n-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -4875,12 +4969,14 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/async-client": "workspace:*",
+        "@platform/clock-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sounds-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
+        "@platform/ui-semantic-client": "workspace:*",
         "@product/account-privacy-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
@@ -4908,14 +5004,12 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
-        "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/design-system-client": "workspace:*",
         "@platform/sign-in-inhouse-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
-        "@platform/ui-semantic-client": "workspace:*",
         "@product/app-root-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/game-sensory-client": "workspace:*",
@@ -5144,6 +5238,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/browser-model-harness": "workspace:*",
+        "@platform/browser-scenarios-harness": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/deterministic-scenario-shared": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
@@ -5680,7 +5775,6 @@
         "@product/infra-observability-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
-        "hono": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -6613,7 +6707,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7018,7 +7111,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7135,7 +7227,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
-        "storybook-solidjs-vite": "catalog:",
         "typescript": "catalog:",
         "vite": "catalog:",
       },
@@ -7188,6 +7279,24 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/games/chess/chess-history-shared": {
+      "name": "@product/chess-history-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@product/chess-companion-shared": "workspace:*",
+        "@product/chess-match-shared": "workspace:*",
+        "chess.js": "catalog:",
+      },
+      "devDependencies": {
+        "@platform/property-shared": "workspace:*",
+        "@platform/uuid-shared": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7266,7 +7375,6 @@
         "@platform/message-shared": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
-        "@platform/room-harness": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/sounds-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
@@ -7285,7 +7393,6 @@
         "@product/test-ids-shared": "workspace:*",
         "@product/test-world-harness": "workspace:*",
         "chess.js": "catalog:",
-        "solid-js": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
@@ -7360,7 +7467,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7521,7 +7627,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7591,7 +7696,6 @@
         "@platform/ui-testing-solid-dom-client": "workspace:*",
         "@product/game-session-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
-        "@testing-library/user-event": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -7619,7 +7723,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7980,7 +8083,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -8185,7 +8287,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -8895,7 +8996,6 @@
         "@platform/policy-shared": "workspace:*",
         "@platform/secure-storage-client": "workspace:*",
         "@platform/secure-storage-shared": "workspace:*",
-        "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
@@ -8905,15 +9005,14 @@
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/permissions-client": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
-        "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
-        "@product/permissions-server": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -9666,6 +9765,7 @@
       "name": "@product/game-session-formal-harness",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
       },
@@ -10045,10 +10145,13 @@
       "dependencies": {
         "@platform/outbox-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@product/account-privacy-client": "workspace:*",
         "@product/account-privacy-server": "workspace:*",
         "@product/account-privacy-shared": "workspace:*",
         "@product/app-root-server": "workspace:*",
+        "@product/permissions-shared": "workspace:*",
         "@product/test-world-harness": "workspace:*",
       },
       "devDependencies": {
@@ -10178,14 +10281,12 @@
         "@platform/gherkin-shared": "workspace:*",
         "@platform/policy-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
-        "@platform/sign-in-inhouse-server": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@product/account-privacy-harness": "workspace:*",
-        "@product/account-privacy-server": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
         "@product/game-puzzle-shared": "workspace:*",
@@ -10562,6 +10663,43 @@
         "typescript": "catalog:",
       },
     },
+    "product/spaces/solo-spaces-client": {
+      "name": "@product/solo-spaces-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/keyword-shared": "workspace:*",
+        "@platform/kv-client": "workspace:*",
+        "@platform/kv-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/spaces/solo-spaces-scenarios-harness": {
+      "name": "@product/solo-spaces-scenarios-harness",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
+        "@platform/browser-model-harness": "workspace:*",
+        "@platform/browser-scenarios-harness": "workspace:*",
+        "@platform/deterministic-scenario-shared": "workspace:*",
+        "@platform/kv-web-client": "workspace:*",
+        "@platform/storage-scenarios-harness": "workspace:*",
+        "@platform/test-runtime-shared": "workspace:*",
+        "@product/solo-spaces-client": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@platform/exploratory-testing-shared": "workspace:*",
+        "@platform/regression-testing-harness": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/spaces/space-doorbell-client": {
       "name": "@product/space-doorbell-client",
       "version": "0.0.0",
@@ -10750,6 +10888,7 @@
         "@product/profile-client": "workspace:*",
         "@product/profile-shared": "workspace:*",
         "@product/quick-play-client": "workspace:*",
+        "@product/solo-spaces-client": "workspace:*",
         "@product/space-doorbell-client": "workspace:*",
         "@product/space-membership-shared": "workspace:*",
         "@product/space-ui-client": "workspace:*",
@@ -11713,6 +11852,8 @@
 
     "@platform/browser-model-harness": ["@platform/browser-model-harness@workspace:platform/system/browser-model-harness"],
 
+    "@platform/browser-scenarios-harness": ["@platform/browser-scenarios-harness@workspace:platform/system/browser-scenarios-harness"],
+
     "@platform/browser-shared": ["@platform/browser-shared@workspace:platform/system/browser-shared"],
 
     "@platform/bun-test-solid-client": ["@platform/bun-test-solid-client@workspace:platform/testing/bun-test-solid-client"],
@@ -11792,6 +11933,18 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/factory-adapter-agent-shared": ["@platform/factory-adapter-agent-shared@workspace:platform/factory/factory-adapter-agent-shared"],
+
+    "@platform/factory-adapter-docker-server": ["@platform/factory-adapter-docker-server@workspace:platform/factory/factory-adapter-docker-server"],
+
+    "@platform/factory-adapter-github-shared": ["@platform/factory-adapter-github-shared@workspace:platform/factory/factory-adapter-github-shared"],
+
+    "@platform/factory-adapter-memory-shared": ["@platform/factory-adapter-memory-shared@workspace:platform/factory/factory-adapter-memory-shared"],
+
+    "@platform/factory-server": ["@platform/factory-server@workspace:platform/factory/factory-server"],
+
+    "@platform/factory-shared": ["@platform/factory-shared@workspace:platform/factory/factory-shared"],
 
     "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
@@ -12239,6 +12392,8 @@
 
     "@product/chess-game-shared": ["@product/chess-game-shared@workspace:product/games/chess/chess-game-shared"],
 
+    "@product/chess-history-shared": ["@product/chess-history-shared@workspace:product/games/chess/chess-history-shared"],
+
     "@product/chess-match-shared": ["@product/chess-match-shared@workspace:product/games/chess/chess-match-shared"],
 
     "@product/chess-puzzle-client": ["@product/chess-puzzle-client@workspace:product/games/chess/chess-puzzle-client"],
@@ -12532,6 +12687,10 @@
     "@product/sokoban-mechanics-shared": ["@product/sokoban-mechanics-shared@workspace:product/games/sokoban/sokoban-mechanics-shared"],
 
     "@product/sokoban-shared": ["@product/sokoban-shared@workspace:product/games/sokoban/sokoban-shared"],
+
+    "@product/solo-spaces-client": ["@product/solo-spaces-client@workspace:product/spaces/solo-spaces-client"],
+
+    "@product/solo-spaces-scenarios-harness": ["@product/solo-spaces-scenarios-harness@workspace:product/spaces/solo-spaces-scenarios-harness"],
 
     "@product/sounds-catalog-server": ["@product/sounds-catalog-server@workspace:product/play/sounds-catalog-server"],
 

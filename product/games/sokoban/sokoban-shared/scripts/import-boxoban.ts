@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { buildBoxobanCatalog } from '../src/boxoban-catalog-build';
 import { BOXOBAN_SETS, boxobanFileUrl } from '../src/boxoban-sources';
-import { sokobanWarehousePacks } from '../src/sokoban-catalog';
+import { sokobanWarehousePacks } from '../src/sokoban-seed-packs';
 import { sokobanStarterPack } from '../src/sokoban-starter-pack';
 
 const output = fileURLToPath(

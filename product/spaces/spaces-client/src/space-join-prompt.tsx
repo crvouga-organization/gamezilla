@@ -1,3 +1,4 @@
+import { useTimers } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
@@ -34,21 +35,46 @@ export type SpaceJoinPromptProps = {
   askLinkAgain: () => void;
 };
 
-function useJoinAction(spaceId: () => string, onOffline: () => void) {
+const ANSWER_EXPECTED_WITHIN_MS = 5_000;
+
+export function useJoinAction(spaceId: () => string, onOffline: () => void) {
   const { t } = useLingui();
   const joinSpace = useJoinSpace();
   const checkConnection = useCheckConnection();
+  const timers = useTimers();
   const persisted = useMutationFeedback('joinSpace', () => ({
     spaceId: spaceId(),
   }));
+  const [asking, setAsking] = createSignal<string | null>(null);
+  const unanswered = () => persisted()?.status === 'pending';
+  const ask = async (id: string): Promise<'handled' | undefined> => {
+    const overdue = Promise.withResolvers<'handled'>();
+    const timer = timers.setTimeout(() => {
+      setAsking(null);
+      overdue.resolve('handled');
+    }, ANSWER_EXPECTED_WITHIN_MS);
+    setAsking(id);
+    try {
+      return await Promise.race([
+        joinSpace(id).then(() => undefined),
+        overdue.promise,
+      ]);
+    } finally {
+      timers.clearTimeout(timer);
+    }
+  };
   return {
-    pending: () => persisted()?.status === 'pending',
-    join: async (): Promise<void> => {
-      if (persisted()?.status !== 'pending' && !(await checkConnection())) {
+    pending: () => unanswered() && asking() !== spaceId(),
+    join: async (): Promise<'handled' | undefined> => {
+      if (unanswered()) {
+        await joinSpace(spaceId());
+        return undefined;
+      }
+      if (!(await checkConnection())) {
         onOffline();
         throw explained(t`Joining someone else's space needs a connection.`);
       }
-      await joinSpace(spaceId());
+      return ask(spaceId());
     },
   };
 }

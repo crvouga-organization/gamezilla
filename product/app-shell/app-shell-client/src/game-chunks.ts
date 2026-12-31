@@ -107,7 +107,6 @@ const GAME_PLUGIN_ENTRIES = [
 const NAVIGATION_ENTRIES = [
   '/product/app-shell/app-shell-client/src/search-with-games.tsx',
   '/product/spaces/spaces-client/src/space.tsx',
-  '/product/app-shell/app-shell-shared/src/app-subs-mutations.ts',
 ] as const;
 
 export const START_ENTRIES = [
@@ -185,8 +184,11 @@ const GAME_SESSION = {
 const GAME_TOOLS = {
   name: 'game-tools',
   entries: [
+    '/platform/turn-game/turn-game-shared/src/game-capabilities.ts',
     '/platform/turn-game/turn-game-shared/src/game-companion.ts',
+    '/platform/turn-game/turn-game-shared/src/game-record.ts',
     '/platform/turn-game/turn-game-shared/src/game-simulation.ts',
+    '/platform/turn-game/turn-game-shared/src/game-winner.ts',
     '/product/play/game-analysis-shared/src/companion-search.ts',
     '/product/play/game-analysis-shared/src/scheduled-bots.ts',
   ],

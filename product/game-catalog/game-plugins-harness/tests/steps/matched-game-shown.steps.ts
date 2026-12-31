@@ -19,7 +19,7 @@ import {
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { reviewMultiplayerMoves } from '@product/game-matchmaking-harness/multiplayer-review';
 import { openFindingAnOpponentIfAny } from '@product/game-matchmaking-harness/opponent-seeking';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { ProductHarness } from '@product/test-world-harness/harness';

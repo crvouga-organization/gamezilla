@@ -103,10 +103,10 @@ function ScrollableBody(
         <ScreenLargeTitle />
       </Show>
       {props.content(
-        buildBodyContentProps(
-          props.scroll,
-          props.scroll ? undefined : props.titleScroll
-        )
+        buildBodyContentProps({
+          scroll: props.scroll,
+          titleScroll: props.titleScroll,
+        })
       )}
     </BodyInner>
   );

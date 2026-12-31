@@ -324,12 +324,11 @@ export const gameRoomModule = defineRoom<RoomState, Message, Message, string>({
   connections: {
     availabilityChange(state, available, now) {
       if (matchStatusAttr.from(state) !== MATCH_STATUS.playing) return null;
-      const event = clockAvailability(
-        state,
+      const event = clockAvailability(state, {
         available,
         now,
-        readPlayerToMove(state)
-      );
+        toMove: readPlayerToMove(state),
+      });
       if (event === null) return null;
       return {
         events: [event],

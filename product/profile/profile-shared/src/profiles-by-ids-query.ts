@@ -6,6 +6,7 @@ import { PROFILES_BY_IDS_QUERY_NAME } from './profiles-by-ids-name';
 const NAMES_OF_STRANGERS_LAST_MS = 15 * 60 * 1_000;
 
 export const profilesByIds = defineQuery({
+  hydrates: ['profile'],
   name: PROFILES_BY_IDS_QUERY_NAME,
   changesWith: 'followed',
   trustedForMs: NAMES_OF_STRANGERS_LAST_MS,

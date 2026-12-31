@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  PUZZLE_RATING_DEFAULT_RD,
-  PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
-  PUZZLE_RATING_MAX,
-  PUZZLE_RATING_MIN,
-  PUZZLE_RATING_RD_MIN,
+  DEFAULT_PUZZLE_RATING_STATE,
+  PUZZLE_RATING_LIMITS,
   PUZZLE_SCORE_PERMILLE,
 } from '@product/game-puzzle-shared/rating';
 import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
@@ -22,7 +19,7 @@ function change(args: {
     player: {
       rating,
       ratingDeviation: args.rd,
-      volatilityMicros: PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
+      volatilityMicros: DEFAULT_PUZZLE_RATING_STATE.volatilityMicros,
     },
     puzzleRating: args.puzzle,
     puzzleRatingDeviation: 75,
@@ -31,8 +28,8 @@ function change(args: {
   return next.rating - rating;
 }
 
-const SETTLED = PUZZLE_RATING_RD_MIN;
-const PROVISIONAL = PUZZLE_RATING_DEFAULT_RD;
+const SETTLED = PUZZLE_RATING_LIMITS.minDeviation;
+const PROVISIONAL = DEFAULT_PUZZLE_RATING_STATE.ratingDeviation;
 
 describe('rating change by the rating gap, settled 1500', () => {
   test.each([
@@ -116,8 +113,8 @@ describe('half credit never raises the rating', () => {
 
 describe('the rating floor and ceiling', () => {
   test('the floor and ceiling are 400 and 3000', () => {
-    expect(PUZZLE_RATING_MIN).toBe(400);
-    expect(PUZZLE_RATING_MAX).toBe(3000);
+    expect(PUZZLE_RATING_LIMITS.min).toBe(400);
+    expect(PUZZLE_RATING_LIMITS.max).toBe(3000);
   });
 
   test('failing at the floor stays at 400; solving there rises', () => {
@@ -141,6 +138,6 @@ describe('the rating floor and ceiling', () => {
   test('a provisional loss far below the floor still clamps to 400', () => {
     expect(
       change({ rating: 450, rd: PROVISIONAL, puzzle: 400, score: loss })
-    ).toBe(PUZZLE_RATING_MIN - 450);
+    ).toBe(PUZZLE_RATING_LIMITS.min - 450);
   });
 });

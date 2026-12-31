@@ -14,18 +14,18 @@ import {
   BOXOBAN_SOURCE,
   boxobanFileUrl,
 } from '@product/sokoban-shared/boxoban-sources';
-import {
-  sokobanBoxobanSource as boxoban,
-  sokobanBoxobanPacks,
-  sokobanWarehousePacks,
-} from '@product/sokoban-shared/sokoban-catalog';
 import { validateSokobanDefinition } from '@product/sokoban-shared/sokoban-definition';
 import {
   readSokobanNotation,
   writeSokobanNotation,
 } from '@product/sokoban-shared/sokoban-notation';
 import { solveSokobanByPushes } from '@product/sokoban-shared/sokoban-push-solver';
-import { sokobanSeedPacks } from '@product/sokoban-shared/sokoban-seed-packs';
+import {
+  sokobanBoxobanSource as boxoban,
+  sokobanBoxobanPacks,
+  sokobanSeedPacks,
+  sokobanWarehousePacks,
+} from '@product/sokoban-shared/sokoban-seed-packs';
 
 const FILE = `; 0
 ##########

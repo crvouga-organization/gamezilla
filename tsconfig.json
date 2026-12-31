@@ -33,6 +33,9 @@
       "@platform/browser-model-harness/*": [
         "./platform/system/browser-model-harness/src/*"
       ],
+      "@platform/browser-scenarios-harness/*": [
+        "./platform/system/browser-scenarios-harness/src/*"
+      ],
       "@platform/browser-shared/*": ["./platform/system/browser-shared/src/*"],
       "@platform/bun-test-solid-client/*": [
         "./platform/testing/bun-test-solid-client/src/*"
@@ -108,6 +111,20 @@
       "@platform/exploratory-testing-shared/*": [
         "./platform/testing/exploratory-testing-shared/src/*"
       ],
+      "@platform/factory-adapter-agent-shared/*": [
+        "./platform/factory/factory-adapter-agent-shared/src/*"
+      ],
+      "@platform/factory-adapter-docker-server/*": [
+        "./platform/factory/factory-adapter-docker-server/src/*"
+      ],
+      "@platform/factory-adapter-github-shared/*": [
+        "./platform/factory/factory-adapter-github-shared/src/*"
+      ],
+      "@platform/factory-adapter-memory-shared/*": [
+        "./platform/factory/factory-adapter-memory-shared/src/*"
+      ],
+      "@platform/factory-server/*": ["./platform/factory/factory-server/src/*"],
+      "@platform/factory-shared/*": ["./platform/factory/factory-shared/src/*"],
       "@platform/formal-tools-server/*": [
         "./platform/spec-languages/formal-tools-server/src/*"
       ],
@@ -594,6 +611,9 @@
       "@product/chess-game-shared/*": [
         "./product/games/chess/chess-game-shared/src/*"
       ],
+      "@product/chess-history-shared/*": [
+        "./product/games/chess/chess-history-shared/src/*"
+      ],
       "@product/chess-match-shared/*": [
         "./product/games/chess/chess-match-shared/src/*"
       ],
@@ -973,6 +993,12 @@
       ],
       "@product/sokoban-shared/*": [
         "./product/games/sokoban/sokoban-shared/src/*"
+      ],
+      "@product/solo-spaces-client/*": [
+        "./product/spaces/solo-spaces-client/src/*"
+      ],
+      "@product/solo-spaces-scenarios-harness/*": [
+        "./product/spaces/solo-spaces-scenarios-harness/src/*"
       ],
       "@product/space-doorbell-client/*": [
         "./product/spaces/space-doorbell-client/src/*"

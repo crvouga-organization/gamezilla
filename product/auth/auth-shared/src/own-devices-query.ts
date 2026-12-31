@@ -2,6 +2,7 @@ import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const ownDevices = defineQuery({
+  hydrates: ['auth_devices'],
   name: 'ownDevices',
   changesWith: 'owner',
   heldByNewOwner: true,

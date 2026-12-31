@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
-import { AUTH_FAULTS } from '@platform/sign-in-harness/sign-in-events';
 import {
   signInSetup,
   SIGN_IN_TARGET as target,
 } from '@platform/sign-in-harness/system';
+import { AUTH_FAULTS } from '@platform/sign-in-inhouse-harness/oauth-faults';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 
 function step(action: string, arg: JsonValue): ScenarioStep {

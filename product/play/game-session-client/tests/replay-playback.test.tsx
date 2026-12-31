@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -309,39 +310,44 @@ test('inspecting a better move stops replay on the suggested position', () => {
 });
 
 test('changing the clock moves playback to the new timer and a shorter record cancels it', () => {
-  const first = createHarnessClock();
-  const next = createHarnessClock();
-  const [time, replaceClock] = createSignal(first);
-  const [total, resize] = createSignal(4);
-  const [ply, seek] = createSignal(0);
-  renderWithI18n(() => (
-    <ClockProvider clock={time().clock} timers={time().timers}>
-      <TaskContext scope="content">
-        <ReviewMoves
-          source="replay"
-          total={total()}
-          ply={ply()}
-          onSeek={seek}
-        />
-      </TaskContext>
-    </ClockProvider>
-  ));
-  fireEvent.click(screen.getByTestId('game-history-review-play'));
-  flush();
-  replaceClock(next);
-  flush();
-  first.clock.advance(1200);
-  flush();
-  expect(ply()).toBe(0);
-  next.clock.advance(1200);
-  flush();
-  expect(ply()).toBe(1);
-  resize(3);
-  flush();
-  next.clock.advance(1200);
-  flush();
-  expect(ply()).toBe(1);
-  expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
+  const finish = observeSolidDiagnostics();
+  try {
+    const first = createHarnessClock();
+    const next = createHarnessClock();
+    const [time, replaceClock] = createSignal(first);
+    const [total, resize] = createSignal(4);
+    const [ply, seek] = createSignal(0);
+    renderWithI18n(() => (
+      <ClockProvider clock={time().clock} timers={time().timers}>
+        <TaskContext scope="content">
+          <ReviewMoves
+            source="replay"
+            total={total()}
+            ply={ply()}
+            onSeek={seek}
+          />
+        </TaskContext>
+      </ClockProvider>
+    ));
+    fireEvent.click(screen.getByTestId('game-history-review-play'));
+    flush();
+    replaceClock(next);
+    flush();
+    first.clock.advance(1200);
+    flush();
+    expect(ply()).toBe(0);
+    next.clock.advance(1200);
+    flush();
+    expect(ply()).toBe(1);
+    resize(3);
+    flush();
+    next.clock.advance(1200);
+    flush();
+    expect(ply()).toBe(1);
+    expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
+  } finally {
+    finish();
+  }
 });
 
 test('replay age follows timestamp and clock changes and disappears for unknown dates', () => {
