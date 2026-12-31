@@ -57,7 +57,7 @@ function PositionLine(props: {
   );
 }
 
-function KeyboardHelp(): JSX.Element {
+function KeyboardHelp(props: { drawing: boolean }): JSX.Element {
   return (
     <Collapsible>
       <CollapsibleTrigger
@@ -73,6 +73,14 @@ function KeyboardHelp(): JSX.Element {
       <CollapsiblePanel hiddenUntilFound>
         <Narrative purpose="metadata">
           <Trans>Arrows to move, Enter to choose, Escape to cancel.</Trans>
+          <Show when={props.drawing}>
+            {' '}
+            <Trans>
+              Press M on two squares for an arrow or twice on one square for a
+              circle. On touch screens, hold a square to mark it or hold and
+              drag to draw.
+            </Trans>
+          </Show>
         </Narrative>
       </CollapsiblePanel>
     </Collapsible>
@@ -131,7 +139,7 @@ export function ChessBoardGuidance(props: {
               <Trans>Tap a piece, then a square.</Trans>
             </Narrative>
           </Show>
-          <KeyboardHelp />
+          <KeyboardHelp drawing={props.props.enableUserArrows === true} />
         </Show>
       </div>
     </div>

@@ -33,6 +33,7 @@ type Declared = {
 export type TogglePreference = Declared &
   PreferenceCopy & {
     readonly kind: 'toggle';
+    readonly synced?: boolean | undefined;
     readonly default: boolean;
     readonly use: () => Accessor<boolean>;
   };
@@ -64,7 +65,10 @@ export type GamePreferencesTarget = {
 export type GamePreferenceBinder = {
   readonly toggle: (
     name: string,
-    spec: PreferenceCopy & { readonly default: boolean }
+    spec: PreferenceCopy & {
+      readonly default: boolean;
+      readonly synced?: boolean | undefined;
+    }
   ) => TogglePreference;
   readonly choice: <const Key extends string>(
     name: string,
@@ -110,6 +114,26 @@ function assertChoices(
     throw new Error(`${where} needs lowercase kebab-case option keys`);
 }
 
+function useToggle(base: Declared, fallback: boolean, synced?: boolean) {
+  const [local, save] = createKvState<boolean>({
+    key: base.storageKey,
+    default: fallback,
+    codec: booleanKvCodec(VALUE_ATTR),
+  });
+  if (!synced) return [local, save] as const;
+  const [choice, change, failed] = useBoardChoice(
+    `${base.gameId}:${base.name}`,
+    ['on', 'off'] as const,
+    () => (local() ? 'on' : 'off'),
+    (next) => save(next === 'on')
+  );
+  return [
+    () => choice() === 'on',
+    (next: boolean) => change(next ? 'on' : 'off'),
+    failed,
+  ] as const;
+}
+
 function useChoice<Key extends string>(
   base: Declared & BoardChoice,
   keys: readonly Key[],
@@ -139,14 +163,8 @@ export function gamePreferences(gameId: string): GamePreferenceBinder {
         caption: spec.caption,
         default: spec.default,
         kind: 'toggle',
-        use: () => {
-          const [value] = createKvState<boolean>({
-            key: base.storageKey,
-            default: spec.default,
-            codec: booleanKvCodec(VALUE_ATTR),
-          });
-          return value;
-        },
+        synced: spec.synced,
+        use: () => useToggle(base, spec.default, spec.synced)[0],
       };
     },
     choice: (name, spec) => {
@@ -188,12 +206,12 @@ export function usePreferenceState(
   (Accessor<boolean> | undefined)?,
 ] {
   if (preference.kind === 'toggle') {
-    const [value, setValue] = createKvState<boolean>({
-      key: preference.storageKey,
-      default: preference.default,
-      codec: booleanKvCodec(VALUE_ATTR),
-    });
-    return [value, (next) => setValue(next === true)];
+    const [value, setValue, failed] = useToggle(
+      preference,
+      preference.default,
+      preference.synced
+    );
+    return [value, (next) => setValue(next === true), failed];
   }
   const keys = preference.options.map((option) => option.key);
   const [value, setValue, failed] = useChoice(

@@ -48,7 +48,7 @@ Feature: Rated puzzles online and offline
       And Alice can read that 19 rated puzzles remain today
 
     @regression:allowance-stayed-used-up-after-midnight
-    Scenario: The allowance on an open screen is full again when a new day begins
+    Scenario: The allowance on puzzles left open is full again when a new day begins
       Given Alice is a guest who has been shown today's puzzle limit
       When the next day begins
       Then Alice can read that 20 rated puzzles remain today
