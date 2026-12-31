@@ -34,7 +34,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import type { WebAudioPlaybackOptions } from '@platform/sounds-shared/web-audio-playback-port';

@@ -6,7 +6,7 @@ import type {
   PasskeyCreationOptions,
   PasskeyDevice,
   PasskeyRequestOptions,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isoCBOR } from '@simplewebauthn/server/helpers';
 import { ES256 } from './passkey-options';

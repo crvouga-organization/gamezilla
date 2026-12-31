@@ -1,5 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type {
   PasskeyClient,
   UnsavedRecoveryCode,

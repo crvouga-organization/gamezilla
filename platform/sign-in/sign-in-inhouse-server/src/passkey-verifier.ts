@@ -1,7 +1,7 @@
 import type {
   PasskeyAssertion,
   PasskeyAttestation,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import {
   verifyAuthenticationResponse,
   verifyRegistrationResponse,

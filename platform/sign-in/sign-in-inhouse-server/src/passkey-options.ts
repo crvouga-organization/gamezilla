@@ -4,7 +4,7 @@ import type {
   PasskeyAttestation,
   PasskeyCreationOptions,
   PasskeyRequestOptions,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { fieldOf } from './json-record';
 import type { PasskeyRelyingParty } from './passkey-relying-party';
 import type { Passkey } from './passkey-repository';

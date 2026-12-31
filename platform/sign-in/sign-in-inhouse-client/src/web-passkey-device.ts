@@ -7,7 +7,7 @@ import type {
   PasskeyCreationOptions,
   PasskeyDevice,
   PasskeyRequestOptions,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { passkeysUnavailable } from './device-refusal';
 
 const MAX_PASSKEY_BYTES = 1_048_576;

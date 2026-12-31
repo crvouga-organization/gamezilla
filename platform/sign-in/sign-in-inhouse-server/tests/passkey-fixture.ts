@@ -9,7 +9,7 @@ import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/
 import type {
   PasskeyCreationOptions,
   PasskeyRequestOptions,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';

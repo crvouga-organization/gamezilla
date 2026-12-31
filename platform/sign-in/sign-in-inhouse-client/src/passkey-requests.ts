@@ -1,14 +1,12 @@
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type {
+  PasskeyCreationOptions,
+  PasskeyDevice,
   PasskeyPurpose,
+  PasskeyRequestOptions,
   RegisteringPurpose,
 } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { PASSKEY_ERROR } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
-import type {
-  PasskeyCreationOptions,
-  PasskeyDevice,
-  PasskeyRequestOptions,
-} from '@platform/sign-in-inhouse-shared/passkey-device';
 import { isAuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
 import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import { apiUrl, postJson, recordOf } from './auth-client-http';

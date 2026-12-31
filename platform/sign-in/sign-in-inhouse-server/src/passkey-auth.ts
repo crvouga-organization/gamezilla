@@ -1,9 +1,11 @@
-import type { RegisteringPurpose } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
+import type {
+  PasskeyAssertion,
+  RegisteringPurpose,
+} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import {
   isPasskeyPurpose,
   PASSKEY_ERROR,
 } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
-import type { PasskeyAssertion } from '@platform/sign-in-inhouse-shared/passkey-device';
 import { normalizeRecoveryCode } from '@platform/sign-in-inhouse-shared/recovery-code';
 import { hashAuthSecret } from '@platform/sign-in-inhouse-shared/token-hash';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';

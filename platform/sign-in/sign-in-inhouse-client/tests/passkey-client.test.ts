@@ -8,7 +8,7 @@ import {
   bytesOf,
 } from '@platform/sign-in-inhouse-client/web-passkey-device';
 import { createBearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 
 const CODE = 'ABCDE-FGHJK-MNPQR-STVWX-YZ012';

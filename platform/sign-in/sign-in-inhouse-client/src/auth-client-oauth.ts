@@ -12,7 +12,7 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';

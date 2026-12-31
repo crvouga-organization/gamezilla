@@ -25,7 +25,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
