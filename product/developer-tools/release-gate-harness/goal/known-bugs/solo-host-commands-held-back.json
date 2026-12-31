@@ -1,0 +1,4 @@
+{
+  "summary": "The transport that keeps a signed-in person's solo space on the device did not pass on the request to send waiting commands. A host alone in a shared space had every command held back for up to five minutes, so a rematch or a change of the game ended after 15 seconds with \"confirmation did not arrive\". Pass the request on, and make the compiler demand every transport method.",
+  "regressionTest": "product/spaces/spaces-client/tests/local-solo-spaces.test.ts"
+}
