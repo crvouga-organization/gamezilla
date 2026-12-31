@@ -2,8 +2,6 @@ import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
 
-export const AUTH_SSO_CANCELLED_ERROR =
-  "Sign-in was cancelled or didn't finish.";
 export const AUTH_SSO_POPUP_BLOCKED_ERROR =
   'Popup window was blocked by the browser or failed to open. This can happen in mobile browsers when the window.open() method was invoked too long after a user input was fired.';
 export const AUTH_NETWORK_ERROR = 'Network error during sign-in.';

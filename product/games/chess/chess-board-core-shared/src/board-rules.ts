@@ -17,8 +17,6 @@ export type BoardRulesPort = {
   readonly tryMove: (move: MoveInput) => TryMoveResult;
 };
 
-const EMPTY: readonly Square[] = Object.freeze([]);
-
 export function chessGameRules(
   game: ChessGame,
   seat?: () => PieceColor | null
@@ -49,44 +47,5 @@ export function chessGameRules(
     premoveTargetsFrom: (square) => game.premoveTargetsFrom(square),
     moveRequiresPromotion: (from, to) => game.moveRequiresPromotion(from, to),
     tryMove: (move) => (canMove() ? game.tryMove(move) : { ok: false }),
-  };
-}
-
-export type ControlledDests = ReadonlyMap<Square, readonly Square[]>;
-
-export type ControlledRulesArgs = {
-  readonly position: () => Position;
-  readonly turn: () => PieceColor;
-  readonly movableColor: () => PieceColor | 'both' | null;
-  readonly dests: () => ControlledDests;
-  readonly premoveDests?: () => ControlledDests;
-  readonly onTryMove: (move: MoveInput) => TryMoveResult;
-  readonly requiresPromotion?: (from: Square, to: Square) => boolean;
-};
-
-export function controlledRules(args: ControlledRulesArgs): BoardRulesPort {
-  const colorOk = (square: Square): boolean => {
-    const movable = args.movableColor();
-    if (movable === null) return false;
-    const piece = args.position()[indexFromSquare(square)];
-    if (piece === null || piece === undefined) return false;
-    return movable === 'both' || piece.color === movable;
-  };
-  return {
-    getTurn: () => args.turn(),
-    getPosition: () => args.position(),
-    ownsMovable: (square) => colorOk(square),
-    isPremovable(square, player, premovesEnabled) {
-      if (!premovesEnabled || player === null) return false;
-      if (args.turn() === player) return false;
-      const piece = args.position()[indexFromSquare(square)];
-      return piece !== null && piece !== undefined && piece.color === player;
-    },
-    legalTargetsFrom: (square) => args.dests().get(square) ?? EMPTY,
-    premoveTargetsFrom: (square) =>
-      (args.premoveDests ?? args.dests)().get(square) ?? EMPTY,
-    moveRequiresPromotion: (from, to) =>
-      args.requiresPromotion?.(from, to) ?? false,
-    tryMove: (move) => args.onTryMove(move),
   };
 }

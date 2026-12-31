@@ -103,6 +103,16 @@ test('the measured command row uses the design system bottom actions', () => {
   expect(row?.getAttribute('data-component')).toBe('BottomActionRow');
 });
 
+test('every command keeps at least the width its words were measured at', async () => {
+  commandRow();
+  phoneRow(300);
+  await screen.findByTestId('game-command-more');
+  const kept = [...document.querySelectorAll<HTMLElement>('.btn')]
+    .filter((command) => command.dataset['testid'] !== 'game-command-more')
+    .map((command) => command.style.getPropertyValue('--command-words'));
+  expect(kept).toEqual(Array.from({ length: 6 }, () => '70px'));
+});
+
 test('More lifts the other commands, a press on one runs it and puts them away', async () => {
   const pressed: string[] = [];
   commandRow(pressed);

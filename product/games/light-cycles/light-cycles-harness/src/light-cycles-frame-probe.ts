@@ -6,12 +6,11 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
 import {
-  browserTimers,
   connectSimulationRoomFixture,
-  displayFrames,
   type Percentiles,
   percentiles,
   type RealtimeDeviceProfile,
+  realtimeDevice,
   slowLiveStorage,
 } from '@product/game-session-harness/simulation-room-presentation';
 import { lightCyclesBotInput } from '@product/light-cycles-shared/light-cycles-bot';
@@ -56,10 +55,8 @@ type FrameDevice = {
   connection: ReturnType<typeof connectSimulationRoomFixture> | null;
 };
 
-type FrameEnv = {
+type FrameEnv = ReturnType<typeof realtimeDevice> & {
   readonly profile: LightCyclesFrameProfile;
-  readonly timers: ReturnType<typeof browserTimers>;
-  readonly display: ReturnType<typeof displayFrames>;
   readonly errors: unknown[];
 };
 
@@ -142,18 +139,11 @@ async function createFrameRide(
 ) {
   const id = session.ports.createId();
   const kit = await openFrameRoom(session, id, profile);
-  const now = () => session.ports.clock.now();
   const env: FrameEnv = {
+    ...realtimeDevice(session, profile, simulation),
     profile,
-    timers: browserTimers(
-      session.ports.timers,
-      () => session.ports.random(),
-      profile.timerLateMs
-    ),
-    display: displayFrames(session.ports.timers, now, profile.displayHz),
     errors: [],
   };
-  session.onDispose(env.display.stop);
   const people = profile.play === 'bot' ? ['alice'] : ['alice', 'bob'];
   const devices: FrameDevice[] = [];
   for (const person of people)
@@ -165,7 +155,6 @@ async function createFrameRide(
     devices,
     display: env.display,
     errors: env.errors,
-    now,
   };
 }
 
@@ -185,11 +174,9 @@ function ride(s: LightCyclesFrames, device: FrameDevice) {
     random: () => s.session.ports.random(),
   });
   const own = shown.riders.find((rider) => rider.seat === device.side);
-  if (own !== undefined && own.alive && input.heading !== own.heading)
-    present(device.connection, 'the device connection').replica.control(
-      device.side,
-      input
-    );
+  if (own === undefined || !own.alive || input.heading === own.heading) return;
+  const connection = present(device.connection, 'the device connection');
+  s.display.beforeTheNext(() => connection.replica.control(device.side, input));
 }
 
 type Steps = {
@@ -224,8 +211,9 @@ function recordSteps(
     }
     if (cells > 1) steps.leaps++;
     const interval = (at - previous.at) / cells;
+    const offMs = Math.abs(interval - cellMs);
     steps.intervals.push(interval);
-    steps.evidence.push({ atMs: at, value: Math.abs(interval - cellMs) });
+    steps.evidence.push({ atMs: at, value: Math.round(offMs * 1000) / 1000 });
   }
 }
 

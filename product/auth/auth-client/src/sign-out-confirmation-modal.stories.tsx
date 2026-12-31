@@ -63,6 +63,8 @@ export const UnsharedChanges: Story = {
           cancel: () => undefined,
           countUnshared: async () => 2,
           forgetUnshared: async () => undefined,
+          becomeGuest: async () => undefined,
+          introduceGuest: () => undefined,
         }}
       >
         <Story />

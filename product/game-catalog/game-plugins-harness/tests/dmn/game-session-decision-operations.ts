@@ -22,12 +22,12 @@ import {
   type ServerCase,
   type ServerOperation,
 } from '@product/permissions-shared/server';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 import {
   memberIdOf,
-  SPACE_ID,
   seedPlaceInSpace,
 } from '@product/spaces-harness/space-decision-world';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import { present } from '../present-value';
 import {

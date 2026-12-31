@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Identity,
@@ -9,7 +10,6 @@ import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Show,
@@ -78,7 +78,7 @@ export function usePlayerSearch<T>(
     if (!needle) return listed();
     return listed().filter((person) => folded(name(person)).includes(needle));
   });
-  createEffect(
+  createSteadyEffect(
     () => [listed(), count()],
     () => {
       if (untrack(() => count() < 5 && results().length === 0))

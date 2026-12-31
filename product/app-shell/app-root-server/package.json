@@ -18,6 +18,7 @@
     "@opentelemetry/api": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/cache-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/kv-postgres-shared": "workspace:*",

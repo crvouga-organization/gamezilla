@@ -1,0 +1,4 @@
+{
+  "summary": "On phones and tablets the way out of a chess study or an opening practice was an empty box, because every button of the title row was cut down to its icon and “Done” has none.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { readOwnPrivacySettingsRows } from './own-profile-batch-read';
 
 export const ownPrivacySettings = defineQuery({
+  hydrates: ['profile_privacy_settings'],
   name: 'ownPrivacySettings',
   changesWith: 'owner',
   async run(ctx) {

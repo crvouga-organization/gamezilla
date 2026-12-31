@@ -1,17 +1,17 @@
 import { present } from '@platform/assert-shared/present';
+import { BOT_DIFFICULTIES } from '@platform/turn-game-shared/game-capabilities';
 import type {
   BotDifficulty,
   GameBots,
 } from '@platform/turn-game-shared/game-rules';
-import { BOT_DIFFICULTIES } from '@platform/turn-game-shared/game-rules';
+import { densestCell, densestSalvo } from './battleship-bot-density';
+import { drawIndex } from './battleship-fleet';
 import {
   cellCoordinates,
   MAX_SIZE,
   offsetCell,
   orthogonalNeighbours,
-} from './battleship-board';
-import { densestCell, densestSalvo } from './battleship-bot-density';
-import { drawIndex } from './battleship-fleet';
+} from './battleship-grid';
 import { type ShotIntel, shotIntel } from './battleship-intel';
 import {
   availablePowers,

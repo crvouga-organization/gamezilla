@@ -2,11 +2,11 @@ import {
   type WindowEdge,
   type WindowGroup,
   type WindowLayout,
-  type WindowLayoutCommand,
   type WindowSplitDirection,
   windowById,
   windowOfPanel,
-} from './window-layout';
+} from './layout-tree';
+import type { WindowLayoutCommand } from './window-layout';
 import { windowNeighbor } from './window-layout-geometry';
 
 export type WindowKey = {

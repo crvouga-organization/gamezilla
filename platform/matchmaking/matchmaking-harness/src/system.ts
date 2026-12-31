@@ -14,12 +14,9 @@ import { gen } from '@platform/test-runtime-shared/fast-check';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
+import { isMatchmakingStep } from './api';
 import { deviceConnected } from './devices';
-import {
-  isMatchmakingStep,
-  MATCHMAKING_ACTIONS,
-  OVERLAPPING_ACTIONS,
-} from './matchmaking-actions';
+import { MATCHMAKING_ACTIONS } from './matchmaking-actions';
 import { MATCHMAKING_INVARIANTS } from './matchmaking-invariants';
 import { compatiblePairs } from './matchmaking-judge';
 import { openWaits } from './matchmaking-ledger';
@@ -136,6 +133,17 @@ const VIRTUAL_RUNTIME = defineRuntime({
   name: 'virtual',
   create: () => virtualTimeRuntime({ startTime: START_MS }),
 });
+
+const OVERLAPPING_ACTIONS = [
+  'wait',
+  'stop',
+  'changeRange',
+  'requestArrivesAgain',
+  'setAvailable',
+  'setRestriction',
+  'pairUp',
+  'pairUpEverywhere',
+] as const;
 
 const MOST_ROUNDS = 6;
 const LONGEST_PAUSE_MS = 60_000;

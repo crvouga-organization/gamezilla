@@ -1,6 +1,5 @@
 import { present } from '@platform/assert-shared/present';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { operateGameSessionControls } from '@product/game-session-harness/game-session-controls';
 import {
   establishGameSession,
   type GameSessionSeat,
@@ -10,10 +9,7 @@ import {
   gameSessionBoardTakes,
   playOnGameSessionBoard,
 } from '@product/game-session-harness/game-session-moves';
-import {
-  type GameSessionShown,
-  readGameSessionScreen,
-} from '@product/game-session-harness/game-session-screen';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import {
   chooseGameSession,
   configureGameSession,
@@ -24,10 +20,7 @@ import {
 } from '@product/spaces-harness/space-actions';
 import { expectJoinPrompt } from '@product/spaces-harness/space-ui';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
-import {
-  partition,
-  restoreActorConnection,
-} from '@product/test-world-harness/actions';
+import { partition } from '@product/test-world-harness/actions';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import {
   actorUi,
@@ -39,12 +32,18 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { type HeartsLine, heartsLineDraws } from './hearts-lines';
-import { type HeartsView, heartsView } from './hearts-view';
-
-const CATCH_UP_MS = 30_000;
-const STAND_IN_WAIT_MS = 300_000;
-const WAIT_STEP_MS = 500;
-const STAND_IN_POLLS = STAND_IN_WAIT_MS / WAIT_STEP_MS;
+import {
+  backOnline,
+  CATCH_UP_MS,
+  comeBackOnline,
+  letStandInPass,
+  letStandInPlay,
+  stayOffline,
+  takeBackHeartsSide,
+  WAIT_STEP_MS,
+  waitForStandIn,
+} from './hearts-stand-ins';
+import { currentHeartsGame, heartsView } from './hearts-view';
 
 export type HeartsLineup = {
   readonly host?: string;
@@ -74,15 +73,6 @@ function isPerson(seat: GameSessionSeat): boolean {
   return seat !== 'bot' && seat !== 'open';
 }
 
-async function gameOf(
-  s: ProductHarness,
-  actor: string
-): Promise<GameSessionShown> {
-  const game = (await readGameSessionScreen(s, actor))?.current;
-  if (game == null) throw new Error(`${actor} sees no Hearts game`);
-  return game;
-}
-
 async function movesSeen(s: ProductHarness, actor: string): Promise<number> {
   return (await readGameSessionScreen(s, actor))?.current?.moves.length ?? 0;
 }
@@ -106,46 +96,6 @@ async function joinSpace(
   await Promise.resolve(joinFromPrompt.act(s, person));
 }
 
-async function untilSeen(
-  s: ProductHarness,
-  observer: string,
-  holds: (view: HeartsView) => boolean,
-  description: string
-): Promise<void> {
-  let seen: HeartsView | null = null;
-  for (let poll = 0; poll <= STAND_IN_POLLS; poll += 1) {
-    seen = await heartsView(s, observer);
-    if (holds(seen)) return;
-    await s.session.advanceTime(WAIT_STEP_MS);
-    await s.harness.drainServerFetch();
-  }
-  const last =
-    seen === null
-      ? 'nothing'
-      : JSON.stringify({
-          standIns: seen.standIns,
-          committed: seen.committed,
-          moves: seen.screen.current?.moves.length,
-          status: seen.screen.current?.status,
-          error: seen.screen.error,
-        });
-  throw new Error(
-    `Hearts: ${description} never happened; ${observer} saw ${last}`
-  );
-}
-
-async function backOnline(s: ProductHarness, person: string): Promise<void> {
-  await Promise.resolve(restoreActorConnection.act(s, person));
-  await pollUntil(
-    s,
-    async () =>
-      (await readGameSessionScreen(s, person))?.connected === true
-        ? true
-        : null,
-    { maxMs: CATCH_UP_MS, stepMs: 10, description: `${person} reconnects` }
-  );
-}
-
 async function playThen(
   s: ProductHarness,
   observer: string,
@@ -153,10 +103,10 @@ async function playThen(
   then: readonly string[]
 ): Promise<void> {
   for (const proposal of then) {
-    const game = await gameOf(s, observer);
+    const game = await currentHeartsGame(s, observer);
     const moves = game.moves.length;
     if (proposal === '*') {
-      await untilSeen(
+      await waitForStandIn(
         s,
         observer,
         (view) => (view.screen.current?.moves.length ?? 0) > moves,
@@ -204,7 +154,7 @@ export const establishHearts = scenarioAction({
       const side = lineup.away;
       const person = String(seats[side]);
       await Promise.resolve(partition.act(s, person));
-      await untilSeen(
+      await waitForStandIn(
         s,
         host,
         (view) => view.standIns.includes(side),
@@ -326,7 +276,7 @@ export const playLastHeartsCard = scenarioAction({
 export const playDealsLastCard = scenarioAction({
   name: 'playDealsLastCard',
   act: async (s, observer: string) => {
-    const game = await gameOf(s, observer);
+    const game = await currentHeartsGame(s, observer);
     const person = game[game.turn].person;
     for (const actor of s.actors.keys())
       if ((await readGameSessionScreen(s, actor))?.me === person) {
@@ -335,52 +285,6 @@ export const playDealsLastCard = scenarioAction({
       }
     throw new Error('nobody plays the last card');
   },
-});
-
-export const letStandInPass = scenarioAction({
-  name: 'letStandInPass',
-  act: (s, observer: string, side: GameSide) =>
-    untilSeen(
-      s,
-      observer,
-      (view) => view.seats[side]?.facts.includes('Choosing') === false,
-      `${side}'s stand-in passing`
-    ),
-});
-
-export const letStandInPlay = scenarioAction({
-  name: 'letStandInPlay',
-  act: async (s, observer: string, side: GameSide) => {
-    const game = await gameOf(s, observer);
-    if (game.turn !== side) throw new Error(`it is not ${side}'s turn`);
-    const moves = game.moves.length;
-    await untilSeen(
-      s,
-      observer,
-      (view) => (view.screen.current?.moves.length ?? 0) > moves,
-      `${side}'s stand-in card`
-    );
-  },
-});
-
-export const stayOffline = scenarioAction({
-  name: 'stayOffline',
-  act: async (s, person: string, ms: number) => {
-    await Promise.resolve(partition.act(s, person));
-    await s.session.advanceTime(ms);
-    await s.harness.drainServerFetch();
-  },
-});
-
-const comeBackOnline = scenarioAction({
-  name: 'comeBackOnline',
-  act: backOnline,
-});
-
-export const takeBackHeartsSide = scenarioAction({
-  name: 'takeBackHeartsSide',
-  act: (s, actor: string) =>
-    operateGameSessionControls(s, actor, { operation: 'reclaim' }),
 });
 
 export const playHeartsUntilLastCard = scenarioAction({

@@ -60,6 +60,7 @@ export function heldFinishedSessions(
 }
 
 export const finishedSessionsQuery = defineQuery({
+  hydrates: ['game_finished_sessions'],
   name: 'finishedGameSessions',
   changesWith: 'owner',
   params: finishedSessionsParams,

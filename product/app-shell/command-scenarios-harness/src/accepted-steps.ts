@@ -5,12 +5,19 @@ import {
   MEMBERS,
   READERS,
 } from '@product/command-contents-harness/people';
+import {
+  COMMANDS,
+  commandNamed,
+} from '@product/product-server-harness/commands';
+import {
+  exampleFrom,
+  isWellFormed,
+} from '@product/product-server-harness/recipes';
 import { PRIVATE_COMMANDS } from './actions';
-import { COMMANDS, commandNamed } from './commands';
-import { exampleFrom, isWellFormed } from './recipes';
-import { isFieldChange } from './world';
+import { isFieldChange } from './envelopes';
+import { PLACES, ROOM_KIND_NAMES } from './room-actions';
 
-const isDevice = (name: JsonValue | undefined): boolean =>
+export const isDevice = (name: JsonValue | undefined): boolean =>
   DEVICE_NAMES.some((known) => known === name);
 
 const isCount = (value: JsonValue | undefined): boolean =>
@@ -26,7 +33,10 @@ type Accepts = (args: ScenarioStep['args']) => boolean;
 
 const isPerson: Accepts = ([name]) => MEMBERS.some((person) => person === name);
 const isDeviceNamed: Accepts = ([name]) => isDevice(name);
-const isPlace: Accepts = ([at]) => isCount(at) && at !== 0;
+export const isPlace: Accepts = ([at]) => isCount(at) && at !== 0;
+const isPlaceOrAfterCommit: Accepts = (args) =>
+  isPlace(args) &&
+  (args.length === 1 || (args.length === 2 && args[1] === 'after-commit'));
 const isPrivateRequest: Accepts = ([person = null, command, ageMs]) =>
   isPerson([person]) &&
   PRIVATE_COMMANDS.some((name) => name === command) &&
@@ -36,6 +46,12 @@ const isModifiedRequest: Accepts = ([device, name, recipe = null]) =>
   isDevice(device) &&
   typeof name === 'string' &&
   COMMANDS.has(name) &&
+  isWellFormed(recipe);
+
+const isWayIntoARoom: Accepts = ([device, kind, recipe = null, place]) =>
+  isDevice(device) &&
+  ROOM_KIND_NAMES.some((known) => known === kind) &&
+  PLACES.some((known) => known === place) &&
   isWellFormed(recipe);
 
 const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
@@ -48,18 +64,26 @@ const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
   ['comesBack', isDeviceNamed],
   ['opensTheApp', ([name]) => READERS.some((reader) => reader === name)],
   ['signsInAgain', isPerson],
+  ['entersRoom', isWayIntoARoom],
+  ['leavesRoom', ([name, nth]) => isDevice(name) && isCount(nth)],
+  [
+    'meetsForALiveMatch',
+    ([name, other]) => isDevice(name) && isDevice(other) && name !== other,
+  ],
   ['nextAnswerIsLost', (args) => args.length === 0 || isPlace(args)],
   ['nextCommitIsRefused', (args) => args.length === 0 || isPlace(args)],
   ['nextStatementMeetsDeadlock', isPlace],
+  ['nextStatementTakesTooLong', isPlace],
   [
     'nextWorkerStops',
     (args) =>
-      (args.length === 1 && args[0] === 'retry') ||
-      (isPlace(args) &&
-        (args.length === 1 ||
-          (args.length === 2 && args[1] === 'after-commit'))),
+      (args.length === 1 && args[0] === 'retry') || isPlaceOrAfterCommit(args),
   ],
-  ['backgroundRoundStops', isPlace],
+  ['backgroundRoundStops', isPlaceOrAfterCommit],
+  ['backgroundCommitIsRefused', isPlace],
+  ['backgroundAnswerIsLost', isPlace],
+  ['backgroundStatementMeetsDeadlock', isPlace],
+  ['backgroundStatementTakesTooLong', isPlace],
   ['arrivesAgain', ([index]) => isCount(index)],
   ['asksAfterSigningIn', isPrivateRequest],
   ['asksWithASignInFromTheFuture', isPrivateRequest],

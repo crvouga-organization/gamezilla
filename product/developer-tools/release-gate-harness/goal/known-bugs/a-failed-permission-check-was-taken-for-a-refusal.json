@@ -1,0 +1,4 @@
+{
+  "summary": "The database gave up on a statement while the server checked whether somebody may see something. The app was told that it is not allowed, forgot what it had shown and showed the refusal until it asked again.",
+  "regressionTest": "platform/sync-engine/sync-engine-server/tests/failed-permission-check.test.ts"
+}

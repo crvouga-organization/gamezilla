@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { spaceRoomEnded } from '@product/spaces-server/space-room-ended';
-import { SPACE_TABLES } from '../src/space-decision-world';
 
 const NOW = '2026-12-27T08:00:00.000Z';
 const HOST = 'host-account';

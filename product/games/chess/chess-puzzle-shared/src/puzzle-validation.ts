@@ -1,6 +1,6 @@
 import { fnv1a64Hex } from '@platform/room-shared/hash-room-state';
-import type { Color, FenFields } from '@product/chess-rules-shared/fen';
-import { fenConsistencyError, parseFen } from '@product/chess-rules-shared/fen';
+import type { Color } from '@product/chess-rules-shared/fen';
+import { parseFen } from '@product/chess-rules-shared/fen';
 import { playUci } from '@product/chess-rules-shared/moves';
 import { parseUci, tokenizeUciLine } from '@product/chess-rules-shared/uci';
 import { Chess } from 'chess.js';
@@ -203,19 +203,6 @@ function uniqueSorted(values: readonly string[]): readonly string[] {
   return [...new Set(values.filter((v) => v.length > 0))].sort(compareCodeUnit);
 }
 
-function consistencyError(fields: FenFields): string | null {
-  if (
-    ![fields.fullmoveNumber, fields.halfmoveClock].every(Number.isSafeInteger)
-  )
-    return 'Unsafe move counters';
-  if (fields.enPassant !== '-' && fields.halfmoveClock !== 0)
-    return 'An en-passant target requires a reset halfmove clock';
-  const inconsistent = fenConsistencyError(fields);
-  return inconsistent === null
-    ? null
-    : `${inconsistent.field}: ${inconsistent.message}`;
-}
-
 export function validatePuzzleFields(raw: RawPuzzleFields): PuzzleValidation {
   const id = text(raw.id);
   const fen = text(raw.fen).split(/\s+/).join(' ');
@@ -231,8 +218,6 @@ export function validatePuzzleFields(raw: RawPuzzleFields): PuzzleValidation {
       `${parsed.error.field}: ${parsed.error.message}`
     );
   }
-  const problem = consistencyError(parsed.fields);
-  if (problem !== null) return reject(id, 'invalidFen', problem);
   const line = checkLine(fen, tokenizeUciLine(movesText));
   if (!line.ok) return reject(id, line.reason, line.detail);
   const numbers = readNumbers(raw);

@@ -1,0 +1,4 @@
+{
+  "summary": "When the device had no room left, a new space still counted as kept on the device. After a reload the app looked for it on the server, where it never was.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}

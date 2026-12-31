@@ -1,4 +1,11 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
+import {
+  startLater,
+  tellOnce,
+  untilItWorks,
+} from '@platform/async-shared/until-it-works';
+import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createSecureStorageItemOptional } from '@platform/secure-storage-client/solid';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -8,13 +15,7 @@ import { useAuthClientPort } from '@product/auth-client/auth-client-provider';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { SESSION_EXTERNAL_USER_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  type ParentProps,
-  Show,
-} from 'solid-js';
+import { createSignal, type ParentProps, Show } from 'solid-js';
 
 const PROFILE_ENSURER = deferredModule(() => import('./ensure-profile'));
 
@@ -48,46 +49,44 @@ function ProfileEntityBootstrap(props: {
   const mutationClient = useMutationClient();
   const authClient = useAuthClientPort();
   const afterReveal = useAfterOpeningReveal();
+  const timers = useTimers();
 
-  let mounted = true;
-  onCleanup(() => {
-    mounted = false;
-  });
+  const ensure = async (
+    id: string,
+    externalId: string | null,
+    isWanted: () => boolean
+  ): Promise<void> => {
+    const { ProfileEnsurer } = await PROFILE_ENSURER.load();
+    if (!isWanted()) return;
+    await new ProfileEnsurer(mutationClient, authClient).ensure(id, externalId);
+  };
+  const report = (cause: unknown): void => {
+    const error = new Error('Profile bootstrap failed', { cause });
+    if (props.onBootstrapError === undefined) throw error;
+    props.onBootstrapError(error);
+  };
+  const ensureUntilItWorks = (
+    id: string,
+    externalId: string | null
+  ): (() => void) => {
+    const tell = tellOnce(report);
+    return untilItWorks({
+      timers,
+      work: (isWanted) => ensure(id, externalId, isWanted),
+      done: () => props.onSettledId({ id, ok: true }),
+      failed: (error) => {
+        props.onSettledId({ id, ok: false });
+        tell(error);
+      },
+    });
+  };
 
-  createEffect(
+  createSteadyEffect(
     () => ({ id: myId(), externalId: externalUserItem.value() }),
     ({ id, externalId }) => {
       if (id.length === 0) return;
-      const run = (): void => {
-        if (!mounted) return;
-        void PROFILE_ENSURER.load()
-          .then(({ ProfileEnsurer }) => {
-            if (!mounted) return;
-            return new ProfileEnsurer(mutationClient, authClient).ensure(
-              id,
-              typeof externalId === 'string' ? externalId : null
-            );
-          })
-          .then(
-            () => {
-              if (mounted) props.onSettledId({ id, ok: true });
-            },
-            (error: unknown) => {
-              if (!mounted) return;
-              props.onSettledId({ id, ok: false });
-              const bootstrapError = new Error('Profile bootstrap failed', {
-                cause: error,
-              });
-              if (props.onBootstrapError !== undefined) {
-                props.onBootstrapError(bootstrapError);
-                return;
-              }
-              throw bootstrapError;
-            }
-          );
-      };
-      if (afterReveal === null) run();
-      else afterReveal(run);
+      const external = typeof externalId === 'string' ? externalId : null;
+      return startLater(afterReveal, () => ensureUntilItWorks(id, external));
     }
   );
 

@@ -1,4 +1,5 @@
 import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { GamePicture } from '@product/collab-ui-client/game-picture';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
@@ -12,7 +13,6 @@ import {
   type Meta,
   type StoryObj,
 } from 'storybook-solidjs-vite';
-import { GameArtSlot } from './profile-match-activity';
 import {
   EMPTY_ACTIVITY,
   OFFLINE_ACTIVITY,
@@ -91,7 +91,7 @@ export const InTheActivityFeed: Story = {
       ]}
       art={{
         ...STORY_ACTIVITY_ART,
-        game: (gameId) => <GameArtSlot gameId={gameId} />,
+        game: (gameId) => <GamePicture game={gameId} />,
       }}
     />
   ),

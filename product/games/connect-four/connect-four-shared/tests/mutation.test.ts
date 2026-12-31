@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { scoring, variantCampaign } from './scripted-mutants';
+import { campaign, scoring } from './scripted-mutants';
 
 test('the variant model detects every scripted rules mutation', () => {
-  expect(verifyMutations(variantCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'award-opponent-point',
       'permit-out-of-turn-drop',
@@ -18,7 +18,7 @@ test('the variant model detects every scripted rules mutation', () => {
 test('a syntax-only replay suite cannot certify a scoring change', () => {
   expect(() =>
     verifyMutations({
-      ...variantCampaign,
+      ...campaign,
       mutants: [{ ...scoring, test: 'tests/retained-position.test.ts' }],
     })
   ).toThrow('Surviving mutation award-opponent-point');

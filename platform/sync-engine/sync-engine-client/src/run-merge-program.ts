@@ -32,7 +32,7 @@ import type {
   MergeProgramInput,
   MergeTablesPrepareInput,
 } from './merge-preparation';
-import { invalidateTableColumnsCache } from './merge-upsert';
+import { invalidateTableShapes } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
@@ -319,7 +319,7 @@ export async function runLocalSchemaProgram(
   if (work.action === 'clear') await clearLocalCache(db, schema);
   const needsReplay =
     work.action === 'clear' || (await migrateLocalSchema(db, schema));
-  invalidateTableColumnsCache(tx);
+  invalidateTableShapes(tx);
   invalidateOptimisticPeerCache(tx);
   const result = needsReplay
     ? await replay(tx, { ...input, work: { kind: 'wipe', replay: 'marked' } })

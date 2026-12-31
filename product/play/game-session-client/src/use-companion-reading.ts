@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   CompanionWords,
   GameCompanion,
@@ -14,13 +15,7 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import type { AnalysisSource } from './companion-analysis';
 
 export type ReviewedGame = {
@@ -246,7 +241,7 @@ export function useCompanionReading(
       ? createReading(reviewed, view, view.companion)
       : null;
   });
-  createEffect(wanted, (job) =>
+  createSteadyEffect(wanted, (job) =>
     job ? startReading(timers, job, startAfterMs) : undefined
   );
   const analysis = useLineSource(wanted);

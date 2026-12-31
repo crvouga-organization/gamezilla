@@ -1,4 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { SwapText } from '@platform/ui-client/text';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -6,15 +8,7 @@ import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
 import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/board-presentation';
 import { rackPaint } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  For,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import { createColumnFocus, focusVisible, nextColumn } from './column-focus';
 import { DiscCell } from './disc-cell';
 import styles from './disc-drop-board.module.css';
@@ -351,7 +345,7 @@ function createFinishReveal(
   finished: () => boolean,
   board: () => HTMLElement | undefined
 ): void {
-  createEffect(finished, (over) => {
+  createSteadyEffect(finished, (over) => {
     if (over) board()?.scrollIntoView({ block: 'nearest' });
   });
 }

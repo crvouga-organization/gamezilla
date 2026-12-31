@@ -13,6 +13,7 @@ import {
   bringToFront,
   partitioned,
 } from '@product/test-world-harness/observations';
+import { finishThisInstant } from '@product/test-world-harness/same-instant';
 import { readGameSessionProbe } from './game-session-probe';
 import { harnessGameAt, knownSetupAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
@@ -105,8 +106,7 @@ export async function waitGameSessionChoice(
     if (probe?.receipt.request === raw && !probe.receipt.pending)
       return probe.receipt.reason;
     if (probe?.receipt.request === raw && probe.waiting) return '';
-    await s.session.advanceTime(0);
-    await s.harness.drainServerFetch();
+    await finishThisInstant(s);
   }
   throw new Error(
     `${actor}'s game choice was never confirmed at the same instant`
@@ -159,8 +159,7 @@ export async function waitGameSessionSettled(
     if (probe === null && (await returnedToMenu?.())) return '';
     if (probe !== null && probe.settled > before) return probe.error;
     if (probe?.waiting === true) return '';
-    await s.session.advanceTime(0);
-    await s.harness.drainServerFetch();
+    await finishThisInstant(s);
   }
   throw new Error(`${actor}'s game operation never settled`);
 }

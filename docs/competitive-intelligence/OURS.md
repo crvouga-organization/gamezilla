@@ -366,35 +366,27 @@ Proof: [source](../../product/play/game-board-ui-client/src/disc-drop-board/disc
 
 #### ours.computer-difficulty
 
-partial · 2/5
+partial · 3/5
 
-Every game has exactly three levels, easy, medium and hard, offered as one row of buttons without an explanation. Easy is chosen for a first game and the last choice is remembered. There is no rating estimate, no finer scale and no adaptive level.
+Chess Study offers eight named levels with estimated practice ratings. Ordinary bot games retain easy, medium and hard.
 
-**Why.** Three unrated steps leave large gaps in games such as chess, where rivals offer eight or more levels or a full rating range.
+**Why.** Players can find smaller steps in Chess Study. The other games still have three choices.
 
-Proof: [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [source](../../product/play/game-session-client/src/use-bot-draft.ts), [test](../../product/play/game-session-shared/tests/create-difficulty.test.ts), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup)
+**Limits.** The estimates only compare opponents in the local chess ladder.
 
-#### ours.computer-difficulty.battleship
-
-present · 4/5
-
-Battleship bots hunt on a parity pattern and follow up hits; hard fires at the cells most likely to hold a remaining ship, using a probability map of the possible placements.
-
-**Why.** A probability-based hard level is about as good as this game allows without cheating.
-
-Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-bot.ts), [source](../../product/games/battleship/battleship-shared/src/battleship-bot-density.ts), [test](../../product/games/battleship/battleship-shared/tests/bots.test.ts)
+Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.tsx), [test](../../product/games/chess/chess-match-shared/tests/practice-ladder.test.ts), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [ours.chess-practice.mobile](OURS.md#ourschess-practicemobile)
 
 #### ours.computer-difficulty.chess
 
-partial · 2/5
+present · 4/5
 
-Chess easy uses a simple move chooser, medium searches 3 plies with at most 900 positions and picks a near-best move within 35 hundredths of a pawn 30 percent of the time, and hard searches up to 8 plies with at most 4,000 positions.
+In Study, choose from eight levels and see every estimate before playing from the start or the current position. Early levels discount counterattacks. Higher levels search further on the device.
 
-**Why.** A 4,000-position search is weak beside the engines on leading chess sites, so an experienced player quickly runs out of opposition.
+**Why.** Every step is available for free and tested against its neighbour with both colours. The estimates have no human calibration.
 
-**Limits.** No playing strength in rating points is stated or measured in the source.
+**Limits.** The short tournament measures relative strength in standard chess with Ellis. Ordinary game rooms still have three levels.
 
-Proof: [source](../../product/games/chess/chess-match-shared/src/chess-bots.ts), [test](../../product/games/chess/chess-match-shared/tests/chess-bots.test.ts)
+Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.tsx), [source](../../product/games/chess/chess-match-shared/src/practice-opponent.ts), [test](../../product/games/chess/chess-match-shared/tests/practice-ladder.test.ts), [test](../../product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx), [ours.chess-practice.mobile](OURS.md#ourschess-practicemobile), [ours.chess-practice.desktop](OURS.md#ourschess-practicedesktop)
 
 #### ours.computer-difficulty.connect-four
 
@@ -470,15 +462,27 @@ Proof: [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.
 
 #### ours.computer-personalities
 
-absent · 1/5
+partial · 3/5
 
-Computer opponents are called Bot with the level in brackets, and three of them in one game look and behave alike. They have no names, faces, styles, stories or dialogue. The companion that comments on moves is a helper and not an opponent.
+Chess Study offers three named opponents with different playing styles. Ordinary bot games still use the level as the bot name.
 
-**Why.** Compared with rivals whose named characters are a main attraction, there is nothing here to remember or return to.
+**Why.** The same opponent can be played at every chess practice level. Other games do not yet offer this choice.
 
-**Limits.** Searched the bot setup, bot names and companion source for personality, character and avatar and found only level names. Labelled synthetic players in matchmaking have ordinary profiles, but nobody can choose to play a particular one.
+**Limits.** Named opponents are limited to Chess Study.
 
-Proof: [source](../../product/play/game-session-client/src/game-session-bot-name.tsx), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [test](../../product/play/game-session-client/tests/bot-seats-hold-place.test.tsx), [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing)
+Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx), [source](../../product/play/game-session-client/src/game-session-bot-name.tsx), [ours.chess-practice.desktop](OURS.md#ourschess-practicedesktop)
+
+#### ours.computer-personalities.chess
+
+present · 4/5
+
+Ellis balances play, Kit seeks checks and captures, and Rue prefers development and castling. Players can read the style before starting and see the name and level during play.
+
+**Why.** Players can practise against a preferred style without changing strength. The opponents make different decisions even outside opening lines.
+
+**Limits.** Styles are preferences. Forced moves and clearly winning moves can be identical.
+
+Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.tsx), [source](../../product/games/chess/chess-match-shared/src/practice-opponent.ts), [test](../../product/games/chess/chess-match-shared/tests/practice-opponent.test.ts), [test](../../product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx), [ours.chess-practice.mobile](OURS.md#ourschess-practicemobile), [ours.chess-practice.desktop](OURS.md#ourschess-practicedesktop)
 
 #### ours.correspondence-play
 
@@ -2862,15 +2866,15 @@ Proof: [source](../../product/play/game-board-ui-client/src/word-tile-workbench/
 
 #### ours.time-to-first-move
 
-partial · 3/5
+partial · 4/5
 
-The home screen lists spaces, not games. A newcomer presses New space and the shortcut for a game against bots, then moves a piece: four presses to a first chess move, or six through the tile of the game. When alone, a new space limits quick actions to puzzle packs and games against bots.
+A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. The home screen lists spaces, not games: from there a newcomer presses New space and the shortcut for a game against bots, so a chess board is two presses away. A game that was left is one press from home.
 
-**Why.** Two presses open a chess board without any setting, but the home screen shows no game, so a newcomer has to create a space before knowing why; single-game rivals open directly on a board.
+**Why.** A link or the app icon needs no decision at all and home needs two presses without any setting, but the home screen still asks a newcomer to create a space before they see a game.
 
-**Limits.** Presses were counted in one live run and not measured with real people. Shortcuts exist only for four of the ten games.
+**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. Shortcuts exist only for four of the ten games.
 
-Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
+Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [source](../../product/app-shell/app-shell-client/src/play-link-screen.tsx), [test](../../product/app-shell/app-shell-harness/tests/first-move-presses.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
 
 #### ours.trick-visibility.hearts
 
@@ -5538,6 +5542,30 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 Resigning before the first word reads You lost beside a score of nil points each. Play again is the main button beside Done and Game settings, and no Review button appears without a move.
 
 ![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-9630065c87945e3c.webp)
+
+#### ours.chess-practice.mobile
+
+**Chess Study opponents on mobile**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:24:58Z · `ours:/chess/study`
+
+Kit and Steady are selected. All eight levels and both colors are visible.
+
+![Chess Study opponents on mobile](../../docs/competitive-intelligence/images/ours-3cb066826b45b9a8.webp)
+
+**Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.chess-practice.desktop
+
+**Chess Study opponents on desktop**
+
+web-desktop · 1440×900 · anonymous · player · browser-automation · 2026-12-31T07:25:30Z · `ours:/chess/study`
+
+Rue and Advanced are selected. The description explains the preference for development and castling.
+
+![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
+
+**Limits.** Captured the Study screen in a local Vite fixture with test storage.
 
 #### ours.offline-return.bot
 

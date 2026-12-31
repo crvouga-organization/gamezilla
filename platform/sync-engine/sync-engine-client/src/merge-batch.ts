@@ -293,5 +293,13 @@ export async function applyMergeBatch(
     'a merge batch must stay bounded'
   );
   if (merges.length > 1 && (await applyTogether(deps, merges))) return;
-  for (const { work, settle } of merges) settle(await applyOne(deps, work));
+  const refused: unknown[] = [];
+  for (const { work, settle } of merges) {
+    try {
+      settle(await applyOne(deps, work));
+    } catch (error) {
+      refused.push(error);
+    }
+  }
+  if (refused.length > 0) throw refused[0];
 }

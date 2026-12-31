@@ -1,8 +1,9 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import {
   cancelFrameBatch,
   scheduleFrameBatch,
 } from '@platform/ui-client/observe-element-resize';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 import styles from './game-move-list.module.css';
 import type { GameMoveListEntry, GameMoveListProps } from './index';
 
@@ -71,11 +72,17 @@ export function createTurnWindow(props: GameMoveListProps) {
   const last = () => turnOf(firstPly() + props.moves.length - 1, props.perTurn);
   const latest = () => Math.max(first(), last() - TABLE_TURNS + 1);
   const clamp = (turn: number) => Math.max(first(), Math.min(latest(), turn));
-  const [start, setStart] = createSignal(() => {
-    const current = turnOf(props.current, props.perTurn);
-    if (props.layout === 'turn') return current;
-    return clamp(current - ((current - 1) % TURN_BLOCK) - TURN_BLOCK);
-  });
+  const startFor = (current: number): number =>
+    props.layout === 'turn'
+      ? current
+      : clamp(current - ((current - 1) % TURN_BLOCK) - TURN_BLOCK);
+  const [start, setStart] = createSteadySignal(
+    () => ({
+      shown: props.current,
+      start: startFor(turnOf(props.current, props.perTurn)),
+    }),
+    (place) => place.start
+  );
   const turns = createMemo(() => {
     const count = props.layout === 'table' ? TABLE_TURNS : 1;
     const offset = (start() - 1) * perTurn() + 1 - firstPly();

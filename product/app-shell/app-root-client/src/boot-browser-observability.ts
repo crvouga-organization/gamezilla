@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { untilItWorks } from '@platform/async-shared/until-it-works';
 import { rememberAppUsable } from '@platform/observability-client/experience-launch';
 import { setMutationCorrelationIdentity } from '@platform/sync-engine-shared/interaction-correlation';
 import {
@@ -31,9 +32,11 @@ export function bootBrowserObservability(args: BrowserObservabilityArgs): void {
   const startNow = (): void => {
     if (started) return;
     started = true;
-    void telemetry
-      .load()
-      .then((loaded) => loaded.startBrowserObservability(args, buildSha));
+    untilItWorks({
+      timers: args.env.timers,
+      work: telemetry.load,
+      done: (loaded) => loaded.startBrowserObservability(args, buildSha),
+    });
   };
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     installEarlyCrashCapture({

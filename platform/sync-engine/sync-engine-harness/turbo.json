@@ -32,6 +32,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/clock-shared#src",
         "@platform/db-schema-shared#src",
         "@platform/db-schema-sqlite-shared#src",

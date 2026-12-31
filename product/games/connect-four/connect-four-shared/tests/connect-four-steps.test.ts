@@ -3,9 +3,12 @@ import type { ConnectFourConfig } from '@product/connect-four-shared/connect-fou
 import { parseRulesAction } from '@product/connect-four-shared/connect-four-steps';
 
 test('parseRulesAction returns null for an unknown board preset', () => {
-  const bogus: ConnectFourConfig = JSON.parse(
-    '{"mode":"classic","board":"bogus","targetWins":1}'
-  );
+  const bogus: ConnectFourConfig = {
+    mode: 'classic',
+    board: '7x6',
+    targetWins: 1,
+  };
+  Reflect.set(bogus, 'board', 'bogus');
   expect(parseRulesAction('0', bogus)).toBeNull();
   expect(parseRulesAction('p0', bogus)).toBeNull();
 });

@@ -37,9 +37,16 @@ function roomsHolding(first: RoomState) {
       return Promise.resolve({ ok: true, state: last });
     },
     eraseIdentity: (_topic, identity, replacement) => {
-      state = JSON.parse(
+      const erased = JSON.parse(
         JSON.stringify(state).replaceAll(identity, replacement)
       );
+      if (
+        typeof erased !== 'object' ||
+        erased === null ||
+        Array.isArray(erased)
+      )
+        throw new Error('Expected an erased room');
+      state = Object.fromEntries(Object.entries(erased));
       return Promise.resolve();
     },
     sendAndDisconnect: unused,

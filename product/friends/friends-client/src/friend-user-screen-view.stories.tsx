@@ -87,7 +87,9 @@ function SocialFriendUser(props: {
     get profileView() {
       return props.view;
     },
-    onSelectTab: setTab,
+    get tabs() {
+      return { active: tab(), choose: setTab };
+    },
     get tabsContent() {
       return (
         <StorySocialTabs
@@ -147,7 +149,6 @@ const meta = {
       cancelRequest: resolved(),
       unblock: resolved(),
     },
-    addFailureCode: null,
     confirming: null,
     onRetry: fn(),
     onChanged: fn(),

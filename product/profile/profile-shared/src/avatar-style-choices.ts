@@ -3,9 +3,23 @@ import type { StyleKey } from './avatar-style-keys';
 
 type AllowedChoicesByKey = Readonly<Record<string, readonly string[]>>;
 
+const BACKGROUND = 'backgroundColor';
+const NO_BACKGROUND = 'transparent';
+
 export const AVATAR_STYLE_CHOICES: Readonly<
   Record<StyleKey, AllowedChoicesByKey>
 > = avatarStyleChoicesData;
+
+function isApproved(
+  key: string,
+  item: unknown,
+  allowed: readonly string[]
+): boolean {
+  if (typeof item !== 'string') return false;
+  return (
+    allowed.includes(item) || (key === BACKGROUND && item === NO_BACKGROUND)
+  );
+}
 
 export function filterApprovedChoices(
   allowedByKey: AllowedChoicesByKey,
@@ -17,7 +31,7 @@ export function filterApprovedChoices(
     const allowed = allowedByKey[key];
     if (
       allowed !== undefined &&
-      value.every((item) => typeof item === 'string' && allowed.includes(item))
+      value.every((item) => isApproved(key, item, allowed))
     ) {
       choices[key] = value;
     }

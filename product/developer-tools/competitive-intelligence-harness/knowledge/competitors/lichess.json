@@ -2617,7 +2617,10 @@
       "kind": "fact",
       "availability": "available",
       "statement": "One click on a quick pairing tile starts the search: signed in it joins that pool, signed out it silently posts a casual lobby seek with the same clock and random colour. No setup dialog is involved.",
-      "quality": null,
+      "quality": {
+        "rating": 5,
+        "reason": "One press on a time control is the only decision, though a guest then waits for somebody to accept and a computer game takes two or three presses through a dialog."
+      },
       "verification": "verified",
       "evidence": [
         "lichess.src.pool-buttons",

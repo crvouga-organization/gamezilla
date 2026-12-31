@@ -9,8 +9,8 @@ import {
   stepsFor,
 } from '@platform/gherkin-shared/registry';
 import { PARAMETER_TYPES } from '@product/test-world-harness/parameter-types';
+import type { WordTilesTable } from '@product/word-tiles-harness/seating';
 import { WORD_TILES_TABLE_TARGET } from '@product/word-tiles-harness/word-tiles-system';
-import type { WordTilesTable } from '@product/word-tiles-harness/word-tiles-table';
 
 for (const spec of PARAMETER_TYPES) defineParameterType(spec);
 

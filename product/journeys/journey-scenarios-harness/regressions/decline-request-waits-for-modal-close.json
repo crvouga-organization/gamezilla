@@ -6,7 +6,7 @@
   "invariant": "app.offered-actions-finish",
   "issue": 3783,
   "failedAt": "c6cebf84986fba07c0683dde2c1bab269b1dcb88",
-  "minimumSteps": 81,
+  "minimumSteps": 80,
   "supersededBy": null,
   "replay": {
     "schema": "scenario-replay",
@@ -45,10 +45,6 @@
         {
           "action": "openApp",
           "args": ["alice"]
-        },
-        {
-          "action": "blockPerson",
-          "args": ["bob", "carol"]
         },
         {
           "action": "askToBeFriends",

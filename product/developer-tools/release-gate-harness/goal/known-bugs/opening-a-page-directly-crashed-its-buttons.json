@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a page directly, such as the details of a profile, crashed it when a button had to wait to learn whether people may press it.",
+  "regressionTest": "platform/ui/ui-client/tests/button-waits-for-its-state.test.tsx"
+}

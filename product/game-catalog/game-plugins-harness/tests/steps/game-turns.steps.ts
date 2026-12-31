@@ -6,13 +6,22 @@ import {
   matchedGameOf,
   move,
 } from '@product/game-matchmaking-harness/matched-game-world';
-import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import {
+  makeGameSessionMove,
+  makeGameSessionMoveAtOnce,
+} from '@product/game-session-harness/game-session-moves';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { partition } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { expectConnectionNeeded } from './game-session-set-up-world';
 
-import { before, setupGameSession, turnGameOf, view } from './game-world';
+import {
+  AT_THE_DEADLINE,
+  before,
+  setupGameSession,
+  turnGameOf,
+  view,
+} from './game-world';
 import { knownNextMove } from './known-line';
 import { nextVictoryMove, told } from './matched-game';
 import {
@@ -52,6 +61,8 @@ When('{actor} makes his/her/a move', async (w, actor: string) => {
   else if (inMatchedGame(w)) {
     const { revision } = await matchedGameOf(w, actor);
     await move(w, actor, nextVictoryMove(w, revision));
+  } else if (w.memo.get(AT_THE_DEADLINE) === true) {
+    await w.s.apply(makeGameSessionMoveAtOnce, actor, turnGameOf(w).shared.id);
   } else {
     const ply = (await view(w, actor)).current?.moves.length ?? 0;
     const next = knownNextMove(w, ply);

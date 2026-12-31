@@ -33,6 +33,7 @@ function makeRows(order: 'a-first' | 'b-first'): NoteRow[] {
 }
 
 const snapshotQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'publicApiSnapshot',
   limit: 100,
   params: z.object({
@@ -56,6 +57,7 @@ const snapshotQuery = defineQuery({
 });
 
 const timestampQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'publicApiTimestamp',
   limit: 100,
   params: z.object({ as: z.enum(['date', 'iso']) }),
@@ -72,6 +74,7 @@ const AVATAR = { seed: 's', style: 'funEmoji', options: {} };
 const GRACE_MS = 604_800_000;
 
 const storedTypesQuery = defineQuery({
+  hydrates: ['profiles', 'settings'],
   name: 'publicApiStoredTypes',
   limit: 100,
   params: z.object({ from: z.enum(['postgres', 'sqlite']) }),

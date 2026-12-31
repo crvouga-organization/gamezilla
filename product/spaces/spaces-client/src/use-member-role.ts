@@ -1,4 +1,4 @@
-import { resolvePresenceRole } from '@product/spaces-shared/space-participation-policy';
+import { resolvePresenceRole } from '@product/space-membership-shared/space-participation-policy';
 import { type Accessor, createMemo } from 'solid-js';
 import { SpaceField, useSpaceColumn } from './use-space-column';
 

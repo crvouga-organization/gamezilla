@@ -4,11 +4,10 @@ import {
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, For, Match, Switch } from 'solid-js';
-
 import { Button } from '../button/index';
 import type { ButtonIntent, ButtonVariant } from '../button-face';
+import { SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { useUiCue } from '../theme-context/index';
 

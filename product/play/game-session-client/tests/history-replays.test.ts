@@ -77,9 +77,12 @@ test('corrected games, new rules and evicted pages rebuild their checkpoints', (
     load([game], rules);
   }
   const previous = load([game], rules).get(game.id);
-  expect(load([game], { ...rules }).get(game.id)?.moves).not.toBe(
-    previous?.moves
-  );
+  expect(load([game], { ...rules }).get(game.id)?.moves).toBe(previous?.moves);
+  const others: GameRules = {
+    ...rules,
+    moves: (fen, pgn, actions) => rules.moves(fen, pgn, actions),
+  };
+  expect(load([game], others).get(game.id)?.moves).not.toBe(previous?.moves);
   expect(
     load(
       [

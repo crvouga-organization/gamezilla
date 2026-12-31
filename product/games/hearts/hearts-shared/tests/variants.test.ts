@@ -2,12 +2,11 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
-  type Card,
   cardPoints,
-  DECK,
   JACK_OF_DIAMONDS,
   QUEEN_OF_SPADES,
-} from '@product/hearts-shared/hearts-cards';
+} from '@product/hearts-shared/card-values';
+import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
@@ -16,16 +15,7 @@ import {
   positionRules,
 } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
-import {
-  canClaimRemainingTricks,
-  cardRefusal,
-  computeDealScores,
-  heartsBroken,
-  legalCards,
-  moonShot,
-  seatToPlay,
-  takenPoints,
-} from '@product/hearts-shared/hearts-tricks';
+import { moonShot, seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import {
   applyHeartsChoice,
   DEFAULT_HEARTS_RULES,
@@ -33,6 +23,13 @@ import {
   type HeartsRulesConfig,
   parseHeartsRules,
 } from '@product/hearts-shared/hearts-variants';
+import {
+  canClaimRemainingTricks,
+  cardRefusal,
+  heartsBroken,
+  legalCards,
+} from '@product/hearts-shared/legal-play';
+import { computeDealScores, takenPoints } from '@product/hearts-shared/scoring';
 import { SUITS_DEAL } from './hearts-deals';
 import { finished, newTable, playBots } from './hearts-table';
 

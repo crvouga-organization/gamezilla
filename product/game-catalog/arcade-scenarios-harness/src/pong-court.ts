@@ -33,11 +33,19 @@ function isPong(value: unknown): value is PongState {
   return typeof value === 'object' && value !== null && 'ball' in value;
 }
 
+function pongState(value: unknown): PongState {
+  if (!isPong(value)) throw new Error('a Pong match keeps Pong states');
+  return value;
+}
+
 export function pongMoment(moment: Moment): PongMoment {
   const { before, after } = moment;
-  if (!isPong(before) || !isPong(after))
-    throw new Error('a Pong match keeps Pong states');
-  return { ...moment, before, after };
+  return { ...moment, before: pongState(before), after: pongState(after) };
+}
+
+export function returnsAndPoints(state: unknown): number {
+  const { feedback } = pongState(state);
+  return feedback.paddles + feedback.points;
 }
 
 export function other(side: PongSide): PongSide {

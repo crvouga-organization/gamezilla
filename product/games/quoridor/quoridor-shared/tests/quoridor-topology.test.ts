@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test';
-import {
-  newQuoridor,
-  type QuoridorMode,
-  quoridorDistance,
-} from '@product/quoridor-shared/quoridor';
+import { newQuoridor } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import { quoridorDistance } from '@product/quoridor-shared/quoridor-geometry';
 
 function wallAnchors(): readonly string[] {
   const walls = [''];

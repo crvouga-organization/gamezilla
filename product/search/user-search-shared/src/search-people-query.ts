@@ -2,7 +2,10 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { userWritten } from '@product/moderation-shared/user-written';
 import { playStyleSchema } from '@product/profile-shared/social-types';
 import * as z from 'zod';
-import { USER_SEARCH_MAX_RESULTS } from './user-search-types';
+import {
+  USER_SEARCH_MAX_LENGTH,
+  USER_SEARCH_MAX_RESULTS,
+} from './user-search-types';
 
 const searchPeopleHitSchema = z.object({
   userId: z.string().min(1),
@@ -24,7 +27,7 @@ export type SearchPeopleResult = z.infer<typeof searchPeopleResultSchema>;
 export const searchPeople = defineQuery({
   name: 'searchPeople',
   params: z.object({
-    query: z.string().min(1).max(64),
+    query: z.string().min(1).max(USER_SEARCH_MAX_LENGTH),
   }),
   sampleParams: { query: 'a' },
   entryChannel: false,

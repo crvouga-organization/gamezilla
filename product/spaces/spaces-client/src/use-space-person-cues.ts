@@ -1,6 +1,7 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
-import { type Accessor, createEffect, onCleanup } from 'solid-js';
+import { type Accessor, onCleanup } from 'solid-js';
 
 export const DEPARTURE_SETTLE_MS = 1_000;
 
@@ -60,7 +61,7 @@ export function useSpacePersonCues(input: {
     for (const id of [...departing.keys()]) settle(id);
   });
   let known: ReadonlySet<string> | undefined;
-  createEffect(
+  createSteadyEffect(
     () => ({
       ids: input.people(),
       live: input.live(),

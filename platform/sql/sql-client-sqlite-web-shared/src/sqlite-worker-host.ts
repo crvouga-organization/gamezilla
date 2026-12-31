@@ -6,6 +6,7 @@ import type {
   TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import { runSqlStatements } from '@platform/sql-client-shared/statements';
+import { createTransactionHealth } from '@platform/sql-client-sqlite-shared/transaction-health';
 import type {
   SqliteWorkerOp,
   SqliteWorkerOpenResult,
@@ -48,6 +49,8 @@ export type SqliteWorkerHost = {
 
 type SqliteWorkerResult = SqliteWorkerOps[SqliteWorkerOp]['result'];
 
+const NOTHING_CHANGED: RunResult = { changes: 0, lastInsertRowid: 0 };
+
 function unknownOpError(request: { readonly op?: unknown }): Error {
   return new Error(`SQLite worker: unknown op "${String(request.op)}"`);
 }
@@ -56,8 +59,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   private readonly projections = new QueryProjections();
   private opened: SqliteWorkerOpenedDatabase | null = null;
   private inTx = false;
-  private failedBegin: unknown = null;
-  private statementFailed = false;
+  private health = createTransactionHealth();
 
   constructor(
     private readonly backend: SqliteWorkerBackend,
@@ -73,27 +75,19 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     return this.opened.db;
   }
 
-  private resetTxState(): void {
+  private endTx(): void {
     this.inTx = false;
-    this.failedBegin = null;
-    this.statementFailed = false;
-    assert.ok(
-      !this.inTx && this.failedBegin === null && !this.statementFailed,
-      'sqlite worker transaction state must be cleared after reset'
+    this.health = createTransactionHealth();
+    assert.equals(
+      this.health.hasFailed(),
+      false,
+      'a new transaction is healthy'
     );
   }
 
-  private failOpenStatement(error: unknown): never {
-    if (this.inTx) this.statementFailed = true;
-    assert.ok(
-      !this.inTx || this.statementFailed,
-      'failed statement in open transaction must record statementFailed'
-    );
+  private failStatement(error: unknown): never {
+    if (this.inTx) this.health.failed(error);
     throw error;
-  }
-
-  private assertBeginHealthy(): void {
-    if (this.failedBegin !== null) throw this.failedBegin;
   }
 
   private async runBegin(
@@ -104,11 +98,10 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     try {
       const result = await db.run(sqlFromWire(wire));
       this.inTx = true;
-      this.failedBegin = null;
-      this.statementFailed = false;
+      this.health = createTransactionHealth();
       return result;
     } catch (error: unknown) {
-      if (!this.inTx) this.failedBegin = error;
+      if (!this.inTx) this.health.failed(error);
       throw error;
     }
   }
@@ -122,17 +115,10 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       'ROLLBACK',
       'runRollback requires ROLLBACK statement'
     );
-    if (this.failedBegin !== null) {
-      this.failedBegin = null;
-      this.statementFailed = false;
-      return { changes: 0, lastInsertRowid: 0 };
-    }
-    try {
-      return await db.run(sqlFromWire(wire));
-    } finally {
-      this.inTx = false;
-      this.statementFailed = false;
-    }
+    const { health } = this;
+    this.endTx();
+    const undone = db.run(sqlFromWire(wire));
+    return health.hasFailed() ? undone.catch(() => NOTHING_CHANGED) : undone;
   }
 
   private async runCommit(
@@ -140,27 +126,15 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     wire: SqlWire
   ): Promise<RunResult> {
     assert.equals(wire.sql, 'COMMIT', 'runCommit requires COMMIT statement');
-    if (this.failedBegin !== null) {
-      const error = this.failedBegin;
-      this.failedBegin = null;
-      throw error;
-    }
-    if (this.statementFailed) {
-      this.statementFailed = false;
-      try {
-        await db.run(sqlFromWire({ sql: 'ROLLBACK', values: [] }));
-      } finally {
-        this.inTx = false;
-      }
-      throw new Error(
-        'SQLite transaction rolled back after a failed statement'
-      );
-    }
-    try {
-      return await db.run(sqlFromWire(wire));
-    } finally {
-      this.inTx = false;
-    }
+    const { inTx, health } = this;
+    this.endTx();
+    if (!inTx) health.assertHealthy();
+    if (health.hasFailed())
+      await db
+        .run(sqlFromWire({ sql: 'ROLLBACK', values: [] }))
+        .catch(() => undefined);
+    health.assertMayCommit();
+    return db.run(sqlFromWire(wire));
   }
 
   private async runOp(wire: SqlWire): Promise<RunResult> {
@@ -170,11 +144,13 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       if (wire.sql === 'ROLLBACK') return this.runRollback(db, wire);
       if (wire.sql === 'COMMIT') return this.runCommit(db, wire);
     }
-    this.assertBeginHealthy();
+    this.health.assertAccepts(wire.sql);
     try {
-      return await db.run(sqlFromWire(wire));
+      const result = await db.run(sqlFromWire(wire));
+      this.health.succeeded(wire.sql);
+      return result;
     } catch (error: unknown) {
-      this.failOpenStatement(error);
+      this.failStatement(error);
     }
   }
 
@@ -186,7 +162,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     await this.closeDb();
     const opened = await this.backend.open(dbName);
     this.opened = opened;
-    this.resetTxState();
+    this.endTx();
     return {
       persistent: opened.persistent,
       vfs: opened.vfs,
@@ -197,7 +173,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
 
   private async closeDb(): Promise<void> {
     this.projections.clear();
-    this.resetTxState();
+    this.endTx();
     const opened = this.opened;
     if (opened === null) return;
     this.opened = null;
@@ -210,7 +186,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async importOp(bytes: Uint8Array): Promise<null> {
-    this.resetTxState();
+    this.endTx();
     this.projections.clear();
     await this.requireDb().importDatabaseBytes(bytes);
     return null;
@@ -228,35 +204,35 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async queryOp(wire: SqlWire): Promise<Record<string, unknown>[]> {
-    this.assertBeginHealthy();
+    this.health.assertHealthy();
     try {
       return await this.requireDb().query(sqlFromWire(wire));
     } catch (error: unknown) {
-      this.failOpenStatement(error);
+      this.failStatement(error);
     }
   }
 
   private async batchOp(statements: readonly SqlWire[]): Promise<null> {
-    this.assertBeginHealthy();
+    this.health.assertHealthy();
     try {
       await runSqlStatements(this.requireDb(), sqlBatchFromWire(statements));
       return null;
     } catch (error: unknown) {
-      this.failOpenStatement(error);
+      this.failStatement(error);
     }
   }
 
   private async program(
     program: TransactionProgram
   ): Promise<ProgramResult | null> {
-    this.assertBeginHealthy();
-    if (!this.inTx || this.statementFailed)
+    this.health.assertHealthy();
+    if (!this.inTx)
       throw new Error('SQLite program requires an active transaction');
     if (!this.runProgram) return null;
     try {
       return await this.runProgram(this.requireDb(), program);
     } catch (error) {
-      this.failOpenStatement(error);
+      this.failStatement(error);
     }
   }
 

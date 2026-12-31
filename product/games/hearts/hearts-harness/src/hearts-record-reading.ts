@@ -1,10 +1,8 @@
-import {
-  type GameWinner,
-  plainWinner,
-} from '@platform/turn-game-shared/game-rules';
+import type { GameWinner } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import type { ReadGameRecord } from '@product/game-session-harness/harness-game';
 import { heartsSideLabel } from '@product/hearts-shared/hearts-game';
-import { HEARTS_SIDES } from '@product/hearts-shared/hearts-position';
+import { HEARTS_SIDES } from '@product/hearts-shared/seating';
 
 function winnersNamed(result: string): GameWinner {
   const names = result.split(', ');

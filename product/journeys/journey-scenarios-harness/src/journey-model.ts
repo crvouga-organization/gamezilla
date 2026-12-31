@@ -4,8 +4,8 @@ import { createBelief } from './belief';
 import type { Device, Holder, Member, Pair, Person, Side } from './cast';
 import { DEVICES, GUEST, isPerson, memberOn, PAIRS, pairOf } from './cast';
 import type { GameOperation, GameState, PlayableGame } from './playable-games';
-import type { Tie, TieOperation } from './tie-rules';
-import { tieAfter } from './tie-rules';
+import type { Tie, TieOperation } from './standing-rules';
+import { tieAfter } from './standing-rules';
 
 type HolderChange =
   | { readonly kind: 'sign in'; readonly person: Person }
@@ -33,7 +33,7 @@ export type SpaceFacts = {
 type DeviceFacts = {
   readonly holder: Belief<Holder, HolderChange>;
   readonly earlier: Set<Person>;
-  app: 'unopened' | 'open' | 'closed';
+  app: 'unopened' | 'open' | 'away' | 'closed';
   at: SpaceFacts | null;
   door: SpaceFacts | null;
 };

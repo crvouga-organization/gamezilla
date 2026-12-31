@@ -2,7 +2,7 @@ import { KvProvider } from '@platform/kv-client/solid';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import {
   PUZZLE_PLAY_STORY_ARGS,

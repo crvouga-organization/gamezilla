@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Edit, Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
@@ -11,12 +12,14 @@ import {
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createUniqueId } from 'solid-js';
+import { createMemo, createUniqueId, flush } from 'solid-js';
 import {
   type UsernameChange,
   UsernameChangeFeedbackView,
 } from './username-change-feedback-view';
 import { useUsernameErrorText } from './username-error-label';
+
+export type UsernameRefusal = { readonly code: string };
 
 export type ProfileHandleScreenViewProps = {
   /** The username draft in the field. */
@@ -24,14 +27,14 @@ export type ProfileHandleScreenViewProps = {
   /** The alias others see while the saved username is no longer allowed. */
   readonly standInName: string | null;
   /** Why the last save was refused (its server code), or null. */
-  readonly saveError: { readonly code: string } | null;
+  readonly saveError: UsernameRefusal | null;
   /** False until the session has a profile to save to. */
   readonly canSave: boolean;
   /** The last username change, while it is shared or after it was refused. */
   readonly usernameChange: UsernameChange | null;
   readonly onValueChange: (value: string) => void;
-  /** Queues the draft. Validation and sync outcomes arrive through the props. */
-  readonly onSave: () => Promise<void>;
+  /** Queues the draft, or resolves with why it is refused. Sync outcomes arrive through the props. */
+  readonly onSave: () => Promise<UsernameRefusal | null>;
   readonly onCancel: () => void;
 };
 
@@ -136,6 +139,7 @@ export function ProfileHandleScreenView(
 ): JSX.Element {
   const hints = useUsernameHints(props);
   const { t } = useLingui();
+  const report = useOutcome();
   return (
     <Edit
       subject="username"
@@ -155,7 +159,12 @@ export function ProfileHandleScreenView(
         pending: <Trans>Saving…</Trans>,
         failure: t`Couldn't save`,
         async run() {
-          await props.onSave();
+          const alreadySaid = hints.error();
+          const refusal = await props.onSave();
+          flush();
+          const says = hints.error();
+          if (refusal !== null && says !== undefined && says === alreadySaid)
+            report({ result: 'failed', message: says });
           return 'handled' as const;
         },
         get allowed() {

@@ -1,6 +1,7 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
-import { playedPosition, shownPlay } from './sokoban-play';
+import { playedPosition } from './play-controls';
+import { shownPlay } from './sokoban-play';
 import { screensOf } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 

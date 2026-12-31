@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/device-model-harness": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
     "@platform/sql-client-postgres-server": "workspace:*",
     "@platform/sql-client-postgres-shared": "workspace:*",

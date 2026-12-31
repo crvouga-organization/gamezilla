@@ -3,6 +3,7 @@ import {
   Action,
   type Operation,
   useOperation,
+  type WhilePersonDecides,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { PaymentHandoff } from '@platform/ui-semantic-client/semantic-field';
@@ -29,12 +30,13 @@ export type SubscribeOptions = {
 export type BillingActions = {
   readonly subscribe: (
     allowDeparture: () => void,
-    options?: SubscribeOptions
+    options: SubscribeOptions,
+    whilePersonDecides: WhilePersonDecides
   ) => Promise<void>;
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly unlock: () => void;
   readonly checkAgain: () => void;
-  readonly restore?: () => Promise<void>;
+  readonly restore?: (whilePersonDecides: WhilePersonDecides) => Promise<void>;
 };
 
 function useSubscribeButton(props: {
@@ -49,11 +51,15 @@ function useSubscribeButton(props: {
   const { t } = useLingui();
   const copy = useAccessContent();
   const button: Operation = useOperation({
-    operation: (allowDeparture) =>
-      props.actions.subscribe(allowDeparture, {
-        priceKey: props.selectedPriceKey,
-        currency: props.selectedCurrency,
-      }),
+    operation: (allowDeparture, whilePersonDecides) =>
+      props.actions.subscribe(
+        allowDeparture,
+        {
+          priceKey: props.selectedPriceKey,
+          currency: props.selectedCurrency,
+        },
+        whilePersonDecides
+      ),
     get disabled() {
       return (
         props.view.primary !== 'subscribe' ||
@@ -113,11 +119,12 @@ function useManageButton(props: {
 
 function useRestoreButton(props: {
   readonly view: BillingView;
-  readonly restore: () => Promise<void>;
+  readonly restore: NonNullable<BillingActions['restore']>;
 }): Operation {
   const { t } = useLingui();
   return useOperation({
-    operation: () => props.restore(),
+    operation: (_allowDeparture, whilePersonDecides) =>
+      props.restore(whilePersonDecides),
     get disabled() {
       return !props.view.online;
     },
@@ -140,7 +147,7 @@ function useRestoreButton(props: {
 
 function RestoreButton(props: {
   readonly view: BillingView;
-  readonly restore: () => Promise<void>;
+  readonly restore: NonNullable<BillingActions['restore']>;
 }): JSX.Element {
   const button = useRestoreButton(props);
   return (

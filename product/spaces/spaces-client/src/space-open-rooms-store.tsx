@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useKvOptional } from '@platform/kv-client/solid';
 import type { RoomClient } from '@platform/room-client/room-client';
 import type {
@@ -19,7 +20,6 @@ import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import {
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -266,7 +266,7 @@ export function useOpenSpaceWhere(
   const lookAgain = () => {
     setRevision((count) => count + 1);
   };
-  createEffect(
+  createSteadyEffect(
     () => [...entries().values()],
     (open) => {
       const stops = open.flatMap(({ room }) => [

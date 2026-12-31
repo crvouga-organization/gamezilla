@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { dirname } from 'node:path';
+import { startAfresh } from '@platform/cache-shared/fresh-start';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import {
   preloadGameMenu,
@@ -118,4 +119,23 @@ test('later screens wait for the ones before them, and only a failed download is
   await warm();
   await warm();
   expect(asked).toEqual(['play', 'board', 'puzzles', 'board']);
+});
+
+test('an app that starts again warms its screens again', async () => {
+  let asked = 0;
+  const warm = warmInTurn([
+    [
+      () => {
+        asked += 1;
+        return Promise.resolve();
+      },
+    ],
+  ]);
+  await warm();
+  await warm();
+  expect(asked).toBe(1);
+  const goBack = startAfresh();
+  await warm();
+  expect(asked).toBe(2);
+  goBack();
 });

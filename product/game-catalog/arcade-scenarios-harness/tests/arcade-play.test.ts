@@ -137,7 +137,11 @@ for (const game of REAL_TIME_GAMES) {
 
   test(`${game.label} lets each player steer with every difficulty of bot control`, () => {
     const bots = present(simulation.bots, 'real-time game bots');
-    const match = openOnlineMatch(game, {}, { seed: 7, options: [] });
+    const match = openOnlineMatch(
+      game,
+      {},
+      { seed: 7, options: [], underway: false }
+    );
     letTimePass(match, 3_000);
     const deltaMs = 1000 / timing.tickRate;
     const applied = new Map<string, unknown>();

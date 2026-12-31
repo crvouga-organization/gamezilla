@@ -1,11 +1,12 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { createScreenExperience } from '@product/app-env-client/browser-boundaries';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { BeforeLeaveEventArgs } from '@solidjs/router';
 import { useBeforeLeave, useIsRouting, useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 import {
   assertRouteTransitionBudget,
   monotonicPerfNow,
@@ -46,7 +47,7 @@ function useScreenExperience(
     }
   });
   onCleanup(unsubscribe);
-  createEffect(
+  createSteadyEffect(
     () => ({ path: location.pathname, settled: !routing() }),
     ({ path, settled }) => {
       stopFrame();

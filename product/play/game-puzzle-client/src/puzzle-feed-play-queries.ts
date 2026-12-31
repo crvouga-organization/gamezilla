@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql, { empty } from '@platform/sql-shared/sql';
 import {
   createMappedQuery,
@@ -16,13 +17,7 @@ import {
 } from '@product/game-puzzle-shared/interactions-query';
 import { puzzleNamespaceCondition } from '@product/game-puzzle-shared/puzzle-namespace';
 import { puzzleOutcomeId } from '@product/game-puzzle-shared/rating-event';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  merge,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, merge, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export function readStringArray(raw: unknown): readonly string[] {
@@ -131,7 +126,7 @@ function useHydratePuzzleById(
   isLoading: Accessor<boolean>
 ): void {
   const sync = useSyncEngineInstance();
-  createEffect(
+  createSteadyEffect(
     () => (isLoading() ? '' : puzzleId()),
     (id) => {
       if (id.length === 0 || untrack(row) !== null) return;

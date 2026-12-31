@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   createQuery,
   useMutationOutcome,
@@ -7,19 +8,14 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { liveSession } from '@product/observatory-shared/live-session-query';
 import { watchLiveSession } from '@product/observatory-shared/observatory-operations';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { LiveWatchState } from './live-watch-screen-view';
 import { liveWatchState, type WatchAttempt } from './live-watch-state';
 import { observedRead } from './observed-read';
 
 export type LiveWatch = {
   readonly state: Accessor<LiveWatchState>;
-  readonly retry: () => void;
+  readonly retry: () => Promise<unknown>;
 };
 
 function useWatchRequests(sessionId: Accessor<string>) {
@@ -58,12 +54,9 @@ export function useLiveWatch(sessionId: Accessor<string>): LiveWatch {
     if (next.kind === 'watching') lastUsername = next.entry.username;
     return next;
   });
-  createEffect(sessionId, () => void requests.request());
+  createSteadyEffect(sessionId, () => void requests.request());
   return {
     state,
-    retry: () => {
-      void requests.request();
-      void engine.refreshQueries();
-    },
+    retry: () => Promise.all([requests.request(), engine.refreshQueries()]),
   };
 }

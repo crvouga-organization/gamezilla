@@ -183,7 +183,8 @@ test('accepting a pair reads its histories once and inserts both player pointers
     const histories = pass.statements.filter(
       (query) =>
         query.includes('FROM chess_multiplayer_games') &&
-        !query.includes('match_id =')
+        !query.includes('match_id =') &&
+        !query.includes('INSERT INTO chess_multiplayer_players')
     );
     expect(histories).toHaveLength(2);
     expect(

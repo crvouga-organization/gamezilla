@@ -11,6 +11,7 @@ import {
   parseRoomServiceRequest,
 } from '@platform/room-server/handle-room-service';
 import type { RoomServer } from '@platform/room-server/room-server';
+import { ROOM_WITHDRAWN_IDENTITY } from '@platform/room-shared/service-identity';
 import type {
   RoomCommandPayload,
   RoomEvent,
@@ -75,7 +76,7 @@ function disconnectSockets(
     if (attached !== null)
       writeRoomSocketAttachment(socket, {
         ...attached,
-        identityRaw: 'withdrawn',
+        identityRaw: ROOM_WITHDRAWN_IDENTITY,
         grants: [],
         traceparent: null,
       });

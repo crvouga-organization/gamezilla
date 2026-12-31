@@ -10,8 +10,8 @@ import {
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import { requestSyntheticMonitorSignIn } from '@platform/sign-in-inhouse-shared/synthetic-monitor';
 import { createAppBearerTokenStore } from '@product/app-root-shared/auth-client-storage';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import { refreshAuth } from '@product/auth-shared/refresh-auth-fetch';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import { syncProtocolHeaders } from '@product/test-world-harness/app-build';
 import type { LiveWorld } from './live-world';
 import { requireSecret } from './live-world';

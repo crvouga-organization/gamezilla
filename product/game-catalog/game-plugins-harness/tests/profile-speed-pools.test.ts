@@ -5,6 +5,7 @@ import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   type MatchSpeedFilter,
@@ -60,7 +61,12 @@ async function seed(db: SqlClient) {
     ('removed', '2026-10-28', ${hill}, 'quoridor-hill/3+2', 'me', 'i', 'a', 'b', 'white', '2026-10-29')`);
 }
 
-const tables = [...BILLING_TABLES, ...MULTIPLAYER_TABLES, ...PROFILE_TABLES];
+const tables = [
+  ...BILLING_TABLES,
+  ...FRIENDS_TABLES,
+  ...MULTIPLAYER_TABLES,
+  ...PROFILE_TABLES,
+];
 
 test('four-seat blitz ranks only completed games from its own registered clock pool, with shared places and stable ties', async () => {
   const db = await openConformanceDb(tables);

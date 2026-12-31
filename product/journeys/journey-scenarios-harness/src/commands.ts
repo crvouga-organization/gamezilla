@@ -4,6 +4,7 @@ import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Belief } from './belief';
+import { isDevice } from './cast';
 import { takeTurn } from './errands';
 import type { JourneyWorld } from './journey-world';
 import { mayChooseMore, worldOf } from './journey-world';
@@ -12,6 +13,7 @@ export type Command<Args extends JsonValue[]> = {
   readonly name: string;
   readonly weight?: number;
   readonly leadsTo?: readonly string[];
+  readonly whileAway?: boolean;
   readonly options: (world: JourneyWorld) => readonly Args[];
   readonly act: (
     s: ProductHarness,
@@ -41,13 +43,23 @@ export async function perform<Args extends readonly unknown[]>(
   await act(s, ...args);
 }
 
+function isAtHand(
+  { model }: JourneyWorld,
+  [device]: readonly JsonValue[]
+): boolean {
+  return !isDevice(device) || model.devices[device].app !== 'away';
+}
+
 export function defineCommand<Args extends JsonValue[]>({
   name,
   weight = 1,
   leadsTo = [],
-  options,
+  whileAway = false,
+  options: allOptions,
   act,
 }: Command<Args>): JourneyCommand {
+  const options = (world: JourneyWorld) =>
+    allOptions(world).filter((args) => whileAway || isAtHand(world, args));
   const action = defineAction<ProductHarness, Args>({
     name,
     weight,

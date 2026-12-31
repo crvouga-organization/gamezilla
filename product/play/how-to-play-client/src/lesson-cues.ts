@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
 import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
@@ -5,7 +6,7 @@ import {
   type PracticeVoice,
   practicePrompt,
 } from '@product/game-companion-shared/practice-voice';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 
 export type LessonCueSnapshot = {
   readonly run: string;
@@ -108,7 +109,7 @@ export function useLessonCues(args: {
   readonly onCue: Accessor<((cue: GameCue) => void) | undefined>;
 }): Accessor<CompanionPrompt | undefined> {
   const [prompt, setPrompt] = createSignal<CompanionPrompt>();
-  createEffect(args.snapshot, (now, before) => {
+  createSteadyEffect(args.snapshot, (now, before) => {
     const voice = lessonVoice(before, now);
     if (voice) {
       setPrompt({

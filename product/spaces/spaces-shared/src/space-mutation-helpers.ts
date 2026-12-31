@@ -8,12 +8,12 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import * as z from 'zod';
 import {
   resolveSpaceMemberId,
   spaceOpenSessionEntityId,
-} from './participation-ids';
-import { isSpaceHostActor } from './space-participation-policy';
+} from '@product/space-membership-shared/participation-ids';
+import { isSpaceHostActor } from '@product/space-membership-shared/space-participation-policy';
+import * as z from 'zod';
 import { changeSpaceRoomMembership } from './space-withdrawal';
 
 type SpaceHostRow = {

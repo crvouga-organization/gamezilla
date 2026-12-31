@@ -181,7 +181,12 @@ export function rewound(revision: number, ...moves: string[]): GameSession {
   };
 }
 
-type CompanionLoad = 'loaded' | 'still loading' | 'failed to load' | 'none';
+type CompanionLoad =
+  | 'loaded'
+  | 'still loading'
+  | 'failed at first'
+  | 'failed to load'
+  | 'none';
 
 type Surroundings = {
   readonly load?: CompanionLoad;
@@ -224,6 +229,18 @@ function presentationLoading(
       ...unaccompanied,
       companion: () => new Promise<GameCompanion>(() => undefined),
     };
+  if (load === 'failed at first') {
+    let tries = 0;
+    return {
+      ...unaccompanied,
+      companion: () => {
+        tries += 1;
+        return tries === 1
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve(companion);
+      },
+    };
+  }
   if (load === 'failed to load')
     return {
       ...unaccompanied,
