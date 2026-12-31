@@ -12,7 +12,6 @@
         "@product/chess-history-shared#src",
         "@product/chess-puzzle-shared#src",
         "@product/connect-four-shared#src",
-        "@product/game-matchmaking-shared#src",
         "@product/game-session-shared#src",
         "@product/hearts-shared#src",
         "@product/light-cycles-shared#src",
