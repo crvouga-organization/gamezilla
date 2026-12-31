@@ -35,11 +35,11 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | --- | --- |
 | unknown | 40 |
 | unrated | 40 |
-| incomplete | 38 |
 | level | 38 |
+| incomplete | 37 |
 | behind | 36 |
 | missing | 12 |
-| ahead | 9 |
+| ahead | 10 |
 | unmatched | 5 |
 
 ## Ours against each rival
@@ -49,10 +49,10 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | Rival | Behind | Level | Ahead | Only ours | Unproven |
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 26 | 5 | 5 | 12 | 101 |
-| [CardGames.io](rivals/CARDGAMES_IO.md) | 30 | 11 | 12 | 34 | 31 |
-| [Chess.com](rivals/CHESS_COM.md) | 40 | 9 | 10 | 3 | 28 |
+| [CardGames.io](rivals/CARDGAMES_IO.md) | 29 | 11 | 13 | 34 | 31 |
+| [Chess.com](rivals/CHESS_COM.md) | 39 | 9 | 10 | 3 | 29 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
-| [Lichess](rivals/LICHESS.md) | 32 | 1 | 0 | 6 | 51 |
+| [Lichess](rivals/LICHESS.md) | 31 | 1 | 0 | 6 | 52 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 2 | 0 | 0 | 61 | 24 |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | 22 | 16 | 5 | 13 | 31 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 8 | 0 | 0 | 11 | 65 |
@@ -60,7 +60,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 12 | 0 | 1 | 11 | 66 |
 | [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 0 | 0 | 0 | 24 | 41 |
 | [Plato](rivals/PLATO.md) | 20 | 3 | 5 | 7 | 94 |
-| [PlayOK](rivals/PLAYOK.md) | 16 | 8 | 19 | 35 | 27 |
+| [PlayOK](rivals/PLAYOK.md) | 15 | 8 | 20 | 35 | 27 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 5 | 0 | 0 | 16 | 93 |
 | [CrazyGames](rivals/CRAZYGAMES.md) | 15 | 5 | 21 | 22 | 62 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 8 | 4 | 6 | 2 | 30 |
@@ -69,7 +69,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [skribbl.io](rivals/SKRIBBL.md) | 11 | 6 | 6 | 24 | 3 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 8 | 1 | 0 | 3 | 54 |
 | [Fleet Battle](rivals/FLEET_BATTLE.md) | 22 | 13 | 9 | 17 | 23 |
-| [GamePigeon](rivals/GAME_PIGEON.md) | 5 | 0 | 0 | 22 | 87 |
+| [GamePigeon](rivals/GAME_PIGEON.md) | 4 | 0 | 0 | 22 | 88 |
 | [Classic Words](rivals/CLASSIC_WORDS.md) | 8 | 0 | 0 | 42 | 37 |
 | [Colonist](rivals/COLONIST.md) | 12 | 6 | 3 | 8 | 21 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 8 | 0 | 0 | 3 | 54 |
