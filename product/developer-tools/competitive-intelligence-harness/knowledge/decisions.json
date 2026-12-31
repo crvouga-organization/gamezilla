@@ -1,15 +1,6 @@
 {
   "decisions": [
     {
-      "feature": "activity-feed",
-      "game": null,
-      "choice": "fix",
-      "reason": "News about friends has to be collected by opening profiles one by one. One list of all friends replaces that.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "battleship-turn-rules",
       "game": "battleship",
       "choice": "fix",
