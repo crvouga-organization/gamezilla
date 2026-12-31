@@ -36,6 +36,17 @@ Feature: Chess960 in a game session
       Then Alice is told the move is illegal
       And White is to move in the game session
 
+    Scenario: White checks a castle before sending it
+      Given Alice opens chess settings
+      And Alice chooses to confirm every chess move
+      And Alice returns to the game menu
+      And Alice has an active Chess960 game session with Bob where White can castle
+      When Alice taps White's king and then its own rook
+      Then Alice can confirm the castle and it has not been sent
+      When Alice confirms the castle
+      Then White has castled to the usual squares
+      And Black is to move in the game session
+
   Rule: The computer plays Chess960 by the same rules
     No counter-example: the computer has no other rules to play by; every reply is checked like a person's move.
 
@@ -51,7 +62,7 @@ Feature: Chess960 in a game session
     Scenario: A clock picked after a Chess960 game starts standard chess
       Given Alice has an active Chess960 game session against a bot
       And Alice leaves that practice board
-      And Alice returns from the setup to the game menu
+      And Alice returns to the game menu
       When Alice starts a bot game with the 5+3 preset
       Then Alice plays standard chess against the bot
 

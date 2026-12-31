@@ -1,6 +1,11 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
+import {
+  changeGameSession,
+  confirmGameSessionMove,
+  gameSessionMoveToConfirm,
+  tapGameSessionSquares,
+} from '@product/chess-root-harness/chess-game-session-board';
 import {
   chessRulesNamed,
   chooseChessRules,
@@ -100,6 +105,20 @@ When("{actor} moves White's king onto its own rook", async (w, actor: string) =>
     ply: (await gameSession(w, actor)).moves.length,
   })
 );
+When(
+  "{actor} taps White's king and then its own rook",
+  async (w, actor: string) => {
+    w.memo.set('moves-before-castle', (await gameSession(w)).moves.length);
+    await w.s.apply(
+      tapGameSessionSquares,
+      actor,
+      String(w.memo.get('chess960-castle'))
+    );
+  }
+);
+When('{actor} confirms the castle', async (w, actor: string) =>
+  w.s.apply(confirmGameSessionMove, actor)
+);
 When('{actor} moves a pawn in the game session', async (w, actor: string) =>
   w.s.apply(changeGameSession, actor, {
     operation: 'move',
@@ -140,6 +159,18 @@ Then(
     expect((row.indexOf('B') + row.lastIndexOf('B')) % 2).toBe(1);
   }
 );
+Then(
+  '{actor} can confirm the castle and it has not been sent',
+  async (w, actor: string) => {
+    const castle = String(w.memo.get('chess960-castle'));
+    expect(await w.s.read(gameSessionMoveToConfirm, actor)).toContain(
+      `${castle.slice(0, 2)} to ${castle.slice(2)}`
+    );
+    expect((await gameSession(w)).moves).toHaveLength(
+      Number(w.memo.get('moves-before-castle'))
+    );
+  }
+);
 Then('White has castled to the usual squares', async (w) => {
   const castle = String(w.memo.get('chess960-castle'));
   const kingside = castle.slice(2) > castle.slice(0, 2);
@@ -162,9 +193,8 @@ Then('The bot answers with a legal Chess960 move', async (w) => {
   expect(status).toBe('active');
   expect(chess960Start(await position(w))).toBe(chess960Start(start));
 });
-When(
-  '{actor} returns from the setup to the game menu',
-  async (w, actor: string) => w.s.apply(goBackInGame, actor)
+When('{actor} returns to the game menu', async (w, actor: string) =>
+  w.s.apply(goBackInGame, actor)
 );
 Then(
   '{actor} plays standard chess against the bot',
