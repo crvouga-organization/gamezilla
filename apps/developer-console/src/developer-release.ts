@@ -1,5 +1,5 @@
-import type { ReleaseEvidence } from '@platform/conformance-shared/release-check';
-import { checkRelease } from '@platform/conformance-shared/release-check';
+import type { ReleaseEvidence } from '@platform/conformance-shared/evidence';
+import { checkRelease } from '@platform/conformance-shared/evidence';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { tools } from './developer-tools-state';

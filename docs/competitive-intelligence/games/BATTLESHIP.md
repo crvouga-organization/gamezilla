@@ -32,7 +32,7 @@
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 6 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 8 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](../rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 8 |
-| Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 6 |
+| Search | ahead | [present 4/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 6 |
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 7 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 10 |
 | Configurable game setup | behind | [present 4/5](../OURS.md#oursgame-setup-optionsbattleship) | [fleet-battle.game-setup-options](../rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 6 |
@@ -57,7 +57,7 @@
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 7 |
 | Player profile | level | [present 4/5](../OURS.md#oursplayer-profile) | [fleet-battle.player-profile](../rivals/FLEET_BATTLE.md#fleet-battleplayer-profile) 4/5 | 6 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 7 |
-| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 6 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 6 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](../rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 8 |
 | Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [crazygames.shared-room](../rivals/CRAZYGAMES.md#crazygamesshared-room) | 3 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 5 |
@@ -70,7 +70,7 @@
 | Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 4 |
+| Game history | level | [present 4/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 4 |
 | Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 6 |
 | Teaching the rules | level | [present 4/5](../OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](../rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
 | Lessons | behind | [present 3/5](../OURS.md#oursstructured-lessonsbattleship) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 6 |

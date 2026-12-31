@@ -2,26 +2,17 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
-import {
-  type AnyRoomClient,
-  RoomClientsProvider,
-} from '@platform/room-client/room-clients-context';
+import { RoomClientsProvider } from '@platform/room-client/room-clients-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { ArenaWithdrawal } from '@product/game-session-client/tournament-arena';
+import { TournamentWithdrawal } from '@product/game-session-client/tournament-arena';
 import { TournamentView } from '@product/game-session-client/tournament-route';
-import type { Actions } from '@product/game-session-client/use-tournament-actions';
-import {
-  type GameSession,
-  GameSessionsAttr,
-  newGameSession,
-} from '@product/game-session-shared/game-session-state';
+import { newGameSession } from '@product/game-session-shared/game-session-state';
 import {
   type Tournament,
   type TournamentRequest,
-  TournamentsAttr,
+  tournamentRevision,
 } from '@product/game-session-shared/space-tournament';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -32,68 +23,17 @@ import {
 import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createMemo, createSignal, flush } from 'solid-js';
+import { createMemo, flush } from 'solid-js';
 import {
+  type MountOptions,
   racePresentation,
   raceRules,
   syncEngine,
+  tournamentActions,
+  tournamentRoom,
 } from './tournament-controls-fixture';
 
 afterEach(cleanup);
-
-function fixed<T>(value: T) {
-  return readable(
-    () => value,
-    () => () => {}
-  );
-}
-
-type MountOptions = {
-  entries?: Tournament[];
-  archive?: string;
-  width?: number;
-  host?: boolean;
-  me?: string;
-  fixture?: string | undefined;
-  current?: GameSession | null;
-};
-
-function tournamentRoom(options: MountOptions): AnyRoomClient {
-  return {
-    state: fixed({
-      ...TournamentsAttr(options.entries ?? []),
-      ...GameSessionsAttr({ current: options.current ?? null, history: [] }),
-    }),
-    status: fixed(OFFLINE_STATUS),
-    history: fixed([]),
-    roster: fixed([]),
-    command: () => {
-      throw new Error('Unexpected room command');
-    },
-  };
-}
-
-function tournamentActions(
-  options: MountOptions,
-  sent: TournamentRequest[]
-): Actions {
-  const [pending] = createSignal(false);
-  const [error] = createSignal('');
-  return {
-    host: () => options.host ?? true,
-    previous: () => null,
-    fixture: createMemo(() => options.fixture),
-    canPair: () => false,
-    playing: createMemo(() => false),
-    send: async (request) => {
-      sent.push(request);
-    },
-    pending,
-    error,
-    synced: createMemo(() => true),
-    disabled: () => false,
-  };
-}
 
 function captureNavigation() {
   let back = () => {};
@@ -397,7 +337,7 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
     <TaskContext scope="content">
       <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>
         <SpacesNavProvider>
-          <ArenaWithdrawal
+          <TournamentWithdrawal
             entry={arena}
             me="alice"
             actions={{
@@ -474,7 +414,9 @@ test.each([390, 1280])(
       entries: [{ ...waitingCup, first: 0, players: ['alice', 'bob'] }],
       current: {
         ...newGameSession({ id: 'game', creator: 'alice', position: 'race' }),
-        tournamentId: 'cup',
+        ...(width === 390
+          ? { tournamentPairing: 'cup', tournamentSeats: ['alice', 'bob'] }
+          : { tournamentId: 'cup' }),
       },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open game setup' }));
@@ -548,3 +490,37 @@ test('registered guests know the host starts the game', () => {
   expect(screen.getByText(/Waiting for the host to start/)).toBeVisible();
   expect(screen.queryByTestId('tournament-start')).toBeNull();
 });
+
+test('Given registration is open, when a player invites friends, then the space link controls open without a tournament command', () => {
+  let shares = 0;
+  const { sent } = renderTournament({
+    entries: [waitingCup],
+    share: () => shares++,
+  });
+  fireEvent.click(screen.getByTestId('tournament-share'));
+  expect(shares).toBe(1);
+  expect(sent).toEqual([]);
+});
+
+test.each([undefined, 'swiss'] as const)(
+  'confirm withdrawal between games in %s',
+  (format) => {
+    const entry = {
+      ...waitingCup,
+      format,
+      first: 0,
+      players: ['alice', 'bob', 'carol', 'dave'],
+    };
+    const { sent } = renderTournament({ entries: [entry] });
+    expect(screen.queryByTestId('tournament-arena-pause')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Withdraw from tournament' })
+    );
+    flush();
+    expect(sent).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm withdrawal' }));
+    expect(sent).toEqual([
+      { operation: 'withdraw', id: 'cup', expected: tournamentRevision(entry) },
+    ]);
+  }
+);

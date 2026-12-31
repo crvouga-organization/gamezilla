@@ -29,3 +29,9 @@ Feature: Read the terms and privacy policy
         | document         |
         | Privacy Policy   |
         | Terms of Service |
+
+    Scenario: A guest can check what the app sends before signing in
+      Given Alice has chosen to work offline
+      When Alice opens the "Privacy Policy" from About in Settings
+      Then Alice can tell which reports are automatic and which are optional
+      And Alice can find where to change what other players see

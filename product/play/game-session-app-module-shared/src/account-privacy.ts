@@ -131,17 +131,24 @@ export function gameSessionPrivacy(
       ...MATCH_HISTORY_PRIVACY_TABLES,
       ...PERSONAL_TABLES,
       'chess_multiplayer_hidden',
+      'chess_multiplayer_thinking_times',
+      'chess_multiplayer_reports',
     ],
     withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
-      const [legacy, matchHistory, gameSessions] = await Promise.all([
-        queryPersonalAndSeated(ctx),
-        snapshotMatchHistory(ctx.tx, ctx.env.actorId, deps),
-        snapshotGameSessions(ctx, rooms),
-      ]);
+      const [legacy, matchHistory, reportsMade, gameSessions] =
+        await Promise.all([
+          queryPersonalAndSeated(ctx),
+          snapshotMatchHistory(ctx.tx, ctx.env.actorId, deps),
+          ctx.tx.query(sql<Record<string, unknown>>`
+            SELECT game_id, subject_id, created_at FROM chess_multiplayer_reports
+            WHERE reporter_id = ${ctx.env.actorId}`),
+          snapshotGameSessions(ctx, rooms),
+        ]);
       return {
         ...legacy,
         match_history: matchHistory,
+        reportsMade,
         gameSessions,
       };
     },

@@ -32,7 +32,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import {
   ArenaTime,
-  ArenaWithdrawal,
+  TournamentWithdrawal,
   useArenaExpired,
 } from './tournament-arena';
 import { TournamentLobby } from './tournament-lobby';
@@ -234,10 +234,12 @@ function Standings(props: {
           />
           <Show
             when={
-              model.arena() && !model.expired() && props.entry.limit === null
+              !scores().finished &&
+              !model.expired() &&
+              props.entry.limit === null
             }
           >
-            <ArenaWithdrawal
+            <TournamentWithdrawal
               entry={props.entry}
               me={props.me}
               actions={props.actions}
@@ -284,7 +286,11 @@ function ActiveCompetition(props: {
           />
         }
       >
-        <Registration entry={props.entry} me={props.me} />
+        <Registration
+          entry={props.entry}
+          me={props.me}
+          share={props.actions.share}
+        />
       </Show>
       <CloseTournament
         entry={props.entry}
@@ -333,12 +339,14 @@ function History(props: { model: Model; route: StandingsProps }) {
   );
 }
 
-function Feedback(props: { actions: Actions }) {
+function Feedback(props: { actions: Actions; drafting: boolean }) {
   const actions = props.actions;
+  const disconnected = () =>
+    !actions.pending() && !actions.ready(props.drafting ? 'create' : undefined);
   return (
-    <Show when={!actions.synced() || actions.pending() || actions.error()}>
+    <Show when={disconnected() || actions.pending() || actions.error()}>
       <Narrative purpose="metadata" update="event" testId="tournament-feedback">
-        {!actions.synced()
+        {disconnected()
           ? t`Reconnect to update this tournament.`
           : actions.pending()
             ? t`Updating tournament…`
@@ -356,7 +364,9 @@ function LiveFixture(page: {
   const { route: props, model, actions } = page;
   const configuring = useSpaceRoomSelector((state) => {
     const game = GameSessionsAttr.from(state).current;
-    return game?.status === 'configuring' ? game.tournamentId : undefined;
+    return game?.status === 'configuring'
+      ? (game.tournamentPairing ?? game.tournamentId)
+      : undefined;
   });
   const setup = () => !!configuring() && configuring() === model.entry()?.id;
   return (
@@ -496,7 +506,7 @@ function TournamentContent(page: {
       <Show when={model.entry()}>
         {(entry) => <TournamentSummary entry={entry()} timed={model.timed()} />}
       </Show>
-      <Feedback actions={actions} />
+      <Feedback actions={actions} drafting={!model.entry()} />
       <LiveFixture route={props} model={model} actions={actions} />
       <Show when={model.entry()} fallback={page.setup}>
         {(entry) => (

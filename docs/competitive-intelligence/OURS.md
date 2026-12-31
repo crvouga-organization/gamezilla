@@ -22,15 +22,15 @@ Proof: [source](../../product/profile/profile-client/src/profile-achievements.ts
 
 #### ours.activity-feed
 
-partial · 2/5
+present · 4/5
 
-Each profile has a feed of up to 30 recent entries such as lessons, puzzles, matched games and new friendships, subject to privacy. There is no combined feed of all friends, and reacting to an entry is switched off.
+Friends puts joinable live spaces first, then each friend's latest shared win, draw, finished game or lesson across games. Play invites that friend to a space in one press when they allow it. Profiles still show a longer history.
 
-**Why.** You have to open friends one by one to see news, so the feed does little to bring anyone back.
+**Why.** Two friends can discover each other's games even if they play at different times, then invite each other from the same list. Activity, match and invitation settings apply independently.
 
-**Limits.** Searched the friends and notification source for a combined feed; only a playing-now list exists.
+**Limits.** Recent activity covers stored space games and lessons in the last 30 days. It checks the first 32 friends by ID and returns up to 12, so a larger circle may miss a recent game. Rated matches, puzzle solves and new friendships stay on profiles. There are no posts or reactions.
 
-Proof: [source](../../product/profile/profile-client/src/social-activity-feed-view.tsx), [source](../../product/friends/friends-server/src/social-activity-runners.ts), [test](../../product/friends/friends-server/tests/comprehensive-activity-feed.test.ts), [test](../../product/profile/profile-client/tests/social-activity-feed-view.test.tsx)
+Proof: [source](../../product/friends/friends-server/src/friend-activity-runner.ts), [source](../../product/friends/friends-client/src/friends-list-screen-view.tsx), [spec](../../product/friends/specs/friend-activity.feature), [test](../../product/app-shell/app-shell-server/tests/friend-activity.test.ts), [test](../../product/friends/friends-client/tests/friends-playing-now.test.tsx)
 
 #### ours.ad-interruption
 
@@ -40,9 +40,9 @@ Games, results and navigation are ad-free for everyone. Players never need to wa
 
 **Why.** Guests and members can play and start another game without any advertising or ad consent prompts.
 
-**Limits.** The checks cover the source and mobile dependencies. They do not inspect installed store builds.
+**Limits.** The browser check allows only the app and API while a guest browses the main screens and opens a game. Mobile coverage checks source and dependencies, not installed store builds.
 
-Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
+Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx), [test](../../apps/developer-console/tests/walkthroughs/privacy-network-smoke.ts)
 
 #### ours.arcade-controls.light-cycles
 
@@ -816,15 +816,15 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 #### ours.game-history
 
-partial · 3/5
+present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Chess History also opens device copies of public Lichess games for replay and analysis.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.
 
-**Why.** A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games.
+**Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
 
 **Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -926,15 +926,15 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.global-search
 
-partial · 3/5
+present · 4/5
 
-The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.
+Search finds games to start and people by public profile details. My games and stats searches finished games on this device by player, game, result, local date, clock and named opening. Combine terms offline without sending them to people search or saving them in recent searches.
 
-**Why.** Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens.
+**Why.** One place covers starting a game, finding a friend and looking up past results. A separate field keeps private history searches local.
 
-**Limits.** Puzzle libraries and game history have separate search fields inside their own screens.
+**Limits.** Single puzzles and spaces have their own screens. Only records and names already on this device are searchable.
 
-Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
 
 #### ours.guest-play
 
@@ -1274,11 +1274,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-Anyone in a space can watch the running game with seats, clocks and moves, and a matched game can be watched from the space of either player. An eye with a number says how many people watch, and a watcher can make the board larger. Private hands and fleets stay hidden. There is no public list of top or live games and no link for watchers outside the space.
+Join a player’s space to watch the match, follow both clocks and review earlier moves. The title shows how far behind you are. Back to live returns to the current board. A rated match requires friendship with the host. Any player can stop viewing through live visibility, and a block in either direction prevents watching. Watchers receive public board snapshots and cannot open the player socket.
 
-**Why.** Watching with friends is smooth and keeps secrets, but a visitor cannot simply open the app and watch a strong game.
+**Why.** Friends can review moves together without affecting play. Live positions refresh every three seconds. There is no public directory or featured game feed.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-space-query.ts), [source](../../product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts), [source](../../product/play/game-session-client/src/game-frame-watchers.ts), [test](../../product/play/game-session-client/tests/game-frame-watcher-chip.test.tsx), [test](../../product/play/game-session-client/tests/play-bots-spectator.test.tsx), [spec](../../product/play/specs/matched-game-watchers.feature), [spec](../../product/play/specs/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result)
+Proof: [source](../../product/play/game-session-server/src/watch-match.ts), [test](../../product/play/game-session-server/tests/match-room-grants.test.ts), [test](../../product/play/game-matchmaking-client/tests/matched-board-review.test.tsx), [source](../../product/play/game-matchmaking-shared/src/multiplayer-space-query.ts), [spec](../../product/play/specs/matched-game-watchers.feature), [spec](../../product/play/specs/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result), [ours.live-match-phone.watching](OURS.md#ourslive-match-phonewatching), [ours.live-match-phone.review](OURS.md#ourslive-match-phonereview), [ours.live-match-wide.watching](OURS.md#ourslive-match-widewatching), [ours.live-match-wide.review](OURS.md#ourslive-match-widereview)
 
 #### ours.low-population-fallback
 
@@ -1576,13 +1576,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.
+Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.
 
-**Why.** Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point.
+**Why.** A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified.
 
-**Limits.** Whether the apps are published in a store cannot be proven from source. Searched for beforeinstallprompt and found no install invitation.
+**Limits.** No signed store build was tested. Web push exists behind deployment configuration. The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks.
 
-Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts)
+Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts), [source](../../product/app-shell/app-root-client/src/wall-install-offer.ts), [test](../../product/app-shell/app-root-client/tests/install-offer.test.tsx), [test](../../product/developer-tools/storybook-harness/scripts/offline-play.ts), [spec](../../product/app-shell/specs/offline-open.feature), [ours.offline-return.bot](OURS.md#oursoffline-returnbot), [ours.offline-return.puzzle](OURS.md#oursoffline-returnpuzzle)
 
 #### ours.offline-play
 
@@ -1598,13 +1598,13 @@ Proof: [source](../../product/app-shell/app-root-client/src/wall-offline-play.ts
 
 partial · 3/5
 
-Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips, and a Learn button stands beside Hint. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.
+A first computer game can offer Learn. In chess the first pawn lesson also offers an easy game. Learn can open a lesson on check, castling, promotion or en passant when the position calls for it, or the next unfinished lesson.
 
-**Why.** Playable lessons in all ten games are solid and one press away during a bot game, but they are never offered on arrival and never adapt to whether the person already knows the game.
+**Why.** Players can go straight from making a move to trying a game and return to that game after a lesson.
 
-**Limits.** Searched for onboarding, tour, skill questions and first-run code; only the lesson tour and a profile-completion prompt were found.
+**Limits.** Position-based lesson selection is currently available in chess. The app does not ask about prior skill.
 
-Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
+Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [source](../../product/play/game-menu-client/src/game-menu.tsx), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [source](../../product/play/game-session-client/src/use-first-game.ts), [ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game), [ours.first-chess-game-mobile.first-game](OURS.md#oursfirst-chess-game-mobilefirst-game)
 
 #### ours.paid-tier
 
@@ -1702,35 +1702,37 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 present · 3/5
 
-On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.
+In six fresh Chromium visits, New space was visible and enabled after 434–983 ms and Discover worked at both widths. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.
 
 **Why.** New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds.
 
-**Limits.** Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load. Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target.
+**Limits.** Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load. Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target. The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions.
 
-Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-vite-server/src/fresh-landing.ts), [test](../../product/app-shell/app-shell-harness/tests/measure-player-speed.ts), [test](../../product/app-shell/app-shell-harness/tests/player-speed.test.ts), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts)
+Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-harness/installed-app-audit.json), [test](../../product/app-shell/app-shell-harness/tests/measure-player-speed.ts), [test](../../product/app-shell/app-shell-harness/tests/player-speed.test.ts), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts)
 
 #### ours.personal-statistics
 
 present · 4/5
 
-History shows rating trends, the latest 10 games compared with the 10 before, results by side, opponent, clock and hour, runs, longest turns and openings from the own games. Puzzles have accuracy, best streak and themes.
+My games and stats shows wins, draws, losses and losses on time by game, friend, colour, named opening, clock and relative opponent rating. A friend’s record breaks down by game. Each rating pool has its own trend and net change. Individual histories also compare recent form, time use and runs.
 
-**Why.** The breakdowns are unusually deep and free of charge, though dense and available mainly for matched games.
+**Why.** A player can compare results across games with a friend and narrow the list to a specific result or opening without a connection.
 
-Proof: [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
+**Limits.** Totals cover the history on the device. Relative strength uses the highest rated opponent when all starting ratings are known.
+
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
 
 #### ours.phone-layout
 
 present · 3/5
 
-On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.
+On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.
 
 **Why.** At 390 by 844 the whole chessboard fits above the action bar. The board starts about 334 pixels down and some commands sit behind an overflow menu. The top bar relies on icons.
 
 **Limits.** The portrait capture and layout tests do not establish fit on every phone or with large text.
 
-Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome)
+Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome), [ours.offline-return.bot](OURS.md#oursoffline-returnbot)
 
 #### ours.plain-language-review.battleship
 
@@ -1852,13 +1854,13 @@ Proof: [source](../../product/app-shell/app-shell-server/src/shipped-match-contr
 
 partial · 3/5
 
-A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days. The result of each game names the points and the place and leads to the standings.
+Friends join by space link and register for round robin (up to 6), Swiss or Arena (up to 8) across eight opponent games. The host can fix rules and clock or delay play up to 7 days. Standings show rounds, byes, points and replays. Players can withdraw and watch. Leaving skips unplayed games and preserves settled results.
 
-**Why.** Three formats across eight games suit a family evening, but a limit of 6 or 8 people excludes any club, class or stream.
+**Why.** A small group can finish even if friends leave. One table at a time and small rosters still limit larger events.
 
-**Limits.** The host must stay online, and there is no knockout format.
+**Limits.** The space needs a host online. Friends still have to register after following the link. There is no knockout format.
 
-Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-client/src/tournament-options.tsx), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-client/tests/arena-setup.test.tsx), [test](../../product/play/game-session-shared/tests/arena-rotation.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings), [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result)
+Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-shared/src/competition-results.ts), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-shared/tests/tournament-rounds.test.ts), [test](../../product/play/game-session-shared/tests/tournament-rounds.property.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings), [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result)
 
 #### ours.player-profile
 
@@ -2464,13 +2466,13 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 4/5
 
-Fourteen short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, use the queen, escape check, trap the king, avoid stalemate, promote, fork, take en passant and save a draw by repetition. A wrong move gets a named explanation and the task can be retried.
+Nineteen short board lessons cover all six pieces, escaping check, mate with a rook or queen, stalemate, castling, promotion, en passant, forks, pins, skewers and repetition. The companion explains common detours and the player can try again on the same board.
 
-**Why.** A true beginner finishes with every rule that decides games, special moves and draws included; king and bishop moves have no plain step of their own.
+**Why.** Learners move every piece, get feedback on common mistakes and can win with different mating moves. Practice still starts from set positions as White.
 
-**Limits.** The fourteen step titles were read in full.
+**Limits.** The examples are from White’s side. The course teaches finishes from prepared positions.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.short-push](OURS.md#oursfirst-chess-game-desktopshort-push)
 
 #### ours.rules-teaching.connect-four
 
@@ -2566,11 +2568,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 3/5
 
-A person can block, or report and block, with reasons content, harassment or spam. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review.
+A person can block, or report and block, with reasons content, harassment or spam. After a matched game they can report an opponent for unfair play, at most ten times a day, and the opponent is not told. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review. The server measures how evenly each person used their time in rated matches, and a script lists the people a moderator should look at.
 
-**Why.** The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose.
+**Why.** The essentials are complete and tested, and unfair play can be reported. Nothing in source shows how fast reports are handled, engine agreement runs only in a script, and there is no place to record a decision or an appeal.
 
-Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature)
+Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature), [source](../../product/play/game-matchmaking-client/src/report-opponent-view.tsx), [source](../../product/play/fair-play-server/src/fair-play-queue.ts), [test](../../product/games/chess/chess-fair-play-shared/tests/engine-agreement.test.ts), [spec](../../product/play/specs/matched-game-report.feature)
 
 #### ours.scheduled-tournaments
 
@@ -2750,13 +2752,13 @@ Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](..
 
 present · 3/5
 
-All ten games share one course screen: guided steps first, then skill checks whose hint stays hidden until asked for. It has search and filters, progress counts, retry, course reset, and a host-led classroom mode for groups in a shared space.
+The games share a course with guided moves, skill checks, search, progress, review filters and a host-led classroom. Chess includes a nineteen-lesson beginner path and a shortcut into a computer game.
 
-**Why.** The shell is consistent and polished across ten games, but each course is only 4 to 14 steps, so nobody can build skill here for more than one sitting.
+**Why.** Players can learn at their own pace and revisit missed skills across games. Course length and depth vary by game.
 
-**Limits.** No levels, no recommended order across topics and no video or long-form curriculum were found.
+**Limits.** There is no multi-level curriculum across games.
 
-Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/navigation.ts), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [source](../../product/play/how-to-play-client/src/course-settings.tsx), [source](../../product/play/how-to-play-client/src/classroom.ts), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/lesson-completions.test.ts), [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules), [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete)
+Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/navigation.ts), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [source](../../product/play/how-to-play-client/src/course-settings.tsx), [source](../../product/play/how-to-play-client/src/classroom.ts), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/lesson-completions.test.ts), [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules), [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts)
 
 #### ours.structured-lessons.battleship
 
@@ -2770,15 +2772,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.structured-lessons.chess
 
-partial · 2/5
+partial · 4/5
 
-One flat course of fourteen steps, five of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the fourteen steps.
+The first pawn move leads to an optional easy game. Nineteen lessons progress from moving pieces through simple mates and special moves to tactics and a drawn ending. Seven skill checks start with the guide hidden.
 
-**Why.** Fourteen steps are a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after a quarter of an hour.
+**Why.** The same board supports guided play and independent checks. A player can leave to play, ask for help that fits the position and return to the game.
 
-**Limits.** Searched lesson, course, curriculum and study in the chess libraries: no endgame, opening or strategy course.
+**Limits.** This is a beginner course. There is no long opening or strategy curriculum.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [source](../../product/play/game-menu-client/src/game-menu.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move)
 
 #### ours.structured-lessons.connect-four
 
@@ -4817,6 +4819,48 @@ The first of fourteen lessons starts on the full starting position, draws an arr
 
 ![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
 
+#### ours.first-chess-game-desktop.short-push
+
+**The shorter pawn move**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+The companion acknowledges that one step is legal and asks for two. The pawn is still on e2.
+
+![The shorter pawn move](../../docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp)
+
+#### ours.first-chess-game-desktop.first-move
+
+**A game after the first move**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+After e4 the learner can play an easy game or continue to the next lesson.
+
+![A game after the first move](../../docs/competitive-intelligence/images/ours-99147750003d8717.webp)
+
+#### ours.first-chess-game-desktop.easy-game
+
+**The first computer game**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+The player returned from a capture lesson to play e4 against the easy bot. Learn remains beside Hint.
+
+![The first computer game](../../docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp)
+
+#### ours.first-chess-game-mobile.first-game
+
+**From the first lesson to playing chess**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:29:03Z · `ours:/space/86be0a1d-0a0c-439e-9eb3-2ea5447df8e9`
+
+The phone walkthrough shows a retry, an easy game, a visit to the next lesson and a move in the game.
+
+[Video](../../docs/competitive-intelligence/images/ours-dbf1f384dfc9d703.mp4)
+
+**Limits.** Chromium with keyboard activation. The clip starts at the game picker and runs at 1/2.4 speed.
+
 #### ours.learn-connect-four-desktop.first-lesson
 
 **First Connect Four lesson**
@@ -4986,6 +5030,54 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 Three lost rounds end the match. The result stands in the panel and, behind Show result, in a dialog with the reason, a comment from the companion and the score. A link under the arena leads to the final score.
 
 ![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-640e6c2b4b84e895.webp)
+
+#### ours.live-match-phone.review
+
+**Reviewing move two on a phone**
+
+web-mobile · 390×844 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:00Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.
+
+![Reviewing move two on a phone](../../docs/competitive-intelligence/images/ours-fc22ee452ef0c1ba.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-phone.watching
+
+**Watching a rated match on a phone**
+
+web-mobile · 390×844 · not-recorded · watcher · browser-automation · 2026-12-31T06:41:58Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.
+
+![Watching a rated match on a phone](../../docs/competitive-intelligence/images/ours-7e17ecca28e82678.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-wide.review
+
+**Reviewing move two on a wide screen**
+
+web-desktop · 1440×900 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:04Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.
+
+![Reviewing move two on a wide screen](../../docs/competitive-intelligence/images/ours-b15698c3a38f6fe6.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-wide.watching
+
+**Watching a rated match on a wide screen**
+
+web-desktop · 1440×900 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:02Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.
+
+![Watching a rated match on a wide screen](../../docs/competitive-intelligence/images/ours-cc690dd0e6cf764c.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
 
 #### ours.numberlink-early-start-desktop.pack-list
 
@@ -5610,3 +5702,27 @@ Rue and Advanced are selected. The description explains the preference for devel
 ![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
 
 **Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.offline-return.bot
+
+**Reopen offline and review a computer game**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
+
+A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.
+
+[Video](../../docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4)
+
+**Limits.** Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
+
+#### ours.offline-return.puzzle
+
+**Resume a starter puzzle without a connection**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
+
+The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.
+
+[Video](../../docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4)
+
+**Limits.** Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.

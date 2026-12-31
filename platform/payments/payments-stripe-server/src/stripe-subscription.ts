@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { isSubscriptionLive } from '@platform/payments-shared/precedence';
 import type {
@@ -15,6 +14,7 @@ import type {
   SubscriptionListPage,
   SubscriptionListRequest,
 } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import { STRIPE_SUBSCRIPTION_CALLBACK_EVENTS } from '@platform/payments-stripe-shared/callback-events';
 import {
   STRIPE_PORTAL_CONFIGURATION_ID,

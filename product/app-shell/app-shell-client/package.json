@@ -37,6 +37,7 @@
     "@product/game-plugins-client": "workspace:*",
     "@product/game-plugins-shared": "workspace:*",
     "@product/game-puzzle-client": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/notifications-client": "workspace:*",
     "@product/observatory-client": "workspace:*",

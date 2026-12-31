@@ -4,7 +4,7 @@ import type {
   StoreBillingProvider,
   StoreProductOffer,
   StorePurchaseProof,
-} from '@platform/payments-shared/store-billing-port';
+} from '@platform/payments-shared/offer';
 
 type NativeProductItem = {
   readonly productId: string;

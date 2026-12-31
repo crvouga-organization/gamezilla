@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { openingName } from '@product/chess-companion-shared/openings';
 
 function kingPawnIdeas(): Readonly<Record<string, string>> {
   return {
@@ -80,4 +81,16 @@ export function openingIdea(name: string): string | null {
     ...flankIdeas(),
   };
   return ideas[name] ?? null;
+}
+
+export function historyOpening(moves: string | readonly string[]) {
+  if (typeof moves !== 'string') return openingName(moves);
+  if (/\[(?:FEN|Variant) "/.test(moves)) return null;
+  return openingName(
+    moves
+      .replace(/^\[.*\]$/gm, '')
+      .replace(/\d+\./g, ' ')
+      .trim()
+      .split(/\s+/, 24)
+  );
 }

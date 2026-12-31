@@ -35,6 +35,7 @@ const PHONE = { width: 390, height: 844 };
 
 function Searched(props: {
   readonly query: string;
+  readonly onHistory?: (() => void) | undefined;
   readonly onPlay: (game: string, kind: string) => void;
   readonly search?: Partial<SearchScreenViewProps['search']>;
 }): JSX.Element {
@@ -45,6 +46,7 @@ function Searched(props: {
   return (
     <SearchScreenView
       query={props.query}
+      onHistory={props.onHistory}
       recentQueries={[]}
       games={games()}
       search={{
@@ -62,7 +64,7 @@ function Searched(props: {
   );
 }
 
-function search(query: string): string[] {
+function search(query: string, onHistory?: () => void): string[] {
   const time = createHarnessClock();
   const played: string[] = [];
   renderWithI18n(() => (
@@ -71,6 +73,7 @@ function search(query: string): string[] {
         <QuickPlayGamesContext value={() => GAMES}>
           <Searched
             query={query}
+            onHistory={onHistory}
             onPlay={(game, kind) => played.push(`${game}:${kind}`)}
           />
         </QuickPlayGamesContext>
@@ -79,6 +82,16 @@ function search(query: string): string[] {
   ));
   return played;
 }
+
+test('empty search on a phone opens personal history without starting a game', () => {
+  let opened = false;
+  const played = search('', () => {
+    opened = true;
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'My games and stats' }));
+  expect(opened).toBe(true);
+  expect(played).toEqual([]);
+});
 
 test('a game answers its own name, one press from the computer or a person', () => {
   const played = search('draughts');
