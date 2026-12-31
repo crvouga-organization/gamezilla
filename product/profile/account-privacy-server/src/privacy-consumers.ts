@@ -6,7 +6,6 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import sql from '@platform/sql-shared/sql';
-import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   eraseAccount,
   expireExport,
@@ -15,7 +14,7 @@ import {
 } from '@product/account-privacy-shared/messages';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { accountWithdrawalChanged } from '@product/app-module-shared/account-privacy';
-import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import { accountContext } from './account-context';
 import {
   deleteExportObject,
   EXPORT_EXPIRY_CONSUMER,
@@ -29,16 +28,6 @@ import {
   recordPrivacyRequest,
 } from './privacy-request-outcomes';
 import { inStableOrder } from './snapshot-order';
-
-function accountContext(
-  ctx: OutboxConsumerCtx,
-  accountId: string
-): MutationCtx {
-  return {
-    tx: ctx.tx,
-    env: accountMutationEnv(accountId, ctx),
-  };
-}
 
 async function peopleOnDevicesOf(
   ctx: OutboxConsumerCtx,
@@ -58,7 +47,7 @@ async function updateWithdrawalStatus(
   accountId: string,
   contributions: readonly AccountPrivacyContribution[]
 ) {
-  const context = accountContext(ctx, accountId);
+  const context = accountContext(accountId, ctx.tx, ctx);
   const states: Array<'pending' | 'complete'> = [];
   for (const contribution of contributions) {
     states.push(
@@ -94,7 +83,10 @@ async function buildAndUploadExport(args: {
     categories.set(
       contribution.name,
       inStableOrder(
-        await contribution.snapshot(accountContext(ctx, accountId), rooms)
+        await contribution.snapshot(
+          accountContext(accountId, ctx.tx, ctx),
+          rooms
+        )
       )
     );
   }
@@ -114,7 +106,7 @@ async function buildAndUploadExport(args: {
     sql`UPDATE profile_account_privacy SET export_status = ${'Ready'}, ready_at = ${preparedAt}, export_detail = ${detail}, export_summary = ${summary} WHERE owner_id = ${accountId} AND deletion_at IS NULL AND export_status = ${'Preparing'} AND requested_at = ${args.requestedAt}`
   );
   if (claimed.changes === 0) return false;
-  await new Outbox(accountContext(ctx, accountId)).send({
+  await new Outbox(accountContext(accountId, ctx.tx, ctx)).send({
     id: ctx.createId(),
     message: expireExport({ accountId }),
     availableAt: new Date(ctx.clock.now() + 7 * 86_400_000),
@@ -165,7 +157,7 @@ async function generateExport(
         sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, ready_at = ${null}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId} AND deletion_at IS NULL AND export_status = ${'Preparing'} AND requested_at = ${requestedAt}`
       );
       if (failed.changes === 0) return;
-      await new Outbox(accountContext(ctx, accountId)).send({
+      await new Outbox(accountContext(accountId, ctx.tx, ctx)).send({
         id: ctx.createId(),
         message: expireExport({ accountId }),
       });
@@ -190,7 +182,7 @@ async function eraseAccountData(
   const before = await privacyRequestOf(ctx, accountId);
   const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
   for (const contribution of ports.contributions)
-    await contribution.erase(accountContext(ctx, accountId), rooms);
+    await contribution.erase(accountContext(accountId, ctx.tx, ctx), rooms);
   const nowMs = ctx.clock.now();
   await ctx.tx.run(
     sql`UPDATE profile_account_privacy SET erased_at = ${new Date(nowMs).toISOString()}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId}`
