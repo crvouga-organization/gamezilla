@@ -245,7 +245,7 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
   expect(
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
   ).toHaveLength(0);
-  expect(metrics.openCalls).toEqual([{ connections: 2, expectedReads: 1 }]);
+  expect(metrics.openCalls).toEqual([{ connections: 1 }]);
   expect(metrics.waves).toBe(2);
 
   resetMetrics(metrics);
@@ -262,16 +262,14 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
   expect(
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
   ).toHaveLength(0);
-  expect(metrics.openCalls).toEqual([{ connections: 2, expectedReads: 1 }]);
+  expect(metrics.openCalls).toEqual([{ connections: 1 }]);
   expect(metrics.waves).toBe(2);
   expect(
-    metrics.statements.some(
-      (stmt) =>
-        stmt.startsWith('WITH _b0 AS MATERIALIZED') &&
-        stmt.includes('client_config') &&
-        stmt.includes('idp_sessions')
-    )
-  ).toBe(true);
+    metrics.statements.filter((stmt) => stmt.includes('client_config'))
+  ).toHaveLength(0);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('idp_sessions'))
+  ).toHaveLength(1);
 }, 30_000);
 
 test('an app too old for the product gets no live link, and nothing is read for it', async () => {
