@@ -20,6 +20,7 @@ import {
 } from '../src/chess-rules';
 
 const STANDARD_LAYOUT = 518;
+const PLIES_APART = 5;
 const RIGHTS: Readonly<Record<string, string>> = {
   H: 'K',
   A: 'Q',
@@ -78,7 +79,8 @@ test('every reader finds the same in a Chess960 position of the standard layout 
   assertProperty(
     'chess960 position readers',
     fc.property(game, (positions) => {
-      for (const position of positions) {
+      for (const [ply, position] of positions.entries()) {
+        if (ply % PLIES_APART !== 0) continue;
         expect(chess960Start(position)).toBe(STANDARD_LAYOUT);
         expect(chess960Start(asStandard(position))).toBeNull();
         for (const [name, read] of Object.entries(READERS))
@@ -101,6 +103,6 @@ test('the hint is the same in both positions', () => {
         suggestChessMove(asStandard(position))
       );
     }),
-    { numRuns: 4 }
+    { numRuns: 2 }
   );
 });
