@@ -6,6 +6,7 @@ import {
   SyncEngineProvider,
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   StoryDevice,
@@ -34,6 +35,13 @@ import { type Accessor, createSignal, flush, Show } from 'solid-js';
 import { PUZZLE_TURN_GAMES } from './puzzle-turn-games';
 
 afterEach(cleanup);
+
+const router: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
 
 function SpySyncEngine(props: {
   readonly shareWaitingChanges: (() => Promise<void>) | undefined;
@@ -93,9 +101,13 @@ function mountScreen(shareWaitingChanges: (() => Promise<void>) | undefined) {
     ],
     history: memoryHistory(),
   });
-  renderWithI18n(() => (
+  const rendered = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <TaskContext scope="content" viewport={{ width: 390, height: 757 }}>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 757 }}
+        destination={router}
+      >
         <StoryToday>
           <StoryDevice tables={spaceTables('host')}>
             <PuzzleProviders config={config} setConfig={setConfig}>
@@ -118,6 +130,9 @@ function mountScreen(shareWaitingChanges: (() => Promise<void>) | undefined) {
       setShown(false);
       flush();
     },
+    dispose: () => {
+      rendered.unmount();
+    },
   };
 }
 
@@ -126,14 +141,23 @@ test('leaving PuzzleFeedPlayScreen flushes waiting changes once, not on visit up
   const view = mountScreen(async () => {
     flushes += 1;
   });
-  expect(flushes).toBe(0);
-  view.updateConfig();
-  expect(flushes).toBe(0);
-  view.leave();
+  try {
+    expect(flushes).toBe(0);
+    view.updateConfig();
+    expect(flushes).toBe(0);
+    view.leave();
+    expect(flushes).toBe(1);
+  } finally {
+    view.dispose();
+  }
   expect(flushes).toBe(1);
 });
 
 test('leaving PuzzleFeedPlayScreen tolerates engines without shareWaitingChanges', () => {
   const view = mountScreen(undefined);
-  expect(() => view.leave()).not.toThrow();
+  try {
+    expect(() => view.leave()).not.toThrow();
+  } finally {
+    view.dispose();
+  }
 });
