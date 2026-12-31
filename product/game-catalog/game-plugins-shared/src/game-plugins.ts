@@ -33,6 +33,8 @@ import {
 } from './game-cost-contract';
 import { assertGameNamespaceOwner } from './game-namespace-owner';
 
+export { loadChessHistoryCodec } from '@product/chess-game-shared/chess-game';
+
 export const GAME_DEFINITIONS = [
   chessGameShared,
   connectFourGameShared,

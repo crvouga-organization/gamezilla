@@ -51,7 +51,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | More than two players (hearts) | incomplete | [partial 3/5](OURS.md#oursplayer-countshearts) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 7 |
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 | Screen reader play | incomplete | [partial 3/5](OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 25 |
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |

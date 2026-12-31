@@ -121,7 +121,7 @@ Can other people follow a game as it happens or afterwards?
 | --- | --- | --- | --- | --- |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Replay a finished game | level | [present 4/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 
 ## Ratings and rankings
 

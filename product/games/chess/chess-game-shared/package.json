@@ -16,6 +16,7 @@
   "dependencies": {
     "@platform/turn-game-shared": "workspace:*",
     "@product/chess-board-core-shared": "workspace:*",
+    "@product/chess-history-shared": "workspace:*",
     "@product/chess-match-shared": "workspace:*",
     "@product/chess-puzzle-shared": "workspace:*",
     "@product/game-analysis-shared": "workspace:*",
