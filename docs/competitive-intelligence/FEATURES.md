@@ -29,7 +29,7 @@ What does an account unlock, and what works without one?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
+| Sign-in methods | level | [present 4/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
 | Guest progress carries over | incomplete | [partial 3/5](OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 22 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 

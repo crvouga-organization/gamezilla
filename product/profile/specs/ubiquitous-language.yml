@@ -413,11 +413,16 @@ terms:
   - term: run into trouble
     from: app-shell
 
+  - term: passkey
+    from: auth
+
   - term: space
     from: spaces
   - term: host
     from: spaces
   - term: stop a space
+    from: spaces
+  - term: leave
     from: spaces
   - term: payment record
     from: billing

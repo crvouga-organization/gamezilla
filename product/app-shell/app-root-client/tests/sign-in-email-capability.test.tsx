@@ -49,6 +49,7 @@ function signInBody(providers: readonly OauthProviderId[]): () => JSX.Element {
       signInUnavailableReason={null}
       onPress={() => undefined}
       onContinueWithEmail={() => undefined}
+      passkeys={null}
     />
   );
 }
@@ -87,6 +88,7 @@ describe('a person choosing how to sign in', () => {
         signInUnavailableReason={null}
         onPress={() => undefined}
         onContinueWithEmail={() => undefined}
+        passkeys={null}
       />
     ));
     const room = screen
@@ -137,6 +139,7 @@ test('a person waiting for sign-in methods keeps the Not now footer in place', (
         signInUnavailableReason={null}
         onPress={() => undefined}
         onContinueWithEmail={() => undefined}
+        passkeys={null}
       />
     </Prompt>
   ));
@@ -166,6 +169,7 @@ describe('a client with email sign-in enabled', () => {
           signInUnavailableReason={null}
           onPress={() => undefined}
           onContinueWithEmail={() => undefined}
+          passkeys={null}
         />
       )
     );

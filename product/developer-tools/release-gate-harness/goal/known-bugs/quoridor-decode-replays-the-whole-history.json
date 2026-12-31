@@ -1,0 +1,4 @@
+{
+  "summary": "decodeQuoridor replayed the whole action history through playQuoridor on every call, and the rules decode a position about ten times per move, so a long matched King of the Hill game cost time quadratic in its length: a 1,697-move game spent about 22 seconds decoding and its scenario passed the 45-second limit on a busy runner. decodeQuoridor now keeps the last few decoded positions and extends one of them by a single action instead of replaying from the start.",
+  "regressionTest": "product/games/quoridor/quoridor-shared/tests/quoridor-decode-recent.test.ts"
+}

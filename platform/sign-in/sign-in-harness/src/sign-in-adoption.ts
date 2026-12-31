@@ -1,8 +1,10 @@
 import type { SeenIdentity } from '@platform/sign-in-inhouse-harness/model';
+import { AUTH_SYSTEM_SECRET } from '@platform/sign-in-inhouse-harness/relying-party';
 import type {
   ActorState,
   AuthSurface,
 } from '@platform/sign-in-inhouse-harness/types';
+import { recoveryCodeHash } from '@platform/sign-in-inhouse-server/passkey-repository';
 import {
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
@@ -12,9 +14,9 @@ import {
   isSignInMethodId,
 } from '@platform/sign-in-shared/sign-in-method';
 import sql from '@platform/sql-shared/sql';
-import type { Facts } from './sign-in-judge';
 import type { Method, Snapshot } from './sign-in-record';
 import { hashOf, methodsOf } from './sign-in-record';
+import type { Facts } from './sign-in-turn';
 
 type Adopting = AuthSurface & {
   readonly clients: ReadonlyMap<string, ActorState>;
@@ -202,6 +204,24 @@ function adoptQuestions(
   }
 }
 
+async function adoptCodes({ store, model, facts }: Adopting): Promise<void> {
+  const rows = await store.sql.query(
+    sql<{
+      user_id: string;
+      recovery_code_hash: string;
+    }>`SELECT user_id, recovery_code_hash FROM idp_passkeys`
+  );
+  const owners = new Map(
+    rows.map((row) => [row.recovery_code_hash, row.user_id])
+  );
+  model.recoveryCodes.clear();
+  for (const code of facts.codes.keys()) {
+    const hash = recoveryCodeHash(AUTH_SYSTEM_SECRET, code.replaceAll('-', ''));
+    const owner = owners.get(hash);
+    if (owner !== undefined) model.recoveryCodes.set(owner, code);
+  }
+}
+
 export async function adoptAll(
   world: Adopting,
   snapshot: Snapshot
@@ -211,4 +231,5 @@ export async function adoptAll(
   const kept = await questionsKept(world);
   adoptQuestions(world, snapshot, kept);
   await adoptMail(world, kept);
+  await adoptCodes(world);
 }

@@ -28,6 +28,13 @@ import {
   parkedOn,
   provenBy,
 } from './device-actions';
+import {
+  connectPasskey,
+  createPasskeyAccount,
+  recoverWithCode,
+  renewRecoveryCode,
+  signInWithPasskey,
+} from './passkey-actions';
 import { SIGN_IN_EVENTS, SIGN_IN_TROUBLE } from './sign-in-events';
 import { somebodyIsIn } from './sign-in-moments';
 import {
@@ -146,7 +153,7 @@ export const unlinkProvider = onDevice<RemoveMethod>(
     sample: (world) =>
       fc.record({
         clientId: account(world),
-        provider: fc.constantFrom('google', 'apple', 'email'),
+        provider: fc.constantFrom('google', 'apple', 'email', 'passkey'),
       }),
     describe: (_world, { provider }) => ({ kind: 'remove', provider }),
   }
@@ -186,10 +193,15 @@ const SIGNING_IN = [
   requestEmailLink,
   requestEmailLinkAsProof,
   openEmailLinkNumber,
+  createPasskeyAccount,
+  signInWithPasskey,
+  recoverWithCode,
 ] as const;
 const KEEPING = [
   linkProvider,
   prepareLink,
+  connectPasskey,
+  renewRecoveryCode,
   unlinkProvider,
   signOut,
   signOutEverywhere,

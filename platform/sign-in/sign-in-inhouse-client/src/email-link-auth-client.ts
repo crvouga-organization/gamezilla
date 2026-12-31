@@ -1,10 +1,12 @@
 import { EmailLinkRefusedError } from '@platform/sign-in-client/email-link-refused-error';
-import { AUTH_CALLBACK_PARAM } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import { apiUrl, postJson } from './auth-client-http';
 import type { SignInCtx } from './auth-client-oauth';
-import { persistSessionFromResponse } from './auth-client-oauth';
-import { readOutcomeParams } from './auth-errors';
+import {
+  persistSessionFromResponse,
+  retireReplacedSession,
+} from './auth-client-oauth';
+import { emailLinkTokenIn, readOutcomeParams } from './auth-errors';
 
 export const AUTH_EMAIL_LINK_INVALID_ADDRESS_ERROR =
   'Enter a valid email address.';
@@ -73,15 +75,6 @@ export async function requestEmailLink(
   if (!res.ok) throw await refusal(res);
 }
 
-export function emailLinkTokenIn(url: string): string | null {
-  try {
-    const token = new URL(url).searchParams.get(AUTH_CALLBACK_PARAM.emailLink);
-    return token !== null && token.length > 0 ? token : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function signInWithEmailLink(
   ctx: SignInCtx,
   link: string
@@ -97,17 +90,4 @@ export async function signInWithEmailLink(
   if (!res.ok) throw await refusal(res);
   await persistSessionFromResponse(ctx, res);
   await retireReplacedSession(ctx, previous);
-}
-
-export async function retireReplacedSession(
-  ctx: SignInCtx,
-  previous: string | null
-): Promise<void> {
-  if (previous === null || previous === (await ctx.bearerStore.read())) return;
-  await postJson(
-    ctx.config.fetch,
-    apiUrl(ctx.config.baseURL, '/auth/sign-out'),
-    {},
-    previous
-  );
 }

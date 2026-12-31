@@ -364,10 +364,36 @@ export const LINK_DEFECTS = defects(
   ]
 );
 
+const codeStaysGood = database({
+  on: 'UPDATE idp_passkeys SET credential_id = ?',
+  then: (values) =>
+    sql`UPDATE idp_passkeys SET recovery_code_hash = ${values[7]} WHERE user_id = ${values[6]}`,
+});
+
+export const PASSKEY_DEFECTS = defects(
+  [
+    'a recovery code that is never used up',
+    'recovery-code-works-once',
+    {
+      ...codeStaysGood,
+      actions: ['createPasskeyAccount', 'recoverWithCode'],
+    },
+  ],
+  [
+    'recovering without ending the other sign-ins',
+    'recovering-shuts-out-every-device',
+    {
+      ...forgets(ENDS_ALL_OF_ONE),
+      actions: ['createPasskeyAccount', 'recoverWithCode'],
+    },
+  ]
+);
+
 export const SIGN_IN_DEFECTS = [
   ...METHOD_DEFECTS,
   ...SERVER_DEFECTS,
   ...SESSION_DEFECTS,
   ...PROVIDER_DEFECTS,
   ...LINK_DEFECTS,
+  ...PASSKEY_DEFECTS,
 ];

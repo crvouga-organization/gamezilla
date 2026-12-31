@@ -27,6 +27,7 @@
     "@platform/sql-shared": "workspace:*",
     "@platform/ui-tools-server": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
+    "@simplewebauthn/server": "catalog:",
     "hono": "catalog:",
     "jose": "catalog:"
   },

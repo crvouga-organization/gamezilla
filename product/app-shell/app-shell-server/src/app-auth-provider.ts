@@ -6,11 +6,13 @@ import {
   wantsLinkedAccountPrivacyPrefetch,
 } from '@platform/sign-in-shared/linked-account-privacy-prefetch';
 import sql from '@platform/sql-shared/sql';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 
 export const APP_AUTH_SCHEMA = idpSchema;
 
 export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
   linkAppAccount: true,
+  passkeys: { name: PRODUCT_NAME },
   onLinkedSessionPrefetch(tx, { tokenHash, provider }) {
     if (wantsLinkedAccountPrivacyPrefetch(tx)) {
       const privacy = tx.query(sql<Record<string, unknown>>`

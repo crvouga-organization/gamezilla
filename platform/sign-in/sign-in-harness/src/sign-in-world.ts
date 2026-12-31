@@ -12,6 +12,8 @@ import type {
   AuthStore,
   AuthSurface,
 } from '@platform/sign-in-inhouse-harness/types';
+import type { PasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
+import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
 import { AUTH_PENDING_LINK_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { AuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import { createInMemoryAuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
@@ -30,13 +32,13 @@ import {
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { adoptAll, adoptSignIns } from './sign-in-adoption';
-import type { Facts, Performed } from './sign-in-judge';
 import { judge } from './sign-in-judge';
 import { checkPrediction } from './sign-in-prediction';
 import type { Act, Snapshot } from './sign-in-record';
 import { takeSnapshot } from './sign-in-record';
 import type { LinkTrouble, NoticeBox } from './sign-in-trouble';
 import { createLinkTrouble, createNoticeBox } from './sign-in-trouble';
+import type { Facts, Performed } from './sign-in-turn';
 
 export type SignInParts = {
   readonly database?: (sql: SqlClient) => SqlClient;
@@ -54,6 +56,7 @@ export type SignInArgs = {
 
 export type Device = {
   readonly storage: AuthClientStorage;
+  readonly keychain: PasskeyKeychainEmulator;
   readonly link: LinkTrouble;
   readonly clock: { aheadMs: number };
   unsure: boolean;
@@ -154,12 +157,13 @@ export type Undertaking = {
   readonly device: string | null;
   readonly describe: () => Promise<Act> | Act;
   readonly perform: () => Promise<boolean>;
+  readonly amend?: () => Partial<Act>;
   readonly unpredictable?: boolean;
 };
 
 export async function undertake(
   world: SignInWorld,
-  { device, describe, perform, unpredictable }: Undertaking
+  { device, describe, perform, amend, unpredictable }: Undertaking
 ): Promise<void> {
   const round = (world.trouble.round ??= {
     acts: [],
@@ -178,7 +182,8 @@ export async function undertake(
     await round.opened;
     await world.turnstile.start(flow);
     const act = await describe();
-    round.acts.push({ act, worked: await perform() });
+    const worked = await perform();
+    round.acts.push({ act: { ...act, ...amend?.() }, worked });
   } finally {
     world.turnstile.leave(flow);
     round.running -= 1;
@@ -246,12 +251,16 @@ function openDevices(
   { session, args, parts, struck, turnstile, faults }: Setting,
   store: AuthStore
 ): Pick<SignInWorld, 'devices' | 'clients' | 'start'> {
-  const start = (id: string, { storage, link, clock }: Device): ActorState =>
+  const start = (
+    id: string,
+    { storage, link, clock, keychain }: Device
+  ): ActorState =>
     startActor({
       id,
       store: { ...store, wire: link.over(store.wire) },
       session: deviceClock(session.fork(id), clock),
       storage,
+      keychain,
     });
   const devices = new Map<string, Device>();
   const clients = new Map<string, ActorState>();
@@ -260,6 +269,9 @@ function openDevices(
     const storage = createInMemoryAuthClientStorage();
     const device: Device = {
       storage: parts.storage?.(storage) ?? storage,
+      keychain: createPasskeyKeychainEmulator(
+        session.fork(`${id}-keychain`).ports.createId
+      ),
       link: createLinkTrouble({ turnstile, struck, faults, device: id }),
       clock: { aheadMs: 0 },
       unsure: false,
@@ -314,6 +326,8 @@ export async function startSignIn(
       mailsUsed: new Set(),
       askedAt: new Map(),
       forwarding: new Map(),
+      codes: new Map(),
+      deadCodes: new Set(),
       broken: new Map(),
     },
     proofs: new Map(),
