@@ -18,6 +18,7 @@ import {
   type AuthBridgeRefreshDeps,
   createAuthBridgeRefs,
   isRefreshDue,
+  mustReadSessionAtBoot,
   resolveWarmBootRefreshedAt,
 } from '@product/auth-client/auth-bridge-refresh';
 import {
@@ -197,9 +198,6 @@ async function reopenUnread(args: {
   return { refreshPosts, sessionReads };
 }
 
-// Guardrail: mustReadSessionAtBoot forces GET /api/auth/session for the full
-// SIGN_IN_PROOF_LASTS_MS (10 min) window after sign-in/refresh. Do NOT extend
-// SIGN_IN_PROOF_LASTS_MS — doing so would increase /api/auth/session reads.
 test('a reopened app reads its session only while the sign-in is new enough to prove who someone is', async () => {
   expect(await reopenUnread({ minutesSinceCheck: 9 })).toEqual({
     refreshPosts: 0,
@@ -209,6 +207,38 @@ test('a reopened app reads its session only while the sign-in is new enough to p
     refreshPosts: 0,
     sessionReads: 0,
   });
+});
+
+test('mustReadSessionAtBoot forces GET /api/auth/session throughout the 10-minute SIGN_IN_PROOF_LASTS_MS window', async () => {
+  const proofWindowMs = 10 * 60 * 1000;
+  expect(await reopenUnread({ minutesSinceCheck: 0 })).toEqual({
+    refreshPosts: 0,
+    sessionReads: 1,
+  });
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await store.write(SESSION_TOKEN_KEY, 'tok-1');
+  await store.write(SESSION_REFRESHED_AT_KEY, String(START_MS));
+  const port = { getFreshToken: () => Promise.resolve('tok-1') };
+  const makeDeps = (nowMs: number): AuthBridgeRefreshDeps => {
+    const { timers } = createHarnessClock({ startMs: nowMs });
+    return {
+      apiUrl: 'http://localhost',
+      deviceId: '11111111-1111-4111-8111-111111111111',
+      fetchFn: async () => Response.json({}),
+      store,
+      log: createNoopLogger(),
+      timers,
+      createId: () => '22222222-2222-4222-8222-222222222222',
+      now: () => nowMs,
+      ...createAuthBridgeRefs(timers),
+    };
+  };
+  expect(
+    await mustReadSessionAtBoot(makeDeps(START_MS + proofWindowMs - 1), port)
+  ).toBe(true);
+  expect(
+    await mustReadSessionAtBoot(makeDeps(START_MS + proofWindowMs), port)
+  ).toBe(false);
 });
 
 test('a reopened app reads its session when it kept another sign-in than the one in use', async () => {
