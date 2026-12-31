@@ -7,6 +7,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { chessControls } from './actions/chess-controls';
 import { authenticate } from './actions/people';
 import { host } from './actions/play';
 import { hosting } from './actions/variants';
@@ -336,6 +337,20 @@ export const chessLessons: Plan[] = [
     }),
     perform: firstGame,
   })),
+  {
+    spec: journey({
+      id: 'chess-controls',
+      title: 'Keep chess controls across devices',
+      description:
+        'Change premoves and board highlights independently, then mute and restore sound across two devices.',
+      roles: ['Player', 'Second device'],
+      features: ['games', 'chess', 'settings'],
+      routes: [...spaceRoutes, '/more'],
+      states: ['choose', 'follow', 'reverse', 'mute', 'restore'],
+      sources: ['chess/chess-controls'],
+    }),
+    perform: chessControls,
+  },
   {
     spec: journey({
       id: 'opening-explorer',

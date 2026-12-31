@@ -81,6 +81,7 @@
         "@platform/lingui-solid-client#src",
         "@platform/secure-storage-client#src",
         "@platform/solid-context-client#src",
+        "@platform/sounds-client#src",
         "@platform/sync-engine-client#src",
         "@platform/sync-engine-shared#src",
         "@platform/sync-engine-snapshots-client#src",

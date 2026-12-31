@@ -148,6 +148,16 @@ function useBoardSeats(props: StageProps) {
     }));
 }
 
+function planningSeat(props: StageProps) {
+  if (
+    props.simulation.active() ||
+    props.view.earlier() !== null ||
+    !canPlayTurn(props)
+  )
+    return null;
+  return multiplayerSideOf(props.game, props.myId);
+}
+
 function useStageBoardProps(
   props: StageProps,
   nearSide: () => MultiplayerSide
@@ -165,6 +175,9 @@ function useStageBoardProps(
     },
     get orientation() {
       return nearSide();
+    },
+    get livePlayer() {
+      return planningSeat(props);
     },
     get interactive() {
       return props.canMove && props.view.earlier() === null;
@@ -320,6 +333,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
         myId={props.myId}
         connected={props.connected}
         moving={props.moving}
+        reviewing={props.reviewing}
         syncKey={props.syncKey}
         arrival={props.arrival}
         view={props.view}

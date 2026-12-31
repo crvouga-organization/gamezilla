@@ -36,11 +36,17 @@ function rowState(props: RowProps<GamePreference>): PreferenceState {
 }
 
 function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
-  const [value, setValue] = rowState(props);
+  const [value, setValue, failed] = rowState(props);
   return (
     <PreferenceToggle
       title={props.preference.title()}
-      description={props.preference.caption?.()}
+      description={
+        failed?.() ? (
+          <Trans>Could not save this choice. Try again.</Trans>
+        ) : (
+          props.preference.caption?.()
+        )
+      }
       value={value() === true}
       change={setValue}
       switchDataSet={{ testid: `${props.testId}-switch` }}

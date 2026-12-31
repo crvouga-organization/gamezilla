@@ -9,11 +9,16 @@ import {
   supplyActivityArrows,
   supplyActivitySquares,
   togglePersonalCircle,
+  touchMark,
 } from '@product/chess-board-harness/annotation-actions';
 import { readAnnotations } from '@product/chess-board-harness/annotation-reads';
 import { prepareAnnotations } from '@product/chess-board-harness/annotation-setup';
 import { configureBoard } from '@product/chess-board-harness/chess-board';
-import { selectSquareWithKeyboard } from '@product/chess-board-harness/keyboard-actions';
+import {
+  focusBoardSquare,
+  selectSquareWithKeyboard,
+} from '@product/chess-board-harness/keyboard-actions';
+import { pressBoardKey } from '@product/chess-board-harness/options-actions';
 import { readOptions } from '@product/chess-board-harness/options-reads';
 
 import { Given, Then, When } from './world';
@@ -238,4 +243,22 @@ When(
 Then(
   "Alice's activity receives exactly one empty set of personal arrows",
   async (w) => expect((await w.read(readAnnotations)).changes).toEqual([[]])
+);
+
+When(
+  'Alice presses M on {word} and again on {word}',
+  async (w, from: Square, to: Square) => {
+    for (const square of [from, to]) {
+      await w.apply(focusBoardSquare, square);
+      await w.apply(pressBoardKey, 'm');
+    }
+  }
+);
+When(
+  'Alice holds e2 for half a second and drags to e4 on a touch screen',
+  async (w) => {
+    await w.apply(touchMark, 'e2', 'start');
+    await w.advanceTime(500);
+    await w.apply(touchMark, 'e4', 'finish');
+  }
 );

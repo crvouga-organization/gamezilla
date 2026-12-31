@@ -62,6 +62,24 @@ async function sent(
   return { args: fieldsIn(envelope.args), status: answer.status };
 }
 
+test('board examples cover toggles and volume', () => {
+  const command = commandNamed('updateProfileAppearance');
+  const rng = createRng('board preferences');
+  const draws = Array.from({ length: 1000 }, () => recipeFor(command, rng));
+  for (const key of [
+    'chess:premoves',
+    'chess:legal-moves',
+    'chess:last-move',
+    'sound:muted',
+  ]) {
+    for (const value of ['on', 'off'])
+      expect(draws).toContainEqual({ board: { key, value } });
+  }
+  expect(draws).toContainEqual({
+    board: { key: 'sound:volume', value: expect.any(String) },
+  });
+});
+
 test('an id that is already used is refused with a reason, not with a server failure', async () => {
   const failing = new Set<string>();
   for (let round = 0; round < ROUNDS; round += 1) {

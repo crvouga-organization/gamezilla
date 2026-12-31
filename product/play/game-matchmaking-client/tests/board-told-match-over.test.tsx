@@ -34,9 +34,9 @@ function ownView(): OwnBoard {
   };
 }
 
-test('a daily board keeps opponent safety available when the turn changes', () => {
-  const daily = { ...MATCH, time_control: '1d' };
-  const [game, setGame] = createSignal(daily);
+function mountMatch(myId = 'alice', initial = MATCH, inReview = false) {
+  const [game, setGame] = createSignal<MultiplayerGame>(initial);
+  const [reviewing, setReviewing] = createSignal(inReview);
   const { clock, timers } = createHarnessClock();
   const visible = new Set<VisibleTurn>();
   function TrackTurn(turn: VisibleTurn) {
@@ -44,30 +44,56 @@ test('a daily board keeps opponent safety available when the turn changes', () =
     onCleanup(() => visible.delete(turn));
     return null;
   }
+  const boards: GameFrameBoardProps[] = [];
+  const frame = frameFixture({
+    createBoard: (props) => {
+      boards.push(props);
+      return { Board: () => null, actions: () => [] };
+    },
+  });
   const board = renderMatchFrame(
-    frameFixture(),
-    () => (
-      <ClockProvider clock={clock} timers={timers}>
-        <VisibleTurnSlot value={TrackTurn}>
-          <MultiplayerBoard
-            game={game()}
-            room={null}
-            myId="alice"
-            connected
-            moving={false}
-            syncKey={0}
-            arrival={null}
-            view={ownView()}
-            ownSetup={null}
-            ownHand={null}
-            onMove={async () => undefined}
-            onSafety={async () => undefined}
-          />
-        </VisibleTurnSlot>
-      </ClockProvider>
-    ),
+    frame,
+    () => {
+      const view = ownView();
+      return (
+        <ClockProvider clock={clock} timers={timers}>
+          <VisibleTurnSlot value={TrackTurn}>
+            <MultiplayerBoard
+              game={game()}
+              room={null}
+              myId={myId}
+              reviewing={reviewing()}
+              onSafety={async () => undefined}
+              connected
+              moving={false}
+              syncKey={0}
+              arrival={null}
+              view={view}
+              ownSetup={null}
+              ownHand={null}
+              onMove={async () => undefined}
+            />
+          </VisibleTurnSlot>
+        </ClockProvider>
+      );
+    },
     { alice: 'alice', bob: 'bob' }
   );
+  return { board, boards, setGame, visible, setReviewing };
+}
+
+test('only the live daily board can plan and acknowledge a turn, with safety available throughout', () => {
+  const daily = { ...MATCH, time_control: '1d' };
+  const { board, boards, setGame, visible, setReviewing } = mountMatch(
+    'alice',
+    daily,
+    true
+  );
+  expect(visible.size).toBe(0);
+  expect(boards.at(-1)?.livePlayer).toBeNull();
+  setReviewing(false);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
   expect([...visible]).toEqual([
     { gameId: MATCH.id, revision: MATCH.revision },
   ]);
@@ -80,42 +106,25 @@ test('a daily board keeps opponent safety available when the turn changes', () =
 });
 
 test('an online match tells its board that the game is over when the rival resigns', () => {
-  const [game, setGame] = createSignal<MultiplayerGame>(MATCH);
-  const { clock, timers } = createHarnessClock();
-  const boards: GameFrameBoardProps[] = [];
-  const frame = frameFixture({
-    createBoard: (props) => {
-      boards.push(props);
-      return { Board: () => null, actions: () => [] };
-    },
-  });
-  renderMatchFrame(
-    frame,
-    () => {
-      const view = ownView();
-      return (
-        <ClockProvider clock={clock} timers={timers}>
-          <MultiplayerBoard
-            game={game()}
-            room={null}
-            myId="alice"
-            connected
-            moving={false}
-            syncKey={0}
-            arrival={null}
-            view={view}
-            ownSetup={null}
-            ownHand={null}
-            onMove={async () => undefined}
-          />
-        </ClockProvider>
-      );
-    },
-    { alice: 'alice', bob: 'bob' }
-  );
+  const { boards, setGame } = mountMatch();
   expect(boards.at(-1)?.finalPosition).toBeUndefined();
   setGame({ ...MATCH, outcome: 'white', reason: 'resignation', turn: '' });
   flush();
   expect(boards.at(-1)?.position).toBe(MATCH.fen);
   expect(boards.at(-1)?.finalPosition).toBe(MATCH.fen);
+});
+
+test('a waiting seat can plan without submitting until the clock runs out', () => {
+  const { boards, setGame } = mountMatch('bob');
+  expect(boards.at(-1)?.interactive).toBe(false);
+  expect(boards.at(-1)?.livePlayer).toBe('black');
+  setGame({ ...MATCH, outcome: 'black', reason: 'timeout', turn: '' });
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBeNull();
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a watcher never receives a planning seat', () => {
+  const { boards } = mountMatch('carol');
+  expect(boards.at(-1)?.livePlayer).toBeNull();
 });
