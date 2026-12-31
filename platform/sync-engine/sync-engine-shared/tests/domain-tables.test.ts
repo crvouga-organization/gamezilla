@@ -22,9 +22,9 @@ test('a framework table listed as a domain table is rejected', () => {
   const reserved = FRAMEWORK_TABLE_NAMES.find((name) => name.length > 0);
   expect(reserved).toBeDefined();
   if (reserved === undefined) return;
-  expect(() =>
-    assertDomainTablesAvoidFrameworkNames([reserved])
-  ).toThrow('framework table listed as domain');
+  expect(() => assertDomainTablesAvoidFrameworkNames([reserved])).toThrow(
+    'framework table listed as domain'
+  );
 });
 
 test('durable and cache framework tables never overlap', () => {
