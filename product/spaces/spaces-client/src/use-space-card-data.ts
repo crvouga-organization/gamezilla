@@ -18,16 +18,19 @@ export type SpaceCardRead = SpaceCardData & {
 
 function useSpaceCardPeople(
   spaceId: Accessor<string>,
-  hostId: Accessor<string | null>
+  space: ReturnType<typeof useSpaceIdentity>['space']
 ) {
+  const hostId = space.column(SpaceField.hostMemberId);
   const present = useOpenSpacePeople(spaceId);
   const games = useGamesRegistry();
   const guestIds = createMemo(
     () =>
-      present
-        .people()
-        .map((person) => person.id)
-        .filter((id) => id !== hostId()),
+      space.isLoading()
+        ? []
+        : present
+            .people()
+            .map((person) => person.id)
+            .filter((id) => id !== hostId()),
     { equals: (a, b) => a.join('\n') === b.join('\n') }
   );
   useSyncedProfiles(guestIds);
@@ -76,10 +79,7 @@ export function useSpaceCardData(
   const createdAt = space.column(SpaceField.createdAt);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null, hostRow);
   const { presence, can } = useSpaceAccess(spaceId);
-  const people = useSpaceCardPeople(
-    spaceId,
-    space.column(SpaceField.hostMemberId)
-  );
+  const people = useSpaceCardPeople(spaceId, space);
   const myId = useMyId();
   const capabilitiesOf = useSpaceCardCapabilities(
     can,
