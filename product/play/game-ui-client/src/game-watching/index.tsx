@@ -122,6 +122,11 @@ export function WatchingMatch() {
   );
 }
 
+export const ReplayHost = createContext<{
+  readonly active: () => boolean;
+  readonly register: () => () => void;
+} | null>(null);
+
 export const OwnReview = createContext<{
   readonly offer: (open: () => void) => () => void;
   readonly begin: () => () => void;
