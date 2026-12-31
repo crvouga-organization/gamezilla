@@ -105,11 +105,21 @@ type ForgetJoined<A> = {
   bivarianceHack(ctx: MutationCtx, waiting: A, next: A): Promise<ForgottenRows>;
 }['bivarianceHack'];
 
+export type SkippableChange = {
+  readonly name: string;
+  readonly args: string;
+};
+
+type MaySkipChange<A> = {
+  bivarianceHack(earlier: SkippableChange, waiting: A, next: A): boolean;
+}['bivarianceHack'];
+
 export type SharedLater<A> = {
   readonly waitsMs: WaitsFor<A>;
   readonly takesIn?: {
     readonly join: JoinChanges<A>;
     readonly forget: ForgetJoined<A>;
+    readonly maySkip?: MaySkipChange<A>;
   };
 };
 

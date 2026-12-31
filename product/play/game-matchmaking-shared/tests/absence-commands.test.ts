@@ -8,6 +8,7 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -20,6 +21,10 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  DecideMultiplayerGame,
+  MATCH_NOT_IN_ROOM,
+} from '@product/game-matchmaking-shared/match-intent';
 import {
   EVERYONE_LEFT,
   MATCH_AWAY_CLAIM_MS,
@@ -365,7 +370,17 @@ function roomsWith(presence: MatchPresence): RoomServicePort {
         ? { [MATCH_PRESENCE_KEY]: presence }
         : {},
     hasAuthority: async () => false,
-    send: async () => ({ ok: true, state: {} }),
+    send: async (_topic, _id, payload) =>
+      DecideMultiplayerGame.is(payload)
+        ? {
+            ok: false,
+            error: {
+              type: ROOM_ERROR_TYPE.conflict,
+              code: MATCH_NOT_IN_ROOM,
+              reason: 'this game is unavailable',
+            },
+          }
+        : { ok: true, state: {} },
     setAvailability: async () => undefined,
     disconnect: async () => undefined,
     sendAndDisconnect: async () => ({ ok: true, state: {} }),

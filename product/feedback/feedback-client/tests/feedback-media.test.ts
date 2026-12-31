@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { installActorHost } from '@platform/actor-shared/actor';
 import { localPorts } from '@platform/actor-shared/actor-protocol';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
-import { MAX_SCREENSHOT_BYTES } from '@product/feedback-shared/bug-report';
+import { MAX_SCREENSHOT_BYTES } from '@product/feedback-shared/screenshots';
 import {
   captureEvidence,
   copyPicture,

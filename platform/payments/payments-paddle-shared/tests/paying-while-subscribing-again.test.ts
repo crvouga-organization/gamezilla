@@ -6,12 +6,6 @@ import {
 } from '@platform/payments-shared/contract-fixtures';
 
 const CUSTOMER = 'ctm_1';
-const OPEN_CHECKOUT = {
-  id: 'txn_open',
-  status: 'ready',
-  customer_id: CUSTOMER,
-  checkout: { url: 'https://pay.test/txn_open' },
-};
 const SUBSCRIPTION = {
   id: 'sub_paid',
   customer_id: CUSTOMER,
@@ -31,6 +25,14 @@ const PRICE = {
   billing_cycle: { interval: 'month', frequency: 1 },
   trial_period: null,
   custom_data: { catalog_price_id: 'subscription_monthly' },
+};
+
+const OPEN_CHECKOUT = {
+  id: 'txn_open',
+  status: 'ready',
+  items: [{ quantity: 1, price: PRICE }],
+  customer_id: CUSTOMER,
+  checkout: { url: 'https://pay.test/txn_open' },
 };
 
 function paddleSays(path: string, paid: boolean): readonly unknown[] {

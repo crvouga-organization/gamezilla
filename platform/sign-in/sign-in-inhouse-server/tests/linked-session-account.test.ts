@@ -5,7 +5,7 @@ import { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create
 import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
 import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
 import { AUTH_SESSION_TTL_MS } from '@platform/sign-in-inhouse-shared/auth-constants';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import type { LinkedSessionAccount } from '@platform/sign-in-shared/verified-session';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';

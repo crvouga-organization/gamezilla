@@ -17,6 +17,7 @@ import {
 import type { AppPermission } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { useOptionalLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import { useSpaceDecision } from '@product/spaces-client/use-space-decision';
@@ -222,17 +223,30 @@ function useMovesWait(
 
 function useGameSessionProfiles(
   current: Accessor<GameSession | null>,
-  members: Accessor<readonly string[]>
+  members: Accessor<readonly string[]>,
+  myId: Accessor<string>
 ): void {
+  const spaceId = useSpaceRoomSessionId();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   useSyncedProfiles(() => {
+    const id = spaceId();
+    if (
+      localSoloSpaces !== null &&
+      id !== null &&
+      (!localSoloSpaces.ready() || localSoloSpaces.isLocal(id))
+    )
+      return [];
+    const me = myId();
     const game = current();
-    return game === null
-      ? members()
-      : [
-          ...members(),
-          game.creator,
-          ...game.sides.map((side) => game[side].person),
-        ];
+    const ids =
+      game === null
+        ? members()
+        : [
+            ...members(),
+            game.creator,
+            ...game.sides.map((side) => game[side].person),
+          ];
+    return ids.filter((person) => person !== me);
   });
 }
 
@@ -304,12 +318,15 @@ function useGameSessionScope(): Accessor<string> {
   return () => spaceId() ?? '';
 }
 
-function useGameSessionPresence(current: Accessor<GameSession | null>) {
+function useGameSessionPresence(
+  current: Accessor<GameSession | null>,
+  myId: Accessor<string>
+) {
   const members = useSpaceRoomSelector(spaceSeatMemberIds);
   const away = useAwayParticipants();
   const sharedAvailable = useSpaceRoomSelector(GameSessionAvailableAttr.from);
   const connected = useSpaceConnected();
-  useGameSessionProfiles(current, members);
+  useGameSessionProfiles(current, members, myId);
   const people = useSpacePeople(() => {
     const table = current();
     if (table && table.status !== 'configuring' && !gameSessionTerminal(table))
@@ -397,7 +414,7 @@ function useSessionState(args: {
   const { mode, gameId, myId, scope, following } = args;
   const selection = useGameSessionSelection(gameId, mode, myId, following);
   const { current, games, visible } = selection;
-  const presence = useGameSessionPresence(current);
+  const presence = useGameSessionPresence(current, myId);
   const permissions = useGameSessionPermissions(scope, current, myId);
   const workflow = useGameSessionWorkflow({
     mode,

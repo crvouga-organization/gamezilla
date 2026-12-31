@@ -426,7 +426,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-client": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -434,7 +434,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -485,21 +485,21 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sign-in/sign-in-inhouse-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sign-in/sign-in-harness": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/payments/payments-paddle-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/payments/payments-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/payments/payments-stripe-server": {
-    "SRP-FN-BOOL-FLAG": 1
+    "SRP-FN-BOOL-FLAG": 0
   },
   "platform/payments/payments-stripe-shared": {
     "SRP-PKG-COHESION": 1
