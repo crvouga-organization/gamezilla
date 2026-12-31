@@ -150,14 +150,15 @@ export function boardOf(
     FinishedMatch,
     'outcome' | 'winners' | keyof MultiplayerRoster
   >[],
-  owner?: string
+  owner?: string,
+  hidden?: ReadonlySet<string>
 ): MatchBoard {
   const scores = new Map<string, { wins: number; games: number }>();
   for (const match of matches) {
     const winners = matchWinners(match);
     for (const side of multiplayerSides(match)) {
       const person = multiplayerOwner(match, side);
-      if (person.startsWith('deleted:')) continue;
+      if (person.startsWith('deleted:') || hidden?.has(person)) continue;
       const score = scores.get(person) ?? { wins: 0, games: 0 };
       score.games += 1;
       if (winners.includes(side)) score.wins += 1;
@@ -194,8 +195,12 @@ export function gameBoardsOf(
   matches: readonly FinishedMatch[],
   gameOf: (match: FinishedMatch) => string | null,
   owner?: string,
-  speedOf?: (match: FinishedMatch) => ClockSpeed | undefined
+  options?: {
+    speedOf: (match: FinishedMatch) => ClockSpeed | undefined;
+    hidden?: ReadonlySet<string>;
+  }
 ): MatchGameBoard[] {
+  const { speedOf, hidden } = options ?? {};
   const groups = new Map<string, FinishedMatch[]>();
   for (const match of matches) {
     const id = gameOf(match);
@@ -214,7 +219,7 @@ export function gameBoardsOf(
       return [
         {
           id,
-          ...boardOf(group, owner),
+          ...boardOf(group, owner, hidden),
           ...(speeds.length > 1 ? { speeds } : {}),
         },
       ];

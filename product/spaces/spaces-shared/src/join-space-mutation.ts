@@ -27,6 +27,7 @@ import {
   spaceUserEntityId,
 } from '@product/space-membership-shared/participation-ids';
 import { isSpaceStopped } from '@product/space-membership-shared/space-participation-policy';
+import { visibleHostSql } from './host-block-sql';
 import {
   getSpaceHost,
   isHost,
@@ -41,7 +42,8 @@ import { playerJoinedEvent } from './telemetry';
 type SpaceHost = Awaited<ReturnType<typeof getSpaceHost>>;
 
 type ExistingSeat = {
-  readonly id: string;
+  readonly id: string | null;
+  readonly visible: number;
   readonly participation_revision: number;
   readonly joined: boolean | number;
   readonly deleted_at: string | null;
@@ -53,15 +55,19 @@ function isExistingSeats(value: unknown): value is ExistingSeat[] {
 
 function readExistingSeatCached(
   tx: MutationDb,
-  seatId: string
+  seatId: string,
+  spaceId: string,
+  actor: string
 ): Promise<ExistingSeat[]> {
   return rememberRead(
     tx,
     `join-space:seat:${seatId}`,
     () =>
       tx.query(sql<ExistingSeat>`
-        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
-        WHERE id = ${seatId}
+        SELECT su.id, su.participation_revision, su.joined, su.deleted_at,
+        CASE WHEN ${visibleHostSql(actor)} THEN 1 ELSE 0 END AS visible
+        FROM spaces AS s LEFT JOIN spaces_users AS su ON su.id = ${seatId}
+        WHERE s.id = ${spaceId}
         LIMIT 1
       `),
     isExistingSeats
@@ -101,7 +107,7 @@ function readJoinSpaceAhead(
   const actorId = auth.accountId ?? auth.actorId;
   if (actorId.length === 0) return;
   const seatId = spaceUserEntityId(args.spaceId, resolveSpaceMemberId(actorId));
-  void readExistingSeatCached(tx, seatId);
+  void readExistingSeatCached(tx, seatId, args.spaceId, actorId);
 }
 
 function assertSpaceNotStopped(row: SpaceHost): void {
@@ -227,11 +233,16 @@ export const joinSpaceMutation = defineMutation({
     const id = spaceUserEntityId(spaceId, actorMemberId);
     const [row, present, permissions] = await Promise.all([
       getSpaceHost(tx, spaceId),
-      readExistingSeatCached(tx, id),
+      readExistingSeatCached(tx, id, spaceId, actorMemberId),
       readMutationPermissionSnapshot(ctx),
     ]);
     assertSpaceNotStopped(row);
-    const existing = present[0];
+    if (present[0]?.visible !== 1)
+      throw new MutationError(
+        'SPACE_VISIBILITY_DENIED',
+        'Not allowed to join this space.'
+      );
+    const existing = present[0].id === null ? undefined : present[0];
     const alreadyParticipant =
       existing !== undefined && existing.deleted_at === null;
     const participationRevision = existing?.participation_revision ?? 0;

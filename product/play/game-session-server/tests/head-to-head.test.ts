@@ -6,6 +6,7 @@ import {
   type GameRules,
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { headToHead } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
@@ -14,6 +15,11 @@ import {
   lazyProfileMatchRunners,
   profileMatchRunners,
 } from '@product/game-session-server/profile-match-runners';
+import {
+  MATCH_HISTORY_META,
+  META_CODES,
+  META_FLAG,
+} from '@product/match-history-shared/match-history-meta';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const NOTICE = { side: () => '', ending: () => undefined };
@@ -49,7 +55,11 @@ type Ending = {
 };
 
 async function withDb(run: (db: SqlClient) => Promise<void>): Promise<void> {
-  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...MULTIPLAYER_TABLES,
+    finishedSessions,
+  ]);
   try {
     await run(db);
   } finally {
@@ -274,4 +284,66 @@ test('a server still loading the games names them from the clock choice, and loa
       value: { games: [{ gameId: 'race', played: 2 }, { gameId: 'tiles' }] },
     });
     expect(loads).toBe(1);
+  }));
+
+test('blocking hides compact history and its timestamp from both players in any seat', () =>
+  withDb(async (db) => {
+    const meta = MATCH_HISTORY_META.pack({
+      codecVersion: 1,
+      gameKind: 'quoridor-four',
+      timeControlId: 0,
+      outcome: 'white',
+      reasonCode: META_CODES.reason('completed'),
+      flags: META_FLAG.hasExtraSeats,
+    });
+    await db.run(sql`INSERT INTO match_history
+      (id, created_at, white_id, black_id, meta, payload)
+      VALUES ('compact','2026-12-01','ada','ben',${meta},'')`);
+    await db.run(sql`INSERT INTO match_history_extra_seats
+      (id, match_id, owner_id, seat, ended_at)
+      VALUES ('red','compact','cleo',2,'2026-12-01'),
+             ('blue','compact','dan',3,'2026-12-01')`);
+    const pairs = [
+      ['ada', 'cleo'],
+      ['cleo', 'ada'],
+      ['ben', 'dan'],
+      ['dan', 'ben'],
+    ] as const;
+    for (const [one, other] of pairs)
+      expect(await between(db, one, other)).toMatchObject({
+        value: { games: [{ gameId: 'quoridor-four', played: 1 }] },
+      });
+    await db.run(sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id)
+      VALUES ('a','ada','cleo'),('b','dan','ben')`);
+    for (const [one, other] of pairs)
+      expect(await between(db, one, other)).toEqual({
+        value: { games: [], countedUntil: null },
+      });
+  }));
+
+test('a saved opponent id cannot retrieve head-to-head results across a block', () =>
+  withDb(async (db) => {
+    const played: Ending = {
+      at: '2026-12-01',
+      seats: ['ada', 'ben'],
+      outcome: 'white',
+    };
+    await matched(db, 'old', played);
+    await kept(db, 'kept', 'tiles', played);
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','ada','ben')`
+    );
+    for (const [one, other] of [
+      ['ada', 'ben'],
+      ['ben', 'ada'],
+    ] as const)
+      expect(await between(db, one, other)).toMatchObject({
+        value: { games: [] },
+      });
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at='2026-12-02' WHERE id='block'`
+    );
+    expect(await between(db, 'ada', 'ben')).toMatchObject({
+      value: { games: [{ gameId: 'race' }, { gameId: 'tiles' }] },
+    });
   }));

@@ -10,6 +10,9 @@ test('a listed member is a guest only while joined, and a removed member loses a
   });
   try {
     await db.run(
+      sql`CREATE TABLE friends_blocks (blocker_id text, blocked_id text, deleted_at text)`
+    );
+    await db.run(
       sql`CREATE TABLE spaces (id text PRIMARY KEY, host_id text, host_member_id text, host_account_id text, visibility text, deleted_at text, stopped_at text, ended_at text)`
     );
     await db.run(
