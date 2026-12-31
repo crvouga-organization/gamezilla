@@ -3,6 +3,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { attachPush } from '@platform/sync-engine-client/attach-push';
+import { planTopics } from '@platform/sync-engine-client/attach-push-held-rows';
 import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
 import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
@@ -107,7 +108,7 @@ async function openApp() {
     reconcileIntervalMs: TICK_MS,
   });
   runtime.start();
-  const subs = ['announced', 'silent'].map((name) =>
+  const subs = ['announced', 'partly', 'silent'].map((name) =>
     runtime.subscribe({ name, params: {} })
   );
   await Promise.all(subs.map((sub) => sub.waitForFirstSync()));
@@ -116,9 +117,11 @@ async function openApp() {
     runtime,
     queryRegistry: {
       announced: queryOn('announced', ['actor']),
+      partly: queryOn('partly', ['actor', 'stranger']),
       silent: queryOn('silent', []),
     },
     getChannelsCtx: () => ({ actorId: 'actor' }),
+    canSubscribe: (topic) => topic !== 'user:stranger',
     remakePubSub: () => pubsub,
     db,
     timers,
@@ -160,6 +163,43 @@ test('unchanged queries progressively back off, slower while live updates cover 
   } finally {
     await appSilent.close();
   }
+});
+
+test('a query that hears of some changes only is asked as often as one that hears of none', async () => {
+  const app = await openApp();
+  try {
+    expect(await app.ticksAsking('partly', 32)).toEqual([1, 3, 7, 15, 23, 31]);
+  } finally {
+    await app.close();
+  }
+});
+
+test('live updates cover a query only when it hears of every change', () => {
+  const queries = {
+    everything: queryOn('everything', ['actor']),
+    partly: queryOn('partly', ['actor', 'stranger']),
+    unpromised: {
+      ...queryOn('unpromised', []),
+      entryChannel: false,
+      hydrates: ['spaces'],
+    },
+  } as const;
+  const { desired, covered } = planTopics(
+    {
+      queryRegistry: queries,
+      canSubscribe: (topic) => topic !== 'user:stranger',
+    },
+    Object.keys(queries).map((name) => ({ name, scope: name, params: {} })),
+    { actorId: 'actor' },
+    new Map([['spaces', ['room:joined']]])
+  );
+  expect(desired).toEqual(
+    new Map([
+      ['user:actor', new Set(['everything', 'partly'])],
+      ['room:joined', new Set(['unpromised'])],
+    ])
+  );
+  expect(covered).toEqual(new Set(['everything']));
 });
 
 test('a changed answer or a saved change brings a query without live updates back to every tick', async () => {

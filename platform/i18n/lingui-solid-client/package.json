@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@platform/clock-client": "workspace:*",
     "@platform/i18n-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

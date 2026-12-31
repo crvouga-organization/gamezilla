@@ -51,6 +51,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'createPuzzleFromPack body.definition',
     'findChessOpponent timeControl',
     'playMultiplayerMove uci',
+    'ratePuzzleAttempt earlier.*.followedLine',
     'ratePuzzleAttempt followedLine',
     'savePuzzleContentDraft body.definition',
   ],
@@ -61,6 +62,10 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'request key checked against the actor’s pending search, never displayed': [
     'stopFindingChessOpponent pendingFind',
+  ],
+  'times compared with those of the server, never shown': [
+    'ratePuzzleAttempt earlier.*.startedAt',
+    'ratePuzzleAttempt startedAt',
   ],
   'read only by the person who sent it': [
     'savePuzzleFeedSettings config',

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -11,7 +12,7 @@ import {
   numberlinkReview,
 } from '@product/numberlink-shared/numberlink-replay';
 import { connectedPairs } from '@product/numberlink-shared/numberlink-state';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   type NumberlinkPathCheckResult,
   requestNumberlinkPathCheck,
@@ -119,7 +120,7 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
   const [result, setResult] = createSignal<NumberlinkPathCheckResult | null>(
     null
   );
-  createEffect(
+  createSteadyEffect(
     () => [props.review.definition, props.review.state] as const,
     ([definition, state]) => {
       setResult(null);

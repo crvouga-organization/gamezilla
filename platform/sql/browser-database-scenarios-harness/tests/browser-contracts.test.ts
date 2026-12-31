@@ -12,6 +12,7 @@ import {
   bundleProductScripts,
   type ProductScripts,
 } from '../src/product-scripts';
+import { LETTERS_OF_A_REQUEST } from '../src/strikes';
 import { startWorld } from '../src/targets';
 import { partOf, whenever } from './tampered-messages';
 import { watchWrites } from './watch-writes';
@@ -39,11 +40,10 @@ function openPages(world: World) {
   const reloads: string[] = [];
   const open = () => {
     const name = `page ${pages.length}`;
-    const page = loadPage(world, {
-      name,
-      isHidden: false,
-      reload: () => reloads.push(name),
-    });
+    const page = loadPage(
+      { ...world, scripts },
+      { name, isHidden: false, reload: () => reloads.push(name) }
+    );
     expect(world.browser.channels.openedBy(page.thread)).toEqual([
       'local-database-wipe',
     ]);
@@ -109,8 +109,22 @@ async function database(
   };
 }
 
-for (const transport of ['leader-election', 'shared-worker']) {
+for (const transport of ['leader-election', 'shared-worker'] as const) {
   const shared = transport === 'shared-worker';
+
+  test(`${transport} decides about the change of another tab with as many letters as the list of strikes counts`, async () => {
+    await using db = await database(shared);
+    const { count } = db.browser.letters;
+    const before = count.decisions;
+    await db.finish(
+      db.guest.transaction(async (change) => {
+        await change.run(insert(1));
+      })
+    );
+    const { [`browser-database/${transport}` as const]: ofARequest } =
+      LETTERS_OF_A_REQUEST;
+    expect(count.decisions - before).toBe(2 * ofARequest);
+  });
 
   test(`${transport} commits once even if the reply to the requesting tab is lost`, async () => {
     let lost = 0;

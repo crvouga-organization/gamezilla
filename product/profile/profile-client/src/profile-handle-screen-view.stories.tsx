@@ -21,7 +21,7 @@ const meta = {
     canSave: true,
     usernameChange: null,
     onValueChange: fn(),
-    onSave: fn(() => Promise.resolve()),
+    onSave: fn(() => Promise.resolve(null)),
     onCancel: fn(),
   },
 } satisfies Meta<typeof ProfileHandleScreenView>;
@@ -116,7 +116,7 @@ export const TooShort: Story = {
 
 /** Save is in flight: the button says so and cannot be pressed again. */
 export const Saving: Story = {
-  args: { onSave: fn(() => new Promise<void>(() => undefined)) },
+  args: { onSave: fn(() => new Promise<null>(() => undefined)) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Save' }));

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   clampPaletteSelection,
@@ -9,13 +10,7 @@ import { MODAL_CONTENT_MARGIN_STEP } from '@platform/ui-shared/modal-size';
 import type { JSX } from '@solidjs/web';
 import { command } from '@ui-sdk/core/command';
 import { createParts } from '@ui-sdk/solid/primitive';
-import {
-  createEffect,
-  createMemo,
-  createUniqueId,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createUniqueId, Show, untrack } from 'solid-js';
 import { CommandPaletteEmpty } from '../command-palette-empty/index';
 import type { PaletteItemRow, PaletteRows } from '../command-palette-filter';
 import { buildPaletteRows, selectableRows } from '../command-palette-filter';
@@ -66,7 +61,7 @@ function createPaletteModel(
     buildPaletteRows(reg.commands(), reg.query(), reg.historyIds())
   );
   const items = createMemo(() => selectableRows(rows().rows));
-  createEffect(
+  createSteadyEffect(
     () => rows().selectableCount,
     (count) => {
       reg.setSelectedIndex((prev) => clampPaletteSelection(prev, count));

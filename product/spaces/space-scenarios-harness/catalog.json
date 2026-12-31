@@ -55,6 +55,7 @@
         "workerStopsDuringTheCall"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "space-membership.database-keeps-who-is-in",
         "space-membership.departed-cannot-act",
         "space-membership.departed-lose-their-connection",
@@ -69,6 +70,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "space-membership.database-keeps-who-is-in": {
       "contract": "The database says who is in the space, who was only added, and whether it was stopped, exactly as people chose. Adding a removed person again does not bring back their participation.",
       "domain": "spaces",

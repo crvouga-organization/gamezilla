@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Application } from '@platform/ui-semantic-client/semantic-page';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { LanguageChoice } from '@product/app-module-shared/language';
 import { LanguageHost } from '@product/app-root-client/app-shell-provider';
@@ -8,6 +9,7 @@ import {
   useConnectionExplanation,
   useLastSyncedLabel,
 } from '@product/app-root-client/connection-copy';
+import { ConnectionScreenView } from '@product/app-root-client/connection-screen-view';
 import {
   LanguageScope,
   resolveLanguage,
@@ -131,3 +133,36 @@ test('the retained Settings page restores Polish after leaving Connection and En
   flush();
   await screen.findByText(/can be reached/);
 });
+
+test.each<[LanguageChoice, string, string]>([
+  ['pl', 'Sprawdź ponownie', 'Urządzenie jest offline'],
+  ['ar', 'تحقق مرة أخرى', 'هذا الجهاز غير متصل'],
+])(
+  'checking again gives the new connection result in %s',
+  async (language, check, result) => {
+    renderChrome(() => (
+      <LanguagePreferenceSlot
+        value={({ children }) =>
+          children({ choice: () => language, save: async () => true })
+        }
+      >
+        <LanguageHost>
+          <TaskSession scope="messages">
+            <LanguageScope>
+              <ConnectionScreenView
+                cause="unreachable"
+                lastSyncedAtMs={null}
+                perfEnabled={false}
+                onCheckAgain={async () => 'deviceOffline'}
+                onNavigate={() => undefined}
+              />
+            </LanguageScope>
+          </TaskSession>
+        </LanguageHost>
+      </LanguagePreferenceSlot>
+    ));
+    await screen.findByText(check);
+    fireEvent.click(screen.getByTestId('connection-check-again'));
+    expect((await screen.findByTestId('toast')).textContent).toContain(result);
+  }
+);

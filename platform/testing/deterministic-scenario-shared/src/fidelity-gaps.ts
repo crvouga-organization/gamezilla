@@ -1,3 +1,4 @@
+import type { Moment } from '@platform/test-runtime-shared/runtime-types';
 import type { ScenarioOutcome } from './outcome';
 import type { Scenario } from './scenario';
 import { commandsOf } from './system-definition';
@@ -14,15 +15,26 @@ export type ScenarioResult = Pick<
   'scenario' | 'failure' | 'commands' | 'unsupported'
 >;
 
+const A_REAL_CLOCK =
+  'another date or time zone: only a simulated clock starts there';
+
+function outOfTime(
+  { startsAt, zone }: Moment,
+  fidelity: Fidelity
+): readonly string[] {
+  const isMoved = startsAt !== undefined || zone !== undefined;
+  return isMoved && fidelity !== 'in-process' ? [A_REAL_CLOCK] : [];
+}
+
 export function missingAt(
   { id, fidelities, gaps }: RunsAtFidelities,
-  { steps, network }: Pick<Scenario, 'steps' | 'network'>,
+  { steps, network, ...moment }: Pick<Scenario, 'steps' | 'network'> & Moment,
   fidelity: Fidelity
 ): readonly string[] {
   if (!fidelities.includes(fidelity))
     return [`${id} does not run ${fidelity}; it runs ${fidelities.join(', ')}`];
   const missing = gaps[fidelity];
-  if (missing === undefined) return [];
+  if (missing === undefined) return outOfTime(moment, fidelity);
   const commands = new Set(
     steps.flatMap(commandsOf).map(({ action }) => action)
   );
@@ -30,9 +42,13 @@ export function missingAt(
     const reason = missing.actions[name];
     return reason === undefined ? [] : [`${name}: ${reason}`];
   });
-  return network === null || missing.network === null
-    ? untouchable
-    : [...untouchable, `network faults: ${missing.network}`];
+  return [
+    ...untouchable,
+    ...(network === null || missing.network === null
+      ? []
+      : [`network faults: ${missing.network}`]),
+    ...outOfTime(moment, fidelity),
+  ];
 }
 
 export function unseenAt(

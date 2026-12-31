@@ -1,4 +1,5 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import type {
@@ -10,7 +11,6 @@ import type { Command, Selection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import {
   type Accessor,
-  createEffect,
   createSignal,
   createUniqueId,
   onSettled,
@@ -128,7 +128,7 @@ function useDocumentSync(args: {
   readonly setSuggestion: Setter<Suggestion>;
 }): void {
   const { props } = args;
-  createEffect(
+  createSteadyEffect(
     () => ({
       current: args.view(),
       value: props.value,
@@ -237,7 +237,7 @@ function useSuggestionEffects(
   editor: ReturnType<typeof useEditor>,
   id: string
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => editor.suggestion() !== null,
     (suggesting) =>
       suggesting
@@ -247,7 +247,7 @@ function useSuggestionEffects(
           )
         : undefined
   );
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         editor.view()?.dom,

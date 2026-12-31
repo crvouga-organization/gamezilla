@@ -49,6 +49,11 @@ export default function TextLinkExample(): JSX.Element {
           {'Download a file'}
         </TextLink>
       </ExampleSection>
+      <ExampleSection title="Download that is still being made">
+        <TextLink href={null} download="hello.txt" variant="standalone">
+          {'Download a file'}
+        </TextLink>
+      </ExampleSection>
       <ExampleSection title="Handled in place (onPress)">
         <TextLink href="#intercepted" onPress={() => undefined}>
           {'Handled in place'}

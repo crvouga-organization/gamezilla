@@ -3,7 +3,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import {
   MOST_KEPT_CONFIG_VALUES,
   readStoredClientConfig,
@@ -49,24 +49,11 @@ function weighing(db: SqlClient) {
   };
 }
 
-function plain(value: unknown): unknown {
-  return typeof value === 'string' ? JSON.parse(value) : value;
-}
-
-function parsing(db: SqlClient): SqlClient {
-  return Object.assign(Object.create(db), {
-    query: async (query: Parameters<SqlClient['query']>[0]) =>
-      (await db.query(Sql.retype<Record<string, unknown>>(query))).map(
-        (row) => ({ ...row, value: plain(row['value']) })
-      ),
-  });
-}
-
 async function read(db: SqlClient, ids?: readonly string[]) {
   const rows = await readStoredClientConfig(db, ids);
   return rows.map((row) => [
     row['id'],
-    plain(row['value']),
+    row['value'],
     row['deleted_at'] !== null,
   ]);
 }
@@ -78,7 +65,7 @@ async function stored(db: SqlClient, ids?: readonly string[]) {
     >`SELECT id, value, deleted_at FROM client_config ORDER BY id`
   );
   return rows
-    .map((row) => [row['id'], plain(row['value']), row['deleted_at'] !== null])
+    .map((row) => [row['id'], row['value'], row['deleted_at'] !== null])
     .filter(
       ([id, , deleted]) =>
         ids === undefined || (ids.includes(String(id)) && !deleted)
@@ -121,8 +108,8 @@ test('two databases never share a setting', async () => {
 test('a kept setting cannot be changed by a reader', async () => {
   const db = await openDatabase();
   await put(db, 'permission_policy', { admins: ['one'] });
-  const [first] = await readStoredClientConfig(parsing(db));
-  const [again] = await readStoredClientConfig(parsing(db));
+  const [first] = await readStoredClientConfig(db);
+  const [again] = await readStoredClientConfig(db);
   const policy = Object(first?.['value']);
   expect(again?.['value']).toBe(policy);
   expect(policy).toEqual({ admins: ['one'] });

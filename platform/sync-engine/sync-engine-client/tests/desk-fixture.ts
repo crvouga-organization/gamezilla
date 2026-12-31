@@ -169,6 +169,7 @@ export async function openDesk(options: DeskOptions = {}) {
     }),
     pass: (ms: number) => passTime(time, ms),
     shows: (name: ListName) => bodiesOn(db, name),
+    open: (name: ListName) => app.engine.subscribeQuery(name, {}),
     async reopen(): Promise<void> {
       await app.engine.disconnect();
       app = await startApp(world, options);

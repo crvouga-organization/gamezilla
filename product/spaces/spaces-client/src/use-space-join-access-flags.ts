@@ -1,6 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { type Accessor, createMemo } from 'solid-js';
 
 type IdLike = string | null | Accessor<string | null>;

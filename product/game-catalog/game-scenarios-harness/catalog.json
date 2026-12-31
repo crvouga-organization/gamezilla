@@ -38,6 +38,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -95,7 +96,8 @@
         "chess-board.motion-settles",
         "chess-board.paint",
         "chess-board.refusal-restores-position",
-        "chess-board.superseded-arrivals"
+        "chess-board.superseded-arrivals",
+        "code.nothing-fails-unseen"
       ]
     },
     "games/chess/table": {
@@ -137,6 +139,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -193,6 +196,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -248,6 +252,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -305,6 +310,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -361,6 +367,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -417,6 +424,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -472,6 +480,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -528,6 +537,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -584,6 +594,7 @@
       ],
       "faults": ["restart", "retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game.bots-play-offered-moves",
         "game.draw-offers-follow-the-rules",
         "game.every-move-is-listed-once",
@@ -663,6 +674,18 @@
       "severity": "high",
       "evidence": "the mounted board, position, active arrivals and moves before and after the callback",
       "basis": "product/games/chess/specs/board-motion.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
       "needs": [],
       "trust": "proven"
     },

@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { onceItWorked } from '@platform/async-shared/until-it-works';
 import { useClock } from '@platform/clock-client/solid';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
@@ -39,9 +40,8 @@ function createDeferredMutationClient(
   options: DeferredMutationClientOptions
 ): MutationClient {
   const { engine } = options;
-  let pending: Promise<MutationClient> | undefined;
-  const ensureClient = (): Promise<MutationClient> => {
-    pending ??= Promise.all([
+  const createClient = (): Promise<MutationClient> =>
+    Promise.all([
       CREATE_MUTATION_CLIENT.load(),
       MUTATION_STATUS.load(),
       WITH_FRAMEWORK_MUTATIONS.load(),
@@ -67,20 +67,18 @@ function createDeferredMutationClient(
           onQueued: () => engine.wakeUploads(),
         })
     );
-    return pending;
-  };
+  const ensureClient = onceItWorked(createClient);
+  let latest: Promise<MutationClient> | undefined;
   return {
     query: (query) => engine.db.query(query),
     mutate: async (mutation, args, retryWhile) => {
-      const resolved = await ensureClient();
+      latest = ensureClient();
+      const resolved = await latest;
       return resolved.mutate(mutation, args, retryWhile);
     },
     drain: async () => {
-      if (pending === undefined) {
-        return;
-      }
-      const resolved = await ensureClient();
-      await resolved.drain();
+      const resolved = await latest?.catch(() => null);
+      await resolved?.drain();
     },
   };
 }

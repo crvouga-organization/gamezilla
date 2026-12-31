@@ -144,14 +144,10 @@ async function openSpace(first: GameSessions) {
   let room = first;
   let nowMs = NOW;
   let roomReads = 0;
-  const tell = async (
-    actorId: string,
+  const run = async (
+    env: MutationEnv,
     note: Omit<NoteGameSessionSeats, 'spaceId'>
   ): Promise<void> => {
-    const env = envOf(actorId, nowMs, async () => {
-      roomReads += 1;
-      return GameSessionsAttr(room);
-    });
     await db.transaction(async (client) => {
       const { tx } = wrapMutationDb(client, env);
       await noteGameSessionSeatsMutation.run(
@@ -160,9 +156,22 @@ async function openSpace(first: GameSessions) {
       );
     });
   };
+  const onServer = (actorId: string): MutationEnv =>
+    envOf(actorId, nowMs, async () => {
+      roomReads += 1;
+      return GameSessionsAttr(room);
+    });
   return {
     db,
-    tell,
+    tell: (actorId: string, note: Omit<NoteGameSessionSeats, 'spaceId'>) =>
+      run(onServer(actorId), note),
+    foretell: (
+      actorId: string,
+      note: Omit<NoteGameSessionSeats, 'spaceId'>
+    ) => {
+      const { serverNow: _, rooms: __, ...onDevice } = onServer(actorId);
+      return run(onDevice, note);
+    },
     become: (next: GameSessions, atMs = NOW): void => {
       room = next;
       nowMs = atMs;
@@ -293,6 +302,24 @@ test('a game with a friend is kept before the seat moves on to a game against th
     people: ['alice'],
     underWay: true,
   });
+});
+
+test('a device waits for the server before it takes a finished game for told', async () => {
+  await using phone = await openSpace(OVER);
+  const note = await phone.dueFor('alice');
+  if (note === null) throw new Error('a finished game waits to be kept');
+  await phone.foretell('alice', note);
+  expect(await phone.dueFor('alice')).toEqual(note);
+  await phone.tell('alice', note);
+  expect(await phone.dueFor('alice')).toBeNull();
+});
+
+test('a device frees its own seat at once when the game is over', async () => {
+  await using phone = await openSpace(TOGETHER);
+  await phone.foretell('alice', PLAYING);
+  expect(await phone.playing()).toEqual(['alice:game', 'bob:game']);
+  await phone.foretell('alice', { ...PLAYING, underWay: false });
+  expect(await phone.playing()).toEqual([]);
 });
 
 test('more finished games than one note keeps stay due until all are kept', async () => {

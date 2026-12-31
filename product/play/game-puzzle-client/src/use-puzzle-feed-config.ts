@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -13,12 +14,7 @@ import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import { savePuzzleFeedSettingsMutation } from '@product/game-puzzle-shared/save-puzzle-feed-settings-mutation';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { PuzzleFeedConfigSetter } from './puzzle-feed-context';
 import { usePuzzleFeedState } from './puzzle-feed-context';
 import { usePuzzleGame } from './puzzle-feed-game-context';
@@ -69,7 +65,7 @@ export function createPuzzleFeedConfigState(): [
     () => pending() ?? saved() ?? DEFAULT_PUZZLE_FEED_CONFIG
   );
 
-  createEffect(
+  createSteadyEffect(
     () => {
       const edit = pending();
       const row = saved();

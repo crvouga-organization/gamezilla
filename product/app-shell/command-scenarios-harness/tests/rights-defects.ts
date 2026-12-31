@@ -1,9 +1,9 @@
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import sql from '@platform/sql-shared/sql';
-import { rightsTarget } from '../src/targets';
+import { withTampering } from '@product/product-server-harness/tampered-connection';
+import { rightsTarget } from '../src/command-target';
 import type { Rights } from './broken-rights';
 import { withBrokenRights } from './broken-rights';
-import { withTampering } from './tampered-connection';
 
 const CORRECT = rightsTarget();
 

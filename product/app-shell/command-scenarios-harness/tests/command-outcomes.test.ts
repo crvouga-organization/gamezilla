@@ -9,21 +9,22 @@ import {
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import {
-  connectionTo,
+  connectionsTo,
   NO_TROUBLE,
 } from '@product/command-contents-harness/connection';
 import { contentsOf, rowsOf } from '@product/command-contents-harness/database';
 import type { Answer } from '@product/command-contents-harness/phones';
-import { isOwnNote } from '../src/cases';
-import type { Moment } from '../src/moments';
+import { inVirtualTime } from '@product/product-server-harness/in-virtual-time';
 import {
   APPLIED,
+  verdictsIn,
+} from '@product/product-server-harness/product-server';
+import {
   type Envelope,
-  inVirtualTime,
   saving,
   tokenOf,
-  verdictsIn,
-} from '../src/product-server';
+} from '@product/product-server-harness/requests';
+import { decisionOn } from '@product/product-server-harness/rights';
 import {
   elsewhere,
   onStage,
@@ -31,11 +32,17 @@ import {
   PRODUCTION_PARTS,
   type Setting,
   type Stage,
-} from '../src/stage';
-import { START_MS, signIn, startingPoint } from '../src/starting-point';
+} from '@product/product-server-harness/stage';
+import {
+  START_MS,
+  signIn,
+  startingPoint,
+} from '@product/product-server-harness/starting-point';
+import { withTampering } from '@product/product-server-harness/tampered-connection';
+import { isOwnNote } from '../src/housekeeping';
+import type { Moment } from '../src/moments';
 import { deviceNamed } from '../src/world';
-import { ask, openCommands } from './command-script';
-import { withTampering } from './tampered-connection';
+import { ask, openCommands, signInAll } from './command-script';
 
 type App = Setting & Stage;
 
@@ -105,12 +112,12 @@ test('stopping the worker on either side of COMMIT leaves different durable stat
     const original = title();
     expect(original).not.toBe(rename.title);
     for (const afterCommit of [false, true]) {
-      const { client, stopped, isStopped } = connectionTo(database, {
+      const { open, stopped, isStopped } = connectionsTo(database, {
         kind: 'worker stops',
         at: 3,
         afterCommit,
       });
-      const saving = client.transaction((tx) =>
+      const saving = open().transaction((tx) =>
         tx.run(
           sql`UPDATE spaces SET title = ${rename.title} WHERE id = ${rename.spaceId}`
         )
@@ -420,6 +427,7 @@ function matchCleanupMoment(
     kind: 'saves',
     trouble: 'none',
     struck: false,
+    askedAgain: false,
     fromMs: 0,
     untilMs: 0,
     reactions: [{ delivery, answer, verdicts }],
@@ -432,6 +440,7 @@ function matchCleanupMoment(
     goneAfter: new Set(),
     answeredBefore: new Map(),
     unlike: null,
+    unheard: [],
   };
 }
 
@@ -475,4 +484,36 @@ test('isOwnNote excuses only applied deletion of an unheld finished match', () =
   expect(
     isOwnNote(del, matchCleanupMoment(before, 'cleo', 'rejected', idleAfter))
   ).toBe(false);
+});
+
+test('guests, free accounts and subscribers can choose a language and return to the device language', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  for (const device of ['cleo', 'guest', 'ben']) {
+    for (const language of ['ar', 'pl', 'en', 'device']) {
+      const { verdicts } = await ask(script, device, {
+        name: 'updateProfileAppearance',
+        recipe: { language },
+      });
+      expect([...verdicts.values()][0]?.status).toBe(APPLIED);
+    }
+  }
+});
+
+test('a language choice cannot authorize another profile change', async () => {
+  await using script = await openCommands();
+  const base = await script.read((world) => ({
+    nowMs: START_MS,
+    before: world.memory.contents,
+    device: deviceNamed(world, 'guest'),
+    command: 'updateProfileAppearance',
+    isGone: false,
+    proofAgesMs: [0],
+  }));
+  for (const args of [
+    { language: 'ar', showBadge: true },
+    { language: 'pl', ownerId: 'ben' },
+    { language: 'unknown' },
+  ])
+    expect(decisionOn({ ...base, args }).answer).toBe('no');
 });

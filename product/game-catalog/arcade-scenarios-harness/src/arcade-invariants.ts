@@ -23,7 +23,7 @@ function reported(match: ArcadeMatch, id: string, contract: string): void {
     throw new BrokenContract(problem.claim ?? contract, problem.evidence);
 }
 
-function arcadeInvariant({
+export function arcadeInvariant({
   check,
   ...claim
 }: Claim): SystemInvariant<ArcadeMatch> {
@@ -40,7 +40,7 @@ function arcadeInvariant({
 
 export type ArcadeLaw = {
   readonly invariant: SystemInvariant<ArcadeMatch>;
-  readonly rule: TickRule;
+  readonly rule?: TickRule;
 };
 
 export function arcadeLaw(

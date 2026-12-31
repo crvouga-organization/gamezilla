@@ -344,6 +344,14 @@ class ObservedQuery<D extends AnyDef> {
     for (const listener of [...this.listeners]) listener();
   }
 
+  private outOfDateAtMs(nowMs: number): number {
+    const state = this.current;
+    if (state.availability !== 'available') return nowMs;
+    const { status, validatedAtMs } = state.freshness;
+    if (status === 'stale' || validatedAtMs > nowMs) return nowMs;
+    return validatedAtMs + this.description.staleAfterMs + 1;
+  }
+
   private schedule(): void {
     assert.nonNegative(
       this.description.staleAfterMs,
@@ -354,17 +362,21 @@ class ObservedQuery<D extends AnyDef> {
     const attached = this.attached;
     if (attached === null) return;
     const nowMs = this.deps.now();
-    const staleAfterMs = this.description.staleAfterMs;
-    const state = this.current;
-    const staleAt =
-      state.availability === 'available' && state.freshness.status === 'fresh'
-        ? state.freshness.validatedAtMs + staleAfterMs + 1
-        : nowMs + staleAfterMs;
-    const deadline = Math.min(attached.period?.endsAtMs ?? Infinity, staleAt);
+    const outOfDateAtMs = this.outOfDateAtMs(nowMs);
+    const deadline = Math.min(
+      attached.period?.endsAtMs ?? Infinity,
+      outOfDateAtMs > nowMs
+        ? outOfDateAtMs
+        : nowMs + this.description.staleAfterMs
+    );
     this.timer = this.deps.timers.setTimeout(
       this.timerActions.deadline,
       Math.max(1, deadline - nowMs)
     );
+  }
+
+  private belongsToAnotherPeriod(attached: Attached, nowMs: number): boolean {
+    return this.description.periodAt(nowMs)?.key !== attached.period?.key;
   }
 
   private onDeadline(): void {
@@ -376,13 +388,16 @@ class ObservedQuery<D extends AnyDef> {
     const attached = this.attached;
     if (attached === null) return;
     const nowMs = this.deps.now();
-    if (attached.period !== null && nowMs >= attached.period.endsAtMs) {
+    if (this.belongsToAnotherPeriod(attached, nowMs)) {
       this.detach();
       this.attach();
+      this.recompute();
     } else {
-      this.deps.refreshStale(attached.scope);
+      this.recompute();
+      if (this.attached !== attached) return;
+      if (this.outOfDateAtMs(nowMs) <= nowMs)
+        this.deps.refreshStale(attached.scope);
     }
-    this.recompute();
     this.schedule();
   }
 }
@@ -426,7 +441,7 @@ const TOUCH_READ_THROTTLE_MS = 60_000;
 const MAX_TOUCH_HISTORY = 256;
 
 export function createEngineObservers(args: {
-  readonly db: SqlClient;
+  readonly db: Pick<SqlClient, 'run'>;
   readonly runtime: {
     readonly subscribe: (spec: ScopeSubscriptionSpec) => ScopeSubscription;
     readonly refreshStale: (scope: string) => void;

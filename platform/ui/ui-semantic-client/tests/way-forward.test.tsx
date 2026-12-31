@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import type { AppRouter } from '@platform/ui-client/app-router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -12,15 +14,27 @@ import {
 } from '../src/semantic-state';
 import { FeedbackRecorder, TaskContext, type UiCue } from './task-context';
 
+const STILL = {
+  clock: { now: () => 0 },
+  timers: {
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+  },
+};
+
 function mount(content: () => JSX.Element, destination?: AppRouter) {
   const view = renderWithI18n(() => (
-    <TaskContext
-      scope="content"
-      viewport={{ width: 390, height: 844 }}
-      destination={destination}
-    >
-      {content()}
-    </TaskContext>
+    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+      <TaskContext
+        scope="content"
+        viewport={{ width: 390, height: 844 }}
+        destination={destination}
+      >
+        {content()}
+      </TaskContext>
+    </ClockProvider>
   ));
   flush();
   return view;
@@ -150,9 +164,7 @@ test('a list that is coming waits in the shape of its rows and says so', () => {
 
 test('a failed read says what is left on screen and always retries the same way', () => {
   let retries = 0;
-  const retry = () => {
-    retries += 1;
-  };
+  const retry = () => Promise.resolve((retries += 1));
   const cases = [
     {
       drawn: () => (
@@ -212,7 +224,10 @@ test('nothing is called empty until the read behind it has finished', () => {
     expect(view.container.querySelector('[data-placeholder]')).not.toBeNull();
     setRead({
       pending: false,
-      failure: { title: 'Friends could not be loaded', retry: () => undefined },
+      failure: {
+        title: 'Friends could not be loaded',
+        retry: () => Promise.resolve(),
+      },
     });
     expect(said()).toContain('Friends could not be loaded');
     expect(said()).not.toContain('No friends yet');
@@ -278,3 +293,68 @@ test('an alert with an action offers its way forward directly inside the alert',
     view.unmount();
   }
 });
+
+const WAYS_FORWARD: Readonly<Record<string, (go: () => void) => JSX.Element>> =
+  {
+    'a failure to retry': (go) => (
+      <Failure
+        scope="page"
+        title="Couldn’t open"
+        body="Check your connection."
+        retry={{ label: <Trans>Go on</Trans>, onClick: go }}
+      />
+    ),
+    'a failure with somewhere to go': (go) => (
+      <Failure
+        scope="page"
+        title="Couldn’t open"
+        body="Open Spaces."
+        next={{ label: <Trans>Go on</Trans>, onClick: go }}
+      />
+    ),
+    'a failure with a second way out': (go) => (
+      <Failure
+        scope="section"
+        title="Couldn’t open"
+        body="Open Spaces."
+        retry={{ onClick: () => undefined }}
+        secondary={{ label: <Trans>Go on</Trans>, onClick: go }}
+      />
+    ),
+    'an empty page': (go) => (
+      <Empty
+        scope="page"
+        title="No friends yet"
+        body="Search for people."
+        action={{ label: <Trans>Go on</Trans>, onClick: go }}
+      />
+    ),
+    'an empty page with a second way out': (go) => (
+      <Empty
+        scope="page"
+        title="No friends yet"
+        body="Search for people."
+        action={{ label: 'Search', onClick: () => undefined }}
+        secondaryAction={{ label: <Trans>Go on</Trans>, onClick: go }}
+      />
+    ),
+    'an alert': (go) => (
+      <Alert severity="error" action={{ label: <Trans>Go on</Trans>, run: go }}>
+        Couldn’t search for people.
+      </Alert>
+    ),
+  };
+
+test.each(Object.entries(WAYS_FORWARD))(
+  'the way forward from %s works when its label is translated',
+  (_, drawn) => {
+    let went = 0;
+    const view = mount(() => drawn(() => (went += 1)));
+    try {
+      view.getByRole('button', { name: 'Go on' }).click();
+      expect(went).toBe(1);
+    } finally {
+      view.unmount();
+    }
+  }
+);

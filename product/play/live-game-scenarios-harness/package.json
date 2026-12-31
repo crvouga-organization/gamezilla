@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/race-results.test.ts tests/regression.test.ts tests/exploratory.test.ts",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/race-results.test.ts tests/regression.test.ts tests/exploratory.test.ts tests/proven-rules.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/race-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/race-resource-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --timeout 120000 tests/exploratory.test.ts",
@@ -20,7 +20,6 @@
     "@platform/clock-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/exploratory-testing-shared": "workspace:*",
-    "@platform/message-shared": "workspace:*",
     "@platform/regression-testing-harness": "workspace:*",
     "@platform/room-harness": "workspace:*",
     "@platform/room-shared": "workspace:*",

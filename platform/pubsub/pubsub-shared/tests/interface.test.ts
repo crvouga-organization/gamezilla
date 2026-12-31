@@ -6,7 +6,7 @@ import {
   encodePayload,
   PAYLOAD_MAX_BYTES,
 } from '@platform/pubsub-shared/payload';
-import { assertValidTopic } from '@platform/pubsub-shared/topic';
+import { assertValidTopic, isValidTopic } from '@platform/pubsub-shared/topic';
 
 const logger = createNoopLogger();
 
@@ -15,11 +15,13 @@ describe('assertValidTopic', () => {
     expect(() => assertValidTopic('sql-client')).not.toThrow();
     expect(() => assertValidTopic('user:abc-1')).not.toThrow();
     expect(() => assertValidTopic('a:B_c:9')).not.toThrow();
+    expect(isValidTopic('a:B_c:9')).toBe(true);
   });
 
   test('rejects wildcards hierarchy and bad chars', () => {
     for (const t of ['a/b', 'a+b', 'a#b', 'Hello', '', 'x'.repeat(129)]) {
       expect(() => assertValidTopic(t)).toThrow();
+      expect(isValidTopic(t)).toBe(false);
     }
   });
 });

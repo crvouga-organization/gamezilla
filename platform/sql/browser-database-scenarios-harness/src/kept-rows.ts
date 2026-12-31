@@ -22,7 +22,7 @@ export type KeptRow = {
 };
 
 export const ROWS = sql<KeptRow>`SELECT place, work, part, seen FROM work ORDER BY place`;
-const TABLE = sql`SELECT 1 FROM sqlite_schema WHERE name = 'work'`;
+export const WORK_TABLE = sql`SELECT 1 FROM sqlite_schema WHERE name = 'work'`;
 
 const { oo1, capi, wasm } = await sqlite3InitModule();
 
@@ -166,7 +166,7 @@ function rowsIn(image: Uint8Array<ArrayBuffer>): Kept {
   const reader = new oo1.DB(':memory:', 'c');
   try {
     loadInto(reader, image);
-    const [table] = reader.selectObjects(TABLE.sql);
+    const [table] = reader.selectObjects(WORK_TABLE.sql);
     const rows = table === undefined ? [] : reader.selectObjects(ROWS.sql);
     return { state: 'readable', rows: rows.filter(isKeptRow) };
   } catch {

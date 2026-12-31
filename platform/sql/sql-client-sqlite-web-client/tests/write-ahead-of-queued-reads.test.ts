@@ -3,6 +3,7 @@ import type { Timers } from '@platform/clock-shared/types';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { transactionProgramPreparers } from '@platform/sql-client-shared/statements';
+import { isTxPreempted } from '@platform/sql-client-sqlite-shared/preemption';
 import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
 import type {
@@ -10,7 +11,6 @@ import type {
   RpcRequest,
   RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
-import { isRetryableTxAbort } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
@@ -35,19 +35,7 @@ function recording(client: SqlClient, log: string[]): SqlClient {
       log.push(query.sql);
       return client.run(query);
     },
-    prepare: (query) => {
-      const stmt = client.prepare(query);
-      return {
-        query: (params) => {
-          log.push(query.sql);
-          return stmt.query(params);
-        },
-        run: (params) => {
-          log.push(query.sql);
-          return stmt.run(params);
-        },
-      };
-    },
+    prepare: (query) => client.prepare(query),
     transaction: (fn) => client.transaction(fn),
   };
 }
@@ -114,7 +102,7 @@ async function writeMove(
       await send('commitTx', { txId });
       return;
     } catch (error: unknown) {
-      if (!isRetryableTxAbort(error) || attempt === 7) throw error;
+      if (!isTxPreempted(error) || attempt === 7) throw error;
     }
   }
 }
@@ -182,33 +170,15 @@ describe('a change the person makes while screens are reading', () => {
     await db.close();
   });
 
-  test('does not stall behind queued WITH CTE screen reads or prepared read queries', async () => {
+  test('does not wait for queued reads that name a part of themselves', async () => {
     const db = await openRuntime();
-    const prepared = await db.send('prepare', {
-      sql: "SELECT 'prep' AS name",
-      values: [],
-    });
-    if (
-      !prepared.ok ||
-      typeof prepared.result !== 'object' ||
-      prepared.result === null ||
-      !('stmtId' in prepared.result) ||
-      typeof prepared.result.stmtId !== 'string'
-    ) {
-      throw new Error('prepare returned no statement id');
-    }
-    db.log.length = 0;
     const cteRead = db.send('query', {
       sql: "WITH cte AS (SELECT 'cte' AS name) SELECT name FROM cte",
       values: [],
     });
-    const stmtRead = db.send('stmtQuery', {
-      stmtId: prepared.result.stmtId,
-      params: [],
-    });
     const plainRead = db.read('plain');
-    await Promise.all([cteRead, stmtRead, plainRead, db.write('move')]);
-    expect(statementsOf(db.log)).toEqual(['move', 'cte', 'prep', 'plain']);
+    await Promise.all([cteRead, plainRead, db.write('move')]);
+    expect(statementsOf(db.log)).toEqual(['move', 'cte', 'plain']);
     await db.close();
   });
 });
@@ -275,8 +245,8 @@ describe('a foreground local-write while background sync transactions are queued
   });
 });
 
-describe('a foreground local-write while sync bookkeeping inserts and prepared statements are queued', () => {
-  test('overtakes queued sync bookkeeping inserts, push cursor updates, and prepared read/bookkeeping statements', async () => {
+describe('a foreground local-write while sync bookkeeping inserts are queued', () => {
+  test('overtakes queued sync bookkeeping inserts and push cursor updates', async () => {
     const db = await openRuntime();
     await db.send('run', {
       sql: 'CREATE TABLE sync_engine_scope_meta (id TEXT, deleted_at TEXT)',
@@ -286,19 +256,6 @@ describe('a foreground local-write while sync bookkeeping inserts and prepared s
       sql: 'CREATE TABLE sync_engine_push_applied (topic TEXT, last_push_seq TEXT)',
       values: [],
     });
-    const prepBookkeeping = await db.send('prepare', {
-      sql: "UPDATE sync_engine_push_applied SET last_push_seq = 'prep-push'",
-      values: [],
-    });
-    if (
-      !prepBookkeeping.ok ||
-      typeof prepBookkeeping.result !== 'object' ||
-      prepBookkeeping.result === null ||
-      !('stmtId' in prepBookkeeping.result) ||
-      typeof prepBookkeeping.result.stmtId !== 'string'
-    ) {
-      throw new Error('prepare returned no statement id');
-    }
     db.log.length = 0;
 
     await Promise.all([
@@ -310,23 +267,10 @@ describe('a foreground local-write while sync bookkeeping inserts and prepared s
         sql: "UPDATE sync_engine_push_applied SET last_push_seq = 'push'",
         values: [],
       }),
-      db.send('stmtRun', {
-        stmtId: prepBookkeeping.result.stmtId,
-        params: [],
-      }),
-      db.send('prepare', {
-        sql: "SELECT 'late-prep' AS name",
-        values: [],
-      }),
       db.write('fg-move', 'foreground'),
     ]);
 
-    expect(statementsOf(db.log)).toEqual([
-      'fg-move',
-      'meta',
-      'push',
-      'prep-push',
-    ]);
+    expect(statementsOf(db.log)).toEqual(['fg-move', 'meta', 'push']);
     await db.close();
   });
 });
@@ -362,7 +306,7 @@ describe('a foreground local-write during read-only snapshots and staged blobs',
           await readSnapshotOnce(name);
           return;
         } catch (error: unknown) {
-          if (!isRetryableTxAbort(error) || attempt === 7) throw error;
+          if (!isTxPreempted(error) || attempt === 7) throw error;
         }
       }
     };

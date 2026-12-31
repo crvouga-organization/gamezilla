@@ -22,6 +22,13 @@ export const AWAKE: readonly TabState[] = ['shown', 'hidden'];
 export const OPEN: readonly TabState[] = ['shown', 'hidden', 'frozen', 'left'];
 export const AWAY: readonly TabState[] = ['hidden', 'frozen', 'left'];
 
+export function tabsIn(
+  { tabs }: Pick<TabHost<LoadedPage>, 'tabs'>,
+  states: readonly TabState[]
+): readonly number[] {
+  return tabs.flatMap(({ at, state }) => (states.includes(state) ? [at] : []));
+}
+
 export function closedTabs<App extends LoadedPage>(count: number): Tab<App>[] {
   assert.inRange(count, 0, MOST_TABS, 'a scenario has a few tabs');
   return Array.from({ length: count }, (_, at) => ({

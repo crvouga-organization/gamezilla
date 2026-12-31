@@ -5,11 +5,13 @@ import type { PgExecutor } from '@platform/sql-client-postgres-shared/impl-pg-sh
 import { pgRawQueryWithSearchPathPin } from '@platform/sql-client-postgres-shared/impl-pg-shared';
 import type {
   Client,
+  PgTextQuery,
   Pool,
   PoolClient,
 } from '@platform/sql-client-postgres-shared/pg-types';
 import {
   adaptPgQuery,
+  connectPoolAsync,
   leasePgQuery,
 } from '@platform/sql-client-postgres-shared/query-adapter';
 import { sanitizePostgresUrlForNodePg } from '@platform/sql-client-postgres-shared/sanitize-url-for-node-pg';
@@ -27,7 +29,6 @@ import { Client as PgClient, Pool as PgPool } from 'pg';
 import { type HedgedOpenTimers, openHedgedPool } from './hedged-open';
 import { type ObservePgOpen, openSession } from './open-session';
 import { createPgClientSession } from './pg-client-session';
-import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 import { withReadLanes } from './read-lanes';
 
 type PgClientOptions = {
@@ -253,7 +254,7 @@ export function adaptPgClientAsPool(
   const pinSearchPathEachQuery =
     !skipPin && postgresRejectsStartupSearchPathOption(connectionString);
   const execQuery: PgExecutor['query'] = client.query.bind(client);
-  const runPinnedQuery: PinnedQuery = (text, values) =>
+  const runPinnedQuery: PgTextQuery = (text, values) =>
     pgRawQueryWithSearchPathPin({
       queryable: { query: execQuery },
       execQuery,
@@ -268,7 +269,7 @@ export function adaptPgClientAsPool(
     if (ended) throw new Error('Postgres pool closed');
     gate.assertOpen();
   }
-  const execute: PinnedQuery = (text, values) => {
+  const execute: PgTextQuery = (text, values) => {
     checkOpen();
     const run = () => runPinnedQuery(text, values);
     return pinSearchPathEachQuery ? gate.exclusive(run) : gate.query(run);

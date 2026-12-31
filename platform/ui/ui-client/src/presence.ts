@@ -4,12 +4,10 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import { type Accessor, onCleanup, untrack } from 'solid-js';
 import type { UiCue } from './theme-context/index';
 import { useUiCue } from './theme-context/index';
 
@@ -61,7 +59,7 @@ function useExitEffect(args: {
   let generation = 0;
   let stopExit = (): void => undefined;
   onCleanup(() => stopExit());
-  createEffect(
+  createSteadyEffect(
     () => args.ending(),
     (leaving) => {
       generation += 1;
@@ -93,8 +91,9 @@ export function createPresence(
 ): Presence {
   const cue = useUiCue();
   let el: HTMLElement | undefined;
-  const [mounted, setMounted] = createSignal<boolean>((prev) =>
-    visible() ? true : (prev ?? false)
+  const [mounted, setMounted] = createSteadySignal<boolean, boolean>(
+    visible,
+    (shown, before) => shown || before === true
   );
   const ending = (): boolean => mounted() && !visible();
   useExitEffect({
@@ -102,7 +101,7 @@ export function createPresence(
     getEl: () => el,
     unmount: () => setMounted(false),
   });
-  createEffect(
+  createSteadyEffect(
     () => {
       const shown = visible();
       return { shown, sound: shown ? cues?.open : cues?.close };

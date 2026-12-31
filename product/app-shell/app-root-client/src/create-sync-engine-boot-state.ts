@@ -1,7 +1,11 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 export type ReadySyncEngine = {
   readonly turnGames: TurnGames;
@@ -33,12 +37,12 @@ export function createSyncEngineBootState(args: {
   readonly onError?: ((error: Error) => void) | undefined;
   readonly wasPutToSleep?: (() => boolean) | undefined;
 }): Accessor<SyncEngineBootState> {
-  const [state, setState] = createSignal<SyncEngineBootState>(() => {
-    args.boot();
-    return initialBootState(args.warm());
-  });
+  const [state, setState] = createSteadySignal(
+    () => ({ attempt: args.boot(), warm: args.warm() }),
+    ({ warm }) => initialBootState(warm)
+  );
 
-  createEffect(
+  createSteadyEffect(
     () => ({ attempt: args.boot(), warm: args.warm() }),
     ({ attempt }) => {
       if (attempt === null) return undefined;

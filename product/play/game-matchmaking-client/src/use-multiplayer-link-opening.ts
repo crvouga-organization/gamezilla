@@ -1,17 +1,12 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
 import { spaceGameHref } from '@product/spaces-client/space-routes';
 import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
 import { useStartSpace } from '@product/spaces-client/use-start-space';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import {
   type MultiplayerLinkAttempt,
   type MultiplayerLinkOpening,
@@ -51,11 +46,11 @@ export function useMultiplayerLinkOpening(
   );
   let current: MultiplayerLinkAttempt | null = null;
   let answered = false;
-  createEffect(localReady, (ready) => {
+  createSteadyEffect(localReady, (ready) => {
     answered = ready;
     if (ready) current?.ready();
   });
-  createEffect(attempt, () => {
+  createSteadyEffect(attempt, () => {
     const started = startMultiplayerLinkAttempt({
       timers,
       resolveTarget,

@@ -182,8 +182,11 @@ export const CLASSROOM_SCREEN = 'classroom';
 const key = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value);
 
+const text = (value: unknown, limit: number): value is string =>
+  typeof value === 'string' && value.length <= limit;
+
 const boundedText = (value: unknown, limit: number): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= limit;
+  text(value, limit) && value.length > 0;
 
 export type LessonAttempt = {
   readonly lesson: string;
@@ -251,7 +254,7 @@ function isChange(v: unknown): v is LessonChange {
     case 'focus':
       return v['focus'] === null || boundedText(v['focus'], 64);
     case 'refused':
-      return v['action'] === undefined || boundedText(v['action'], 8192);
+      return v['action'] === undefined || text(v['action'], 8192);
     case 'hint':
       return true;
     default:
@@ -275,8 +278,8 @@ function safeCount(value: unknown): boolean {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function optionalBounded(value: unknown, limit: number): boolean {
-  return value === undefined || value === null || boundedText(value, limit);
+function optionalText(value: unknown, limit: number): boolean {
+  return value === undefined || value === null || text(value, limit);
 }
 
 function isAttempt(v: unknown): v is LessonAttempt {
@@ -287,7 +290,7 @@ function isAttempt(v: unknown): v is LessonAttempt {
     boundedList(v['moves'], 256, 8192) &&
     safeCount(v['retries']) &&
     typeof v['refused'] === 'boolean' &&
-    optionalBounded(v['wrongAction'], 8192) &&
+    optionalText(v['wrongAction'], 8192) &&
     typeof v['hint'] === 'boolean' &&
     (v['focus'] === null || boundedText(v['focus'], 64))
   );

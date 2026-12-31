@@ -19,21 +19,35 @@ import {
   FIRST_PET,
 } from '@product/permissions-shared/dinosaur';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { oneOf, recipeFor } from '@product/product-server-harness/arguments';
+import type { Command } from '@product/product-server-harness/commands';
+import {
+  COMMANDS,
+  commandNamed,
+} from '@product/product-server-harness/commands';
+import { inVirtualTime } from '@product/product-server-harness/in-virtual-time';
+import {
+  decisionOn,
+  hasRight,
+  RIGHTS,
+  ROLES,
+} from '@product/product-server-harness/rights';
+import { NEWEST_ONE_IS_THE_STATE } from '@product/product-server-harness/rooms';
+import { START_MS } from '@product/product-server-harness/starting-point';
 import { acceptsStep } from '../src/accepted-steps';
 import { COMMAND_STEPS } from '../src/actions';
-import { oneOf, recipeFor } from '../src/arguments';
-import { HOUSEKEEPING } from '../src/cases';
-import type { Command } from '../src/commands';
-import { COMMANDS, commandNamed } from '../src/commands';
+import { HOUSEKEEPING } from '../src/housekeeping';
 import { COMMAND_INVARIANTS } from '../src/invariants';
-import { OTHERS_DECIDE } from '../src/moments';
-import { inVirtualTime } from '../src/product-server';
-import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
-import { START_MS } from '../src/starting-point';
-import { NEWEST_ONE_IS_THE_STATE } from '../src/surroundings';
+import { OTHERS_DECIDE } from '../src/rights-invariants';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
-import { ask, type Commands, openCommands, signInAll } from './command-script';
+import {
+  ask,
+  type Commands,
+  openCommands,
+  prepareFor,
+  signInAll,
+} from './command-script';
 
 const REPOSITORY = join(import.meta.dir, '../../../..');
 const RECIPES = 40;
@@ -43,13 +57,12 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
-const ACCEPTED_IN_ROOM_TESTS: ReadonlyMap<string, string> = new Map([
-  ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
+const ACCEPTED_IN_MATCH_SCENARIOS: ReadonlyMap<string, string> = new Map([
   ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
 ]);
 const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
   ...ALWAYS_REFUSED,
-  ...ACCEPTED_IN_ROOM_TESTS,
+  ...ACCEPTED_IN_MATCH_SCENARIOS,
 ]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
@@ -127,6 +140,7 @@ async function askOnce(
       point.devices.filter((one) => hasRight(one, name))
     )
   );
+  await prepareFor(script, name, device);
   const earlier = COMES_AFTER.get(name);
   if (earlier !== undefined)
     await answerTo(script, device, {
@@ -179,38 +193,6 @@ test('somebody with the right can still be refused by the person concerned', asy
   expect(answer.text).toContain(
     String(OTHERS_DECIDE.get('addSpaceUser')?.right)
   );
-});
-
-test('guests, free accounts and subscribers can choose a language and return to the device language', async () => {
-  await using script = await openCommands();
-  await signInAll(script);
-  for (const device of ['cleo', 'guest', 'ben']) {
-    for (const language of ['ar', 'pl', 'en', 'device']) {
-      const answer = await answerTo(script, device, {
-        name: 'updateProfileAppearance',
-        recipe: { language },
-      });
-      expect(answer).toBe('applied');
-    }
-  }
-});
-
-test('a language choice cannot authorize another profile change', async () => {
-  await using script = await openCommands();
-  const base = await script.read((world) => ({
-    nowMs: START_MS,
-    before: world.memory.contents,
-    device: deviceNamed(world, 'guest'),
-    command: 'updateProfileAppearance',
-    isGone: false,
-    proofAgesMs: [0],
-  }));
-  for (const args of [
-    { language: 'ar', showBadge: true },
-    { language: 'pl', ownerId: 'ben' },
-    { language: 'unknown' },
-  ])
-    expect(decisionOn({ ...base, args }).answer).toBe('no');
 });
 
 test('appearance changes require the relevant grant except when restoring defaults', async () => {
@@ -282,7 +264,9 @@ test('a published badge grant applies across devices without granting pets', asy
 });
 
 const RETURN_URL = 'https://app.example.test/';
+const A_MINUTE_MS = 60_000;
 const TWO_HOURS_MS = 2 * 60 * 60_000;
+const A_DAY_MS = 24 * 60 * 60_000;
 const STOPS_DURING_THE_WORK = [15, 10, 20, 25] as const;
 const FINISHED_GAME_OF_SOMEBODY_GONE = 3;
 
@@ -318,7 +302,51 @@ function roomsWithAGame({ stage }: World): readonly RoomWithAGame[] {
   );
 }
 
+const ON_ONES_OWN = {
+  requestId: { '#fresh': 0 },
+  spaceId: { '#known hosted_space_id': 0 },
+};
+
+async function looksForAnOpponent(
+  script: Commands,
+  player: string
+): Promise<void> {
+  const searches = await answerTo(script, player, {
+    name: 'findChessOpponent',
+    recipe: { ...ON_ONES_OWN, timeControl: '3d' },
+  });
+  expect(searches).toBe('applied');
+}
+
+async function bothSearchAgain(
+  script: Commands,
+  opponents: readonly [string, string]
+): Promise<void> {
+  const [quitter] = opponents;
+  const aborted = await answerTo(script, quitter, {
+    name: 'abortMultiplayer',
+    recipe: { ...ON_ONES_OWN, gameId: gameNumber(0) },
+  });
+  expect(aborted).toBe('applied');
+  for (const player of opponents) await looksForAnOpponent(script, player);
+}
+
+async function oneGivesUp(
+  script: Commands,
+  searchers: readonly [string, string]
+): Promise<void> {
+  for (const player of searchers) {
+    await looksForAnOpponent(script, player);
+    await script.advanceTime(A_MINUTE_MS);
+  }
+}
+
 async function letTimeRunOut(script: Commands, at: number): Promise<void> {
+  const uploaded = await answerTo(script, 'moderator', {
+    name: 'uploadCatalogueSource',
+    recipe: { key: 'lichess', filename: 'puzzles.csv', file: { '#file': 0 } },
+  });
+  expect(uploaded).toBe('applied');
   await answerTo(script, 'ben', {
     name: 'openBillingPortal',
     recipe: { returnUrl: RETURN_URL },
@@ -332,11 +360,13 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
       returnUrl: RETURN_URL,
     },
   });
-  await script.advanceTime(TWO_HOURS_MS);
-  await answerTo(script, 'moderator', {
-    name: 'observatory.watchLiveSession',
-    recipe: { sessionId: { '#known live_session_id': 0 } },
-  });
+  for (const waitMs of [TWO_HOURS_MS, A_DAY_MS]) {
+    await script.advanceTime(waitMs);
+    await answerTo(script, 'moderator', {
+      name: 'observatory.watchLiveSession',
+      recipe: { sessionId: { '#known live_session_id': 0 } },
+    });
+  }
   await answerTo(script, 'visitor', {
     name: 'synchronizeLiveMatch',
     recipe: {
@@ -344,24 +374,8 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
       requestId: { '#fresh': 0 },
     },
   });
-  await answerTo(script, 'moderator', {
-    name: 'findChessOpponent',
-    recipe: {
-      requestId: { '#fresh': 0 },
-      spaceId: { '#known space_id': 0 },
-      stakes: 'rated',
-      timeControl: '3d',
-    },
-  });
-  await answerTo(script, 'cleo', {
-    name: 'findChessOpponent',
-    recipe: {
-      requestId: { '#fresh': 0 },
-      spaceId: { '#known space_id': 0 },
-      stakes: 'casual',
-      timeControl: '5+0',
-    },
-  });
+  await bothSearchAgain(script, ['guest', 'visitor']);
+  await oneGivesUp(script, ['cleo', 'moderator']);
 }
 
 test('the server still tidies up in every way that HOUSEKEEPING names: if not, take that way out of cases.ts', async () => {
@@ -432,7 +446,7 @@ test('the short way to the database refuses a row with the same names as the way
     code: '23505',
     constraint: 'friends_blocks_pkey',
   });
-  expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
+  expect(await refusalOf(connectionTo(place.database), id)).toEqual(
     overTheWire
   );
 });

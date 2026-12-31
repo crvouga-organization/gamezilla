@@ -4,6 +4,7 @@ import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useServerNeed } from '@product/app-env-client/server-need';
 import { ConnectionDiagnostics } from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
+import { flush } from 'solid-js';
 import { createConnectionCause } from './connection-copy';
 import { ConnectionScreenView } from './connection-screen-view';
 import { LanguageScope } from './language';
@@ -42,8 +43,10 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
           lastSyncedAtMs={sync().lastSyncedAtMs}
           perfEnabled={enabled()}
           onNavigate={(href) => router.push(href)}
-          onCheckAgain={() => {
-            void availability?.refresh();
+          onCheckAgain={async () => {
+            await availability?.refresh();
+            flush();
+            return cause();
           }}
           onWorkOnline={() => setOffline(false)}
           onRefresh={refresh}

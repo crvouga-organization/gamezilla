@@ -210,7 +210,7 @@ export class TtsAudioCache {
     assert.equals(this.entries.size, 0, 'load index only into an empty cache');
     const stored = await this.store.get(TTS_AUDIO_INDEX_KEY).catch(() => null);
     if (stored === null) return false;
-    const text = await new Response(stored.body).text();
+    const text = await new Response(stored.body).text().catch(() => '');
     const index = parseIndex(text);
     if (!index || this.lifetime.signal.aborted) return false;
     this.lastIndex = text;

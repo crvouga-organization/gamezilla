@@ -1,4 +1,5 @@
 import type { Messages } from '@lingui/core';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/runtime';
 import {
   type LanguagePreference,
@@ -12,7 +13,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   untrack,
@@ -76,7 +76,7 @@ function activateLanguage(
     if (choice === undefined) return undefined;
     return resolveLanguage(choice, deviceLanguages());
   });
-  createEffect(
+  createSteadyEffect(
     () => ({ locale: desired(), attempt: attempt() }),
     ({ locale }) => {
       if (locale === undefined) return;

@@ -1,6 +1,6 @@
 import { PlayGameSessionBot } from '@product/game-session-shared/game-session-commands';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
-import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import type { RoomServerApp } from '@product/space-server-harness/in-process-room-node';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { HarnessRoomNode } from '@product/test-world-harness/composition';

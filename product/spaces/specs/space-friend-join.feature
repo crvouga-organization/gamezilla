@@ -17,6 +17,11 @@ Feature: A friend joins from the lobby
       When Bob joins Alice's space from the lobby
       Then Bob is in the space
 
+    Scenario: A person's lobby lists a space that a friend joined
+      Given Carol is hosting a space
+      When Alice joins the space from the link
+      Then Bob's lobby lists Carol's space
+
     Scenario: A space someone left is not listed when its host is no longer a friend
       Given Alice is hosting a space that Bob joined from the lobby
       And Bob has left the space
