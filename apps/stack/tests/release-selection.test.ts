@@ -74,3 +74,15 @@ test('--part=<k>/<n> selects a share, and an impossible one is refused', () => {
   expect(() => parseReleasePart(['--part=3/3'])).toThrow();
   expect(() => parseReleasePart(['--part=0/0'])).toThrow();
 });
+
+test('malformed or repeated release parts cannot silently select the full suite or the wrong part', () => {
+  for (const args of [
+    ['--part=invalid'],
+    ['--part=1'],
+    ['--part=-1/3'],
+    ['--part', '1/3'],
+    ['--part=0/2', '--part=1/2'],
+    ['--part=0/9007199254740992'],
+  ])
+    expect(() => parseReleasePart(args)).toThrow('--part');
+});

@@ -99,7 +99,7 @@ export class InitializePuzzleCatalog {
     const [activeOrDeletedPuzzle] = await this.db.query(sql<{ id: string }>`
       SELECT id FROM chess_puzzles ORDER BY id ASC LIMIT 1
     `);
-    if (activeOrDeletedPuzzle !== undefined) return this.#addDailyPuzzles();
+    if (activeOrDeletedPuzzle !== undefined) return this.#addMissingPuzzles();
 
     const summary = await new ChessPuzzleLoadFileSeeder({
       loadFileStore: this.ports.loadFileStore,
@@ -113,7 +113,7 @@ export class InitializePuzzleCatalog {
     return summary;
   }
 
-  async #addDailyPuzzles(): Promise<PuzzleIngestSummary | null> {
+  async #addMissingPuzzles(): Promise<PuzzleIngestSummary | null> {
     const ids = [...new Set(chessDaily.flatMap((season) => season.puzzleIds))];
     const [live] = await this.db.query(sql<{ id: string }>`
       SELECT id FROM chess_puzzles WHERE deleted_at IS NULL
@@ -125,7 +125,6 @@ export class InitializePuzzleCatalog {
     `);
     const missing = new Set(ids);
     for (const row of known) missing.delete(row.id);
-    if (missing.size === 0) return null;
     const summary = await new ChessPuzzleLoadFileSeeder({
       loadFileStore: this.ports.loadFileStore,
       now: this.ports.clock.now,

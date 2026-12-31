@@ -1,11 +1,13 @@
 import { expect } from 'bun:test';
 import {
-  observeSubscription,
   openBilling,
-  providerEvent,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
+import {
+  observeSubscription,
+  providerEvent,
+} from '@product/billing-harness/provider-scenarios';
 import {
   drawnByAgreement,
   gameForPairedSearch,

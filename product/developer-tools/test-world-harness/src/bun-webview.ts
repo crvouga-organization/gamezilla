@@ -1,4 +1,4 @@
-// @io-wall-ok random network filesystem environment
+// @io-wall-ok random network
 
 import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
@@ -12,9 +12,14 @@ import type {
   Runtime,
   Session,
 } from '@platform/test-runtime-shared/runtime-types';
-import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/billing-fixtures';
 import { localRoomService } from '@product/room-app-shared/local-room-service';
 import type { HarnessComposition } from './composition';
+import {
+  installHarnessApiOrigin,
+  resolveHarnessMode,
+  webviewOrigins,
+} from './mode';
 import type { ProductExtra } from './ports';
 import { ensureRealStack } from './real-stack';
 import { drawRunTag } from './run-scope';
@@ -24,15 +29,6 @@ import type { HarnessSql } from './sql-types';
 export type BunWebviewRuntimeOptions = {
   readonly composition: HarnessComposition;
 };
-
-type WebviewMode = 'seeded' | 'real' | 'stack';
-
-function resolveMode(): WebviewMode {
-  const mode = process.env['HARNESS_MODE']?.trim();
-  if (mode === 'stack') return 'stack';
-  if (mode === 'real' || mode === 'max') return 'real';
-  return 'seeded';
-}
 
 async function openSeededServerSql(
   composition: HarnessComposition
@@ -55,12 +51,6 @@ async function openRealPostgresSql(
   await ensureRealStack();
   const { postgresHandle } = await import('./postgres-handle');
   return postgresHandle(await isolatedPostgres(composition));
-}
-
-async function readRoomToken(dataDir: string): Promise<string> {
-  const { readFile } = await import('node:fs/promises');
-  const { join } = await import('node:path');
-  return await readFile(join(dataDir, 'room-service.token'), 'utf8');
 }
 
 function openStackServerEvents(
@@ -97,7 +87,9 @@ async function openStackExtra(
     | 'stackStripe'
   >
 > {
-  const { readStackAddresses } = await import('./stack-manifest');
+  const { readStackAddresses, readRoomToken } = await import(
+    './stack-manifest'
+  );
   const { openStackSql } = await import('./postgres-handle');
   const addresses = await readStackAddresses();
   const roomToken = await readRoomToken(addresses.dataDir);
@@ -107,7 +99,7 @@ async function openStackExtra(
     addresses.apiOrigin,
     roomToken
   );
-  process.env['VITE_API_URL'] = addresses.apiOrigin;
+  session.onDispose(installHarnessApiOrigin(addresses.apiOrigin));
   return {
     serverEvents,
     serverRooms: localRoomService(
@@ -144,9 +136,9 @@ async function openStackExtra(
 export function bunWebviewRuntime(
   opts: BunWebviewRuntimeOptions
 ): Runtime<Ports & ProductExtra> {
-  const mode = resolveMode();
+  const mode = resolveHarnessMode();
   return realTimeRuntime({
-    network: mode === 'seeded' ? 'model' : 'none',
+    network: mode === 'fast' ? 'model' : 'none',
   }).with(async (session) => {
     if (mode === 'stack') {
       return {
@@ -158,9 +150,7 @@ export function bunWebviewRuntime(
       mode === 'real'
         ? await openRealPostgresSql(opts.composition)
         : await openSeededServerSql(opts.composition);
-    const webOrigin =
-      process.env['HARNESS_WEB_ORIGIN'] ?? 'http://127.0.0.1:8081';
-    const apiOrigin = process.env['VITE_API_URL'] ?? 'http://127.0.0.1:8787';
+    const { webOrigin, apiOrigin } = webviewOrigins();
     return {
       sql,
       ...(mode === 'real' ? { checkpointSqlFormat: 'logical' as const } : {}),

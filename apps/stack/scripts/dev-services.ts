@@ -176,7 +176,7 @@ export function startService<K extends ServiceName>(
 
 async function loadServerInputs(context: ServiceContext) {
   const [
-    bootInfra,
+    { infraEnv },
     bootStackServices,
     loadBalancer,
     localAdmin,
@@ -199,7 +199,7 @@ async function loadServerInputs(context: ServiceContext) {
     required(context, 'billing'),
   ]);
   return {
-    bootInfra,
+    infraEnv,
     bootStackServices,
     loadBalancer,
     localAdmin,
@@ -233,7 +233,7 @@ async function startServerService(
       },
       billing: deps.billing,
       webOrigin: plan.webOrigin,
-      infraEnv: deps.bootInfra.infraEnv({
+      infraEnv: deps.infraEnv({
         databaseUrl: deps.postgres.databaseUrl,
         gitHubUrl: null,
         s3Endpoint: deps.s3?.endpoint ?? null,
