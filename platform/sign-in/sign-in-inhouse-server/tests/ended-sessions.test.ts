@@ -29,6 +29,7 @@ function listener() {
   return { told, onUserChanged };
 }
 
+// regression: sessions-ended-by-apple-told-nobody
 test.each(FABRICS)(
   'devices are told when Apple says a person stopped using it to sign in (%s)',
   async (fabric) => {
