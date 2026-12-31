@@ -14,8 +14,12 @@ import {
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { settleMatchedGame } from '@product/game-matchmaking-shared/match-stand-in';
+import { matchTurnLimit } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
-import { scheduleEarlyLook } from '@product/game-matchmaking-shared/multiplayer-deadline';
+import {
+  scheduleEarlyLook,
+  scheduleMultiplayerDeadline,
+} from '@product/game-matchmaking-shared/multiplayer-deadline';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { synchronizeLockedLiveMatch } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 
@@ -37,12 +41,18 @@ type Projection = {
 export type PreparedSettleDueGame =
   | { readonly kind: 'noop' }
   | { readonly kind: 'early-look'; readonly game: MultiplayerGame }
+  | { readonly kind: 'reschedule'; readonly game: MultiplayerGame }
   | {
       readonly kind: 'room-synced';
       readonly accepted: MultiplayerGame;
       readonly simulation: boolean;
     }
   | { readonly kind: 'settle' };
+
+type LockedDueGame = {
+  readonly stored: MultiplayerGame;
+  readonly prepared?: PreparedSettleDueGame | undefined;
+};
 
 function projectionEnv(
   deadline: Pick<Projection, 'nowMs' | 'serverNow' | 'createId'>,
@@ -153,6 +163,41 @@ async function applyPreparedRoomSync(
   );
 }
 
+function shouldRescheduleRoomGame(
+  found: MultiplayerGame,
+  accepted: MultiplayerGame,
+  nowMs: number,
+  simulation: boolean,
+  rules: TurnGames
+): boolean {
+  if (simulation || !isDoAuthoritativeTurnGame(found, rules)) return false;
+  if (accepted.outcome !== 'ongoing') return false;
+  const deadline = multiplayerDeadlineMs(accepted);
+  if (deadline !== null) return deadline > nowMs;
+  return matchTurnLimit(accepted, rules) === null;
+}
+
+async function syncDirectDoGame(
+  repository: MultiplayerGameRepository,
+  found: MultiplayerGame,
+  nowMs: number,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<PreparedSettleDueGame | undefined> {
+  if (rooms === undefined || !isDoAuthoritativeTurnGame(found, rules))
+    return undefined;
+  const accepted = await runLiveMatchCommand(
+    { rooms, games: repository },
+    found,
+    { actorId: ROOM_SERVICE_IDENTITY, kind: 'sync' },
+    `projection:${nowMs}`
+  );
+  if (accepted === null) return { kind: 'noop' };
+  return shouldRescheduleRoomGame(found, accepted, nowMs, false, rules)
+    ? { kind: 'reschedule', game: accepted }
+    : { kind: 'room-synced', accepted, simulation: false };
+}
+
 export async function prepareSettleDueGame(
   db: SqlTx,
   deadline: Pick<DeadlineInput, 'gameId' | 'nowMs'>,
@@ -183,9 +228,11 @@ export async function prepareSettleDueGame(
       { actorId: ROOM_SERVICE_IDENTITY, kind: 'sync' },
       `projection:${nowMs}`
     );
-    return accepted === null
-      ? { kind: 'noop' }
-      : { kind: 'room-synced', accepted, simulation };
+    if (accepted === null) return { kind: 'noop' };
+    if (shouldRescheduleRoomGame(found, accepted, nowMs, simulation, rules)) {
+      return { kind: 'reschedule', game: accepted };
+    }
+    return { kind: 'room-synced', accepted, simulation };
   }
   return { kind: 'settle' };
 }
@@ -292,7 +339,7 @@ async function loadLockedDueGame(
   deadline: DeadlineInput,
   rules: TurnGames,
   rooms?: RoomServicePort
-): Promise<MultiplayerGame | null> {
+): Promise<LockedDueGame | null> {
   const { prepared, gameId, nowMs } = deadline;
   const repository = new MultiplayerGameRepository(tx);
   if (prepared?.kind === 'room-synced') {
@@ -300,7 +347,8 @@ async function loadLockedDueGame(
       repository.byId(gameId),
       repository.lockParticipants(multiplayerPeople(prepared.accepted), nowMs),
     ]);
-    return reloadAfterLock(repository, initial, inserted);
+    const stored = await reloadAfterLock(repository, initial, inserted);
+    return stored === null ? null : { stored, prepared };
   }
   const found = await repository.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return null;
@@ -311,11 +359,22 @@ async function loadLockedDueGame(
     await scheduleEarlyLook(tx, found, nowMs);
     return null;
   }
+  const synced =
+    prepared === undefined
+      ? await syncDirectDoGame(repository, found, nowMs, rules, rooms)
+      : undefined;
+  if (synced?.kind === 'noop') return null;
+  if (synced?.kind === 'reschedule') {
+    await scheduleMultiplayerDeadline(tx, synced.game, nowMs);
+    return null;
+  }
+  const lockTarget = synced?.kind === 'room-synced' ? synced.accepted : found;
   const inserted = await repository.lockParticipants(
-    multiplayerPeople(found),
+    multiplayerPeople(lockTarget),
     nowMs
   );
-  return reloadAfterLock(repository, found, inserted);
+  const stored = await reloadAfterLock(repository, found, inserted);
+  return stored === null ? null : { stored, prepared: synced ?? prepared };
 }
 
 export async function settleDueGame(
@@ -330,7 +389,19 @@ export async function settleDueGame(
     await scheduleEarlyLook(tx, prepared.game, nowMs);
     return [];
   }
-  const stored = await loadLockedDueGame(tx, deadline, rules, rooms);
-  if (stored === null) return [];
-  return settleLockedGame(tx, { stored, deadline }, rules, rooms);
+  if (prepared?.kind === 'reschedule') {
+    await scheduleMultiplayerDeadline(tx, prepared.game, nowMs);
+    return [];
+  }
+  const locked = await loadLockedDueGame(tx, deadline, rules, rooms);
+  if (locked === null) return [];
+  return settleLockedGame(
+    tx,
+    {
+      stored: locked.stored,
+      deadline: { ...deadline, prepared: locked.prepared },
+    },
+    rules,
+    rooms
+  );
 }

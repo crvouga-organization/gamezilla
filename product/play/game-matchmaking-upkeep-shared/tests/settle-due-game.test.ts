@@ -8,7 +8,10 @@ import type { GameRules } from '@platform/turn-game-shared/game-rules';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { MATCH_GAME_KEY } from '@product/game-matchmaking-shared/match-room';
+import {
+  MATCH_GAME_KEY,
+  MultiplayerGameChanged,
+} from '@product/game-matchmaking-shared/match-room';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
@@ -19,7 +22,10 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { changeMultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
-import { settleDueGame } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
+import {
+  prepareSettleDueGame,
+  settleDueGame,
+} from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { seedDueGame } from './seed-due-game';
 
@@ -161,7 +167,22 @@ function roomHolding(game: MultiplayerGame): RoomServicePort {
   };
 }
 
-test('a move the match room already accepted is saved before its clock is judged', async () => {
+function trackSqlStatements(db: SqlTx) {
+  const statements: string[] = [];
+  const tx: SqlTx = {
+    query: (query) => {
+      statements.push(query.strings.join('?'));
+      return db.query(query);
+    },
+    run: (query) => {
+      statements.push(query.strings.join('?'));
+      return db.run(query);
+    },
+  };
+  return { statements, tx };
+}
+
+test('an ongoing move in the match room is rescheduled without saving mid-game until its clock runs out', async () => {
   const db = await openConformanceDb(TABLES);
   try {
     await reconcileOutbox(db);
@@ -175,18 +196,160 @@ test('a move the match room already accepted is saved before its clock is judged
       clock_at_ms: 900,
     };
     let ids = 0;
-    const settle = (nowMs: number) =>
+    const settle = (nowMs: number, tx: SqlTx = db) =>
       settleDueGame(
-        db,
+        tx,
         { gameId: DUE.id, nowMs, createId: () => `id-${String((ids += 1))}` },
         GAMES,
         roomHolding(played)
       );
+    const { statements, tx: trackedTx } = trackSqlStatements(db);
     const saved = () => new MultiplayerGameRepository(db).byId(DUE.id);
-    expect(await settle(1_000)).toEqual([DUE.white_id, DUE.black_id]);
-    expect(await saved()).toMatchObject({ revision: 3, outcome: 'ongoing' });
-    await settle(60_900);
-    expect(await saved()).toMatchObject({ outcome: 'white', pgn: '3' });
+    expect(await settle(1_000, trackedTx)).toEqual([]);
+    expect(await saved()).toMatchObject({ revision: 2, outcome: 'ongoing' });
+    expect(
+      statements.filter((stmt) =>
+        stmt.includes('UPDATE chess_multiplayer_games')
+      )
+    ).toEqual([]);
+    expect(
+      statements.filter((stmt) => stmt.includes('matchmaking_owners'))
+    ).toEqual([]);
+    const outbox = await db.query(
+      sql<{ type: string; available_at: string }>`
+        SELECT type, available_at FROM outbox_events ORDER BY available_at`
+    );
+    expect(
+      outbox.filter((row) => row.type === MultiplayerGameChanged.type)
+    ).toEqual([]);
+    expect(
+      outbox
+        .filter((row) => row.type === MultiplayerDeadline.type)
+        .map((row) => Date.parse(row.available_at))
+    ).toEqual([60_900]);
+    expect(await settle(60_900)).toEqual([DUE.white_id, DUE.black_id]);
+    expect(await saved()).toMatchObject({
+      outcome: 'white',
+      reason: 'timeout',
+      revision: 3,
+      pgn: '3',
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prepareSettleDueGame reschedules ongoing DO-authoritative games with zero writes, locks or echo', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await reconcileOutbox(db);
+    await seedDueGame(db, DUE);
+    const played: MultiplayerGame = {
+      ...DUE,
+      fen: 'stub:after-three',
+      pgn: '3',
+      revision: 3,
+      turn: DUE.black_id,
+      clock_at_ms: 900,
+    };
+    const prepared = await prepareSettleDueGame(
+      db,
+      { gameId: DUE.id, nowMs: 1_000 },
+      GAMES,
+      roomHolding(played)
+    );
+    expect(prepared).toEqual({ kind: 'reschedule', game: played });
+    const { statements, tx } = trackSqlStatements(db);
+    const notified = await settleDueGame(
+      tx,
+      { gameId: DUE.id, nowMs: 1_000, createId: () => 'id-1', prepared },
+      GAMES,
+      roomHolding(played)
+    );
+    expect(notified).toEqual([]);
+    expect(
+      statements.filter(
+        (s) =>
+          s.includes('chess_multiplayer_games') ||
+          s.includes('matchmaking_owners')
+      )
+    ).toEqual([]);
+    const outbox = await db.query(
+      sql<{ type: string; available_at: string }>`
+        SELECT type, available_at FROM outbox_events`
+    );
+    expect(outbox.map((r) => [r.type, Date.parse(r.available_at)])).toEqual([
+      [MultiplayerDeadline.type, 60_900],
+    ]);
+    const expired = await prepareSettleDueGame(
+      db,
+      { gameId: DUE.id, nowMs: 60_900 },
+      GAMES,
+      roomHolding(played)
+    );
+    expect(expired).toEqual({
+      kind: 'room-synced',
+      accepted: played,
+      simulation: false,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prepareSettleDueGame reschedules paused ongoing games with zero tx statements', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await seedDueGame(db, DUE);
+    const paused: MultiplayerGame = { ...DUE, paused_at_ms: 950 };
+    const prepared = await prepareSettleDueGame(
+      db,
+      { gameId: DUE.id, nowMs: 1_000 },
+      GAMES,
+      roomHolding(paused)
+    );
+    expect(prepared).toEqual({ kind: 'reschedule', game: paused });
+    const pausedSql = trackSqlStatements(db);
+    expect(
+      await settleDueGame(
+        pausedSql.tx,
+        { gameId: DUE.id, nowMs: 1_000, createId: () => 'id-2', prepared },
+        GAMES,
+        roomHolding(paused)
+      )
+    ).toEqual([]);
+    expect(pausedSql.statements).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prepareSettleDueGame does not reschedule when the room service refuses with 503 for a missing tail', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await reconcileOutbox(db);
+    await seedDueGame(db, DUE);
+    const missingTailRoom: RoomServicePort = {
+      ...roomHolding(DUE),
+      read: async () => {
+        throw new Error('Room service refused 503');
+      },
+      send: async () => {
+        throw new Error('Room service refused 503');
+      },
+    };
+    await expect(
+      prepareSettleDueGame(
+        db,
+        { gameId: DUE.id, nowMs: 1_000 },
+        GAMES,
+        missingTailRoom
+      )
+    ).rejects.toThrow('Room service refused 503');
+    const outbox = await db.query(
+      sql<{ type: string }>`SELECT type FROM outbox_events`
+    );
+    expect(outbox).toEqual([]);
   } finally {
     await db.disconnect();
   }
