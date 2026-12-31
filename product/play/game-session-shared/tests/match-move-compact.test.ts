@@ -40,143 +40,35 @@ type Step = readonly [
 ];
 
 const STEPS: readonly Step[] = [
-  [
-    'e2e4',
-    'e4',
-    'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'd7d5',
-    'd5',
-    'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'e4e5',
-    'e5',
-    'rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'f7f5',
-    'f5',
-    'rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'e5f6',
-    'exf6',
-    'rnbqkbnr/ppp1p1pp/5P2/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'b8c6',
-    'Nc6',
-    'r1bqkbnr/ppp1p1pp/2n2P2/3p4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 1 4',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'f6g7',
-    'fxg7',
-    'r1bqkbnr/ppp1p1Pp/2n5/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 4',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'c8f5',
-    'Bf5',
-    'r2qkbnr/ppp1p1Pp/2n5/3p1b2/8/8/PPPP1PPP/RNBQKBNR w KQkq - 1 5',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'g1f3',
-    'Nf3',
-    'r2qkbnr/ppp1p1Pp/2n5/3p1b2/8/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 5',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'd8d7',
-    'Qd7',
-    'r3kbnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPP1PPP/RNBQKB1R w KQkq - 3 6',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'f1e2',
-    'Be2',
-    'r3kbnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 6',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'e8c8',
-    'O-O-O',
-    '2kr1bnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQK2R w KQ - 5 7',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'e1g1',
-    'O-O',
-    '2kr1bnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 6 7',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'g8f6',
-    'Nf6',
-    '2kr1b1r/pppqp1Pp/2n2n2/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 w - - 7 8',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'g7h8q',
-    'gxh8=Q',
-    '2kr1b1Q/pppqp2p/2n2n2/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 0 8',
-    'black',
-    null,
-    null,
-  ],
-  [
-    'f8h6',
-    'Bh6',
-    '2kr3Q/pppqp2p/2n2n1b/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 w - - 1 9',
-    'white',
-    null,
-    null,
-  ],
-  [
-    'h8d8',
-    'Qxd8#',
-    '2kQ4/pppqp2p/2n2n1b/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 0 9',
-    'black',
-    'white',
-    'checkmate',
-  ],
-];
+  'e2e4|e4|rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1|black||',
+  'd7d5|d5|rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2|white||',
+  'e4e5|e5|rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2|black||',
+  'f7f5|f5|rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3|white||',
+  'e5f6|exf6|rnbqkbnr/ppp1p1pp/5P2/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3|black||',
+  'b8c6|Nc6|r1bqkbnr/ppp1p1pp/2n2P2/3p4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 1 4|white||',
+  'f6g7|fxg7|r1bqkbnr/ppp1p1Pp/2n5/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 4|black||',
+  'c8f5|Bf5|r2qkbnr/ppp1p1Pp/2n5/3p1b2/8/8/PPPP1PPP/RNBQKBNR w KQkq - 1 5|white||',
+  'g1f3|Nf3|r2qkbnr/ppp1p1Pp/2n5/3p1b2/8/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 5|black||',
+  'd8d7|Qd7|r3kbnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPP1PPP/RNBQKB1R w KQkq - 3 6|white||',
+  'f1e2|Be2|r3kbnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQK2R b KQkq - 4 6|black||',
+  'e8c8|O-O-O|2kr1bnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQK2R w KQ - 5 7|white||',
+  'e1g1|O-O|2kr1bnr/pppqp1Pp/2n5/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 6 7|black||',
+  'g8f6|Nf6|2kr1b1r/pppqp1Pp/2n2n2/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 w - - 7 8|white||',
+  'g7h8q|gxh8=Q|2kr1b1Q/pppqp2p/2n2n2/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 0 8|black||',
+  'f8h6|Bh6|2kr3Q/pppqp2p/2n2n1b/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 w - - 1 9|white||',
+  'h8d8|Qxd8#|2kQ4/pppqp2p/2n2n1b/3p1b2/8/5N2/PPPPBPPP/RNBQ1RK1 b - - 0 9|black|white|checkmate',
+].map((row) => {
+  const [uci = '', san = '', fen = '', turn = '', winner = '', reason = ''] =
+    row.split('|');
+  return [
+    uci,
+    san,
+    fen,
+    turn === 'white' ? 'white' : 'black',
+    winner === 'white' ? 'white' : null,
+    reason === '' ? null : reason,
+  ];
+});
 
 const appendSan = (history: string, ply: number, san: string): string => {
   const token =
@@ -388,11 +280,15 @@ test('MatchMoveCompact matches MatchMoveApplied across tactics, clocks, turn_tim
 });
 
 test('MatchMoveCompact validates payloads and handles untimed moves', () => {
+  expect(
+    MatchMoveCompact.is({ type: MatchMoveCompact.type, payload: [2, 'e2e4'] })
+  ).toBe(true);
   for (const bad of [
     [1, 'e2e4'],
     [2, ''],
     [2],
     [2, 'e2e4', null, 1, 0],
+    [2, 'e2e4', null, 0, 'extra'],
     [2, 'e2e4', [1, 2]],
     [2, 'e2e4', null, 2],
   ]) {
@@ -449,9 +345,21 @@ test('encodeCompactMatchMove rejects ineligible moves and createMatchRoomModule 
     [{ ...base, setup_ready: 'white' }, after],
     [base, { ...after, white_ms: null }],
     [base, { ...after, draw_offer_by: UUID_WHITE }],
+    [{ ...base, id: 'other-game' }, after],
+    [base, { ...after, reason: 'unexpected' }],
+    [base, { ...after, revision: base.revision + 2 }],
   ] as const) {
     expect(encodeCompactMatchMove(args[0], args[1], 'g1f3', rules)).toBeNull();
   }
+  expect(encodeCompactMatchMove(base, after, '', rules)).toBeNull();
+  const nonDoRules = {
+    ...rules,
+    forPosition: () => ({
+      ...rules.byId('long-chess'),
+      setup: { accept: () => null, random: () => '', resolve: () => null },
+    }),
+  };
+  expect(encodeCompactMatchMove(base, after, 'g1f3', nonDoRules)).toBeNull();
   const noRules = createMatchRoomModule();
   const seeded = noRules.reduce({}, MultiplayerGameChanged(base));
   const payload = present(

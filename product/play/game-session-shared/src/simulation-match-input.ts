@@ -168,28 +168,40 @@ export const MatchMoveCompact = createMessageNamespace(MATCH_ROOM_MODULE)(
   isMatchMoveCompactPayload
 );
 
-function isTwoPlayerWithoutExtraSeats(
+function hasOngoingNextRevision(
   before: MatchRoomGame,
-  after: MultiplayerGame
+  after: MultiplayerGame,
+  uci: string
 ): boolean {
   return (
-    (before.red_id ?? null) === null &&
-    (before.blue_id ?? null) === null &&
-    (after.red_id ?? null) === null &&
-    (after.blue_id ?? null) === null
+    before.id === after.id &&
+    isValidUci(uci) &&
+    before.outcome === 'ongoing' &&
+    after.outcome === 'ongoing' &&
+    after.reason === null &&
+    after.revision === before.revision + 1
   );
 }
 
-function hasNoFourPlayerClocks(
+function hasNoUnsupportedFields(
   before: MatchRoomGame,
   after: MultiplayerGame
 ): boolean {
-  return (
-    (before.red_ms ?? null) === null &&
-    (before.blue_ms ?? null) === null &&
-    (after.red_ms ?? null) === null &&
-    (after.blue_ms ?? null) === null
-  );
+  return [
+    before.red_id,
+    before.blue_id,
+    after.red_id,
+    after.blue_id,
+    before.red_ms,
+    before.blue_ms,
+    after.red_ms,
+    after.blue_ms,
+    before.winners,
+    after.winners,
+    before.draw_votes,
+    after.draw_votes,
+    before.setup_ready,
+  ].every((field) => field === undefined || field === null);
 }
 
 function isEligibleOngoingMove(
@@ -197,19 +209,9 @@ function isEligibleOngoingMove(
   after: MultiplayerGame,
   uci: string
 ): boolean {
-  if (before.id !== after.id || !isValidUci(uci)) return false;
-  if (before.outcome !== 'ongoing' || after.outcome !== 'ongoing') return false;
-  if (after.reason !== null || after.revision !== before.revision + 1) {
-    return false;
-  }
   return (
-    isTwoPlayerWithoutExtraSeats(before, after) &&
-    hasNoFourPlayerClocks(before, after) &&
-    (before.winners ?? null) === null &&
-    (after.winners ?? null) === null &&
-    (before.draw_votes ?? null) === null &&
-    (after.draw_votes ?? null) === null &&
-    (before.setup_ready ?? null) === null &&
+    hasOngoingNextRevision(before, after, uci) &&
+    hasNoUnsupportedFields(before, after) &&
     encodePgnDelta(before.pgn, after.pgn).pgnMode === undefined
   );
 }
