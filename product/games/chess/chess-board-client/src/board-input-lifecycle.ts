@@ -33,6 +33,7 @@ export function watchBoardInput(
       )
         return;
       pointer.cancelPress();
+      parts.userShapes.abort();
     }
   );
   createSteadyEffect(

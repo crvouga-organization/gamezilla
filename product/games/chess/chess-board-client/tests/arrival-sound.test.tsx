@@ -152,3 +152,17 @@ test('a board told a parent speaks the end plays the move and check but not the 
   expect(watched.board.played).toEqual(['capture', 'check']);
   watched.board.unmount();
 });
+
+test('a move arriving before interaction stays silent even after activation', async () => {
+  let active = false;
+  const audio = recordingAudio();
+  const board = mount(sameFamily(MATE, arrivalOfMate()), {
+    ...audio,
+    port: { ...audio.port, canPlayCues: () => active },
+  });
+  await Promise.resolve();
+  active = true;
+  await board.settle();
+  expect(board.played).toEqual([]);
+  board.unmount();
+});

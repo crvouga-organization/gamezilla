@@ -88,17 +88,17 @@ export function ChessGameBoard(
   }
 ): JSX.Element {
   const saved = useChessBoardLook();
+  const player = () => {
+    const side = props.livePlayer;
+    return side === 'white' || side === 'black' ? side : undefined;
+  };
   return (
     <>
       <FinalPosition value={props.finalPosition} />
       <MatchPosition
         activity={props.classroom ? 'lesson' : 'match'}
         preferences={props.classroom ? CLASSROOM_LOOK : saved}
-        player={
-          props.livePlayer === 'white' || props.livePlayer === 'black'
-            ? props.livePlayer
-            : undefined
-        }
+        player={player()}
         silent={props.sound === false}
         fen={props.position}
         fenSyncKey={props.syncKey}

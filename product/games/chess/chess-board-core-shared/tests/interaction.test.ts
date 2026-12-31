@@ -279,6 +279,20 @@ describe('BoardInteraction premoves', () => {
     expect(game.getSnapshot().turn).toBe('b');
   });
 
+  test('a queued reply cannot survive the loss of its seat', () => {
+    const { game, interaction } = setup();
+    interaction.setPremovesEnabled(true);
+    interaction.setPlayerColor('w');
+    interaction.drop('e2', 'e4');
+    interaction.drop('d2', 'd4');
+    expect(interaction.getSnapshot().premove).not.toBeNull();
+    interaction.setPlayerColor(null);
+    interaction.setPlayerColor('w');
+    game.tryMove({ from: 'e7', to: 'e5' });
+    expect(interaction.flushPremove()).toBeNull();
+    expect(game.getSnapshot().lastMove?.to).toBe('e5');
+  });
+
   test('flushPremove applies when it becomes your turn', () => {
     const { game, interaction, events } = setup();
     interaction.setPremovesEnabled(true);

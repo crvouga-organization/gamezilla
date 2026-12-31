@@ -46,7 +46,7 @@ export type ChessBoardModelArgs = {
   readonly orientation: Accessor<BoardOrientation>;
   readonly animated: Accessor<boolean>;
   readonly moveDurationMs: Accessor<number>;
-  readonly onMove: (move: Move) => void;
+  readonly onMove: (move: Move, origin: 'manual' | 'premove') => void;
   readonly onIllegal: () => void;
   readonly sounds: ChessMoveSoundPlayer & { readonly cancel: () => void };
   readonly timers: Timers;
@@ -75,9 +75,14 @@ function createExternalFenSync(
   let prevKey: number | undefined;
   let seen = false;
   createSteadyEffect(
-    () => [args.fen(), args.fenSyncKey()] as const,
-    ([fen, key]) => {
-      if (fen === undefined || fen.length === 0) return;
+    () =>
+      [
+        args.fen(),
+        args.fenSyncKey(),
+        args.interactive() && args.premoves(),
+      ] as const,
+    ([fen, key, canReply]) => {
+      if (!fen) return;
       if (seen && fen === prevFenProp && key === prevKey) return;
       const localFen = args.game.getSnapshot().fen;
       seen = true;
@@ -90,7 +95,9 @@ function createExternalFenSync(
       interaction.clear({ retainPremove: result.moved !== null });
       if (result.moved !== null) {
         playMove(result.moved, result);
-        interaction.flushPremove();
+        if (canReply && !result.isGameOver) {
+          untrack(() => interaction.flushPremove());
+        } else interaction.cancelAll();
         return;
       }
       interaction.clear();
@@ -308,9 +315,9 @@ function createBoardActions(
   const actions = new BoardInteraction(
     chessGameRules(args.game, () => untrack(() => args.seat?.() ?? null)),
     {
-      onApplied: (result) => {
+      onApplied: (result, origin) => {
         sounds.playMove(result.move, result);
-        args.onMove(result.move);
+        args.onMove(result.move, origin);
       },
       onIllegal: () => {
         if (sounds.soundOn()) args.sounds.playIllegal();
@@ -332,19 +339,6 @@ function createBoardActions(
     actions.setPlayerColor(value);
   });
   return actions;
-}
-
-function createPremoveFlush(
-  game: Accessor<ChessGameSnapshot>,
-  actions: BoardInteraction
-): void {
-  createSteadyEffect(
-    () => game().turn,
-    () => {
-      actions.flushPremove();
-    },
-    { defer: true }
-  );
 }
 
 function createRows(
@@ -382,7 +376,6 @@ export function createChessBoardModel(
 
   createExternalFenSync(args, actions, sounds.playMove, sounds.cancelSound);
   createArrivalSound(args, sounds.playMove);
-  createPremoveFlush(game, actions);
 
   const rows = createRows(game);
   const captureTargets = createCaptureTargets(args, game, interaction);

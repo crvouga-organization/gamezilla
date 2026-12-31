@@ -21,13 +21,16 @@ export const SPACE_CLIENT_DEVICE_CODES = [
   ['safari', 's'],
 ] as const;
 
+export function isSpaceSessionId(value: string): boolean {
+  const suffix = SPACE_CLIENT_DEVICE_CODES.map(([, code]) => `.${code}`).find(
+    (kind) => value.endsWith(kind)
+  );
+  return isUuid(value.slice(0, value.length - (suffix?.length ?? 0)));
+}
+
 export function isSpaceClientId(clientId: string): boolean {
   const prefix = Object.values(SPACE_CLIENT_PLACE_PREFIX).find((place) =>
     clientId.startsWith(place)
   );
-  const session = clientId.slice(prefix?.length ?? 0);
-  const suffix = SPACE_CLIENT_DEVICE_CODES.map(([, code]) => `.${code}`).find(
-    (kind) => session.endsWith(kind)
-  );
-  return isUuid(session.slice(0, session.length - (suffix?.length ?? 0)));
+  return isSpaceSessionId(clientId.slice(prefix?.length ?? 0));
 }
