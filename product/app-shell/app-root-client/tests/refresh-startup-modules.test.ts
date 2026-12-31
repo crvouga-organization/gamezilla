@@ -1,3 +1,4 @@
+import '@platform/bun-test-solid-client/bun-register';
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
@@ -6,9 +7,20 @@ import {
   startupModuleUrls,
 } from '@product/app-root-client/refresh-startup-modules';
 
-function startupPage(markup: string) {
+type StartupPageElement = {
+  readonly tag: 'link' | 'script';
+  readonly attributes: Readonly<Record<string, string>>;
+};
+
+function startupPage(elements: readonly StartupPageElement[]) {
   const root = document.createElement('div');
-  root.insertAdjacentHTML('beforeend', markup);
+  for (const element of elements) {
+    const node = document.createElement(element.tag);
+    for (const [name, value] of Object.entries(element.attributes)) {
+      node.setAttribute(name, value);
+    }
+    root.append(node);
+  }
   return {
     URL: document.URL,
     baseURI: document.baseURI,
@@ -18,15 +30,56 @@ function startupPage(markup: string) {
 
 test('the modules and styles the page starts from are listed once, same origin only', () => {
   const origin = new URL(document.baseURI).origin;
-  const page = startupPage(`
-    <link rel="modulepreload" href="/assets/space-classes-DzzuQ2xS.js">
-    <link rel="modulepreload" href="/assets/space-classes-DzzuQ2xS.js">
-    <link rel="stylesheet" href="/assets/index-CvVCyPSu.css">
-    <link rel="modulepreload" href="https://cdn.example.test/other.js">
-    <link rel="icon" href="/favicon.ico">
-    <script type="module" src="/assets/index-R5Mb9FxZ.js"></script>
-    <script src="/classic.js"></script>
-  `);
+  const page = startupPage([
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '/assets/space-classes-DzzuQ2xS.js',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '/assets/space-classes-DzzuQ2xS.js',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'stylesheet',
+        href: '/assets/index-CvVCyPSu.css',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: 'https://cdn.example.test/other.js',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'icon',
+        href: '/favicon.ico',
+      },
+    },
+    {
+      tag: 'script',
+      attributes: {
+        type: 'module',
+        src: '/assets/index-R5Mb9FxZ.js',
+      },
+    },
+    {
+      tag: 'script',
+      attributes: {
+        src: '/classic.js',
+      },
+    },
+  ]);
   expect(startupModuleUrls(page)).toEqual([
     `${origin}/assets/space-classes-DzzuQ2xS.js`,
     `${origin}/assets/index-CvVCyPSu.css`,
@@ -35,10 +88,22 @@ test('the modules and styles the page starts from are listed once, same origin o
 });
 
 test('every startup module is re-fetched past the HTTP cache so a cached HTML copy is replaced', async () => {
-  const page = startupPage(`
-    <link rel="modulepreload" href="/assets/element-targets-Drog8A--.js">
-    <script type="module" src="/assets/index-R5Mb9FxZ.js"></script>
-  `);
+  const page = startupPage([
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '/assets/element-targets-Drog8A--.js',
+      },
+    },
+    {
+      tag: 'script',
+      attributes: {
+        type: 'module',
+        src: '/assets/index-R5Mb9FxZ.js',
+      },
+    },
+  ]);
   const requests: { url: string; cache: string }[] = [];
   await refreshStartupModules({
     document: page,
@@ -58,10 +123,22 @@ test('every startup module is re-fetched past the HTTP cache so a cached HTML co
 });
 
 test('a failed or stalled re-fetch never blocks the reload', async () => {
-  const page = startupPage(`
-    <link rel="modulepreload" href="/assets/a.js">
-    <link rel="modulepreload" href="/assets/b.js">
-  `);
+  const page = startupPage([
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '/assets/a.js',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '/assets/b.js',
+      },
+    },
+  ]);
   const time = createHarnessClock();
   let aborted = false;
   const settled = refreshStartupModules({
@@ -86,10 +163,22 @@ test('one malformed URL cannot block the remaining cache refresh or leak its tim
   const time = createHarnessClock();
   const fetched: string[] = [];
   await refreshStartupModules({
-    document: startupPage(`
-      <script type="module" src="http://["></script>
-      <link rel="modulepreload" href="/assets/good.js">
-    `),
+    document: startupPage([
+      {
+        tag: 'script',
+        attributes: {
+          type: 'module',
+          src: 'http://[',
+        },
+      },
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/assets/good.js',
+        },
+      },
+    ]),
     timers: time.timers,
     fetch: async (url) => {
       fetched.push(new URL(url).pathname);
@@ -100,10 +189,22 @@ test('one malformed URL cannot block the remaining cache refresh or leak its tim
 });
 
 test('an external base URL cannot redirect startup recovery away from the page origin', () => {
-  const page = startupPage(`
-    <link rel="modulepreload" href="./external.js">
-    <link rel="modulepreload" href="${document.URL}local.js">
-  `);
+  const page = startupPage([
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: './external.js',
+      },
+    },
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: `${document.URL}local.js`,
+      },
+    },
+  ]);
   expect(
     startupModuleUrls({ ...page, baseURI: 'https://cdn.example.test/' })
   ).toEqual([`${document.URL}local.js`]);
@@ -113,10 +214,22 @@ test('a synchronous fetch failure cannot cancel other startup refreshes', async 
   const time = createHarnessClock();
   const fetched: string[] = [];
   await refreshStartupModules({
-    document: startupPage(`
-      <link rel="modulepreload" href="/a.js">
-      <link rel="modulepreload" href="/b.js">
-    `),
+    document: startupPage([
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/a.js',
+        },
+      },
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/b.js',
+        },
+      },
+    ]),
     timers: time.timers,
     fetch: (url) => {
       if (url.endsWith('/a.js')) throw new Error('offline');
@@ -132,7 +245,15 @@ test('startup can reload at the deadline even if the transport ignores cancellat
   const time = createHarnessClock();
   const stalled = Promise.withResolvers<void>();
   const settled = refreshStartupModules({
-    document: startupPage('<link rel="modulepreload" href="/a.js">'),
+    document: startupPage([
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/a.js',
+        },
+      },
+    ]),
     timers: time.timers,
     fetch: () => stalled.promise,
   });
@@ -146,7 +267,15 @@ test('recovery finishes reading a successful asset before allowing reload', asyn
   const time = createHarnessClock();
   const asset = new Response('module contents');
   await refreshStartupModules({
-    document: startupPage('<link rel="modulepreload" href="/a.js">'),
+    document: startupPage([
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/a.js',
+        },
+      },
+    ]),
     timers: time.timers,
     fetch: async () => asset,
   });
@@ -164,7 +293,15 @@ test('the recovery deadline covers a response body that never finishes', async (
     },
   });
   const pending = refreshStartupModules({
-    document: startupPage('<link rel="modulepreload" href="/a.js">'),
+    document: startupPage([
+      {
+        tag: 'link',
+        attributes: {
+          rel: 'modulepreload',
+          href: '/a.js',
+        },
+      },
+    ]),
     timers: time.timers,
     fetch: async () => new Response(body),
   });
@@ -173,4 +310,18 @@ test('the recovery deadline covers a response body that never finishes', async (
   await pending;
   await cancelled.promise;
   expect(time.clock.pendingOneShotCount()).toBe(0);
+});
+
+test('markup-like attribute values are stored as text, never parsed as HTML', () => {
+  const page = startupPage([
+    {
+      tag: 'link',
+      attributes: {
+        rel: 'modulepreload',
+        href: '"><script>alert(1)</script>',
+      },
+    },
+  ]);
+  expect(page.querySelectorAll('script').length).toBe(0);
+  expect(page.querySelectorAll('link').length).toBe(1);
 });

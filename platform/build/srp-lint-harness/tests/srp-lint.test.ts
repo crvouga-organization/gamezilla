@@ -387,3 +387,24 @@ test('self imports connect the source actually exposed by the package', () => {
     'SRP-PKG-COHESION'
   );
 });
+
+test('a self import fills every wildcard of the exported target', () => {
+  const findings = measurePackageSrpFindings(
+    makePackage({
+      manifest: {
+        name: '@product/billing-shared',
+        exports: { './*': ['./src/*/*.ts'] },
+      },
+      modules: [
+        {
+          path: 'src/main.ts',
+          text: "import '@product/billing-shared/boot';",
+        },
+        { path: 'src/boot/boot.ts', text: "export { app } from '../app';" },
+        { path: 'src/app.ts', text: 'export const app = 1;' },
+        { path: 'scripts/cli.ts', text: 'export const cli = 1;' },
+      ],
+    })
+  ).map((finding) => finding.rule);
+  expect(findings).not.toContain('SRP-PKG-COHESION');
+});
