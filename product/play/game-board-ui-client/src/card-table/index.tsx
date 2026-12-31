@@ -163,6 +163,8 @@ function CardFace(props: { card: CardTableCard }): JSX.Element {
   );
 }
 
+const STATUS_LINE = 2;
+
 function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
   const seat = () => props.seat();
   return (
@@ -185,8 +187,11 @@ function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
       </Show>
       <span data-seat-facts class={[styles['facts'], componentStyles['facts']]}>
         <For keyed={false} each={seat().facts}>
-          {(fact) => (
-            <span class={[styles['fact'], componentStyles['fact']]}>
+          {(fact, line) => (
+            <span
+              class={[styles['fact'], componentStyles['fact']]}
+              data-status={line === STATUS_LINE ? seat().status : undefined}
+            >
               {fact()}
             </span>
           )}
@@ -416,6 +421,7 @@ function PassArea(props: {
   return (
     <div
       class={[styles['pass'], componentStyles['pass']]}
+      data-passed={String(props.table.action === undefined)}
       aria-hidden={props.table.action ? undefined : 'true'}
     >
       <span class={[styles['passLabel'], componentStyles['passLabel']]}>
@@ -484,22 +490,43 @@ function ActionRow(props: { action: CardTableAction }): JSX.Element {
   );
 }
 
+function useHandHint(props: CardTableProps, reasons: () => readonly string[]) {
+  const instruction = () =>
+    props.handWaiting === undefined &&
+    !props.hand.some((card) => card.refusal !== undefined)
+      ? props.handInstruction
+      : undefined;
+  const words = () => instruction() ?? props.handWaiting ?? reasons()[0];
+  const last = createMemo<string | undefined>((before) =>
+    props.hand.length > 0 ? (words() ?? before) : undefined
+  );
+  return {
+    instruction,
+    kept: () => (words() === undefined ? last() : undefined),
+  };
+}
+
 function HandGuidance(
   props: CardTableProps & {
     readonly reasons: readonly string[];
     readonly refused: string;
   }
 ): JSX.Element {
+  const hint = useHandHint(props, () => props.reasons);
   return (
     <>
-      <Show
-        when={
-          props.handInstruction &&
-          props.handWaiting === undefined &&
-          !props.hand.some((card) => card.refusal !== undefined)
-        }
-      >
-        <p class={styles['guidance']}>{props.handInstruction}</p>
+      <Show when={hint.instruction()}>
+        {(words) => <p class={styles['guidance']}>{words()}</p>}
+      </Show>
+      <Show when={hint.kept()}>
+        {(words) => (
+          <p
+            class={styles['guidance']}
+            data-kept-hint={words()}
+            data-said="true"
+            aria-hidden="true"
+          />
+        )}
       </Show>
       <Show when={props.handWaiting}>
         {(waiting) => (

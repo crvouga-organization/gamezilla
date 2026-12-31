@@ -181,7 +181,7 @@ function passButton(
       : passActionTo(directionOf(props.position), pass.recipient),
     status:
       chosen.length === count && !sending
-        ? t`${count} of ${count} chosen. Unselect a card to choose another.`
+        ? t`${count} of ${count} chosen. Unselect one to swap.`
         : t`${chosen.length} of ${count} chosen`,
     enabled: chosen.length === count,
     pending: sending,
@@ -479,6 +479,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
       awaitingHand={!review.reviewing() && table.awaitingHand()}
+      watching={!props.interactive && props.hand === null}
       playingTricks={review.trickVisible()}
       pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}

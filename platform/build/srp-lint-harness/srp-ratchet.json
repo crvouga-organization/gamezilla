@@ -37,9 +37,6 @@
   "product/profile/account-privacy-harness": {
     "SRP-MOD-EXPORTS": 1
   },
-  "product/profile/account-privacy-server": {
-    "SRP-PKG-COHESION": 1
-  },
   "product/app-shell/app-config-shared": {
     "SRP-PKG-COHESION": 1
   },

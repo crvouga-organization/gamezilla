@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched game the Hearts table was drawn smaller on every phone, at 73 % of its size on a 390 x 844 screen, and shrank in front of the player once it appeared. The name plates of a matched table are taller than those of a game in a space, and nobody had made room for them.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

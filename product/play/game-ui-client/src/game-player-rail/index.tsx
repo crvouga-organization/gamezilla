@@ -246,6 +246,7 @@ function ChipNameLine(props: {
           { 'text-on-primary-soft': props.chip.active === true },
         ]}
         title={props.chip.name === '' ? undefined : props.chip.name}
+        data-chip-name=""
       >
         {props.chip.nameContent ?? props.chip.name}
       </span>
