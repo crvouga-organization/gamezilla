@@ -8,7 +8,7 @@ const DAY_MS = 86_400_000;
 const DAYS_IN_A_YEAR = 365;
 export const MATCHES_IN_A_YEAR = 120;
 const SPACES_IN_A_YEAR = 72;
-const PUZZLES_IN_A_YEAR = DAYS_IN_A_YEAR;
+export const PUZZLES_IN_A_YEAR = DAYS_IN_A_YEAR;
 
 const A_LONG_GAME =
   '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 14. Ng3 g6 15. a4 c5 16. d5 c4 17. Bg5 h6 18. Be3 Nc5 19. Qd2 h5 20. Bg5 Be7 21. Ra3 Nfd7 22. Bxe7 Rxe7 23. Rea1 Qb6 24. Ne2 a5 25. axb5 Qxb5 26. Nc1 Rb8 27. R3a2 Ba8 28. Qe3 Nb6 29. Nb3';
