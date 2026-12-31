@@ -39,7 +39,7 @@
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [scrabble-go.computer-opponent.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocomputer-opponentword-tiles) 4/5 | 5 |
 | Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultyword-tiles) | [scrabble-go.computer-difficulty.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocomputer-difficultyword-tiles) 4/5 | 5 |
-| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [words-with-friends.computer-personalities.word-tiles](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendscomputer-personalitiesword-tiles) 4/5 | 5 |
+| Computer characters | incomplete | [partial 3/5](../OURS.md#ourscomputer-personalities) | [words-with-friends.computer-personalities.word-tiles](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendscomputer-personalitiesword-tiles) 4/5 | 5 |
 | Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playword-tiles) | [classic-words.pass-and-play.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordspass-and-playword-tiles) | 5 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-playword-tiles) | [classic-words.move-help-in-play](../rivals/CLASSIC_WORDS.md#classic-wordsmove-help-in-play) | 5 |
 | Invite by link | ahead | [present 3/5](../OURS.md#oursinvite-by-link) | [scrabble-go.invite-by-link.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goinvite-by-linkword-tiles) 2/5 | 5 |

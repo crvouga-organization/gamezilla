@@ -1,16 +1,26 @@
 import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { ChessEvaluation } from '@product/chess-board-client/position';
 import { studyVariations } from '@product/chess-companion-shared/chess-reader';
 import { ecoAt } from '@product/chess-companion-shared/openings';
 import { start960 } from '@product/chess-rules-shared/chess960';
 import type { ChessLine } from '@product/chess-rules-shared/notation';
 import type { Variant } from '@product/chess-rules-shared/variant';
-import { MAX_PLIES } from '@product/chess-study-client/study-book';
-import { trace } from '@product/chess-study-client/study-lines';
+import {
+  MAX_PLIES,
+  type TrainingSide,
+} from '@product/chess-study-client/study-book';
+import {
+  type ComputerGame,
+  levels,
+} from '@product/chess-study-client/study-computer';
+import { START, trace } from '@product/chess-study-client/study-lines';
 import type { StudyState } from '@product/chess-study-client/study-session';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
@@ -225,5 +235,170 @@ export function CastleControls(props: { state: VariantBoard }) {
         )}
       </For>
     </>
+  );
+}
+
+type Level = ComputerGame['level'];
+type Opponent = ComputerGame['opponent'];
+
+function name(key: Level) {
+  return {
+    first: t`First steps`,
+    learner: t`Learner`,
+    casual: t`Casual`,
+    steady: t`Steady`,
+    sharp: t`Sharp`,
+    skilled: t`Skilled`,
+    advanced: t`Advanced`,
+    summit: t`Summit`,
+  }[key];
+}
+
+function label(key: Level) {
+  const { rating } = present(
+    levels.find((level) => level.key === key),
+    'selected practice level'
+  );
+  return t`${name(key)} · ~${rating}`;
+}
+
+const players = { ellis: 'Ellis', kit: 'Kit', rue: 'Rue' } as const;
+
+function style(key: Opponent) {
+  if (key === 'kit')
+    return t`Kit looks for checks and captures to keep the pressure on.`;
+  if (key === 'rue')
+    return t`Rue develops pieces early and prefers to castle before trading.`;
+  return t`Ellis balances attack and defense without favoring trades.`;
+}
+
+export function opponentLabel(config: ComputerGame) {
+  return t`${players[config.opponent]} · ${label(config.level)}`;
+}
+
+export function NextLevel(props: {
+  config: ComputerGame;
+  start: (config: ComputerGame) => void;
+}) {
+  const index = levels.findIndex(({ key }) => key === props.config.level);
+  const next = levels[index + 1];
+  if (!next) return null;
+  return (
+    <Action
+      purpose="primary"
+      label={t`Try ${label(next.key)}`}
+      run={() => props.start({ ...props.config, level: next.key })}
+    />
+  );
+}
+
+function canPlay(state: StudyState) {
+  if (!state.interactive()) return false;
+  if (state.variant) return true;
+  const status = state.boardStatus();
+  return status && !status.isCheckmate && !status.isDraw;
+}
+
+function OpponentChoice(props: {
+  value: Opponent;
+  select: (key: Opponent) => void;
+}) {
+  return (
+    <>
+      <Choice<Opponent>
+        purpose="mode"
+        accessibleName={t`Opponent`}
+        value={props.value}
+        change={props.select}
+        options={(['ellis', 'kit', 'rue'] as const).map((key) => ({
+          key,
+          label: players[key],
+          testid: 'opponent-' + key,
+        }))}
+      />
+      <Narrative purpose="instruction" update="event">
+        {style(props.value)}
+      </Narrative>
+    </>
+  );
+}
+
+function LevelChoice(props: { value: Level; select: (level: Level) => void }) {
+  return (
+    <>
+      <Choice<Level>
+        purpose="mode"
+        accessibleName={t`Computer level`}
+        value={props.value}
+        change={props.select}
+        options={levels.map(({ key }) => ({
+          key,
+          label: label(key),
+          testid: 'level-' + key,
+        }))}
+      />
+      <Narrative purpose="metadata">{t`Estimates come from standard chess games between levels. Your rating and study stay unchanged.`}</Narrative>
+    </>
+  );
+}
+
+export function ComputerStart(props: {
+  state?: StudyState;
+  start: (config: ComputerGame) => void;
+}) {
+  const [open, toggle] = createSignal(false);
+  const [level, choose] = createSignal<Level>('steady');
+  const [opponent, select] = createSignal<Opponent>('ellis');
+  const start = (side: TrainingSide) => {
+    toggle(false);
+    props.start({
+      position: props.state?.line.position ?? START,
+      history: props.state?.moves() ?? [],
+      variant: props.state?.variant,
+      side,
+      level: level(),
+      opponent: opponent(),
+    });
+  };
+  return (
+    <Show when={!props.state || canPlay(props.state)}>
+      <Action
+        purpose="alternative"
+        scope="item"
+        label={props.state ? t`Play from here` : t`Play the computer`}
+        dataSet={{ testid: 'study-computer' }}
+        opens="dialog"
+        run={() => toggle(true)}
+      />
+      <Show when={open()}>
+        <Surface
+          purpose="setup"
+          title={t`Play against the computer`}
+          visible
+          onClose={() => toggle(false)}
+          closeDataSet={{ testid: 'study-computer-cancel' }}
+        >
+          <Section purpose="workflow">
+            <OpponentChoice value={opponent()} select={select} />
+            <LevelChoice value={level()} select={choose} />
+            <Section purpose="tools">
+              <Action
+                purpose="alternative"
+                scope="choice"
+                label={t`Play as White`}
+                dataSet={{ testid: 'study-play-white' }}
+                run={() => start('white')}
+              />
+              <Action
+                purpose="alternative"
+                scope="choice"
+                label={t`Play as Black`}
+                run={() => start('black')}
+              />
+            </Section>
+          </Section>
+        </Surface>
+      </Show>
+    </Show>
   );
 }

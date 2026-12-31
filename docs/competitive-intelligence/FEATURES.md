@@ -60,8 +60,8 @@ How good is play without another person?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Computer opponent | level | [present 4/5](OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.battleship](rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentbattleship) 4/5 | 38 |
-| Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
-| Computer characters | missing | [absent 1/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
+| Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
+| Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
 | Two people on one device | incomplete | [partial 3/5](OURS.md#ourspass-and-play) | [crazygames.pass-and-play](rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 25 |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | [chess-com.move-help-in-play](rivals/CHESS_COM.md#chess-commove-help-in-play) 4/5 | 31 |
 

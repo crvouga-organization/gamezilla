@@ -1090,77 +1090,70 @@
       "feature": "computer-difficulty",
       "game": null,
       "status": "partial",
-      "statement": "Every game has exactly three levels, easy, medium and hard, offered as one row of buttons without an explanation. Easy is chosen for a first game and the last choice is remembered. There is no rating estimate, no finer scale and no adaptive level.",
+      "statement": "Chess Study offers eight named levels with estimated practice ratings. Ordinary bot games retain easy, medium and hard.",
       "quality": {
-        "rating": 2,
-        "reason": "Three unrated steps leave large gaps in games such as chess, where rivals offer eight or more levels or a full rating range."
+        "rating": 3,
+        "reason": "Players can find smaller steps in Chess Study. The other games still have three choices."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-puzzle-client/src/study-tools.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-match-shared/tests/practice-ladder.test.ts"
+        },
         {
           "kind": "source",
           "path": "product/play/game-session-client/src/play-bots-setup-view.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/use-bot-draft.ts"
-        },
-        {
-          "kind": "test",
-          "path": "product/play/game-session-shared/tests/create-difficulty.test.ts"
-        },
-        {
           "kind": "observed",
-          "path": "ours.first-visit-desktop.bot-setup"
+          "path": "ours.chess-practice.mobile"
         }
       ],
-      "limitations": []
-    },
-    {
-      "feature": "computer-difficulty",
-      "game": "battleship",
-      "status": "present",
-      "statement": "Battleship bots hunt on a parity pattern and follow up hits; hard fires at the cells most likely to hold a remaining ship, using a probability map of the possible placements.",
-      "quality": {
-        "rating": 4,
-        "reason": "A probability-based hard level is about as good as this game allows without cheating."
-      },
-      "proof": [
-        {
-          "kind": "source",
-          "path": "product/games/battleship/battleship-shared/src/battleship-bot.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/games/battleship/battleship-shared/src/battleship-bot-density.ts"
-        },
-        {
-          "kind": "test",
-          "path": "product/games/battleship/battleship-shared/tests/bots.test.ts"
-        }
-      ],
-      "limitations": []
+      "limitations": [
+        "The estimates only compare opponents in the local chess ladder."
+      ]
     },
     {
       "feature": "computer-difficulty",
       "game": "chess",
-      "status": "partial",
-      "statement": "Chess easy uses a simple move chooser, medium searches 3 plies with at most 900 positions and picks a near-best move within 35 hundredths of a pawn 30 percent of the time, and hard searches up to 8 plies with at most 4,000 positions.",
+      "status": "present",
+      "statement": "In Study, choose from eight levels and see every estimate before playing from the start or the current position. Early levels discount counterattacks. Higher levels search further on the device.",
       "quality": {
-        "rating": 2,
-        "reason": "A 4,000-position search is weak beside the engines on leading chess sites, so an experienced player quickly runs out of opposition."
+        "rating": 4,
+        "reason": "Every step is available for free and tested against its neighbour with both colours. The estimates have no human calibration."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/chess/chess-match-shared/src/chess-bots.ts"
+          "path": "product/games/chess/chess-puzzle-client/src/study-tools.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-match-shared/src/practice-opponent.ts"
         },
         {
           "kind": "test",
-          "path": "product/games/chess/chess-match-shared/tests/chess-bots.test.ts"
+          "path": "product/games/chess/chess-match-shared/tests/practice-ladder.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-practice.mobile"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-practice.desktop"
         }
       ],
       "limitations": [
-        "No playing strength in rating points is stated or measured in the source."
+        "The short tournament measures relative strength in standard chess with Ellis. Ordinary game rooms still have three levels."
       ]
     },
     {
@@ -1347,33 +1340,69 @@
     {
       "feature": "computer-personalities",
       "game": null,
-      "status": "absent",
-      "statement": "Computer opponents are called Bot with the level in brackets, and three of them in one game look and behave alike. They have no names, faces, styles, stories or dialogue. The companion that comments on moves is a helper and not an opponent.",
+      "status": "partial",
+      "statement": "Chess Study offers three named opponents with different playing styles. Ordinary bot games still use the level as the bot name.",
       "quality": {
-        "rating": 1,
-        "reason": "Compared with rivals whose named characters are a main attraction, there is nothing here to remember or return to."
+        "rating": 3,
+        "reason": "The same opponent can be played at every chess practice level. Other games do not yet offer this choice."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-puzzle-client/src/study-tools.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx"
+        },
         {
           "kind": "source",
           "path": "product/play/game-session-client/src/game-session-bot-name.tsx"
         },
         {
+          "kind": "observed",
+          "path": "ours.chess-practice.desktop"
+        }
+      ],
+      "limitations": ["Named opponents are limited to Chess Study."]
+    },
+    {
+      "feature": "computer-personalities",
+      "game": "chess",
+      "status": "present",
+      "statement": "Ellis balances play, Kit seeks checks and captures, and Rue prefers development and castling. Players can read the style before starting and see the name and level during play.",
+      "quality": {
+        "rating": 4,
+        "reason": "Players can practise against a preferred style without changing strength. The opponents make different decisions even outside opening lines."
+      },
+      "proof": [
+        {
           "kind": "source",
-          "path": "product/play/game-session-client/src/play-bots-setup-view.tsx"
+          "path": "product/games/chess/chess-puzzle-client/src/study-tools.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-match-shared/src/practice-opponent.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-client/tests/bot-seats-hold-place.test.tsx"
+          "path": "product/games/chess/chess-match-shared/tests/practice-opponent.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-puzzle-client/tests/study-computer-view.test.tsx"
         },
         {
           "kind": "observed",
-          "path": "ours.hearts-computer-desktop.passing"
+          "path": "ours.chess-practice.mobile"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-practice.desktop"
         }
       ],
       "limitations": [
-        "Searched the bot setup, bot names and companion source for personality, character and avatar and found only level names.",
-        "Labelled synthetic players in matchmaking have ordinary profiles, but nobody can choose to play a particular one."
+        "Styles are preferences. Forced moves and clearly winning moves can be identical."
       ]
     },
     {
@@ -16358,6 +16387,78 @@
         "dhash": "3e2e3d2d2f1c2979"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.chess-practice.mobile",
+      "title": "Chess Study opponents on mobile",
+      "description": "Kit and Steady are selected. All eight levels and both colors are visible.",
+      "url": "ours:/chess/study",
+      "capturedAt": "2026-12-31T07:24:58Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Play against the computer",
+        "Opponent",
+        "Ellis",
+        "Kit",
+        "Rue",
+        "Computer level",
+        "Play as White",
+        "Play as Black"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-3cb066826b45b9a8.webp",
+        "sha256": "3cb066826b45b9a8d00b6163bb22812506a9ac894f266f56aa6f90b497e129a4",
+        "dhash": "92c280918ccc1108"
+      },
+      "limitations": [
+        "Captured the Study screen in a local Vite fixture with test storage."
+      ]
+    },
+    {
+      "id": "ours.chess-practice.desktop",
+      "title": "Chess Study opponents on desktop",
+      "description": "Rue and Advanced are selected. The description explains the preference for development and castling.",
+      "url": "ours:/chess/study",
+      "capturedAt": "2026-12-31T07:25:30Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Play against the computer",
+        "Opponent",
+        "Ellis",
+        "Kit",
+        "Rue",
+        "Computer level",
+        "Play as White",
+        "Play as Black"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp",
+        "sha256": "726e9f0ffab6cf5d19a5f0e8571468dfab2b8785a2fc54a28504f4f177650c12",
+        "dhash": "5e5f5b595a5a5a5a"
+      },
+      "limitations": [
+        "Captured the Study screen in a local Vite fixture with test storage."
+      ]
     }
   ],
   "flows": [
