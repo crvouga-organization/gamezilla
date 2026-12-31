@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
+  propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
@@ -13,6 +14,7 @@ import {
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
@@ -220,6 +222,7 @@ function makeProfileDeps(client: ReturnType<typeof withScopedRequestCache>) {
 test('profile runners cover direct boards, raw kept cache reuse, and unmatched filters', async () => {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
     finishedSessions,
@@ -275,6 +278,7 @@ test('profile runners cover direct boards, raw kept cache reuse, and unmatched f
 test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', async () => {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
     finishedSessions,
@@ -305,6 +309,64 @@ test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', as
     await db.disconnect();
   }
 });
+
+test.each(['board first', 'session first', 'session authorized but waiting'])(
+  'a filtered board hides blocked players alongside a session (%s)',
+  async (order) => {
+    const db = await openConformanceDb([
+      ...MULTIPLAYER_TABLES,
+      ...FRIENDS_TABLES,
+      ...PROFILE_TABLES,
+      ...BILLING_TABLES,
+      finishedSessions,
+    ]);
+    try {
+      await seedDirectGames(db);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','bob','me')`
+      );
+      const deps = makeProfileDeps(withScopedRequestCache(db));
+      const session = () =>
+        runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
+      const board = () =>
+        runQuery(deps, {
+          name: 'matchLeaderboard',
+          params: {
+            userId: 'me',
+            filter: { gameId: 'game-a', speed: 'blitz' },
+          },
+        });
+      const read = async () => {
+        if (order === 'session authorized but waiting') {
+          await multiplayerSessionQuery.authorize?.(
+            {
+              db: propagateRequestMeta(deps.db, {
+                query: (statement: Sql<unknown>) =>
+                  deps.db.query(Sql.retype<Record<string, unknown>>(statement)),
+              }),
+              env: deps.auth,
+            },
+            {}
+          );
+          return board();
+        }
+        const first = order === 'board first';
+        const results = await Promise.all(
+          first ? [board(), session()] : [session(), board()]
+        );
+        return results[first ? 0 : 1];
+      };
+      expect(await read()).toMatchObject({
+        status: 'ok',
+        result: {
+          value: { overall: { entries: [{ person: 'me' }], total: 1 } },
+        },
+      });
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
 
 // regression: same-day-matches-listed-out-of-order
 test('recent matches keep their order when one list comes from SQL text and the other from raw rows', () => {
