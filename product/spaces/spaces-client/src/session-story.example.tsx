@@ -3,6 +3,7 @@ import {
   spaceStoryViewpointWith,
 } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import type { SpaceUpdate } from '@product/space-ui-client/visit';
+import type { JSX } from '@solidjs/web';
 import { merge } from 'solid-js';
 import { SpaceControlSession } from './space-device-control-bar';
 import { SpaceHomeScreenView } from './space-home-screen-view';
@@ -35,6 +36,7 @@ export function SessionStory(input: {
   following?: boolean;
   hostOffline?: boolean;
   onTakeControl?: SessionArgs['onTakeControl'];
+  stage?: JSX.Element;
 }) {
   const args = merge(() => input.session, input);
   const viewpoint = () => sessionViewpoint(args);
@@ -65,12 +67,14 @@ export function SessionStory(input: {
         activity={args.activity}
         controllerAbsent={args.controllerAbsent === true}
       >
-        <SpaceHomeScreenView
-          games={LAUNCHER_GAMES}
-          offline={!args.online}
-          can={viewpoint().can}
-          onSelectGame={() => undefined}
-        />
+        {input.stage ?? (
+          <SpaceHomeScreenView
+            games={LAUNCHER_GAMES}
+            offline={!args.online}
+            can={viewpoint().can}
+            onSelectGame={() => undefined}
+          />
+        )}
       </StorySpaceFrame>
     </SpaceControlSession>
   );

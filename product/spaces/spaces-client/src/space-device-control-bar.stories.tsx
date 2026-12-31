@@ -3,6 +3,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
 import { SPACE_STORY_VIEWPOINT_MATRIX } from '@product/space-ui-client/testing/examples/space-story-globals';
 import { spaceStoryViewpointOf } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
+import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -15,6 +16,7 @@ import { LAUNCHER_GAMES, MORGAN } from './spaces-story.example';
 function TransitionStory(props: {
   session: SessionArgs;
   readonly event: 'return' | 'handoff';
+  readonly stage?: JSX.Element;
 }) {
   const timers = useTimers();
   const [changed, setChanged] = createSignal(false);
@@ -30,6 +32,7 @@ function TransitionStory(props: {
       session={props.session}
       following={props.event === 'handoff' && changed()}
       hostOffline={props.event === 'return' && !changed()}
+      stage={props.stage}
     />
   );
 }
@@ -151,6 +154,33 @@ export const ControlMovedElsewhere: Story = {
     await waitFor(() =>
       expect(canvas.queryByRole('button', { name: 'Stop space' })).toBeNull()
     );
+  },
+};
+
+function HistoryPage() {
+  return (
+    <section>
+      <h2 class="text textTitle">Game history</h2>
+      <p class="text textBody">Finished games stay here for everyone.</p>
+    </section>
+  );
+}
+
+/** Control moves away while a page is open; the page stays where it is. */
+export const ControlMovedOverAPage: Story = {
+  render: (args) => (
+    <TransitionStory session={args} event="handoff" stage={<HistoryPage />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('heading', { name: 'Game history' })
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('space-use-this-device')).toBeNull();
+    advanceStoryTime(canvasElement, 600);
+    await expect(
+      await canvas.findByTestId('space-use-this-device')
+    ).toBeVisible();
   },
 };
 
