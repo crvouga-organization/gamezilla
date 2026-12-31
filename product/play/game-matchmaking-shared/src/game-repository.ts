@@ -4,7 +4,7 @@ import {
   changeAvailabilities,
   lockOwners,
 } from '@platform/matchmaking-sql-shared/owner-repository';
-import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';

@@ -4,8 +4,8 @@ import {
   type OutboxConsumerRegistry,
 } from '@platform/outbox-shared/define-consumer';
 import type { OutboxPrepareCtx } from '@platform/outbox-shared/types';
-import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
 import {

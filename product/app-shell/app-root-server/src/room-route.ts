@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { injectRequestHeaders } from '@platform/observability-server/worker-worker';
-import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
