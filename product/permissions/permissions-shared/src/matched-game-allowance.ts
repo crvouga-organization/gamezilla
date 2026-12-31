@@ -14,7 +14,7 @@ import type {
   MutationEnv,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { isGuestUser } from '@product/auth-shared/anon-user-service';
+import { isGuestUser } from '@product/auth-shared/own-user-query';
 import { unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
 import { ACTION, LIMIT } from './permission-catalog';

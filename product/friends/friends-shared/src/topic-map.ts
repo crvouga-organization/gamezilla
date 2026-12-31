@@ -137,6 +137,7 @@ export const FRIENDS_TOPIC_MAP = {
         `user:${String(row['user_high'])}`,
       ];
     },
+    reachesBehindBookmarks: () => true,
     rowImage: {
       companionRows: friendshipPeerProfiles,
     },

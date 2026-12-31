@@ -11,7 +11,7 @@ import {
 import {
   parseSquareName,
   squareName,
-} from '@product/sokoban-shared/sokoban-types';
+} from '@product/sokoban-shared/sokoban-notation';
 import fc from 'fast-check';
 import { boardOf, draftBoardArb, rowsText } from './sokoban-fixtures';
 

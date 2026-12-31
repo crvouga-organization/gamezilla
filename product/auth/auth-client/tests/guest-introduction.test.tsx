@@ -119,14 +119,7 @@ async function settle(): Promise<void> {
   for (let i = 0; i < 200; i++) await Promise.resolve();
 }
 
-function openTab(args: {
-  readonly storage: SecureStorage;
-  readonly server: ReturnType<typeof serverMeetingGuests>;
-  readonly createId: () => string;
-}) {
-  const time = createHarnessClock({ startMs: 1_000_000 });
-  const store = createSecureStorageStore(args.storage);
-  const demand = createServerDemand();
+function sessionThatChanges() {
   let session = SIGNED_OUT;
   const listeners = new Set<() => void>();
   const port = {
@@ -143,6 +136,23 @@ function openTab(args: {
     }),
     getFreshToken: async () => (session === SIGNED_IN ? 'member-token' : null),
   };
+  const publish = async (next: AuthSessionState): Promise<void> => {
+    session = next;
+    for (const listener of [...listeners]) listener();
+    await settle();
+  };
+  return { port, publish };
+}
+
+function openTab(args: {
+  readonly storage: SecureStorage;
+  readonly server: ReturnType<typeof serverMeetingGuests>;
+  readonly createId: () => string;
+}) {
+  const time = createHarnessClock({ startMs: 1_000_000 });
+  const store = createSecureStorageStore(args.storage);
+  const demand = createServerDemand();
+  const { port, publish } = sessionThatChanges();
   render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <AppLifecycleProvider
@@ -166,15 +176,14 @@ function openTab(args: {
       </AppLifecycleProvider>
     </ClockProvider>
   ));
-  const publish = async (next: AuthSessionState): Promise<void> => {
-    session = next;
-    for (const listener of [...listeners]) listener();
-    await settle();
-  };
   return {
     demand,
     store,
     accountId: () => store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY) ?? '',
+    pass: async (ms: number): Promise<void> => {
+      time.clock.advance(ms);
+      await settle();
+    },
     lookAtSessionAgain: () => publish({ ...SIGNED_OUT }),
     signIn: () => publish(SIGNED_IN),
   };
@@ -265,7 +274,7 @@ test('a device the server may know asks for its account at once', async () => {
   ]);
 });
 
-test('a refused introduction is tried again when the session is looked at next', async () => {
+test('a refused introduction is tried again by itself, and no more once it worked', async () => {
   const server = serverMeetingGuests();
   server.doors.refuses = true;
   const device = await newDevice(server);
@@ -273,11 +282,12 @@ test('a refused introduction is tried again when the session is looked at next',
   await settle();
   expect(server.introduced).toEqual([]);
   server.doors.refuses = false;
-  await device.lookAtSessionAgain();
+  await device.pass(1_000);
   expect(server.introduced.map((guest) => guest.accountId)).toEqual([
     device.accountId(),
   ]);
   await device.lookAtSessionAgain();
+  await device.pass(60_000);
   expect(server.introduced).toHaveLength(1);
 });
 

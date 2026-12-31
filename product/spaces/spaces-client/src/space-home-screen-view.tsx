@@ -111,12 +111,8 @@ export function SpaceHomeScreenView(
       visit={model.chrome}
       notice={<SpaceScreenNotice />}
       roleKnown={props.roleKnown !== false}
-      offer={
-        <>
-          <SpaceOffer />
-          {props.companions}
-        </>
-      }
+      offer={<SpaceOffer />}
+      company={props.companions}
       permissions={props.can}
       present={model.presentCount()}
       games={model.games()}

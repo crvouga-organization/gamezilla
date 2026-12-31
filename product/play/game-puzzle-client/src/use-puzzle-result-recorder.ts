@@ -1,12 +1,7 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleOutcomeKind } from '@product/game-puzzle-shared/interaction-entities';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 
 export type ResultRecorderArgs = {
   readonly recorder: {
@@ -104,12 +99,9 @@ export function usePuzzleResultRecorder(args: ResultRecorderArgs): () => void {
     requestRetry: () => revise((n) => n + 1),
   });
   onCleanup(() => writer.dispose());
-  createEffect(
-    () => {
-      void revision();
-      return decidedResult(args);
-    },
-    (result) => {
+  createSteadyEffect(
+    () => ({ attempt: revision(), result: decidedResult(args) }),
+    ({ result }) => {
       if (result !== null) untrack(() => writer.write(result));
     }
   );

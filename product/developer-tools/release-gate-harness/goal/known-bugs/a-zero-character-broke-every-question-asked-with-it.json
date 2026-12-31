@@ -1,0 +1,4 @@
+{
+  "summary": "A question whose text holds a zero character, which the database cannot store, made the server fail with HTTP 500, together with up to sixty-three other questions sent along with it. It is now turned away before anything is read.",
+  "regressionTest": "platform/sync-engine/sync-engine-server/tests/unstorable-questions.test.ts"
+}

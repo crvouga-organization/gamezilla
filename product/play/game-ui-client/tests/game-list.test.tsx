@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { GameLobbyScreen } from '@product/game-ui-client/game-lobby';
 import {
@@ -81,22 +82,37 @@ test('archive and standings remember independent offsets only within the same ga
   expect(scroller().scrollTop).toBe(0);
 });
 
+const STILL = {
+  clock: { now: () => 0 },
+  timers: {
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+  },
+};
+
 test('an initial read waits before showing retry, then announces the actual empty result', () => {
   const [pending, wait] = createSignal(true);
   const [failed, fail] = createSignal(true);
   renderWithI18n(() => (
-    <TaskContext>
-      <GameListEmpty
-        title="No results"
-        body="Play a game"
-        pending={pending()}
-        failure={
-          failed()
-            ? { title: 'Read failed', retry: () => fail(false) }
-            : undefined
-        }
-      />
-    </TaskContext>
+    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+      <TaskContext>
+        <GameListEmpty
+          title="No results"
+          body="Play a game"
+          pending={pending()}
+          failure={
+            failed()
+              ? {
+                  title: 'Read failed',
+                  retry: () => Promise.resolve(fail(false)),
+                }
+              : undefined
+          }
+        />
+      </TaskContext>
+    </ClockProvider>
   ));
   expect(screen.queryByText('No results')).toBeNull();
   expect(screen.queryByText('Read failed')).toBeNull();

@@ -162,7 +162,10 @@ function RecommendedSpaceRow(
 
 type DiscoveryProblem =
   | { readonly kind: 'denied' }
-  | { readonly kind: 'offline' | 'failed'; readonly retry: () => void };
+  | {
+      readonly kind: 'offline' | 'failed';
+      readonly retry: () => Promise<unknown>;
+    };
 
 type Recommendations = {
   readonly spaces: readonly RecommendedSpace[];
@@ -365,7 +368,7 @@ export function RecommendedSpacesSection(props: {
   const engine = useSyncEngine();
   const query = createQuery(recommendedSpaces, () => ({ limit: 6 }));
   const region = createMemo(() => queryRegion(query(), (val) => val));
-  const retry = () => void engine.refreshQueries();
+  const retry = () => engine.refreshQueries();
   const problem = (): DiscoveryProblem | undefined => {
     const current = region();
     if (current.kind === 'denied') return current;

@@ -9,8 +9,8 @@ import type {
   PuzzleOutcomeKind,
 } from './interaction-entities';
 import { isOutcomeKind, PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import { resolveProfilePuzzleRating } from './pool-ratings';
 import { type PuzzleStars, solveStars } from './puzzle-stars';
-import { PUZZLE_RATING_DEFAULT } from './rating';
 import type { PuzzleRatingEvent } from './rating-event';
 
 type PuzzleCompletionOutcome = PuzzleOutcomeKind;
@@ -58,8 +58,7 @@ export function derivePuzzleCompletion(
   const event = args.ratingEvents.find((e) => e.puzzleId === args.puzzleId);
   const first = isFirstOutcome(args.interactions, args.puzzleId);
   const rated = event !== undefined && first;
-  const rating =
-    args.profileRating > 0 ? args.profileRating : PUZZLE_RATING_DEFAULT;
+  const rating = resolveProfilePuzzleRating(args.profileRating);
   const streak = deriveCurrentStreak(args.allInteractions);
 
   const stars =

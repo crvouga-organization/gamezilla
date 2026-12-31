@@ -198,7 +198,6 @@ export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
     authorize: async (ctx) => ctx.env.actorId.length > 0,
     async run({ db, env }, { spaceIds }) {
       const uniqueIds = [...new Set(spaceIds)];
-      if (uniqueIds.length === 0) return { spaceIds: [] };
       const rows = await queryAccessibleCandidateSpaces(
         db,
         env.actorId,

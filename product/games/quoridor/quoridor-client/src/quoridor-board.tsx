@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type {
   GameFrameAction,
   GameFrameBoardSession,
@@ -15,11 +16,11 @@ import {
   QuoridorPosition,
   QuoridorTurn,
 } from '@product/quoridor-board-client/position';
+import { quoridorMustPass } from '@product/quoridor-shared/quoridor';
 import {
   type Quoridor,
   quoridorCellName,
-  quoridorMustPass,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import { collectReview } from '@product/quoridor-shared/quoridor-review';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 
@@ -384,14 +385,8 @@ function createPlayingState(
   readonly interactive: () => boolean;
 } {
   const { game, interactive, commitAction } = createOptimisticQuoridor(props);
-  const [tool, setTool] = createSignal((): QuoridorTool => {
-    game();
-    return 'move';
-  });
-  const [refusal, setRefusal] = createSignal(() => {
-    game();
-    return '';
-  });
+  const [tool, setTool] = createSteadySignal(game, (): QuoridorTool => 'move');
+  const [refusal, setRefusal] = createSteadySignal(game, () => '');
   const mustPass = createMemo(() => quoridorMustPass(game()));
   const live = (): boolean => interactive() && game().winner === null;
   const toolActions = (): readonly GameFrameAction[] =>

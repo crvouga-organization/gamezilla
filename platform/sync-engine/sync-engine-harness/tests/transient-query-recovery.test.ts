@@ -1,14 +1,17 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
 import { SyncHttpRateLimitError } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
 import { SyncHttpServerError } from '@platform/sync-engine-wire-client/sync-http-server-error';
 import fc from 'fast-check';
+
+beforeAll(warmEngine);
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

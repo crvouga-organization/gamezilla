@@ -6,12 +6,13 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const NOW_MS = Date.parse('2026-12-18T17:00:00.000Z');
@@ -39,7 +40,11 @@ async function seedActiveSpaceMatch(db: SqlClient): Promise<void> {
 }
 
 test('multiplayerRoomGrants ignores non-match topics', async () => {
-  const db = await openConformanceDb([...SPACES_TABLES, ...MULTIPLAYER_TABLES]);
+  const db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
+  ]);
   try {
     expect(
       await multiplayerRoomGrants({
@@ -55,7 +60,11 @@ test('multiplayerRoomGrants ignores non-match topics', async () => {
 });
 
 test('multiplayerRoomGrants authorizes active space hosts and joined guests while denying outsiders', async () => {
-  const db = await openConformanceDb([...SPACES_TABLES, ...MULTIPLAYER_TABLES]);
+  const db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
+  ]);
   try {
     await seedActiveSpaceMatch(db);
     const topic = matchRoomTopic('game-1');
@@ -79,10 +88,34 @@ test('multiplayerRoomGrants authorizes active space hosts and joined guests whil
   }
 });
 
+test('multiplayerRoomGrants denies guests blocked in either direction by a seated player', async () => {
+  const db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
+  ]);
+  try {
+    await seedActiveSpaceMatch(db);
+    await db.run(sql`INSERT INTO friends_blocks (
+      id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+    ) VALUES (${'block-1'}, ${'host-1'}, ${'guest-1'}, ${NOW_ISO}, ${NOW_ISO}, ${null})`);
+    const grants = await multiplayerRoomGrants({
+      db,
+      topic: matchRoomTopic('game-1'),
+      actor: { memberId: 'guest-1', deviceId: 'guest-1', accountId: null },
+      nowMs: NOW_MS,
+    });
+    expect(grants).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('everything that decides who may enter a match room is asked for at once', async () => {
   const stored = await openConformanceDb([
     ...SPACES_TABLES,
     ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
     ...BILLING_TABLES,
   ]);
   try {

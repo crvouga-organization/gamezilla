@@ -1,16 +1,17 @@
 import type { Awaitable } from '@platform/test-runtime-shared/awaitable';
 import { NO_DECISIONS } from '@platform/test-runtime-shared/decisions';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { withinLimits } from '@platform/test-runtime-shared/timers';
 import type { Arbitrary } from 'fast-check';
-import type { ScenarioFailure } from './failure';
-import { describeFailure } from './failure';
-import { withinLimits } from './limits';
+import type { ScenarioFailure, Verdict } from './failure';
+import { describeFailure, JudgedError } from './failure';
 import type { ScenarioOutcome } from './outcome';
 import { IncompatibleReplay } from './replay';
 import type { ScenarioSetup } from './scenario';
 import type { ExecutionLimits, InvariantSpec, ScenarioTarget } from './target';
 import { familyOf } from './target';
 import type { Domain, Mechanism } from './taxonomy';
+import { NOTHING_FAILS_UNSEEN, watchUnseenFailures } from './unseen-failures';
 
 export type PropertyInvariant<T> = InvariantSpec & {
   readonly check: (input: T) => Awaitable<void>;
@@ -33,30 +34,53 @@ type Evaluation = {
   readonly failure: ScenarioFailure | null;
 };
 
+type Check<T> = Pick<PropertyInvariant<T>, 'id' | 'check'>;
+
+function verdictOn(id: string, error: unknown): Verdict {
+  return error instanceof JudgedError
+    ? error.verdict
+    : { kind: 'invariant', invariant: id };
+}
+
 async function evaluate<T extends JsonValue>(
   definition: PropertyDefinition<T>,
   input: T,
   limits: ExecutionLimits | null
 ): Promise<Evaluation> {
   const checks: Record<string, number> = {};
-  for (const [step, invariant] of definition.invariants.entries()) {
-    checks[invariant.id] = 1;
-    try {
-      await withinLimits(limits, invariant.id, async () => {
-        await invariant.check(input);
-      });
-    } catch (error) {
-      const failure = describeFailure({
-        family: familyOf(definition.id),
-        kind: 'invariant',
-        invariant: invariant.id,
-        error,
-        site: { phase: 'steps', step, action: null, virtualMs: 0 },
-      });
-      return { checks, failure };
+  const unseen = watchUnseenFailures();
+  const nothingUnseen: Check<T> = {
+    id: NOTHING_FAILS_UNSEEN.id,
+    check: async () => {
+      await unseen.settle();
+      unseen.check();
+    },
+  };
+  try {
+    for (const [step, { id, check }] of [
+      ...definition.invariants,
+      nothingUnseen,
+    ].entries()) {
+      checks[id] = 1;
+      try {
+        await withinLimits(limits, id, async () => {
+          await check(input);
+        });
+      } catch (error) {
+        const explained = await unseen.explain(error);
+        const failure = describeFailure({
+          family: familyOf(definition.id),
+          ...verdictOn(id, explained.error),
+          ...explained,
+          site: { phase: 'steps', step, action: null, virtualMs: 0 },
+        });
+        return { checks, failure };
+      }
     }
+    return { checks, failure: null };
+  } finally {
+    unseen.stop();
   }
-  return { checks, failure: null };
 }
 
 async function playInput<T extends JsonValue>(
@@ -110,12 +134,16 @@ export function propertyTarget<T extends JsonValue>(
     gaps: {},
     simulated: false,
     simulation: '',
-    invariants: definition.invariants.map(({ check: _check, ...spec }) => spec),
+    invariants: [
+      NOTHING_FAILS_UNSEEN,
+      ...definition.invariants.map(({ check: _check, ...spec }) => spec),
+    ],
     actions: [],
     inputs: definition.input,
     accepts: () => false,
     networks: {},
     elapse: null,
+    starts: null,
     maxSteps: 1,
     play: async (setup, _drive, limits) => playInput(definition, setup, limits),
   };

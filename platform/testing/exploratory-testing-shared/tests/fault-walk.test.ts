@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { exploreWithinBounds } from '../src/bounded-exploration';
 import { exploratoryScenarios } from '../src/exploratory-scenarios';
+import type { ExplorationStrategy } from '../src/strategies';
 import { planExploration } from '../src/strategies';
 import { tallyTarget } from './shared-tally-target';
 
@@ -22,16 +24,29 @@ test('the first fault batch exercises a fault even on a two-step budget', async 
   expect(tally.applied).toBe(8);
 });
 
+function withImpossibleFault() {
+  const { actions } = target;
+  const restart = actions.find(({ name }) => name === 'restartServer');
+  return {
+    ...target,
+    actions: [
+      ...actions,
+      { ...present(restart, 'tally can restart'), name: 'losePower' },
+    ],
+  };
+}
+
 test('a fault is followed by real work, preferring an unseen pair, and replays', async () => {
   const seen = new Map([['pair:restartServer>leave', 100]]);
+  const untried = withImpossibleFault();
   const plan = planExploration('faults', {
-    target,
+    target: untried,
     seen,
     rng: createRng(1),
     corpus: [],
   });
   const draws = exploratoryScenarios(
-    target,
+    untried,
     { ...plan, maxSteps: 2 },
     null,
     seen
@@ -50,6 +65,53 @@ test('a fault is followed by real work, preferring an unseen pair, and replays',
     );
   }
 });
+
+test('a fault that nothing followed yet is injected again, with work behind it', async () => {
+  const seen = new Map([['act:restartServer', 100]]);
+  const plan = planExploration('faults', {
+    target,
+    seen,
+    rng: createRng(1),
+    corpus: [],
+  });
+  const sample = gen(
+    exploratoryScenarios(target, { ...plan, maxSteps: 2 }, null, seen)
+  );
+  const rng = createRng(4);
+  for (let run = 0; run < 40; run++) {
+    const { scenario } = await sample(rng).execute();
+    const [first, second] = scenario.steps.map(({ action }) => action);
+    expect(first).toBe('restartServer');
+    expect(['add', 'leave', 'show']).toContain(second ?? 'nothing');
+  }
+});
+
+async function stepsAfterFaults(strategy: ExplorationStrategy) {
+  const next: string[] = [];
+  for (let seed = 0; seed < 20; seed++) {
+    const rng = createRng(seed);
+    const seen = new Map<string, number>();
+    const plan = planExploration(strategy, { target, seen, rng, corpus: [] });
+    const sample = gen(exploratoryScenarios(target, plan, null, seen));
+    for (let run = 0; run < 5; run++) {
+      const { scenario } = await sample(rng).execute();
+      const names = scenario.steps.map(({ action }) => action);
+      const at = names.indexOf('restartServer');
+      const isLastPossible = at === plan.maxSteps - 1;
+      if (at >= 0 && !isLastPossible) next.push(names[at + 1] ?? 'nothing');
+    }
+  }
+  return next;
+}
+
+test.each(['stateful', 'broad', 'races', 'rare'] as const)(
+  '%s lets work follow a fault that nothing followed yet',
+  async (strategy) => {
+    const next = await stepsAfterFaults(strategy);
+    expect(next.length).toBeGreaterThan(10);
+    expect([...new Set(next)].sort()).toEqual(['add', 'leave']);
+  }
+);
 
 test('a fault at the end of one run cannot borrow work from the next', async () => {
   const { problems, tally } = await exploreWithinBounds(

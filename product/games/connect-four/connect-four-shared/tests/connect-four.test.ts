@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import {
   type ConnectFour,
   decodeConnectFour,
@@ -10,10 +11,7 @@ import {
   newConnectFour,
   replayConnectFour,
 } from '@product/connect-four-shared/connect-four';
-import {
-  type BotDifficulty,
-  chooseConnectFourColumn,
-} from '@product/connect-four-shared/connect-four-bot';
+import { chooseConnectFourColumn } from '@product/connect-four-shared/connect-four-bot';
 import fc from 'fast-check';
 
 function isFourLine(a: number, b: number): boolean {

@@ -1,0 +1,4 @@
+{
+  "summary": "The nightly test of the search for an opponent tapped \"Match details\" and read the text at once, before the details had opened. It then compared with nothing and failed. It now waits until they are open.",
+  "regressionTest": "product/play/game-matchmaking-harness/tests/search-details-open-late.test.ts"
+}

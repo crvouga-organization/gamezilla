@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -20,7 +21,6 @@ import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-ty
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -49,7 +49,7 @@ function findKingSquare(position: Position, color: 'w' | 'b'): Square | null {
 
 function useSpokenLastMove(getCtrl: () => BoardController): Accessor<string> {
   const [liveMessage, setLiveMessage] = createSignal('');
-  createEffect(
+  createSteadyEffect(
     () => getCtrl().model.game(),
     (g) => {
       const move = g.lastMove;
@@ -101,7 +101,7 @@ function useWashes(
       selected: ix.selected ?? ix.dragFrom,
       checkSquare: g.inCheck ? findKingSquare(g.position, g.turn) : null,
       highlightLastMove: props.highlightLastMove !== false,
-      premoveSquares: ix.premves.flatMap((p) => [p.from, p.to]),
+      premoveSquares: ix.premoves.flatMap((p) => [p.from, p.to]),
     });
   });
 }
@@ -111,7 +111,7 @@ function usePremoveGhosts(
 ): Accessor<readonly PremoveGhost[]> {
   return createMemo(() => {
     const position = ctrl.model.game().position;
-    return ctrl.model.interaction().premves.flatMap((p) => {
+    return ctrl.model.interaction().premoves.flatMap((p) => {
       const piece = position[indexFromSquare(p.from)];
       const code =
         piece === null || piece === undefined

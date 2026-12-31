@@ -18,6 +18,7 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/matchmaking-sql-shared": "workspace:*",
     "@platform/outbox-shared": "workspace:*",
+    "@platform/room-server": "workspace:*",
     "@platform/room-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
@@ -37,11 +38,13 @@
     "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*"
   },
   "devDependencies": {
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@product/billing-shared": "workspace:*",
     "@product/friends-shared": "workspace:*",

@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import {
   ACTIVITY_PETALS,
@@ -10,7 +11,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createSignal,
   Show,
   untrack,
@@ -123,7 +123,7 @@ export function useClaimCollectionRefresh(
   enabled: Accessor<boolean> = () => true
 ): Accessor<ScreenRefreshHandler | undefined> {
   const host = useContext(CollectionRefreshContext);
-  createEffect(enabled, (shouldClaim) =>
+  createSteadyEffect(enabled, (shouldClaim) =>
     host === null || !shouldClaim ? undefined : host.claim()
   );
   return () => (host === null || !enabled() ? undefined : host.handler());
@@ -216,7 +216,7 @@ function PullToRefreshIndicatorTrack(
   const lingui = useOptionalLingui();
   const reducedMotion = useOptionalReducedMotion();
   const [settledFromRefresh, setSettledFromRefresh] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => props.phase,
     (phase) => {
       if (phase === 'refreshing') setSettledFromRefresh(true);

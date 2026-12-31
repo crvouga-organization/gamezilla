@@ -19,29 +19,6 @@ import {
 import { pawnMoves } from './quoridor-movement';
 import { legalQuoridorWalls, wallRefusal } from './quoridor-walls';
 
-export {
-  type QuoridorBoardSize,
-  type QuoridorMode,
-  quoridorCenter,
-  quoridorDefaultWalls,
-  quoridorGoalDirection,
-  quoridorMaxWalls,
-} from './quoridor-config';
-export {
-  type Quoridor,
-  quoridorCell,
-  quoridorCellName,
-  quoridorDistance,
-  quoridorGoal,
-  quoridorWall,
-} from './quoridor-geometry';
-export { pawnMoves } from './quoridor-movement';
-export {
-  blockedQuoridorPlayers,
-  type QuoridorWallRefusal,
-  wallRefusal,
-} from './quoridor-walls';
-
 export type QuoridorSetupOptions = {
   readonly size?: QuoridorBoardSize | undefined;
   readonly walls?: number | undefined;

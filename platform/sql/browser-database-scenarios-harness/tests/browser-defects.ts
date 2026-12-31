@@ -1,4 +1,3 @@
-import { present } from '@platform/assert-shared/present';
 import type { Tampering } from '@platform/browser-model-harness/browser';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
@@ -13,10 +12,12 @@ import {
   type SqlClientWebState,
 } from '@platform/sql-client-harness/types';
 import { bundleProductScripts } from '../src/product-scripts';
-import { BROWSER_DATABASE_TARGETS, browserTarget } from '../src/targets';
+import type { Breaks, Kind } from './faulty-browser';
+import { faultyBrowser } from './faulty-browser';
 import {
   asks,
   inPairs,
+  onlyTheFirst,
   partOf,
   runsStatement,
   savesPart,
@@ -32,21 +33,12 @@ const SAVE_OF_A_STRANGER = 'INSERT INTO work (work, part) VALUES (999, 0)';
 
 const scripts = await bundleProductScripts();
 
-function defect(
+const defect = (
   name: string,
-  breaks: string,
-  kind: 'shared-worker' | 'leader-election',
+  breaks: Breaks,
+  kind: Kind,
   tampering: () => Partial<Tampering>
-): KnownDefect {
-  const id = `browser-database/${kind}`;
-  const correct = BROWSER_DATABASE_TARGETS.find((target) => target.id === id);
-  return {
-    name,
-    breaks: `browser-database.${breaks}`,
-    faulty: browserTarget(kind, { id: `${id}@${name}`, scripts, tampering }),
-    correct: present(correct, id),
-  };
-}
+): KnownDefect => faultyBrowser(name, breaks, kind, { scripts, tampering });
 
 export const SAVING_DEFECTS: readonly KnownDefect[] = [
   defect(
@@ -194,6 +186,10 @@ export const RECOVERY_DEFECTS: readonly KnownDefect[] = [
       if (slot?.portIds.size === 0) requireStore(board).image = null;
     }
   ),
+  sqlOwnerDefect('hands-over-an-empty-cache', 'sql-client.in-sync', (board) => {
+    const slot = requireBroker(board).getSlot(HARNESS_DB_NAME);
+    if (slot && slot.portIds.size > 0) requireStore(board).image = null;
+  }),
   defect(
     'never-waits-between-two-tries',
     'nobody-tries-without-a-pause',
@@ -211,9 +207,15 @@ export const RECOVERY_DEFECTS: readonly KnownDefect[] = [
       ),
     })
   ),
-  defect('nobody-takes-over', 'every-tab-works-again', 'shared-worker', () => ({
+  defect('nobody-takes-over', 'calm-requests-succeed', 'shared-worker', () => ({
     toTab: whenever(asks('becomeOwner'), () => []),
   })),
+  defect(
+    'nobody-takes-over-again',
+    { rule: 'every-tab-works-again', without: 'calm-requests-succeed' },
+    'shared-worker',
+    () => ({ toTab: onlyTheFirst(asks('becomeOwner')) })
+  ),
   defect(
     'tells-nobody-of-a-change',
     'every-tab-shows-the-same',

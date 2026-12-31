@@ -23,9 +23,11 @@
       "actions": [
         "breakOff",
         "clearLocalData",
+        "closeOtherTabs",
         "closeTab",
         "databaseWorkerFailsToLoad",
         "databaseWorkerIsBusy",
+        "diskRefuses",
         "endBrowser",
         "fileIsDamaged",
         "freezeTab",
@@ -33,6 +35,7 @@
         "goToSignIn",
         "handlesLinger",
         "hideTab",
+        "killOtherTabs",
         "killTab",
         "leaveTab",
         "look",
@@ -53,10 +56,12 @@
       "faults": [
         "databaseWorkerFailsToLoad",
         "databaseWorkerIsBusy",
+        "diskRefuses",
         "endBrowser",
         "fileIsDamaged",
         "freezeTab",
         "handlesLinger",
+        "killOtherTabs",
         "killTab",
         "pageIsBusy",
         "stopTimers",
@@ -70,6 +75,7 @@
         "browser-database.a-reset-leaves-nothing",
         "browser-database.a-tab-keeps-its-order",
         "browser-database.a-transaction-is-whole-or-absent",
+        "browser-database.calm-requests-succeed",
         "browser-database.every-request-is-answered",
         "browser-database.every-tab-shows-the-same",
         "browser-database.every-tab-works-again",
@@ -81,7 +87,8 @@
         "browser-database.saved-work-stays",
         "browser-database.the-code-keeps-its-own-rules",
         "browser-database.undone-work-leaves-nothing",
-        "browser-database.work-happens-once"
+        "browser-database.work-happens-once",
+        "code.nothing-fails-unseen"
       ]
     },
     "browser-database/shared-worker": {
@@ -105,9 +112,11 @@
       "actions": [
         "breakOff",
         "clearLocalData",
+        "closeOtherTabs",
         "closeTab",
         "databaseWorkerFailsToLoad",
         "databaseWorkerIsBusy",
+        "diskRefuses",
         "endBrowser",
         "fileIsDamaged",
         "freezeTab",
@@ -115,6 +124,7 @@
         "goToSignIn",
         "handlesLinger",
         "hideTab",
+        "killOtherTabs",
         "killTab",
         "leaveTab",
         "look",
@@ -138,10 +148,12 @@
       "faults": [
         "databaseWorkerFailsToLoad",
         "databaseWorkerIsBusy",
+        "diskRefuses",
         "endBrowser",
         "fileIsDamaged",
         "freezeTab",
         "handlesLinger",
+        "killOtherTabs",
         "killTab",
         "pageIsBusy",
         "sharedWorkerEnds",
@@ -158,6 +170,7 @@
         "browser-database.a-reset-leaves-nothing",
         "browser-database.a-tab-keeps-its-order",
         "browser-database.a-transaction-is-whole-or-absent",
+        "browser-database.calm-requests-succeed",
         "browser-database.every-request-is-answered",
         "browser-database.every-tab-shows-the-same",
         "browser-database.every-tab-works-again",
@@ -169,7 +182,8 @@
         "browser-database.saved-work-stays",
         "browser-database.the-code-keeps-its-own-rules",
         "browser-database.undone-work-leaves-nothing",
-        "browser-database.work-happens-once"
+        "browser-database.work-happens-once",
+        "code.nothing-fails-unseen"
       ]
     },
     "browser-database/sql-client-web": {
@@ -198,6 +212,7 @@
       ],
       "faults": ["corruptStore", "fillPool", "killTab"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "sql-client.in-sync",
         "sql-client.owner-recovers",
         "sql-client.writes-survive-failover"
@@ -277,6 +292,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "browser-database.calm-requests-succeed": {
+      "contract": "While nothing disturbs the browser, and a minute after the last disturbance, every request of a page succeeds within five seconds, also while the page is still starting. Another tab that closes, reloads, moves on or is ended by the system is no disturbance.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every request but a transaction that was given up or that holds a wrong statement, a look at a table that nobody has created yet, a change whose last step had reached the database when another tab left or was on its way to a tab the system ended, and an urgent change that was about to complete while its page had more to save",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the request and why it failed, or how long it waited",
+      "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "browser-database.every-request-is-answered": {
       "contract": "Once the troubles are over every request of an open page succeeds or fails within two minutes, and ten seconds more for every transaction that its tab gave up on.",
       "domain": "persistence",
@@ -326,7 +353,7 @@
       "trust": "proven"
     },
     "browser-database.nobody-tries-without-a-pause": {
-      "contract": "However long the database cannot be opened, the open pages together start at most forty workers within one second.",
+      "contract": "However long the database cannot be opened, the open pages together start at most forty workers within one second, and at most ten within a second that begins a second after anybody did anything and after every busy page and worker was free again.",
       "domain": "persistence",
       "guarantee": "resource",
       "scope": "all workers of the browser",
@@ -362,10 +389,10 @@
       "trust": "proven"
     },
     "browser-database.own-changes-are-not-announced": {
-      "contract": "A page hears only of changes that others made. What it did itself is not announced to it.",
+      "contract": "A page hears only of changes that others made, and once of each. What it did itself is not announced to it.",
       "domain": "persistence",
       "guarantee": "safety",
-      "scope": "every announcement that names who made the change",
+      "scope": "every announcement that names who made the change; a page that lets go of the database and comes back while a change is announced may hear of it twice",
       "timing": "step",
       "severity": "medium",
       "evidence": "how many changes the page heard of and how many there were",
@@ -419,6 +446,18 @@
       "evidence": "the work that is there twice",
       "basis": "platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts",
       "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
       "trust": "proven"
     },
     "sql-client.in-sync": {
@@ -481,6 +520,13 @@
       "contract": "Reading and writing files blocks the worker for as long as the disk needs. Requests wait in their order."
     },
     {
+      "action": "diskRefuses",
+      "fault": "persistence-failure",
+      "boundary": "private files of the site",
+      "level": "harsh",
+      "contract": "A disk may refuse to read or write a block, once or for good. SQLite answers with an error and may end the open transaction on its own (SQLite, Response To Errors Within A Transaction)."
+    },
+    {
       "action": "endBrowser",
       "fault": "process-restart",
       "boundary": "the browser",
@@ -492,7 +538,7 @@
       "fault": "persistence-failure",
       "boundary": "database file",
       "level": "extreme",
-      "contract": "A failing disk or a power loss can leave a file with a header that SQLite cannot read."
+      "contract": "A failing disk or a power loss can leave a file with a header that SQLite cannot read. Whoever had the file open ended with the power."
     },
     {
       "action": "fillPool",
@@ -514,6 +560,13 @@
       "boundary": "file handles of a worker that ended",
       "level": "ordinary",
       "contract": "The browser releases the file handles of an ended worker some time after it ended. Until then nobody else can open the files."
+    },
+    {
+      "action": "killOtherTabs",
+      "fault": "process-restart",
+      "boundary": "the process of several browser tabs",
+      "level": "harsh",
+      "contract": "Above its process limit Chromium runs the tabs of a site in one process, and all of them end with it at the same moment (Chromium, Process Model and Site Isolation)."
     },
     {
       "action": "killTab",
@@ -574,7 +627,7 @@
       "fault": "memory-loss",
       "boundary": "private files of the site",
       "level": "extreme",
-      "contract": "Without a promise to keep it, a browser may remove the storage of a site that is not open. It removes all of it or nothing."
+      "contract": "Without a promise to keep it, a browser may remove the storage of a site as soon as its last tab has ended. It removes all of it or nothing."
     },
     {
       "action": "storageIsFull",
@@ -585,6 +638,12 @@
     }
   ],
   "regressions": {
+    "a-late-goodbye-failed-a-waiting-commit": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.calm-requests-succeed",
+      "replays": "2c3542a24131f25a",
+      "minimumSteps": 3
+    },
     "a-rollback-waited-for-an-ended-worker": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.every-request-is-answered",
@@ -595,6 +654,12 @@
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-request-is-answered",
       "replays": "a4eae59d30c47155",
+      "minimumSteps": 3
+    },
+    "an-untouched-commit-failed-with-its-owner": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.calm-requests-succeed",
+      "replays": "6ce6792757b15938",
       "minimumSteps": 3
     },
     "busy-shared-worker-started-successor": {

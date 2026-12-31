@@ -4,16 +4,17 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   children,
-  createEffect,
   createMemo,
   createSignal,
   flush,
+  untrack,
 } from 'solid-js';
 
 export function createScreenSlot(read: Accessor<JSX.Element>) {
@@ -37,7 +38,7 @@ type Queue = (start: () => void) => () => void;
 function useVisibleTurn(schedule: Queue): Accessor<boolean> {
   const active = useScreenActive();
   const [ready, setReady] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => !ready() && active(),
     (waiting) => (waiting ? schedule(() => setReady(true)) : undefined)
   );
@@ -68,11 +69,17 @@ function afterPaints(
   return () => cancel();
 }
 
+function useInitialPaintPorts() {
+  return untrack(() => ({
+    frame: useOptionalFramePort(),
+    timers: useOptionalTimers(),
+  }));
+}
+
 export function useStageReady(
   priority: keyof typeof PAINTS_BEFORE
 ): Accessor<boolean> {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
+  const { frame, timers } = useInitialPaintPorts();
   const paints = PAINTS_BEFORE[priority];
   if (paints === 0 || !frame?.synchronizedWithPaint || !timers)
     return () => true;
@@ -81,7 +88,7 @@ export function useStageReady(
 
 const DRAWING_SPACING_MS = 40;
 
-const queues = new WeakMap<FramePort, Queue>();
+const queues = new WeakMap<FramePort, WeakMap<Timers, Queue>>();
 
 function createPacedAlarm(timers: Timers, run: () => void) {
   let handle: unknown;
@@ -153,10 +160,11 @@ function createQueue(frame: FramePort, timers: Timers): Queue {
 }
 
 export function useDrawingTurn(): Accessor<boolean> {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
+  const { frame, timers } = useInitialPaintPorts();
   if (!frame?.synchronizedWithPaint || !timers) return () => true;
-  const queue = queues.get(frame) ?? createQueue(frame, timers);
-  queues.set(frame, queue);
+  const byTimer = queues.get(frame) ?? new WeakMap<Timers, Queue>();
+  queues.set(frame, byTimer);
+  const queue = byTimer.get(timers) ?? createQueue(frame, timers);
+  byTimer.set(timers, queue);
   return useVisibleTurn(queue);
 }

@@ -14,6 +14,7 @@ import {
   scoreRun,
   startRun,
 } from '@product/chess-puzzle-shared/study-run';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import type { StudyBook } from '@product/chess-study-client/study-book';
 import {
   type Session,
@@ -116,7 +117,7 @@ function RunStatus(props: { round: Round }) {
     if (r.remaining() === 0) return t`Time’s up`;
     if (r.scored()) return score().streak ? t`Solved` : t`Missed`;
     if (r.state.waiting()) return t`Opponent replying…`;
-    return r.state.fen().split(' ')[1] === 'w'
+    return sideToMoveOf(r.state.fen()) === 'w'
       ? t`White to move`
       : t`Black to move`;
   };

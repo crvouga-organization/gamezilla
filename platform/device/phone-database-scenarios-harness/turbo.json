@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/browser-database-scenarios-harness#src",
+        "@platform/browser-model-harness#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/device-capacitor-client#src",
+        "@platform/sql-client-shared#src",
+        "@platform/test-runtime-shared#src"
+      ]
+    }
+  }
+}

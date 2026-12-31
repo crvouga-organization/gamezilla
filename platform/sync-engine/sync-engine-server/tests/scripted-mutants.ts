@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const known = 'platform/sync-engine/sync-engine-server/src/known-mutations.ts';
@@ -136,7 +137,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  entry: import.meta,
+  mutants,
+  poolId: 'sync-engine-server-ts',
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'sync-engine-server-ts';

@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
@@ -18,7 +19,7 @@ import {
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 type QueuedChange = {
   readonly command: AttemptCommand;
@@ -149,7 +150,7 @@ function watchAdoption(
   attempt: Accessor<ContentAttempt>,
   positions: Accessor<readonly { readonly id: string }[]>
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => {
       const head = expected.shown();
       return (

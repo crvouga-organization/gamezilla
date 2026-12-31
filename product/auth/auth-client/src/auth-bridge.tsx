@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   useHttpClient,
   useOptionalOriginAvailability,
@@ -36,8 +37,8 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
+  onCleanup,
   type ParentProps,
   untrack,
 } from 'solid-js';
@@ -89,7 +90,7 @@ function useClearStaleAccountOnExternalUserChange(args: {
     current: null,
   };
 
-  createEffect(
+  createSteadyEffect(
     () => ({
       authState: args.authState(),
       storageHydrated: args.storageHydrated(),
@@ -168,7 +169,7 @@ function useStorageFirstBoot(args: {
 }): void {
   const bootedRef = { current: false };
 
-  createEffect(
+  createSteadyEffect(
     () => ({
       hydrated: args.storageHydrated(),
       deps: args.deps(),
@@ -257,7 +258,7 @@ function useReconcileAuthSession(args: {
   const wasBaSignedInRef = { current: false };
   const chainRef = { current: Promise.resolve() };
 
-  createEffect(
+  createSteadyEffect(
     () => ({
       authState: args.authState(),
       storageHydrated: args.storageHydrated(),
@@ -457,7 +458,8 @@ export function AuthBridge(
 ): JSX.Element {
   const env = useBridgeEnvironment();
   const authState = createSubscriptionSignal(env.port.session);
-  const refs = createAuthBridgeRefs();
+  const refs = createAuthBridgeRefs(env.timers);
+  onCleanup(() => refs.askAgain.stop());
   const { expiresAt, externalUserId } = useSessionFacts({
     authState,
     store: env.store,

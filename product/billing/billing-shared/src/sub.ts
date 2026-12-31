@@ -1,3 +1,4 @@
+import { bringPart } from '@platform/async-shared/deferred';
 import { defineSub } from '@product/app-module-shared/manifest';
 import { BILLING_PRIVACY } from './account-privacy';
 import { BILLING_OPERATIONS } from './billing-operations';
@@ -13,7 +14,7 @@ export const BILLING_SUB = defineSub({
   sessionQueries: ['mySubscription', 'myCancellationFeedback'],
   queries: BILLING_QUERIES,
   mutations: async () => [
-    (await import('./share-cancellation-feedback-mutation'))
+    (await bringPart(() => import('./share-cancellation-feedback-mutation')))
       .shareCancellationFeedbackMutation,
     ...BILLING_OPERATIONS,
   ],

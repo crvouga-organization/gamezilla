@@ -1,16 +1,22 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import { never } from '@platform/device-model-harness/life';
 import { adaptEmulatesPostgresAsPool } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
-import { SqlClientImplPg } from '@platform/sql-client-postgres-shared/impl-pg';
+import { SqlClientImplPgClient } from '@platform/sql-client-postgres-shared/impl-pg-client';
 import type {
+  Client,
   PgTextQuery,
   Pool,
   PoolClient,
+  QueryResult,
 } from '@platform/sql-client-postgres-shared/pg-types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
-import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
-
+import type {
+  FaultPhase,
+  FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import type { Database } from './database';
 import { scopeOf } from './database';
 
@@ -19,6 +25,7 @@ export type Trouble =
   | { readonly kind: 'commit refused'; readonly at?: number }
   | { readonly kind: 'commit answer lost'; readonly at?: number }
   | { readonly kind: 'statement refused'; readonly at: number }
+  | { readonly kind: 'statement takes too long'; readonly at: number }
   | {
       readonly kind: 'worker stops';
       readonly at: number;
@@ -27,8 +34,8 @@ export type Trouble =
 
 export const NO_TROUBLE: Trouble = { kind: 'none' };
 
-export type Connection = {
-  readonly client: SqlClient;
+export type Connections = {
+  readonly open: () => SqlClient;
   readonly stopped: Promise<void>;
   readonly struck: () => boolean;
   readonly retrying: () => void;
@@ -45,6 +52,7 @@ export type Probe = {
   readonly background: boolean;
   readonly retry?: { readonly armed: boolean; reached: boolean };
   readonly resending?: boolean;
+  readonly isQuestion?: boolean;
 };
 
 type State = {
@@ -60,14 +68,13 @@ type State = {
 
 const REFUSED_COMMIT = '40001';
 const DEADLOCK = '40P01';
+const TOOK_TOO_LONG = '57014';
 const { text: FAILS } = sql`SELECT 1 / 0`;
 const { text: ROLLBACK } = sql`ROLLBACK`;
 
 function refusal(code: string, message: string): Error {
   return Object.assign(new Error(message), { code });
 }
-
-const never = <T>(): Promise<T> => new Promise<T>(() => undefined);
 
 async function abort(run: PgTextQuery): Promise<void> {
   const outcome = await Promise.allSettled([run(FAILS)]);
@@ -87,22 +94,54 @@ function stopWorker(state: State): void {
 
 type Asked = readonly [PgTextQuery, string, unknown[] | undefined];
 
+const SAVE_FAULTS = {
+  'worker stops': 'nextWorkerStops',
+  'commit refused': 'nextCommitIsRefused',
+  'commit answer lost': 'nextAnswerIsLost',
+  'statement refused': 'nextStatementMeetsDeadlock',
+  'statement takes too long': 'nextStatementTakesTooLong',
+} as const;
+const ROUND_FAULTS: Readonly<Record<keyof typeof SAVE_FAULTS, string>> = {
+  'worker stops': 'backgroundRoundStops',
+  'commit refused': 'backgroundCommitIsRefused',
+  'commit answer lost': 'backgroundAnswerIsLost',
+  'statement refused': 'backgroundStatementMeetsDeadlock',
+  'statement takes too long': 'backgroundStatementTakesTooLong',
+};
+
+function visitPlace(
+  { probe, statements }: State,
+  kind: keyof typeof SAVE_FAULTS,
+  {
+    fired,
+    phase,
+    isAfterCommit = false,
+  }: {
+    readonly fired: boolean;
+    readonly phase?: FaultPhase | undefined;
+    readonly isAfterCommit?: boolean;
+  }
+): void {
+  if (probe === undefined || probe.resending) return;
+  const args = isAfterCommit ? [statements, 'after-commit'] : [statements];
+  if (probe.background)
+    probe.recorder.visit(ROUND_FAULTS[kind], args, fired, {
+      placement: 'replace',
+      phase: 'recovery',
+    });
+  else probe.recorder.visit(SAVE_FAULTS[kind], args, fired, { phase });
+}
+
 async function commit(
   state: State,
   line: Line,
   [run, text, values]: Asked
 ): ReturnType<PgTextQuery> {
-  const { trouble, statements } = state;
-  const recorder =
-    state.probe?.background || state.probe?.resending
-      ? undefined
-      : state.probe?.recorder;
-  recorder?.visit(
-    'nextCommitIsRefused',
-    [statements],
-    trouble.kind === 'commit refused',
-    { phase: 'before-commit' }
-  );
+  const { trouble } = state;
+  visitPlace(state, 'commit refused', {
+    fired: trouble.kind === 'commit refused',
+    phase: 'before-commit',
+  });
   if (trouble.kind === 'commit refused') {
     state.isStruck = true;
     await run(ROLLBACK);
@@ -115,19 +154,19 @@ async function commit(
   line.inTransaction = false;
   if ('command' in answer && answer.command === 'ROLLBACK') return answer;
   const stops = trouble.kind === 'worker stops' && trouble.afterCommit === true;
-  recorder?.visit('nextWorkerStops', [statements, 'after-commit'], stops, {
+  visitPlace(state, 'worker stops', {
+    fired: stops,
     phase: 'after-commit',
+    isAfterCommit: true,
   });
   if (stops) {
     stopWorker(state);
     return never();
   }
-  recorder?.visit(
-    'nextAnswerIsLost',
-    [statements],
-    trouble.kind === 'commit answer lost',
-    { phase: 'before-ack' }
-  );
+  visitPlace(state, 'commit answer lost', {
+    fired: trouble.kind === 'commit answer lost',
+    phase: 'before-ack',
+  });
   if (trouble.kind !== 'commit answer lost') return answer;
   state.isStruck = true;
   line.isCut = true;
@@ -137,42 +176,61 @@ async function commit(
 const isDue = ({ isStruck, statements, trouble }: State): boolean =>
   !isStruck &&
   ((trouble.kind === 'worker stops' && !trouble.afterCommit) ||
-    trouble.kind === 'statement refused') &&
+    trouble.kind === 'statement refused' ||
+    trouble.kind === 'statement takes too long') &&
   statements >= trouble.at;
 
 const ENDS_THE_TRANSACTION = /^(?:COMMIT|ROLLBACK(?! TO))/;
-const TAKES_NO_LOCK = /^(?:BEGIN|COMMIT|RELEASE|ROLLBACK|SAVEPOINT)/;
+const ONLY_STEERS = /^(?:BEGIN|COMMIT|RELEASE|ROLLBACK|SAVEPOINT)/;
+
+const strikesNow = (state: State, kind: Trouble['kind']): boolean =>
+  isDue(state) && state.trouble.kind === kind;
+
+type StatementAt = {
+  readonly inTransaction: boolean;
+  readonly works: boolean;
+};
 
 function visitStatement(
   state: State,
-  locks: boolean,
-  inTransaction: boolean
+  { inTransaction, works }: StatementAt
 ): void {
-  const { probe, statements, trouble } = state;
+  const { probe, statements } = state;
   if (probe === undefined || state.isStruck || probe.resending) return;
-  const args = [statements];
-  const { recorder } = probe;
-  const stops = isDue(state) && trouble.kind === 'worker stops';
-  if (probe.background) {
-    recorder.visit('backgroundRoundStops', args, stops, {
-      placement: 'replace',
-      phase: 'recovery',
-    });
+  const stops = strikesNow(state, 'worker stops');
+  const isLate = strikesNow(state, 'statement takes too long');
+  if (probe.isQuestion) {
+    const args = [statements];
+    const { recorder } = probe;
+    if (works)
+      recorder.visit('nextQuestionTakesTooLong', args, isLate, 'before');
+    recorder.visit('nextQuestionLosesItsServer', args, stops, 'before');
     return;
   }
-  recorder.visit(
-    'nextWorkerStops',
-    args,
-    stops,
-    inTransaction ? { phase: 'before-commit' } : 'before'
-  );
-  if (locks)
-    recorder.visit(
-      'nextStatementMeetsDeadlock',
-      args,
-      isDue(state) && trouble.kind === 'statement refused',
-      { phase: 'before-commit' }
-    );
+  const phase = inTransaction ? 'before-commit' : undefined;
+  visitPlace(state, 'worker stops', { fired: stops, phase });
+  if (!works) return;
+  visitPlace(state, 'statement takes too long', { fired: isLate, phase });
+  if (inTransaction)
+    visitPlace(state, 'statement refused', {
+      fired: strikesNow(state, 'statement refused'),
+      phase,
+    });
+}
+
+async function giveUp(
+  state: State,
+  { inTransaction }: Line,
+  run: PgTextQuery
+): Promise<void> {
+  const { kind } = state.trouble;
+  const isDeadlock = kind === 'statement refused' && inTransaction;
+  if (!isDeadlock && kind !== 'statement takes too long') return;
+  state.isStruck = true;
+  if (inTransaction) await abort(run);
+  throw isDeadlock
+    ? refusal(DEADLOCK, 'deadlock detected')
+    : refusal(TOOK_TOO_LONG, 'canceling statement due to statement timeout');
 }
 
 function stopDuringRetry(state: State, text: string): boolean {
@@ -211,69 +269,103 @@ async function troubled(
     return never();
   }
   state.statements += 1;
-  const locks = line.inTransaction && !TAKES_NO_LOCK.test(text);
-  visitStatement(state, locks, line.inTransaction);
+  const { inTransaction } = line;
+  const works = !ONLY_STEERS.test(text);
+  visitStatement(state, { inTransaction, works });
   if (isDue(state)) {
     if (state.trouble.kind === 'worker stops') {
       stopWorker(state);
       return never();
     }
-    if (locks) {
-      state.isStruck = true;
-      await abort(run);
-      throw refusal(DEADLOCK, 'deadlock detected');
-    }
+    if (works) await giveUp(state, line, run);
   }
   return reachesCommit(state, text)
     ? commit(state, line, asked)
     : run(text, values);
 }
 
-function lineOver(state: State, inner: PoolClient): PoolClient {
+const TRIP_TURNS = 16;
+
+async function travels(): Promise<void> {
+  for (let turn = 0; turn < TRIP_TURNS; turn += 1) await Promise.resolve();
+}
+
+type Waiting = {
+  readonly text: string;
+  readonly values: unknown[] | undefined;
+  readonly answered: PromiseWithResolvers<QueryResult>;
+};
+
+function inBursts(answer: PgTextQuery): PgTextQuery {
+  const waiting: Waiting[] = [];
+  const answerOneBurst = async (): Promise<void> => {
+    if (waiting.length === 0) return;
+    await travels();
+    const burst = waiting.splice(0);
+    const outcomes: PromiseSettledResult<QueryResult>[] = [];
+    for (const { text, values } of burst)
+      outcomes.push(...(await Promise.allSettled([answer(text, values)])));
+    for (const [index, outcome] of outcomes.entries()) {
+      const { answered } = present(burst[index], 'a statement that waits');
+      if (outcome.status === 'fulfilled') answered.resolve(outcome.value);
+      else answered.reject(outcome.reason);
+    }
+  };
+  let earlier = Promise.resolve();
+  return (text, values) => {
+    const answered = Promise.withResolvers<QueryResult>();
+    waiting.push({ text, values, answered });
+    earlier = earlier.then(answerOneBurst);
+    return answered.promise;
+  };
+}
+
+type Session = { lease: PoolClient | null };
+
+function sessionOver(state: State, pool: Pool): Client {
+  const session: Session = { lease: null };
+  const letGo = (): void => {
+    session.lease?.release();
+    session.lease = null;
+  };
+  const run: PgTextQuery = (text, values) =>
+    (session.lease ?? pool).query(text, values);
   const line: Line = {
     inTransaction: false,
     isCut: false,
     end: () => {
-      if (line.inTransaction) void Promise.allSettled([inner.query(ROLLBACK)]);
-      inner.release();
+      if (line.inTransaction) void Promise.allSettled([run(ROLLBACK)]);
+      letGo();
     },
   };
   state.lines.add(line);
-  const run: PgTextQuery = (text, values) => inner.query(text, values);
+  const begin = async (): Promise<void> => {
+    session.lease ??= await pool.connect();
+    line.inTransaction = true;
+  };
+  const answer: PgTextQuery = async (text, values) => {
+    if (text.startsWith('BEGIN') && !line.isCut) await begin();
+    if (state.isStopped) {
+      line.end();
+      return never();
+    }
+    try {
+      return await troubled(state, line, [run, text, values]);
+    } finally {
+      if (ENDS_THE_TRANSACTION.test(text)) {
+        line.inTransaction = false;
+        letGo();
+      }
+    }
+  };
   return {
-    query: async (text, values) => {
-      if (state.isStopped) return never();
-      if (text.startsWith('BEGIN')) line.inTransaction = true;
-      const answer = await troubled(state, line, [run, text, values]);
-      if (ENDS_THE_TRANSACTION.test(text)) line.inTransaction = false;
-      return answer;
-    },
-    release: (reason) => {
+    pipeline: true,
+    query: inBursts(answer),
+    connect: () => Promise.resolve(),
+    end: () => {
       state.lines.delete(line);
-      if (!state.isStopped) inner.release(reason);
-    },
-  };
-}
-
-function poolOver(state: State, inner: Pool): Pool {
-  const connect = async (): Promise<PoolClient> => {
-    const client = await inner.connect();
-    if (!state.isStopped) return lineOver(state, client);
-    client.release();
-    return never();
-  };
-  return {
-    ...inner,
-    connect: Object.assign(connect, {}),
-    query: async (text, values) => {
-      if (state.isStopped) return never();
-      const line: Line = {
-        inTransaction: false,
-        isCut: false,
-        end: () => undefined,
-      };
-      const run: PgTextQuery = (...asked) => inner.query(...asked);
-      return troubled(state, line, [run, text, values]);
+      letGo();
+      return Promise.resolve();
     },
   };
 }
@@ -304,11 +396,11 @@ function answeringLikePostgres(pool: Pool): Pool {
   };
 }
 
-export function connectionTo(
+export function connectionsTo(
   database: Database,
   trouble: Trouble = NO_TROUBLE,
   probe?: Probe
-): Connection {
+): Connections {
   const stopping = Promise.withResolvers<void>();
   const state: State = {
     trouble,
@@ -320,18 +412,12 @@ export function connectionTo(
     isStopped: false,
     retrying: false,
   };
-  const inner = answeringLikePostgres(
+  const pool = answeringLikePostgres(
     adaptEmulatesPostgresAsPool(() => database)
   );
   return {
-    client: new SqlClientImplPg(
-      trouble.kind === 'none' &&
-        !probe?.recorder.active() &&
-        !probe?.retry?.armed
-        ? inner
-        : poolOver(state, inner),
-      scopeOf(database)
-    ),
+    open: () =>
+      new SqlClientImplPgClient(sessionOver(state, pool), scopeOf(database)),
     stopped: stopping.promise,
     struck: () => state.isStruck,
     retrying: () => {
@@ -341,9 +427,12 @@ export function connectionTo(
   };
 }
 
+export const connectionTo = (database: Database): SqlClient =>
+  connectionsTo(database).open();
+
 export async function write(
   database: Database,
   statement: Sql<unknown>
 ): Promise<void> {
-  await connectionTo(database).client.run(statement);
+  await connectionTo(database).run(statement);
 }

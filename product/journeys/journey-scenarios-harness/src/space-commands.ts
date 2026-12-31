@@ -318,6 +318,7 @@ function wayOut(model: JourneyModel, space: SpaceFacts, member: Member): void {
 const leave = defineChoice<[Device]>({
   name: 'leaveSpace',
   weight: 2,
+  leadsTo: ['joinSpace'],
   options: (world) =>
     insideOrAtTheDoor(world)
       .filter(({ member, space }) => member !== space.host)

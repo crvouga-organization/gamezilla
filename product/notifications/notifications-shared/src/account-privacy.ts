@@ -4,12 +4,14 @@ import { withoutPushAddress } from '@product/notifications-push-shared/push-muta
 
 export const NOTIFICATIONS_PRIVACY: AccountPrivacyContribution = {
   name: 'notifications',
+  tables: ['notifications', 'notifications_push_devices'],
   snapshot: async ({ tx, env }) =>
     tx.query(
       sql<
         Record<string, unknown>
       >`SELECT category, title, subtitle, body, created_at, read_at, dismissed_at FROM notifications WHERE user_id = ${env.actorId} ORDER BY created_at, id`
     ),
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
     await tx.run(

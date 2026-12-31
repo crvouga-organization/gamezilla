@@ -1,10 +1,7 @@
 import { expect } from 'bun:test';
 import { contentDeviceOnline } from '@product/game-puzzle-harness/offline-actions';
-import {
-  playedPosition,
-  shownPlay,
-  toldOnScreen,
-} from '@product/sokoban-harness/sokoban-play';
+import { playedPosition } from '@product/sokoban-harness/play-controls';
+import { shownPlay, toldOnScreen } from '@product/sokoban-harness/sokoban-play';
 import {
   completedStarters,
   completeStarterPuzzle,

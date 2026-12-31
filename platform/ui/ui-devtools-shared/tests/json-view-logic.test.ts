@@ -1,22 +1,24 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  classifyValue,
   collapseAllState,
   collectAllContainerPaths,
-  containerBrackets,
-  containerCount,
   encodePath,
-  entriesOf,
   expandAllState,
-  formatContainerSummary,
-  formatLeafPreview,
   formatPathLabel,
-  isContainer,
   JSON_EXPANSION_INITIAL,
   resolveExpanded,
+  toggleExpansion,
+} from '@platform/ui-devtools-shared/expansion-state';
+import {
+  classifyValue,
+  containerBrackets,
+  containerCount,
+  entriesOf,
+  formatContainerSummary,
+  formatLeafPreview,
+  isContainer,
   safeStringify,
   stringifyForCopy,
-  toggleExpansion,
 } from '@platform/ui-devtools-shared/json-view-logic';
 
 describe('classifyValue / isContainer', () => {

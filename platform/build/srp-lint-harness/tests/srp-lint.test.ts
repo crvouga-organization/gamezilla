@@ -57,25 +57,20 @@ test('rejects packages exceeding direct dependency fan-out', () => {
     makePackage({ manifest: { name: '@product/billing-shared', dependencies } })
   );
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-DEPS');
+});
 
-  const withCanonicalAssert = Object.fromEntries([
-    ...Array.from({ length: 18 }, (_, idx) => [
-      `@platform/dep-${String(idx)}`,
-      'workspace:*',
-    ]),
-    ['@platform/assert-shared', 'workspace:*'],
-  ]);
-  const cleanFindings = measurePackageSrpFindings(
-    makePackage({
-      manifest: {
-        name: '@product/billing-shared',
-        dependencies: withCanonicalAssert,
-      },
-    })
+test('does not count the packages that other rules require', () => {
+  const required = ['@platform/assert-shared', '@platform/clock-client'];
+  const dependencies = Object.fromEntries(
+    [
+      ...Array.from({ length: 18 }, (_, idx) => `@platform/dep-${String(idx)}`),
+      ...required,
+    ].map((name) => [name, 'workspace:*'])
   );
-  expect(cleanFindings.map((entry) => entry.rule)).not.toContain(
-    'SRP-PKG-DEPS'
+  const findings = measurePackageSrpFindings(
+    makePackage({ manifest: { name: '@product/billing-shared', dependencies } })
   );
+  expect(findings.map((entry) => entry.rule)).not.toContain('SRP-PKG-DEPS');
 });
 
 test('rejects packages whose internal import graph fractures into 3+ disconnected islands', () => {

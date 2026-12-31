@@ -1,7 +1,12 @@
 import { useOptionalFramePort, useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { getLayoutMode } from '@platform/ui-client/layout-props';
 import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
 import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
+import { isWaitingForTurn } from '@product/chess-board-core-shared/position';
 import type {
   CellHighlight,
   Square,
@@ -9,14 +14,7 @@ import type {
 import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  merge,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, merge, Show, untrack } from 'solid-js';
 import { createBoardController } from '../chess-board-controller';
 import { OptionalChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardView } from '../chess-board-view/index';
@@ -44,11 +42,10 @@ import {
  * one style per pointer event with no framework work.
  */
 export function ChessBoard(input: ChessBoardProps): JSX.Element {
-  const browsing = createMemo(() => input.onBrowse !== undefined);
-  const [turned, setTurned] = createSignal(() => {
-    browsing();
-    return false;
-  });
+  const [turned, setTurned] = createSteadySignal(
+    () => input.onBrowse !== undefined,
+    () => false
+  );
   const props = merge(input, {
     get orientation() {
       const original = input.orientation ?? 'white';
@@ -65,9 +62,10 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
     cues: useGameCuePort(),
     turn: () => setTurned((v) => !v),
   });
-  createEffect(
-    () => (props.onSelectionChange ? ctrl.model.interaction().selected : null),
-    (square) => untrack(() => props.onSelectionChange)?.(square)
+  const onSelection = createMemo(() => props.onSelectionChange);
+  createSteadyEffect(
+    () => (onSelection() ? ctrl.model.interaction().selected : null),
+    (square) => untrack(onSelection)?.(square)
   );
   return (
     <ChessBoardLayout
@@ -198,10 +196,7 @@ function premoveSeat(props: Position, enabled: boolean) {
 
 function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
   if (props.interactive) return true;
-  return (
-    player !== undefined &&
-    props.fen.split(' ')[1] === (player === 'white' ? 'b' : 'w')
-  );
+  return player !== undefined && isWaitingForTurn(props.fen, player);
 }
 
 function studyHighlights(position: Position) {

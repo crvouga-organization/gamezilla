@@ -1,4 +1,5 @@
 import { createAsync } from '@platform/async-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { pageCacheKey } from '@platform/ui-devtools-shared/data-table-metrics';
 import type {
   CacheMaps,
@@ -14,13 +15,7 @@ import type {
   DataTableOrderDir,
   DataTablePageCacheEntry,
 } from '@platform/ui-devtools-shared/data-table-types';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 export type DataTablePageCache<T> = {
   readonly view: Accessor<PageView<T>>;
@@ -60,7 +55,7 @@ function createTableNav(args: {
     setEpoch((e) => e + 1);
   };
 
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         args.sourceKey(),
@@ -145,7 +140,7 @@ function followPageRequests<T>(args: {
   readonly loader: PageLoader<T>;
   readonly setView: (view: PageView<T>) => void;
 }): void {
-  createEffect(
+  createSteadyEffect(
     () => [args.request(), args.epoch()] as const,
     ([staticRequest, staticEpoch]) => {
       const cached = args.readMaps().cache.get(staticRequest.key);

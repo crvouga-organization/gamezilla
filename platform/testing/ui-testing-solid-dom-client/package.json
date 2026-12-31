@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./dom-actionability": "./src/dom-actionability.ts",
     "./dom-layout": "./src/dom-layout.ts",
     "./dom-tree-layout": "./src/dom-tree-layout.ts",
     "./multi-app-solid-dom-session": "./src/multi-app-solid-dom-session.ts",

@@ -66,3 +66,7 @@ export const httpStatus = defineAction({
     await finishAct(world);
   },
 });
+
+export function lastHttp(s: MatchmakingWorld) {
+  return s.last.http;
+}

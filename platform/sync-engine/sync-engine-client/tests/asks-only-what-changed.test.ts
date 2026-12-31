@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { type Desk, type DeskOptions, openDesk, settle } from './desk-fixture';
+import { VISITORS_TRUSTED_FOR_MS } from './desk-lists';
 
 const GRACE_MS = 1_000;
 const KEPT_WITHIN_MS = 6_000;
@@ -140,5 +141,49 @@ test('coming back to the app looks for news and asks only for what changed', asy
   await desk.pass(2 * GRACE_MS);
   expect(desk.link().looks).toContain('now');
   expect(desk.askedSince(before)).toEqual([['cards']]);
+  await desk.close();
+});
+
+async function visits(desk: Desk, forMs = 2 * GRACE_MS): Promise<() => void> {
+  const { unsubscribe } = desk.open('visitors');
+  await desk.pass(forMs);
+  return unsubscribe;
+}
+
+// regression: a-stranger-kept-an-old-name-for-a-week
+test('a list with people nobody announces is asked for again when it opens later', async () => {
+  const desk = await openWithLink(DECLARED);
+  const leave = await visits(desk);
+  leave();
+  const before = desk.asked.length;
+  desk.office.writeUnannounced('visitors', 'visitor', 'a new name');
+  const leaveAgain = await visits(desk);
+  leaveAgain();
+  expect(desk.askedSince(before)).toEqual([]);
+  await desk.pass(VISITORS_TRUSTED_FOR_MS);
+  await visits(desk);
+  expect(desk.askedSince(before)).toEqual([['visitors']]);
+  expect(await desk.shows('visitors')).toEqual(['a new name']);
+  await desk.close();
+});
+
+test('a list with people nobody announces is not asked for again while it stays open', async () => {
+  const desk = await openWithLink({
+    ...DECLARED,
+    checksEveryMs: CHECKS_EVERY_MS,
+  });
+  const before = desk.asked.length;
+  await visits(desk, 2 * VISITORS_TRUSTED_FOR_MS);
+  expect(desk.askedSince(before)).toEqual([['visitors']]);
+  await desk.close();
+});
+
+test('every other announced list is still trusted when it opens later', async () => {
+  const desk = await openWithLink(DECLARED);
+  await desk.pass(2 * VISITORS_TRUSTED_FOR_MS);
+  const before = desk.asked.length;
+  await desk.reopen();
+  await connect(desk);
+  expect(desk.askedSince(before)).toEqual([]);
   await desk.close();
 });

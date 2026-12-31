@@ -168,3 +168,29 @@ test('a finished game keeps its board and record available and returns to the re
   press('multiplayer-moves-close');
   expect(review()).toBeVisible();
 });
+
+test('a match keeps its board on screen while its result opens', () => {
+  const waiting = new Set<(at: number) => void>();
+  const mounted = mountScreen({
+    stage: 'playing',
+    frame: {
+      synchronizedWithPaint: true,
+      request: (run) => waiting.add(run).size,
+      cancel: () => undefined,
+    },
+  });
+  const boardsAfterPaints = (paints: number): number[] =>
+    Array.from({ length: paints }, () => {
+      const due = [...waiting];
+      waiting.clear();
+      for (const run of due) run(0);
+      mounted.advance(50);
+      return screen.queryAllByTestId('slot-board').length;
+    });
+  expect(boardsAfterPaints(6).at(-1)).toBe(1);
+
+  mounted.set({ game: FINISHED });
+  mounted.setStage('finished');
+  expect(boardsAfterPaints(20)).toEqual(Array.from({ length: 20 }, () => 1));
+  expect(screen.getByRole('dialog', { name: 'Game over' })).toBeVisible();
+});

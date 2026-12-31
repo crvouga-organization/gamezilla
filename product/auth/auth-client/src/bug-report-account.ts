@@ -1,10 +1,10 @@
 import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
 import { isUuid } from '@platform/uuid-shared/uuid';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   registerFeedbackContext,
   registerFeedbackCredentials,

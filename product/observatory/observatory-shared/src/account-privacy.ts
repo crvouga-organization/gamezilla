@@ -3,6 +3,7 @@ import type { AccountPrivacyContribution } from '@product/app-module-shared/acco
 
 export const OBSERVATORY_PRIVACY: AccountPrivacyContribution = {
   name: 'live sessions',
+  tables: ['population_live_sessions'],
   snapshot: async ({ tx, env }) => ({
     sessions: await tx.query(
       sql<
@@ -10,6 +11,7 @@ export const OBSERVATORY_PRIVACY: AccountPrivacyContribution = {
       >`SELECT place, activity, game, heartbeat_at, updated_at FROM population_live_sessions WHERE account_id = ${env.actorId} AND deleted_at IS NULL`
     ),
   }),
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
     await tx.run(

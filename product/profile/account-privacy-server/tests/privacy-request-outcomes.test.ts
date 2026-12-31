@@ -11,6 +11,7 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { queueLegacyExportCleanup } from '@product/account-privacy-server/export-cleanup';
 import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
 import {
   eraseAccount,
@@ -66,6 +67,8 @@ async function judged(scenario: Scenario): Promise<boolean[]> {
     const contribution: AccountPrivacyContribution = {
       name: 'notes',
       snapshot: async () => ({}),
+      tables: ['notes'],
+      withdrawalStatus: 'immediate',
       withdraw: async () => undefined,
       erase,
     };
@@ -256,6 +259,8 @@ async function openExportTestHarness() {
       }
       return { ok: true };
     },
+    tables: ['notes'],
+    withdrawalStatus: 'immediate',
     withdraw: async () => undefined,
     erase: async () => undefined,
   };
@@ -329,6 +334,182 @@ test('export preparation rolls back SQL savepoints and leaves no object when sna
     expect(
       await objectStore.get(`privacy/exports/${ACCOUNT}.json`)
     ).not.toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
+const DAY = 86_400_000;
+const exportKey = `privacy/exports/${ACCOUNT}.json`;
+
+async function replaceExport(
+  h: Awaited<ReturnType<typeof openExportTestHarness>>,
+  now: number
+) {
+  const { db, createId } = h;
+  await db.run(
+    sql`UPDATE profile_account_privacy SET export_status = ${'Preparing'}, requested_at = ${new Date(now).toISOString()}, ready_at = ${null}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${ACCOUNT}`
+  );
+  await new Outbox({
+    tx: db,
+    env: { now: () => new Date(now), createId },
+  }).send({
+    id: createId(),
+    message: prepareExport({ accountId: ACCOUNT }),
+    availableAt: new Date(now + 1000),
+  });
+}
+
+async function readyExport() {
+  const h = await openExportTestHarness();
+  const { db, objectStore, createId, state, registry } = h;
+  const drain = (at: number) =>
+    drainOutbox({
+      db,
+      clock: { now: () => at },
+      createId,
+      registry,
+      objectStore,
+    });
+  state.failSnapshot = false;
+  await ask(db, 'export', createId);
+  await drain(ASKED + MINUTE);
+  return { ...h, drain };
+}
+
+for (const failure of ['snapshot', 'upload'] as const) {
+  test(
+    'a failed replacement removes the old export after a failed ' + failure,
+    async () => {
+      const h = await readyExport();
+      try {
+        expect(await h.objectStore.get(exportKey)).not.toBeNull();
+        const now = ASKED + 2 * MINUTE;
+        await replaceExport(h, now);
+        if (failure === 'snapshot') h.state.failSnapshot = true;
+        else h.objectStore.armFault(new Error('Storage unavailable'));
+        await h.drain(now + MINUTE);
+        await h.drain(now + 2 * MINUTE);
+        const [row] = await h.db.query(
+          sql<{
+            export_status: string;
+            export_detail: string | null;
+          }>`SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+        );
+        expect(row?.export_status).toBe('ExportFailed');
+        expect(row?.export_detail).toBeNull();
+        expect(await h.objectStore.get(exportKey)).toBeNull();
+      } finally {
+        await h.db.disconnect();
+      }
+    }
+  );
+}
+
+test('an old expiry cannot remove a replacement before its own deadline', async () => {
+  const h = await readyExport();
+  try {
+    await replaceExport(h, ASKED + 5 * DAY);
+    await h.drain(ASKED + 5 * DAY + MINUTE);
+    await h.drain(ASKED + 8 * DAY);
+    expect(await h.objectStore.get(exportKey)).not.toBeNull();
+    await h.drain(ASKED + 12 * DAY + MINUTE);
+    expect(await h.objectStore.get(exportKey)).toBeNull();
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('cleanup retries a failed object deletion without losing the failed replacement status', async () => {
+  const h = await readyExport();
+  const now = ASKED + 2 * MINUTE;
+  try {
+    await replaceExport(h, now);
+    h.state.failSnapshot = true;
+    h.objectStore.armFault(new Error('Deletion temporarily unavailable'));
+    await h.drain(now + MINUTE);
+    await h.drain(now + MINUTE);
+    expect(await h.objectStore.head(exportKey)).toBe(true);
+    await h.drain(now + DAY);
+    expect(await h.objectStore.head(exportKey)).toBe(false);
+    const [row] = await h.db.query(
+      sql<{
+        export_status: string;
+      }>`SELECT export_status FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+    );
+    expect(row?.export_status).toBe('ExportFailed');
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+for (const replaced of [false, true]) {
+  test(
+    'legacy cleanup rechecks the current export before deletion, replaced=' +
+      String(replaced),
+    async () => {
+      const h = await readyExport();
+      const now = ASKED + 2 * MINUTE;
+      try {
+        await h.db.run(
+          sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, ready_at = ${null}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${ACCOUNT}`
+        );
+        const queue = () =>
+          queueLegacyExportCleanup(h.db, {
+            createId: h.createId,
+            now: () => new Date(now + 3 * MINUTE),
+          });
+        await h.db.run(sql`DELETE FROM outbox_subscriptions`);
+        expect(await queue()).toBe(false);
+        await syncOutboxSubscriptions(h.db, {
+          clock: { now: () => now },
+          registry: h.registry,
+        });
+        expect(await queue()).toBe(true);
+        if (replaced) {
+          await replaceExport(h, now);
+          await h.drain(now + MINUTE);
+        }
+        expect(await h.objectStore.head(exportKey)).toBe(true);
+        await h.drain(now + 4 * MINUTE);
+        expect(await h.objectStore.head(exportKey)).toBe(replaced);
+      } finally {
+        await h.db.disconnect();
+      }
+    }
+  );
+}
+
+test('legacy cleanup commits bounded batches and enqueues every failed owner once', async () => {
+  const { db, createId } = await openExportTestHarness();
+  try {
+    for (let i = 0; i < 205; i++) {
+      const id = 'user-' + String(i);
+      await db.run(sql`
+        INSERT INTO profile_account_privacy (id, owner_id, export_status)
+        VALUES (${id}, ${id}, ${'ExportFailed'})
+      `);
+    }
+    const batches: number[] = [];
+    const queued = await queueLegacyExportCleanup(
+      {
+        query: db.query.bind(db),
+        async transaction(run) {
+          const result = await db.transaction(run);
+          const [row] = await db.query(sql<{ total: number }>`
+            SELECT COUNT(*) AS total FROM outbox_events
+          `);
+          if (row) batches.push(row.total);
+          return result;
+        },
+      },
+      { createId, now: () => new Date(ASKED) }
+    );
+    expect(queued).toBe(true);
+    expect(batches).toEqual([100, 200, 205]);
+    const [row] = await db.query(sql<{ total: number }>`
+      SELECT COUNT(DISTINCT payload) AS total FROM outbox_events
+    `);
+    expect(row?.total).toBe(205);
   } finally {
     await db.disconnect();
   }

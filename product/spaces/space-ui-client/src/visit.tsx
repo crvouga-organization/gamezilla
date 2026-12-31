@@ -1,4 +1,8 @@
 import { useShownChoice } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyRenderEffect,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { ActivityRegion } from '@platform/ui-client/activity-region';
 import {
@@ -14,8 +18,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
-  createRenderEffect,
   createSignal,
   Show,
   untrack,
@@ -172,7 +174,7 @@ export function SpaceHomeDeck(props: {
   const [homeMounted, setHomeMounted] = createSignal(
     untrack(() => props.showingHome())
   );
-  createEffect(
+  createSteadyEffect(
     () => props.showingHome(),
     (atHome) => {
       if (atHome) setHomeMounted(true);
@@ -197,6 +199,8 @@ export function SpaceHomeDeck(props: {
 type Gathering = Room & {
   roleKnown: boolean;
   offer: JSX.Element;
+  /** What may come and go while people gather: under the games, so it never moves them. */
+  company?: JSX.Element | undefined;
   permissions: SpaceViewerCan;
   present: number;
   games: readonly SpaceLauncherGame[];
@@ -265,6 +269,7 @@ function GatherBody(props: Gathering): JSX.Element {
           quickActions: props.references.shortcuts,
         }}
       />
+      {props.company}
     </Show>
   );
 }
@@ -274,7 +279,7 @@ function VisitGather(props: {
   readonly gathering: Gathering;
 }): JSX.Element {
   const screenActive = useScreenActive();
-  createRenderEffect(
+  createSteadyRenderEffect(
     () =>
       screenActive()
         ? {

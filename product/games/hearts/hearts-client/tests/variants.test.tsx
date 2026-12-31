@@ -4,11 +4,8 @@ import { HeartsBoard } from '@product/hearts-client/hearts-board';
 import { heartsFrame } from '@product/hearts-client/hearts-frame';
 import { scorebook } from '@product/hearts-client/hearts-scorebook';
 import { sweepResult } from '@product/hearts-client/hearts-sweep';
-import {
-  type Card,
-  DECK,
-  JACK_OF_DIAMONDS,
-} from '@product/hearts-shared/hearts-cards';
+import { JACK_OF_DIAMONDS } from '@product/hearts-shared/card-values';
+import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
 import { encodeHearts } from '@product/hearts-shared/hearts-position';
 import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 import { fireEvent } from '@solidjs/testing-library';

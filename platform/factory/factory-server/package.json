@@ -1,0 +1,45 @@
+{
+  "name": "@platform/factory-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./assembly": "./src/assembly.ts",
+    "./commands": "./src/commands.ts",
+    "./console-http": "./src/console-http.ts",
+    "./console-server": "./src/console-server.ts",
+    "./console-worker": "./src/console-worker.ts",
+    "./control-program": "./src/control-program.ts",
+    "./factory-config": "./src/factory-config.ts",
+    "./git-source": "./src/git-source.ts",
+    "./http-send": "./src/http-send.ts",
+    "./merge-queue-program": "./src/merge-queue-program.ts",
+    "./outcome-codec": "./src/outcome-codec.ts",
+    "./process-host": "./src/process-host.ts",
+    "./provider-selection": "./src/provider-selection.ts",
+    "./publish-program": "./src/publish-program.ts",
+    "./scheduler-program": "./src/scheduler-program.ts",
+    "./system-clock": "./src/system-clock.ts",
+    "./wall-node-fs": "./src/wall-node-fs.ts",
+    "./wiring": "./src/wiring.ts",
+    "./work-program": "./src/work-program.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/factory-adapter-agent-shared": "workspace:*",
+    "@platform/factory-adapter-docker-server": "workspace:*",
+    "@platform/factory-adapter-github-shared": "workspace:*",
+    "@platform/factory-adapter-memory-shared": "workspace:*",
+    "@platform/factory-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

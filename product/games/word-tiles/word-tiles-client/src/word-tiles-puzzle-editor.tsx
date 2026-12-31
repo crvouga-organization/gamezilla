@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
@@ -65,7 +66,7 @@ function RackField(props: {
   id: string;
   change: (rack: string) => void;
 }) {
-  const [draft, setDraft] = createSignal(() => props.value);
+  const [draft, setDraft] = createSteadySignal(() => props.value);
   return (
     <Field
       meaning="text"
@@ -87,7 +88,9 @@ function RackField(props: {
 }
 
 function Fields(props: FieldsProps): JSX.Element {
-  const [points, setPoints] = createSignal(() => String(props.puzzle.target));
+  const [points, setPoints] = createSteadySignal(() =>
+    String(props.puzzle.target)
+  );
   return (
     <>
       <Action

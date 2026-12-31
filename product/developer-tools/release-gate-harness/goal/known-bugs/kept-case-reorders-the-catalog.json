@@ -1,0 +1,4 @@
+{
+  "summary": "Keeping one regression case rewrote about sixty unrelated lines of the catalog, because reading it moved `appliesTo` to the front of every fault.",
+  "regressionTest": "product/developer-tools/scenario-catalog-harness/tests/catalog-format.test.ts"
+}

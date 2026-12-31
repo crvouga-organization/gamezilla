@@ -31,14 +31,20 @@ type WeightedRead<T extends ChunkableRead> = {
   readonly balanceWeight: number;
 };
 
+type Packing = {
+  readonly level: 'balanceWeight' | 'sqlWeight';
+  readonly targetChunks: number;
+  readonly maxPerStatement: number;
+};
+
 function chooseChunk<T extends ChunkableRead>(
   buckets: readonly WeightedChunk<T>[],
   entry: WeightedRead<T>,
-  chunkLimit: number
+  { level, maxPerStatement }: Packing
 ): WeightedChunk<T> | undefined {
   let chosen: WeightedChunk<T> | undefined;
   for (const bucket of buckets) {
-    if (bucket.items.length >= chunkLimit) continue;
+    if (bucket.items.length >= maxPerStatement) continue;
     if (bucket.boundValues + entry.values > MAX_COMBINED_VALUES) continue;
     if (
       bucket.items.length > 0 &&
@@ -48,8 +54,8 @@ function chooseChunk<T extends ChunkableRead>(
     }
     if (
       chosen === undefined ||
-      bucket.balanceWeight < chosen.balanceWeight ||
-      (bucket.balanceWeight === chosen.balanceWeight &&
+      bucket[level] < chosen[level] ||
+      (bucket[level] === chosen[level] &&
         bucket.items.length < chosen.items.length)
     ) {
       chosen = bucket;
@@ -88,9 +94,9 @@ function chunkSequentially<T extends ChunkableRead>(
 
 function chunkByWeight<T extends ChunkableRead>(
   weighted: readonly WeightedRead<T>[],
-  targetChunks: number,
-  maxPerStatement: number
+  packing: Packing
 ): T[][] {
+  const { level, targetChunks } = packing;
   assert.positiveInteger(
     targetChunks,
     'read wave targetChunks must be a positive integer'
@@ -105,10 +111,10 @@ function chunkByWeight<T extends ChunkableRead>(
     })
   );
   const ordered = [...weighted].sort(
-    (a, b) => b.balanceWeight - a.balanceWeight || a.index - b.index
+    (a, b) => b[level] - a[level] || a.index - b.index
   );
   for (const entry of ordered) {
-    const bucket = chooseChunk(buckets, entry, maxPerStatement);
+    const bucket = chooseChunk(buckets, entry, packing);
     if (bucket !== undefined) {
       bucket.items.push(entry.item);
       bucket.boundValues += entry.values;
@@ -167,5 +173,10 @@ export function chunkReadWave<T extends ChunkableRead>(
   if (!weighted.some((entry) => entry.balanceWeight >= HEAVY_READ_WEIGHT)) {
     return chunkSequentially(weighted, chunkLimit);
   }
-  return chunkByWeight(weighted, targetChunks, maxPerStatement);
+  const lanesOf = (level: Packing['level']) =>
+    chunkByWeight(weighted, { level, targetChunks, maxPerStatement });
+  const evenlyBusy = lanesOf('balanceWeight');
+  if (evenlyBusy.length <= targetChunks) return evenlyBusy;
+  const evenlyLong = lanesOf('sqlWeight');
+  return evenlyLong.length < evenlyBusy.length ? evenlyLong : evenlyBusy;
 }

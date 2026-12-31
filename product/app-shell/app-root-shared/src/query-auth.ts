@@ -3,8 +3,11 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { SyncActor } from '@product/auth-shared/auth-context';
-import { appAuth, syncActorOf } from '@product/auth-shared/auth-context';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import {
+  ANON_ID_HEADER,
+  appAuth,
+  syncActorOf,
+} from '@product/auth-shared/auth-context';
 
 import { apiRequestAsyncLocalStorage } from './request-scope';
 

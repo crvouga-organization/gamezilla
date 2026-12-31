@@ -1,5 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import { writeReceipt } from '@platform/matchmaking-sql-shared/owner-repository';
+import { writeReceipt } from '@platform/matchmaking-sql-shared/receipts';
 import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';

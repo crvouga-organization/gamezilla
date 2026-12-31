@@ -130,6 +130,7 @@ async function startGame(
       id,
       ...people,
       timeControl,
+      stakes: 'rated',
       rematchOf: null,
       nowMs: START_MS,
       createId: () => `${id}-${String((ids += 1))}`,

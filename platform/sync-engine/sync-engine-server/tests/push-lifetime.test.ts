@@ -40,3 +40,47 @@ test('request completion waits for every push transport to accept its message', 
   await pending;
   expect(completed).toBe(true);
 });
+
+function lineThatFails(times: number, canBatch: boolean) {
+  const heard: Topic[] = [];
+  let left = times;
+  const say = async (...topics: readonly Topic[]) => {
+    left -= 1;
+    if (left >= 0) throw new Error('Network connection lost.');
+    heard.push(...topics);
+  };
+  const pubsub: PubSub = {
+    publish: (topic) => say(topic),
+    ...(canBatch
+      ? {
+          publishBatch: (messages: readonly { readonly topic: Topic }[]) =>
+            say(...messages.map(({ topic }) => topic)),
+        }
+      : {}),
+    subscribe: () => () => {},
+    status: () => 'connected',
+    onStatus: () => () => {},
+    close: () => {},
+  };
+  return { heard, pubsub };
+}
+
+// regression: a-notice-that-found-no-hub-was-lost
+test.each([
+  [true, ['user:alice', 'user:bob']],
+  [false, ['user:alice']],
+] as const)(
+  'a notice that does not get through is sent once more (several at once: %s)',
+  async (canBatch, topics) => {
+    const pushSeqs = new Map<Topic, string>(
+      topics.map((topic) => [topic, '7'])
+    );
+    const once = lineThatFails(1, canBatch);
+    await publishPushMessages({ pubsub: once.pubsub, pushSeqs });
+    expect(once.heard).toEqual([...topics]);
+
+    const forGood = lineThatFails(Number.POSITIVE_INFINITY, canBatch);
+    await publishPushMessages({ pubsub: forGood.pubsub, pushSeqs });
+    expect(forGood.heard).toEqual([]);
+  }
+);

@@ -1,7 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { bulk } from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { DECLARED_SCHEMAS } from '@product/app-shell-server/reconcile-declared-schemas';
 import { serverDatabases } from '@product/command-server-harness/server-database';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
@@ -115,7 +116,7 @@ export const FIRST_FACTS: Facts = {
   notices: new Map(),
 };
 
-export const MATCH_DATABASES = serverDatabases(async (db) => {
+export const MATCH_DATABASES = serverDatabases(DECLARED_SCHEMAS, async (db) => {
   await db.run(sql`
     INSERT INTO spaces
       (id, host_id, host_member_id, host_account_id, created_at, updated_at)
@@ -181,7 +182,7 @@ function noticeOf(row: NoticeRow): Notice {
   };
 }
 
-export async function readFacts(tx: SqlTx): Promise<Facts> {
+export async function readFacts(tx: MutationCtx['tx']): Promise<Facts> {
   const games = await tx.query(sql<MultiplayerGame>`
     SELECT * FROM chess_multiplayer_games WHERE deleted_at IS NULL`);
   const secrets = await tx.query(

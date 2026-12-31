@@ -18,8 +18,6 @@ import {
   encodeHearts,
   type HeartsPosition,
   INITIAL_HEARTS,
-  type Seat,
-  seatAfter,
 } from '@product/hearts-shared/hearts-position';
 import {
   MAX_REMEMBERED_READS,
@@ -32,6 +30,7 @@ import {
   tricksOf,
   trickWinner,
 } from '@product/hearts-shared/hearts-tricks';
+import { type Seat, seatAfter } from '@product/hearts-shared/seating';
 import { dealtTable, finished, playBots } from './hearts-table';
 
 describe('cards read and written by their place in the deck', () => {

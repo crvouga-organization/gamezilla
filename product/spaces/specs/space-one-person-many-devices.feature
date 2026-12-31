@@ -17,6 +17,7 @@ Feature: Be in one space from more than one device
       Given Alice is hosting a space
       And Alice is also signed in on another device
       When Alice starts another space on her other device
+      And Alice takes the link to the space on her other device
       Then Alice hosts 2 spaces
       And Alice is not shown a hosting limit
 

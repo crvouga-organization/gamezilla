@@ -1,23 +1,9 @@
-import {
-  type FenFields,
-  fenConsistencyError,
-  parseFen,
-} from '@product/chess-rules-shared/fen';
+import { parseFen } from '@product/chess-rules-shared/fen';
 import { Chess } from 'chess.js';
-
-function validClocks(fields: FenFields): boolean {
-  return (
-    Number.isSafeInteger(fields.fullmoveNumber) &&
-    Number.isSafeInteger(fields.halfmoveClock) &&
-    (fields.enPassant === '-' || fields.halfmoveClock === 0)
-  );
-}
 
 export function readChessPosition(position: string): Chess | null {
   const parsed = parseFen(position);
   if (!parsed.ok || position.trim() !== position) return null;
-  const { fields } = parsed;
-  if (!validClocks(fields) || fenConsistencyError(fields) !== null) return null;
   const board = new Chess(position);
   const [otherKing] = board.findPiece({
     type: 'k',

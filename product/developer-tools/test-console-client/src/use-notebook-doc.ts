@@ -1,12 +1,8 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useCreateId } from '@platform/uuid-client/solid';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  type Setter,
-} from 'solid-js';
+import { type Accessor, createSignal, type Setter } from 'solid-js';
 import type { SqlNotebookDoc } from './notebook-doc';
 import { createEmptyNotebook } from './notebook-doc';
 import type { NotebookStore } from './notebook-store';
@@ -77,7 +73,7 @@ function useActiveNotebook(
   const saves = notebookSaves(timers, setState);
   let editing: NotebookStore | null = null;
 
-  createEffect(
+  createSteadyEffect(
     () =>
       active()
         ? {
