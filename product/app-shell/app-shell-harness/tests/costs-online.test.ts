@@ -7,6 +7,11 @@ import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multipl
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import {
+  openGameChoice,
+  pickGame,
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp } from '@product/test-world-harness/actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
@@ -62,6 +67,29 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
   await pass(MINUTE);
 }
 
+async function exportYearOfPlay({ s, pass, take }: MeteredApp) {
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameChoice, 'alice', 'history');
+  await pass(5_000);
+  take();
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-menu').tap();
+  await ui.get('history-prepare').tap();
+  const download = ui.get('history-download');
+  await download.expect.visible();
+  expect(await download.attribute('download')).toBe('chess-history.pgn');
+  // The 120 older matches and both games played during this visit.
+  expect(await ui.get('history-download-summary').text()).toContain('122');
+  expect(take()).toEqual({
+    requests: 0,
+    statements: 0,
+    looks: 0,
+    sentBytes: 0,
+    onlineReports: 0,
+  });
+}
+
 test('an online match costs what the cost model plans, also after a year of them', async () => {
   await using app = await openMeteredApp();
   const { s, pass, take } = app;
@@ -94,5 +122,7 @@ test('an online match costs what the cost model plans, also after a year of them
   take();
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openAgain', take(), { onlineReports: 3 });
+  expectPlanned('openSharedAgain', take(), { onlineReports: 3 });
+
+  await exportYearOfPlay(app);
 }, 240_000);

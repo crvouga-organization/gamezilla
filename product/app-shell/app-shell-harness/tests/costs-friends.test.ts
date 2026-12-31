@@ -49,5 +49,5 @@ test('a game with a friend costs what the cost model plans', async () => {
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
-  expectPlanned('openAgain', take(), { onlineReports: 3 });
+  expectPlanned('openSharedAgain', take(), { onlineReports: 3 });
 }, 240_000);
