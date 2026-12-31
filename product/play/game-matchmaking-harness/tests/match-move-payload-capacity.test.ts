@@ -14,7 +14,7 @@ import {
 const MAX_UNSAVED_ENTRIES = 20;
 const MAX_HELD_BYTES = 12_000;
 const MAX_ATTACHMENT_BYTES = 16_384;
-const SERVICE_ID = 'room:service';
+const SERVICE_ID = 'room-service';
 const START_MS = 1_800_000_000_000;
 const UUID_GAME = '550e8400-e29b-41d4-a716-446655440000';
 const UUID_WHITE = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';

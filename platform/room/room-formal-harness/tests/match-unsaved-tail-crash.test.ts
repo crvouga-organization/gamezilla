@@ -102,7 +102,6 @@ test('one player disconnecting mid-match flushes held entries', async () => {
   await startCasual(world);
   await playPlies(world, 0, 7);
   expect(world.storage().hasPending()).toBe(true);
-  // Start (seq 1) + key-arming anchor ply 0 (seq 2) persisted before tail.
   expect(await world.savedLog()).toHaveLength(2);
   await world.disconnect('bob');
   expect(world.storage().hasPending()).toBe(false);
@@ -215,7 +214,6 @@ test('server clock ignores backdated ts and flushes timeout', async () => {
     'alice',
     StartCrashMatch({ whiteMs: 4_000, blackMs: 4_000, timed: true })
   );
-  // Timed moves emit ScheduleEffect, so mayWaitToBeSaved commits synchronously.
   await world.send('alice', buildChessMove(0), { ts: 1 });
   const savedBeforeFlag = await world.savedLog();
   expect(savedBeforeFlag).toHaveLength(2);
@@ -363,14 +361,11 @@ test('tamper refusal log emits non-PII match.tamper_refused JSON', () => {
 test('MAX_UNSAVED_ENTRIES (20) flushes on entry 21', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
-  // Ply 0 (seq 2) creates the seal key and writes the anchor row.
   await playPlies(world, 0, 1);
   expect(await world.savedLog()).toHaveLength(2);
-  // Plies 1..20 (seqs 3..22) fill all 20 unsaved tail slots.
   await playPlies(world, 1, MAX_UNSAVED_ENTRIES);
   expect(world.storage().hasPending()).toBe(true);
   expect(await world.savedLog()).toHaveLength(2);
-  // Ply 21 (seq 23) overflows MAX_UNSAVED_ENTRIES and flushes cleanly.
   await playPlies(world, MAX_UNSAVED_ENTRIES + 1, 1);
   expect(await world.savedLog()).toHaveLength(MAX_UNSAVED_ENTRIES + 3);
   expect(world.state()?.rev).toBe(MAX_UNSAVED_ENTRIES + 2);
@@ -383,7 +378,6 @@ test('MAX_UNSAVED_ENTRIES (20) flushes on entry 21', async () => {
 test('UTF-8 cap (12k B) flushes multi-byte below 16k B', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
-  // Ply 0 arms the seal key before multi-byte entries enter the tail.
   await playPlies(world, 0, 1);
   const emojiNote = '♟'.repeat(2_000);
   await world.send('bob', buildChessMove(1, 'ongoing', emojiNote));

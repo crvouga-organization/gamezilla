@@ -161,7 +161,6 @@ function measureAttachment(topic: string, held: HeldEntries) {
   };
 }
 
-// Mirrors entry-holders.ts (12,000 UTF-8 bytes) and dialled-line.ts (16,384).
 function makeHolderPool(
   topic: string,
   devices: ReadonlyMap<Player, DeviceSlot>
@@ -326,7 +325,6 @@ function connectionApi(ctx: WorldCtx) {
     disconnect: async (who: Player) => {
       requireDevice(ctx, who).connected = false;
       requireServer(ctx).detach(`conn-${who}`);
-      // Mirrors RoomDurableObjectAdapterBase.leave -> scheduleModuleFlush.
       await requireStorage(ctx).flush();
     },
   };
