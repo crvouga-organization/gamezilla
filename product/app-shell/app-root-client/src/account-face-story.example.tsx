@@ -4,7 +4,7 @@ import type { GlobalMenuIdentity } from '@product/app-env-client/global-menu-ide
 import { NEUTRAL_DINOSAUR } from '@product/permissions-shared/dinosaur';
 import type { JSX } from '@solidjs/web';
 
-export function storyAccountFace(purpose: PortraitPurpose): JSX.Element {
+function storyAccountFace(purpose: PortraitPurpose): JSX.Element {
   return <DinosaurPortrait purpose={purpose} look={NEUTRAL_DINOSAUR} />;
 }
 

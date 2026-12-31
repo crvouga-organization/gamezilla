@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
 
 import { runFeature } from '@platform/gherkin-server/bun-test';
-import {
-  hostLimit,
-  setWorld,
-  stepsFor,
-} from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
 
 type World = { readonly seen: string[] };
 

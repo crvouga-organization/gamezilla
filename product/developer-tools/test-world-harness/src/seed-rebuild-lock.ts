@@ -1,32 +1,7 @@
-// @io-wall-ok timers
-import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 
-const WAIT_SLICES = 600;
-const SLEEP_MS = 50;
-
-function busy(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === 'SQLITE_BUSY'
-  );
-}
-
-async function acquire(db: Database, path: string): Promise<void> {
-  for (let slice = 0; slice < WAIT_SLICES; slice++) {
-    try {
-      db.run('BEGIN EXCLUSIVE');
-      return;
-    } catch (error) {
-      if (!busy(error)) throw error;
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, SLEEP_MS));
-  }
-  throw new Error(`seed rebuild lock timed out waiting for ${path}`);
-}
+import { waitForFileLock } from './stack-lock';
 
 export async function withSeedRebuildLock<T>(
   cacheDir: string,
@@ -35,12 +10,14 @@ export async function withSeedRebuildLock<T>(
 ): Promise<T> {
   await wallNodeFs().mkdir(cacheDir, { recursive: true });
   const path = join(cacheDir, `${seedKey}.lock.sqlite`);
-  const db = new Database(path, { create: true });
+  const release = await waitForFileLock(path, {
+    waitMs: 30_000,
+    retryMs: 50,
+    timeout: `seed rebuild lock timed out waiting for ${path}`,
+  });
   try {
-    db.run('PRAGMA busy_timeout=0');
-    await acquire(db, path);
     return await fn();
   } finally {
-    db.close();
+    release();
   }
 }

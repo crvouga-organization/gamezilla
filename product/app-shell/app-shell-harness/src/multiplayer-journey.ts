@@ -1,10 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 import { withBoardMoves } from './game-session-move-list';
 import {
   atTabShell,
-  check,
   hostSpace,
   JOURNEY_WAIT_MS,
   settlesWithin,
@@ -220,18 +220,16 @@ export async function expectNoMultiplayerGame(ui: Driver): Promise<void> {
 
 async function shownGameId(ui: Driver, timeoutMs: number): Promise<string> {
   await ui.get('multiplayer-game').expect.visible({ timeoutMs });
-  check(
-    !(await ui.get('multiplayer-versus').isVisible()),
-    'An introduction covers the ready matched game'
-  );
+  const introVisible = await ui.get('multiplayer-versus').isVisible();
+  validation.ok(!introVisible, 'An introduction covers the ready matched game');
   const html = await ui.snapshotHtml();
   const tag = html?.match(/<[^>]*data-testid="multiplayer-game"[^>]*>/)?.[0];
-  check(
+  validation.ok(
     tag?.match(/\sdata-outcome="([^"]+)"/)?.[1] === 'ongoing',
     'there is no ongoing game on the multiplayer board'
   );
   const id = tag?.match(/data-game-id="([^"]+)"/)?.[1];
-  check(
+  validation.ok(
     id !== undefined && id.length > 0,
     'the multiplayer board has no game identity'
   );
@@ -249,18 +247,22 @@ export async function expectSharedMultiplayerGame(
     first = await shownGameId(ui, timeoutMs);
   });
   const remaining = deadline - (await host.now());
-  check(
+  validation.ok(
     remaining >= 0,
     'the multiplayer game did not arrive within the deadline'
   );
   await host.actAsGuest('observeMultiplayerGame', async (ui) => {
     second = await shownGameId(ui, remaining);
   });
-  check(
-    (await host.now()) <= deadline,
+  const arrivedAt = await host.now();
+  validation.ok(
+    arrivedAt <= deadline,
     'the multiplayer game did not arrive within the deadline'
   );
-  check(first === second, 'the two people see different multiplayer games');
+  validation.ok(
+    first === second,
+    'the two people see different multiplayer games'
+  );
 }
 
 export async function expectMultiplayerWin(ui: Driver): Promise<void> {

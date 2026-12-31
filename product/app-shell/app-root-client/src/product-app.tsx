@@ -253,6 +253,21 @@ function StagedMount(props: { readonly children: JSX.Element }): JSX.Element {
   return <OpeningStep afterReveal>{props.children}</OpeningStep>;
 }
 
+function ApplicationNavigation(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Application
+      status={<AppStatus />}
+      account={<AppHeaderGlobalMenu />}
+      notifications={<SpaceBarDestinations />}
+      navigation={<AppBarHost />}
+    >
+      {props.children}
+    </Application>
+  );
+}
+
 function ProductAppBody(props: {
   readonly host: AppHostCapabilities;
   readonly children: JSX.Element;
@@ -270,17 +285,14 @@ function ProductAppBody(props: {
           <GlobalMenuIdentityRoot>
             <BillingAccessRoot>
               <subs.Chrome>
-                <Application
-                  status={<AppStatus />}
-                  account={<AppHeaderGlobalMenu />}
-                  notifications={<SpaceBarDestinations />}
-                  navigation={<AppBarHost />}
-                >
+                <ApplicationNavigation>
                   <StagedMount>
                     <AppProvidersSession>
                       <Loading fallback={<BootLoadingShell />}>
                         <OpeningContent>
-                          <BillingAccessLiveBridge />
+                          <Show when={subs.subNames.includes('billing')}>
+                            <BillingAccessLiveBridge />
+                          </Show>
                           <PrefetchAfterOpening
                             installPerfAssertions={
                               props.host.installPerfAssertions
@@ -304,7 +316,7 @@ function ProductAppBody(props: {
                       </Loading>
                     </AppProvidersSession>
                   </StagedMount>
-                </Application>
+                </ApplicationNavigation>
               </subs.Chrome>
             </BillingAccessRoot>
           </GlobalMenuIdentityRoot>

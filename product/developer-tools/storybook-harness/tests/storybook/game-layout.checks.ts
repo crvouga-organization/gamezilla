@@ -391,19 +391,21 @@ async function expectPuzzleFillsContentHeight(
   }
 ) {
   await openGame(page, target.story, target.width, target.height);
-  const companion = await page
-    .locator('[data-game-slot="companion"]')
+  const information = await page
+    .locator('[data-game-information]')
     .boundingBox();
   const board = await page.locator('[data-game-board]').boundingBox();
   const surface = await page.locator(target.surfaceSelector).boundingBox();
   const controls = await page
     .locator('[data-game-slot="controls"]')
     .boundingBox();
-  if (!companion || !board || !surface || !controls)
+  if (!information || !board || !surface || !controls)
     throw new Error(
       `Missing layout region for ${target.story} at ${target.width}x${target.height}`
     );
-  expect(board.y - (companion.y + companion.height)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(board.y - information.y - information.height)
+  ).toBeLessThanOrEqual(1);
   expect(controls.y - (board.y + board.height)).toBeLessThanOrEqual(1);
   expect(controls.y + controls.height).toBeLessThanOrEqual(target.height + 1);
   expect(

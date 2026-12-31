@@ -7,6 +7,7 @@ import type { ActorHarness } from './actor-ui';
 import { actorUi, pollUntil, scenarioAction } from './actor-ui';
 import {
   expectShellShown,
+  minimizeSpace,
   reachAccountMenu,
   spaceBarShown,
 } from './driver-gestures';
@@ -102,23 +103,45 @@ export const signInWithGoogle = scenarioAction({
   },
 });
 
+async function reachProfileEditor(ui: Driver): Promise<void> {
+  await expectShellShown(ui, WAIT_MS);
+  for (let step = 0; step < 4; step += 1) {
+    const edit = ui.get(Handles.profileEdit);
+    await edit.wait('visible', {
+      timeoutMs: WAIT_MS,
+      visibleOr: [
+        Handles.profileEditUsername,
+        Handles.tabProfile,
+        Handles.spaceClose,
+        Handles.spaceBackToSpaces,
+        Handles.navBack,
+      ],
+    });
+    if (await edit.isVisible()) return;
+    if (await ui.get(Handles.profileEditUsername).isVisible()) return;
+    if (await ui.get(Handles.tabProfile).isVisible()) {
+      await ui.get(Handles.tabProfile).tap({ timeoutMs: WAIT_MS });
+      await edit.wait('visible', {
+        timeoutMs: WAIT_MS,
+        visibleOr: [Handles.profileEditUsername],
+      });
+      return;
+    }
+    if (await spaceBarShown(ui)) {
+      await minimizeSpace(ui, WAIT_MS);
+    } else if (await ui.get(Handles.spaceBackToSpaces).isVisible()) {
+      await ui.get(Handles.spaceBackToSpaces).tap({ timeoutMs: WAIT_MS });
+    } else if (await ui.get(Handles.navBack).isVisible()) {
+      await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+    }
+  }
+}
+
 export const claimActorUsername = scenarioAction({
   name: 'claimActorUsername',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    await expectShellShown(ui, WAIT_MS);
-    for (let step = 0; step < 4; step += 1) {
-      if (await ui.get(Handles.profileEdit).isVisible()) break;
-      if (await ui.get(Handles.tabProfile).isVisible()) {
-        await ui.get(Handles.tabProfile).tap({ timeoutMs: WAIT_MS });
-        continue;
-      }
-      if (await ui.get(Handles.navBack).isVisible()) {
-        await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
-        continue;
-      }
-      break;
-    }
+    await reachProfileEditor(ui);
     const name = actorUsername(s, actorId);
     const username = ui.get(Handles.profileDisplayUsername);
     if (

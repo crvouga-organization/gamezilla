@@ -1,5 +1,6 @@
 // @io-wall-ok environment
 
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   dismissGameResult,
@@ -19,10 +20,6 @@ export const JOURNEY_WAIT_MS =
     ? LIVE_JOURNEY_WAIT_MS
     : LOCAL_JOURNEY_WAIT_MS;
 const MUTATION_SETTLE_MS = 10_000;
-
-export function check(condition: boolean, message: string): asserts condition {
-  if (!condition) throw new Error(message);
-}
 
 export async function atTabShell(ui: Driver): Promise<void> {
   await expectShellShown(ui, JOURNEY_WAIT_MS);
@@ -144,7 +141,7 @@ async function enterHostedSpace(ui: Driver): Promise<void> {
     }
     if (await endIsUp(ui)) return;
   }
-  check(false, 'the hosted space never opened, so it cannot be ended');
+  validation.ok(false, 'the hosted space never opened, so it cannot be ended');
 }
 
 export async function stopActiveSpace(ui: Driver): Promise<void> {
@@ -177,7 +174,7 @@ async function hostUsername(ui: Driver): Promise<string> {
   await expectVisible(ui, Handles.profileDisplayUsername);
   const raw = (await ui.get(Handles.profileDisplayUsername).text()) ?? '';
   const username = raw.trim().replace(/^@/, '');
-  check(
+  validation.ok(
     username.length > 0,
     'the profile has no username to find hosted spaces'
   );
@@ -197,8 +194,9 @@ async function releaseLeftoverHostedSpaces(ui: Driver): Promise<void> {
     await stopActiveSpace(ui);
   }
   await showSpaces(ui);
-  check(
-    !(await ui.get(card).isVisible()),
+  const cardStillShown = await ui.get(card).isVisible();
+  validation.ok(
+    !cardStillShown,
     'hosted spaces are still open after ending the leftovers'
   );
 }

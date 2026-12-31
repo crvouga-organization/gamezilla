@@ -1,4 +1,5 @@
 import {
+  isFirstPlayer,
   observeGameJourney,
   playGameJourney,
 } from '@product/app-shell-harness/game-journey';
@@ -36,7 +37,7 @@ Then(
   'two people can find each other and complete Classic Quoridor with the same result',
   async (w) => {
     const first = w.memo.get('quoridor-first');
-    if (typeof first !== 'boolean')
+    if (!isFirstPlayer(first))
       throw new Error('Classic Quoridor did not start');
     await observeGameJourney(w.journey, QUORIDOR_PLAYABLE, first);
   }

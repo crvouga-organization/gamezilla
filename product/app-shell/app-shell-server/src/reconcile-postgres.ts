@@ -13,6 +13,7 @@ import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-sc
 import { join, raw, sql } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { CreateId } from '@platform/uuid-shared/create-id';
+import { queueLegacyExportCleanup } from '@product/account-privacy-server/export-cleanup';
 import { APP_AUTH_PROVIDER } from './app-auth-provider';
 import { extractAppWorkload } from './app-workload';
 import {
@@ -40,6 +41,10 @@ import { runMigrateIndexReconcile } from './run-migrate-index-reconcile';
 const SCHEMA_RECONCILE_KEY = releaseKvKey('release/schema-reconcile');
 const SCHEMA_FINGERPRINT_FIELD = releaseKvKey('release/schema-fingerprint');
 const SCHEMA_MODE_FIELD = releaseKvKey('release/schema-mode');
+const EXPORT_CLEANUP_KEY = releaseKvKey('release/failed-export-cleanup');
+const EXPORT_CLEANUP_QUEUED = releaseKvKey(
+  'release/failed-export-cleanup-queued'
+);
 const STATS_RESET_KEY = releaseKvKey('release/pg-stat-statements-reset');
 const STATS_RESET_FIELD = releaseKvKey('release/pg-stat-statements-reset-done');
 
@@ -243,14 +248,29 @@ export async function reconcilePostgres(
       resolved.logger,
       resolved.dbScope
     );
-    await reconcileIndexes(workload);
-    await resetStatementStatsOnce(resolved, check.kv);
-    return;
+  } else {
+    await rebuildDeclaredSchema(resolved, workload, fingerprint, check.kv);
+    await assertDeclaredSchemasCurrent(resolved);
   }
-  await rebuildDeclaredSchema(resolved, workload, fingerprint, check.kv);
-  await assertDeclaredSchemasCurrent(resolved);
   await reconcileIndexes(workload);
   await resetStatementStatsOnce(resolved, check.kv);
+  await recoverFailedExportsOnce(resolved, check.kv);
+}
+
+async function recoverFailedExportsOnce(
+  deps: ReconcilePostgresDeps,
+  kv: KvImplPostgres | null
+) {
+  const { createId, clock, sqlClient } = deps;
+  if (!kv || !createId) return;
+  const record = await kv.get(EXPORT_CLEANUP_KEY);
+  if (record?.[EXPORT_CLEANUP_QUEUED] === true) return;
+  const queued = await queueLegacyExportCleanup(sqlClient, {
+    createId,
+    now: () => new Date(clock.now()),
+  });
+  if (queued)
+    await kv.put(EXPORT_CLEANUP_KEY, { [EXPORT_CLEANUP_QUEUED]: true });
 }
 
 async function rebuildDeclaredSchema(

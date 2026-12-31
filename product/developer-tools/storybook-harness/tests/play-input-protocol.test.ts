@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test';
-import { isPlayInput, playKeys } from '../storybook/play-input-protocol';
+import { userEvent } from '../storybook/play-input';
+import {
+  isPlayInput,
+  type PlayInput,
+  playKeys,
+} from '../storybook/play-input-protocol';
 
 const spelled = (text: string): string =>
   playKeys(text)
@@ -27,4 +32,26 @@ test('only input a browser can give is accepted', () => {
   expect(isPlayInput({ kind: 'keys', keys: playKeys('a') })).toBe(true);
   expect(isPlayInput({ kind: 'click', x: 1, y: 2, times: 3 })).toBe(false);
   expect(isPlayInput({ kind: 'drag' })).toBe(false);
+});
+
+test('the story input bridge sends one ordered key sequence per interaction', async () => {
+  const previous = globalThis.__playInput__;
+  const events: PlayInput[] = [];
+  globalThis.__playInput__ = (input) => {
+    events.push(input);
+    return Promise.resolve();
+  };
+  try {
+    await userEvent.keyboard('a{Enter}');
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+  } finally {
+    globalThis.__playInput__ = previous;
+  }
+  expect(events).toEqual(
+    ['a{Enter}', '{Shift>}{Tab}{/Shift}', '{Tab}'].map((text) => ({
+      kind: 'keys',
+      keys: playKeys(text),
+    }))
+  );
 });
