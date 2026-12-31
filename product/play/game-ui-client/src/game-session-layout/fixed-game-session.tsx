@@ -384,6 +384,8 @@ export function FixedStageShell(props: {
   );
 }
 
+const TOP_BAR_ROOM = 48;
+
 /** Players, moves and status precede the board. Commands sit below or beside it. */
 export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const stage = createMeasure('resize');
@@ -392,9 +394,11 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const paints = () =>
     frame?.synchronizedWithPaint ?? document.documentElement.clientWidth > 0;
   const width = () => stage.width() || (paints() ? layout().width : 0);
+  const height = () =>
+    stage.height() || (paints() ? layout().height - TOP_BAR_ROOM : 0);
   return (
     <CommandSpace value={width}>
-      <CommandStageHeight value={stage.height}>
+      <CommandStageHeight value={height}>
         <SessionContent session={props} target={stage.target} />
       </CommandStageHeight>
     </CommandSpace>

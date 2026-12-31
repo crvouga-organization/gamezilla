@@ -208,7 +208,7 @@
   }
 }
 @container game-column (width < 360px) or (
-  (550px <= width < 880px) and (height < 440px)
+  (width >= 550px) and (height < 440px)
 ) {
   .playerRail[data-paired="true"][data-has-trailing] {
     & [data-profile-id] .chipName {
@@ -293,7 +293,7 @@
   }
 }
 
-@container game-column (min-width: 880px) {
+@container game-column (width >= 880px) and (height >= 440px) {
   .playerRail {
     flex-flow: column;
   }
@@ -309,7 +309,7 @@
     }
   }
 }
-@container game-column (550px <= width < 880px) and (height < 440px) {
+@container game-column (width >= 550px) and (height < 440px) {
   .playerRail[data-paired="true"] [data-profile-id] .chipName > span {
     display: block;
     align-content: center;
@@ -339,7 +339,7 @@
 
 @container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
   (width < 550px) and (height < 720px)
-) {
+) or (height < 440px) {
   .playerRail .chipFrame {
     min-height: var(--ui-control-size-md);
     padding-block: 0;
