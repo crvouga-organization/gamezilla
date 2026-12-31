@@ -3,9 +3,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { tlcStateSpace } from '@platform/quint-shared/itf';
 import { quintNames } from '@platform/quint-shared/names';
 import { verifyDeadlineMs } from '@platform/quint-shared/options';
-import { tlcStateSpace } from '@platform/quint-shared/itf';
 import { wallStopwatch } from '@platform/quint-shared/timers';
 import { privateQuintHome, resolveApalache, verifyEnv } from './apalache';
 import { instantiatedModelInput } from './model-input';
