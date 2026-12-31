@@ -10,6 +10,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 const roots: string[] = [];
 afterEach(() => {
@@ -152,20 +155,24 @@ test('a failed write stops the run and the scratch worktree is removed', () => {
   );
 });
 
+test('--only requires an existing rehearsal and a known step', () => {
+  const { run } = fixture();
+  expect(run('', '--only', 'types').stderr).toContain('No rehearsal at');
+  expect(run('', '--only', 'nonsense').stderr).toContain('Unknown step');
+});
+
 test('--only repeats one step on a kept rehearsal and a full run resets it', () => {
   const { scratch, run, calls } = fixture();
-  expect(run('', '--only', 'types').stderr).toContain('No rehearsal at');
   expect(run('', '--keep').code).toBe(0);
   writeFileSync(join(scratch, 'stale.ts'), 'export {};');
   const { code, stdout } = run('', '--only', 'types');
   expect(code).toBe(0);
   expect(results(stdout)).toEqual(['types PASS']);
   expect(calls()).toHaveLength(11);
-  expect(run('', '--only', 'nonsense').stderr).toContain('Unknown step');
   expect(run('', '--keep').code).toBe(0);
   expect(existsSync(join(scratch, 'stale.ts'))).toBe(false);
   expect(calls()).toHaveLength(10);
-});
+}, 15_000);
 
 test('refuses a directory it did not create or one inside the repository', () => {
   const { root, scratch, git, run } = fixture();

@@ -149,9 +149,11 @@ export function withDeliveryThatFails(besides: string): MatchParts {
 export function sendingToRooms(
   change: (rooms: Rooms) => Rooms['send']
 ): MatchParts {
-  return serving(({ rooms }) =>
-    rooms === undefined ? {} : { rooms: { ...rooms, send: change(rooms) } }
-  );
+  return {
+    ...PRODUCTION_PARTS,
+    services: (rooms, games) =>
+      PRODUCTION_PARTS.services({ ...rooms, send: change(rooms) }, games),
+  };
 }
 
 function inRooms(

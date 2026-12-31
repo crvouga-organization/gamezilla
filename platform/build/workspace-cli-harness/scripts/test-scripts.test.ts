@@ -415,3 +415,37 @@ test('recorded cases and explorations block a pull request however long they tak
   ).toBe(true);
   expect(isLeftToTheNight('@product/game-plugins-harness#test')).toBe(true);
 });
+
+describe('test commands with separate environments', () => {
+  const files = ['tests/card.test.tsx', 'tests/node/plan.test.ts'];
+  const browser = "bun test --path-ignore-patterns='tests/node/**' tests";
+  const server = 'bun test tests/node';
+  const check = (test: string) =>
+    testScriptViolations({ scripts: { test }, files });
+
+  test('each command applies its own file filters', () => {
+    expect(check(`${browser} && ${server}`)).toEqual([]);
+    expect(check(`${server} && ${browser}`)).toEqual([]);
+  });
+
+  test('a valid first command cannot mask an invalid second one', () => {
+    expect(check(`${browser} && echo tests/node`).length).toBeGreaterThan(0);
+    expect(check('bun test tests && bun test missing').length).toBeGreaterThan(
+      0
+    );
+    expect(
+      check('bun test tests && bun test tests/node').length
+    ).toBeGreaterThan(0);
+    expect(
+      check('bun test tests/card.test.tsx || bun test tests/node').length
+    ).toBeGreaterThan(0);
+  });
+
+  test('a timeout applies only to the command where it is declared', () => {
+    const preload =
+      'bun test --preload @product/test-world-harness/preload tests/node';
+    expect(check(`${browser} --timeout 240000 && ${preload}`)).toContainEqual(
+      expect.stringContaining('without --timeout')
+    );
+  });
+});

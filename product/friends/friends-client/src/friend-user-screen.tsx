@@ -139,6 +139,7 @@ function FriendUserPlay(props: {
 }
 
 function FriendUserTabs(props: {
+  readonly isFriend: boolean;
   readonly userId: string;
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
@@ -149,6 +150,7 @@ function FriendUserTabs(props: {
     <SocialProfileTabs
       userId={props.userId}
       isOwnProfile={false}
+      isFriend={props.isFriend}
       activeTab={props.activeTab}
       onTabChange={props.onTabChange}
       profileView={props.profileView}
@@ -210,6 +212,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
         <FriendUserTabs
+          isFriend={relation.status() === 'friends'}
           userId={userId()}
           activeTab={activeTab()}
           onTabChange={setActiveTab}

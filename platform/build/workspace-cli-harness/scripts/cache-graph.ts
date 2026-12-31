@@ -26,8 +26,6 @@ export type Blast = {
   readonly srcHashes: ReadonlySet<string>;
 };
 
-export type Reverse = ReadonlyMap<string, ReadonlySet<string>>;
-
 function reverse(
   packages: readonly GraphPackage[],
   edges: (pkg: GraphPackage) => ReadonlySet<string>

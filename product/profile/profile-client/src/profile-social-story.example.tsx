@@ -12,7 +12,9 @@ import type {
   UserProfileViewResult,
 } from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
+import { expect, userEvent, within } from 'storybook/test';
 import { DeviceAvatar } from './device-avatar';
+import { AchievementList } from './profile-achievements';
 import {
   STORY_FRIENDS,
   STORY_IDENTITY,
@@ -163,7 +165,20 @@ function shownActivity(
   return feed?.items ?? (feed?.loading ? [] : storyActivity());
 }
 
-export function StorySocialTabs(props: {
+function storyAchievements(played: boolean) {
+  return {
+    played: played ? ['chess', 'connect-four', 'hearts'] : [],
+    inSpaces: played ? ['chess'] : [],
+    won: played ? ['chess', 'hearts'] : [],
+    drew: played,
+    rematched: false,
+    sharedWin: false,
+    gainedRating: played,
+  };
+}
+
+type StorySocialTabsProps = {
+  readonly isFriend?: boolean;
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
   readonly isOwnProfile: boolean;
@@ -176,13 +191,21 @@ export function StorySocialTabs(props: {
   readonly recommendedFriends?: JSX.Element | undefined;
   readonly matchActivity?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
-}): JSX.Element {
+};
+
+export function StorySocialTabs(props: StorySocialTabsProps): JSX.Element {
   const othersFriends = (): UserFriendEntry[] =>
     storyProfileFriends(!props.isOwnProfile).filter(
       (friend) => friend.username !== props.profileView?.username
     );
   return (
     <SocialProfileTabsView
+      showBadges={
+        (props.isOwnProfile || props.isFriend === true) &&
+        props.profileView?.canViewProfile &&
+        props.profileView.canViewStats &&
+        props.profileView.canViewMatches
+      }
       activeTab={props.activeTab}
       onTabChange={props.onTabChange}
       profileView={props.profileView}
@@ -219,6 +242,12 @@ export function StorySocialTabs(props: {
         />
       }
       matchActivity={props.matchActivity}
+      achievements={
+        <AchievementList
+          owner={props.isOwnProfile}
+          facts={storyAchievements((props.profileView?.matchesCount ?? 0) > 0)}
+        />
+      }
       leaderboard={props.leaderboard}
     />
   );
@@ -248,4 +277,21 @@ export function StoryActivityFacesPending(): JSX.Element {
       />
     </SyncEngineProvider>
   );
+}
+
+export function visitBadges(view: 'friend' | 'owner' | 'new') {
+  return async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Badges' }));
+    await expect(
+      await canvas.findByTestId('achievement-together')
+    ).toHaveTextContent(view === 'new' ? 'Goal' : 'Earned');
+    if (view === 'friend') {
+      await expect(canvas.queryByText('Goal')).toBeNull();
+    } else {
+      await expect(canvas.getByTestId('achievement-double')).toHaveTextContent(
+        'Goal'
+      );
+    }
+  };
 }
