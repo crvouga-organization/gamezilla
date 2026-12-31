@@ -265,8 +265,9 @@ jobs:
             if (reach > 80 || harnesses >= 36) return 32;
             if (reach > 64) return 10;
             if (reach > 48 || harnesses >= 30) return 8;
+            if (reach > 12 && scenarioHarnesses >= 6) return 8;
             if (reach > 32 || harnesses >= 20) return 6;
-            if (reach > 12) return scenarioHarnesses >= 6 ? 6 : 4;
+            if (reach > 12) return 4;
             return reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
           }
 
