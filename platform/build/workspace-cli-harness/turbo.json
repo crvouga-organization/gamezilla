@@ -78,6 +78,7 @@
       ],
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/clock-shared#src",
         "@platform/conformance-shared#src",
         "@platform/dev-owner-server#src",
         "@platform/factory-server#src",

@@ -25,7 +25,7 @@ export function failedChecks(verdict: Verdict): readonly FailedCheck[] {
   );
 }
 
-export function verdictNamesEveryCheck(verdict: Verdict): boolean {
+function verdictNamesEveryCheck(verdict: Verdict): boolean {
   return (
     verdict.suites.length > 0 &&
     verdict.jobs.some(

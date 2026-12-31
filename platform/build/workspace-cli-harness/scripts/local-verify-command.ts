@@ -1,7 +1,11 @@
 // @io-wall-ok environment process timers
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openLocalVerifyLease } from './local-verify-lease';
-import { localVerifyEnv, withLocalVerifySlot } from './local-verify-queue';
+import {
+  type LocalVerifyQueuePorts,
+  localVerifyEnv,
+  withLocalVerifySlot,
+} from './local-verify-queue';
 
 const OWNER = 'TURBO_LOCAL_VERIFY_PID';
 
@@ -27,28 +31,50 @@ export function needsAdmission(env: NodeJS.ProcessEnv): boolean {
   }
 }
 
+export function localCommandTimeLimits(source: NodeJS.ProcessEnv): string {
+  const explicit = source['VERIFY_TIME_LIMITS']?.trim();
+  if (explicit) return explicit;
+  return source['VERIFY_DEADLINE_SECONDS']?.trim() ||
+    source['VERIFY_CI_STAGE']?.trim()
+    ? 'on'
+    : 'off';
+}
+
+export function localQueuePorts(
+  path: string,
+  intervalMs: number,
+  signal: AbortSignal,
+  queued: () => void
+): LocalVerifyQueuePorts {
+  return {
+    openLease: () => openLocalVerifyLease(path),
+    sleep: (cancel) => sleep(intervalMs, undefined, { signal: cancel }),
+    signal,
+    queued,
+  };
+}
+
 export async function runLocalCommand<T>(work: () => Promise<T>): Promise<T> {
   if (!needsAdmission(process.env)) return work();
   const { localVerifyLeasePath } = await import('./local-verify-path');
   const path = localVerifyLeasePath();
   return withLocalVerifySlot(
     async () => {
+      const previous = process.env['VERIFY_TIME_LIMITS'];
       const env = localVerifyEnv(process.env);
-      delete env['VERIFY_TIME_LIMITS'];
+      env['VERIFY_TIME_LIMITS'] = localCommandTimeLimits(process.env);
       Object.assign(process.env, admittedEnv(env));
       try {
         return await work();
       } finally {
         delete process.env[OWNER];
+        if (previous === undefined) delete process.env['VERIFY_TIME_LIMITS'];
+        else process.env['VERIFY_TIME_LIMITS'] = previous;
       }
     },
-    {
-      openLease: () => openLocalVerifyLease(path),
-      sleep: (signal) => sleep(500, undefined, { signal }),
-      signal: new AbortController().signal,
-      queued: () =>
-        process.stderr.write('Queued behind another local verification\n'),
-    }
+    localQueuePorts(path, 500, new AbortController().signal, () =>
+      process.stderr.write('Queued behind another local verification\n')
+    )
   );
 }
 

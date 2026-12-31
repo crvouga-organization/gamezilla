@@ -27,13 +27,13 @@ export type FootprintFacts = {
   readonly installedMegabytes: ReadonlyMap<string, number> | null;
 };
 
-export const FOREIGN_SOURCE =
+const FOREIGN_SOURCE =
   /\.(?:py|rb|go|rs|java|kt|kts|php|pl|lua|c|cc|cpp|cxx|h|hpp|cs|scala|dart|zig|ex|exs|clj|groovy|gradle|jl|hs|ml|mm)$/;
 
-export const FOREIGN_MANIFEST =
+const FOREIGN_MANIFEST =
   /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|pnpm-workspace\.yaml|Pipfile(?:\.lock)?|requirements[\w.-]*\.txt|pyproject\.toml|poetry\.lock|go\.(?:mod|sum)|Cargo\.(?:toml|lock)|Gemfile(?:\.lock)?|composer\.json|build\.gradle(?:\.kts)?|pom\.xml|Dockerfile[\w.-]*|docker-compose[\w.-]*\.ya?ml|\.python-version|\.ruby-version|\.nvmrc)$/;
 
-export const FOREIGN_DATABASE_CLIENTS: readonly string[] = [
+const FOREIGN_DATABASE_CLIENTS: readonly string[] = [
   'redis',
   'ioredis',
   '@redis/client',

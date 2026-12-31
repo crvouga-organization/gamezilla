@@ -12,6 +12,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { repositoryRoot } from './repository';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 const roots: string[] = [];
 afterEach(() => {
