@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test';
 import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
-import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey';
+import {
+  resignMultiplayerJourney,
+  tapFindOpponent,
+} from '@product/app-shell-harness/multiplayer-journey';
 import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multiplayer-time-control-gesture';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
@@ -10,8 +13,10 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { deal, hand, mover } from './actions/arcade';
+import { playOpening, seeMatchResult } from './actions/match-board';
 import { command, opening } from './actions/matches';
-import { formMatch, queue } from './actions/play';
+import { accounts } from './actions/people';
+import { profileResults, queue } from './actions/play';
 import { hosting } from './actions/variants';
 
 const outlook = 'multiplayer-waiting-outlook';
@@ -46,7 +51,7 @@ async function emptyQueue(d: Director, a: Player) {
     'Wait half a minute with nobody else in the queue',
     'The line says nobody else is looking and the search goes on',
     async () => {
-      const reason = 'Nobody else is looking for this game right now';
+      const reason = 'Nobody else is looking for this game with your settings';
       await eventually(a, outlook, reason, 45000);
       await stillSearching(a);
     }
@@ -66,6 +71,7 @@ async function slowSearch(d: Director) {
       await chooseClock(b, '10+0');
       await tapFindOpponent(b.ui);
       await b.see('multiplayer-waiting');
+      await eventually(a, helpButton, 'Search options', 45000);
       await a.hit(helpButton);
       await a.see('multiplayer-other-clock', '10+0');
       await a.see('multiplayer-other-clock', '1 player is looking there now');
@@ -150,26 +156,56 @@ async function chooseStakes(d: Director, a: Player, b: Player) {
       await d.together(d.all, (p) => chooseClock(p, '5+0'));
       await a.hit('multiplayer-stakes-rated');
       await b.hit('multiplayer-stakes-casual');
-      await a.see(note, 'changes if your opponent also chose Rated');
-      await b.see(note, 'Your rating stays the same, win or lose');
+      await a.see(note, 'The result counts toward your rating');
+      await b.see(note, 'Your rating stays the same');
     }
   );
   await d.step(
-    ['wait', 'Matchmaking', 'A'],
-    'Alice looks for an opponent',
-    'She waits in the one queue both choices share',
+    ['wait', 'Matchmaking', d.all],
+    'Look for a rated and a casual opponent at the same time',
+    'Both searches stay open with their own stakes',
     async () => {
-      await tapFindOpponent(a.ui);
-      await a.see('multiplayer-waiting');
+      await d.together(d.all, async (p) => {
+        await tapFindOpponent(p.ui);
+        await stillSearching(p);
+      });
+      await a.see('multiplayer-stakes-shown', 'Rated');
+      await b.see('multiplayer-stakes-shown', 'Casual');
     }
   );
 }
+async function switchToCasual(d: Director, a: Player, b: Player) {
+  await d.step(
+    ['offer', 'Search options', 'A'],
+    'Look for a casual opponent at the same clock',
+    'Alice can read the rating consequence before switching',
+    async () => {
+      await expect(a.loc(helpButton)).toBeVisible({ timeout: 45000 });
+      await a.hit(helpButton);
+      await a.see('multiplayer-other-stakes', 'Your rating stays the same');
+      await a.see('multiplayer-stakes-shown', 'Rated');
+    }
+  );
+  await d.step(
+    ['switch', 'Matchmaking', d.all],
+    'Alice switches to Casual',
+    'Both players join the same game',
+    async () => {
+      await a.hit('multiplayer-other-stakes');
+      await a.see('multiplayer-game');
+      const key = await a.loc('multiplayer-game').getAttribute('data-game-id');
+      if (!key) throw Error('No game identity');
+      await b.attribute('multiplayer-game', 'data-game-id', key);
+    }
+  );
+}
+
 async function casualMatch(d: Director) {
-  await hosting(d);
+  await hosting(d, d.all, accounts);
   const a = d.actor('A'),
     b = d.actor('B');
   await chooseStakes(d, a, b);
-  const { white, black } = await formMatch(d, 'B');
+  await switchToCasual(d, a, b);
   await d.step(
     ['casual', 'Stakes', d.all],
     'Look at the terms of the shared game',
@@ -177,37 +213,23 @@ async function casualMatch(d: Director) {
     () => d.together(d.all, (p) => p.see('multiplayer-stakes-shown', 'Casual'))
   );
   await d.step(
-    ['moves', 'Blitz', white.id + black.id],
+    ['moves', 'Blitz', d.all],
     'Play e4 and e5',
     'The same moves reach both boards',
-    async () => {
-      for (const [p, from, to] of [
-        [white, 'e2', 'e4'],
-        [black, 'e7', 'e5'],
-      ] as const) {
-        await p.loc('multiplayer-board-square-' + from).press('Enter');
-        await p.loc('multiplayer-board-square-' + to).press('Enter');
-        await d.together(d.all, (q) =>
-          q.see('multiplayer-move-' + (p === white ? 1 : 2), to)
-        );
-      }
-    }
+    () => playOpening(a, b)
   );
   await d.step(
     ['resigned', 'Result', 'B'],
     'Basil resigns',
     'Both results say the rating did not change',
     async () => {
-      await command(b, 'multiplayer-resign');
-      await b.hit('multiplayer-confirm', 'multiplayer-dismiss');
-      await d.together(d.all, async (p) => {
-        const result = p === a ? 'You won' : 'You lost';
-        await p.see('multiplayer-announcement', result);
-        await p.see('multiplayer-casual-result', 'rating unchanged');
-        await p.absent('multiplayer-rating-change');
-      });
+      await resignMultiplayerJourney(b.ui);
+      await d.together(d.all, (p) =>
+        seeMatchResult(p, p === a ? 'You won' : 'You lost', 'casual')
+      );
     }
   );
+  await profileResults(d, 'casual');
 }
 async function sendReport(from: Player) {
   await from.hit('multiplayer-report');
@@ -345,14 +367,24 @@ export const matchedPlay: Plan[] = [
   {
     spec: journey({
       id: 'casual-match',
-      title: 'One casual choice keeps both ratings',
+      title: 'Changing a rated search to casual',
       description:
-        'Alice asks for a rated game and Basil for a casual one. They share a casual game and neither rating changes.',
+        'Alice and Basil wait separately until Alice switches to casual. Both see the same game and neither rating changes.',
       features: ['games', 'matchmaking', 'chess'],
-      roles: ['Rated player', 'Casual player'],
+      roles: ['Switching player', 'Casual player'],
       routes: spaceRoutes,
-      states: ['choice', 'waiting', 'casual', 'resigned', 'unchanged rating'],
-      sources: ['play/matched-game-casual'],
+      states: [
+        'choice',
+        'waiting',
+        'offer',
+        'switch',
+        'casual',
+        'resigned',
+        'unchanged rating',
+        'activity',
+        'standings',
+      ],
+      sources: ['play/matched-game-casual', 'play/matched-game-profile'],
     }),
     perform: casualMatch,
   },

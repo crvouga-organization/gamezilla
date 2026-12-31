@@ -1,4 +1,5 @@
 import sql, { type Sql } from '@platform/sql-shared/sql';
+import { MATCH_HISTORY_META_VERSION } from './match-history-meta';
 
 export function matchHistoryOutcomeSql(): Sql<unknown> {
   return sql`CASE mh.meta / 524288 % 8
@@ -78,6 +79,12 @@ export function matchHistoryOnlinePredicate(): Sql<unknown> {
   return sql`((mh.meta / 268435456) % 2) = 0`;
 }
 
+function matchHistoryRatedPredicate(): Sql<unknown> {
+  const version = sql`(mh.meta % 16)`;
+  const ratedAndFriendFlags = sql`((mh.meta / 134217728) % 4)`;
+  return sql`${version} = ${MATCH_HISTORY_META_VERSION} AND ${ratedAndFriendFlags} = 1`;
+}
+
 export function matchHistoryFriendPredicate(): Sql<unknown> {
   return sql`((mh.meta / 268435456) % 2) <> 0`;
 }
@@ -90,5 +97,6 @@ export const MATCH_HISTORY_SQL_EXPRS = {
   matchHistoryTimeControlSql,
   matchHistoryFinishedPredicate,
   matchHistoryOnlinePredicate,
+  matchHistoryRatedPredicate,
   matchHistoryFriendPredicate,
 } as const;

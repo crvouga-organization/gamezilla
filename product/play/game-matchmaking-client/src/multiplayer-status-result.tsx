@@ -116,9 +116,7 @@ function CasualResult(props: { readonly match: ResultProps }): JSX.Element {
   return (
     <Show
       when={
-        props.match.viewer.participant &&
-        stakesOf(props.match.game) === 'casual' &&
-        isFinished(props.match.game.outcome)
+        props.match.viewer.participant && isFinished(props.match.game.outcome)
       }
     >
       <Status
@@ -189,9 +187,11 @@ function RatingChange(props: { readonly match: ResultProps }): JSX.Element {
 /** What the game did to the person's rating, as its own badge. */
 export function MultiplayerRatingChange(props: ResultProps): JSX.Element {
   return (
-    <>
+    <Show
+      when={stakesOf(props.game) === 'rated'}
+      fallback={<CasualResult match={props} />}
+    >
       <RatingChange match={props} />
-      <CasualResult match={props} />
-    </>
+    </Show>
   );
 }

@@ -104,7 +104,7 @@ type Play =
       name: JSX.Element;
       clock: string | undefined;
       target: string | undefined;
-      /** Whether the match moves ratings; rated unless it says otherwise. */
+      /** Whether the match moves ratings; only explicit rated games count. */
       stakes?: 'casual' | 'rated' | undefined;
     }
   | { activity: 'study'; name: JSX.Element; finish: () => void }

@@ -114,17 +114,14 @@ export function SessionTerms(props: {
 export function MatchTerms(props: {
   readonly clock: string | undefined;
   readonly target: string | undefined;
-  /** Whether the match moves ratings; rated unless it says otherwise. */
+  /** Whether the match moves ratings; only explicit rated games count. */
   readonly stakes?: 'casual' | 'rated' | undefined;
 }): JSX.Element {
   return (
     <GameFacts>
       <GameFact
         label={
-          <Show
-            when={props.stakes === 'casual'}
-            fallback={<Trans>Rated</Trans>}
-          >
+          <Show when={props.stakes !== 'rated'} fallback={<Trans>Rated</Trans>}>
             <Trans>Casual</Trans>
           </Show>
         }

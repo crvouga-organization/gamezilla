@@ -137,7 +137,7 @@ test('another profile keeps the viewer identity distinct from the owner rank', (
   expect(
     within(view.getByTestId('profile-standing-alex')).getByText('You')
   ).toBeTruthy();
-  expect(view.queryByText('Wins in your completed matched games')).toBeNull();
+  expect(view.queryByText('Wins in your completed rated games')).toBeNull();
   view.unmount();
 });
 

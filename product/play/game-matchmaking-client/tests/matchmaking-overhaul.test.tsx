@@ -143,6 +143,25 @@ test('a third seat keeps its profile and rating slots through the result', () =>
 });
 
 describe('player seats ratings and post-game deltas', () => {
+  test('a casual result never shows a stale rating change on the seat', () => {
+    const view = renderMatchFrame(frameFixture(), () => (
+      <MultiplayerSeat
+        game={{
+          ...MATCH,
+          stakes: 'casual',
+          outcome: 'white',
+          white_rating_diff: 14,
+        }}
+        position={MATCH.fen}
+        side="white"
+        own
+        near
+        viewer={VIEWER}
+      />
+    ));
+    expect(view.queryByTestId('multiplayer-seat-white-rating-diff')).toBeNull();
+  });
+
   test('shows own rating during play and rating diff after finish', () => {
     const view = renderMatchFrame(frameFixture(), () => (
       <MultiplayerSeat

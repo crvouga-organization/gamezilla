@@ -29,6 +29,12 @@ import {
   recentFromRaw,
 } from '@product/game-session-server/finished-game-summary';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { encodeGenericHistoryPayload } from '@product/match-history-shared/match-history-codec';
+import {
+  MATCH_HISTORY_META,
+  META_CODES,
+  META_FLAG,
+} from '@product/match-history-shared/match-history-meta';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
@@ -191,17 +197,28 @@ test('gameBoardsFromSql handles direct multi-game boards, empty game keys, and s
   }
 });
 
+const profileTables = [
+  ...MULTIPLAYER_TABLES,
+  ...FRIENDS_TABLES,
+  ...PROFILE_TABLES,
+  ...BILLING_TABLES,
+  finishedSessions,
+];
+
 async function seedDirectGames(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
   await db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, created_at, fen, time_control, white_id, black_id, outcome, deleted_at)
+      (id, created_at, fen, time_control, white_id, black_id, outcome, deleted_at, stakes)
       VALUES
-      ('m1', '2026-10-21', 'game-a/start', 'game-a/5+0', 'me', 'bob', 'white', NULL),
-      ('m2', '2026-10-22', 'game-b/start', 'game-b/10+5', 'me', 'cat', 'white', NULL)`);
+      ('m1', '2026-10-21', 'game-a/start', 'game-a/5+0', 'me', 'bob', 'white', NULL,'rated'),
+      ('m2', '2026-10-22', 'game-b/start', 'game-b/10+5', 'me', 'cat', 'white', NULL,'rated')`);
 }
 
-function makeProfileDeps(client: ReturnType<typeof withScopedRequestCache>) {
+function makeProfileDeps(
+  client: ReturnType<typeof withScopedRequestCache>,
+  games = twoGames
+) {
   return {
     db: client,
     registry: queryRegistry([
@@ -209,7 +226,7 @@ function makeProfileDeps(client: ReturnType<typeof withScopedRequestCache>) {
       ...PROFILE_MATCH_QUERIES,
       ...PROFILE_KEPT_QUERIES,
     ]),
-    runners: resultRunnerRegistry(profileMatchRunners(twoGames)),
+    runners: resultRunnerRegistry(profileMatchRunners(games)),
     auth: {
       actorId: 'me',
       deviceId: 'device',
@@ -222,13 +239,7 @@ function makeProfileDeps(client: ReturnType<typeof withScopedRequestCache>) {
 }
 
 test('profile runners cover direct boards, raw kept cache reuse, and unmatched filters', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...FRIENDS_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+  const db = await openConformanceDb(profileTables);
   try {
     await seedDirectGames(db);
     const cachedDb = withScopedRequestCache(db);
@@ -283,13 +294,7 @@ test('profile runners cover direct boards, raw kept cache reuse, and unmatched f
 });
 
 test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...FRIENDS_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+  const db = await openConformanceDb(profileTables);
   try {
     await seedDirectGames(db);
     const sharedDeps = makeProfileDeps(withScopedRequestCache(db));
@@ -320,13 +325,7 @@ test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', as
 test.each(['board first', 'session first', 'session authorized but waiting'])(
   'a filtered board hides blocked players alongside a session (%s)',
   async (order) => {
-    const db = await openConformanceDb([
-      ...MULTIPLAYER_TABLES,
-      ...FRIENDS_TABLES,
-      ...PROFILE_TABLES,
-      ...BILLING_TABLES,
-      finishedSessions,
-    ]);
+    const db = await openConformanceDb(profileTables);
     try {
       await seedDirectGames(db);
       await db.run(
@@ -413,4 +412,113 @@ test('recent matches keep their order when one list comes from SQL text and the 
   expect(
     [...matched, ...kept.recent].sort(compareRecentItems).map(({ id }) => id)
   ).toEqual(['evening', 'at-nine', 'matched-at-nine']);
+});
+
+test('only rated games affect the overall, game and speed leaderboards, including when the session is already loaded', async () => {
+  const db = await openConformanceDb(profileTables);
+  try {
+    await seedDirectGames(db);
+    const boards = async (shared: boolean) => {
+      const deps = makeProfileDeps(withScopedRequestCache(db));
+      if (shared)
+        await runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
+      const userId = 'me';
+      const filter = { gameId: 'game-a', speed: 'blitz' };
+      return Promise.all([
+        runQuery(deps, { name: 'matchLeaderboard', params: { userId } }),
+        runQuery(deps, {
+          name: 'matchLeaderboard',
+          params: { userId, filter },
+        }),
+      ]);
+    };
+    const before = await boards(false);
+    for (const board of before) expect(board).toMatchObject({ status: 'ok' });
+    const otherStakes = ['casual', null, 'RATED', 'casual'];
+    for (const [index, stakes] of otherStakes.entries()) {
+      await db.run(sql`INSERT INTO chess_multiplayer_games (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
+        VALUES (${'other-' + index},'2026-10-28','game-a/start',${index === 3 ? 'game-a/15+10' : 'game-a/5+0'},'me','new','white',${stakes})`);
+    }
+    expect(await boards(false)).toEqual(before);
+    expect(await boards(true)).toEqual(before);
+    const deps = makeProfileDeps(withScopedRequestCache(db));
+    expect(
+      await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } })
+    ).toMatchObject({ result: { value: { finished: 6, won: 6 } } });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+async function seedMixedHistory(
+  db: Awaited<ReturnType<typeof openConformanceDb>>,
+  userId: string
+) {
+  await db.run(sql`INSERT INTO chess_multiplayer_games
+    (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
+    VALUES ('old-rated', '2026-10-21', 'game-a-fen', '5+0', ${userId}, 'bob', 'white', 'rated'),
+           ('old-unset', '2026-10-22', 'game-a-fen', '5+0', ${userId}, 'eve', 'white', NULL)`);
+  const payload = encodeGenericHistoryPayload({ v: 1, g: 'custom', m: [] });
+  for (const [opponent, flags, codecVersion] of [
+    ['ann', META_FLAG.rated, 1],
+    ['blocked', META_FLAG.rated, 1],
+    ['cat', 0, 1],
+    ['dan', META_FLAG.rated, 2],
+  ] as const) {
+    const meta = MATCH_HISTORY_META.pack({
+      codecVersion,
+      gameKind: 'custom',
+      timeControlId: META_CODES.timeControl('5+0'),
+      outcome: 'white',
+      reasonCode: META_CODES.reason('completed'),
+      flags,
+    });
+    await db.run(sql`INSERT INTO match_history
+      (id, created_at, updated_at, white_id, black_id, meta, ratings, payload)
+      VALUES (${opponent}, '2026-10-23', '2026-10-23', ${userId}, ${opponent}, ${meta}, NULL, ${payload})`);
+  }
+}
+
+test('only rated results rank visible players across both history formats', async () => {
+  const db = await openConformanceDb(profileTables);
+  const userId = 'me';
+  const games = createTurnGames([
+    { ...makeGame('game-a', ''), unprefixedNamespace: true },
+  ]);
+  try {
+    await seedMixedHistory(db, userId);
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','blocked',${userId})`
+    );
+    for (const shared of [false, true]) {
+      const deps = makeProfileDeps(withScopedRequestCache(db), games);
+      if (shared)
+        await runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
+      expect(
+        await runQuery(deps, { name: 'matchRecord', params: { userId } })
+      ).toMatchObject({ result: { value: { finished: 6, won: 6 } } });
+      for (const filter of [undefined, { gameId: 'game-a', speed: 'blitz' }]) {
+        const board = await runQuery(deps, {
+          name: 'matchLeaderboard',
+          params: { userId, filter },
+        });
+        expect(board).toMatchObject({
+          result: {
+            value: {
+              overall: {
+                total: 3,
+                entries: [
+                  { person: userId, games: 3, wins: 3 },
+                  { person: 'ann' },
+                  { person: 'bob' },
+                ],
+              },
+            },
+          },
+        });
+      }
+    }
+  } finally {
+    await db.disconnect();
+  }
 });

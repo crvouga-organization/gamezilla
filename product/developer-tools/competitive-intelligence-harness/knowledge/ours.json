@@ -9649,51 +9649,64 @@
     {
       "feature": "unrated-choice",
       "game": null,
-      "status": "partial",
-      "statement": "Match setup offers Casual and Rated. The suggested choice changes from casual to rated after three games. An explicit choice is remembered per player and game on the device. Only unanimous rated choices affect ratings.",
+      "status": "present",
+      "statement": "Players choose Casual or Rated beside the search button. The first three games default to Casual unless the player has saved a choice for this game on this device. Only players who chose the same stakes can pair. Search, play and results show the stakes. Casual results stay in history without changing ratings, standings or streaks.",
       "quality": {
-        "rating": 3,
-        "reason": "Choosing Casual protects the rating even against someone who chose Rated. A player asking for Rated can still get a casual match."
+        "rating": 4,
+        "reason": "The consequence is visible before searching. When the other pool has players at the same clock, the player can review the change and restart there without losing the clock choice."
       },
       "proof": [
         {
-          "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu-choices.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/multiplayer-rating.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/play-friend-setup-view.tsx"
-        },
-        {
           "kind": "spec",
-          "path": "product/play/specs/matched-game-ratings.feature"
+          "path": "product/play/specs/matched-game-casual.feature"
         },
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-client/src/use-preferred-stakes.ts"
+          "path": "product/play/game-matchmaking-client/src/matchmaking-home-view.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/match-choice.ts"
+          "path": "product/play/game-matchmaking-search-shared/src/search-config.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-shared/tests/casual-stakes.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-shared/tests/monitor-search.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-server/tests/finished-game-summary.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-client/tests/waiting-help.test.tsx"
         },
         {
           "kind": "test",
           "path": "product/play/game-matchmaking-client/tests/preferred-stakes.test.tsx"
         },
         {
-          "kind": "test",
-          "path": "product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx"
+          "kind": "observed",
+          "path": "ours.casual-match-desktop.change-search"
         },
         {
-          "kind": "test",
-          "path": "product/play/game-matchmaking-shared/tests/casual-stakes.test.ts"
+          "kind": "observed",
+          "path": "ours.casual-match-mobile.change-search"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.rated-match-desktop.standings"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.rated-match-mobile.standings"
         }
       ],
       "limitations": [
+        "Separate pools may take longer to fill. Changing stakes starts a new search.",
         "Without a player ID the preference is not saved. Private games have no rated option."
       ]
     },
@@ -10305,6 +10318,138 @@
         "dhash": "626e4f0f4e1e010c"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.casual-match-desktop.change-search",
+      "title": "Switching a rated search to casual on desktop",
+      "description": "Two players choose different stakes and wait separately at 5+0. Alice reviews a switch to Casual, plays Basil and wins by resignation. Her rating stays the same. The profile counts the win and leaves the leaderboard empty.",
+      "url": "ours:/space/:id",
+      "capturedAt": "2026-12-31T09:47:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "account",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Find a match",
+        "Casual",
+        "Rated",
+        "Switch to Casual",
+        "Casual game, rating unchanged",
+        "No rankings yet"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4fb40de336d4a84e.webp",
+        "sha256": "4fb40de336d4a84e46edeeb6792aea18047355aa489abff6e1ad58cc6580bf43",
+        "dhash": "462b67637373dddc"
+      },
+      "limitations": [
+        "Eight screenshots in reading order from the casual-match walkthrough with two local test accounts."
+      ]
+    },
+    {
+      "id": "ours.casual-match-mobile.change-search",
+      "title": "Switching a rated search to casual on a phone",
+      "description": "Two players choose different stakes and wait separately at 5+0. Alice switches to Casual. Basil resigns and sees the loss left his rating unchanged. His profile counts the match and leaves the leaderboard empty.",
+      "url": "ours:/space/:id",
+      "capturedAt": "2026-12-31T09:49:26Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "account",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Find a match",
+        "Casual",
+        "Rated",
+        "Switch to Casual",
+        "Casual game, rating unchanged",
+        "No rankings yet"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-141df9e85ea10c93.webp",
+        "sha256": "141df9e85ea10c937b613c5a82a3bddd10406ef2d9d94273236fcc058d1c340a",
+        "dhash": "545c5dd456606046"
+      },
+      "limitations": [
+        "Eight screenshots in reading order from the casual-match-mobile walkthrough with two local test accounts."
+      ]
+    },
+    {
+      "id": "ours.rated-match-desktop.standings",
+      "title": "A rated result and the leaderboard on desktop",
+      "description": "Both players chose Rated. Alice sees her rating rise after Basil resigns, then finds both players on the leaderboard.",
+      "url": "ours:/space/:id",
+      "capturedAt": "2026-12-31T09:55:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "account",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Rated",
+        "You won",
+        "Match leaderboard",
+        "Wins in your completed rated games"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4b7bf15134a6aa16.webp",
+        "sha256": "4b7bf15134a6aa168d1764b2ac7dee8f08bfdf1c914407a3850af031738c4c3a",
+        "dhash": "43232323d9ddd8da"
+      },
+      "limitations": [
+        "Four screenshots in reading order from the standings walkthrough with two local test accounts."
+      ]
+    },
+    {
+      "id": "ours.rated-match-mobile.standings",
+      "title": "A rated result and the leaderboard on a phone",
+      "description": "Both players chose Rated. Basil sees his rating fall after resigning, then finds both players on the leaderboard.",
+      "url": "ours:/space/:id",
+      "capturedAt": "2026-12-31T10:00:31Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "account",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Rated",
+        "You lost",
+        "Match leaderboard",
+        "Wins in your completed rated games"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-24902835980b3c9b.webp",
+        "sha256": "24902835980b3c9b122f8bd57aba97f4b1b5b457c5cc78776ec1694a0ff04582",
+        "dhash": "16381cd959a8e015"
+      },
+      "limitations": [
+        "Four screenshots in reading order from the standings-mobile walkthrough with two local test accounts."
+      ]
     },
     {
       "id": "ours.chess-computer-desktop.after-reload",

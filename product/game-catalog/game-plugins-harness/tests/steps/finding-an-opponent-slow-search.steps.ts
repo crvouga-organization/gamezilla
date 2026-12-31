@@ -74,8 +74,19 @@ Then('{actor} is offered no other clock', async (w, actor: string) => {
   await w.s.until((s) => readDetails(s, actor, 'multiplayer-stats-online'), {
     pred: (online) => online !== null && online.trim() !== '—',
   });
-  const offered = await w.s.read(async (s) =>
-    (await actorUi(s, actor)).get(WAITING).isVisible()
-  );
-  expect(offered).toBe(false);
+  await w.s.read(async (s) => {
+    if (!(await (await actorUi(s, actor)).get(WAITING).isVisible())) return;
+    const ui = await openHelp(s, actor);
+    expect(await ui.get(OTHER_CLOCK).isVisible()).toBe(false);
+    await ui.get(CLOSE).tap();
+  });
+});
+Then('{actor} can switch to a rated search', async (w, actor: string) => {
+  await w.s.read(async (s) => {
+    const ui = await openHelp(s, actor);
+    const option = ui.get('multiplayer-other-stakes');
+    expect(await option.text()).toContain('Switch to Rated');
+    expect(await option.text()).toContain('counts toward your rating');
+    await ui.get(CLOSE).tap();
+  });
 });

@@ -8,7 +8,9 @@ import {
 import {
   EXTRA_SEAT_NUMBER,
   MATCH_HISTORY_META,
+  MATCH_HISTORY_META_VERSION,
   MATCH_HISTORY_RATINGS,
+  type MatchHistoryMeta,
   META_CODES,
   META_FLAG,
   META_FLAGS,
@@ -99,9 +101,14 @@ function buildSeatFields(
   };
 }
 
-function buildRatingFields(rawRatings: unknown) {
-  const ratings = MATCH_HISTORY_RATINGS.unpack(rawRatings);
+function buildRatingFields(meta: MatchHistoryMeta, rawRatings: unknown) {
+  const rated =
+    meta.codecVersion === MATCH_HISTORY_META_VERSION &&
+    (meta.flags & (META_FLAG.rated | META_FLAG.friendSpace)) ===
+      META_FLAG.rated;
+  const ratings = rated ? MATCH_HISTORY_RATINGS.unpack(rawRatings) : null;
   return {
+    stakes: rated ? 'rated' : 'casual',
     white_rating: ratings === null ? null : String(ratings.whiteBefore),
     black_rating: ratings === null ? null : String(ratings.blackBefore),
     white_rating_diff: ratings?.whiteDiff ?? null,
@@ -134,7 +141,7 @@ export function normalizeMatchHistoryRow(
     time_control: META_CODES.timeControlLabel(meta.timeControlId),
     stand_ins: seats.standIns,
     rematch_of: row['rematch_of'] ?? null,
-    ...buildRatingFields(row['ratings']),
+    ...buildRatingFields(meta, row['ratings']),
     game_id: meta.gameKind === 'unknown' ? null : meta.gameKind,
     created_at: row['created_at'],
     updated_at: row['updated_at'] ?? row['created_at'],

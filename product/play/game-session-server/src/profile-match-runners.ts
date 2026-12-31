@@ -69,6 +69,7 @@ import type {
   OfferedMatchControl,
 } from './match-control-catalog';
 import { wireCounts, wireRecent } from './profile-match-wire';
+import { ratedMatches } from './rated-matches';
 import { ratingLeaderboardRunner } from './rating-leaderboard';
 
 type OwnParams = { readonly userId: string };
@@ -338,7 +339,7 @@ async function filterRawRows(
     hidden,
   }: { filter: BoardFilter; userId: string; hidden: HiddenPlayers }
 ) {
-  const matches = rows.map(finishedMatchOf);
+  const matches = ratedMatches(rows);
   const { gameOf, speedOf } = await source.loadResolvers(matches);
   const selected = matches.filter(
     (match) =>
@@ -393,7 +394,7 @@ async function runUnfilteredBoard(
   const summary = await readFinishedSummary(ctx, userId, source.controls);
   if (summary.kind === 'raw') {
     const hidden = await readHidden();
-    const matches = summary.rows.map(finishedMatchOf);
+    const matches = ratedMatches(summary.rows);
     const { gameOf, speedOf } = await source.loadResolvers(matches);
     return {
       overall: boardOf(matches, userId, hidden),
@@ -444,10 +445,9 @@ function headToHeadRunner(gamesOf: GamesOf) {
     async run({ db, env }, { userId }) {
       if (userId === env.actorId) return { countedUntil: null, games: [] };
       const rows = await db.query(gamesTogetherSql(env.actorId, userId));
-      const gameOf = await gamesOf(rows.map(finishedMatchOf));
       return summarizeHeadToHead({
         rows,
-        gameOf,
+        gameOf: await gamesOf(rows.map(finishedMatchOf)),
         one: env.actorId,
         other: userId,
       });

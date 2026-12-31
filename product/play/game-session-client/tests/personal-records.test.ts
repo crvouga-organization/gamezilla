@@ -46,6 +46,33 @@ test('a variant game is named and searchable, and never given a standard opening
   expect(findGames(view, 'shuffled', new Map())).toEqual(view.rows.slice(0, 1));
 });
 
+test('personal history keeps every result but only plots explicitly rated games', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  try {
+    const read = personalRecordsIndex(owner, {
+      standard: 'board',
+      title: (id) => id,
+      opening: () => null,
+    });
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id,white_id,black_id,outcome,time_control,white_rating,white_rating_diff,updated_at,stakes)
+      VALUES ('1','alice','bob','white','3+2','1500',6,'2026-04-22T11:00:00Z','rated')`);
+    for (const stakes of ['rated', 'casual', null, 'RATED']) {
+      await db.run(
+        sql`UPDATE chess_multiplayer_games SET stakes = ${stakes} WHERE id = '1'`
+      );
+      const view = read(await db.query(personalRecords(owner)));
+      expect(view.total.won).toBe(1);
+      expect(view.rows[0]?.rating?.delta).toBe(
+        stakes === 'rated' ? 6 : undefined
+      );
+      expect(view.groups.pool.size).toBe(stakes === 'rated' ? 1 : 0);
+    }
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('owner-only local history joins a friend across games and reconciles erased rows', async () => {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
 
@@ -56,6 +83,9 @@ test('owner-only local history joins a friend across games and reconciles erased
       ('2','alice','bob','ongoing',NULL,'5+0',NULL,NULL,NULL,NULL,NULL),
       ('3','alice','bob','aborted',NULL,'5+0',NULL,NULL,NULL,NULL,NULL),
       ('4','eve','bob','draw',NULL,'5+0',NULL,NULL,NULL,NULL,NULL)`);
+  await db.run(
+    sql`UPDATE chess_multiplayer_games SET stakes = 'rated' WHERE id = '1'`
+  );
   await db.run(sql`INSERT INTO game_finished_sessions
       (id,game_id,white_id,black_id,red_id,outcome,winners,record,ended_at)
       VALUES ('1','cards','bob','carol','alice','draw','black,red',NULL,'2026-04-21T11:00:00Z'),
