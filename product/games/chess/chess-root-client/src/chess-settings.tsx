@@ -33,8 +33,8 @@ export const chessSettings: GameSettings = {
   caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
   subtitle: () => (
     <Trans>
-      Board theme and piece style follow your account when signed in. Other
-      settings stay on this device.
+      Board theme, piece style, premoves and highlights follow your account when
+      signed in. Other chess settings stay on this device.
     </Trans>
   ),
   rows: [

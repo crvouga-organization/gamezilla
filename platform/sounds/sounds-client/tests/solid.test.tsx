@@ -6,6 +6,7 @@ import {
   SoundsPreferenceProvider,
   useSoundsPreference,
 } from '@platform/sounds-client/contexts';
+import { MasterSoundSettings } from '@platform/sounds-client/master-settings';
 import {
   createAudioPlayer,
   createAudioPlayerStatus,
@@ -169,4 +170,48 @@ describe('resolveWebAudioSource', () => {
     expect(resolveWebAudioSource({ uri: 'b.mp3' })).toBe('b.mp3');
     expect(resolveWebAudioSource(42)).toBeNull();
   });
+});
+
+test('account mute reaches the existing engine only after an explicit edit', () => {
+  const writes: boolean[] = [];
+  function Controls() {
+    const prefs = useSoundsPreference();
+    return (
+      <SampleAction run={() => prefs.setMuted((muted) => !muted)}>
+        toggle sound
+      </SampleAction>
+    );
+  }
+  function Connected() {
+    const device = useSoundsPreference();
+    return (
+      <>
+        <MasterSoundSettings
+          bind={(settings) => ({
+            ...settings,
+            setMuted(next) {
+              const value =
+                typeof next === 'function' ? next(settings.muted()) : next;
+              settings.setMuted(value);
+              writes.push(value);
+            },
+          })}
+        >
+          <Controls />
+        </MasterSoundSettings>
+        <SampleAction run={() => device.setMuted(false)}>
+          {device.muted() ? 'restore' : 'audible'}
+        </SampleAction>
+      </>
+    );
+  }
+  mountControls(Connected);
+  expect(writes).toEqual([]);
+  screen.getByRole('button', { name: 'toggle sound' }).click();
+  flush();
+  expect(writes).toEqual([true]);
+  screen.getByRole('button', { name: 'restore' }).click();
+  flush();
+  expect(screen.getByRole('button', { name: 'audible' })).toBeDefined();
+  expect(writes).toEqual([true]);
 });

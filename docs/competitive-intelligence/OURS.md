@@ -100,13 +100,13 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 #### ours.board-annotation.chess
 
-partial · 3/5
+present · 4/5
 
-A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. A form in study adds marks without a mouse.
+A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. Hold a finger to mark or drag an arrow. Press M on the start and end squares to draw with a keyboard. A live region describes the marks.
 
-**Why.** The mouse shows the arrow as it is drawn and a second press can cancel a drag. On a touch screen the study editor has a form, but the live board has no equivalent gesture.
+**Why.** Players can draw during play with touch, a mouse or a keyboard. The same gesture removes a mark.
 
-**Limits.** Drawing needs the secondary mouse button; no touch gesture was found in the pointer code.
+**Limits.** Touch and keyboard use the primary colour.
 
 Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-user-shapes.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-pointer.ts), [source](../../product/games/chess/chess-board-core-shared/src/board-shapes.ts), [source](../../product/games/chess/chess-puzzle-client/src/study-mark-editor.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/board-shapes.test.ts), [spec](../../product/games/chess/specs/board-annotations.feature), [test](../../product/games/chess/chess-board-client/tests/chess-board-input.test.tsx)
 
@@ -1886,13 +1886,13 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 4/5
 
-Up to five moves can be queued during the opponent's turn and are played or dropped in order. Premoves can be turned off.
+A seated player can queue up to five moves locally, cancel them with Escape or turn them off. A legal reply goes to the ordinary move handler before the next paint. An illegal reply discards the dependent line.
 
-**Why.** A visible queue of five suits fast games; many boards allow only one.
+**Why.** A visible queue of five, keyboard access and immediate dispatch suit fast games.
 
 **Limits.** No conditional move lines for daily games were found.
 
-Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/premove-controller.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
+Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/premove-controller.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/performance.contract.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
 
 #### ours.premove-or-queue.connect-four
 

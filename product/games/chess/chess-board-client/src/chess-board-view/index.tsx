@@ -128,6 +128,41 @@ type BoardBodyArgs = {
   readonly boardTestId: () => string;
 };
 
+function PersonalFeedback(props: { ctrl: BoardController }): JSX.Element {
+  const shapes = () => props.ctrl.userShapes;
+  const summary = createMemo(() => {
+    const start = shapes().start();
+    if (start)
+      return `Mark from ${start}. Press M again here for a circle or on another square for an arrow.`;
+    const queue = props.ctrl.model.interaction().premoves;
+    if (queue.length)
+      return `Premoves queued. ${queue.map((move) => move.from + ' to ' + move.to).join(', ')}. Escape cancels.`;
+    return shapes()
+      .shapes()
+      .map((mark) =>
+        mark.kind === 'circle'
+          ? `Circle on ${mark.square}.`
+          : `Arrow from ${mark.from} to ${mark.to}.`
+      )
+      .join(' ');
+  });
+  const [announcement, announce] = createSignal('');
+  createSteadyEffect(summary, (current, previous) => {
+    if (current) announce(current);
+    else if (previous)
+      announce(
+        previous.startsWith('Premoves')
+          ? 'Premove queue empty.'
+          : 'Marks cleared.'
+      );
+  });
+  return (
+    <div class={styles['liveRegion']} aria-live="polite" aria-atomic="true">
+      {announcement()}
+    </div>
+  );
+}
+
 function BoardVisuals(args: BoardBodyArgs): JSX.Element {
   const game = () => args.ctrl.model.game();
   const ix = () => args.ctrl.model.interaction();
@@ -138,6 +173,7 @@ function BoardVisuals(args: BoardBodyArgs): JSX.Element {
         testId={chessBoardLiveRegionTestId(args.boardTestId())}
         message={liveMessage}
       />
+      <PersonalFeedback ctrl={args.ctrl} />
       <ChessBoardBackground />
       <ChessBoardSquares
         boardTestId={args.boardTestId()}
@@ -203,6 +239,7 @@ function BoardOverlays(args: BoardBodyArgs): JSX.Element {
         orientation={args.ctrl.orientation}
         theme={args.ctrl.theme}
         shapes={args.ctrl.userShapes.shapes}
+        start={args.ctrl.userShapes.start()}
         drawingEnabled={
           args.props.enableUserArrows === true && ix().pendingPromotion === null
         }
@@ -360,6 +397,12 @@ export function ChessBoardView(args: {
     >
       <span id={helpId} hidden>
         Arrow keys move the cursor. Enter or Space selects. Escape cancels.
+        {args.props.enableUserArrows
+          ? ' Press M on two squares for an arrow or twice on one square for a circle. Hold to draw on touch screens.'
+          : ''}
+        {args.props.premoves
+          ? ' Select a reply while waiting to queue a premove.'
+          : ''}
         {args.props.onBrowse
           ? ' Swipe sideways or use Page Up, Page Down, Home and End to review moves. Press F to flip.'
           : ''}

@@ -28,15 +28,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "board-annotation",
-      "game": "chess",
-      "choice": "leave",
-      "reason": "Drawing during play needs a secondary mouse button. A touch gesture risks interfering with moves.",
-      "revisit": "When a phone trial can test marking a square and moving a piece on the same board.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
-    },
-    {
       "feature": "board-appearance",
       "game": null,
       "choice": "fix",

@@ -268,11 +268,11 @@
     {
       "feature": "board-annotation",
       "game": "chess",
-      "status": "partial",
-      "statement": "A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. A form in study adds marks without a mouse.",
+      "status": "present",
+      "statement": "A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. Hold a finger to mark or drag an arrow. Press M on the start and end squares to draw with a keyboard. A live region describes the marks.",
       "quality": {
-        "rating": 3,
-        "reason": "The mouse shows the arrow as it is drawn and a second press can cancel a drag. On a touch screen the study editor has a form, but the live board has no equivalent gesture."
+        "rating": 4,
+        "reason": "Players can draw during play with touch, a mouse or a keyboard. The same gesture removes a mark."
       },
       "proof": [
         {
@@ -304,9 +304,7 @@
           "path": "product/games/chess/chess-board-client/tests/chess-board-input.test.tsx"
         }
       ],
-      "limitations": [
-        "Drawing needs the secondary mouse button; no touch gesture was found in the pointer code."
-      ]
+      "limitations": ["Touch and keyboard use the primary colour."]
     },
     {
       "feature": "board-annotation",
@@ -6065,10 +6063,10 @@
       "feature": "premove-or-queue",
       "game": "chess",
       "status": "present",
-      "statement": "Up to five moves can be queued during the opponent's turn and are played or dropped in order. Premoves can be turned off.",
+      "statement": "A seated player can queue up to five moves locally, cancel them with Escape or turn them off. A legal reply goes to the ordinary move handler before the next paint. An illegal reply discards the dependent line.",
       "quality": {
         "rating": 4,
-        "reason": "A visible queue of five suits fast games; many boards allow only one."
+        "reason": "A visible queue of five, keyboard access and immediate dispatch suit fast games."
       },
       "proof": [
         {
@@ -6086,6 +6084,10 @@
         {
           "kind": "test",
           "path": "product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-board-harness/tests/browser/performance.contract.test.ts"
         },
         {
           "kind": "spec",
