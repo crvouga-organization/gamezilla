@@ -109,6 +109,7 @@ const PR_SIZING_CASES = [
     1,
   ],
   [1, { filename: 'product/games/chess/chess-board-harness/src/scene.ts' }, 2],
+  [1, { filename: 'product/games/quoridor/quoridor-shared/src/quoridor.ts' }, 6],
   [
     1,
     { filename: 'platform/db/storage-scenarios-harness/src/outbox-world.ts' },
