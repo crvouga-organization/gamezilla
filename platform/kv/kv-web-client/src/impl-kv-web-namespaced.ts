@@ -1,5 +1,5 @@
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
-import type { StorageArea } from '@platform/browser-shared/storage-area';
+import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
 import {
   clearPrefix,
   entriesWithPrefix,
@@ -7,7 +7,7 @@ import {
 import { KvImplWeb } from './impl-kv-web';
 
 export class KvImplWebNamespaced extends KvImplWeb {
-  constructor(namespace: string, area: StorageArea = deviceStorageArea) {
+  constructor(namespace: string, area: StorageAreaPort = deviceStorageArea) {
     super(`${namespace}.`, area);
   }
 }
