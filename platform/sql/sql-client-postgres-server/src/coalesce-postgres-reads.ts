@@ -391,6 +391,7 @@ function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
     const wave = pending.splice(0);
     const lanes = Math.max(1, config.lanes - flights.count());
     const chunks = chunkReadWave(wave, lanes, config.maxPerStatement);
+    if (process.env.DUMPSQL) console.error('WAVE', wave.length, 'lanes', lanes, 'chunks', chunks.map(c=>c.map(i=>i.query.values.length+':'+i.query.sql.replace(/\s+/g,' ').slice(0,60))));
     for (const chunk of chunks) dispatchChunk(db, chunk, flights, config);
   };
 
@@ -411,6 +412,7 @@ function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
     query: Sql<T>
   ): Promise<T[]> => {
     if (!isCoalescableRead(query)) {
+      if (process.env.DUMPSQL) console.error('DIRECT', query.values.length, query.sql.replace(/\s+/g,' ').slice(0,60));
       if (UNSAFE_READ_CLAUSES.test(query.sql)) flush();
       return db.query(query);
     }

@@ -44,7 +44,7 @@ export function countingSqlClient(
       if (waveStatements > metrics.maxWaveStatements) {
         metrics.maxWaveStatements = waveStatements;
       }
-      metrics.statements.push(q.sql);
+      metrics.statements.push(q.sql); if (process.env.DUMPSQL) console.error("SQL>>", q.sql.slice(0, 300).replace(/\s+/g, " "));
       return inner.query(q).finally(() => {
         inFlight -= 1;
       });
