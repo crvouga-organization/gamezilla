@@ -119,6 +119,19 @@ export function quoridorFrame(
     drawOffers: true,
     playfield: 'board-and-reserves',
     players: fixedPlayers(fourPlayer ? 4 : 2),
+    presets: [
+      { id: 'standard', label: () => t`Standard · 9×9` },
+      {
+        id: 'quick',
+        label: () => t`Quick · 7×7`,
+        option: { group: 'size', value: '7' },
+      },
+      {
+        id: 'mini',
+        label: () => t`Mini · 5×5`,
+        option: { group: 'size', value: '5' },
+      },
+    ],
     options: quoridorOptions(mode),
     target: quoridorTarget,
     seats: {

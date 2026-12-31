@@ -3,11 +3,11 @@ import { esc } from './infra-render-text';
 
 const KNOWN = new Set(LOGOS.map((l) => l.id));
 
-export function logoId(id: string): string {
+function logoId(id: string): string {
   return KNOWN.has(id) ? id : 'opentofu';
 }
 
-export function logoTitle(id: string): string {
+function logoTitle(id: string): string {
   return LOGOS.find((l) => l.id === logoId(id))?.title ?? id;
 }
 

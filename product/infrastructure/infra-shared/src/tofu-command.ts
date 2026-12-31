@@ -47,7 +47,7 @@ function targetLabel(target: Target): string {
   return `${target.stack}-${target.env ?? 'global'}`;
 }
 
-export function planFilePath(paths: TofuPaths, target: Target): string {
+function planFilePath(paths: TofuPaths, target: Target): string {
   return `${paths.cacheDir}/${targetLabel(target)}.tfplan`;
 }
 
@@ -60,7 +60,7 @@ export function varFileArgs(paths: TofuPaths, target: Target): string[] {
   return varFiles(target).map((file) => `-var-file=${varsDir(paths)}/${file}`);
 }
 
-export function chdir(paths: TofuPaths, target: Target): string {
+function chdir(paths: TofuPaths, target: Target): string {
   return `-chdir=${stackDir(paths, target.stack)}`;
 }
 

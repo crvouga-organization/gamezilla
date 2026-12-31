@@ -1,4 +1,5 @@
-// @io-wall-ok clock timers filesystem process environment
+// @io-wall-ok filesystem process environment
+
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { deploymentsOf } from '../src/cloudflare-wire.ts';
@@ -12,8 +13,8 @@ import {
 } from '../src/production-catch-up.ts';
 import { parseRelation, retryRead } from '../src/promotion.ts';
 import { type Guard, parseShape } from '../src/wire-shape.ts';
+import { releaseTime, writeLine } from './cli-runtime.ts';
 import { cloudflare, productTargets, required } from './rollback.ts';
-import { writeLine } from './stdout-line.ts';
 
 const RELEASE_WORKFLOW = 'deploy.yml';
 
@@ -102,24 +103,22 @@ function githubPorts(repository: string): Omit<CatchUpPorts, 'deployments'> {
       ]);
     },
     factoryPaused: async () => isFactoryPaused(repository),
-    nowMs: Date.now(),
+    nowMs: releaseTime.now(),
   };
 }
 
 function withReadRetries(ports: CatchUpPorts): CatchUpPorts {
-  const sleep = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
   const readPaused = ports.factoryPaused;
   return {
     ...ports,
-    deployments: () => retryRead(ports.deployments, sleep),
-    mainHead: () => retryRead(ports.mainHead, sleep),
+    deployments: () => retryRead(ports.deployments, releaseTime.sleep),
+    mainHead: () => retryRead(ports.mainHead, releaseTime.sleep),
     relation: (liveCommit, head) =>
-      retryRead(() => ports.relation(liveCommit, head), sleep),
-    releaseRuns: () => retryRead(ports.releaseRuns, sleep),
+      retryRead(() => ports.relation(liveCommit, head), releaseTime.sleep),
+    releaseRuns: () => retryRead(ports.releaseRuns, releaseTime.sleep),
     ...(readPaused === undefined
       ? {}
-      : { factoryPaused: () => retryRead(readPaused, sleep) }),
+      : { factoryPaused: () => retryRead(readPaused, releaseTime.sleep) }),
   };
 }
 

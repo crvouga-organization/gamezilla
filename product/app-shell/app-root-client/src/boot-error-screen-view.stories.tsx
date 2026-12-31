@@ -48,6 +48,17 @@ export const Failed: Story = {
   },
 };
 
+export const Full: Story = {
+  args: { kind: 'full', message: 'QuotaExceededError' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Free up space/)).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Reloading didn’t help?' })
+    ).toBeNull();
+  },
+};
+
 /** The open hung past the watchdog, as after a stale-worker update. */
 export const Stuck: Story = { args: { kind: 'stuck' } };
 

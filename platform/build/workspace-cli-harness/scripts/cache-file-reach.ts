@@ -30,13 +30,27 @@ const SKIPPED_DIRECTORIES = new Set([
   '.build',
 ]);
 
+function whileThere<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch (error) {
+    const isGone =
+      error instanceof Error && 'code' in error && error.code === 'ENOENT';
+    if (isGone) return undefined;
+    throw error;
+  }
+}
+
 function collectDirectory(
   root: string,
   dir: string,
   files: Set<string>,
   pending: string[]
 ): void {
-  for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+  const entries =
+    whileThere(() => readdirSync(join(root, dir), { withFileTypes: true })) ??
+    [];
+  for (const entry of entries) {
     if (entry.isDirectory()) {
       if (!SKIPPED_DIRECTORIES.has(entry.name))
         pending.push(`${dir}/${entry.name}`);
@@ -154,7 +168,7 @@ export function readImportGraph(
 ): ImportGraph {
   return buildImportGraph(
     sourceFiles(root, model.byDir.keys()),
-    (file) => readFileSync(join(root, file), 'utf8'),
+    (file) => whileThere(() => readFileSync(join(root, file), 'utf8')) ?? '',
     model.byName,
     (file) => model.owner(file)?.dir ?? file
   );

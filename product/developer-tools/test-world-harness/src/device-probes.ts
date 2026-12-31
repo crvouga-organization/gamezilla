@@ -3,7 +3,7 @@ import type {
   MotionPreferencePort,
   MutableMotionPreferencePort,
 } from '@platform/device-shared/motion-preference';
-import { readPersistedSoundsOn } from '@platform/sounds-client/solid';
+import { readPersistedSoundsOn } from '@platform/sounds-client/contexts';
 import type {
   AudioPlaybackPort,
   AudioPlayerStatus,

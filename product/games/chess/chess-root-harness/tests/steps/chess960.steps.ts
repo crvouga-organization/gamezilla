@@ -18,6 +18,7 @@ import {
   chess960Start,
   isChess960,
 } from '@product/chess-rules-shared/chess960-position';
+import { goBackInGame } from '@product/game-session-harness/game-navigation';
 import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
@@ -161,6 +162,19 @@ Then('The bot answers with a legal Chess960 move', async (w) => {
   expect(status).toBe('active');
   expect(chess960Start(await position(w))).toBe(chess960Start(start));
 });
+When(
+  '{actor} returns from the setup to the game menu',
+  async (w, actor: string) => w.s.apply(goBackInGame, actor)
+);
+Then(
+  '{actor} plays standard chess against the bot',
+  async (w, actor: string) => {
+    const shown = await position(w, actor);
+    expect(await w.s.read(chessRulesNamed, actor)).toBeNull();
+    expect(isChess960(shown)).toBe(false);
+    expect(backRow(shown, 'white')).toBe('RNBQKBNR');
+  }
+);
 When(
   '{actor} replays the finished game from the history',
   async (w, actor: string) => w.s.apply(reviewLatestGameSession, actor)

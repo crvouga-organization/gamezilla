@@ -1,8 +1,9 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import { Handles } from '@product/test-ids-shared/handles';
 import { observeBotGameJourney } from './bot-game-journey';
 import { readPublicGameSession } from './game-session-party-turn';
-import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
 
 type World = JourneyWorld & { readonly memo: Map<string, unknown> };
@@ -34,7 +35,7 @@ When('Alice decides to keep playing Classic Quoridor', (w) =>
       .get('game-back-confirm')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
     const game = await readPublicGameSession(ui);
-    check(
+    validation.ok(
       game.status === 'active' &&
         game.position === w.memo.get('board-position'),
       'Staying must preserve the active position'
@@ -60,8 +61,9 @@ Then("Alice sees the game's choices in the same space", async (w) => {
       .get('game-session-start')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
   });
-  check(
-    (await w.journey.spaceLink()) === w.memo.get('board-space'),
+  const currentSpace = await w.journey.spaceLink();
+  validation.ok(
+    currentSpace === w.memo.get('board-space'),
     "The game's choices opened outside the original space"
   );
 });

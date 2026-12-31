@@ -6,7 +6,7 @@ export type SourceFiles = {
   list(dir: string, extension: string): readonly string[];
 };
 
-export function normalizePath(path: string): string {
+function normalizePath(path: string): string {
   const out: string[] = [];
   for (const segment of path.split('/')) {
     if (segment === '' || segment === '.') continue;
@@ -20,7 +20,7 @@ export function joinPath(base: string, relative: string): string {
   return normalizePath(`${base}/${relative}`);
 }
 
-export function dirnameOf(path: string): string {
+function dirnameOf(path: string): string {
   const index = path.lastIndexOf('/');
   return index === -1 ? '' : path.slice(0, index);
 }

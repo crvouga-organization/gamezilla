@@ -45,6 +45,16 @@ Feature: Chess960 in a game session
       Then The bot answers with a legal Chess960 move
       And White is to move in the game session
 
+  Rule: A clock on the game menu starts standard chess, whatever was played last
+    No counter-example: Chess960 is only started from the setup, where its name is shown.
+
+    Scenario: A clock picked after a Chess960 game starts standard chess
+      Given Alice has an active Chess960 game session against a bot
+      And Alice leaves that practice board
+      And Alice returns from the setup to the game menu
+      When Alice starts a bot game with the 5+3 preset
+      Then Alice plays standard chess against the bot
+
   Rule: A finished Chess960 game stays in the history as Chess960
 
     Scenario: The replay starts from the shuffled back row

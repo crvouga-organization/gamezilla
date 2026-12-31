@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { checkMoveMenu } from '../move-menu';
 
 test.use({
   video: 'retain-on-failure',
@@ -21,9 +22,11 @@ test('storybook integration: the phone record keeps the board still on the first
         'data-story-ready',
         'true'
       );
-      await expect(page.getByTestId('game-session-record')).toBeVisible();
-      const box = await page.getByTestId('game-session-board').boundingBox();
-      measured.push({ width, story, top: box?.y ?? -1 });
+      const { boardTop } = await checkMoveMenu(
+        page,
+        story === 'opening' ? 0 : 2
+      );
+      measured.push({ width, story, top: boardTop });
       const path = info.outputPath(`first-move-${story}-${String(width)}.png`);
       await page.screenshot({ path });
       await info.attach(`first-move-${story}-${String(width)}`, {

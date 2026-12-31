@@ -4,7 +4,8 @@ import {
   serveActorWorker,
 } from '@platform/browser-client/actor-transport';
 
-import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 
 const entries = import.meta.glob<ActorEntry>(
   '../../../../{platform,product}/**/src/*.actor.ts',
