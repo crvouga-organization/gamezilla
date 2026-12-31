@@ -75,13 +75,14 @@ function Results(props: Props & { moves: Reply[] }) {
             const counts = () => resultCounts(wins, draws, losses);
             const gamesLabel = () =>
               plural(games, { one: '# game', other: '# games' });
+            const title = () => t`${san} · ${gamesLabel()} (${share()})`;
             return (
               <Entry
                 behavior="perform"
-                title={t`${san} · ${gamesLabel()} (${share()})`}
+                title={title()}
                 description={counts()}
                 value={t`${score}%`}
-                name={t`Play ${san}, ${gamesLabel()}, ${share()}, ${side()} scored ${score}%, ${counts()}`}
+                name={t`Play ${title()}, ${counts()}, ${score}% for ${side()}`}
                 disabled={props.disabled}
                 run={() => props.play(uci)}
               />

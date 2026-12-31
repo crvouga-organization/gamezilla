@@ -69,7 +69,11 @@ test('a move plays through the host and scores switch to the new side to move', 
   ));
   try {
     expect(await view.findByText(/e4 was played most/)).toBeTruthy();
-    view.getByRole('button', { name: /Play e4/ }).click();
+    view
+      .getByRole('button', {
+        name: 'Play e4 · 100 games (98%), 50 wins · 10 draws · 40 losses, 55% for White',
+      })
+      .click();
     flush();
     expect(await view.findByText(/King's Pawn Game/)).toBeTruthy();
     expect(await view.findByText(/Black scored 70%/)).toBeTruthy();
