@@ -15,16 +15,9 @@ import {
 import { ageUsername } from './age-username';
 import {
   cancelAvatarEdits,
-  leaveAvatarEditor,
-  openAvatarEditor,
-  saveAvatar,
-  setAvatarSeed,
-  setAvatarStyle,
-} from './avatar-actions';
-import { standInNameOf, standInNoticeShown } from './identity-reads';
-import {
   chooseDinosaur,
   leaveUsernameEditor,
+  openAvatarEditor,
   openProfileEdit,
   openUsernameEditor,
   setUsername,
@@ -37,6 +30,8 @@ import {
   readSavedAvatar,
   readUsernameRules,
   readUsernameSaveFace,
+  standInNameOf,
+  standInNoticeShown,
   usernameWaitingToShareShown,
 } from './profile-ui-reads';
 import {

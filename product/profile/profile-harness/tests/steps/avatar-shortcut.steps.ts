@@ -1,6 +1,8 @@
 import { expect } from 'bun:test';
-import { leaveAvatarEditor } from '@product/profile-harness/avatar-actions';
-import { openProfileAvatarShortcut } from '@product/profile-harness/profile-actions';
+import {
+  leaveAvatarEditor,
+  openProfileAvatarShortcut,
+} from '@product/profile-harness/profile-actions';
 import { profileAddress } from '@product/profile-harness/profile-direct-open';
 import { Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';

@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import {
   linkFlow,
   prepareLinkFlow,
@@ -6,6 +7,8 @@ import {
   stealBearerFlow,
   unlinkFlow,
 } from '@platform/sign-in-inhouse-harness/account-flows';
+import { openEmailLinkFlow } from '@platform/sign-in-inhouse-harness/email-link-flows';
+import { identityKey } from '@platform/sign-in-inhouse-harness/model';
 import { requireActor } from '@platform/sign-in-inhouse-harness/types';
 import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -14,12 +17,17 @@ import fc from 'fast-check';
 import {
   confirmPendingLink,
   declinePendingLink,
-  openEmailLinkNumber,
   requestEmailLink,
   requestEmailLinkAsProof,
   signIn,
 } from './authentication-attempts';
-import { clientOf, itself, onDevice, provenBy } from './device-actions';
+import {
+  clientOf,
+  itself,
+  onDevice,
+  parkedOn,
+  provenBy,
+} from './device-actions';
 import { SIGN_IN_EVENTS, SIGN_IN_TROUBLE } from './sign-in-events';
 import { somebodyIsIn } from './sign-in-moments';
 import {
@@ -31,11 +39,47 @@ import {
 import { NO_ACT } from './sign-in-record';
 import { type SignInWorld, undertake } from './sign-in-world';
 
+type MailNumber = { readonly clientId: string; readonly number: number };
 type RemoveMethod = {
   readonly clientId: string;
   readonly provider: SignInMethodId;
 };
 type Theft = { readonly from: string; readonly to: string };
+
+export const openEmailLinkNumber = onDevice<MailNumber>(
+  'openEmailLinkNumber',
+  clientOf,
+  {
+    perform: (world, { number }, actor) =>
+      openEmailLinkFlow(
+        world,
+        actor,
+        present(world.store.inbox.all()[number - 1], 'requested email link')
+      ),
+    weight: 4,
+    enabled: ({ store }) => store.inbox.all().length > 0,
+    sample: (world) =>
+      fc.record({
+        clientId: anyDevice(world),
+        number: fc.integer({
+          min: Math.max(1, world.store.inbox.all().length - 2),
+          max: world.store.inbox.all().length,
+        }),
+      }),
+    possible: ({ store }, { number }) => number <= store.inbox.all().length,
+    describe: (world, { number }) => {
+      const mail = world.store.inbox.all()[number - 1];
+      if (mail === undefined) return {};
+      const link = world.model.emailLinks.get(mail.token);
+      return {
+        kind: 'prove',
+        proves: identityKey('email', mail.email),
+        mail: mail.token,
+        ...parkedOn(world, link?.pendingToken ?? null),
+      };
+    },
+  }
+);
 
 const eraseAccount = defineAction<SignInWorld, [string]>({
   name: 'eraseAccount',

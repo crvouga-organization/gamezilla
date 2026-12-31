@@ -1,16 +1,12 @@
 import type { AuthIdentity } from './auth-identity';
 import type { AuthSessionStore } from './auth-session-state';
+import type {
+  OpenAuthSession,
+  OpenAuthSessionResult,
+} from './open-auth-session';
 import type { OauthProviderId, SignInMethodId } from './sign-in-method';
 
-export type OpenAuthSessionResult = {
-  readonly type: 'success' | 'cancel' | 'dismiss' | 'locked';
-  readonly url?: string | null;
-};
-
-export type OpenAuthSession = (
-  authorizationUrl: string,
-  callbackUrl: string
-) => Promise<OpenAuthSessionResult>;
+export type { OpenAuthSession, OpenAuthSessionResult };
 
 export type GetFreshTokenOptions = {
   readonly skipCache?: boolean;
