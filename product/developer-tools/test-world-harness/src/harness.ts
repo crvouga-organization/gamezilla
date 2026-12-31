@@ -17,6 +17,11 @@ import type { Harness } from './create-harness';
 import type { ProductExtra } from './ports';
 import type { DeviceMutations } from './webview-mutations';
 
+export type SharedLink = {
+  readonly path: string;
+  readonly text: string | undefined;
+};
+
 export type HarnessDevice = {
   readonly clipboardWrites: () => Promise<readonly string[]>;
   readonly hapticCalls: () => Promise<readonly string[]>;
@@ -28,6 +33,7 @@ export type HarnessDevice = {
   readonly audioFailures: () => Promise<number>;
   readonly failAudio: () => Promise<void>;
   readonly setReducedMotion: (reduced: boolean) => Promise<void>;
+  readonly sharedLinks: () => Promise<readonly SharedLink[]>;
 };
 
 export type ActorNetworkPort = {

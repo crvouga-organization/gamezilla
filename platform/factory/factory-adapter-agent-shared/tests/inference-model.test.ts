@@ -57,10 +57,11 @@ for (const protocol of ['chat-completions', 'ollama']) {
       expect(request.redirect).toBe('error');
       expect(new Headers(request.headers).has('Authorization')).toBeFalse();
       const body = JSON.parse(String(request.body));
-      expect(body.stream).toBeFalse();
-      expect(
-        protocol === 'ollama' ? body.options.num_predict : body.max_tokens
-      ).toBe(8192);
+      expect(body).toMatchObject(
+        protocol === 'ollama'
+          ? { stream: false, options: { num_predict: 8192 } }
+          : { stream: false, max_tokens: 8192 }
+      );
       const message = { content: 'answer' };
       return Response.json(
         protocol === 'ollama' ? { message } : { choices: [{ message }] }

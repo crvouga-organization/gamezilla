@@ -3,15 +3,18 @@ import { describe, expect, test } from 'bun:test';
 import {
   defaultVerifyConcurrency,
   flattenVerifyAggregators,
-  formatDurations,
   hasRemoteCreds,
+  turboChildEnv,
+} from './turbo-ci-run';
+import {
+  formatDurations,
+  prExecutionBudget,
+  prTaskThreads,
   resolveCacheFlag,
   resolveRunMode,
   resolveUi,
   runModeFlags,
-  turboChildEnv,
-} from './turbo-ci-run';
-import { prExecutionBudget, prTaskThreads } from './turbo-ci-threads';
+} from './turbo-ci-threads';
 
 const GIB = 1024 ** 3;
 
@@ -58,6 +61,30 @@ describe('turbo-ci-run cache flags', () => {
 });
 
 describe('turbo-ci-run child env', () => {
+  test('a local dry run uses the same time limit cache key as the command it plans', () => {
+    const source = { VERIFY_DEADLINE_SECONDS: '900' };
+    expect(turboChildEnv({})['VERIFY_TIME_LIMITS']).toBe('off');
+    expect(turboChildEnv(source)['VERIFY_TIME_LIMITS']).toBe('on');
+    expect(turboChildEnv({ VERIFY_CI_STAGE: 'pr' })['VERIFY_TIME_LIMITS']).toBe(
+      'on'
+    );
+    expect(
+      turboChildEnv({ ...source, VERIFY_TIME_LIMITS: 'off' })[
+        'VERIFY_TIME_LIMITS'
+      ]
+    ).toBe('off');
+    expect(source).toEqual({ VERIFY_DEADLINE_SECONDS: '900' });
+  });
+
+  test('a CI plan keeps the original time limit environment', () => {
+    expect(turboChildEnv({ CI: 'true' })['VERIFY_TIME_LIMITS']).toBeUndefined();
+    expect(
+      turboChildEnv({ GITHUB_ACTIONS: 'true', VERIFY_TIME_LIMITS: 'on' })[
+        'VERIFY_TIME_LIMITS'
+      ]
+    ).toBe('on');
+  });
+
   test('does not invent remote cache settings without a token', () => {
     const env = turboChildEnv({});
     expect(env['TURBO_API']).toBeUndefined();

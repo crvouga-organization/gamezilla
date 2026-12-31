@@ -11,6 +11,7 @@ import { ownerDirectory, repositoryWorkspace } from './workspace-model';
 import { workspace } from './workspace-tools';
 
 export const PR_TASK_SECONDS = 60;
+const GRAPH_TASKS = new Set(['//#task:deps:cycles', '//#task:deps:unused']);
 
 function scenarioTest(taskId: string) {
   const [name, task] = taskId.split('#');
@@ -29,7 +30,11 @@ export function tooSlowForPullRequests(
   taskId: string,
   seconds: number
 ): boolean {
-  return seconds > PR_TASK_SECONDS && !scenarioTest(taskId);
+  return (
+    seconds > PR_TASK_SECONDS &&
+    !GRAPH_TASKS.has(taskId) &&
+    !scenarioTest(taskId)
+  );
 }
 
 export type Change = {
@@ -115,6 +120,7 @@ function directlyReached(
   return (
     task.readsChange === true ||
     taskId === RANGE_TASK ||
+    (GRAPH_TASKS.has(taskId) && changes.some((change) => change.deleted)) ||
     ownsChange(task, changes)
   );
 }
