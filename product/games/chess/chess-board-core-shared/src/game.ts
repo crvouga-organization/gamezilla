@@ -368,16 +368,14 @@ export class ChessGame {
   }
 
   castlesOnto(from: Square, to: Square): boolean {
+    if (this.setup === null) return false;
     const { position, turn } = this.snapshot;
     const king = position[indexFromSquare(from)];
     const rook = position[indexFromSquare(to)];
     if (king?.type !== 'k' || rook?.type !== 'r' || king.color !== rook.color)
       return false;
     if (king.color === turn) return this.legalMovesFrom(from).includes(to);
-    return (
-      this.setup !== null &&
-      castlePremoves(this.setup, from, king.color).includes(to)
-    );
+    return castlePremoves(this.setup, from, king.color).includes(to);
   }
 
   premoveTargetsFrom(from: Square): readonly Square[] {

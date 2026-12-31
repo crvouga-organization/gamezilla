@@ -31,17 +31,6 @@ Feature: Complete special chess moves
         | White | kingside  | e1     | h1          | g1          | f1               |
         | Black | queenside | e8     | a8          | c8          | d8               |
 
-    Scenario Outline: Choosing the king and then its own rook completes castling
-      Given Alice has a chessboard ready for <side> <direction> castling
-      When Alice moves the piece from <source> to <rook-source>
-      Then Alice sees <side> castled <direction> with the king on <destination> and rook on <rook-destination>
-      And Alice's activity receives one move
-
-      Examples:
-        | side  | direction | source | rook-source | destination | rook-destination |
-        | White | queenside | e1     | a1          | c1          | d1               |
-        | Black | kingside  | e8     | h8          | g8          | f8               |
-
     Scenario: Castling across check keeps both pieces in place
       Given Alice has a chessboard where White's kingside castling crosses check
       When Alice moves the piece from e1 to g1

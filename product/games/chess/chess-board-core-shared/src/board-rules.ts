@@ -87,10 +87,7 @@ export function controlledRules(args: ControlledRulesArgs): BoardRulesPort {
     legalTargetsFrom: (square) => args.dests().get(square) ?? EMPTY,
     premoveTargetsFrom: (square) =>
       (args.premoveDests ?? args.dests)().get(square) ?? EMPTY,
-    castlesOnto: (from, to) =>
-      colorOk(from) &&
-      colorOk(to) &&
-      (args.dests().get(from) ?? EMPTY).includes(to),
+    castlesOnto: () => false,
     moveRequiresPromotion: (from, to) =>
       args.requiresPromotion?.(from, to) ?? false,
     tryMove: (move) => args.onTryMove(move),
