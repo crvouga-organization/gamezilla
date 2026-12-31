@@ -1,0 +1,41 @@
+{
+  "name": "@platform/factory-console-harness",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./factory-console": "./src/factory-console.tsx",
+    "./mount": "./src/mount.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
+    "@platform/assert-shared": "workspace:*",
+    "@platform/factory-console-shared": "workspace:*",
+    "lucide-react": "^1.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@typescript/native": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@heroui-pro/react": "1.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@heroui-pro/react": {
+      "optional": true
+    }
+  },
+  "category": "harness",
+  "language": "typescript"
+}
