@@ -21,6 +21,7 @@ import {
   requireReleaseWorkflow,
   withReadRetries,
 } from '../src/release-context.ts';
+import { webDeploySequence } from '../src/release-outputs.ts';
 import { releaseTime, writeLine } from './cli-runtime.ts';
 import {
   abandonedVersions,
@@ -127,6 +128,11 @@ export async function promote(
 
 async function main(): Promise<void> {
   requireReleaseWorkflow(process.env);
+  if (
+    required('RELEASE_SEQUENCE') !==
+    String(webDeploySequence(required('GITHUB_RUN_NUMBER')))
+  )
+    throw new Error('Production data was not published by this deployment');
   const envFile = new URL(
     '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url

@@ -1,0 +1,4 @@
+{
+  "summary": "The player rail moves a name to the middle of its card only when no figure stands below it, which it reads from a mark on the facts line. A split of a larger change dropped that mark, so in every untimed game for two the name moved down and was drawn over the figure: Walls, Ships, tiles. On phones less than 640px high Quoridor puts the card on one line, where the facts line asked for the full width and pushed the name's line to nothing, so the pawn's mark covered the word Walls. The unit regression requires the mark with and without facts; the browser regression opens Quoridor and Battleship on seven phone sizes and requires that no two parts of a card overlap.",
+  "regressionTest": "product/play/game-ui-client/tests/game-shell.test.tsx"
+}

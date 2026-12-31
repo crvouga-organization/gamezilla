@@ -6,7 +6,11 @@ import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 export async function retainedAssetStore(
   env: ApiWorkerEnv,
   http: HttpClient,
-  maxAttempts = 1
+  maxAttempts = 1,
+  prefix:
+    | 'release-assets'
+    | 'mobile-updates'
+    | 'public-content' = 'release-assets'
 ): Promise<ObjectStore | null> {
   const {
     S3_ACCESS_KEY_ID: accessKeyId,
@@ -26,7 +30,7 @@ export async function retainedAssetStore(
     bucket,
     endpoint,
     region,
-    rootPrefix: `${NAMESPACE}/release-assets/`,
+    rootPrefix: `${NAMESPACE}/${prefix}/`,
     http,
     maxAttempts,
   });

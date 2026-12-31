@@ -6,6 +6,7 @@ import {
   GameLobbyScreen,
   GameModeCard,
 } from '@product/game-ui-client/game-lobby';
+import type { GameSeatStat } from '@product/game-ui-client/game-player-parts';
 import {
   GamePlayerChip,
   GamePlayerRail,
@@ -71,6 +72,39 @@ test('the rail says a seat has something at its far edge until the last one leav
   flush();
   expect(rail.hasAttribute('data-has-trailing')).toBe(false);
   expect(marked()).toBe(0);
+});
+
+// regression: player-name-drawn-over-its-figure
+test('a seat says whether a line of facts stands under its name', () => {
+  const [walls, setWalls] = createSignal<GameSeatStat | null>({
+    label: 'Walls',
+    value: '9',
+  });
+  const [passed, setPassed] = createSignal(false);
+  renderWithI18n(() => (
+    <ThemeProvider>
+      <GamePlayerRail aria-label="Players">
+        <GamePlayerChip
+          name="Near"
+          stat={walls()}
+          tags={passed() ? 'Passed' : undefined}
+        />
+        <GamePlayerChip name="Far" />
+      </GamePlayerRail>
+    </ThemeProvider>
+  ));
+  flush();
+  const marked = () =>
+    screen
+      .getAllByRole('listitem')
+      .map((seat) => seat.querySelector('[data-has-facts="true"]') !== null);
+  expect(marked()).toEqual([true, false]);
+  setWalls(null);
+  flush();
+  expect(marked()).toEqual([false, false]);
+  setPassed(true);
+  flush();
+  expect(marked()).toEqual([true, false]);
 });
 
 test('the current turn belongs to the list item even when the viewer has a named place', () => {

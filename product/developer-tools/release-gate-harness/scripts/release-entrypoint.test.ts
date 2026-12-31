@@ -31,5 +31,5 @@ test('the local release runner refuses before launching credential or deployment
     }
   );
   expect(result.exitCode).not.toBe(0);
-  expect(result.stderr.toString()).toContain('Release workflow on main');
+  expect(result.stderr.toString()).toContain('Deploy Web workflow on main');
 });

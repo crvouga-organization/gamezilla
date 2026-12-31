@@ -201,7 +201,7 @@ function mobileChanges(mobile: string): string[] {
 }
 
 test('the governance check protects mobile signing jobs', () => {
-  const path = '.github/workflows/mobile.yml';
+  const path = '.github/workflows/deploy-mobile.yml';
   const source = readFileSync(
     join(import.meta.dirname, '../../../..', path),
     'utf8'
@@ -215,8 +215,8 @@ test('the governance check protects mobile signing jobs', () => {
 
 test('core workflows cannot be deleted', () => {
   for (const path of [
-    '.github/workflows/deploy.yml',
-    '.github/workflows/failure-reconciliation.yml',
+    '.github/workflows/deploy-web.yml',
+    '.github/workflows/ops-failure-reconciliation.yml',
     'turbo.json',
   ])
     expect(

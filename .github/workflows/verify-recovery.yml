@@ -1,0 +1,58 @@
+name: Verify Recovery
+run-name: "Verify Recovery · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Repair Production, Repair Rollback]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read # read artifacts of the triggering run
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  confirm-rollback:
+    name: Verify recovery
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.path == '.github/workflows/repair-production.yml' ||
+       github.event.workflow_run.path == '.github/workflows/repair-rollback.yml') &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment:
+      name: production
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: node
+          cache_key_prefix: mise-rollback-v1
+          cache_save_post: true
+      - name: Check both production hosts after rollback
+        env:
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node product/infrastructure/infra-server/scripts/recover.ts confirm
+      - name: Verify the restored opening
+        env:
+          PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCT_DOMAIN" =~ ^[a-z0-9.-]+$ ]]
+          export OPENING_FILE
+          OPENING_FILE=$(mktemp)
+          trap 'rm -f "$OPENING_FILE"' EXIT
+          curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://www.$PRODUCT_DOMAIN/" > "$OPENING_FILE"
+          OPENING_SHA256=unavailable node product/infrastructure/infra-server/scripts/recover.ts restored

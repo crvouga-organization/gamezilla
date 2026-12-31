@@ -16,7 +16,7 @@ import { isRollbackMessage } from '../src/promotion.ts';
 import {
   acceptProbeStatus,
   readTimedProbe,
-  requireReleaseWorkflow,
+  requireRollbackWorkflow,
   sendReleaseRequest,
 } from '../src/release-context.ts';
 import {
@@ -457,7 +457,7 @@ export async function healthy(
 }
 
 async function main(): Promise<void> {
-  requireReleaseWorkflow(process.env);
+  requireRollbackWorkflow(process.env);
   const envFile = new URL(
     '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url

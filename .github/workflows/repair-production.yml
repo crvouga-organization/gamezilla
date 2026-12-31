@@ -1,0 +1,73 @@
+name: Repair Production
+run-name: "Repair Production · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Verify Production Smoke]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read # read artifacts of the triggering run
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  recovery:
+    name: Recovery
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.path == '.github/workflows/verify-production-smoke.yml' &&
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    environment: production
+    concurrency:
+      group: deploy-promote
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Find exact evidence for this attempt
+        id: evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=unhealthy-$ATTEMPT" --jq '.artifacts[0].id // empty')
+          if [[ "$id" =~ ^[0-9]+$ ]]; then echo "artifact=$id" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: node
+          cache_key_prefix: mise-rollback-v1
+          cache_save_post: true
+      - name: Fetch the unhealthy release record
+        if: steps.evidence.outputs.artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          artifact-ids: ${{ steps.evidence.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release-version
+      - name: Roll back only if the same unhealthy version still owns traffic
+        if: steps.evidence.outputs.artifact != ''
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: |
+          commit=$(jq -er '.message' "$RELEASE_RECORD")
+          [[ "$commit" =~ ^[a-f0-9]{40}$ ]]
+          RELEASE_COMMIT="$commit" node product/infrastructure/infra-server/scripts/recover.ts recover

@@ -1,0 +1,50 @@
+name: Repair Rollback
+run-name: Repair Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_id:
+        description: Earlier Worker version to restore (leave blank for the latest eligible version)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '20'
+
+jobs:
+  deploy-rollback:
+    name: Roll production back
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: production
+    concurrency:
+      group: deploy-promote
+      cancel-in-progress: false
+      queue: max
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: node
+          cache_key_prefix: mise-rollback-v1
+          cache_save_post: true
+      - name: Send all traffic to the earlier version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VERSION_ID: ${{ inputs.version_id }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node product/infrastructure/infra-server/scripts/rollback.ts

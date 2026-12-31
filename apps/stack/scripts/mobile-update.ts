@@ -10,7 +10,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { version } from '@apps/client/package.json';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
@@ -18,12 +17,10 @@ import {
   workspaceByName,
 } from '@platform/fs-server/workspaces';
 import {
-  artifactDigest,
   artifactManifest,
   materializedFiles,
 } from '@product/app-shell-vite-server/artifact-protection';
 import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
-import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 
 export type PreparedMobileUpdate = {
   readonly commit: string;
@@ -91,36 +88,6 @@ export async function prepareMobileUpdate(
   } finally {
     removeTree(outDir);
   }
-}
-
-export function installMobileUpdate(
-  prepared: PreparedMobileUpdate,
-  dist: string
-) {
-  mkdirSync(join(dist, 'assets'), { recursive: true });
-  mkdirSync(join(dist, 'mobile-update'), { recursive: true });
-  const name = 'mobile-' + prepared.checksum + '.zip';
-  writeFileSync(join(dist, 'assets', name), prepared.bytes);
-  const description = JSON.stringify({
-    version: version + '+' + prepared.commit,
-    url: webOrigin() + '/assets/' + name,
-    checksum: prepared.checksum,
-  });
-  const descriptor = 'mobile-update/' + version + '.json';
-  writeFileSync(join(dist, descriptor), description);
-  return {
-    commit: prepared.commit,
-    archive: { path: 'assets/' + name, sha256: prepared.checksum },
-    descriptor: { path: descriptor, sha256: artifactDigest(description) },
-  };
-}
-
-export async function packageMobileUpdate(
-  bundle: string,
-  dist: string,
-  commit: string
-) {
-  return installMobileUpdate(await prepareMobileUpdate(bundle, commit), dist);
 }
 
 export async function buildMobileBundle(

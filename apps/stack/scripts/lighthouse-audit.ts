@@ -63,6 +63,8 @@ type LighthouseItem = {
   readonly groupLabel?: string;
   readonly wastedBytes?: number;
   readonly description?: string;
+  readonly reason?: string;
+  readonly failureType?: string;
   readonly sourceLocation?: { readonly url?: string; readonly line?: number };
 };
 
@@ -132,6 +134,15 @@ function busyLines(audits: Audits): readonly string[] {
     .map(
       ([window, ms]) =>
         `busy ${String(window)}-${String(window + 1)} s ${String(Math.round(ms))} ms`
+    );
+}
+
+export function bfCacheLines(audits: Audits): readonly string[] {
+  return (audits['bf-cache']?.details?.items ?? [])
+    .slice(0, COST_LIMIT)
+    .map(
+      (item) =>
+        `bf-cache ${item.failureType ?? 'unknown'}: ${(item.reason ?? '').slice(0, 200)}`
     );
 }
 
@@ -295,6 +306,7 @@ export function performanceDiagnostics(
     ...(audits['long-tasks']?.details?.items ?? [])
       .slice(0, COST_LIMIT)
       .map(taskLine),
+    ...bfCacheLines(audits),
     ...recordLines(audits, 'metrics'),
     ...recordLines(audits, 'diagnostics'),
     ...mainThreadLines(audits),

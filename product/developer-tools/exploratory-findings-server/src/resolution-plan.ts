@@ -86,7 +86,7 @@ function passing(
   return held.length === 0
     ? {
         kind: 'reopen',
-        why: `the counterexample passes on \`${sha}\`, but no regression case keeps it that way. Add one with \`bun run --silent regression promote --issue ${String(finding.issue.number)} --id <short-name>\``,
+        why: `the counterexample passes on \`${sha}\`, but no regression case keeps it that way. Regression promotion: \`bun run --silent regression promote --issue ${String(finding.issue.number)} --id <short-name>\``,
       }
     : {
         kind: 'resolve',

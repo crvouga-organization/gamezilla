@@ -279,7 +279,7 @@ const ANNOTATED_REPORT: BugReport = {
   },
 };
 
-test('category, multi-pin annotations, theme, platform, screens, and factory hints are rendered clearly', () => {
+test('category, multi-pin annotations, theme, platform, screens, and reproduction hints are rendered clearly', () => {
   const { body } = bugReportIssue(ANNOTATED_REPORT);
   expect(body).toContain('**Kind** `UI polish`');
   expect(body).toContain(

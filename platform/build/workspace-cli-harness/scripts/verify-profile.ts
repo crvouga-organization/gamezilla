@@ -244,13 +244,6 @@ export function profileDeadlineSeconds(
   return ci ? deadline.ci : deadline.local;
 }
 
-export function profileBudgetSeconds(
-  seconds: number,
-  env: NodeJS.ProcessEnv = process.env
-): number {
-  return seconds * activeProfile(env).taskBudgetScale;
-}
-
 export function profileManifest(env: NodeJS.ProcessEnv): {
   readonly profile: VerifyProfileName;
   readonly env: Readonly<Record<string, string>>;

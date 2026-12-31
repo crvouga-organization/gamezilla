@@ -50,7 +50,7 @@ test('nothing is expected of a system that was switched on a moment ago', () => 
 test.each<readonly [string, Partial<HealthFacts>]>([
   [
     'The workflows are switched on',
-    { switchedOff: ['exploratory-testing.yml (disabled_inactivity)'] },
+    { switchedOff: ['verify-exploratory-testing.yml (disabled_inactivity)'] },
   ],
   [
     'Exploration runs',

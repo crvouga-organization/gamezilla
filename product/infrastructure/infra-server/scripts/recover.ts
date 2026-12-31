@@ -10,6 +10,7 @@ import {
   validateCandidate,
   verifiedUpload,
 } from '../src/cloudflare-wire.ts';
+import { openingStatus } from '../src/opening.ts';
 import { COMMIT_SHA, parseCrons, sameCrons } from '../src/promotion.ts';
 import {
   candidateHealthUrls,
@@ -152,16 +153,42 @@ async function inspectRelease(
     throw new Error('Production schedules differ from the release');
 }
 
-async function main(): Promise<void> {
+function checkOpening() {
+  const status = openingStatus(
+    readFileSync(required('OPENING_FILE')),
+    required('OPENING_SHA256')
+  );
+  if (status === 'healthy') return;
+  if (status === 'broken')
+    appendFileSync(required('GITHUB_OUTPUT'), 'unhealthy=true\n');
+  throw new Error(
+    'Invalid opening controls or application module (' + status + ')'
+  );
+}
+
+function requireSmokeWorkflow() {
+  const mode = process.argv[2];
+  const workflow =
+    mode === 'recover'
+      ? 'repair-production'
+      : mode === 'confirm' || mode === 'restored'
+        ? 'verify-recovery'
+        : 'verify-production-smoke';
   const repository = required('GITHUB_REPOSITORY');
   if (
     required('GITHUB_WORKFLOW_REF') !==
-      `${repository}/.github/workflows/production-smoke.yml@refs/heads/main` ||
+      `${repository}/.github/workflows/${workflow}.yml@refs/heads/main` ||
     required('GITHUB_EVENT_NAME') !== 'workflow_run' ||
     required('GITHUB_REF') !== 'refs/heads/main' ||
     required('GITHUB_ACTIONS') !== 'true'
   )
     throw new Error('Expected a production smoke run on main');
+}
+
+async function main(): Promise<void> {
+  requireSmokeWorkflow();
+  if (['opening', 'restored'].includes(process.argv[2] ?? ''))
+    return checkOpening();
   const { workerName, healthUrls } = productTargets(
     readFileSync(
       new URL('../../infra-shared/tofu/envs/prd.tfvars.json', import.meta.url),

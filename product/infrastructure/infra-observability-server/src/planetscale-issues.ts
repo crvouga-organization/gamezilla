@@ -59,7 +59,6 @@ export type WantedIssue = {
   readonly key: string;
   readonly title: string;
   readonly body: string;
-  readonly factory: boolean;
 };
 
 export type PlanetscaleIssuePlan = {
@@ -154,25 +153,13 @@ function isSettled(
   return live === undefined || live.retiring;
 }
 
-function repairAdvice(recommendation: Recommendation): string {
-  const name = namedIndex(recommendation);
-  if (name !== null && OWNED_INDEX.test(name))
-    return 'The automatic index reconciler owns this index and still wants it. Do not drop it by hand. Find the declared query that asks for it, and remove or correct that query, or fix the planner in `platform/db/db-indexes-shared` and its proofs in `platform/db/db-indexes-formal-harness`.';
-  if (name !== null)
-    return 'The schema declares this index. If nothing needs it, remove it from its `defineTable` call and add its name to `RETIRED_DECLARED_INDEX_NAMES` in `product/app-shell/app-shell-server/src/reconcile-postgres.ts`. The next release drops it.';
-  if (recommendation.type === 'new_index')
-    return 'Check that the query behind this is one of ours. If it is, declare it in the workload so the index planner covers it, or fix why the planner skipped it. Do not create the index by hand.';
-  return 'Fix the cause in the declared schema or the query. Every change must go through a release, not a manual statement on production.';
-}
-
 function recommendationIssue(recommendation: Recommendation): WantedIssue {
   const key = `rec:${String(recommendation.number)}`;
   const kind = recommendation.type.replaceAll('_', ' ');
-  const subject =
-    namedIndex(recommendation) ?? (recommendation.table || 'the database');
+  const index = namedIndex(recommendation);
+  const subject = index ?? (recommendation.table || 'the database');
   return {
     key,
-    factory: true,
     title: `PlanetScale: ${kind} on ${subject}`,
     body: [
       `<!-- planetscale-insight:${key} -->`,
@@ -183,16 +170,17 @@ function recommendationIssue(recommendation: Recommendation): WantedIssue {
         ? []
         : [
             '',
-            'Suggested statement:',
+            'PlanetScale suggested this SQL:',
             '',
             '```sql',
             recommendation.ddl,
             '```',
           ]),
+      ...(index !== null && OWNED_INDEX.test(index)
+        ? ['', 'The automatic index reconciler manages this index.']
+        : []),
       '',
-      repairAdvice(recommendation),
-      '',
-      'Open one pull request with a regression test. This issue closes by itself once PlanetScale or the live catalog shows the problem is gone.',
+      'This issue closes by itself once PlanetScale or the live catalog shows the problem is gone.',
     ].join('\n'),
   };
 }
@@ -200,12 +188,11 @@ function recommendationIssue(recommendation: Recommendation): WantedIssue {
 function agentIssue(failures: readonly AgentFailure[]): WantedIssue {
   return {
     key: 'agent:failing',
-    factory: false,
     title: 'PlanetScale Insights agent runs are failing',
     body: [
       '<!-- planetscale-insight:agent:failing -->',
       '',
-      'The latest PlanetScale Insights agent run of at least one type failed, so that type opens no pull requests. Only a person with access to the PlanetScale dashboard can repair this.',
+      'The latest completed PlanetScale Insights run failed for at least one run type.',
       ...(failures.length === 0
         ? []
         : [
@@ -218,23 +205,20 @@ function agentIssue(failures: readonly AgentFailure[]): WantedIssue {
             ),
           ]),
       '',
-      '1. Open the failed run in the PlanetScale dashboard and read its reason.',
-      '2. In the database settings, disconnect GitHub and connect it again. Install the PlanetScale GitHub app on the organization that owns this repository, and pick this repository.',
-      '3. Start a new run of the type that failed. This issue closes by itself once that type succeeds.',
+      'This issue closes when the latest completed run of each type is healthy.',
     ].join('\n'),
   };
 }
 
 const ACCESS_ISSUE: WantedIssue = {
   key: 'access:recommendations',
-  factory: false,
   title: 'The PlanetScale token cannot read schema recommendations',
   body: [
     '<!-- planetscale-insight:access:recommendations -->',
     '',
     'PlanetScale refused the production service token when this workflow listed schema recommendations, so none can be raised as issues.',
     '',
-    'Grant the token `read_database` on the production database in the PlanetScale dashboard. This issue closes by itself after the next successful read.',
+    'The endpoint requires `read_database` on the production database. This issue closes by itself after the next successful read.',
   ].join('\n'),
 };
 

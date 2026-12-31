@@ -618,18 +618,6 @@
     "count": 1
   },
   {
-    "file": "libs/tools-harness-ts/scripts/verify-agent-pr-scope.ts",
-    "find": "  'libs/infra-',\n  'libs/secrets-',\n",
-    "replace": "  'product/infrastructure/infra-cost-',\n  'product/infrastructure/infra-report-',\n  'product/infrastructure/infra-secrets-',\n  'product/infrastructure/infra-server/',\n  'product/infrastructure/infra-shared/',\n  'platform/secrets/secret-',\n  'platform/secrets/secrets-',\n",
-    "count": 1
-  },
-  {
-    "file": "libs/tools-harness-ts/scripts/verify-agent-pr-scope.ts",
-    "find": "  'pkgs/secret-',\n  'pkgs/secrets-',\n",
-    "replace": "",
-    "count": 1
-  },
-  {
     "file": "libs/tools-harness-ts/scripts/verify-shards.ts",
     "find": "/@apps\\/product-ts#test:contract:",
     "replace": "/@apps\\/stack#test:contract:",

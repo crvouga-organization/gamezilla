@@ -166,7 +166,6 @@ function openIssue(
       item.title,
       '--label',
       PLANETSCALE_LABEL,
-      ...(item.factory ? ['--label', 'agent-ready'] : []),
       ...(owner === '' ? [] : ['--assignee', owner]),
       '--body-file',
       '-',

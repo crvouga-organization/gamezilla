@@ -68,7 +68,7 @@ test('the recorded report keeps the advisories and passes the pure gate', () => 
 test('every workflow enforces advisories by default', () => {
   const workflows = join(import.meta.dirname, '../../../../.github/workflows');
   const verify = readFileSync(
-    join(workflows, 'dependency-security.yml'),
+    join(workflows, 'verify-dependency-security.yml'),
     'utf8'
   );
   expect(verify).toContain('VERIFY_ADVISORIES: enforce');

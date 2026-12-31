@@ -18,7 +18,6 @@ export const LABELS = {
   source: 'source:exploratory-testing',
   returned: 'regression:returned',
   selfTest: 'exploratory:self-test',
-  ready: 'agent-ready',
   bug: 'bug',
   invalid: 'invalid',
 } as const;

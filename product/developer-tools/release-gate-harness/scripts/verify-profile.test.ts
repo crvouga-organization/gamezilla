@@ -27,12 +27,13 @@ import {
 import {
   type Job,
   ROOT,
+  suiteWorkflowFile,
   workflow,
 } from '@platform/workspace-cli-harness/verify-workflow-fixture';
 import { NIGHTLY_REPLAY_SCALE } from '@product/test-world-harness/spec-parts';
 
 const NIGHTLY = { VERIFY_PROFILE: 'nightly' };
-const nightly = workflow('browser.yml');
+const nightly = workflow('verify-browser-journeys.yml');
 
 // regression: deploy-journeys-missing-pr-browser-gate
 test('the full verification catalog retains production-bundle journeys', () => {
@@ -296,7 +297,7 @@ describe('Verify Nightly shard spread', () => {
   // regression: nightly-visual-single-runner-timeout
   test('a suite spreads over as many shards as its profile names, each taking its share', () => {
     for (const [suite, config] of Object.entries(NIGHTLY_SUITES)) {
-      const jobs = Object.entries(workflow(`${suite}.yml`).jobs)
+      const jobs = Object.entries(workflow(suiteWorkflowFile(suite)).jobs)
         .filter(
           ([id]) =>
             id === `verify-nightly-${suite}` ||

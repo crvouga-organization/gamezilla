@@ -35,7 +35,7 @@ function overlaps(dir: string) {
     const fields = record.split('\0');
     if (fields.some((field) => field.startsWith('prunable'))) continue;
     const issue =
-      /^branch refs\/heads\/(?:factory\/issue-|t3\/fix-issue-)([1-9]\d*)(?:-.*)?$/.exec(
+      /^branch refs\/heads\/(?:fix\/issue-|t3\/fix-issue-)([1-9]\d*)(?:-.*)?$/.exec(
         fields.find((field) => field.startsWith('branch ')) ?? ''
       )?.[1];
     if (!issue) continue;
@@ -69,6 +69,6 @@ export function scope(path?: string): Report {
       'Declared consumers ' + users.length,
       ...users.map((w) => w.dir),
     ],
-    note: 'Local issue commits only. Check claimed labels and open PRs.',
+    note: 'Local issue commits only. Check issue assignees and open PRs.',
   };
 }

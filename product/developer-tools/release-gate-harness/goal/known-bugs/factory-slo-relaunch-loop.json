@@ -1,4 +1,0 @@
-{
-  "summary": "An SLO issue was relaunched while the previous repair was still being verified. The worker now releases its claim and waits for fresh evidence.",
-  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
-}

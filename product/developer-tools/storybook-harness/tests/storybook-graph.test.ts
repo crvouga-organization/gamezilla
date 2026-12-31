@@ -99,7 +99,7 @@ test('PR coverage ignores non-Storybook files, scopes component modules and CSS 
     'product/developer-tools/storybook-harness/storybook/preview.tsx',
     'apps/stack/src/storybook-preview.example.tsx',
     'apps/client/public/favicon.ico',
-    '.github/workflows/ui-quality.yml',
+    '.github/workflows/verify-ui-quality.yml',
     'bun.lock',
   ])
     expect(affectedStories([feature, globalChange], reached)).toEqual([]);

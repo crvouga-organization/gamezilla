@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { requireReleaseWorkflow } from '@product/infra-server/release-context';
+import {
+  requireReleaseWorkflow,
+  requireRollbackWorkflow,
+} from '@product/infra-server/release-context';
 import fc from 'fast-check';
 
 const RELEASE = {
@@ -8,7 +11,7 @@ const RELEASE = {
   GITHUB_REPOSITORY: 'owner/repository',
   GITHUB_REF: 'refs/heads/main',
   GITHUB_WORKFLOW_REF:
-    'owner/repository/.github/workflows/deploy.yml@refs/heads/main',
+    'owner/repository/.github/workflows/deploy-web.yml@refs/heads/main',
   GITHUB_EVENT_NAME: 'push',
 };
 
@@ -31,12 +34,12 @@ test('changing any identity binding cannot authorize the Release context', () =>
     fc.property(mutation, ([field, value]) => {
       expect(() =>
         requireReleaseWorkflow({ ...RELEASE, [field]: value })
-      ).toThrow('Release workflow on main');
+      ).toThrow('Deploy Web workflow on main');
     })
   );
 });
 
-test('forward deployment and on-demand rollback use the Release workflow', () => {
+test('push and manual deployment use Deploy Web', () => {
   expect(() => requireReleaseWorkflow(RELEASE)).not.toThrow();
   expect(() =>
     requireReleaseWorkflow({
@@ -56,17 +59,37 @@ test('local releases, other workflows, pull requests and non-main refs are refus
     {
       ...RELEASE,
       GITHUB_WORKFLOW_REF:
-        'owner/repository/.github/workflows/health.yml@refs/heads/main',
+        'owner/repository/.github/workflows/verify-health.yml@refs/heads/main',
     },
     {
       ...RELEASE,
       GITHUB_WORKFLOW_REF:
-        'owner/repository/.github/workflows/deploy.yml@refs/heads/feature/change',
+        'owner/repository/.github/workflows/deploy-web.yml@refs/heads/feature/change',
     },
     { ...RELEASE, GITHUB_EVENT_NAME: 'pull_request' },
   ]) {
     expect(() => requireReleaseWorkflow(environment)).toThrow(
-      'Release workflow on main'
+      'Deploy Web workflow on main'
     );
   }
+});
+
+test('only a manual Repair Rollback run on main can initiate manual rollback', () => {
+  const rollback = {
+    ...RELEASE,
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_WORKFLOW_REF:
+      'owner/repository/.github/workflows/repair-rollback.yml@refs/heads/main',
+  };
+  expect(() => requireRollbackWorkflow(rollback)).not.toThrow();
+  expect(() => requireReleaseWorkflow(rollback)).toThrow('Deploy Web');
+  for (const wrong of [
+    RELEASE,
+    { ...RELEASE, GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    { ...rollback, GITHUB_REF: 'refs/heads/other' },
+    { ...rollback, GITHUB_EVENT_NAME: 'push' },
+    { ...rollback, GITHUB_ACTIONS: 'false' },
+    { ...rollback, GITHUB_REPOSITORY: 'other/repo' },
+  ])
+    expect(() => requireRollbackWorkflow(wrong)).toThrow('Repair Rollback');
 });

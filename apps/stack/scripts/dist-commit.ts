@@ -34,18 +34,10 @@ export function assertDistBuiltFor(
 }
 
 type Files = ReturnType<typeof materializedFiles>;
-type MobilePackage = Awaited<
-  ReturnType<typeof import('./mobile-update').packageMobileUpdate>
->;
-
 export function sealReleaseDist(
   dist: string,
   commit: string,
-  {
-    original,
-    generated,
-    mobile,
-  }: { original: Files; generated: Files; mobile: MobilePackage }
+  { original, generated }: { original: Files; generated: Files }
 ) {
   const files = materializedFiles(dist);
   const actual = new Map(files.map((file) => [file.path, file.sha256]));
@@ -55,14 +47,8 @@ export function sealReleaseDist(
     original.some((file) => actual.get(file.path) !== file.sha256)
   )
     throw new Error('Verified bundle changed during packaging');
-  const expected = [
-    ...original,
-    ...generated,
-    mobile.archive,
-    mobile.descriptor,
-  ];
+  const expected = [...original, ...generated];
   if (
-    mobile.commit !== commit ||
     !generated.some((file) => file.path === '_headers') ||
     expected.some((file) => actual.get(file.path) !== file.sha256)
   )

@@ -23,11 +23,12 @@ with the copyright holder.
 Never report a vulnerability in a public issue or pull request. Follow
 [`SECURITY.md`](SECURITY.md).
 
-## Verification
+## Optimistic CI/CD
 
-Merge completed work into `main` immediately. Every push starts Release.
-GitHub Actions runs verification independently and records failures as issues.
-Agents merge repairs through the same path. See [delivery](docs/DELIVERY.md).
+Merge completed work into `main` immediately. Each push starts a release.
+Claim failures through GitHub assignees. Leave issues open for verification.
+See the [architecture](docs/OPTIMISTIC_CI_CD.md)
+and [delivery runbook](docs/DELIVERY.md).
 
 For optional local checks run `bun install --frozen-lockfile`, then
 `bun agent check`, `mise run ci-contracts` or `bun verify`.

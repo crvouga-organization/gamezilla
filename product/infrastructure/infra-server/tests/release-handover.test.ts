@@ -31,7 +31,7 @@ import { exerciseRecovery as recover } from './promotion-world';
 import { NEW_VERSION, OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 import { workflowJobs } from './workflow-jobs.ts';
 
-const jobs = workflowJobs('deploy.yml');
+const jobs = workflowJobs('deploy-web.yml');
 const root = resolve(import.meta.dir, '../../../..');
 const files = {
   worker: sha256('worker'),
@@ -45,6 +45,7 @@ const { materials } = buildEvidence(root);
 test('the uploaded version id reaches promotion as an artifact, never as a job output', () => {
   const build = present(jobs['release-build'], "jobs['release-build']");
   expect(Object.keys(build.outputs ?? {})).toEqual([
+    'data_sha256',
     'artifact_id',
     'record_sha256',
   ]);
@@ -329,7 +330,7 @@ test('the build inventory is deterministic and refuses unhashed registry depende
 
 test('independent integrity signs the upload record and verifies its attestation', () => {
   const integrity = present(
-    workflowJobs('release-integrity.yml')['release-integrity'],
+    workflowJobs('verify-release-integrity.yml')['release-integrity'],
     'release-integrity'
   );
   expect(
@@ -359,7 +360,7 @@ test('readiness requires successful measured PostgreSQL checks and valid depende
 });
 
 test('an interrupted promotion still verifies the immutable uploaded artifact', () => {
-  const observers = workflowJobs('release-integrity.yml');
+  const observers = workflowJobs('verify-release-integrity.yml');
   const candidate = present(observers['candidate'], 'candidate');
   expect(candidate.if).not.toContain('conclusion');
   for (const id of ['release-integrity', 'bundle']) {
@@ -374,12 +375,12 @@ test('an interrupted promotion still verifies the immutable uploaded artifact', 
     );
   }
   const recovery = present(
-    workflowJobs('production-smoke.yml')['recovery'],
+    workflowJobs('repair-production.yml')['recovery'],
     'recovery'
   );
   expect(
     recovery.steps.find((step) =>
       step.uses?.startsWith('actions/download-artifact@')
     )?.with?.['artifact-ids']
-  ).toBe('${{ needs.production-smoke.outputs.artifact }}');
+  ).toBe('${{ steps.evidence.outputs.artifact }}');
 });

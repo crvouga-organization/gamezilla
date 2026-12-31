@@ -173,7 +173,7 @@ describe('bun alerts', () => {
       'run',
       'list',
       '--workflow',
-      'health.yml',
+      'verify-health.yml',
       '--branch',
       'main',
       '--status',
@@ -264,7 +264,7 @@ describe('bun alerts: when nothing is open', () => {
     );
     expect(found).toEqual({
       error:
-        'none of the last 20 completed Health runs on main left work items (1 looked at); dispatch one with: gh workflow run health.yml --ref main',
+        'none of the last 20 completed Health runs on main left work items (1 looked at); dispatch one with: gh workflow run verify-health.yml --ref main',
     });
   });
 

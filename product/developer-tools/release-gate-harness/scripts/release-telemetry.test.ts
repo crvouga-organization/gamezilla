@@ -111,10 +111,10 @@ test('formatReleaseTelemetryReport produces concise readable output', () => {
 const observed = {
   id: 50895486912,
   head_branch: 'main',
-  path: '.github/workflows/deploy.yml',
+  path: '.github/workflows/deploy-web.yml',
   status: 'completed',
   event: 'push',
-  display_title: 'Release · push',
+  display_title: 'Deploy Web · push',
   run_attempt: 1,
   conclusion: 'success',
 };
@@ -131,7 +131,8 @@ test('completed Release history preserves reruns and cannot infer canary results
       {
         ...observed,
         id: 4,
-        display_title: 'Release · rollback',
+        display_title: 'Repair Rollback',
+        path: '.github/workflows/repair-rollback.yml',
         event: 'workflow_dispatch',
       },
     ],
@@ -162,6 +163,14 @@ test('unavailable, truncated, duplicated and ambiguous Release histories fail cl
     page([{ ...observed, head_branch: 'other' }]),
     page([{ ...observed, event: 'workflow_dispatch' }]),
     page([{ ...observed, conclusion: null }]),
+    page([{ ...observed, path: '.github/workflows/repair-rollback.yml' }]),
+    page([
+      {
+        ...observed,
+        event: 'workflow_dispatch',
+        display_title: 'Repair Rollback',
+      },
+    ]),
     page([{ ...observed, run_attempt: 0 }]),
   ]) {
     expect(() => parseReleasePages(raw)).toThrow();

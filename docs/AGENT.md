@@ -2,7 +2,9 @@
 
 ## Delivery
 
-Merge immediately. See [delivery and repairs](DELIVERY.md).
+Claim work with GitHub assignees. Leave CI issues open for verification.
+
+[Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
 
 ## Setup
 
@@ -40,7 +42,7 @@ Three roots: `apps/` (entry points), `product/<context>/` (plus `product/games/<
 | Review | `diff`, then `run -- git diff HEAD -- path` and inspect untracked additions |
 | Environment and measurements | `doctor`, `stats`, `bench` |
 
-`scope` reads manifests and compares up to 16 local worktree tips on `factory/issue-N` or `t3/fix-issue-N-…` branches against their merge base with HEAD. Any committed change in the owner is a hint; branches may be stale, and uncommitted, other-branch and remote work are invisible. Check the issue or PR for a `claimed` lease before starting.
+`scope` compares up to 16 local `fix/issue-N` or `t3/fix-issue-N-…` worktrees with HEAD at their merge base. Results cover committed changes only and can be stale. Check GitHub assignees and open PRs.
 
 Use `--path` to select a declaration, optionally with `Class.member` or `Outer.inner`. A duplicate returns candidates and exit 2. Use Serena for overloads, anonymous declarations, complex generics and reference-aware edits. For refs and callers the path scopes the definition. Add `--verbose` for use excerpts. Paths use one-based line and column.
 

@@ -7,7 +7,6 @@ import {
   dict,
   either,
   type Infer,
-  isJsonRecord,
   list,
   optional,
   parseShape,
@@ -197,7 +196,10 @@ test('only main may deploy to production and mobile release environments, and a 
     'module.repository.github_repository_environment_deployment_policy.main["mobile-internal"]'
   );
   const health = readFileSync(
-    join(import.meta.dirname, '../../../../.github/workflows/health.yml'),
+    join(
+      import.meta.dirname,
+      '../../../../.github/workflows/verify-health.yml'
+    ),
     'utf8'
   );
   for (const line of health.match(/^\s*environment: .*$/gm) ?? [])
@@ -231,42 +233,14 @@ test('the repository is public only by its own declared edit, and is then scanne
 });
 
 // regression: actions-pull-request-approval-refused-by-owner
-test('the Actions token cannot approve PRs and only repair publication mints PR write access', () => {
+test('Actions cannot approve pull requests or grant pull request write access', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
   const directory = join(TOFU, '../../../../.github/workflows');
   for (const file of readdirSync(directory)) {
     const source = readFileSync(join(directory, file), 'utf8');
-    expect(source, file).not.toMatch(
-      /(?<!permission-)pull-requests:\s*write|write-all/
+    expect(JSON.stringify(Bun.YAML.parse(source)), file).not.toMatch(
+      /"(?:permission-)?pull-requests":"write"|"permissions":"write-all"/
     );
-    if (!/permission-pull-requests:\s*write/.test(source)) continue;
-    expect(file).toBe('repair.yml');
-    const { jobs } = parseShape(
-      shape({
-        jobs: dict(
-          shape({
-            steps: list(
-              shape({ uses: optional(text), with: optional(isJsonRecord) })
-            ),
-          })
-        ),
-      }),
-      Bun.YAML.parse(source),
-      file
-    );
-    const granted = Object.entries(jobs).flatMap(([id, job]) =>
-      job.steps
-        .filter((step) => step.with?.['permission-pull-requests'] === 'write')
-        .map((step) => ({ id, uses: step.uses }))
-    );
-    expect(granted).toEqual([
-      {
-        id: 'publish',
-        uses: expect.stringMatching(
-          /^actions\/create-github-app-token@[a-f0-9]{40}$/
-        ),
-      },
-    ]);
   }
 });
 
@@ -312,9 +286,9 @@ function workflow(name: string): Readonly<Record<string, PolicyJob>> {
 }
 
 test('CI applies policy independently of production and checks drift without applying', () => {
-  const infra = workflow('infra.yml');
+  const infra = workflow('deploy-infrastructure.yml');
   const apply = infra['infra-repository-policy'];
-  const drift = workflow('infra-drift.yml')['infra-drift'];
+  const drift = workflow('verify-infrastructure-drift.yml')['infra-drift'];
   expect(infra['infra-production']?.needs).toBe('infra-fleet');
   for (const job of [apply, drift]) {
     expect(job?.environment).toBe('production');
@@ -333,7 +307,9 @@ test('CI applies policy independently of production and checks drift without app
 });
 
 test('abandoned bootstrap lock recovery shares the policy lock and requires an explicit input', () => {
-  const apply = workflow('infra.yml')['infra-repository-policy'];
+  const apply = workflow('deploy-infrastructure.yml')[
+    'infra-repository-policy'
+  ];
   expect(apply?.concurrency?.group).toBe('repository-policy');
   const steps = apply?.steps ?? [];
   const unlockAt = steps.findIndex(
@@ -347,7 +323,7 @@ test('abandoned bootstrap lock recovery shares the policy lock and requires an e
   expect(unlockAt).toBeGreaterThan(-1);
   expect(applyAt).toBeGreaterThan(unlockAt);
   const workflowSource = readFileSync(
-    join(TOFU, '../../../../.github/workflows/infra.yml'),
+    join(TOFU, '../../../../.github/workflows/deploy-infrastructure.yml'),
     'utf8'
   );
   expect(workflowSource).toContain(
@@ -356,7 +332,8 @@ test('abandoned bootstrap lock recovery shares the policy lock and requires an e
 });
 
 test('abandoned foundation lock recovery is an explicit input before the foundation apply', () => {
-  const steps = workflow('infra.yml')['infra-production']?.steps ?? [];
+  const steps =
+    workflow('deploy-infrastructure.yml')['infra-production']?.steps ?? [];
   const unlockAt = steps.findIndex(
     (step) =>
       step.run?.includes('#unlock:foundation') &&
@@ -387,9 +364,9 @@ test('release and recovery tags cannot be moved or deleted, and fixed labels are
     )
   );
   for (const name of [
-    'agent-generated',
-    'agent-ready',
-    'factory-report',
+    'ci-failure',
+    'security-alert',
+    'planetscale-insight',
     'hotfix',
     'do-not-merge',
     'stale',
@@ -450,7 +427,7 @@ test('bootstrap creates a declared label GitHub does not have yet', () => {
     throw new Error('Missing issue label import');
   }
   const present = 'bug';
-  const absent = 'allow-governance-change';
+  const absent = 'hotfix';
   const env = {
     files: sourceFiles(new Map()),
     names: {
@@ -472,7 +449,7 @@ test('bootstrap creates a declared label GitHub does not have yet', () => {
   expect(evaluate(selection, env)).toEqual([present]);
   expect(evaluate(id, env)).toBe(`example:${present}`);
   const label = readFileSync(
-    join(TOFU, 'modules/repository/labels/allow-governance-change.json'),
+    join(TOFU, 'modules/repository/labels/hotfix.json'),
     'utf8'
   );
   expect(JSON.parse(label)).toHaveProperty('name', absent);

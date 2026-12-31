@@ -1,0 +1,251 @@
+name: Deploy Web
+
+run-name: "Deploy Web · ${{ github.event_name == 'push' && 'push' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  TURBO_UI: stream
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '20'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release-build:
+    name: Build and upload release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: production
+    concurrency:
+      group: release-build-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
+      APPLE_APP_ID_PREFIX: ${{ vars.APPLE_APP_ID_PREFIX }}
+      PLAY_APP_SIGNING_CERTIFICATES: ${{ vars.PLAY_APP_SIGNING_CERTIFICATES }}
+      API_URL: ${{ vars.API_URL }}
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      WEB_CLIENT_GOOGLE_CLIENT_ID: ${{ vars.WEB_CLIENT_GOOGLE_CLIENT_ID }}
+      STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+      PADDLE_CHECKOUT_URL: ${{ vars.PADDLE_CHECKOUT_URL }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+      S3_REGION: ${{ vars.S3_REGION }}
+      SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+      SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+      SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+    outputs:
+      data_sha256: ${{ steps.record.outputs.data_sha256 }}
+      artifact_id: ${{ steps.handoff.outcome == 'success' && steps.handoff.outputs.artifact-id || '' }}
+      record_sha256: ${{ steps.record.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Cache Lingui macro transforms
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/release-lingui-macro
+          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
+          restore-keys: |
+            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/stack/scripts/cached-lingui-macro.ts') }}-
+      - name: Build and upload the version
+        id: build
+        env:
+          TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          SYNTHETIC_MONITOR_TOKEN: ${{ secrets.SYNTHETIC_MONITOR_TOKEN }}
+          WEB_CLIENT_GOOGLE_CLIENT_SECRET: ${{ secrets.WEB_CLIENT_GOOGLE_CLIENT_SECRET }}
+          FEEDBACK_GITHUB_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
+          APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
+          APPLE_IAP_BUNDLE_ID: ${{ secrets.APPLE_IAP_BUNDLE_ID }}
+          APPLE_IAP_ENVIRONMENT: ${{ secrets.APPLE_IAP_ENVIRONMENT }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_PLAY_PACKAGE_NAME: ${{ secrets.GOOGLE_PLAY_PACKAGE_NAME }}
+          GOOGLE_PLAY_PUBSUB_TOKEN: ${{ secrets.GOOGLE_PLAY_PUBSUB_TOKEN }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+          PADDLE_WEBHOOK_SECRET: ${{ secrets.PADDLE_WEBHOOK_SECRET }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+          SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+          LINGUI_MACRO_CACHE_DIR: ${{ github.workspace }}/.cache/release-lingui-macro
+          VITE_COMMIT_HASH: ${{ github.sha }}
+        run: bun run apps/stack/scripts/release.ts build
+      - name: Package the immutable release handoff
+        id: record
+        run: |
+          mkdir "$RUNNER_TEMP/release-version"
+          cp apps/stack/.cache/release-upload.json "$RUNNER_TEMP/release-version/"
+          sha256sum apps/stack/dist/index.html | cut -d' ' -f1 > "$RUNNER_TEMP/release-version/opening.sha256"
+          digest=$(sha256sum apps/stack/.cache/release-upload.json)
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+          bun build --target=bun --splitting --outdir="$RUNNER_TEMP/data" \
+            apps/stack/scripts/release.ts apps/api/scripts/publish-policy.ts \
+            product/app-shell/app-shell-server/scripts/{release-claim,migrate-cli}.ts
+          tar -C "$RUNNER_TEMP/data" -cf - . | zstd -1 -T0 -o "$RUNNER_TEMP/release-version/data.tar.zst"
+          digest=$(sha256sum "$RUNNER_TEMP/release-version/data.tar.zst")
+          echo "data_sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+      - name: Hand the uploaded version to promotion
+        id: handoff
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-version-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-version
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 2
+
+      - name: Archive public assets for independent inspection
+        run: tar -C apps/stack -cf - dist | zstd -1 -T0 -o "$RUNNER_TEMP/web.tar.zst"
+      - name: Send public assets to the bundle observer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-web-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/web.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 2
+
+  release-promote:
+    name: Publish schema and switch traffic
+    needs: release-build
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.release-build.outputs.artifact_id != '' &&
+      needs.release-build.outputs.record_sha256 != '' &&
+      needs.release-build.outputs.data_sha256 != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      actions: read # compare completed handoffs for overlapping main builds
+    concurrency:
+      group: deploy-promote
+      cancel-in-progress: false
+      queue: max
+    env:
+      SECRETS_ENV: prd
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Yield to a newer ready release
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          page=1
+          while true; do
+            runs=$(gh api "$api/workflows/deploy-web.yml/runs?branch=main&per_page=100&page=$page") || exit 0
+            candidates=$(jq -r --arg repo "$GITHUB_REPOSITORY" --argjson current "$GITHUB_RUN_NUMBER" '
+              .workflow_runs | sort_by(.run_number) | reverse[] |
+              select(.head_repository.full_name == $repo and .head_branch == "main" and
+                .path == ".github/workflows/deploy-web.yml" and .run_number > $current and
+                (.event == "push" or .event == "workflow_dispatch") and .status != "completed") |
+              [.id,.run_attempt] | @tsv' <<< "$runs")
+            while read -r id attempt; do
+              [[ "$id" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]] || continue
+              jobs=$(gh api "$api/runs/$id/attempts/$attempt/jobs") || exit 0
+              jq -e '
+                any(.jobs[]; .name == "Build and upload release" and
+                  (.conclusion == "success" or .conclusion == "failure") and
+                  any(.steps[]; .name == "Hand the uploaded version to promotion" and .conclusion == "success")) and
+                any(.jobs[]; .name == "Publish schema and switch traffic" and .status != "completed")' <<< "$jobs" >/dev/null || continue
+              name="release-version-$attempt"
+              handoff=$(gh api "$api/runs/$id/artifacts?name=$name") || exit 0
+              jq -e --arg name "$name" 'any(.artifacts[]; .name == $name and .expired == false and .size_in_bytes > 0)' <<< "$handoff" >/dev/null || continue
+              echo "Newer release $id has a completed handoff and a pending writer."
+              echo 'superseded=true' >> "$GITHUB_OUTPUT"
+              exit 0
+            done <<< "$candidates"
+            jq -e --argjson current "$GITHUB_RUN_NUMBER" '
+              (.workflow_runs | length) == 100 and all(.workflow_runs[]; .run_number > $current)
+            ' <<< "$runs" >/dev/null || break
+            page=$((page + 1))
+          done
+      - name: Checkout production writer
+        if: steps.ready.outputs.superseded != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /package.json
+            /mise.toml
+            /product/infrastructure/infra-server/
+            /product/infrastructure/infra-shared/tofu/envs/
+            /apps/stack/wrangler.toml
+          sparse-checkout-cone-mode: false
+      - name: Install runtime tools (mise.toml)
+        if: steps.ready.outputs.superseded != 'true'
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun node
+          cache_key_prefix: mise-production-v1
+          cache_save_post: true
+      - name: Fetch this run's Worker version
+        if: steps.ready.outputs.superseded != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.release-build.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release-version
+      - name: Publish schema and runtime permission policy
+        if: steps.ready.outputs.superseded != 'true'
+        id: data
+        env:
+          PRODUCT_IDENTITY_PREPARED: configured
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          DATA_SHA256: ${{ needs.release-build.outputs.data_sha256 }}
+          RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          cd "$RUNNER_TEMP/release-version"
+          printf '%s  %s\n' "$RECORD_SHA256" release-upload.json "$DATA_SHA256" data.tar.zst | sha256sum --check --strict
+          jq -e --arg sha "$GITHUB_SHA" '.message == $sha and .upload.mode == "version" and (.upload.versionId | type == "string")' release-upload.json >/dev/null
+          mkdir "$GITHUB_WORKSPACE/.release-data"
+          tar --zstd -xf data.tar.zst -C "$GITHUB_WORKSPACE/.release-data"
+          cd "$GITHUB_WORKSPACE"
+          bun .release-data/apps/stack/scripts/release.js data
+      - name: Switch traffic to the built Worker
+        if: steps.data.outputs.data == 'applied'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
+          RELEASE_SEQUENCE: ${{ steps.data.outputs.sequence }}
+          RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node product/infrastructure/infra-server/scripts/promote.ts

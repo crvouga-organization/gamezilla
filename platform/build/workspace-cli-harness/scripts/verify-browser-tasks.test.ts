@@ -5,7 +5,11 @@ import { workflow } from './verify-workflow-fixture';
 // regression: storybook-shard-missing-renderer
 // regression: storybook-shard-missing-pinned-renderer
 test('hosted browser checks install the pinned renderer', () => {
-  for (const name of ['storybook', 'browser', 'full-unit-tests']) {
+  for (const name of [
+    'verify-component-diagnostics',
+    'verify-browser-journeys',
+    'verify-full-unit-tests',
+  ]) {
     expect(
       Object.values(workflow(name + '.yml').jobs)[0]?.steps?.some(
         (step) => step.uses === './.github/actions/visual-renderer'
@@ -25,7 +29,7 @@ test('auth solver regressions have the pinned model tools', () => {
   expect(solverTask('@platform/quint-server#test')).toBe(true);
   expect(solverTask('@product/auth-client#test')).toBe(false);
   const setup = Object.values(
-    workflow('full-unit-tests.yml').jobs
+    workflow('verify-full-unit-tests.yml').jobs
   )[0]?.steps?.find((step) => step.uses === './.github/actions/setup');
   expect(setup?.with?.['tools']?.split(' ')).toEqual(
     expect.arrayContaining(['http:apalache', 'java'])

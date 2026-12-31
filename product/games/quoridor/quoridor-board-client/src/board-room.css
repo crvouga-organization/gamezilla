@@ -121,7 +121,15 @@
     }
     min-height: var(--ui-control-size-sm);
     & span:has(> [data-chip-name]) {
-      flex-shrink: 1;
+      flex: 0 1 auto;
+      &:has(> [data-chip-name]:not(:last-child)) {
+        flex-shrink: 0;
+      }
+      & + span {
+        flex: 1 0 0;
+        width: auto;
+        min-width: min-content;
+      }
       & > [data-chip-name]:not(:last-child) {
         position: absolute;
         width: 1px;

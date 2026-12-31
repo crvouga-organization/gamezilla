@@ -25,8 +25,7 @@ flowchart TB
   end
   player --> lanes
   player --> corpus
-  findings --> factory[Actions agents fix and merge]
-  factory --> cases
+  findings -->|reproduced scenarios| cases
   corpus -->|evidence from main| findings
 ```
 
@@ -121,26 +120,28 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 
 ## On GitHub
 
-| Workflow | When | What it does |
+| Workflow | When | Purpose |
 |---|---|---|
-| `exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
-| `regression-testing.yml` | Push to `main`, every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
-| `exploratory-health.yml` | Every 2 hours | Reports gaps in exploration, regression replays and defect detection |
+| `verify-exploratory-testing.yml` | Every 2 hours | Explore and merge results. Compare with a live stack daily. |
+| `ops-exploratory-findings.yml` | After exploration | Validate the attempt and file issues. |
+| `verify-regression-testing.yml` | Every 15 minutes | Replay cases and open findings on `main`. |
+| `ops-regression-findings.yml` | After replay | Validate evidence and mark issues fixed or reopened. |
+| `verify-exploratory-health.yml` | Every 2 hours | Report gaps in coverage and detection. |
 
-- Use `seed` to repeat a generation, including shard and lane seeds.
+- Replay with `seed`, including shard and lane seeds.
 - Prioritize changed, novel or neglected targets.
-- Each generation replaces the corpus, coverage and statistics artifact. It expires after three days.
-- Up to four exploration shards run concurrently. Each starts with its own time allowance.
-- Exploration runs read-only without tokens or production access. Only the last job can write issues, from a validated file.
-- **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
+- Each run replaces the corpus, coverage and statistics artifact. Retention is three days.
+- Up to four shards run concurrently with independent time limits.
+- Exploration runs read-only without production access.
+- Set `EXPLORATORY_TESTING=paused` to pause. Set `EXPLORATORY_TESTING_SHARDS` for runner count.
 
-Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. Unit Tests runs these asynchronously on `main`. Contracts exercises planted defects in `test:contract:<n>` for affected workspaces on push and the entire repository daily.
+Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. Verify Full Unit Tests runs these on `main` daily. Verify Contracts exercises planted defects in `test:contract:<n>` every 15 minutes. Verify Full Contracts runs the deeper suite daily.
 
 ## A finding, from discovery to proof
 
 1. Replay, check choices and sends, minimize and retain the original. Target, invariant and claim identify recurrences.
 2. A product bug requires a repeatable violation of a proven invariant. Keep `source:exploratory-testing` permanently.
-3. Only a passing replay on `main` after the agent fix sets `resolution:fixed`. Reopen recurrences with `regression:returned`.
+3. Only a passing replay on `main` after a fix sets `resolution:fixed`. Reopen recurrences with `regression:returned`.
 
 | Labels | Meaning |
 |---|---|
@@ -210,7 +211,7 @@ Health summaries and `bun run --silent exploratory report` show coverage, confid
 
 - Every invariant has a planted defect in the `*-defects.ts` of its package. Contracts reports a failure when exploration misses it.
 - `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. Nothing is written to a file.
-- The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: agents skip them and no figure counts them.
+- The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: exclude them from work and metrics.
 
 ```sh
 bun run --silent exploratory detection --mutant quoridor-shared/land-on-occupied-pawn --findings found.json

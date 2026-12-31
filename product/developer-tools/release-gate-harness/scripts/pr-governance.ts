@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem environment
+// @io-wall-ok filesystem
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -6,10 +6,6 @@ import {
   isWatchedGovernanceFile,
   reviewedFiles,
 } from '@platform/workspace-cli-harness/governance-violations';
-import {
-  agentScopeViolations,
-  parseLabelList,
-} from '@platform/workspace-cli-harness/verify-agent-pr-scope';
 
 function governanceTexts(
   paths: Iterable<string>,
@@ -36,11 +32,8 @@ export function governanceErrors(
   renames: ReadonlyMap<string, string>,
   root: string
 ): readonly string[] {
-  return agentScopeViolations({
-    actor: process.env['PR_AUTHOR'] ?? '',
-    labels: parseLabelList(process.env['PR_LABELS']),
-    changedPaths,
-    renames,
-    files: governanceTexts(changedPaths.filter(isWatchedGovernanceFile), root),
-  });
+  return governanceInvariantViolations(
+    governanceTexts(changedPaths.filter(isWatchedGovernanceFile), root),
+    renames
+  );
 }

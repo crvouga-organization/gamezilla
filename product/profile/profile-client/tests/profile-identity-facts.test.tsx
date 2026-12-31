@@ -140,24 +140,27 @@ function mountProfile(
   return container;
 }
 
+// regression: profile-friends-fact-grows-when-ready
 test('the identity reserves both facts while the profile is loading', async () => {
   const [loading, setLoading] = createSignal(true);
-  mountProfile(true, undefined, PHONE, {
-    loading,
-    onOpenFriends: mock(() => {}),
-  });
+  const open = mock(() => {});
+  mountProfile(true, undefined, PHONE, { loading, onOpenFriends: open });
   const facts = screen.getByTestId(Handles.profileFacts);
   expect(facts.textContent).toContain('Friends');
   expect(facts.textContent).toContain('Joined –');
   expect(screen.queryByTestId(Handles.profileFriendsCount)).toBeNull();
   expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
+  const friends = screen.getByRole('button', { name: /All friends/ });
+  expect(facts.contains(friends)).toBe(true);
+  expect(friends).toBeDisabled();
+  friends.click();
+  expect(open).not.toHaveBeenCalled();
   setLoading(false);
   await waitFor(() =>
     expect(facts.textContent).toContain('Joined November 2023')
   );
-  expect(facts.contains(screen.getByTestId(Handles.profileFriendsStats))).toBe(
-    true
-  );
+  expect(screen.getByTestId(Handles.profileFriendsStats)).toBe(friends);
+  expect(friends).toBeEnabled();
   expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
     true
   );

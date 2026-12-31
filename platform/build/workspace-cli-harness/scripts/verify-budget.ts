@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { verificationTimeLimitsEnabled } from '@platform/quint-shared/options';
 import { jsonField } from './json-fields';
 import {
-  profileBudgetSeconds,
+  activeProfile,
   profileDeadlineSeconds,
   suiteTaskBudgetSeconds,
 } from './verify-profile';
@@ -43,10 +43,8 @@ export function taskBudgetSeconds(
   const base = Object.hasOwn(TASK_BUDGET_SECONDS, taskId)
     ? (TASK_BUDGET_SECONDS[taskId] ?? DEFAULT_TASK_BUDGET_SECONDS)
     : DEFAULT_TASK_BUDGET_SECONDS;
-  return profileBudgetSeconds(
-    slowRunner ? base * SLOW_RUNNER_MULTIPLIER : base,
-    env
-  );
+  const seconds = slowRunner ? base * SLOW_RUNNER_MULTIPLIER : base;
+  return seconds * activeProfile(env).taskBudgetScale;
 }
 
 export type RunDeadlineOptions = {

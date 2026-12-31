@@ -42,7 +42,7 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
   bun run --silent exploratory detection --merge <folder> [--out <file>]
                                             one result from the result files of all shards
 
-The workflow exploratory-testing.yml uses: plan, shard, compare, merge. The health workflow uses: health.
+The workflow verify-exploratory-testing.yml uses: plan, shard, compare, merge. The health workflow uses: health.
 `;
 
 const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {

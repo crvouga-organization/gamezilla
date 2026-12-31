@@ -196,13 +196,11 @@ function githubVisibility(global: JsonRecord): unknown {
 function expectUploadStep({ file, step }: { file: string; step: Step }): void {
   const name = String(step.with?.['name']);
   if (
-    name.startsWith('proposal-') ||
-    name === 'release-version-${{ github.run_attempt }}'
+    name === 'release-version-${{ github.run_attempt }}' ||
+    name === 'release-web-${{ github.run_attempt }}'
   ) {
     expect(step.uses).toBe(UPLOAD);
-    expect(step.with?.['retention-days']).toBe(
-      name === 'release-version-${{ github.run_attempt }}' ? 2 : 1
-    );
+    expect(step.with?.['retention-days']).toBe(2);
     expect(step.with?.['overwrite']).toBe(true);
     expect(step.with?.['if-no-files-found']).toBe('error');
     return;
@@ -227,6 +225,11 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
         'ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}',
         'ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}',
+        'unhealthy-${{ github.run_attempt }}',
+        'tracked-findings-${{ github.run_attempt }}',
+        'regression-evidence-${{ github.run_attempt }}-replay',
+        'regression-evidence-${{ github.run_attempt }}-localhost',
+        'mobile-ota-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-android-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-ios-${{ github.sha }}-${{ github.run_attempt }}',
         'android-${{ github.sha }}-${{ github.run_attempt }}',

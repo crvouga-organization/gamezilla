@@ -1,4 +1,0 @@
-{
-  "summary": "A failing issue consumed every sweep. Three unsuccessful proposals now put the issue in triage and a maintainer can restart it.",
-  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
-}

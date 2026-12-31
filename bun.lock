@@ -466,13 +466,11 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
-        "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
         "@platform/clock-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
-        "@platform/factory-adapter-agent-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/notification-adapter-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
@@ -876,53 +874,6 @@
       "devDependencies": {
         "@platform/exploratory-testing-shared": "workspace:*",
         "@platform/regression-testing-harness": "workspace:*",
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-adapter-agent-shared": {
-      "name": "@platform/factory-adapter-agent-shared",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-adapter-docker-server": {
-      "name": "@platform/factory-adapter-docker-server",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-server": {
-      "name": "@platform/factory-server",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/factory-adapter-agent-shared": "workspace:*",
-        "@platform/factory-adapter-docker-server": "workspace:*",
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-shared": {
-      "name": "@platform/factory-shared",
-      "version": "0.0.0",
-      "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -12065,14 +12016,6 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
-
-    "@platform/factory-adapter-agent-shared": ["@platform/factory-adapter-agent-shared@workspace:platform/factory/factory-adapter-agent-shared"],
-
-    "@platform/factory-adapter-docker-server": ["@platform/factory-adapter-docker-server@workspace:platform/factory/factory-adapter-docker-server"],
-
-    "@platform/factory-server": ["@platform/factory-server@workspace:platform/factory/factory-server"],
-
-    "@platform/factory-shared": ["@platform/factory-shared@workspace:platform/factory/factory-shared"],
 
     "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
