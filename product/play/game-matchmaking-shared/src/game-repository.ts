@@ -4,6 +4,7 @@ import {
   changeAvailabilities,
   lockOwners,
 } from '@platform/matchmaking-sql-shared/owner-repository';
+import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
@@ -99,8 +100,63 @@ function publishedStates(
   return ended ? [announce, game] : [announce];
 }
 
+const SETTLED_CORE_FIELDS = [
+  'outcome',
+  'reason',
+  'winners',
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
+  'fen',
+  'pgn',
+  'turn',
+  'white_ms',
+  'black_ms',
+  'red_ms',
+  'blue_ms',
+  'clock_at_ms',
+  'paused_at_ms',
+  'stakes',
+] as const;
+
+function settledCoreDiffers(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): boolean {
+  return SETTLED_CORE_FIELDS.some(
+    (field) => (before[field] ?? null) !== (after[field] ?? null)
+  );
+}
+
+function assertMutableOrSettledAgreement(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): void {
+  if (before.outcome === 'ongoing' || !settledCoreDiffers(before, after))
+    return;
+  emitTamperRefusal({
+    code: 'settled_match_mutation_blocked',
+    layer: 'matchmaking',
+    reason: 'blocked mutation of settled multiplayer game state',
+  });
+  throw new MutationError(
+    'CHESS_GAME_OVER',
+    'A settled multiplayer game cannot be altered.'
+  );
+}
+
+function assertRowUpdated(changes: number): void {
+  if (changes === 0)
+    throw new MutationError(
+      'CHESS_GAME_CONFLICT',
+      'The multiplayer game changed concurrently.'
+    );
+}
+
 function updateGameRow(
   game: MultiplayerGame,
+  expectedRevision: number,
   nowMs: number,
   turnTime?: string
 ) {
@@ -116,7 +172,23 @@ function updateGameRow(
       red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
       turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns}, seat_changes = ${seatChanges},
-      setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
+      setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()}
+      WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${expectedRevision}`;
+}
+
+function updateSettledGameAgreements(
+  game: MultiplayerGame,
+  expectedRevision: number,
+  nowMs: number
+) {
+  return sql`UPDATE chess_multiplayer_games SET
+      revision = ${game.revision},
+      draw_offer_by = ${game.draw_offer_by},
+      rematch_offer_by = ${game.rematch_offer_by},
+      draw_votes = ${game.draw_votes ?? null},
+      rematch_votes = ${game.rematch_votes ?? null},
+      updated_at = ${new Date(nowMs).toISOString()}
+      WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision}`;
 }
 
 function holdsSeat(row: SeatedGame, ownerId: string): boolean {
@@ -248,6 +320,21 @@ export class MultiplayerGameRepository {
     return game;
   }
 
+  private async persistUpdate(
+    before: MultiplayerGame,
+    game: MultiplayerGame,
+    nowMs: number,
+    turnTime?: string
+  ): Promise<void> {
+    assertMutableOrSettledAgreement(before, game);
+    const res = await this.tx.run(
+      before.outcome === 'ongoing'
+        ? updateGameRow(game, before.revision, nowMs, turnTime)
+        : updateSettledGameAgreements(game, before.revision, nowMs)
+    );
+    assertRowUpdated(res.changes);
+  }
+
   async save(
     before: MultiplayerGame,
     after: MultiplayerGame,
@@ -285,7 +372,7 @@ export class MultiplayerGameRepository {
         : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
     const ratingWrite = persistRating?.();
-    const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
+    const written = this.persistUpdate(before, game, nowMs, turnTime);
     if (!server) {
       await written;
       return game;

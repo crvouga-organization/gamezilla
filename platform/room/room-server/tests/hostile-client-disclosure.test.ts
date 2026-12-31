@@ -1,0 +1,168 @@
+import { expect, test } from 'bun:test';
+import { createMessageNamespace } from '@platform/message-shared/message';
+import type {
+  RoomConnection,
+  RoomTamperRefusal,
+} from '@platform/room-shared/room-server-types';
+import type {
+  CommandDedupOutcome,
+  RoomStorage,
+} from '@platform/room-shared/server-core-storage';
+import type { LogEntry } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import {
+  sendCommitted,
+  sendConnectionWelcome,
+  sendDedupReplay,
+} from '../src/room-server-fanout';
+import { welcomeDependentConnections } from '../src/room-server-welcome';
+
+const ns = createMessageNamespace('hostile-disc');
+const Secret = ns('secret', (v): v is { readonly card: string } => {
+  return typeof v === 'object' && v !== null && 'card' in v;
+});
+
+function failingStorage(): RoomStorage {
+  const entries: LogEntry[] = [];
+  const dedup = new Map<string, CommandDedupOutcome>();
+  return {
+    loadLiveState: async () => null,
+    replaceLiveState: async () => false,
+    eraseIdentity: async () => {},
+    loadEventsAfter: async () => {
+      throw new Error('SECRET_DB_DSN=postgres://admin:pw@internal');
+    },
+    getLastSeq: async () => entries.length,
+    commitCommand: async () => {},
+    getDedupOutcome: async (_t, id) => dedup.get(id) ?? null,
+    putDedupOutcome: async () => {},
+  };
+}
+
+function makeConnection(
+  id: string,
+  actorId: string,
+  options: Partial<RoomConnection> = {}
+) {
+  const sent: unknown[] = [];
+  const conn: RoomConnection = {
+    id,
+    actor: { id: actorId, clientId: `client-${id}` },
+    grants: [],
+    view: { mode: 'full' },
+    send: (frame) => {
+      sent.push(frame);
+    },
+    ...options,
+  };
+  return { conn, sent };
+}
+
+test('RT-13: welcome failures sanitize internal error text', async () => {
+  const boomStorage = failingStorage();
+  const dep = makeConnection('dep', 'alice', {
+    view: { mode: 'dependent', reason: 'waiting' },
+  });
+  const auth = makeConnection('auth', 'host', {
+    view: { mode: 'authority' },
+  });
+  await welcomeDependentConnections({
+    connections: new Map([
+      [dep.conn.id, dep.conn],
+      [auth.conn.id, auth.conn],
+    ]),
+    storage: boomStorage,
+    topic: 'chess-match:err',
+    getRoster: () => [],
+    tip: async () => 1,
+    view: () => (e) => e,
+    onTamper: () => {},
+  });
+  expect(JSON.stringify(dep.sent)).not.toContain('SECRET_DB_DSN');
+  expect(dep.sent[0]).toMatchObject({
+    kind: 'rejected',
+    error: { type: ROOM_ERROR_TYPE.internal, reason: 'welcome_unavailable' },
+  });
+
+  const direct = makeConnection('dir', 'bob');
+  await sendConnectionWelcome({
+    connection: direct.conn,
+    storage: boomStorage,
+    topic: 'chess-match:err',
+    fromSeq: 0,
+    roster: [],
+    available: () => true,
+    tip: async () => 1,
+    view: (e) => e,
+    onTamper: () => {},
+  });
+  expect(JSON.stringify(direct.sent)).not.toContain('SECRET_DB_DSN');
+  expect(direct.sent[0]).toMatchObject({
+    kind: 'rejected',
+    error: { type: ROOM_ERROR_TYPE.internal, reason: 'welcome_unavailable' },
+  });
+});
+
+test('RT-13: sendDedupReplay blocks cross-actor probing of rejected errors', () => {
+  const tampers: RoomTamperRefusal[] = [];
+  const ownerSent: unknown[] = [];
+  const probeSent: unknown[] = [];
+  const prior = {
+    kind: 'rejected' as const,
+    actorId: 'alice',
+    error: {
+      type: ROOM_ERROR_TYPE.conflict,
+      reason: 'sensitive-internal-detail',
+    },
+  };
+  sendDedupReplay((f) => ownerSent.push(f), 'cmd-1', prior, {
+    view: (e) => e,
+    actorId: 'alice',
+    onTamper: (e) => tampers.push(e),
+  });
+  sendDedupReplay((f) => probeSent.push(f), 'cmd-1', prior, {
+    view: (e) => e,
+    actorId: 'mallory',
+    onTamper: (e) => tampers.push(e),
+  });
+  expect(ownerSent[0]).toMatchObject({
+    error: { reason: 'sensitive-internal-detail' },
+  });
+  expect(JSON.stringify(probeSent)).not.toContain('sensitive-internal-detail');
+  expect(tampers[0]?.code).toBe('dedup_cross_actor_probe');
+});
+
+test('RT-13: sendCommitted hides unsaved from non-keepers and commandId on withheld entries', () => {
+  const keeper = makeConnection('k1', 'alice', { keepsEntries: () => true });
+  const spectator = makeConnection('s1', 'eve', { keepsEntries: () => false });
+  sendCommitted({
+    connections: new Map([
+      [keeper.conn.id, keeper.conn],
+      [spectator.conn.id, spectator.conn],
+    ]),
+    module: { audience: (event) => (Secret.is(event) ? ['alice'] : null) },
+    commits: [
+      {
+        commandId: 'secret-cmd-1',
+        entries: [{ seq: 1, event: Secret({ card: 'AS' }), ts: 100 }],
+      },
+      {
+        commandId: 'secret-cmd-2',
+        entries: [{ seq: 2, event: Secret({ card: 'KH' }), ts: 101 }],
+      },
+    ],
+    reads: () => true,
+    waiting: {
+      unsaved: { after: 0, ids: ['secret-cmd-1'], seal: 'deadbeef' },
+    },
+  });
+  const keeperJson = JSON.stringify(keeper.sent[0]);
+  const specJson = JSON.stringify(spectator.sent[0]);
+  expect(keeperJson).toContain('"unsaved"');
+  expect(keeperJson).toContain('"commands"');
+  expect(specJson).not.toContain('"unsaved"');
+  expect(specJson).not.toContain('"commands"');
+  expect(specJson).not.toContain('"commandId"');
+  expect(specJson).not.toContain('secret-cmd');
+  expect(specJson).not.toContain('AS');
+});

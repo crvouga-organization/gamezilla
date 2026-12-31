@@ -34,6 +34,7 @@ test('signal frames round-trip typed messages and reject malformed envelopes', (
     expect(parseServerToClientWire({ ...state, payload })).toBeNull();
   }
   expect(parseClientToServerWire({ ...input, id: '' })).toBeNull();
+  expect(parseClientToServerWire({ ...input, id: 'system:1' })).toBeNull();
 });
 
 describe('client → server wire parsing', () => {
@@ -43,8 +44,21 @@ describe('client → server wire parsing', () => {
       kind: ROOM_WIRE_KIND.ping,
     });
     expect(
-      parseClientToServerWire({ v: WIRE_VERSION, kind: 'sync', fromSeq: 3.7 })
+      parseClientToServerWire({ v: WIRE_VERSION, kind: 'sync', fromSeq: 3 })
     ).toEqual({ v: WIRE_VERSION, kind: ROOM_WIRE_KIND.sync, fromSeq: 3 });
+    expect(
+      parseClientToServerWire({ v: WIRE_VERSION, kind: 'sync', fromSeq: 3.7 })
+    ).toBeNull();
+    expect(
+      parseClientToServerWire({
+        v: WIRE_VERSION,
+        kind: 'sync',
+        fromSeq: Number.MAX_SAFE_INTEGER + 1,
+      })
+    ).toBeNull();
+    expect(
+      parseClientToServerWire({ v: WIRE_VERSION, kind: 'sync', fromSeq: 1e308 })
+    ).toBeNull();
     expect(
       parseClientToServerWire({ v: WIRE_VERSION, kind: 'sync', fromSeq: -1 })
     ).toBeNull();
@@ -232,6 +246,24 @@ describe('server → client roster and welcome wire parsing', () => {
         entries: [entry],
       })
     ).not.toBeNull();
+    expect(
+      parseServerToClientWire({
+        v: WIRE_VERSION,
+        kind: 'welcome',
+        fromSeq: 0,
+        lastSeq: 1,
+        entries: [{ ...entry, seq: 1.5 }],
+      })
+    ).toBeNull();
+    expect(
+      parseServerToClientWire({
+        v: WIRE_VERSION,
+        kind: 'welcome',
+        fromSeq: 0,
+        lastSeq: 1e308,
+        entries: [entry],
+      })
+    ).toBeNull();
   });
 
   test('a welcome says how many commands the room takes at once, and an offer that makes no sense counts as none', () => {

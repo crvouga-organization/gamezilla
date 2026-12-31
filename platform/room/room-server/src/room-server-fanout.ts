@@ -6,9 +6,12 @@ import {
   entriesFor,
   privateEntryView,
   type RoomAudience,
+  RoomEventWithheld,
 } from '@platform/room-shared/private-events';
 import {
+  emitTamperRefusal,
   type RoomConnection,
+  type RoomTamperSink,
   rejectedFrame,
 } from '@platform/room-shared/room-server-types';
 import type {
@@ -37,6 +40,10 @@ export function viewOf<E extends RoomEvent>(
   return (entries) => entriesFor(module, entries, conn.actor.id);
 }
 
+function hasWithheldEntry(entries: readonly LogEntry[]): boolean {
+  return entries.some((entry) => RoomEventWithheld.is(entry.event));
+}
+
 export function sendCommitted<E extends RoomEvent>(args: {
   readonly connections: Map<string, RoomConnection>;
   readonly module: RoomAudience<E>;
@@ -58,21 +65,42 @@ export function sendCommitted<E extends RoomEvent>(args: {
           })),
         };
   const committed = args.commits.flatMap(({ entries }) => entries);
-  const frame = (entries: readonly LogEntry[]) => ({
+  const frame = (
+    conn: RoomConnection,
+    entries: readonly LogEntry[],
+    includeAbout: boolean
+  ) => ({
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.committed,
-    ...about,
-    ...args.waiting,
+    ...(includeAbout ? about : {}),
+    ...(conn.keepsEntries?.() === true ? args.waiting : {}),
     entries,
   });
   const view = privateEntryView(args.module, committed);
   if (view === null) {
-    broadcastToConnections(args.connections, frame(committed), args.reads);
+    const publicFrame = {
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.committed,
+      ...about,
+      entries: committed,
+    };
+    const keeperFrame =
+      args.waiting.unsaved === undefined
+        ? publicFrame
+        : { ...publicFrame, ...args.waiting };
+    sendToEachConnection(
+      args.connections,
+      (conn) => (conn.keepsEntries?.() === true ? keeperFrame : publicFrame),
+      args.reads
+    );
     return;
   }
   sendToEachConnection(
     args.connections,
-    (conn) => frame(view(conn.actor.id)),
+    (conn) => {
+      const projected = view(conn.actor.id);
+      return frame(conn, projected, !hasWithheldEntry(projected));
+    },
     args.reads
   );
 }
@@ -86,6 +114,7 @@ export async function sendConnectionWelcome(args: {
   readonly available: () => boolean;
   readonly tip: () => Promise<number>;
   readonly view: EntryView;
+  readonly onTamper?: RoomTamperSink;
 }): Promise<void> {
   const connection = args.connection;
   if (connection.view.mode === 'presence' || !args.available()) {
@@ -115,6 +144,8 @@ export async function sendConnectionWelcome(args: {
     roster: args.roster,
     tip: args.tip,
     view: args.view,
+    includeUnsaved: connection.keepsEntries?.() === true,
+    ...(args.onTamper === undefined ? {} : { onTamper: args.onTamper }),
   });
 }
 
@@ -126,6 +157,8 @@ async function sendWelcomeFrame(args: {
   readonly roster: readonly RoomActor[];
   readonly tip: () => Promise<number>;
   readonly view: EntryView;
+  readonly includeUnsaved: boolean;
+  readonly onTamper?: RoomTamperSink;
 }): Promise<void> {
   try {
     const entries = await args.storage.loadEventsAfter(
@@ -142,21 +175,31 @@ async function sendWelcomeFrame(args: {
       lastSeq,
       entries: args.view(entries),
       commandsPerFrame: MAX_COMMANDS_PER_FRAME,
-      ...(isComplete ? await unsavedIn(args.storage.unsaved, args.topic) : {}),
+      ...(isComplete && args.includeUnsaved
+        ? await unsavedIn(args.storage.unsaved, args.topic)
+        : {}),
     });
     args.send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.roster,
       clients: args.roster,
     });
-  } catch (err: unknown) {
+  } catch {
+    emitTamperRefusal(
+      {
+        code: 'welcome_internal_error',
+        layer: 'room-server',
+        reason: 'welcome frame construction failed',
+      },
+      args.onTamper
+    );
     args.send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.rejected,
       commandId: '__welcome__',
       error: {
         type: ROOM_ERROR_TYPE.internal,
-        reason: err instanceof Error ? err.message : String(err),
+        reason: 'welcome_unavailable',
       },
     });
   }
@@ -206,18 +249,55 @@ function sendToEachConnection<
   }
 }
 
+export type DedupReplayOptions = {
+  readonly view: EntryView;
+  readonly actorId?: string;
+  readonly onTamper?: RoomTamperSink;
+};
+
 export function sendDedupReplay(
   send: RoomConnection['send'],
   commandId: string,
   prior: CommandDedupOutcome,
-  view: EntryView
+  options: DedupReplayOptions
 ): void {
   if (prior.kind === 'committed') {
+    const projected = options.view(prior.entries);
     send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.committed,
-      commandId,
-      entries: view(prior.entries),
+      ...(hasWithheldEntry(projected) ? {} : { commandId }),
+      entries: projected,
     });
-  } else send(rejectedFrame(commandId, prior.error));
+    return;
+  }
+  const { actorId, onTamper } = options;
+  if (
+    actorId !== undefined &&
+    prior.actorId !== undefined &&
+    prior.actorId === actorId
+  ) {
+    send(rejectedFrame(commandId, prior.error));
+    return;
+  }
+  if (
+    actorId !== undefined &&
+    prior.actorId !== undefined &&
+    prior.actorId !== actorId
+  ) {
+    emitTamperRefusal(
+      {
+        code: 'dedup_cross_actor_probe',
+        layer: 'room-server',
+        reason: 'non-originator attempted to replay rejected command id',
+      },
+      onTamper
+    );
+  }
+  send(
+    rejectedFrame(commandId, {
+      type: ROOM_ERROR_TYPE.conflict,
+      reason: 'command already decided',
+    })
+  );
 }

@@ -107,11 +107,13 @@ test('the searches decide what a new game is played for', async () => {
   expect(await pairedFor(['casual', 'casual'])).toBe('casual');
 });
 
-test('apps from before the choice still get the rated games they expect', async () => {
-  expect(await pairedFor([undefined, undefined])).toBe('rated');
-  expect(await pairedFor([undefined, 'casual'])).toBe('casual');
-  expect(stakesOf({})).toBe('rated');
-  expect(stakesOf({ stakes: null })).toBe('rated');
+test('missing or unexpected stakes fail closed to casual', async () => {
+  expect(await pairedFor([undefined, undefined])).toBe('casual');
+  expect(await pairedFor([undefined, 'rated'])).toBe('casual');
+  expect(stakesOf({})).toBe('casual');
+  expect(stakesOf({ stakes: null })).toBe('casual');
+  expect(stakesOf({ stakes: 'unexpected' })).toBe('casual');
+  expect(stakesOf({ stakes: 'rated' })).toBe('rated');
 });
 
 test('a device can ask for a casual or a rated game and nothing else', async () => {
@@ -181,7 +183,11 @@ test('a casual result changes no rating and is counted for each person', async (
       { owner_id: 'alice', rating: 1640, games: 12, casual_games: 2 },
       { owner_id: 'bob', rating: 1500, games: 0, casual_games: 2 },
     ]);
-    const rated = await rateFinishedGame(db, FINISHED, NOW_MS);
+    const rated = await rateFinishedGame(
+      db,
+      { ...FINISHED, stakes: 'rated' },
+      NOW_MS
+    );
     expect(rated.white_rating_diff).toBeGreaterThan(0);
     expect(
       await db.query(sql<CountRow>`SELECT owner_id, games, casual_games

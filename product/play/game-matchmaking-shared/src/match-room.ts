@@ -159,11 +159,53 @@ function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
+const SETTLED_CORE_KEYS = [
+  'outcome',
+  'reason',
+  'winners',
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
+  'fen',
+  'pgn',
+  'turn',
+  'white_ms',
+  'black_ms',
+  'red_ms',
+  'blue_ms',
+  'clock_at_ms',
+  'paused_at_ms',
+  'stakes',
+] as const;
+
+const SEAT_KEYS = [
+  ['white', 'white_id'],
+  ['black', 'black_id'],
+  ['red', 'red_id'],
+  ['blue', 'blue_id'],
+] as const;
+
+function settledCoreChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const coreDiff = SETTLED_CORE_KEYS.some(
+    (key) => (current[key] ?? null) !== (game[key] ?? null)
+  );
+  if (coreDiff) return true;
+  return SEAT_KEYS.some(([side, key]) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    return before !== after && after !== `deleted:${current.id}:${side}`;
+  });
+}
+
 function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   return (
     current.id !== game.id ||
     current.revision > game.revision ||
-    (current.outcome !== 'ongoing' && game.outcome === 'ongoing') ||
+    (current.outcome !== 'ongoing' && settledCoreChanged(current, game)) ||
     readinessWithdrawn(current, game) ||
     seatChangesLost(current, game)
   );
@@ -205,12 +247,21 @@ function turnTimesAfterMove(
     : { turn_times: `${before.turn_times ?? ''}${reading}` };
 }
 
+function canApplyMoveDelta(
+  current: MatchRoomGame | null,
+  deltaId: string
+): current is MatchRoomGame {
+  return (
+    current !== null && current.id === deltaId && current.outcome === 'ongoing'
+  );
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
 ): RoomState {
   const current = matchRoomGame(state);
-  if (current === null || current.id !== delta.id) return state;
+  if (!canApplyMoveDelta(current, delta.id)) return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,

@@ -86,6 +86,8 @@ const ENGINE_PREFIXES = [
   'product/games/chess/chess-puzzle-server/src/fast-path.ts',
   'product/permissions/permissions-shared/src/tables.ts',
   'product/puzzles/puzzle-catalogue-server/src/catalogue-load-lock.ts',
+  'platform/matchmaking/matchmaking-sql-shared/src/owner-lock.ts',
+  'product/play/game-matchmaking-shared/src/rating-repository.ts',
   'product/play/game-puzzle-harness/src/example-app-convergence.ts',
   'product/play/game-session-harness/src/private-setup-observation.ts',
   'product/app-shell/app-root-server/tests/scheduled-outbox-round-postgres.test.ts',

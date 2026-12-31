@@ -1,7 +1,9 @@
 import { isMessageEnvelope } from '@platform/message-shared/message';
 import {
   type CommitArgs,
+  emitTamperRefusal,
   type RoomConnection,
+  type RoomTamperSink,
   rejectedFrame,
 } from '@platform/room-shared/room-server-types';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
@@ -11,16 +13,21 @@ import type {
   RoomError,
   RoomEvent,
 } from '@platform/room-shared/types';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { isSessionExpired, ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import type { WireCommand } from '@platform/room-shared/wire';
 import { refuseConnectionCommand } from './room-server-connections';
 import { sendDedupReplay } from './room-server-fanout';
 import { sessionDenial } from './session-grant';
 
+export const MAX_REFUSALS_PER_CONNECTION = 32;
+export const MAX_PERSISTED_REFUSALS_PER_ROOM = 256;
+const WS_CLOSE_SESSION_EXPIRED = 4001;
+
 type Refusal = readonly [
   commandId: string,
   error: RoomError,
   send: RoomConnection['send'] | null,
+  actorId?: string,
 ];
 export type RejectCommand = (...refusal: Refusal) => Promise<void>;
 export type RefuseCommand = (...refusal: Refusal) => () => Promise<void>;
@@ -34,7 +41,7 @@ export type ProcessRoomCommandArgs = {
   readonly now: () => number;
   readonly view: (
     connection: RoomConnection
-  ) => Parameters<typeof sendDedupReplay>[3];
+  ) => Parameters<typeof sendDedupReplay>[3]['view'];
   readonly authorize: (
     command: RoomCommand,
     grants: readonly string[]
@@ -42,12 +49,24 @@ export type ProcessRoomCommandArgs = {
   readonly handle: (command: RoomCommand) => HandleResult;
   readonly reject: RejectCommand;
   readonly commit: (args: CommitArgs<RoomEvent>) => Promise<void>;
+  readonly onTamper?: RoomTamperSink;
 };
 
 const INVALID_ENVELOPE_ERROR: RoomError = {
   type: ROOM_ERROR_TYPE.invalidCommand,
   reason: 'not a valid message envelope',
 };
+
+const refusedBySender = new WeakMap<RoomConnection['send'], Set<string>>();
+
+function getSenderRefusals(send: RoomConnection['send']): Set<string> {
+  let seen = refusedBySender.get(send);
+  if (seen === undefined) {
+    seen = new Set();
+    refusedBySender.set(send, seen);
+  }
+  return seen;
+}
 
 export async function processRoomCommand(
   args: ProcessRoomCommandArgs
@@ -58,12 +77,21 @@ export async function processRoomCommand(
   const prior = await args.storage.getDedupOutcome(args.topic, commandId);
   if (args.connections.get(conn.id) !== conn) return;
   if (prior !== null && conn.view.mode !== 'presence') {
-    sendDedupReplay(conn.send, commandId, prior, args.view(conn));
+    sendDedupReplay(conn.send, commandId, prior, {
+      view: args.view(conn),
+      actorId: conn.actor.id,
+      ...(args.onTamper === undefined ? {} : { onTamper: args.onTamper }),
+    });
     return;
   }
   if (refuseConnectionCommand(conn, args.connections, commandId)) return;
   if (!isMessageEnvelope(args.parsed.payload)) {
-    await args.reject(commandId, INVALID_ENVELOPE_ERROR, conn.send);
+    await args.reject(
+      commandId,
+      INVALID_ENVELOPE_ERROR,
+      conn.send,
+      conn.actor.id
+    );
     return;
   }
   const command = receivedCommand(args.parsed, {
@@ -74,7 +102,7 @@ export async function processRoomCommand(
   if (await refuseUnadmitted(args, conn, command)) return;
   const result = args.handle(command);
   if (!result.ok) {
-    await args.reject(commandId, result.error, conn.send);
+    await args.reject(commandId, result.error, conn.send, conn.actor.id);
     return;
   }
   await args.commit(commitOf(conn, command, result));
@@ -82,16 +110,10 @@ export async function processRoomCommand(
 
 function commitOf(
   { actor }: RoomConnection,
-  { id, madeAt }: RoomCommand,
+  { id }: RoomCommand,
   { events, effects = [] }: Extract<HandleResult, { ok: true }>
 ): CommitArgs<RoomEvent> {
-  return {
-    actor,
-    commandId: id,
-    events,
-    effects,
-    ...(madeAt === undefined ? {} : { madeAt }),
-  };
+  return { actor, commandId: id, events, effects };
 }
 
 function receivedCommand(
@@ -117,8 +139,20 @@ async function refuseUnadmitted(
   if (refuseConnectionCommand(conn, args.connections, command.id)) return true;
   const refusal = sessionDenial(denied, conn.grants, args.now());
   if (refusal === null) return false;
-  if (denied === null) conn.send(rejectedFrame(command.id, refusal));
-  else await args.reject(command.id, refusal, conn.send);
+  if (denied === null && isSessionExpired(refusal)) {
+    conn.send(rejectedFrame(command.id, refusal));
+    args.connections.delete(conn.id);
+    emitTamperRefusal(
+      {
+        code: 'session_expired_socket',
+        layer: 'room-server',
+        reason: 'closing connection with expired session grant',
+      },
+      args.onTamper
+    );
+    conn.close?.(WS_CLOSE_SESSION_EXPIRED, 'session expired');
+  } else if (denied === null) conn.send(rejectedFrame(command.id, refusal));
+  else await args.reject(command.id, refusal, conn.send, conn.actor.id);
   return true;
 }
 
@@ -146,19 +180,79 @@ export async function processRoomCommands(args: {
   if (failures.length > 0) throw failures[0];
 }
 
+function canPersistRefusal(args: {
+  readonly commandId: string;
+  readonly persisted: Set<string>;
+  readonly send: RoomConnection['send'] | null;
+  readonly state: { warnedRoom: boolean };
+  readonly onTamper?: RoomTamperSink;
+}): boolean {
+  const { commandId, persisted, send, state, onTamper } = args;
+  if (persisted.has(commandId)) return false;
+  if (persisted.size >= MAX_PERSISTED_REFUSALS_PER_ROOM) {
+    if (!state.warnedRoom) {
+      state.warnedRoom = true;
+      emitTamperRefusal(
+        {
+          code: 'refusal_cap_reached',
+          layer: 'room-server',
+          reason: 'per-room refusal persistence cap reached',
+          count: persisted.size,
+        },
+        onTamper
+      );
+    }
+    return false;
+  }
+  if (send !== null) {
+    const senderSeen = getSenderRefusals(send);
+    if (senderSeen.has(commandId)) return false;
+    if (senderSeen.size >= MAX_REFUSALS_PER_CONNECTION) {
+      if (senderSeen.size === MAX_REFUSALS_PER_CONNECTION)
+        emitTamperRefusal(
+          {
+            code: 'refusal_cap_reached',
+            layer: 'room-server',
+            reason: 'per-connection refusal persistence cap reached',
+            count: senderSeen.size,
+          },
+          onTamper
+        );
+      return false;
+    }
+    senderSeen.add(commandId);
+  }
+  persisted.add(commandId);
+  return true;
+}
+
 export function commandRefusals(
   storage: RoomStorage,
   topic: string,
-  log: { readonly lastSeq: number }
+  log: { readonly lastSeq: number },
+  onTamper?: RoomTamperSink
 ): RefuseCommand {
-  return (commandId, error, send) => {
+  const persisted = new Set<string>();
+  const state = { warnedRoom: false };
+  return (commandId, error, send, actorId) => {
     const isKept = log.lastSeq > 0;
     return async () => {
-      if (isKept)
+      if (
+        isKept &&
+        canPersistRefusal({
+          commandId,
+          persisted,
+          send,
+          state,
+          ...(onTamper === undefined ? {} : { onTamper }),
+        })
+      ) {
         await storage.putDedupOutcome(topic, commandId, {
           kind: 'rejected',
           error,
+          ...(actorId === undefined ? {} : { actorId }),
         });
+      }
       if (send !== null) send(rejectedFrame(commandId, error));
     };
   };

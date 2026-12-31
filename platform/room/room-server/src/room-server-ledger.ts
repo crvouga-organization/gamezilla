@@ -113,7 +113,7 @@ export class RoomLedger<S extends RoomState> {
       events: args.events,
       base: this.seq,
       actor: args.actor,
-      ts: args.madeAt ?? this.ports.now(),
+      ts: this.ports.now(),
     });
     return {
       commit: { commandId: args.commandId, effects: args.effects, entries },

@@ -1,4 +1,5 @@
 import { changeAvailabilities } from '@platform/matchmaking-sql-shared/owner-repository';
+import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
@@ -215,6 +216,38 @@ async function insertGame(
       ${game.turn_due_ms ?? null}, ${game.turn_due_revision ?? null}, ${game.stakes ?? null}, ${iso}, ${iso}, ${null})`);
 }
 
+async function claimPlayerSlots(
+  tx: SqlTx,
+  gameId: string,
+  people: readonly string[],
+  iso: string
+): Promise<void> {
+  const result =
+    await tx.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at, deleted_at)
+    VALUES ${join(people.map((ownerId) => sql`(${ownerId}, ${ownerId}, ${gameId}, ${iso}, ${iso}, ${null})`))}
+    ON CONFLICT (id) DO UPDATE SET game_id = excluded.game_id, updated_at = excluded.updated_at, deleted_at = ${null}
+    WHERE chess_multiplayer_players.game_id IS NULL
+      OR chess_multiplayer_players.game_id = excluded.game_id
+      OR chess_multiplayer_players.deleted_at IS NOT NULL
+      OR NOT EXISTS (
+        SELECT 1 FROM chess_multiplayer_games AS active_game
+        WHERE active_game.id = chess_multiplayer_players.game_id
+          AND active_game.outcome = 'ongoing'
+          AND active_game.deleted_at IS NULL
+      )`);
+  if (result.changes !== people.length) {
+    emitTamperRefusal({
+      code: 'active_player_slot_conflict',
+      layer: 'matchmaking',
+      reason: 'refused overwriting active multiplayer player slot',
+    });
+    throw new MutationError(
+      'CHESS_PLAYER_BUSY',
+      'A player is already in an active multiplayer game.'
+    );
+  }
+}
+
 export async function createMultiplayerGame(
   tx: SqlTx,
   input: NewMultiplayerGame,
@@ -225,15 +258,13 @@ export async function createMultiplayerGame(
   const iso = new Date(input.nowMs).toISOString();
   const people = multiplayerPeople(game);
   const writes: Promise<unknown>[] = [
+    claimPlayerSlots(tx, game.id, people, iso),
     insertGame(tx, game, input.nowMs),
     dealMultiplayerHands(tx, game, {
       rules,
       createId: input.createId,
       nowMs: input.nowMs,
     }),
-    tx.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at, deleted_at)
-      VALUES ${join(people.map((ownerId) => sql`(${ownerId}, ${ownerId}, ${game.id}, ${iso}, ${iso}, ${null})`))}
-      ON CONFLICT (id) DO UPDATE SET game_id = excluded.game_id, updated_at = excluded.updated_at`),
     changeAvailabilities(tx, {
       ownerIds: people,
       available: false,

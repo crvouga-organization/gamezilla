@@ -10,7 +10,8 @@ import type {
 } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
 
 const PEOPLE_WHO_HOLD = 4;
-const MAX_HELD_CHARACTERS = 12_000;
+const MAX_HELD_BYTES = 12_000;
+const utf8Encoder = new TextEncoder();
 
 type Holder = {
   readonly socket: WebSocket;
@@ -54,7 +55,8 @@ function holdsMore(a: HeldEntries, b: HeldEntries): number {
 export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
   return {
     hold(held) {
-      if (JSON.stringify(held).length > MAX_HELD_CHARACTERS) return false;
+      if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)
+        return false;
       const all = notedSockets(sockets());
       const chosen = oneForEachPerson(all);
       release(all.filter((holder) => !chosen.includes(holder)));

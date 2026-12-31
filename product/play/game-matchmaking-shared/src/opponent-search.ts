@@ -118,9 +118,7 @@ function searchData(
       [OPPONENT_POOL_KEY]: opponentPool(control.id, rules, asked.monitor),
       [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
-      ...(asked.stakes === 'casual'
-        ? { [OPPONENT_STAKES_KEY]: asked.stakes }
-        : {}),
+      [OPPONENT_STAKES_KEY]: asked.stakes,
     },
     'opponent search'
   );
@@ -163,7 +161,7 @@ async function queueSearch(
         ctx.env.synthetic === true &&
         (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
       rating: searchedRating,
-      stakes: input.stakes ?? 'rated',
+      stakes: input.stakes ?? 'casual',
     }),
     formulas: OPPONENT_SEARCH_FORMULAS,
     groupSize: gameSides(rules.forControl(control.id)).length,
@@ -296,7 +294,7 @@ export async function beginOpponentSearch(
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,
           timeControl: control.id,
-          stakes: input.stakes ?? 'rated',
+          stakes: input.stakes ?? 'casual',
         }),
     new Outbox(ctx).send({
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,
