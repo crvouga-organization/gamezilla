@@ -1,16 +1,13 @@
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { removeTree } from '@platform/fs-server/remove-tree';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import {
   dict,
   either,
   type Infer,
   list,
-  num,
   optional,
   parseShape,
   shape,
@@ -32,19 +29,13 @@ const actions = readFileSync(
 );
 const imports = readFileSync(join(TOFU, 'stacks/bootstrap/imports.tf'), 'utf8');
 
-function expectNoRequiredCodeScanning() {
+function expectNoRequiredChecks() {
   const main = repository
     .split('resource "github_repository_ruleset" "main"')[1]
     ?.split('resource "')[0];
-  expect(main).not.toMatch(/required_code_scanning/);
-}
-
-function expectConditionalMainChecks() {
-  expect(repository).toMatch(
-    /dynamic "required_check"\s*\{\s*for_each\s*=\s*var\.factory_attestor_app_id != null \? \[var\.factory_attestor_app_id\] : \[\]\s*content\s*\{\s*context\s*=\s*"factory\/merge"\s*integration_id\s*=\s*required_check\.value\s*\}\s*\}/
-  );
-  expect(repository).toMatch(
-    /dynamic "required_check"\s*\{\s*for_each\s*=\s*var\.owner_is_organization \? \[1\] : \[\]\s*content\s*\{\s*context\s*=\s*"ui-quality:report"\s*integration_id\s*=\s*15368\s*\}\s*\}/
+  expect(main).toBeDefined();
+  expect(main).not.toMatch(
+    /required_code_scanning|required_status_checks|merge_queue/
   );
 }
 
@@ -70,35 +61,7 @@ test('main requires independent approval after the last push and refuses deletio
   );
   expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
   expect(repository).toMatch(/required_review_thread_resolution\s*=\s*true/);
-  expect(repository).toMatch(/\brequired_status_checks\s*\{/);
-  // regression: cd-stale-trunk-verdict
-  expect(repository).toMatch(
-    /strict_required_status_checks_policy\s*=\s*false/
-  );
-  expect(repository).toContain(
-    'for_each = { for check in local.required_checks'
-  );
-  expect(repository).toContain(
-    'integration_id = required_check.value.integration_id'
-  );
-  const directory = join(TOFU, 'modules/repository/required-checks');
-  const requiredCheck = shape({ context: text, integration_id: num });
-  const checks = readdirSync(directory).map((file) =>
-    parseShape(
-      requiredCheck,
-      JSON.parse(readFileSync(join(directory, file), 'utf8')),
-      file
-    )
-  );
-  expect(
-    [...checks].sort((a, b) => a.context.localeCompare(b.context))
-  ).toEqual([
-    { context: 'factory-scope', integration_id: 15368 },
-    { context: 'pr-checks', integration_id: 15368 },
-    { context: 'verify:end', integration_id: 15368 },
-  ]);
-  expectNoRequiredCodeScanning();
-  expectConditionalMainChecks();
+  expectNoRequiredChecks();
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
   );
@@ -205,11 +168,6 @@ test('repository ownership controls whether allow_forking is sent', () => {
   );
   expect(bootstrap).toMatch(
     /owner_is_organization\s*=\s*var\.github\.owner_is_organization/
-  );
-  expect(bootstrap).toMatch(/merge_queue\s*=\s*var\.github\.merge_queue/);
-  expect(GLOBAL.github.merge_queue.enabled).toBe(true);
-  expect(repository).toMatch(
-    /dynamic "merge_queue"\s*\{\s*for_each\s*=\s*var\.merge_queue\.enabled \? \[var\.merge_queue\] : \[\][\s\S]*?grouping_strategy\s*=\s*"ALLGREEN"[\s\S]*?max_entries_to_build\s*=\s*merge_queue\.value\.max_entries_to_build\s*max_entries_to_merge\s*=\s*1\s*merge_method\s*=\s*"SQUASH"/
   );
 });
 
@@ -345,40 +303,6 @@ test('CI applies repository policy before production infrastructure and checks d
   expect(drift?.steps?.some((step) => step.run?.includes('#apply:'))).toBe(
     false
   );
-});
-
-// regression: required-checks-path-shadowing
-test('the real required-check registry expression evaluates under OpenTofu', () => {
-  const fixture = mkdtempSync(join(tmpdir(), 'required-checks-expression-'));
-  try {
-    cpSync(
-      join(TOFU, 'modules/repository/required-checks'),
-      join(fixture, 'required-checks'),
-      { recursive: true }
-    );
-    const expression = repository.match(/required_checks\s*=\s*(.+)/)?.[1];
-    expect(expression).toBeDefined();
-    const result = spawnSync(
-      'tofu',
-      [`-chdir=${fixture}`, 'console', '-no-color'],
-      {
-        cwd: join(TOFU, '../../../..'),
-        input: `jsonencode(${expression})\n`,
-        encoding: 'utf8',
-      }
-    );
-    expect(result.status, result.stderr).toBe(0);
-    const expected = readdirSync(join(fixture, 'required-checks'))
-      .sort()
-      .map((file) =>
-        JSON.parse(readFileSync(join(fixture, 'required-checks', file), 'utf8'))
-      );
-    expect(
-      JSON.parse(parseShape(text, JSON.parse(result.stdout), 'console output'))
-    ).toEqual(expected);
-  } finally {
-    removeTree(fixture, { whenLocked: 'leave' });
-  }
 });
 
 test('abandoned bootstrap lock recovery shares the policy lock and requires an explicit input', () => {
