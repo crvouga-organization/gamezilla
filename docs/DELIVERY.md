@@ -37,9 +37,9 @@ Only depend on a job when consuming its output. Never add a dependency to Deploy
 Use the same command locally and in Actions.
 
 Schedule source checks against latest main. Only Deploy Web runs on every push.
-Infra and mobile publication react to their own paths. Keep one active check and
+Deploy Infrastructure and mobile publishers react to their own paths. Keep one active check and
 the newest pending run. Cache successful deterministic tasks by input. Always
-resample live or random inputs. Secret Scanning covers all intervening commits
+resample live or random inputs. Verify Secret Scanning covers all intervening commits
 since its last scheduled success, including deleted content. Deployment observers
 identify the source run and revision in their run names.
 
@@ -52,12 +52,15 @@ after 45 minutes of grace. It flags stalled runs, invalid YAML and missing deplo
 The issue links to evidence and includes the failing revision. Only matching green
 results can close it. Renames preserve existing issue identities through history migration.
 
-To claim a failure, assign yourself the GitHub issue. Check the failing job,
+GitHub Issues is the handoff. Assign yourself the issue and work manually or
+with your own automation. CI never dispatches a source fix. Check the failing job,
 revision and reproduction instructions. Reference the issue in the correction
 without a closing keyword. Merge as usual and leave closure to matching
 verification. Assignees can change without affecting reporting or release.
 
-CI needs read access to the source and run evidence, plus permission to
+Keep suspected vulnerabilities private under the [security policy](../SECURITY.md).
+
+The reporter needs read access to the source and run evidence, plus permission to
 update issues. It has no role in choosing who fixes a failure. After a GitHub
 outage, dispatch Ops Failure Reconciliation on main if scheduling has stalled.
 

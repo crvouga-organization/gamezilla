@@ -58,7 +58,7 @@ function specProblem(
     return `names ${path} as live evidence, but no package runs it against a deployment`;
   }
   if (!live && !spec.harness) {
-    return `names ${path}, but no package runs it against its harness in the release gate`;
+    return `names ${path}, but no package runs it against its harness in the verification suite`;
   }
   return null;
 }
@@ -85,7 +85,7 @@ function proofProblem(world: ProofWorld, proof: Proof): string | null {
   if ('task' in proof) {
     return world.gatingTasks.has(proof.task)
       ? null
-      : `names task ${proof.task}, which the release gate does not run`;
+      : `names task ${proof.task}, which the verification suite does not run`;
   }
   if ('kind' in proof) return kindProblem(world, proof.kind);
   return Object.hasOwn(world.evidence.lines, proof.line)

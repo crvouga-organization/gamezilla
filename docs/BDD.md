@@ -37,7 +37,7 @@ Each context folder holds its `specs/` and packages. Its glossary owns local mea
 
 ## Product contract inventory
 
-[Conformance](../product/developer-tools/specs/conformance.yaml) lists the capabilities, contracts, environments and release gates. The feature in the owning context gives examples. The decision tables describe combinations of input conditions. A passing registration check alone establishes no decision agreement. Require the observed output fields and input IDs from every applicable observer. A missing enforcement path needs an owner decision about the scope and an explicit contract before it can be exempted.
+[Conformance](../product/developer-tools/specs/conformance.yaml) lists the capabilities, contracts, environments and asynchronous release checks. The feature in the owning context gives examples. The decision tables describe combinations of input conditions. A passing registration check alone establishes no decision agreement. Require the observed output fields and input IDs from every applicable observer. A missing enforcement path needs an owner decision about the scope and an explicit contract before it can be exempted.
 
 [The shared steps catalog](STEPS_CATALOG.md) describes automation. A specification should still make sense without it. For a change, identify a beneficiary or a caller and a reason. Record a concrete example and a contrasting outcome with the product, implementation and test perspectives. Write down disagreements before changing code. Keep a failing example or missing-capability observation, the subsequent result and any untested conditions. A single agent simulating three roles cannot confirm stakeholder agreement.
 

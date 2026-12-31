@@ -330,7 +330,9 @@ export function assertPrRun(
     return;
   checkPrSelection(env, hosted);
   if (args.length !== 1 || args[0] !== CI_AGGREGATOR)
-    throw new Error('PR verification must execute verify:ci without filters');
+    throw new Error(
+      'Local diff verification must execute verify:ci without filters'
+    );
   checkPrDeadline(env);
 }
 
@@ -342,7 +344,7 @@ function checkPrDeadline(env: NodeJS.ProcessEnv): void {
     (env['VERIFY_TIME_LIMITS'] ?? 'on') !== 'on' ||
     (env['QUINT_VERIFY_TIME_SCALE'] ?? '1') !== '1'
   )
-    throw new Error('PR verification requires a bounded deadline');
+    throw new Error('Local diff verification requires a bounded deadline');
 }
 
 function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
@@ -353,7 +355,7 @@ function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
     env['VERIFY_DEPLOYMENT'] === 'true' ||
     (hosted ? !/^[1-9]\d*\/[1-9]\d*$/.test(shard) : shard !== '')
   )
-    throw new Error('PR verification requires the assigned PR tasks');
+    throw new Error('Local diff verification requires the selected tasks');
 }
 
 async function main(started: bigint): Promise<void> {

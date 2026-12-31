@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Run the local verification gate through its admission slot"
+#MISE description="Run optional local verification"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec bun verify "$@"
