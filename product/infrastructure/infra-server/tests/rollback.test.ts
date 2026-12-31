@@ -140,6 +140,7 @@ test('rollback checks the canonical web and API hosts used by forward deployment
     healthUrls: [
       'https://www.example.app/api/health/ready',
       'https://api.example.app/api/health/ready',
+      'https://www.example.app/api/identity/anon/ensure',
     ],
   });
 });

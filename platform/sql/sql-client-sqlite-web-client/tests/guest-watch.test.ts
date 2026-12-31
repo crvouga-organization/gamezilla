@@ -9,6 +9,10 @@ import type {
   RpcRequest,
   RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
+import {
+  RPC_ERROR_TIMEOUT,
+  responseTxId,
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import sql from '@platform/sql-shared/sql';
 import {
   type FakeBrowser,
@@ -20,7 +24,7 @@ import {
 
 const NOTES = sql<{ readonly note: string }>`SELECT note FROM notes`;
 
-async function twoTabs({ timers }: FakeBrowser) {
+async function twoTabs({ timers }: FakeBrowser, forceLeaderElection = true) {
   const disk = SqlClientImplEmulatesSqlite.open();
   await disk.connect();
   await disk.run(sql`CREATE TABLE notes (note TEXT NOT NULL)`);
@@ -29,7 +33,7 @@ async function twoTabs({ timers }: FakeBrowser) {
       timers,
       logger: createNoopLogger(),
       wipeChannel: 'app-wipe',
-      forceLeaderElection: true,
+      forceLeaderElection,
       createOwner: () => ({
         open: () => Promise.resolve(disk),
         close: () => Promise.resolve(),
@@ -154,5 +158,46 @@ test.each(['before', 'after'])(
     if (when === 'after') tab.stop();
     tab.pass(LAST_LETTERS_MS);
     expect(tab.ended).toEqual([]);
+  }
+);
+
+test.each([1, 2])(
+  'a second tab loses %i transaction opening replies while reading saved data',
+  async (losses) => {
+    let replies = 0;
+    using browser = installFakeBrowser(
+      (message) =>
+        'ok' in message &&
+        responseTxId(message) !== undefined &&
+        ++replies <= losses
+    );
+    const { leading, other } = await twoTabs(browser, false);
+    expect(leading.isOwner()).toBe(true);
+    expect(other.isOwner()).toBe(false);
+    await leading.run(sql`INSERT INTO notes (note) VALUES ('saved')`);
+    let calls = 0;
+    const read = outcomeOf(
+      other.transaction(async (tx) => {
+        calls++;
+        return tx.query(NOTES);
+      })
+    );
+    await passTime(browser, 14_000);
+    expect(replies).toBe(1);
+    expect(calls).toBe(0);
+    await passTime(browser, 2_000);
+    expect(replies).toBe(2);
+    if (losses === 1) {
+      expect(read.value).toEqual([{ note: 'saved' }]);
+      expect(calls).toBe(1);
+    } else {
+      await passTime(browser, 15_000);
+      expect(read.value).toMatchObject({ code: RPC_ERROR_TIMEOUT });
+      expect(calls).toBe(0);
+      expect(replies).toBe(2);
+    }
+    expect(await leading.query(NOTES)).toEqual([{ note: 'saved' }]);
+    await other.disconnect();
+    await leading.disconnect();
   }
 );

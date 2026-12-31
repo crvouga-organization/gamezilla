@@ -111,6 +111,7 @@ export async function smokeCheck(
   return failed;
 }
 
+export const GUEST_STARTUP_PATH = '/api/identity/anon/ensure';
 export const MANIFEST_PATH = '/artifact-provenance.json';
 export const MANIFEST_CONFIRMATION_DELAY_MS = 500;
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
@@ -283,9 +284,11 @@ export function productTargets(
       .replaceAll('{domain}', identity.brand.domain);
   return {
     workerName: expand(env.worker.name),
-    healthUrls: [env.hosts.web, env.hosts.api].map(
-      (host) => `https://${expand(host)}/api/health/ready`
-    ),
+    healthUrls: [
+      `https://${expand(env.hosts.web)}/api/health/ready`,
+      `https://${expand(env.hosts.api)}/api/health/ready`,
+      `https://${expand(env.hosts.web)}${GUEST_STARTUP_PATH}`,
+    ],
   };
 }
 

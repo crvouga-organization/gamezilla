@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { promote } from '@product/infra-server/promote';
+import { inspect } from '@product/infra-server/recover';
 import { healthy, productTargets } from '@product/infra-server/rollback';
+import { REQUEST, world } from './promotion-world';
 import { workflowJobs } from './workflow-jobs.ts';
 
 test('a failing probe says what answered, and sends the headers it was given', async () => {
@@ -26,8 +29,8 @@ test('a failing probe says what answered, and sends the headers it was given', a
   expect(lines).toEqual([`Probe ${url} answered 503: {"status":"fail"}`]);
 });
 
-test('production probe targets use the canonical web host rather than redirecting apex', () => {
-  const targets = productTargets(
+function productionTargets() {
+  return productTargets(
     readFileSync(
       join(import.meta.dirname, '../../infra-shared/tofu/envs/prd.tfvars.json'),
       'utf8'
@@ -37,9 +40,13 @@ test('production probe targets use the canonical web host rather than redirectin
       technical: { namespace: 'example' },
     })
   );
-  expect(targets.healthUrls).toEqual([
+}
+
+test('production probes exercise guest startup on the canonical web host', () => {
+  expect(productionTargets().healthUrls).toEqual([
     'https://www.example.app/api/health/ready',
     'https://api.example.app/api/health/ready',
+    'https://www.example.app/api/identity/anon/ensure',
   ]);
 });
 
@@ -78,4 +85,48 @@ test('release-build persists the bounded Lingui macro transform cache across rel
   expect(steps[buildIdx]?.env?.['LINGUI_MACRO_CACHE_DIR']).toBe(
     '${{ github.workspace }}/.cache/release-lingui-macro'
   );
+});
+
+const guest = 'https://www.example.app/api/identity/anon/ensure';
+const missingDevice = { error: 'Missing x-anon-id for device binding' };
+
+test.each([
+  [401, missingDevice, true],
+  [401, { error: 'Access denied' }, false],
+  [500, { error: 'Internal server error' }, false],
+  [200, { status: 'pass' }, false],
+] as const)(
+  'the guest probe checks the route response (%i, %j)',
+  async (status, body, expected) => {
+    const requests: Request[] = [];
+    const ok = await healthy(
+      guest,
+      5000,
+      {},
+      {
+        send: async (url, init) => {
+          requests.push(new Request(url, init));
+          return Response.json(body, { status });
+        },
+        report: () => undefined,
+      }
+    );
+    const [request] = requests;
+    expect(request?.method).toBe('POST');
+    expect(request?.headers.has('x-anon-id')).toBe(false);
+    expect(await request?.json()).toEqual({});
+    expect(ok).toBe(expected);
+  }
+);
+
+test('production smoke fails when only the product routes fail to boot', async () => {
+  const { ports } = world({ relation: 'ahead' });
+  await promote(ports, REQUEST);
+  const result = await inspect({
+    ...REQUEST,
+    healthUrls: productionTargets().healthUrls,
+    call: ports.call,
+    ports: { ...ports, probe: async (url) => url !== guest },
+  });
+  expect(result).toBe('unhealthy');
 });

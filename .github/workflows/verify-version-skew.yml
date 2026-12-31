@@ -31,10 +31,13 @@ jobs:
             platform/sync-engine/sync-engine-server/tests/operation-version-skew.test.ts \
             platform/sync-engine/sync-engine-server/tests/external-events.test.ts \
             platform/sync-engine/sync-engine-client/tests/sync-wire.test.ts \
+            platform/sql/sql-client-sqlite-web-client/tests/guest-watch.test.ts \
+            platform/sql/sql-client-sqlite-web-client/tests/lost-connection.test.ts \
             platform/room/room-adapter-durable-object-harness/tests/storage-coalesce.test.ts \
             platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts \
             product/billing/billing-server/tests/billing-event-drain.test.ts \
             product/infrastructure/infra-server/tests/release-recovery.test.ts \
+            product/infrastructure/infra-server/tests/rollback-probe.test.ts \
             product/infrastructure/infra-server/tests/rollback-confirmation.test.ts
       - name: Check older clients preserve newer data
         run: bun run --cwd platform/sync-engine/sync-engine-harness test:spec ../specs/notes-across-app-updates.feature

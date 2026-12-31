@@ -1,4 +1,8 @@
-import type { HealthPorts, ProbeHeaders } from './release-health.ts';
+import {
+  GUEST_STARTUP_PATH,
+  type HealthPorts,
+  type ProbeHeaders,
+} from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
 
 export type CanaryPolicy = {
@@ -156,9 +160,10 @@ export function probeLabel(url: string): string {
     if (
       target.protocol === 'https:' &&
       target.hostname.length <= 253 &&
-      target.pathname === '/api/health/ready'
+      (target.pathname === '/api/health/ready' ||
+        target.pathname === GUEST_STARTUP_PATH)
     )
-      return target.origin + '/api/health/ready';
+      return target.origin + target.pathname;
   } catch {
     return 'invalid probe target';
   }

@@ -22,6 +22,7 @@ import {
 import {
   checkManifestResponse,
   createProbeContext,
+  GUEST_STARTUP_PATH,
   MANIFEST_PATH,
   type ManifestProbeVerdict,
   nextProbeAttemptState,
@@ -385,12 +386,38 @@ const resolveProbeIo = (io: ProbeIo): Required<ProbeIo> => ({
   confirmations: io.confirmations ?? 1,
 });
 
+// Readiness bypasses product boot. Reach the guest handler without binding a
+// device or creating an account. An unrelated 401 must not pass this probe.
+async function checkGuestStartup(
+  ctx: ProbeContext,
+  io: AttemptIo
+): Promise<ManifestProbeVerdict> {
+  const response = await io.send(ctx.url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+    redirect: 'error',
+    cache: 'no-store',
+    signal: releaseTime.timeout(ctx.timeoutMs),
+  });
+  if (response.status === 401) {
+    const body: unknown = await response.json().catch(() => null);
+    if (fieldOf(body, 'error') === 'Missing x-anon-id for device binding')
+      return 'pass';
+  } else {
+    await response.body?.cancel();
+  }
+  io.report(httpFailure(ctx.url, response.status));
+  return 'fail';
+}
+
 async function runProbeAttempt(
   ctx: ProbeContext,
   state: ProbeAttemptState,
   io: Required<ProbeIo>,
   onStatus: (status: number) => void
 ): Promise<ManifestProbeVerdict> {
+  if (ctx.pathname === GUEST_STARTUP_PATH) return checkGuestStartup(ctx, io);
   const startedAtMs = io.now();
   const remainingMs =
     state.attempt === 0 ? ctx.timeoutMs : ctx.deadlineMs - startedAtMs;

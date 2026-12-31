@@ -3,6 +3,10 @@ import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-
 import type { BrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 import { createBrokerCore } from '@platform/sql-client-sqlite-web-shared/broker-core';
 
+import type { BrokerToTabMessage } from '@platform/sql-client-sqlite-web-shared/rpc';
+
+type DropMessage = (message: BrokerToTabMessage) => boolean;
+
 type Sent = { readonly postMessage: (data: unknown) => void };
 type Inbox = { onmessage: ((event: { data: unknown }) => void) | null };
 type Granted = (lock: { readonly name: string } | null) => unknown;
@@ -68,7 +72,7 @@ function fakeChannels() {
   };
 }
 
-function fakeSharedWorkers(silent: Set<string>) {
+function fakeSharedWorkers(silent: Set<string>, drop?: DropMessage) {
   const brokers = new Map<string, BrokerCore>();
   const ports = { count: 0 };
   return function FakeSharedWorker(
@@ -104,7 +108,7 @@ function fakeSharedWorkers(silent: Set<string>) {
       id,
       postMessage: (data) => {
         queueMicrotask(() => {
-          if (state.isOpen) port.onmessage?.({ data });
+          if (state.isOpen && !drop?.(data)) port.onmessage?.({ data });
         });
       },
     });
@@ -112,14 +116,14 @@ function fakeSharedWorkers(silent: Set<string>) {
   };
 }
 
-export function installFakeBrowser() {
+export function installFakeBrowser(drop?: DropMessage) {
   const { clock, timers } = createHarnessClock();
   const locks = fakeLocks();
   const silent = new Set<string>();
   const fakes = {
     navigator: { locks },
     BroadcastChannel: fakeChannels(),
-    SharedWorker: fakeSharedWorkers(silent),
+    SharedWorker: fakeSharedWorkers(silent, drop),
   };
   const before = Object.keys(fakes).map(
     (name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const
