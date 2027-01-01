@@ -11,6 +11,7 @@ import {
   createContext,
   createMemo,
   type ParentProps,
+  untrack,
   useContext,
 } from 'solid-js';
 import type { RoomReadable } from './room-signals';
@@ -78,6 +79,11 @@ export function useRoomDispatch(
   roomName: string | Accessor<string>
 ): (payload: RoomCommandPayload) => void {
   return createRoomDispatch(useRoomFromRegistry(roomName));
+}
+
+export function useRoomCommand(roomName: string | Accessor<string>) {
+  const room = useRoomFromRegistry(roomName);
+  return (payload: RoomCommandPayload) => untrack(room)?.command(payload);
 }
 
 export function useNamedRoomLog(
