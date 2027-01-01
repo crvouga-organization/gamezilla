@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import '../content-author-contract.checks';
 import { openMoveMenu } from '../move-menu';
 
 // regression: account-connect-error-label-clipped
