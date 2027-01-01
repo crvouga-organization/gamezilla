@@ -167,19 +167,25 @@ export async function assign(
 ) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 16)
     throw new Error('AGENT_CONCURRENCY must be 1 through 16');
-  const slots = limit - (await activeCount(api, now));
-  if (slots <= 0) return [];
+  const active = await activeCount(api, now);
+  const capacity = `Active leases before assignment ${active}. Worker limit ${limit}.`;
+  if (active >= limit)
+    return { selected: [], summary: `No free workers. ${capacity}` };
   const candidates = await candidatesByPriority(api, now);
-  if (!candidates.length) return [];
+  if (!candidates.length)
+    return { selected: [], summary: `No eligible candidates. ${capacity}` };
   const covered = await coveredIssues(api);
   for (const issue of candidates) {
     const id = issue.number;
     if (covered.has(id)) continue;
     if (!(await available(api, issue, await history(api, id), now))) continue;
     await claim(api, id, run, now);
-    return [id];
+    return { selected: [id], summary: `Assigned issue #${id}. ${capacity}` };
   }
-  return [];
+  return {
+    selected: [],
+    summary: `No repair ready after checking ${candidates.length} candidates for open PRs, verification and eligibility. ${capacity}`,
+  };
 }
 
 async function claim(api: Api, id: number, run: string, now: number) {

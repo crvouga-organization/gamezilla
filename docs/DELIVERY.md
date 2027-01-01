@@ -112,7 +112,7 @@ need operational investigation. Assign the issue to take over or add
 It skips issues referenced by open PRs. After three unsuccessful attempts
 it adds `triage`. When inference remains busy after retries, the worker
 releases the claim without charging a repair attempt. Lower
-`AGENT_CONCURRENCY` if capacity warnings persist. Remove that label to retry after investigating.
+`AGENT_CONCURRENCY` if capacity warnings persist. Remove `triage` to retry after investigating.
 
 [Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
 runners. Only model requests go to the homelab chat completions endpoint.
@@ -120,10 +120,20 @@ The `factory` environment holds `INFERENCE_TOKEN`. When `AGENT_APP_ID` is
 configured, only the publish job uses `AGENT_APP_PRIVATE_KEY` to mint a
 token for contents and pull requests. Otherwise it uses `FACTORY_GITHUB_TOKEN`.
 The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no
-external fallback. Commands run in a network-isolated container. A separate
+external fallback. Commands run in a network-isolated container. The worker checks formatting and runs the affected packages’ typechecks
+and submitted regression tests for TypeScript changes. Failed checks return
+to the model for correction within its remaining budget. A separate
 job validates the proposal and uses the publication token to open and
 squash-merge a PR, allowing push workflows to run. Verification closes the
-issue. Workflow definitions, infrastructure and credentials remain outside
+issue only when evidence covers the reported failure.
+
+Read the Actions summary to distinguish an empty queue, full capacity,
+a deferred or rejected proposal, and a merged PR awaiting verification.
+A successful queue run alone does not establish a repair. The issue comment
+records the merged commit. If verification is still missing after 48 hours,
+the queue flags the issue for triage when it next evaluates it.
+
+Workflow definitions, infrastructure and credentials remain outside
 automated edits. Only a maintainer listed in `CI_REPAIR_MAINTAINERS` can
 dispatch `ci_issue` to target the limited set of CI tooling files.
 

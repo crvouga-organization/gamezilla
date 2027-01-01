@@ -38,8 +38,12 @@ test('each run leases one repair and counts other runs against capacity', async 
     if (path === 'issues/3') return ready[1];
     return [];
   };
-  expect(await assign(api, run, now, 1)).toEqual([]);
-  expect(await assign(api, run, now, 4)).toEqual([2]);
+  const busy = await assign(api, run, now, 1);
+  expect(busy.selected).toEqual([]);
+  expect(busy.summary).toContain(
+    'No free workers. Active leases before assignment 1'
+  );
+  expect((await assign(api, run, now, 4)).selected).toEqual([2]);
   expect(writes).toEqual(['issues/2/comments', 'issues/2/labels']);
 });
 
@@ -54,8 +58,8 @@ test('a cancelled deployment gets time to recover before spending inference', as
     if (path === 'issues/7') return cancelled;
     return [];
   };
-  expect(await assign(api, run, now, 4)).toEqual([]);
-  expect(await assign(api, run, now + 1_800_000, 4)).toEqual([7]);
+  expect((await assign(api, run, now, 4)).selected).toEqual([]);
+  expect((await assign(api, run, now + 1_800_000, 4)).selected).toEqual([7]);
 });
 
 test('assignment is bounded and accepts CI failures without triage (regression: factory-dispatches-owner-only-planetscale-issues)', async () => {
@@ -77,7 +81,7 @@ test('assignment is bounded and accepts CI failures without triage (regression: 
     if (path === 'issues/4') return release;
     return [];
   };
-  expect(await assign(api, run, now, 1)).toEqual([4]);
+  expect((await assign(api, run, now, 1)).selected).toEqual([4]);
   expect(writes).toEqual(['issues/4/comments', 'issues/4/labels']);
   expect(priority(ci, now)).toBeLessThan(priority(other, now));
   for (const workflow of [
@@ -106,7 +110,7 @@ test('a fresh lease uses capacity, a dead one expires and forged comments are ig
   expect(notes).toEqual([claim]);
   expect(expired(notes, now)).toBeFalse();
   expect(expired(notes, now + 3_600_000)).toBeTrue();
-  expect(await assign(api, run, now, 1)).toEqual([]);
+  expect((await assign(api, run, now, 1)).selected).toEqual([]);
 });
 test('the worker waits for red evidence including the fix (regression: factory-slo-relaunch-loop)', async () => {
   const ci = issue(2, 'ci-failure');
@@ -193,7 +197,7 @@ test('repeated unsuccessful attempts escalate without consuming another worker (
       return ['1', '2', '3'].map((n) => comment(`<!-- agent-failed:${n} -->`));
     return [];
   };
-  expect(await assign(api, run, now, 1)).toEqual([]);
+  expect((await assign(api, run, now, 1)).selected).toEqual([]);
   expect(posts).toContainEqual({ labels: ['triage'] });
 });
 
@@ -210,7 +214,7 @@ test('a worker failure cannot recursively start another worker', async () => {
     if (path.endsWith('/labels')) labels.push(body);
     return [];
   };
-  expect(await assign(api, run, now, 2)).toEqual([]);
+  expect((await assign(api, run, now, 2)).selected).toEqual([]);
   expect(labels).toEqual([{ labels: ['triage'] }]);
 });
 
@@ -313,7 +317,9 @@ test('skip human claims, missed schedules and issues with an open fix', async ()
     if (path.startsWith('issues?')) return [];
     throw new Error(path);
   };
-  expect(await assign(api, run, now, 2)).toEqual([]);
+  const covered = await assign(api, run, now, 2);
+  expect(covered.selected).toEqual([]);
+  expect(covered.summary).toContain('No repair ready');
 });
 
 test('deferred work releases the lease without spending a repair attempt', async () => {
@@ -340,7 +346,7 @@ test('a verified issue holds its slot until the worker stops requesting inferenc
     if (path === 'issues/2') return closed;
     throw new Error(path);
   };
-  expect(await assign(api, run, now, 1)).toEqual([]);
+  expect((await assign(api, run, now, 1)).selected).toEqual([]);
   const guarded = whileClaimed(
     async () => String(++calls),
     api,
@@ -368,7 +374,7 @@ test('only the current behavior report gets a worker and both names respect owne
       if (path.includes('labels=ci-failure')) return reports;
       return reports.find((item) => path === 'issues/' + item.number) ?? [];
     };
-    return assign(api, run, now, 4);
+    return (await assign(api, run, now, 4)).selected;
   };
   expect(await select([old, latest])).toEqual([2]);
   expect(await select([old])).toEqual([1]);
