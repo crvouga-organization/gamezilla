@@ -136,6 +136,21 @@ export function blockedTargetCells(
   return blocked;
 }
 
+const blockedByPosition = new WeakMap<
+  BattleshipPosition,
+  ReadonlySet<string>
+>();
+
+export function blockedForTurn(
+  battle: BattleshipPosition
+): ReadonlySet<string> {
+  const known = blockedByPosition.get(battle);
+  if (known) return known;
+  const blocked = blockedTargetCells(battle.shots[battle.turn], battle.mode);
+  blockedByPosition.set(battle, blocked);
+  return blocked;
+}
+
 type Hull = readonly string[];
 
 function possibleHulls(
@@ -373,7 +388,7 @@ export const positionSupport = {
   },
   untargetedCells(battle: BattleshipPosition): readonly string[] {
     if (battle.winner !== null) return [];
-    const targeted = blockedTargetCells(battle.shots[battle.turn], battle.mode);
+    const targeted = blockedForTurn(battle);
     return boardFor(battle.mode).cells.filter((cell) => !targeted.has(cell));
   },
   encodeBattleshipPosition(

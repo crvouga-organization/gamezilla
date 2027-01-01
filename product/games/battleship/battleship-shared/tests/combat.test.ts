@@ -143,6 +143,21 @@ describe('resolving shots against the hidden fleet', () => {
     for (const proposal of ['k1', 'a0', 'a11', 'A1', 'a1 ', '', 'a1:hit'])
       expect(resolve([], proposal)).toBeNull();
   });
+  test('target checks stay with the current turn when revisiting two lines', () => {
+    const first = at(['a1:hit', 'j1:miss']);
+    const second = at(['b1:hit', 'j1:miss']);
+    for (const [position, used, open] of [
+      [first, 'a1', 'b1'],
+      [second, 'b1', 'a1'],
+      [first, 'a1', 'b1'],
+    ] as const) {
+      expect(rules.legal(position)).not.toContain(used);
+      expect(setupRules.resolve(position, used, FLEETS)).toBeNull();
+      expect(rules.play(position, used + ':hit', '', [])).toBeNull();
+      expect(rules.legal(position)).toContain(open);
+      expect(setupRules.resolve(position, open, FLEETS)).toBe(open + ':hit');
+    }
+  });
   test('a defender without a legal fleet resolves nothing', () => {
     const start = rules.initial();
     expect(

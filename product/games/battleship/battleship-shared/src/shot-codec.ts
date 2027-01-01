@@ -64,9 +64,11 @@ export function otherSide(side: BattleshipSide): BattleshipSide {
 }
 
 function parseShotAction(action: string): Shot | null {
+  const simple = SHOTS.get(action);
+  if (simple) return simple;
   const [cell, outcome, ship, list, extra] = action.split(':', 5);
-  if (list === undefined) return SHOTS.get(action) ?? null;
   if (
+    list === undefined ||
     extra !== undefined ||
     cell === undefined ||
     !isCell(cell) ||

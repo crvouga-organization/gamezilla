@@ -13,6 +13,7 @@ import {
 import { hasDrops, salvoShotCount } from './battleship-salvo';
 import {
   availablePowers,
+  blockedForTurn,
   blockedTargetCells,
   type DropState,
   hiddenHullsConsistent,
@@ -334,7 +335,7 @@ function validateRound(prev: BattleshipPosition, action: string) {
   if (!parsed || !anchor || !availableRound(prev, parsed.round)) return null;
   const prior = prev.shots[prev.turn];
   const { round, shots } = parsed;
-  const blocked = blockedTargetCells(prior, prev.mode);
+  const blocked = blockedForTurn(prev);
   const budget = salvoShotCount(
     prev,
     boardFor(prev.mode).cells.length - blocked.size
