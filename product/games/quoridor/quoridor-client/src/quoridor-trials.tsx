@@ -215,7 +215,7 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
     nextPrompt: (position) => {
       const game = decodeQuoridor(position);
       const rounds = trialRounds(game, start);
-      if (!rounds) return t`Back at the start. Play as South.`;
+      if (!rounds) return copy.challenge();
       const left = raceLimit(mode, trial) - rounds;
       const replies = game.actions.slice(1 - game.pawns.length).join(' · ');
       if (trial === 'jump' && left === 1 && !canFinish(game))
