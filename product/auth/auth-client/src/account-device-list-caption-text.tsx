@@ -26,9 +26,8 @@ function hardwareLine(device: AccountDeviceView): string | null {
 }
 
 /**
- * The two facts that tell one device from another in the list, each on one
- * line: what it is, then when it was last used (or, for this device, how
- * long its sign-in lasts).
+ * Keep the hardware and activity on separate lines so a long model or
+ * version never crowds out the date.
  */
 export function AccountDeviceListCaptionText(
   props: AccountDeviceListCaptionTextProps
@@ -53,9 +52,9 @@ export function AccountDeviceListCaptionText(
   return (
     <>
       <Show when={hardware()}>
-        {(line) => <Narrative purpose="recordName">{line()}</Narrative>}
+        {(line) => <Narrative purpose="name">{line()}</Narrative>}
       </Show>
-      <Narrative purpose="recordName">{activity()}</Narrative>
+      <Narrative purpose="citation">{activity()}</Narrative>
     </>
   );
 }
