@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -10,13 +11,14 @@ import {
   applyFullMerge,
   applyRowImages,
 } from '@platform/sync-engine-client/merge';
-import { readAtRisk } from '@platform/sync-engine-client/save-fence';
+import { fenceSave, readAtRisk } from '@platform/sync-engine-client/save-fence';
 import type { Held } from '@platform/sync-engine-client/scope-progress';
 import {
   outdateEarlierAnswers,
   readHeldOf,
 } from '@platform/sync-engine-client/scope-progress';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
+import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
 import { mustAskAgain } from '@platform/sync-engine-client/sweep-answers';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
@@ -276,6 +278,77 @@ async function savedNoteAndLabel() {
   const atRisk = (id: string) => readAtRisk(device.db, [id], () => false);
   return { ...device, noteWrite: note.mutationId, atRisk };
 }
+
+test('an owner list waits only for its own echoes while other readers still check the save', async () => {
+  const { db, deps, noteWrite } = await savedNoteAndLabel();
+  const query = {
+    ...readNotes,
+    changesWith: 'owner' as const,
+    optimisticRowOwner: (table: string, id: string) =>
+      table === 'first_notes' && id === 'n1' ? 'alice' : undefined,
+  };
+  const queryRegistry = {
+    firstNotes: query,
+    all: { ...readNotes, name: 'all', changesWith: 'owner' as const },
+    unknown: { ...query, name: 'unknown', optimisticRowOwner: () => undefined },
+    shared: { ...query, name: 'shared', changesWith: 'followed' as const },
+  };
+  const onError = (error: unknown) => {
+    throw error;
+  };
+  const runtime = new SubscriptionRuntime({
+    db,
+    queryRegistry,
+    actorId: () => 'alice',
+    postQueries: async () => [],
+    getMergeDeps: () => deps,
+    onError,
+    onSynced: () => undefined,
+    timers: createHarnessClock().timers,
+  });
+  const { positions } = runtime.checks;
+  const names = [
+    { scope: 'mine', name: 'firstNotes' },
+    { scope: 'theirs', name: 'firstNotes' },
+    { scope: 'all', name: 'all' },
+    { scope: 'unknown', name: 'unknown' },
+    { scope: 'shared', name: 'shared' },
+  ];
+  positions.follow(
+    new Map(
+      names.map(({ scope, name }) => [
+        scope,
+        {
+          name,
+          topics: new Set([scope === 'mine' ? 'user:alice' : 'user:bob']),
+        },
+      ])
+    )
+  );
+  positions.ask(names);
+  for (const { scope } of names) positions.confirm(scope, 1_000);
+  const fence = await fenceSave(
+    {
+      options: { db, queryRegistry, mutationRegistry: registry },
+      runtime,
+      settleEchoes: null,
+      refreshTopics: null,
+      reportError: onError,
+    },
+    [noteWrite],
+    null
+  );
+  fence.committed(undefined);
+  const waiting = () =>
+    names
+      .filter(({ scope }) => positions.isBehind(scope))
+      .map(({ scope }) => scope);
+  expect(waiting()).toEqual(['mine', 'all', 'unknown', 'shared']);
+  positions.repay(noteSaying('confirmed'), positions.saves);
+  expect(waiting()).toEqual([]);
+  runtime.stop();
+  await db.disconnect();
+});
 
 test('a waiting write still names its table and row after somebody else changed the same row', async () => {
   const { db, deps, noteWrite, atRisk } = await savedNoteAndLabel();

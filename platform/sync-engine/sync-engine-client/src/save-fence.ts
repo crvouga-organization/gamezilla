@@ -2,6 +2,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { ident, join } from '@platform/sql-shared/sql';
 import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import { ownerTopic } from '@platform/sync-engine-shared/owner-changes';
 import {
   isResultQuery,
   type QueryContract,
@@ -190,6 +191,22 @@ export async function fenceSave(
         rows: rowsWritten,
         holds: ({ name }, table) =>
           isHeldBy(registry[name], table === null ? null : [table]),
+        heldIds: ({ name, topics }, table, ids) => {
+          const query = registry[name];
+          if (
+            !query ||
+            isResultQuery(query) ||
+            query.changesWith !== 'owner' ||
+            topics.size !== 1
+          )
+            return ids;
+          const ownerOf = query.optimisticRowOwner;
+          if (ownerOf === undefined) return ids;
+          return ids.filter((id) => {
+            const owner = ownerOf(table, id);
+            return !owner || topics.has(ownerTopic(owner));
+          });
+        },
       };
       if (saved(save).isAlreadyTold)
         void engine.settleEchoes?.(save).catch(engine.reportError);
