@@ -4,25 +4,11 @@ import sql, { bulk, join } from '@platform/sql-shared/sql';
 import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
+import {
+  knownBucketRowId,
+  MAX_KNOWN_BUCKETS_PER_MONTH,
+} from './known-mutation-buckets';
 import type { MutationRow } from './replay-mutation';
-
-export const MAX_KNOWN_BUCKETS_PER_MONTH = 4;
-
-export function knownBucketRowId(
-  month: string,
-  clientId: string,
-  bucket: number
-): string {
-  assert.inRange(
-    bucket,
-    0,
-    MAX_KNOWN_BUCKETS_PER_MONTH - 1,
-    'known mutation bucket index out of range'
-  );
-  return bucket === 0
-    ? `${month}:${clientId}`
-    : `${month}:${clientId}#${bucket}`;
-}
 
 const DAY_MS = 86_400_000;
 const CLOCK_SLACK_MS = 5 * 60_000;

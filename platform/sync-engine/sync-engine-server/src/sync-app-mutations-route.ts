@@ -30,7 +30,6 @@ import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-ca
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Context, Hono } from 'hono';
-import { syncBodyCap } from './body-cap';
 import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';
 import { announceAgain, publishPushMessages } from './notify-channels';
@@ -59,7 +58,7 @@ import { resolveRequestSql } from './resolve-request-sql';
 import { openSaveWave, retryMutationTransaction } from './save-wave';
 import type { SyncAppAuth } from './sync-app-auth';
 import { isAuthErrorBody } from './sync-app-auth';
-import { assertSyncProtocol } from './sync-protocol-gate';
+import { assertSyncProtocol, syncBodyCap } from './sync-protocol-gate';
 
 class SaveAuthRejected extends Error {
   readonly body: AuthErrorBody;
