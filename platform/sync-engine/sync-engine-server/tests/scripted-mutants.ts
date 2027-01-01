@@ -220,12 +220,20 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a device that fills all monthly buckets pins/,
   },
   {
+    id: 'cold-claim-trusts-submitted-device',
+    file: claim,
+    find: 'clientId: auth.deviceId,\n      accountId: auth.accountId,',
+    replace: 'clientId: args.m.clientId,\n      accountId: auth.accountId,',
+    test: hostileTest,
+    evidence: /\(fail\) Attack A2: forged clientId cannot poison/,
+  },
+  {
     id: 'forged-client-id-bypasses-claim',
     file: claim,
     find: 'if (claimClientId === auth.deviceId && claimAccountId === auth.accountId)\n      return claimed;',
     replace: 'return claimed;',
     test: hostileTest,
-    evidence: /\(fail\) Attack A: forged clientId cannot replay/,
+    evidence: /\(fail\) Attack A4: stale resolveAuthHint deviceId/,
   },
   {
     id: 'account-scope-bucket-is-not-looked-up',
@@ -257,7 +265,7 @@ const mutants: readonly Mutant[] = [
     find: 'if (alreadyKnown) {',
     replace: 'if (false) {',
     test: hostileTest,
-    evidence: /\(fail\) Attack A: forged clientId cannot replay/,
+    evidence: /\(fail\) Attack A5: stale device hint/,
   },
   {
     id: 'forged-client-id-poisoned-rejection',

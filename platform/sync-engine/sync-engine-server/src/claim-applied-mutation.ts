@@ -124,12 +124,18 @@ export function startClaimInTxn(args: {
 }): (auth: ReplayAuth) => Promise<boolean> {
   const settledAuth =
     args.deps.auth instanceof Promise ? undefined : args.deps.auth;
-  const claimClientId =
-    settledAuth?.deviceId ?? args.hintAuth?.deviceId ?? args.m.clientId;
-  const claimAccountId =
-    settledAuth !== undefined
-      ? settledAuth.accountId
-      : (args.hintAuth?.accountId ?? null);
+  const identity = settledAuth ?? args.hintAuth;
+  const claimVerified = (auth: ReplayAuth) =>
+    claimAppliedInTxn({
+      txc: args.txc,
+      deps: { ...args.deps, auth },
+      m: args.m,
+      clientId: auth.deviceId,
+      accountId: auth.accountId,
+    });
+  if (identity === undefined) return claimVerified;
+  const claimClientId = identity.deviceId;
+  const claimAccountId = identity.accountId;
   const claimP = claimAppliedInTxn({
     txc: args.txc,
     deps: args.deps,
@@ -142,15 +148,7 @@ export function startClaimInTxn(args: {
     const claimed = await claimP;
     if (claimClientId === auth.deviceId && claimAccountId === auth.accountId)
       return claimed;
-    if (!claimed) {
-      return claimAppliedInTxn({
-        txc: args.txc,
-        deps: { ...args.deps, auth },
-        m: args.m,
-        clientId: auth.deviceId,
-        accountId: auth.accountId,
-      });
-    }
+    if (!claimed) return claimVerified(auth);
     const alreadyKnown = await hasKnownMutationInMonths(
       args.txc,
       { id: args.m.id, clientId: auth.deviceId, accountId: auth.accountId },
