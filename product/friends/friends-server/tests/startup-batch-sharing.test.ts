@@ -328,3 +328,42 @@ test('startup batch coalesces auth, profile, and friends reads and reuses them f
     await rawDb.disconnect();
   }
 });
+
+test('profile counts include archived extra seats once and skip removed seats and duplicate live games', async () => {
+  const db = await seedStartupDb();
+  try {
+    const redWon = 1 + 3 * 524288;
+    await db.run(sql`
+      INSERT INTO match_history (id, white_id, black_id, meta)
+      VALUES ('extra', 'bob', 'carol', ${redWon}),
+        ('removed', 'bob', 'carol', ${redWon}),
+        ('g-1', 'alice', 'bob', ${redWon})
+    `);
+    await db.run(sql`
+      INSERT INTO match_history_extra_seats (id, match_id, owner_id, seat, deleted_at)
+      VALUES ('red', 'extra', 'alice', 2, NULL),
+        ('gone', 'removed', 'alice', 2, ${STAMP})
+    `);
+    const response = await runQuery(
+      {
+        db: withScopedRequestCache(db),
+        registry: queryRegistry([userProfileView]),
+        runners: resultRunnerRegistry([userProfileViewRunner]),
+        auth: {
+          actorId: 'alice',
+          deviceId: 'dev-1',
+          accountId: 'alice',
+          isAnon: false,
+          now: () => new Date(STAMP),
+        },
+        nextCheckpoint: () => '1',
+      },
+      { name: 'userProfileView', params: { userId: 'alice' } }
+    );
+    expect(response).toMatchObject({
+      result: { value: { matchesCount: 4, winsCount: 3 } },
+    });
+  } finally {
+    await db.disconnect();
+  }
+});

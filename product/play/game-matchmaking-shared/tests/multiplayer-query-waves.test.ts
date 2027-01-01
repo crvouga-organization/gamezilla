@@ -6,6 +6,7 @@ import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { readOwnedSessionTables } from '@product/match-history-shared/match-history-query-sql';
 import {
   multiplayerSessionQuery,
   readSharedUserMultiplayerGames,
@@ -179,6 +180,48 @@ async function seedMultiplayerSessionDb() {
   `);
   return db;
 }
+
+test('the Postgres session read shares visibility without mixing private hands, setups or bookmarks', async () => {
+  const db = await seedMultiplayerSessionDb();
+  try {
+    await db.run(sql`
+      INSERT INTO chess_multiplayer_hands (id, owner_id, game_id, side, hand, created_at, updated_at)
+      VALUES ('hand-2', 'bob', 'game-1', 'black', 'secret', ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('hand-3', 'alice', 'unseen', 'black', 'hidden', ${SESSION_STAMP}, ${SESSION_STAMP})
+    `);
+    const statements: string[] = [];
+    const scoped = {
+      dbScope: { schema: 'public' },
+      query: (q: ReturnType<typeof sql>) => {
+        statements.push(q.sql);
+        return db.query(sql<Record<string, unknown>>`${q}`);
+      },
+    };
+    const read = (open: string[]) =>
+      readOwnedSessionTables(
+        scoped,
+        'alice',
+        { mark: '2026-12-19T00:00:00.000Z', open, changedBehind: false },
+        (value) => value
+      );
+    const visible = await read(['game-1', 'unseen']);
+    expect(statements).toHaveLength(4);
+    expect(
+      statements.filter((q) => q.includes('WITH user_games'))
+    ).toHaveLength(1);
+    expect(visible.hands).toMatchObject([{ id: 'hand-1', hand: 'abc' }]);
+    expect(visible.hands[0]).not.toHaveProperty('kind');
+    expect(visible.setups).toMatchObject([
+      { id: 'setup-1', setup: 'kqr', deleted_at: SESSION_STAMP },
+    ]);
+    expect(visible.setups[0]).not.toHaveProperty('value');
+    const past = await read([]);
+    expect(past.hands).toEqual([]);
+    expect(past.setups).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
 
 test('chessMultiplayerSession returns all five owner tables from one combined statement including tombstones', async () => {
   const db = await seedMultiplayerSessionDb();
