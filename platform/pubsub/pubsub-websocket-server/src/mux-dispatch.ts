@@ -51,7 +51,12 @@ async function runSyncMux(
   if (outcome.kind === 'http') {
     return {
       kind: 'frame',
-      frame: { op: 'sync.http', id: frame.id, reason: outcome.reason },
+      frame: {
+        op: 'sync.http',
+        id: frame.id,
+        reason: outcome.reason,
+        ...(outcome.rebind === true ? { rebind: true } : {}),
+      },
     };
   }
   return {

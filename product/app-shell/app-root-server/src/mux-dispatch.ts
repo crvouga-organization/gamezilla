@@ -132,12 +132,13 @@ function canExecuteFor(
   connId: string | undefined
 ):
   | { readonly ok: true; readonly token: string | undefined }
-  | { readonly ok: false } {
+  | { readonly ok: false; readonly rebind?: true } {
   if (deps.isEnabledFor !== undefined && !deps.isEnabledFor(identity)) {
     return { ok: false };
   }
   const token = connId === undefined ? undefined : deps.tokenFor(connId);
-  if (identity.accountId !== null && token === undefined) return { ok: false };
+  if (identity.accountId !== null && token === undefined)
+    return { ok: false, rebind: true };
   return { ok: true, token };
 }
 
@@ -154,7 +155,12 @@ async function executeSync(input: {
     return { kind: 'http', reason: 'too_large' };
   }
   const gate = canExecuteFor(deps, identity, connId);
-  if (!gate.ok) return { kind: 'http', reason: 'busy' };
+  if (!gate.ok)
+    return {
+      kind: 'http',
+      reason: 'busy',
+      ...(gate.rebind ? { rebind: true } : {}),
+    };
   try {
     const response = await deps.dispatch(
       new Request(`${MUX_INTERNAL_ORIGIN}${path}`, {

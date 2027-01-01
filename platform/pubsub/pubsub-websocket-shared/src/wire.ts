@@ -71,6 +71,7 @@ type MuxHubFrame =
       readonly op: 'sync.http';
       readonly id: string;
       readonly reason: SyncHttpReason;
+      readonly rebind?: true;
     }
   | {
       readonly op: 'auth.revoked';
@@ -282,7 +283,14 @@ function parseMuxHubFrame(
   if (op === 'sync.http') {
     return isBoundedString(frame['id'], MAX_ID_LENGTH) &&
       isSyncHttpReason(frame['reason'])
-      ? { op: 'sync.http', id: frame['id'], reason: frame['reason'] }
+      ? {
+          op: 'sync.http',
+          id: frame['id'],
+          reason: frame['reason'],
+          ...(frame['reason'] === 'busy' && frame['rebind'] === true
+            ? { rebind: true }
+            : {}),
+        }
       : null;
   }
   if (op === 'auth.revoked') return parseAuthRevoked(frame);
