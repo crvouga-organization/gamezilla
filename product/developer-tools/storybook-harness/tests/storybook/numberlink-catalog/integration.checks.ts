@@ -3,6 +3,8 @@ import {
   capture,
   expectConnectedPairs,
   openBoard,
+  openStory,
+  touchPath,
 } from '../numberlink-board/evidence';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -27,6 +29,58 @@ function routeKey(previous: number, current: number): string {
   if (key === undefined) throw new Error('Route cells must be neighbors');
   return key;
 }
+
+test.describe('Numberlink path practice', () => {
+  test.use({ hasTouch: true });
+
+  test('storybook integration: practice a saved Numberlink route by key and touch', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openStory(page, `${STORY}--review-paths`);
+    const summary = page.getByTestId('game-result-close');
+    if (await summary.isVisible()) await summary.click();
+    await page.getByRole('button', { name: 'Review paths' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Your solution' });
+    const button = (name: string) => dialog.getByRole('button', { name });
+    const practice = button('Practice this path');
+    await expect(practice).toBeDisabled();
+    await button('Next path').click();
+    await practice.click();
+    const board = dialog.getByTestId('numberlink-board');
+    await board.scrollIntoViewIfNeeded();
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await dialog.getByTestId('numberlink-board-cell-0').focus();
+    for (const key of [
+      'Enter',
+      'ArrowRight',
+      'ArrowRight',
+      'ArrowRight',
+      'Enter',
+    ])
+      await page.keyboard.press(key);
+    const status = dialog.getByRole('status');
+    await expect(status).toContainText('Pair 1 complete');
+    await button('Try again').tap();
+    await expect(status).toContainText('Redraw pair 1');
+    await button('Back to review').tap();
+    await expect(status).toContainText('Path 1 of 4');
+    await button('Next path').tap();
+    await practice.tap();
+    await page.setViewportSize({ width: 568, height: 320 });
+    await board.scrollIntoViewIfNeeded();
+    await expect(board).toBeInViewport({ ratio: 1 });
+    const route = ROUTES[1];
+    if (!route) throw new Error('Missing second practice path');
+    await touchPath(page, route, dialog);
+    await expect(status).toContainText('Pair 2 complete');
+    await button('Back to review').tap();
+    await expect(status).toContainText('Path 2 of 4');
+    await dialog.getByTestId('numberlink-review-close').tap();
+    await expect(dialog).toBeHidden();
+    await expectConnectedPairs(page, ROUTES.length);
+  });
+});
 
 test('storybook integration: play the Numberlink catalog from First threads', async ({
   page,
