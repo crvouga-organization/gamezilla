@@ -65,6 +65,7 @@ type Participants = {
 type Round = {
   readonly state: Rally;
   readonly board: Participants;
+  readonly focusForInput?: boolean | undefined;
   readonly rules: {
     readonly width: number;
     readonly height: number;
@@ -463,6 +464,7 @@ export function PaddlePlay(props: Round): JSX.Element {
         <Scoreline score={score} testId={props.board.testId} />
       </Show>
       <PaddleCourt
+        focusForInput={props.focusForInput}
         onServe={props.serve}
         activity={props.stakes}
         followUp={followUp.present() ? followUp.content() : undefined}

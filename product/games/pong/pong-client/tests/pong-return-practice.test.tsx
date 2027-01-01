@@ -175,7 +175,7 @@ test('the real control surface can miss, retry and return, leaving the live game
   expect(screen.queryByTestId('pong-retry-black-control')).toBeNull();
   const ball = () => screen.getByTestId('pong-retry-ball').getAttribute('cx');
   const original = ball();
-  court.focus();
+  expect(document.activeElement).toBe(court);
   fireEvent.keyDown(court, { key: 'ArrowDown' });
   run.clock.advance(5);
   expect(reset).toBeEnabled();
@@ -184,8 +184,10 @@ test('the real control surface can miss, retry and return, leaving the live game
   fireEvent.keyUp(court, { key: 'ArrowDown' });
   expect(feedback()).toHaveTextContent('Missed');
   expect(run.clock.pending()).toBe(0);
+  reset.focus();
   again();
   flush();
+  expect(document.activeElement).toBe(court);
   expect(reset).toBeDisabled();
   expect(ball()).toBe(original);
   fireEvent.keyDown(court, { key: 'ArrowUp' });

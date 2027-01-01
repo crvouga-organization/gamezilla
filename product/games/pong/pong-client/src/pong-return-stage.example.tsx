@@ -53,7 +53,7 @@ export async function playPrivateReturn({
   });
   await userEvent.click(retry);
   const court = await page.findByTestId('pong-retry');
-  court.focus();
+  await expect(court).toHaveFocus();
   const back = page.getByRole('button', { name: 'Back to results' });
   const top = back.getBoundingClientRect().top;
   await fireEvent.keyDown(court, { key: 'ArrowUp' });
