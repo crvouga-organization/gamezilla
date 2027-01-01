@@ -199,7 +199,6 @@ test('storybook integration: word-tiles sideways keeps the blank choices, nearby
   }
 });
 
-// regression: word-tiles-puzzle-board-too-tall-sideways
 async function expectPuzzleToolbar(page: Page, screen: Box, board: Box) {
   const tools = page.locator('[data-space-row="actions"]').getByRole('button');
   const boxes = await Promise.all((await tools.all()).map(boxOf));
@@ -216,6 +215,7 @@ async function expectPuzzleToolbar(page: Page, screen: Box, board: Box) {
   });
 }
 
+// regression: word-tiles-puzzle-board-too-tall-sideways
 test('storybook integration: word-tiles sideways puzzle keeps the board and the rack on the screen', async ({
   page,
 }) => {

@@ -8,9 +8,9 @@ The app must cost its flat plans up to 100 Lichess-like people a month (1,000 at
 
 ## Funding free play
 
-The [monetization strategy](MONETIZATION_STRATEGY.md) pairs one optional subscription with equal play, hosting and history for everyone. Everybody starts with a neutral dinosaur and can try the 3D studio. Supporters can save a custom look and opt into using it as their public avatar. The last shared portrait stays until reset, even after a subscription ends. A group can keep playing together even if its last subscriber cancels.
+The optional [subscription](MONETIZATION_STRATEGY.md) preserves equal play, hosting and history after cancellation. Everyone starts with a neutral dinosaur and can try the 3D studio. Supporters can save and share a custom portrait. It stays until reset.
 
-Budget for people as well as infrastructure. At the current US web prices, a hypothetical even mix of monthly and yearly subscribers yields $6 per month on average. Allowing 15% for fees and losses leaves $5.10. At 100,000 monthly Lichess-like players the model projects $124.89 of infrastructure. Twenty-five subscriptions would cover that alone. Funding another $5,000 of work would take 1,005 subscriptions. Replace these assumptions with actual costs and net settlements before committing to recurring work.
+An even mix of US monthly and annual web plans yields $6/month per subscriber, or $5.10 after 15% for fees and losses. At 100,000 Lichess-like players, 25 subscriptions cover projected infrastructure ($124.89). Covering another $5,000 of work takes 1,005. Verify costs and net receipts before committing.
 
 1,000 public Lichess games use ~0.8 MB plus indexes on device and 0 bytes ($0) in Postgres.
 
@@ -73,8 +73,6 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | Room of a finished match | Until its result is saved |
 | Room of a stopped space | Emptied at once. Its last state stays in one file for export and deletion. |
 
-## Inputs to the storage forecast
+## Storage forecast
 
-A compact online chess match holds 80 entries in 6,430 bytes before reaching the entry cap. Friend games hold 14 entries in 11,581 bytes and flush on the fifteenth ply. From 8 to 70 plies, the PGN grows from 135 to 499 bytes and the binary archive payload grows from 11 to 70 bytes. The forecast uses those differences over 62 moves per seat.
-
-The $50 monthly PlanetScale alert leaves room above the $5 fixed production tier for temporary branches and load tests.
+Online chess saves 80 entries (6,430 bytes). Friend games flush on ply 15 after 14 entries (11,581 bytes). From 8 to 70 plies, PGN grows from 135 to 499 bytes per seat and binary history from 11 to 70. The $50 PlanetScale alert allows temporary branches and load tests above the $5 tier.
