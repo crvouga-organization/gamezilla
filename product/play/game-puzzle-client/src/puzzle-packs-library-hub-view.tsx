@@ -7,6 +7,7 @@ import {
   EntryOperation,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
 import {
   Related,
   Section,
@@ -27,7 +28,7 @@ import {
 import { Catalogue, Publication } from '@product/ui-records-client/library';
 import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { PuzzlePackPracticeChoices } from './puzzle-pack-practice-choices';
 import { packSolvedLine } from './puzzle-pack-solved-line';
 import type {
@@ -35,6 +36,7 @@ import type {
   PuzzlePacksLibraryEdition,
 } from './puzzle-packs-home-screen-view';
 import type { PuzzlePacksLibraryProgress } from './puzzle-packs-library-card';
+import { puzzleSearch } from './puzzle-search';
 
 type View = PuzzlePacksHomeScreenViewProps;
 
@@ -64,6 +66,7 @@ function standingOf(edition: PuzzlePacksLibraryEdition) {
 function PackSolved(props: {
   progress: PuzzlePacksLibraryProgress;
   scope: 'item' | 'sequence';
+  difficulty?: string | undefined;
 }): JSX.Element {
   const started = () => isStarted(props.progress);
   const label = () =>
@@ -72,12 +75,14 @@ function PackSolved(props: {
       : plural(props.progress.total, { one: '# puzzle', other: '# puzzles' });
   return (
     <Section purpose="sequence">
-      <Phrase
-        purpose="byline"
-        meaning="inactive"
-        testId={props.scope === 'item' ? 'content-pack-solved' : undefined}
-      >
-        {label()}
+      <Phrase purpose="byline" meaning="inactive">
+        <Phrase
+          purpose="citation"
+          testId={props.scope === 'item' ? 'content-pack-solved' : undefined}
+        >
+          {label()}
+        </Phrase>
+        {props.difficulty ? ` · ${props.difficulty}` : ''}
       </Phrase>
       <Show when={started()}>
         <Progress
@@ -104,7 +109,7 @@ function EditionDetails(props: {
 }): JSX.Element {
   return (
     <Show
-      when={props.showKind === true || props.edition.difficulty !== ''}
+      when={props.showKind}
       fallback={
         <Show when={props.edition.description}>
           <Phrase purpose="description">{props.edition.description}</Phrase>
@@ -112,9 +117,7 @@ function EditionDetails(props: {
       }
     >
       <ContentRowCaption description={props.edition.description}>
-        <Show when={props.showKind}>
-          <ContentKindChip kind={props.edition.kind} />
-        </Show>
+        <ContentKindChip kind={props.edition.kind} />
         <Show when={props.edition.difficulty}>
           {(difficulty) => <ContentDifficultyChip difficulty={difficulty()} />}
         </Show>
@@ -140,7 +143,13 @@ function EditionFacts(props: {
         <EditionDetails edition={props.edition} showKind={props.showKind} />
       </Section>
       <Show when={progress()}>
-        {(solved) => <PackSolved progress={solved()} scope="item" />}
+        {(solved) => (
+          <PackSolved
+            progress={solved()}
+            scope="item"
+            difficulty={props.showKind ? undefined : props.edition.difficulty}
+          />
+        )}
       </Show>
     </Section>
   );
@@ -318,20 +327,6 @@ function ContinuePack(props: { view: View }): JSX.Element {
   );
 }
 
-function StarterPacks(props: { view: View }): JSX.Element {
-  return (
-    <Show when={props.view.bundledPacks.length > 0}>
-      <EditionSection
-        title={<Trans>Packs</Trans>}
-        testid="content-starter-packs"
-        view={props.view}
-        editions={props.view.bundledPacks}
-        source="bundled"
-      />
-    </Show>
-  );
-}
-
 function NothingPublished(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const title = () => t`No published puzzles yet`;
@@ -362,33 +357,59 @@ function NothingPublished(props: { view: View }): JSX.Element {
   );
 }
 
-function PublishedPacks(props: { view: View }): JSX.Element {
+function useLibrarySearch(props: { view: View }) {
+  const [query, setQuery] = createSignal('');
+  const search = createMemo(() => puzzleSearch(query()));
+  function matching(editions: readonly PuzzlePacksLibraryEdition[]) {
+    const matches = search();
+    return matches
+      ? editions.filter((row) =>
+          matches([row.title, row.description, row.difficulty].join(' '))
+        )
+      : editions;
+  }
+  const bundled = createMemo(() => matching(props.view.bundledPacks));
+  const published = createMemo(() => matching(props.view.published));
+  return { query, setQuery, search, bundled, published };
+}
+
+function PublishedPacks(props: {
+  view: View;
+  results: ReturnType<typeof useLibrarySearch>;
+}): JSX.Element {
   const { t } = useLingui();
-  const known = createMemo<boolean>(
-    (was) => was === true || !props.view.syncing
-  );
   const settledEmpty = () =>
-    known() &&
-    props.view.bundledPacks.length === 0 &&
-    props.view.published.length === 0 &&
+    props.results.bundled().length === 0 &&
+    props.results.published().length === 0 &&
     !props.view.more.published &&
     !props.view.syncing;
   return (
     <Section purpose="workflow" dataSet={{ testid: 'content-library-browse' }}>
-      <Show
-        when={props.view.published.length > 0}
-        fallback={
-          <Show when={settledEmpty()}>
-            <NothingPublished view={props.view} />
-          </Show>
-        }
-      >
+      <Show when={props.results.published().length > 0}>
         <EditionSection
           title={<Trans>From other players</Trans>}
           view={props.view}
-          editions={props.view.published}
+          editions={props.results.published()}
           source="published"
         />
+      </Show>
+      <Show when={settledEmpty()}>
+        <Show
+          when={props.results.search()}
+          fallback={<NothingPublished view={props.view} />}
+        >
+          <Empty
+            scope="section"
+            subject="search"
+            announce
+            title={t`No matching packs or puzzles`}
+            body={t`Try a different name or difficulty.`}
+            action={{
+              label: t`Clear search`,
+              onClick: () => props.results.setQuery(''),
+            }}
+          />
+        </Show>
       </Show>
       <Continuation
         testId="content-more-published"
@@ -402,6 +423,42 @@ function PublishedPacks(props: { view: View }): JSX.Element {
         label={t`Loading more puzzles and packs`}
       />
     </Section>
+  );
+}
+
+function BrowsePacks(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
+  const results = useLibrarySearch(props);
+  return (
+    <>
+      <Show
+        when={
+          results.query() ||
+          props.view.bundledPacks.length ||
+          props.view.published.length
+        }
+      >
+        <Field
+          meaning="search"
+          name="content-library-search"
+          accessibleName={t`Search packs and puzzles`}
+          placeholder={t`Name, description or difficulty`}
+          value={results.query()}
+          onEdit={results.setQuery}
+          dataSet={{ testid: 'content-library-search', sensitive: 'true' }}
+        />
+      </Show>
+      <Show when={results.bundled().length > 0}>
+        <EditionSection
+          title={<Trans>Packs</Trans>}
+          testid="content-starter-packs"
+          view={props.view}
+          editions={results.bundled()}
+          source="bundled"
+        />
+      </Show>
+      <PublishedPacks view={props.view} results={results} />
+    </>
   );
 }
 
@@ -432,12 +489,7 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
       >
         <PuzzlePackPracticeChoices
           renderPreview={props.view.renderPreview}
-          packs={
-            <>
-              <StarterPacks view={props.view} />
-              <PublishedPacks view={props.view} />
-            </>
-          }
+          packs={<BrowsePacks view={props.view} />}
         >
           <ContinuePack view={props.view} />
         </PuzzlePackPracticeChoices>
