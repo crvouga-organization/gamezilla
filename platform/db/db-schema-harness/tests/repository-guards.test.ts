@@ -69,6 +69,10 @@ type SchemaApproval =
   | string
   | { readonly reason: string; readonly statement: string };
 const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
+  'product/app-shell/app-shell-server/src/install-delivery.ts': {
+    reason: 'bootstrap the restricted delivery namespace',
+    statement: 'CREATE SCHEMA IF NOT EXISTS delivery_api',
+  },
   'platform/sql/browser-database-scenarios-harness/src/app-page.ts': {
     reason: 'browser simulation work ledger',
     statement:
@@ -167,7 +171,22 @@ function importersOf(
     .sort();
 }
 
+const historyPrivileges =
+  'product/app-shell/app-shell-server/src/history-privileges.ts';
+const historyFunctions = [
+  'CREATE OR REPLACE FUNCTION delivery_api.redacted(before_value jsonb, after_value jsonb, field text)',
+  'CREATE OR REPLACE FUNCTION delivery_api.redact_history() RETURNS trigger',
+  'CREATE OR REPLACE FUNCTION delivery_api.grant_table(target text) RETURNS void',
+];
+
 function unapprovedSql(path: string, source: string): boolean {
+  if (path === historyPrivileges) {
+    const rest = historyFunctions.reduce(
+      (text, signature) => text.replace(signature, ''),
+      source
+    );
+    return SCHEMA_CHANGING.test(rest);
+  }
   const approval = APPROVED_SCHEMA_SQL[path];
   if (typeof approval === 'string') return false;
   const remaining =
@@ -216,6 +235,7 @@ function assertDriversAndEmitters(sources: readonly string[]): void {
   expect(
     importersOf(sources, /\bassertSealedPlan\b/, '/sealed-plan.ts')
   ).toEqual([
+    'platform/db/db-schema-postgres-shared/src/delivery.ts',
     'platform/db/db-schema-postgres-shared/src/driver.ts',
     'platform/db/db-schema-sqlite-shared/src/driver.ts',
   ]);
@@ -284,6 +304,20 @@ describe('the repository cannot casually bypass the reconciliation guarantees', 
 
   test('no source outside the approved emitters writes schema-changing SQL', () => {
     expect(schemaSqlOffenders(sources)).toEqual([]);
+  });
+
+  test('only the three history privilege functions may be installed once', () => {
+    expect(sources).toContain(historyPrivileges);
+    const source = readText(historyPrivileges);
+    for (const signature of historyFunctions) {
+      expect(source).toContain(signature);
+      expect(unapprovedSql(historyPrivileges, source + signature)).toBe(true);
+    }
+    for (const change of [
+      'CREATE FUNCTION delivery_api.other()',
+      'ALTER TABLE public.match_history ADD extra int',
+    ])
+      expect(unapprovedSql(historyPrivileges, source + change)).toBe(true);
   });
 
   test('fixture approval covers one occurrence of the exact statement', () => {
