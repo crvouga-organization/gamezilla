@@ -1,9 +1,6 @@
 import { mock } from 'bun:test';
 import { setupI18n } from '@lingui/core';
-import {
-  type ClockContextValue,
-  ClockProvider,
-} from '@platform/clock-client/solid';
+import { ClockProvider } from '@platform/clock-client/solid';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   createSecureStorageStore,
@@ -18,12 +15,8 @@ import type {
 } from '@platform/sync-engine-client/sync-engine-port';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { GeolocationPort } from '@product/app-env-client/client-env';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import {
-  ProfileDetailsEditor,
-  ProfileDetailsScreen,
-} from '@product/profile-client/profile-details-screen';
+import { ProfileDetailsScreen } from '@product/profile-client/profile-details-screen';
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
@@ -122,12 +115,7 @@ function captureMutationClient() {
   return { client, calls };
 }
 
-export async function mountDetailsScreen(
-  row: Row,
-  hydrated = true,
-  geolocation?: GeolocationPort,
-  timers: ClockContextValue['timers'] = STILL_CLOCK.timers
-) {
+export async function mountDetailsScreen(row: Row, hydrated = true) {
   const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: OWNER_ID });
   await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
   const { engine, publish } = detailsSyncEngine(row, hydrated);
@@ -137,7 +125,7 @@ export async function mountDetailsScreen(
 
   render(() => (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={STILL_CLOCK.clock} timers={timers}>
+      <ClockProvider clock={STILL_CLOCK.clock} timers={STILL_CLOCK.timers}>
         <TaskContext
           viewport={DESKTOP}
           destination={{ ...ROUTER, replace }}
@@ -146,11 +134,7 @@ export async function mountDetailsScreen(
           <SecureStorageStoreProvider value={store}>
             <SyncEngineProvider value={engine}>
               <MutationClientContext value={client}>
-                {geolocation ? (
-                  <ProfileDetailsEditor geolocation={geolocation} />
-                ) : (
-                  <ProfileDetailsScreen />
-                )}
+                <ProfileDetailsScreen />
               </MutationClientContext>
             </SyncEngineProvider>
           </SecureStorageStoreProvider>
