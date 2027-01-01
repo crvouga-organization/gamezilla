@@ -34,11 +34,8 @@ function matchHistorySeatIdsForMeta(
 async function spaceMatchTopics(
   row: Readonly<Record<string, unknown>>,
   db?: MutationDb
-): Promise<readonly (`room:${string}` | `user:${string}`)[]> {
-  const topics = new Set<`room:${string}` | `user:${string}`>();
-  if (typeof row['space_id'] === 'string' && row['space_id'].length > 0) {
-    topics.add(`room:${row['space_id']}`);
-  }
+): Promise<readonly `user:${string}`[]> {
+  const topics = new Set<`user:${string}`>();
   const matchId = row['match_id'];
   if (db !== undefined && typeof matchId === 'string' && matchId.length > 0) {
     const seats = await db.query(sql<Record<string, unknown>>`
@@ -58,9 +55,11 @@ async function spaceMatchTopics(
 export const MATCH_HISTORY_TOPIC_MAP = {
   match_history: {
     topics: (row) =>
-      matchHistorySeatIdsForMeta(row).map(
-        (person) => `user:${person}` as const
-      ),
+      hasErasedMatchHistorySeat(row['meta'])
+        ? matchHistorySeatIdsForMeta(row).map(
+            (person) => `user:${person}` as const
+          )
+        : [],
     reachesBehindBookmarks: (row) => hasErasedMatchHistorySeat(row['meta']),
   },
   match_history_extra_seats: {

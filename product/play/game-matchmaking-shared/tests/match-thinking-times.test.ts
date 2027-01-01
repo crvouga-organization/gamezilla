@@ -127,7 +127,7 @@ test('a rated match that ends keeps a few numbers about each person', async () =
   expect(rows).toHaveLength(2);
   expect(rows[0]).toEqual(WHITE);
   expect(rows[1]).toMatchObject({ owner_id: 'bob', side: 'black', turns: 25 });
-  expect(statements).toHaveLength(2);
+  expect(statements).toHaveLength(1);
 });
 
 test('a room that already sent every time needs no read', async () => {

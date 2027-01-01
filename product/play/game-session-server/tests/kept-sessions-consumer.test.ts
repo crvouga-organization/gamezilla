@@ -10,6 +10,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import { MATCH_HISTORY_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { KEPT_SESSIONS_AT_ONCE } from '@product/game-session-app-module-shared/finished-sessions';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { createGameSessionServer } from '@product/game-session-server/sub-server';
@@ -93,7 +94,10 @@ async function keptAfter(
   const registry = new OutboxConsumerRegistry();
   const games = createTurnGames([{ rules: RULES, capabilities: {} }]);
   createGameSessionServer(rooms, games).registerOutbox?.(registry);
-  const db = await openConformanceDb([finishedSessions]);
+  const db = await openConformanceDb([
+    finishedSessions,
+    ...MATCH_HISTORY_TABLES,
+  ]);
   try {
     const consumer = present(
       registry

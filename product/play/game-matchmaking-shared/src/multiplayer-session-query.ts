@@ -14,6 +14,8 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 
+export { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-writer';
+
 type Row = Record<string, unknown>;
 
 const MULTIPLAYER_GAMES_CACHE_KEY = 'chess_multiplayer_games';
@@ -89,9 +91,9 @@ function queryUserGames(
 ): Promise<readonly Row[]> {
   const scope = getRequestReadScope(db);
   const load = async () => {
-    const { decodeSessionGameRows, ownGamesSql } = await (loadingSql ??
+    const { decodeSessionGameRowsAsync, ownGamesSql } = await (loadingSql ??
       loadSessionSql());
-    return db.query(ownGamesSql(actor)).then(decodeSessionGameRows);
+    return db.query(ownGamesSql(actor)).then(decodeSessionGameRowsAsync);
   };
   if (scope === undefined) return load();
   const byUser = userGamesBucketFor(
@@ -266,7 +268,7 @@ export const multiplayerSessionQuery = defineQuery({
       sharedGames ??
         db
           .query(sessionSql.ownGamesSql(actor, bookmark))
-          .then(sessionSql.decodeSessionGameRows),
+          .then(sessionSql.decodeSessionGameRowsAsync),
       db.query(sessionSql.participantProfilesSql(actor, bookmark)),
     ]);
     const { hands, players, ratings, searches, setups } =

@@ -43,6 +43,8 @@ import { opponentSearchGuard } from './opponent-search-guard';
 import { profileMatchRunners } from './profile-match-runners';
 import { matchWatchServer } from './watch-match';
 
+export { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-writer';
+
 async function gameSessionRoomGrants(
   ctx: RoomGrantsCtx
 ): Promise<readonly string[]> {

@@ -9,8 +9,8 @@ import {
   decodeGenericHistoryPayload,
   decodeMatchHistoryPayload,
   encodeGenericHistoryPayload,
-  exportMatchHistoryRecord,
 } from '@product/match-history-shared/match-history-codec';
+import { exportMatchHistoryRecord } from '@product/match-history-shared/match-history-export';
 import {
   DELETED_ACCOUNT_LABEL,
   MATCH_HISTORY_META,

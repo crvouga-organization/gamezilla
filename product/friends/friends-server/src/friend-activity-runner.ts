@@ -12,6 +12,12 @@ import {
   scopedDeciderForActor,
 } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  mhFriendPred,
+  mhGameKindSql,
+  mhOutcomeSql,
+  mhWinnersOrNullSql,
+} from './match-history-sql-compat';
 import { privacyFromRow } from './social-privacy-db';
 import { viewerBlockJoins } from './space-activity-sql';
 
@@ -59,6 +65,39 @@ function latestGame(
     )`;
 }
 
+function latestCompactPrimary(
+  side: 'white' | 'black',
+  since: string,
+  now: string
+) {
+  const column = side === 'white' ? sql`white_id` : sql`black_id`;
+  return sql`
+    UNION ALL SELECT f.fid, ${mhGameKindSql()} AS game_id, mh.created_at AS played_at, ${side} AS seat, ${mhOutcomeSql()} AS outcome, ${mhWinnersOrNullSql()} AS winners
+    FROM visible AS f INNER JOIN match_history AS mh ON mh.id = (
+      SELECT id FROM match_history
+      WHERE ${column} = f.fid AND deleted_at IS NULL AND created_at BETWEEN ${since} AND ${now}
+        AND (meta % 16) = 1 AND ((meta / 268435456) % 2) <> 0
+      ORDER BY created_at DESC, id DESC LIMIT 1
+    )
+    INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id
+    WHERE ${mhFriendPred()}`;
+}
+
+function latestCompactExtra(since: string, now: string) {
+  return sql`
+    UNION ALL SELECT f.fid, ${mhGameKindSql()} AS game_id, mh.created_at AS played_at, CASE es.seat WHEN 2 THEN 'red' ELSE 'blue' END AS seat, ${mhOutcomeSql()} AS outcome, ${mhWinnersOrNullSql()} AS winners
+    FROM visible AS f INNER JOIN match_history_extra_seats AS es ON es.id = (
+      SELECT es2.id FROM match_history_extra_seats AS es2
+      INNER JOIN match_history AS mh2 ON mh2.id = es2.match_id AND mh2.deleted_at IS NULL
+      INNER JOIN match_history_spaces AS sp2 ON sp2.match_id = mh2.id
+      WHERE es2.owner_id = f.fid AND es2.deleted_at IS NULL AND es2.ended_at BETWEEN ${since} AND ${now}
+        AND (mh2.meta % 16) = 1 AND ((mh2.meta / 268435456) % 2) <> 0
+      ORDER BY es2.ended_at DESC, es2.id DESC LIMIT 1
+    )
+    INNER JOIN match_history AS mh ON mh.id = es.match_id
+    WHERE ${mhFriendPred()}`;
+}
+
 function recentActivity(viewer: string, since: string, now: string) {
   return sql`WITH ${friendsOf(viewer)}, latest AS (
     SELECT f.fid, l.game_id, l.created_at AS played_at, 'lesson' AS seat, NULL AS outcome, NULL AS winners
@@ -71,6 +110,9 @@ function recentActivity(viewer: string, since: string, now: string) {
     ${latestGame('black', since, now)}
     ${latestGame('red', since, now)}
     ${latestGame('blue', since, now)}
+    ${latestCompactPrimary('white', since, now)}
+    ${latestCompactPrimary('black', since, now)}
+    ${latestCompactExtra(since, now)}
   )
   SELECT a.fid, a.game_id, a.played_at, a.seat, a.outcome, a.winners,
     f.account_private, f.profile_visibility, f.activity_visibility, f.matches_visibility, f.space_invites_policy

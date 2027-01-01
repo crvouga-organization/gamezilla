@@ -1,8 +1,14 @@
 import type { SubServer } from '@product/app-module-shared/server';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
-import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import {
+  GAME_DEFINITIONS,
+  loadChessHistoryCodec,
+} from '@product/game-plugins-shared/game-plugins';
 import { gamePuzzleServers } from '@product/game-puzzle-shared/puzzle-sub-server';
-import { createGameSessionServer } from '@product/game-session-server/sub-server';
+import {
+  createGameSessionServer,
+  registerChessHistoryCodecLoader,
+} from '@product/game-session-server/sub-server';
 import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
 import {
   type AppSubServerDeps,
@@ -15,6 +21,7 @@ export { TURN_GAMES };
 export function gameAppSubServers(
   deps: AppSubServerDeps
 ): readonly SubServer[] {
+  registerChessHistoryCodecLoader(loadChessHistoryCodec);
   return [
     ...gamePuzzleServers(GAME_DEFINITIONS),
     ...catalogueLoadServers(TURN_GAMES),

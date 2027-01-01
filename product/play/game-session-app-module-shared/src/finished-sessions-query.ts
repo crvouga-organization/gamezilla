@@ -72,12 +72,15 @@ export const finishedSessionsQuery = defineQuery({
   sampleParams: { gameId: 'game-sample', ...FINISHED_SESSIONS_START },
   limit: FINISHED_SESSIONS_PAGE,
   async run({ db, env }, { gameId, beforeAt, beforeId }) {
-    const { friendSessionsPageSql } = await import(
-      '@product/match-history-shared/match-history-query-sql'
-    );
+    const { decodeFriendSessionRowsAsync, friendSessionsPageSql } =
+      await import('@product/match-history-shared/match-history-query-sql');
     const rows = await db.query(
       friendSessionsPageSql(env.actorId, gameId, { beforeAt, beforeId })
     );
-    return { game_finished_sessions: rows.slice(0, FINISHED_SESSIONS_PAGE) };
+    return {
+      game_finished_sessions: await decodeFriendSessionRowsAsync(
+        rows.slice(0, FINISHED_SESSIONS_PAGE)
+      ),
+    };
   },
 });

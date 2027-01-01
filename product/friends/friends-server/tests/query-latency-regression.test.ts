@@ -194,6 +194,28 @@ const friendGamesTable = defineTable({
   name: 'game_finished_sessions',
   columns: PLAYED_GAME,
 });
+const matchHistoryTable = defineTable({
+  domain: 'match_history',
+  name: 'match_history',
+  columns: {
+    white_id: 'text',
+    black_id: 'text',
+    rematch_of: 'text',
+    meta: 'integer',
+    ratings: 'integer',
+    payload: 'text',
+  },
+});
+const matchHistoryExtraSeatsTable = defineTable({
+  domain: 'match_history',
+  name: 'match_history_extra_seats',
+  columns: {
+    match_id: 'text',
+    owner_id: 'text',
+    seat: 'integer',
+    ended_at: 'timestamp',
+  },
+});
 
 const FULL_SOCIAL_TABLES = [
   ...BILLING_TABLES,
@@ -208,6 +230,8 @@ const FULL_SOCIAL_TABLES = [
   ratingEventsTable,
   matchGamesTable,
   friendGamesTable,
+  matchHistoryTable,
+  matchHistoryExtraSeatsTable,
 ];
 
 test('social result runners declare singleStatement so query batches avoid serial snapshot transactions', () => {

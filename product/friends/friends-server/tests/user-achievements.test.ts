@@ -39,6 +39,30 @@ const multiplayerGames = defineTable({
   },
 });
 
+const matchHistory = defineTable({
+  domain: 'match_history',
+  name: 'match_history',
+  columns: {
+    white_id: 'text',
+    black_id: 'text',
+    rematch_of: 'text',
+    meta: 'integer',
+    ratings: 'integer',
+    payload: 'text',
+  },
+});
+
+const matchHistoryExtraSeats = defineTable({
+  domain: 'match_history',
+  name: 'match_history_extra_seats',
+  columns: {
+    match_id: 'text',
+    owner_id: 'text',
+    seat: 'integer',
+    ended_at: 'timestamp',
+  },
+});
+
 async function world() {
   const db = await openConformanceDb([
     ...PROFILE_TABLES,
@@ -46,6 +70,8 @@ async function world() {
     ...BILLING_TABLES,
     multiplayerGames,
     sessions,
+    matchHistory,
+    matchHistoryExtraSeats,
   ]);
   await db.run(
     sql`INSERT INTO friends_friendships (id,user_low,user_high) VALUES ('pair','alice','bob')`
