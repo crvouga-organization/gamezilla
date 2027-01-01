@@ -84,6 +84,21 @@ describe('surface roles', () => {
     expect(ELEVATIONS.filter((name) => !ownedElevations.has(name))).toEqual([]);
   });
 
+  test('every board, piece and control uses the same flat finish', () => {
+    const css = new Map(materialVariables());
+    for (const finish of [...ROLE_FINISHES, ...BOARD_MATERIAL_FINISHES]) {
+      expect(css.get(`--ui-finish-${finish}`), finish).toBe('none');
+    }
+    expect(css.get('--ui-drop-piece')).toBe('none');
+    expect(css.get('--ui-lighting-crown')).toBe('0');
+    expect(css.get('--ui-lighting-shade')).toBe('0');
+    for (const name of ['piece', 'bevel', 'inset', 'card']) {
+      for (const layer of elevationLayers(name)) {
+        expect(layer, name).toMatchObject({ x: 0, y: 0, blur: 0 });
+      }
+    }
+  });
+
   test('a key and the same key pressed share one set of faces', () => {
     const { interactive, pressed } = SURFACE_ROLES;
     for (const face of interactive.finishes) {

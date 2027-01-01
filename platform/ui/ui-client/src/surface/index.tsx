@@ -23,7 +23,7 @@ export type SurfaceProps = LayoutProps &
  * - `MenuSection` / `MenuList` / `List` for rows: one panel, hairlines
  *   between items. Never stack surfaces to make a list.
  *
- * Three levels use the shared neutral gradients:
+ * Three levels use the shared neutral fills:
  * - canvas, `background`: the page.
  * - raised, `surface` (`elevated` / `overlay` for sheets / menus): cards,
  *   lists, sheets, menus.

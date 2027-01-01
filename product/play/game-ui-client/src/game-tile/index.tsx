@@ -36,16 +36,7 @@ import {
   useContext,
 } from 'solid-js';
 
-import cardsImage from '../../assets/emblems/cards.webp';
-import chessImage from '../../assets/emblems/chess.webp';
-import courtImage from '../../assets/emblems/court.webp';
-import cratesImage from '../../assets/emblems/crates.webp';
-import discsImage from '../../assets/emblems/discs.webp';
-import fleetImage from '../../assets/emblems/fleet.webp';
-import lettersImage from '../../assets/emblems/letters.webp';
-import pathsImage from '../../assets/emblems/paths.webp';
-import trailsImage from '../../assets/emblems/trails.webp';
-import wallsImage from '../../assets/emblems/walls.webp';
+import { emblems } from './emblems';
 
 export type GameTileMotif =
   | 'checkered'
@@ -95,19 +86,6 @@ const artByGame = new Map<string, GameTileMotif>([
 export function gameMotif(gameId: string) {
   return artByGame.get(gameId);
 }
-
-const emblems = {
-  cards: cardsImage,
-  checkered: chessImage,
-  court: courtImage,
-  crates: cratesImage,
-  discs: discsImage,
-  fleet: fleetImage,
-  letters: lettersImage,
-  paths: pathsImage,
-  trails: trailsImage,
-  walls: wallsImage,
-} satisfies Record<GameTileMotif, string>;
 
 const artwork = {
   checkered: Checkered,
@@ -489,14 +467,9 @@ function GamePicture(
                 />
               }
             >
-              <img
-                class={styles['emblem']}
-                src={emblems[motif]}
-                alt=""
-                decoding="sync"
-                width={192}
-                height={192}
-              />
+              <Show when={emblems[motif]} keyed>
+                {(Emblem) => <Emblem />}
+              </Show>
             </Show>
           )}
         </Show>

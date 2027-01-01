@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
-        "@platform/async-client#src",
         "@platform/async-shared#src",
         "@platform/browser-client#src",
         "@platform/clock-client#src",

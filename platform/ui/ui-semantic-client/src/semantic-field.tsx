@@ -5,7 +5,7 @@ import {
 } from '@platform/ui-client/copy-to-clipboard-field';
 import { createFocusTarget } from '@platform/ui-client/focus';
 import { FormField } from '@platform/ui-client/form-field';
-import { KeyRoundIcon, MailIcon, SearchIcon } from '@platform/ui-client/icons';
+import { SearchIcon } from '@platform/ui-client/icons';
 import { useScreenActive } from '@platform/ui-client/screen-focus';
 import { Text } from '@platform/ui-client/text';
 import { TextInput } from '@platform/ui-client/text-input';
@@ -300,6 +300,7 @@ export function PaymentHandoff(props: { operation: Operation }): JSX.Element {
 }
 
 import { BrandIcon } from '@platform/ui-client/brand-icon';
+import { KeyArt, MailArt } from '@platform/ui-client/illustration';
 import {
   SocialSignInButton,
   SocialSignInRoom,
@@ -515,10 +516,10 @@ function CredentialControl(props: { change: CredentialAction; name: string }) {
   );
 }
 
-function brandOf(
-  method: CredentialProps['method']
-): SignInProvider | undefined {
-  return method === 'email' || method === 'passkey' ? undefined : method;
+function credentialMark(method: CredentialProps['method']): JSX.Element {
+  if (method === 'email') return <MailArt size="md" />;
+  if (method === 'passkey') return <KeyArt size="md" />;
+  return <BrandIcon name={method} size="md" />;
 }
 
 export function Credential(props: CredentialProps): JSX.Element {
@@ -526,22 +527,7 @@ export function Credential(props: CredentialProps): JSX.Element {
     <Entry
       behavior="read"
       title={props.name}
-      identity={
-        <Show
-          when={brandOf(props.method)}
-          fallback={
-            <Show
-              when={props.method === 'passkey'}
-              fallback={<MailIcon size="md" color="icon" />}
-            >
-              <KeyRoundIcon size="md" color="icon" />
-            </Show>
-          }
-          keyed
-        >
-          {(provider) => <BrandIcon name={provider} size="md" />}
-        </Show>
-      }
+      identity={credentialMark(props.method)}
       description={
         <Show
           when={props.change.state !== 'available'}

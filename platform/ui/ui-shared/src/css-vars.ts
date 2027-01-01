@@ -323,17 +323,11 @@ const GAME_SURFACES: Readonly<Record<GameSurfaceName, GameSurfaceTokens>> = {
   }),
 };
 
-function lipBlock(): string {
-  const lines = materialVariables()
-    .filter(([, value]) => value.includes('var(--ui-lip'))
-    .map(([name, value]) => `  ${name}: ${value};`);
-  return `:where([data-face], [data-lip]) {\n${lines.join('\n')}\n}`;
-}
-
 function accentBlock(): string {
   const lines = materialVariables()
     .filter(([, value]) => value.includes('var(--ui-accent'))
     .map(([name, value]) => `  ${name}: ${value};`);
+  if (!lines.length) return '';
   return `:where([data-accent]) {\n${lines.join('\n')}\n}`;
 }
 
@@ -345,6 +339,7 @@ function gameSurfaceFinishBlock(): string {
         value.includes('var(--ui-color-background')
     )
     .map(([name, value]) => `  ${name}: ${value};`);
+  if (!lines.length) return '';
   return `:where([data-game-surface]) {\n${lines.join('\n')}\n}`;
 }
 
@@ -496,9 +491,10 @@ export function renderTokensCss(): string {
   return `${[
     rootBlock(),
     ...schemeBlocks(),
-    lipBlock(),
     accentBlock(),
     gameSurfaceFinishBlock(),
     ...GAME_SURFACE_NAMES.map(gameSurfaceBlock),
-  ].join('\n\n')}\n`;
+  ]
+    .filter(Boolean)
+    .join('\n\n')}\n`;
 }

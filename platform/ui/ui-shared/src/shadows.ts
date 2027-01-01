@@ -22,8 +22,7 @@ function readShadow(value: unknown): string {
     .map((key) => px(value[key]))
     .join(' ');
   const color = `var(--ui-color-${kebab(role)})`;
-  const paint = value['$lip'] === true ? `var(--ui-lip, ${color})` : color;
-  return `${value['inset'] === true ? 'inset ' : ''}${geometry} ${paint}`;
+  return `${value['inset'] === true ? 'inset ' : ''}${geometry} ${color}`;
 }
 
 export function renderElevations() {
@@ -49,25 +48,22 @@ export type SurfaceRole = {
 
 export const SURFACE_ROLES: Readonly<Record<SurfaceRoleName, SurfaceRole>> = {
   base: {
-    summary: 'The table every other surface rests on. It casts nothing.',
+    summary: 'The flat canvas behind every screen.',
     finishes: ['canvas'],
     elevations: [],
   },
   raised: {
-    summary:
-      'Panels, cards and bars standing proud of the table, lit along the crown.',
+    summary: 'Panels and bars separated by a fine outline.',
     finishes: ['surface', 'bar-accent'],
     elevations: ['card', 'bar'],
   },
   recessed: {
-    summary:
-      'Fields, tracks, counters and sockets pressed into the plastic; shadow pools under the upper lip.',
+    summary: 'Fields and tracks use a muted fill and a uniform edge.',
     finishes: ['slot'],
     elevations: ['inset'],
   },
   interactive: {
-    summary:
-      'A molded key resting on its lip. It lifts a hair under a precise pointer.',
+    summary: 'Controls have a single resting edge and a solid face.',
     finishes: [
       'raised',
       'action-primary',
@@ -78,8 +74,7 @@ export const SURFACE_ROLES: Readonly<Record<SurfaceRoleName, SurfaceRole>> = {
     elevations: ['button'],
   },
   pressed: {
-    summary:
-      'A key pushed onto its lip, or a choice that stays down while it is chosen.',
+    summary: 'A pressed key loses its resting edge.',
     finishes: [
       'raised',
       'action-primary',
@@ -92,13 +87,12 @@ export const SURFACE_ROLES: Readonly<Record<SurfaceRoleName, SurfaceRole>> = {
   },
   floating: {
     summary:
-      'Sheets, menus and toasts lifted above the table on a deep cast shadow.',
+      'Menus, sheets and alerts cast a short shadow over the content below.',
     finishes: ['raised', 'bar-accent', 'surface'],
     elevations: ['overlay', 'bar'],
   },
   piece: {
-    summary:
-      'A movable counter, knob, avatar, solid tag or board frame that catches light on its crown and casts onto what it rests on.',
+    summary: 'Counters, avatars and handles share a clean silhouette.',
     finishes: [
       'piece',
       'avatar',

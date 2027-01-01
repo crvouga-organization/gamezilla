@@ -112,6 +112,7 @@
     "./icons": "./src/icons.ts",
     "./icons-opening": "./src/create-icon/index.tsx",
     "./illustration": "./src/illustration/index.tsx",
+    "./illustration-frame": "./src/illustration/frame.tsx",
     "./illustration-nav": "./src/app-logo/index.tsx",
     "./image": "./src/image/index.tsx",
     "./inline-virtual-list": "./src/inline-virtual-list/index.tsx",

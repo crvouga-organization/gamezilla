@@ -10,6 +10,7 @@ import {
 } from '@platform/ui-client/confirmation-modal';
 import { IconButton } from '@platform/ui-client/icon-button';
 import { EllipsisIcon } from '@platform/ui-client/icons';
+import { RewardsArt, VictoryArt } from '@platform/ui-client/illustration';
 import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
 import { ModalContent } from '@platform/ui-client/modal-content';
 import {
@@ -32,7 +33,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { art } from './illustration';
 import {
   type Consequence,
   changeSuccessFeedback,
@@ -263,9 +263,6 @@ export function Prompt(
     </>
   );
 }
-
-const VictoryArt = art('VictoryArt');
-const RewardsArt = art('RewardsArt');
 
 export function Milestone(props: {
   visible: boolean;

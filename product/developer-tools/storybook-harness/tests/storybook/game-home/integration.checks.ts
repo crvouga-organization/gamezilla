@@ -1,32 +1,21 @@
 // @io-wall-ok network
-import { readFileSync } from 'node:fs';
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
 
 async function expectArtwork(row: Locator, name: string) {
-  const image = row.locator('img');
-  const expected = readFileSync(
-    new URL(
-      `../../../../../../platform/ui/ui-client/assets/illustrations/${name}.webp`,
-      import.meta.url
-    )
-  );
-  await expect(image).toHaveAttribute('src', /^data:image\/webp;base64,/);
-  const actual = await image.evaluate(async (el: HTMLImageElement) => {
-    await el.decode();
-    const body = await (await fetch(el.currentSrc)).arrayBuffer();
-    return { width: el.naturalWidth, bytes: Array.from(new Uint8Array(body)) };
-  });
-  expect(actual.width).toBe(96);
-  expect(Buffer.from(actual.bytes).equals(expected)).toBe(true);
+  const image = row.locator('svg[data-art]');
+  await expect(image).toHaveAttribute('data-art', name);
+  await expect(image).toHaveAttribute('aria-hidden', 'true');
+  await expect(image.locator('image')).toHaveCount(0);
+  await expect(image.locator('path').first()).toBeVisible();
 }
 
 async function expectMenuLayout(list: Locator) {
   const rows = await list.getByRole('button').evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
-      const icon = button.querySelector('img');
+      const icon = button.querySelector('svg[data-art]');
       const title = button.querySelector('.textHeading');
       if (!icon || !title) throw new Error('Missing menu icon or title');
       const gap = Number.parseFloat(getComputedStyle(button).columnGap);

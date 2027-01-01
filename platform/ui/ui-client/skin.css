@@ -33,7 +33,7 @@
   }
 
   .avatarMedallion[data-default-plate="true"] {
-    background-image: var(--ui-finish-piece), var(--ui-finish-avatar);
+    background: var(--ui-finish-avatar) var(--ui-color-avatar-top);
   }
 
   .artMount.bg-surface {

@@ -33,7 +33,6 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-client": "workspace:*",
     "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
