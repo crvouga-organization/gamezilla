@@ -353,6 +353,7 @@ export const PracticeChoices: Story = {
       'companion-rehearse-start',
       'companion-rehearse-start-black',
       'companion-practice-due',
+      'companion-opponent-start',
     ]) {
       const action = page.getByTestId(choice);
       await expect(action).toBeVisible();

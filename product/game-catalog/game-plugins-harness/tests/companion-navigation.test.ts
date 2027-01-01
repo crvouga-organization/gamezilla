@@ -9,7 +9,12 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openAnalysis, openReplay } from './open-replay';
+import {
+  checkComputerChoice,
+  openAnalysis,
+  openReplay,
+  startComputerFromLine,
+} from './open-replay';
 import { present } from './present-value';
 
 type Harness = Awaited<ReturnType<typeof openConformanceHarness>>;
@@ -25,9 +30,8 @@ async function seekWhileThinking(
   const root = present(await path.text(), 'empty variation');
   const first = present(labels[0], 'first move');
   const recorded = ui.get('companion-analysis-recorded');
-  const start = ui.get('companion-opponent-start');
   await recorded.tap();
-  await start.tap();
+  await startComputerFromLine(ui);
   await recorded.tap();
   await path.expect.text(labels.slice(0, 2).join(' · '));
   await ui.get('companion-opponent-stop').expect.visible();
@@ -37,7 +41,7 @@ async function seekWhileThinking(
   await step.tap();
   await path.expect.text(first);
   expect(await step.attribute('aria-current')).toBe('step');
-  await start.expect.visible();
+  await checkComputerChoice(ui);
   await s.advanceTime(2_000);
   await path.expect.text(first);
   await ui.get('companion-analysis-reset').tap();

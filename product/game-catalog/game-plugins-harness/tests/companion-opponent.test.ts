@@ -5,7 +5,12 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openAnalysis, openReplay } from './open-replay';
+import {
+  checkComputerChoice,
+  openAnalysis,
+  openReplay,
+  startComputerFromLine,
+} from './open-replay';
 import { present } from './present-value';
 
 type Harness = Awaited<ReturnType<typeof openConformanceHarness>>;
@@ -47,7 +52,7 @@ async function undoWhileThinking(s: Harness, ui: Ui, first: string) {
   await path.expect.text(root);
   await s.advanceTime(2_000);
   await path.expect.text(root);
-  await ui.get('companion-opponent-start').expect.visible();
+  await checkComputerChoice(ui);
 }
 
 async function checkDifficulty(ui: Ui) {
@@ -67,9 +72,8 @@ async function playRound(s: Harness, ui: Ui, first: string, count: number) {
   const path = ui.get('companion-analysis-path');
   const turn = ui.get('companion-analysis-turn');
   const initialTurn = present(await turn.text(), 'side to move');
-  const start = ui.get('companion-opponent-start');
   const stop = ui.get('companion-opponent-stop');
-  await start.tap();
+  await startComputerFromLine(ui);
   await stop.expect.visible();
   await ui.get('companion-analysis-recorded').tap();
   await path.expect.text(first);
@@ -83,7 +87,7 @@ async function playRound(s: Harness, ui: Ui, first: string, count: number) {
   await s.advanceTime(2_000);
   await path.expect.text(line);
   await stop.tap();
-  await start.expect.visible();
+  await checkComputerChoice(ui);
   await path.expect.text(line);
   return line;
 }
@@ -95,7 +99,6 @@ async function revisitComputerLine(
   line: string
 ) {
   const path = ui.get('companion-analysis-path');
-  const start = ui.get('companion-opponent-start');
   const step = ui.get('companion-analysis-step-1');
   const tip = ui.get('companion-analysis-step-' + line.split(' · ').length);
   expect(await tip.attribute('aria-current')).toBe('step');
@@ -114,24 +117,24 @@ async function revisitComputerLine(
   await ui.get('companion-analysis-reason').expect.hidden();
   await path.expect.text(line);
   await ui.get('companion-analysis-reset').tap();
-  await start.tap();
+  await startComputerFromLine(ui);
   await ui.get('companion-analysis-recorded').tap();
   await ui.get('companion-opponent-stop').expect.visible();
   await ui.get('companion-analysis-end').tap();
-  await start.expect.visible();
+  await checkComputerChoice(ui);
   await s.advanceTime(2_000);
   await path.expect.text(line);
 }
 
 async function closeWhileThinking(s: Harness, ui: Ui, first: string) {
   await ui.get('companion-analysis-reset').tap();
-  await ui.get('companion-opponent-start').tap();
+  await startComputerFromLine(ui);
   await ui.get('companion-analysis-recorded').tap();
   await ui.get('companion-analysis-path').expect.text(first);
   await ui.get('companion-analysis-close').tap();
   await s.advanceTime(2_000);
   await openAnalysis(ui);
-  await ui.get('companion-opponent-start').expect.visible();
+  await checkComputerChoice(ui);
   await s.advanceTime(2_000);
   await ui.get('companion-analysis-path').expect.text(first);
   await ui.key('escape');

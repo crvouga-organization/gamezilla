@@ -22,7 +22,11 @@ import {
   type VariationEntry,
 } from './companion-analysis';
 import { LineMoves } from './companion-line-moves';
-import { ComputerReplies, usePracticeLine } from './companion-opponent';
+import {
+  ComputerPractice,
+  ComputerReplies,
+  usePracticeLine,
+} from './companion-opponent';
 import { type Rehearsal, variationSide } from './companion-rehearsal';
 import { RehearsalBoard, RehearsalChoices } from './companion-rehearsal-view';
 import { type PracticeBook, usePracticeBook } from './notebook-progress';
@@ -371,24 +375,33 @@ type ExploreProps = PracticeProps & {
   launcher: Continuation;
 };
 
-function PracticeChoices(
-  props: HistoryProps & {
-    book: PracticeBook;
-    launcher: Continuation;
-    start: (round: Rehearsal) => void;
-  }
-) {
+type PracticeChoiceProps = {
+  practice: ReturnType<typeof usePracticeLine>;
+  rootSide: GameSide | undefined;
+  book: PracticeBook;
+  launcher: Continuation;
+  start: (round: Rehearsal) => void;
+};
+
+function PracticeChoices(props: PracticeChoiceProps) {
   const [open, show] = createSignal(false);
   const close = () => show(false);
   const start = (round: Rehearsal) => {
     close();
     props.start(round);
   };
-  const due = () => (
-    <DuePractice book={props.book} source={props.line.source} start={start} />
+  const otherChoices = () => (
+    <>
+      <DuePractice
+        book={props.book}
+        source={props.practice.line.source}
+        start={start}
+      />
+      <ComputerPractice practice={props.practice} close={close} />
+    </>
   );
   return (
-    <Show when={props.rootSide} fallback={due()} keyed>
+    <Show when={props.rootSide} fallback={otherChoices()} keyed>
       {(root) => (
         <>
           <Action
@@ -414,13 +427,13 @@ function PracticeChoices(
                 </Trans>
               </Narrative>
               <RehearsalChoices
-                line={props.line}
+                line={props.practice.line}
                 root={root}
                 record={props.book.recordResult()}
                 pending={props.book.pending()}
                 start={start}
               />
-              {due()}
+              {otherChoices()}
             </Section>
           </Surface>
         </>
@@ -454,9 +467,20 @@ function ExploreBoard(props: ExploreProps) {
         facing={facing()}
         onFlip={props.onFlip}
       />
+      <Show when={original.source.bots} keyed>
+        {(bots) => (
+          <Show when={bots.choose && original.canPlay()}>
+            <ComputerReplies
+              practice={practice}
+              bots={bots}
+              returnTo={practiceRoot() ? props.launcher : undefined}
+            />
+          </Show>
+        )}
+      </Show>
       <LineAdvice line={line} />
       <PracticeChoices
-        line={line}
+        practice={practice}
         rootSide={practiceRoot()}
         launcher={props.launcher}
         book={props.notebook}
@@ -468,13 +492,6 @@ function ExploreBoard(props: ExploreProps) {
         restore={props.restore}
         launcher={practiceRoot() ? undefined : props.launcher}
       />
-      <Show when={original.source.bots} keyed>
-        {(bots) => (
-          <Show when={bots.choose && original.canPlay()}>
-            <ComputerReplies practice={practice} bots={bots} />
-          </Show>
-        )}
-      </Show>
       <Show when={line.position()} keyed>
         {(_position) => <LineMoves line={line} />}
       </Show>

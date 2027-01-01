@@ -6,7 +6,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openAnalysis, openReplay } from './open-replay';
+import { checkComputerChoice, openAnalysis, openReplay } from './open-replay';
 import { present } from './present-value';
 
 const cases = [
@@ -103,7 +103,7 @@ async function playAndRewind(
     present(names.at(-1), 'chosen seat')
   );
   await ui.get('companion-opponent-stop').tap();
-  await ui.get('companion-opponent-start').expect.visible();
+  await checkComputerChoice(ui);
   await s.advanceTime(2_000);
   await path.expect.text(line + ' · ' + label);
   await ui.get('companion-analysis-undo').tap();
