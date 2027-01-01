@@ -11,6 +11,7 @@ import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
 import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { createEmbeddedHistory } from '@product/app-root-client/embedded-history';
 import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
 import {
   DEVICE_ID_KEY,
@@ -389,7 +390,8 @@ async function launchSolid(args: SolidLaunchArgs) {
     );
   }
   const runFor = args.ui.runFor;
-  const history = await actorHistory(args.harness, args.id, args.initialPath);
+  const entries = await actorHistory(args.harness, args.id, args.initialPath);
+  const history = createEmbeddedHistory(entries);
   const device = inProcessDevice(await args.harness.client(args.id));
   const { viewport, changeViewport } = reactiveViewport(runFor);
   const setViewport = async (next: { width: number; height: number }) => {
@@ -416,7 +418,7 @@ async function launchSolid(args: SolidLaunchArgs) {
       stopReturns();
       return Promise.resolve();
     },
-    openLink: (path: string) => navigateActor(history, runFor, path),
+    openLink: (path: string) => navigateActor(entries, runFor, path),
     goBack: async () => {
       history.back();
       await runFor(0);
