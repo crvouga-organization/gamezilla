@@ -19,6 +19,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { providerName } from './auth-flow-messages';
+import { MethodsToCheck, useMethodConnection } from './sign-in-method-check';
 import { SignInMethodRow } from './sign-in-method-row';
 import { UnlinkMethodModal } from './unlink-method-modal';
 import type { LinkedIdentity } from './use-linked-identities';
@@ -37,6 +38,7 @@ export type SignInMethodsSectionProps = {
   readonly removing: SignInMethodId | null;
   /** Connects a provider; rejects when it could not. */
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
+  readonly onRefresh: () => Promise<void>;
   /** Puts a passkey on the account; rejects when it could not. */
   readonly onConnectPasskey: () => Promise<void>;
   /** Replaces the recovery code; rejects when it could not. */
@@ -50,6 +52,9 @@ export type SignInMethodsSectionProps = {
 export function SignInMethodsSection(
   props: SignInMethodsSectionProps
 ): JSX.Element {
+  const connection = useMethodConnection();
+  const uncertain = () =>
+    props.methods.syncFailed || connection.conflict() !== null;
   return (
     <Section purpose="form" testId={Handles.accountSignInMethods}>
       <Show
@@ -61,16 +66,35 @@ export function SignInMethodsSection(
           />
         }
       >
-        <MethodsReady
-          methods={props.methods}
-          onConnect={props.onConnect}
-          onRemove={props.onRemove}
-          onConnectPasskey={props.onConnectPasskey}
-          onRenewRecoveryCode={props.onRenewRecoveryCode}
-        />
+        <Show
+          when={!uncertain()}
+          fallback={
+            <MethodsToCheck
+              identities={props.methods.identities}
+              conflict={connection.conflict()}
+              onRefresh={() => connection.refresh(props.onRefresh)}
+            />
+          }
+        >
+          <MethodsReady
+            methods={props.methods}
+            onConnect={(provider) =>
+              connection.attempt(provider, props.onConnect)
+            }
+            onRemove={props.onRemove}
+            onConnectPasskey={() =>
+              connection.attempt('passkey', props.onConnectPasskey)
+            }
+            onRenewRecoveryCode={props.onRenewRecoveryCode}
+          />
+        </Show>
       </Show>
       <UnlinkMethodModal
-        provider={props.removing}
+        provider={
+          uncertain() || props.methods.status === 'loading'
+            ? null
+            : props.removing
+        }
         onClose={props.onCancelRemove}
         onConfirm={props.onConfirmRemove}
       />
@@ -145,7 +169,7 @@ function MethodsReady(
         scope="topic"
         title={<Trans>Sign-in methods</Trans>}
         summary={<Trans>How you sign in</Trans>}
-        requirement={<RemoveMethodFooter removable={removable()} />}
+        requirement={<RemoveMethodFooter count={identities().length} />}
       >
         <PasskeyRows
           offered={props.methods.passkeysOffered}
@@ -189,8 +213,7 @@ function MethodsArriving(props: {
     <Collection
       scope="topic"
       title={<Trans>Sign-in methods</Trans>}
-      summary={<Trans>How you sign in</Trans>}
-      requirement={<RemoveMethodFooter removable={false} />}
+      summary={<Trans>Checking sign-in methods…</Trans>}
     >
       <Show when={props.passkeysOffered}>
         <Entry
@@ -224,23 +247,23 @@ function MethodsArriving(props: {
   );
 }
 
-function RemoveMethodFooter(props: {
-  readonly removable: boolean;
-}): JSX.Element {
+function RemoveMethodFooter(props: { readonly count: number }): JSX.Element {
   return (
-    <Show
-      when={props.removable}
-      fallback={
+    <Show when={props.count > 0}>
+      <Show
+        when={props.count > 1}
+        fallback={
+          <Trans>
+            Your account needs at least one way to sign in. Connect another
+            before removing this one.
+          </Trans>
+        }
+      >
         <Trans>
-          Your account needs at least one way to sign in. Connect another before
-          removing this one.
+          Removing a method stops it signing in to this account. You can connect
+          it again later.
         </Trans>
-      }
-    >
-      <Trans>
-        Removing a method stops it signing in to this account. You can connect
-        it again later.
-      </Trans>
+      </Show>
     </Show>
   );
 }

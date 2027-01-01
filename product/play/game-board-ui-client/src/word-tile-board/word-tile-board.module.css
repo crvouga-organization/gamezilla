@@ -286,9 +286,11 @@
   justify-content: space-between;
   height: var(--ui-control-size-md);
 }
-@media (320px <= width < 550px) and (max-height: 45rem) {
+@media (320px <= width < 640px) and (height < 49rem) {
   :global(
-      [data-word-tile-workspace][data-layout="stacked"][data-fill="true"][data-task="match"][data-has-rack="true"]
+      [data-word-tile-workspace][data-layout="stacked"][data-fill="true"][data-task="match"][data-has-rack="true"]:not(
+        [data-letters]
+      )
     )
     .precision[data-adjustable] {
     --word-tile-view-height: calc(100cqb - var(--ui-control-size-md) / 2);

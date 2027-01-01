@@ -40,6 +40,7 @@ function mountAccount(status: 'loading' | 'ready'): void {
           onOpenDeletion={() => undefined}
           onSignIn={() => undefined}
           onSignOut={() => undefined}
+          onRefreshMethods={() => Promise.resolve()}
           onConnectMethod={() => Promise.resolve()}
           onRemoveMethod={() => undefined}
           onConnectPasskey={() => Promise.resolve()}
