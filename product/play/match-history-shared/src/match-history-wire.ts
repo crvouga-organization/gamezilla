@@ -3,13 +3,11 @@ import {
   type DecodedMatchHistoryPayload,
   decodeMatchHistoryPayload,
 } from './match-history-codec';
-import {
-  hasMatchHistoryBinaryFlag,
-  loadRegisteredChessHistoryCodec,
-} from './match-history-codec-registry';
+import { loadRegisteredChessHistoryCodec } from './match-history-codec-registry';
 import { formatMatchHistoryPgn } from './match-history-export';
 import type { MatchHistorySeatKindCode } from './match-history-extras';
 import {
+  hasMatchHistoryBinaryFlag,
   MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
   MATCH_HISTORY_RATINGS,

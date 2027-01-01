@@ -1,14 +1,5 @@
 import type sql from '@platform/sql-shared/sql';
-import {
-  type ChessHistoryCodecPort,
-  decodeMatchHistoryPayload,
-} from './match-history-codec';
-import { formatMatchHistoryPgn } from './match-history-export';
-import {
-  MATCH_HISTORY_META,
-  META_FLAG,
-  META_FLAGS,
-} from './match-history-meta';
+import type { ChessHistoryCodecPort } from './match-history-codec';
 
 type CodecLoader = () => Promise<ChessHistoryCodecPort>;
 
@@ -58,58 +49,9 @@ export function resetRegisteredChessHistoryCodecForTests(): void {
   CODEC_REGISTRY.loading = undefined;
 }
 
-export function hasMatchHistoryBinaryFlag(rawMeta: unknown): boolean {
-  const meta = MATCH_HISTORY_META.unpack(rawMeta);
-  return meta !== null && (meta.flags & META_FLAG.chessBinary) !== 0;
-}
-
 export type MinimalSqlWriter = {
   run: (query: ReturnType<typeof sql>) => Promise<{ readonly changes: number }>;
   query: <T extends Record<string, unknown>>(
     query: ReturnType<typeof sql<T>>
   ) => Promise<T[]>;
 };
-
-export function archivedPgnSql(sqlTag: typeof sql, gameId: string) {
-  return sqlTag<{
-    readonly meta: unknown;
-    readonly payload: unknown;
-    readonly white_id: unknown;
-    readonly black_id: unknown;
-  }>`SELECT meta, payload, white_id, black_id FROM match_history WHERE id = ${gameId}`;
-}
-
-export async function readArchivedPgnWith(
-  sqlTag: typeof sql,
-  tx: MinimalSqlWriter,
-  gameId: string
-): Promise<string> {
-  const rows = await tx.query(archivedPgnSql(sqlTag, gameId));
-  const row = rows[0];
-  if (row === undefined) return '';
-  const meta = MATCH_HISTORY_META.unpack(row.meta);
-  if (meta === null) return '';
-  const codec = hasMatchHistoryBinaryFlag(row.meta)
-    ? await loadRegisteredChessHistoryCodec()
-    : undefined;
-  const decoded = decodeMatchHistoryPayload(row, codec);
-  if (decoded.kind === 'chess') {
-    const erased = META_FLAGS.erasedSeats(meta.flags);
-    return formatMatchHistoryPgn({
-      meta,
-      whiteLabel: MATCH_HISTORY_META.seatLabel(
-        typeof row.white_id === 'string' ? row.white_id : null,
-        erased.includes('white')
-      ),
-      blackLabel: MATCH_HISTORY_META.seatLabel(
-        typeof row.black_id === 'string' ? row.black_id : null,
-        erased.includes('black')
-      ),
-      sanMoves: decoded.moves.map((move) => move.san),
-      startFen: decoded.startFen,
-    });
-  }
-  return decoded.kind === 'generic'
-    ? (decoded.extras?.pg ?? decoded.moves[0] ?? '')
-    : '';
-}

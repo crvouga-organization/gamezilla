@@ -7,10 +7,8 @@ import {
 } from './match-history-codec';
 import {
   getLoadedChessHistoryCodec,
-  hasMatchHistoryBinaryFlag,
   loadRegisteredChessHistoryCodec,
   type MinimalSqlWriter,
-  readArchivedPgnWith,
   registerChessHistoryCodecLoader,
   resetRegisteredChessHistoryCodecForTests,
 } from './match-history-codec-registry';
@@ -20,6 +18,7 @@ import type {
 } from './match-history-extras';
 import {
   EXTRA_SEAT_NUMBER,
+  hasMatchHistoryBinaryFlag,
   MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
   MATCH_HISTORY_RATINGS,
@@ -404,13 +403,6 @@ export function buildFriendMatchHistoryRow(
     extraSeats,
     spaceId: input.spaceId,
   };
-}
-
-export function readArchivedPgn(
-  tx: MinimalSqlWriter,
-  gameId: string
-): Promise<string> {
-  return readArchivedPgnWith(sql, tx, gameId);
 }
 
 export async function archiveCompletedOnlineMatch(
