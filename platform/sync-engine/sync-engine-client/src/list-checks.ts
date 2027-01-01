@@ -416,15 +416,17 @@ export class ListChecks {
     if (!this.isKnown(scope)) return 'ask';
     const recalled = this.positions.recalledCodeOf(scope);
     if (recalled !== null && recalled !== this.codeOf(name)) return 'ask';
-    const validatedAtMs = this.positions.isAnswered(scope)
+    const snapshotAt = this.onDevice.get(scope);
+    const answeredAt = this.positions.isAnswered(scope)
       ? this.positions.answeredAt(scope)
-      : this.onDevice.get(scope);
-    if (validatedAtMs === undefined) return 'ask';
-    const freshForMs = Math.min(
-      keepsForMs(this.queryOf(name)),
-      FOREGROUND_RECONCILE_FRESH_MS
-    );
-    if (this.isWithin(validatedAtMs, freshForMs)) return 'settle';
+      : snapshotAt;
+    if (answeredAt === undefined) return 'ask';
+    const checkedAt = Math.max(answeredAt, snapshotAt ?? answeredAt);
+    if (
+      this.isWithin(answeredAt, keepsForMs(this.queryOf(name))) &&
+      this.isWithin(checkedAt, FOREGROUND_RECONCILE_FRESH_MS)
+    )
+      return 'settle';
     return this.isOutOfPatience ? 'ask' : 'wait';
   }
 
