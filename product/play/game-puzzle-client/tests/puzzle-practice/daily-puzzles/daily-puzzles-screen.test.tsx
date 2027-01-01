@@ -154,6 +154,45 @@ test.each([390, 1440])(
   }
 );
 
+test.each([false, true])(
+  'a returning archive focuses the chosen row when it loads unless focus moved (moved=%s)',
+  (moved) => {
+    const [ready, setReady] = createSignal(false);
+    renderWithI18n(() => (
+      <TaskContext
+        viewport={{ width: 390, height: 844 }}
+        destination={deepLink([])}
+      >
+        <DailyPuzzleArchiveScreenView
+          game={{ id: 'second', title: 'Second game' }}
+          days={
+            ready()
+              ? [22, 21].map((number) => ({
+                  number,
+                  date: `Dec ${number}, 2026`,
+                  result: 'Not played yet',
+                  state: 'open' as const,
+                }))
+              : []
+          }
+          selected={21}
+          navigate={() => undefined}
+        />
+      </TaskContext>
+    ));
+    const back = screen.getByTestId('nav-back');
+    if (moved) back.focus();
+    setReady(true);
+    flush();
+    const selected = screen.getByTestId('daily-puzzle-day-21');
+    expect(selected).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('daily-puzzle-day-22')).not.toHaveAttribute(
+      'aria-current'
+    );
+    expect(moved ? back : selected).toHaveFocus();
+  }
+);
+
 test('the Daily Puzzles entry opens the cross-game hub', () => {
   const visits: string[] = [];
   renderWithI18n(() => (

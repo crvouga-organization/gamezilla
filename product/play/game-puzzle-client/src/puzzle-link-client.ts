@@ -10,6 +10,7 @@ import {
 } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { PUZZLE_LINK_ROUTE } from '@product/game-puzzle-shared/puzzle-link';
 import { createComponent } from 'solid-js';
+import { DailyArchiveProvider } from './daily-archive-visit';
 import type { DailyPuzzleScreen } from './daily-puzzle-screens';
 import type { PuzzleLinkGames } from './puzzle-link-games';
 
@@ -41,6 +42,7 @@ export function createPuzzleLinkClient(
   const DailyPuzzleLinkScreen = dailyScreen('day');
   return defineSubClient({
     name: 'puzzle-link',
+    session: DailyArchiveProvider,
     routes: [
       {
         path: '/result/:board',

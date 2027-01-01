@@ -49,6 +49,7 @@ import {
 } from 'solid-js';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
+import { useDailyArchive } from './daily-archive-visit';
 import { LinkedDailyPuzzle, useLinkedDailyDay } from './linked-daily-puzzle';
 import { PuzzlePackAttemptScreen } from './puzzle-pack-attempt-screen';
 import {
@@ -132,6 +133,7 @@ function useContentNavigation(
     useNavigationState('puzzle-place')
   );
   const confirm = useConfirmNavigation();
+  const archive = useDailyArchive();
   const show = (next: readonly ContentSubject[]): void =>
     confirm(() => {
       setTrail(next);
@@ -141,6 +143,7 @@ function useContentNavigation(
     show(openContentSubject(trail(), next));
   const back = (): void => {
     if (nav.back()) return;
+    if (section() === 'daily' && archive?.back(gameId())) return;
     const current = trail();
     if (current.length <= 1) onBack();
     else show(current.slice(0, -1));

@@ -10,7 +10,9 @@ import { useVisitedGameScreen } from '@product/spaces-client/use-game-screen';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import type { Accessor } from 'solid-js';
 import { createMemo } from 'solid-js';
+import { useDailyArchive } from './daily-archive-visit';
 import { usePuzzleFeedState } from './puzzle-feed-context';
+import { usePuzzleGame } from './puzzle-feed-game-context';
 import { PUZZLE_SCREEN, type PuzzlePlayMode } from './puzzle-screens';
 import type { PuzzleTestLoadingStatusProps } from './puzzle-test-loading-status';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
@@ -35,6 +37,7 @@ export type PuzzleFeedPlayScreenModel = {
   startDaily: (id: string) => void;
   pendingPuzzle: Accessor<string | null>;
   pendingElsewhere: Accessor<boolean>;
+  fromArchive: Accessor<boolean>;
   navigation: ReturnType<typeof usePlayNavigation>;
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
@@ -90,7 +93,8 @@ function createPickState(args: {
 
 function useFeedNavigation(
   driver: ReturnType<typeof useDriverPlacement>,
-  feed: Accessor<string>
+  feed: Accessor<string>,
+  returnToArchive: () => boolean
 ) {
   const { placement, canPick, clearRoomPuzzle } = driver;
   const gameScreen = useVisitedGameScreen();
@@ -108,13 +112,16 @@ function useFeedNavigation(
     },
     {
       close: () => {
+        if (returnToArchive()) return;
         if (isUnfinishedPuzzleStatus(roomStatus())) placement.setAside(feed());
         else {
           clearRoomPuzzle();
           placement.stop();
         }
       },
-      menu: gameScreen.showChoices,
+      menu: () => {
+        if (!returnToArchive()) gameScreen.showChoices();
+      },
     }
   );
 }
@@ -159,7 +166,12 @@ export function usePuzzleFeedPlayScreenState(
     placement.onRequestNext();
   };
 
-  const navigation = useFeedNavigation(driver, feed);
+  const archive = useDailyArchive();
+  const { gameId } = usePuzzleGame();
+  const fromArchive = () =>
+    mode === PUZZLE_SCREEN.daily && archive?.selected()?.gameId === gameId;
+  const returnToArchive = () => fromArchive() && archive?.back(gameId) === true;
+  const navigation = useFeedNavigation(driver, feed, returnToArchive);
   const alreadyRated = useIsPuzzleAlreadyRated(
     () => placement.activePuzzleId() ?? ''
   ).rated;
@@ -170,11 +182,14 @@ export function usePuzzleFeedPlayScreenState(
     attemptSeed: placement.attemptSeed,
     readyGeneration: placement.readyGeneration,
     startNonce: placement.startNonce,
-    onRequestNext:
-      mode === PUZZLE_SCREEN.daily ? placement.stop : placement.onRequestNext,
+    onRequestNext: () => {
+      if (mode !== PUZZLE_SCREEN.daily) placement.onRequestNext();
+      else if (!returnToArchive()) placement.stop();
+    },
     start,
     pendingPuzzle,
     pendingElsewhere,
+    fromArchive,
     startDaily: (id) => {
       if (!canPick() || pendingElsewhere()) return;
       if (pendingPuzzle() === id) placement.pickUp();
