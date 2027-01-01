@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useMyId } from '@product/auth-client/use-current-user';
@@ -191,6 +192,11 @@ export function useOwnProfileDetails() {
   return { details, isLoading, saveDetails, isSaving };
 }
 
+type PrivacyEdit = {
+  readonly ownerId: string;
+  readonly patch: UpdatePrivacySettingsInput;
+};
+
 export function useOwnPrivacySettings() {
   const myId = useMyId();
   const { rows, isLoading: reading } = createQuery(() =>
@@ -199,21 +205,36 @@ export function useOwnPrivacySettings() {
   const isLoading = () => !myId() || reading();
   const mutations = useMutationClient();
   const refused = useProfileRefusal();
-  const [isSaving, setIsSaving] = createSignal(false);
-  const settings = createMemo(
-    (): SocialPrivacySettings => privacyFromRow(rows()[0])
+  const [saved, setSaved] = createSteadySignal(
+    () => ({ ownerId: myId(), row: rows()[0] }),
+    ({ ownerId, row }) =>
+      privacyFromRow(row?.['owner_id'] === ownerId ? row : undefined)
   );
+  const [pending, setPending] = createSignal<readonly PrivacyEdit[]>([]);
+  const edits = createMemo(() =>
+    pending().filter((edit) => edit.ownerId === myId())
+  );
+  const isSaving = () => edits().length > 0;
+  const settings = createMemo((): SocialPrivacySettings => {
+    const value = { ...saved() };
+    for (const edit of edits()) Object.assign(value, edit.patch);
+    return value;
+  });
   const savePrivacy = async (input: UpdatePrivacySettingsInput) => {
     if (isLoading()) throw new Error('Privacy settings have not loaded');
-    setIsSaving(true);
+    const edit = { ownerId: myId(), patch: input };
+    setPending((current) => [...current, edit]);
     try {
       const result = await mutations.mutate(
         updatePrivacySettingsMutation,
         input
       );
       if (!result.ok) throw refused(result.failures[0]);
+      if (edit.ownerId === myId()) {
+        setSaved((current) => ({ ...current, ...input }));
+      }
     } finally {
-      setIsSaving(false);
+      setPending((current) => current.filter((item) => item !== edit));
     }
   };
   return { settings, isLoading, savePrivacy, isSaving };
