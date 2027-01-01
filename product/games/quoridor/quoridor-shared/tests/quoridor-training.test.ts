@@ -197,7 +197,7 @@ for (const mode of ['classic', 'four', 'hill'] as const) {
     });
 }
 
-test('route history measures South against the closest opponent', () => {
+test('route history measures each pawn against the closest rival after every move', () => {
   for (const mode of ['classic', 'four', 'hill'] as const) {
     const start = newQuoridor(mode, { size: 5, walls: 2 });
     const south = present(playQuoridor(start, 'c2'), 'South');
@@ -206,5 +206,11 @@ test('route history measures South against the closest opponent', () => {
       'rival'
     );
     expect(routeMargins(rival)).toEqual([0, 1, 0]);
+    expect(routeMargins(rival, 1)).toEqual([0, -1, 0]);
+    if (mode !== 'classic') {
+      expect(routeMargins(rival, 2)).toEqual([0, -1, -1]);
+      expect(routeMargins(rival, 3)).toEqual([0, -1, -1]);
+    }
+    expect(() => routeMargins(rival, rival.pawns.length)).toThrow();
   }
 });
