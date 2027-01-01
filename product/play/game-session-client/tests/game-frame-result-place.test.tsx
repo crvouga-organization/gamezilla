@@ -7,12 +7,41 @@ import { over, precedes, shown, stage } from './frame-place-fixture';
 
 afterEach(cleanup);
 
+function expectInactiveBoardControls(): HTMLElement {
+  const controls = present(
+    document.querySelector<HTMLElement>('[data-game-slot="controls"]'),
+    'the main screen controls'
+  );
+  expect(controls).toHaveAttribute('inert');
+  expect(controls).toHaveAttribute('aria-hidden', 'true');
+  expect(within(controls).getAllByTestId('game-session-rematch')).toHaveLength(
+    1
+  );
+  expect(
+    within(controls).queryByTestId('game-session-history-stats')
+  ).toBeNull();
+  expect(screen.getByTestId('board-moves')).toBeTruthy();
+  expect(
+    controls.querySelectorAll('button[data-variant="solid"]')
+  ).toHaveLength(1);
+  return controls;
+}
+
 function resultPlacePart1(): void {
   // regression: shared-board-terminal-buried
   test.each([390, 1440] as const)(
-    'at %ipx the outcome leads the commands beside the final board, with one real rematch',
+    'at %ipx the result offers one rematch and a review, with history in the board menu',
     (width) => {
-      mountFrame(() => over(), width);
+      let opened = 0;
+      mountFrame(
+        () => ({
+          ...over(),
+          onOpenHistory: () => {
+            opened += 1;
+          },
+        }),
+        width
+      );
       const dialog = screen.getByRole('dialog', { name: 'Game over' });
       const headline = within(dialog).getByTestId(
         'game-session-result-headline'
@@ -25,28 +54,23 @@ function resultPlacePart1(): void {
         precedes(headline, present(rematch[0], 'the rematch control'))
       ).toBe(true);
       expect(
-        within(dialog).getAllByTestId('game-session-history-stats')
-      ).toHaveLength(1);
+        within(dialog).getByRole('button', { name: 'Review moves' })
+      ).toBeEnabled();
+      expect(
+        within(dialog).queryByTestId('game-session-history-stats')
+      ).toBeNull();
       expect(document.body.textContent).not.toContain('Live');
       expect(
         dialog.querySelectorAll('button[data-variant="solid"]')
       ).toHaveLength(1);
-      const controls = present(
-        document.querySelector<HTMLElement>('[data-game-slot="controls"]'),
-        'the main screen controls'
+      const controls = expectInactiveBoardControls();
+      fireEvent.click(within(dialog).getByTestId('game-result-close'));
+      expect(controls).not.toHaveAttribute('inert');
+      fireEvent.click(screen.getByRole('button', { name: 'Game history' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'History and stats' })
       );
-      expect(controls).toHaveAttribute('inert');
-      expect(controls).toHaveAttribute('aria-hidden', 'true');
-      expect(
-        within(controls).getAllByTestId('game-session-rematch')
-      ).toHaveLength(1);
-      expect(
-        within(controls).queryByTestId('game-session-history-stats')
-      ).toBeNull();
-      expect(screen.getByTestId('board-moves')).toBeTruthy();
-      expect(
-        controls.querySelectorAll('button[data-variant="solid"]')
-      ).toHaveLength(1);
+      expect(opened).toBe(1);
     }
   );
 
