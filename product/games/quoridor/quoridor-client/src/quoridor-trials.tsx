@@ -397,10 +397,20 @@ export function QuoridorStudy(props: StudyProps) {
   const next = () =>
     model.reset(nextExerciseIndex(model.index(), props.exercises?.length));
   return (
-    <Section purpose="exercise">
-      <Narrative purpose="distance">
-        {model.line()?.title ?? t`Practice a position`}
-      </Narrative>
+    <Section purpose="exercise" testId="quoridor-exercise">
+      <Section purpose="responses">
+        <Narrative purpose="distance">
+          {model.line()?.title ?? t`Practice a position`}
+        </Narrative>
+        <Show when={!model.solved() && model.hint.available()}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={model.hint.label()}
+            run={model.hint.next}
+          />
+        </Show>
+      </Section>
       <Narrative purpose="distance" update="event">
         {model.status()}
       </Narrative>
@@ -413,14 +423,6 @@ export function QuoridorStudy(props: StudyProps) {
         onAction={model.setAttempt}
       />
       <Section purpose="responses">
-        <Show when={!model.solved() && model.hint.available()}>
-          <Action
-            scope="item"
-            purpose="support"
-            label={model.hint.label()}
-            run={model.hint.next}
-          />
-        </Show>
         <Action
           scope="item"
           purpose="alternative"

@@ -353,20 +353,6 @@
   }
 }
 
-.wellTrack:has(> [data-quoridor-mode]) {
-  flex: 1 1 0;
-  max-height: 100%;
-  min-height: 0;
-  overflow: auto;
-  & > * {
-    flex-shrink: 0;
-  }
-  & [data-board-theme="quoridor"][data-fill] {
-    margin-inline: auto;
-    max-width: min(100%, clamp(18rem, 65dvh, 29.25rem));
-  }
-}
-
 [role="dialog"]:has([data-quoridor-mode]) [data-component="ScrollViewContent"] {
   padding-inline: var(--ui-space-1);
 }
