@@ -18,10 +18,11 @@ import {
 import { winningSeats } from '@product/word-tiles-shared/word-tiles-play';
 import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
 import { readPuzzle } from '@product/word-tiles-shared/word-tiles-puzzle';
+import { prepareWordTiles } from '@product/word-tiles-shared/word-tiles-rules';
 import type { WordTilesSeatCount } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { wordTilesCompanionTip } from './word-tiles-companion';
-import { wordTilesFrame } from './word-tiles-frame';
-import { wordTilesLesson } from './word-tiles-lesson';
+import { DeferredWordTilesBoard, wordTilesFrame } from './word-tiles-frame';
+import { preloadWordTilesLesson, wordTilesLesson } from './word-tiles-lesson';
 import { seatName } from './word-tiles-panels';
 import {
   explainWordTilesHint,
@@ -30,10 +31,6 @@ import {
 } from './word-tiles-puzzle-turn-status';
 import { wordTilesSettings } from './word-tiles-settings';
 
-const WordTilesBoard = deferredComponent(
-  () => import('./word-tiles-board'),
-  'WordTilesBoard'
-);
 const WordTilesPuzzleEditor = deferredComponent(
   () => import('./word-tiles-puzzle-editor'),
   'WordTilesPuzzleEditor'
@@ -46,6 +43,14 @@ const WordTilesPuzzlePreview = deferredComponent(
   () => import('./word-tiles-puzzle-player'),
   'WordTilesPuzzlePreview'
 );
+
+function loadWordTilesBoards() {
+  return Promise.all([
+    DeferredWordTilesBoard.preload(),
+    prepareWordTiles(),
+    preloadWordTilesLesson(),
+  ]);
+}
 
 function sideLabel(side: GameSide): string {
   return seatName(['white', 'black', 'red', 'blue'].indexOf(side));
@@ -69,7 +74,7 @@ const presentation = (seats: WordTilesSeatCount): GameClientPresentation => ({
   ruleReminder: () =>
     t`Every new word counts, including the ones that cross your play.`,
   goal: () => t`Build words on the board. The highest score wins.`,
-  Board: WordTilesBoard,
+  Board: DeferredWordTilesBoard,
   sideLabel,
   frame: wordTilesFrame(seats),
   endingDescription: (reason) =>
@@ -95,6 +100,13 @@ export const wordTilesGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Place letter tiles, cross words, score squares.</Trans>
   ),
+  loadBoardAssets: () =>
+    Promise.all([
+      loadWordTilesBoards(),
+      WordTilesPuzzlePlayer.preload(),
+      WordTilesPuzzlePreview.preload(),
+      WordTilesPuzzleEditor.preload(),
+    ]),
   lesson: wordTilesLesson,
   settings: wordTilesSettings,
   presentation: presentation(2),
@@ -123,6 +135,7 @@ export const wordTiles3GameClient = defineGameClient({
   subtitle: () => (
     <Trans>Three racks, one board, the highest score wins.</Trans>
   ),
+  loadBoardAssets: loadWordTilesBoards,
   lesson: wordTilesLesson,
   settings: wordTilesSettings,
   presentation: presentation(3),
@@ -134,6 +147,7 @@ export const wordTiles4GameClient = defineGameClient({
   mode: { game: 'Word Tiles', name: '4 players' },
   caption: 'Four players. Build crossing words for points.',
   subtitle: () => <Trans>Four racks, one board, the highest score wins.</Trans>,
+  loadBoardAssets: loadWordTilesBoards,
   lesson: wordTilesLesson,
   settings: wordTilesSettings,
   presentation: presentation(4),

@@ -30,6 +30,8 @@ const WordTilesPuzzlePlayerView = deferredComponent(async () => {
   return view;
 }, 'WordTilesPuzzlePlayerView');
 
+export const preloadWordTilesLesson = WordTilesPuzzlePlayerView.preload;
+
 function Placement(props: PuzzlePackPlayerProps & { onLeave: () => void }) {
   const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
   return (
