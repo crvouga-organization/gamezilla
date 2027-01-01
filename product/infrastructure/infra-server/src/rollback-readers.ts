@@ -55,6 +55,8 @@ const ledger = shape({
 type Ledger = Infer<typeof ledger>;
 type Read = (commit: string) => Promise<unknown>;
 
+export class IncompatibleRollbackReader extends Error {}
+
 function contracts(raw: unknown) {
   const parsed = parseShape(ledger, raw, 'rollback reader manifest');
   if (!parsed.mutations.length || !parsed.queries.length)
@@ -83,8 +85,10 @@ function requireContract(
     const key = field + ':' + name;
     const expected = fingerprint(source, key);
     const actual = fingerprint(target, key);
-    if (!supported.has(name) || (expected && actual && expected !== actual))
-      throw new Error('Missing compatible rollback reader for ' + key);
+    if (!supported.has(name) || (expected !== undefined && expected !== actual))
+      throw new IncompatibleRollbackReader(
+        'Missing compatible rollback reader for ' + key
+      );
     if (!actual && name.includes('@'))
       throw new Error('Missing rollback contract identity for ' + key);
   }
@@ -95,7 +99,9 @@ function requireReaders(source: Ledger, target: Ledger) {
   requireContract(source, target, 'queries');
   for (const edition of source.editions ?? []) {
     if (!target.editions?.includes(edition))
-      throw new Error('Missing rollback rules for ' + edition);
+      throw new IncompatibleRollbackReader(
+        'Missing rollback rules for ' + edition
+      );
   }
 }
 
