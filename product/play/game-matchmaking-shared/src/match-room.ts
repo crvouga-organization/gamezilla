@@ -404,6 +404,8 @@ function decideServiceCommand(
 
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
+  isSingleUseOpening: (payload) =>
+    MultiplayerGameChanged.is(payload) || SeedMatchRoom.is(payload),
   initial: () => ({}),
   decide(state, command, identity) {
     if (SubmitMatchMove.is(command.payload))

@@ -5,6 +5,7 @@ import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
+  emptyMatchRoomIfOver,
   replayEndedLiveMatchCommand,
   runLiveMatchCommand,
 } from '@product/game-matchmaking-shared/live-match-command';
@@ -246,6 +247,7 @@ test.each([
     const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
     try {
       const { at, saved } = await finishedAndEmptied(f);
+      await f.coldRestart();
       await publish(f, 'old-news', { ...f.seeded, ...shown }, false);
       expect(savedEntries(f)).toHaveLength(1);
       expect(
@@ -259,3 +261,38 @@ test.each([
     }
   }
 );
+
+test('delayed opening cannot give a finished match a playable board again', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    await finishedAndEmptied(f);
+    const late = await publish(f, 'delayed-opening', f.seeded, false);
+    expect(late.ok).toBe(true);
+    expect(matchRoomGame(f.server().getCommittedState())).toBeNull();
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('cleanup repeats a lost farewell with the same command id', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const { at } = await finishedAndEmptied(f);
+    const ids: string[] = [];
+    const rooms: typeof at.rooms = {
+      ...at.rooms,
+      send: async (topic, id, payload, options) => {
+        ids.push(id);
+        const reply = await at.rooms.send(topic, id, payload, options);
+        if (ids.length === 1) throw new Error('lost answer');
+        return reply;
+      },
+    };
+    expect(await emptyMatchRoomIfOver({ ...at, rooms }, GAME_ID)).toBe(true);
+    expect(ids).toEqual([`match:${GAME_ID}:over`, `match:${GAME_ID}:over`]);
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});

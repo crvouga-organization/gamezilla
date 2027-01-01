@@ -131,6 +131,7 @@ export type RoomModule<
   Identity = unknown,
 > = {
   readonly name: RoomModuleName;
+  isSingleUseOpening?(payload: RoomCommandPayload): boolean;
   initial(): S;
   authorizeCommand?(
     admission: RoomCommandAdmission<S, C, Identity>
