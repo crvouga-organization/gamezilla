@@ -23,7 +23,7 @@ import type { JSX } from '@solidjs/web';
 import { tilesText } from './word-tiles-counts';
 import { seatName } from './word-tiles-panels';
 
-const WordTilesBoard = deferredComponent(
+export const DeferredWordTilesBoard = deferredComponent(
   () => import('./word-tiles-board'),
   'WordTilesBoard'
 );
@@ -117,7 +117,7 @@ export function wordTilesFrame(
       },
       out: () => false,
     },
-    createBoard: boardOnly(WordTilesBoard),
+    createBoard: boardOnly(DeferredWordTilesBoard),
     turnStatus: (position, viewer, _committed, nameOf) => {
       const table = decodePosition(position);
       return table === null
