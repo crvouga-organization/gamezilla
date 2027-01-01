@@ -280,6 +280,42 @@ test.describe('compact wall controls', () => {
   });
 });
 
+test.describe('lesson coordinates and routes', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('the coordinate picker and route sheet preserve the same unplayed wall', async ({
+    page,
+  }) => {
+    await compareNorth(page);
+    const board = (id: string) => page.getByTestId('practice-board-' + id);
+    await board('coordinates').tap();
+    await board('mode-h').tap();
+    const target = board('precise-target');
+    await expect(target).toBeInViewport({ ratio: 1 });
+    expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+    await target.tap();
+    await page.getByRole('searchbox').fill('e5');
+    await board('precise-e5').tap();
+    const routes = page.getByTestId('compare-routes');
+    await expect(routes).toContainText('2→6');
+    await routes.tap();
+    const north = page.getByTestId('route-2');
+    await expect(north).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('show-route').tap();
+    await expect(board('wall-commit')).toBeEnabled();
+    await page.getByRole('button', { name: 'Done', exact: true }).tap();
+    await expect(board('wall-rotate')).toBeFocused();
+    await expect(north).toHaveAttribute('aria-pressed', 'true');
+    await expect(north).toContainText('2→6');
+    await expect(board('action-e5h')).toHaveAttribute(
+      'data-preview-edge-top',
+      'true'
+    );
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await placePreviewedWall(page, true);
+    await expect(page.getByTestId('practice-next')).toBeEnabled();
+  });
+});
+
 test.describe('landscape lesson commands', () => {
   test.use({ hasTouch: true, viewport: { width: 568, height: 320 } });
   test('previewing a wall keeps the full command row below the last rank', async ({
