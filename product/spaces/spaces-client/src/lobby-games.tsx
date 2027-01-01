@@ -8,12 +8,17 @@ export default function LobbyGames(props: {
   readonly games: readonly QuickPlayGame[];
 }): JSX.Element {
   const router = useRouter();
-  const { play } = useQuickPlay();
+  const { play, find, cancel } = useQuickPlay();
   return (
     <BrowseGames
       games={props.games}
       onPlay={play}
-      onDaily={() => router.push('/daily')}
+      onDaily={() => {
+        cancel();
+        router.push('/daily');
+      }}
+      onFind={find}
+      onChangeFilter={cancel}
     />
   );
 }

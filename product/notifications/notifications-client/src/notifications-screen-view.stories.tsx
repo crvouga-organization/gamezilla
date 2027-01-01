@@ -351,7 +351,7 @@ export const ChoiceRefused: Story = { args: { failure: 'refused' } };
 /** The inbox answered without making the change or saying why. */
 export const ChoiceFailed: Story = { args: { failure: 'failed' } };
 
-/** Long titles and bodies wrap to their line limits. */
+/** A preview can be read in full without leaving the inbox or marking it read. */
 export const LongContent: Story = {
   args: {
     sections: storySections([
@@ -369,6 +369,27 @@ export const LongContent: Story = {
         ],
       ],
     ]),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const read = await canvas.findByRole('button', { name: 'Read full message' });
+    await userEvent.click(read);
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: 'Full message' }));
+    await expect(dialog.getByText(/Tournament Of Champions And Friends/)).toBeVisible();
+    await expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
+    await userEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+    await expect(read).toHaveFocus();
+    await expect(canvas.getByRole('img', { name: 'Unread' })).toBeVisible();
+  },
+};
+
+export const FullMessage: Story = {
+  args: LongContent.args,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByText(/Tournament Of Champions And Friends/));
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: 'Full message' }));
+    await expect(dialog.getByRole('button', { name: 'Mark as read' })).toBeEnabled();
+    await expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
   },
 };
 

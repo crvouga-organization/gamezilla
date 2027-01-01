@@ -1,10 +1,12 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
-import type { InboxChoiceFailure } from './inbox-choice-failure';
+import { useInboxCard } from './inbox-card-display';
+import type { InboxChoiceFailure, InboxItemFailure } from './inbox-choice-failure';
 
 export function useInboxChoiceFailureText(): (
   failure: InboxChoiceFailure
@@ -19,19 +21,58 @@ export function useInboxChoiceFailureText(): (
   };
 }
 
-/** What the person is told when an inbox choice did not happen. */
+export function InboxItemFailureNotice(props: {
+  readonly failure: InboxItemFailure;
+}): JSX.Element {
+  const { t } = useLingui();
+  const { shown, target } = useInboxCard(() => props.failure.item);
+  const choice = () => {
+    switch (props.failure.choice) {
+      case 'archive': return t`Archive`;
+      case 'read': return t`Mark as read`;
+      case 'mute': return t`Mute turns`;
+      case 'unmute': return t`Unmute turns`;
+    }
+  };
+  return (
+    <InboxChoiceFailureNotice
+      failure={props.failure.reason}
+      choice={choice()}
+      subject={target() ?? shown().title}
+      retry={() => void props.failure.retry()}
+    />
+  );
+}
+
+/** The item supplies the moderated subject. Only the bulk action has no subject. */
 export function InboxChoiceFailureNotice(props: {
   readonly failure: InboxChoiceFailure;
+  readonly choice: string;
+  readonly subject?: string | undefined;
+  readonly retry?: (() => void) | undefined;
 }): JSX.Element {
-  const text = useInboxChoiceFailureText();
+  const { t } = useLingui();
+  const text = () => {
+    const { choice, subject } = props;
+    if (props.failure === 'connection-missing')
+      return subject ? t`${choice} needs a connection for “${subject}”.` : t`${choice} needs a connection.`;
+    if (props.failure === 'refused')
+      return subject ? t`${choice} is no longer available for “${subject}”.` : t`The inbox refused “${choice}”.`;
+    return subject ? t`${choice} failed for “${subject}”.` : t`${choice} failed.`;
+  };
+  const action = () => {
+    const { choice, retry } = props;
+    return retry && { label: t`Retry ${choice}`, run: retry };
+  };
   return (
     <Switch>
       <Match when={props.failure === 'connection-missing'}>
         <Alert
           cause="offline"
+          action={action()}
           dataSet={{ testid: Handles.notificationsConnectionMissing }}
         >
-          {text('connection-missing')}
+          <Phrase purpose="reference" update="event">{text()}</Phrase>
         </Alert>
       </Match>
       <Match when={props.failure === 'refused'}>
@@ -39,15 +80,16 @@ export function InboxChoiceFailureNotice(props: {
           severity="error"
           dataSet={{ testid: Handles.notificationsChoiceRefused }}
         >
-          {text('refused')}
+          {text()}
         </Alert>
       </Match>
       <Match when={props.failure === 'failed'}>
         <Alert
           severity="error"
+          action={action()}
           dataSet={{ testid: Handles.notificationsChoiceFailed }}
         >
-          {text('failed')}
+          {text()}
         </Alert>
       </Match>
     </Switch>

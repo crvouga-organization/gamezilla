@@ -194,5 +194,5 @@ export function ratingTrend(rows: readonly PersonalGame[], pool: string) {
     values.push(rating.start);
     net += rating.delta;
   }
-  return { values, net };
+  return { values, net, firstAt: points[0]?.at, lastAt: points.at(-1)?.at };
 }

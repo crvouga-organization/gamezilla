@@ -435,7 +435,13 @@ type Round =
   | { task: 'match'; canFlip: boolean }
   | { task: 'match-review'; next: JSX.Element }
   | { task: 'search' }
-  | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
+  | {
+      task: 'match-result';
+      outcome: JSX.Element;
+      next: JSX.Element;
+      resultCommands?: JSX.Element;
+      controlsCovered?: boolean;
+    }
   | { task: 'preparation'; phase?: string }
   | { task: 'practice' }
   | {
@@ -496,7 +502,7 @@ function historyContent(request: Session, label: string): JSX.Element {
 
 function resultActions(round: Round): JSX.Element {
   if (round.task === 'puzzle') return round.progress;
-  return round.task === 'result' ? round.resultCommands : undefined;
+  return 'resultCommands' in round ? round.resultCommands : undefined;
 }
 
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
@@ -515,6 +521,7 @@ function SessionBoard(props: Session): JSX.Element {
       activity={sessionActivity(props)}
       preparing={props.task === 'preparation'}
       deferBoard={props.task === 'preparation' || props.task === 'play'}
+      controlsCovered={props.task === 'match-result' && props.controlsCovered}
       seatCount={props.seats}
       dataSet={taskMark(props)}
       status={props.status}

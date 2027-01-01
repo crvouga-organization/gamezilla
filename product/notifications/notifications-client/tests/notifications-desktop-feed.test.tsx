@@ -20,7 +20,7 @@ import {
 } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -71,11 +71,12 @@ const REQUEST: Notification = {
 
 function mount(
   size: { width: number; height: number },
-  ui: () => JSX.Element
+  ui: () => JSX.Element,
+  destination: AppRouter = router
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext viewport={size} destination={router} collection={size}>
+      <TaskContext viewport={size} destination={destination} collection={size}>
         <ModerationProvider rules={shippedModerationRules()}>
           {ui()}
         </ModerationProvider>
@@ -101,6 +102,60 @@ function card(): JSX.Element {
     />
   );
 }
+
+test.each([PHONE, DESKTOP])('a long invitation can be read in full without changing the filter or read state at %o', (size) => {
+  const invitation: Notification = {
+    ...REQUEST,
+    sourceNamespace: 'spaces',
+    sourceType: 'space_invite',
+    title: '@avery invited you to The Very Long Named Weekly Tournament Of Champions And Friends',
+    body: 'Bring snacks. The tournament runs all evening and there will be several rounds of every game we have, so plan to stay a while.',
+    actions: [],
+  };
+  const markRead = mock(async () => {});
+  const open = mock(() => {});
+  const [linked, setLinked] = createSignal(false);
+  const changeFilter = mock(() => {});
+  mount(size, () => (
+    <NotificationsScreenView
+      sections={[{ key: 'needs_you', title: 'Needs you', items: [invitation] }]}
+      filter="action_required"
+      isLoading={false}
+      markingAllRead={false}
+      failure={null}
+      renderCard={(item) => (
+        <NotificationCardDefault
+          interaction={linked() ? { ...item, deepLink: { path: '/space/[id]', params: { id: 'test' } } } : item}
+          actions={{ markRead, archive: async () => {}, performAction: async () => {} }}
+          testID={CARD}
+        />
+      )}
+      onFilterChange={changeFilter}
+      onMarkAllRead={() => {}}
+    />
+  ), { ...router, push: open });
+  const read = screen.getByRole('button', { name: 'Read full message' });
+  read.focus();
+  fireEvent.click(read);
+  const dialog = within(screen.getByRole('dialog', { name: 'Full message' }));
+  expect(dialog.getByText(invitation.title)).toBeVisible();
+  expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
+  fireEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+  expect(read).toHaveFocus();
+  expect(screen.getByRole('img', { name: 'Unread' })).toBeTruthy();
+  expect(markRead).not.toHaveBeenCalled();
+  expect(changeFilter).not.toHaveBeenCalled();
+  expect(screen.getByRole('tab', { name: 'Action needed' })).toHaveAttribute('aria-selected', 'true');
+  fireEvent.click(screen.getByTestId(CARD));
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
+  expect(markRead).toHaveBeenCalledWith(invitation.id);
+  setLinked(true);
+  flush();
+  fireEvent.click(screen.getByTestId(CARD));
+  expect(open).toHaveBeenCalledWith({ pathname: '/space/[id]', params: { id: 'test' } });
+  expect(markRead).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
 
 function wordsColumn(): Element | null {
   return (

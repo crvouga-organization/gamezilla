@@ -75,16 +75,19 @@ function useDebouncedSearchQuery(
 }
 
 type RemoteSnapshot = {
+  readonly query: string;
   readonly region: QueryRegion<SearchPeopleResult>;
   readonly retrying: boolean;
   readonly refreshing: boolean;
 };
 
 function toRemoteSnapshot(
+  query: string,
   state: QueryState<SearchPeopleResult>
 ): RemoteSnapshot {
   const sync = 'sync' in state ? state.sync : null;
   return {
+    query,
     region: queryRegion(state, (value) => value),
     retrying: sync?.kind === 'retrying',
     refreshing: sync?.kind === 'refreshing',
@@ -109,7 +112,7 @@ function useRemotePeopleSearch(
       let completed = false;
       const watch = sync.openQuery(searchPeople, { query });
       const syncSnapshot = () => {
-        const next = toRemoteSnapshot(watch.getSnapshot());
+        const next = toRemoteSnapshot(query, watch.getSnapshot());
         setSnapshot(next);
         if (
           !completed &&
@@ -199,6 +202,7 @@ export type UserSearchStateInputs = {
   readonly query: Accessor<string>;
   readonly debouncedQuery: Accessor<string>;
   readonly canSearch: Accessor<boolean>;
+  readonly denied?: Accessor<boolean>;
   readonly localLoading: Accessor<boolean>;
   readonly results: Accessor<readonly UserSearchResult[]>;
   readonly awaitingSync: Accessor<boolean>;
@@ -215,6 +219,7 @@ export function createUserSearchState(input: UserSearchStateInputs) {
       input.canSearch() && query.length > 0 && query === input.debouncedQuery()
     );
   });
+  const denied = () => current() && input.denied?.() === true;
   const failed = createMemo(() => {
     const error = input.lastError();
     return (
@@ -223,12 +228,15 @@ export function createUserSearchState(input: UserSearchStateInputs) {
   });
 
   return {
+    get denied() {
+      return denied();
+    },
     get results() {
-      return current() ? input.results() : [];
+      return current() && !denied() ? input.results() : [];
     },
     get searching() {
       const trimmed = searchTextOf(input.query());
-      if (!input.canSearch() || trimmed.length === 0) return false;
+      if (!input.canSearch() || trimmed.length === 0 || denied()) return false;
       if (trimmed !== input.debouncedQuery()) return true;
       if (input.localLoading()) return true;
       return (
@@ -338,8 +346,9 @@ function usePeopleSearch(
 
   return createUserSearchState({
     query,
-    debouncedQuery,
+    debouncedQuery: () => remoteState()?.query ?? '',
     canSearch,
+    denied: () => remoteState()?.region.kind === 'denied',
     localLoading: () =>
       remoteFlags().ready
         ? hiders.isLoading()

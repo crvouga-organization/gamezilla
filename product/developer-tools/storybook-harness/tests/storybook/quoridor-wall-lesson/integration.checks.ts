@@ -105,6 +105,8 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await page.getByTestId('route-1').click();
   await expect(page.getByTestId('route-details')).toBeHidden();
   await expect(page.getByTestId('route-chart')).toBeVisible();
+  const route = page.getByTestId('route-1');
+  const before = await route.boundingBox();
   const anchor = await page
     .getByTestId('practice-board-action-e5')
     .boundingBox();
@@ -117,14 +119,15 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
     (anchor.y + above.y + above.height) / 2
   );
   await page.mouse.down();
-  await expect(page.getByTestId('route-1')).toContainText('6→8');
+  await expect(route).toContainText('6→8');
   const explanation = page.getByTestId('practice-explanation');
   await expect(explanation).toHaveCount(0);
-  const comparison = await page.getByTestId('route-1').boundingBox();
+  const comparison = await route.boundingBox();
   const controls = await page
     .locator('[data-game-slot="controls"]')
     .boundingBox();
   if (!comparison || !controls) throw new Error('Expected both lesson panels');
+  expect(comparison).toEqual(before);
   expect(comparison.x + comparison.width).toBeLessThanOrEqual(controls.x);
   await page.mouse.up();
   await placePreviewedWall(page, false);
@@ -151,6 +154,26 @@ async function compareNorth(page: Page) {
 
 test.describe('compact route details', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a rotation that removes Details returns focus to the selected route', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await compareNorth(page);
+    await tapWallGap(page, true, 'e5');
+    const details = page.getByTestId('route-details');
+    await details.tap();
+    await expect(
+      page.getByRole('dialog', { name: 'Route details' })
+    ).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(details).toBeHidden();
+    await page.keyboard.press('Escape');
+    const selected = page.getByTestId('route-2');
+    await expect(selected).toBeFocused();
+    await expect(selected).toContainText('2→6');
+    await expect(page.getByTestId('practice-board-wall-commit')).toBeEnabled();
+  });
+
   test('the standing and chart open without changing the proposed wall', async ({
     page,
   }) => {
@@ -228,6 +251,8 @@ test.describe('touch wall release', () => {
       page.getByTestId('practice-board-action-' + id).boundingBox();
     const bottom = await get('e5');
     const top = await get('e6');
+    const route = page.getByTestId('route-2');
+    const before = await route.boundingBox();
     if (!bottom || !top) throw new Error('Missing lesson gap');
     const cdp = await page.context().newCDPSession(page);
 
@@ -237,7 +262,8 @@ test.describe('touch wall release', () => {
       type: 'touchStart',
       touchPoints: [{ x, y, id: 1 }],
     });
-    await expect(page.getByTestId('route-2')).toContainText('2→6');
+    await expect(route).toContainText('2→6');
+    expect(await route.boundingBox()).toEqual(before);
     expect(await get('e5')).toEqual(bottom);
     expect(await get('e6')).toEqual(top);
     await cdp.send('Input.dispatchTouchEvent', {

@@ -4,6 +4,7 @@ import {
   Heading,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -27,17 +28,14 @@ function useMonthLabel(at: () => string | null): () => string | null {
 
 const HELD_LINE = '\u00a0';
 
-/**
- * Another person's name, the words beside their picture: the handle and when
- * they joined (or, live, the room they are in).
- */
+/** Keep the moderated name in place while availability resolves. */
 export function FriendProfileHeader(props: {
   readonly profile: FriendProfile;
   /** Undefined until it is known, when its line stays empty; null has no line. */
   readonly joinedAt: string | null | undefined;
   /** What they are doing now, under the name. */
   readonly status?: JSX.Element | undefined;
-  /** True until every line is known, so the words arrive at their final height. */
+  /** Use the date's line to announce a pending presence check. */
   readonly held?: boolean | undefined;
 }): JSX.Element {
   const label = usePersonLabel();
@@ -45,20 +43,31 @@ export function FriendProfileHeader(props: {
   const joined = useMonthLabel(() => props.joinedAt ?? null);
 
   return (
-    <Show when={props.held !== true}>
+    <>
       <Heading
         purpose="identity"
         testId={Handles.friendUserUsername}
         name={handle()}
       />
-      <Show when={props.joinedAt !== null}>
-        <Narrative purpose="metadata">
-          <Show when={joined()} fallback={HELD_LINE}>
-            {(month) => <Trans>Joined {month()}</Trans>}
+      <Section purpose="biography" dataSet={{ kind: 'profile-facts' }}>
+        <Show
+          when={props.held !== true}
+          fallback={
+            <Narrative purpose="metadata" update="event">
+              <Trans>Checking availability…</Trans>
+            </Narrative>
+          }
+        >
+          <Show when={props.joinedAt !== null}>
+            <Narrative purpose="metadata">
+              <Show when={joined()} fallback={HELD_LINE}>
+                {(month) => <Trans>Joined {month()}</Trans>}
+              </Show>
+            </Narrative>
           </Show>
-        </Narrative>
-      </Show>
-      {props.status}
-    </Show>
+        </Show>
+        {props.status}
+      </Section>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { seeMatchMove, seeSessionMove } from './board-moves';
 
 const line = [
   'e2e3 a7a6 f1a6 g7g5 a6b7 b8a6 b7c8 g5g4',
@@ -22,8 +23,7 @@ async function play(p: Player, uci: string) {
 }
 async function exchange(d: Director, players: [Player, Player], kind: Finish) {
   let ply = 0;
-  const moveId =
-    kind === 'table' ? 'game-session-review-move-' : 'multiplayer-move-';
+  const seeMove = kind === 'table' ? seeSessionMove : seeMatchMove;
   for (const batch of line.slice(0, kind === 'knight' ? 4 : 5)) {
     await d.step(
       ['moves-' + String(ply + 1), 'Exchanges', d.all],
@@ -36,7 +36,7 @@ async function exchange(d: Director, players: [Player, Player], kind: Finish) {
           await d.showMove();
           await play(current, uci);
           ply++;
-          await d.together(d.all, (p) => p.see(moveId + String(ply)));
+          await d.together(d.all, (p) => seeMove(p, ply));
         }
       }
     );

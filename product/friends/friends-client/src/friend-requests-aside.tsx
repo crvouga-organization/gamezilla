@@ -4,6 +4,7 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type {
   FriendProfile,
@@ -18,45 +19,15 @@ import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
-import { AcceptDeclinePills } from './friend-action-pill-buttons';
+import { createMemo, Show } from 'solid-js';
+import { AcceptDeclinePills, SingleActionPill } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
+import { answerRequest, FriendRequestRows } from './friend-request-rows';
+import { useCancelFriendRequest } from './use-cancel-friend-request';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useDeclineFriendRequest } from './use-decline-friend-request';
 import { useFriendRequests } from './use-friend-requests';
 import { usePersonLabel } from './use-person-label';
-
-const REQUESTS_SHOWN = 4;
-
-/** The sheet and the desktop list both load requester profiles a few at a time. */
-export function FriendRequestRows(props: {
-  readonly incomingIds: readonly string[];
-  readonly request: (userId: string) => JSX.Element;
-}): JSX.Element {
-  const [limit, setLimit] = createSignal(REQUESTS_SHOWN);
-  const remaining = () => props.incomingIds.length - limit();
-  return (
-    <>
-      <For each={props.incomingIds.slice(0, limit())}>
-        {(userId) => props.request(userId)}
-      </For>
-      <Show when={remaining() > 0}>
-        <Entry
-          behavior="perform"
-          title={<Trans>Show more requests</Trans>}
-          description={
-            <Plural
-              value={remaining()}
-              one="# more request"
-              other="# more requests"
-            />
-          }
-          run={() => setLimit((count) => count + REQUESTS_SHOWN)}
-        />
-      </Show>
-    </>
-  );
-}
 
 /** Open the asker's profile or answer the request in place. */
 export function FriendRequestRow(props: {
@@ -72,6 +43,7 @@ export function FriendRequestRow(props: {
   return (
     <Entry
       behavior="visit"
+      dataSet={{ kind: 'friend-request' }}
       identity={
         <FriendProfileAvatar
           profile={props.profile}
@@ -82,11 +54,11 @@ export function FriendRequestRow(props: {
       title={name()}
       description={t`Asked you`}
       secondaryAction={
+        <Section purpose="member">
         <AcceptDeclinePills
-          compact
           requester={name()}
-          onAccept={props.onAccept}
-          onDecline={props.onDecline}
+          onAccept={() => answerRequest(props.onAccept)}
+          onDecline={() => answerRequest(props.onDecline)}
           acceptTestID={
             username() ? Handles.friendConfirm(username()) : undefined
           }
@@ -94,6 +66,7 @@ export function FriendRequestRow(props: {
             username() ? Handles.friendDecline(username()) : undefined
           }
         />
+        </Section>
       }
       href={`/profile/user/${props.profile.userId}`}
       navigate={() => props.onOpen()}
@@ -115,12 +88,24 @@ export function FriendRequestCount(props: {
   );
 }
 
+/** Pending covers both a confirmed request and a send waiting for connectivity. */
+export function OutgoingRequestCount(props: { readonly count: number }): JSX.Element {
+  return (
+    <Plural
+      value={props.count}
+      one="# outgoing request is pending."
+      other="# outgoing requests are pending."
+    />
+  );
+}
+
 /** The desktop Friends column lists incoming requests and counts outgoing ones separately. */
 export function FriendRequestsAsideView(props: {
   /** Who asked to be friends, by account id, newest first. */
   readonly incomingIds: readonly string[];
   /** Outgoing requests, including those still waiting for a connection. */
   readonly outgoingCount: number;
+  readonly outgoing?: JSX.Element;
   /** One asker's row ({@link FriendRequestRow}). */
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
@@ -128,6 +113,7 @@ export function FriendRequestsAsideView(props: {
     <Show when={props.incomingIds.length > 0 || props.outgoingCount > 0}>
       <Collection
         scope="topic"
+        dataSet={{ 'panel-id': 'friend-requests' }}
         title={
           <>
             <Trans>Friend requests</Trans>
@@ -139,11 +125,7 @@ export function FriendRequestsAsideView(props: {
         }
         note={
           <Show when={props.outgoingCount > 0}>
-            <Plural
-              value={props.outgoingCount}
-              one="# outgoing request is pending."
-              other="# outgoing requests are pending."
-            />
+            <OutgoingRequestCount count={props.outgoingCount} />
           </Show>
         }
       >
@@ -157,10 +139,11 @@ export function FriendRequestsAsideView(props: {
           }
         >
           <FriendRequestRows
-            incomingIds={props.incomingIds}
+            ids={props.incomingIds}
             request={props.request}
           />
         </Show>
+        {props.outgoing}
       </Collection>
     </Show>
   );
@@ -193,16 +176,71 @@ function IncomingRequest(props: {
   );
 }
 
+/** A sender can inspect the recipient or cancel without searching again. */
+export function OutgoingRequestRow(props: {
+  readonly profile: FriendProfile;
+  readonly onOpen: () => void;
+  readonly onCancel: () => Promise<void>;
+}): JSX.Element {
+  const { t } = useLingui();
+  const label = usePersonLabel();
+  const name = createMemo(() => label(props.profile));
+  const username = () => storedText(props.profile.username);
+  return (
+    <Entry
+      behavior="visit"
+      dataSet={{ kind: 'friend-request' }}
+      identity={<FriendProfileAvatar profile={props.profile} name={name()} purpose="requester" />}
+      title={name()}
+      description={t`Outgoing request pending`}
+      secondaryAction={
+        <Section purpose="member">
+          <SingleActionPill
+            alternative
+            operation={() => answerRequest(props.onCancel)}
+            idle={<Trans>Cancel request</Trans>}
+            name={t`Cancel request to ${name()}`}
+            loading={t`Cancelling…`}
+            error={t`Couldn't cancel`}
+            testID={username() ? Handles.friendCancel(username()) : undefined}
+          />
+        </Section>
+      }
+      href={`/profile/user/${props.profile.userId}`}
+      navigate={() => props.onOpen()}
+    />
+  );
+}
+
+function OutgoingRequest(props: {
+  readonly request: FriendRequest;
+  readonly onOpen: (profile: FriendProfile) => void;
+}): JSX.Element {
+  const profile = useRequester(() => props.request.toUserId);
+  const cancel = useCancelFriendRequest();
+  return (
+    <OutgoingRequestRow
+      profile={profile()}
+      onOpen={() => props.onOpen(profile())}
+      onCancel={() => cancel(props.request.id, props.request.toUserId)}
+    />
+  );
+}
+
 export function useIncomingRequestRows(): {
   readonly incomingIds: () => readonly string[];
   readonly loading: () => boolean;
   readonly request: (userId: string) => JSX.Element;
   readonly outgoingCount: () => number;
+  readonly outgoing: () => JSX.Element;
 } {
   const requests = useFriendRequests();
   const open = useOpenRequester();
   const byAsker = createMemo(
     () => new Map(requests.incoming().map((entry) => [entry.fromUserId, entry]))
+  );
+  const byRecipient = createMemo(
+    () => new Map(requests.outgoing().map((entry) => [entry.toUserId, entry]))
   );
   return {
     incomingIds: () => requests.incoming().map((entry) => entry.fromUserId),
@@ -213,6 +251,19 @@ export function useIncomingRequestRows(): {
       </Show>
     ),
     outgoingCount: () => requests.outgoing().length,
+    outgoing: () => (
+      <Show when={requests.outgoing().length > 0}>
+        <FriendRequestRows
+          ids={[...byRecipient().keys()]}
+          outgoing
+          request={(id) => (
+            <Show when={byRecipient().get(id)} keyed>
+              {(entry) => <OutgoingRequest request={entry} onOpen={open} />}
+            </Show>
+          )}
+        />
+      </Show>
+    ),
   };
 }
 
@@ -236,6 +287,7 @@ export function FriendRequestsAside(): JSX.Element {
     <FriendRequestsAsideView
       incomingIds={rows.incomingIds()}
       outgoingCount={rows.outgoingCount()}
+      outgoing={rows.outgoing()}
       request={rows.request}
     />
   );

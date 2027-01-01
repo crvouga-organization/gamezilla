@@ -13,7 +13,6 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountSignInAction, SignOutRow } from './account-actions-row';
-import { AccountSyncErrorNotice } from './account-sync-error-notice';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { SignInMethodsSection } from './sign-in-methods-section';
 import {
@@ -42,6 +41,7 @@ export type AccountScreenViewProps = {
   readonly onSignOut: () => void;
   /** Connects a provider; rejects when it could not. */
   readonly onConnectMethod: (provider: OauthProviderId) => Promise<void>;
+  readonly onRefreshMethods: () => Promise<void>;
   /** Puts a passkey on the account; rejects when it could not. */
   readonly onConnectPasskey: () => Promise<void>;
   /** Replaces the recovery code; rejects when it could not. */
@@ -133,6 +133,7 @@ type AccountSignedInProps = Pick<
   | 'onOpenPrivacy'
   | 'onOpenDeletion'
   | 'onConnectMethod'
+  | 'onRefreshMethods'
   | 'onRemoveMethod'
   | 'onConnectPasskey'
   | 'onRenewRecoveryCode'
@@ -178,6 +179,7 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
         methods={props.methods}
         removing={props.removingMethod}
         onConnect={props.onConnectMethod}
+        onRefresh={props.onRefreshMethods}
         onRemove={props.onRemoveMethod}
         onConnectPasskey={props.onConnectPasskey}
         onRenewRecoveryCode={props.onRenewRecoveryCode}
@@ -192,11 +194,6 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
           <AccountDangerZone onOpenDeletion={props.onOpenDeletion} />
         </Show>
       </Show>
-      <AccountSyncErrorNotice failed={props.methods.syncFailed}>
-        <Trans>
-          Couldn't reach the server yet, so your sign-in methods may be missing.
-        </Trans>
-      </AccountSyncErrorNotice>
     </>
   );
 }
@@ -259,6 +256,7 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
           onOpenPrivacy={props.onOpenPrivacy}
           onOpenDeletion={props.onOpenDeletion}
           onConnectMethod={props.onConnectMethod}
+          onRefreshMethods={props.onRefreshMethods}
           onRemoveMethod={props.onRemoveMethod}
           onConnectPasskey={props.onConnectPasskey}
           onRenewRecoveryCode={props.onRenewRecoveryCode}

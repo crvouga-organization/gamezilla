@@ -259,7 +259,95 @@ test('the open comparison updates both its count and each group', () => {
   expect(dialog.getAllByTestId('personal-group')).toHaveLength(2);
   replace([loss]);
   expect(dialog.queryByText('Board')).toBeNull();
-  expect(dialog.getAllByText(/1 loss/)).toHaveLength(2);
+  expect(dialog.getAllByText('0 wins · 0 draws · 1 loss')).toHaveLength(2);
+});
+
+test('time losses and imports describe the outcomes already counted', () => {
+  mountArchive([
+    win,
+    { ...loss, game: win.game, imported: true },
+    { ...win, id: 'draw', result: 'draw' },
+    { ...win, id: 'unscored', result: 'unscored', imported: true },
+  ]);
+  fireEvent.click(screen.getByTestId('personal-compare'));
+  flush();
+  const sheet = within(screen.getByRole('dialog'));
+  const outcomes = '1 win · 1 draw · 1 loss · 1 unscored';
+  const details = 'Includes 1 loss on time. 2 games imported.';
+  expect(sheet.getByRole('heading', { name: '4 games' })).toBeVisible();
+  expect(sheet.getAllByText(outcomes)).toHaveLength(2);
+  expect(sheet.getAllByText(details)).toHaveLength(2);
+  fireEvent.click(sheet.getByText('Friends'));
+  flush();
+  fireEvent.click(
+    sheet.getByRole('button', { name: `Ben · 4 games ${outcomes} ${details}` })
+  );
+  flush();
+  expect(sheet.getAllByText(outcomes)).toHaveLength(2);
+  expect(sheet.getAllByText(details)).toHaveLength(2);
+});
+
+test('the chart compares only matching starts, even across gaps and imports', () => {
+  const pool = 'Board · rapid';
+  const rated = (day: number, start: number, delta: number) => ({
+    ...win,
+    id: String(day),
+    at: new Date(2026, 3, day, 12).getTime(),
+    rating: { pool, start, delta },
+  });
+  mountArchive([
+    { ...rated(24, 1900, 6), people: ['c'] },
+    rated(22, 1480, 7),
+    { ...rated(8, 1410, 10), imported: true },
+    { ...loss, at: new Date(2026, 3, 10, 12).getTime() },
+    rated(12, 1500, 12),
+    { ...win, id: 'other', rating: { pool: 'Other', start: 1234, delta: 5 } },
+  ]);
+  fireEvent.input(screen.getByLabelText('Search my games'), {
+    target: { value: 'Ben' },
+  });
+  fireEvent.click(screen.getByTestId('personal-compare'));
+  flush();
+  fireEvent.click(screen.getByText('Rating'));
+  flush();
+  fireEvent.click(screen.getByText(pool));
+  flush();
+  const chart = within(screen.getByRole('dialog'));
+  expect(chart.getByText('+70')).toBeVisible();
+  expect(chart.getByText('Highest 1500')).toBeVisible();
+  expect(chart.getByText('Lowest 1410')).toBeVisible();
+  expect(chart.getByText(/Starting ratings from 1410 to 1480/)).toBeVisible();
+  expect(chart.getByText(/Apr 8.*22, 2026/)).toBeVisible();
+  expect(chart.queryByText(/Net change/)).toBeNull();
+});
+
+test('a group past the first page keeps keyboard focus through the breakdown and back', () => {
+  const games = Array.from({ length: 10 }, (_, i) => ({
+    ...win,
+    id: String(i),
+    game: `Game ${i}`,
+  }));
+  const replace = mountArchive(games);
+  fireEvent.click(screen.getByTestId('personal-compare'));
+  flush();
+  fireEvent.click(screen.getByText('Show more results'));
+  flush();
+  const sheet = within(screen.getByRole('dialog'));
+  const origin = sheet.getByRole('button', { name: /^Game 9 / });
+  origin.focus();
+  fireEvent.click(origin);
+  flush();
+  const back = sheet.getByRole('button', { name: 'All comparisons' });
+  expect(back).toHaveFocus();
+  replace([...games, { ...win, game: 'Game 9' }]);
+  expect(
+    sheet.getByRole('heading', { name: 'Game 9 · 2 games' })
+  ).toBeVisible();
+  expect(back).toHaveFocus();
+  fireEvent.click(back);
+  flush();
+  expect(sheet.getByRole('button', { name: /^Game 9 / })).toHaveFocus();
+  expect(sheet.getAllByTestId('personal-group')).toHaveLength(10);
 });
 
 test('a rating comparison stays in its own sheet and Escape returns to the current search', () => {
@@ -273,12 +361,19 @@ test('a rating comparison stays in its own sheet and Escape returns to the curre
   flush();
   fireEvent.click(screen.getByText('Rating'));
   flush();
-  fireEvent.click(screen.getByText('Board · blitz'));
+  const group = screen.getByRole('button', { name: /^Board · blitz / });
+  group.focus();
+  fireEvent.click(group);
   flush();
-  expect(screen.getByText(/Net change -8/)).toBeVisible();
-  fireEvent.click(screen.getByText('All comparisons'));
+  const back = screen.getByRole('button', { name: 'All comparisons' });
+  expect(back).toHaveFocus();
+  expect(
+    screen.getByText(/Rating change for this game was -8\./)
+  ).toBeVisible();
+  expect(screen.queryByText(/Starting ratings from/)).toBeNull();
+  fireEvent.click(back);
   flush();
-  expect(screen.getByText('Board · blitz')).toBeVisible();
+  expect(screen.getByRole('button', { name: /^Board · blitz / })).toHaveFocus();
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
   flush();
   expect(screen.queryByRole('dialog')).toBeNull();

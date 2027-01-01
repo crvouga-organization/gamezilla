@@ -1,0 +1,29 @@
+/* Keep one row. A label wraps only when it cannot fit in the entire strip. */
+.row > [role="tab"] {
+  min-inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+.row > [role="tab"] > .label {
+  min-inline-size: calc(var(--ui-control-size-md) - 2 * var(--ui-space-xs));
+  text-align: center;
+}
+
+/* Shadows sit behind the controls, leaving their labels and hit areas intact. */
+.row[data-more-left] {
+  --tabs-left: var(--ui-color-border);
+}
+
+.row[data-more-right] {
+  --tabs-right: var(--ui-color-border);
+}
+
+.row:is([data-more-left], [data-more-right]) {
+  background-image: linear-gradient(
+    to right,
+    var(--tabs-left, transparent),
+    transparent var(--ui-space-lg),
+    transparent calc(100% - var(--ui-space-lg)),
+    var(--tabs-right, transparent)
+  );
+}

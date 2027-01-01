@@ -25,10 +25,15 @@ for (const mode of ['vs-human', 'vs-bot'] as const) {
     view.clock.advance(2000);
     flush();
     expect(screen.queryByText('Column 2')).toBeNull();
+    advance(['1', '2', 'Pop 2']);
+    flush();
+    expect(screen.getByText('Pop 2').closest('[role="status"]')).toBeTruthy();
     fireEvent.click(screen.getByTestId('board-moves'));
     const second = screen.getByTestId('game-session-review-move-2');
     expect(second.textContent).toBe('2');
     expect(second.getAttribute('aria-label')).toContain('column 2');
+    const third = screen.getByTestId('game-session-review-move-3');
+    expect(third.getAttribute('aria-label')).toContain('Move 3 · Pop 2');
   });
 
   test(`${mode} keeps Moves open and read-only at End`, () => {

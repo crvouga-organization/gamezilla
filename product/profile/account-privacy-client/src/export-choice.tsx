@@ -1,3 +1,4 @@
+import { createSteadyMemo } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import {
@@ -14,8 +15,9 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { PrivacyActionAccess } from './privacy-action-access';
+import { createPrivacyConfirmation } from './privacy-confirmation';
 import { exportReadyByMs, formatPrivacyMoment } from './privacy-dates';
 import type { ExportPhase } from './privacy-export-state';
 import type { AccountPrivacyRow } from './use-account-privacy';
@@ -92,82 +94,120 @@ function ExportRequestControl(props: {
   readonly choice: ExportChoiceProps;
   readonly request: ReturnType<typeof useOperation>;
   readonly label: string;
+  readonly pending: boolean;
 }): JSX.Element {
   return (
-    <>
+    <Section purpose="request">
       <Show
-        when={
-          props.choice.access.kind === 'allowed' ||
-          props.request.phase() !== 'idle'
-        }
-      >
-        <Section purpose="request">
-          <Show
-            when={props.choice.phase === 'readyToReplace'}
-            fallback={
-              <Action
-                scope="workflow"
-                purpose={
-                  UNDERWAY.has(props.choice.phase) ? 'alternative' : 'primary'
-                }
-                operation={props.request}
-                dataSet={{ testid: 'privacy-export-request' }}
-              />
+        when={!props.pending && props.choice.phase === 'readyToReplace'}
+        fallback={
+          <Action
+            scope="workflow"
+            purpose={
+              UNDERWAY.has(props.choice.phase) ? 'alternative' : 'primary'
             }
-          >
-            <Action
-              scope="workflow"
-              purpose="alternative"
-              label={props.label}
-              run={() => props.choice.onReviewReplace()}
-              dataSet={{ testid: 'privacy-export-request' }}
-            />
-          </Show>
-        </Section>
-      </Show>
-      <Show
-        when={
-          props.choice.access.kind === 'denied'
-            ? props.choice.access.denial
-            : undefined
+            operation={props.request}
+            disabled={props.pending}
+            dataSet={{ testid: 'privacy-export-request' }}
+          />
         }
       >
-        {(denial) => <Restriction denial={denial()} scope="task" />}
+        <Action
+          scope="workflow"
+          purpose="alternative"
+          label={props.label}
+          run={() => props.choice.onReviewReplace()}
+          dataSet={{ testid: 'privacy-export-request' }}
+        />
       </Show>
-    </>
+    </Section>
   );
+}
+
+function useReplacement(props: ExportChoiceProps, allowed: () => boolean) {
+  const { t } = useLingui();
+  const file = createSteadyMemo(() => ({
+    owner: props.row?.owner_id,
+    requested: props.row?.requested_at,
+    ready: props.row?.ready_at,
+  }));
+  const reviewed = createMemo(() => props.replacing ? untrack(file) : null);
+  return createPrivacyConfirmation({
+    reviewing: () => props.replacing,
+    allowed: () => allowed() && props.phase === 'readyToReplace' && reviewed() === file(),
+    cancel: () => props.onCancelReplace(),
+    submit: () => props.onRequest(),
+    unavailable: () => t`Review the current export before replacing it.`,
+  });
 }
 
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
   const label = (): string =>
     props.row?.export_status ? t`Request a new export` : t`Request data export`;
+  const restriction = () =>
+    props.access.kind === 'denied' ? props.access.denial : props.denial;
+  const [requesting, setRequesting] = createSignal(false);
+  const replacement = useReplacement(props, () => !restriction() && !requesting());
+  const pending = () => requesting() || replacement.pending();
   const request = useOperation({
-    operation: () => props.onRequest(),
+    inlineError: true,
+    operation: async () => {
+      if (restriction() || pending() || props.phase === 'readyToReplace')
+        return 'declined' as const;
+      setRequesting(true);
+      try {
+        await props.onRequest();
+      } catch (error) {
+        if (props.denial) return 'handled' as const;
+        throw error;
+      } finally {
+        setRequesting(false);
+      }
+      return undefined;
+    },
     get labels() {
       return {
         idle: label(),
         loading: t`Requesting…`,
         success: t`Export requested`,
-        error: t`Couldn't request the export`,
+        error: t`Couldn't request the export. Check your connection and try again.`,
       };
     },
   });
+  const failure = createMemo<string | undefined>((previous) =>
+    request.phase() === 'loading' ? previous : request.failureMessage()
+  );
   return (
     <Section purpose="form">
-      <ExportStatus row={props.row} phase={props.phase} />
-      {props.children}
-      <ExportRequestControl choice={props} request={request} label={label()} />
-      <Show when={props.denial}>
+      <Show when={restriction()}>
         {(denial) => <Restriction denial={denial()} scope="task" />}
+      </Show>
+      <Show when={props.denial && props.denial.title !== restriction()?.title ? props.denial : undefined}>
+        {(earlier) => <Narrative purpose="explanation" dataSet={earlier().dataSet}>{earlier().title}</Narrative>}
+      </Show>
+      <ExportStatus row={props.row} phase={props.phase} />
+      <Show when={!restriction() || props.phase !== 'readyToReplace'}>
+        {props.children}
+      </Show>
+      <Show when={failure()}>
+        {(message) => (
+          <Narrative purpose="body" update="urgent" meaning="failure" testId="privacy-export-error">
+            {message()}
+          </Narrative>
+        )}
+      </Show>
+      <Show when={!restriction() || pending()}>
+        <ExportRequestControl choice={props} request={request} label={label()} pending={pending()} />
       </Show>
       <Change
         consequence="change"
-        visible={props.replacing}
-        onClose={() => props.onCancelReplace()}
+        visible={replacement.visible()}
+        onClose={replacement.close}
         title={t`Replace your ready export?`}
         message={t`Asking again replaces the export that is ready now, and it can no longer be downloaded. Download it first if you want to keep it.`}
-        operation={() => props.onRequest()}
+        operation={replacement.submit}
+        submitDisabled={replacement.pending()}
         submitLabel={t`Ask for a new export`}
         loadingLabel={t`Requesting…`}
         errorTitle={t`Couldn't ask for a new export`}

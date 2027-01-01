@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import {
   forgetEarlierSearches,
   REQUESTS_KEPT_MS,
@@ -12,6 +13,7 @@ import {
 } from '@platform/sync-engine-server/known-mutations';
 import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { SEARCH_LEASE_MS } from '@product/game-matchmaking-shared/search-projection';
 import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
@@ -128,6 +130,111 @@ test('ratePuzzleAttempt forged createdAt replay cannot double-rate even if ratin
     payload,
   });
   expect(await h.countRows('chess_puzzle_rating_events')).toBe(0);
+});
+
+test('the server binds prepared searches to the authenticated device and its own clock across retries', async () => {
+  const terms = {
+    timeControl: '5+0',
+    spaceControl: { clientId: CLIENT_ID, token: 'tok-1' },
+  };
+  const issuedAt = h.state.nowMs;
+  const phase = (id: string, requestId: string, step: 'prepare' | 'activate') =>
+    h.send({
+      id,
+      name: 'preparedOpponentSearch@v1',
+      payload: { ...terms, requestId: `${issuedAt}:${requestId}`, phase: step },
+      createdAtMs: h.state.nowMs - 60_000,
+    });
+  expect((await phase('prepare-1', 'first', 'prepare')).status).toBe('applied');
+  h.state.secondDevice = true;
+  try {
+    expect((await phase('activate-foreign', 'first', 'activate')).code).toBe(
+      'CHESS_UNAVAILABLE'
+    );
+  } finally {
+    h.state.secondDevice = false;
+  }
+  h.state.nowMs += 15_000;
+  expect((await phase('activate-expired', 'first', 'activate')).code).toBe(
+    'CHESS_UNAVAILABLE'
+  );
+  expect((await phase('prepare-2', 'second', 'prepare')).status).toBe(
+    'applied'
+  );
+  expect(await h.countRows('matchmaking_waiting')).toBe(0);
+  expect(await h.countRows('outbox_events')).toBe(0);
+  for (const id of ['activate-2', 'activate-2', 'retry-2'])
+    expect((await phase(id, 'second', 'activate')).status).toBe('applied');
+  expect(await h.countRows('matchmaking_waiting')).toBe(1);
+  expect(await h.countRows('outbox_events')).toBe(1);
+});
+
+async function startPhoneSearch(id: string) {
+  const result = await h.send({
+    id,
+    name: 'findChessOpponent',
+    payload: {
+      requestId: id,
+      timeControl: '5+0',
+      spaceControl: { clientId: CLIENT_ID, token: 'phone' },
+    },
+  });
+  expect(result.status).toBe('applied');
+  const [row] = await h.state.db.query(sql<{ search_id: string }>`
+    SELECT search_id FROM chess_opponent_searches
+    WHERE owner_id = ${ALICE} AND standing = 'waiting'`);
+  return present(row, 'a waiting search on the phone').search_id;
+}
+
+test('the server only transfers control for a live standalone Stop and ignores its replay after replacement', async () => {
+  const searchId = await startPhoneSearch('original');
+  const send = async (
+    id: string,
+    extra: Readonly<Record<string, unknown>> = {},
+    createdAtMs = h.state.nowMs
+  ) => {
+    h.state.secondDevice = true;
+    try {
+      return await h.send({
+        id,
+        clientId: 'laptop',
+        name: 'takeControlAndStopOpponentSearch@v1',
+        createdAtMs,
+        payload: {
+          requestId: 'stop',
+          searchId,
+          spaceControl: { clientId: 'laptop', token: 'second' },
+          ...extra,
+        },
+      });
+    } finally {
+      h.state.secondDevice = false;
+    }
+  };
+  expect((await send('pending', { pendingFind: 'original' })).code).toBe(
+    'INVALID_ARGS'
+  );
+  expect((await send('space', { spaceId: 'friends' })).code).toBe(
+    'INVALID_ARGS'
+  );
+  expect((await send('take')).status).toBe('applied');
+  const replacement = await startPhoneSearch('replacement');
+  expect((await send('retry')).status).toBe('applied');
+  expect((await send('late', { requestId: 'late' })).code).toBe(
+    'CHESS_NO_SEARCH'
+  );
+  const requested = h.state.nowMs;
+  h.state.nowMs += SEARCH_LEASE_MS;
+  const expired = { requestId: 'expired', searchId: replacement };
+  expect((await send('expired', expired, requested)).code).toBe(
+    'CHESS_NO_SEARCH'
+  );
+  const [control] = await h.state.db.query(sql<{
+    client_id: string;
+    epoch: number;
+  }>`
+    SELECT client_id, epoch FROM chess_multiplayer_device_control WHERE owner_id = ${ALICE}`);
+  expect(control).toEqual({ client_id: CLIENT_ID, epoch: 3 });
 });
 
 test('findChessOpponent forged createdAt replay cannot reopen a search after matchmaking_requests pruning', async () => {
@@ -421,3 +528,77 @@ async function createRematchGame() {
     h.state.turnGames
   );
 }
+
+async function preparedSearch(nonce: string) {
+  const pendingFind = `${h.state.nowMs}:${nonce}`;
+  const spaceControl = { clientId: CLIENT_ID, token: 'cancel-me' };
+  const searchId = JSON.stringify([ALICE, pendingFind]);
+  const phase = (id: string, step: 'prepare' | 'activate') =>
+    h.send({
+      id,
+      name: 'preparedOpponentSearch@v1',
+      payload: { requestId: pendingFind, spaceControl, timeControl: '5+0', phase: step },
+    });
+  const withdraw = (id: string, changes: Readonly<Record<string, unknown>> = {}) =>
+    h.send({
+      id,
+      name: 'withdrawPreparedOpponentSearch@v1',
+      payload: { requestId: `withdraw-${nonce}`, spaceControl, pendingFind, searchId, ...changes },
+    });
+  expect((await phase(`prepare-${nonce}`, 'prepare')).status).toBe('applied');
+  return { withdraw, activate: (id: string) => phase(id, 'activate'), searchId };
+}
+
+async function openSearches() {
+  return h.state.db.query(sql<{ id: string }>`
+    SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL`);
+}
+
+test('the independent withdrawal route enforces the authenticated device, ticket and proof before disarming activation', async () => {
+  const first = await preparedSearch('first');
+  h.state.secondDevice = true;
+  try {
+    expect((await first.withdraw('other-device')).code).toBe('CHESS_UNAVAILABLE');
+  } finally {
+    h.state.secondDevice = false;
+  }
+  expect((await first.withdraw('without-ticket', { pendingFind: undefined })).code).toBe('INVALID_ARGS');
+  expect((await first.withdraw('wrong-ticket', { searchId: 'other' })).code).toBe('CHESS_NO_SEARCH');
+  expect((await first.withdraw('wrong-proof', {
+    spaceControl: { clientId: CLIENT_ID, token: 'wrong' },
+  })).code).toBe('CHESS_UNAVAILABLE');
+  expect((await first.withdraw('withdraw')).status).toBe('applied');
+  expect((await first.activate('late-activation')).code).toBe('CHESS_UNAVAILABLE');
+  expect(await openSearches()).toEqual([]);
+  expect(await h.countRows('outbox_events')).toBe(0);
+});
+
+test('a lost activation or withdrawal acknowledgement cannot reopen the wait or cancel its successor', async () => {
+  const first = await preparedSearch('first');
+  expect((await first.activate('activate')).status).toBe('applied');
+  expect(await openSearches()).toEqual([{ id: first.searchId }]);
+  expect((await first.withdraw('withdraw')).status).toBe('applied');
+  expect(await openSearches()).toEqual([]);
+  const next = await preparedSearch('next');
+  expect((await next.activate('next-activation')).status).toBe('applied');
+  for (const id of ['withdraw', 'retry-withdraw'])
+    expect((await first.withdraw(id)).status).toBe('applied');
+  for (const id of ['activate', 'retry-activate'])
+    expect((await first.activate(id)).status).toBe('applied');
+  expect((await next.withdraw('reuse', { requestId: 'withdraw-first' })).code).toBe('CHESS_REQUEST_REUSED');
+  expect(await openSearches()).toEqual([{ id: next.searchId }]);
+});
+
+test('concurrent activation and independent withdrawal converge on a terminal search', async () => {
+  const search = await preparedSearch('race');
+  const [activated, withdrawn] = await Promise.all([
+    search.activate('activate'),
+    search.withdraw('withdraw'),
+  ]);
+  expect(withdrawn.status).toBe('applied');
+  if (activated.status !== 'applied') expect(activated.code).toBe('CHESS_UNAVAILABLE');
+  expect(await openSearches()).toEqual([]);
+  expect((await search.withdraw('withdraw-again')).status).toBe('applied');
+  await search.activate('activate-again');
+  expect(await openSearches()).toEqual([]);
+});

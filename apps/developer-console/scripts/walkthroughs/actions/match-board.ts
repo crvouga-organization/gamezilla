@@ -2,6 +2,33 @@ import { expect } from '@playwright/test';
 import { openWithE4AndE5 } from '@product/app-shell-harness/multiplayer-journey';
 import type { Player } from '@product/walkthrough-harness/director';
 
+export async function seeSearchClock(p: Pick<Player, 'see'>, clock: string) {
+  await p.see('multiplayer-waiting');
+  await p.see('multiplayer-time-control', clock);
+}
+
+export async function seeWatchedSearch(p: Pick<Player, 'see' | 'hit'>) {
+  await p.see('multiplayer-watching-search');
+  await p.hit('multiplayer-search-details');
+  await p.see(
+    'multiplayer-search-observer',
+    'Watching the host search for a Chess match.'
+  );
+}
+
+export async function seeSearchRange(p: Pick<Player, 'see' | 'hit'>) {
+  await p.hit('multiplayer-search-details');
+  await p.see('multiplayer-waiting-range');
+}
+
+export async function seeOfflineSearch(p: Player) {
+  await p.see('multiplayer-waiting-offline');
+  const detail = 'multiplayer-search-disconnected';
+  if (!(await p.loc(detail).isVisible()))
+    await p.hit('multiplayer-search-details');
+  await p.see(detail, 'Offline. Reconnect to check your match.');
+}
+
 export async function playOpening(a: Player, b: Player) {
   await openWithE4AndE5({
     act: (_, read) => read(a.ui),

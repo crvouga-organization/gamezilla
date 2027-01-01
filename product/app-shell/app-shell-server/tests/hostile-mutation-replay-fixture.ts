@@ -11,8 +11,10 @@ import {
 } from '@platform/sync-engine-server/known-mutations';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import {
+  contractBatchKey,
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
+  WITHDRAWAL_PATH,
 } from '@platform/sync-engine-shared/v2';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { confirmAccountDeletionMutation } from '@product/account-privacy-shared/confirm-account-deletion-mutation';
@@ -30,7 +32,12 @@ import {
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
+import {
+  takeControlAndStopOpponentSearchMutation,
+  withdrawPreparedOpponentSearchMutation,
+} from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
@@ -58,6 +65,9 @@ const MUTATIONS = mutationRegistry([
   appendPuzzleInteractionMutation,
   ratePuzzleAttemptMutation,
   findOpponentMutation,
+  preparedOpponentSearchMutation,
+  takeControlAndStopOpponentSearchMutation,
+  withdrawPreparedOpponentSearchMutation,
   offerMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   resignMultiplayerMutation,
@@ -251,16 +261,19 @@ async function sendMutation(
   }
 ): Promise<Verdict> {
   state.actorId = args.actorId ?? ALICE;
-  const response = await state.app.request('http://example.test/mutations', {
+  const independent = args.name === withdrawPreparedOpponentSearchMutation.name;
+  const path = independent ? WITHDRAWAL_PATH : '/mutations';
+  const response = await state.app.request(`http://example.test${path}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
     },
     body: JSON.stringify({
-      mutations: [
+      [contractBatchKey('mutations', [args])]: [
         {
           id: args.id,
+          ...(independent ? { queueId: args.id } : {}),
           name: args.name,
           args: JSON.stringify(args.payload),
           clientId: args.clientId ?? CLIENT_ID,

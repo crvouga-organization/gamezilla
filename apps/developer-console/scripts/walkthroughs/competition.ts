@@ -15,6 +15,7 @@ import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { ride } from './actions/arcade';
+import { seeSessionMove } from './actions/board-moves';
 import { type Finish, flag } from './actions/material';
 import { accounts, friends, privacy } from './actions/people';
 import { formMatch, host, join, pair, queue } from './actions/play';
@@ -119,7 +120,7 @@ async function timed(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await d.together('AB', async (p) => {
-        await p.see('game-session-review-move-1', 'e4');
+        await seeSessionMove(p, 1, 'e4');
         const white = p.loc('game-session-white-clock'),
           black = p.loc('game-session-black-clock');
         await expect(black).toContainText(/2:[0-5][0-9]/, { timeout: 12000 });

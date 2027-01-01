@@ -1,3 +1,4 @@
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
@@ -108,6 +109,93 @@ for (const state of [
       }
     });
   }
+}
+
+async function expectCurrentContrast(current: Locator) {
+  const { clip, ink, edge, ring } = await current.evaluate((item) => {
+    const label = item.querySelector('[data-slot="label"]');
+    if (!label) throw new Error('Missing current navigation label');
+    const box = item.getBoundingClientRect();
+    const style = getComputedStyle(item);
+    const width = Number.parseFloat(style.outlineWidth);
+    const gap = Number.parseFloat(style.outlineOffset);
+    const edge = width + gap + 2;
+    return {
+      clip: {
+        x: Math.floor(box.x + box.width / 2),
+        y: Math.round(box.y) - edge,
+        width: 1,
+        height: edge + Math.floor(box.height / 2),
+      },
+      ink: getComputedStyle(label).color,
+      edge,
+      ring: edge - gap - Math.ceil(width / 2),
+    };
+  });
+  const text = parseColor(ink);
+  if (!text) throw new Error(`Invalid navigation label color ${ink}`);
+  // Sample the painted finish beneath the label, the selected edge and the focus ring.
+  const strip = await current.page().screenshot({
+    clip,
+    scale: 'css',
+    style: '[aria-current="page"] > * { visibility: hidden !important; }',
+  });
+  const paint = await current.evaluate(
+    async (_, { png, edge, ring }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const context = document.createElement('canvas').getContext('2d');
+      if (!context) throw new Error('Missing canvas context');
+      context.drawImage(image, 0, 0);
+      const pixels = new DataView(
+        context.getImageData(0, 0, 1, image.height).data.buffer
+      );
+      const pixel = (y: number) => ({
+        r: pixels.getUint8(y * 4),
+        g: pixels.getUint8(y * 4 + 1),
+        b: pixels.getUint8(y * 4 + 2),
+      });
+      return {
+        bar: pixel(0),
+        ring: pixel(ring),
+        edge: pixel(edge),
+        fill: pixel(image.height - 1),
+      };
+    },
+    { png: strip.toString('base64'), edge, ring }
+  );
+  expect(contrastRatio(text, paint.fill)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(paint.edge, paint.bar)).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(paint.ring, paint.bar)).toBeGreaterThanOrEqual(3);
+}
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`storybook integration: current wide navigation and keyboard focus contrast in ${theme} mode`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 844 });
+    await page.goto(
+      `/iframe.html?id=screens-shell-app-bar--search-current&viewMode=story&globals=theme:${theme}`
+    );
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true'
+    );
+    const nav = page.getByRole('navigation', { name: 'Navigation' });
+    const current = nav.getByRole('button', { name: 'Search' });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('button', { name: 'Spaces' }).press('Tab');
+    await expect(current).toBeFocused();
+    await expect(current).toHaveCSS('outline-style', 'solid');
+    await expectCurrentContrast(current);
+    await page.emulateMedia({
+      forcedColors: 'active',
+      colorScheme: theme === 'dark' ? 'light' : 'dark',
+    });
+    await expectCurrentContrast(current);
+  });
 }
 
 for (const width of [320, 1440]) {

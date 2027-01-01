@@ -77,6 +77,11 @@ export const RecentSearches: Story = {
 /** Typing, or waiting on the answer: one activity indicator. */
 export const Searching: Story = {
   args: { query: 'jor', search: { ...IDLE, searching: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('search-loading')).toBeVisible();
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
+  },
 };
 
 export const Results: Story = {
@@ -100,8 +105,20 @@ export const ResultsWithoutFriends: Story = {
   },
 };
 
-/** Nobody matched: a short heading and a next step, with the query still editable. */
-export const NoResults: Story = { args: { query: 'zzz' } };
+/** A completed search with no game or person offers one way to try again. */
+export const NoResults: Story = {
+  args: { query: 'zz_nobody' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = await canvas.findByTestId('search-empty');
+    await expect(status).toHaveAttribute('role', 'status');
+    await expect(status).toHaveTextContent('No games or people found');
+    await expect(status).toHaveTextContent(
+      'Try another game title or username.'
+    );
+    await expect(canvas.getByRole('searchbox')).toBeEnabled();
+  },
+};
 
 /**
  * Offline with nobody on this device: search needs a connection, and says
@@ -110,10 +127,10 @@ export const NoResults: Story = { args: { query: 'zzz' } };
 export const Offline: Story = {
   args: { query: 'jor', search: { ...IDLE, needsConnection: true } },
   play: async ({ canvasElement }) => {
-    const heading = await within(canvasElement).findByText(
-      'Connect to search for people'
-    );
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByText('Connect to search for people');
     await expect(heading.closest('[role="status"]')).toBeVisible();
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
   },
 };
 
@@ -168,6 +185,7 @@ export const Failed: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Try again' })
     );
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
     await expect(args.onRetry).toHaveBeenCalledOnce();
   },
 };
@@ -180,12 +198,9 @@ export const LongQuery: Story = {
     await expect(
       canvas.getByRole('searchbox', { name: 'Search games and people' })
     ).toHaveValue(args.query);
-    await expect(
-      canvas.getByText('No people found', { exact: true })
-    ).toBeVisible();
-    await expect(
-      canvas.queryByText(`No people found for “${args.query}”`)
-    ).not.toBeInTheDocument();
+    const status = await canvas.findByTestId('search-empty');
+    await expect(status).toHaveTextContent('No games or people found');
+    await expect(status).not.toHaveTextContent(args.query);
   },
 };
 
@@ -200,6 +215,26 @@ export const Denied: Story = {
       action: { label: 'Sign in', onPress: fn() },
       dataSet: { testid: 'search-denied', reason: 'requires_account' },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('search-denied')).toHaveTextContent(
+      'Sign in to search for people'
+    );
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
+  },
+};
+
+/** A refused lookup gives no information about who might have matched. */
+export const PeopleUnavailable: Story = {
+  args: { query: 'jor', search: { ...IDLE, denied: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('search-denied')).toHaveTextContent(
+      'People search is unavailable right now.'
+    );
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Sign in' })).toBeNull();
   },
 };
 
@@ -219,7 +254,7 @@ export const RateLimited: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('search-rate-limited')).toBeVisible();
-    await expect(canvas.queryByText(/No people found/)).not.toBeInTheDocument();
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
     await expect(
       canvas.queryByText(/Connect to search for people/)
     ).not.toBeInTheDocument();

@@ -95,15 +95,15 @@ function profileDevice(initial: ProfileRead) {
   const [details, setDetails] = createSignal(initial);
   const [online, setOnline] = createSignal(true);
   const [person, setPerson] = createSignal(MORGAN);
-  const [hosting, setHosting] = createSignal(false);
+  const [hosting, setHosting] = createSignal<boolean | null>(null);
   const refresh = mock(async () => undefined);
   function openQuery<V>(query: { name: string }): QueryWatch<V>;
   function openQuery(query: { name: string }): QueryWatch<unknown> {
     return {
       getSnapshot: () => {
         if (query.name === 'userProfileView') return details();
-        if (query.name === 'onlineSpaceHosts' && hosting())
-          return available({ spaceIds: [ROOM.id] }, 'synced');
+        if (query.name === 'onlineSpaceHosts' && hosting() !== null)
+          return available({ spaceIds: hosting() ? [ROOM.id] : [] }, 'synced');
         return { availability: 'reading' };
       },
       subscribe: () => () => undefined,
@@ -215,14 +215,15 @@ for (const sync of [
 function savedProfile(
   userId: string,
   connection: 'offline' | 'synced',
-  canViewPresence = true
+  canViewPresence = true,
+  canInviteToSpace = false
 ): ProfileRead {
   return available(
     {
       ...STORY_PROFILE_VIEW,
       userId,
       username: PERSON.username,
-      canInviteToSpace: false,
+      canInviteToSpace,
       canViewPresence,
     },
     connection
@@ -235,6 +236,41 @@ test('a private presence never makes the name wait for a live space', () => {
     '@morgan'
   );
   expect(screen.queryByTestId(Handles.friendPlay)).toBeNull();
+  expect(screen.queryByText('Checking availability…')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
+});
+
+test.each([true, false])('checking availability leads to a single action when hosting is %s', (hosting) => {
+  const { setHosting } = mountProfile(savedProfile(MORGAN, 'synced', true, true));
+  const identity = screen.getByRole('heading', { level: 2, name: '@morgan' });
+  expect(screen.getByText('Checking availability…')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Play with @morgan' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
+  setHosting(hosting);
+  flush();
+  expect(screen.getByTestId(Handles.friendUserUsername)).toBe(identity);
+  expect(screen.queryByText('Checking availability…')).toBeNull();
+  expect(screen.getByRole('button', { name: hosting ? 'Join' : 'Play with @morgan' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: hosting ? 'Play with @morgan' : 'Join' })).toBeNull();
+});
+
+test('losing the connection while checking a room offers retry and never restores a previous player', () => {
+  const { setOnline, setPerson, setHosting } = mountProfile(savedProfile(MORGAN, 'synced', true, true));
+  expect(screen.getByText('Checking availability…')).toBeVisible();
+  setOnline(false);
+  flush();
+  expect(screen.queryByText('Checking availability…')).toBeNull();
+  expect(screen.getByTestId(Handles.friendUserUsername)).toHaveTextContent('@morgan');
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  expect(screen.queryByTestId(Handles.friendPlay)).toBeNull();
+  setOnline(true);
+  flush();
+  expect(screen.getByText('Checking availability…')).toBeVisible();
+  setPerson('another-person');
+  setHosting(true);
+  flush();
+  expect(document.body).not.toHaveTextContent('morgan');
+  expect(screen.queryByText('Checking availability…')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
 });
 

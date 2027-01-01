@@ -32,6 +32,7 @@ test('a narrow account row keeps the full sign-in address beside each removal ac
             passkeysOffered: false,
           }}
           removing={null}
+          onRefresh={() => Promise.resolve()}
           onConnect={() => Promise.resolve()}
           onRemove={() => undefined}
           onConnectPasskey={() => Promise.resolve()}
@@ -76,6 +77,7 @@ test('the only-method note is the methods card last row, on phone and desktop', 
               passkeysOffered: false,
             }}
             removing={null}
+            onRefresh={() => Promise.resolve()}
             onConnect={() => Promise.resolve()}
             onRemove={() => undefined}
             onConnectPasskey={() => Promise.resolve()}
@@ -113,6 +115,7 @@ test('Account reserves both captioned rows while the provider configuration sync
             passkeysOffered: false,
           }}
           removing={null}
+          onRefresh={() => Promise.resolve()}
           onConnect={() => Promise.resolve()}
           onRemove={() => undefined}
           onConnectPasskey={() => Promise.resolve()}

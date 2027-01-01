@@ -50,7 +50,6 @@ export function storyDefaultCard(
       <NotificationCardDefault
         interaction={interaction}
         actions={actions}
-        onOpen={() => undefined}
         testID={testID}
         actionTestID={(action) => `${testID}-${action.id}`}
       />

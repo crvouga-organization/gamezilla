@@ -47,6 +47,7 @@ function refuseControl(): never {
 type StandaloneDeviceControlRow = {
   readonly client_id: string | null;
   readonly token_hash: string | null;
+  readonly epoch: number | null;
   readonly deleted_at: string | null;
 };
 
@@ -59,6 +60,7 @@ function isStandaloneDeviceControlRow(
       value !== null &&
       'client_id' in value &&
       'token_hash' in value &&
+      'epoch' in value &&
       'deleted_at' in value)
   );
 }
@@ -70,6 +72,7 @@ async function queryStandaloneDeviceControl(
   const rows = await tx.query(sql<StandaloneDeviceControlRow>`
     SELECT chess_multiplayer_device_control.client_id,
       chess_multiplayer_device_control.token_hash,
+      chess_multiplayer_device_control.epoch,
       chess_multiplayer_device_control.deleted_at
     FROM chess_multiplayer_device_control
     WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);
@@ -90,7 +93,8 @@ export function readStandaloneDeviceControl(
 
 export async function verifyStandaloneDeviceControl(
   ctx: MutationCtx,
-  control: z.infer<typeof multiplayerSpaceControl> | undefined
+  control: z.infer<typeof multiplayerSpaceControl> | undefined,
+  expected?: { readonly epoch: number; readonly lock: boolean }
 ): Promise<void> {
   if (ctx.env.serverNow === undefined) return;
   if (
@@ -99,18 +103,32 @@ export async function verifyStandaloneDeviceControl(
   ) {
     refuseControl();
   }
+  if (expected?.lock)
+    return lockStandaloneDeviceControl(ctx, control, expected.epoch);
   const [tokenHash, row] = await Promise.all([
     hashControlToken(control.token),
     readStandaloneDeviceControl(ctx.tx, ctx.env.actorId),
   ]);
   if (
-    row === undefined ||
-    row.deleted_at !== null ||
-    row.client_id !== control.clientId ||
-    row.token_hash !== tokenHash
+    !matchesActiveControl(row, control.clientId, tokenHash) ||
+    (expected !== undefined && row?.epoch !== expected.epoch)
   ) {
     refuseControl();
   }
+}
+
+async function lockStandaloneDeviceControl(
+  ctx: MutationCtx,
+  control: z.infer<typeof multiplayerSpaceControl>,
+  expectedEpoch: number
+): Promise<void> {
+  const tokenHash = await hashControlToken(control.token);
+  const locked = await ctx.tx.run(sql`
+    UPDATE chess_multiplayer_device_control
+    SET updated_at = chess_multiplayer_device_control.updated_at
+    WHERE owner_id = ${ctx.env.actorId} AND client_id = ${control.clientId}
+      AND token_hash = ${tokenHash} AND epoch = ${expectedEpoch} AND deleted_at IS NULL`);
+  if (locked.changes !== 1) refuseControl();
 }
 
 type SeatControlRow = {

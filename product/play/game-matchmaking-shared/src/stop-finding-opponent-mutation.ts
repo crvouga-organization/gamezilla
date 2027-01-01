@@ -1,4 +1,6 @@
 import { present } from '@platform/assert-shared/present';
+import { deleteWaitingIdsQuery } from '@platform/matchmaking-sql-shared/matchmaker-queries';
+import { lockOwner } from '@platform/matchmaking-sql-shared/owner-repository';
 import { writeReceipt } from '@platform/matchmaking-sql-shared/receipts';
 import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
 import sql from '@platform/sql-shared/sql';
@@ -19,11 +21,25 @@ import {
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import {
+  claimStandaloneDeviceControl,
+  type MultiplayerControlArgs,
   multiplayerSpaceControl,
   requireOwnedMultiplayerDeviceControl,
   verifyStandaloneDeviceControl,
 } from './multiplayer-device-control';
+import { checkStopReservation, withdrawReservation } from './opponent-search-reservation';
 import { projectOpponentSearch } from './search-projection';
+
+type StopArgs = MultiplayerControlArgs & {
+  readonly requestId: string;
+  readonly searchId: string;
+  readonly pendingFind?: string | undefined;
+};
+
+type WaitingSearch = {
+  readonly space_id: string | null;
+  readonly lease_until_ms: number | null;
+};
 
 function noSearch() {
   return new MutationError(
@@ -62,14 +78,7 @@ async function preventLateFind(
   });
 }
 
-function assertValidPendingFind(
-  actorId: string,
-  args: {
-    readonly requestId: string;
-    readonly searchId: string;
-    readonly pendingFind?: string | undefined;
-  }
-): void {
+function assertValidPendingFind(actorId: string, args: StopArgs): void {
   if (args.pendingFind === undefined) return;
   if (
     args.pendingFind === args.requestId ||
@@ -79,20 +88,57 @@ function assertValidPendingFind(
   }
 }
 
-async function requireStopAuthority(
-  ctx: MutationCtx,
-  args: {
-    readonly searchId: string;
-    readonly spaceId?: string | undefined;
-    readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
-  }
-): Promise<void> {
-  const waiting = await ctx.tx.query(sql<{ readonly space_id: string | null }>`
-    SELECT space_id FROM chess_opponent_searches
-    WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
+function checkPreparedTarget(
+  authority: 'unclaimed' | 'controlled',
+  spaceId: string | undefined,
+  waiting: WaitingSearch | undefined
+) {
+  if (waiting === undefined) return;
+  if (authority === 'unclaimed' || (spaceId ?? null) !== waiting.space_id)
+    throw noSearch();
+}
+
+function checkConfirmedTarget(
+  args: StopArgs,
+  row: WaitingSearch | undefined,
+  now: () => number
+): void {
+  if (
+    args.pendingFind !== undefined ||
+    args.spaceId !== undefined ||
+    args.spaceControl === undefined
+  )
+    return;
+  if (row === undefined) throw noSearch();
+  if (
+    row.space_id === null &&
+    row.lease_until_ms !== null &&
+    row.lease_until_ms <= now()
+  )
+    throw noSearch();
+}
+
+async function waitingTarget(ctx: MutationCtx, searchId: string) {
+  const [row] = await ctx.tx.query(sql<WaitingSearch>`
+    SELECT space_id, lease_until_ms FROM chess_opponent_searches
+    WHERE owner_id = ${ctx.env.actorId} AND search_id = ${searchId}
       AND standing = 'waiting' AND deleted_at IS NULL
     LIMIT 1`);
-  const row = waiting[0];
+  return row;
+}
+
+async function requireStopAuthority(
+  ctx: MutationCtx,
+  args: StopArgs,
+  now: () => number
+): Promise<void> {
+  const [reservation, row] = await Promise.all([
+    checkStopReservation(ctx, args),
+    waitingTarget(ctx, args.searchId),
+  ]);
+  if (reservation !== 'legacy')
+    return checkPreparedTarget(reservation, args.spaceId, row);
+  checkConfirmedTarget(args, row, now);
   if (row === undefined) {
     await requireOwnedMultiplayerDeviceControl(ctx, args);
     return;
@@ -119,19 +165,8 @@ async function requireStopAuthority(
   await verifyStandaloneDeviceControl(ctx, args.spaceControl);
 }
 
-async function stopServerSearch(
-  ctx: MutationCtx,
-  args: {
-    readonly requestId: string;
-    readonly searchId: string;
-    readonly pendingFind?: string | undefined;
-    readonly spaceId?: string | undefined;
-    readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
-  }
-): Promise<void> {
-  const now = () => present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
-  await requireStopAuthority(ctx, args);
-  const result = await new SearchCommands(ctx.tx, {
+function removeSearch(ctx: MutationCtx, args: StopArgs, now: () => number) {
+  return new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,
   }).stop({
@@ -139,6 +174,15 @@ async function stopServerSearch(
     requestId: args.requestId,
     participantId: args.searchId,
   });
+}
+
+async function stopServerSearch(
+  ctx: MutationCtx,
+  args: StopArgs
+): Promise<void> {
+  const now = () => present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
+  await requireStopAuthority(ctx, args, now);
+  const result = await removeSearch(ctx, args, now);
   if (!result.removed) {
     const iso = new Date(now()).toISOString();
     const repaired = await ctx.tx.run(sql`
@@ -183,5 +227,84 @@ export const stopFindingOpponentMutation = defineMutation({
       return;
     }
     await stopServerSearch(ctx, args);
+  },
+});
+
+export const withdrawPreparedOpponentSearchMutation = defineMutation({
+  name: 'withdrawPreparedOpponentSearch@v1',
+  withdrawal: true,
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: z.strictObject({
+    requestId: z.string().min(1),
+    searchId: z.string().min(1),
+    pendingFind: z.string().min(1),
+    spaceId: z.string().min(1).optional(),
+    spaceControl: z.strictObject(multiplayerSpaceControl.shape).optional(),
+  }),
+  async run(ctx, args) {
+    const permissions = await readMutationPermissionSnapshot(ctx);
+    requireInMutationSnapshot(permissions, PERMISSION.matchmakingStop);
+    const ownerId = ctx.env.actorId;
+    assertValidPendingFind(ownerId, args);
+    if (ctx.env.serverNow === undefined) return;
+    const reservation = await withdrawReservation(ctx, args);
+    if (reservation === 'withdrawn') return;
+    const now = ctx.env.serverNow();
+    const nowMs = now.getTime();
+    const iso = now.toISOString();
+    const owner = await lockOwner(ctx.tx, ownerId, iso);
+    await preventLateFind(ctx, args.pendingFind, iso);
+    if (owner.current_id === args.searchId) {
+      const row = await waitingTarget(ctx, args.searchId);
+      checkPreparedTarget(reservation.control, args.spaceId, row);
+      const removed = await ctx.tx.query(deleteWaitingIdsQuery({
+        ids: [args.searchId],
+        nowMs,
+        nowIso: iso,
+      }));
+      if (removed.length > 0 || row !== undefined)
+        await projectOpponentSearch(ctx.tx, ownerId, nowMs);
+    }
+    await reservation.commit(iso);
+  },
+});
+
+export const confirmedStandaloneStopArgs = z.strictObject({
+  requestId: z.string().min(1),
+  searchId: z.string().min(1),
+  spaceControl: z.strictObject(multiplayerSpaceControl.shape),
+});
+
+export const takeControlAndStopOpponentSearchMutation = defineMutation({
+  name: 'takeControlAndStopOpponentSearch@v1',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: confirmedStandaloneStopArgs,
+  async run(ctx, args) {
+    const permissions = await readMutationPermissionSnapshot(ctx);
+    requireInMutationSnapshot(permissions, PERMISSION.matchmakingStop);
+    requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
+    const serverNow = ctx.env.serverNow;
+    if (serverNow === undefined) return;
+    const now = () => serverNow().getTime();
+    const ownerId = ctx.env.actorId;
+
+    const owner = await lockOwner(ctx.tx, ownerId, serverNow().toISOString());
+    if (await replayOpponentSearchReceipt(ctx, args.requestId, 'stop')) return;
+    if (owner.current_id !== args.searchId) throw noSearch();
+    await checkStopReservation(ctx, args);
+    const [target] = await ctx.tx.query(sql<{ lease_until_ms: number }>`
+      SELECT lease_until_ms FROM chess_opponent_searches
+      WHERE owner_id = ${ownerId} AND search_id = ${args.searchId}
+        AND space_id IS NULL AND standing = 'waiting' AND match_id IS NULL
+        AND deleted_at IS NULL AND lease_until_ms > ${now()}`);
+    if (target === undefined) throw noSearch();
+    const result = await removeSearch(ctx, args, now);
+    if (!result.removed) throw noSearch();
+    await projectOpponentSearch(ctx.tx, ownerId, now());
+    if (target.lease_until_ms <= now()) throw noSearch();
+    await claimStandaloneDeviceControl(ctx, args.spaceControl);
+    if (target.lease_until_ms <= now()) throw noSearch();
   },
 });

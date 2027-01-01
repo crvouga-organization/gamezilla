@@ -1,5 +1,6 @@
-import { explained } from '@platform/ui-semantic-client/semantic-content';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import { Handles } from '@product/test-ids-shared/handles';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AccountScreenView } from './account-screen-view';
@@ -56,6 +57,7 @@ const meta = {
     onSignIn: fn(),
     onSignOut: fn(),
     onConnectMethod: fn(async () => undefined),
+    onRefreshMethods: fn(async () => undefined),
     onRemoveMethod: fn(),
     onConnectPasskey: fn(async () => undefined),
     onRenewRecoveryCode: fn(async () => undefined),
@@ -68,6 +70,24 @@ const meta = {
 } satisfies Meta<typeof AccountScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+function refreshWith(
+  identities: readonly LinkedIdentity[]
+): NonNullable<Story['render']> {
+  const checked = methods({ identities });
+  return (args) => {
+    const [refreshed, setRefreshed] = createSignal(false);
+    return (
+      <AccountScreenView
+        {...args}
+        methods={refreshed() ? checked : args.methods}
+        onRefreshMethods={() => args.onRefreshMethods().then(() => {
+          setRefreshed(true);
+        })}
+      />
+    );
+  };
+}
 
 /** Signed in with one method: it cannot be removed; Apple can be connected. */
 export const SignedIn: Story = {};
@@ -84,11 +104,13 @@ export const MethodsLoading: Story = {
 
 /** The first sync failed: methods may be missing, and the notice says so. */
 export const MethodsSyncFailed: Story = {
+  render: refreshWith([GOOGLE]),
   args: { methods: methods({ syncFailed: true }) },
 };
 
 /** The first sync failed before any method reached this device: the card says so instead of standing empty. */
 export const MethodsNotSyncedYet: Story = {
+  render: refreshWith([GOOGLE]),
   args: {
     methods: methods({ syncFailed: true, identities: [], providers: [] }),
   },
@@ -159,13 +181,12 @@ export const LongEmail: Story = {
   },
 };
 
-/** A failed connection shows an error toast and leaves the method available to retry. */
+/** A provider conflict calls for checking the account before another connection. */
 export const ConnectFailed: Story = {
+  render: refreshWith([GOOGLE, APPLE_HIDDEN]),
   args: {
     onConnectMethod: fn(async () => {
-      throw explained(
-        'This account already has a sign-in method from that provider.'
-      );
+      throw new AuthFlowError('provider_already_linked');
     }),
   },
   play: async ({ args, canvasElement }) => {
@@ -176,9 +197,13 @@ export const ConnectFailed: Story = {
     await expect(args.onConnectMethod).toHaveBeenCalledWith('apple');
     await expect(
       await within(canvasElement.ownerDocument.body).findByRole('alert')
-    ).toHaveTextContent(
-      'This account already has a sign-in method from that provider.'
-    );
+    ).toHaveTextContent('Apple is already connected to this account.');
+    await expect(
+      canvas.getByRole('button', { name: 'Refresh sign-in methods' })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByTestId(Handles.accountLinkProvider('apple'))
+    ).toBeNull();
   },
 };
 

@@ -1,4 +1,5 @@
-import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { ScreenActivityContext, useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { componentId } from '@platform/ui-shared/component-id';
 import {
   firstEnabledIndex,
@@ -16,6 +17,8 @@ import { Badge } from '../badge/index';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';
 import { useLayoutMode } from '../use-layout-mode';
+import { followSelectedTab, revealTab } from './tab-visibility';
+import styles from './tabs.module.css';
 
 export type TabItem<V extends string = string> = {
   readonly value: V;
@@ -57,7 +60,7 @@ const LIST_CLASS =
 function tabClass(selected: boolean, equal: boolean): string {
   return spaced([
     'clickable flex-row items-center justify-center gap-ui-xs min-h-ui-control-md transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
-    equal ? 'flex-1 min-w-max px-ui-xs' : 'shrink-0 px-ui-lg',
+    equal ? 'flex-1 px-ui-xs' : 'shrink-0 px-ui-lg',
     selected ? 'text-primary-strong' : 'text-text-secondary clickableTint',
   ]);
 }
@@ -81,6 +84,12 @@ function firstTabValue<V extends string>(
   return index === null ? undefined : items[index]?.value;
 }
 
+function arrowKey(key: string, row: Element): string {
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return key;
+  if (getComputedStyle(row).direction !== 'rtl') return key;
+  return key === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+}
+
 function onTabKeyDown(tab: HTMLElement, event: KeyboardEvent): void {
   if (
     event.defaultPrevented ||
@@ -96,7 +105,7 @@ function onTabKeyDown(tab: HTMLElement, event: KeyboardEvent): void {
     list.querySelectorAll<HTMLButtonElement>('[role="tab"]')
   );
   const next = nextRovingIndex({
-    key: event.key,
+    key: arrowKey(event.key, list),
     current: tabs.findIndex((tab) => tab === document.activeElement),
     disabled: tabs.map((tab) => tab.disabled),
     orientation: 'horizontal',
@@ -104,7 +113,7 @@ function onTabKeyDown(tab: HTMLElement, event: KeyboardEvent): void {
   if (next === null) return;
   event.preventDefault();
   const target = tabs[next];
-  target?.focus();
+  target?.focus({ preventScroll: true });
   target?.click();
 }
 
@@ -133,9 +142,10 @@ function TabsTabItem<V extends string>(props: {
       render={(attrs) => (
         <button {...attrs} disabled={props.item.disabled === true} />
       )}
+      onFocus={(event) => revealTab(event.currentTarget)}
       onKeyDown={(event) => onTabKeyDown(event.currentTarget, event)}
     >
-      <span class="text textLabel whitespace-nowrap text-inherit">
+      <span class={['text textLabel text-inherit', styles['label']]}>
         {props.item.label}
       </span>
       <Show when={props.item.badge !== undefined}>
@@ -205,7 +215,7 @@ function TabsTabItems<V extends string>(props: {
  * tabs pattern with automatic activation).
  *
  * - The tab list is one tab stop, the selected tab. ArrowLeft / ArrowRight
- *   move to the previous / next enabled tab (wrapping) and show it; Home and
+ *   move to the enabled tab in that direction (wrapping) and show it; Home and
  *   End jump to the first and last. Tab moves on into the panel.
  * - `value` + `onValueChange` control it; without `value` it keeps its own
  *   state from `defaultValue` (default: the first enabled tab).
@@ -217,7 +227,7 @@ function TabsTabItems<V extends string>(props: {
  * One look everywhere, with no variants: a hairline track under the row and
  * a 2px rule in the selected tab's accent color. Compact layouts share the width between the
  * tabs; wide layouts line them up from the leading edge. Long labels scroll
- * the row instead of wrapping. This is the only tab list in the design
+ * the row, keeping the selected tab in view. This is the only tab list in the design
  * system: a choice of value is a `SegmentedControl`, and primary navigation
  * is the app bar or bottom tab bar.
  *
@@ -249,6 +259,15 @@ export function Tabs<V extends string = string>(
     props.onValueChange?.(value);
   };
   const even = (): boolean => mode() === 'compact';
+  const active = useScreenActive();
+  const [row, setRow] = createSignal<HTMLDivElement>();
+  createSteadyEffect(
+    () => active() ? { row: row(), items: props.items, value: selected() } : undefined,
+    (state) => {
+      if (!state?.row) return;
+      return followSelectedTab(state.row, state.items.findIndex((item) => item.value === state.value));
+    }
+  );
   return (
     <SdkTabs<V>
       value={selected() ?? null}
@@ -263,7 +282,8 @@ export function Tabs<V extends string = string>(
     >
       <div class={['box shrink-0', { scrollAligned: props.fill }]}>
         <TabsList
-          class={LIST_CLASS}
+          ref={setRow}
+          class={[LIST_CLASS, styles['row']]}
           aria-orientation="horizontal"
           aria-label={props['aria-label']}
           aria-labelledby={props['aria-labelledby']}

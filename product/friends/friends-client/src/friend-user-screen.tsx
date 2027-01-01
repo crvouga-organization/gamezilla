@@ -105,21 +105,20 @@ function useFriendUserHolds(userId: () => string, syncFailed: () => boolean) {
   const outdated = () => {
     const r = viewRegion();
     if (r.kind === 'denied') return false;
+    if (syncFailed()) return true;
     if (r.kind === 'ready') return r.notice !== null || profileView() === null;
-    return (
-      syncFailed() || (r.kind === 'not_downloaded' && r.sync !== 'downloading')
-    );
+    return r.kind === 'not_downloaded' && r.sync !== 'downloading';
   };
-  const identityReady = createMemo<boolean>((shown) => {
-    if (shown || outdated()) return true;
+  const identityHeld = () => {
+    if (outdated()) return false;
     const view = profileView();
-    return view !== null && (!view.canViewPresence || !liveSpace.isLoading());
-  });
+    return view === null || (view.canViewPresence && liveSpace.isLoading());
+  };
   return {
     profileView,
     outdated,
     denied: () => viewRegion().kind === 'denied',
-    identityHeld: () => !identityReady(),
+    identityHeld,
     sectionsHeld: () => profileView() === null,
   };
 }

@@ -26,6 +26,7 @@ export type SelectProps<T extends SelectValue = string> = {
   options: readonly SelectOption<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  onOpen?: (() => void) | undefined;
   /** Optional label above the trigger. */
   label?: JSX.Element | undefined;
   help?: JSX.Element | undefined;

@@ -58,7 +58,7 @@ export type FriendUserScreenViewProps = {
   readonly profileView?: UserProfileViewResult | null | undefined;
   /** What they are doing in a live space now, under their name. */
   readonly liveStatus?: JSX.Element | undefined;
-  /** True while the reads that size the words beside their picture are still out. */
+  /** True while the friend's availability is being checked. */
   readonly identityHeld?: boolean | undefined;
   /** True while the profile view is still out, so its sections arrive whole. */
   readonly sectionsHeld?: boolean | undefined;
@@ -180,7 +180,7 @@ function FriendUserWords(props: {
   return (
     <FriendProfileHeader
       profile={props.relationship.profile}
-      held={props.relationship.identityHeld}
+      held={props.relationship.status === 'friends' && props.relationship.identityHeld}
       joinedAt={
         isBlocked(props.relationship.status)
           ? null
@@ -208,13 +208,12 @@ function FriendUserWords(props: {
 function useFriendUserBreadcrumbs(props: {
   readonly relationship: FriendUserScreenViewProps;
 }) {
-  const name = useShownName(props);
   const heading = () => {
     if (props.relationship.presence === 'deleted')
       return <Trans>Account deleted</Trans>;
     if (props.relationship.presence === 'unavailable')
       return <Trans>Profile unavailable</Trans>;
-    return name();
+    return <Trans>Player</Trans>;
   };
   return createMemo(() => [
     { name: <Trans>Profile</Trans>, href: '/profile' },

@@ -69,6 +69,11 @@ async function searchApp(device?: ReturnType<typeof deviceWrites>) {
   return {
     history,
     settle,
+    denyNextLookup() {
+      server.mockResolvedValueOnce(
+        Response.json({ responses: [{ status: 'denied' }] })
+      );
+    },
     async open() {
       await settle();
       fireEvent.click(
@@ -109,6 +114,51 @@ function scrollResults(field: HTMLElement, top: number) {
   body.scrollTop = top;
   fireEvent.scroll(body);
 }
+
+test('a denied people lookup leaves the game visible without announcing another miss or saving the query', async () => {
+  await using app = await searchApp();
+  await app.open();
+  const input = publicSearch();
+  fireEvent.input(input, { target: { value: 'zz_nobody' } });
+  expect(screen.getByTestId(Handles.searchLoading)).toBeVisible();
+  expect(screen.queryByTestId(Handles.searchEmpty)).toBeNull();
+  await app.settle();
+  expect(screen.getByTestId(Handles.searchEmpty)).toHaveTextContent(
+    'No games or people found'
+  );
+
+  const announcements: string[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof HTMLElement)
+          announcements.push(node.dataset['testid'] ?? '');
+      }
+    }
+  });
+  observer.observe(resultsFor(input), { childList: true, subtree: true });
+  try {
+    app.denyNextLookup();
+    fireEvent.input(input, { target: { value: 'chess' } });
+    expect(screen.getByTestId(Handles.searchLoading)).toBeVisible();
+    await app.settle();
+    expect(screen.getByTestId(Handles.searchDenied)).toHaveTextContent(
+      'People search is unavailable right now.'
+    );
+    expect(screen.getByTestId('game-found-chess')).toBeVisible();
+    expect(screen.queryByTestId(Handles.searchEmpty)).toBeNull();
+    expect(announcements).toContain(Handles.searchDenied);
+    expect(announcements).not.toContain(Handles.searchEmpty);
+  } finally {
+    observer.disconnect();
+  }
+
+  fireEvent.input(input, { target: { value: '' } });
+  expect(screen.queryByTestId(Handles.searchDenied)).toBeNull();
+  expect(screen.queryByTestId('game-found')).toBeNull();
+  expect(screen.queryByText('chess')).toBeNull();
+  expect(screen.getByText('zz_nobody')).toBeVisible();
+}, 30_000);
 
 test('a blank Search offers lookup and recent queries without a second lobby', async () => {
   await using app = await searchApp();

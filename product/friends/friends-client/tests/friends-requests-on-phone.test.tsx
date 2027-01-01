@@ -78,6 +78,7 @@ function renderFriends(
               requests={
                 <FriendRequestsEntryView
                   incomingIds={askers()}
+                  outgoingCount={outgoing()}
                   request={request}
                 />
               }
@@ -96,6 +97,32 @@ function renderFriends(
 function phoneEntry() {
   return screen.getByRole('button', { name: /Friend requests/ });
 }
+
+test('a pending outgoing request is visible without an incoming badge or delivery claim', () => {
+  const [count, setCount] = createSignal(1);
+  renderFriends(PHONE, [], count);
+  expect(phoneEntry()).toHaveTextContent('1 outgoing request is pending.');
+  expect(screen.queryByText('None')).toBeNull();
+  expect(screen.queryByTestId('friend-requests-count')).toBeNull();
+  expect(screen.queryByText('Request sent')).toBeNull();
+  setCount(0);
+  flush();
+  expect(screen.getByText('None')).toBeVisible();
+});
+
+test.each([PHONE, DESKTOP])('the first new person receives focus after each request page at %p', (size) => {
+  const ids = Array.from({ length: 9 }, (_, i) => `player_${i + 1}`);
+  renderFriends(size, ids);
+  if (size === PHONE) fireEvent.click(phoneEntry());
+  for (const [first, total] of [[5, 8], [9, 9]] as const) {
+    const more = screen.getByRole('button', { name: /Show more requests/ });
+    more.focus();
+    fireEvent.click(more);
+    flush();
+    expect(document.activeElement).toBe(screen.getByText(`@player_${first}`).closest('a'));
+    expect(screen.getByText(`${total} requests shown`)).toHaveAttribute('aria-live', 'polite');
+  }
+});
 
 test('the desktop count includes pending outgoing requests without claiming delivery', () => {
   const [count, setCount] = createSignal(1);

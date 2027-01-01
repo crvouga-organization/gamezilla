@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
 import type { Clock } from '@platform/clock-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
+import { REQUESTS_KEPT_MS } from '@platform/matchmaking-sql-shared/earlier-searches';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { pruneSettledOutbox } from '@platform/outbox-shared/prune-settled';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -71,6 +72,30 @@ async function pruneUsedAllowances(
         LIMIT ${limit}
      )
     RETURNING permissions_quota_ledger.id
+  `);
+  return pruned.length;
+}
+
+export async function pruneExpiredSearchPreparations(
+  db: Pick<SqlClient, 'query'>,
+  nowMs: number,
+  limit: number
+): Promise<number> {
+  assert.positiveInteger(
+    limit,
+    'search preparation prune limit must be positive'
+  );
+  const cutoff = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
+  const pruned = await db.query(sql<{ ok: number }>`
+    DELETE FROM matchmaking_requests
+     WHERE matchmaking_requests.id IN (
+       SELECT r.id
+         FROM matchmaking_requests AS r
+        WHERE r.kind = 'prepare' AND r.created_at < ${cutoff}
+        ORDER BY r.created_at, r.owner_id, r.request_id
+        LIMIT ${limit}
+     )
+    RETURNING 1 AS ok
   `);
   return pruned.length;
 }
@@ -196,6 +221,11 @@ function expiryHistories(
       name: 'expired personal data exports',
       atMinute: EXPIRY_AT_MINUTE,
       prune: (nowMs, limit) => pruneExpiredExports(db, nowMs, limit),
+    },
+    {
+      name: 'search preparations',
+      atMinute: EXPIRY_AT_MINUTE,
+      prune: (nowMs, limit) => pruneExpiredSearchPreparations(db, nowMs, limit),
     },
   ];
 }

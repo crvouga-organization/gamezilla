@@ -48,7 +48,7 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
   return (
     <Entry
       behavior="visit"
-      title={name() || props.friend.userId}
+      title={name() || t`Player`}
       description={props.friend.isMutual ? t`Mutual friend` : undefined}
       identity={
         <DeviceAvatar
@@ -110,7 +110,7 @@ function NoFriendsShown(props: {
       scope="section"
       besideMainAction={props.tab.isOwnProfile}
       read={{
-        pending: props.tab.reading,
+        pending: props.tab.reading || (props.tab.data === null && !props.tab.notDownloaded),
         failure:
           props.tab.notDownloaded === undefined
             ? undefined
@@ -122,12 +122,18 @@ function NoFriendsShown(props: {
               },
       }}
       subject="friends"
-      title={<Trans>No friends yet</Trans>}
+      title={
+        props.tab.isOwnProfile && props.tab.data?.total === 0 ? (
+          <Trans>No friends yet</Trans>
+        ) : (
+          <Trans>No visible friends</Trans>
+        )
+      }
       body={
         props.tab.isOwnProfile ? (
           <Trans>Add friends from search or suggestions below.</Trans>
         ) : (
-          <Trans>No visible friends to show.</Trans>
+          <Trans>Privacy settings can limit this list.</Trans>
         )
       }
       action={
@@ -142,6 +148,16 @@ function NoFriendsShown(props: {
   );
 }
 
+function PrivateFriends(): JSX.Element {
+  return (
+    <Empty
+      scope="section"
+      subject="private"
+      title={<Trans>Friends list is private</Trans>}
+    />
+  );
+}
+
 /**
  * The profile's Friends tab, presentational: the rooms friends are playing
  * in, then the friends list (or its loading, private and empty states), and
@@ -151,25 +167,19 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
   const friends = () => props.data?.friends ?? [];
   return (
     <Section purpose="chapter">
-      {props.friendsPlaying}
       <Show
         when={props.restricted !== true && props.data?.restricted !== true}
-        fallback={
-          <Empty
-            scope="section"
-            subject="private"
-            title={<Trans>Friends list is private</Trans>}
-          />
-        }
+        fallback={<PrivateFriends />}
       >
+        {props.friendsPlaying}
         <Show
           when={friends().length > 0}
           fallback={<NoFriendsShown tab={props} />}
         >
           <FriendsRowsSection friends={friends()} />
         </Show>
+        <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
       </Show>
-      <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
     </Section>
   );
 }
@@ -371,7 +381,14 @@ function ProfileTabPanel(props: {
   return (
     <Switch>
       <Match when={props.tab === 'activity'}>{props.activity}</Match>
-      <Match when={props.tab === 'friends'}>{props.friends}</Match>
+      <Match when={props.tab === 'friends'}>
+        <Show
+          when={props.profileView?.canViewFriends !== false}
+          fallback={<PrivateFriends />}
+        >
+          {props.friends}
+        </Show>
+      </Match>
       <Match when={props.tab === 'matches'}>
         <MatchesTabContent
           canView={props.profileView?.canViewMatches !== false}

@@ -133,7 +133,9 @@ export function Heading(props: HeadingContent): JSX.Element {
           )
         }
       >
-        <Phrase purpose="name">{props.name}</Phrase>
+        <Text {...copyPolicy('name')} selectable>
+          {props.name}
+        </Text>
       </Show>
     </PlacedHeading>
   );

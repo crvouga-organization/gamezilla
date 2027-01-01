@@ -87,26 +87,51 @@ export const CompareResults: Story = {
   play: async ({ canvasElement }) => {
     const sheet = await compare(canvasElement);
     await expect(await sheet.findByText('Compare results by')).toBeVisible();
+    await expect(sheet.getByText('22 wins · 5 draws · 9 losses')).toBeVisible();
+    await expect(
+      sheet.getAllByText('Includes 4 losses on time. 2 games imported.')
+    ).toHaveLength(2);
     await expect(sheet.getByText('Rating')).toBeVisible();
   },
 };
 
+async function openComparison(canvas: HTMLElement, by: string, name: RegExp) {
+  const sheet = await compare(canvas);
+  await userEvent.click(await sheet.findByText(by));
+  const group = await sheet.findByRole('button', { name });
+  await userEvent.tab();
+  await expect(group).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  const back = await sheet.findByRole('button', { name: 'All comparisons' });
+  await expect(back).toHaveFocus();
+  return sheet;
+}
+
 export const HeadToHead: Story = {
   play: async ({ canvasElement }) => {
-    const sheet = await compare(canvasElement);
-    await userEvent.click(await sheet.findByText('Friends'));
-    await userEvent.click(await sheet.findByText('Jordan'));
+    const sheet = await openComparison(canvasElement, 'Friends', /^Jordan\b/);
+    await userEvent.keyboard('{Enter}');
+    await expect(
+      await sheet.findByRole('button', { name: /^Jordan\b/ })
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     await expect(await sheet.findByText('Connect Four')).toBeVisible();
+    await expect(sheet.getByText('15 wins · 4 draws · 6 losses')).toBeVisible();
     await expect(sheet.getByText('Show games')).toBeVisible();
   },
 };
 
 export const RatingTrend: Story = {
   play: async ({ canvasElement }) => {
-    const sheet = await compare(canvasElement);
-    await userEvent.click(await sheet.findByText('Rating'));
-    await userEvent.click(await sheet.findByText('Chess · blitz'));
-    await expect(await sheet.findByText(/Net change/)).toBeVisible();
+    const sheet = await openComparison(
+      canvasElement,
+      'Rating',
+      /^Chess · blitz\b/
+    );
+    await expect(await sheet.findByText('+70')).toBeVisible();
+    await expect(
+      sheet.getByText(/Starting ratings from 1410 to 1480/)
+    ).toBeVisible();
   },
 };
 

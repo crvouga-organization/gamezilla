@@ -95,38 +95,49 @@ test('permission changing during a request retains its failure and retry outcome
   rejectRequest?.(
     explained('The request was refused. Sign in, then try again.')
   );
-  await waitFor(() => expect(screen.getByTestId('toast-retry')).toBeDefined());
-  expect(screen.getByTestId('toast').textContent).toContain(
+  await waitFor(() => expect(screen.getByTestId('privacy-export-error')).toHaveTextContent(
     'The request was refused. Sign in, then try again.'
-  );
+  ));
+  expect(screen.queryByTestId('toast-retry')).toBeNull();
   expect(screen.queryByTestId('privacy-export-request')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
+  setAccess(allowed);
+  flush();
+  expect(screen.getByTestId('privacy-export-request')).toBeEnabled();
   expect(requests).toBe(1);
 });
 
 // regression: privacy-current-access-obsolete-actions
-test('an existing replacement confirmation stays mounted when live access changes', async () => {
+test('losing access invalidates a replacement review without submitting it', async () => {
   const [access, setAccess] = createSignal<PrivacyActionAccess>(allowed);
+  const [replacing, setReplacing] = createSignal(true);
   let requests = 0;
   mount(() => (
     <ExportChoice
       access={access()}
       row={null}
       phase="readyToReplace"
-      replacing={true}
+      replacing={replacing()}
       onRequest={async () => {
         requests += 1;
       }}
-      onReviewReplace={() => undefined}
-      onCancelReplace={() => undefined}
+      onReviewReplace={() => setReplacing(true)}
+      onCancelReplace={() => setReplacing(false)}
     />
   ));
-  setAccess(denied);
-  flush();
   expect(screen.getByRole('dialog').textContent).toContain(
     'Replace your ready export?'
   );
+  setAccess(denied);
+  flush();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.getByTestId('privacy-export-access')).toBeVisible();
+  setAccess(allowed);
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByTestId('privacy-export-request'));
+  expect(requests).toBe(0);
   fireEvent.click(screen.getByTestId('privacy-export-replace-confirm'));
   await waitFor(() =>
     expect(screen.getByRole('dialog').textContent).toContain(
@@ -162,6 +173,7 @@ test('a live denial does not erase an earlier refusal notice or preparing export
   );
   expect(screen.queryByTestId('privacy-export-deadline')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
+  expect(screen.getAllByRole('button', { name: 'Sign in' })).toHaveLength(1);
 });
 
 const receipt = {
@@ -186,7 +198,9 @@ function privacy(
         row={null}
         exportPhase={props.exportPhase ?? 'none'}
         exportAccess={props.exportAccess ?? allowed}
+        exportDenial={props.exportDenial}
         deletionAccess={props.deletionAccess ?? allowed}
+        deletionDenial={props.deletionDenial}
         replacingExport={props.replacingExport ?? false}
         download={props.download ?? { kind: 'none' }}
         deletionConfirming={props.deletionConfirming ?? false}
@@ -203,6 +217,51 @@ function privacy(
   );
   return { onNavigate, onReviewDelete, onConfirmDelete, onRequestExport };
 }
+
+for (const reason of ['requires_connection', 'requires_recent_proof']) {
+  for (const task of ['export', 'delete'] as const) {
+    test(`${task} refusal for ${reason} leaves one way forward and never replays`, () => {
+      const [blocked, setBlocked] = createSignal(true);
+      const signIn = mock(() => undefined);
+      const denial = () => blocked() ? {
+        subject: 'permission' as const,
+        title: reason === 'requires_connection' ? 'Reconnect' : 'Prove your account',
+        dataSet: { testid: 'refused', reason },
+        action: reason === 'requires_connection' ? undefined : {label: 'Sign in', onPress: signIn},
+      } : undefined;
+      const actions = privacy(task, {
+        get exportDenial() { return denial(); },
+        get deletionDenial() { return denial(); },
+      });
+      const id = task === 'export' ? 'privacy-export-request' : 'privacy-delete-review';
+      expect(screen.queryByTestId(id)).toBeNull();
+      expect(screen.getByTestId('refused')).toBeVisible();
+      if (reason === 'requires_recent_proof') {
+        fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+        expect(signIn).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId(id)).toBeNull();
+      } else expect(screen.queryByTestId('refused-action')).toBeNull();
+      setBlocked(false);
+      flush();
+      expect(screen.getByTestId(id)).toBeEnabled();
+      expect(actions.onRequestExport).not.toHaveBeenCalled();
+      expect(actions.onReviewDelete).not.toHaveBeenCalled();
+      expect(actions.onConfirmDelete).not.toHaveBeenCalled();
+    });
+  }
+}
+
+test('a denied download cannot be replaced, even with a stale review', () => {
+  privacy('export', {
+    exportPhase: 'readyToReplace',
+    download: denied,
+    replacingExport: true,
+  });
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-replace-confirm')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-summary')).toBeNull();
+});
 
 function expectNoDeletion() {
   expect(screen.queryByTestId('privacy-deletion-task')).toBeNull();
@@ -295,6 +354,8 @@ test('the receipt replaces review immediately and keeps the success dialog until
   expect(screen.queryByTestId('privacy-consequences')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('heading', { name: 'Deletion confirmed' })).toHaveFocus();
+  expect(screen.getByTestId('privacy-deletion-outcome')).toHaveAttribute('role', 'status');
   expect(screen.getByTestId('privacy-deletion-outcome')).toHaveTextContent(
     'Dec 2, 2026'
   );

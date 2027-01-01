@@ -11,6 +11,7 @@ import {
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
 import { CancellationFeedbackForm } from '@product/billing-client/cancellation-feedback-form';
+import type { CancellationFeedback } from '@product/billing-shared/cancellation-feedback';
 import { CANCELLATION_COMMENT_LIMIT } from '@product/billing-shared/cancellation-feedback';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -44,6 +45,7 @@ test.each([true, false])(
             <CancellationFeedbackForm
               saved={{ reason: 'price', comment: 'Too expensive this month.' }}
               online={online}
+              onDone={() => undefined}
               delivery={delivery()}
               onSave={async (answer) => {
                 answers.push(answer);
@@ -67,28 +69,32 @@ test.each([true, false])(
     );
     expect(
       screen.getByRole('alert').closest('[data-component="ToastStack"]')
-    ).not.toBeNull();
-    expect(screen.getByTestId('toast-retry')).toBeDefined();
+    ).toBeNull();
+    expect(screen.queryByTestId('toast-retry')).toBeNull();
     const comment = screen.getByTestId('billing-feedback-comment');
     if (!(comment instanceof HTMLTextAreaElement)) {
       throw new Error('feedback comment is not a textarea');
     }
     expect(comment.value).toBe('Too expensive this month.');
-    fireEvent.click(screen.getByTestId('billing-feedback-save'));
-    await Promise.resolve();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByTestId('billing-feedback-saved');
     expect(answers).toEqual([
       { reason: 'price', comment: 'Too expensive this month.' },
     ]);
-    expect(screen.getByTestId('billing-feedback-save').textContent).toBe(
-      'Save feedback'
-    );
+    expect(screen.queryByTestId('billing-feedback-save')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   }
 );
 
-function renderBillingFeedback(width: number, input: BillingViewInput) {
+function renderBillingFeedback(
+  width: number,
+  input: BillingViewInput,
+  saved: CancellationFeedback | null = null,
+  delivery: 'pending' | 'confirmed' | null = null
+) {
   const clock = createHarnessClock();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  const save = mock(async () => undefined);
+  const save = mock(async (_answer: CancellationFeedback): Promise<void> => {});
   const manage = mock(async () => undefined);
   render(() => (
     <I18nProvider i18n={i18n}>
@@ -101,13 +107,15 @@ function renderBillingFeedback(width: number, input: BillingViewInput) {
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={{ ...NO_ACTIONS, manage }}
-            cancellationFeedback={
+            cancellationFeedback={(done) => (
               <CancellationFeedbackForm
-                saved={null}
+                onDone={done}
+                saved={saved}
+                delivery={delivery}
                 online={input.online}
                 onSave={save}
               />
-            }
+            )}
           />
         </TaskContext>
       </ClockProvider>
@@ -115,6 +123,96 @@ function renderBillingFeedback(width: number, input: BillingViewInput) {
   ));
   return { save, manage };
 }
+
+test.each([390, 1440])(
+  'a failed save has one inline retry, then Done restores focus at %dpx',
+  async (width) => {
+    const { save, manage } = renderBillingFeedback(
+      width,
+      inputFor('account', 'canceling', true, true)
+    );
+    const retry = Promise.withResolvers<void>();
+    save.mockRejectedValueOnce(new Error('Private storage failure'));
+    save.mockImplementationOnce(() => retry.promise);
+    const launch = screen.getByRole('button', { name: 'Give feedback' });
+    launch.focus();
+    fireEvent.click(launch);
+    const sheet = within(await screen.findByRole('dialog'));
+    const comment = sheet.getByTestId('billing-feedback-comment');
+    fireEvent.input(comment, { target: { value: 'Taking a break.' } });
+    fireEvent.click(sheet.getByRole('button', { name: 'Save feedback' }));
+    const error = await screen.findByRole('alert');
+    expect(sheet.queryByRole('alert')).toBe(error);
+    expect(error).toHaveTextContent('Your answer is still here');
+    expect(error).toHaveTextContent('your cancellation is unchanged');
+    expect(error).not.toHaveTextContent('Private storage failure');
+    expect(screen.queryByTestId('toast')).toBeNull();
+    expect(comment).toHaveValue('Taking a break.');
+    expect(sheet.queryByRole('button', { name: 'Save feedback' })).toBeNull();
+    const again = sheet.getByRole('button', { name: 'Try again' });
+    again.focus();
+    expect(document.activeElement).toBe(again);
+    fireEvent.click(again);
+    fireEvent.click(again);
+    flush();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(comment).toBeDisabled();
+    retry.resolve();
+    const done = await sheet.findByRole('button', { name: 'Done' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(sheet.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'Waiting to share'
+    );
+    expect(save).toHaveBeenLastCalledWith({
+      reason: '',
+      comment: 'Taking a break.',
+    });
+    fireEvent.click(done);
+    flush();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(launch);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(manage).not.toHaveBeenCalled();
+    expect(screen.getByTestId(Handles.billingStatus)).toHaveTextContent(
+      'Canceled'
+    );
+  }
+);
+
+test.each([
+  [390, true, 'confirmed', 'Thank you'],
+  [1440, true, 'pending', 'Waiting to share'],
+  [390, false, 'pending', 'when the connection returns'],
+] as const)(
+  'unchanged feedback has Done and editing can be undone at %dpx, online=%s, %s',
+  async (width, online, delivery, message) => {
+    const { save } = renderBillingFeedback(
+      width,
+      { ...inputFor('account', 'canceling', true, true), online },
+      { reason: 'price', comment: 'Maybe next season.' },
+      delivery
+    );
+    fireEvent.click(screen.getByTestId('billing-feedback-open'));
+    const sheet = within(await screen.findByRole('dialog'));
+    const comment = sheet.getByTestId('billing-feedback-comment');
+    const status = sheet.getByTestId('billing-feedback-saved');
+    expect(status).toHaveTextContent(message);
+    expect(
+      status.compareDocumentPosition(comment) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(sheet.queryByTestId('billing-feedback-save')).toBeNull();
+    expect(sheet.getByRole('button', { name: 'Done' })).toBeEnabled();
+    fireEvent.input(comment, { target: { value: 'Changed.' } });
+    flush();
+    expect(sheet.queryByTestId('billing-feedback-saved')).toBeNull();
+    expect(sheet.getByRole('button', { name: 'Save feedback' })).toBeEnabled();
+    fireEvent.input(comment, { target: { value: 'Maybe next season.' } });
+    flush();
+    expect(sheet.queryByTestId('billing-feedback-save')).toBeNull();
+    fireEvent.click(sheet.getByRole('button', { name: 'Done' }));
+    expect(save).not.toHaveBeenCalled();
+  }
+);
 
 test.each([NOW, NOW - CHECKOUT_CONFIRMING_MS])(
   'an unresolved checkout at %d hides feedback for an earlier cancellation',
