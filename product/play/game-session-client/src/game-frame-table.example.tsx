@@ -478,6 +478,7 @@ export function renderGameTable(
   );
 }
 
+export { createConfirmedSimulationFixture } from './confirmed-simulation.example';
 export { ArenaSetup, GameSetupPlace } from './game-setup-place.example';
 
 const MAX_LABEL_TEXT_NODES = 10_000;
