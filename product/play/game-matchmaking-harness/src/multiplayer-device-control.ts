@@ -1,4 +1,6 @@
+import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
 import { multiplayerSpaceControl } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { readMatchSeatControls } from '@product/game-matchmaking-shared/simulation-execution';
 import {
   STANDALONE_CONTROL_CLIENT_ID_KEY,
   STANDALONE_CONTROL_TOKEN_KEY,
@@ -10,6 +12,19 @@ import {
   bringToFront,
   nodeText,
 } from '@product/test-world-harness/observations';
+
+export async function matchSeatController(
+  s: ProductHarness,
+  actor: string,
+  gameId: string
+) {
+  const ownerId = await playerIdOf(s, actor);
+  if (ownerId === null) return undefined;
+  const room = await s.harness.roomNode.services.read(matchRoomTopic(gameId));
+  const seat = readMatchSeatControls(room)[ownerId];
+  if (!seat) return undefined;
+  return { clientId: seat.clientId, epoch: seat.epoch };
+}
 
 export async function multiplayerDeviceControl(
   s: ProductHarness,

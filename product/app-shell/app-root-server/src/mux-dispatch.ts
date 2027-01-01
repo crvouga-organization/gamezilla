@@ -15,13 +15,16 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import { RESERVE_OPPONENT_SEARCH } from '@product/app-root-shared/live-requests';
 import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import { liveHeartbeatSchema } from '@product/observatory-shared/live-session';
+import { dispatchLiveSearch } from './live-search-request';
 
 const MUX_INTERNAL_ORIGIN = 'https://mux.internal';
 const TELEMETRY_SIGNALS = new Set<string>(['traces', 'logs', 'metrics']);
 
 export type AppMuxHandlerDeps = {
+  readonly reserveOpponentSearch?: boolean;
   readonly dispatch: (request: Request) => Promise<Response>;
   readonly verifySession: (
     identity: HubMuxIdentity,
@@ -142,14 +145,27 @@ function canExecuteFor(
   return { ok: true, token };
 }
 
-async function executeSync(input: {
+function validLiveSearch(input: SyncDispatch, body: unknown): boolean {
+  return (
+    input.deps.reserveOpponentSearch === true &&
+    input.path === '/api/mutations' &&
+    input.connId !== undefined &&
+    Object.keys(input.batch).length === 1 &&
+    isPlainRecord(body) &&
+    body['phase'] === 'prepare'
+  );
+}
+
+type SyncDispatch = {
   readonly deps: AppMuxHandlerDeps;
   readonly identity: HubMuxIdentity;
   readonly path: '/api/query' | '/api/mutations';
   readonly rawFrame: Readonly<Record<string, unknown>>;
   readonly batch: Readonly<Record<string, unknown>>;
   readonly connId?: string | undefined;
-}): Promise<HubMuxSyncOutcome> {
+};
+
+async function executeSync(input: SyncDispatch): Promise<HubMuxSyncOutcome> {
   const { deps, identity, path, rawFrame, batch, connId } = input;
   if (!frameBytesAtMost(JSON.stringify(rawFrame), MAX_MUX_SYNC_BYTES)) {
     return { kind: 'http', reason: 'too_large' };
@@ -162,15 +178,20 @@ async function executeSync(input: {
       ...(gate.rebind ? { rebind: true } : {}),
     };
   try {
-    const response = await deps.dispatch(
-      new Request(`${MUX_INTERNAL_ORIGIN}${path}`, {
-        method: 'POST',
-        headers: authHeaders(identity, gate.token, {
-          [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
-        }),
-        body: JSON.stringify(batch),
-      })
-    );
+    const live = Object.hasOwn(batch, RESERVE_OPPONENT_SEARCH);
+    const body = live ? batch[RESERVE_OPPONENT_SEARCH] : batch;
+    if (live && !validLiveSearch(input, body))
+      return { kind: 'ok', status: 400, results: null };
+    const request = new Request(`${MUX_INTERNAL_ORIGIN}${path}`, {
+      method: 'POST',
+      headers: authHeaders(identity, gate.token, {
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      }),
+      body: JSON.stringify(body),
+    });
+    const response = live
+      ? await dispatchLiveSearch(deps.dispatch, request, identity)
+      : await deps.dispatch(request);
     return mapSyncResponse(response, connId, deps.deleteToken);
   } catch (error) {
     deps.onWarn?.('hub mux sync failed', { path, error: String(error) });
@@ -292,6 +313,7 @@ async function executeRebind(
 
 export function createAppMuxHandler(deps: AppMuxHandlerDeps): HubMuxHandler {
   return {
+    requestNames: deps.reserveOpponentSearch ? [RESERVE_OPPONENT_SEARCH] : [],
     syncQuery: (identity, request, connId) =>
       executeSync({
         deps,

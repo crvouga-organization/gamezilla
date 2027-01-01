@@ -345,48 +345,60 @@ test('receipts of saved changes shrink to a mark each after a week', async () =>
   }
 });
 
-test('the expiry round forgets spent and abandoned preparations without a later search', async () => {
+test('the expiry round forgets preparations and withdrawals without a later search', async () => {
   const h = await openHistory();
   try {
-    await reconcilePostgresSchema(
-      h.db,
-      registerTables([matchmakingRequests]),
-      h.db.dbScope
-    );
+    const schema = registerTables([matchmakingRequests]);
+    await reconcilePostgresSchema(h.db, schema, h.db.dbScope);
     const now = START + REQUESTS_KEPT_MS + 7 * 60_000;
     const old = new Date(START).toISOString();
     const live = new Date(now - 1).toISOString();
+    const searchId = (id: string) => JSON.stringify(['alice', id]);
+    const row = (id: string, kind: string, result: unknown = {}, at = old) => ({
+      id,
+      kind,
+      data: JSON.stringify(result),
+      at,
+    });
     const receipts = [
-      ...Array.from(
-        { length: 25 },
-        (_, i) => [`abandoned-${String(i)}`, 'alice', 'prepare', old] as const
+      ...Array.from({ length: 25 }, (_, i) =>
+        row(`abandoned-${String(i)}`, 'prepare')
       ),
-      ['spent', 'bob', 'prepare', old],
-      ['started', 'bob', 'begin', old],
-      ['cancelled', 'bob', 'cancel', old],
-      ['stopped', 'bob', 'stop', old],
-      ['live', 'cara', 'prepare', live],
-    ] as const;
+      row('spent', 'prepare'),
+      row('started', 'begin', {
+        outcome: 'started',
+        participantId: searchId('started'),
+      }),
+      row('withdraw-started', 'withdraw', { searchId: searchId('started') }),
+      row('cancelled', 'cancel'),
+      row('stopped', 'stop'),
+      row('live', 'prepare', {}, live),
+    ];
+    const blocked = { outcome: 'unavailable', participantId: null };
+    for (let i = 0; i < 13; i++) {
+      const id = `pending-${String(i)}`;
+      receipts.push(
+        row(id, 'begin', blocked),
+        row(`withdraw-${id}`, 'withdraw', { searchId: searchId(id) })
+      );
+    }
     await h.db.run(sql`
       INSERT INTO matchmaking_requests (id, owner_id, request_id, kind, result, created_at, updated_at, deleted_at)
-      VALUES ${bulk(receipts.map(([id, owner, kind, at]) => [id, owner, id, kind, '{}', at, at, null]))}
+      VALUES ${bulk(receipts.map(({ id, kind, data, at }) => [searchId(id), 'alice', id, kind, data, at, at, null]))}
     `);
-    const kept = () =>
-      h.db.query(sql<{ id: string }>`
-        SELECT id FROM matchmaking_requests ORDER BY id
+    const kept = async () => {
+      const rows = await h.db.query(sql<{ request_id: string }>`
+        SELECT request_id FROM matchmaking_requests ORDER BY request_id
       `);
+      return rows.map((r) => r.request_id);
+    };
     h.at(now - START - 1);
     await h.round();
     expect(await kept()).toHaveLength(receipts.length);
     h.at(now - START);
     await h.round();
-    expect(await kept()).toEqual([
-      { id: 'cancelled' },
-      { id: 'live' },
-      { id: 'started' },
-      { id: 'stopped' },
-    ]);
-    expect(h.deletedPerStatement.filter((n) => n > 0)).toEqual([25, 1]);
+    expect(await kept()).toEqual(['cancelled', 'live', 'started', 'stopped']);
+    expect(h.deletedPerStatement.filter((n) => n > 0)).toEqual([25, 24, 1, 3]);
   } finally {
     await h.db.disconnect();
   }
