@@ -1,15 +1,9 @@
 import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
-import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { moderationAlias } from '@product/moderation-shared/alias';
-import {
-  moderationRulesOver,
-  shippedModerationRules,
-} from '@product/moderation-shared/moderation-rules';
+import { moderationRulesOver } from '@product/moderation-shared/moderation-rules';
 import type { TeamRule } from '@product/moderation-shared/policy';
 import { useInboxCards } from '@product/notifications-client/inbox-card-display';
 import type { InboxItemFailure } from '@product/notifications-client/inbox-choice-failure';
@@ -25,67 +19,11 @@ import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
+import { CARD, DESKTOP, mount, PHONE, REQUEST } from './inbox-fixture';
+
 beforeAll(prefetchDeferred);
 
 afterEach(cleanup);
-
-const router: AppRouter = {
-  push: () => undefined,
-  replace: () => undefined,
-  back: () => undefined,
-  canGoBack: () => false,
-};
-
-const STILL = {
-  clock: { now: () => Date.parse('2023-11-14T22:00:00.000Z') },
-  timers: {
-    setTimeout: () => 0,
-    clearTimeout: () => undefined,
-    setInterval: () => 0,
-    clearInterval: () => undefined,
-  },
-};
-
-const DESKTOP = { width: 1440, height: 900 };
-const PHONE = { width: 390, height: 844 };
-const CARD = 'card-request';
-
-const REQUEST: Notification = {
-  id: 'request',
-  sourceNamespace: 'friends',
-  sourceType: 'friend-request',
-  sourceId: 'request',
-  category: 'action_required',
-  title: '@jordan sent you a friend request',
-  createdAt: '2023-11-14T21:35:00.000Z',
-  priority: 0,
-  actions: [
-    { id: 'accept', label: 'Accept', variant: 'solid' },
-    { id: 'decline', label: 'Decline', variant: 'ghost' },
-  ],
-  payload: {},
-  isUnread: true,
-  isArchived: false,
-  isDismissed: false,
-  isActive: true,
-};
-
-function mount(
-  size: { width: number; height: number },
-  ui: () => JSX.Element,
-  destination: AppRouter = router
-): HTMLElement {
-  const { container } = renderWithI18n(() => (
-    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext viewport={size} destination={destination} collection={size}>
-        <ModerationProvider rules={shippedModerationRules()}>
-          {ui()}
-        </ModerationProvider>
-      </TaskContext>
-    </ClockProvider>
-  ));
-  return container;
-}
 
 function card(): JSX.Element {
   const actions = {
@@ -103,80 +41,6 @@ function card(): JSX.Element {
     />
   );
 }
-
-function showInvitation(size: typeof PHONE) {
-  const invitation: Notification = {
-    ...REQUEST,
-    sourceNamespace: 'spaces',
-    sourceType: 'space_invite',
-    title:
-      '@avery invited you to The Very Long Named Weekly Tournament Of Champions And Friends',
-    body: 'Bring snacks. The tournament runs all evening and there will be several rounds of every game we have, so plan to stay a while.',
-    actions: [],
-  };
-  const markRead = mock(async () => {});
-  const open = mock(() => {});
-  const [current, setCurrent] = createSignal(invitation);
-  const actions = { markRead, archive: markRead, performAction: markRead };
-  const changeFilter = mock(() => {});
-  mount(
-    size,
-    () => (
-      <NotificationsScreenView
-        sections={[
-          { key: 'needs_you', title: 'Needs you', items: [invitation] },
-        ]}
-        filter="action_required"
-        isLoading={false}
-        markingAllRead={false}
-        failure={null}
-        renderCard={() => (
-          <NotificationCardDefault
-            interaction={current()}
-            actions={actions}
-            testID={CARD}
-          />
-        )}
-        onFilterChange={changeFilter}
-        onMarkAllRead={() => {}}
-      />
-    ),
-    { ...router, push: open }
-  );
-  return { invitation, markRead, open, changeFilter, setCurrent };
-}
-
-test.each([PHONE, DESKTOP])(
-  'a long invitation can be read in full without changing the filter or read state at %o',
-  (size) => {
-    const { invitation, markRead, open, changeFilter, setCurrent } =
-      showInvitation(size);
-    const deepLink = { path: '/space/[id]', params: { id: 'test' } };
-    const read = screen.getByRole('button', { name: 'Read full message' });
-    read.focus();
-    fireEvent.click(read);
-    const dialog = within(screen.getByRole('dialog', { name: 'Full message' }));
-    expect(dialog.getByText(invitation.title)).toBeVisible();
-    expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
-    fireEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
-    expect(read).toHaveFocus();
-    expect(screen.getByRole('img', { name: 'Unread' })).toBeTruthy();
-    expect(markRead).not.toHaveBeenCalled();
-    expect(changeFilter).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId(CARD));
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    expect(markRead).toHaveBeenCalledWith(invitation.id);
-    setCurrent({ ...invitation, deepLink });
-    flush();
-    fireEvent.click(screen.getByTestId(CARD));
-    expect(open).toHaveBeenCalledWith({
-      pathname: '/space/[id]',
-      params: { id: 'test' },
-    });
-    expect(markRead).toHaveBeenCalledTimes(2);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  }
-);
 
 function wordsColumn(): Element | null {
   return (
@@ -310,7 +174,11 @@ test('a nearby inbox update preserves focus on an unchanged card', () => {
   expect(document.activeElement === accept).toBe(true);
 });
 
-function mountFeed(first: Notification, second: Notification) {
+function mountFeed(
+  first: Notification,
+  second: Notification,
+  failure: () => InboxItemFailure | null = () => null
+) {
   const opened = mock((_id: string) => undefined);
   const archive = mock((_id: string) => Promise.resolve());
   const performAction = mock((_id: string, _action: string) =>
@@ -324,7 +192,7 @@ function mountFeed(first: Notification, second: Notification) {
       ]}
       isLoading={false}
       filter="all"
-      failure={null}
+      failure={failure()}
       markingAllRead={false}
       renderCard={(interaction) => (
         <NotificationCardDefault
@@ -344,6 +212,35 @@ function mountFeed(first: Notification, second: Notification) {
   ));
   return { opened, archive, performAction };
 }
+
+test('removing Retry Archive restores its message and respects a later choice of another card', () => {
+  const second = { ...REQUEST, id: 'second', title: 'Another request' };
+  const [failure, report] = createSignal<InboxItemFailure | null>(null);
+  const retry = mock(async () => {
+    report(null);
+  });
+  const failed = {
+    item: REQUEST,
+    choice: 'archive',
+    reason: 'failed',
+    retry,
+  } as const;
+  report(failed);
+  mountFeed(REQUEST, second, failure);
+  const action = screen.getByRole('button', { name: 'Retry Archive' });
+  action.focus();
+  fireEvent.click(action);
+  flush();
+  expect(retry).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId(`${REQUEST.id}-open`)).toHaveFocus();
+  report(failed);
+  flush();
+  const other = screen.getByTestId(`${second.id}-open`);
+  other.focus();
+  report(null);
+  flush();
+  expect(other).toHaveFocus();
+});
 
 test('Open board keeps its visible label in the accessible name alongside the turn title', () => {
   const title = 'Your turn against @robin_42';
