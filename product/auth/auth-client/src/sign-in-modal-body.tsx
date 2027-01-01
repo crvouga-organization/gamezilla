@@ -3,7 +3,8 @@ import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { SignInMethods } from '@platform/ui-semantic-client/semantic-field';
 import {
-  PasskeyChoices,
+  CreatePasskeyAccount,
+  PasskeySignIn,
   type PasskeyWays,
 } from '@product/auth-passkey-client/passkey-method-row';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -29,7 +30,9 @@ export function SignInModalBody(props: {
   const email = useEmailSignIn(() => props.onContinueWithEmail());
   const passkey = () => {
     const ways = props.passkeys;
-    return ways === null ? undefined : () => <PasskeyChoices ways={ways} />;
+    return ways === null
+      ? undefined
+      : () => <PasskeySignIn signIn={ways.signIn} />;
   };
   return (
     <>
@@ -42,13 +45,16 @@ export function SignInModalBody(props: {
         unavailableReason={props.signInUnavailableReason}
         benefit={
           <Trans>
-            Play on any device with your username, friends and progress. Your
-            guest progress is kept the first time you sign in.
+            Use your usual sign-in method. Your guest progress is kept only when
+            you create a new account.
           </Trans>
         }
         passkey={passkey()}
         testId={signInMethodTestId}
       />
+      <Show when={props.passkeys}>
+        {(ways) => <CreatePasskeyAccount create={ways().create} />}
+      </Show>
       <Show when={props.passkeys === null}>
         <Narrative
           purpose="annotation"

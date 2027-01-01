@@ -45,14 +45,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What signing in keeps, then every method the server enables. */
-export const ChooseMethod: Story = {};
+/** A returning player chooses their saved passkey without creating an account. */
+export const ChooseMethod: Story = {
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const signIn = await body.findByTestId(Handles.authPasskeySignIn);
+    await expect(signIn).toHaveAttribute('data-variant', 'solid');
+    await userEvent.click(signIn);
+    await expect(args.passkeys?.signIn).toHaveBeenCalledTimes(1);
+    await expect(args.passkeys?.create).not.toHaveBeenCalled();
+  },
+};
 
 /** Only Google is enabled on the server, so it is the one choice. */
-export const GoogleOnly: Story = { args: { providers: ['google'] } };
+export const GoogleOnly: Story = {
+  args: { providers: ['google'], passkeys: null },
+};
 
 /** Only Apple is enabled on the server. */
-export const AppleOnly: Story = { args: { providers: ['apple'] } };
+export const AppleOnly: Story = {
+  args: { providers: ['apple'], passkeys: null },
+};
 
 /** This device also supports signing in with an emailed link, offered above the providers so nothing moves when they load. */
 export const WithEmail: Story = {
@@ -87,12 +100,20 @@ export const NoPasskeysHere: Story = { args: { passkeys: null } };
 /** Email remains available when no external provider is enabled. */
 export const EmailOnly: Story = {
   ...WithEmail,
-  args: { providers: [] },
+  args: { providers: [], passkeys: null },
 };
 
 /** The synced sign-in method flags have not arrived yet. */
 export const MethodsLoading: Story = {
   args: { methodsLoading: true, providers: [] },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const create = await body.findByTestId(Handles.authPasskeyCreate);
+    await expect(create).toHaveAttribute('data-variant', 'outline');
+    await userEvent.click(create);
+    await expect(args.passkeys?.create).toHaveBeenCalledTimes(1);
+    await expect(args.passkeys?.signIn).not.toHaveBeenCalled();
+  },
 };
 
 /** The server enables no sign-in method: the dialog says why. */
