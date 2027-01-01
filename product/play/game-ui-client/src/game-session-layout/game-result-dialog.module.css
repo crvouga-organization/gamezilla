@@ -367,7 +367,9 @@
   margin: 0;
 }
 
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
+@container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
+  (width < 550px) and (width < 19rem)
+) {
   [data-game-column]
     > [data-game-fixed][data-component="GameSessionContent"][data-bot-result][data-phase] {
     & > [data-game-slot="companion"] {
@@ -449,14 +451,6 @@
       var(--controls-room);
     & > [data-game-slot="companion"] {
       grid-column: 1 / -1;
-    }
-  }
-  [data-bot-result] [data-component="GameShowResult"] {
-    & button {
-      padding-inline: 0;
-    }
-    & p {
-      line-height: var(--ui-line-height-title);
     }
   }
 }
