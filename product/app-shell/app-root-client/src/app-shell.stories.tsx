@@ -23,10 +23,17 @@ function BrokenScreen(): JSX.Element {
   throw new Error('Cannot read properties of undefined (reading "rows")');
 }
 
+function ExampleSpaces(): JSX.Element {
+  return <Empty scope="page" title="Spaces" body="No spaces yet." />;
+}
+
 const WITH_BROKEN_SCREEN = [
   defineSubClient({
     name: 'broken-screen',
-    routes: [{ path: '/broken', component: BrokenScreen }],
+    routes: [
+      { path: '/', tab: true, component: ExampleSpaces },
+      { path: '/broken', component: BrokenScreen },
+    ],
   }),
 ];
 
@@ -108,6 +115,15 @@ export const ScreenCrashed: Story = {
       LOADED
     );
     await expect(shown).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Go to Spaces' })
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole('button', { name: 'Send feedback' })
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole('button', { name: 'More help' })
+    ).toHaveAttribute('aria-expanded', 'false');
   },
 };
 

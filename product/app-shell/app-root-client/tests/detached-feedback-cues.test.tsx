@@ -87,6 +87,7 @@ async function attachReports(app: ReturnType<typeof device>) {
     await Promise.resolve();
   }
   return {
+    settle,
     async open() {
       requestBugReport(document);
       await settle();
@@ -160,6 +161,23 @@ test('an early report stays usable through startup and a crash, without borrowin
       0
     );
     expect(await reports.snap()).toEqual(silent);
+  } finally {
+    reports.dispose();
+  }
+});
+
+test('Send feedback opens the detached report while the app is crashed', async () => {
+  const app = device();
+  await app.mount();
+  const reports = await attachReports(app);
+  try {
+    app.crash();
+    flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }));
+    await reports.settle();
+    expect(await reports.snap()).toEqual(silent);
+    await reports.close();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   } finally {
     reports.dispose();
   }

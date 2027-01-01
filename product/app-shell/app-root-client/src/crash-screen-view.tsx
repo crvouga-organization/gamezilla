@@ -1,10 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
-  Section,
-  Supplementary,
-} from '@platform/ui-semantic-client/semantic-section';
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
@@ -42,31 +42,36 @@ export function useCrashTitle(): (
       : t`Something went wrong`;
 }
 
-function CrashOtherWaysOut(props: {
+function CrashHelp(props: {
   readonly incident: CrashScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Section purpose="responses">
-      <Show when={props.incident.recovery === 'retry'}>
-        <Action
-          purpose="support"
-          label={t`Reload app`}
-          task="reload"
-          run={() => props.incident.onReload()}
-        />
-      </Show>
-      <ReportBugAction onReportBug={props.incident.onReportBug} />
-    </Section>
-  );
-}
-
-function CrashEvidence(props: {
-  readonly incident: CrashScreenViewProps;
-}): JSX.Element {
-  return (
-    <Supplementary subject="evidence">
-      <Section purpose="description">
+    <>
+      <Section purpose="prompt">
+        <ReportBugAction onReportBug={props.incident.onReportBug} />
+      </Section>
+      <Details purpose="alternatives" title={t`More help`}>
+        <Show when={props.incident.recovery === 'retry'}>
+          <Narrative purpose="overview">
+            <Trans>If it happens again, reload the app.</Trans>
+          </Narrative>
+        </Show>
+        <Section purpose="responses">
+          <Show when={props.incident.recovery === 'retry'}>
+            <Action
+              purpose="support"
+              label={t`Reload app`}
+              task="reload"
+              pending={props.incident.updateState === 'updating'}
+              run={() => props.incident.onReload()}
+            />
+          </Show>
+          <CrashCopyButton
+            copying={props.incident.copying}
+            onCopy={props.incident.onCopy}
+          />
+        </Section>
         <Show when={props.incident.reference}>
           {(reference) => (
             <Narrative purpose="incident">
@@ -74,15 +79,9 @@ function CrashEvidence(props: {
             </Narrative>
           )}
         </Show>
-        <Section purpose="responses">
-          <CrashCopyButton
-            copying={props.incident.copying}
-            onCopy={props.incident.onCopy}
-          />
-        </Section>
         <ErrorDetails message={props.incident.message} />
-      </Section>
-    </Supplementary>
+      </Details>
+    </>
   );
 }
 
@@ -97,11 +96,9 @@ function useCrashBody(): (
 }
 
 /**
- * The root error boundary's recovery screen, presentational. The ways out come
- * first: Try again (or Reload app when the screen never downloaded) and Go to
- * Spaces, then reloading and sending feedback. What a helper needs sits under
- * a rule: the reference, Copy error and the error details behind a
- * disclosure. `CrashScreen` reports the error and copies.
+ * Recovery and feedback remain available when app providers fail. More help
+ * holds the fallback reload and diagnostics. Only Error details reveals the
+ * message. `CrashScreen` handles reporting and copying.
  */
 export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
   const { t } = useLingui();
@@ -122,6 +119,7 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
       body={guidance()}
       retry={{
         label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
+        busy: props.recovery === 'reload' && props.updateState === 'updating',
         onClick: () =>
           props.recovery === 'reload' ? props.onReload() : props.onTryAgain(),
       }}
@@ -129,12 +127,7 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
         label: t`Go to Spaces`,
         onClick: () => props.onGoToSpaces(),
       }}
-      details={
-        <>
-          <CrashOtherWaysOut incident={props} />
-          <CrashEvidence incident={props} />
-        </>
-      }
+      details={<CrashHelp incident={props} />}
     />
   );
 }
