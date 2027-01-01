@@ -112,7 +112,7 @@ export const MEASURED_ACTIONS = {
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [2.5, 32.5, 1, 14_098, 1, 3.5, 6, 3, 3, 389.5, 961, 428, 0],
+    now: [2.5, 32.5, 1, 14_091, 1, 2.5, 6, 3, 2, 389.5, 961, 428, 0],
   },
   joinFriend: {
     name: 'Joining a friend',

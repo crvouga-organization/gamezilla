@@ -5,6 +5,7 @@ import {
   type MeasuredSide,
   usageOf,
 } from './infra-cost-actions';
+import { receiptCount } from './infra-cost-activity';
 import {
   type AssumptionValues,
   scenarioValues,
@@ -224,6 +225,7 @@ function playFromCounts(
   return {
     ...used,
     known,
+    receipts: receiptCount(counts, side),
     roomMessages: used.roomMessages + moves,
     roomRows:
       used.roomRows +
