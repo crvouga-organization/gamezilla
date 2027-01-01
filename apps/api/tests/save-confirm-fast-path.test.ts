@@ -38,6 +38,7 @@ test('cold-isolate saves skip blocking client_config materialization and seal en
     statement.includes('INSERT INTO sync_engine_mutations_applied')
   );
   expect(claims).toHaveLength(1);
+  expect(claims[0]).toContain('RETURNING 1 AS ok');
   expect(claims[0]).toContain('FROM profile');
   expect(claims[0]).toContain('FROM friends_friendships');
   expect(Object.keys(coldProfile.topicPushSeqs)).toContain(

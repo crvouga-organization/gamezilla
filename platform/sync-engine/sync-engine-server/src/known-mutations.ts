@@ -360,7 +360,7 @@ export async function forgetOldestMonths(
 ): Promise<number> {
   assert.positiveInteger(limit, 'month prune limit must be positive');
   const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN);
-  const forgotten = await db.query(sql<{ id: string }>`
+  const forgotten = await db.query(sql<{ ok: number }>`
     DELETE FROM sync_engine_known_mutations
      WHERE sync_engine_known_mutations.id IN (
        SELECT k.id
@@ -369,7 +369,7 @@ export async function forgetOldestMonths(
         ORDER BY k.id
         LIMIT ${limit}
      )
-    RETURNING sync_engine_known_mutations.id
+    RETURNING 1 AS ok
   `);
   return forgotten.length;
 }

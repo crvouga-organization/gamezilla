@@ -191,14 +191,14 @@ export async function finishOperation(
   finish: OperationFinish
 ): Promise<boolean> {
   const nowIso = iso(fence.nowMs);
-  const rows = await db.query(sql<{ id: string }>`
+  const rows = await db.query(sql<{ ok: number }>`
     UPDATE sync_engine_operations
     SET ${finishPatch(finish, nowIso)}, lease_owner = ${null},
         lease_until = ${null}, updated_at = ${nowIso}
     WHERE mutation_id = ${fence.mutationId}
       AND lease_owner = ${fence.token}
       AND status = ${'running'}
-    RETURNING id
+    RETURNING 1 AS ok
   `);
   return rows.length > 0;
 }
