@@ -474,3 +474,23 @@ test('behavioral repair receives the failing scenario and step locations without
     path + ':179',
   ]);
 });
+
+test('rejected proposals report a fixed category without echoing model output', async () => {
+  const notices: string[] = [];
+  const api: Api = async (path) =>
+    path === 'issues/2' ? claimed : [comment(lease(run))];
+  const request = {
+    ...options,
+    onRejected: (category: string) => void notices.push(category),
+  };
+  const refuse = async () => {
+    throw new Error('unexpected publication');
+  };
+  await publish(api, refuse, request, { reason: 'untrusted text' });
+  await publish(api, refuse, request, {
+    reason: 'private path',
+    restricted: true,
+  });
+  await publish(api, refuse, request, { skip: true, busy: true });
+  expect(notices).toEqual(['invalid', 'review']);
+});
