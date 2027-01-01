@@ -261,6 +261,10 @@
   cursor: pointer;
 }
 
+.square[data-hinted-cell]:not(:focus-visible) {
+  box-shadow: inset 0 0 0 var(--ui-ring-band) var(--chess-focus-band);
+}
+
 .square:focus-visible {
   outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
   outline-offset: calc(-1 * var(--ui-ring-focus));

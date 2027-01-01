@@ -42,6 +42,21 @@ test('the focus ring pairs the app ring with the board-derived contrast band', (
   expect(rule).toContain('inset');
 });
 
+test('companion hints keep their accent with a board-readable inner edge off focus', () => {
+  const board = [...document.head.querySelectorAll('style')]
+    .map((style) => style.textContent)
+    .join('\n');
+  const rule =
+    /square\[data-hinted-cell\]:not\(:focus-visible\)\s*\{([^}]+)\}/.exec(
+      board
+    )?.[1];
+  expect(rule).toBeDefined();
+  expect(rule).toContain(
+    'inset 0 0 0 var(--ui-ring-band) var(--chess-focus-band)'
+  );
+  expect(rule).not.toContain('outline');
+});
+
 test('keyboard help floats over the board while the keyboard is in it', () => {
   const board = [...document.head.querySelectorAll('style')]
     .map((style) => style.textContent)
