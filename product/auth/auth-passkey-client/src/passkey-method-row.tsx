@@ -7,6 +7,7 @@ import {
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Credential } from '@platform/ui-semantic-client/semantic-field';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 
@@ -15,33 +16,42 @@ export type PasskeyWays = {
   readonly signIn: () => void;
 };
 
-export function PasskeyChoices(props: {
-  readonly ways: PasskeyWays;
+export function PasskeySignIn(props: {
+  readonly signIn: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <>
-      <Action
-        purpose="primary"
-        label={t`Create account with a passkey`}
-        task="passkey"
-        run={() => props.ways.create()}
-        dataSet={{ testid: Handles.authPasskeyCreate }}
-      />
-      <Action
-        purpose="alternative"
-        label={t`Sign in with a passkey`}
-        task="passkey"
-        run={() => props.ways.signIn()}
-        dataSet={{ testid: Handles.authPasskeySignIn }}
-      />
+    <Action
+      purpose="primary"
+      label={t`Use a saved passkey`}
+      name={t`Use a saved passkey to sign in`}
+      task="passkey"
+      run={props.signIn}
+      dataSet={{ testid: Handles.authPasskeySignIn }}
+    />
+  );
+}
+
+export function CreatePasskeyAccount(props: {
+  readonly create: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="signIn">
       <Narrative purpose="annotation">
         <Trans>
-          A passkey is your fingerprint, face or screen lock. No password and no
-          email.
+          New here? Set up a passkey with your fingerprint, face or screen lock.
         </Trans>
       </Narrative>
-    </>
+      <Action
+        purpose="alternative"
+        label={t`Create account`}
+        name={t`Create account with a passkey`}
+        task="passkey"
+        run={props.create}
+        dataSet={{ testid: Handles.authPasskeyCreate }}
+      />
+    </Section>
   );
 }
 
