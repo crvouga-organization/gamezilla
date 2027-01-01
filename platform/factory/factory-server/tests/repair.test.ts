@@ -348,3 +348,42 @@ test('a verified issue holds its slot until the worker stops requesting inferenc
   await expect(guarded([])).rejects.toBeInstanceOf(RepairReleased);
   expect(calls).toBe(1);
 });
+
+test('only the current behavior report gets a worker and both names respect ownership', async () => {
+  const prefix = '[CI] verify-behavioral-tests.yml · Behavior (0) / ';
+  const old = {
+    ...issue(1, 'ci-failure'),
+    title: prefix + 'Run export VERIFICATION_IMAGE ImageOS',
+  };
+  const latest = {
+    ...issue(2, 'ci-failure'),
+    title: prefix + 'Run the task graph',
+  };
+  const select = async (reports: Issue[]) => {
+    const api: Api = async (path) => {
+      if (path.includes('labels=ci-failure')) return reports;
+      return reports.find((item) => path === 'issues/' + item.number) ?? [];
+    };
+    return assign(api, run, now, 4);
+  };
+  expect(await select([old, latest])).toEqual([2]);
+  expect(await select([old])).toEqual([1]);
+  expect(
+    await select([{ ...old, assignees: [{ login: 'owner' }] }, latest])
+  ).toEqual([]);
+  expect(
+    await select([
+      old,
+      { ...latest, labels: [...latest.labels, { name: 'claimed' }] },
+    ])
+  ).toEqual([]);
+  expect(
+    await select([
+      { ...old, assignees: [{ login: 'owner' }] },
+      { ...latest, title: latest.title.replace('(0)', '(10)') },
+    ])
+  ).toEqual([2]);
+  expect(priority(issue(3, 'bug', 'env:prd'), now)).toBeLessThan(
+    priority(latest, now)
+  );
+});

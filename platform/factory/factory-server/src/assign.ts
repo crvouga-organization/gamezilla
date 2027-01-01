@@ -19,6 +19,7 @@ const MAX_TRIES = 3;
 export function priority(issue: Issue, now: number) {
   const age = Math.max(0, now - Date.parse(issue.created_at));
   const tier =
+    (labelled(issue, 'bug') && labelled(issue, 'env:prd')) ||
     /^\[?((production|release|deploy)\b|CI\] (deploy|(?:verify-)?(?:production|release)|verify-recovery|repair-(?:production|rollback))\b)/i.test(
       issue.title
     )
@@ -119,15 +120,42 @@ async function activeCount(api: Api, now: number) {
   }
   return active;
 }
+function behaviorReport(issue: Issue) {
+  if (!labelled(issue, 'ci-failure')) return;
+  return /^\[CI\] verify-behavioral-tests\.yml · Behavior \((\d+)\) \/ (Run the task graph$|Run export VERIFICATION_IMAGE\b)/.exec(
+    issue.title
+  );
+}
+
+function pendingCandidates(items: Issue[]) {
+  const busy = new Set<string>();
+  const current = new Set<string>();
+  for (const item of items) {
+    const report = behaviorReport(item);
+    const shard = report?.[1];
+    if (!shard || item.pull_request) continue;
+    if (labelled(item, 'claimed') || item.assignees.length) busy.add(shard);
+    if (report?.[2] === 'Run the task graph') current.add(shard);
+  }
+  return items.filter((item) => {
+    if (!eligible(item) || labelled(item, 'claimed')) return false;
+    const report = behaviorReport(item);
+    const shard = report?.[1];
+    if (!shard) return true;
+    return (
+      !busy.has(shard) &&
+      (report?.[2] === 'Run the task graph' || !current.has(shard))
+    );
+  });
+}
+
 async function candidatesByPriority(api: Api, now: number) {
   const candidates = new Map<number, Issue>();
   for (const label of ['ci-failure', 'agent-ready', 'bug']) {
-    for (const issue of await issues(api, label)) {
-      if (eligible(issue) && !labelled(issue, 'claimed'))
-        candidates.set(issue.number, issue);
-    }
+    for (const issue of await issues(api, label))
+      candidates.set(issue.number, issue);
   }
-  return [...candidates.values()].sort(
+  return pendingCandidates([...candidates.values()]).sort(
     (a, b) => priority(a, now) - priority(b, now)
   );
 }
