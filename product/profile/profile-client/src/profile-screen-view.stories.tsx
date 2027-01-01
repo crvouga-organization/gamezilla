@@ -6,6 +6,7 @@ import {
 } from '@product/moderation-shared/user-written';
 import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import { USERNAME_MAX_LENGTH } from '@product/profile-shared/username';
 import type { ComponentProps } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -174,17 +175,13 @@ export const RefusedAvatarChange: Story = {
   ),
 };
 
-/** Long names truncate to one line instead of widening the identity column. */
+function namedIdentity(username: string) {
+  return { ...STORY_IDENTITY, username: markWritten('username', username) };
+}
+
+/** A maximum-length handle can wrap, with every character still readable. */
 export const LongName: Story = {
-  args: {
-    identity: {
-      ...STORY_IDENTITY,
-      username: markWritten(
-        'username',
-        'a_really_long_username_that_keeps_going'
-      ),
-    },
-  },
+  args: { identity: namedIdentity('W'.repeat(USERNAME_MAX_LENGTH)) },
   render: (args) => (
     <ProfileExample
       account={args}
@@ -338,7 +335,7 @@ export const SocialTabScroll: Story = {
 };
 
 export const SocialFirstRun: Story = {
-  args: SOCIAL_ARGS,
+  args: { ...SOCIAL_ARGS, identity: namedIdentity('WisePuma650') },
   render: (args) => (
     <SocialProfile
       args={args}

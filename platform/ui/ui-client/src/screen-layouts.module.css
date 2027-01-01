@@ -179,6 +179,52 @@
   min-width: 0;
   flex-wrap: wrap;
 }
+.profile[data-identity-banner="true"]
+  > .profileAside
+  > .identity:has([data-kind="profile-facts"]) {
+  & [data-kind="profile-facts"] > * {
+    max-inline-size: 100%;
+  }
+
+  /* Allow 18rem for a generated handle beside the portrait and gutters. */
+  @container (width < 31rem) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ui-space-md);
+
+    & > .identityAvatar {
+      justify-self: center;
+    }
+
+    & > .identityAvatar [data-component="Avatar"] {
+      max-inline-size: 33cqi;
+      max-block-size: 33cqi;
+    }
+
+    & > .identityText {
+      grid-column: 1;
+    }
+
+    & > .identityText,
+    & > .identityText > * {
+      align-items: center;
+    }
+
+    & > .identityText :is(h2, p) {
+      text-align: center;
+    }
+
+    & [data-kind="profile-facts"] {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ui-space-md);
+    }
+  }
+
+  @container (width >= 56rem) {
+    grid-template-columns: auto minmax(18rem, 1fr) auto;
+  }
+}
 @container (min-width: 56rem) {
   .profile[data-identity-banner="true"] > .profileAside > .identity {
     grid-template-columns: auto minmax(0, 1fr) auto;
