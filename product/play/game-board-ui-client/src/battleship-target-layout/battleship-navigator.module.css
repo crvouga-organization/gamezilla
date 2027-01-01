@@ -340,3 +340,54 @@
     clip-path: inset(50%);
   }
 }
+
+@media (width < 368px) and (height < 650px) and (orientation: portrait) {
+  [data-game-column]:has(
+    > [data-game-fixed]:not([data-bot-result], [data-game-replay])
+      [data-paired-panels]
+      [data-component="BattleshipWholeBoard"][data-focus]
+  ) {
+    overflow-y: auto;
+    @container game-column (height >= 480px) {
+      & > [data-game-heading]:first-child {
+        order: 1;
+      }
+      & > [data-game-fixed] {
+        flex: 0 0 100%;
+        grid-template-rows: max-content max-content var(--ui-space-4) minmax(
+            0,
+            1fr
+          ) var(--controls-room);
+        & [data-game-players] [data-chip-frame]:not([data-has-trailing]) {
+          grid-template-rows: repeat(2, var(--ui-space-5));
+          align-content: center;
+        }
+        & [data-game-information] > [data-stage-status] {
+          min-block-size: var(--ui-space-4);
+          padding-block: 0;
+          & [data-turn-pill-line] {
+            line-height: var(--ui-space-4);
+          }
+        }
+      }
+    }
+  }
+}
+
+@container arena-room (width < 368px) and (380px <= height < 430px) {
+  [data-game-board-content]
+    div:has(
+      > [data-paired-panels] [data-component="BattleshipWholeBoard"][data-focus]
+    ):not(:has([data-battleship-rounds])) {
+    --fleet-control: var(--ui-control-size-md);
+    --fleet-gap: 0px;
+    &
+      [data-component="BattleshipWholeBoard"][data-finished="false"]
+      [data-board-theme="battleship"][data-fill="true"] {
+      min-block-size: min(
+        calc(10 * 32px + var(--fleet-gutter)),
+        var(--fleet-grid-room)
+      );
+    }
+  }
+}

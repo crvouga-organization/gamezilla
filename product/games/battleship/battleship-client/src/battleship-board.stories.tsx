@@ -91,7 +91,25 @@ export const Opening: Story = {};
 
 /** Mid-game on Blue's turn: a sunk destroyer, hits and misses on both boards. */
 export const YourTurn: Story = {
-  play: async ({ canvasElement }) => assertWholeBoardAim(canvasElement),
+  play: async ({ canvasElement }) => {
+    await assertWholeBoardAim(canvasElement);
+    const view = canvasElement.ownerDocument.defaultView;
+    if (!view || view.innerWidth >= 368 || view.innerHeight < 568) return;
+    const canvas = within(canvasElement);
+    const guide = canvas.getByRole('button', { name: 'Show likely spots' });
+    const target = canvas.getByTestId('game-session-board-view-target');
+    await assertTargetViewport(canvasElement, [
+      target,
+      guide,
+      canvas.getByTestId('game-session-resign'),
+    ]);
+    await expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      32
+    );
+    await expect(guide.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44
+    );
+  },
   args: { position: after(VOLLEYS) },
   parameters: {
     table: { moves: recorded(after(VOLLEYS)) } satisfies GameTableStory,
