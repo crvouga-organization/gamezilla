@@ -139,6 +139,9 @@
     & .tray .rack {
       margin-inline: var(--ui-space-1);
     }
+    &[data-has-rack="true"] .words {
+      min-height: calc(var(--ui-leading-base) + 2 * var(--ui-leading-sm));
+    }
     & .words > * {
       padding-inline: var(--ui-space-1);
     }

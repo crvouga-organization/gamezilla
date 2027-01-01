@@ -41,6 +41,36 @@ function renderPuzzlePlayer() {
   ));
 }
 
+test('one puzzle status guides selection, placement, removal and recall', () => {
+  const view = renderPuzzlePlayer();
+  const status = view.getByTestId('word-tiles-puzzle-status');
+  const chooseTile = 'Choose a tile, then a square.';
+  const chooseSquare = 'Choose an empty square.';
+  const prompt = (text: string) => {
+    expect(view.getByText(text)).toBe(status);
+    expect(status.getAttribute('role')).toBe('status');
+  };
+  const select = () =>
+    fireEvent.click(view.getByRole('button', { name: /^S, 1 point/ }));
+  const square = () =>
+    fireEvent.click(view.getByTestId('word-tiles-puzzle-cell-j8'));
+  prompt(chooseTile);
+  select();
+  prompt(chooseSquare);
+  select();
+  prompt(chooseTile);
+  select();
+  square();
+  expect(status.textContent).toContain('CATS');
+  expect(view.queryByText(chooseSquare)).toBeNull();
+  square();
+  prompt(chooseTile);
+  select();
+  square();
+  fireEvent.click(view.getByTestId('word-tiles-puzzle-recall'));
+  prompt(chooseTile);
+});
+
 // regression: word-tiles-puzzle-detached-bonus-context
 test('AEST?RN at j8 explains the covered triple-letter square beside the rack', () => {
   const view = renderPuzzlePlayer();
