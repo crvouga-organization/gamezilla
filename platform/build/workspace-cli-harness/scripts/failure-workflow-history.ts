@@ -60,6 +60,12 @@ export function resultKey(path: string, event: string, job: string) {
     /^(?:fuzz|pbt-random) replay_seed /.test(job)
   )
     event = 'workflow_dispatch';
+  if (
+    path === dir + 'verify-release-journeys.yml' &&
+    job ===
+      'Journeys / Run bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}'
+  )
+    job = 'Journeys / Run release journeys';
   const scope = resultScope(path, event);
   const identifier =
     sanitized(job) === job && job.length <= 240

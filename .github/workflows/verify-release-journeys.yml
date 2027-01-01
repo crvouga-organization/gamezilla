@@ -31,5 +31,7 @@ jobs:
           tools: bun node
       - uses: ./.github/actions/visual-renderer
         timeout-minutes: 2
-      - run: |
-          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}
+      # Each part boots a full stack and measures browser frame blocking.
+      - name: Run release journeys
+        run: |
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=1 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}
