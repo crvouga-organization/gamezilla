@@ -17,6 +17,7 @@ import {
 } from '@product/word-tiles-shared/word-tiles-game';
 import { winningSeats } from '@product/word-tiles-shared/word-tiles-play';
 import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import { readPuzzle } from '@product/word-tiles-shared/word-tiles-puzzle';
 import type { WordTilesSeatCount } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { wordTilesFrame } from './word-tiles-frame';
@@ -109,6 +110,7 @@ export const wordTilesGameClient = defineGameClient({
     authoring: {
       Editor: WordTilesPuzzleEditor,
       initialDefinition: initialWordTilesPuzzle,
+      editable: (definition) => readPuzzle(definition).valid,
     },
   },
 });

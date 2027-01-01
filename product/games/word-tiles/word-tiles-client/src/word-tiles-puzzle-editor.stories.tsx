@@ -8,6 +8,7 @@ import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { CAT_AND_TOE } from './word-tiles-board-view.example';
+import { wordTilesGameClient } from './word-tiles-game-client';
 import { WordTilesPuzzleEditorView } from './word-tiles-puzzle-editor';
 import { initialWordTilesPuzzle } from './word-tiles-puzzle-turn-status';
 
@@ -28,6 +29,9 @@ const meta = {
       difficulty=""
       definition={args.definition}
       disabled={args.disabled}
+      editable={wordTilesGameClient.puzzlePacks.authoring?.editable?.(
+        args.definition
+      )}
       stage={
         <WordTilesPuzzleEditorView
           definition={args.definition}
@@ -68,7 +72,24 @@ export const Disabled: Story = {
  * A draft this app cannot read points at an earlier saved copy, and opens
  * the draft's kept copies from right beside the message.
  */
-export const Unreadable: Story = { args: { definition: 'not a puzzle' } };
+export const Unreadable: Story = {
+  args: { definition: 'not a puzzle' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const recover = canvas.getByRole('button', { name: 'Choose a saved copy' });
+    await expect(recover).toBeVisible();
+    await expect(canvas.queryByTestId('content-author-standing')).toBeNull();
+    await expect(canvas.queryByTestId('content-author-next')).toBeNull();
+    await expect(canvas.queryByTestId('content-preview')).toBeNull();
+    await expect(canvas.queryByTestId('content-open-publish')).toBeNull();
+    await expect(
+      canvas.queryByTestId('content-author-board-unplayable')
+    ).toBeNull();
+    await userEvent.click(recover);
+    await expect(args.onChooseCopy).toHaveBeenCalledOnce();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
 
 export const BuildRelay: Story = {
   render: (args) => {
