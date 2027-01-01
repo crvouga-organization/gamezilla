@@ -33,6 +33,7 @@ export type DiscDropBoardProps = {
   readonly connect?: number | undefined;
   readonly active: number;
   readonly winning: readonly number[];
+  readonly otherLine?: readonly number[] | undefined;
   readonly interactive: boolean;
   readonly focusRequest?: DiscFocusRequest | undefined;
   readonly popMode?: boolean | undefined;

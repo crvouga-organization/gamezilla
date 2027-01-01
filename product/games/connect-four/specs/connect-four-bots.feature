@@ -29,6 +29,7 @@ Feature: Play Connect Four with bots
       Given Alice can make a winning line for both players by popping column 4
       When Alice pops column 4 and reviews the finish
       Then the review explains that Alice wins because she made the pop
+      And the rack distinguishes Alice's winning line from the bot's line
 
     Scenario: A pop gives the opponent a winning line
       Given Alice can make a winning line for the bot alone by popping column 4

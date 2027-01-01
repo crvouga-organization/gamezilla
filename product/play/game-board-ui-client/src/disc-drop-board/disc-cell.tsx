@@ -44,6 +44,9 @@ export function DiscCell(props: {
       }
       data-poppable={poppable() ? 'true' : undefined}
       data-winning={String(props.board.winning.includes(index()))}
+      data-other-line={
+        props.board.otherLine?.includes(index()) ? 'true' : undefined
+      }
       data-last={String(props.board.lastCell === index() && disc() !== 0)}
       style={{
         '--disc-steps': distance(),
