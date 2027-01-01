@@ -232,21 +232,26 @@ function useResultTrigger(props: StageInformationProps) {
   return trigger.target;
 }
 
+function keepStatusRoom(props: StageInformationProps, visible: boolean) {
+  return (
+    visible || (props.source.activity === 'match' && props.outcome.present())
+  );
+}
+
 function StageInformation(props: StageInformationProps): JSX.Element {
   const { t } = useLingui();
   const resultTrigger = useResultTrigger(props);
   const status = createScreenSlot(() => props.source.status);
   const history = createScreenSlot(() => props.source.history);
+  const showResult = () => props.outcome.present() && !props.dialog.open();
   const showStatus = (): boolean =>
     ('status' in props.source &&
       props.source.activity !== 'puzzle' &&
       props.source.statusSpokenOnly !== true &&
       status.present()) ||
-    (props.outcome.present() && !props.dialog.open());
-  const reserveStatus = () =>
-    showStatus() ||
-    (props.source.activity === 'match' && props.outcome.present());
-  const hasHistory = (): boolean =>
+    showResult();
+  const reserveStatus = () => keepStatusRoom(props, showStatus());
+  const hasHistory = () =>
     history.present() || props.source.allMoves !== undefined;
   return (
     <div
@@ -280,7 +285,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
           >
             <div class={`${styles['statusLine']} ${railStyles['line']}`}>
               {props.source.statusSpokenOnly === true ? null : status.content()}
-              <Show when={props.outcome.present() && !props.dialog.open()}>
+              <Show when={showResult()}>
                 <ShowResultButton
                   state={props.dialog}
                   focusTarget={resultTrigger}
