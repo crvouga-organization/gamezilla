@@ -60,6 +60,10 @@ Then(
       pred: (place) => place !== null && place.length > 0,
       maxMs: seconds * SECOND_MS,
     });
+    const { env } = await w.s.read(({ harness }) =>
+      harness.spawnClient(watcher)
+    );
+    expect(env.serverDemand?.needsLiveSocket()).toBe(true);
     expect(await w.s.read(watchedScreen, watcher)).toBeNull();
   }
 );
@@ -120,5 +124,9 @@ Then(
       pred: Boolean,
       maxMs: seconds * SECOND_MS,
     });
+    const { env } = await w.s.read(({ harness }) =>
+      harness.spawnClient(watcher)
+    );
+    expect(env.serverDemand?.needsLiveSocket()).toBe(false);
   }
 );
