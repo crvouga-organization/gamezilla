@@ -1,4 +1,5 @@
 import { Handles } from '@product/test-ids-shared/handles';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PHONE, TABLET, WEB } from './account-device.example';
@@ -44,7 +45,21 @@ export const Empty: Story = { args: { devices: [] } };
 
 /** The first sync failed: only this device is known, and the notice says so. */
 export const SyncFailed: Story = {
-  args: { devices: [PHONE], syncFailed: true },
+  args: { devices: [PHONE], syncFailed: true, onRefresh: fn() },
+  render: (args) => {
+    const [refreshed, setRefreshed] = createSignal(false);
+    return (
+      <AccountDevicesScreenView
+        {...args}
+        devices={refreshed() ? [PHONE, WEB] : args.devices}
+        syncFailed={!refreshed()}
+        onRefresh={() => {
+          args.onRefresh?.();
+          setRefreshed(true);
+        }}
+      />
+    );
+  },
 };
 
 /** A long device name wraps in full; a long version clamps to one line. */
