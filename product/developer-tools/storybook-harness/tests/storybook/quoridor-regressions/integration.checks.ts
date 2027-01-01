@@ -101,6 +101,49 @@ test.describe('short phone lessons with route comparison', () => {
   });
 });
 
+test.describe('landscape lesson hints', () => {
+  test.use({ hasTouch: true, viewport: { width: 568, height: 320 } });
+  test('the clue fits above playback without covering lesson commands', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 9);
+    const tap = (id: string) => page.getByTestId(id).tap();
+    await tap('practice-board-action-e2');
+    await tap('compare-routes');
+    await tap('route-2');
+    const clue = page.getByText('Get to d4 as West approaches.', {
+      exact: false,
+    });
+    await expect(clue).toBeInViewport({ ratio: 1 });
+    const board = await expectLessonButtons(
+      page,
+      'trial-example',
+      'route-0',
+      'route-details',
+      'undo-round'
+    );
+    await tap('trial-example');
+    await expect(page.getByTestId('trial-example-step')).toBeInViewport({
+      ratio: 1,
+    });
+    expect(
+      await expectLessonButtons(
+        page,
+        'trial-next',
+        'trial-return',
+        'route-details',
+        'practice-syllabus'
+      )
+    ).toEqual(board);
+    await tap('trial-next');
+    await tap('trial-return');
+    await expect(clue).toBeInViewport({ ratio: 1 });
+    await tap('undo-round');
+    await tap('practice-syllabus');
+    await expect(page.getByTestId('practice-lesson-9')).toBeVisible();
+  });
+});
+
 // regression: quoridor-pawn-ink-vanishes-in-dark-theme
 test('storybook integration: quoridor overhaul regression, every Hill pawn is readable on sand in the dark theme', async ({
   page,
