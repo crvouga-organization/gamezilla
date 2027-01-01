@@ -6,6 +6,7 @@ import type {
 } from '@product/notifications-shared/notification';
 import { displayNotification } from '@product/notifications-shared/notification-display';
 import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
+import { useReminderHeading } from './turn-reminder';
 
 type InboxCardDisplay = {
   readonly shown: Notification;
@@ -21,6 +22,7 @@ export function useInboxCards(
 ) {
   const { t } = useLingui();
   const moderation = useModeration();
+  const heading = useReminderHeading();
   const display = createMemo(() => {
     const rules = moderation();
     const cache = new WeakMap<Notification, Notification>();
@@ -40,7 +42,8 @@ export function useInboxCards(
       (action) => action.label
     );
     if (items.length < 2) return { cards, answers };
-    const displayed = items.map(display());
+    const displayItem = display();
+    const displayed = items.map((item) => heading(displayItem(item)));
     const groups = Map.groupBy(
       displayed,
       (shown) => shown.title.trim().replace(/\s+/g, ' ') || t`Notification`
@@ -61,9 +64,10 @@ export function useInboxCards(
 export function useInboxCard(item: Accessor<Notification>) {
   const cards = useContext(InboxCards);
   const moderation = useModeration();
+  const heading = useReminderHeading();
   const card = () => cards?.().cards.get(item().id);
   const shown = createMemo(
-    () => card()?.shown ?? displayNotification(moderation(), item())
+    () => card()?.shown ?? heading(displayNotification(moderation(), item()))
   );
   return { shown, target: () => card()?.target };
 }

@@ -1,20 +1,34 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import {
+  type ClockContextValue,
+  ClockProvider,
+} from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  type I18nContext,
+  useLingui,
+} from '@platform/lingui-solid-client/runtime';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import type { TurnClock } from '@product/notifications-client/turn-reminder';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationAction } from '@product/notifications-shared/notification-action';
 import { TIME_CRITICAL_PRIORITY } from '@product/notifications-shared/notifications-sections';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { type Accessor, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
 const NOW_MS = Date.parse('2023-11-14T22:00:00.000Z');
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 const CARD = 'card-invite';
 
 const STILL = {
@@ -46,28 +60,42 @@ function invite(actions: readonly NotificationAction[]): Notification {
   };
 }
 
-function mountCard(interaction: Notification) {
+function mountCard(
+  interaction: Notification | Accessor<Notification>,
+  time: ClockContextValue = STILL,
+  turnClock?: Accessor<TurnClock>
+) {
   const actions = {
     performAction: mock(() => Promise.resolve()),
     markRead: mock(() => Promise.resolve()),
     archive: mock((_id: string) => Promise.resolve()),
   };
-  renderWithI18n(() => (
-    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext>
-        <ModerationProvider rules={shippedModerationRules()}>
-          <NotificationCardDefault
-            interaction={interaction}
-            actions={actions}
-            onOpen={() => undefined}
-            testID={CARD}
-            actionTestID={(action) => `${CARD}-${action.id}`}
-          />
-        </ModerationProvider>
-      </TaskContext>
-    </ClockProvider>
-  ));
-  return actions;
+  let language: I18nContext | undefined;
+  renderWithI18n(() => {
+    language = useLingui();
+    return (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext>
+          <ModerationProvider rules={shippedModerationRules()}>
+            <NotificationCardDefault
+              interaction={
+                typeof interaction === 'function' ? interaction() : interaction
+              }
+              turnClock={turnClock?.()}
+              actions={actions}
+              onOpen={() => undefined}
+              testID={CARD}
+              actionTestID={(action) => `${CARD}-${action.id}`}
+            />
+          </ModerationProvider>
+        </TaskContext>
+      </ClockProvider>
+    );
+  });
+  return {
+    ...actions,
+    i18n: present(language, 'language of the inbox').i18n(),
+  };
 }
 
 test("Archive waits in the card's More menu and sets the card aside", () => {
@@ -235,15 +263,152 @@ function turn(priority: number, body: string): Notification {
   };
 }
 
-test('a turn running out of time says so in the warning ink', () => {
-  mountCard(
-    turn(
-      TIME_CRITICAL_PRIORITY,
-      "It's your turn. You have 3 hours left to move."
-    )
-  );
+function reminder(): Notification {
+  return {
+    ...turn(TIME_CRITICAL_PRIORITY, '3 hours left to move.'),
+    avatar: { fallbackLabel: '@sam' },
+    createdAt: new Date(NOW_MS).toISOString(),
+    expiresAt: new Date(NOW_MS + 3 * HOUR_MS).toISOString(),
+    payload: { revision: 4, reminder: true, left: '3 hours' },
+    isUnread: false,
+  };
+}
+
+test('an open inbox counts down the same read reminder and shows when its deadline passed', () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  const actions = mountCard(reminder(), time);
   const urgent = document.querySelector('[data-inbox-urgency="time-critical"]');
   expect(urgent?.textContent).toContain('3 hours left');
+  time.clock.advance(HOUR_MS + MINUTE_MS);
+  flush();
+  expect(screen.getByText('1 hour, 59 minutes left to move.')).toBeTruthy();
+  time.clock.set(NOW_MS + 3 * HOUR_MS - 1);
+  flush();
+  expect(screen.getByText('1 minute left to move.')).toBeTruthy();
+  time.clock.advance(1);
+  flush();
+  expect(screen.getByText('The move deadline has passed.')).toBeTruthy();
+  expect(document.querySelector('[data-inbox-urgency]')).toBeNull();
+  time.clock.advance(6 * HOUR_MS);
+  flush();
+  expect(screen.getByText('9h ago')).toBeTruthy();
+  expect(
+    screen.getByText('The move deadline passed 6 hours ago.')
+  ).toBeTruthy();
+  expect(screen.queryByText(/left to move|low on time/)).toBeNull();
+  expect(screen.queryByRole('img', { name: 'Unread' })).toBeNull();
+  expect(actions.markRead).not.toHaveBeenCalled();
+  expect(actions.performAction).not.toHaveBeenCalled();
+  expect(actions.archive).not.toHaveBeenCalled();
+  expect(screen.getAllByRole('button', { name: 'Open board' })).toHaveLength(1);
+  cleanup();
+  expect(time.clock.pendingOneShotCount()).toBe(0);
+});
+
+test.each([
+  [DAY_MS, '1 day'],
+  [DAY_MS - 5, '1 day'],
+  [6 * HOUR_MS, '6 hours'],
+  [6 * HOUR_MS - 5, '6 hours'],
+  [DAY_MS + 2 * HOUR_MS, '1 day, 2 hours'],
+  [2 * DAY_MS, '2 days'],
+  [HOUR_MS, '1 hour'],
+  [5 * HOUR_MS + 20 * MINUTE_MS, '5 hours, 20 minutes'],
+  [40 * MINUTE_MS, '40 minutes'],
+  [MINUTE_MS, '1 minute'],
+  [1, '1 minute'],
+])('the inbox rounds %d ms remaining up to %s', (ms, text) => {
+  mountCard({ ...reminder(), expiresAt: new Date(NOW_MS + ms).toISOString() });
+  expect(screen.getByText(`${text} left to move.`)).toBeTruthy();
+});
+
+test('a database timestamp with an offset changes at the deadline, including milliseconds', () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  mountCard({ ...reminder(), expiresAt: '2023-11-15 00:00:00.123+02' }, time);
+  time.clock.advance(122);
+  flush();
+  expect(screen.getByText('1 minute left to move.')).toBeTruthy();
+  time.clock.advance(1);
+  flush();
+  expect(screen.getByText('The move deadline has passed.')).toBeTruthy();
+});
+
+test('a locale switch updates the wording and units without restarting the reminder', () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  const { i18n } = mountCard(reminder(), time);
+  expect(screen.getByText('3 hours left to move.')).toBeTruthy();
+  time.clock.advance(HOUR_MS);
+  i18n.loadAndActivate({
+    locale: 'fr',
+    messages: {
+      fVYkhm: ['Il reste ', ['time'], ' pour jouer.'],
+      '6TYRcF': ['Le délai est passé il y a ', ['time'], '.'],
+    },
+  });
+  flush();
+  expect(screen.getByText('Il reste 2 heures pour jouer.')).toBeTruthy();
+  time.clock.advance(3 * HOUR_MS);
+  flush();
+  expect(screen.getByText('Le délai est passé il y a 1 heure.')).toBeTruthy();
+});
+
+test('a cached move deadline uses the server offset and stays qualified until reconnect', () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  const [status, setStatus] = createSignal({
+    online: false,
+    serverAheadMs: HOUR_MS + 1,
+  });
+  mountCard(reminder(), time, status);
+  expect(
+    screen.getByText('2 hours until the last known move deadline.')
+  ).toBeTruthy();
+  time.clock.advance(2 * HOUR_MS - 1);
+  flush();
+  expect(
+    screen.getByText('The last known move deadline has passed.')
+  ).toBeTruthy();
+  expect(screen.queryByText(/won|lost|left to move/)).toBeNull();
+  setStatus({ online: true, serverAheadMs: 0 });
+  flush();
+  expect(screen.getByText('1 hour, 1 minute left to move.')).toBeTruthy();
+});
+
+test('a new turn replaces the cached countdown before the old deadline can fire', () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  const [current, update] = createSignal(reminder());
+  mountCard(current, time);
+  expect(screen.getByText('3 hours left to move.')).toBeTruthy();
+  update({
+    ...turn(10, "It's your turn."),
+    id: current().id,
+    title: "It's your turn in your daily game against @sam",
+    payload: { revision: 6 },
+  });
+  flush();
+  time.clock.advance(4 * HOUR_MS);
+  flush();
+  expect(screen.queryByText(/deadline|left to move/)).toBeNull();
+  expect(screen.getByText("It's your turn.")).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Unread' })).toBeTruthy();
+});
+
+test.each(['unknown', '2023-11-14T23:00:00', '3'])(
+  'an ambiguous deadline %s stays unknown even with a saved duration',
+  (expiresAt) => {
+    mountCard({ ...reminder(), expiresAt }, STILL, () => ({
+      online: false,
+      serverAheadMs: 0,
+    }));
+    expect(screen.getByText('Reconnect to check the clock.')).toBeTruthy();
+    expect(screen.queryByText(/left to move|low on time|passed/)).toBeNull();
+    expect(document.querySelector('[data-inbox-urgency]')).toBeNull();
+  }
+);
+
+test('a legacy reminder with no deadline never replays an old countdown', () => {
+  mountCard(turn(TIME_CRITICAL_PRIORITY, '3 hours left to move.'));
+  expect(screen.queryByText(/left to move|low on time/)).toBeNull();
+  expect(screen.getByText('Open the board to check the clock.')).toBeTruthy();
   cleanup();
   mountCard(turn(10, "It's your turn."));
   expect(document.querySelector('[data-inbox-urgency]')).toBeNull();

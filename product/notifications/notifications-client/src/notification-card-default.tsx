@@ -25,6 +25,7 @@ import {
   primaryNotificationActionId,
 } from './notification-action-button';
 import { usePushSwitch } from './push-switch-context';
+import { type TurnClock, useTurnReminder } from './turn-reminder';
 
 function DefaultLeading(props: {
   readonly interaction: Notification;
@@ -174,6 +175,7 @@ function CardMenu(props: {
 export type NotificationCardDefaultProps = {
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
+  readonly turnClock?: TurnClock | undefined;
   /** Opens the deep-link / profile when the card's words are pressed. */
   readonly onOpen?: (() => void) | undefined;
   /**
@@ -264,12 +266,15 @@ export function NotificationCardDefault(
 ): JSX.Element {
   const { t } = useLingui();
   const { shown, target } = useInboxCard(() => props.interaction);
+  const reminder = useTurnReminder(shown, () => props.turnClock);
   const { choices, open, nextStep, response } = cardResponse(props);
   return (
     <InboxMessage
-      message={shown()}
+      message={reminder()?.message ?? shown()}
       expired={everyAnswerUnavailable(choices())}
-      timeCritical={notificationTimeCritical(shown())}
+      timeCritical={
+        notificationTimeCritical(shown()) && (reminder()?.urgent ?? true)
+      }
       unreadLabel={t`Unread`}
       author={props.leading ?? <DefaultLeading interaction={shown()} />}
       open={open()}

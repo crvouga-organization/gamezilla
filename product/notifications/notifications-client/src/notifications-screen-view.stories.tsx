@@ -62,6 +62,7 @@ function dailyGame(
     readonly createdAt: string;
     readonly isUnread: boolean;
     readonly priority?: number;
+    readonly expiresAt?: string;
   },
   ended: boolean
 ) {
@@ -73,6 +74,7 @@ function dailyGame(
     category: ended ? 'informational' : 'action_required',
     avatar: person(username, suffix),
     ...text,
+    ...(text.expiresAt ? { payload: { reminder: true, revision: 2 } } : {}),
     actions: ended
       ? [{ id: 'dismiss', label: 'Dismiss', variant: 'ghost' }]
       : [],
@@ -117,9 +119,9 @@ const NEEDS_YOU = [
     `${ID}03`,
     SAM,
     {
-      title: "You're low on time in your daily game against @sam",
-      body: '3 hours left to move.',
-      createdAt: '2023-11-14T13:10:00.000Z',
+      title: 'Daily game against @sam',
+      createdAt: '2023-11-14T19:13:20.000Z',
+      expiresAt: '2023-11-15T01:13:20.000Z',
       isUnread: true,
       priority: 20,
     },
@@ -248,6 +250,9 @@ type Story = StoryObj<typeof meta>;
 export const Populated: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('3 hours left to move.')
+    ).toBeVisible();
     for (const item of NEEDS_YOU.filter((item) => item.actions.length === 0)) {
       await expect(
         await canvas.findByRole('button', { name: `Open board ${item.title}` })
@@ -256,6 +261,38 @@ export const Populated: Story = {
         canvas.getByRole('button', { name: `More for ${item.title}` })
       ).toBeVisible();
     }
+  },
+};
+
+export const ElapsedTurnReminder: Story = {
+  args: {
+    sections: storySections([
+      [
+        'Needs you',
+        [
+          dailyGame(
+            `${ID}03`,
+            SAM,
+            {
+              title: 'Daily game against @sam',
+              createdAt: '2023-11-14T13:13:20.000Z',
+              expiresAt: '2023-11-14T16:13:20.000Z',
+              isUnread: false,
+              priority: 20,
+            },
+            false
+          ),
+        ],
+      ],
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('9h ago')).toBeVisible();
+    await expect(
+      await canvas.findByText('The move deadline passed 6 hours ago.')
+    ).toBeVisible();
+    await expect(canvas.queryByText(/left to move/)).toBeNull();
   },
 };
 
@@ -430,7 +467,7 @@ export const CardMenuOpen: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(
       await canvas.findByRole('button', {
-        name: "More for You're low on time in your daily game against @sam",
+        name: 'More for Daily game against @sam',
       })
     );
     await expect(
