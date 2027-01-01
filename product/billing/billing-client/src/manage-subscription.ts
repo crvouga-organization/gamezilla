@@ -1,4 +1,7 @@
-import type { StoreBillingPort } from '@platform/payments-shared/offer';
+import type {
+  StoreBillingPort,
+  StorePurchaseProof,
+} from '@platform/payments-shared/offer';
 import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';
 
 export type ManageSubscriptionDeps = {
@@ -46,14 +49,43 @@ export async function buyInStore(
   visit.refresh();
 }
 
-export async function restoreFromStore(visit: StoreVisit): Promise<void> {
+export type StoreRestoreResult = 'empty' | 'restored';
+
+export class StoreRestoreError extends Error {
+  constructor(readonly partial: boolean) {
+    super('Could not restore every store purchase');
+  }
+}
+
+async function restorePurchase(
+  visit: StoreVisit,
+  proof: StorePurchaseProof
+): Promise<boolean> {
   const { storeBilling } = visit;
-  const purchases = await visit.whilePersonDecides(storeBilling.restore());
-  for (const proof of purchases) {
+  if (proof.provider !== storeBilling.provider) return false;
+  try {
     const confirmed = await visit.confirm(proof.token, storeBilling.provider);
-    if (confirmed) await storeBilling.finishTransaction(proof);
+    if (!confirmed) return false;
+    await storeBilling.finishTransaction(proof);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function restoreFromStore(
+  visit: StoreVisit
+): Promise<StoreRestoreResult> {
+  const purchases = await visit.whilePersonDecides(
+    visit.storeBilling.restore()
+  );
+  let restored = 0;
+  for (const proof of purchases) {
+    if (await restorePurchase(visit, proof)) restored += 1;
   }
   visit.refresh();
+  if (restored < purchases.length) throw new StoreRestoreError(restored > 0);
+  return restored === 0 ? 'empty' : 'restored';
 }
 
 export function billingReturnOrigin(args: {

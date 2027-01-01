@@ -12,6 +12,7 @@ import {
 } from '@product/billing-client/billing-screen-view';
 import type { BillingView } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
+import { restoreFromStore } from '@product/billing-client/manage-subscription';
 import type {
   BillingActions,
   SubscribeOptions,
@@ -21,6 +22,7 @@ import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import {
   BENEFITS,
   inputFor,
@@ -44,18 +46,22 @@ const STILL_ROUTER: AppRouter = {
   canGoBack: () => false,
 };
 
-function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
+function renderView(
+  view: BillingView | (() => BillingView),
+  actions: BillingActions = NO_ACTIONS
+) {
   const harness = createHarnessClock();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   return render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
         <TaskContext
+          scope="conversation"
           viewport={{ width: 1024, height: 768 }}
           destination={STILL_ROUTER}
         >
           <BillingScreenView
-            view={view}
+            view={typeof view === 'function' ? view() : view}
             benefits={BENEFITS}
             offer={SUBSCRIPTION_OFFER}
             locale="en-US"
@@ -378,3 +384,112 @@ test('surfaces a clear notice when subscription has an open dispute', () => {
   expect(screen.getByText(/open payment dispute/i)).toBeTruthy();
   cleanup();
 });
+
+const restoreButton = { name: 'Restore purchases' };
+
+test('the web and an active subscriber have no restore button', () => {
+  renderView(buildBillingView(inputFor('account', 'none', true, false)));
+  expect(screen.queryByRole('button', restoreButton)).toBeNull();
+  cleanup();
+  renderView(buildBillingView(inputFor('account', 'active', true, true)), {
+    ...NO_ACTIONS,
+    restore: async () => 'restored',
+  });
+  expect(screen.queryByRole('button', restoreButton)).toBeNull();
+  cleanup();
+});
+
+test('an empty store suggests checking the account and a later failure replaces that advice', async () => {
+  const [online, setOnline] = createSignal(true);
+  const restore = mock(async () => 'empty' as const);
+  renderView(
+    () =>
+      buildBillingView({
+        ...inputFor('account', 'none', true, false),
+        online: online(),
+      }),
+    { ...NO_ACTIONS, restore }
+  );
+  fireEvent.click(screen.getByRole('button', restoreButton));
+  const notice = await screen.findByTestId('toast');
+  expect(notice.getAttribute('data-tone')).toBe('info');
+  expect(notice).toHaveTextContent('No purchases found');
+  expect(notice).toHaveTextContent('store account');
+  expect(screen.queryByText('Purchases restored')).toBeNull();
+  expect(screen.getByRole('button', restoreButton)).toBeEnabled();
+  restore.mockRejectedValueOnce(new Error('Private store details'));
+  fireEvent.click(screen.getByRole('button', restoreButton));
+  const retry = await screen.findByTestId('toast-retry');
+  const failure = screen.getByTestId('toast');
+  expect(failure).toHaveTextContent("Couldn't restore purchases");
+  expect(failure).not.toHaveTextContent('Private store details');
+  expect(notice).not.toBeInTheDocument();
+  setOnline(false);
+  flush();
+  expect(screen.getByRole('button', restoreButton)).toBeDisabled();
+  fireEvent.click(retry);
+  expect(restore).toHaveBeenCalledTimes(2);
+  cleanup();
+});
+
+test.each([false, true])(
+  'unconfirmed receipts can be retried even if another purchase activated access (mixed: %s)',
+  async (mixed) => {
+    const [active, setActive] = createSignal(false);
+    const pending = {
+      provider: 'google',
+      token: 'pending',
+      productId: 'monthly',
+    } as const;
+    const other = { ...pending, token: 'other' };
+    let retry = false;
+    const finish = mock(async () => {
+      setActive(true);
+    });
+    const confirm = mock(async (token: string) => token === 'other' || retry);
+    const restore = mock(async () =>
+      mixed && !retry ? [other, pending] : [pending]
+    );
+    renderView(
+      () =>
+        buildBillingView(
+          inputFor('account', active() ? 'active' : 'none', true, true)
+        ),
+      {
+        ...NO_ACTIONS,
+        restore: (whilePersonDecides) =>
+          restoreFromStore({
+            storeBilling: {
+              provider: 'google',
+              purchase: async () => null,
+              restore,
+              finishTransaction: finish,
+            },
+            confirm,
+            whilePersonDecides,
+            refresh: () => undefined,
+          }),
+      }
+    );
+    fireEvent.click(screen.getByRole('button', restoreButton));
+    const failure = await screen.findByTestId('toast');
+    expect(failure.getAttribute('data-tone')).toBe('error');
+    expect(failure).toHaveTextContent(
+      mixed ? 'Some purchases were restored' : "Couldn't restore purchases"
+    );
+    expect(finish).not.toHaveBeenCalledWith(pending);
+    if (mixed) expect(screen.queryByRole('button', restoreButton)).toBeNull();
+    retry = true;
+    fireEvent.click(screen.getByTestId('toast-retry'));
+    const success = await screen.findByText('Purchases restored');
+    expect(success.closest('[data-tone]')?.getAttribute('data-tone')).toBe(
+      'success'
+    );
+    expect(restore).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenCalledWith('pending', 'google');
+    expect(finish).toHaveBeenCalledWith(pending);
+    expect(finish).toHaveBeenCalledTimes(mixed ? 2 : 1);
+    expect(screen.queryByTestId('toast-retry')).toBeNull();
+    cleanup();
+  }
+);

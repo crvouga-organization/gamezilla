@@ -148,7 +148,7 @@ describe('a visit to the store', () => {
 
   test('restoring waits for the person who may have to sign in to the store', async () => {
     const { steps, visit } = visitStore(PROOF);
-    await restoreFromStore(visit);
+    expect(await restoreFromStore(visit)).toBe('restored');
     expect(steps).toEqual([
       'the store asks',
       'the person has decided',
@@ -157,4 +157,82 @@ describe('a visit to the store', () => {
       'asks again',
     ]);
   });
+
+  test('an empty store has no purchases to restore', async () => {
+    const { steps, visit } = visitStore(null);
+    expect(await restoreFromStore(visit)).toBe('empty');
+    expect(steps).toEqual([
+      'the store asks',
+      'the person has decided',
+      'asks again',
+    ]);
+  });
+
+  test('a refused receipt stays unfinished and the restore fails', async () => {
+    const { steps, visit } = visitStore(PROOF);
+    await expect(
+      restoreFromStore({ ...visit, confirm: async () => false })
+    ).rejects.toMatchObject({ partial: false });
+    expect(steps).not.toContain('the store is told');
+  });
 });
+
+test('a store that cannot list purchases has not reported an empty account', async () => {
+  const { steps, visit } = visitStore(null);
+  await expect(
+    restoreFromStore({
+      ...visit,
+      storeBilling: {
+        ...visit.storeBilling,
+        restore: async () => {
+          throw new Error('Store unavailable');
+        },
+      },
+    })
+  ).rejects.toThrow('Store unavailable');
+  expect(steps).toEqual([]);
+});
+
+test('a receipt from another store is neither submitted nor finished', async () => {
+  const { steps, visit } = visitStore({ ...PROOF, provider: 'google' });
+  await expect(restoreFromStore(visit)).rejects.toMatchObject({
+    partial: false,
+  });
+  expect(steps).not.toContain('the server checks receipt-1');
+  expect(steps).not.toContain('the store is told');
+});
+
+test.each(['refusal', 'confirmation error', 'finish error'])(
+  'a first receipt with a %s does not prevent restoring the next receipt',
+  async (failure) => {
+    const { steps, visit } = visitStore(PROOF);
+    const next = { ...PROOF, token: 'receipt-2', transactionId: 'second' };
+    const finished: StorePurchaseProof[] = [];
+    const result = restoreFromStore({
+      ...visit,
+      confirm: async (token, provider) => {
+        steps.push(`check ${provider} ${token}`);
+        if (token === next.token) return true;
+        if (failure === 'confirmation error') throw new Error('Offline');
+        return failure !== 'refusal';
+      },
+      storeBilling: {
+        ...visit.storeBilling,
+        restore: async () => [PROOF, next],
+        finishTransaction: async (proof) => {
+          if (proof === PROOF && failure === 'finish error')
+            throw new Error('Store unavailable');
+          finished.push(proof);
+        },
+      },
+    });
+    await expect(result).rejects.toMatchObject({ partial: true });
+    expect(finished).toEqual([next]);
+    expect(steps).toEqual([
+      'the person has decided',
+      'check apple receipt-1',
+      'check apple receipt-2',
+      'asks again',
+    ]);
+  }
+);

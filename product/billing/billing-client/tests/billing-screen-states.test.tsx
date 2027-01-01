@@ -84,7 +84,7 @@ const PHONE = { width: 390, height: 844 };
 
 test('a sales pause withdraws the offer from an open page and keeps restoration available', () => {
   const [canSubscribe, setCanSubscribe] = createSignal(true);
-  const restore = mock(async () => undefined);
+  const restore = mock(async () => 'empty' as const);
   renderView(
     () => buildBillingView(account({ canSubscribe: canSubscribe() })),
     { ...NO_ACTIONS, restore },
@@ -172,7 +172,7 @@ test('an offline checkout return keeps the warning until checking is possible ag
     );
   renderView(
     view,
-    { ...NO_ACTIONS, checkAgain, restore: async () => undefined },
+    { ...NO_ACTIONS, checkAgain, restore: async () => 'empty' },
     PHONE
   );
   try {

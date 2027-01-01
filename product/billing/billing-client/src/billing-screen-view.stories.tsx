@@ -452,7 +452,7 @@ export const NoSubscriptionWithRestore: Story = {
       manage: fn(async () => undefined),
       unlock: fn(),
       checkAgain: fn(),
-      restore: fn(async () => undefined),
+      restore: fn(async () => 'empty' as const),
     },
   },
 };
@@ -528,7 +528,7 @@ export const StorePrices: Story = {
       manage: fn(async () => undefined),
       unlock: fn(),
       checkAgain: fn(),
-      restore: fn(async () => undefined),
+      restore: fn(async () => 'restored' as const),
     },
   },
 };
