@@ -186,6 +186,7 @@ function useAttemptPlay(
     }),
     played,
     cues: game.client.cues,
+    explainHint: game.client.frame.explainHint,
   });
   const play = (action: string, hint = false) => {
     played.note(action, hint);

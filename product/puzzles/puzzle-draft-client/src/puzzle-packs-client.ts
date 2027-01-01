@@ -49,6 +49,12 @@ export type PuzzleEditorProps = {
 export type PuzzlePreviewProps = { readonly definition: string };
 
 export type PuzzlePacksFrame = {
+  readonly explainHint?: (step: {
+    readonly definition: string;
+    readonly before: string;
+    readonly action: string;
+    readonly after: string;
+  }) => string | null;
   readonly stats: Readonly<Record<string, () => string>>;
   readonly statTotals?: Readonly<Record<string, string>> | undefined;
   readonly figuresPlacement?: 'panel' | 'board' | undefined;

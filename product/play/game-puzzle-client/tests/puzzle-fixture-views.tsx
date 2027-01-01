@@ -18,6 +18,7 @@ export function attemptView(state: PuzzlePackStageScreenViewProps) {
   return (
     <PuzzlePackStageScreenView
       status={state.status}
+      prompt={state.prompt}
       denial={state.denial}
       place={state.place}
       onOpen={state.onOpen}
