@@ -32,6 +32,29 @@ const annotation = objectOf({
   annotation_level: isString,
   message: isString,
 });
+function scenarioLocations(line: GuardedType<typeof annotation>): string[] {
+  if (line.path !== 'platform/spec-languages/gherkin-server/src/bun-test.ts')
+    return [];
+  const [feature, step, definition] = line.message.split('\n', 3);
+  const start = /^\s*feature:\s+([\w./-]+\.feature:\d+)\b/.exec(
+    feature ?? ''
+  )?.[1];
+  if (!start) return [];
+  const failing = /^\s*step:.*\(([\w./-]+\.feature:\d+)\)\s*$/.exec(
+    step ?? ''
+  )?.[1];
+  const source =
+    /^\s*definition:\s+(?:\/home\/runner\/work\/[^/]+\/[^/]+\/)?([\w./-]+\.tsx?:\d+)\s*$/.exec(
+      definition ?? ''
+    )?.[1];
+  return [start, failing, source].filter(
+    (path): path is string =>
+      !!path &&
+      /^(?:product|platform|apps)\//.test(path) &&
+      !path.split('/').some((part) => !part || part.startsWith('.'))
+  );
+}
+
 function describe(line: GuardedType<typeof annotation>) {
   const code =
     /\b(?:TS\d{4,5}|P10-[\w-]+|SRP-[\w-]+)\b/.exec(line.message)?.[0] ?? '';
@@ -56,12 +79,15 @@ export async function evidence(api: Api, issue: Issue) {
   if (!id) return '';
   const lines = await api(`check-runs/${id}/annotations?per_page=50`);
   if (!arrayOf(annotation)(lines)) return '';
-  const locations = lines
-    .filter(
-      (l) => l.annotation_level === 'failure' && /^[\w./-]+$/.test(l.path)
-    )
-    .slice(0, 12)
-    .map(describe);
+  const failures = lines.filter(
+    (l) => l.annotation_level === 'failure' && /^[\w./-]+$/.test(l.path)
+  );
+  const locations = [
+    ...new Set([
+      ...failures.flatMap(scenarioLocations),
+      ...failures.map(describe),
+    ]),
+  ].slice(0, 12);
   return locations.length
     ? 'Failure locations from the reported run:\n' + locations.join('\n')
     : '';

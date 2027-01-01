@@ -387,3 +387,46 @@ test('only the current behavior report gets a worker and both names respect owne
     priority(latest, now)
   );
 });
+
+test('behavioral repair receives the failing scenario and step locations without annotation prose', async () => {
+  const path = 'platform/spec-languages/gherkin-server/src/bun-test.ts';
+  const annotation = {
+    path,
+    start_line: 179,
+    annotation_level: 'failure',
+    message: [
+      '  feature:   product/play/specs/match.feature:51  private title',
+      '  step:      private action  (product/play/specs/match.feature:54)',
+      '  definition: /home/runner/work/gamezilla/gamezilla/product/play/tests/match.steps.ts:103',
+    ].join('\n'),
+  };
+  const api: Api = async (url) =>
+    url.startsWith('actions/')
+      ? {
+          jobs: [
+            {
+              name: 'Behavior (8)',
+              head_sha: base,
+              check_run_url: '/check-runs/9',
+            },
+          ],
+        }
+      : [
+          annotation,
+          annotation,
+          { ...annotation, message: 'feature: product/../private.feature:1' },
+        ];
+  const text = await evidence(api, {
+    ...claimed,
+    title:
+      '[CI] verify-behavioral-tests.yml · Behavior (8) / Run the task graph',
+    body: '<!-- ci-result:example 12 3 ' + base + ' - -->',
+  });
+  expect(text.split('\n')).toEqual([
+    'Failure locations from the reported run:',
+    'product/play/specs/match.feature:51',
+    'product/play/specs/match.feature:54',
+    'product/play/tests/match.steps.ts:103',
+    path + ':179',
+  ]);
+});
