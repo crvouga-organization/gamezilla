@@ -1,5 +1,5 @@
 import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import type { PracticeStanding } from '@libs/game-matchmaking-shared-ts/waiting-practice';
+import type { PracticeStanding } from '@libs/game-matchmaking-search-shared-ts/waiting-practice';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {

@@ -6,7 +6,7 @@ import {
 import {
   EVERYONE_LEFT,
   STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/match-endings';
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   multiplayerSideOf,
   multiplayerSides,

@@ -3,7 +3,7 @@ import { runLiveMatchCommand } from '@libs/game-matchmaking-shared-ts/live-match
 import {
   MATCH_AWAY_CLAIM_MS,
   matchPresence,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@libs/game-matchmaking-shared-ts/game-decisions';
 import {
   matchRoomGame,
   SubmitMatchMove,

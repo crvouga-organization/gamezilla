@@ -14,7 +14,7 @@ import {
 import {
   type MatchPresence,
   matchPresence,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@libs/game-matchmaking-shared-ts/game-decisions';
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,

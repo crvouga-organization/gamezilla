@@ -6,7 +6,7 @@ import {
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
-import { settleMatchedGame } from './match-stand-in';
+import { settleMatchedGame } from './game';
 
 export const settleMultiplayerClockMutation = defineMutation({
   name: 'settleMultiplayerClock',

@@ -1,9 +1,9 @@
-import { nearbyClock } from '@libs/game-matchmaking-shared-ts/nearby-clock';
+import { nearbyClock } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { PRACTICE_SIDE } from '@libs/game-matchmaking-shared-ts/waiting-practice';
+import { PRACTICE_SIDE } from '@libs/game-matchmaking-search-shared-ts/waiting-practice';
 import { t } from '@lingui/core/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import {

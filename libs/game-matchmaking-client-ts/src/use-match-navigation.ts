@@ -1,4 +1,4 @@
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';

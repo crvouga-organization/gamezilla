@@ -7,7 +7,7 @@ import {
   type MatchPresence,
   matchPresence,
   opponentAwaySince,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@libs/game-matchmaking-shared-ts/game-decisions';
 import {
   type MatchRoomGame,
   MultiplayerGameChanged,

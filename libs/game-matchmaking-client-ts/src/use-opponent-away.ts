@@ -3,7 +3,7 @@ import {
   awayClaimAtMs,
   type MatchPresence,
   opponentAwaySince,
-} from '@libs/game-matchmaking-shared-ts/match-presence';
+} from '@libs/game-matchmaking-shared-ts/game-decisions';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { Accessor } from 'solid-js';
 import type { MultiplayerGameView } from './multiplayer-game-view';

@@ -11,7 +11,7 @@ import {
   computerPlays,
   matchTurnLimit,
   stayedPeople,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   type MultiplayerOfferStatus,
   multiplayerOfferStatus,

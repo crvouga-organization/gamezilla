@@ -9,7 +9,7 @@ import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS, standInSides } from './game-state';
-import { computerPlays, stayedPeople } from './match-turn-limit';
+import { computerPlays, stayedPeople } from './multiplayer-clock';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';

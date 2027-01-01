@@ -14,7 +14,7 @@ import {
   saveMultiplayerHands,
 } from './multiplayer-hands';
 import { readMultiplayerSetups } from './multiplayer-setup';
-import { ownTurnBack } from './take-seat-back-mutation';
+import { ownTurnBack } from './resign-multiplayer-mutation';
 
 export const playMultiplayerMoveMutation = defineMutation({
   name: 'playMultiplayerMove',

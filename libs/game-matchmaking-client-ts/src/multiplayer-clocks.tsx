@@ -8,7 +8,7 @@ import {
   TURN_LOW_MS,
   turnDueMs,
   turnLeftMs,
-} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   clockLeftMs,
   clockLowOnTime,

@@ -10,7 +10,7 @@ import {
 import { setMultiplayerConnection } from '@libs/game-matchmaking-harness-ts/multiplayer-connection';
 import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
-import { matchPresence } from '@libs/game-matchmaking-shared-ts/match-presence';
+import { matchPresence } from '@libs/game-matchmaking-shared-ts/game-decisions';
 import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';

@@ -1,4 +1,4 @@
-import { TURN_GRACE_MS } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { TURN_GRACE_MS } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   AVERY,
   CASEY,

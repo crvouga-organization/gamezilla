@@ -1,5 +1,5 @@
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';

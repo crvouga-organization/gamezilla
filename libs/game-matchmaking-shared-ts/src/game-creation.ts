@@ -11,7 +11,7 @@ import {
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { MultiplayerGame } from './game-state';
 import { matchChoiceOf, matchPresetPosition } from './match-choice';
-import { withTurnDue } from './match-turn-limit';
+import { withTurnDue } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { dealMultiplayerHands } from './multiplayer-hands';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';

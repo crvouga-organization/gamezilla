@@ -1,6 +1,6 @@
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
-import { MULTIPLAYER_SPEEDS } from './time-control';
+import { MULTIPLAYER_SPEEDS, timeControlOf } from './time-control';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });
@@ -123,3 +123,42 @@ export const PROFILE_MATCH_QUERIES = [
   matchActivity,
   matchLeaderboard,
 ] as const;
+
+export type ClockQueue = NonNullable<
+  MatchmakingStatsResult['searchingAt']
+>[number];
+
+const MOVES_COUNTED = 40;
+
+function lengthOf(control: string): number | null {
+  const clock = timeControlOf(control);
+  return clock === null || clock.daysPerMove > 0
+    ? null
+    : clock.minutes * 60 + clock.incrementSeconds * MOVES_COUNTED;
+}
+
+export function nearbyClock(
+  asked: string | null | undefined,
+  queues: readonly ClockQueue[]
+): ClockQueue | null {
+  const length = asked ? lengthOf(asked) : null;
+  if (length === null) return null;
+  const apart = (queue: ClockQueue): number =>
+    Math.abs(
+      Math.log(
+        (lengthOf(queue.timeControl) ?? Number.NaN) / Math.max(1, length)
+      )
+    );
+  return (
+    queues
+      .filter(
+        (queue) =>
+          queue.searching > 0 &&
+          queue.timeControl !== asked &&
+          lengthOf(queue.timeControl) !== null
+      )
+      .toSorted(
+        (a, b) => apart(a) - apart(b) || b.searching - a.searching
+      )[0] ?? null
+  );
+}

@@ -12,7 +12,7 @@ import {
   resignGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
-import { claimWin, type MatchPresence } from './match-presence';
+import { claimWin, type MatchPresence } from './game-decisions';
 import type { MatchRoomGame } from './match-room';
 import { multiplayerHandsRules } from './multiplayer-hands';
 import { multiplayerSideOf } from './multiplayer-roster';
