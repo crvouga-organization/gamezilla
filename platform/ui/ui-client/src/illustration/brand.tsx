@@ -84,7 +84,7 @@ export function BrandScene(
         <circle cx="64" cy="19" r="5" fill={ART.accent} />
         <circle cx="211" cy="32" r="6" fill={ART.orange} />
       </g>
-      <g transform="translate(56 -3) scale(1.6)">
+      <g transform="translate(52 -3) scale(1.6)">
         <Dinosaur />
       </g>
     </svg>

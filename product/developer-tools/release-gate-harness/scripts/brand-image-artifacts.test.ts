@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { LAUNCH_ICON_PERCENT } from '@platform/ui-shared/app-icon';
+import { appIcon, LAUNCH_ICON_PERCENT } from '@platform/ui-shared/app-icon';
 import { ART } from '@platform/ui-shared/artwork';
 import {
   COLOR_PALETTE,
@@ -145,6 +145,24 @@ describe('configured brand artwork', () => {
 });
 
 describe('brand artwork surfaces', () => {
+  test('a round icon mask keeps the entire dinosaur at tab and launcher sizes', async () => {
+    for (const size of [24, 180]) {
+      const alpha = await sharp(Buffer.from(appIcon('foreground')))
+        .resize(size, size)
+        .extractChannel('alpha')
+        .raw()
+        .toBuffer();
+      const radius = size / 2;
+      const clipped = alpha.some((opacity, index) => {
+        const x = (index % size) + 0.5 - radius;
+        const y = Math.floor(index / size) + 0.5 - radius;
+        return opacity > 0 && Math.hypot(x, y) > radius;
+      });
+      expect(alpha.includes(255)).toBe(true);
+      expect(clipped).toBe(false);
+    }
+  });
+
   test('browser favicons contain a transparent 16 px PNG at the declared offset', async () => {
     for (const path of ['apps/client', 'apps/stack']) {
       const ico = readFileSync(join(ROOT, path, 'public/favicon.ico'));
@@ -172,7 +190,7 @@ describe('brand artwork surfaces', () => {
   });
 });
 
-test('the launch tile matches the launcher and preserves the smiling dinosaur', async () => {
+test('the launch tile matches the launcher and preserves the whole dinosaur', async () => {
   const launcher = {
     ...PRODUCT,
     brand: { ...PRODUCT.brand, ...BRAND_VISUALS },
@@ -210,15 +228,15 @@ test('the launch tile matches the launcher and preserves the smiling dinosaur', 
     const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
     return '#' + tile.subarray(start, start + 3).toString('hex');
   }
-  expect(colorAt(0.47, 0.36)).toBe(ART.ink);
-  expect(colorAt(0.4, 0.44)).toBe(ART.brandSoft);
-  expect(colorAt(0.67, 0.42)).toBe(ART.ink);
-  expect(colorAt(0.68, 0.28)).toBe(ART.paper);
-  expect(colorAt(0.32, 0.26)).toBe(ART.brandSoft);
-  expect(colorAt(0.22, 0.4)).toBe(ART.brandSoft);
-  expect(colorAt(0.17, 0.55)).toBe(ART.brandSoft);
-  expect(colorAt(0.38, 0.75)).toBe(ART.paper);
-  expect(colorAt(0.65, 0.72)).toBe(ART.brandDeep);
+  expect(colorAt(0.55, 0.34)).toBe(ART.ink);
+  expect(colorAt(0.43, 0.15)).toBe(ART.brand);
+  expect(colorAt(0.28, 0.28)).toBe(ART.brand);
+  expect(colorAt(0.22, 0.45)).toBe(ART.brand);
+  expect(colorAt(0.16, 0.62)).toBe(ART.paper);
+  expect(colorAt(0.74, 0.64)).toBe(ART.paper);
+  expect(colorAt(0.3, 0.8)).toBe(ART.paper);
+  expect(colorAt(0.46, 0.85)).toBe(ART.brandDeep);
+  expect(colorAt(0.62, 0.8)).toBe(ART.paper);
 });
 
 describe('brand artwork pixels', () => {
