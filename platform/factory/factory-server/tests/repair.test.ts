@@ -151,7 +151,9 @@ test('publish binds the merge to the proposed SHA and leaves the issue open (reg
     if (path.endsWith('/merge')) return { merged: true, sha };
     return { sha: base, tree: { sha: base } };
   };
-  await publish(api, writer, options, proposal);
+  expect(await publish(api, writer, options, proposal)).toBe(
+    'Merged PR #55. Awaiting verification.'
+  );
   expect(events).toContainEqual({
     path: 'pulls/55/merge',
     method: 'PUT',
@@ -322,7 +324,9 @@ test('deferred work releases the lease without spending a repair attempt', async
     writes.push(method + ' ' + path);
     return {};
   };
-  await publish(api, api, options, { skip: true });
+  expect(
+    await publish(api, api, options, { skip: true, busy: true })
+  ).toContain('homelab inference was busy');
   expect(writes).toEqual(['DELETE issues/2/labels/claimed']);
 });
 
