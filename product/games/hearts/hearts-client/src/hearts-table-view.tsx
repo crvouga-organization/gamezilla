@@ -360,6 +360,20 @@ function moonCenter(view: CenterView, position: HeartsPosition): string {
     : t`${who} shot the moon and is choosing how to score it.`;
 }
 
+function endedCenter(
+  view: CenterView,
+  position: HeartsPosition,
+  summary: string
+) {
+  if (
+    position.phase !== 'pass' ||
+    view.board.finalPosition !== view.board.position
+  )
+    return summary;
+  const ended = t`Game ended before the pass.`;
+  return view.boardDetail || !summary ? ended : `${ended} ${summary}`;
+}
+
 export function tableCenter(
   board: CenterBoard,
   viewer: GameSide | null,
@@ -372,7 +386,7 @@ export function tableCenter(
   const view: CenterView = { board, viewer, nameOf, boardDetail };
   const summary = lastDeal(position, nameOf);
   if (board.finalPosition !== undefined && position.phase !== 'play')
-    return summary;
+    return endedCenter(view, position, summary);
   if (position.phase === 'moon') return moonCenter(view, position);
   if (position.phase === 'pass') return passCenter(view, position, summary);
   return playCenter(view, position, summary);
