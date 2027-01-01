@@ -1,10 +1,17 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
-import { createSteadyEffect } from '@platform/clock-client/steady';
-import { createKvState } from '@platform/kv-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import { createConfirmedKvState } from '@platform/kv-client/confirmed-state';
 import { jsonKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
 import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import {
   type BoardSpec,
   CLASSIC,
@@ -16,7 +23,7 @@ import {
 } from '@product/battleship-shared/battleship-fleet';
 import { cellCoordinates } from '@product/battleship-shared/battleship-grid';
 import { setupBoard } from '@product/battleship-shared/battleship-spacing';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
 import { encodeDraft, parseDraft, placeInDraft } from './battleship-draft';
 
 type FormationProps = Pick<
@@ -92,7 +99,7 @@ function useUndo(props: FormationProps) {
 }
 
 function useFormation(props: FormationProps) {
-  const [favorite, save] = createKvState<string>({
+  const favorite = createConfirmedKvState<string>({
     key: kvKeyword('ui.prefs/battleship-formation'),
     default: '',
     codec: jsonKvCodec(
@@ -101,19 +108,32 @@ function useFormation(props: FormationProps) {
     ),
   });
   const current = createMemo(() => acceptFleet(props.setup, props.position));
-  const saved = createMemo(() => acceptFleet(favorite(), props.position));
+  const saved = createMemo(() => acceptFleet(favorite.value(), props.position));
+  const unchanged = () => current() !== null && current() === saved();
+  const [failed, setFailed] = createSteadySignal(current, () => false);
+  const blocked = () =>
+    !favorite.available || props.locked || favorite.pending() || unchanged();
+  async function save() {
+    const fleet = current();
+    if (!fleet || blocked()) return;
+    setFailed(false);
+    const confirmed = await favorite.update(fleet);
+    if (!confirmed && !props.locked && current() === fleet) setFailed(true);
+  }
   function change(next: string | null) {
     if (props.locked || next === null || next === props.setup) return;
     props.onChange(next);
   }
   return {
-    current,
-    saved,
+    available: favorite.available,
+    pending: favorite.pending,
+    unchanged,
+    failed: () => failed() && !unchanged(),
+    canSave: () => !blocked() && current() !== null,
+    canLoad: () => !blocked() && saved() !== null,
     change,
-    save: () => {
-      const fleet = current();
-      if (fleet && !props.locked) save(fleet);
-    },
+    save,
+    load: () => change(blocked() ? null : saved()),
   };
 }
 
@@ -146,23 +166,47 @@ function usePreset(
 }
 
 function SavedFleetTools(props: { tools: ReturnType<typeof useFormation> }) {
-  const unchanged = () =>
-    props.tools.current() !== null &&
-    props.tools.current() === props.tools.saved();
+  const retry = useContinuation();
+  const reason = createUniqueId();
+  createSteadyEffect(
+    () => props.tools.failed(),
+    (failed) => {
+      if (failed) retry.resume();
+    },
+    { defer: true }
+  );
+  const label = () => {
+    if (props.tools.unchanged()) return t`Saved`;
+    return props.tools.failed() ? t`Retry save` : t`Save fleet`;
+  };
   return (
     <>
       <Action
         purpose="alternative"
-        label={unchanged() ? t`Saved` : t`Save fleet`}
-        disabled={!props.tools.current() || unchanged()}
-        run={props.tools.save}
+        label={label()}
+        disabled={!props.tools.canSave()}
+        pending={props.tools.pending()}
+        pendingLabel={t`Saving fleet…`}
+        continuation={retry}
+        describedBy={props.tools.failed() ? reason : undefined}
+        run={() => void props.tools.save()}
       />
       <Action
         purpose="alternative"
         label={t`Load fleet`}
-        disabled={!props.tools.saved() || unchanged()}
-        run={() => props.tools.change(props.tools.saved())}
+        disabled={!props.tools.canLoad()}
+        run={props.tools.load}
       />
+      <Show when={props.tools.failed()}>
+        <Narrative
+          purpose="guidance"
+          meaning="failure"
+          update="urgent"
+          id={reason}
+        >
+          {t`Couldn’t save this fleet on this device. You can still use it in this game.`}
+        </Narrative>
+      </Show>
     </>
   );
 }
@@ -221,7 +265,9 @@ export function FormationTools(props: FormationProps) {
             tools.change(reflectFleet(props.setup, 'vertical', props.position))
           }
         />
-        <SavedFleetTools tools={tools} />
+        <Show when={tools.available}>
+          <SavedFleetTools tools={tools} />
+        </Show>
       </Show>
     </>
   );

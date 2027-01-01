@@ -1,3 +1,5 @@
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Kv } from '@platform/kv-shared/interface';
 import type { GameSetups } from '@platform/turn-game-shared/game-rules';
 import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
@@ -5,6 +7,21 @@ import {
   resolveBattleshipShot,
 } from '@product/battleship-shared/battleship-rules';
 import { expect } from 'storybook/test';
+
+export function fleetDevice(beforeSave: () => Promise<void>): Kv {
+  const memory = new KvImplInMemory();
+  const kv: Kv = {
+    get: (key) => memory.get(key),
+    put: async (key, record) => {
+      if (key === 'ui.prefs/battleship-formation') await beforeSave();
+      await memory.put(key, record);
+    },
+    zap: (key) => memory.zap(key),
+    tx: (run) => run(kv),
+  };
+  return kv;
+}
+
 export async function checkSetupScreenOnPhone(
   root: HTMLElement
 ): Promise<void> {

@@ -56,7 +56,7 @@ test('Undo takes back one change at a time, whatever made it', () => {
   expect(board.tool('Undo')).toBeDisabled();
 });
 
-test('the ready-made fleets, reflections and saved fleet wait behind More tools', () => {
+test('without device storage, More tools offers layouts and reflections but no save or load', () => {
   const board = setupBoard('fleet:carrier@a1h');
   const more = board.tool('More tools');
   expect(more.getAttribute('aria-expanded')).toBe('false');
@@ -69,6 +69,8 @@ test('the ready-made fleets, reflections and saved fleet wait behind More tools'
   expect(board.setup()).toBe('fleet:carrier@f1h');
   board.press(board.tool('Flip upside down'));
   expect(board.setup()).toBe('fleet:carrier@f10h');
-  for (const name of ['Perimeter fleet', 'Save fleet', 'Load fleet'])
-    expect(board.tool(name)).toBeDefined();
+  board.press(board.tool('Perimeter fleet'));
+  expect(byTestId('setup-progress').textContent).toBe('All five ships placed.');
+  for (const name of ['Save fleet', 'Load fleet', 'Saved'])
+    expect(board.view.queryByRole('button', { name })).toBeNull();
 });
