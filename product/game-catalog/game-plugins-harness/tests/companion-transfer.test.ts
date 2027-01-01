@@ -47,6 +47,7 @@ async function shareAlternative(ui: Ui, id: string, labels: readonly string[]) {
   const board = await boardState(ui, id, reply);
   await ui.get('companion-line-share').tap();
   const code = present(await ui.get('companion-line-code').text(), 'line code');
+  await ui.get('companion-line-share-close').tap();
   await ui.get('companion-analysis-undo').tap();
   await recorded.tap();
   await path.expect.text(labels.slice(0, 2).join(' · '));
@@ -79,7 +80,6 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     const start = present(await position(), 'starting position');
     await ui.get('companion-analysis-open').tap();
     await ui.get('companion-analysis-recorded').tap();
-    await ui.get('companion-line-share').tap();
     const path = ui.get('companion-analysis-path');
     const opening = present(labels[0], 'opening move');
     const board = await boardState(ui, id, opening);
@@ -89,13 +89,17 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
       JSON.stringify(other)
     );
     for (const invalid of [shared.code.slice(0, -1), wrongGame]) {
+      await ui.get('companion-line-share').tap();
       await openCode(ui, invalid);
       await ui.get('companion-line-invalid').expect.visible();
+      await ui.get('companion-line-share-close').tap();
       await path.expect.text(opening);
       expect(await boardState(ui, id, opening)).toBe(board);
       await ui.get('companion-analysis-recorded').expect.visible();
     }
+    await ui.get('companion-line-share').tap();
     await openCode(ui, shared.code);
+    await ui.get('companion-line-input').expect.hidden();
     await ui.get('companion-line-invalid').expect.hidden();
     await path.expect.text(shared.line);
     expect(await boardState(ui, id, shared.reply)).toBe(shared.board);
