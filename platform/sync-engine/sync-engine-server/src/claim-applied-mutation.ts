@@ -73,7 +73,7 @@ export async function claimAppliedInTxn(args: {
   const accountId = resolvedAccountId(args.accountId, args.deps.auth);
   const knownFrom = knownBucketsFromSql(args.clientId, accountId, nowMs);
   const keyLike = knownKeyLikePattern(args.m.id);
-  const claimed = await args.txc.query(sql<{ id: string }>`
+  const claimed = await args.txc.query(sql<{ ok: number }>`
     INSERT INTO sync_engine_mutations_applied (
       id, mutation_id, client_id, account_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
@@ -88,7 +88,7 @@ export async function claimAppliedInTxn(args: {
        WHERE k.keys LIKE ${keyLike}
     )
     ON CONFLICT (id) DO NOTHING
-    RETURNING id
+    RETURNING 1 AS ok
   `);
   if (claimed.length > 0) return true;
   if (
@@ -100,7 +100,7 @@ export async function claimAppliedInTxn(args: {
   ) {
     return false;
   }
-  const fallback = await args.txc.query(sql<{ id: string }>`
+  const fallback = await args.txc.query(sql<{ ok: number }>`
     INSERT INTO sync_engine_mutations_applied (
       id, mutation_id, client_id, account_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
@@ -111,7 +111,7 @@ export async function claimAppliedInTxn(args: {
       ${status}, ${applied.created_at}, ${keptFrom}, NULL
     )
     ON CONFLICT (id) DO NOTHING
-    RETURNING id
+    RETURNING 1 AS ok
   `);
   return fallback.length > 0;
 }

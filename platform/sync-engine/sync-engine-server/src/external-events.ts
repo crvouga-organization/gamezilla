@@ -40,7 +40,7 @@ export async function recordExternalEvent(
   )
     return 'too_large';
   const at = iso(deps.now());
-  const inserted = await deps.db.query(sql<{ id: string }>`
+  const inserted = await deps.db.query(sql<{ ok: number }>`
     INSERT INTO sync_engine_external_events (
       id, source, event_id, order_key, payload, status, attempts,
       next_attempt_at, created_at, updated_at, deleted_at
@@ -49,7 +49,7 @@ export async function recordExternalEvent(
       ${input.payload}, ${'received'}, ${0}, ${at}, ${at}, ${at}, ${null}
     )
     ON CONFLICT (source, event_id) DO NOTHING
-    RETURNING id
+    RETURNING 1 AS ok
   `);
   return inserted.length > 0 ? 'recorded' : 'duplicate';
 }

@@ -12,7 +12,7 @@ export async function pruneObservabilityEvents(
   const cutoff = new Date(
     args.nowMs - OBSERVABILITY_EVENT_RETENTION_MS
   ).toISOString();
-  const pruned = await db.query(sql<{ id: string }>`
+  const pruned = await db.query(sql<{ ok: number }>`
     DELETE FROM sync_engine_observability_events
      WHERE sync_engine_observability_events.id IN (
        SELECT e.id
@@ -21,7 +21,7 @@ export async function pruneObservabilityEvents(
         ORDER BY e.created_at, e.id
         LIMIT ${args.limit}
      )
-    RETURNING sync_engine_observability_events.id
+    RETURNING 1 AS ok
   `);
   return pruned.length;
 }

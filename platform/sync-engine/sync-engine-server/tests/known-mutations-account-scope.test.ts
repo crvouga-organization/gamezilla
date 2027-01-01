@@ -418,7 +418,7 @@ test('a fresh change after a year of play returns no unrelated monthly keys', as
     expect(await settle(AUTH_ALICE)).toBe(true);
     expect(h.replyBytes).toEqual([
       2,
-      JSON.stringify([{ id: 'fresh' }]).length,
+      JSON.stringify([{ ok: 1 }]).length,
       2,
     ]);
   } finally {
