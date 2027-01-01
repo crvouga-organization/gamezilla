@@ -301,23 +301,32 @@ async function seedAndArchiveOnlineQuoridor(
     reason: 'resign',
     turn: '',
   };
-  await repo.save(before, after, Date.parse(NOW_ISO), { server: true });
+  await repo.save(before, after, Date.parse(NOW_ISO) + 30_000, {
+    server: true,
+  });
   return repo;
 }
 
 async function verifyQuoridorRecordAndErase(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
-  const [recordRunner] = profileMatchRunners(QUORIDOR_RULES);
-  expect(
-    await recordRunner.run(
-      {
-        db: { query: (q) => db.query(Sql.retype<Record<string, unknown>>(q)) },
-        env: envFor('alice'),
-      },
-      { userId: 'alice' }
-    )
-  ).toEqual({ finished: 1, won: 1, drawn: 0 });
+  const [recordRunner, activityRunner] = profileMatchRunners(QUORIDOR_RULES);
+  const ctx = {
+    db: {
+      query: (q: Sql<unknown>) =>
+        db.query(Sql.retype<Record<string, unknown>>(q)),
+    },
+    env: envFor('alice'),
+  };
+  const player = { userId: 'alice' };
+  expect(await recordRunner.run(ctx, player)).toEqual({
+    finished: 1,
+    won: 1,
+    drawn: 0,
+  });
+  expect(await activityRunner.run(ctx, player)).toMatchObject({
+    recent: [{ id: 'mp-q1', startedAt: NOW_ISO }],
+  });
   const aliceEnv = envFor('alice');
   await eraseMatchHistory({
     tx: wrapMutationDb(db, aliceEnv).tx,
