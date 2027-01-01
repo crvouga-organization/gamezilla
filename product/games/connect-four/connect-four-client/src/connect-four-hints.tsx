@@ -2,10 +2,7 @@ import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
 import { type HintStep, hintArea } from '@platform/turn-game-shared/hint-area';
-import {
-  type ConnectFour,
-  winningDrops,
-} from '@product/connect-four-shared/connect-four';
+import type { ConnectFour } from '@product/connect-four-shared/connect-four';
 import {
   type ConnectFourStep,
   formatRulesAction,
@@ -14,7 +11,7 @@ import {
   legalSteps,
   winningSteps,
 } from '@product/connect-four-shared/connect-four-variants';
-import { connectFourColumnCell } from './connect-four-companion';
+import { connectFourColumnCell, opposingWins } from './connect-four-companion';
 
 const AREA_COLUMNS = 3;
 
@@ -36,12 +33,15 @@ function areaStep(game: ConnectFour, column: number): HintStep {
   const columns = nearbyColumns(game, column);
   const from = present(columns[0], 'first hinted column') + 1;
   const to = present(columns.at(-1), 'last hinted column') + 1;
+  const threats = opposingWins(game);
   const message =
     winningSteps(game).length > 0
       ? t`You can win this turn. Look at columns ${from} to ${to}.`
-      : winningDrops(game, game.turn === 1 ? 2 : 1).length > 0
-        ? t`They can win next turn. Look at columns ${from} to ${to}.`
-        : t`Your best move is in columns ${from} to ${to}.`;
+      : threats.some((step) => step.kind === 'pop')
+        ? t`They can win with a pop. Look at columns ${from} to ${to}.`
+        : threats.length > 0
+          ? t`They can win next turn. Look at columns ${from} to ${to}.`
+          : t`Your best move is in columns ${from} to ${to}.`;
   return { message, cells: columns.map(connectFourColumnCell) };
 }
 

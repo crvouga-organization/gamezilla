@@ -14,3 +14,11 @@ Feature: Play Connect Four with bots
       Given a Hard Connect Four bot can prevent the opponent's next-turn victory
       When the Connect Four bot plays
       Then the opponent has no immediate Connect Four victory
+
+  Rule: Pop Out hints explain an immediate threat before revealing the defense
+
+    Scenario: Removing a support in another column stops a winning pop
+      Given Alice is practicing Connect Four against a bot that can win by popping column 4
+      When Alice asks for the Connect Four hints
+      Then the first hint warns about a winning pop and marks more than one column
+      And the final hint explains why the same pop in column 4 would now win for Alice

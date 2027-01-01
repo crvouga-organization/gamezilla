@@ -29,8 +29,14 @@ import {
   type ConnectFourStep,
   formatRulesAction,
 } from '@product/connect-four-shared/connect-four-steps';
-import { winningSteps } from '@product/connect-four-shared/connect-four-variants';
-import { connectFourCompanionTip } from './connect-four-companion';
+import {
+  stepOutcome,
+  winningSteps,
+} from '@product/connect-four-shared/connect-four-variants';
+import {
+  connectFourCompanionTip,
+  opposingWins,
+} from './connect-four-companion';
 import { connectFourHint } from './connect-four-hints';
 
 type ReviewedChoice = Choice | EndgameChoice;
@@ -130,6 +136,21 @@ function explainVariant(game: ConnectFour, drop: Choice): string {
     return t`The series ends in a draw at the round limit.`;
   if (next.result === 3 || next.round !== game.round)
     return t`This round ends in a draw.`;
+  return explainContinuation(game, next, drop);
+}
+
+function explainContinuation(
+  game: ConnectFour,
+  next: ConnectFour,
+  drop: Choice
+) {
+  const pop = opposingWins(game).find((step) => step.kind === 'pop');
+  if (pop && winningSteps(next).length === 0) {
+    const reply = playStep(next, pop);
+    if (reply && stepOutcome(next, reply) === game.turn)
+      return t`If they pop column ${pop.column + 1} now, you win the round.`;
+    return t`Now popping column ${pop.column + 1} won’t complete their line.`;
+  }
   return drop.kind === 'pop'
     ? t`Removing the bottom disc shifts the entire column down.`
     : t`This drop leaves no immediate winning reply.`;

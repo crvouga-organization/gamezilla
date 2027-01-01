@@ -13,9 +13,37 @@ import {
   legalColumns,
   winningDrops,
 } from '@product/connect-four-shared/connect-four';
+import { maxMovesPerRound } from '@product/connect-four-shared/connect-four-config';
+import type { ConnectFourStep } from '@product/connect-four-shared/connect-four-steps';
+import { winningSteps } from '@product/connect-four-shared/connect-four-variants';
 
 export function connectFourColumnCell(column: number): string {
   return `column-${column}`;
+}
+
+export function opposingWins(game: ConnectFour): readonly ConnectFourStep[] {
+  if (game.roundMoves + 1 >= maxMovesPerRound(game)) return [];
+  return winningSteps({ ...game, turn: game.turn === 1 ? 2 : 1 });
+}
+
+function blockMessage(
+  game: ConnectFour,
+  first: ConnectFourStep,
+  several: boolean
+) {
+  const column = first.column + 1;
+  if (game.config.mode === 'pop-out') {
+    if (several)
+      return t`They have several winning moves. Check which lines would shift after a pop.`;
+    return first.kind === 'pop'
+      ? t`They can win by popping column ${column}. Which discs would fall?`
+      : t`They can win by dropping in column ${column}. Can you break their line?`;
+  }
+  if (several)
+    return t`They have two winning drops. One disc cannot cover both.`;
+  return game.connect === 5
+    ? t`They can make five in column ${column}. Can you block it?`
+    : t`They can make four in column ${column}. Can you get there first?`;
 }
 
 function opportunities(game: ConnectFour): GameCompanionTip {
@@ -101,36 +129,37 @@ export function connectFourCompanionTip(
   }
   if (game.result !== 0 || TWO_PLAYER_SIDES[game.turn - 1] !== viewer)
     return null;
+  const wins = winningSteps(game);
+  if (wins.length > 0)
+    return {
+      topic: 'discWin',
+      mood: 'delighted',
+      urgent: true,
+      message: wins.some((step) => step.kind === 'pop')
+        ? t`You can win with a pop. Which bottom disc would bring your line together?`
+        : t`You can win now. Find the gap where a disc can land.`,
+    };
+  const threats = opposingWins(game);
+  const first = threats[0];
+  if (first)
+    return {
+      topic: 'discBlock',
+      mood: 'alarmed',
+      urgent: true,
+      message: blockMessage(game, first, threats.length > 1),
+      cells: [
+        ...new Set(threats.map((step) => connectFourColumnCell(step.column))),
+      ],
+    };
   if (game.config.mode === 'pop-out')
     return {
       topic: 'discBuild',
       mood: 'thinking',
       quiet: true,
-      message: t`Check both colors after a pop. Every disc above the bottom one moves down a row.`,
-    };
-  if (winningDrops(game).length > 0)
-    return {
-      topic: 'discWin',
-      mood: 'delighted',
-      urgent: true,
-      message: t`You can win now. Find the gap where a disc can land.`,
-    };
-  const threats = winningDrops(game, game.turn === 1 ? 2 : 1);
-  const first = threats[0];
-  if (first !== undefined) {
-    const column = first + 1;
-    return {
-      topic: 'discBlock',
-      mood: 'alarmed',
-      urgent: true,
       message:
-        threats.length > 1
-          ? t`They have two winning drops. One disc cannot cover both.`
-          : game.connect === 5
-            ? t`They can make five in column ${column}. Can you block it?`
-            : t`They can make four in column ${column}. Can you get there first?`,
-      cells: threats.map((column) => connectFourColumnCell(column)),
+        game.roundMoves + 1 >= maxMovesPerRound(game)
+          ? t`Last move of the round. Avoid giving them a line when the discs fall.`
+          : t`Check both colors after a pop. Every disc above the bottom one moves down a row.`,
     };
-  }
   return opportunities(game);
 }
