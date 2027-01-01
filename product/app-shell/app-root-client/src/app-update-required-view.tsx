@@ -12,6 +12,7 @@ export type AppUpdateRequiredBannerViewProps = {
   readonly onUpdate: () => void;
 };
 
+/** Tell players when they must update the app to continue. */
 export function AppUpdateRequiredBannerView(
   props: AppUpdateRequiredBannerViewProps
 ): JSX.Element {

@@ -20,6 +20,7 @@ import {
 } from '@product/game-menu-client/game-preferences';
 import type { GameSettings } from '@product/game-menu-client/game-settings';
 
+/** Preview how board colors and piece styles look together. */
 export function ChessSettingsPreview(props: {
   read: (name: string) => string;
 }) {

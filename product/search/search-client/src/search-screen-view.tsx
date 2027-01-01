@@ -464,6 +464,7 @@ function SearchTools(
   );
 }
 
+/** Find people by username and open their profiles. */
 export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
   expectSoon(SearchResultsList.preload);
