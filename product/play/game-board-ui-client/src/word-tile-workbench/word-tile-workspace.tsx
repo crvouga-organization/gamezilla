@@ -353,7 +353,7 @@ function createWorkspaceRegions(
     )),
     actions: children(() => (
       <div
-        class={`${styles['actions']} ${controls['commands']} ${controls['actions']}`}
+        class={`${styles['actions']} ${controls['commands']} ${controls['actions']} ${column['commands']}`}
       >
         {props.actions}
       </div>
