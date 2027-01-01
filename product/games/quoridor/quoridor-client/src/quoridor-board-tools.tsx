@@ -22,6 +22,7 @@ import {
 } from '@product/quoridor-board-client/position';
 import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
+import { trialRounds } from '@product/quoridor-shared/quoridor-training';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { type QuoridorTool, quoridorBoundary } from './quoridor-board-cells';
@@ -43,6 +44,29 @@ type RoutePickerProps = {
 };
 
 type RouteList = Pick<RoutePickerProps, 'game' | 'routes'>;
+
+export function createRoundUndo(props: {
+  board: BoardViewProps;
+  selected: boolean;
+}) {
+  const canUndo = () =>
+    props.board.interactive &&
+    !props.selected &&
+    props.board.training &&
+    trialRounds(props.board.state.game(), props.board.training.start) > 0;
+  const UndoRound = () => (
+    <Show when={canUndo()}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Undo round`}
+        dataSet={{ testid: 'undo-round' }}
+        run={() => props.board.onAction('undo')}
+      />
+    </Show>
+  );
+  return { canUndo, UndoRound };
+}
 
 function RouteSeats(props: RouteList & { lessonFocus?: Continuation }) {
   return (

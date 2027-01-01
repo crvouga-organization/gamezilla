@@ -26,13 +26,13 @@ import {
   routeMargins,
   routePreview,
   routeSquares,
-  trialRounds,
 } from '@product/quoridor-shared/quoridor-training';
 import type { WallChange } from '@product/quoridor-shared/quoridor-wall-review';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';
 import {
+  createRoundUndo,
   LessonHistory,
   LessonRoutes,
   RoutePicker,
@@ -101,23 +101,7 @@ type RouteControlProps = {
   precise: boolean;
 };
 
-function canUndoRound(board: BoardViewProps, selected: boolean) {
-  return (
-    board.interactive &&
-    !selected &&
-    board.training &&
-    trialRounds(board.state.game(), board.training.start) > 0
-  );
-}
-
-export function RouteControls(props: RouteControlProps) {
-  const game = () => props.board.state.game();
-  const [details, setDetails] = createSignal(false);
-  const inline = () => props.board.training && !props.precise;
-  const canUndo = () => canUndoRound(props.board, props.selected);
-  const controlsKey = () =>
-    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
-
+function TrialGuide(props: { board: BoardViewProps }) {
   return (
     <>
       <Show when={props.board.training?.hint}>
@@ -125,6 +109,23 @@ export function RouteControls(props: RouteControlProps) {
       </Show>
       <Show when={props.board.training?.example}>
         {(example) => <ExampleControls example={example()} />}
+      </Show>
+    </>
+  );
+}
+
+export function RouteControls(props: RouteControlProps) {
+  const game = () => props.board.state.game();
+  const [details, setDetails] = createSignal(false);
+  const inline = () => props.board.training && !props.precise;
+  const { canUndo, UndoRound } = createRoundUndo(props);
+  const controlsKey = () =>
+    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
+
+  return (
+    <>
+      <Show when={inline()}>
+        <TrialGuide board={props.board} />
       </Show>
       <Section purpose="centeredBoardControls">
         <Show when={controlsKey()} keyed>
@@ -134,6 +135,10 @@ export function RouteControls(props: RouteControlProps) {
               fallback={
                 <RoutePicker game={game()} routes={props.routes}>
                   <RouteHistory game={game()} routes={props.routes} />
+                  <Show when={props.board.training}>
+                    <TrialGuide board={props.board} />
+                    <UndoRound />
+                  </Show>
                 </RoutePicker>
               }
             >
@@ -147,14 +152,8 @@ export function RouteControls(props: RouteControlProps) {
           )}
         </Show>
         {props.review}
-        <Show when={canUndo()}>
-          <Action
-            scope="item"
-            purpose="support"
-            label={t`Undo round`}
-            dataSet={{ testid: 'undo-round' }}
-            run={() => props.board.onAction('undo')}
-          />
+        <Show when={inline()}>
+          <UndoRound />
         </Show>
       </Section>
       <Show when={inline() && props.routes.player() !== null}>

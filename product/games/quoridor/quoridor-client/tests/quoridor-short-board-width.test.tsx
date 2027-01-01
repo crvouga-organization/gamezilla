@@ -130,6 +130,37 @@ test('comparing either route keeps the pawn, legal moves and lesson actions avai
   view.unmount();
 });
 
+test('coordinate entry keeps the clue, worked example and undo available inside the route sheet', async () => {
+  const step = routeTrial('classic', 'race');
+  const position = present(step.play(step.initial(), 'e2', 0), 'first round');
+  const { view, actions } = mountTrial(step, position, 1, true);
+  const tap = (id: string) => fireEvent.click(view.getByTestId(id));
+  try {
+    await view.findByTestId('trial-example');
+    tap('practice-board-coordinates');
+    expect(view.queryByTestId('trial-example')).toBeNull();
+    expect(view.queryByTestId('undo-round')).toBeNull();
+    tap('compare-routes');
+    const dialog = view.getByRole('dialog', { name: 'Compare routes' });
+    expect(dialog).toContainElement(view.getByTestId('trial-example'));
+    expect(dialog).toContainElement(view.getByTestId('undo-round'));
+    tap('trial-example');
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(view.getByTestId('trial-next')).toBeEnabled();
+    tap('trial-return');
+    expect(view.getByTestId('practice-board-precise-target')).toBeEnabled();
+    tap('compare-routes');
+    tap('show-route');
+    expect(view.queryByRole('dialog')).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Done' }));
+    expect(view.getByTestId('trial-example')).toBeEnabled();
+    expect(view.getByTestId('undo-round')).toBeEnabled();
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
+
 // regression: quoridor-example-moves-the-board
 test('the worked example keeps the board where the trial has it', async () => {
   const css = (await Bun.file(lessons).text()).replaceAll(/\s+/g, ' ');
