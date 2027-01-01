@@ -20,7 +20,7 @@ import {
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';
 import {
   MultiplayerLobbyPlace,
@@ -157,9 +157,13 @@ function MatchNotes(props: {
   );
 }
 
-function DockOfflineLine(props: { readonly players: number }): JSX.Element {
+function DockOfflineLine(props: {
+  readonly id: string;
+  readonly players: number;
+}): JSX.Element {
   return (
     <Narrative
+      id={props.id}
       purpose="turn"
       meaning="warning"
       update="event"
@@ -177,11 +181,13 @@ function DockOfflineLine(props: { readonly players: number }): JSX.Element {
 
 function DockFindButton(props: {
   readonly match: Pick<FindProps, 'find' | 'onFind' | 'findRefused' | 'retry'>;
+  readonly describedBy: string | undefined;
 }): JSX.Element {
   const many = () => props.match.find.players > 2;
   return (
     <GameCommand
       intent="find-rival"
+      describedBy={props.describedBy}
       label={
         <Show
           when={props.match.retry}
@@ -244,6 +250,7 @@ function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
 }
 
 function FindDock(props: { readonly match: FindProps }): JSX.Element {
+  const offlineId = createUniqueId();
   const lost = createLossAfterFirstConnection(
     () => props.match.offline === true
   );
@@ -252,11 +259,14 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
       task="search"
       progress={
         <Show when={lost()}>
-          <DockOfflineLine players={props.match.find.players} />
+          <DockOfflineLine id={offlineId} players={props.match.find.players} />
         </Show>
       }
     >
-      <DockFindButton match={props.match} />
+      <DockFindButton
+        match={props.match}
+        describedBy={lost() ? offlineId : undefined}
+      />
     </PreparationStep>
   );
 }

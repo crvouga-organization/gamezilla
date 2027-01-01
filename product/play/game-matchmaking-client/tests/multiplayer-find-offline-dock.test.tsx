@@ -12,7 +12,9 @@ test('holding search while the space room syncs disables Find without flashing t
     props: { online: true, devicePending: true },
   });
   const dock = view.container.querySelector('[data-component="GameLobbyDock"]');
-  expect(screen.getByTestId('multiplayer-find')).toBeDisabled();
+  const find = screen.getByTestId('multiplayer-find');
+  expect(find).toBeDisabled();
+  expect(find).not.toHaveAttribute('aria-describedby');
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
   const said = dock?.textContent;
   expect(said).toContain('Find an opponent');
@@ -29,6 +31,7 @@ test('a connection that drops for a moment holds Find without adding a line to t
   const find = screen.getByTestId('multiplayer-find');
   view.set({ online: false });
   expect(find).toBeDisabled();
+  expect(find).not.toHaveAttribute('aria-describedby');
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
   view.advance(CONNECTION_LOSS_SETTLE_MS - 1);
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
@@ -39,6 +42,10 @@ test('a connection that drops for a moment holds Find without adding a line to t
   view.set({ online: false });
   view.advance(CONNECTION_LOSS_SETTLE_MS);
   expect(screen.getByTestId('multiplayer-offline')).toBeVisible();
+  expect(find).toHaveAccessibleDescription('Connect to find an opponent.');
+  view.set({ online: true });
+  expect(find).toBeEnabled();
+  expect(find).not.toHaveAttribute('aria-describedby');
 });
 
 // regression: find-dock-grows-when-the-connection-stays-lost
@@ -63,4 +70,21 @@ test('Find opened without a connection says at once why it is held', () => {
   expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
     'Connect to find an opponent.'
   );
+  expect(screen.getByTestId('multiplayer-find')).toHaveAccessibleDescription(
+    'Connect to find an opponent.'
+  );
+});
+
+test('a larger table explains why Find players is unavailable', () => {
+  mountScreen({
+    stage: 'idle',
+    width: 390,
+    props: {
+      online: false,
+      find: { players: 4, timed: false, timeControl: '5+0' },
+    },
+  });
+  const find = screen.getByRole('button', { name: 'Find players' });
+  expect(find).toBeDisabled();
+  expect(find).toHaveAccessibleDescription('Connect to find players.');
 });
