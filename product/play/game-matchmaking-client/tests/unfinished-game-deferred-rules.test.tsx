@@ -7,7 +7,10 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { RegisteredTurnGame } from '@platform/turn-game-shared/game-rules';
 import { IdProvider } from '@platform/uuid-client/solid';
-import { useUnfinishedGame } from '@product/game-matchmaking-client/use-unfinished-game';
+import {
+  type UnfinishedGame,
+  useUnfinishedGame,
+} from '@product/game-matchmaking-client/use-unfinished-game';
 import {
   AppGamesProvider,
   createDeferredGameRegistry,
@@ -88,6 +91,7 @@ function ongoingMatchEngine() {
           query.sql.includes('FROM chess_multiplayer_games')
             ? [
                 {
+                  id: 'opening-match',
                   fen: 'stub:1',
                   pgn: '',
                   time_control: 'stub-match/5+0',
@@ -129,8 +133,7 @@ test('useUnfinishedGame waits for deferred game rules instead of crashing on an 
 
   using _noSpaceOpen = withoutOpenSpaces();
   const errors: unknown[] = [];
-  let latestGame: ReturnType<ReturnType<typeof useUnfinishedGame>['game']> =
-    null;
+  let latestGame: UnfinishedGame | null = null;
   let latestLoading = false;
   const time = createHarnessClock();
 
@@ -181,6 +184,7 @@ test('useUnfinishedGame waits for deferred game rules instead of crashing on an 
   expect(latestLoading).toBe(false);
   expect(latestGame).toMatchObject({
     kind: 'matched',
+    matchId: 'opening-match',
     gameId: 'stub-match',
   });
   view.unmount();
