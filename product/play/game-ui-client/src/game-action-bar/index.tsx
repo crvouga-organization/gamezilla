@@ -226,13 +226,17 @@ function createDismissal(
         ?.focus({ preventScroll: true });
     const leave = (event: Event): void => {
       const target = event.target instanceof Element ? event.target : null;
+      if (event.type === 'pointerdown') {
+        if (!element.contains(target)) close();
+        return;
+      }
       const command = target?.closest<HTMLElement>('.btn');
-      if (
-        event.type === 'click'
-          ? command?.dataset['testid'] !== MORE_COMMANDS
-          : !element.contains(target)
-      )
-        close();
+      if (command?.dataset['testid'] === MORE_COMMANDS) return;
+      const restore =
+        command?.dataset['barOverflow'] === 'true' &&
+        command === doc.activeElement;
+      close();
+      if (restore) trigger?.focus({ preventScroll: true });
     };
     const escape = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
