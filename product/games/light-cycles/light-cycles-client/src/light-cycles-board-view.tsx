@@ -14,6 +14,7 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { TrailRace } from '@product/game-board-ui-client/race';
+import { useConfirmedSimulation } from '@product/game-menu-client/game-client';
 import {
   grinding,
   initialDrive,
@@ -47,6 +48,8 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { decodeLightCycles, sameArena } from './light-cycles-decode';
+import type { LightCyclesEscape } from './light-cycles-escape';
+import { createLightCyclesEscapeCapture } from './light-cycles-escape-capture';
 import {
   lightCyclesCameraPreference,
   lightCyclesRiderSizePreference,
@@ -66,6 +69,7 @@ type ArenaProps = {
   readonly state: LightCyclesState;
   readonly board: GameBoardProps;
   readonly practice?: boolean;
+  readonly escape?: LightCyclesEscape | undefined;
 };
 
 function steer(
@@ -318,6 +322,21 @@ function roundReview(props: ArenaProps) {
   return { reviewed, replay };
 }
 
+function useLightCyclesEscape(board: GameBoardProps) {
+  const capture = createLightCyclesEscapeCapture();
+  const [finish, setFinish] = createSignal<ReturnType<typeof capture>>(null);
+  useConfirmedSimulation((frame) => setFinish(capture(frame)));
+  return () => {
+    const result = finish();
+    return result &&
+      !board.replay &&
+      !board.completedReplay &&
+      board.position === result.position
+      ? result.review
+      : undefined;
+  };
+}
+
 function FinalScoring(props: ArenaProps): JSX.Element {
   return (
     <Show
@@ -328,6 +347,7 @@ function FinalScoring(props: ArenaProps): JSX.Element {
       <ScoringReview
         state={props.state}
         testId={props.board.testId}
+        escape={props.escape}
         rider={
           props.board.replay
             ? undefined
@@ -365,7 +385,7 @@ function Arena(props: ArenaProps): JSX.Element {
     <TrailRace
       state={display()}
       replay={replay()}
-      scoring={<FinalScoring state={props.state} board={props.board} />}
+      scoring={<FinalScoring {...props} />}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
@@ -408,6 +428,7 @@ export function LightCyclesPracticeBoard(props: GameBoardProps): JSX.Element {
 
 function arenaView(props: GameBoardProps, practice: boolean): JSX.Element {
   const state = createMemo(() => decodeLightCycles(props.position));
+  const escape = practice ? undefined : useLightCyclesEscape(props);
   return (
     <Show
       when={state()}
@@ -434,7 +455,14 @@ function arenaView(props: GameBoardProps, practice: boolean): JSX.Element {
         </Alert>
       }
     >
-      {(game) => <Arena state={game()} board={props} practice={practice} />}
+      {(game) => (
+        <Arena
+          state={game()}
+          board={props}
+          practice={practice}
+          escape={escape?.()}
+        />
+      )}
     </Show>
   );
 }
