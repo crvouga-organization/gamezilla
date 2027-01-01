@@ -4,10 +4,12 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   useLocalSearchParams,
+  usePathname,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import {
   gameToStart,
   startAlone,
@@ -61,13 +63,14 @@ export function PlayLinkScreenView(props: {
 }
 
 function useLinkedGame() {
+  const pathname = usePathname();
   const params = useLocalSearchParams<{ gameId?: string | undefined }>();
   const { recentActions } = useSpaceOpenRooms();
   const deadline = useClock().now() + HISTORY_DEADLINE_MS;
   return createTimedValue(
     (now) => {
-      const id = params().gameId;
-      if (id !== undefined) {
+      if (pathname() !== PLAY_PATH) {
+        const id = params().gameId;
         const named = GAME_OUTLINES.find((game) => game.id === id);
         return { pending: false, game: named && startAlone(named) };
       }
