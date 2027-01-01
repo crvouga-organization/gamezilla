@@ -117,73 +117,6 @@ function queryUserGames(
   return pending;
 }
 
-type OwnedSessionTables = {
-  readonly players: Row[];
-  readonly searches: Row[];
-  readonly ratings: Row[];
-  readonly setups: Row[];
-  readonly hands: Row[];
-};
-
-function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
-  const players: Row[] = [];
-  const searches: Row[] = [];
-  const ratings: Row[] = [];
-  const setups: Row[] = [];
-  const hands: Row[] = [];
-  for (const row of rows) {
-    const base = {
-      id: row['id'],
-      created_at: row['created_at'],
-      updated_at: row['updated_at'],
-      deleted_at: row['deleted_at'],
-      owner_id: row['owner_id'],
-    };
-    const kind = row['row_kind'];
-    if (kind === 'player') {
-      players.push({ ...base, game_id: row['game_id'] });
-    } else if (kind === 'search') {
-      searches.push({
-        ...base,
-        space_id: row['space_id'],
-        search_id: row['search_id'],
-        standing: row['standing'],
-        match_id: row['match_id'],
-        joined_at_ms: row['joined_at_ms'],
-        observed_at_ms: row['observed_at_ms'],
-        formulas: parseJsonValue(row['formulas']),
-        time_control: row['time_control'],
-        stakes: row['stakes'],
-      });
-    } else if (kind === 'rating') {
-      ratings.push({
-        ...base,
-        speed: row['speed'],
-        rating: row['rating'],
-        rating_deviation: row['rating_deviation'],
-        volatility_micros: row['volatility_micros'],
-        games: row['games'],
-        casual_games: row['casual_games'],
-      });
-    } else if (kind === 'setup') {
-      setups.push({
-        ...base,
-        game_id: row['game_id'],
-        side: row['side'],
-        setup: row['setup'],
-      });
-    } else if (kind === 'hand') {
-      hands.push({
-        ...base,
-        game_id: row['game_id'],
-        side: row['side'],
-        hand: row['hand'],
-      });
-    }
-  }
-  return { players, searches, ratings, setups, hands };
-}
-
 type Session = {
   readonly profiles: readonly Row[];
   readonly games: readonly Row[];
@@ -263,16 +196,22 @@ export const multiplayerSessionQuery = defineQuery({
         ? queryUserGames(db, actor, loadingSql)
         : undefined;
     const sessionSql = await loadingSql;
-    const [owned, games, profiles] = await Promise.all([
-      db.query(sessionSql.ownedSessionTablesSql(actor, bookmark)),
+    const ownedP = sessionSql.readOwnedSessionTables(
+      db,
+      actor,
+      bookmark,
+      parseJsonValue
+    );
+    const gamesP =
       sharedGames ??
-        db
-          .query(sessionSql.ownGamesSql(actor, bookmark))
-          .then(sessionSql.decodeSessionGameRowsAsync),
-      db.query(sessionSql.participantProfilesSql(actor, bookmark)),
-    ]);
-    const { hands, players, ratings, searches, setups } =
-      splitOwnedSessionRows(owned);
+      db
+        .query(sessionSql.ownGamesSql(actor, bookmark))
+        .then(sessionSql.decodeSessionGameRowsAsync);
+    const profilesP = db.query(
+      sessionSql.participantProfilesSql(actor, bookmark)
+    );
+    const [{ hands, players, ratings, searches, setups }, games, profiles] =
+      await Promise.all([ownedP, gamesP, profilesP]);
     const session = newestGamesOnly({ games, hands, profiles, setups });
     return {
       profile: peopleInView(session, bookmark),

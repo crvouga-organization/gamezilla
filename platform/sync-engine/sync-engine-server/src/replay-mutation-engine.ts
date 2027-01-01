@@ -285,7 +285,14 @@ async function applyReplayMutationInTxn(args: {
     serverNowMs,
     clampedClientMs: clientMs(m.createdAt, serverNowMs),
   });
-  const wrapped = wrapMutationDb(txc, env);
+  const topicMap = deps.topicMap;
+  const wrapped = wrapMutationDb(
+    txc,
+    env,
+    topicMap === undefined
+      ? undefined
+      : { skipReturningForRun: (table) => topicMap[table] === undefined }
+  );
   const tx = wrappedMutationTx(deps, wrapped, auth, m.id);
   const authorizeP = startAuthorize({ deps, m, parsedValue, tx, env });
   if (!(await claimP)) {

@@ -57,10 +57,34 @@ export type ClaimScope = {
   readonly consumerIds: readonly string[];
   readonly eventIds?: readonly string[];
   readonly causationIds?: readonly string[];
+  readonly skipEventPairs?: readonly (readonly [string, string])[];
 };
 
 export const unleased = (nowIso: string) =>
   sql`(claimed_until IS NULL OR claimed_until <= ${nowIso})`;
+
+function eventProjection(
+  event: ReturnType<typeof sql>,
+  skipEventPairs: readonly (readonly [string, string])[]
+) {
+  if (skipEventPairs.length === 0) {
+    return sql`(SELECT type ${event}) AS event_type,
+              (SELECT payload ${event}) AS event_payload,
+              (SELECT causation_id ${event}) AS event_causation_id,
+              (SELECT available_at ${event}) AS event_available_at`;
+  }
+  const skipEventIds: readonly string[] = [
+    ...new Set(skipEventPairs.map(([eventId]) => eventId)),
+  ];
+  const skipConsumerIds: readonly string[] = [
+    ...new Set(skipEventPairs.map(([, consumerId]) => consumerId)),
+  ];
+  const skipped = sql`(outbox_deliveries.event_id IN (${join(skipEventIds)}) AND outbox_deliveries.consumer_id IN (${join(skipConsumerIds)}))`;
+  return sql`CASE WHEN ${skipped} THEN NULL ELSE (SELECT type ${event}) END AS event_type,
+              CASE WHEN ${skipped} THEN NULL ELSE (SELECT payload ${event}) END AS event_payload,
+              CASE WHEN ${skipped} THEN NULL ELSE (SELECT causation_id ${event}) END AS event_causation_id,
+              CASE WHEN ${skipped} THEN NULL ELSE (SELECT available_at ${event}) END AS event_available_at`;
+}
 
 export async function leaseDueDeliveries(
   tx: SqlTx,
@@ -70,6 +94,7 @@ export async function leaseDueDeliveries(
   const consumerIds: readonly string[] = scope.consumerIds;
   const eventIds: readonly string[] = scope.eventIds ?? [];
   const causationIds: readonly string[] = scope.causationIds ?? [];
+  const skipEventPairs = scope.skipEventPairs ?? [];
   if (
     consumerIds.length === 0 ||
     scope.eventIds?.length === 0 ||
@@ -99,10 +124,7 @@ export async function leaseDueDeliveries(
           LIMIT ${limit}
        )
     RETURNING id, event_id, consumer_id, attempts, available_at,
-              (SELECT type ${event}) AS event_type,
-              (SELECT payload ${event}) AS event_payload,
-              (SELECT causation_id ${event}) AS event_causation_id,
-              (SELECT available_at ${event}) AS event_available_at
+              ${eventProjection(event, skipEventPairs)}
   `);
   return rows.map((row) => leasedClaim(row, claimedUntil)).sort(byDueTime);
 }

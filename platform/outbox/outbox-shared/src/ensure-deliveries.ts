@@ -9,6 +9,7 @@ import {
   releaseLeases,
 } from './delivery-claim';
 import type { DrainOutboxDeps, ObserveOutboxPhase } from './drain';
+import { rememberedPassOnPairs } from './remembered-pass-on';
 
 export const OUTBOX_RECONCILIATION_WINDOW_MS = 60 * 60_000;
 
@@ -219,11 +220,23 @@ function leasePorts(
       ? {}
       : { causationIds: deps.causationIds }),
   };
+  const skipEventPairs = rememberedPassOnPairs().filter(
+    ([eventId, consumerId]) =>
+      (deps.eventIds === undefined || deps.eventIds.includes(eventId)) &&
+      claimScope.consumerIds.includes(consumerId)
+  );
+  const claimScopeWithSkip =
+    skipEventPairs.length === 0
+      ? claimScope
+      : { ...claimScope, skipEventPairs };
   const lease = async (db: SqlTx, room: number) => {
     let claims: readonly ClaimRow[] = [];
     try {
       return await observe('outbox-claim', async () => {
-        claims = await leaseDueDeliveries(db, { ...claimScope, limit: room });
+        claims = await leaseDueDeliveries(db, {
+          ...claimScopeWithSkip,
+          limit: room,
+        });
         return claims;
       });
     } catch (error) {

@@ -6,6 +6,8 @@ export type RememberedOutboxEvent = {
   readonly id: string;
   readonly type: string;
   readonly payload: unknown;
+  readonly payloadJson: string;
+  readonly causationId: string | null;
   readonly availableAtMs: number;
 };
 

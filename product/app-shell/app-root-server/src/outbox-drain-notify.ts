@@ -56,15 +56,23 @@ export type CapturedTransaction = Pick<
 > & { readonly transaction: SqlTx };
 
 export function wrapConsumerTxWith(
-  args: { readonly clock: Clock; readonly createId: CreateId },
+  args: {
+    readonly clock: Clock;
+    readonly createId: CreateId;
+    readonly topicMap?: TopicMap | undefined;
+  },
   onWrap: (captured: CapturedTransaction) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
   return (tx, consumer) => {
     const batched = withPostgresTransactionBatching(tx, {
       inTransaction: true,
     });
+    const topicMap = args.topicMap;
     const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {
       hardDeletable: new Set(consumer.erases ?? []),
+      ...(topicMap === undefined
+        ? {}
+        : { skipReturningForRun: (table) => topicMap[table] === undefined }),
     });
     onWrap({ getCapture: wrapped.getCapture, transaction: batched });
     return wrapped.tx;

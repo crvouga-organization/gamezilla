@@ -72,11 +72,11 @@ export function readMultiplayerCommandReceipt(
   return rememberRead(
     tx,
     `multiplayer-command-receipt:${ownerId}:${requestId}`,
-    async () => {
-      const rows = await tx.query(sql<MultiplayerCommandReceipt>`
-        SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`);
-      return rows[0];
-    },
+    async () =>
+      (
+        await tx.query(sql<MultiplayerCommandReceipt>`
+        SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`)
+      )[0],
     isMultiplayerCommandReceipt
   );
 }
@@ -150,12 +150,9 @@ function updateGameRow(
   nowMs: number,
   options?: { readonly turnTime?: string; readonly archived?: boolean }
 ) {
-  const turnTime = options?.turnTime;
   const archived = options?.archived === true;
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
-      turn_times = CASE WHEN ${archived} THEN NULL
-        WHEN ${turnTime !== undefined} THEN COALESCE(turn_times, '') || ${turnTime ?? null}
-        ELSE turn_times END,
+      turn_times = CASE WHEN ${archived} THEN NULL WHEN ${options?.turnTime !== undefined} THEN COALESCE(turn_times, '') || ${options?.turnTime ?? null} ELSE turn_times END,
       revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${orNull(game.winners)}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
@@ -172,12 +169,9 @@ function updateSettledGameAgreements(
   expectedRevision: number,
   nowMs: number
 ) {
-  return sql`UPDATE chess_multiplayer_games SET
-      revision = ${game.revision},
-      draw_offer_by = ${game.draw_offer_by},
-      rematch_offer_by = ${game.rematch_offer_by},
-      draw_votes = ${game.draw_votes ?? null},
-      rematch_votes = ${game.rematch_votes ?? null},
+  return sql`UPDATE chess_multiplayer_games SET revision = ${game.revision},
+      draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
+      draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
       updated_at = ${new Date(nowMs).toISOString()}
       WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision} AND deleted_at IS NULL`;
 }
@@ -221,14 +215,12 @@ function coloursQuery(owners: readonly string[]) {
     readonly owner_id: string;
     readonly balance: unknown;
   }>`WITH white_recent AS (
-    SELECT white_id AS owner_id, 1 AS step,
-      ROW_NUMBER() OVER (PARTITION BY white_id ORDER BY created_at DESC) AS rn
+    SELECT white_id AS owner_id, 1 AS step, ROW_NUMBER() OVER (PARTITION BY white_id ORDER BY created_at DESC) AS rn
     FROM chess_multiplayer_games
     WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
   ),
   black_recent AS (
-    SELECT black_id AS owner_id, -1 AS step,
-      ROW_NUMBER() OVER (PARTITION BY black_id ORDER BY created_at DESC) AS rn
+    SELECT black_id AS owner_id, -1 AS step, ROW_NUMBER() OVER (PARTITION BY black_id ORDER BY created_at DESC) AS rn
     FROM chess_multiplayer_games
     WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
   ),
@@ -333,13 +325,21 @@ export class MultiplayerGameRepository {
   }
 
   async byId(gameId: string): Promise<MultiplayerGame | null> {
-    const rows =
+    const [game] =
       await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times
       FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`);
-    const game = rows[0];
     return game === undefined
       ? null
       : hydrateSettledGamePgn(this.tx, takeLoadedTurnTimes(game));
+  }
+
+  async status(
+    gameId: string
+  ): Promise<Pick<MultiplayerGame, 'revision' | 'outcome'> | null> {
+    const query = sql<
+      Pick<MultiplayerGame, 'revision' | 'outcome'>
+    >`SELECT revision, outcome FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`;
+    return (await this.tx.query(query))[0] ?? null;
   }
 
   private async readOwned(
@@ -461,12 +461,7 @@ export class MultiplayerGameRepository {
   private publishSaved(
     game: MultiplayerGame,
     nowMs: number,
-    publish:
-      | {
-          readonly createId: () => string;
-          readonly serverNow?: () => Date;
-        }
-      | undefined
+    publish: SaveGameWrite['publish']
   ): Promise<void> {
     if (publish === undefined) return Promise.resolve();
     return publishMatchGame(

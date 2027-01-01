@@ -114,6 +114,7 @@ function batchReplayOptions(args: PrepareNotifyArgs) {
       ? { contentRulesAt: deps.contentRulesAt }
       : {}),
     ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+    ...(deps.topicMap === undefined ? {} : { topicMap: deps.topicMap }),
   };
 }
 

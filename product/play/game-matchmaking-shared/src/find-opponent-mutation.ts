@@ -1,9 +1,21 @@
+import {
+  isJoinResult,
+  readReceipt,
+} from '@platform/matchmaking-sql-shared/receipts';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
-import { PLAY_STAKES, stakesOf } from './match-choice';
-import { multiplayerSpaceControl } from './multiplayer-device-control';
-import { beginOpponentSearch, readSearchGates } from './opponent-search';
+import { matchChoiceOf, PLAY_STAKES, stakesOf } from './match-choice';
+import {
+  multiplayerSpaceControl,
+  readStandaloneDeviceControl,
+} from './multiplayer-device-control';
+import {
+  beginOpponentSearch,
+  readAlreadyLooking,
+  readSearchGates,
+  readSearchRatingAhead,
+} from './opponent-search';
 
 export const findOpponentMutation = defineMutation({
   name: 'findChessOpponent',
@@ -16,6 +28,23 @@ export const findOpponentMutation = defineMutation({
     timeControl: z.string().min(1).max(32),
     stakes: z.enum(PLAY_STAKES).optional(),
   }),
+  readAhead(tx, args, auth) {
+    if (auth === undefined) return;
+    void readReceipt(
+      tx,
+      { ownerId: auth.actorId, requestId: args.requestId },
+      'begin',
+      isJoinResult
+    ).catch(() => undefined);
+    void readAlreadyLooking(tx, auth.actorId).catch(() => undefined);
+    if (args.spaceId === undefined) {
+      void readStandaloneDeviceControl(tx, auth.actorId).catch(() => undefined);
+    }
+    const pool = matchChoiceOf(args.timeControl)?.ratingPool;
+    if (pool !== undefined) {
+      void readSearchRatingAhead(tx, auth.actorId, pool).catch(() => undefined);
+    }
+  },
   prefetchTopics: (args, auth) => [
     {
       table: 'chess_opponent_searches',

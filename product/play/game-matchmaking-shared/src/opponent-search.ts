@@ -2,7 +2,9 @@ import { present } from '@platform/assert-shared/present';
 import { asKeywordRecord } from '@platform/keyword-shared/keyword';
 import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
 import { Outbox } from '@platform/outbox-shared/outbox';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
@@ -41,6 +43,7 @@ import { computerPlays } from './match-turn-limit';
 import {
   claimStandaloneDeviceControl,
   type MultiplayerControlArgs,
+  readStandaloneDeviceControl,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
 import {
@@ -55,6 +58,7 @@ import {
   readSearchGateGames,
   reconcileLiveGames,
   type SearchGateGame,
+  utcDayStartMs,
 } from './reconcile-live-games';
 import {
   projectOpponentSearch,
@@ -86,12 +90,47 @@ function alreadyLooking(): MutationError {
   );
 }
 
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === 'boolean';
+}
+
+function isWholeRating(value: unknown): value is number {
+  return typeof value === 'number';
+}
+
+export function readAlreadyLooking(
+  tx: SqlTx,
+  ownerId: string
+): Promise<boolean> {
+  return rememberRead(
+    tx,
+    `opponent-search-looking:${ownerId}`,
+    async () => {
+      const projected = await tx.query(sql<{ id: string }>`
+        SELECT id FROM chess_opponent_searches
+        WHERE owner_id = ${ownerId} AND standing = ${'waiting'} AND deleted_at IS NULL
+        LIMIT 1`);
+      return projected.length > 0;
+    },
+    isBoolean
+  );
+}
+
+export function readSearchRatingAhead(
+  tx: SqlTx,
+  ownerId: string,
+  ratingPool: MatchChoice['ratingPool']
+): Promise<number> {
+  return rememberRead(
+    tx,
+    `opponent-search-rating:${ownerId}:${ratingPool}`,
+    () => searchRating(tx, { ownerId, ratingPool }),
+    isWholeRating
+  );
+}
+
 async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
-  const projected = await ctx.tx.query(sql<{ id: string }>`
-    SELECT id FROM chess_opponent_searches
-    WHERE owner_id = ${ctx.env.actorId} AND standing = ${'waiting'} AND deleted_at IS NULL
-    LIMIT 1`);
-  return projected.length > 0;
+  return readAlreadyLooking(ctx.tx, ctx.env.actorId);
 }
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
@@ -105,12 +144,15 @@ async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
 
 async function searchedRatingFor(
   ctx: MutationCtx,
-  control: MatchChoice
+  control: MatchChoice,
+  useCache = false
 ): Promise<number> {
-  return searchRating(ctx.tx, {
-    ownerId: ctx.env.actorId,
-    ratingPool: control.ratingPool,
-  });
+  return useCache
+    ? readSearchRatingAhead(ctx.tx, ctx.env.actorId, control.ratingPool)
+    : searchRating(ctx.tx, {
+        ownerId: ctx.env.actorId,
+        ratingPool: control.ratingPool,
+      });
 }
 
 function searchData(
@@ -137,11 +179,6 @@ type PrefetchedSearchGames = {
   readonly sinceMs: number;
   readonly rows: readonly SearchGateGame[];
 };
-
-function utcDayStartMs(nowMs: number): number {
-  const date = new Date(nowMs);
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-}
 
 function searchLimitsFromRows(
   rows: readonly SearchGateGame[],
@@ -238,16 +275,44 @@ export async function requireSearchRole(
   requireSearchScope(permissions, await multiplayerSpaceScope(ctx, spaceId));
 }
 
+type SearchGatePrefetch = {
+  readonly control: MatchChoice | null;
+  readonly rules: TurnGames | undefined;
+  readonly checkDeviceControl?: boolean;
+};
+
+function prefetchSearchDeviceControl(
+  ctx: MutationCtx,
+  input: Pick<SearchInput, 'requestId' | 'spaceId'> & {
+    readonly spaceControl?: SearchInput['spaceControl'];
+  },
+  prefetch: SearchGatePrefetch | undefined
+) {
+  if (prefetch?.checkDeviceControl !== true) return undefined;
+  if (input.spaceId !== undefined)
+    return requireMultiplayerDeviceControl(ctx, input);
+  if (input.spaceControl === undefined) return undefined;
+  return readStandaloneDeviceControl(ctx.tx, ctx.env.actorId).then(
+    () => undefined
+  );
+}
+
+function prefetchSearchRating(
+  ctx: MutationCtx,
+  prefetch: SearchGatePrefetch | undefined
+) {
+  if (ctx.env.serverNow === undefined) return undefined;
+  if (prefetch?.control == null || prefetch.rules === undefined)
+    return undefined;
+  return searchedRatingFor(ctx, prefetch.control, true);
+}
+
 export function readSearchGates(
   ctx: MutationCtx,
   input: Pick<SearchInput, 'requestId' | 'spaceId'> & {
     readonly spaceControl?: SearchInput['spaceControl'];
   },
-  prefetch?: {
-    readonly control: MatchChoice | null;
-    readonly rules: TurnGames | undefined;
-    readonly checkDeviceControl?: boolean;
-  }
+  prefetch?: SearchGatePrefetch
 ) {
   const prefetchedSinceMs =
     ctx.env.serverNow === undefined
@@ -267,17 +332,8 @@ export function readSearchGates(
         : readSearchGateGames(ctx.tx, ctx.env.actorId, prefetchedSinceMs).then(
             (rows) => ({ sinceMs: prefetchedSinceMs, rows })
           ),
-    deviceControl:
-      prefetch?.checkDeviceControl === true && input.spaceId !== undefined
-        ? requireMultiplayerDeviceControl(ctx, input)
-        : undefined,
-    rating:
-      ctx.env.serverNow !== undefined &&
-      prefetch?.control !== undefined &&
-      prefetch.control !== null &&
-      prefetch.rules !== undefined
-        ? searchedRatingFor(ctx, prefetch.control)
-        : undefined,
+    deviceControl: prefetchSearchDeviceControl(ctx, input, prefetch),
+    rating: prefetchSearchRating(ctx, prefetch),
   };
   return Promise.allSettled(Object.values(gates)).then(() => gates);
 }

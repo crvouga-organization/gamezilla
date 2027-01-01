@@ -7,9 +7,13 @@ import {
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
-import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@platform/sync-engine-shared/define-mutation';
 import {
   type MutationCtx,
+  type MutationDb,
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import {
@@ -63,6 +67,50 @@ function refuseControl(): never {
   );
 }
 
+type StandaloneDeviceControlRow = {
+  readonly client_id: string | null;
+  readonly token_hash: string | null;
+  readonly deleted_at: string | null;
+};
+
+function isStandaloneDeviceControlRow(
+  value: unknown
+): value is StandaloneDeviceControlRow | undefined {
+  return (
+    value === undefined ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'client_id' in value &&
+      'token_hash' in value &&
+      'deleted_at' in value)
+  );
+}
+
+async function queryStandaloneDeviceControl(
+  tx: SqlTx,
+  ownerId: string
+): Promise<StandaloneDeviceControlRow | undefined> {
+  const rows = await tx.query(sql<StandaloneDeviceControlRow>`
+    SELECT chess_multiplayer_device_control.client_id,
+      chess_multiplayer_device_control.token_hash,
+      chess_multiplayer_device_control.deleted_at
+    FROM chess_multiplayer_device_control
+    WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);
+  return rows[0];
+}
+
+export function readStandaloneDeviceControl(
+  tx: MutationDb,
+  ownerId: string
+): Promise<StandaloneDeviceControlRow | undefined> {
+  return rememberRead(
+    tx,
+    `multiplayer-device-control:${ownerId}`,
+    () => queryStandaloneDeviceControl(tx, ownerId),
+    isStandaloneDeviceControlRow
+  );
+}
+
 export async function verifyStandaloneDeviceControl(
   ctx: MutationCtx,
   control: z.infer<typeof multiplayerSpaceControl> | undefined
@@ -74,18 +122,10 @@ export async function verifyStandaloneDeviceControl(
   ) {
     refuseControl();
   }
-  const tokenHash = await hashControlToken(control.token);
-  const rows = await ctx.tx.query(sql<{
-    client_id: string | null;
-    token_hash: string | null;
-    deleted_at: string | null;
-  }>`
-    SELECT chess_multiplayer_device_control.client_id,
-      chess_multiplayer_device_control.token_hash,
-      chess_multiplayer_device_control.deleted_at
-    FROM chess_multiplayer_device_control
-    WHERE chess_multiplayer_device_control.owner_id = ${ctx.env.actorId}`);
-  const row = rows[0];
+  const [tokenHash, row] = await Promise.all([
+    hashControlToken(control.token),
+    readStandaloneDeviceControl(ctx.tx, ctx.env.actorId),
+  ]);
   if (
     row === undefined ||
     row.deleted_at !== null ||
@@ -249,6 +289,19 @@ export async function hashControlToken(token: string): Promise<string> {
   return bytesToLowerHex(new Uint8Array(digest, 0, digest.byteLength));
 }
 
+function matchesActiveControl(
+  row: StandaloneDeviceControlRow | undefined,
+  clientId: string,
+  tokenHash: string
+): boolean {
+  return (
+    row !== undefined &&
+    row.deleted_at === null &&
+    row.client_id === clientId &&
+    row.token_hash === tokenHash
+  );
+}
+
 export async function claimStandaloneDeviceControl(
   ctx: MutationCtx,
   control: z.infer<typeof multiplayerSpaceControl>
@@ -256,9 +309,14 @@ export async function claimStandaloneDeviceControl(
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   if (!multiplayerSpaceControl.safeParse(control).success) refuseControl();
-  const tokenHash = await hashControlToken(control.token);
-  const iso = serverNow().toISOString();
   const ownerId = ctx.env.actorId;
+  const [tokenHash, existing] = await Promise.all([
+    hashControlToken(control.token),
+    readStandaloneDeviceControl(ctx.tx, ownerId),
+  ]);
+  if (existing?.deleted_at != null) refuseControl();
+  if (matchesActiveControl(existing, control.clientId, tokenHash)) return;
+  const iso = serverNow().toISOString();
   await ctx.tx.run(sql`
     INSERT INTO chess_multiplayer_device_control
       (id, owner_id, client_id, token_hash, epoch, created_at, updated_at, deleted_at)
@@ -274,25 +332,8 @@ export async function claimStandaloneDeviceControl(
         OR chess_multiplayer_device_control.client_id <> ${control.clientId}
         OR chess_multiplayer_device_control.token_hash IS NULL
         OR chess_multiplayer_device_control.token_hash <> ${tokenHash})`);
-  const rows = await ctx.tx.query(sql<{
-    client_id: string | null;
-    token_hash: string | null;
-    deleted_at: string | null;
-  }>`
-    SELECT chess_multiplayer_device_control.client_id,
-      chess_multiplayer_device_control.token_hash,
-      chess_multiplayer_device_control.deleted_at
-    FROM chess_multiplayer_device_control
-    WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);
-  const row = rows[0];
-  if (
-    row === undefined ||
-    row.deleted_at !== null ||
-    row.client_id !== control.clientId ||
-    row.token_hash !== tokenHash
-  ) {
-    refuseControl();
-  }
+  const row = await queryStandaloneDeviceControl(ctx.tx, ownerId);
+  if (!matchesActiveControl(row, control.clientId, tokenHash)) refuseControl();
 }
 
 async function announceSeatControlIfOngoing(

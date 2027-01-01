@@ -248,6 +248,19 @@ export function startDeviceControlCheck(
   receiptP: Promise<unknown>
 ): DeviceControlCheck | undefined {
   if (args.kind === 'settle') return undefined;
+  if (args.spaceId === undefined) {
+    const checkP: DeviceControlCheck = requireMultiplayerDeviceControl(
+      ctx,
+      args
+    ).then(
+      () => ({ ok: true as const }),
+      (error: unknown) => ({ ok: false as const, error })
+    );
+    return receiptP.then(
+      (receipt) => (receipt !== undefined ? { ok: true as const } : checkP),
+      () => ({ ok: true as const })
+    );
+  }
   return receiptP.then(
     (receipt) =>
       receipt !== undefined

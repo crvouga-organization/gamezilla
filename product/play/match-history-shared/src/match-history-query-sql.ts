@@ -255,6 +255,140 @@ ORDER BY payload.row_kind, payload.id
 `;
 }
 
+export function ownedSessionTableSqls(actor: string, bookmark?: Bookmark) {
+  return {
+    players: sql`SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
+      FROM chess_multiplayer_players WHERE owner_id = ${actor}
+      ORDER BY id`,
+    searches: sql`SELECT id, created_at, updated_at, deleted_at, owner_id,
+        space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes
+      FROM chess_opponent_searches WHERE owner_id = ${actor}
+      ORDER BY id`,
+    ratings: sql`SELECT id, created_at, updated_at, deleted_at, owner_id,
+        speed, rating, rating_deviation, volatility_micros, games, casual_games
+      FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
+      ORDER BY id`,
+    setups: sql`WITH user_games AS (${gameIdsInViewSql(actor, bookmark)})
+      SELECT s.id, s.created_at, s.updated_at, s.deleted_at, s.owner_id, s.game_id, s.side, s.setup
+      FROM user_games INNER JOIN chess_multiplayer_setups AS s ON s.game_id = user_games.id
+      WHERE ${actor} IN (s.owner_id)
+      ORDER BY s.id`,
+    hands: sql`WITH user_games AS (${gameIdsInViewSql(actor, bookmark)})
+      SELECT h.id, h.created_at, h.updated_at, h.deleted_at, h.owner_id, h.game_id, h.side, h.hand
+      FROM user_games INNER JOIN chess_multiplayer_hands AS h ON h.game_id = user_games.id
+      WHERE ${actor} IN (h.owner_id)
+      ORDER BY h.id`,
+  };
+}
+
+export type OwnedSessionTables = {
+  readonly players: Row[];
+  readonly searches: Row[];
+  readonly ratings: Row[];
+  readonly setups: Row[];
+  readonly hands: Row[];
+};
+
+function pushOwnedSessionRow(
+  tables: OwnedSessionTables,
+  row: Row,
+  parseJson: (value: unknown) => unknown
+): void {
+  const base = {
+    id: row['id'],
+    created_at: row['created_at'],
+    updated_at: row['updated_at'],
+    deleted_at: row['deleted_at'],
+    owner_id: row['owner_id'],
+  };
+  const kind = row['row_kind'];
+  if (kind === 'player') {
+    tables.players.push({ ...base, game_id: row['game_id'] });
+  } else if (kind === 'search') {
+    tables.searches.push({
+      ...base,
+      space_id: row['space_id'],
+      search_id: row['search_id'],
+      standing: row['standing'],
+      match_id: row['match_id'],
+      joined_at_ms: row['joined_at_ms'],
+      observed_at_ms: row['observed_at_ms'],
+      formulas: parseJson(row['formulas']),
+      time_control: row['time_control'],
+      stakes: row['stakes'],
+    });
+  } else if (kind === 'rating') {
+    tables.ratings.push({
+      ...base,
+      speed: row['speed'],
+      rating: row['rating'],
+      rating_deviation: row['rating_deviation'],
+      volatility_micros: row['volatility_micros'],
+      games: row['games'],
+      casual_games: row['casual_games'],
+    });
+  } else if (kind === 'setup') {
+    tables.setups.push({
+      ...base,
+      game_id: row['game_id'],
+      side: row['side'],
+      setup: row['setup'],
+    });
+  } else if (kind === 'hand') {
+    tables.hands.push({
+      ...base,
+      game_id: row['game_id'],
+      side: row['side'],
+      hand: row['hand'],
+    });
+  }
+}
+
+export function splitOwnedSessionRows(
+  rows: readonly Row[],
+  parseJson: (value: unknown) => unknown
+): OwnedSessionTables {
+  const tables: OwnedSessionTables = {
+    players: [],
+    searches: [],
+    ratings: [],
+    setups: [],
+    hands: [],
+  };
+  for (const row of rows) pushOwnedSessionRow(tables, row, parseJson);
+  return tables;
+}
+
+export function readOwnedSessionTables(
+  db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
+  actor: string,
+  bookmark: Bookmark | undefined,
+  parseJson: (value: unknown) => unknown
+): Promise<OwnedSessionTables> {
+  if ('dbScope' in db && db.dbScope !== undefined) {
+    const queries = ownedSessionTableSqls(actor, bookmark);
+    return Promise.all([
+      db.query(queries.players),
+      db.query(queries.searches),
+      db.query(queries.ratings),
+      db.query(queries.setups),
+      db.query(queries.hands),
+    ]).then(([players, searches, ratings, setups, hands]) => ({
+      players,
+      searches: searches.map((row) => ({
+        ...row,
+        formulas: parseJson(row['formulas']),
+      })),
+      ratings,
+      setups,
+      hands,
+    }));
+  }
+  return db
+    .query(ownedSessionTablesSql(actor, bookmark))
+    .then((rows) => splitOwnedSessionRows(rows, parseJson));
+}
+
 export function participantProfilesSql(actor: string, bookmark?: Bookmark) {
   const among = bookmark?.changedBehind === true ? undefined : bookmark;
   return sql`

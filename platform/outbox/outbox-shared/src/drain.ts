@@ -339,9 +339,13 @@ async function commitUnpreparedClaim(
   let timer: ((success: boolean) => void) | undefined;
   const finish = (success: boolean): void => timer?.(success);
   try {
-    const result = await commitLockedTx(args, () => {
-      timer ??= startDeliveryTimer(args.deps, args.claim);
-    });
+    const result = await commitLockedTx(
+      args,
+      () => {
+        timer ??= startDeliveryTimer(args.deps, args.claim);
+      },
+      args.claim.event === undefined ? {} : { preloadedEvent: args.claim.event }
+    );
     finish(result.processed > 0);
     return result;
   } catch (error) {

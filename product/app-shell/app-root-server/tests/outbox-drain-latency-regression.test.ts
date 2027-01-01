@@ -116,15 +116,21 @@ function assertPipelinedDeliveryWaves(
       entry.sql.includes('FROM outbox_events') &&
       entry.sql.includes('payload')
   );
+  const leaseEntry = waveOf.find(
+    (entry) =>
+      entry.sql.includes('SET claimed_until') &&
+      entry.sql.includes('FROM outbox_events') &&
+      entry.sql.includes('payload')
+  );
   const savepointEntry = waveOf.find((entry) =>
     entry.sql.includes('SAVEPOINT outbox_delivery')
   );
   const handlerEntry = waveOf.find((entry) =>
     entry.sql.includes('SELECT 1 AS handler_read')
   );
+  expect(leaseEntry).toBeDefined();
   expect(lockEntry).toBeDefined();
-  expect(loadEntry).toBeDefined();
-  expect(loadEntry?.wave).toBe(lockEntry?.wave);
+  expect(loadEntry).toBeUndefined();
   expect(savepointEntry).toBeUndefined();
   expect(handlerEntry).toBeDefined();
 }

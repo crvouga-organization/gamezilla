@@ -19,6 +19,7 @@ import type {
   MutationFailure,
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
@@ -87,6 +88,7 @@ export type ReplayMutationDeps = {
   readonly rooms?: RoomServicePort;
   readonly contentRulesAt?: (atMs: number) => ContentRules;
   readonly executors?: MutationExecutorRegistry;
+  readonly topicMap?: TopicMap;
 };
 
 export type ReplayOutcome =

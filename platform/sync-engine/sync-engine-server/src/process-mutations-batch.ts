@@ -13,6 +13,7 @@ import type {
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
@@ -67,6 +68,7 @@ export type ProcessMutationsBatchDeps = {
   readonly rooms?: RoomServicePort;
   readonly contentRulesAt?: (atMs: number) => ContentRules;
   readonly executors?: MutationExecutorRegistry;
+  readonly topicMap?: TopicMap;
   readonly onAfterMutation?: (index: number) => void;
   readonly singleMutationOuterTx?: boolean;
 };
@@ -246,6 +248,28 @@ function savepointHooks(
   };
 }
 
+function optionalReplayDeps(
+  deps: ProcessMutationsBatchDeps,
+  prepared: {
+    readonly preparsedInput: PreparedMutationInput | undefined;
+    readonly preparedValue: unknown;
+  }
+) {
+  return {
+    ...(prepared.preparsedInput === undefined
+      ? {}
+      : { preparsedInput: prepared.preparsedInput }),
+    ...(prepared.preparedValue === undefined
+      ? {}
+      : { preparedValue: prepared.preparedValue }),
+    ...(deps.authHint === undefined ? {} : { authHint: deps.authHint }),
+    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
+    ...(deps.wrapMutationTx === undefined
+      ? {}
+      : { wrapMutationTx: deps.wrapMutationTx }),
+  };
+}
+
 function replayDeps(
   deps: ProcessMutationsBatchDeps,
   held: HeldMutation,
@@ -257,29 +281,20 @@ function replayDeps(
 ): ReplayMutationDeps {
   return {
     ...savepointHooks(deps, held, row),
-    ...(prepared.preparsedInput === undefined
-      ? {}
-      : { preparsedInput: prepared.preparsedInput }),
-    ...(prepared.preparedValue === undefined
-      ? {}
-      : { preparedValue: prepared.preparedValue }),
+    ...optionalReplayDeps(deps, prepared),
     holdRecord: held.hold,
     registry: deps.registry,
     auth: deps.auth,
-    ...(deps.authHint === undefined ? {} : { authHint: deps.authHint }),
     sealWrites: held.final,
     now: deps.now,
     createId: deps.createId,
-    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
-    ...(deps.wrapMutationTx === undefined
-      ? {}
-      : { wrapMutationTx: deps.wrapMutationTx }),
     ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
     ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
     ...(deps.contentRulesAt !== undefined
       ? { contentRulesAt: deps.contentRulesAt }
       : {}),
     ...(deps.executors === undefined ? {} : { executors: deps.executors }),
+    ...(deps.topicMap === undefined ? {} : { topicMap: deps.topicMap }),
   };
 }
 

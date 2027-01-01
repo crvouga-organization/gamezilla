@@ -415,3 +415,84 @@ export function selectSourceTables(
 export function hasReturningClause(query: Sql<unknown>): boolean {
   return /\bRETURNING\b/i.test(query.sql);
 }
+
+export type UnquotedScan = {
+  readonly multiStatement: boolean;
+  readonly hasComments: boolean;
+  readonly unquoted: string;
+};
+
+type ScanState = {
+  quote: "'" | '"' | null;
+  skipNext: boolean;
+  seenSemi: boolean;
+  hasComments: boolean;
+  multiStatement: boolean;
+  start: number;
+  readonly chunks: string[];
+};
+
+function stepQuoted(text: string, index: number, state: ScanState): void {
+  if (text[index] !== state.quote) return;
+  if (text[index + 1] === state.quote) {
+    state.skipNext = true;
+    return;
+  }
+  state.quote = null;
+  state.start = index + 1;
+}
+
+function isCommentStart(text: string, index: number): boolean {
+  const ch = text[index];
+  const next = text[index + 1];
+  return (ch === '-' && next === '-') || (ch === '/' && next === '*');
+}
+
+function stepUnquoted(text: string, index: number, state: ScanState): void {
+  const ch = text[index];
+  if (ch === "'" || ch === '"') {
+    state.chunks.push(text.slice(state.start, index), ' ');
+    state.quote = ch;
+    return;
+  }
+  if (isCommentStart(text, index)) state.hasComments = true;
+  if (state.seenSemi && ch !== undefined && !/\s/.test(ch)) {
+    state.multiStatement = true;
+    return;
+  }
+  if (ch === ';') state.seenSemi = true;
+}
+
+export function scanUnquotedSql(text: string): UnquotedScan | null {
+  const state: ScanState = {
+    quote: null,
+    skipNext: false,
+    seenSemi: false,
+    hasComments: false,
+    multiStatement: false,
+    start: 0,
+    chunks: [],
+  };
+  for (let i = 0; i < text.length; i += 1) {
+    if (state.skipNext) {
+      state.skipNext = false;
+      continue;
+    }
+    if (state.quote !== null) stepQuoted(text, i, state);
+    else stepUnquoted(text, i, state);
+    if (state.multiStatement) {
+      return {
+        multiStatement: true,
+        hasComments: state.hasComments,
+        unquoted: '',
+      };
+    }
+  }
+  if (state.quote !== null) return null;
+  state.chunks.push(text.slice(state.start));
+  return {
+    multiStatement: false,
+    hasComments: state.hasComments,
+    unquoted: state.chunks.join(''),
+  };
+}

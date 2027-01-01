@@ -1,5 +1,6 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -29,17 +30,34 @@ export type SearchGateGame = {
   readonly setup_ready: string | null;
 };
 
+export function utcDayStartMs(nowMs: number): number {
+  const date = new Date(nowMs);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function isSearchGateGameRows(
+  value: unknown
+): value is readonly SearchGateGame[] {
+  return Array.isArray(value);
+}
+
 export function readSearchGateGames(
   tx: SqlTx,
   ownerId: string,
   sinceMs: number
 ): Promise<readonly SearchGateGame[]> {
-  return tx.query(sql<SearchGateGame>`
+  return rememberRead(
+    tx,
+    `search-gate-games:${ownerId}:${String(sinceMs)}`,
+    () =>
+      tx.query(sql<SearchGateGame>`
     SELECT created_at, outcome, white_id, black_id, red_id, blue_id, stand_ins, id, fen, revision, setup_ready
     FROM chess_multiplayer_games
     WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
       AND outcome <> 'aborted' AND deleted_at IS NULL
-      AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`);
+      AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`),
+    isSearchGateGameRows
+  );
 }
 
 function readOngoingGames(ctx: MutationCtx): Promise<readonly OngoingGame[]> {
