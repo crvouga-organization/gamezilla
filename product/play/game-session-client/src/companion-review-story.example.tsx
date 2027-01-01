@@ -8,6 +8,7 @@ import type {
 } from '@platform/turn-game-shared/game-companion';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
+  GameSide,
   RecordedMove,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
@@ -45,33 +46,46 @@ import {
 } from './game-replay-screen-view';
 import { useLiveCompanion } from './use-live-companion';
 
-const SIDES: readonly CompanionReviewSide[] = [
-  { side: 'white', name: 'You', you: true },
-  { side: 'black', name: 'Bot', you: false },
-];
+function reviewSides(
+  game: CompanionReviewStoryGame
+): readonly CompanionReviewSide[] {
+  return [
+    { side: 'white', name: 'You', you: true },
+    { side: 'black', name: game.presentation.sideLabel('black'), you: false },
+  ];
+}
 
-const PLAYERS: readonly GameReplayPlayer[] = [
-  {
-    person: 'avery',
-    plainName: 'avery',
-    bot: false,
-    local: false,
-    sideLabel: 'White',
-    participant: { gameId: games.chess, side: 'white' as const },
-    winner: true,
-    you: true,
-  },
-  {
-    person: '',
-    plainName: 'Bot (medium)',
-    bot: true,
-    local: false,
-    sideLabel: 'Black',
-    participant: { gameId: games.chess, side: 'black' as const },
-    winner: false,
-    you: false,
-  },
-];
+function seat(game: CompanionReviewStoryGame, side: GameSide) {
+  return {
+    sideLabel: game.presentation.sideLabel(side),
+    participant: { gameId: game.presentation.id, side },
+  };
+}
+
+function reviewPlayers(
+  game: CompanionReviewStoryGame
+): readonly GameReplayPlayer[] {
+  return [
+    {
+      ...seat(game, 'white'),
+      person: 'avery',
+      plainName: 'avery',
+      bot: false,
+      local: false,
+      winner: true,
+      you: true,
+    },
+    {
+      ...seat(game, 'black'),
+      person: game.opponent?.person ?? '',
+      plainName: game.opponent?.plainName ?? 'Bot (medium)',
+      bot: game.opponent === undefined,
+      local: false,
+      winner: false,
+      you: false,
+    },
+  ];
+}
 
 export type CompanionReviewStoryArgs = {
   readonly ply: number;
@@ -80,6 +94,11 @@ export type CompanionReviewStoryArgs = {
 };
 
 export type CompanionReviewStoryGame = {
+  readonly presentation: Pick<
+    GamePresentation,
+    'id' | 'sideLabel' | 'moveHeading'
+  >;
+  readonly opponent?: Pick<GameReplayPlayer, 'person' | 'plainName'>;
   readonly companion: GameCompanion;
   readonly moves: readonly RecordedMove[];
   readonly scored?: boolean | undefined;
@@ -118,15 +137,17 @@ function positionAt(moves: readonly RecordedMove[], ply: number): string {
     : present(moves[ply - 1], 'the move shown').after;
 }
 
-function replayMoves(moves: readonly RecordedMove[]) {
-  return moves.map((move, index) => ({
-    label: move.label,
-    sideLabel: index % 2 === 0 ? 'White' : 'Black',
-    participant: {
-      gameId: games.chess,
-      side: index % 2 === 0 ? ('white' as const) : ('black' as const),
-    },
-  }));
+function replayMoves(
+  game: CompanionReviewStoryGame,
+  verdicts: readonly MoveVerdict[]
+) {
+  const sides = new Map(verdicts.map(({ ply, side }) => [ply, side]));
+  return game.moves.map((move, index) => {
+    const side = move.side ?? sides.get(index + 1);
+    return side === undefined
+      ? { label: move.label }
+      : { label: move.label, ...seat(game, side) };
+  });
 }
 
 function pointedAt(
@@ -152,7 +173,7 @@ export function renderCompanionReview(
       total: game.moves.length,
       verdicts: verdicts.slice(0, args.read ?? game.moves.length),
       summary: summaryOf(game, verdicts.slice(0, args.read)),
-      sides: SIDES,
+      sides: reviewSides(game),
       pointed: pointedAt(ply(), better()),
       onPoint: (verdict) => {
         point(verdict);
@@ -163,12 +184,12 @@ export function renderCompanionReview(
   const position = () => positionAt(game.moves, ply());
   return (
     <GameReplayScreenView
-      players={PLAYERS}
+      players={reviewPlayers(game)}
       outcome="won"
       endedAt={null}
       ply={ply()}
-      moves={replayMoves(game.moves)}
-      moveHeading=""
+      moves={replayMoves(game, verdicts)}
+      moveHeading={game.presentation.moveHeading?.() ?? ''}
       scored={game.scored}
       position={position()}
       review={review()}
@@ -395,7 +416,7 @@ export function renderAccompaniedResult(
     total: game.moves.length,
     verdicts,
     summary: summaryOf(game, verdicts),
-    sides: SIDES,
+    sides: reviewSides(game),
     pointed: null,
     onPoint: () => undefined,
   };

@@ -24,6 +24,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { WordTilesBoardView } from './word-tiles-board-view';
 import { STORY_LEXICON } from './word-tiles-board-view.example';
+import { wordTilesGameClient } from './word-tiles-game-client';
 import { wordTilesCompanion } from './word-tiles-review';
 import { renderWordTilesTable } from './word-tiles-table.example';
 
@@ -45,6 +46,10 @@ const REVIEW_MOVES = WORD_TILES_RULES[2].moves(
 );
 
 const REVIEW_GAME = {
+  presentation: {
+    ...wordTilesGameClient.presentation,
+    id: WORD_TILES_RULES[2].id,
+  },
   companion: wordTilesCompanion,
   moves: REVIEW_MOVES,
   board: (shown: {

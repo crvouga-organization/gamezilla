@@ -26,7 +26,7 @@ import { renderOnDevice, settled } from './render';
 const pop = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6,p3';
 const fullRack = '611523561222603364514146102042630440033555';
 
-function replay(record: string) {
+function replay(record: string, opening?: number) {
   const { clock, timers } = createHarnessClock();
   const moves = connectFourRules.moves(record, '', []);
   const actions: string[] = [];
@@ -36,6 +36,10 @@ function replay(record: string) {
         <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
           {renderCompanionReview(
             {
+              presentation: {
+                ...connectFourPresentation,
+                id: connectFourRules.id,
+              },
               moves,
               companion: connectFourCompanion,
               board: (shown) => (
@@ -48,7 +52,7 @@ function replay(record: string) {
                 />
               ),
             },
-            { ply: moves.length - 2, report: false }
+            { ply: opening ?? moves.length - 2, report: false }
           )}
         </TaskContext>
       </ClockProvider>
@@ -76,6 +80,29 @@ function key(name: string, target: EventTarget = document) {
   flush();
   return event.defaultPrevented;
 }
+
+test('the yellow diamond ends the first round and opens the second in the same replay', async () => {
+  const series = 'c4:2:c72:6,0,6,1,5,2,5,3,6,0,6,1,5,2,5,3,0,6,1,6,2,5,3';
+  const { view, ply } = replay(series, 8);
+  try {
+    await view.findByTestId('rack');
+    const move = view.getByTestId('game-history-review-move');
+    const side = () => move.querySelector('[role="img"]');
+    expect(ply()).toBe(8);
+    expect(move).toHaveTextContent('Column 4');
+    expect(side()).toHaveAccessibleName('Yellow diamond');
+    expect(key('ArrowRight')).toBe(true);
+    expect(ply()).toBe(9);
+    expect(move).toHaveTextContent('Column 7');
+    expect(side()).toHaveAccessibleName('Yellow diamond');
+    expect(key('ArrowRight')).toBe(true);
+    expect(ply()).toBe(10);
+    expect(move).toHaveTextContent('Column 1');
+    expect(side()).toHaveAccessibleName('Red circle');
+  } finally {
+    view.unmount();
+  }
+});
 
 test('the companion shows the defensive pop on its original board and resumes the actual game', async () => {
   const { view, actions, ply, tick, position } = replay(pop);
