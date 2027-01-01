@@ -240,13 +240,9 @@ function trialBoard(
 ): LessonStep['Board'] {
   return (props) => {
     const example = createTrialExample(props, start, trial);
-    const position = () => {
-      const frame = example.frame();
-      return frame ? encodeQuoridor(frame) : props.position;
-    };
     return (
       <Board
-        position={position()}
+        position={props.position}
         orientation="white"
         interactive={!example.frame() && !props.complete && !props.readOnly}
         syncKey={props.syncKey}

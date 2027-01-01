@@ -126,6 +126,38 @@ test.describe('short phone lessons with route comparison', () => {
   });
 });
 
+test.describe('worked examples with a planned wall', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('both ways into an example restore the plan without placing it', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 7);
+    const tap = (id: string) => page.getByTestId(id).tap();
+    await tap('practice-board-coordinates');
+    await tap('practice-board-mode-h');
+    await tap('practice-board-precise-target');
+    await page.getByRole('searchbox').fill('e5');
+    await tap('practice-board-precise-e5');
+    await tap('compare-routes');
+    await tap('route-2');
+    await tap('trial-example');
+    await tap('trial-next');
+    const north = page.getByTestId('route-2');
+    await expect(north).toHaveAccessibleName('North green triangle distance 6');
+    await expect(page.getByTestId('practice-board-wall-commit')).toHaveCount(0);
+    await tap('trial-return');
+    await expect(page.getByTestId('compare-routes')).toContainText('2→6');
+    await page.getByRole('button', { name: 'Done', exact: true }).tap();
+    await tap('trial-example');
+    await tap('trial-return');
+    await expect(north).toHaveAttribute('aria-pressed', 'true');
+    await expect(north).toContainText('2→6');
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await tap('practice-board-wall-commit');
+    await expect(page.getByTestId('practice-next')).toBeEnabled();
+  });
+});
+
 test.describe('landscape lesson hints', () => {
   test.use({ hasTouch: true, viewport: { width: 568, height: 320 } });
   test('the clue fits above playback without covering lesson commands', async ({

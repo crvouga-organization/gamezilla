@@ -6,7 +6,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { fireEvent } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { routeTrial } from '../src/quoridor-trials';
 
 const styles = dirname(
@@ -32,6 +32,8 @@ function mountTrial(
   showGuide: boolean
 ) {
   const { clock, timers } = createHarnessClock();
+  const [syncKey, setSyncKey] = createSignal(0);
+  const [readOnly, setReadOnly] = createSignal(false);
   const actions: string[] = [];
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
@@ -39,9 +41,9 @@ function mountTrial(
         <step.Board
           position={position}
           moveCount={moveCount}
-          syncKey={0}
+          syncKey={syncKey()}
           complete={false}
-          readOnly={false}
+          readOnly={readOnly()}
           showGuide={showGuide}
           onAction={(action) => actions.push(action)}
           onGuide={() => {}}
@@ -50,7 +52,7 @@ function mountTrial(
       </TaskContext>
     </ClockProvider>
   ));
-  return { view, actions };
+  return { view, actions, setSyncKey, setReadOnly };
 }
 
 test('the example gives each keyboard boundary a live next action', async () => {
@@ -79,6 +81,80 @@ test('the example gives each keyboard boundary a live next action', async () => 
     view.unmount();
   }
 });
+
+test('returning from an example restores the wall history and still requires placement', async () => {
+  const step = routeTrial('hill', 'detour');
+  const { view, actions } = mountTrial(step, step.initial(), 0, true);
+  const click = (id: string) => fireEvent.click(view.getByTestId(id));
+  const board = (id: string) => click('practice-board-' + id);
+  try {
+    await view.findByTestId('trial-example');
+    board('coordinates');
+    board('mode-h');
+    board('action-a2h');
+    board('action-e5h');
+    click('compare-routes');
+    click('route-2');
+    click('trial-example');
+    click('trial-next');
+    expect(view.getByTestId('route-2')).toHaveTextContent('6');
+    expect(view.queryByTestId('practice-board-wall-commit')).toBeNull();
+    expect(view.queryByTestId('practice-board-wall-undo')).toBeNull();
+    click('trial-return');
+    expect(view.getByTestId('compare-routes')).toHaveTextContent('2→6');
+    board('wall-undo');
+    expect(view.getByTestId('practice-board-action-a2h')).toHaveAttribute(
+      'data-preview-edge-top',
+      'true'
+    );
+    board('action-e5h');
+    fireEvent.click(view.getByRole('button', { name: 'Done' }));
+    click('trial-example');
+    click('trial-return');
+    expect(view.getByTestId('route-2')).toHaveTextContent('2→6');
+    expect(actions).toEqual([]);
+    board('wall-commit');
+    expect(actions).toEqual(['e5h']);
+  } finally {
+    view.unmount();
+  }
+});
+
+for (const reset of ['restart', 'read-only'] as const) {
+  test(
+    'a ' + reset + ' transition during an example clears the wall',
+    async () => {
+      const step = routeTrial('hill', 'detour');
+      const { view, actions, setSyncKey, setReadOnly } = mountTrial(
+        step,
+        step.initial(),
+        0,
+        true
+      );
+      const click = (id: string) => fireEvent.click(view.getByTestId(id));
+      try {
+        await view.findByTestId('trial-example');
+        click('practice-board-coordinates');
+        click('practice-board-mode-h');
+        click('practice-board-action-e5h');
+        fireEvent.click(view.getByRole('button', { name: 'Done' }));
+        expect(view.getByTestId('practice-board-wall-commit')).toBeEnabled();
+        click('trial-example');
+        if (reset === 'restart') setSyncKey(1);
+        else setReadOnly(true);
+        flush();
+        expect(view.queryByTestId('trial-return')).toBeNull();
+        setReadOnly(false);
+        flush();
+        expect(view.getByTestId('trial-example')).toBeEnabled();
+        expect(view.queryByTestId('practice-board-wall-commit')).toBeNull();
+        expect(actions).toEqual([]);
+      } finally {
+        view.unmount();
+      }
+    }
+  );
+}
 
 test('a coordinate wall keeps the selected lesson route and waits for explicit placement after Done', async () => {
   const step = routeTrial('hill', 'detour');
