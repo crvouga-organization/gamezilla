@@ -4,7 +4,7 @@ import { illustration } from './frame';
 function Phone() {
   return (
     <>
-      <rect x="12" y="3" width="24" height="42" rx="5" fill={c.teal} />
+      <rect x="12" y="3" width="24" height="42" rx="5" fill={c.accent} />
       <rect x="15" y="7" width="18" height="29" rx="2" fill={c.sky} />
       <circle cx="24" cy="40" r="2" fill={c.paper} stroke="none" />
     </>
@@ -26,13 +26,13 @@ export const MonitorArt = /* @__PURE__ */ illustration('monitor', () => (
   <>
     <path d="M19 32H29L33 41H15Z" fill={c.mist} />
     <path d="M11 42H37" stroke={c.ink} stroke-width="3" />
-    <rect x="3" y="6" width="42" height="29" rx="5" fill={c.teal} />
+    <rect x="3" y="6" width="42" height="29" rx="5" fill={c.accent} />
     <rect x="7" y="10" width="34" height="20" rx="2" fill={c.sky} />
   </>
 ));
 export const PaymentArt = /* @__PURE__ */ illustration('payment', () => (
   <>
-    <rect x="2" y="9" width="44" height="30" rx="5" fill={c.teal} />
+    <rect x="2" y="9" width="44" height="30" rx="5" fill={c.accent} />
     <path d="M3 16H45V22H3Z" fill={c.ink} stroke="none" />
     <rect
       x="8"
@@ -52,7 +52,7 @@ export const LockArt = /* @__PURE__ */ illustration('lock', () => (
       d="M12 21V16C12-1 36-1 36 16V21H30V16C30 7 18 7 18 16V21Z"
       fill={c.gold}
     />
-    <rect x="6" y="18" width="36" height="26" rx="5" fill={c.teal} />
+    <rect x="6" y="18" width="36" height="26" rx="5" fill={c.accent} />
     <circle cx="24" cy="29" r="4" fill={c.gold} />
     <path d="M24 31V36" stroke={c.ink} stroke-width="3" />
   </>

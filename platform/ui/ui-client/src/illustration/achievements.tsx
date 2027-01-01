@@ -9,7 +9,7 @@ export const VictoryArt = /* @__PURE__ */ illustration('trophy', () => (
     />
     <rect x="20" y="26" width="8" height="14" rx="2" fill={c.ochre} />
     <path d="M11 6H37V16Q37 30 24 32Q11 30 11 16Z" fill={c.gold} />
-    <rect x="11" y="38" width="26" height="6" rx="2" fill={c.green} />
+    <rect x="11" y="38" width="26" height="6" rx="2" fill={c.brand} />
     <path
       d="M24 10L27 15L33 16L28 20L29 26L24 23L19 26L20 20L15 16L21 15Z"
       fill={c.ochre}
@@ -46,7 +46,7 @@ export const CrownArt = /* @__PURE__ */ illustration('crown', () => (
   <>
     <path d="M6 36L3 13L16 22L24 6L32 22L45 13L42 36Z" fill={c.gold} />
     <rect x="6" y="35" width="36" height="7" rx="3" fill={c.ochre} />
-    <circle cx="24" cy="25" r="4" fill={c.teal} />
+    <circle cx="24" cy="25" r="4" fill={c.accent} />
     <circle cx="4" cy="12" r="3" fill={c.red} stroke="none" />
     <circle cx="44" cy="12" r="3" fill={c.red} stroke="none" />
     <circle cx="24" cy="6" r="3" fill={c.red} stroke="none" />
@@ -58,8 +58,8 @@ export const RewardsArt = /* @__PURE__ */ illustration('gift', () => (
       d="M24 15Q3 15 10 6Q16 0 24 15Q32 0 38 6Q45 15 24 15Z"
       fill={c.gold}
     />
-    <rect x="6" y="18" width="36" height="26" rx="3" fill={c.green} />
-    <rect x="3" y="14" width="42" height="9" rx="2" fill={c.mint} />
+    <rect x="6" y="18" width="36" height="26" rx="3" fill={c.brand} />
+    <rect x="3" y="14" width="42" height="9" rx="2" fill={c.brandSoft} />
     <rect x="20" y="14" width="8" height="30" rx="1" fill={c.gold} />
   </>
 ));
@@ -82,7 +82,7 @@ export const CalendarArt = /* @__PURE__ */ illustration('calendar', () => (
     <rect x="4" y="8" width="40" height="36" rx="5" fill={c.ivory} />
     <path d="M4 19V13Q4 8 9 8H39Q44 8 44 13V19Z" fill={c.red} />
     <path d="M14 4V12M34 4V12" stroke={c.ink} stroke-width="4" />
-    <path d="M16 30L22 36L33 24" stroke={c.pine} stroke-width="4" />
+    <path d="M16 30L22 36L33 24" stroke={c.brandDeep} stroke-width="4" />
   </>
 ));
 export const HistoryArt = /* @__PURE__ */ illustration('clock', () => (
@@ -98,7 +98,7 @@ export const TimeControlArt = /* @__PURE__ */ illustration('stopwatch', () => (
     <rect x="18" y="3" width="12" height="5" rx="1" fill={c.gold} />
     <path d="M24 7V14M36 14L40 10" stroke={c.ink} stroke-width="4" />
     <circle cx="24" cy="27" r="18" fill={c.gold} />
-    <circle cx="24" cy="27" r="14" fill={c.teal} />
+    <circle cx="24" cy="27" r="14" fill={c.accent} />
     <path d="M24 17V27L31 22" stroke={c.paper} stroke-width="3" />
     <circle cx="24" cy="27" r="2.4" fill={c.paper} stroke="none" />
   </>

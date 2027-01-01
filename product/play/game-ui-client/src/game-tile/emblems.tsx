@@ -91,7 +91,7 @@ const PathsArt = /* @__PURE__ */ illustration('numberlink', () => (
   <>
     <rect x="3" y="3" width="42" height="42" rx="6" fill={c.slate} />
     <path d="M11 31V15Q11 11 15 11H30" stroke={c.gold} stroke-width="4" />
-    <path d="M36 18V32Q36 36 32 36H20" stroke={c.teal} stroke-width="4" />
+    <path d="M36 18V32Q36 36 32 36H20" stroke={c.accent} stroke-width="4" />
     <path d="M20 26L26 20" stroke={c.red} stroke-width="4" />
     <circle
       cx="11"
@@ -113,7 +113,7 @@ const PathsArt = /* @__PURE__ */ illustration('numberlink', () => (
       cx="36"
       cy="18"
       r="4"
-      fill={c.teal}
+      fill={c.accent}
       stroke={c.ink}
       stroke-width="1.5"
     />
@@ -121,7 +121,7 @@ const PathsArt = /* @__PURE__ */ illustration('numberlink', () => (
       cx="20"
       cy="36"
       r="4"
-      fill={c.teal}
+      fill={c.accent}
       stroke={c.ink}
       stroke-width="1.5"
     />
@@ -145,14 +145,14 @@ const PathsArt = /* @__PURE__ */ illustration('numberlink', () => (
 ));
 const TrailsArt = /* @__PURE__ */ illustration('light-cycles', () => (
   <>
-    <path d="M3 14H13M4 20H9" stroke={c.teal} stroke-width="3" />
+    <path d="M3 14H13M4 20H9" stroke={c.accent} stroke-width="3" />
     <circle cx="12" cy="31" r="9" fill={c.ink} />
     <circle cx="36" cy="31" r="9" fill={c.ink} />
     <circle cx="12" cy="31" r="5" stroke={c.sky} stroke-width="3" />
     <circle cx="36" cy="31" r="5" stroke={c.sky} stroke-width="3" />
     <path
       d="M9 22L16 16L24 19L32 9L41 20C28 18 26 27 25 33H20Q20 21 9 22Z"
-      fill={c.teal}
+      fill={c.accent}
     />
     <path d="M19 17L24 9L31 11L25 19Z" fill={c.gold} />
   </>

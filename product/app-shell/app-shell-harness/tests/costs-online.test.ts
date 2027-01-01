@@ -7,7 +7,7 @@ import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
-import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import { seekGameOpponentInLocalSpace } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   openGameChoice,
   pickGame,
@@ -98,7 +98,7 @@ test('an online match costs what the cost model plans, also after a year of them
   const { s, pass, take } = app;
   for (const person of PEOPLE) await aMemberArrives(app, person);
   for (const person of PEOPLE)
-    await s.apply(seekGameOpponent, person, 'chess', '5+0');
+    await s.apply(seekGameOpponentInLocalSpace, person, 'chess', '5+0');
   await playAMatch(app);
 
   for (const person of PEOPLE) {

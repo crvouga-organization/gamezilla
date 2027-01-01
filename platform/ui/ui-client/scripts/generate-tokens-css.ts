@@ -65,7 +65,25 @@ function appleColorSet(
   };
 }
 
+function androidLaunchColor(scheme: 'light' | 'dark') {
+  return {
+    file: path.join(
+      REPO,
+      'apps/client/android/app/src/main/res',
+      scheme === 'dark' ? 'values-night' : 'values',
+      'colors.xml'
+    ),
+    text: `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">${COLOR_PALETTES[scheme].background}</color>
+</resources>
+`,
+  };
+}
+
 const OUTPUTS: readonly { readonly file: string; readonly text: string }[] = [
+  androidLaunchColor('light'),
+  androidLaunchColor('dark'),
   appleColorSet('background'),
   appleColorSet('surface'),
   appleColorSet('surfaceElevated'),

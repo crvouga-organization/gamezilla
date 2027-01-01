@@ -30,6 +30,7 @@ import {
   waitingSeatLabel,
 } from './multiplayer-waiting';
 import { SearchWarmUpContext } from './search-warm-up';
+import { turnLimitText } from './time-control-name';
 import {
   type WaitingCrowd,
   type WaitingHelp,
@@ -196,7 +197,9 @@ function SearchPreview(props: {
       stage={props.searching.stage}
       clock={props.searching.search.timeControl ?? undefined}
       target={
-        props.searching.search.timeControl === null ? t`Untimed` : undefined
+        props.searching.search.timeControl === null
+          ? (turnLimitText(props.searching.search.turnSeconds) ?? t`Untimed`)
+          : undefined
       }
       stakes={props.searching.search.stakes}
       title={props.searching.search.gameName}

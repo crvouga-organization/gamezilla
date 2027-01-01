@@ -354,6 +354,7 @@ type Conditions =
   | {
       play: 'ranked';
       timed: boolean;
+      target?: string | undefined;
       phase: 'choice' | 'searching';
       choosingStakes?: boolean;
       /** A casual match leaves ratings alone; only explicit rated games count. */
@@ -377,7 +378,7 @@ function timeTerms(terms: Conditions): JSX.Element {
     return (
       <>
         <Phrase purpose="citation" testId="multiplayer-find-clock">
-          <Trans>Untimed</Trans>
+          {terms.target ?? <Trans>Untimed</Trans>}
         </Phrase>
         {terms.choosingStakes ? null : '\u00a0· '}
       </>

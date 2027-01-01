@@ -31,6 +31,7 @@ export type MultiplayerSearchView = {
   readonly gameId: string;
   readonly goal?: string | undefined;
   readonly timeControl: string | null;
+  readonly turnSeconds?: number | undefined;
   readonly stakes?: PlayStakes | undefined;
   readonly seconds: number;
   readonly rating?: string | undefined;

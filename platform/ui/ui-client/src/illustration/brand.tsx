@@ -51,8 +51,8 @@ export const GamesArt = /* @__PURE__ */ illustration('dinosaur', () => (
 function Leaves() {
   return (
     <g>
-      <path fill={ART.green} d="M60 137Q29 135 21 109Q45 106 60 137Z" />
-      <path fill={ART.teal} d="M61 137Q40 117 50 95Q71 106 61 137Z" />
+      <path fill={ART.brand} d="M60 137Q29 135 21 109Q45 106 60 137Z" />
+      <path fill={ART.accent} d="M61 137Q40 117 50 95Q71 106 61 137Z" />
     </g>
   );
 }
@@ -81,7 +81,7 @@ export function BrandScene(
           fill={ART.gold}
           d="M38 43Q40 58 54 60Q40 62 38 77Q36 62 22 60Q36 58 38 43ZM228 67Q230 80 242 82Q230 84 228 97Q226 84 214 82Q226 80 228 67Z"
         />
-        <circle cx="64" cy="19" r="5" fill={ART.teal} />
+        <circle cx="64" cy="19" r="5" fill={ART.accent} />
         <circle cx="203" cy="36" r="6" fill={ART.orange} />
       </g>
       <g transform="translate(52 -3) scale(1.6)">

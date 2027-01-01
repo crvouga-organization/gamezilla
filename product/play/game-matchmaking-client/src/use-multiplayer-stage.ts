@@ -115,6 +115,8 @@ export function useMultiplayerFind(
       presets: clocks()?.presets,
       players: gameSides(rules.byId(data.gameId())).length,
       timed: timed(),
+      turnSeconds: rules.capability(data.gameId(), 'matchmaking')?.turnLimit
+        ?.seconds,
       customIncrement: clocks()?.customIncrement,
       timeControl: timeControl(),
       stakes: preferred.stakes(),
