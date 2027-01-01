@@ -64,15 +64,16 @@ const LettersArt = /* @__PURE__ */ illustration('word-tiles', () => (
     <path d="M39 30C28 23 28 45 39 38" stroke={c.ink} stroke-width="2.5" />
   </>
 ));
+const cornerWall =
+  'M2 28V4Q2 2 4 2H21Q23 2 23 4V6Q23 8 21 8H8V28Q8 30 6 30H4Q2 30 2 28Z';
 const WallsArt = /* @__PURE__ */ illustration('quoridor', () => (
   <>
-    <path d="M4 19L24 8L44 19V31L24 43L4 31Z" fill={c.ochre} />
-    <path d="M4 19L24 8L44 19L24 31Z" fill={c.ivory} />
-    <path d="M14 14L35 25M34 14L13 25" stroke={c.wood} stroke-width="1.5" />
-    <path d="M6 19V9L23 2V12Z" fill={c.wood} />
-    <path d="M24 28V18L39 10V20Z" fill={c.wood} />
-    <path d="M17 31L22 18L28 18L32 31Z" fill={c.red} />
-    <circle cx="24" cy="17" r="6" fill={c.red} />
+    <path d={cornerWall} fill={c.gold} />
+    <path d={cornerWall} fill={c.gold} transform="rotate(180 24 24)" />
+    <path
+      d="M14 34C14 31 19 30 20.5 26A7.5 7.5 0 1 1 27.5 26C29 30 34 31 34 34Q34 36 31 36H17Q14 36 14 34Z"
+      fill={c.red}
+    />
   </>
 ));
 const CratesArt = /* @__PURE__ */ illustration('sokoban', () => (
