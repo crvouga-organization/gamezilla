@@ -50,11 +50,17 @@ test('a new try is told why the earlier tries failed (regression: factory-retry-
     [
       JSON.stringify({ read: path }),
       JSON.stringify({ edits: [{ path, before: 'hello', after: 'world' }] }),
+      JSON.stringify({
+        edits: [{ path, before: 'hello!', after: 'hello! world!' }],
+      }),
     ],
     1
   );
   const reason = 'Pull request #9 failed its checks: lint';
-  expect(await run(issue, [reason])).toEqual([{ path, content: 'world!' }]);
+  expect(await run(issue, [reason])).toEqual([
+    { path, content: 'hello! world!' },
+  ]);
+  expect(heard[2]).toContain('Preserve existing tests');
   expect(JSON.parse(heard[0] ?? '')).toMatchObject({
     title: 'Fix',
     failedAttempts: [reason],
