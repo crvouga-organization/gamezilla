@@ -4,8 +4,8 @@ export const LAUNCH_ICON_PERCENT = 28;
 
 type IconSurface = 'rounded' | 'launcher' | 'background' | 'foreground';
 
-const silhouette =
-  'M8 49C19 58 32 55 36 42L38 29C40 16 48 10 61 10H68Q78 10 81 20L87 22Q94 24 94 32V39Q94 48 84 48H68L70 57C72 70 63 80 49 80C26 80 10 68 6 51Q5 47 8 49Z';
+const jawline = 'V51Q92 70 73 70H66Q62 70 61 74L57 86Q56 89 53 89';
+const silhouette = `M15 70C23 47 15 18 47 18Q64 18 70 31L80 32Q92 33 92 46${jawline}C37 90 24 84 16 76Q14 74 15 70Z`;
 
 export const DINOSAUR: readonly {
   d: string;
@@ -14,44 +14,34 @@ export const DINOSAUR: readonly {
 }[] = [
   {
     fill: ART.gold,
-    d: 'M41 29L32 19Q30 16 34 15L50 13L55 17ZM35 46L22 38Q19 36 22 34L37 28L42 32ZM25 59L14 47Q12 44 16 44L31 45L34 49Z',
+    d: 'M36 28L29 15Q25 9 32 9Q46 9 55 21ZM22 47L14 30Q10 24 17 24Q31 24 36 33ZM21 66L10 51Q5 45 13 45Q24 45 30 52Z',
   },
-  {
-    fill: ART.lagoon,
-    d: 'M49 71L61 65L69 74Q79 73 79 80V85Q79 88 76 88H64Q61 88 59 85Z',
-  },
-  {
-    fill: ART.green,
-    d: silhouette,
-    detail: true,
-  },
+  { fill: ART.green, d: silhouette, detail: true },
   {
     fill: ART.ivory,
-    d: 'M19 66Q49 77 54 53Q55 43 66 43L94 39Q94 48 84 48H68L70 57C72 70 63 80 49 80Q31 80 19 66Z',
+    d: `M31 86C34 65 42 48 55 51Q75 56 92 47${jawline}Q40 90 31 86Z`,
     detail: true,
   },
   {
     fill: ART.pine,
-    d: 'M37 38L44 40Q48 42 45 45Q43 47 35 44ZM33 48L39 51Q42 54 39 56Q37 58 29 51Z',
+    d: 'M21 43L30 45Q34 46 33 49Q32 52 29 51L19 49ZM20 54L25 56Q29 57 28 60Q27 63 24 62L18 60Z',
     detail: true,
   },
   { fill: 'none', d: silhouette },
   {
     fill: ART.ink,
-    d: 'M63 28a4.4 4.4 0 1 1-8.8 0a4.4 4.4 0 1 1 8.8 0M86 31a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0',
+    d: 'M54.5 36a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0ZM83.7 41a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0Z',
     detail: true,
   },
   {
-    fill: 'none',
-    d: 'M65 38Q73 44 94 38',
+    fill: ART.paper,
+    d: 'M48 30C48.7 32.5 49.5 33.3 52 34C49.5 34.7 48.7 35.5 48 38C47.3 35.5 46.5 34.7 44 34C46.5 33.3 47.3 32.5 48 30Z',
+    detail: true,
   },
   {
-    fill: ART.green,
-    d: 'M56 54Q61 51 66 55L73 55Q78 55 77 60Q76 64 71 64L65 63Q58 64 56 60',
-  },
-  {
-    fill: ART.green,
-    d: 'M34 62Q45 55 52 64Q57 71 49 78L47 81Q54 81 54 87V89Q54 91 51 91H34Q30 91 31 86L33 76',
+    fill: ART.ink,
+    d: 'M47 52C44 50 46 47 49 48C62 54 79 52 92 46V51C80 56 61 59 47 52Z',
+    detail: true,
   },
 ] as const;
 

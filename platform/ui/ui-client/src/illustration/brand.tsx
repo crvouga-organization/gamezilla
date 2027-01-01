@@ -51,8 +51,8 @@ export const GamesArt = /* @__PURE__ */ illustration('dinosaur', () => (
 function Leaves() {
   return (
     <g>
-      <path fill={ART.green} d="M63 142Q32 140 24 114Q48 111 63 142Z" />
-      <path fill={ART.teal} d="M64 142Q43 122 53 100Q74 111 64 142Z" />
+      <path fill={ART.green} d="M60 137Q29 135 21 109Q45 106 60 137Z" />
+      <path fill={ART.teal} d="M61 137Q40 117 50 95Q71 106 61 137Z" />
     </g>
   );
 }
@@ -72,18 +72,17 @@ export function BrandScene(
       stroke-width={ART_STYLE.weight}
       stroke-linejoin="round"
     >
-      <g stroke-linecap="round" stroke-width={ART_STYLE.logoWeight}>
+      <g stroke-linecap="round" stroke-width={ART_STYLE.sceneWeight}>
         <Leaves />
         <g transform="translate(264 0) scale(-1 1)">
           <Leaves />
         </g>
-        <path stroke={ART.slate} d="M21 143H97M167 143H243" />
         <path
           fill={ART.gold}
-          d="M44 39Q46 56 60 57Q46 59 44 75Q42 59 28 57Q42 56 44 39ZM200 72Q202 83 212 85Q202 86 200 98Q198 86 188 85Q198 83 200 72Z"
+          d="M38 43Q40 58 54 60Q40 62 38 77Q36 62 22 60Q36 58 38 43ZM228 67Q230 80 242 82Q230 84 228 97Q226 84 214 82Q226 80 228 67Z"
         />
-        <circle cx="77" cy="25" r="5" fill={ART.teal} />
-        <circle cx="219" cy="48" r="6" fill={ART.orange} />
+        <circle cx="64" cy="19" r="5" fill={ART.teal} />
+        <circle cx="203" cy="36" r="6" fill={ART.orange} />
       </g>
       <g transform="translate(52 -3) scale(1.6)">
         <Dinosaur />
