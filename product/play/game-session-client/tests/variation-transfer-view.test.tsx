@@ -72,7 +72,7 @@ function mount(
   flush();
   renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <TaskContext scope="content">
+      <TaskContext scope="task" viewport={{ width: 320, height: 454 }}>
         <ClipboardProvider value={{ writeText }}>
           <VariationTransfer
             line={line}
@@ -142,6 +142,32 @@ test('a late clipboard result never marks a replacement line as copied', async (
   expect(field('copy').hasAttribute('disabled')).toBe(false);
 });
 
+test('closing transfer keeps a rejected code and the current branch until the player corrects it', () => {
+  const { line, restored } = mount();
+  const draft = code('b', 'invalid');
+  edit(draft);
+  press('open');
+  const dialog = screen.getByRole('dialog', { name: 'Share or open a line' });
+  expect(dialog).toContainElement(field('invalid'));
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(restored).toEqual([]);
+  expect(line.path().map((move) => move.action)).toEqual(['a', 'b']);
+  press('share');
+  expect(field('input')).toHaveValue(draft);
+  expect(field('invalid')).toBeVisible();
+  edit(code('b'));
+  press('open');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(line.path().map((move) => move.action)).toEqual(['b']);
+  press('share');
+  expect(field('input')).toHaveValue('');
+  expect(screen.queryByTestId('companion-line-invalid')).toBeNull();
+  press('share-close');
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 test('an invalid continuation leaves the selection alone until a corrected code opens', () => {
   const { restored } = mount();
   expect(field('open').hasAttribute('disabled')).toBe(true);
@@ -154,6 +180,7 @@ test('an invalid continuation leaves the selection alone until a corrected code 
   expect(screen.queryByTestId('companion-line-invalid')).toBeNull();
   press('open');
   expect(restored).toEqual([0]);
+  press('share');
   expect(field('code').textContent).toBe(code('b', 'a'));
 });
 
@@ -165,5 +192,6 @@ test('opening a shared line plays each action once through the updated share pre
   expect(played).toHaveLength(actions.length);
   expect(played).toEqual(actions);
   expect(line.path().map((move) => move.action)).toEqual(actions);
+  press('share');
   expect(field('code').textContent).toBe(code(...actions));
 });

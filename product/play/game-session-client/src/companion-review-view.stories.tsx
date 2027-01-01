@@ -403,7 +403,9 @@ export const OpenSharedInvalid: Story = {
   args: { ply: 2 },
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    await press(canvasElement, OPEN, 'companion-line-share');
+    await press(canvasElement, OPEN);
+    await playMoves(canvasElement, ['Column 6']);
+    await press(canvasElement, 'companion-line-share');
     await userEvent.type(
       await page.findByTestId('companion-line-input'),
       'not a line'
@@ -412,5 +414,14 @@ export const OpenSharedInvalid: Story = {
     await expect(
       await page.findByTestId('companion-line-invalid')
     ).toBeVisible();
+    await press(canvasElement, 'companion-line-share-close');
+    await expect(
+      await page.findByTestId('companion-analysis-path')
+    ).toHaveTextContent('Column 6');
+    await press(canvasElement, 'companion-line-share');
+    await expect(await page.findByTestId('companion-line-input')).toHaveValue(
+      'not a line'
+    );
+    await expect(page.getByTestId('companion-line-invalid')).toBeVisible();
   },
 };

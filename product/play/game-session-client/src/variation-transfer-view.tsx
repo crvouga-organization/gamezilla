@@ -5,6 +5,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { ResponseField } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { AnalysisLine, PreparedVariation } from './companion-analysis';
 import {
@@ -87,7 +88,7 @@ function ShareSelected(props: Pick<TransferProps, 'line'>) {
   );
 }
 
-function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
+function useSharedLine(props: TransferProps, close: () => void) {
   const [value, change] = createSignal('');
   const [invalid, flag] = createSignal(false);
   const edit = (text: string) => {
@@ -96,21 +97,30 @@ function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
   };
   function open() {
     const entry = decodeVariation(props.line.source, value());
-    if (!entry || !props.restore(entry)) flag(true);
+    if (!entry || !props.restore(entry)) {
+      flag(true);
+      return;
+    }
+    edit('');
+    close();
   }
+  return { value, invalid, edit, open };
+}
+
+function OpenShared(props: { draft: ReturnType<typeof useSharedLine> }) {
   return (
     <>
       <ResponseField
         meaning="description"
         label={t`Paste an analysis line`}
-        value={value()}
-        onEdit={edit}
+        value={props.draft.value()}
+        onEdit={props.draft.edit}
         help={t`Open a line from the same game and move. You can save it after reviewing it.`}
         limit={LINE_LIMIT + 1}
-        invalid={invalid()}
+        invalid={props.draft.invalid()}
         testId="companion-line-input"
       />
-      <Show when={invalid()}>
+      <Show when={props.draft.invalid()}>
         <Narrative
           purpose="metadata"
           update="event"
@@ -125,8 +135,8 @@ function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
       <Action
         purpose="primary"
         label={<Trans>Open shared line</Trans>}
-        run={open}
-        disabled={!value().trim()}
+        run={props.draft.open}
+        disabled={!props.draft.value().trim()}
         dataSet={{ testid: 'companion-line-open' }}
       />
     </>
@@ -134,28 +144,30 @@ function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
 }
 
 export function VariationTransfer(props: TransferProps) {
-  const [expanded, toggle] = createSignal(false);
+  const [visible, show] = createSignal(false);
+  const close = () => show(false);
+  const draft = useSharedLine(props, close);
   return (
     <Show when={supportsTransfer(props.line.source)}>
       <Action
         purpose="alternative"
-        label={
-          expanded() ? (
-            <Trans>Close line sharing</Trans>
-          ) : (
-            <Trans>Share or open a line</Trans>
-          )
-        }
-        expanded={expanded()}
-        run={() => toggle(!expanded())}
+        label={<Trans>Share or open a line</Trans>}
+        opens="dialog"
+        run={() => show(true)}
         dataSet={{ testid: 'companion-line-share' }}
       />
-      <Show when={expanded()}>
+      <Surface
+        purpose="review"
+        visible={visible()}
+        title={<Trans>Share or open a line</Trans>}
+        onClose={close}
+        closeDataSet={{ testid: 'companion-line-share-close' }}
+      >
         <Section purpose="sequence">
           <ShareSelected line={props.line} />
-          <OpenShared line={props.line} restore={props.restore} />
+          <OpenShared draft={draft} />
         </Section>
-      </Show>
+      </Surface>
     </Show>
   );
 }

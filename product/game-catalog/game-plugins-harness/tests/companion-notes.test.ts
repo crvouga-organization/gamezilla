@@ -34,7 +34,7 @@ async function saveLine(s: OpenHarness, id: string) {
   await ui.get('companion-line-saved').expect.text('Saved lines (1)');
   await ui.get('companion-line-share').tap();
   const code = present(await ui.get('companion-line-code').text(), 'line code');
-  await ui.get('companion-line-share').tap();
+  await ui.get('companion-line-share-close').tap();
   return { ui, line, code };
 }
 
@@ -103,6 +103,7 @@ async function checkPrivacy(s: OpenHarness, ui: Ui, code: string) {
   await ui.get('companion-line-copy').tap();
   await ui.get('companion-line-copy').expect.text('Line copied');
   expect(await s.read(readCopiedText, 'alice')).toBe(code);
+  await ui.get('companion-line-share-close').tap();
   await ui.get('companion-rehearse-start').tap();
   await ui.get('companion-rehearse-prompt').expect.visible();
   await ui.get('companion-note-text').expect.hidden();
