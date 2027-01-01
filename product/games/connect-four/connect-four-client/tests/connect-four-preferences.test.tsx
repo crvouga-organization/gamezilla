@@ -11,6 +11,8 @@ import {
   encodeConnectFour,
   replayConnectFour,
 } from '@product/connect-four-shared/connect-four';
+import { DEFAULT_CONFIG } from '@product/connect-four-shared/connect-four-config';
+import { replaySteps } from '@product/connect-four-shared/connect-four-variants';
 import { assertGameSettings } from '@product/game-menu-client/game-settings';
 import { createSignal, flush } from 'solid-js';
 import type { SavedPreferences } from '../src/connect-four-device.example';
@@ -21,7 +23,7 @@ const ROOMIER = encodeConnectFour(replayConnectFour([3, 3, 2, 4]));
 
 function board(
   saved: SavedPreferences,
-  options: { position?: string; interactive?: boolean } = {}
+  options: { position?: string; interactive?: boolean; popMode?: boolean } = {}
 ) {
   const drops: number[] = [];
   const [position, setPosition] = createSignal(options.position ?? MID_GAME);
@@ -29,6 +31,7 @@ function board(
     <ConnectFourBoard
       position={position()}
       interactive={options.interactive ?? true}
+      popMode={options.popMode}
       testId="board"
       onDrop={(column) => drops.push(column)}
     />
@@ -140,6 +143,61 @@ test('modified, composing and out-of-range numbers leave the keyboard destinatio
   view.unmount();
 });
 
+test('a finished rack names the last column only when its marker is enabled', async () => {
+  const position = encodeConnectFour(replayConnectFour([0, 1, 0, 1, 0, 1, 0]));
+  for (const markLastDisc of [true, false]) {
+    const view = board({ markLastDisc }, { position, interactive: false });
+    await settled();
+    const rack = view.getByTestId('board');
+    const caption = view.getByTestId('board-rack-caption');
+    const expected = markLastDisc
+      ? 'Last move · Column 1'
+      : 'Discs on board · 7';
+    expect(caption.textContent).toBe(expected);
+    expect(rack).toHaveAccessibleDescription(
+      `${expected}. 1–7 or arrows to inspect columns`
+    );
+    column(view, 1).focus();
+    press(column(view, 1), { key: '7' });
+    expect(column(view, 7)).toHaveFocus();
+    expect(view.drops).toEqual([]);
+    view.setPosition(MID_GAME);
+    await settled();
+    expect(view.getByTestId('board-rack-caption').textContent).toBe(
+      markLastDisc ? 'Last move · Column 3' : 'Discs on board · 3'
+    );
+    view.unmount();
+  }
+});
+
+test('Pop Out names the chosen action and never marks a disc that left the rack', async () => {
+  const rules = { ...DEFAULT_CONFIG, mode: 'pop-out' as const };
+  const drops = [
+    { kind: 'drop', column: 0 },
+    { kind: 'drop', column: 1 },
+  ] as const;
+  const position = encodeConnectFour(replaySteps(rules, drops));
+  const playing = board({ confirmDrop: true }, { position, popMode: true });
+  await settled();
+  const caption = playing.getByTestId('board-rack-caption');
+  expect(caption).toHaveTextContent('Select twice to pop');
+  click(column(playing, 1));
+  flush();
+  expect(caption).toHaveTextContent('Confirm pop · Column 1');
+  expect(playing.drops).toEqual([]);
+  playing.unmount();
+  const popped = replaySteps(rules, [...drops, { kind: 'pop', column: 0 }]);
+  const watching = board(
+    {},
+    { position: encodeConnectFour(popped), interactive: false }
+  );
+  await settled();
+  expect(watching.getByTestId('board-rack-caption')).toHaveTextContent(
+    'Discs on board · 1'
+  );
+  watching.unmount();
+});
+
 test('numbers inspect a full column and a spectator board without offering a drop', async () => {
   const position = encodeConnectFour(replayConnectFour([1, 1, 1, 1, 1, 1]));
   for (const interactive of [true, false]) {
@@ -241,9 +299,12 @@ describe('what the board shows the eye before a drop', () => {
     const view = board({ confirmDrop: true });
     await settled();
     expect(notice(view)).toBe('true');
+    const guide = view.getByTestId('board-rack-caption');
+    expect(guide).toHaveTextContent('Select twice to drop');
     click(column(view, 5));
     flush();
     expect(notice(view)).toBe('true');
+    expect(guide).toHaveTextContent('Confirm drop · Column 5');
     expect(prompt(view)).toBe('Select column 5 again to drop');
     click(column(view, 5));
     flush();
