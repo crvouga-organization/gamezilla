@@ -2,7 +2,6 @@ import { assert } from '@platform/assert-shared/singleton';
 import { ART_STYLE } from '@platform/ui-shared/artwork';
 import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import type { JSX } from '@solidjs/web';
-import type { PathTone } from './path-art';
 export const FLEET_COLORS = {
   ink: 'var(--ui-color-game-battleship-ink)',
   steel: 'var(--ui-color-game-battleship-muted)',
@@ -153,7 +152,21 @@ export const suits = {
 } as const;
 export type PlayingSuit = keyof typeof suits;
 
-export { PATH_ART, type PathTone } from './path-art';
+export const PATH_ART = {
+  canvas: 'var(--ui-color-game-numberlink-canvas)',
+  grid: 'var(--ui-color-game-numberlink-surface)',
+  diameter: 74,
+  width: 32,
+  stitches: ['1 26', '16 16', '1 12 1 25', '24 14 1 14', 'none', '36 18'],
+} as const;
+
+export type PathTone =
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'blue'
+  | 'purple';
 
 export function pathColor(tone: PathTone): string {
   return `var(--ui-color-path-${tone})`;

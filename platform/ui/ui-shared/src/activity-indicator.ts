@@ -1,8 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-import { ACTIVITY_PETALS } from './activity-cycle.ts';
-
-export { ACTIVITY_PETALS, ACTIVITY_REVOLUTION_MS } from './activity-cycle.ts';
+export const ACTIVITY_PETALS = 8;
+export const ACTIVITY_REVOLUTION_MS = 1000;
+export const ACTIVITY_CYCLE = `${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`;
 
 const PETAL_STEPS = ACTIVITY_PETALS - 1;
 assert.positiveInteger(

@@ -1,4 +1,3 @@
-import { shouldShowTopBarTitle } from '@platform/ui-shared/screen-title-reveal';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -6,6 +5,12 @@ import {
   createSignal,
   useContext,
 } from 'solid-js';
+
+const SCREEN_TITLE_REVEAL_OFFSET = 40;
+
+function shouldShowTopBarTitle(scrollY: number): boolean {
+  return scrollY >= SCREEN_TITLE_REVEAL_OFFSET;
+}
 
 export type ScreenTitleContextValue = {
   title: Accessor<JSX.Element>;

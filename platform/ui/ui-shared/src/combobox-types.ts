@@ -1,7 +1,7 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { JSX } from '@solidjs/web';
 import type { ComponentDataSet } from './component-id';
-import type { VirtualListViewport } from './virtual-list-types';
+export type VirtualListViewport = { width: number; height: number };
 
 export type ComboboxValue = string | number;
 
