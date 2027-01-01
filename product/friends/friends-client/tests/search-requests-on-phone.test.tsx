@@ -72,15 +72,10 @@ test('a long search remains editable without being repeated in the empty heading
   expect(
     screen.getByRole('searchbox', { name: 'Search games and people' })
   ).toHaveValue(query);
-  expect(
-    screen.getByText('No people found', { exact: true })
-  ).toBeInTheDocument();
-  expect(screen.queryByText(`No people found for “${query}”`)).toBeNull();
-  expect(
-    screen.getByText(
-      'Check the spelling or try another username, location, or play style.'
-    )
-  ).toBeInTheDocument();
+  const status = screen.getByRole('status');
+  expect(status).toHaveTextContent('No games or people found');
+  expect(status).toHaveTextContent('Try another game title or username.');
+  expect(status).not.toHaveTextContent(query);
 });
 
 test('landscape search recovery scrolls below the pinned controls', () => {

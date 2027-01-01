@@ -117,7 +117,8 @@ test('a game takes one row and only offers alternative modes on request', async 
     'draughts:puzzle',
   ]);
   expect(screen.getByText('No people by that name.')).toBeVisible();
-  expect(screen.queryByText('No people found')).toBeNull();
+  expect(screen.queryByText('No games or people found')).toBeNull();
+  expect(screen.queryByText('Try another game title or username.')).toBeNull();
 });
 
 test('puzzles are found with their game', () => {
@@ -129,10 +130,13 @@ test('puzzles are found with their game', () => {
   ).toBeNull();
 });
 
-test('a search that names no game says nobody was found', () => {
-  search('zzz');
+test('a miss announces both kinds of result and one way to change the search', () => {
+  search('zz_nobody');
   expect(screen.queryByTestId('game-found')).toBeNull();
-  expect(screen.getByRole('status')).toHaveTextContent('No people found');
+  const status = screen.getByRole('status');
+  expect(status).toHaveTextContent('No games or people found');
+  expect(status).toHaveTextContent('Try another game title or username.');
+  expect(screen.queryByText('No people by that name.')).toBeNull();
 });
 
 test('on a short screen all four puzzle matches and saved people scroll together below the search field', async () => {
