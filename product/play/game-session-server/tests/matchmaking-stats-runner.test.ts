@@ -327,3 +327,42 @@ test('search guidance counts only compatible stakes and reports interest at the 
     await db.disconnect();
   }
 });
+
+test('busy pools return counts and preserve individual wait samples after limiting each group', async () => {
+  const { db, ctx, runner } = await open();
+  try {
+    const ids = Array.from({ length: 201 }, (_, i) => String(i));
+    for (const standing of ['waiting', 'matched']) {
+      await db.run(sql`INSERT INTO chess_opponent_searches
+        (id, owner_id, search_id, standing, time_control, joined_at_ms, observed_at_ms)
+        VALUES ${bulk(ids.map((id) => [standing + id, standing + id, standing + id, standing, '5+0', NOW_MS - 210_000, NOW_MS - Number(id) * 1000]))}`);
+    }
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, fen, time_control, outcome)
+      VALUES ${bulk(ids.map((id) => [id, 'game-a:start-' + id, '5+0', 'ongoing']))}`);
+    const lengths: number[] = [];
+    const result = await runner.run(
+      {
+        ...ctx,
+        db: {
+          query: async (statement) => {
+            const rows = await ctx.db.query(statement);
+            lengths.push(rows.length);
+            console.log('sample', rows.length, JSON.stringify(rows).length);
+            return rows;
+          },
+        },
+      },
+      { gameId: 'game-a', timeControl: '5+0' }
+    );
+    expect(result).toMatchObject({
+      searchingInGame: 200,
+      activeGames: 200,
+      typicalWaitSeconds: 111,
+      searchingAt: [{ timeControl: '5+0', searching: 200 }],
+    });
+    expect(lengths).toEqual([203]);
+  } finally {
+    await db.disconnect();
+  }
+});

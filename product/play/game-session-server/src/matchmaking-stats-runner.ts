@@ -98,10 +98,7 @@ function recordWait(
   row: StatsRow,
   atClock: boolean
 ): void {
-  const joined = asInt(row['joined_at_ms']);
-  const matched = asInt(row['observed_at_ms']);
-  if (joined <= 0 || matched < joined) return;
-  const wait = matched - joined;
+  const wait = asInt(row['n']);
   acc.gameWaits.push(wait);
   if (atClock) acc.poolWaits.push(wait);
 }
@@ -113,16 +110,17 @@ function recordSearchRow(
 ): void {
   const control = asText(row['time_control']);
   if (target.classifier.gameIdOfControl(control) !== target.gameId) return;
-  const standing = asText(row['standing']);
+  const standing = asText(row['row_kind']);
+  const count = asInt(row['n']);
   if (askedStakes(row['stakes']) !== target.stakes) {
     if (standing === 'waiting' && control === target.timeControl)
-      acc.otherStakesSearching += 1;
+      acc.otherStakesSearching += count;
     return;
   }
   if (standing === 'waiting') {
-    acc.searchingInGame += 1;
+    acc.searchingInGame += count;
     if (control !== null)
-      acc.searchingAt.set(control, (acc.searchingAt.get(control) ?? 0) + 1);
+      acc.searchingAt.set(control, (acc.searchingAt.get(control) ?? 0) + count);
     return;
   }
   recordWait(acc, row, control !== null && control === target.timeControl);
@@ -145,14 +143,14 @@ function summarizeStatsRows(
     const kind = asText(row['row_kind']);
     if (kind === 'live') {
       acc.onlinePlayers = wireCount(
-        Math.min(asInt(row['online_players']), MATCHMAKING_ONLINE_COUNT_LIMIT)
+        Math.min(asInt(row['n']), MATCHMAKING_ONLINE_COUNT_LIMIT)
       );
     } else if (kind === 'game') {
       const id =
         target.classifier.gameIdOfControl(asText(row['time_control'])) ??
         target.classifier.gameIdOfFen(asText(row['fen']));
-      if (id === target.gameId) acc.activeGames += 1;
-    } else if (kind === 'search') {
+      if (id === target.gameId) acc.activeGames += asInt(row['n']);
+    } else if (kind === 'waiting' || kind === 'matched') {
       recordSearchRow(acc, row, target);
     }
   }
@@ -203,7 +201,11 @@ function needsFenFallback(
 
 const authorizeMatchmakingStats = queryRequires(PERMISSION.matchmakingView);
 
-function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
+function matchmakingStatsSql(
+  onlineCutoff: string,
+  recentSinceMs: number,
+  knownControl: string | null
+) {
   return sql<StatsRow>`
     WITH live AS (
       SELECT COUNT(DISTINCT account_id) AS online_players
@@ -215,14 +217,14 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
       ) AS recent
     ),
     waiting AS (
-      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms
+      SELECT stakes, time_control
       FROM chess_opponent_searches
       WHERE deleted_at IS NULL AND standing = ${'waiting'}
       ORDER BY observed_at_ms DESC, id ASC
       LIMIT ${MAX_SEARCH_SAMPLE}
     ),
     matched AS (
-      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms
+      SELECT stakes, time_control, joined_at_ms, observed_at_ms
       FROM chess_opponent_searches
       WHERE deleted_at IS NULL
         AND standing = ${'matched'}
@@ -231,23 +233,23 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
       ORDER BY observed_at_ms DESC, id ASC
       LIMIT ${MAX_SEARCH_SAMPLE}
     ),
-    searches AS (
-      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms FROM waiting
-      UNION
-      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms FROM matched
-    ),
     active AS (
-      SELECT time_control, fen
+      SELECT time_control, CASE WHEN time_control = ${knownControl} THEN '' ELSE fen END AS board
       FROM chess_multiplayer_games
       WHERE deleted_at IS NULL AND outcome = ${'ongoing'}
       ORDER BY updated_at DESC, id ASC
       LIMIT ${MAX_ACTIVE_GAMES_SAMPLE}
     )
-    SELECT 'live' AS row_kind, online_players, '' AS standing, '' AS stakes, '' AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, '' AS fen FROM live
+    SELECT 'live' AS row_kind, online_players AS n, '' AS stakes, '' AS time_control, '' AS fen FROM live
     UNION ALL
-    SELECT 'search' AS row_kind, 0 AS online_players, standing, stakes, COALESCE(time_control, '') AS time_control, COALESCE(joined_at_ms, 0) AS joined_at_ms, COALESCE(observed_at_ms, 0) AS observed_at_ms, '' AS fen FROM searches
+    SELECT 'waiting', COUNT(*), stakes, time_control, '' FROM waiting
+    GROUP BY stakes, time_control
     UNION ALL
-    SELECT 'game' AS row_kind, 0 AS online_players, '' AS standing, '' AS stakes, COALESCE(time_control, '') AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, COALESCE(fen, '') AS fen FROM active
+    SELECT 'matched', observed_at_ms - joined_at_ms, stakes, time_control, '' FROM matched
+    WHERE joined_at_ms > 0 AND observed_at_ms >= joined_at_ms
+    UNION ALL
+    SELECT 'game', COUNT(*), '', time_control, board FROM active
+    GROUP BY time_control, board
   `;
 }
 
@@ -263,7 +265,11 @@ export function matchmakingStatsRunner(rules: TurnGames) {
       ).toISOString();
       const recentSinceMs = nowMs - RECENT_MATCH_WINDOW_MS;
       const rows = await db.query(
-        matchmakingStatsSql(onlineCutoff, recentSinceMs)
+        matchmakingStatsSql(
+          onlineCutoff,
+          recentSinceMs,
+          classifier.gameIdOfControl(timeControl) === null ? null : timeControl
+        )
       );
       return summarizeStatsRows(rows, {
         classifier,
@@ -287,7 +293,14 @@ export function lazyMatchmakingStatsRunner(source: LazyMatchRulesSource) {
       ).toISOString();
       const recentSinceMs = nowMs - RECENT_MATCH_WINDOW_MS;
       const rows = await db.query(
-        matchmakingStatsSql(onlineCutoff, recentSinceMs)
+        matchmakingStatsSql(
+          onlineCutoff,
+          recentSinceMs,
+          timeControl === null ||
+            source.catalog.offeredGameIdForControl(timeControl) === null
+            ? null
+            : timeControl
+        )
       );
       const classifier = needsFenFallback(rows, source.catalog)
         ? classifierFromRules(await source.loadRules())

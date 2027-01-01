@@ -153,29 +153,20 @@ test('createMatchControlCatalog routes controls, presets, non-clocked games, spe
 const RECOGNIZED_STATS_ROWS = [
   {
     row_kind: 'live',
-    online_players: 3,
-    standing: '',
+    n: 3,
     time_control: '',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: '',
   },
   {
     row_kind: 'game',
-    online_players: 0,
-    standing: '',
+    n: 1,
     time_control: 'game-b/5+0',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: 'game-b:start',
   },
   {
-    row_kind: 'search',
-    online_players: 0,
-    standing: 'waiting',
+    row_kind: 'waiting',
+    n: 1,
     time_control: 'game-b/5+0',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: '',
   },
 ];
@@ -183,11 +174,8 @@ const RECOGNIZED_STATS_ROWS = [
 const FEN_ONLY_STATS_ROWS = [
   {
     row_kind: 'game',
-    online_players: 0,
-    standing: '',
+    n: 1,
     time_control: '',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: 'game-a:start',
   },
 ];
