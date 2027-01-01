@@ -19,6 +19,23 @@ const hostileTest = 'tests/hostile-client-id-replay.test.ts';
 
 const mutants: readonly Mutant[] = [
   {
+    id: 'pruning-drops-account-mark',
+    file: known,
+    find: '[client_id, accountScopeId(account_id)]',
+    replace: '[client_id]',
+    test: accountScopeTest,
+    evidence: /\(fail\) claimAppliedInTxn blocks cross-device replay/,
+  },
+  {
+    id: 'stale-account-hint-is-retained',
+    file: claim,
+    find: 'SET client_id = ${auth.deviceId}, account_id = ${auth.accountId}',
+    replace: 'SET client_id = ${auth.deviceId}',
+    test: accountScopeTest,
+    evidence:
+      /\(fail\) startClaimInTxn recognizes acct:<accountId> on stale hints/,
+  },
+  {
     id: 'an-old-change-is-not-looked-up',
     file: claim,
     find: 'WHERE k.keys LIKE ${keyLike}',
@@ -70,7 +87,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'the-current-month-is-not-read',
-    file: known,
+    file: 'platform/sync-engine/sync-engine-server/src/known-mutation-buckets.ts',
     find: 'const month = monthsBefore(nowMs, months);',
     replace: 'const month = monthsBefore(nowMs, months + 1);',
     test,
@@ -78,7 +95,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'the-oldest-month-is-not-read',
-    file: known,
+    file: 'platform/sync-engine/sync-engine-server/src/known-mutation-buckets.ts',
     find: 'const looked = MONTHS_KNOWN + 1;',
     replace: 'const looked = MONTHS_KNOWN;',
     test,
@@ -155,8 +172,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'overflow-bucket-is-not-read',
     file: known,
-    find: "const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s UNION ALL SELECT '#1' UNION ALL SELECT '#2' UNION ALL SELECT '#3'`;",
-    replace: "const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s`;",
+    find: "const BUCKET_IDS = sql`m.p || sc.scope, m.p || sc.scope || '#1', m.p || sc.scope || '#2', m.p || sc.scope || '#3'`;",
+    replace: 'const BUCKET_IDS = sql`m.p || sc.scope`;',
     test,
     evidence: /\(fail\) overflow buckets stay known until the end of/,
   },
@@ -237,8 +254,9 @@ const mutants: readonly Mutant[] = [
   {
     id: 'forged-client-id-bypasses-single-tx-rollback',
     file: route,
-    find: 'error.mutation,\n    error.auth.deviceId',
-    replace: 'error.mutation,\n    error.mutation.clientId',
+    find: 'error.mutation,\n    error.auth',
+    replace:
+      'error.mutation,\n    { deviceId: error.mutation.clientId, accountId: null }',
     test: hostileTest,
     evidence: /\(fail\) Attack A: forged clientId cannot replay/,
   },

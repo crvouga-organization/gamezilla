@@ -9,13 +9,13 @@ import {
 } from '@platform/sync-engine-server/claim-applied-mutation';
 import {
   accountScopeId,
+  knownLookupRowIds,
+  knownRowIds,
   MAX_KNOWN_BUCKETS_PER_MONTH,
 } from '@platform/sync-engine-server/known-mutation-buckets';
 import {
   forgetSettledReceipts,
   isSettledMutation,
-  knownLookupRowIds,
-  knownRowIds,
   RECEIPT_KEPT_MS,
 } from '@platform/sync-engine-server/known-mutations';
 import type {
@@ -50,54 +50,15 @@ function recordSql(inner: SqlClient) {
       paramCounts.push(q.values.length);
       return client.run(q);
     },
-    transaction: (fn, mode) => client.transaction((tx) => fn(wrap(tx)), mode),
+    transaction: (fn, mode) => client.transaction(fn, mode),
   });
   return { db: wrap(inner), statements, paramCounts };
 }
 
-async function openDb(preDdl = false) {
+async function openDb() {
   const raw = SqlClientImplEmulatesSqlite.open();
   await raw.connect();
-  if (preDdl) {
-    await raw.run(sql`
-      CREATE TABLE sync_engine_mutations_applied (
-        id TEXT PRIMARY KEY,
-        mutation_id TEXT,
-        client_id TEXT,
-        queue_id TEXT,
-        seq INTEGER,
-        status TEXT,
-        created_at TEXT,
-        updated_at TEXT,
-        deleted_at TEXT
-      )
-    `);
-    await raw.run(sql`
-      CREATE TABLE sync_engine_known_mutations (
-        id TEXT PRIMARY KEY,
-        keys TEXT,
-        created_at TEXT,
-        updated_at TEXT,
-        deleted_at TEXT
-      )
-    `);
-    await raw.run(sql`
-      CREATE TABLE sync_engine_write_rejections (
-        id TEXT PRIMARY KEY,
-        mutation_id TEXT,
-        client_id TEXT,
-        code TEXT,
-        message TEXT,
-        meta TEXT,
-        acknowledged INTEGER,
-        created_at TEXT,
-        updated_at TEXT,
-        deleted_at TEXT
-      )
-    `);
-  } else {
-    await reconcileSqliteSchema(raw, syncEngineServerSchema);
-  }
+  await reconcileSqliteSchema(raw, syncEngineServerSchema);
   const recorder = recordSql(raw);
   return {
     raw,
@@ -126,10 +87,13 @@ function makeMutation(id: string, clientId = 'device-2'): MutationRow {
   };
 }
 
-function makeDeps(auth: ReplayAuth | Promise<ReplayAuth>): ReplayMutationDeps {
+function makeDeps(
+  serverDb: SqlClient,
+  auth: ReplayAuth | Promise<ReplayAuth>
+): ReplayMutationDeps {
   let ids = 0;
   return {
-    serverDb: {} as SqlClient,
+    serverDb,
     rewind: async () => undefined,
     registry: mutationRegistry([]),
     auth,
@@ -221,7 +185,7 @@ const AUTH_BOB: ReplayAuth = {
 };
 
 test('claimAppliedInTxn blocks cross-device replay in acct:<accountId> buckets (including overflow) with zero extra statements on fresh claims', async () => {
-  const h = await openDb(true);
+  const h = await openDb();
   try {
     await insertKnown(h.raw, '2026-12:acct:account-1', keyOf('m-cross-0'));
     await insertKnown(h.raw, '2026-12:acct:account-1#3', keyOf('m-cross-3'));
@@ -236,7 +200,7 @@ test('claimAppliedInTxn blocks cross-device replay in acct:<accountId> buckets (
       expect(
         await claimAppliedInTxn({
           txc: h.db,
-          deps: makeDeps(AUTH_ALICE),
+          deps: makeDeps(h.db, AUTH_ALICE),
           m: makeMutation(id),
           clientId: 'device-2',
         })
@@ -248,81 +212,43 @@ test('claimAppliedInTxn blocks cross-device replay in acct:<accountId> buckets (
       )
     ).toEqual([]);
 
-    // Same mutation ID is allowed for account-2 in strictly 1 SQL statement (24 bound params).
-    h.statements.length = 0;
-    h.paramCounts.length = 0;
+    await verifyFreshClaims(h);
     expect(
       await claimAppliedInTxn({
         txc: h.db,
-        deps: makeDeps(AUTH_BOB),
-        m: makeMutation('m-cross-0'),
-        clientId: 'device-2',
-        accountId: 'account-2',
-      })
-    ).toBe(true);
-    expect(h.statements).toHaveLength(1);
-    expect(h.paramCounts).toEqual([24]);
-
-    // Explicit accountId: null overrides settled deps.auth.accountId (23 bound params).
-    h.statements.length = 0;
-    h.paramCounts.length = 0;
-    expect(
-      await claimAppliedInTxn({
-        txc: h.db,
-        deps: makeDeps(AUTH_ALICE),
-        m: makeMutation('m-cross-3'),
-        clientId: 'device-2',
-        accountId: null,
-      })
-    ).toBe(true);
-    expect(h.statements).toHaveLength(1);
-    expect(h.paramCounts).toEqual([23]);
-
-    // Unaligned substring collision in acct bucket does not block fresh claim.
-    expect(
-      await claimAppliedInTxn({
-        txc: h.db,
-        deps: makeDeps(AUTH_ALICE),
+        deps: makeDeps(h.db, AUTH_ALICE),
         m: makeMutation('m-collide'),
         clientId: 'device-2',
         accountId: 'account-1',
       })
     ).toBe(true);
 
-    // Rolling-deploy guard: pre-DDL table without account_id never sees account_id SQL.
     await forgetSettledReceipts(h.db, {
       nowMs: NOW_MS + RECEIPT_KEPT_MS + 1,
       limit: 25,
     });
-    for (const text of h.statements) {
-      expect(text.toLowerCase()).not.toContain('account_id');
-    }
+    expect(
+      await isSettledMutation(
+        h.db,
+        { id: 'm-cross-0', clientId: 'other', accountId: 'account-2' },
+        NOW_MS + RECEIPT_KEPT_MS + 1
+      )
+    ).toBe(true);
   } finally {
     await h.raw.disconnect();
   }
 });
 
-test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries or skips redundant UPDATE', async () => {
-  const h = await openDb(true);
+test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries and corrects the saved account', async () => {
+  const h = await openDb();
   try {
     await insertKnown(h.raw, '2026-12:acct:account-1#2', keyOf('m-stale-hit'));
     await insertKnown(h.raw, '2026-12:acct:account-2', keyOf('m-stale-block'));
-    const auth1: ReplayAuth = {
-      actorId: 'alice',
-      deviceId: 'device-2',
-      accountId: 'account-1',
-      isAnon: false,
-    };
-    const staleHint: ReplayAuth = {
-      actorId: 'bob',
-      deviceId: 'device-2',
-      accountId: 'account-2',
-      isAnon: false,
-    };
-
+    const auth1 = AUTH_ALICE;
+    const staleHint = AUTH_BOB;
     const settleStaleHit = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-stale-hit'),
       hintAuth: staleHint,
     });
@@ -330,7 +256,7 @@ test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries or 
 
     const settleStaleRetry = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-stale-block'),
       hintAuth: staleHint,
     });
@@ -339,7 +265,7 @@ test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries or 
     h.statements.length = 0;
     const settleStaleFresh = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-stale-fresh'),
       hintAuth: staleHint,
     });
@@ -348,7 +274,7 @@ test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries or 
       h.statements.some((text) =>
         text.includes('UPDATE sync_engine_mutations_applied')
       )
-    ).toBe(false);
+    ).toBe(true);
 
     const receipts = await h.raw.query(
       sql<{
@@ -359,16 +285,20 @@ test('startClaimInTxn recognizes acct:<accountId> on stale hints and retries or 
       'm-stale-block',
       'm-stale-fresh',
     ]);
-    for (const text of h.statements) {
-      expect(text.toLowerCase()).not.toContain('account_id');
-    }
+    expect(
+      await h.raw.query(
+        sql<{
+          account_id: string;
+        }>`SELECT DISTINCT account_id FROM sync_engine_mutations_applied`
+      )
+    ).toEqual([{ account_id: 'account-1' }]);
   } finally {
     await h.raw.disconnect();
   }
 });
 
 test('startClaimInTxn recognizes acct:<accountId> on warm hints in 1 statement and on cold auth', async () => {
-  const h = await openDb(true);
+  const h = await openDb();
   try {
     await insertKnown(
       h.raw,
@@ -385,7 +315,7 @@ test('startClaimInTxn recognizes acct:<accountId> on warm hints in 1 statement a
     h.statements.length = 0;
     const settleFresh = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-warm-fresh'),
       hintAuth: auth1,
     });
@@ -394,7 +324,7 @@ test('startClaimInTxn recognizes acct:<accountId> on warm hints in 1 statement a
 
     const settleWarmHit = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-warm-hit'),
       hintAuth: auth1,
     });
@@ -402,7 +332,7 @@ test('startClaimInTxn recognizes acct:<accountId> on warm hints in 1 statement a
 
     const settleColdHit = startClaimInTxn({
       txc: h.db,
-      deps: makeDeps(Promise.resolve(auth1)),
+      deps: makeDeps(h.db, Promise.resolve(auth1)),
       m: makeMutation('m-cold-hit'),
       hintAuth: undefined,
     });
@@ -414,10 +344,44 @@ test('startClaimInTxn recognizes acct:<accountId> on warm hints in 1 statement a
       }>`SELECT id FROM sync_engine_mutations_applied ORDER BY id`
     );
     expect(receipts.map((r) => r.id)).toEqual(['m-warm-fresh']);
-    for (const text of h.statements) {
-      expect(text.toLowerCase()).not.toContain('account_id');
-    }
+    expect(
+      await h.raw.query(
+        sql<{
+          account_id: string;
+        }>`SELECT DISTINCT account_id FROM sync_engine_mutations_applied`
+      )
+    ).toEqual([{ account_id: 'account-1' }]);
   } finally {
     await h.raw.disconnect();
   }
 });
+
+async function verifyFreshClaims(h: Awaited<ReturnType<typeof openDb>>) {
+  h.statements.length = 0;
+  h.paramCounts.length = 0;
+  expect(
+    await claimAppliedInTxn({
+      txc: h.db,
+      deps: makeDeps(h.db, AUTH_BOB),
+      m: makeMutation('m-cross-0'),
+      clientId: 'device-2',
+      accountId: 'account-2',
+    })
+  ).toBe(true);
+  expect(h.statements).toHaveLength(1);
+  expect(h.paramCounts).toEqual([25]);
+
+  h.statements.length = 0;
+  h.paramCounts.length = 0;
+  expect(
+    await claimAppliedInTxn({
+      txc: h.db,
+      deps: makeDeps(h.db, AUTH_ALICE),
+      m: makeMutation('m-cross-3'),
+      clientId: 'device-2',
+      accountId: null,
+    })
+  ).toBe(true);
+  expect(h.statements).toHaveLength(1);
+  expect(h.paramCounts).toEqual([24]);
+}

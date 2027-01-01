@@ -300,7 +300,7 @@ async function handleSingleMutationRollback(
     db,
     { registry: deps.mutations, now: deps.now },
     error.mutation,
-    error.auth.deviceId
+    error.auth
   );
   return singleOutcomeNotification(deps.mutations, error.mutation, outcome);
 }

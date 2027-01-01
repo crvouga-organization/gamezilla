@@ -182,9 +182,11 @@ test('Attack A2: forged clientId cannot poison another device bucket, rejection,
     await forgetSettledReceipts(h.db, { nowMs: h.state.nowMs, limit: 25 });
     expect(
       await h.db.query(
-        sql<{ id: string }>`SELECT id FROM sync_engine_known_mutations`
+        sql<{
+          id: string;
+        }>`SELECT id FROM sync_engine_known_mutations ORDER BY id`
       )
-    ).toEqual([{ id: '2026-12:dev-a' }]);
+    ).toEqual([{ id: '2026-12:acct:alice' }, { id: '2026-12:dev-a' }]);
   } finally {
     await h.db.disconnect();
   }
@@ -226,9 +228,11 @@ test('Attack A4: stale resolveAuthHint deviceId cannot misattribute client_id or
     await forgetSettledReceipts(h.db, { nowMs: h.state.nowMs, limit: 25 });
     expect(
       await h.db.query(
-        sql<{ id: string }>`SELECT id FROM sync_engine_known_mutations`
+        sql<{
+          id: string;
+        }>`SELECT id FROM sync_engine_known_mutations ORDER BY id`
       )
-    ).toEqual([{ id: '2026-12:dev-a' }]);
+    ).toEqual([{ id: '2026-12:acct:alice' }, { id: '2026-12:dev-a' }]);
     expect(await h.send({ id: 'm-hint-a', clientId: 'stale-dev' })).toBe(
       'applied'
     );

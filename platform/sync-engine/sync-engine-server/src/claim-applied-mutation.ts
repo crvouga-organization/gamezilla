@@ -63,12 +63,10 @@ export async function claimAppliedInTxn(args: {
   readonly accountId?: string | null;
   readonly status?: 'applied' | 'rejected';
 }): Promise<boolean> {
-  const nowMs = args.deps.now();
-  const applied = managedInsertColumns(
-    args.deps.createId,
-    args.deps.now,
-    mutationAppliedId(args.m.id)
-  );
+  const { now, createId } = args.deps;
+  const nowMs = now();
+  const id = mutationAppliedId(args.m.id);
+  const applied = managedInsertColumns(createId, now, id);
   const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
   const status = args.status === 'rejected' ? sql`'rejected'` : sql`'applied'`;
   const accountId = resolvedAccountId(args.accountId, args.deps.auth);
@@ -76,11 +74,11 @@ export async function claimAppliedInTxn(args: {
   const keyLike = knownKeyLikePattern(args.m.id);
   const claimed = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, queue_id, seq, status,
+      id, mutation_id, client_id, account_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
     )
     SELECT
-      ${applied.id}, ${args.m.id}, ${args.clientId},
+      ${applied.id}, ${args.m.id}, ${args.clientId}, ${accountId},
       ${args.m.queueId ?? null}, ${args.m.seq},
       ${status}, ${applied.created_at}, ${keptFrom}, NULL
     WHERE NOT EXISTS (
@@ -103,11 +101,11 @@ export async function claimAppliedInTxn(args: {
   }
   const fallback = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, queue_id, seq, status,
+      id, mutation_id, client_id, account_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
     )
     VALUES (
-      ${applied.id}, ${args.m.id}, ${args.clientId},
+      ${applied.id}, ${args.m.id}, ${args.clientId}, ${accountId},
       ${args.m.queueId ?? null}, ${args.m.seq},
       ${status}, ${applied.created_at}, ${keptFrom}, NULL
     )
@@ -164,13 +162,12 @@ export function startClaimInTxn(args: {
       `);
       return false;
     }
-    if (claimClientId !== auth.deviceId) {
-      await args.txc.run(sql`
+
+    await args.txc.run(sql`
         UPDATE sync_engine_mutations_applied
-        SET client_id = ${auth.deviceId}
+        SET client_id = ${auth.deviceId}, account_id = ${auth.accountId}
         WHERE id = ${mutationAppliedId(args.m.id)}
       `);
-    }
     return true;
   };
 }
