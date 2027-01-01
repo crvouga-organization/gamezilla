@@ -42,7 +42,7 @@ type HistoryRow = {
   readonly began: string;
 };
 
-async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
+async function seedHistory(db: SqlClient, rows: readonly HistoryRow[]) {
   if (rows.length > 0)
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, white_id, black_id, red_id, blue_id, outcome, deleted_at, created_at)
@@ -58,10 +58,20 @@ async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
           row.began,
         ])
       )}`);
+}
+
+async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
+  await seedHistory(db, rows);
   const games = new MultiplayerGameRepository(db);
   const owners = ['dave', 'bob', 'nobody', 'alice', 'carol', 'dave'];
   const grouped = await games.matchmakingFacts(owners);
   expect(grouped.size).toBe(5);
+  for (const size of [2, 3, 4]) {
+    const players = ['dave', 'bob', 'alice', 'carol'].slice(0, size);
+    const seated = await games.matchmakingFacts(players);
+    expect(seated.size).toBe(size);
+    for (const id of players) expect(seated.get(id)).toEqual(grouped.get(id));
+  }
   for (const owner of owners) {
     const finished = rows.filter(
       (row) => !row.deleted && !['ongoing', 'aborted'].includes(row.outcome)
