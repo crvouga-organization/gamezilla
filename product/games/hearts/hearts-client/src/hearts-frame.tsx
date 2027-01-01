@@ -29,6 +29,8 @@ const HeartsBoard = deferredComponent(
   'HeartsBoard'
 );
 
+export { HeartsBoard as DeferredHeartsBoard };
+
 function rulesOf(position: string) {
   const decoded = decodeHearts(position);
   return decoded === null ? DEFAULT_HEARTS_RULES : positionRules(decoded);
