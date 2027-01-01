@@ -8,6 +8,12 @@
   touch-action: pinch-zoom;
   user-select: none;
 }
+[data-quoridor-surface]
+  [data-board-theme="quoridor"]
+  [data-cell][data-outlined="true"]:not(:focus-visible) {
+  outline: var(--ui-ring-edge) solid var(--quoridor-guide);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
+}
 
 @media (max-width: 767px) {
   @container quoridor-room (min-width: 22rem) {

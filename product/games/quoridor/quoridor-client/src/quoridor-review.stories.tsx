@@ -169,8 +169,24 @@ export const RetrySeveralPositions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show hint' })
+    );
+    await expect(canvas.getByText(/Look in the marked area/)).toBeVisible();
+    await userEvent.click(
       await canvas.findByRole('button', { name: 'Next position' })
     );
     await expect(canvas.getByText('Retry move 14')).toBeVisible();
+    await expect(canvas.queryByText(/Look in the marked area/)).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Show hint' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next hint' }));
+    await expect(canvas.getByText(/e1, f1, e2 and f2 meet/)).toBeVisible();
+    for (const cell of ['e1', 'f1', 'e2', 'f2']) {
+      await expect(
+        await canvas.findByTestId(`study-board-action-${cell}`)
+      ).toHaveAccessibleName(/hint area/);
+    }
+    await expect(
+      canvas.getByRole('button', { name: 'Show move' })
+    ).toBeVisible();
   },
 };

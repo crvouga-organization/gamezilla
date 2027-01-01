@@ -51,6 +51,7 @@ export type TrialExample = {
 
 export type QuoridorProps = GameBoardProps & {
   readonly viewer?: GameFrameBoardProps['viewer'] | undefined;
+  readonly hintCells?: readonly string[] | undefined;
   readonly training?:
     | {
         readonly start: Quoridor;
@@ -68,6 +69,7 @@ export type BoardViewProps = Pick<
   | 'interactive'
   | 'onAction'
   | 'training'
+  | 'hintCells'
   | 'testId'
   | 'completedReplay'
   | 'finalPosition'

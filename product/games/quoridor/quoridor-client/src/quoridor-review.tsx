@@ -220,14 +220,25 @@ function guide(tip?: GameCompanionTip | null): CompanionRemark {
   };
 }
 
-function suggest(position: string, choices: readonly QuoridorEvaluation[]) {
-  const game = decodeQuoridor(position);
-  const best = choices[0];
-  if (!best) return null;
-  return quoridorHint(game, choices, {
-    label: label(best.action),
-    reason: explain(game, best),
+export function quoridorGuide(
+  game: Quoridor,
+  choices: readonly QuoridorEvaluation[],
+  action: string | undefined
+) {
+  const target = choices.find((move) => move.action === action);
+  if (!target) return null;
+  const ordered =
+    target === choices[0]
+      ? choices
+      : [target, ...choices.filter((move) => move !== target)];
+  return quoridorHint(game, ordered, {
+    label: label(target.action),
+    reason: explain(game, target),
   });
+}
+
+function suggest(position: string, choices: readonly QuoridorEvaluation[]) {
+  return quoridorGuide(decodeQuoridor(position), choices, choices[0]?.action);
 }
 
 export const quoridorCompanion: GameCompanion = {
