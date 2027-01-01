@@ -295,20 +295,14 @@ const SAMPLE_MATCH_ROWS = [
 const SAMPLE_STATS_ROWS = [
   {
     row_kind: 'live',
-    online_players: 2,
-    standing: '',
+    n: 2,
     time_control: '',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: '',
   },
   {
     row_kind: 'game',
-    online_players: 0,
-    standing: '',
+    n: 1,
     time_control: 'connect-four/5+0',
-    joined_at_ms: 0,
-    observed_at_ms: 0,
     fen: 'c4:...',
   },
 ];
