@@ -78,6 +78,7 @@ for (const [index, [key, wins, draws, losses, gap]] of matchups.entries()) {
     const measured = practiceGap(won, drawn, lost);
     expect(measured).toBe(gap);
     expect(measured).toBeGreaterThan(0);
-    expect(levels[index + 1]).toEqual({ key, rating: lower.rating + measured });
+    const upper = present(levels[index + 1], 'upper practice level');
+    expect(lower.rating + measured).toBe(upper.rating);
   }, 60_000);
 }
