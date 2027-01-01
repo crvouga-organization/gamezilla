@@ -2,16 +2,7 @@ import { Card } from '@heroui/react';
 import { Badge } from './controls';
 import report from './cost-report.json';
 
-function formatUsd(amount: number): string {
-  if (amount === 0) return '$0.00';
-  if (amount < 0.001) return `$${amount.toFixed(6)}`;
-  if (amount < 1) return `$${amount.toFixed(4)}`;
-  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function formatAmount(value: number): string {
-  return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
-}
+import { formatAmount, formatUsd, MatchTarget } from './match-target';
 
 function LimitSection({ limits }: { readonly limits: typeof report.limits }) {
   const passing = limits.filter((limit) => limit.passed).length;
@@ -165,6 +156,14 @@ export function CostReport() {
           <h1>Cost and its limits</h1>
         </div>
       </div>
+      <Card>
+        <Card.Header>
+          <Card.Title>Cost per million matches</Card.Title>
+        </Card.Header>
+        <Card.Content>
+          <MatchTarget />
+        </Card.Content>
+      </Card>
       <ProjectionSection ranges={report.ranges} />
       <AssumptionSection />
       <LimitSection limits={report.limits} />
