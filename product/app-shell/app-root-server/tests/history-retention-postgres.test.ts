@@ -197,8 +197,6 @@ test('steady use for two months stores settled work bounded by 24h retention and
       await h.round();
       stored.push(await h.stored());
     }
-    // With once-daily rounds, reconcileSinceMs lags by 1 day + 5m commit lag,
-    // so steady state retains today's and yesterday's delivered row (<= 2).
     expect(stored[TRAIL_DAYS - 1]).toEqual([
       WORK_DAYS + 1,
       WORK_DAYS + 1,

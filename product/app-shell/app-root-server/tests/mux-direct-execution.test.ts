@@ -45,7 +45,7 @@ const encodeFrame = (frame: Record<string, unknown>): string =>
 type FakeSocket = HubSocket & {
   readonly sent: string[];
   readonly closes: { readonly code: number; readonly reason: string }[];
-  frames(): Record<string, unknown>[];
+  frames(): unknown[];
 };
 
 function fakeSocket(): FakeSocket {
@@ -56,14 +56,13 @@ function fakeSocket(): FakeSocket {
     closes,
     send: (raw) => void sent.push(raw),
     close: (code, reason) => void closes.push({ code, reason }),
-    frames: () => sent.map((raw) => JSON.parse(raw) as Record<string, unknown>),
+    frames: () => sent.map((raw) => JSON.parse(raw)),
   };
 }
 
 type DispatchMode = 'ok' | 'full' | 'throw' | 'rate';
 
-async function createMuxFixture() {
-  const time = createHarnessClock({ startMs: 1_000 });
+function createDispatchFixture() {
   const tokens = new Map<string, string>();
   const dispatched: {
     path: string;
@@ -102,6 +101,20 @@ async function createMuxFixture() {
       return 200;
     },
   });
+  return {
+    handler,
+    tokens,
+    dispatched,
+    telemetry,
+    setMode: (next: DispatchMode) => {
+      mode = next;
+    },
+  };
+}
+async function createMuxFixture() {
+  const fixture = createDispatchFixture();
+  const { handler, tokens } = fixture;
+  const time = createHarnessClock({ startMs: 1_000 });
   const sockets = new Map<string, FakeSocket>();
   const hub = new PubSubHub({
     store: createMemoryHubStore(),
@@ -117,17 +130,11 @@ async function createMuxFixture() {
   return {
     hub,
     ws,
-    tokens,
-    handler,
-    dispatched,
-    telemetry,
-    setMode: (next: DispatchMode) => {
-      mode = next;
-    },
+    ...fixture,
   };
 }
 
-test('createAppMuxHandler enforces server identity, token memory, and oversized shedding', async () => {
+test('createAppMuxHandler enforces server identity, and token memory', async () => {
   const f = await createMuxFixture();
   await f.hub.message(
     'c1',
@@ -164,7 +171,10 @@ test('createAppMuxHandler enforces server identity, token memory, and oversized 
     anonId: ALICE_DEVICE,
     auth: 'Bearer tok-1',
   });
-
+});
+test('oversized mutations fall back to HTTP without closing the socket', async () => {
+  const f = await createMuxFixture();
+  f.tokens.set('c1', 'tok-1');
   await f.hub.message(
     'c1',
     encodeFrame({
@@ -192,7 +202,7 @@ test('createAppMuxHandler enforces server identity, token memory, and oversized 
   ).toEqual({ kind: 'http', reason: 'too_large' });
 });
 
-test('createAppMuxHandler redacts errors, handles obs/telemetry, and closes on revoked rebind', async () => {
+test('createAppMuxHandler redacts errors and handles rate limits', async () => {
   const f = await createMuxFixture();
   f.tokens.set('c1', 'tok-1');
   f.setMode('throw');
@@ -217,7 +227,10 @@ test('createAppMuxHandler redacts errors, handles obs/telemetry, and closes on r
     id: 'q-429',
     reason: 'busy',
   });
-
+});
+test('telemetry and full heartbeats precede revoked rebind', async () => {
+  const f = await createMuxFixture();
+  f.tokens.set('c1', 'tok-1');
   f.setMode('full');
   await f.hub.message(
     'c1',
@@ -267,14 +280,7 @@ test('createAppMuxHandler redacts errors, handles obs/telemetry, and closes on r
 
 async function createTestAuthServer(db: SqlClientImplBunSqlite) {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
-  await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
-  await db.run(sql`
-    INSERT INTO auth_users (id, created_at, updated_at, is_anon, deleted_at)
-    VALUES (${'acct-alice'}, '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 0, NULL),
-           (${'acct-deleted'}, '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 0, '1970-01-01T00:00:01.000Z')`);
-  await db.run(sql`
-    INSERT INTO auth_account_devices (id, created_at, updated_at, user_id, device_id)
-    VALUES ('link-1', '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 'acct-deleted', ${DELETED_DEVICE})`);
+  await seedAccounts(db);
   return createServer(
     {
       clock: time.clock,
@@ -373,3 +379,14 @@ test('verifyServerSession fails closed on revoked, deleted, anon-upgrade, and mi
     await db.disconnect();
   }
 });
+
+async function seedAccounts(db: SqlClientImplBunSqlite) {
+  await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+  await db.run(sql`
+    INSERT INTO auth_users (id, created_at, updated_at, is_anon, deleted_at)
+    VALUES (${'acct-alice'}, '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 0, NULL),
+           (${'acct-deleted'}, '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 0, '1970-01-01T00:00:01.000Z')`);
+  await db.run(sql`
+    INSERT INTO auth_account_devices (id, created_at, updated_at, user_id, device_id)
+    VALUES ('link-1', '1970-01-01T00:00:00.000Z', '1970-01-01T00:00:00.000Z', 'acct-deleted', ${DELETED_DEVICE})`);
+}

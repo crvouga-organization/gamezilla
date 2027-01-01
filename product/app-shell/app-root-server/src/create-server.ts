@@ -5,16 +5,10 @@ import { ValidationError } from '@platform/assert-shared/validation-error';
 import { createLogger } from '@platform/logger-shared/logger';
 import { currentCorrelation } from '@platform/observability-shared/correlation';
 import { activeSpan } from '@platform/observability-shared/span';
-import type {
-  HubMuxIdentity,
-  HubMuxRebindOutcome,
-} from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
-import sql from '@platform/sql-shared/sql';
 import type { ReleasedQuestion } from '@platform/sync-engine-results-shared/released-answers';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
-import { isUuid } from '@platform/uuid-shared/uuid';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
 import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/client-config-defaults';
 import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
@@ -40,12 +34,6 @@ import {
 import { registerAccountDeletionConsumers } from '@product/auth-shared/account-deletion-consumers';
 import { registerAuthRevocationPublisher } from '@product/auth-shared/account-privacy';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
-import {
-  ANON_ID_HEADER,
-  appAuth,
-  sessionAccountId,
-} from '@product/auth-shared/auth-context';
-import { SessionAuth } from '@product/auth-shared/session-middleware';
 import type { AuthContext } from '@product/auth-shared/types';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
@@ -61,6 +49,7 @@ import { changedAuthUserOutbox } from './changed-auth-user-outbox';
 import { createDoorbellApp } from './doorbell-route';
 import { createExternalEventHost } from './external-event-host';
 import { createHealthApp } from './health-route';
+import { registerServerSessionVerifier } from './mux-session';
 import { setOutboxConsumerRegistry } from './outbox-drain';
 import { createPublicAnswersApp } from './public-answers-route';
 import { createPubSubApp } from './pubsub-route';
@@ -392,6 +381,8 @@ function createServerRouter(args: {
   return shell.onError(createApiErrorHandler(log, protection !== 'production'));
 }
 
+export { verifyServerSession } from './mux-session';
+
 export type CreateServerArgs = {
   readonly hosts?: ServerHosts;
   readonly clientConfigOwner?: 'this-server' | 'external';
@@ -492,101 +483,6 @@ function resolveDesiredClientConfig(
   });
 }
 
-type SessionVerifier = (
-  identity: HubMuxIdentity,
-  token: string
-) => Promise<HubMuxRebindOutcome>;
-
-const serverSessionVerifiers = new WeakMap<object, SessionVerifier>();
-
-export function verifyServerSession(
-  app: object,
-  identity: HubMuxIdentity,
-  token: string
-): Promise<HubMuxRebindOutcome> {
-  const verify = serverSessionVerifiers.get(app);
-  if (verify === undefined) {
-    return Promise.resolve({
-      kind: 'revoked',
-      reason: 'session_revoked',
-      epoch: 0,
-    });
-  }
-  return verify(identity, token);
-}
-
-async function checkVerifiedSession(
-  env: ServerEnv,
-  sessionAuth: SessionAuth,
-  identity: HubMuxIdentity,
-  token: string
-): Promise<HubMuxRebindOutcome> {
-  const db = await env.openSqlClient({ connections: 1 });
-  try {
-    const request = new Request('https://mux.internal/api/auth/rebind', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        [ANON_ID_HEADER]: identity.deviceId,
-      },
-    });
-    const resolved = appAuth(
-      await sessionAuth.resolveAuthContext(db, request, false)
-    );
-    const matches =
-      resolved !== null &&
-      sessionAccountId(resolved) === identity.accountId &&
-      resolved.deviceId === identity.deviceId;
-    if (matches) return { kind: 'ok' };
-    const deleted = await db.query(sql<{ readonly id: string }>`
-      SELECT u.id FROM auth_account_devices d
-      JOIN auth_users u ON u.id = d.user_id
-      WHERE d.device_id = ${identity.deviceId} AND u.deleted_at IS NOT NULL
-      LIMIT 1`);
-    return {
-      kind: 'revoked',
-      reason: deleted.length > 0 ? 'account_withdrawn' : 'session_revoked',
-      epoch: 0,
-    };
-  } catch {
-    return { kind: 'revoked', reason: 'session_revoked', epoch: 0 };
-  } finally {
-    await db.disconnect().catch(() => undefined);
-  }
-}
-
-function createServerSessionVerifier(
-  env: ServerEnv,
-  auth: AuthProvider,
-  args: CreateServerArgs
-): SessionVerifier {
-  const sessionAuth = new SessionAuth(
-    auth.server,
-    { clock: env.clock, createId: env.createId },
-    async (db, resolved) =>
-      args.servers.authorizeSession?.({
-        db,
-        accountId: resolved.accountId,
-        deviceId: resolved.deviceId,
-        nowMs: env.clock.now(),
-        ...(resolved.synthetic === undefined
-          ? {}
-          : { synthetic: resolved.synthetic }),
-      })
-  );
-  return async (identity, token) => {
-    const trimmed = token.trim();
-    if (
-      trimmed.length === 0 ||
-      identity.accountId === null ||
-      !isUuid(identity.deviceId)
-    ) {
-      return { kind: 'revoked', reason: 'session_revoked', epoch: 0 };
-    }
-    return checkVerifiedSession(env, sessionAuth, identity, trimmed);
-  };
-}
-
 export async function createServer(env: ServerEnv, args: CreateServerArgs) {
   const log = createAppLogger(env);
   const nextCheckpoint = createMonotonicCheckpoint(() => env.clock.now()).next;
@@ -627,9 +523,6 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       authHintCache,
     })
   );
-  serverSessionVerifiers.set(
-    server,
-    createServerSessionVerifier(env, auth, args)
-  );
+  registerServerSessionVerifier(server, env, auth, args.servers);
   return server;
 }

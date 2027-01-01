@@ -56,7 +56,7 @@ type SocketRecord = {
   closed: boolean;
 };
 
-export type E2eOptions = {
+export type MuxOptions = {
   readonly initialToken?: string | null;
   readonly upgradeIncludesToken?: boolean;
   readonly refreshToken?: () => Promise<string | null>;
@@ -72,8 +72,8 @@ const addNote = defineMutation({
   args: z.object({ id: z.string(), body: z.string() }).strict(),
   async run(ctx, { id, body }) {
     await ctx.tx.run(sql`
-      INSERT OR IGNORE INTO mux_notes (id, created_at, updated_at, deleted_at, owner_id, body)
-      VALUES (${id}, ${AT}, ${AT}, NULL, ${ALICE_ID}, ${body})
+      INSERT INTO mux_notes (id, created_at, updated_at, deleted_at, owner_id, body)
+      VALUES (${id}, ${AT}, ${AT}, NULL, ${ALICE_ID}, ${body}) ON CONFLICT (id) DO NOTHING
     `);
   },
 });
@@ -113,7 +113,7 @@ const bearerOf = (req: Request): string => {
   return auth?.startsWith('Bearer ') ? auth.slice(7).trim() : '';
 };
 
-async function openE2eDatabase() {
+async function openMuxDatabase() {
   const db = SqlClientImplBunSqlite.openMemory();
   await db.connect();
   await reconcileSqliteSchema(db, syncEngineServerSchema);
@@ -171,16 +171,7 @@ function buildTestServer(
           server: {
             provider: 'test',
             verifySessionToken: async (token) =>
-              tokenState.get(token) !== 'ok'
-                ? null
-                : {
-                    externalUserId: 'ext-alice',
-                    accountId: ALICE_ID,
-                    email: null,
-                    expiresAt: new Date(60_000),
-                    authenticatedAt: new Date(1_000),
-                    linkedAccount: { accountId: ALICE_ID, deleted: false },
-                  },
+              verifiedAccount(tokenState, token),
             getUser: async () => null,
             deleteUser: async () => undefined,
           },
@@ -195,15 +186,7 @@ function buildTestServer(
       fetch: async () => new Response(null, { status: 204 }),
     },
     {
-      app: composeSubs([
-        {
-          name: 'mux-e2e',
-          tables: [],
-          topicMap: {},
-          queries: [listNotes],
-          mutations: async () => [addNote],
-        },
-      ]),
+      app: composeMuxApp(),
       servers: composeSubServers([]),
     }
   );
@@ -215,7 +198,7 @@ function makeDispatcher(
   state: {
     readonly calls: CallRecord[];
     readonly obsFull: () => boolean;
-    readonly onDispatch?: E2eOptions['onDispatch'];
+    readonly onDispatch?: MuxOptions['onDispatch'];
   }
 ) {
   return async (request: Request): Promise<Response> => {
@@ -288,7 +271,7 @@ function openLoopbackSocket(
   };
 }
 
-function createE2eState(options: E2eOptions) {
+function createMuxState(options: MuxOptions) {
   return {
     time: createHarnessClock({ startMs: 1_000 }),
     tokenState: new Map<string, TokenStatus>([
@@ -300,24 +283,27 @@ function createE2eState(options: E2eOptions) {
     ]),
     hubTokens: new Map<string, string>(),
     socketsById: new Map<string, HubSocket>(),
-    socketRecords: [] as SocketRecord[],
-    httpCalls: [] as CallRecord[],
-    dispatchCalls: [] as CallRecord[],
-    telemetry: [] as { readonly signal: string; readonly payload: unknown }[],
-    revokedEvents: [] as PubSubMuxAuthRevoked[],
+    socketRecords: new Array<SocketRecord>(),
+    httpCalls: new Array<CallRecord>(),
+    dispatchCalls: new Array<CallRecord>(),
+    telemetry: new Array<{
+      readonly signal: string;
+      readonly payload: unknown;
+    }>(),
+    revokedEvents: new Array<PubSubMuxAuthRevoked>(),
     obsFullCount: 0,
-    currentToken: (options.initialToken ?? 'tok-1') as string | null,
+    currentToken: initialToken(options),
     obsHeartbeatFull: false,
     inFlight: Promise.resolve(),
   };
 }
 
-type E2eState = ReturnType<typeof createE2eState>;
+type MuxState = ReturnType<typeof createMuxState>;
 
-function createE2eHub(
+function createMuxHub(
   server: Awaited<ReturnType<typeof buildTestServer>>,
-  state: E2eState,
-  options: E2eOptions
+  state: MuxState,
+  options: MuxOptions
 ) {
   const routeDispatch = makeDispatcher(server, state.tokenState, {
     calls: state.dispatchCalls,
@@ -348,11 +334,11 @@ function createE2eHub(
   return { hub, routeDispatch };
 }
 
-function createE2eClients(
+function createMuxClients(
   hub: PubSubHub,
   routeDispatch: (req: Request) => Promise<Response>,
-  state: E2eState,
-  options: E2eOptions
+  state: MuxState,
+  options: MuxOptions
 ) {
   const pubsub = createWebSocketPubSub({
     url: 'wss://api.example.test/api/pubsub',
@@ -405,12 +391,12 @@ function createE2eClients(
   return { pubsub, client };
 }
 
-export async function createE2eWorld(options: E2eOptions = {}) {
-  const db = await openE2eDatabase();
-  const state = createE2eState(options);
+export async function createMuxWorld(options: MuxOptions = {}) {
+  const db = await openMuxDatabase();
+  const state = createMuxState(options);
   const server = await buildTestServer(db, state.tokenState);
-  const { hub, routeDispatch } = createE2eHub(server, state, options);
-  const { pubsub, client } = createE2eClients(
+  const { hub, routeDispatch } = createMuxHub(server, state, options);
+  const { pubsub, client } = createMuxClients(
     hub,
     routeDispatch,
     state,
@@ -453,4 +439,32 @@ export async function createE2eWorld(options: E2eOptions = {}) {
       await db.disconnect();
     },
   };
+}
+
+function initialToken(options: MuxOptions): string | null {
+  return options.initialToken ?? 'tok-1';
+}
+function verifiedAccount(tokenState: Map<string, TokenStatus>, token: string) {
+  return tokenState.get(token) !== 'ok'
+    ? null
+    : {
+        externalUserId: 'ext-alice',
+        accountId: ALICE_ID,
+        email: null,
+        expiresAt: new Date(60_000),
+        authenticatedAt: new Date(1_000),
+        linkedAccount: { accountId: ALICE_ID, deleted: false },
+      };
+}
+
+function composeMuxApp() {
+  return composeSubs([
+    {
+      name: 'mux-test',
+      tables: [],
+      topicMap: {},
+      queries: [listNotes],
+      mutations: async () => [addNote],
+    },
+  ]);
 }
