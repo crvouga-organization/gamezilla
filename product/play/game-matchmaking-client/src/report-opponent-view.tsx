@@ -24,16 +24,15 @@ type ReportOpponentProps = {
   readonly visible: boolean;
   readonly opponents: readonly ReportableOpponent[];
   readonly online: boolean;
+  readonly devicePending: boolean;
   readonly onReport: (userId: string) => Promise<void>;
   readonly onClose: () => void;
 };
 
 type SeatReport = Pick<
   ReportOpponentProps,
-  'opponents' | 'online' | 'onReport'
-> & {
-  readonly devicePending: boolean;
-};
+  'opponents' | 'online' | 'devicePending' | 'onReport'
+>;
 
 export const SeatReportContext = createContext<() => SeatReport | null>(
   () => null
@@ -45,10 +44,21 @@ function useReportExplanation() {
     t`Your report includes this match. A person reviews it for possible computer assistance. Until then nothing changes for the player, and they aren't told about your report.`;
 }
 
+function useReportRestriction() {
+  const { t } = useLingui();
+  return (match: Pick<SeatReport, 'online' | 'devicePending'>) => {
+    if (!match.online) return t`Reconnect to report this match.`;
+    return match.devicePending
+      ? t`This device needs control of the space to report this match.`
+      : null;
+  };
+}
+
 export function useSeatReport() {
   const { t } = useLingui();
   const source = useContext(SeatReportContext);
   const explanation = useReportExplanation();
+  const restriction = useReportRestriction();
   return (
     userId: string,
     participant: boolean,
@@ -69,12 +79,8 @@ export function useSeatReport() {
     const match = source();
     if (!match?.opponents.some((opponent) => opponent.id === userId))
       return { explanation: t`You can’t report this player for this match.` };
-    if (!match.online)
-      return { explanation: t`Reconnect to report this match.` };
-    if (match.devicePending)
-      return {
-        explanation: t`This device needs control of the space to report this match.`,
-      };
+    const reason = restriction(match);
+    if (reason !== null) return { explanation: reason };
     return { explanation: explanation(), send: match.onReport };
   };
 }
@@ -106,6 +112,8 @@ function WhoToReport(props: {
 
 function useReportTarget(props: ReportOpponentProps) {
   const { t } = useLingui();
+  const restriction = useReportRestriction();
+  const blocked = () => restriction(props);
   const [asked, setAsked] = createSignal<string | null>(null);
   const soleOpponent = () =>
     props.opponents.length === 1 ? props.opponents[0]?.id : undefined;
@@ -123,19 +131,20 @@ function useReportTarget(props: ReportOpponentProps) {
   const send = async () => {
     const userId = chosen()?.id;
     if (!userId) throw explained(t`Choose a player to report.`);
-    if (!props.online) throw explained(t`Reconnect to report this match.`);
+    const reason = blocked();
+    if (reason !== null) throw explained(reason);
     await props.onReport(userId);
   };
-  return { choosing, chosen, choose: setAsked, close, send };
+  return { choosing, chosen, choose: setAsked, blocked, close, send };
 }
 
 export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
   const explanation = useReportExplanation();
   const target = useReportTarget(props);
   const promptId = createUniqueId();
-  const reconnectId = createUniqueId();
+  const restrictionId = createUniqueId();
   const describedBy = () => {
-    if (!props.online) return reconnectId;
+    if (target.blocked() !== null) return restrictionId;
     return target.chosen() ? undefined : promptId;
   };
   return (
@@ -148,7 +157,7 @@ export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
         </Show>
       }
       submitLabel={<Trans>Send report</Trans>}
-      submitDisabled={!target.chosen() || !props.online}
+      submitDisabled={!target.chosen() || target.blocked() !== null}
       submitDescribedBy={describedBy()}
       loadingLabel={<Trans>Sending…</Trans>}
       successTitle={<Trans>Report sent</Trans>}
@@ -164,10 +173,12 @@ export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
       onClose={target.close}
     >
       <Section purpose="form">
-        <Show when={!props.online}>
-          <Narrative purpose="instruction" update="event" id={reconnectId}>
-            <Trans>Reconnect to report this match.</Trans>
-          </Narrative>
+        <Show when={target.blocked()}>
+          {(reason) => (
+            <Narrative purpose="instruction" update="event" id={restrictionId}>
+              {reason()}
+            </Narrative>
+          )}
         </Show>
         <Narrative purpose="explanation">{explanation()}</Narrative>
         <Show when={target.choosing()}>

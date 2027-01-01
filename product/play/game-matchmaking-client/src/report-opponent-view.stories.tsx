@@ -13,6 +13,7 @@ const meta = {
   args: {
     visible: true,
     online: true,
+    devicePending: false,
     opponents: [BOB],
     onReport: fn(() => Promise.resolve()),
     onClose: fn(),
@@ -22,6 +23,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OneOpponent: Story = {};
+
+export const WaitingForControl: Story = {
+  args: { devicePending: true },
+  play: async () => {
+    const send = await screen.findByTestId('multiplayer-report-send');
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveAccessibleDescription(
+      'This device needs control of the space to report this match.'
+    );
+    await expect(screen.getByTestId('multiplayer-report-cancel')).toBeEnabled();
+  },
+};
 
 export const SeveralOpponents: Story = {
   args: {

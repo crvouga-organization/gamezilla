@@ -514,6 +514,7 @@ function ResultPlace(
         visible={reporting()}
         opponents={props.game.reportable}
         online={props.match.online}
+        devicePending={props.match.devicePending === true}
         onReport={props.match.commands.report}
         onClose={() => setAsked(false)}
       />

@@ -79,14 +79,43 @@ test('at a bigger table the person says who the report is about', async () => {
   expect(screen.getByText('Reconnect to report this match.')).toBeVisible();
   await press('multiplayer-report-send');
   expect(view.props().commands.report).not.toHaveBeenCalled();
-  view.set({ online: true });
-  flush();
+  view.set({ online: true, devicePending: true });
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Carol?');
+  expect(send).toBeDisabled();
+  view.set({ devicePending: false });
   expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Carol?');
   expect(send).toBeEnabled();
   expect(send).not.toHaveAttribute('aria-describedby');
   await press('multiplayer-report-send');
   await screen.findByTestId('multiplayer-report-sent');
+  expect(view.props().commands.report).toHaveBeenCalledTimes(1);
   expect(view.props().commands.report).toHaveBeenCalledWith('carol');
+});
+
+test('losing control during a report waits for a fresh confirmation on this device', async () => {
+  const view = finished();
+  const { report } = view.props().commands;
+  await openReport();
+  const send = screen.getByTestId('multiplayer-report-send');
+  expect(send).toBeEnabled();
+  view.set({ devicePending: true });
+  expect(send).toBeDisabled();
+  expect(send).toHaveAccessibleDescription(
+    'This device needs control of the space to report this match.'
+  );
+  expect(screen.getByTestId('multiplayer-report-cancel')).toBeEnabled();
+  await press('multiplayer-report-send');
+  view.set({ online: false });
+  expect(send).toHaveAccessibleDescription('Reconnect to report this match.');
+  view.set({ online: true, devicePending: false });
+  expect(report).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Bob?');
+  expect(send).toBeEnabled();
+  expect(send).not.toHaveAttribute('aria-describedby');
+  await press('multiplayer-report-send');
+  await screen.findByTestId('multiplayer-report-sent');
+  expect(report).toHaveBeenCalledTimes(1);
+  expect(report).toHaveBeenCalledWith('bob');
 });
 
 test('a player disappearing from the report list never redirects the report to someone else', async () => {
