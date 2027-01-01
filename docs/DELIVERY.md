@@ -114,7 +114,10 @@ matching verification. Keep [security findings](../SECURITY.md) private.
 issue events, every five minutes and on manual dispatch from main. Set the
 repository variable `FACTORY_ENABLED` to `false` to stop new claims.
 `AGENT_CONCURRENCY` defaults to two workers. They claim unassigned
-`bug`, `ci-failure` and `agent-ready` issues without open PRs. Investigate
+`bug`, `ci-failure` and `agent-ready` issues without open PRs. They also investigate unassigned exploratory findings
+with a confirmed reproduction and an unconfirmed cause. P0 findings share
+production priority. Self-tests are excluded. Only a passing replay on main
+can verify a finding. Investigate
 missed schedules separately. Assign an issue or add `needs-human` to
 block publication. A bot comment records the one-hour `claimed` lease.
 Three failed attempts add `triage`. Remove it after investigating to retry.

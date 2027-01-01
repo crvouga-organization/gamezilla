@@ -56,13 +56,22 @@ export const getIssue = async (api: Api, id: number) =>
   checked(issueShape, await api(`issues/${id}`), 'issue');
 export const labelled = (issue: Issue, label: string) =>
   issue.labels.some((l) => l.name === label);
+function reproducibleFinding(issue: Issue) {
+  return [
+    'source:exploratory-testing',
+    'reproduction:confirmed',
+    'finding:unconfirmed',
+  ].every((label) => labelled(issue, label));
+}
 export const eligible = (i: Issue) =>
   i.state === 'open' &&
   !i.pull_request &&
   i.assignees.length === 0 &&
   !(labelled(i, 'ci-failure') && i.title.endsWith(' · schedule')) &&
-  ['ci-failure', 'agent-ready', 'bug'].some((l) => labelled(i, l)) &&
+  (['ci-failure', 'agent-ready', 'bug'].some((l) => labelled(i, l)) ||
+    reproducibleFinding(i)) &&
   ![
+    'exploratory:self-test',
     'triage',
     'needs-human',
     'do-not-merge',

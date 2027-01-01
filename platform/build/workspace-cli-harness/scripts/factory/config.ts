@@ -42,7 +42,7 @@ export const factoryConfig: FactoryConfig = {
     scope:
       'You may read source and configuration under apps, product, platform and docs, and inspect workflow definitions and mise-tasks/verify-source. You may edit only ts, tsx, css and md there outside scripts, apps/stack and assertion libraries, and nothing in infrastructure, developer-tools, platform/build, platform/factory or secrets.',
     conventions:
-      'Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. In tests, build values that satisfy the real type or narrow the parameter type with Pick.',
+      'Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. For exploratory findings, a reproduced failure does not identify the cause. Check the invariant and distinguish product behavior from simulator or generator errors. Skip if the evidence cannot establish the cause. In tests, build values that satisfy the real type or narrow the parameter type with Pick.',
   },
   sandbox: {
     image: 'factory-box',
