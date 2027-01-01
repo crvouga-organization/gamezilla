@@ -76,7 +76,7 @@ When(
 Then('the retry accepts her equally strong setup', (w) => {
   expect(w.memo.get('jump-solved')).toBe(true);
 });
-Then('the retry leaves the slower setup unsolved', (w) => {
+Then('the slower setup remains unsolved after the retry', (w) => {
   expect(w.memo.get('jump-solved')).toBe(false);
 });
 

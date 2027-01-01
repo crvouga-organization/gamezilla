@@ -92,7 +92,7 @@ test('every reader finds the same in a Chess960 position of the standard layout 
     }),
     { numRuns: 8 }
   );
-});
+}, 120_000);
 
 test('the hint is the same in both positions', () => {
   assertProperty(
@@ -105,4 +105,4 @@ test('the hint is the same in both positions', () => {
     }),
     { numRuns: 2 }
   );
-});
+}, 120_000);

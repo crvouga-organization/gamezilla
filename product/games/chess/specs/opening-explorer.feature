@@ -14,7 +14,7 @@ Feature: Compare public results while studying an opening
       Given Alice has a public sample after "e4" with 30 Black wins, 10 draws and 10 White wins for "c5"
       When Alice explores replies to "d4"
       Then Alice finds no public moves for this position
-      And Alice can try "Nf6" as "Indian Defense" from local opening names without a score
+      And Alice can try "Nf6" as "Indian Defense" from local opening names without public results
 
   Rule: Compare replies with at least 100 games by the moving side's share of points
 
@@ -38,4 +38,4 @@ Feature: Compare public results while studying an opening
       When Alice explores replies to "e4"
       And Alice explores replies to "d4" without a connection
       Then Alice cannot load the public games for this position
-      And Alice can try "Nf6" as "Indian Defense" from local opening names without a score
+      And Alice can try "Nf6" as "Indian Defense" from local opening names without public results

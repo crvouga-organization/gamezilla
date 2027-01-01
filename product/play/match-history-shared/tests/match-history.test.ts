@@ -247,6 +247,24 @@ test('topic map detects erased meta bits', () => {
     reasonCode: 0,
     flags: 0,
   });
+  const seats = { white_id: 'alice', black_id: 'bob' };
+  const topics = MATCH_HISTORY_TOPIC_MAP.match_history.topics;
+  expect(topics({ ...seats, meta: String(liveMeta) })).toEqual([
+    'user:alice',
+    'user:bob',
+  ]);
+  const friendMeta = MATCH_HISTORY_META.pack({
+    codecVersion: 1,
+    gameKind: 'chess',
+    timeControlId: 0,
+    outcome: 'white',
+    reasonCode: 0,
+    flags: META_FLAG.friendSpace,
+  });
+  expect(topics({ ...seats, meta: String(friendMeta) })).toEqual([]);
+  expect(topics({ black_id: 'bob', meta: String(erasedMeta) })).toEqual([
+    'user:bob',
+  ]);
   expect(MATCH_HISTORY_META.hasErasedSeat(String(erasedMeta))).toBe(true);
   expect(MATCH_HISTORY_META.hasErasedSeat(String(liveMeta))).toBe(false);
   expect(
@@ -361,7 +379,7 @@ test('a damaged or future replay never discards neighboring games or exposes raw
   expect(exported?.decodeError).toContain('unsupported-meta-version');
 });
 
-test('hydrateArchivedGameRowsAsync decodes generic rows, skips codec when unused, and always strips mh_* columns', async () => {
+function genericArchive() {
   const genericMeta = MATCH_HISTORY_META.pack({
     codecVersion: 1,
     gameKind: 'custom',
@@ -375,6 +393,11 @@ test('hydrateArchivedGameRowsAsync decodes generic rows, skips codec when unused
     g: 'custom',
     m: ['1. e4 e5 1-0'],
   });
+  return { genericMeta, genericPayload };
+}
+
+test('hydrateArchivedGameRowsAsync decodes generic rows, skips codec when unused, and always strips mh_* columns', async () => {
+  const { genericMeta, genericPayload } = genericArchive();
   let loads = 0;
   registerChessHistoryCodecLoader(async () => {
     loads += 1;
