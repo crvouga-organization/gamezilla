@@ -13,7 +13,12 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
 import { seeSessionMove } from './board-moves';
 import { checkmate } from './chess-line';
-import { playOpening, seeMatchResult } from './match-board';
+import {
+  playOpening,
+  seeMatchResult,
+  seeSearchClock,
+  seeWatchedSearch,
+} from './match-board';
 export async function host(p: Player) {
   await hostSpace(p.ui);
   await p.see(H.gameMenu('chess'));
@@ -337,11 +342,8 @@ async function inSpace(d: Director, a: Player, b: Player) {
     'Follow the host’s search',
     'Basil sees the host search and remains a space guest',
     async () => {
-      await a.see('multiplayer-waiting', '5+0');
-      await b.see(
-        'multiplayer-watching-search',
-        'Watching the host search for a chess match'
-      );
+      await seeSearchClock(a, '5+0');
+      await seeWatchedSearch(b);
       await b.absent('multiplayer-waiting');
       await b.see(H.spaceLeave);
       await b.absent(H.spaceStop);
@@ -392,7 +394,7 @@ export async function sharedSearch(d: Director) {
       if (!id) throw Error('Missing active space');
       await b.hit(H.spaceLobbyCard(id));
       await b.see('space-use-this-device');
-      await d.together('AB', (p) => p.see('multiplayer-waiting', '5+0'));
+      await d.together('AB', (p) => seeSearchClock(p, '5+0'));
       await d.actor('C').see('multiplayer-find');
     }
   );

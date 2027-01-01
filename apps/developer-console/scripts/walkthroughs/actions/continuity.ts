@@ -14,6 +14,7 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import * as moves from './board-moves';
+import { seeOfflineSearch, seeSearchRange } from './match-board';
 import { opening } from './matches';
 import { accounts } from './people';
 import { join, presence, queue } from './play';
@@ -62,6 +63,7 @@ async function privateWait(d: Director, a: Player, b: Player) {
     async () => {
       await a.see('multiplayer-search-rating', '1500');
       await a.see('multiplayer-search-seat', a.handle);
+      await seeSearchRange(a);
       await a.verify(
         'The search radius grows in ten-point steps up to 400',
         async () => {
@@ -100,7 +102,7 @@ async function queueReturn(d: Director) {
     'Her search stays open and she cannot stop it while offline',
     async () => {
       await a.page.context().setOffline(true);
-      await a.see('multiplayer-waiting-offline', 'still find a match offline');
+      await seeOfflineSearch(a);
       await a.hit(H.navBack);
       await a.see('multiplayer-waiting-offline');
       await b.absent(H.statusConnectionMissing);
