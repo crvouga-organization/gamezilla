@@ -249,7 +249,7 @@ function RecordRow(props: {
       title={
         <>
           <Show when={props.record.outcome !== 'cancelled'}>
-            <Trans>Replay</Trans>
+            {props.record.notation?.length === 0 ? t`View result` : t`Replay`}
             {SEPARATOR}
           </Show>
           <HistoryPlayers
@@ -328,7 +328,7 @@ function NoHistory(props: {
       title={<Trans>No finished games yet</Trans>}
       body={
         <Trans>
-          Every game you finish here is kept, with each move to replay.
+          Every game you finish here is kept. Open a game to see how it ended.
         </Trans>
       }
       action={

@@ -512,6 +512,19 @@ test('the search box is in place before the games are and leaves only when there
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
   expect(screen.getByLabelText('Search game history')).toBe(box);
   expect(screen.getByTestId('history-search-tips')).toBe(tips);
+  expect(box).toHaveAttribute('placeholder', 'Player or moves');
+
+  setRecords(
+    historyRows(false, false).map((row) => ({ ...row, notation: [] }))
+  );
+  flush();
+  expect(box).toHaveAttribute('placeholder', 'Player or date');
+  fireEvent.click(tips);
+  flush();
+  expect(screen.getByText(/Add @name after the rating/)).toBeTruthy();
+  expect(screen.queryByText(/move sequence|consecutive moves/)).toBeNull();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  flush();
 
   setRecords([]);
   flush();

@@ -38,7 +38,7 @@ export function NoSavedGames() {
       title={<Trans>No saved games here</Trans>}
       body={
         <Trans>
-          Open a replay and choose Save game from the replay menu. Bookmarks are
+          Open a finished game and choose Save game from its menu. Bookmarks are
           kept on this device.
         </Trans>
       }

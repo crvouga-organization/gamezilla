@@ -1,8 +1,15 @@
 import { expect, test } from 'bun:test';
+import { historyFile } from '@product/game-session-client/history-files';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { pickGame } from '@product/game-session-harness/game-navigation';
+import { finishingSimulationExample } from '@product/game-session-harness/simulation-fixtures';
+import {
+  LIGHT_CYCLES_QUAD_HARNESS_GAME,
+  LIGHT_CYCLES_TRIO_HARNESS_GAME,
+} from '@product/light-cycles-harness/light-cycles-harness-game';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { openConformanceHarness } from './conformance-world';
 
@@ -18,6 +25,7 @@ test('a guest can fix a bad paste, replay PGN and download again without a saved
   const paste = ui.get('history-pgn');
   await paste.input('1. e4 e5 2. Ke9');
   const replay = ui.get('history-file-replay');
+  await replay.expect.text('Replay game');
   await replay.tap();
   await ui.get('history-file-error').expect.visible();
   await paste.clear();
@@ -32,6 +40,40 @@ test('a guest can fix a bad paste, replay PGN and download again without a saved
     'chess-game.pgn'
   );
 }, 60000);
+
+test.each([LIGHT_CYCLES_TRIO_HARNESS_GAME, LIGHT_CYCLES_QUAD_HARNESS_GAME])(
+  '$label opens a game file as a result with the original final board',
+  async (game) => {
+    await using s = await openConformanceHarness();
+    await s.apply(startSpace, 'alice');
+    await s.apply(pickGame, 'alice', 'light-cycles');
+    await s.apply(openGameHistory, 'alice');
+    const ui = await s.read(actorUi, 'alice');
+    await ui.get('history-mode-' + game.shared.id).tap();
+    const empty = ui.get('game-history-empty');
+    await empty.expect.visible();
+    expect(await empty.text()).not.toContain('replay');
+    await ui.get('history-menu').tap();
+    await ui.get('history-open').tap();
+    const position = finishingSimulationExample(game).expectedPosition;
+    const file = historyFile(game.client.presentation, [
+      { position, moves: [], result: 'won', winners: ['white'], endedAt: null },
+    ]);
+    await ui.get('puzzle-load-file').selectFile({
+      name: 'result.jsonl',
+      bytes: [...new TextEncoder().encode(file)],
+    });
+    const open = ui.get('history-file-replay');
+    await open.wait('enabled');
+    await open.expect.text('View result');
+    await open.tap();
+    await ui.get(Handles.spaceTitle).expect.text('Game result');
+    expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
+    await ui.get('game-history-board-review').expect.visible();
+    await ui.get('game-history-review-play').expect.hidden();
+  },
+  60000
+);
 
 type World = Awaited<ReturnType<typeof openConformanceHarness>>;
 

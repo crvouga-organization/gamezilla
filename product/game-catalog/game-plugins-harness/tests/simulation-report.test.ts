@@ -20,8 +20,15 @@ import { pongHistoryResult } from '@product/pong-harness/pong-controls-view';
 import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
+import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
+import {
+  acceptAndStart,
+  hostTournament,
+  joinTournamentSpace,
+  openTournamentMenu,
+} from './tournament-ui';
 
 async function finishSharedSession(
   s: OpenHarness,
@@ -29,6 +36,10 @@ async function finishSharedSession(
   initialPosition = finishingSimulationExample(game).initialPosition
 ) {
   await s.apply(establishGameSession, game.shared.id, {});
+  return finishSimulation(s, initialPosition);
+}
+
+async function finishSimulation(s: OpenHarness, initialPosition: string) {
   await s.apply(restoreSharedSimulationAt, initialPosition);
   const finished = await s.until((world) => gameSessionView(world, 'alice'), {
     pred: (view) => view.current?.status === 'completed',
@@ -53,12 +64,21 @@ async function reopenSavedGame(
   const alice = await s.read(actorUi, 'alice');
   await alice.get('game-history-outcome').expect.text(outcome);
   expect(await s.read(gameHistoryStatistics, 'alice')).toMatchObject({
+    record: expect.stringContaining('View result'),
     wins: outcome === 'Won' ? 1 : 0,
     losses: 0,
     draws: 0,
   });
+  await alice.get('game-history-saved').tap();
+  const empty = alice.get('game-history-saved-empty');
+  await empty.expect.text('Save game', { exact: false });
+  expect(await empty.text()).not.toContain('replay');
+  await alice.get('game-history-saved').tap();
   await s.apply(openGameHistoryRecord, 'alice');
-  await alice.get('game-session-commands').tap();
+  const menu = alice.get('game-session-commands');
+  expect(await menu.attribute('aria-label')).toBe('Result menu');
+  await menu.tap();
+  await alice.get('game-session-resume').expect.text('Back to result');
   const save = alice.get('game-history-bookmark');
   await save.expect.text('Save game');
   await save.tap();
@@ -66,8 +86,14 @@ async function reopenSavedGame(
   await alice.get('game-history-review-back-to-list').tap();
   await alice.get('game-history-saved').tap();
   await alice.get('game-history-record').expect.text('Saved', { exact: false });
+  await alice
+    .get('game-history-record')
+    .expect.text('View result', { exact: false });
   await alice.get('game-history-outcome').expect.text(outcome);
   await s.apply(openGameHistoryRecord, 'alice');
+  await alice.get(Handles.spaceTitle).expect.text('Game result');
+  await alice.get('game-history-review-play').expect.hidden();
+  await alice.get('game-history-review-moves').expect.hidden();
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
   await alice
     .get('game-history-review-move')
@@ -114,6 +140,35 @@ test('saved Pong history shows the final score and rally stats without paddle co
   await alice.get('history-menu').tap();
   await alice.get('game-history-weekly').tap();
   await alice.get('weekly-player').expect.text('3 points', { exact: false });
+  await alice.get('weekly-player').tap();
+  await alice.get('weekly-result').tap();
+  await alice.get(Handles.spaceTitle).expect.text('Game result');
+  expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
+}, 120_000);
+
+test('a Pong tournament opens the scored result from the game menu', async () => {
+  await using s = await openConformanceHarness();
+  const { alice, link } = await hostTournament(s, PONG_HARNESS_GAME.shared.id);
+  await alice.get('tournament-create').tap();
+  await alice.get('tournament-registration').expect.visible();
+  const bob = await joinTournamentSpace(s, 'bob', link);
+  await bob.get('tournament-join').tap();
+  await s.read(bringToFront, 'alice');
+  await alice.get('tournament-start').wait('enabled');
+  await alice.get('tournament-start').tap();
+  await alice.get('tournament-pairing').tap();
+  await acceptAndStart(s);
+  const final = await finishSimulation(
+    s,
+    finishingSimulationExample(PONG_HARNESS_GAME).initialPosition
+  );
+  await s.apply(openGameHistory, 'alice');
+  await alice.get(Handles.navBack).tap();
+  await openTournamentMenu(s, 'alice');
+  await alice.get('tournament-fixture').tap();
+  await alice.get(Handles.spaceTitle).expect.text('Game result');
+  expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
+  await alice.get('game-history-review-play').expect.hidden();
 }, 120_000);
 
 function beforeLastSharedLifeExpires() {

@@ -368,7 +368,10 @@ function ReplayPlayers(props: {
 }
 
 function ReplaySubtitle(props: {
-  readonly replay: Pick<GameReplayScreenViewProps, 'endedAt' | 'outcome'>;
+  readonly replay: Pick<
+    GameReplayScreenViewProps,
+    'endedAt' | 'outcome' | 'moves'
+  >;
 }): JSX.Element {
   const ago = createMemo(() => {
     const endedAt = props.replay.endedAt;
@@ -376,7 +379,7 @@ function ReplaySubtitle(props: {
   });
   return (
     <>
-      <Trans>Replay</Trans>
+      {props.replay.moves.length > 0 ? t`Replay` : t`Result`}
       {' · '}
       <Show when={props.replay.outcome} fallback={<Trans>Watched</Trans>}>
         {(outcome) => <ReplayOutcome outcome={outcome()} />}
@@ -474,11 +477,12 @@ export function GameReplayScreenView(
 function ReplayMenu(props: {
   readonly replay: GameReplayScreenViewProps;
 }): JSX.Element {
+  const hasMoves = () => props.replay.moves.length > 0;
   return (
     <SessionOptions
       compact
-      name={t`Replay menu`}
-      resumeLabel={t`Back to replay`}
+      name={hasMoves() ? t`Replay menu` : t`Result menu`}
+      resumeLabel={hasMoves() ? t`Back to replay` : t`Back to result`}
       choices={() => (
         <>
           <Show when={props.replay.bookmark}>
