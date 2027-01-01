@@ -25,6 +25,7 @@ import {
 import { portalName } from './path-grid-board/terrain';
 import { createPathZoom, PathWorkspace } from './path-grid-board/zoom';
 
+export { PathSymbols } from './path-grid-board/symbols';
 export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
 
