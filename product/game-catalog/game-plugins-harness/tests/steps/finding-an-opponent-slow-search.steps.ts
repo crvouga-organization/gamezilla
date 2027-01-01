@@ -1,8 +1,9 @@
 import { expect } from 'bun:test';
 import { openSearchDetails } from '@product/game-matchmaking-harness/multiplayer-presentation';
 import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
+import { opponentSearchView } from '@product/game-matchmaking-harness/opponent-seeking';
 import { actorUi } from '@product/test-world-harness/actor-ui';
-import { Then, When } from '@product/test-world-harness/define';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
@@ -10,6 +11,35 @@ const WAITING = 'multiplayer-while-waiting';
 const CLOSE = 'multiplayer-while-waiting-close';
 const OUTLOOK = 'multiplayer-waiting-outlook';
 const OTHER_CLOCK = 'multiplayer-other-clock';
+
+Given(
+  '{actor} is practising a lesson while she waits',
+  async (w, actor: string) => {
+    await w.s.read(async (s) => {
+      const ui = await actorUi(s, actor);
+      const warmUp = ui.get('multiplayer-warm-up');
+      await warmUp.wait('visible');
+      await warmUp.tap();
+      await ui.get('practice-prompt').wait('visible');
+      expect((await opponentSearchView(s, actor)).search?.standing).toBe(
+        'waiting'
+      );
+    });
+  }
+);
+
+Then(
+  '{actor} sees the new game in place of the lesson',
+  async (w, actor: string) => {
+    await w.s.until((s) => opponentSearchView(s, actor), {
+      pred: (view) => view.board && view.game?.outcome === 'ongoing',
+    });
+    await w.s.read(async (s) => {
+      const ui = await actorUi(s, actor);
+      expect(await ui.get('practice-prompt').isVisible()).toBe(false);
+    });
+  }
+);
 
 async function openHelp(s: ProductHarness, actor: string) {
   const ui = await actorUi(s, actor);

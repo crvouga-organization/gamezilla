@@ -50,7 +50,7 @@ export function PracticeNext(props: {
 }
 
 export const LessonPlayContext = createContext<{
-  readonly resume: boolean;
+  readonly resume: boolean | 'search';
   readonly play: () => void;
 } | null>(null);
 
@@ -70,7 +70,13 @@ export function PracticeSecondaryActions(props: {
           <Action
             scope="choice"
             purpose="alternative"
-            label={offer().resume ? t`Back to game` : t`Easy game`}
+            label={
+              offer().resume === 'search'
+                ? t`Back to search`
+                : offer().resume
+                  ? t`Back to game`
+                  : t`Easy game`
+            }
             task="play"
             run={offer().play}
             dataSet={{ testid: 'practice-play' }}
