@@ -46,3 +46,36 @@ test('the move that solves a starter puzzle brings its last crate home', () => {
       'crate-home',
     ]);
 });
+
+test('requested hints describe the next push from the worker’s side, then where the crate landed', () => {
+  const puzzle = sokobanStarterPack.puzzles[1];
+  if (!puzzle) throw new Error('No corner puzzle');
+  const { definition } = puzzle;
+  const { rules } = sokobanPuzzlePacks;
+  const explain = sokobanGameClient.puzzlePacks?.frame.explainHint;
+  const start = rules.initial(definition);
+  if (!start.accepted || !explain) throw new Error('No starting guidance');
+  let before = start.state;
+  const ask = () => {
+    const action = sokobanPuzzlePacks.hint?.(definition, before);
+    if (!action) throw new Error('No hint');
+    const next = rules.apply(definition, before, action);
+    if (!next.accepted) throw new Error('Hint refused');
+    const message = explain({ definition, before, action, after: next.state });
+    before = next.state;
+    return message;
+  };
+  expect(ask()).toBe('You’re in position. Push down from C3 to C4.');
+  expect(ask()).toBe('Crate pushed to C4. You’re now at C3.');
+  expect(ask()).toBe('Move to B4, then push right from C4.');
+  expect(ask()).toBe('You’re in position. Push right from C4 to D4.');
+  expect(ask()).toBe('Crate pushed to D4. You’re now at C4.');
+  expect(ask()).toBe('Crate pushed to E4. You’re now at D4.');
+  expect(ask()).toBe('The crate is on the goal at F4.');
+  expect(
+    explain({ definition, before: start.state, action: 'l', after: before })
+  ).toBeNull();
+  expect(
+    explain({ definition, before: start.state, action: 'r', after: before })
+  ).toBeNull();
+});
