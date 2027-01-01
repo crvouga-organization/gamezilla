@@ -9,6 +9,7 @@ import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
 import { numberlinkDaily } from './numberlink-daily';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
+import { nextNumberlinkPath } from './numberlink-hint';
 import { routePacks } from './numberlink-routes';
 import { solveNumberlink } from './numberlink-solver';
 import { findNumberlinkSolution } from './numberlink-solver-fast';
@@ -20,13 +21,12 @@ import {
   numberlinkComplete,
 } from './numberlink-state';
 import { slots } from './numberlink-terrain';
-import {
-  type Cell,
-  cellKey,
-  type NumberlinkDefinition,
-  type NumberlinkPath,
-  type NumberlinkState,
-  type Validation,
+import type {
+  Cell,
+  NumberlinkDefinition,
+  NumberlinkPath,
+  NumberlinkState,
+  Validation,
 } from './numberlink-types';
 
 interface NumberlinkMemo {
@@ -133,12 +133,6 @@ function solve(memo: NumberlinkMemo, definition: string): PuzzleSolution {
   };
 }
 
-function samePath(a: readonly Cell[], b: readonly Cell[]): boolean {
-  const forward = a.map(cellKey).join('|');
-  const drawn = b.map(cellKey);
-  return forward === drawn.join('|') || forward === drawn.reverse().join('|');
-}
-
 function isCellValue(value: unknown): value is Cell {
   return (
     typeof value === 'object' &&
@@ -232,7 +226,8 @@ function hint(
   const board = memo.board(definition);
   if (!board.valid) return null;
   const progress = memo.progress(board.value, state);
-  if (!progress.valid) return null;
+  if (!progress.valid || numberlinkComplete(board.value, progress.value))
+    return null;
   let paths = witnesses.get(definition);
   if (paths === undefined) {
     const solution = solveForHint(board.value);
@@ -240,12 +235,12 @@ function hint(
     paths = solution.paths;
     witnesses.remember(definition, paths);
   }
-  const next = paths.find((path: NumberlinkPath) => {
-    const drawn = progress.value.paths.find(
-      (entry) => entry.pairId === path.pairId
-    );
-    return drawn === undefined || !samePath(drawn.cells, path.cells);
-  });
+  const next = nextNumberlinkPath(
+    board.value,
+    progress.value,
+    paths,
+    HINT_NODE_BUDGET
+  );
   return next === undefined
     ? null
     : JSON.stringify({ pairId: next.pairId, cells: next.cells });

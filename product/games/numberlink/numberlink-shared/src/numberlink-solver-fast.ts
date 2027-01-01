@@ -499,8 +499,31 @@ function explore(solver: Solver): void {
   throw new Error('Numberlink search exceeded its step bound');
 }
 
-function run(grid: Grid, maxNodes: number, tidy: boolean): Search {
+function keepStroke(solver: Solver, cells: readonly Cell[]): boolean {
+  const { grid } = solver;
+  let previous: number | undefined;
+  for (const cell of cells) {
+    const at = cell.y * grid.definition.width + cell.x;
+    if (previous !== undefined) {
+      const edge = grid.incident[at]?.find(
+        (candidate) => other(solver, candidate, at) === previous
+      );
+      if (edge === undefined || !assign(solver, edge, ON)) return false;
+    }
+    previous = at;
+  }
+  return true;
+}
+
+function run(
+  grid: Grid,
+  maxNodes: number,
+  tidy: boolean,
+  drawing?: NumberlinkState
+): Search {
   const solver = createSolver(grid, maxNodes, tidy);
+  if (drawing?.paths.some((path) => !keepStroke(solver, path.cells)))
+    return solver.search;
   for (let cell = 0; cell < grid.target.length; cell++) solver.queue.push(cell);
   if (propagate(solver)) explore(solver);
   return solver.search;
@@ -508,10 +531,11 @@ function run(grid: Grid, maxNodes: number, tidy: boolean): Search {
 
 export function findNumberlinkSolution(
   definition: NumberlinkDefinition,
-  maxNodes: number
+  maxNodes: number,
+  drawing?: NumberlinkState
 ): NumberlinkState | null {
   if (!fastSolverFits(definition)) return null;
   const grid = createGrid(definition);
-  const tidy = run(grid, maxNodes, true).solutions[0];
-  return tidy ?? run(grid, maxNodes, false).solutions[0] ?? null;
+  const tidy = run(grid, maxNodes, true, drawing).solutions[0];
+  return tidy ?? run(grid, maxNodes, false, drawing).solutions[0] ?? null;
 }

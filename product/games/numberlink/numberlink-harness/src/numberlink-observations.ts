@@ -1,5 +1,10 @@
+import { present } from '@platform/assert-shared/present';
+import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
+import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   connectedPairs,
+  encodeNumberlinkState,
   numberlinkComplete,
 } from '@product/numberlink-shared/numberlink-state';
 import { namedCells } from './numberlink-fixtures';
@@ -46,3 +51,17 @@ export const numberlinkDefinitionUnchanged = (s: NumberlinkHarness): boolean =>
   JSON.stringify(s.definition) === s.original;
 export const numberlinkEmpty = (s: NumberlinkHarness): boolean =>
   s.state.paths.length === 0;
+
+export function pathHint(s: NumberlinkHarness) {
+  const action = numberlinkPuzzlePacks.hint?.(
+    encodeNumberlinkDefinition(s.definition),
+    encodeNumberlinkState(s.definition, s.state)
+  );
+  if (action == null) return null;
+  const path = present(parseNumberlinkAction(action), 'readable hint');
+  const pair = present(
+    s.definition.pairs.find((each) => each.id === path.pairId),
+    'pair on board'
+  );
+  return { label: pair.label, path: namedCells(path.cells) };
+}

@@ -32,6 +32,7 @@ export type Search = {
   readonly solutions: NumberlinkState[];
   readonly maxNodes: number;
   readonly maxSolutions: number;
+  readonly acceptsPath?: (path: NumberlinkPath) => boolean;
   nodes: number;
   exhausted: boolean;
 };
@@ -225,6 +226,7 @@ function expandWalk(
     )
       return [];
     const path = { pairId: task.pair.id, cells: task.cells };
+    if (search.acceptsPath && !search.acceptsPath(path)) return [];
     return [{ kind: 'pairs', paths: [...task.paths, path] }];
   }
   const prev = task.cells.at(-2);
