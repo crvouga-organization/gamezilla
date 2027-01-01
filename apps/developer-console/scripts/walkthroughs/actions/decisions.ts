@@ -10,6 +10,7 @@ import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gesture
 import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { grantAccess } from './account-actions';
+import { seeSearchClock } from './match-board';
 import { accounts, open } from './people';
 import { join, queue } from './play';
 import { accountPrivacyChoices } from './privacy';
@@ -121,8 +122,8 @@ export const decisions: Plan[] = [
         async () => {
           await chooseMultiplayerTimeControl(b.ui, '3+0');
           await tapFindOpponent(b.ui);
-          await b.see('multiplayer-waiting', '3+0');
-          await a.see('multiplayer-waiting', '5+0');
+          await seeSearchClock(b, '3+0');
+          await seeSearchClock(a, '5+0');
         }
       );
       await d.step(

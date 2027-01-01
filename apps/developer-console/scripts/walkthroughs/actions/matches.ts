@@ -24,6 +24,7 @@ import type {
 import { noMatchMove, seeMatchMove, selectMatchMove } from './board-moves';
 import { confirmDailyPawn, dailyOpening, playLine } from './chess-line';
 import { find } from './games';
+import { seeSearchClock } from './match-board';
 import { accounts, friends, privacy } from './people';
 import { formMatch, host, queue } from './play';
 import { hosting } from './variants';
@@ -191,7 +192,7 @@ async function newOpponent(d: Director) {
     'The rematch ends. The opponent remains on the result screen.',
     async () => {
       await black.hit('multiplayer-new-opponent');
-      await black.see('multiplayer-waiting', '5+0');
+      await seeSearchClock(black, '5+0');
       await white.absent('multiplayer-rematch-offered');
       await white.absent('multiplayer-waiting');
       await white.attribute(gameBoard, 'data-outcome', 'draw');
