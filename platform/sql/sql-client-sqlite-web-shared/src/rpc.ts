@@ -278,7 +278,7 @@ export async function awaitRpcResponse<T>(args: {
   readonly timeoutMs?: number;
   readonly send: () => void;
 }): Promise<T> {
-  // Reserve half the wait for one retry before the transaction body starts.
+  // Ask sooner: a begin is safe to retry before the transaction body starts.
   const timeoutMs =
     args.timeoutMs ??
     (args.op === 'beginTx'
