@@ -41,6 +41,7 @@ export type PuzzlePacksLibraryEdition = Pick<
   ContentPreviewSource & {
     readonly title: string;
     readonly description: string;
+    readonly shared?: true;
     readonly progress?: PuzzlePacksLibraryProgress | undefined;
     readonly resume?:
       | {
