@@ -68,7 +68,8 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | --- | --- |
 | Matches, finished puzzles, spaces | For good. Deleting an account removes the person from them. |
 | Full receipts of saved changes | 7 days, then a fingerprint for 13 months. If the device clock was ahead, the 7 days start at the date the device gave. |
-| Delivered internal messages, earlier opponent searches | 7 days |
+| [Delivered internal messages](../platform/outbox/outbox-shared/src/prune-settled.ts) | At least 24 hours, after all deliveries finish and reconciliation catches up. |
+| [Earlier opponent requests](../platform/matchmaking/matchmaking-sql-shared/src/earlier-searches.ts) | Eligible after 24 hours when earlier searches are cleaned up. |
 | Used daily allowances | 100 days |
 | Room of a finished match | Until its result is saved |
 | Room of a stopped space | Emptied at once. Its last state stays in one file for export and deletion. |
@@ -89,8 +90,14 @@ Friend games flush on ply 15 after 14 entries (11,581 bytes). From 8 to 70 plies
 
 Run [the journal benchmark](../platform/room/room-adapter-durable-object-harness/bench-rated-journal.sh) on Linux with PostgreSQL tools including pgbench, Python 3 and a disk-backed home directory. It starts an isolated database on a private Unix socket, clears inherited PostgreSQL settings and removes its temporary directory after shutdown. It never connects to the app database.
 
-The rated workload averages 2,593 plies per second, with an assumed peak of 10,371. The benchmark offers 12,500 inserts per second for one minute on 48 connections alongside 13,345 synthetic indexed reads and 100 duplicate attempts per second. It checks for duplicate commands, stale revisions, gaps and changed contents after an immediate shutdown. Count inserted rows separately from completed SQL statements. The test reads the latest sequence inside the statement and does not implement game authorization or recovery of the room itself.
+To exercise the modeled peak locally, run `platform/room/room-adapter-durable-object-harness/bench-rated-journal.sh 76 10371 20`. The arguments select writer connections, offered moves per second and the percentage of background operations that update a random row. The 20% mix is a sensitivity test. Run one benchmark at a time on an otherwise idle disk. The log separates schedule lag from execution time for both workloads. Use the total latency percentile when judging whether the database kept up. Percentiles of the two components cannot be added.
+
+The rated workload averages 2,593 plies per second, with an assumed peak of 10,371. With no arguments the benchmark offers 12,500 inserts per second for one minute on 48 connections alongside 13,345 synthetic indexed reads and 100 duplicate attempts per second. It checks for duplicate commands, stale revisions, gaps and changed contents after an immediate shutdown. Count inserted rows separately from completed SQL statements. The test reads the latest sequence inside the statement and does not implement game authorization or recovery of the room itself.
 
 On a Ryzen 9 9955HX with local NVMe, PostgreSQL 18.7 and synchronous commits, one run inserted 735,399 turns with 211 conflicts. Contents matched after restart. Median sampled latency including scheduling delay was 2.6 ms, but p99 reached 2,447 ms. This is too slow for rated play. The experiment excludes network latency, live app queries, long-term cleanup and provider limits. It earns no savings in the forecast.
+
+On the same local machine, an isolated run with `76 10371 20` accepted 622,764 turns in one minute and rejected 173 conflicts. The restart preserved the count, sequence sum and checksum. Sampled total latency was 2.85 ms at the median and 23.91 ms at p99. Background operations reached 13,349 per second with 22.89 ms p99. This tests a lower arrival rate with more connections and a different background mix, so it cannot isolate the effect of increasing connections. It does not establish a safe production capacity.
+
+At the v26 public rate of $9,736.29 per month, eliminating all 6.72 billion rated move writes with zero replacement cost would still leave $3,016.29 per month, or $30.16 per million matches. The target is $560 per month. Even removing all room charges would leave about $1,771 for Workers, the database, files and logs. These are hypothetical bounds with the other meters unchanged.
 
 Even a fast journal would need to account for database capacity, response bytes and room time. At 6.72 billion plies a month, each additional 10 ms awake per move costs about $105 and 100 bytes sent per move costs about $40.32 at the model's marginal rates. An extra statement per move raises modeled peak database demand from 13,049 to 23,419 statements per second, taking the modeled single-node plan from $190 to $379 before cleanup.
