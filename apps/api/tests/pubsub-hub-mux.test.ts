@@ -1,3 +1,4 @@
+// @io-wall-ok network
 import { expect, test } from 'bun:test';
 import { PubSubHub, sanitizeMuxUpgradeRequest } from '@apps/api/pubsub-hub';
 import type { HubDurableObjectState } from '@platform/pubsub-websocket-server/durable-object-hub';
@@ -94,7 +95,7 @@ function makeFakeSocket(): FakeHibernatableSocket {
   const closes: { readonly code: number; readonly reason: string }[] = [];
   const tags: string[] = [];
   let attachment: unknown = null;
-  const socket = {
+  const socket: unknown = Object.assign(Object.create(WebSocket.prototype), {
     send: (raw: string) => {
       sent.push(raw);
     },
@@ -105,9 +106,10 @@ function makeFakeSocket(): FakeHibernatableSocket {
       attachment = value;
     },
     deserializeAttachment: () => attachment,
-  };
+  });
+  if (!(socket instanceof WebSocket)) throw new Error('Missing fake socket');
   return {
-    ws: socket as unknown as WebSocket,
+    ws: socket,
     sent,
     closes,
     tags,
@@ -173,16 +175,16 @@ async function openUpgradeSocket(
   const server = makeFakeSocket();
   const client = makeFakeSocket();
   fixture.track(server);
-  const globals = globalThis as { WebSocketPair?: unknown };
-  const previous = globals.WebSocketPair;
-  globals.WebSocketPair = function FakeWebSocketPair() {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'WebSocketPair');
+  Reflect.set(globalThis, 'WebSocketPair', function FakeWebSocketPair() {
     return [client.ws, server.ws];
-  };
+  });
   try {
     const response = await hub.fetch(makeUpgradeRequest(identity, { grants }));
     return { server, status: response.status };
   } finally {
-    globals.WebSocketPair = previous;
+    if (previous) Object.defineProperty(globalThis, 'WebSocketPair', previous);
+    else Reflect.deleteProperty(globalThis, 'WebSocketPair');
   }
 }
 
@@ -256,7 +258,7 @@ test('mux_session_ws stays strictly off by default and fails closed without subj
   ).toBe(false);
 });
 
-test('sanitizeMuxUpgradeRequest honors default off, kill switch, missing identity, and deterministic rollout', () => {
+test('sanitizeMuxUpgradeRequest honors default off, kill switch, and missing identity', () => {
   const defaultOff = sanitizeMuxUpgradeRequest(makeUpgradeRequest(ALICE), {});
   expect(defaultOff.headers.get(HUB_MUX_HEADER)).toBeNull();
   expect(defaultOff.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
@@ -298,7 +300,9 @@ test('sanitizeMuxUpgradeRequest honors default off, kill switch, missing identit
     makeMuxRegistry(100)
   );
   expect(malformedIdentity.headers.get(HUB_MUX_HEADER)).toBeNull();
+});
 
+test('mux rollout is deterministic by subject across devices', () => {
   const partial = makeMuxRegistry(50);
   let enabledCount = 0;
   for (let i = 0; i < 100; i += 1) {
@@ -358,7 +362,7 @@ async function publishToHub(
   );
 }
 
-test('PubSubHub mixes mux-ON and mux-OFF sockets deterministically', async () => {
+async function openMixedSockets() {
   const onId = pickSubjects(50, true)[0] ?? '';
   const offId = pickSubjects(50, false)[0] ?? '';
   expect(onId.length > 0 && offId.length > 0).toBe(true);
@@ -397,6 +401,11 @@ test('PubSubHub mixes mux-ON and mux-OFF sockets deterministically', async () =>
     topics: ['shared:room'],
   });
 
+  return { hub, onSocket, offSocket };
+}
+
+test('PubSubHub mixes mux-ON and mux-OFF sockets deterministically', async () => {
+  const { hub, onSocket, offSocket } = await openMixedSockets();
   await hub.webSocketMessage(
     onSocket.server.ws,
     JSON.stringify({ op: 'sub', topic: 'shared:room' })
