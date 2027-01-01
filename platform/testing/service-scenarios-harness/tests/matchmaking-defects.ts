@@ -182,7 +182,12 @@ function withoutTransactions(client: SqlClient): SqlClient {
 function newestRowsFirst(client: SqlClient): SqlClient {
   return {
     ...withoutTransactions(client),
-    query: async (query) => [...(await client.query(query))].reverse(),
+    query: async (query) => {
+      const rows = await client.query(query);
+      return /ORDER BY w\.accepted_order ASC/i.test(query.sql)
+        ? [...rows].reverse()
+        : rows;
+    },
   };
 }
 
