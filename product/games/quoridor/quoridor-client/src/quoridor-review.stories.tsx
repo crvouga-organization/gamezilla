@@ -127,10 +127,9 @@ export const WallDetours: Story = {
   },
 };
 
-function practiceLine(trial: 'finish' | 'defense' | 'jump', title: string) {
-  const position = encodeQuoridor(trialStart('classic', trial));
+function practiceLine(position: string, title: string) {
   const best = quoridorCompanion.suggest(position);
-  if (!best) throw new Error(`No suggested move for ${trial}`);
+  if (!best) throw new Error('Missing practice move');
   return {
     position,
     actions: [best.action],
@@ -143,12 +142,18 @@ function practiceLine(trial: 'finish' | 'defense' | 'jump', title: string) {
 export const RetryJump: Story = {
   render: (args) => (
     <QuoridorStudy
-      exercises={[practiceLine('jump', 'Set up a jump')]}
+      exercises={[
+        practiceLine(
+          encodeQuoridor(trialStart('classic', 'jump')),
+          'Set up a jump'
+        ),
+      ]}
       onExit={() => args.onAction('exit')}
     />
   ),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
+    await expect(await page.findByText('Set up a jump')).toBeVisible();
     await userEvent.click(await page.findByTestId('study-board-action-e7'));
     await expect(await page.findByText(/e7 also works/)).toBeVisible();
     await expect(page.queryByRole('button', { name: 'Show hint' })).toBeNull();
@@ -156,19 +161,25 @@ export const RetryJump: Story = {
   },
 };
 
-/** Several missed turns to practise: Next position moves on while this one is still open. */
+/** North can retry either missed turn without moving the replay cursor. */
 export const RetrySeveralPositions: Story = {
-  render: (args) => (
-    <QuoridorStudy
-      exercises={[
-        practiceLine('finish', 'Retry move 21'),
-        practiceLine('defense', 'Retry move 14'),
-      ]}
-      onExit={() => args.onAction('exit')}
-    />
-  ),
+  render: (args) => {
+    const moves = NORTH_MISSED_THE_WALL.split(' ');
+    const after = (ply: number) => quoridorRules.replay(moves, ply);
+    return (
+      <QuoridorStudy
+        position={after(2)}
+        exercises={[
+          practiceLine(after(1), 'Advance North'),
+          practiceLine(after(13), 'Block South'),
+        ]}
+        onExit={() => args.onAction('exit')}
+      />
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Retry move 2')).toBeVisible();
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Show hint' })
     );
@@ -180,7 +191,7 @@ export const RetrySeveralPositions: Story = {
     await expect(canvas.queryByText(/Look in the marked area/)).toBeNull();
     await userEvent.click(canvas.getByRole('button', { name: 'Show hint' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Next hint' }));
-    const clue = canvas.getByText(/e1, f1, e2 and f2 meet/);
+    const clue = canvas.getByText(/d8, e8, d9 and e9 meet/);
     await expect(clue).toBeVisible();
     const frame = canvas
       .getByTestId('quoridor-exercise')
@@ -191,7 +202,7 @@ export const RetrySeveralPositions: Story = {
     await expect(clue.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       frame.bottom + 1
     );
-    for (const cell of ['e1', 'f1', 'e2', 'f2']) {
+    for (const cell of ['d8', 'e8', 'd9', 'e9']) {
       await expect(
         await canvas.findByTestId(`study-board-action-${cell}`)
       ).toHaveAccessibleName(/hint area/);
