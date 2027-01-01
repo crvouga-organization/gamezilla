@@ -166,6 +166,13 @@
       clip-path: inset(50%);
     }
   }
+  @media (height <= 22rem) {
+    padding-block: 0;
+    &,
+    & > .list {
+      gap: 0;
+    }
+  }
 }
 .list[data-layout="table"][data-one-a-row="true"] {
   & .turn {
