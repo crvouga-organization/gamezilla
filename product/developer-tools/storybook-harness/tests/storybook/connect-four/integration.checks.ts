@@ -4,6 +4,30 @@ import { boardContext } from './matrix';
 
 test.use(boardContext(390));
 
+for (const story of ['drop-a-disc', 'watching'] as const) {
+  test(`storybook integration: connect-four keeps a usable rack when resizing ${story} from desktop to phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBoard(page, story);
+    const rack = page.getByTestId('game-session-board');
+    const cells = await rack.getAttribute('data-cells');
+    const width = () => rack.evaluate((element) => element.clientWidth);
+    await expect.poll(width).toBeGreaterThan(400);
+    await page.setViewportSize({ width: 320, height: 454 });
+    await expect.poll(width).toBeGreaterThan(140);
+    await expect(rack).toBeInViewport({ ratio: 1 });
+    await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    if (story === 'watching') {
+      await touchSpectatorColumn(page);
+      await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    } else {
+      await page.getByTestId('game-session-board-column-4').tap();
+      await expect(rack).not.toHaveAttribute('data-cells', cells ?? '');
+    }
+  });
+}
+
 test('storybook integration: connect-four inspection keeps the winning line in view on a short phone', async ({
   page,
 }) => {
