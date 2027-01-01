@@ -1,5 +1,8 @@
+import { radiusRole, spacing } from '@platform/ui-shared/scale';
+import { controlSize, iconSize } from '@platform/ui-shared/sizes';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { expectUsableGeometry } from '../geometry-check';
 
 const PERSON_LISTS = [
   'screens-friends-list--populated',
@@ -151,42 +154,90 @@ async function settingsRow(
     });
 }
 
+function measureAccountIcons(icons: Element[]) {
+  const visible = { checkOpacity: true, checkVisibilityCSS: true };
+  function hasDrawing(mark: Element | null) {
+    if (!mark?.checkVisibility(visible)) return false;
+    if (mark instanceof HTMLImageElement)
+      return mark.alt === '' && mark.complete && mark.naturalWidth > 0;
+    if (
+      !(mark instanceof SVGSVGElement) ||
+      mark.getAttribute('aria-hidden') !== 'true'
+    )
+      return false;
+    const ink = mark.getBBox();
+    return ink.width > 0 && ink.height > 0;
+  }
+
+  return icons.map((icon) => {
+    const row = icon.closest('[data-component="MenuRow"]');
+    const title = row?.querySelector<HTMLElement>('.textRowTitle');
+    if (!row || !title?.checkVisibility(visible))
+      throw new Error('Missing visible account row title');
+    const brand = icon.getAttribute('data-brand');
+    const mark = brand ? icon.querySelector('svg, img') : icon;
+    const rect = icon.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    const label = title.getBoundingClientRect();
+    return {
+      title: title.innerText,
+      art: icon.matches('svg[data-icon-family="artwork"]')
+        ? icon.getAttribute('data-art')
+        : null,
+      brand,
+      mark: mark?.getBoundingClientRect().width,
+      painted: hasDrawing(mark),
+      width: rect.width,
+      height: rect.height,
+      radius: getComputedStyle(icon).borderRadius,
+      inset: rect.left - box.left,
+      gap: label.left - rect.right,
+      center: rect.top + rect.height / 2 - (box.top + box.height / 2),
+      column: label.left,
+    };
+  });
+}
+
 for (const size of SIZES) {
   test(`storybook integration: sign-in methods share the account row grid on ${size.name}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await open(page, 'screens-account--signed-in');
+    await page.evaluate(() => document.fonts.ready);
+    await expectUsableGeometry(page);
     const tiles = await page
-      .locator(
-        '[data-slot="row-leading"] > :is([data-component="Icon"], [data-component="BrandIcon"])'
-      )
-      .evaluateAll((icons) =>
-        icons.map((icon) => {
-          const rect = icon.getBoundingClientRect();
-          const title = icon
-            .closest('[data-component="MenuRow"]')
-            ?.querySelector('.textRowTitle');
-          return {
-            brand: icon.hasAttribute('data-brand'),
-            mark: icon.querySelector('svg, img')?.getBoundingClientRect().width,
-            width: rect.width,
-            height: rect.height,
-            radius: getComputedStyle(icon).borderRadius,
-            gap: (title?.getBoundingClientRect().left ?? 0) - rect.right,
-          };
-        })
-      );
-    expect(tiles.some((tile) => !tile.brand)).toBe(true);
-    expect(tiles.filter((tile) => tile.brand)).toHaveLength(2);
+      .locator('[data-slot="row-leading"] > *')
+      .evaluateAll(measureAccountIcons);
+    expect(tiles.map(({ title, art, brand }) => [title, art, brand])).toEqual([
+      ['Devices', 'phone', null],
+      ['Sign out', 'leave', null],
+      ['Sign out of all devices', 'leave', null],
+      ['Passkey', 'key', null],
+      ['Google', null, 'google'],
+      ['Apple', null, 'apple'],
+      ['Export your data', 'file-box', null],
+      ['Delete account', 'wastebasket', null],
+    ]);
+    expect(new Set(tiles.map((tile) => tile.column)).size).toBe(1);
     for (const tile of tiles) {
-      expect(tile).toMatchObject({
-        width: 36,
-        height: 36,
-        radius: '8px',
-        gap: 12,
+      expect(tile, tile.title).toMatchObject({
+        painted: true,
+        width: controlSize.sm,
+        height: controlSize.sm,
+        radius: `${tile.brand ? radiusRole.control : radiusRole.none}px`,
+        mark: tile.brand ? iconSize.md : controlSize.sm,
+        inset: spacing[4],
+        gap: spacing[3],
+        center: 0,
       });
-      if (tile.brand) expect(tile.mark).toBe(20);
+    }
+    for (const method of ['passkey', 'apple']) {
+      const connect = page
+        .getByTestId(`account-sign-in-method-${method}`)
+        .getByRole('button', { name: 'Connect', exact: true });
+      await expect(connect).toBeInViewport({ ratio: 1 });
+      await connect.click({ trial: true });
     }
   });
 
@@ -244,36 +295,51 @@ for (const size of SIZES) {
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
+    let checked = 0;
     for (const story of CARD_PAGES) {
       await open(page, story);
-      const hairlines = await page.evaluate(() => {
+      const { count, mismatches } = await page.evaluate(() => {
         const probe = document.createElement('div');
         probe.style.background = 'var(--ui-color-surface)';
         probe.style.borderColor = 'var(--ui-color-border)';
+        probe.style.borderRadius = 'var(--ui-radius-card)';
+        probe.style.boxShadow = 'var(--ui-elev-card)';
         document.body.append(probe);
-        const surface = getComputedStyle(probe).backgroundColor;
-        const hairline = getComputedStyle(probe).borderTopColor;
+        const { backgroundColor, borderTopColor, borderRadius, boxShadow } =
+          getComputedStyle(probe);
         probe.remove();
-        return [...document.querySelectorAll('#storybook-root *')]
+        const cards = [
+          ...document.querySelectorAll('#storybook-root *'),
+        ].filter((element) => {
+          const style = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          return (
+            box.width >= 200 &&
+            box.height >= 40 &&
+            style.backgroundColor === backgroundColor &&
+            style.borderTopLeftRadius !== '0px' &&
+            style.borderTopWidth !== '0px'
+          );
+        });
+        const mismatches = cards
           .filter((element) => {
             const style = getComputedStyle(element);
-            const box = element.getBoundingClientRect();
             return (
-              box.width >= 200 &&
-              box.height >= 40 &&
-              style.backgroundColor === surface &&
-              style.borderTopLeftRadius === '12px' &&
-              style.borderTopWidth !== '0px' &&
-              style.borderTopColor === hairline
+              style.borderTopColor === borderTopColor ||
+              style.borderTopLeftRadius !== borderRadius ||
+              style.boxShadow !== boxShadow
             );
           })
           .map(
             (element) =>
               element.getAttribute('data-component') ?? element.className
           );
+        return { count: cards.length, mismatches };
       });
-      expect([story, hairlines]).toEqual([story, []]);
+      checked += count;
+      expect([story, mismatches]).toEqual([story, []]);
     }
+    expect(checked).toBeGreaterThan(0);
   });
 }
 
