@@ -1,13 +1,23 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, mock } from 'bun:test';
 import { createClient } from '@product/app-root-client/create-client';
-import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
+import {
+  APP_SUB_CLIENTS,
+  onAppGamePluginsLoaded,
+} from '@product/app-shell-client/app-sub-clients';
 import { APP } from '@product/app-shell-shared/app-subs';
 import { Handles } from '@product/test-ids-shared/handles';
 import { memoryHistory } from '@solidjs/router';
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@solidjs/testing-library';
 
 import type { HarnessClientEnv } from './harness-client-env';
 import { harnessClientEnv } from './harness-client-env';
+import { hostedSpaceFixture } from './hosted-space-fixture';
 
 const BOOT_TIMEOUT_MS = 15_000;
 const TAB_HANDLES = [
@@ -57,6 +67,7 @@ function stubHostSize(size: { width: number; height: number }): () => void {
 async function withComposedApp(
   options: {
     readonly seed: number;
+    readonly hosting?: boolean;
     readonly hostSize?: { readonly width: number; readonly height: number };
   },
   body: (app: ComposedApp) => Promise<void>
@@ -66,7 +77,9 @@ async function withComposedApp(
     : null;
   const harness = await harnessClientEnv({ seed: options.seed });
   const client = createClient(harness.env, {
-    subs: APP_SUB_CLIENTS,
+    subs: options.hosting
+      ? [hostedSpaceFixture(false), ...APP_SUB_CLIENTS]
+      : APP_SUB_CLIENTS,
     loadApp: () => Promise.resolve(APP),
   });
   const history = memoryHistory();
@@ -147,7 +160,73 @@ async function opensAccountMenu(app: ComposedApp): Promise<void> {
   );
 }
 
+async function browseFromHome(
+  app: ComposedApp,
+  hosting: boolean
+): Promise<void> {
+  const downloaded = mock();
+  const stopListening = onAppGamePluginsLoaded(downloaded);
+  try {
+    await advanceToSpaces(app);
+    const ready = await screen.findByTestId(Handles.spacesListReady);
+    const lobby = within(ready);
+    const start = screen.getByTestId(Handles.spaceStart);
+    const active = hosting ? Handles.spacesHostingCount : Handles.playNow;
+    expect(lobby.getByTestId(active)).toBeVisible();
+    expect(
+      lobby.getAllByRole('tab').map((item) => item.dataset['testid'])
+    ).toEqual([
+      Handles.spacesActiveTab,
+      Handles.spacesGamesTab,
+      Handles.spacesDiscoverTab,
+    ]);
+    expect(lobby.queryByTestId('browse-games')).toBeNull();
+    const tab = lobby.getByRole('tab', { name: 'Games' });
+    tab.focus();
+    fireEvent.click(tab);
+    const games = await lobby.findByTestId('browse-games');
+    expect(document.activeElement).toBe(tab);
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(lobby.queryByTestId(active)).toBeNull();
+    expect(lobby.getAllByTestId(/^browse-game-/)).toHaveLength(10);
+    const scroll = games.closest('[data-component="ScreenBodyScrollView"]');
+    expect(
+      ready.querySelectorAll('[data-component="ScreenBodyScrollView"]')
+    ).toHaveLength(1);
+    expect(scroll?.contains(lobby.getByTestId('browse-game-numberlink'))).toBe(
+      true
+    );
+    expect(scroll?.contains(start)).toBe(false);
+    fireEvent.click(lobby.getByText('Puzzles'));
+    expect(lobby.getAllByTestId(/^browse-game-/)).toHaveLength(4);
+    expect(lobby.getByTestId('browse-game-word-tiles')).toHaveTextContent(
+      'Puzzle'
+    );
+    fireEvent.click(lobby.getByTestId(Handles.spacesActiveTab));
+    expect(lobby.getByTestId(active)).toBeVisible();
+    expect(lobby.queryByTestId('browse-games')).toBeNull();
+    expect(screen.getByTestId(Handles.spaceStart)).toBe(start);
+    expect(app.history.get()).toBe('/');
+    expect(downloaded).not.toHaveBeenCalled();
+  } finally {
+    stopListening();
+  }
+}
+
 describe('app composition', () => {
+  it.each([
+    [320, 568, false],
+    [1440, 900, true],
+  ] as const)(
+    'browses all games on home at %i × %i without loading a game (hosting: %s)',
+    (width, height, hosting) =>
+      withComposedApp(
+        { seed: 38, hostSize: { width, height }, hosting },
+        (app) => browseFromHome(app, hosting)
+      ),
+    30_000
+  );
+
   it(
     'boots through the paint gate into the tabbed Spaces screen and routes',
     () => withComposedApp({ seed: 7 }, bootsThroughPaintGate),
