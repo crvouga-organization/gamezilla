@@ -58,6 +58,73 @@ test('storybook integration: the board of a replay uses the room of a small phon
   expect(await boardWidth(page, [375, 553])).toBeGreaterThan(300);
 });
 
+test('storybook integration: phone replay keeps the chosen turn and controls reachable in RTL and at 200% text', async ({
+  page,
+}) => {
+  await show(page, 'journey', [320, 568]);
+  await page.getByTestId('game-history-record').tap();
+  const shown = page.getByTestId('game-history-review-move');
+  const back = page.getByRole('button', { name: /Previous move/ });
+  const final = page.getByTestId('game-history-review-move-7');
+  const board = page.locator('[data-board-drawing]');
+  for (const [width, height, scale] of [
+    [320, 568, '100%'],
+    [375, 553, '200%'],
+    [320, 454, '200%'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((size) => {
+      document.documentElement.dir = 'rtl';
+      document.documentElement.style.fontSize = size;
+    }, scale);
+    await expect(shown.getByText('Move 7 of 7')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(final).toBeInViewport({ ratio: 0.99 });
+    await expect(
+      page.getByTestId('game-history-review-players')
+    ).toBeInViewport({ ratio: 0.99 });
+    await board.scrollIntoViewIfNeeded();
+    await expect(board).toBeInViewport({ ratio: 0.99 });
+    await back.scrollIntoViewIfNeeded();
+    await expect(back).toBeInViewport({ ratio: 0.99 });
+    await back.tap();
+    await expect(shown.getByText('Move 6 of 7')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(shown.getByText('Column 3')).toBeInViewport({ ratio: 0.99 });
+    await final.press('Enter');
+    await expect(shown.getByText('Move 7 of 7')).toBeVisible();
+  }
+});
+
+test('storybook integration: a long replay keeps both players and the selected move when changing screen size', async ({
+  page,
+}) => {
+  await show(page, 'long-game', [320, 568]);
+  const players = page.getByTestId('game-history-review-players');
+  const shown = page.getByTestId('game-history-review-move');
+  await expect(players).toContainText('avery_the_extraordinarily_patient');
+  await expect(players).toContainText('jordan_plays_every_single_evening');
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [1280, 720],
+    [360, 568],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(players).toBeInViewport({ ratio: 0.99 });
+    await expect(shown.getByText('Move 11 of 20')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(shown.getByText('Column 2')).toBeInViewport({ ratio: 0.99 });
+    await expect(
+      page.getByTestId('game-history-review-move-11')
+    ).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
 // regression: timed-replay-hides-the-companion
 test('storybook integration: the companion keeps its words beside the clock of a replayed move', async ({
   page,
