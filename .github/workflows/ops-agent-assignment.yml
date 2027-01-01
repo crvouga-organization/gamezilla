@@ -66,8 +66,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bun platform/build/workspace-cli-harness/scripts/factory/entry/assign.ts >> "$GITHUB_OUTPUT"
 
-  # One lease per run lets a finished proposal publish without waiting for peers.
   fill:
+    name: Refill available workers
+    concurrency:
+      group: factory-refill
+      cancel-in-progress: false
     needs: assign
     if: >-
       needs.assign.outputs.issues != '[]' && !inputs.ci_issue &&
