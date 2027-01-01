@@ -12,7 +12,12 @@ import {
   rollupScopeVersion,
   seriesKey,
 } from './otlp-metric-points';
-import { mapLimited, readHourKeys, readJsonObject } from './telemetry-archive';
+import {
+  InvalidArchiveDocument,
+  mapLimited,
+  readHourKeys,
+  readJsonObject,
+} from './telemetry-archive';
 import { HOUR_MS, hoursCovering, rollupKey } from './telemetry-archive-keys';
 
 export type MetricSource = {
@@ -126,9 +131,7 @@ export type ArchiveMetricSourceOptions = {
 
 type Points = Promise<readonly MetricPoint[]>;
 
-function createRawHours(
-  options: Pick<ArchiveMetricSourceOptions, 'store' | 'environment' | 'now'>
-) {
+function createRawHours(options: ArchiveMetricSourceOptions) {
   const documents = new Map<string, Points>();
   const hours = new Map<
     number,
@@ -139,8 +142,10 @@ function createRawHours(
     if (found !== undefined) return found;
     const reading = readJsonObject(options.store, key)
       .then((document) => (document === null ? [] : metricPointsOf(document)))
-      .catch(() => {
+      .catch((error: unknown) => {
         documents.delete(key);
+        if (options.compact || !(error instanceof InvalidArchiveDocument))
+          throw error;
         return [];
       });
     documents.set(key, reading);
@@ -173,7 +178,8 @@ export function createArchiveMetricSource(
     let rolled: unknown = null;
     try {
       rolled = await readJsonObject(options.store, key);
-    } catch {
+    } catch (error: unknown) {
+      if (!(error instanceof InvalidArchiveDocument)) throw error;
       rolled = null;
     }
     if (

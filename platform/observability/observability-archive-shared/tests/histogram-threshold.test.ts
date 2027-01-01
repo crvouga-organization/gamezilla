@@ -15,22 +15,20 @@ function hist(
     startMs: 0,
     atMs: 5_000,
     attributes: {},
+    sum: 1,
     bounds,
     counts,
     count: counts.reduce((sum, n) => sum + n, 0),
   };
 }
 
-test('histogramCount falls back to the largest bound at or below under', () => {
-  const points = [hist([0.1, 0.5, 1], [1, 2, 3])];
-  const selector = { name: 'request_duration' };
-  expect(total(histogramCount(points, selector, window, { under: 0.3 }))).toBe(
-    1
-  );
-  expect(total(histogramCount(points, selector, window, { under: 0.05 }))).toBe(
-    0
-  );
-  expect(total(histogramCount(points, selector, window, { under: 0.5 }))).toBe(
-    3
-  );
+test('histogram thresholds must be measurable at the requested boundary', () => {
+  const points = [hist([0.1, 0.5, 1], [1, 2, 3, 0])];
+  const selector = { name: 'request_duration', where: [] };
+  const count = (under: number) =>
+    total(histogramCount(points, selector, window, { under }));
+  expect(() => count(0.3)).toThrow(/no bucket bound/);
+  expect(() => count(0.05)).toThrow(/no bucket bound/);
+  expect(count(0.5)).toBe(3);
+  expect(count(0.5 - Number.EPSILON)).toBe(3);
 });
