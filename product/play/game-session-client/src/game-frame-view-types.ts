@@ -203,6 +203,7 @@ export type FramePlay = {
   readonly undo?:
     | {
         readonly action: 'request' | 'answer' | 'withdraw' | 'waiting';
+        readonly requester?: string | undefined;
         readonly ply: number;
         readonly accepted: number;
         readonly total: number;
