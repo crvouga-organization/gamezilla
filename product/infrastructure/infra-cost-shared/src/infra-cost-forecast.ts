@@ -55,6 +55,7 @@ const ONLINE_REPORTS_PER_MATCH = 3;
 export const STATEMENTS_PER_ONLINE_REPORT = 3;
 const ASKS_WHILE_LIST_IS_FULL = 3;
 const SESSIONS_KEPT_BEFORE = 2_000;
+const KEPT_ROOM_PG_BYTES_PER_SHARED_SPACE = 1_770;
 
 export type ForecastBasis = {
   readonly side: MeasuredSide;
@@ -205,14 +206,36 @@ function awakeAtMost(ms: number, objects: number): number {
   return Math.min(ms, objects * SECONDS_PER_MONTH * 1_000);
 }
 
+function liveOpens(values: AssumptionValues, side: MeasuredSide): number {
+  if (side === 'before') return values.opens;
+  const { openAfterFriend, openAfterPlay } = allocateOpens(values);
+  return openAfterFriend + openAfterPlay;
+}
+
+export function liveOpenShare(
+  values: AssumptionValues,
+  side: MeasuredSide
+): number {
+  assert.positive(values.opens, 'live open share requires positive opens');
+  return liveOpens(values, side) / values.opens;
+}
+
 function databaseGb(
   { known, ...kept }: Play,
   values: AssumptionValues,
-  monthsOfPlay: number
+  monthsOfPlay: number,
+  side: MeasuredSide
 ): number {
+  const keptRoomBytes =
+    side === 'now'
+      ? spaceFileCount(known, values, side) *
+        monthsOfPlay *
+        KEPT_ROOM_PG_BYTES_PER_SHARED_SPACE
+      : 0;
   const valueBytes =
     known * values.accountsPerActive * values.accountBytes +
     kept.keptForGoodBytes * monthsOfPlay +
+    keptRoomBytes +
     (kept.keptSevenDaysBytes * 7) / DAYS_PER_MONTH +
     kept.keptThirtyDaysBytes +
     (kept.keptHundredDaysBytes * 100) / DAYS_PER_MONTH;
@@ -317,14 +340,15 @@ function peopleLoadFromPlay(
   const { known } = played;
   const shards = hubs(known, values);
   const questions = positionQuestions(played, values);
-  const connections = played.roomConnections + known * values.opens;
+  const wsOpens = known * liveOpens(values, side);
+  const connections = played.roomConnections + wsOpens;
   const presence = onlineReports(side === 'before' ? mau : known, values, side);
   const requests =
     played.requests + connections + presence + pageReports(mau, values);
   const telemetryCalls =
     requests * (side === 'before' ? 1 : values.telemetryCallsPerRequest);
   const roomCalls = played.roomConnections + played.roomCalls;
-  const hubCalls = played.notices + known * values.opens;
+  const hubCalls = played.notices + wsOpens;
   const statements =
     played.statements +
     presence * STATEMENTS_PER_ONLINE_REPORT +
@@ -358,7 +382,7 @@ function peopleLoadFromPlay(
       filesStoredGb:
         (spaceFiles * monthsOfPlay * values.fileBytesPerSpace) / BYTES_PER_GB,
       logGb: (requests * values.logBytesPerRequest) / BYTES_PER_GB,
-      databaseStoredGb: databaseGb(played, values, monthsOfPlay),
+      databaseStoredGb: databaseGb(played, values, monthsOfPlay, side),
       databaseSentGb:
         (played.sentBytes + statements * WIRE_BYTES_PER_STATEMENT) /
         BYTES_PER_GB,

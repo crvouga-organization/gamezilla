@@ -12,6 +12,7 @@ import {
   FORECAST_MAU_TIERS,
   FORECAST_NOW,
   forecastAt,
+  liveOpenShare,
 } from '../src/infra-cost-forecast';
 import {
   costSensitivity,
@@ -262,12 +263,57 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThan(50);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThan(65);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThan(35);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThan(45);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
   );
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThanOrEqual(
     lichess?.matchCost.likelyHighUsdPerMillion ?? 0
   );
+});
+
+test('Item T opens /api/pubsub only for live-socket opens and skips solo opens', () => {
+  const expected = scenarioValues('expected');
+  expect(liveOpenShare(expected, 'before')).toBe(1);
+  expect(liveOpenShare(expected, 'now')).toBe(1);
+  const soloHeavy = {
+    ...expected,
+    opens: 14,
+    friendGames: 0.001,
+    onlineMatches: 2,
+    botGames: 10,
+    puzzles: 20,
+  };
+  expect(liveOpenShare(soloHeavy, 'before')).toBe(1);
+  expect(liveOpenShare(soloHeavy, 'now')).toBeCloseTo(2.001 / 14, 9);
+  const allSolo = {
+    ...expected,
+    opens: 14,
+    friendGames: 0.001,
+    onlineMatches: 0.001,
+  };
+  const base = forecastAt(100, { ...allSolo, opens: 14 });
+  const doubleOpens = forecastAt(100, { ...allSolo, opens: 28 });
+  const extraOpenReqs = doubleOpens.requestsPerPerson - base.requestsPerPerson;
+  // Solo opens add only onlineReports + pageReports, zero /api/pubsub connections.
+  expect(extraOpenReqs).toBeCloseTo(14 * (2 + expected.pageReportsPerOpen), 1);
+});
+
+test('now database storage counts compressed spaces_kept_rooms rows for stopped shared spaces', () => {
+  const expected = scenarioValues('expected');
+  const noSharedSpaces = forecastAt(1_000_000, {
+    ...expected,
+    spaces: 0.001,
+    friendGames: 0.002,
+  });
+  const withSharedSpaces = forecastAt(1_000_000, {
+    ...expected,
+    spaces: 1,
+    friendGames: 2,
+  });
+  const dbOf = (row: typeof noSharedSpaces) =>
+    row.bill.lines.find((line) => line.id === 'databaseStoredGb')?.used ?? 0;
+  // 1M users * ~1 stopped shared space/mo * 12 mo * 1,770 B * 2.5 disk = 53.1 GB + friendGame rows.
+  expect(dbOf(withSharedSpaces) - dbOf(noSharedSpaces)).toBeGreaterThan(53);
 });
