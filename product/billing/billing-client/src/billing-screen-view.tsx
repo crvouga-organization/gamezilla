@@ -52,7 +52,9 @@ export type BillingScreenViewProps = {
   /** Subscribe and manage return promises: their buttons show progress. */
   readonly actions: BillingActions;
   /** Optional, independent feedback after the subscription has been canceled. */
-  readonly cancellationFeedback?: JSX.Element;
+  readonly cancellationFeedback?:
+    | ((done: () => void) => JSX.Element)
+    | undefined;
   /** The one-time welcome, once a live subscription is showing. */
   readonly welcome?: JSX.Element;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
@@ -141,7 +143,6 @@ function PaymentsNote(): JSX.Element {
 function OptionalFeedback(props: {
   readonly billing: BillingScreenViewProps;
 }): JSX.Element {
-  const feedback = children(() => props.billing.cancellationFeedback);
   const showsCancellation = () => {
     const view = props.billing.view;
     return (
@@ -152,17 +153,18 @@ function OptionalFeedback(props: {
     );
   };
   return (
-    <Show when={showsCancellation() && feedback()} keyed>
-      {(form) => (
-        <FeedbackAction billing={props.billing}>{form}</FeedbackAction>
-      )}
+    <Show
+      when={showsCancellation() && props.billing.cancellationFeedback}
+      keyed
+    >
+      {(render) => <FeedbackAction billing={props.billing} render={render} />}
     </Show>
   );
 }
 
 function FeedbackAction(props: {
   readonly billing: BillingScreenViewProps;
-  readonly children: JSX.Element;
+  readonly render: NonNullable<BillingScreenViewProps['cancellationFeedback']>;
 }): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const launcher = useContinuation();
@@ -170,9 +172,10 @@ function FeedbackAction(props: {
     setOpen(false);
     launcher.resume();
   };
-  useDeviceBack(() => (open() ? close : undefined), '/more');
+  const form = children(() => props.render(close));
+  useDeviceBack(() => (open() && form() ? close : undefined), '/more');
   return (
-    <>
+    <Show when={form()}>
       <Action
         purpose="support"
         task="reveal"
@@ -194,9 +197,9 @@ function FeedbackAction(props: {
           />
         }
       >
-        <Show when={open()}>{props.children}</Show>
+        <Show when={open()}>{form()}</Show>
       </Surface>
-    </>
+    </Show>
   );
 }
 

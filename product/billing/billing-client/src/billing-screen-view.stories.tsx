@@ -5,17 +5,16 @@ import { offerBenefits } from '@product/permissions-shared/decide-for-actor';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
-import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BillingRequestError } from './billing-request-error';
-import {
-  BillingScreenView,
-  type BillingScreenViewProps,
-} from './billing-screen-view';
+import { BillingScreenView } from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { buildBillingView } from './billing-view-model';
-import { CancellationFeedbackExample } from './cancellation-feedback.example';
+import {
+  CancellationFeedbackExample,
+  type FeedbackExampleState,
+} from './cancellation-feedback.example';
 import { OfferWelcomeModal } from './offer-welcome-modal';
 
 const NOW = Date.parse('2026-11-02T12:00:00.000Z');
@@ -252,31 +251,28 @@ export const ActiveWithCredit: Story = {
   },
 };
 
-function FeedbackStory(props: {
-  readonly args: BillingScreenViewProps;
-  readonly children: JSX.Element;
-}) {
-  return (
+function feedbackStory(
+  state: FeedbackExampleState
+): NonNullable<Story['render']> {
+  return (args) => (
     <BillingScreenView
-      view={props.args.view}
-      benefits={props.args.benefits}
-      offer={props.args.offer}
-      locale={props.args.locale}
-      formatDate={props.args.formatDate}
-      actions={props.args.actions}
-      welcome={props.args.welcome}
-      cancellationFeedback={props.children}
+      view={args.view}
+      benefits={args.benefits}
+      offer={args.offer}
+      locale={args.locale}
+      formatDate={args.formatDate}
+      actions={args.actions}
+      welcome={args.welcome}
+      cancellationFeedback={(done) => (
+        <CancellationFeedbackExample onDone={done} state={state} />
+      )}
     />
   );
 }
 
-/** Canceled but still paid up: the last day of the subscription entitlement, with the portal still at the page's foot. */
+/** Canceled with access through the last day, with optional feedback. */
 export const Canceling: Story = {
-  render: (args) => (
-    <FeedbackStory args={args}>
-      <CancellationFeedbackExample />
-    </FeedbackStory>
-  ),
+  render: feedbackStory('new'),
   args: {
     view: subscriptionView('active', { cancel_at_period_end: 1 }, 3 * DAY),
   },
@@ -289,57 +285,29 @@ const openFeedback: NonNullable<Story['play']> = async ({ canvasElement }) => {
   await page.findByRole('dialog', { name: /Canceled.*Nov 15, 2026/ });
 };
 
-/** The answer is saved here and waits to be shared with the team. */
-export const CancellationFeedbackWaiting: Story = {
-  play: openFeedback,
-  args: { ...Canceling.args },
-  render: (args) => (
-    <FeedbackStory args={args}>
-      <CancellationFeedbackExample
-        delivery="pending"
-        saved={{ reason: 'price', comment: 'Maybe next season.' }}
-      />
-    </FeedbackStory>
-  ),
-};
+function savedFeedback(state: FeedbackExampleState): Story {
+  return {
+    render: feedbackStory(state),
+    args: { ...Canceling.args },
+    play: async (context) => {
+      await openFeedback(context);
+      const page = within(context.canvasElement.ownerDocument.body);
+      const sheet = within(page.getByRole('dialog'));
+      await expect(sheet.getByTestId('billing-feedback-saved')).toBeVisible();
+      await expect(sheet.getByRole('button', { name: 'Done' })).toBeEnabled();
+      await expect(sheet.queryByTestId('billing-feedback-save')).toBeNull();
+    },
+  };
+}
 
-/** The answer reached the team: a thank-you replaces the waiting note. */
-export const CancellationFeedbackShared: Story = {
-  play: openFeedback,
-  args: { ...Canceling.args },
-  render: (args) => (
-    <FeedbackStory args={args}>
-      <CancellationFeedbackExample
-        delivery="confirmed"
-        saved={{ reason: 'price', comment: 'Maybe next season.' }}
-      />
-    </FeedbackStory>
-  ),
-};
+export const CancellationFeedbackWaiting = savedFeedback('waiting');
+export const CancellationFeedbackShared = savedFeedback('shared');
+export const CancellationFeedbackOffline = savedFeedback('offline');
 
-/** The optional answer is saved on this device while its connection is away. */
-export const CancellationFeedbackOffline: Story = {
-  play: openFeedback,
-  args: { ...Canceling.args },
-  render: (args) => (
-    <FeedbackStory args={args}>
-      <CancellationFeedbackExample
-        online={false}
-        delivery="pending"
-        saved={{ reason: 'low usage', comment: 'Less time to play.' }}
-      />
-    </FeedbackStory>
-  ),
-};
-
-/** A failed save retains the answer and says so in a toast with a retry. */
+/** A failed first save keeps the answer and the retry inside the feedback form. */
 export const CancellationFeedbackFailure: Story = {
   args: { ...Canceling.args },
-  render: (args) => (
-    <FeedbackStory args={args}>
-      <CancellationFeedbackExample fail />
-    </FeedbackStory>
-  ),
+  render: feedbackStory('failure'),
   play: async (context) => {
     await openFeedback(context);
     const canvas = within(context.canvasElement.ownerDocument.body);
@@ -350,6 +318,11 @@ export const CancellationFeedbackFailure: Story = {
       'Your answer is still here'
     );
     await expect(comment).toHaveValue('Taking a break from games.');
+    await expect(canvas.queryByTestId('toast')).toBeNull();
+    const sheet = within(canvas.getByRole('dialog'));
+    await expect(
+      sheet.getByRole('button', { name: 'Try again' })
+    ).toBeEnabled();
   },
 };
 

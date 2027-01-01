@@ -2,9 +2,8 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
-  type Operation,
+  useContinuation,
   useOperation,
-  useOutcome,
 } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
@@ -20,104 +19,159 @@ import type {
 import { CANCELLATION_COMMENT_LIMIT } from '@product/billing-shared/cancellation-feedback';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createSignal, Show, untrack } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 
 export type CancellationFeedbackFormProps = {
   readonly saved: CancellationFeedback | null;
   readonly online: boolean;
   readonly delivery?: 'pending' | 'confirmed' | 'rejected' | null;
-  readonly onSave: (answer: CancellationFeedback) => Promise<void>;
+  readonly loading?: boolean;
+  readonly deliveryId?: string | undefined;
+  readonly onDone: () => void;
+  readonly onSave: (
+    answer: CancellationFeedback
+  ) => Promise<string> | Promise<void>;
 };
 
-/** Optional feedback after cancellation; saving never controls billing actions. */
-export function CancellationFeedbackForm(
-  props: CancellationFeedbackFormProps
-): JSX.Element {
-  const [reason, setReason] = createSignal<CancellationReason>('');
-  const [comment, setComment] = createSignal('');
-  const [dirty, setDirty] = createSignal(false);
-  createSteadyEffect(
-    () => props.saved,
-    (saved) => {
-      if (saved === null || untrack(dirty)) return;
-      setReason(saved.reason);
-      setComment(saved.comment);
-    }
-  );
-  const report = useOutcome();
-  const failure = useSaveFailureText();
-  const save = useSaveFeedbackButton(props, reason, comment, setDirty);
-  createSteadyEffect(
-    () => props.delivery === 'rejected',
-    (rejected) => {
-      if (!rejected) return;
-      untrack(() =>
-        report({
-          result: 'failed',
-          message: failure(),
-          retry: () => void save.run(),
-        })
-      );
-    }
-  );
-  return (
-    <Task dataSet={{ testid: 'billing-cancellation-feedback' }}>
-      <CancellationFeedbackIntro />
-      <CancellationAnswerFields
-        reason={reason()}
-        comment={comment()}
-        disabled={save.phase() === 'loading'}
-        onReasonChange={(value) => {
-          setDirty(true);
-          setReason(value);
-        }}
-        onCommentChange={(value) => {
-          setDirty(true);
-          setComment(value);
-        }}
-      />
-      <Action
-        purpose="primary"
-        operation={save}
-        dataSet={{ testid: 'billing-feedback-save' }}
-      />
-      <CancellationFeedbackMessages
-        saved={props.saved}
-        dirty={dirty()}
-        delivery={props.delivery}
-        online={props.online}
-      />
-    </Task>
-  );
+type Submission = {
+  readonly answer: CancellationFeedback;
+  readonly mutationId: string | undefined;
+};
+
+const EMPTY: CancellationFeedback = { reason: '', comment: '' };
+
+function matches(
+  a: CancellationFeedback,
+  b: CancellationFeedback | null
+): boolean {
+  return a.reason === b?.reason && a.comment === b.comment;
 }
 
-function useSaveFailureText(): () => string {
-  const { t } = useLingui();
-  return () =>
-    t`Couldn't save your feedback. Your answer is still here, and your cancellation is unchanged.`;
-}
-
-function useSaveFeedbackButton(
-  props: CancellationFeedbackFormProps,
-  reason: Accessor<CancellationReason>,
-  comment: Accessor<string>,
-  setDirty: (dirty: boolean) => void
-): Operation {
-  const { t } = useLingui();
-  const failure = useSaveFailureText();
-  return useOperation({
-    operation: async () => {
-      await props.onSave({ reason: reason(), comment: comment() });
-      setDirty(false);
+function useFeedbackAnswer(props: CancellationFeedbackFormProps) {
+  const [draft, setDraft] = createSignal<CancellationFeedback | null>(null);
+  const [submitted, setSubmitted] = createSignal<Submission | null>(null);
+  const saved = () => submitted()?.answer ?? props.saved;
+  const answer = () => draft() ?? saved() ?? EMPTY;
+  const delivery = () => {
+    const local = submitted();
+    if (local === null) return props.delivery;
+    if (local.mutationId === undefined || local.mutationId !== props.deliveryId)
+      return 'pending';
+    return props.delivery ?? 'pending';
+  };
+  const changed = () => !matches(answer(), saved());
+  createSteadyEffect(
+    () => {
+      const local = submitted();
+      if (!local || !matches(local.answer, props.saved)) return false;
+      return local.mutationId === undefined
+        ? props.delivery !== 'rejected'
+        : delivery() === 'confirmed';
     },
+    (observed) => {
+      if (observed) setSubmitted(null);
+    }
+  );
+  return {
+    answer,
+    rejected: () => delivery() === 'rejected',
+    changed,
+    pending: () => delivery() === 'pending',
+    edit: (value: CancellationFeedback) =>
+      setDraft(matches(value, saved()) ? null : value),
+    submit: async () => {
+      const next = answer();
+      const mutationId = await props.onSave(next);
+      setSubmitted({ answer: next, mutationId: mutationId ?? undefined });
+      setDraft(null);
+    },
+  };
+}
+
+function useFeedbackEditor(props: CancellationFeedbackFormProps) {
+  const { t } = useLingui();
+  const feedback = useFeedbackAnswer(props);
+  const done = useContinuation();
+  const save = useOperation({
+    inlineError: true,
+    get disabled() {
+      return props.loading;
+    },
+    operation: feedback.submit,
+    onSuccess: done.resume,
     get labels() {
       return {
-        idle: t`Save feedback`,
+        idle: failed() ? t`Try again` : t`Save feedback`,
         loading: t`Saving…`,
-        error: failure(),
       };
     },
   });
+  const saving = () => save.phase() === 'loading';
+  const failed = (): boolean =>
+    save.phase() === 'error' ||
+    (feedback.rejected() && !feedback.changed() && !saving());
+  const settled = () => !saving() && !failed() && !feedback.changed();
+  const edit = (value: CancellationFeedback) => {
+    save.reset();
+    feedback.edit(value);
+  };
+  return { feedback, done, save, saving, failed, settled, edit };
+}
+
+/** Saving optional feedback never changes the cancellation. */
+export function CancellationFeedbackForm(
+  props: CancellationFeedbackFormProps
+): JSX.Element {
+  const { t } = useLingui();
+  const { feedback, done, save, saving, failed, settled, edit } =
+    useFeedbackEditor(props);
+  return (
+    <Task dataSet={{ testid: 'billing-cancellation-feedback' }}>
+      <CancellationFeedbackIntro />
+      <Show when={settled()}>
+        <DeliveryStatus pending={feedback.pending()} online={props.online} />
+      </Show>
+      <CancellationAnswerFields
+        reason={feedback.answer().reason}
+        comment={feedback.answer().comment}
+        disabled={saving() || props.loading === true}
+        onReasonChange={(reason) => edit({ ...feedback.answer(), reason })}
+        onCommentChange={(comment) => edit({ ...feedback.answer(), comment })}
+      />
+      <Show when={failed()}>
+        <Narrative
+          purpose="body"
+          meaning="failure"
+          update="urgent"
+          failure={save.error() ?? undefined}
+          testId="billing-feedback-error"
+        >
+          <Trans>
+            Couldn't save your feedback. Your answer is still here, and your
+            cancellation is unchanged.
+          </Trans>
+        </Narrative>
+      </Show>
+      <Show
+        when={settled()}
+        fallback={
+          <Action
+            purpose="primary"
+            operation={save}
+            dataSet={{ testid: 'billing-feedback-save' }}
+          />
+        }
+      >
+        <Action
+          purpose="primary"
+          label={t`Done`}
+          run={props.onDone}
+          continuation={done}
+          dataSet={{ testid: 'billing-feedback-done' }}
+        />
+      </Show>
+    </Task>
+  );
 }
 
 function CancellationFeedbackIntro(): JSX.Element {
@@ -136,41 +190,33 @@ function CancellationFeedbackIntro(): JSX.Element {
   );
 }
 
-function CancellationFeedbackMessages(props: {
-  readonly saved: CancellationFeedback | null;
-  readonly dirty: boolean;
-  readonly delivery: CancellationFeedbackFormProps['delivery'];
+function DeliveryStatus(props: {
+  readonly pending: boolean;
   readonly online: boolean;
 }): JSX.Element {
   return (
-    <Show
-      when={
-        props.saved !== null && !props.dirty && props.delivery !== 'rejected'
-      }
-    >
-      <Narrative purpose="body" update="event" testId="billing-feedback-saved">
+    <Narrative purpose="body" update="event" testId="billing-feedback-saved">
+      <Show
+        when={props.pending}
+        fallback={
+          <Trans>Feedback saved. Thank you for helping us improve.</Trans>
+        }
+      >
         <Show
-          when={props.delivery === 'pending'}
+          when={props.online}
           fallback={
-            <Trans>Feedback saved. Thank you for helping us improve.</Trans>
+            <Trans>
+              Feedback saved on this device. It will be shared when the
+              connection returns.
+            </Trans>
           }
         >
-          <Show
-            when={props.online}
-            fallback={
-              <Trans>
-                Feedback saved on this device. It will be shared when the
-                connection returns.
-              </Trans>
-            }
-          >
-            <Trans>
-              Feedback saved on this device. Waiting to share it with the team.
-            </Trans>
-          </Show>
+          <Trans>
+            Feedback saved on this device. Waiting to share it with the team.
+          </Trans>
         </Show>
-      </Narrative>
-    </Show>
+      </Show>
+    </Narrative>
   );
 }
 

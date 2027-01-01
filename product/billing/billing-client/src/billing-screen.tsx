@@ -293,7 +293,9 @@ export function BillingScreen(): JSX.Element {
   return (
     <BillingScreenView
       benefits={benefits()}
-      cancellationFeedback={<CancellationFeedbackSection />}
+      cancellationFeedback={(done) => (
+        <CancellationFeedbackSection onDone={done} />
+      )}
       view={view()}
       offer={SUBSCRIPTION_OFFER}
       locale={i18n().locale}
