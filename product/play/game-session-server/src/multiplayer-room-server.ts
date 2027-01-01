@@ -18,10 +18,6 @@ import {
   matchRoomTopic,
   SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
-import {
-  readOpeningSeatControls,
-  readStandaloneSeatControls,
-} from '@product/game-matchmaking-shared/multiplayer-device-control';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import type { MatchPublication } from '@product/game-matchmaking-shared/publish-match-game';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
@@ -29,6 +25,10 @@ import {
   readMatchSeatControls,
   SeatControlChanged,
 } from '@product/game-matchmaking-shared/simulation-execution';
+import {
+  readOpeningSeatControls,
+  readStandaloneSeatControls,
+} from '@product/game-matchmaking-shared/standalone-seat-controls';
 import {
   decideGrantsOnServer,
   readAccessAhead,

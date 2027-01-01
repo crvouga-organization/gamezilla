@@ -25,7 +25,6 @@ import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
   readStandaloneDeviceControl,
-  readStandaloneSeatControls,
 } from './multiplayer-device-control';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
@@ -44,6 +43,7 @@ import {
   resolvePreparedDecision,
   startDeviceControlCheck,
 } from './prepare-game-command';
+import { readStandaloneSeatControls } from './standalone-seat-controls';
 
 export const gameCommandArgs = z.object({
   spaceId: z.string().min(1).optional(),
