@@ -179,6 +179,8 @@ function defineReplayAnalysisCheck() {
     await page.setViewportSize({ width: 390, height: 740 });
     await page.getByRole('button', { name: 'Analyze shot' }).tap();
     await expect(hint).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(hint).toBeInViewport({ ratio: 1 });
     await hide.tap();
     await expect(hint).toHaveCount(0);
   });
@@ -230,6 +232,8 @@ function defineShortPhoneReplayCheck() {
     await button('Analyze shot').tap();
     await expect(button('Hide analysis')).toBeVisible();
     await expect(hint).toBeInViewport({ ratio: 1 });
+    await expect(grid).toBeInViewport({ ratio: 1 });
+    expect((await grid.boundingBox())?.width).toBeGreaterThanOrEqual(224);
     for (const name of ['Previous shot', 'Final position', 'Hide analysis']) {
       expect(await button(name).evaluate(labelFitsButton), name).toBe(true);
     }
