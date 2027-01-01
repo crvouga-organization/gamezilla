@@ -15,7 +15,7 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import * as z from 'zod';
-import { evaluateQuota, readQuotaLedgerRows } from './evaluate-quota';
+import { evaluateQuota, readQuotaUsage } from './evaluate-quota';
 import {
   ledgerTimeMs,
   sqlWindowStartIso,
@@ -170,7 +170,7 @@ async function chargeTime(
   ) {
     return clock.nowMs;
   }
-  const rows = await readQuotaLedgerRows(tx, { ownerId, quota });
+  const rows = await readQuotaUsage(tx, { ownerId, quota });
   const atMs = rows.reduce(
     (latest, row) => Math.max(latest, ledgerTimeMs(row.consumed_at)),
     clock.clientAtMs
@@ -257,7 +257,7 @@ function readConsumeQuotaAhead(
   if (auth === undefined) return;
   void readKeyRows(tx, auth.actorId, args.idempotencyKey);
   if (serverNow === undefined) return;
-  void readQuotaLedgerRows(tx, {
+  void readQuotaUsage(tx, {
     windowStartIso: sqlWindowStartIso(
       Math.floor(serverNow() / DAY_MS) * DAY_MS
     ),

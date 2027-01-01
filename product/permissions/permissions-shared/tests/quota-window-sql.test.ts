@@ -19,6 +19,7 @@ import { quotaLimitForActor } from '@product/permissions-shared/decide-for-actor
 import {
   evaluateQuota,
   readQuotaLedgerRows,
+  readQuotaUsage,
 } from '@product/permissions-shared/evaluate-quota';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import {
@@ -144,6 +145,7 @@ test('evaluateQuota pushes window-start filter into SQL and accepts Postgres tim
       s.includes('FROM permissions_quota_ledger')
     );
     expect(ledgerSql).toContain('consumed_at >=');
+    expect(ledgerSql).not.toContain('idempotency_key');
   } finally {
     await db.disconnect();
   }
@@ -462,7 +464,10 @@ test('a prefetched day cannot hide prior charges from offline or longer-window c
         windowStartIso: DAY_START_ISO,
       })
     ).toEqual([]);
-    expect(await readQuotaLedgerRows(scoped, actor)).toHaveLength(1);
+    expect(await readQuotaUsage(scoped, actor)).toHaveLength(1);
+    expect(await readQuotaLedgerRows(scoped, actor)).toMatchObject([
+      { idempotency_key: 'k-old' },
+    ]);
     const decision = await evaluateQuota(scoped, {
       identity: { actorId: actor.ownerId, accountId: null, isAnon: true },
       quota: actor.quota,
