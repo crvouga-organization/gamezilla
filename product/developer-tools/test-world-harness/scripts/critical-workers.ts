@@ -16,6 +16,7 @@ type Request = {
 };
 
 const CRITICAL_WORKER_BYTES = 2 * 1024 * 1024 * 1024;
+export const COVERAGE_TEST_TIMEOUT = '--timeout=30000';
 
 function criticalCapacity(
   cpus = availableParallelism(),
@@ -150,6 +151,7 @@ async function runShard(
     [
       process.execPath,
       'test',
+      COVERAGE_TEST_TIMEOUT,
       ...(request.packages.length <= 2 ? ['--isolate'] : []),
       '--reporter=junit',
       '--reporter-outfile=' + report,

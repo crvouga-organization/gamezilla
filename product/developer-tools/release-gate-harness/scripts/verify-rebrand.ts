@@ -165,6 +165,22 @@ try {
   );
   run(copy, ['git', 'init', '--quiet'], 'git init');
   run(copy, ['git', 'add', '--all'], 'git add');
+  run(
+    copy,
+    [
+      'git',
+      '-c',
+      'user.name=Rebrand fixture',
+      '-c',
+      'user.email=rebrand@example.invalid',
+      'commit',
+      '--quiet',
+      '--no-gpg-sign',
+      '-m',
+      'Baseline for delivery checks',
+    ],
+    'commit fixture baseline'
+  );
   run(copy, ['bun', 'run', 'generate'], 'regenerate install-time outputs');
   run(
     copy,
@@ -232,7 +248,7 @@ try {
   );
   run(
     copy,
-    ['git', 'diff', '--exit-code'],
+    ['git', 'diff', '--exit-code', 'HEAD'],
     'configuration-only rebrand leaves tracked files unchanged'
   );
   process.stdout.write(

@@ -29,7 +29,13 @@ function committed(commit: string) {
 
 export function mobileInputs() {
   const workflow: unknown = Bun.YAML.parse(
-    readFileSync('.github/workflows/deploy-mobile-ota.yml', 'utf8')
+    readFileSync(
+      new URL(
+        '../../../../.github/workflows/deploy-mobile-ota.yml',
+        import.meta.url
+      ),
+      'utf8'
+    )
   );
   const paths = fieldOf(fieldOf(fieldOf(workflow, 'on'), 'push'), 'paths');
   if (!Array.isArray(paths) || !paths.length)

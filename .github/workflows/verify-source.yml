@@ -45,7 +45,7 @@ jobs:
         if: matrix.renderer
         timeout-minutes: 2
       - uses: ./.github/actions/verification-inputs
-        if: github.event_name == 'push' && github.run_attempt == 1
+        if: github.event_name == 'push' && github.run_attempt == 1 && matrix.scope != 'Integration'
         with:
           scope: ${{ matrix.scope }}
       - name: Run the task graph

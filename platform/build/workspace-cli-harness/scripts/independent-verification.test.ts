@@ -220,7 +220,9 @@ test('push verification has independent budgets, manual recovery and no upstream
   expect(
     steps.find((step) => step.uses === './.github/actions/verification-inputs')
       ?.if
-  ).toBe("github.event_name == 'push' && github.run_attempt == 1");
+  ).toBe(
+    "github.event_name == 'push' && github.run_attempt == 1 && matrix.scope != 'Integration'"
+  );
   expect(check.run).toBe('./mise-tasks/verify-source "$SCOPE"');
   const script = readFileSync(join(ROOT, 'mise-tasks/verify-source'), 'utf8');
   expect(script).toContain('QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200');

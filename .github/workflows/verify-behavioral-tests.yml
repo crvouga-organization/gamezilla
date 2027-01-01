@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          tools: bun node gh java http:alloy http:apalache http:lean opentofu conftest ast-grep actionlint zizmor gitleaks
+          tools: bun node java http:alloy http:apalache
       - uses: ./.github/actions/visual-renderer
         timeout-minutes: 2
       - uses: ./.github/actions/verification-inputs
