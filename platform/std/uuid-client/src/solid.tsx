@@ -1,5 +1,6 @@
 import { defineContext } from '@platform/solid-context-client/define-context';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
+import { compactGeneratedId } from '@platform/uuid-shared/uuid';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 
@@ -24,6 +25,11 @@ export function IdProvider(props: IdProviderProps): JSX.Element {
 
 export function useCreateId(): CreateId {
   return IdContext.use().createId;
+}
+
+export function useCreateCompactId(): CreateId {
+  const createId = useCreateId();
+  return () => compactGeneratedId(createId());
 }
 
 export function useRandom(): Random {

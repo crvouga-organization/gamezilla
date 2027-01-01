@@ -14,3 +14,16 @@ export function assertUuid(
   assert.string(value, message);
   assert.ok(UUID_REGEX.test(value), message, { value });
 }
+
+export function compactGeneratedId(uuid: string): string {
+  if (!isUuid(uuid) || uuid !== uuid.toLowerCase()) return uuid;
+  const hex = uuid.replaceAll('-', '');
+  let binary = '';
+  for (let i = 0; i < hex.length; i += 2) {
+    binary += String.fromCharCode(Number.parseInt(hex.slice(i, i + 2), 16));
+  }
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '');
+}

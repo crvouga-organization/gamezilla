@@ -6,7 +6,7 @@ import {
 } from '@platform/sync-engine-client/sync-engine-context';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import { useCreateId } from '@platform/uuid-client/solid';
+import { useCreateCompactId } from '@platform/uuid-client/solid';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -165,7 +165,7 @@ function useCommands(
   optimistic: OptimisticMatchmaking | undefined
 ) {
   const client = useMutationClient();
-  const createId = useCreateId();
+  const createId = useCreateCompactId();
   const sync = useSyncEngine();
   const clock = useClock();
   const session = useSpaceSessionStatus();
@@ -469,7 +469,7 @@ export function useMultiplayerControls(
   optimistic?: OptimisticMatchmaking
 ) {
   const client = useMutationClient();
-  const createId = useCreateId();
+  const createId = useCreateCompactId();
   const unfinished = useUnfinishedGamesGate(data);
   const allowance = useMatchedGameToday();
   const beginDecision = useDecision(PERMISSION.matchmakingUse);

@@ -1,12 +1,10 @@
 import '@product/test-world-harness/preload';
 
 import { expect, spyOn, test } from 'bun:test';
-import { present } from '@platform/assert-shared/present';
 import sql from '@platform/sql-shared/sql';
 import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
-import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { seekGameOpponentInLocalSpace } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   openGameChoice,
@@ -53,7 +51,7 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
   await boardsAt(0);
   await pass(1_000);
   const board = await s.read((world) => multiplayerBoardShown(world, 'alice'));
-  const id = present(board.gameId, 'a match to play');
+  expect(board.gameId).toBeTruthy();
   const [white, black] = board.canMove ? PEOPLE : PEOPLE.toReversed();
   for (const [place, move] of EIGHT_MOVES.entries()) {
     const mover = place % 2 === 0 ? white : black;
@@ -61,10 +59,8 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
     await boardsAt(place + 1);
     await pass(5_000);
   }
-  await s.apply(sendMultiplayerCommand, String(black), {
-    name: 'resignMultiplayer',
-    args: { gameId: id, requestId: `resign-${id}` },
-  });
+  await s.apply(press, String(black), 'multiplayer-resign');
+  await s.apply(press, String(black), 'multiplayer-confirm');
   await pass(MINUTE);
 }
 

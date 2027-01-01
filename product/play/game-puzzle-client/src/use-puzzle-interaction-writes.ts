@@ -1,5 +1,5 @@
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
-import { useCreateId } from '@platform/uuid-client/solid';
+import { useCreateCompactId } from '@platform/uuid-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type {
   PuzzleInteractionKind,
@@ -36,7 +36,7 @@ export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
   const myId = useMyId();
   const interactionDb = new PuzzleInteractionDb(
     useMutationClient(),
-    useCreateId()
+    useCreateCompactId()
   );
 
   const appendInteraction = async (
