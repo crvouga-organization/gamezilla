@@ -4,12 +4,12 @@ import { illustration } from './frame';
 export const AutomationArt = /* @__PURE__ */ illustration('robot', () => (
   <>
     <path d="M24 17V11" stroke-width="3" />
-    <path d="M24 13C15 14 10 10 10 3Q24 2 24 13Z" fill={c.green} />
-    <path d="M24 13Q24 2 37 3Q37 14 24 13Z" fill={c.mint} />
+    <path d="M24 13C15 14 10 10 10 3Q24 2 24 13Z" fill={c.brand} />
+    <path d="M24 13Q24 2 37 3Q37 14 24 13Z" fill={c.brandSoft} />
     <rect x="2" y="23" width="44" height="14" rx="5" fill={c.orange} />
     <rect x="6" y="15" width="36" height="29" rx="12" fill={c.ivory} />
     <rect x="10" y="21" width="28" height="19" rx="8" fill={c.ink} />
-    <g data-robot-expression="" stroke={c.mint}>
+    <g data-robot-expression="" stroke={c.brandSoft}>
       <path d="M17 28v4m14-4v4" stroke-width="3.7" />
       <path d="M21 34q3 3 6 0" />
     </g>
@@ -37,8 +37,12 @@ export const SearchArt = /* @__PURE__ */ illustration('magnifier', () => (
 export const ProfileArt = /* @__PURE__ */ illustration('profile-card', () => (
   <>
     <rect x="2" y="7" width="44" height="34" rx="6" fill={c.ivory} />
-    <path d="M28 17h12m-12 7h12m-12 7h7" stroke={c.lagoon} stroke-width="3" />
-    <g fill={c.pine} stroke="none">
+    <path
+      d="M28 17h12m-12 7h12m-12 7h7"
+      stroke={c.brandStrong}
+      stroke-width="3"
+    />
+    <g fill={c.brandDeep} stroke="none">
       <circle cx="15" cy="19" r="5.5" />
       <path d="M6 34Q6 25 15 25T24 34Z" />
     </g>

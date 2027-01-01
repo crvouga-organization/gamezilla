@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { ART, ART_STYLE } from '@platform/ui-shared/artwork';
 import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import type {
   ColorScheme,
@@ -347,6 +348,20 @@ function hue(color: string): number {
 }
 
 describe('application palette', () => {
+  test('the dinosaur and launcher use the same violet scale as the controls', () => {
+    const { dark, light } = COLOR_PALETTES;
+    expect(ART.brand).toBe(dark.primary);
+    expect(ART_STYLE.tile).toBe(dark.primaryDeep);
+    for (const colors of [dark, light]) {
+      expect(colors.artGlow).toBe(ART.brandSoft);
+      expect(colors.toggleOn).toBe(colors.tintActive);
+      for (const tone of [...ACCENT, 'primary', 'primaryDeep'] as const) {
+        expect(hue(colors[tone]), tone).toBeGreaterThanOrEqual(250);
+        expect(hue(colors[tone]), tone).toBeLessThanOrEqual(280);
+      }
+    }
+  });
+
   for (const scheme of SCHEMES) {
     test(`${scheme}: chrome is neutral, stepping up in light toward the viewer`, () => {
       const colors = COLOR_PALETTES[scheme];

@@ -2,114 +2,113 @@
   "$description": "The look of the product: every color, distance, type size, radius and motion, in the W3C Design Tokens format. This file is the source. Language projections are generated from it.",
   "color": {
     "$type": "color",
-    "$description": "Warm charcoal, leaf green actions and golden rewards. Each game owns its playing surface.",
+    "$description": "Soft charcoal, violet actions and golden rewards. Each game owns its playing surface.",
     "bg": {
       "$description": "The table canvas (`--bg`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1412, 0.1451, 0.1333],
+        "components": [0.1137, 0.098, 0.1451],
         "alpha": 1,
-        "hex": "#242522"
+        "hex": "#1d1925"
       }
     },
     "surface1": {
       "$description": "Panel and card fill (`--surface-1`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1961, 0.2, 0.1843],
+        "components": [0.1686, 0.1529, 0.2],
         "alpha": 1,
-        "hex": "#32332f"
+        "hex": "#2b2733"
       }
     },
     "surface2": {
       "$description": "Card highlight stop; secondary keys (`--surface-2`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2275, 0.2314, 0.2118],
+        "components": [0.2, 0.1843, 0.2314],
         "alpha": 1,
-        "hex": "#3a3b36"
+        "hex": "#332f3b"
       }
     },
     "surface3": {
       "$description": "Dialogs and the lit stop of raised keys (`--surface-3`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2549, 0.2588, 0.2353],
+        "components": [0.2275, 0.2118, 0.2588],
         "alpha": 1,
-        "hex": "#41423c"
+        "hex": "#3a3642"
       }
     },
     "well": {
       "$description": "Inset wells: counters, toggle tracks, inputs (`--well`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.102, 0.1059, 0.0941],
+        "components": [0.0824, 0.0706, 0.1137],
         "alpha": 1,
-        "hex": "#1a1b18"
+        "hex": "#15121d"
       }
     },
     "primary": {
-      "$description": "Brand leaf green for non-text fills: progress, selection, status lights (`--primary`).",
+      "$description": "Brand violet for non-text fills: progress, selection, status lights (`--primary`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.4784, 0.8, 0.3804],
+        "components": [0.7216, 0.5412, 1.0],
         "alpha": 1,
-        "hex": "#7acc61"
+        "hex": "#b88aff"
       }
     },
     "primaryTop": {
       "$description": "Brand highlight stop (`--primary-top`). Too light to carry white labels at AA.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.5804, 0.8627, 0.4588],
+        "components": [0.7961, 0.6667, 1.0],
         "alpha": 1,
-        "hex": "#94dc75"
+        "hex": "#cbaaff"
       }
     },
     "primaryFace": {
       "$description": "The brightest stop under white action labels. Both stops meet 4.5:1.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2196, 0.498, 0.2118],
+        "components": [0.4392, 0.2314, 0.8157],
         "alpha": 1,
-        "hex": "#387f36"
+        "hex": "#703bd0"
       }
     },
     "primaryDeep": {
       "$description": "Shaded stop of the primary key face (`--primary-deep`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1529, 0.4039, 0.1804],
+        "components": [0.3294, 0.1294, 0.6784],
         "alpha": 1,
-        "hex": "#27672e"
+        "hex": "#5421ad"
       }
     },
     "primaryLip": {
       "$description": "Resting edge of a primary key (`--primary-lip`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1137, 0.2902, 0.1451],
+        "components": [0.2392, 0.098, 0.4902],
         "alpha": 1,
-        "hex": "#1d4a25"
+        "hex": "#3d197d"
       }
     },
     "primaryGlow": {
-      "$description": "Focus rings, links and leaf green ink on surfaces (`--primary-glow`).",
+      "$description": "Focus rings, links and violet ink on surfaces (`--primary-glow`).",
+      "$value": "{color.artGlow}"
+    },
+    "artGlow": {
+      "$description": "Light details on dark illustration ink, including the companion expression in both themes.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.6235, 0.9137, 0.5569],
+        "components": [0.8235, 0.7098, 1.0],
         "alpha": 1,
-        "hex": "#9fe98e"
+        "hex": "#d2b5ff"
       }
     },
     "toggleOn": {
       "$description": "A switch track that is on.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2235, 0.5137, 0.2196],
-        "alpha": 1,
-        "hex": "#398338"
-      }
+      "$value": "{color.primaryFace}"
     },
     "toggleOff": {
       "$description": "A switch track that is off, holding 3:1 against the knob.",
@@ -227,9 +226,9 @@
       "$description": "Lower wall of a secondary key.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1098, 0.1176, 0.098],
+        "components": [0.0863, 0.0706, 0.1216],
         "alpha": 1,
-        "hex": "#1c1e19"
+        "hex": "#16121f"
       }
     },
     "avatarTop": {
@@ -254,18 +253,18 @@
       "$description": "Secondary ink (`--text-muted`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7882, 0.8, 0.7529],
+        "components": [0.8078, 0.7882, 0.8549],
         "alpha": 1,
-        "hex": "#c9ccc0"
+        "hex": "#cec9da"
       }
     },
     "textFaint": {
       "$description": "Disabled and decorative ink only; below AA for copy (`--text-faint`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.5804, 0.5882, 0.5569],
+        "components": [0.6275, 0.6039, 0.6784],
         "alpha": 1,
-        "hex": "#94968e"
+        "hex": "#a09aad"
       }
     },
     "edgeLight": {
@@ -364,9 +363,9 @@
       "$description": "Primary text (`--text`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9804, 0.9843, 0.9647],
+        "components": [0.9843, 0.9765, 1.0],
         "alpha": 1,
-        "hex": "#fafbf6"
+        "hex": "#fbf9ff"
       }
     },
     "textSecondary": {
@@ -378,15 +377,15 @@
       "$value": "{color.textMuted}"
     },
     "tint": {
-      "$description": "Green as text: links and selected labels. Never a fill.",
+      "$description": "Brand ink for text: links and selected labels. Never a fill.",
       "$value": "{color.primaryGlow}"
     },
     "tintHover": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7255, 0.9686, 0.6863],
+        "components": [0.8941, 0.8235, 1.0],
         "alpha": 1,
-        "hex": "#b9f7af"
+        "hex": "#e4d2ff"
       }
     },
     "tintActive": {
@@ -422,9 +421,9 @@
       "$description": "Text and initials on `tintSubtle`.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9098, 1.0, 0.8745],
+        "components": [0.9569, 0.9294, 1.0],
         "alpha": 1,
-        "hex": "#e8ffdf"
+        "hex": "#f4edff"
       }
     },
     "onPrimary": {
@@ -479,9 +478,9 @@
       "$description": "Borders that carry meaning: inputs, unselected chips. 3:1 on every surface.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.6078, 0.6196, 0.5765],
+        "components": [0.6431, 0.6078, 0.6824],
         "alpha": 1,
-        "hex": "#9b9e93"
+        "hex": "#a49bae"
       }
     },
     "focusRing": {
@@ -974,18 +973,18 @@
     "disabled": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2235, 0.2314, 0.2039],
+        "components": [0.2157, 0.1961, 0.251],
         "alpha": 1,
-        "hex": "#393b34"
+        "hex": "#373240"
       }
     },
     "scrim": {
       "$description": "Behind sheets and dialogs.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0314, 0.0431, 0.0275],
+        "components": [0.0549, 0.0392, 0.0902],
         "alpha": 0.651,
-        "hex": "#080b07"
+        "hex": "#0e0a17"
       }
     },
     "shadowColor": {
@@ -1381,36 +1380,36 @@
       "$description": "Warehouse canvas.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0784, 0.1647, 0.1686],
+        "components": [0.1373, 0.1255, 0.2196],
         "alpha": 1,
-        "hex": "#142a2b"
+        "hex": "#232038"
       }
     },
     "gameSokobanSurface": {
       "$description": "Warehouse floor.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2078, 0.3216, 0.3294],
+        "components": [0.2863, 0.2588, 0.4039],
         "alpha": 1,
-        "hex": "#355254"
+        "hex": "#494267"
       }
     },
     "gameSokobanFloorDeep": {
       "$description": "Warehouse floor under a crate.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1255, 0.2314, 0.2392],
+        "components": [0.1961, 0.1725, 0.2941],
         "alpha": 1,
-        "hex": "#203b3d"
+        "hex": "#322c4b"
       }
     },
     "gameSokobanWall": {
       "$description": "Sokoban board only: raised slate masonry, at least 3:1 against the floor.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.502, 0.6471, 0.6353],
+        "components": [0.6275, 0.6, 0.7725],
         "alpha": 1,
-        "hex": "#80a5a2"
+        "hex": "#a099c5"
       }
     },
     "gameSokobanInk": {
@@ -1426,9 +1425,9 @@
       "$description": "Sokoban board only: muted.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7686, 0.8824, 0.8667],
+        "components": [0.851, 0.8353, 0.9333],
         "alpha": 1,
-        "hex": "#c4e1dd"
+        "hex": "#d9d5ee"
       }
     },
     "gameSokobanAccent": {
@@ -1471,18 +1470,18 @@
       "$description": "Numberlink board only: canvas.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.102, 0.1451, 0.1412],
+        "components": [0.1255, 0.1059, 0.1725],
         "alpha": 1,
-        "hex": "#1a2524"
+        "hex": "#201b2c"
       }
     },
     "gameNumberlinkSurface": {
       "$description": "Numberlink board only: surface.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.2039, 0.2627, 0.2588],
+        "components": [0.2549, 0.2235, 0.3098],
         "alpha": 1,
-        "hex": "#344342"
+        "hex": "#41394f"
       }
     },
     "gameNumberlinkInk": {
@@ -1498,18 +1497,18 @@
       "$description": "Numberlink board only: muted.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7451, 0.8235, 0.7843],
+        "components": [0.8078, 0.7804, 0.8667],
         "alpha": 1,
-        "hex": "#bed2c8"
+        "hex": "#cec7dd"
       }
     },
     "gameNumberlinkAccent": {
       "$description": "Numberlink board only: accent.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.6627, 0.9137, 0.6667],
+        "components": [0.8314, 0.7294, 1.0],
         "alpha": 1,
-        "hex": "#a9e9aa"
+        "hex": "#d4baff"
       }
     },
     "gameNumberlinkOne": {
@@ -1534,18 +1533,18 @@
       "$description": "WordTiles board only: canvas.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1255, 0.2941, 0.251],
+        "components": [0.2549, 0.1961, 0.3843],
         "alpha": 1,
-        "hex": "#204b40"
+        "hex": "#413262"
       }
     },
     "gameWordTilesSurface": {
       "$description": "WordTiles board only: surface.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.8627, 0.9098, 0.8392],
+        "components": [0.902, 0.8706, 0.9529],
         "alpha": 1,
-        "hex": "#dce8d6"
+        "hex": "#e6def3"
       }
     },
     "gameWordTilesInk": {
@@ -1561,9 +1560,9 @@
       "$description": "WordTiles board only: muted.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7451, 0.8314, 0.7647],
+        "components": [0.8431, 0.7961, 0.9098],
         "alpha": 1,
-        "hex": "#bed4c3"
+        "hex": "#d7cbe8"
       }
     },
     "gameWordTilesAccent": {
@@ -1615,18 +1614,18 @@
       "$description": "Hearts board only: canvas.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0902, 0.2431, 0.2039],
+        "components": [0.2078, 0.1412, 0.2863],
         "alpha": 1,
-        "hex": "#173e34"
+        "hex": "#352449"
       }
     },
     "gameHeartsSurface": {
       "$description": "Hearts board only: surface.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1412, 0.3333, 0.2745],
+        "components": [0.3137, 0.2118, 0.4039],
         "alpha": 1,
-        "hex": "#245546"
+        "hex": "#503667"
       }
     },
     "gameHeartsInk": {
@@ -1642,9 +1641,9 @@
       "$description": "Hearts board only: muted.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.749, 0.8275, 0.7765],
+        "components": [0.8745, 0.8118, 0.9137],
         "alpha": 1,
-        "hex": "#bfd3c6"
+        "hex": "#dfcfe9"
       }
     },
     "gameHeartsAccent": {
@@ -1714,19 +1713,14 @@
       "$description": "Pong board only: accent.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.6627, 0.9137, 0.6667],
+        "components": [0.8314, 0.7294, 1.0],
         "alpha": 1,
-        "hex": "#a9e9aa"
+        "hex": "#d4baff"
       }
     },
     "gamePongOne": {
       "$description": "Pong board only: one.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.6627, 0.9137, 0.6667],
-        "alpha": 1,
-        "hex": "#a9e9aa"
-      }
+      "$value": "{color.gamePongAccent}"
     },
     "gamePongTwo": {
       "$description": "Pong board only: two.",
@@ -1852,9 +1846,9 @@
       "$description": "The sunlit table canvas.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.949, 0.949, 0.9216],
+        "components": [0.9686, 0.9608, 0.9882],
         "alpha": 1,
-        "hex": "#f2f2eb"
+        "hex": "#f7f5fc"
       }
     },
     "surface1": {
@@ -1870,99 +1864,58 @@
       "$description": "Card highlight stop; secondary keys.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9765, 0.9804, 0.9608],
+        "components": [0.9843, 0.9804, 1.0],
         "alpha": 1,
-        "hex": "#f9faf5"
+        "hex": "#fbfaff"
       }
     },
     "surface3": {
       "$description": "Dialogs and the lit stop of raised keys.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9373, 0.9373, 0.9098],
+        "components": [0.9412, 0.9294, 0.9647],
         "alpha": 1,
-        "hex": "#efefe8"
+        "hex": "#f0edf6"
       }
     },
     "well": {
       "$description": "Inset wells: counters, inputs and tracks.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.902, 0.9059, 0.8706],
+        "components": [0.9176, 0.902, 0.949],
         "alpha": 1,
-        "hex": "#e6e7de"
+        "hex": "#eae6f2"
       }
     },
     "primary": {
-      "$description": "Brand leaf green for non-text fills: progress, selection, status lights.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2235, 0.502, 0.2235],
-        "alpha": 1,
-        "hex": "#398039"
-      }
+      "$description": "Brand violet for non-text fills: progress, selection, status lights.",
+      "$value": "{color.primaryFace}"
     },
     "primaryTop": {
       "$description": "Brand highlight stop.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.3333, 0.6353, 0.2667],
+        "components": [0.5804, 0.3961, 0.8863],
         "alpha": 1,
-        "hex": "#55a244"
-      }
-    },
-    "primaryFace": {
-      "$description": "Lit stop of the primary key face, holding white labels at 4.5:1.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2196, 0.498, 0.2118],
-        "alpha": 1,
-        "hex": "#387f36"
-      }
-    },
-    "primaryDeep": {
-      "$description": "Shaded stop of the primary key face.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.1529, 0.4039, 0.1804],
-        "alpha": 1,
-        "hex": "#27672e"
-      }
-    },
-    "primaryLip": {
-      "$description": "Resting edge of a primary key.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.1137, 0.2902, 0.1451],
-        "alpha": 1,
-        "hex": "#1d4a25"
+        "hex": "#9465e2"
       }
     },
     "primaryGlow": {
-      "$description": "Focus rings, links and leaf green ink on light surfaces.",
+      "$description": "Focus rings, links and violet ink on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1569, 0.3686, 0.1373],
+        "components": [0.3608, 0.1529, 0.7059],
         "alpha": 1,
-        "hex": "#285e23"
-      }
-    },
-    "toggleOn": {
-      "$description": "A switch track that is on.",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0.2235, 0.5137, 0.2196],
-        "alpha": 1,
-        "hex": "#398338"
+        "hex": "#5c27b4"
       }
     },
     "toggleOff": {
       "$description": "A switch track that is off, holding 3:1 against the white knob.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.451, 0.4667, 0.4314],
+        "components": [0.4667, 0.4392, 0.5176],
         "alpha": 1,
-        "hex": "#73776e"
+        "hex": "#777084"
       }
     },
     "amber": {
@@ -2077,9 +2030,9 @@
       "$description": "Lower wall of a secondary key.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.7765, 0.7882, 0.7412],
+        "components": [0.8039, 0.7765, 0.8588],
         "alpha": 1,
-        "hex": "#c6c9bd"
+        "hex": "#cdc6db"
       }
     },
     "avatarTop": {
@@ -2104,18 +2057,18 @@
       "$description": "Secondary ink on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.3137, 0.3294, 0.2941],
+        "components": [0.3451, 0.3176, 0.3961],
         "alpha": 1,
-        "hex": "#50544b"
+        "hex": "#585165"
       }
     },
     "textFaint": {
       "$description": "Disabled and decorative ink only; below AA for copy.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.4431, 0.4588, 0.4235],
+        "components": [0.4431, 0.4157, 0.502],
         "alpha": 1,
-        "hex": "#71756c"
+        "hex": "#716a80"
       }
     },
     "edgeLight": {
@@ -2131,9 +2084,9 @@
       "$description": "Dark surface edge.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.1412,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "highlight": {
@@ -2167,54 +2120,54 @@
       "$description": "Cast shadow of keys and pieces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.149,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "shadowInner": {
       "$description": "Inner rim of cards; the dent of a pressed key.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.1216,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "shadowDeep": {
       "$description": "Dark edge of a field.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.2118,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "text": {
       "$description": "Primary ink on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1333, 0.1451, 0.1216],
+        "components": [0.1333, 0.1176, 0.1647],
         "alpha": 1,
-        "hex": "#22251f"
+        "hex": "#221e2a"
       }
     },
     "tintHover": {
       "$description": "Hover ink for links.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1176, 0.2824, 0.1137],
+        "components": [0.2706, 0.0941, 0.5686],
         "alpha": 1,
-        "hex": "#1e481d"
+        "hex": "#451891"
       }
     },
     "onPrimarySoft": {
       "$description": "Text and initials on tintSubtle.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0863, 0.2431, 0.1059],
+        "components": [0.2196, 0.0824, 0.4471],
         "alpha": 1,
-        "hex": "#163e1b"
+        "hex": "#381572"
       }
     },
     "onDestructive": {
@@ -2248,72 +2201,72 @@
       "$description": "Scrim over tinted controls.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.4,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "interactiveHover": {
       "$description": "Subtle hover wash on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.051,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "interactivePress": {
       "$description": "Subtle press wash on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.102,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "border": {
       "$description": "Decorative dividers on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.1216,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "outline": {
       "$description": "Meaningful borders holding 3:1 on every light surface.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.451, 0.4667, 0.4275],
+        "components": [0.4588, 0.4275, 0.5176],
         "alpha": 1,
-        "hex": "#73776d"
+        "hex": "#756d84"
       }
     },
     "disabled": {
       "$description": "Disabled surface fill on light surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.8706, 0.8745, 0.8392],
+        "components": [0.8863, 0.8667, 0.9255],
         "alpha": 1,
-        "hex": "#dedfd6"
+        "hex": "#e2ddec"
       }
     },
     "scrim": {
       "$description": "Backdrop scrim behind sheets and dialogs.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0784, 0.0902, 0.0627],
+        "components": [0.0784, 0.051, 0.1294],
         "alpha": 0.451,
-        "hex": "#141710"
+        "hex": "#140d21"
       }
     },
     "shadowColor": {
       "$description": "Shadow color for floating surfaces.",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1373, 0.1608, 0.1059],
+        "components": [0.149, 0.1098, 0.2235],
         "alpha": 0.1686,
-        "hex": "#23291b"
+        "hex": "#261c39"
       }
     },
     "player1": {
@@ -2395,6 +2348,142 @@
         "components": [0.651, 0.3843, 0],
         "alpha": 1,
         "hex": "#a66200"
+      }
+    }
+  },
+  "art": {
+    "$type": "color",
+    "$description": "Shared illustration colors for the product mark, game emblems and menu icons. Artwork keeps its colors across themes.",
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1608, 0.098, 0.2863],
+        "alpha": 1,
+        "hex": "#291949"
+      }
+    },
+    "brand": {
+      "$value": "{color.primary}"
+    },
+    "brandDeep": {
+      "$value": "{color.primaryDeep}"
+    },
+    "brandSoft": {
+      "$value": "{color.artGlow}"
+    },
+    "brandStrong": {
+      "$value": "{color.primaryFace}"
+    },
+    "accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3216, 0.702, 0.9373],
+        "alpha": 1,
+        "hex": "#52b3ef"
+      }
+    },
+    "blue": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2588, 0.4549, 0.7608],
+        "alpha": 1,
+        "hex": "#4274c2"
+      }
+    },
+    "sky": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5804, 0.851, 1.0],
+        "alpha": 1,
+        "hex": "#94d9ff"
+      }
+    },
+    "gold": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.749, 0.2078],
+        "alpha": 1,
+        "hex": "#ffbf35"
+      }
+    },
+    "ochre": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.898, 0.5529, 0.1255],
+        "alpha": 1,
+        "hex": "#e58d20"
+      }
+    },
+    "orange": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9647, 0.4863, 0.2431],
+        "alpha": 1,
+        "hex": "#f67c3e"
+      }
+    },
+    "red": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9373, 0.3373, 0.2863],
+        "alpha": 1,
+        "hex": "#ef5649"
+      }
+    },
+    "berry": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7333, 0.2549, 0.2824],
+        "alpha": 1,
+        "hex": "#bb4148"
+      }
+    },
+    "ivory": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.9412, 0.8118],
+        "alpha": 1,
+        "hex": "#fff0cf"
+      }
+    },
+    "paper": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.9804, 0.9412],
+        "alpha": 1,
+        "hex": "#fffaf0"
+      }
+    },
+    "sand": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9216, 0.7294, 0.4706],
+        "alpha": 1,
+        "hex": "#ebba78"
+      }
+    },
+    "wood": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.6745, 0.3843, 0.2196],
+        "alpha": 1,
+        "hex": "#ac6238"
+      }
+    },
+    "slate": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4235, 0.4039, 0.6],
+        "alpha": 1,
+        "hex": "#6c6799"
+      }
+    },
+    "mist": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8706, 0.8627, 0.9569],
+        "alpha": 1,
+        "hex": "#dedcf4"
       }
     }
   },

@@ -4,6 +4,7 @@ import {
   aliasPath,
   isTokenTree,
   readColor,
+  readGroup,
   resolveTokenValue,
   tokenNames,
 } from './design-tokens.ts';
@@ -106,3 +107,10 @@ export const LIGHT_COLOR_PALETTE: ColorTokens = recordOf(
   NAMES,
   resolveLightColor
 );
+
+export const DOCUMENT_BACKGROUND_COLORS = {
+  dark: COLOR_PALETTE.background,
+  light: LIGHT_COLOR_PALETTE.background,
+} as const;
+
+export const ART = readGroup(designTokens, designTokens.art, readColor);

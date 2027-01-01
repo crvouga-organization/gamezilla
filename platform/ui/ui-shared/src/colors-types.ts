@@ -13,11 +13,7 @@ export const DOCUMENT_THEME_ATTRIBUTE = 'data-theme';
 
 export const OPENING_FONT_PRELOAD_PATTERN = /(sora|inter)-latin-wght-normal/;
 
-export const DOCUMENT_BACKGROUND_COLORS: Readonly<Record<ColorScheme, string>> =
-  {
-    dark: '#242522',
-    light: '#f2f2eb',
-  };
+export { DOCUMENT_BACKGROUND_COLORS } from './palette-values.ts';
 
 export function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);

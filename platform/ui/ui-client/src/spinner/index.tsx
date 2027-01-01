@@ -163,7 +163,6 @@ export function PendingActivity(
   );
 }
 
-/** Renders a decorative spinner synchronized with the nearest shared animation clock. */
 function SpinnerPetals(): JSX.Element {
   const delay = useSharedSpinnerDelay();
   return (
@@ -180,7 +179,6 @@ function SpinnerPetals(): JSX.Element {
   );
 }
 
-/** Draws the indicator inside an SVG, dimming petals beyond the revealed count. */
 function ActivityPetals(props: { readonly revealed?: number }): JSX.Element {
   return (
     <For each={ACTIVITY_PETAL_SHAPES}>

@@ -1,24 +1,6 @@
-export const ART = {
-  ink: '#123833',
-  pine: '#0c6052',
-  green: '#64b55e',
-  mint: '#a9e9aa',
-  teal: '#10b6ad',
-  lagoon: '#008684',
-  blue: '#3479bd',
-  sky: '#82d7f1',
-  gold: '#ffbf35',
-  ochre: '#e58d20',
-  orange: '#f67c3e',
-  red: '#ef5649',
-  berry: '#bb4148',
-  ivory: '#fff0cf',
-  paper: '#fffaf0',
-  sand: '#ebba78',
-  wood: '#ac6238',
-  slate: '#497681',
-  mist: '#c4e1dd',
-} as const;
+import { ART } from './palette-values.ts';
+
+export { ART };
 
 export const ART_STYLE = {
   viewBox: '0 0 48 48',
@@ -30,7 +12,7 @@ export const ART_STYLE = {
   sceneWeight: 2.5,
   wordmarkRatio: 0.68,
   wordmarkLeading: 1.1,
-  tile: ART.pine,
+  tile: ART.brandDeep,
 } as const;
 
 export const PIECE_PALETTES = {
