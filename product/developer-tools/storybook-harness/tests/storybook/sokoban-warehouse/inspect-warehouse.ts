@@ -89,7 +89,12 @@ export async function inspectWarehouse(
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await counts(page, 0, 0);
   const crate = board.locator('[data-tone="object"]').first();
-  await expect(crate).toHaveCSS('transition-duration', '0.12s');
+  const seconds = await crate.evaluate((piece) => {
+    const fast = getComputedStyle(piece).getPropertyValue('--ui-duration-fast');
+    return CSSNumericValue.parse(fast).to('s').value;
+  });
+  expect(seconds).toBeGreaterThan(0);
+  await expect(crate).toHaveCSS('transition-duration', `${seconds}s`);
   await playToDelivery(page, board, info);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(crate).toHaveCSS('transition-duration', '0s');

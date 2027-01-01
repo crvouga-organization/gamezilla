@@ -71,6 +71,24 @@
   pointer-events: none;
 }
 
+@container game-column (width < 880px) or (height < 540px) {
+  [data-screen="chess-study"]
+    [data-game-heading-title]
+    > [data-screen-intro][data-has-actions="true"] {
+    flex-wrap: nowrap;
+    align-items: center;
+    column-gap: var(--ui-space-1);
+    & > [data-screen-intro-actions] {
+      flex-shrink: 0;
+    }
+    @container game-column (width < 360px) {
+      & > [data-screen-intro-words] > h1 {
+        font-size: var(--ui-font-size-base);
+      }
+    }
+  }
+}
+
 @container game-column (width < 550px) {
   [data-screen="connect-four-practice"]
     [data-game-column]
@@ -272,6 +290,10 @@
     > [data-game-heading] {
     --game-heading-room: var(--ui-control-size-md);
     row-gap: 0;
+    & .tools > :only-child {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
   }
 }
 

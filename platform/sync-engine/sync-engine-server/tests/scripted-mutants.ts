@@ -14,14 +14,15 @@ const route =
 const verdict =
   'platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts';
 const test = 'tests/known-mutations.test.ts';
+const accountScopeTest = 'tests/known-mutations-account-scope.test.ts';
 const hostileTest = 'tests/hostile-client-id-replay.test.ts';
 
 const mutants: readonly Mutant[] = [
   {
     id: 'an-old-change-is-not-looked-up',
     file: claim,
-    find: 'AND keys LIKE ${keyLike}',
-    replace: 'AND FALSE',
+    find: 'WHERE k.keys LIKE ${keyLike}',
+    replace: 'WHERE FALSE',
     test,
     evidence: /\(fail\) a change sent again 8 days later is saved only once/,
   },
@@ -154,9 +155,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'overflow-bucket-is-not-read',
     file: known,
-    find: 'for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {\n      ids.push(knownBucketRowId(month, clientId, bucket));',
-    replace:
-      'for (let bucket = 0; bucket < 1; bucket += 1) {\n      ids.push(knownBucketRowId(month, clientId, bucket));',
+    find: "const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s UNION ALL SELECT '#1' UNION ALL SELECT '#2' UNION ALL SELECT '#3'`;",
+    replace: "const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s`;",
     test,
     evidence: /\(fail\) overflow buckets stay known until the end of/,
   },
@@ -189,10 +189,34 @@ const mutants: readonly Mutant[] = [
   {
     id: 'forged-client-id-bypasses-claim',
     file: claim,
-    find: 'if (claimClientId === auth.deviceId) return claimed;',
+    find: 'if (claimClientId === auth.deviceId && claimAccountId === auth.accountId)\n      return claimed;',
     replace: 'return claimed;',
     test: hostileTest,
     evidence: /\(fail\) Attack A: forged clientId cannot replay/,
+  },
+  {
+    id: 'account-scope-bucket-is-not-looked-up',
+    file: known,
+    find: 'UNION ALL SELECT CAST(${accountScopeId(accountId)} AS text)',
+    replace: '',
+    test: accountScopeTest,
+    evidence: /\(fail\) isSettledMutation recognizes acct:<accountId> buckets/,
+  },
+  {
+    id: 'stale-hint-account-id-bypasses-claim',
+    file: claim,
+    find: 'if (claimClientId === auth.deviceId && claimAccountId === auth.accountId)\n      return claimed;',
+    replace: 'if (claimClientId === auth.deviceId) return claimed;',
+    test: accountScopeTest,
+    evidence: /\(fail\) startClaimInTxn recognizes acct:<accountId>/,
+  },
+  {
+    id: 'claim-drops-account-id-in-settled-fallback',
+    file: claim,
+    find: '{ id: args.m.id, clientId: args.clientId, accountId },',
+    replace: '{ id: args.m.id, clientId: args.clientId },',
+    test: accountScopeTest,
+    evidence: /\(fail\) claimAppliedInTxn blocks cross-device replay/,
   },
   {
     id: 'forged-client-id-skips-known-check',

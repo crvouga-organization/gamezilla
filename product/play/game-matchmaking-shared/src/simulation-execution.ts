@@ -1,5 +1,8 @@
 import { asKeyword } from '@platform/keyword-shared/keyword';
-import { createMessageNamespace } from '@platform/message-shared/message';
+import {
+  createMessageNamespace,
+  type Message,
+} from '@platform/message-shared/message';
 import type { RoomState } from '@platform/room-shared/types';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
@@ -80,7 +83,7 @@ const matchSeatControlsSchema = z.record(
   seatControlEntrySchema
 );
 
-const seatControlChangedSchema = seatControlEntrySchema
+export const seatControlChangedSchema = seatControlEntrySchema
   .extend({
     ownerId: z
       .string()
@@ -119,6 +122,22 @@ export function decideSeatControlChanged(
   if (current !== undefined && payload.epoch <= current.epoch)
     return { ok: true as const, events: [] };
   return { ok: true as const, events: [SeatControlChanged(payload)] };
+}
+
+export function decideSeatControlsChanged(
+  state: RoomState,
+  payload: readonly SeatControlChangedPayload[]
+): readonly Message[] {
+  const controls = readMatchSeatControls(state);
+  const events: Message[] = [];
+  for (const entry of payload) {
+    const current = Object.hasOwn(controls, entry.ownerId)
+      ? controls[entry.ownerId]
+      : undefined;
+    if (current === undefined || entry.epoch > current.epoch)
+      events.push(SeatControlChanged(entry));
+  }
+  return events;
 }
 
 export function applySeatControlChanged(

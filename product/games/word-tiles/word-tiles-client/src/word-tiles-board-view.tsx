@@ -332,6 +332,11 @@ function waitingPreview(
   draft: WordTilesDraft,
   preview: WordTilesPreview
 ): WordTilesPreview {
+  if (draft.props.drawToAnswer && preview.kind === 'none' && preview.prompt)
+    return {
+      ...preview,
+      message: t`Answer the draw offer. Taking your turn declines it.`,
+    };
   const candidate = draft.candidate();
   return !draft.props.interactive &&
     candidate.placed.length === 0 &&
@@ -450,7 +455,11 @@ function createLocalActions(props: {
   };
   const Commands = () => (
     <>
-      <MoveChoices testId={props.draft.props.testId} actions={actions()} />
+      <MoveChoices
+        testId={props.draft.props.testId}
+        actions={actions()}
+        drawToAnswer={props.draft.props.drawToAnswer}
+      />
       <Show when={bagOpen() ? bag() : null}>
         {(summary) => (
           <TileBagDrawer

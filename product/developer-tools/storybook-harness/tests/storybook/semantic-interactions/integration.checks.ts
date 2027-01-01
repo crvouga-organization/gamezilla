@@ -54,16 +54,28 @@ test('storybook integration: controls follow live changes to the system motion p
     'data-story-ready',
     'true'
   );
-  const connect = page.getByRole('button', { name: 'Connect', exact: true });
+  const connect = page
+    .getByTestId('account-sign-in-method-passkey')
+    .getByRole('button', { name: 'Connect', exact: true });
   const theme = page.locator('[data-component="ThemeProvider"]').first();
   await expect(connect).toBeVisible();
-  await expect(connect).toHaveCSS('transition-duration', /0\.12s/);
+  const fast = await connect.evaluate((button) => {
+    const value =
+      getComputedStyle(button).getPropertyValue('--ui-duration-fast');
+    return CSSNumericValue.parse(value).to('s').value;
+  });
+  expect(fast).toBeGreaterThan(0);
+  const durations = () =>
+    connect.evaluate((button) => [
+      ...new Set(getComputedStyle(button).transitionDuration.split(', ')),
+    ]);
+  await expect.poll(durations).toEqual([`${fast}s`]);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(theme).toHaveAttribute('data-reduced-motion', 'true');
-  await expect(connect).toHaveCSS('transition-duration', '0s');
+  await expect.poll(durations).toEqual(['0s']);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(theme).not.toHaveAttribute('data-reduced-motion', 'true');
-  await expect(connect).toHaveCSS('transition-duration', /0\.12s/);
+  await expect.poll(durations).toEqual([`${fast}s`]);
 });
 
 const profileSizes = [
@@ -256,10 +268,13 @@ test('storybook integration: the player list is reachable, scrollable and escapa
     )
     .toBe(true);
   await page.setViewportSize({ width: 1440, height: 420 });
+  await expect(players).not.toHaveAttribute('tabindex', '0');
+  const shortWindow = { width: 1440, height: 280 };
+  await page.setViewportSize(shortWindow);
   await expectKeyboardScrolling(page, players);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(players).not.toHaveAttribute('tabindex', '0');
-  await page.setViewportSize({ width: 1440, height: 420 });
+  await page.setViewportSize(shortWindow);
   await expect(players).toHaveAttribute('tabindex', '0');
   await expectUsableGeometry(page);
 });

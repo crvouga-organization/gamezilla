@@ -1,13 +1,13 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { join } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
 import {
   isSettledMutation,
+  knownBucketsFromSql,
   knownKeyLikePattern,
-  knownRowIds,
   receiptKeptFrom,
 } from './known-mutations';
 import type {
@@ -27,16 +27,29 @@ function holdsAlignedKey(keys: string, key: string): boolean {
   return false;
 }
 
+function resolvedAccountId(
+  explicit: string | null | undefined,
+  auth: ReplayMutationDeps['auth']
+): string | null {
+  if (explicit !== undefined) return explicit;
+  return auth instanceof Promise ? null : auth.accountId;
+}
+
 async function hasKnownMutationInMonths(
   db: Pick<SqlClient, 'query'>,
-  mutation: Pick<MutationRow, 'id' | 'clientId'>,
+  mutation: Pick<MutationRow, 'id' | 'clientId'> & {
+    readonly accountId?: string | null;
+  },
   nowMs: number
 ): Promise<boolean> {
-  const months: readonly string[] = knownRowIds(mutation.clientId, nowMs);
+  const knownFrom = knownBucketsFromSql(
+    mutation.clientId,
+    mutation.accountId,
+    nowMs
+  );
   const rows = await db.query(sql<{ keys: string }>`
-    SELECT keys
-      FROM sync_engine_known_mutations
-     WHERE id IN (${join(months)})
+    SELECT k.keys
+      FROM ${knownFrom}
   `);
   const key = sha256Hex(mutation.id).slice(0, KEY_LENGTH);
   return rows.some(({ keys }) => holdsAlignedKey(keys, key));
@@ -47,6 +60,7 @@ export async function claimAppliedInTxn(args: {
   readonly deps: Pick<ReplayMutationDeps, 'now' | 'createId' | 'auth'>;
   readonly m: MutationRow;
   readonly clientId: string;
+  readonly accountId?: string | null;
   readonly status?: 'applied' | 'rejected';
 }): Promise<boolean> {
   const nowMs = args.deps.now();
@@ -57,7 +71,8 @@ export async function claimAppliedInTxn(args: {
   );
   const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
   const status = args.status === 'rejected' ? sql`'rejected'` : sql`'applied'`;
-  const months: readonly string[] = knownRowIds(args.clientId, nowMs);
+  const accountId = resolvedAccountId(args.accountId, args.deps.auth);
+  const knownFrom = knownBucketsFromSql(args.clientId, accountId, nowMs);
   const keyLike = knownKeyLikePattern(args.m.id);
   const claimed = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
@@ -70,9 +85,8 @@ export async function claimAppliedInTxn(args: {
       ${status}, ${applied.created_at}, ${keptFrom}, NULL
     WHERE NOT EXISTS (
       SELECT 1
-        FROM sync_engine_known_mutations
-       WHERE id IN (${join(months)})
-         AND keys LIKE ${keyLike}
+        FROM ${knownFrom}
+       WHERE k.keys LIKE ${keyLike}
     )
     ON CONFLICT (id) DO NOTHING
     RETURNING id
@@ -81,7 +95,7 @@ export async function claimAppliedInTxn(args: {
   if (
     await isSettledMutation(
       args.txc,
-      { id: args.m.id, clientId: args.clientId },
+      { id: args.m.id, clientId: args.clientId, accountId },
       nowMs
     )
   ) {
@@ -113,27 +127,34 @@ export function startClaimInTxn(args: {
     args.deps.auth instanceof Promise ? undefined : args.deps.auth;
   const claimClientId =
     settledAuth?.deviceId ?? args.hintAuth?.deviceId ?? args.m.clientId;
+  const claimAccountId =
+    settledAuth !== undefined
+      ? settledAuth.accountId
+      : (args.hintAuth?.accountId ?? null);
   const claimP = claimAppliedInTxn({
     txc: args.txc,
     deps: args.deps,
     m: args.m,
     clientId: claimClientId,
+    accountId: claimAccountId,
   });
   void claimP.catch(() => undefined);
   return async (auth) => {
     const claimed = await claimP;
-    if (claimClientId === auth.deviceId) return claimed;
+    if (claimClientId === auth.deviceId && claimAccountId === auth.accountId)
+      return claimed;
     if (!claimed) {
       return claimAppliedInTxn({
         txc: args.txc,
         deps: { ...args.deps, auth },
         m: args.m,
         clientId: auth.deviceId,
+        accountId: auth.accountId,
       });
     }
     const alreadyKnown = await hasKnownMutationInMonths(
       args.txc,
-      { id: args.m.id, clientId: auth.deviceId },
+      { id: args.m.id, clientId: auth.deviceId, accountId: auth.accountId },
       args.deps.now()
     );
     if (alreadyKnown) {
@@ -143,11 +164,13 @@ export function startClaimInTxn(args: {
       `);
       return false;
     }
-    await args.txc.run(sql`
-      UPDATE sync_engine_mutations_applied
-      SET client_id = ${auth.deviceId}
-      WHERE id = ${mutationAppliedId(args.m.id)}
-    `);
+    if (claimClientId !== auth.deviceId) {
+      await args.txc.run(sql`
+        UPDATE sync_engine_mutations_applied
+        SET client_id = ${auth.deviceId}
+        WHERE id = ${mutationAppliedId(args.m.id)}
+      `);
+    }
     return true;
   };
 }

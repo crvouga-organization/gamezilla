@@ -52,7 +52,9 @@ function practicePath(
 ) {
   const fixed = paths.filter((path) => path.pairId !== selected.pairId);
   const start: NumberlinkState = { paths: fixed };
+  const origin = present(selected.cells[0], 'saved path start');
   return {
+    entryCell: origin.y * definition.width + origin.x,
     pair: describe(selected, labels),
     start,
     attempt(action: NumberlinkAction) {

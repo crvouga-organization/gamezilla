@@ -63,6 +63,9 @@ for (const viewport of [
       await expect(receipt).toContainText('Account deletion was confirmed.');
       await expect(receipt).toContainText('complete by Dec 2, 2026.');
       await expect(receipt).not.toContainText('You are signed out.');
+      await expect(page.getByTestId('privacy-deletion-task')).toHaveCount(0);
+      await expect(page.getByTestId('privacy-export-task')).toHaveCount(0);
+      await expect(page.getByTestId('privacy-consequences')).toHaveCount(0);
       await expect(page.getByTestId('privacy-cancellation-outcome')).toHaveText(
         state.endsWith('cancellation-complete')
           ? 'Subscription cancellation has completed.'
@@ -71,15 +74,28 @@ for (const viewport of [
     });
 }
 
-test('storybook integration: privacy tasks precede the complete consequences and retention text', async ({
+test('storybook integration: a personal export never offers deletion', async ({
   page,
 }) => {
   await open(page, 'no-export', { width: 390, height: 844 });
-  const exportAction = await box(page.getByTestId('privacy-export-request'));
+  await expect(page.getByTestId('privacy-export-request')).toBeVisible();
+  await expect(page.getByTestId('privacy-deletion-task')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-consequences')).toHaveCount(0);
+  await open(page, 'export-owner-denied', { width: 390, height: 844 });
+  await expect(page.getByTestId('privacy-export-owner-denial')).toBeVisible();
+  await expect(page.getByTestId('privacy-export-request')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-delete-review')).toHaveCount(0);
+});
+
+test('storybook integration: deletion keeps the complete consequences and retention text beside review', async ({
+  page,
+}) => {
+  await open(page, 'delete-account', { width: 390, height: 844 });
+  await expect(page.getByTestId('privacy-export-task')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   const deleteAction = await box(page.getByTestId('privacy-delete-review'));
   const explanation = page.getByTestId('privacy-consequences');
   const explanationBounds = await box(explanation);
-  expect(exportAction.y + exportAction.height).toBeLessThan(deleteAction.y);
   expect(deleteAction.y + deleteAction.height).toBeLessThan(
     explanationBounds.y
   );
@@ -114,17 +130,25 @@ test('storybook integration: a retained device receipt does not infer current-ac
     width: 390,
     height: 844,
   });
+  for (const task of ['export', 'delete', 'receipt']) {
+    await expect(page.getByTestId(`privacy-open-${task}`)).toHaveAttribute(
+      'href',
+      `/profile/privacy?task=${task}`
+    );
+  }
+  await expect(page.getByTestId('privacy-deletion-receipt')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-deletion-task')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-export-task')).toHaveCount(0);
+  await open(page, 'export-with-previous-receipt', { width: 390, height: 844 });
   for (const id of [
-    'privacy-delete-review',
     'privacy-export-request',
     'privacy-export-summary',
     'privacy-export-detail',
   ]) {
     await expect(page.getByTestId(id)).toHaveCount(1);
   }
-  await expect(page.getByTestId('privacy-deletion-receipt')).not.toContainText(
-    'You are signed out.'
-  );
+  await expect(page.getByTestId('privacy-deletion-receipt')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-delete-review')).toHaveCount(0);
 });
 
 // regression: privacy-outcome-and-refusal-below-explanation
@@ -153,20 +177,27 @@ test('storybook integration: receiving a deletion receipt preserves confirm-firs
 });
 
 for (const width of [390, 768, 1440]) {
-  for (const state of [
-    'receipt-with-unavailable-actions',
-    'access-needs-proof',
-    'access-offline',
-  ])
+  for (const [state, task] of [
+    ['receipt-with-unavailable-actions', 'receipt'],
+    ['access-needs-proof', 'export'],
+    ['access-offline', 'export'],
+    ['deletion-access-needs-proof', 'delete'],
+    ['deletion-access-offline', 'delete'],
+  ] as const)
     test(`storybook integration: ${state} shows the configured access choice at ${width}/dark`, async ({
       page,
     }) => {
       await open(page, state, { width, height: 900 });
       await expect(page.getByTestId('privacy-export-request')).toHaveCount(0);
       await expect(page.getByTestId('privacy-delete-review')).toHaveCount(0);
-      for (const id of ['privacy-export-access', 'privacy-delete-access']) {
+      for (const choice of ['export', 'delete']) {
+        const id = `privacy-${choice}-access`;
+        if (choice !== task) {
+          await expect(page.getByTestId(id)).toHaveCount(0);
+          continue;
+        }
         await expect(page.getByTestId(id)).toBeVisible();
-        if (state === 'access-offline') {
+        if (state.endsWith('offline')) {
           await expect(page.getByTestId(id)).toContainText(
             'This choice needs a connection'
           );
@@ -177,7 +208,7 @@ for (const width of [390, 768, 1440]) {
           );
         }
       }
-      if (state === 'receipt-with-unavailable-actions')
+      if (task === 'receipt')
         await expect(
           page.getByTestId('privacy-deletion-receipt')
         ).toContainText('Account deletion was confirmed.');

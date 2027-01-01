@@ -219,6 +219,7 @@ export const SavedLines: Story = {
       await page.findByTestId('companion-line-confirm')
     ).toBeVisible();
     await expect(page.getByTestId('companion-line-moves')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Notebook' })).toBeVisible();
   },
 };
 
@@ -235,6 +236,12 @@ export const SavedLinesSearchEmpty: Story = {
     await expect(
       await page.findByTestId('companion-line-search-empty')
     ).toBeVisible();
+    await press(canvasElement, 'companion-line-saved-close');
+    await expect(page.queryByTestId('companion-line-search')).toBeNull();
+    await press(canvasElement, 'companion-line-saved');
+    await expect(
+      inputWithin(await page.findByTestId('companion-line-search'))
+    ).toHaveValue('diagonal');
   },
 };
 
@@ -253,6 +260,7 @@ export const SavedLineOpen: Story = {
     );
     await expect(await page.findByTestId('companion-note-text')).toBeVisible();
     await expect(page.getByTestId('companion-line-progress')).toBeVisible();
+    await expect(page.queryByRole('dialog', { name: 'Notebook' })).toBeNull();
   },
 };
 
@@ -263,7 +271,12 @@ export const EditNote: Story = {
     const page = pageOf(canvasElement);
     await press(canvasElement, OPEN);
     await playMoves(canvasElement, ['Column 6']);
-    await press(canvasElement, 'companion-line-save', 'companion-note-edit');
+    await press(
+      canvasElement,
+      'companion-line-save',
+      'companion-line-saved',
+      'companion-note-edit'
+    );
     await userEvent.type(
       await page.findByTestId('companion-note-input'),
       'Leaves both ends open.'
@@ -282,17 +295,13 @@ export const SavedLineOutdated: Story = {
   },
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    await press(
-      canvasElement,
-      OPEN,
-      'companion-practice-due',
-      'companion-line-saved'
-    );
+    await press(canvasElement, OPEN, 'companion-practice-due');
+    await expect(
+      await page.findByText(/Couldn’t replay these exercises/)
+    ).toBeVisible();
+    await press(canvasElement, 'companion-line-saved');
     await expect(
       await page.findByText(/no longer matches the game/)
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Couldn’t replay these exercises/)
     ).toBeVisible();
   },
 };
@@ -403,7 +412,9 @@ export const OpenSharedInvalid: Story = {
   args: { ply: 2 },
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    await press(canvasElement, OPEN, 'companion-line-share');
+    await press(canvasElement, OPEN);
+    await playMoves(canvasElement, ['Column 6']);
+    await press(canvasElement, 'companion-line-share');
     await userEvent.type(
       await page.findByTestId('companion-line-input'),
       'not a line'
@@ -412,5 +423,14 @@ export const OpenSharedInvalid: Story = {
     await expect(
       await page.findByTestId('companion-line-invalid')
     ).toBeVisible();
+    await press(canvasElement, 'companion-line-share-close');
+    await expect(
+      await page.findByTestId('companion-analysis-path')
+    ).toHaveTextContent('Column 6');
+    await press(canvasElement, 'companion-line-share');
+    await expect(await page.findByTestId('companion-line-input')).toHaveValue(
+      'not a line'
+    );
+    await expect(page.getByTestId('companion-line-invalid')).toBeVisible();
   },
 };

@@ -57,8 +57,25 @@ Given(
   }
 );
 When('{actor} checks on the personal-data export', async (w, actor: Actor) => {
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'export');
 });
+Then(
+  '{actor} can request a personal-data export without seeing a deletion choice',
+  async (w, actor: Actor) => {
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-export-request')
+    ).toContain('Request data export');
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-deletion-task')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-consequences')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-delete-modal')
+    ).toBeNull();
+  }
+);
 Then(
   '{actor} is told the export is late and can ask again',
   async (w, actor: Actor) => {
@@ -116,7 +133,7 @@ Given(
     await ready(w, actor);
     await w.s.apply(privacyTimePasses, days * 86_400_000);
     await w.s.apply(proveAccount, actor);
-    await w.s.apply(openPrivacy, actor);
+    await w.s.apply(openPrivacy, actor, 'export');
   }
 );
 When(
@@ -129,7 +146,7 @@ When("{actor}'s personal-data export fails", async (w, actor: Actor) => {
   await w.s.apply(completeExport, actor, true);
 });
 When('{actor} downloads the personal-data export', async (w, actor: Actor) => {
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'export');
 });
 When(
   "{actor} opens {actor}'s personal-data export address",
@@ -232,6 +249,12 @@ Then(
     expect(
       await w.s.read(privacyText, actor, 'privacy-export-owner-denial')
     ).toContain('belongs to another account');
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-export-request')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-deletion-task')
+    ).toBeNull();
     expect(await w.s.read(downloadedExport, actor)).toBeNull();
   }
 );

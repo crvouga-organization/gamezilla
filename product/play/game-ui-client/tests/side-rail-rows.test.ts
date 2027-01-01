@@ -132,6 +132,15 @@ test('the board title and facts each stay on a single line at narrow widths', as
   );
 });
 
+test('a compact study heading keeps Done on the same row as a long title', async () => {
+  const screen = await sheet('../game-screen/game-screen');
+  const study = screen.split('[data-screen="chess-study"]')[1];
+  expect(study).toMatch(
+    /^\s*\[data-game-heading-title\]\s*> \[data-screen-intro\]\[data-has-actions="true"\]\s*\{[^}]*flex-wrap: nowrap;[^}]*align-items: center;/
+  );
+  expect(study).toMatch(/\[data-screen-intro-actions\]\s*\{\s*flex-shrink: 0;/);
+});
+
 test('tall puzzle commands only use the compact side rail range', async () => {
   const fixed = await sheet('fixed-stage');
   expect(css).toMatch(compactRail);

@@ -12,12 +12,14 @@ import {
 } from '@product/sokoban-shared/relay-room';
 import { delivered, readDepot } from '@product/sokoban-shared/relay-rules';
 import {
+  useSpaceRoomCommand,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from '@product/spaces-client/use-space-room-selector';
 import { createMemo, createSignal } from 'solid-js';
 import { holdToRepeat, tapToStep } from './sokoban-preferences';
 import type { RelayProps } from './sokoban-relay-board';
+import type { PublishPuzzle } from './sokoban-relay-editor';
 
 const RelayControls = deferredComponent(
   () => import('./relay-controls'),
@@ -138,6 +140,7 @@ function useRestart(props: RelayProps) {
 
 function puzzleActivities(
   props: RelayProps,
+  publish: PublishPuzzle,
   restart: ReturnType<typeof useRestart>,
   setBlocked: (revision: number) => void
 ): Pick<RoomPuzzlePack, 'Board' | 'Editor' | 'Controls'> {
@@ -169,16 +172,17 @@ function puzzleActivities(
         run={props.run}
         identity={props.identity}
         disabled={props.disabled}
-        send={props.send}
-        tap={props.tap}
-        repeat={props.repeat}
+        publish={publish}
         close={editor.close}
         registerClose={editor.registerClose}
       />
     ),
   };
 }
-export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
+export function useWarehousePuzzles(
+  props: RelayProps,
+  publish: PublishPuzzle
+): RoomPuzzlePack {
   const [blocked, setBlocked] = createSignal(-1);
   const progress = useProgress(props, blocked);
   const restart = useRestart(props);
@@ -227,7 +231,7 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
     },
     ...roomActions(props),
     restart: restart.request,
-    ...puzzleActivities(props, restart, setBlocked),
+    ...puzzleActivities(props, publish, restart, setBlocked),
   };
 }
 export function useRoomPack(identity: () => string): RoomPuzzlePack {
@@ -235,6 +239,7 @@ export function useRoomPack(identity: () => string): RoomPuzzlePack {
   const tap = tapToStep.use();
   const run = useSpaceRoomSelector(roomRelay);
   const dispatch = useSpaceRoomDispatch();
+  const command = useSpaceRoomCommand();
   const device = useSpaceSessionStatus();
   const controls: RelayProps = {
     get identity() {
@@ -257,7 +262,17 @@ export function useRoomPack(identity: () => string): RoomPuzzlePack {
         dispatch(ChangeRelay({ revision: run().revision, action }));
     },
   };
-  return useWarehousePuzzles(controls);
+  return useWarehousePuzzles(controls, async (rows, signal) => {
+    if (device?.readOnly) return 'refused';
+    const receipt = command(
+      ChangeRelay({
+        revision: run().revision,
+        action: { type: 'publish', rows },
+      })
+    );
+    if (!receipt) return 'refused';
+    return (await receipt.wait({ signal, timeoutMs: 15_000 })).kind;
+  });
 }
 function roomActions(
   props: RelayProps
@@ -274,7 +289,8 @@ function roomActions(
 }
 
 function PuzzleEditor(
-  props: RelayProps & {
+  props: Pick<RelayProps, 'run' | 'identity' | 'disabled'> & {
+    publish: PublishPuzzle;
     close: () => void;
     registerClose: ((request: () => void) => void) | undefined;
   }
@@ -285,10 +301,7 @@ function PuzzleEditor(
       disabled={props.disabled || !props.run.players.includes(props.identity)}
       cancel={props.close}
       registerClose={props.registerClose}
-      save={(rows) => {
-        props.send({ type: 'publish', rows });
-        props.close();
-      }}
+      save={props.publish}
     />
   );
 }

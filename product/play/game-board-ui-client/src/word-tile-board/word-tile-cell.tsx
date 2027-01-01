@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { createBoardArrival } from '@product/game-ui-client/game-board-stage/board-presentation';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
@@ -14,6 +15,7 @@ type BoardCellProps = {
   axis: boolean;
   focusable: boolean;
   enlarged: boolean;
+  zoomHere: (() => void) | undefined;
   onFocusIndex: (index: number) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
 };
@@ -21,13 +23,18 @@ type BoardCellProps = {
 function activateCell(
   props: BoardCellProps,
   cell: WordTileBoardCell | undefined,
-  cue: UiCuePort
+  target: HTMLButtonElement
 ): void {
   props.onFocusIndex(props.index);
+  if (props.zoomHere) {
+    target.focus({ preventScroll: true });
+    props.zoomHere();
+    return;
+  }
   if (props.board.readOnly || !cell?.enabled) return;
   const id = cell.id;
   if (props.board.canActivate?.(id) !== false)
-    cue(cell.state === 'tentative' ? 'cancel' : 'pick');
+    props.cue(cell.state === 'tentative' ? 'cancel' : 'pick');
   props.board.onActivate?.(id);
 }
 
@@ -99,7 +106,7 @@ function BoardCellAxes(props: {
   );
 }
 
-function BoardCell(props: BoardCellProps): JSX.Element {
+function createCellView(props: BoardCellProps) {
   const current = createMemo(() => props.cells()[props.index]);
   const cell = createMemo<WordTileBoardCell | undefined>((previous) => {
     const next = current();
@@ -120,6 +127,17 @@ function BoardCell(props: BoardCellProps): JSX.Element {
       ? cursor.direction
       : undefined;
   };
+  const label = () =>
+    props.zoomHere ? t`Zoom to ${cell()?.label ?? ''}` : cell()?.label;
+  const enabled = () =>
+    props.zoomHere !== undefined ||
+    (!props.board.readOnly && current()?.enabled);
+  return { current, cell, arrived, cursorDirection, label, enabled };
+}
+
+function BoardCell(props: BoardCellProps): JSX.Element {
+  const { current, cell, arrived, cursorDirection, label, enabled } =
+    createCellView(props);
   return (
     <span class={styles['tile']}>
       <button
@@ -134,14 +152,12 @@ function BoardCell(props: BoardCellProps): JSX.Element {
         data-state={cell()?.state ?? 'empty'}
         data-square={cell()?.square ?? 'none'}
         data-cursor={cursorDirection()}
-        aria-label={cell()?.label}
-        aria-disabled={
-          !props.board.readOnly && current()?.enabled ? 'false' : 'true'
-        }
+        aria-label={label()}
+        aria-disabled={enabled() ? 'false' : 'true'}
         tabindex={props.focusable ? 0 : -1}
         onFocus={() => props.onFocusIndex(props.index)}
         onKeyDown={(event) => props.onKey(event, props.index)}
-        onClick={() => activateCell(props, current(), props.cue)}
+        onClick={(event) => activateCell(props, current(), event.currentTarget)}
       >
         <CellContent board={props.board} cell={cell} />
       </button>
@@ -156,10 +172,33 @@ function BoardCell(props: BoardCellProps): JSX.Element {
   );
 }
 
+function BoardColumns(props: {
+  board: WordTileBoardProps;
+  enlarged: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <span class={styles['axis-corner']} aria-hidden="true" />
+      <For each={props.board.columnLabels}>
+        {(label) => (
+          <span
+            class={styles['axis']}
+            data-axis={props.enlarged ? 'column' : undefined}
+            aria-hidden="true"
+          >
+            {label}
+          </span>
+        )}
+      </For>
+    </>
+  );
+}
+
 /** Coordinate headers and cells share one row-major keyboard index. */
 export function BoardRows(props: {
   board: WordTileBoardProps;
   enlarged: boolean;
+  zoomHere: (() => void) | undefined;
   cells: () => readonly WordTileBoardCell[];
 
   focusIndex: () => number;
@@ -174,24 +213,17 @@ export function BoardRows(props: {
   }, {});
   return (
     <>
-      <Show when={props.enlarged}>
-        <span class={styles['axis-corner']} aria-hidden="true" />
-        <For each={props.board.columnLabels}>
-          {(label) => (
-            <span class={styles['axis']} data-axis="column" aria-hidden="true">
-              {label}
-            </span>
-          )}
-        </For>
-      </Show>
+      <BoardColumns board={props.board} enlarged={props.enlarged} />
       <For keyed={false} each={props.board.rowLabels}>
         {(label, row) => (
           <>
-            <Show when={props.enlarged}>
-              <span class={styles['axis']} data-axis="row" aria-hidden="true">
-                {label()}
-              </span>
-            </Show>
+            <span
+              class={styles['axis']}
+              data-axis={props.enlarged ? 'row' : undefined}
+              aria-hidden="true"
+            >
+              {label()}
+            </span>
             <For keyed={false} each={props.board.columnLabels}>
               {(_, column) => {
                 const index = () =>
@@ -205,6 +237,7 @@ export function BoardRows(props: {
                     axis={row === 0 || column === 0}
                     focusable={focused[index()] === true}
                     enlarged={props.enlarged}
+                    zoomHere={props.zoomHere}
                     onFocusIndex={props.onFocusIndex}
                     onKey={props.onKey}
                   />

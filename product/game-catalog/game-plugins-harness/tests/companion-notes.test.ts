@@ -34,11 +34,12 @@ async function saveLine(s: OpenHarness, id: string) {
   await ui.get('companion-line-saved').expect.text('Saved lines (1)');
   await ui.get('companion-line-share').tap();
   const code = present(await ui.get('companion-line-code').text(), 'line code');
-  await ui.get('companion-line-share').tap();
+  await ui.get('companion-line-share-close').tap();
   return { ui, line, code };
 }
 
 async function edit(ui: Ui, text: string, action: 'save' | 'cancel') {
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-edit').tap();
   const input = ui.get('companion-note-input');
   await input.expect.visible();
@@ -48,6 +49,7 @@ async function edit(ui: Ui, text: string, action: 'save' | 'cancel') {
   await ui.get('companion-note-' + action).tap();
   await input.expect.hidden();
   if (action === 'save') await ui.get('companion-note-done').tap();
+  await ui.get('companion-line-saved-close').tap();
 }
 
 async function checkNote(ui: Ui, ply: 1 | 2) {
@@ -69,8 +71,10 @@ async function writeNotes(ui: Ui) {
   await checkNote(ui, 1);
   await edit(ui, discarded, 'cancel');
   await checkNote(ui, 1);
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-next').tap();
   await checkNote(ui, 2);
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-next').tap();
   await checkNote(ui, 1);
   await ui.get('companion-analysis-next').tap();
@@ -103,6 +107,7 @@ async function checkPrivacy(s: OpenHarness, ui: Ui, code: string) {
   await ui.get('companion-line-copy').tap();
   await ui.get('companion-line-copy').expect.text('Line copied');
   expect(await s.read(readCopiedText, 'alice')).toBe(code);
+  await ui.get('companion-line-share-close').tap();
   await ui.get('companion-rehearse-start').tap();
   await ui.get('companion-rehearse-prompt').expect.visible();
   await ui.get('companion-note-text').expect.hidden();

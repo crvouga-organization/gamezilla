@@ -1,10 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { bulk, join } from '@platform/sql-shared/sql';
+import sql, { bulk, join, type Sql } from '@platform/sql-shared/sql';
 import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
 import {
+  accountScopeId,
   knownBucketRowId,
   MAX_KNOWN_BUCKETS_PER_MONTH,
 } from './known-mutation-buckets';
@@ -24,7 +25,9 @@ const MONTH_LENGTH = 'yyyy-mm'.length;
 
 type Reads = Pick<SqlClient, 'query'>;
 type Writes = Pick<SqlClient, 'run'>;
-type SentMutation = Pick<MutationRow, 'id' | 'clientId'>;
+type SentMutation = Pick<MutationRow, 'id' | 'clientId'> & {
+  readonly accountId?: string | null;
+};
 
 type ForgottenReceipt = {
   id: string;
@@ -67,20 +70,68 @@ function monthsBefore(nowMs: number, months: number): string {
   return monthOf(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months));
 }
 
+const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s UNION ALL SELECT '#1' UNION ALL SELECT '#2' UNION ALL SELECT '#3'`;
+
+function knownMonthPrefixes(nowMs: number): readonly string[] {
+  const looked = MONTHS_KNOWN + 1;
+  assert.inRange(looked, 2, 24, 'only a few months are looked up');
+  const prefixes: string[] = [];
+  for (let months = 0; months < looked; months += 1) {
+    const month = monthsBefore(nowMs, months);
+    prefixes.push(`${month}:`);
+  }
+  return prefixes;
+}
+
 export function knownRowIds(
   clientId: string,
   nowMs: number
 ): readonly string[] {
-  const looked = MONTHS_KNOWN + 1;
-  assert.inRange(looked, 2, 24, 'only a few months are looked up');
   const ids: string[] = [];
-  for (let months = 0; months < looked; months += 1) {
-    const month = monthsBefore(nowMs, months);
+  for (const prefix of knownMonthPrefixes(nowMs)) {
+    const month = prefix.slice(0, MONTH_LENGTH);
     for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
       ids.push(knownBucketRowId(month, clientId, bucket));
     }
   }
   return ids;
+}
+
+export function knownBucketsFromSql(
+  deviceId: string,
+  accountId: string | null | undefined,
+  nowMs: number
+): Sql<void> {
+  assert.equals(
+    MAX_KNOWN_BUCKETS_PER_MONTH,
+    4,
+    'bucket suffix literals must match MAX_KNOWN_BUCKETS_PER_MONTH'
+  );
+  const monthRows = join(
+    knownMonthPrefixes(nowMs).map(
+      (prefix) => sql`SELECT CAST(${prefix} AS text) AS p`
+    ),
+    ' UNION ALL '
+  );
+  const scopeRows =
+    accountId === undefined || accountId === null
+      ? sql`SELECT CAST(${deviceId} AS text) AS scope`
+      : sql`SELECT CAST(${deviceId} AS text) AS scope UNION ALL SELECT CAST(${accountScopeId(accountId)} AS text)`;
+  return sql`(${monthRows}) AS m
+    CROSS JOIN (${BUCKET_SUFFIXES_SQL}) AS b
+    CROSS JOIN (${scopeRows}) AS sc
+    INNER JOIN sync_engine_known_mutations AS k
+            ON k.id = m.p || sc.scope || b.s`;
+}
+
+export function knownLookupRowIds(
+  deviceId: string,
+  accountId: string | null | undefined,
+  nowMs: number
+): readonly string[] {
+  const deviceIds = knownRowIds(deviceId, nowMs);
+  if (accountId === undefined || accountId === null) return deviceIds;
+  return [...deviceIds, ...knownRowIds(accountScopeId(accountId), nowMs)];
 }
 
 export function knownKeyLikePattern(mutationId: string): string {
@@ -109,15 +160,18 @@ export async function isSettledMutation(
   mutation: SentMutation,
   nowMs: number
 ): Promise<boolean> {
-  const months: readonly string[] = knownRowIds(mutation.clientId, nowMs);
+  const knownFrom = knownBucketsFromSql(
+    mutation.clientId,
+    mutation.accountId,
+    nowMs
+  );
   const rows = await db.query(sql<{ source: string; keys: string }>`
     SELECT 'receipt' AS source, '' AS keys
       FROM sync_engine_mutations_applied
      WHERE id = ${mutationAppliedId(mutation.id)}
     UNION ALL
-    SELECT 'month' AS source, keys
-      FROM sync_engine_known_mutations
-     WHERE id IN (${join(months)})
+    SELECT 'month' AS source, k.keys
+      FROM ${knownFrom}
   `);
   const key = keyOf(mutation.id);
   return rows.some(

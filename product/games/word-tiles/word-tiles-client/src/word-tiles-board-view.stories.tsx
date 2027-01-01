@@ -28,7 +28,10 @@ import {
   checkInitialWordWorkspace,
 } from './word-tiles-geometry.example';
 import { matchJourney } from './word-tiles-match-journey.example';
-import { expectPrecisionDefault } from './word-tiles-precision.example';
+import {
+  checkPlayerTurn,
+  expectPrecisionDefault,
+} from './word-tiles-precision.example';
 import { renderWordTilesTable } from './word-tiles-table.example';
 
 function table(changes: Partial<WordTilesPosition> = {}): string {
@@ -105,17 +108,19 @@ export const FourPlayerMatch: Story = {
 export const YourTurn: Story = {
   args: { position: MID_GAME, hand: LATER_RACK, lastAction: 'play:i9O.i10E' },
   parameters: MID_GAME_TABLE,
-  play: async ({ canvasElement }) => {
-    const board = within(canvasElement);
-    await expect(
-      board.getByTestId('game-session-board-cell-i9')
-    ).toHaveAccessibleName(/last move/);
-    await expect(
-      board.getByTestId('game-session-board-cell-i8')
-    ).toHaveAccessibleName(/committed$/);
-    await checkInitialWordWorkspace(canvasElement);
-    await expectPrecisionDefault(canvasElement, 'game-session-board');
+  play: ({ canvasElement }) => checkPlayerTurn(canvasElement, 'play'),
+};
+
+/** A draw is waiting. Drafting keeps the offer open until the player takes a turn. */
+export const DrawOffered: Story = {
+  args: { ...YourTurn.args, drawToAnswer: true },
+  parameters: {
+    table: {
+      ...MID_GAME_TABLE.table,
+      drawOfferedBy: 'black',
+    } satisfies GameTableStory,
   },
+  play: ({ canvasElement }) => checkPlayerTurn(canvasElement, 'draw'),
 };
 
 /** Teal is playing: the rack shows, but nothing can be sent. */

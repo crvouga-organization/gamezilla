@@ -15,12 +15,10 @@ import {
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomTopic,
+  SeedMatchRoom,
 } from './match-room';
 import { multiplayerPeople } from './multiplayer-roster';
-import {
-  SeatControlChanged,
-  type SeatControlChangedPayload,
-} from './simulation-execution';
+import type { SeatControlChangedPayload } from './simulation-execution';
 
 function pgnMoveText(pgn: string): string {
   return pgn.startsWith('[')
@@ -110,12 +108,17 @@ async function sendMatchDecision(
 async function seedMatchRoom(
   rooms: RoomServicePort,
   game: MultiplayerGame,
-  mayBegin: boolean
+  mayBegin: boolean,
+  controls: readonly SeatControlChangedPayload[] = []
 ): Promise<boolean> {
+  const payload =
+    controls.length === 0
+      ? MultiplayerGameChanged(game)
+      : SeedMatchRoom({ game, controls });
   const seeded = await rooms.send(
     matchRoomTopic(game.id),
     `match:${game.id}:initial`,
-    MultiplayerGameChanged(game),
+    payload,
     { mayBegin }
   );
   if (!seeded.ok) throw new Error('could not initialize the matched room');
@@ -128,23 +131,12 @@ async function seedMissingMatchRoom(
 ): Promise<boolean> {
   const saved = await at.games.byId(gameId);
   if (saved?.outcome !== 'ongoing') return false;
-  const isSeeded = await seedMatchRoom(at.rooms, saved, true);
+  const controls =
+    at.readSeatControls === undefined
+      ? []
+      : await at.readSeatControls(multiplayerPeople(saved));
+  const isSeeded = await seedMatchRoom(at.rooms, saved, true, controls);
   if (!isSeeded) return false;
-  if (at.readSeatControls !== undefined) {
-    const controls = await at.readSeatControls(multiplayerPeople(saved));
-    await Promise.all(
-      controls.map(async (control) => {
-        const receipt = await at.rooms.send(
-          matchRoomTopic(saved.id),
-          `chess.seat-control:${JSON.stringify([control.ownerId, control.epoch])}`,
-          SeatControlChanged(control),
-          { mayBegin: false }
-        );
-        if (!receipt.ok)
-          throw new Error('could not restore seat control for matched room');
-      })
-    );
-  }
   return !(await emptyMatchRoomIfOver(at, gameId));
 }
 

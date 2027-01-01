@@ -29,10 +29,14 @@ type NumberlinkPathCheckRequest = {
   readonly state: NumberlinkState;
 };
 
-export type NumberlinkPathCheckResult =
+type CheckedPaths =
   | PathCheck
   | NonNullable<ReturnType<typeof checkNumberlinkGaps>>
   | { readonly kind: 'space'; readonly cell: string };
+
+export type NumberlinkPathCheckResult =
+  | CheckedPaths
+  | { readonly kind: 'unavailable' };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -44,7 +48,7 @@ function isRequest(value: unknown): value is NumberlinkPathCheckRequest {
   );
 }
 
-function isResult(value: unknown): value is NumberlinkPathCheckResult {
+function isResult(value: unknown): value is CheckedPaths {
   return isObject(value) && typeof value['kind'] === 'string';
 }
 
@@ -82,7 +86,7 @@ function trappedSpace(board: NumberlinkDefinition, state: NumberlinkState) {
 function evaluateNumberlinkPaths(
   definition: NumberlinkDefinition,
   state: NumberlinkState
-): NumberlinkPathCheckResult {
+): CheckedPaths {
   const check = checkNumberlinkPaths(definition, state);
   if (check.kind === 'coverage')
     return checkNumberlinkGaps(definition, state) ?? check;
@@ -93,7 +97,7 @@ function evaluateNumberlinkPaths(
 
 const numberlinkPathCheck: ActorDefinition<
   NumberlinkPathCheckRequest,
-  NumberlinkPathCheckResult
+  CheckedPaths
 > = {
   name: 'numberlink-path-check',
   input: isRequest,
@@ -109,11 +113,11 @@ export function requestNumberlinkPathCheck(
   state: NumberlinkState,
   publish: (result: NumberlinkPathCheckResult) => void
 ): () => void {
-  let actor: ActorRef<NumberlinkPathCheckRequest, NumberlinkPathCheckResult>;
+  let actor: ActorRef<NumberlinkPathCheckRequest, CheckedPaths>;
   try {
     actor = openActor(numberlinkPathCheck);
   } catch {
-    publish({ kind: 'inconclusive' });
+    publish({ kind: 'unavailable' });
     return () => undefined;
   }
   if (!actor.remote) {
@@ -129,7 +133,7 @@ export function requestNumberlinkPathCheck(
     },
     () => {
       actor.stop();
-      if (active) publish({ kind: 'inconclusive' });
+      if (active) publish({ kind: 'unavailable' });
     }
   );
   return () => {

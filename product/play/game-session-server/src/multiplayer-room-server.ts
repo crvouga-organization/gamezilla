@@ -16,6 +16,7 @@ import {
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomTopic,
+  SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
 import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
@@ -146,18 +147,21 @@ async function isStillTheOpening(
   return saved?.revision === 0 && saved.outcome === 'ongoing';
 }
 
-async function seedRoomSeatControls(
-  rooms: RoomServicePort,
-  db: OutboxPrepareCtx['db'],
-  game: MatchRoomGame
-): Promise<void> {
-  const ownerIds = multiplayerPeople({
+function matchOwnerIds(game: MatchRoomGame): readonly string[] {
+  return multiplayerPeople({
     white_id: game.white_id,
     black_id: game.black_id,
     red_id: game.red_id ?? null,
     blue_id: game.blue_id ?? null,
   });
-  const controls = await readStandaloneSeatControls(db, ownerIds);
+}
+
+async function seedRoomSeatControls(
+  rooms: RoomServicePort,
+  db: OutboxPrepareCtx['db'],
+  game: MatchRoomGame
+): Promise<void> {
+  const controls = await readStandaloneSeatControls(db, matchOwnerIds(game));
   await Promise.all(
     controls.map(async (control) => {
       const receipt = await rooms.send(
@@ -192,17 +196,22 @@ async function tellMatchRoom(
 ): Promise<void> {
   if (!eventId) throw new Error('Missing match publication identity');
   const isLast = game.outcome !== 'ongoing';
-  const tell = async (mayBegin: boolean) => {
+  const send = async (
+    payload:
+      | ReturnType<typeof MultiplayerGameChanged>
+      | ReturnType<typeof SeedMatchRoom>,
+    mayBegin: boolean
+  ) => {
     const receipt = await rooms.send(
       matchRoomTopic(game.id),
       `match-publication:${eventId}`,
-      MultiplayerGameChanged(game),
+      payload,
       { isLast, mayBegin }
     );
     if (!receipt.ok) throw new Error('matched room refused its SQL projection');
     return receipt;
   };
-  const told = await tell(false);
+  const told = await send(MultiplayerGameChanged(game), false);
   if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null) {
     if (needsSeatControlSeed(isLast, game, told.state))
       await seedRoomSeatControls(rooms, db, game);
@@ -210,9 +219,14 @@ async function tellMatchRoom(
   }
   const games = new MultiplayerGameRepository(db);
   if (!(await isStillTheOpening(games, game.id))) return;
-  const begun = await tell(true);
+  const controls = await readStandaloneSeatControls(db, matchOwnerIds(game));
+  const begun = await send(
+    controls.length === 0
+      ? MultiplayerGameChanged(game)
+      : SeedMatchRoom({ game, controls }),
+    true
+  );
   if (begun.isFirst !== true) return;
-  await seedRoomSeatControls(rooms, db, game);
   await emptyMatchRoomIfOver({ rooms, games }, game.id);
 }
 

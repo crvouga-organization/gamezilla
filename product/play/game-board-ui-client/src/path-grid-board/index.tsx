@@ -356,6 +356,15 @@ function createPathSurface(props: PathGridBoardProps) {
     setFocus((cell) => (cell >= size ? 0 : cell))
   );
   createSteadyEffect(
+    () => props.entryCell,
+    (cell) => {
+      if (cell === undefined) return;
+      setFocus(cell);
+      setInput('keyboard');
+      controls.focusCell(cell);
+    }
+  );
+  createSteadyEffect(
     () => [tracing(), props.onNativeBoard] as const,
     ([enabled, native]) => {
       const board = controls.host();

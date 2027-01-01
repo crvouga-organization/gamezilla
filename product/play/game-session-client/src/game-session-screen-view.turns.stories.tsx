@@ -4,6 +4,13 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory, onBoard, onReview } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
+  expectPublicTrick,
+  HEARTS_SESSION,
+  heartsStatus,
+  heartsTable,
+  onHeartsTable,
+} from './game-frame-hearts.example';
+import {
   AVERY,
   BOT,
   FRAME_CONTROLS_EXCLUDE,
@@ -21,8 +28,7 @@ import {
   status,
   WATCHED_LINEUP,
 } from './game-frame-story.example';
-import type { FramePlay, FrameTable } from './game-frame-view-types';
-import { StoryRoundTable } from './game-session-round-table.example';
+import type { FramePlay } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 import {
   createStoryFleet,
@@ -241,31 +247,6 @@ export const SecretChoices: Story = {
       ],
     },
   },
-};
-
-function tableSeat(base: typeof AVERY, sideLabel: string) {
-  return playSeat(base, {
-    sideLabel,
-    participant: { gameId: games.hearts, side: base.side },
-    facts: ['3 cards'],
-    deciding: base.side === 'black',
-  });
-}
-
-const BOARD_TABLE: FrameTable = {
-  shape: 'board',
-  near: tableSeat(AVERY, 'South'),
-  others: [
-    tableSeat(JORDAN, 'West'),
-    {
-      ...tableSeat(seat('red', person('morgan'), 'morgan'), 'North'),
-      state: { kind: 'reconnecting', label: 'Away' },
-    },
-    {
-      ...tableSeat(seat('blue', person('robin'), 'robin'), 'East'),
-      standIn: true,
-    },
-  ],
 };
 
 function fleetSeat(base: typeof AVERY, ready: boolean) {
@@ -497,28 +478,20 @@ export const StepWithKeys: Story = {
 
 /** The board draws the table itself, with every player at their own place. */
 export const PlayersOnBoard: Story = {
+  render: onHeartsTable,
+  play: expectPublicTrick,
   args: {
-    title: 'Hearts',
-    goal: 'Avoid hearts and the queen of spades. The lowest score wins.',
-    ruleReminder: 'Follow suit if you can.',
-    sides: ['white', 'black', 'red', 'blue'],
-    table: BOARD_TABLE,
-    status: status({
-      lineup: 'South: avery. West: jordan_plays. North: morgan. East: robin.',
-      description: 'jordan_plays leads the next trick.',
-      actor: 'none',
+    ...HEARTS_SESSION,
+    status: heartsStatus(),
+    table: heartsTable('board', {
+      white: { facts: ['3 cards'] },
+      black: { facts: ['3 cards'], deciding: true },
+      red: {
+        facts: ['3 cards'],
+        state: { kind: 'reconnecting', label: 'Away' },
+      },
+      blue: { facts: ['3 cards'], standIn: true },
     }),
-    record: null,
+    play: { ...FRAME_NO_PLAY, canResign: true },
   },
-  render: (args) => (
-    <FrameStory
-      gameId={games.hearts}
-      session={args}
-      changes={{
-        get board() {
-          return <StoryRoundTable testId="game-session-board" />;
-        },
-      }}
-    />
-  ),
 };

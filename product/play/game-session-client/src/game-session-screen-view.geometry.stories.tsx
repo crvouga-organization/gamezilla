@@ -2,6 +2,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { FrameStory } from './game-frame-board.example';
+import { expectPublicTrick, onHeartsTable } from './game-frame-hearts.example';
 import {
   AVERY_LONG,
   FRAME_OVER,
@@ -69,8 +70,10 @@ export const TwoPlayers: Story = {
 
 /** Four named players share a compact band (two rows of two on a phone) without losing seat state. */
 export const FourPlayers: Story = {
+  render: onHeartsTable,
   args: { ...FRAME_PLAYING, ...FourSeats.args },
   play: async ({ canvasElement }) => {
+    await expectPublicTrick({ canvasElement });
     const { canvas, board, view } = await expectBoardFirst(canvasElement);
     const seats = ['white', 'black', 'red', 'blue'].map((side) =>
       canvas.getByTestId(`game-session-${side}`)
@@ -78,11 +81,13 @@ export const FourPlayers: Story = {
     for (const player of seats)
       await expect(player.getBoundingClientRect().height).toBeLessThan(112);
     if (view.innerWidth < 880) await expectFourSeatRail(seats);
-    await expect(canvas.getByTestId('game-session-white')).toHaveAttribute(
+    await expect(canvas.getByTestId('game-session-black')).toHaveAttribute(
       'aria-current',
       'step'
     );
-    await expect(board.getBoundingClientRect().top).toBeLessThan(420);
+    await expect(board.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      view.innerHeight
+    );
   },
 };
 
