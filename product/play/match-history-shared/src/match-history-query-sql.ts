@@ -122,13 +122,15 @@ function withDeletedPlayerSql() {
 
 function gamesWithDeletedPlayersSql(actor: string) {
   return sql`UNION
-  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}`;
+  SELECT id FROM chess_multiplayer_games WHERE id IN (
+    SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}
+  ) ${NOT_ARCHIVED}`;
 }
 
 function mhErasedIdsSql(actor: string) {
