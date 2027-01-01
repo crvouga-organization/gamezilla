@@ -49,6 +49,17 @@ Feature: Complete and edit Numberlink drawings
       Then Numberlink pair "1" has no path
       And Numberlink pair "2" is connected
 
+  Rule: A hint can finish an alternative drawing
+    No counter-example: a finished board needs no more hints.
+
+    Scenario: Alice bends the upper path instead of the lower one
+      Given Alice has the Numberlink puzzle "Two bends"
+      And Alice has drawn Numberlink pair "1" through "A1 A2 A3 B3 C3 C2 B2 B1 C1"
+      When Alice follows the Numberlink hint
+      Then Numberlink pair "1" has the path "A1 A2 A3 B3 C3 C2 B2 B1 C1"
+      And Numberlink is complete
+      And Numberlink offers no more hints
+
   Rule: Clearing the board keeps every endpoint and the chosen coverage
     No counter-example: clearing an already cleared board has the same outcome.
 

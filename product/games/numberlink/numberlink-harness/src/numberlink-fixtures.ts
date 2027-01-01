@@ -93,6 +93,20 @@ const FIXTURES: Readonly<Record<string, NumberlinkDefinition>> = {
     gates: [{ cell: { x: 1, y: 0 }, direction: 'w' }],
     locks: [{ cell: { x: 1, y: 1 }, pairId: 'second' }],
   },
+  'Two bends': {
+    ...TWO_ROWS,
+    height: 4,
+    pairs: TWO_ROWS.pairs.map((pair) => ({
+      ...pair,
+      endpoints:
+        pair.id === 'first'
+          ? pair.endpoints
+          : [
+              { x: 0, y: 3 },
+              { x: 2, y: 3 },
+            ],
+    })),
+  },
   'Room below': { ...TWO_ROWS, height: 3 },
   'Endpoints only': { ...TWO_ROWS, height: 3, coverage: 'pairs' },
   'Long crossing': LONG_CROSSING,

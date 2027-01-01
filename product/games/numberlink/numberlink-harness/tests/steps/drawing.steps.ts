@@ -7,6 +7,7 @@ import {
   numberlinkPathsUnchanged,
   numberlinkRefusal,
   numberlinkStatus,
+  pathHint,
 } from '@product/numberlink-harness/numberlink-observations';
 import {
   clearNumberlink,
@@ -27,6 +28,17 @@ Given(
     expect(await w.s.read(numberlinkRefusal)).toBeNull();
   }
 );
+
+When('Alice follows the Numberlink hint', async (w) => {
+  const hint = await w.s.read(pathHint);
+  if (!hint) throw new Error('Expected a path to draw');
+  await w.s.apply(drawNumberlinkPath, hint.label, hint.path);
+  expect(await w.s.read(numberlinkRefusal)).toBeNull();
+});
+
+Then('Numberlink offers no more hints', async (w) => {
+  expect(await w.s.read(pathHint)).toBeNull();
+});
 
 When(
   'Alice draws Numberlink pair {string} through {string}',
