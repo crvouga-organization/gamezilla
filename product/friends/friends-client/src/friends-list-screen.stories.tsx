@@ -8,7 +8,7 @@ import {
   JORDAN,
   seedPeople,
 } from '@product/spaces-client/example-people.example';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { friendsApp } from './friends-app-story.example';
 import { FriendsListScreen } from './friends-list-screen';
@@ -57,5 +57,32 @@ export const OnlySentRequests: Story = {
       () => expect(canvas.getByText('@jordan_plays')).toBeVisible(),
       LOADED
     );
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText('1 outgoing request is pending.')
+        ).toBeVisible(),
+      LOADED
+    );
+    await expect(canvas.queryByTestId('friend-requests-count')).toBeNull();
+    await expect(canvas.queryByText('None')).toBeNull();
+    const entry = canvas.queryByTestId('friend-requests-entry');
+    if (entry) {
+      await expect(entry).toHaveTextContent('1 outgoing request is pending.');
+      await userEvent.click(entry);
+    }
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(
+      await page.findByRole('button', { name: 'Cancel request to @casey' })
+    ).toBeVisible();
+    await expect(
+      page.queryByRole('button', {
+        name: /^(Accept|Decline) friend request from /,
+      })
+    ).toBeNull();
+    if (entry) {
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(entry).toHaveFocus());
+    }
   },
 };

@@ -266,6 +266,14 @@ export const AcceptRequest: Story = {
     const phone = canvas.queryByRole('button', { name: /Friend requests/ });
     if (phone) await userEvent.click(phone);
     const page = within(canvasElement.ownerDocument.body);
+    for (const button of page.getAllByRole('button', {
+      name: /^(Accept|Decline) friend request from /,
+    })) {
+      const target = button.getBoundingClientRect();
+      await expect(
+        Math.min(target.width, target.height)
+      ).toBeGreaterThanOrEqual(44);
+    }
     await userEvent.click(
       await page.findByRole('button', {
         name: 'Accept friend request from @quinn',
@@ -404,6 +412,11 @@ export const OlderRequests: Story = {
     await expect(
       page.queryByRole('button', { name: /Show more requests/ })
     ).toBeNull();
+    await expect(page.getByRole('link', { name: /@imani/ })).toHaveFocus();
+    await expect(page.getByText('5 requests shown')).toHaveAttribute(
+      'aria-live',
+      'polite'
+    );
   },
 };
 
