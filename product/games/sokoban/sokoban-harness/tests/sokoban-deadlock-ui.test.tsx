@@ -89,6 +89,11 @@ test('shows deadlock warning with visual badge and one-tap Step back recovery', 
   expect(
     view.container.querySelector('[data-deadlocked="true"]')
   ).not.toBeNull();
+  const stuckCell = () =>
+    view.queryByRole('img', {
+      name: 'B2: floor, stuck crate, column 2, row 2',
+    });
+  expect(stuckCell()).not.toBeNull();
 
   fireEvent.click(screen.getByTestId('sokoban-deadlock-explain'));
   expect(screen.getByTestId('sokoban-deadlock-recovery')).not.toBeNull();
@@ -99,6 +104,8 @@ test('shows deadlock warning with visual badge and one-tap Step back recovery', 
   expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
   expect(Array.from(view.container.children)).toEqual(boardChildrenBefore);
   expect(view.container.querySelector('[data-deadlocked="true"]')).toBeNull();
+  expect(stuckCell()).toBeNull();
+  expect(view.getByRole('img', { name: 'C2: floor, crate' })).not.toBeNull();
 });
 
 test('the explanation tracks the frozen push through walks and undo, then clears for a legal solution', () => {
