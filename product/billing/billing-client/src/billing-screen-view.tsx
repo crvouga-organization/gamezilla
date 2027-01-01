@@ -39,8 +39,10 @@ export type BillingScreenViewProps = {
   /** What to show, from `buildBillingView`. */
   readonly view: BillingView;
   readonly offer: SubscriptionOffer;
-  /** Locale for prices and credit. */
+  /** Locale for formatting prices and credit. */
   readonly locale: string;
+  /** Full device locale for selecting a hosted offer currency. */
+  readonly billingLocale?: string | undefined;
   /** Formats a subscription date for the status line. */
   readonly formatDate: (ms: number) => string;
   /** Subscribe and manage return promises: their buttons show progress. */
@@ -82,7 +84,7 @@ function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
   const preferredCurrency = (): string | undefined =>
     props.storePrices !== undefined
       ? undefined
-      : currencyForLocale(props.locale, props.offer);
+      : currencyForLocale(props.billingLocale ?? props.locale, props.offer);
   const prices = createMemo(() => {
     if (props.storePricesLoading || props.storePricesError) return [];
     const catalog = summarizeOffer(props.offer, preferredCurrency());
@@ -258,6 +260,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         view={props.view}
         offer={props.offer}
         locale={props.locale}
+        billingLocale={props.billingLocale}
         formatDate={props.formatDate}
         actions={props.actions}
         storePrices={props.storePrices}

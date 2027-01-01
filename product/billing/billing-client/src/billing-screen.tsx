@@ -51,6 +51,7 @@ import {
 import { useMySubscriptionRow } from './use-billing-summary';
 import { useNativeStorePrices } from './use-native-store-prices';
 import { useProviderSubscriptionCheck } from './use-provider-subscription-check';
+import { useBillingLocale } from './wall-billing-locale';
 
 function useBillingView(
   subscribe: Accessor<Decision>,
@@ -282,6 +283,7 @@ function useBillingRefresh(
 export function BillingScreen(): JSX.Element {
   const env = useOptionalClientEnv();
   const storePrices = useNativeStorePrices(env?.storeBilling);
+  const billingLocale = env?.storeBilling ? undefined : useBillingLocale();
   const benefits = useOfferBenefits();
   const subscribeDecision = useDecision(PERMISSION.billingSubscribe);
   const checkoutReturn = useCheckoutReturnTracking();
@@ -304,6 +306,7 @@ export function BillingScreen(): JSX.Element {
       view={view()}
       offer={SUBSCRIPTION_OFFER}
       locale={i18n().locale}
+      billingLocale={billingLocale?.()}
       formatDate={dateFormatterFor(() => i18n().locale)}
       storePrices={storePrices.prices()}
       storePricesLoading={storePrices.loading()}
