@@ -37,8 +37,6 @@ const updateProfileDetailsArgs = z
   })
   .transform(({ latitudeMicros, longitudeMicros, ...details }) => ({
     ...details,
-    // Older clients queued coordinates with other edits. Keep those edits,
-    // but only forward an explicit request to remove both coordinates.
     ...(latitudeMicros === null && longitudeMicros === null
       ? { latitudeMicros, longitudeMicros }
       : {}),
@@ -71,9 +69,7 @@ export const updateProfileDetailsMutation = defineMutation({
       return;
     }
     const clearLocation =
-      args.latitudeMicros === null && args.longitudeMicros === null
-        ? sql`latitude_micros = NULL, longitude_micros = NULL,`
-        : sql``;
+      args.latitudeMicros === null && args.longitudeMicros === null ? 1 : 0;
     await tx.run(sql`
       INSERT INTO profile_details (
         id, owner_id, city, region, country, timezone, play_style, deleted_at
@@ -86,7 +82,10 @@ export const updateProfileDetailsMutation = defineMutation({
         region = EXCLUDED.region,
         country = EXCLUDED.country,
         timezone = EXCLUDED.timezone,
-        ${clearLocation}
+        latitude_micros = CASE WHEN ${clearLocation} = 1 THEN NULL
+          ELSE profile_details.latitude_micros END,
+        longitude_micros = CASE WHEN ${clearLocation} = 1 THEN NULL
+          ELSE profile_details.longitude_micros END,
         play_style = EXCLUDED.play_style,
         deleted_at = NULL
     `);
