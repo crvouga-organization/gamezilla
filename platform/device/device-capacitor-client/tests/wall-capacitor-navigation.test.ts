@@ -2,8 +2,10 @@ import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
 import type { OpenAuthSessionResult } from '@platform/sign-in-shared/auth-client-port';
 import {
   createAuthNavigationHandlers,
-  createAuthSessionOpener,
   createShareLink,
+} from '../src/wall-capacitor';
+import {
+  createAuthSessionOpener,
   handleBackButton,
 } from '../src/wall-capacitor-navigation';
 

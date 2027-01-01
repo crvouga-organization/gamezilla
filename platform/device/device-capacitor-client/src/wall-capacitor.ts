@@ -21,8 +21,12 @@ import { createControllableLifecycle } from '@platform/sync-engine-shared/app-li
 import { answerAppFileReads } from './wall-capacitor-app-files';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
 import {
+  type AuthNavigationCoordinatorPorts,
+  type AuthNavigationState,
   capacitorNavigation,
-  type LinkPolicy,
+  createAuthNavigationCoordinator,
+  createNativeShare,
+  type NativeShare,
 } from './wall-capacitor-navigation';
 import { createCapacitorSqlClientPorts } from './wall-capacitor-sqlite';
 import { nativeStorage } from './wall-capacitor-storage';
@@ -127,13 +131,59 @@ async function createCapacitorDevice(
   };
 }
 
+export type LinkPolicy = {
+  readonly callbackUrl: string;
+  readonly route: (href: string) => string | null;
+};
+
+export function createShareLink(policy: LinkPolicy, nativeShare?: NativeShare) {
+  return createNativeShare((path) => {
+    const url = new URL(path, policy.callbackUrl).href;
+    if (policy.route(url) === null) throw new Error('Invalid shared route');
+    return url;
+  }, nativeShare);
+}
+
+export function createAuthNavigationHandlers(
+  policy: LinkPolicy,
+  state: AuthNavigationState,
+  options?: AuthNavigationCoordinatorPorts
+) {
+  const { finish, onBrowserFinished, ports } = createAuthNavigationCoordinator(
+    state,
+    options
+  );
+  const onLink = ({ url }: { url: string }) => {
+    const route = policy.route(url);
+    if (route === null) return;
+    state.received = true;
+    const parsed = new URL(url);
+    if (
+      state.pending &&
+      parsed.origin + parsed.pathname === policy.callbackUrl
+    ) {
+      finish({ type: 'success', url });
+      void ports.closeBrowser?.().catch(() => undefined);
+    } else {
+      ports.presentRoute(route);
+    }
+  };
+
+  return { finish, onBrowserFinished, onLink };
+}
+
 export async function createCapacitorPlatform(
   policy: LinkPolicy,
   start: (send: typeof applySystemBars) => void
 ) {
+  const state: AuthNavigationState = { pending: undefined, received: false };
   const [device, navigation] = await Promise.all([
     createCapacitorDevice(start),
-    capacitorNavigation(policy),
+    capacitorNavigation(
+      policy,
+      state,
+      createAuthNavigationHandlers(policy, state)
+    ),
   ]);
   const storeBilling = createCapacitorStoreBilling();
   const sqlPorts = createCapacitorSqlClientPorts();
@@ -145,6 +195,7 @@ export async function createCapacitorPlatform(
   return {
     ...device,
     ...navigation,
+    shareLink: createShareLink(policy),
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),

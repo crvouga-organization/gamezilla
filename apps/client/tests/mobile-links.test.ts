@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import {
   createAuthNavigationHandlers,
   createShareLink,
-} from '@platform/device-capacitor-client/wall-capacitor-navigation';
+} from '@platform/device-capacitor-client/wall-capacitor';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { localLink, mobileLinkPolicy } from '../src/mobile-links';
 
