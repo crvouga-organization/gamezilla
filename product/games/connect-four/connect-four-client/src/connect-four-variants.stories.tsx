@@ -180,11 +180,20 @@ export const PopOutDefense = {
     await expect(
       await canvas.findByText(/They can win with a pop/)
     ).toBeVisible();
-    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    const ask = async () => {
+      if (!canvas.queryByRole('button', { name: 'Hint' }))
+        await userEvent.click(
+          await canvas.findByRole('button', { name: 'More' })
+        );
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Hint' })
+      );
+    };
+    await ask();
     await expect(
       await canvas.findByText(/Would you drop or pop there/)
     ).toBeVisible();
-    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await ask();
     await expect(
       await canvas.findByText(/If they pop column 4 now, you win the round/)
     ).toBeVisible();
