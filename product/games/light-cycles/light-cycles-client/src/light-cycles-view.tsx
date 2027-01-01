@@ -236,7 +236,7 @@ export function roundReport(state: LightCyclesState): RoundReport | undefined {
   if (state.phase === 'round-over' && state.roundWinner !== null)
     return {
       title: winnerText(state.roundWinner),
-      detail: t`Next round starts in ${nextRoundSeconds(state)} s.`,
+      detail: t`Next round in ${nextRoundSeconds(state)} s.`,
     };
   if (state.phase === 'completed' && state.result !== null)
     return {
