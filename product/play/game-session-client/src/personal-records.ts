@@ -8,13 +8,13 @@ import {
   stakesOf,
 } from '@product/game-matchmaking-shared/match-choice';
 import {
-  matchDrawn,
-  matchWinners,
-} from '@product/game-matchmaking-shared/match-winners';
-import {
   RATING_MAX,
   RATING_MIN,
 } from '@product/game-matchmaking-shared/multiplayer-rating';
+import {
+  finishedMatchOf,
+  matchResultFor,
+} from '@product/game-matchmaking-shared/profile-match-standings';
 import { keptSessionOf } from '@product/game-session-app-module-shared/finished-sessions';
 import { seatedIn } from '@product/game-session-app-module-shared/finished-sessions-query';
 import { validDelta } from './history-filter';
@@ -28,6 +28,7 @@ type RecordRow = {
   record: string | null;
   outcome: string;
   winners: string | null;
+  stand_ins: string | null;
   reason: string | null;
   stakes: string | null;
   time_control: string | null;
@@ -48,12 +49,12 @@ type RecordRow = {
 export function personalRecords(owner: string) {
   const mine = seatedIn(owner);
   return sql<RecordRow>`SELECT 'match:' || id AS id, updated_at AS ended, NULL AS game_id, NULL AS record,
-    outcome, winners, reason, stakes, time_control, substr(pgn,1,512) AS moves,
+    outcome, winners, stand_ins, reason, stakes, time_control, substr(pgn,1,512) AS moves,
     white_id, black_id, red_id, blue_id, white_rating, black_rating, red_rating, blue_rating,
     white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff
     FROM chess_multiplayer_games WHERE ${mine} AND deleted_at IS NULL AND outcome NOT IN ('aborted','ongoing')
     UNION ALL
-    SELECT 'space:' || id, ended_at, game_id, record, outcome, winners, NULL, NULL, NULL, NULL,
+    SELECT 'space:' || id, ended_at, game_id, record, outcome, winners, NULL AS stand_ins, NULL, NULL, NULL, NULL,
     white_id, black_id, red_id, blue_id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
     FROM game_finished_sessions WHERE ${mine} AND deleted_at IS NULL
     ORDER BY 2 DESC, id`;
@@ -120,12 +121,6 @@ function opponents(
   };
 }
 
-function resultFor(row: RecordRow, side: GameSide) {
-  if (row.outcome === 'unscored') return 'unscored';
-  if (matchDrawn(row)) return 'draw';
-  return matchWinners(row).includes(side) ? 'won' : 'lost';
-}
-
 function gameOf(row: RecordRow, catalog: HistoryCatalog) {
   const control = row.time_control;
   const gameId =
@@ -174,7 +169,10 @@ function facts(
   const game = catalog.title(gameId);
   const standard = gameId === catalog.standard;
   const { flag, opening, clock, variant } = details(row, catalog, standard);
-  const result = resultFor(row, side);
+  const result =
+    row.outcome === 'unscored'
+      ? 'unscored'
+      : matchResultFor(finishedMatchOf(row), owner);
   return {
     id: row.id,
     at: Date.parse(row.ended),

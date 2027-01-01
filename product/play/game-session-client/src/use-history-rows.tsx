@@ -61,7 +61,9 @@ function historyRow(
   record: GameHistoryRecord,
   myId: string,
   game: GamePresentationAt,
-  details: Pick<HistoryLine, 'notation' | 'positionKey'> & { label: string }
+  details: Pick<HistoryLine, 'notation' | 'positionKey'> & {
+    ending: ReturnType<typeof useGameRecordEnding>;
+  }
 ): GameHistoryRow {
   const result = recordOutcome(record, myId);
   const team =
@@ -96,7 +98,7 @@ function historyRow(
     side: seat ? game.sideLabel(seat.side) : undefined,
     positionKey: details.positionKey,
     notation: details.notation,
-    label: details.label,
+    label: details.ending(record, result),
     winners: unclaimedWin
       ? record.participants
           .filter((participant) => record.winners.includes(participant.side))
@@ -148,7 +150,7 @@ export function useHistoryRows(model: ReturnType<typeof useGameRecords>) {
       return historyRow(record, myId(), game, {
         notation,
         positionKey,
-        label: recordEnding(record),
+        ending: recordEnding,
       });
     });
     return () => {
