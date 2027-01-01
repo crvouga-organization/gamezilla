@@ -44,7 +44,8 @@ export async function lobbySpaceCardText(
   spaceLink: string
 ): Promise<string | null> {
   const ui = await frontUi(s, actorId);
-  return ui.get(lobbySpaceCardHandle(spaceLink)).text();
+  const card = ui.get(lobbySpaceCardHandle(spaceLink));
+  return (await card.isVisible()) ? card.text() : null;
 }
 
 function linkedSpaceId(spaceLink: string): string {
