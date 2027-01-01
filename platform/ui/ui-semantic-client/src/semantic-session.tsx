@@ -554,7 +554,6 @@ export type RecentTasks = Pick<
   HistoryStore,
   'getSnapshot' | 'getIds' | 'subscribe' | 'touch'
 > & {
-  /** The initial read has finished, including when storage is empty or unavailable. */
   readonly ready: () => boolean;
 };
 
