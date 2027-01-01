@@ -1,15 +1,97 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { GuidedPlay } from '@product/game-ui-client/game-activity';
 import {
   GameBoardSurface,
   GameBoardTemplate,
 } from '@product/game-ui-client/game-session-layout';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
+
+function mountResult(
+  activity: 'play' | 'match' | 'puzzle',
+  initial: 'playing' | 'dismissed'
+) {
+  const [finished, setFinished] = createSignal(initial === 'dismissed');
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <SurfaceStackProvider>
+        <GameBoardTemplate
+          activity={activity}
+          status="Game status"
+          sheet={finished() ? <p>You won</p> : undefined}
+          initialResultDismissed={initial === 'dismissed'}
+          detailsOnly={activity === 'play'}
+          primaryInResultOnly
+          primaryAction={
+            <button type="button" onClick={() => setFinished(false)}>
+              {activity === 'puzzle' ? 'Next puzzle' : 'Rematch'}
+            </button>
+          }
+        >
+          <GameBoardSurface>
+            <button type="button">Inspect position</button>
+          </GameBoardSurface>
+        </GameBoardTemplate>
+      </SurfaceStackProvider>
+    </ThemeProvider>
+  ));
+  return () => {
+    setFinished(true);
+    flush();
+  };
+}
+
+function reopenResult() {
+  const trigger = screen.getByRole('button', { name: 'Show result' });
+  trigger.focus();
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Show result' })).toBeNull();
+  return dialog;
+}
+
+test.each(['play', 'match', 'puzzle'] as const)(
+  'Escape returns focus to Show result after reopening a %s result',
+  (activity) => {
+    mountResult(activity, 'dismissed');
+    fireEvent.keyDown(reopenResult(), { key: 'Escape' });
+    flush();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show result' })).toHaveFocus();
+  }
+);
+
+test.each(['match', 'puzzle'] as const)(
+  'automatic %s results return focus to the board before and after advancing',
+  (activity) => {
+    const finish = mountResult(activity, 'playing');
+    const board = screen.getByRole('button', { name: 'Inspect position' });
+    const dismissAutomaticResult = () => {
+      board.focus();
+      finish();
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+      flush();
+      expect(board).toHaveFocus();
+    };
+    dismissAutomaticResult();
+    reopenResult();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: activity === 'puzzle' ? 'Next puzzle' : 'Rematch',
+      })
+    );
+    flush();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByTestId('game-show-result')).toBeNull();
+    dismissAutomaticResult();
+  }
+);
 
 test('changing turn, history and commands keeps the focused board and clock mounted', () => {
   const [review, setReview] = createSignal(false);
