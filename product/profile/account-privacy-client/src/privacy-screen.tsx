@@ -1,7 +1,9 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
@@ -27,12 +29,29 @@ export function PrivacyScreen(): JSX.Element {
 }
 
 function useDeletionWithReceipt(router: ReturnType<typeof useRouter>) {
+  const active = useScreenActive();
   let mounted = true;
   onCleanup(() => {
     mounted = false;
   });
   return useAccountDeletion(() => {
-    if (mounted) router.replace('/profile/privacy?task=receipt');
+    if (mounted && active()) router.replace('/profile/privacy?task=receipt');
+  });
+}
+
+function usePrivacyUpdates(
+  route: PrivacyRoute,
+  deletion: ReturnType<typeof useAccountDeletion>
+) {
+  const active = useScreenActive();
+  const myId = useMyId();
+  useLiveSocket('account-privacy', () => {
+    if (!active()) return false;
+    if (route.task === 'export')
+      return !route.accountId || route.accountId === myId();
+    return (
+      route.task === 'receipt' && !deletion.receipt()?.cancellationComplete
+    );
   });
 }
 
@@ -55,6 +74,7 @@ function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
     () => (props.route.task === 'export' ? exportChoice.phase() : 'none')
   );
   const deletion = useDeletionWithReceipt(router);
+  usePrivacyUpdates(props.route, deletion);
   const deletionDenial = useOptionalDenialView(
     deletion.denial,
     'privacy-delete-denial'

@@ -3,12 +3,16 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import {
+  askForExport,
   confirmDeletion,
   openPrivacy,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
 import { privacyText } from '@product/account-privacy-harness/privacy-reads';
-import { proofAges } from '@product/account-privacy-harness/retention-jobs';
+import {
+  proofAges,
+  runPrivacyJobs,
+} from '@product/account-privacy-harness/retention-jobs';
 import {
   openProfileAddress,
   pressProfileControl,
@@ -25,6 +29,34 @@ async function seedDeviceReceipt(s: Awaited<ReturnType<typeof openHarness>>) {
     (id, owner_id, confirmed_at, erase_by, cancellation_status, created_at, updated_at)
     VALUES ('prior', 'prior', ${stamp}, '2026-12-02T12:00:00.000Z', 'pending', ${stamp}, ${stamp})`);
 }
+
+test.each(['waiting', 'returning'] as const)(
+  'an export is ready for a %s owner without reloading the app',
+  async (activity) => {
+    await using s = await openHarness({ mode: 'fast' });
+    await s.apply(proveAccount, 'alice');
+    await s.apply(askForExport, 'alice');
+    expect(
+      await s.read(privacyText, 'alice', 'privacy-export-preparing')
+    ).not.toBeNull();
+    if (activity === 'returning')
+      await s.apply(pressProfileControl, 'alice', Handles.navBack);
+    await s.apply(proofAges, 1_001);
+    await s.apply(runPrivacyJobs);
+    if (activity === 'returning') {
+      expect(await s.read(profileAddress, 'alice')).toBe('/more/account');
+      await s.apply(pressProfileControl, 'alice', 'account-privacy');
+    }
+    await s.until(
+      (world) => privacyText(world, 'alice', 'privacy-export-ready'),
+      { maxMs: 10_000, pred: (text) => text !== null }
+    );
+    expect(await s.read(profileAddress, 'alice')).toBe(
+      '/profile/privacy?task=export&from=account'
+    );
+  },
+  120_000
+);
 
 test('confirming deletion opens the receipt across the automatic sign-out', async () => {
   await using s = await openHarness({ mode: 'fast' });
