@@ -1,5 +1,12 @@
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useTimers,
+} from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -8,7 +15,9 @@ import {
 import {
   AccountTaskTitle,
   Narrative,
+  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
+import { commitNavigation } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -18,7 +27,7 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createUniqueId, Match, Show, Switch } from 'solid-js';
 import { ExportChoice } from './export-choice';
 import { ExportDownload } from './export-download';
 import type { PrivacyActionAccess } from './privacy-action-access';
@@ -169,11 +178,42 @@ function legalObligationOf(
     : null;
 }
 
+function useReceiptHeading(ready: () => boolean) {
+  const id = `receipt-title-${createUniqueId()}`;
+  const active = useScreenActive();
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
+  const restore = () => {
+    if (!ready() || !active()) return;
+    const heading = document
+      .getElementById(id)
+      ?.closest<HTMLElement>('h2, h3, h4');
+    if (!heading) return;
+    commitNavigation(
+      'within-page',
+      () => {
+        heading.tabIndex = -1;
+      },
+      { replacement: heading, restoreTo: heading }
+    );
+  };
+  createSteadyEffect(
+    () => ready() && active(),
+    (shown) => {
+      if (!shown) return;
+      return afterPaint(frame, timers, () => queueMicrotask(restore));
+    }
+  );
+  return id;
+}
+
 function DeletionOutcome(props: {
   readonly receipt: DeletionReceipt;
+  readonly confirming: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
+  const title = useReceiptHeading(() => !props.confirming);
   const eraseBy = (): string => {
     const ms = timestampMs(props.receipt.eraseBy);
     return ms === null ? '' : formatPrivacyDay(ms, i18n().locale);
@@ -181,9 +221,15 @@ function DeletionOutcome(props: {
   return (
     <Task dataSet={{ testid: 'privacy-deletion-receipt' }}>
       <AccountTaskTitle task="receipt">
-        <Trans>Deletion confirmed</Trans>
+        <Phrase purpose="name" id={title}>
+          <Trans>Deletion confirmed</Trans>
+        </Phrase>
       </AccountTaskTitle>
-      <Narrative purpose="body" testId="privacy-deletion-outcome">
+      <Narrative
+        purpose="body"
+        update="event"
+        testId="privacy-deletion-outcome"
+      >
         {t`Account deletion was confirmed. Ordinary personal-data erasure will complete by ${eraseBy()}.`}
       </Narrative>
       <Narrative purpose="explanation" testId="privacy-cancellation-outcome">
@@ -285,7 +331,12 @@ function PrivacyContent(props: {
               </Narrative>
             }
           >
-            {(receipt) => <DeletionOutcome receipt={receipt()} />}
+            {(receipt) => (
+              <DeletionOutcome
+                receipt={receipt()}
+                confirming={props.deletion.visible()}
+              />
+            )}
           </Show>
         </Collection>
       </Match>
