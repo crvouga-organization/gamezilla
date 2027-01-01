@@ -98,6 +98,9 @@ test('a number focuses its column without choosing or committing a move on any w
     const view = board({ confirmDrop: true }, { position });
     await settled();
     expect(view.getByTestId('board')).toHaveAttribute('data-numbered', 'true');
+    expect(view.getByTestId('board')).toHaveAccessibleDescription(
+      `Select a column twice to drop 1–${number} or Left/Right to choose · Enter or Space twice to confirm`
+    );
     const first = column(view, 1);
     const last = column(view, number);
     first.focus();
@@ -155,7 +158,7 @@ test('a finished rack names the last column only when its marker is enabled', as
       : 'Discs on board · 7';
     expect(caption.textContent).toBe(expected);
     expect(rack).toHaveAccessibleDescription(
-      `${expected}. 1–7 or arrows to inspect columns`
+      `${expected}. 1–7 or Left/Right to inspect columns`
     );
     column(view, 1).focus();
     press(column(view, 1), { key: '7' });
@@ -224,6 +227,9 @@ describe('confirm before dropping', () => {
     click(column(view, 5));
     expect(view.drops).toEqual([4]);
     expect(prompt(view)).toBe('Pick a column to drop your disc');
+    expect(view.getByTestId('board')).toHaveAccessibleDescription(
+      'Pick a column to drop your disc 1–7 or Left/Right to choose · Enter or Space drops'
+    );
     view.unmount();
   });
 

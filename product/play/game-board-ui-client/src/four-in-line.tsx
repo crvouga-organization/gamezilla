@@ -84,12 +84,12 @@ function keyboardHelpText(
   confirming: boolean,
   columns: number
 ): string {
-  if (!playable) return t`1–${columns} or arrows to inspect columns`;
+  if (!playable) return t`1–${columns} or Left/Right to inspect columns`;
   if (confirming)
-    return t`1–${columns} or arrows · Enter or Space twice to confirm`;
+    return t`1–${columns} or Left/Right to choose · Enter or Space twice to confirm`;
   return popMode
-    ? t`1–${columns} or arrows · Enter or Space pops`
-    : t`1–${columns} or arrows · Enter or Space drops`;
+    ? t`1–${columns} or Left/Right to choose · Enter or Space pops`
+    : t`1–${columns} or Left/Right to choose · Enter or Space drops`;
 }
 
 function cellLabelText(
