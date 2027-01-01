@@ -491,8 +491,16 @@
     & [data-action="exchange-confirm"] {
       font-size: var(--ui-font-size-sm);
     }
-    & [data-panel-id="word-moves-exchange-row"] > :global(.flex-1) {
-      flex-basis: 60%;
+    & .tray:has([data-panel-id="word-moves-exchange-row"]) {
+      gap: var(--ui-space-hairline);
+    }
+    & [data-panel-id="word-moves-exchange-row"] {
+      display: grid;
+      grid-template-columns: var(--ui-control-size-md) minmax(0, 1fr);
+      & > :global(.flex-1) {
+        grid-column: 2;
+        grid-row: 1 / 3;
+      }
     }
     & :is(.actions > *, .actions > * > *, [data-panel-id="word-moves"]) {
       position: static;

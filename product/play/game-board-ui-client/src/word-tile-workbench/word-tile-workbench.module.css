@@ -365,6 +365,9 @@
     }
     & > [data-game-fixed] {
       --board-span: calc(7 * var(--ui-control-size-md));
+      &:has([data-panel-id="word-moves-exchange-row"]) {
+        --board-span: clamp(11rem, 100dvh - 17rem, 19.25rem);
+      }
       --play-height: calc(
         var(--board-span) +
         var(--ui-space-5) +
