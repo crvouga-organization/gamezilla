@@ -310,7 +310,8 @@ async function seedAndArchiveOnlineCustom(
 async function verifyCustomRecordAndErase(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
-  const [recordRunner, activityRunner] = profileMatchRunners(CUSTOM_RULES);
+  const [recordRunner, activityRunner, leaderboard] =
+    profileMatchRunners(CUSTOM_RULES);
   const ctx = {
     db: {
       query: (q: Sql<unknown>) =>
@@ -325,7 +326,18 @@ async function verifyCustomRecordAndErase(
     drawn: 0,
   });
   expect(await activityRunner.run(ctx, player)).toMatchObject({
-    recent: [{ id: 'mp-q1', startedAt: NOW_ISO }],
+    recent: [
+      { id: 'mp-q1', gameId: 'custom', result: 'won', startedAt: NOW_ISO },
+    ],
+  });
+  const filter = { gameId: 'custom', speed: 'blitz' } as const;
+  expect(await leaderboard.run(ctx, { ...player, filter })).toMatchObject({
+    overall: {
+      entries: [
+        { person: 'alice', games: 1, wins: 1 },
+        { person: 'bob', games: 1, wins: 0 },
+      ],
+    },
   });
   const aliceEnv = envFor('alice');
   await eraseMatchHistory({
