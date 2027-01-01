@@ -1,0 +1,19 @@
+@container arena-room (36rem <= width < 48rem) and (height >= 30rem) {
+  [data-game-replay]
+    [data-paired-panels]:has([data-action="analyze-shot"])
+    > [data-side-by-side="wide"][data-switch-placement="below"] {
+    grid-template-columns: minmax(0, 1fr) min(46%, 17rem);
+    column-gap: var(--ui-space-3);
+    min-block-size: 100cqb;
+    align-items: center;
+    & > div:has([data-action="analyze-shot"]) {
+      padding-inline: var(--ui-space-1);
+      block-size: min(100cqb, 32rem);
+      align-content: start;
+      overflow-y: auto;
+      & [data-sizing="content"] > button {
+        flex-basis: 44%;
+      }
+    }
+  }
+}

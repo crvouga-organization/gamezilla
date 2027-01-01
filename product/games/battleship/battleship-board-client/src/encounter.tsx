@@ -19,6 +19,7 @@ import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/bo
 import { GameActions } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, createUniqueId, Show, untrack } from 'solid-js';
+import './replay.css';
 import './salvo.css';
 import './spectator.css';
 import type { Vessel } from './waters';
