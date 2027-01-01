@@ -64,7 +64,8 @@ function createBridge(): Bridge {
 
   return {
     getCurrent: () => current,
-    waitEngine: () => resolver.promise,
+    waitEngine: () =>
+      current === null ? resolver.promise : Promise.resolve(current),
     getTurnGames: () => currentTurnGames,
     onAttach: (hook) => {
       if (current !== null) {
