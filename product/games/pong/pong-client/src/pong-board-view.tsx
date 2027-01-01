@@ -15,11 +15,15 @@ import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigat
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
+import { ResultPractice } from '@product/how-to-play-client/lesson';
 import { paddleSize } from '@product/pong-shared/pong-arcade';
 import { arenaRests, pongArenaGeometry } from '@product/pong-shared/pong-arena';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import type { PongSide, PongState } from '@product/pong-shared/pong-state';
-import { effectivePongConfig } from '@product/pong-shared/pong-variant';
+import {
+  effectivePongConfig,
+  effectiveSpinEnabled,
+} from '@product/pong-shared/pong-variant';
 import {
   countdownCue,
   useGameCuePort,
@@ -278,6 +282,19 @@ function SharedRallyReview(props: PongSceneProps): JSX.Element {
   );
 }
 
+function ReturnPractice(props: { readonly state: PongState }): JSX.Element {
+  const drill = createMemo(() => {
+    const { variant, stats, feedback } = props.state;
+    if (effectiveSpinEnabled(variant))
+      return { step: 'bend-a-return', label: t`Practice spin returns` };
+    const rally = stats?.rally ?? variant?.rally ?? feedback.paddles;
+    if (rally > 0 && feedback.walls > 0)
+      return { step: 'intercept-a-bank-shot', label: t`Practice bank shots` };
+    return { step: 'read-an-angled-shot', label: t`Practice angled returns` };
+  });
+  return <ResultPractice step={drill().step} label={drill().label} />;
+}
+
 function createObstacles(
   variant: () => PongState['variant'],
   rules: () => typeof config
@@ -293,8 +310,10 @@ function createObstacles(
 }
 
 function PongScene(props: PongSceneProps): JSX.Element {
-  const enabled = createMemo(() =>
-    canMovePaddles(props.board.simulation, props.state.phase)
+  const enabled = createMemo(
+    () =>
+      props.board.finalPosition === undefined &&
+      canMovePaddles(props.board.simulation, props.state.phase)
   );
   usePongSceneCues(props, enabled);
   const serve = useServe(props, enabled);
@@ -364,15 +383,20 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
       fallback={<PongUnreadable retry={() => setReading((n) => n + 1)} />}
     >
       {(game) => (
-        <Show
-          when={
-            game().phase === 'completed' &&
-            game().variant?.scoring === 'survival'
-          }
-          fallback={<PongScene state={game()} board={props} />}
-        >
-          <SharedRallyReview state={game()} board={props} />
-        </Show>
+        <>
+          <Show
+            when={
+              game().phase === 'completed' &&
+              game().variant?.scoring === 'survival'
+            }
+            fallback={<PongScene state={game()} board={props} />}
+          >
+            <SharedRallyReview state={game()} board={props} />
+          </Show>
+          <Show when={game().phase === 'completed' && !props.replay}>
+            <ReturnPractice state={game()} />
+          </Show>
+        </>
       )}
     </Show>
   );
