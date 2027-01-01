@@ -448,7 +448,6 @@ export function PersonalGamesView(props: Props): JSX.Element {
     <Directory
       route="personal-games"
       trail={[{ name: t`My games and stats` }]}
-      onRefresh={false}
       tools={
         <SearchTools
           query={query()}

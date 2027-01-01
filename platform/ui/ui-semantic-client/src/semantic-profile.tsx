@@ -7,10 +7,6 @@ import {
 import { Icon } from '@platform/ui-client/icon';
 import { ClockIcon, RefreshCwIcon } from '@platform/ui-client/icons';
 import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
-import {
-  type ScreenRefreshHandler,
-  useScreenRefresh,
-} from '@platform/ui-client/pull-to-refresh';
 import { useRelativeTimeLabel } from '@platform/ui-client/relative-time';
 import type {
   ScreenBaseAction,
@@ -41,8 +37,6 @@ type ProfileProps = {
    * a phone, heading the second column on a desktop.
    */
   summary?: JSX.Element | undefined;
-  /** Override pull-to-refresh, or pass `false` to opt out. */
-  onRefresh?: ScreenRefreshHandler | false | undefined;
 } & (
   | { subject: 'self'; actions: JSX.Element }
   | {
@@ -133,21 +127,13 @@ function profileTasks(props: ProfileProps, wide: () => boolean): JSX.Element {
 /** One identity and its tasks, including the navigation actions available when space is limited. */
 export function Profile(props: ProfileProps): JSX.Element {
   const mode = useLayoutMode();
-  const screenRefresh = useScreenRefresh();
   const wide = () => mode() === 'wide';
   const navigation = createMemo(() => profileNavigation(props, wide()));
-  const refresh = (): ScreenRefreshHandler | undefined => {
-    if (props.onRefresh === false) return undefined;
-    if (props.onRefresh !== undefined) return props.onRefresh;
-    if (props.subject === 'automation') return () => props.refresh.run();
-    return screenRefresh();
-  };
   return (
     <ProfileScreenLayout
       screenId={props.route}
       breadcrumbs={props.trail}
       actions={navigation()}
-      onRefresh={refresh()}
       avatar={props.portrait}
       identity={props.identity}
       identityActions={profileTasks(props, wide)}

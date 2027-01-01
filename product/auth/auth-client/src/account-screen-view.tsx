@@ -7,10 +7,7 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import {
-  Page,
-  type ScreenRefreshHandler,
-} from '@platform/ui-semantic-client/semantic-page';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -57,7 +54,6 @@ export type AccountScreenViewProps = {
   readonly onCancelSignOutEverywhere: () => void;
   /** Ends every session; rejects when it could not. */
   readonly onConfirmSignOutEverywhere: () => Promise<void>;
-  readonly onRefresh?: ScreenRefreshHandler | undefined;
 };
 
 function AccountDangerZone(props: {
@@ -236,7 +232,6 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
     <Page
       purpose="settings"
       route="account"
-      onRefresh={props.onRefresh}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

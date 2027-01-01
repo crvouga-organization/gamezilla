@@ -2,10 +2,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { currencyForLocale } from '@platform/payments-shared/regional-pricing';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import {
-  Page,
-  type ScreenRefreshHandler,
-} from '@platform/ui-semantic-client/semantic-page';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   Related,
   Section,
@@ -51,8 +48,6 @@ export type BillingScreenViewProps = {
   readonly cancellationFeedback?: JSX.Element;
   /** The one-time welcome, once a live subscription is showing. */
   readonly welcome?: JSX.Element;
-  /** Pull-to-refresh handler for subscription status. */
-  readonly onRefresh?: ScreenRefreshHandler | undefined;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
   /** The store is still quoting these prices, including during a retry. */
@@ -245,7 +240,6 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
     <Page
       purpose="directory"
       route="billing"
-      onRefresh={props.onRefresh}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

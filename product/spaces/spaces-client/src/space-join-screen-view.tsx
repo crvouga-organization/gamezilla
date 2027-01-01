@@ -256,7 +256,6 @@ export function SpaceJoinScreenView(
     <Page
       purpose={props.status === 'live' ? 'invitation' : 'unavailable'}
       route="space-join"
-      onRefresh={() => props.onRetry().catch(() => undefined)}
       dataSet={{ testid: Handles.spaceJoinPrompt }}
       trail={[
         { name: <Trans>Spaces</Trans>, href: '/' },

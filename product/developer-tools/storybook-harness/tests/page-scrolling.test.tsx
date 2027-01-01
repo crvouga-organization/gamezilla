@@ -1,6 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ScreenRefreshProvider } from '@platform/ui-client/pull-to-refresh';
-import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Directory, Page } from '@platform/ui-semantic-client/semantic-page';
 import { Topics } from '@platform/ui-semantic-client/semantic-section';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
@@ -28,28 +27,19 @@ function pullDown(target: Element, distanceY: number): void {
   fireEvent.pointerUp(target, touchPointer(160, 100 + distanceY));
 }
 
-async function flushMicrotasks(): Promise<void> {
-  for (let i = 0; i < 6; i += 1) {
-    await Promise.resolve();
-  }
-}
-
-async function expectTabPanelOwnsPull(args: {
+function expectPanelScroll(args: {
   readonly body: Element;
   readonly key: string;
   readonly label: string;
-  readonly ambient: ReturnType<typeof mock>;
-  readonly expectedCalls: number;
-  readonly clock: { readonly advance: (ms: number) => void };
-}): Promise<void> {
+}): void {
   fireEvent.click(screen.getByRole('tab', { name: args.label }));
   const scroller = mustQuery('[data-component="ScreenBodyScrollView"]');
   const panelItem = screen.getByTestId(`panel-${args.key}`);
 
   expect(args.body.className).not.toContain('pullRefreshHost');
-  expect(scroller.className).toContain('pullRefreshHost');
+  expect(scroller.className).not.toContain('pullRefreshHost');
   expect(scroller.parentElement?.getAttribute('style')).toContain(
-    '--ui-flush-edge-x: 16px'
+    '--ui-flush-edge-x: 12px'
   );
   expect(scroller.parentElement?.getAttribute('style')).toContain(
     '--ui-flush-edge-b: 16px'
@@ -57,44 +47,36 @@ async function expectTabPanelOwnsPull(args: {
 
   fireEvent.pointerDown(panelItem, touchPointer(160, 200));
   fireEvent.pointerMove(panelItem, touchPointer(160, 380));
-  expect(scroller).toHaveAttribute('data-pull-refresh-phase', 'pulling');
+  expect(scroller).not.toHaveAttribute('data-pull-refresh-phase');
   expect(args.body).not.toHaveAttribute('data-pull-refresh-phase');
-  const indicator = mustQuery('[data-component="PullToRefreshIndicator"]');
-  expect(scroller.contains(indicator)).toBe(true);
 
   fireEvent.pointerUp(panelItem, touchPointer(160, 380));
-  expect(args.ambient).toHaveBeenCalledTimes(args.expectedCalls);
-  args.clock.advance(1100);
-  await flushMicrotasks();
 }
 
-test('Semantic Directory delegates pull-to-refresh and flush edge padding into each Topics tab panel', async () => {
-  const ambient = mock(() => Promise.resolve());
+test('Directory keeps edge padding and leaves downward drags alone in every tab', () => {
   const [tab, setTab] = createSignal<'active' | 'discover' | 'stopped'>(
     'active'
   );
 
-  const { clock } = renderUi(
+  renderUi(
     () => (
-      <ScreenRefreshProvider value={ambient}>
-        <Directory route="spaces" trail={[{ name: 'Spaces' }]}>
-          <Topics
-            purpose="directory"
-            label="Spaces filter"
-            topics={[
-              { value: 'active', label: 'Active' },
-              { value: 'discover', label: 'Discover' },
-              { value: 'stopped', label: 'Stopped' },
-            ]}
-            current={tab()}
-            choose={setTab}
-          >
-            {(current) => (
-              <div data-testid={`panel-${current}`}>{`Panel ${current}`}</div>
-            )}
-          </Topics>
-        </Directory>
-      </ScreenRefreshProvider>
+      <Directory route="spaces" trail={[{ name: 'Spaces' }]}>
+        <Topics
+          purpose="directory"
+          label="Spaces filter"
+          topics={[
+            { value: 'active', label: 'Active' },
+            { value: 'discover', label: 'Discover' },
+            { value: 'stopped', label: 'Stopped' },
+          ]}
+          current={tab()}
+          choose={setTab}
+        >
+          {(current) => (
+            <div data-testid={`panel-${current}`}>{`Panel ${current}`}</div>
+          )}
+        </Topics>
+      </Directory>
     ),
     { width: 414, height: 714 }
   );
@@ -105,21 +87,32 @@ test('Semantic Directory delegates pull-to-refresh and flush edge padding into e
 
   pullDown(tabs, 180);
   expect(body).not.toHaveAttribute('data-pull-refresh-phase');
-  expect(ambient).not.toHaveBeenCalled();
 
   const expectedTabs = [
     { key: 'active', label: 'Active' },
     { key: 'discover', label: 'Discover' },
     { key: 'stopped', label: 'Stopped' },
   ] as const;
-  for (const [index, entry] of expectedTabs.entries()) {
-    await expectTabPanelOwnsPull({
-      body,
-      key: entry.key,
-      label: entry.label,
-      ambient,
-      expectedCalls: index + 1,
-      clock,
-    });
-  }
+  for (const entry of expectedTabs) expectPanelScroll({ body, ...entry });
+});
+
+test('dragging page content leaves the refresh action to the button', () => {
+  const refresh = mock(() => undefined);
+  renderUi(
+    () => (
+      <Page
+        purpose="settings"
+        route="settings"
+        trail={[{ name: 'Settings' }]}
+        actions={[{ task: 'refresh', label: 'Refresh', run: refresh }]}
+      >
+        <div data-testid="content">Settings content</div>
+      </Page>
+    ),
+    { width: 1024, height: 768 }
+  );
+  pullDown(screen.getByTestId('content'), 180);
+  expect(refresh).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  expect(refresh).toHaveBeenCalledTimes(1);
 });

@@ -1,8 +1,4 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
-import {
-  type ScreenRefreshHandler,
-  useScreenRefresh,
-} from '@platform/ui-client/pull-to-refresh';
 import { useScreenFocus } from '@platform/ui-client/screen-focus';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { ScrollView } from '@platform/ui-client/scroll-view';
@@ -156,8 +152,6 @@ export type GameLobbyScreenProps = {
   aside?: JSX.Element | undefined;
   /** `full` for a lobby with a board to set up. Defaults to `menu`. */
   measure?: 'menu' | 'full' | undefined;
-  /** Override pull-to-refresh, or pass `false` to disable. Disabled on `full` board lobbies. */
-  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -178,11 +172,6 @@ export type GameLobbyScreenProps = {
  */
 export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
   const mode = useLayoutMode();
-  const screenRefresh = useScreenRefresh();
-  const refresh = (): ScreenRefreshHandler | undefined => {
-    if (props.onRefresh === false || props.measure === 'full') return undefined;
-    return props.onRefresh ?? screenRefresh();
-  };
   const dock = createScreenSlot(() => props.dock);
   let root: HTMLDivElement | undefined;
   useScreenFocus(
@@ -216,7 +205,6 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         gap="md"
         measure={props.measure ?? 'menu'}
         measureAlign="center"
-        onRefresh={refresh()}
       >
         {props.children}
         {props.aside}

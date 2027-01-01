@@ -10,10 +10,7 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
-import {
-  Page,
-  type ScreenRefreshHandler,
-} from '@platform/ui-semantic-client/semantic-page';
+import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Indicator,
@@ -91,7 +88,6 @@ export type ConnectionScreenViewProps = DiagnosticsSectionProps & {
   readonly onCheckAgain: () => Promise<ConnectionCause>;
   /** Ends the person's choice to work offline; offered only while it is on. */
   readonly onWorkOnline?: (() => void) | undefined;
-  readonly onRefresh?: ScreenRefreshHandler | undefined;
 };
 
 function topicOf(
@@ -236,7 +232,6 @@ export function ConnectionScreenView(
     <Page
       purpose="settings"
       route="connection"
-      onRefresh={props.onRefresh}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

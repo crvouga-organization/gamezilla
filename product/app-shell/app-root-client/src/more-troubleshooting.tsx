@@ -1,5 +1,4 @@
 import { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useServerNeed } from '@product/app-env-client/server-need';
 import { ConnectionDiagnostics } from '@product/ui-shell-client/tasks';
@@ -18,14 +17,7 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
   const { setOffline } = useOfflinePreference();
   const sync = useSyncStatus();
   const availability = useOptionalOriginAvailability();
-  const engine = useSyncEngine();
   useServerNeed('connection-screen');
-  const refresh = async (): Promise<void> => {
-    await Promise.all([
-      availability?.refresh().catch(() => undefined),
-      engine.refreshQueries(),
-    ]);
-  };
   const cause = createConnectionCause(() => {
     const status = sync();
     return (
@@ -49,7 +41,6 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
             return cause();
           }}
           onWorkOnline={() => setOffline(false)}
-          onRefresh={refresh}
         />
       </LanguageScope>
     </ConnectionDiagnostics>

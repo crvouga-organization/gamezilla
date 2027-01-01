@@ -259,27 +259,6 @@ function useCheckoutActions(
   return { startCheckout, manage, checkAgain, restore };
 }
 
-function useBillingRefresh(
-  view: Accessor<BillingView>,
-  checkWithProvider: ReturnType<typeof useProviderSubscriptionCheck>
-): () => Promise<void> {
-  const engine = useSyncEngine();
-  return async () => {
-    const current = view();
-    const shouldCheckProvider =
-      current.online &&
-      (current.askProvider ||
-        current.entitlement === 'active' ||
-        current.manage);
-    await Promise.all([
-      engine.refreshQueries(),
-      shouldCheckProvider
-        ? checkWithProvider().catch(() => undefined)
-        : undefined,
-    ]);
-  };
-}
-
 export function BillingScreen(): JSX.Element {
   const env = useOptionalClientEnv();
   const storePrices = useNativeStorePrices(env?.storeBilling);
@@ -296,7 +275,6 @@ export function BillingScreen(): JSX.Element {
     checkoutReturn,
     checkWithProvider
   );
-  const refresh = useBillingRefresh(view, checkWithProvider);
   useClearShownCheckoutReturn(view, checkoutReturn);
 
   return (
@@ -312,7 +290,6 @@ export function BillingScreen(): JSX.Element {
       storePricesLoading={storePrices.loading()}
       storePricesError={storePrices.error()}
       onRetryStorePrices={storePrices.retry}
-      onRefresh={refresh}
       actions={{
         subscribe: (allowDeparture, options, whilePersonDecides) =>
           view().primary === 'subscribe'

@@ -27,7 +27,7 @@ import { useScreenMeasure } from '../use-screen-measure';
 
 type BodyProps = Pick<
   ScreenBaseProps,
-  'content' | 'footer' | 'bottomBar' | 'measure' | 'onRefresh'
+  'content' | 'footer' | 'bottomBar' | 'measure'
 > & {
   scroll: boolean;
 };
@@ -159,7 +159,6 @@ function WideCanvasBody(props: BodyProps): JSX.Element {
         fill
         paddingBottom="xl"
         restorePosition
-        onRefresh={props.onRefresh}
         dataSet={{ component: 'ScreenBodyScroll' }}
       >
         <div class={['box gap-2', { grow: props.measure === 'full' }]}>
@@ -219,7 +218,6 @@ function WideShell(
       </Show>
       <WideCanvasBody
         scroll={props.scroll === true}
-        onRefresh={props.onRefresh}
         content={props.content}
         footer={props.footer}
         bottomBar={props.bottomBar}

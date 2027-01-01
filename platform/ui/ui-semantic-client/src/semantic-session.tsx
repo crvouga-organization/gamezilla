@@ -93,10 +93,6 @@ import {
   ProgressBar,
   type ProgressSegmentState,
 } from '@platform/ui-client/progress-bar';
-import {
-  type ScreenRefreshHandler,
-  useScreenRefresh,
-} from '@platform/ui-client/pull-to-refresh';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import { StatusDot } from '@platform/ui-client/status-dot';
 import { participantInk } from '@platform/ui-shared/color-palette';
@@ -119,8 +115,6 @@ type ActivityProps = {
   actions?: JSX.Element | undefined;
   recordId?: string | undefined;
   inDocument?: boolean | undefined;
-  /** Override pull-to-refresh, or pass `false` to disable. */
-  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: Tracking | undefined;
   children: JSX.Element;
 } & (
@@ -139,21 +133,12 @@ type ActivityProps = {
  * layouts.
  */
 export function Activity(props: ActivityProps): JSX.Element {
-  const screenRefresh = useScreenRefresh();
-  const refresh = (): ScreenRefreshHandler | undefined => {
-    if (props.onRefresh === false || props.inDocument === true) {
-      return undefined;
-    }
-    if (props.onRefresh !== undefined) return props.onRefresh;
-    return props.purpose !== 'task' ? screenRefresh() : undefined;
-  };
   return (
     <EmbeddedScreen
       screenId={props.route}
       scrollScope={props.recordId}
       width={activityMeasure(props.purpose)}
       nested={props.inDocument}
-      onRefresh={refresh()}
       title={props.title}
       subtitle={props.description}
       actions={props.actions}

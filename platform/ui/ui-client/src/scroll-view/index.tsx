@@ -4,11 +4,6 @@ import { Show } from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { flexContainerClass, spaced } from '../layout-classes';
 import type { Align } from '../layout-props';
-import {
-  PullToRefreshIndicator,
-  pullToRefreshStyles,
-  usePullToRefresh,
-} from '../pull-to-refresh/index';
 import { SCREEN_MAX_WIDTH, type ScreenMeasure } from '../screen-base-types';
 import { useScrollRestoration } from '../scroll';
 import type { ScrollFrameProps } from '../scroll-frame';
@@ -54,44 +49,28 @@ function measureClass(
   return align === 'center' ? 'w-full mx-auto' : 'self-start w-full';
 }
 
-function scrollerClassFor(
-  config: ScrollViewProps,
-  pullEnabled: boolean
-): string {
+function scrollerClassFor(config: ScrollViewProps): string {
   return spaced([
     'scroll',
     config.horizontal === true ? 'scrollHorizontal' : undefined,
     config.hideScrollbar === true ? 'scrollHideBar' : undefined,
-    pullEnabled ? pullToRefreshStyles['host'] : undefined,
     scrollFrameClass(config),
   ]);
 }
 
 function contentClassFor(
   config: ScrollViewProps,
-  flushContentClass: string | undefined,
-  pullVisible: boolean
+  flushContentClass: string | undefined
 ): string {
   return spaced([
     'scrollContent',
     config.horizontal === true ? 'scrollContentHorizontal' : undefined,
-    pullVisible ? pullToRefreshStyles['content'] : undefined,
     flushContentClass,
     spacingClass(config),
     flexContainerClass({ align: config.align }),
     config.fill === true ? 'grow' : undefined,
     measureClass(config.measure, config.measureAlign),
   ]);
-}
-
-function mergeContentStyle(
-  measure: ScrollViewProps['measure'],
-  pullStyle: JSX.CSSProperties | undefined
-): JSX.CSSProperties | undefined {
-  if (measure === undefined) return pullStyle;
-  if (pullStyle === undefined)
-    return { 'max-width': SCREEN_MAX_WIDTH[measure] };
-  return { 'max-width': SCREEN_MAX_WIDTH[measure], ...pullStyle };
 }
 
 function ScrollViewFrame(props: {
@@ -104,18 +83,11 @@ function ScrollViewFrame(props: {
       props.view.scrollScope !== undefined,
     () => props.view.scrollScope
   );
-  const pullEnabled = (): boolean =>
-    props.view.onRefresh !== undefined && props.view.horizontal !== true;
-  const pull = usePullToRefresh({
-    onRefresh: () => props.view.onRefresh,
-    enabled: pullEnabled,
-  });
   return (
     <div
-      ref={[props.view.ref, restoration.ref, pull.ref]}
-      class={scrollerClassFor(props.view, pullEnabled())}
+      ref={[props.view.ref, restoration.ref]}
+      class={scrollerClassFor(props.view)}
       {...componentDataAttrs('ScrollView', props.view.dataSet)}
-      {...pull.hostAttrs()}
       id={props.view.id}
       role={props.view.role}
       aria-label={props.view['aria-label']}
@@ -127,20 +99,13 @@ function ScrollViewFrame(props: {
         restoration.onScroll(event);
       }}
     >
-      <PullToRefreshIndicator
-        phase={pull.phase()}
-        distance={pull.distance()}
-        progress={pull.progress()}
-        armed={pull.armed()}
-      />
       <div
-        class={contentClassFor(
-          props.view,
-          props.flushContentClass,
-          pull.visible()
-        )}
-        style={mergeContentStyle(props.view.measure, pull.contentStyle())}
-        {...pull.contentAttrs()}
+        class={contentClassFor(props.view, props.flushContentClass)}
+        style={
+          props.view.measure === undefined
+            ? undefined
+            : { 'max-width': SCREEN_MAX_WIDTH[props.view.measure] }
+        }
         data-component="ScrollViewContent"
       >
         {props.view.children}
@@ -158,7 +123,7 @@ function ScrollViewFrame(props: {
  * `fill`, and a screen `measure` (on the leading edge, or centered with
  * `measureAlign="center"`). Inside a padded shell the scroller bleeds under
  * the shell's edge padding (`flushEdge`) so the scrollbar sits flush with the
- * frame. Pass `onRefresh` on vertical scrollers to enable pull-to-refresh.
+ * frame.
  */
 export function ScrollView(props: ScrollViewProps): JSX.Element {
   const edge = useContentEdgePadding();

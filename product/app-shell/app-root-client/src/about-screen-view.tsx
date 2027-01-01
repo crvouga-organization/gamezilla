@@ -122,7 +122,6 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
     <Page
       purpose="settings"
       route="about"
-      onRefresh={false}
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Settings</Trans>, href: '/more' },

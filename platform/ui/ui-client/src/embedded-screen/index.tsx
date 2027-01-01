@@ -2,7 +2,6 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
-import type { ScreenRefreshHandler } from '../pull-to-refresh/index';
 import type { ScreenMeasure } from '../screen-base-types';
 import { ScreenFooter } from '../screen-column/index';
 import { useScreenFocus } from '../screen-focus/index';
@@ -43,8 +42,6 @@ export type EmbeddedScreenProps = {
    * its own, so the page still has one scroller.
    */
   fill?: boolean | undefined;
-  /** Pull-to-refresh handler when this embedded screen owns its scroller. */
-  onRefresh?: ScreenRefreshHandler | undefined;
   /**
    * The screen's main command. Phones pin it to the foot of the screen; wide
    * layouts show it directly after the content.
@@ -218,7 +215,6 @@ function EmbeddedBody(props: {
       }}
       grow
       scrollScope={props.screen.scrollScope}
-      onRefresh={props.screen.onRefresh}
       self="stretch"
       width="full"
       dataSet={props.dataSet}

@@ -62,7 +62,6 @@ function Opening(props: {
     <Page
       purpose="document"
       route="multiplayer-link"
-      onRefresh={() => props.match.onRetry()}
       trail={[{ name: <Trans>Multiplayer</Trans> }]}
       dataSet={{ testid: 'multiplayer-link-screen' }}
     >

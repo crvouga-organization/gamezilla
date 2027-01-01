@@ -353,7 +353,6 @@ export function ClosedSpace(props: {
       onBack={props.leave}
       backLabel={t`Back to Spaces`}
       nameAs="context"
-      onRefresh={false}
       testIds={props.references}
       dataSet={{ testid: props.references.stopped, screen: 'space-stopped' }}
     >

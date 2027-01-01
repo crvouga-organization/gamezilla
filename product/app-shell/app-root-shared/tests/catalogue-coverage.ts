@@ -26,7 +26,7 @@ const frame = [
 ];
 export const converted = new Set(frame);
 const flow =
-  /\/(?:settings-screen-view|language-setting|work-offline-status|connection-copy|connection-screen-view|diagnostics-section|preferences|sound-controls|preference-switches|pull-to-refresh\/index|theme-controls\/index|push-settings-section|push-switch-row)\.tsx$/;
+  /\/(?:settings-screen-view|language-setting|work-offline-status|connection-copy|connection-screen-view|diagnostics-section|preferences|sound-controls|preference-switches|theme-controls\/index|push-settings-section|push-switch-row)\.tsx$/;
 
 for (const [id, entry] of Object.entries(english)) {
   for (const [path] of entry.origin ?? []) {

@@ -16,7 +16,6 @@ export type ContentScreenProps = Pick<
   | 'footer'
   | 'renderActionsMenu'
   | 'titlePlacement'
-  | 'onRefresh'
 > & {
   children: JSX.Element;
   /**
@@ -49,7 +48,6 @@ export function ContentScreen(props: ContentScreenProps): JSX.Element {
       footer={footerColumn()}
       dataSet={{ component: 'ContentScreen', ...props.dataSet }}
       scroll
-      onRefresh={props.onRefresh}
       content={() => (
         <ScreenColumn width={width()}>{props.children}</ScreenColumn>
       )}

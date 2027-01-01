@@ -1,10 +1,6 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useContentEdgePadding } from '@platform/ui-client/content-edge-padding';
-import {
-  type ScreenRefreshHandler,
-  useScreenRefresh,
-} from '@platform/ui-client/pull-to-refresh';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import type { CatalogItem } from '@platform/ui-shared/catalog-item';
 import { filterCatalogItems } from '@platform/ui-shared/catalog-item';
@@ -20,19 +16,12 @@ export type CatalogListProps = {
   searchPlaceholder?: LocalizedString | undefined;
   query: string;
   search: (query: string) => void;
-  /** Override pull-to-refresh, or pass `false` to disable. */
-  onRefresh?: ScreenRefreshHandler | false | undefined;
 };
 
 /** Browse the catalog with the supplied filters and selection. */
 export function CatalogList(props: CatalogListProps): JSX.Element {
   const { t } = useLingui();
   const edge = useContentEdgePadding();
-  const screenRefresh = useScreenRefresh();
-  const refresh = (): ScreenRefreshHandler | undefined =>
-    props.onRefresh === false
-      ? undefined
-      : (props.onRefresh ?? screenRefresh());
   const filtered = createMemo(() =>
     filterCatalogItems(props.items, props.query)
   );
@@ -48,13 +37,7 @@ export function CatalogList(props: CatalogListProps): JSX.Element {
         onChangeText={props.search}
         placeholder={props.searchPlaceholder ?? t`Search…`}
       />
-      <ScrollView
-        grow
-        flushEdge={bleed()}
-        gap="xl"
-        paddingBottom="3xl"
-        onRefresh={refresh()}
-      >
+      <ScrollView grow flushEdge={bleed()} gap="xl" paddingBottom="3xl">
         <CatalogListRows items={filtered()} onSelect={props.onSelect} />
       </ScrollView>
     </div>

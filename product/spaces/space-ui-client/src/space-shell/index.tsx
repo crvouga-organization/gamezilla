@@ -22,13 +22,6 @@ import {
   UsersIcon,
 } from '@platform/ui-client/icons';
 import { useWithinMain } from '@platform/ui-client/landmarks';
-import {
-  PullToRefreshIndicator,
-  pullToRefreshStyles,
-  type ScreenRefreshHandler,
-  usePullToRefresh,
-  useScreenRefresh,
-} from '@platform/ui-client/pull-to-refresh';
 import type { UiCueChoice } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { Tooltip } from '@platform/ui-client/tooltip';
@@ -124,8 +117,6 @@ export type SpaceShellProps = SpaceShellChrome & {
    * scrolls.
    */
   stage?: 'scroll' | 'fixed' | undefined;
-  /** Override pull-to-refresh for scrollable stages, or pass `false` to disable. */
-  onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -135,20 +126,10 @@ function SpaceStage(props: {
   readonly blocked: boolean;
   readonly readOnly: boolean;
 }): JSX.Element {
-  const screenRefresh = useScreenRefresh();
   const stageScrolls = (): boolean =>
     (props.shell.stage ?? 'scroll') === 'scroll';
-  const refreshHandler = (): ScreenRefreshHandler | undefined =>
-    props.shell.onRefresh === false
-      ? undefined
-      : (props.shell.onRefresh ?? screenRefresh());
-  const pull = usePullToRefresh({
-    onRefresh: refreshHandler,
-    enabled: stageScrolls,
-  });
   return (
     <div
-      ref={pull.ref}
       role={props.nested ? 'region' : 'main'}
       aria-label={
         props.nested ? (props.shell.title ?? props.shell.spaceName) : undefined
@@ -157,28 +138,12 @@ function SpaceStage(props: {
       data-space-row="stage"
       data-settles="together"
       data-scroll={props.shell.stage ?? 'scroll'}
-      {...pull.hostAttrs()}
       {...((props.readOnly || !props.shell.onStop) && stageScrolls()
         ? { tabindex: 0 }
         : {})}
     >
-      <PullToRefreshIndicator
-        phase={pull.phase()}
-        distance={pull.distance()}
-        progress={pull.progress()}
-        armed={pull.armed()}
-      />
       <fieldset disabled={props.blocked} class={styles['controls']}>
-        <div
-          class={[
-            styles['stageContent'],
-            { [pullToRefreshStyles['content'] ?? '']: pull.visible() },
-          ]}
-          style={pull.contentStyle()}
-          {...pull.contentAttrs()}
-        >
-          {props.shell.children}
-        </div>
+        {props.shell.children}
       </fieldset>
     </div>
   );

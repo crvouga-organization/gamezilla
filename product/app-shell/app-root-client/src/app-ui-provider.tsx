@@ -1,5 +1,4 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { TaskScope } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -31,7 +30,6 @@ export function AppUiProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const host = useAppHost();
-  const engine = useSyncEngine();
   return (
     <>
       <DeferredPerfHudOverlay />
@@ -39,7 +37,6 @@ export function AppUiProvider(props: {
         subject="application"
         ownsInput={host.manageShortcutScope}
         tasks={<AppCommandPalette />}
-        onRefresh={() => engine.refreshQueries()}
       >
         {props.children}
       </TaskScope>

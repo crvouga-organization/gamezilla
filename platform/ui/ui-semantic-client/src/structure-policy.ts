@@ -24,52 +24,45 @@ const prose = {
   groups: false,
   measure: 'prose',
   title: 'header',
-  refreshable: false,
 } as const;
 const directory = {
   groups: false,
   measure: 'list',
   title: 'header',
-  refreshable: true,
 } as const;
 const pages = {
   settings: {
     groups: true,
     measure: 'menu',
     title: 'header',
-    refreshable: true,
   },
   workbench: {
     groups: false,
     measure: 'full',
     title: 'header',
     independent: true,
-    refreshable: false,
   },
   missing: {
     groups: false,
     measure: 'full',
     title: 'content',
     independent: true,
-    refreshable: false,
   },
   editor: {
     groups: false,
     measure: 'prose',
     title: 'header',
-    refreshable: false,
   },
   unavailable: {
     groups: false,
     measure: 'full',
     title: 'content',
-    refreshable: true,
   },
   directory,
   arriving: directory,
   history: directory,
   profile: directory,
-  invitation: { ...prose, refreshable: true },
+  invitation: prose,
   document: prose,
 } as const;
 export type PagePurpose = keyof typeof pages;
