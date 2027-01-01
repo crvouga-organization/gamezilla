@@ -36,13 +36,15 @@ export function preloadPlayScreens(): Promise<unknown> {
   return Promise.all([PlayBotsScreen.preload(), PlayFriendScreen.preload()]);
 }
 
-export function preloadPuzzleScreens(): Promise<unknown> {
-  return Promise.all([
-    DeferredPuzzleFeedPlay.preload(),
-    DeferredDailyPuzzlePlay.preload(),
-    DeferredPuzzleChallenge.preload(),
-  ]);
-}
+export const GameSettingsScreen = deferredComponent(
+  () => import('./game-settings-screen'),
+  'GameSettingsScreen'
+);
+
+export const PuzzlePacksExperience = deferredComponent(
+  () => import('@product/game-puzzle-client/puzzle-packs-experience'),
+  'PuzzlePacksExperience'
+);
 
 export const SHARED_GAME_SCREEN = {
   puzzlePacksHome: 'puzzle-library',

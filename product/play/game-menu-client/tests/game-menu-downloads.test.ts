@@ -9,6 +9,8 @@ import {
 import * as gameScreens from '@product/game-menu-client/shared-game-screens';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import {
+  content,
+  contentFrame,
   history,
   parts,
   puzzleFeedPart,
@@ -81,6 +83,29 @@ test('every deferred screen a choice can lead to is warmed once its choices are 
     puzzleFeed: puzzleFeedPart,
   });
   await game.preloadMenu();
+  const packs = defineGameClient({
+    shared: defineGame({ id: 'race-puzzle', puzzlePacks: content }),
+    title: parts.title,
+    caption: parts.caption,
+    subtitle: parts.subtitle,
+    puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
+    settings: {
+      caption: () => 'Board style',
+      rows: [
+        {
+          key: 'board',
+          title: () => 'Board',
+          opens: { kind: 'group', rows: [] },
+        },
+      ],
+    },
+  });
+  await packs.preloadMenu();
+  for (const part of [
+    '@product/game-puzzle-client/puzzle-packs-experience',
+    '@product/game-menu-client/game-settings-screen',
+  ])
+    expect(require.cache[Bun.resolveSync(part, SOURCE)]).toBeDefined();
   const cold = Object.entries(gameScreens).flatMap(([name, screen]) =>
     typeof screen === 'function' && 'isLoaded' in screen && !screen.isLoaded?.()
       ? [name]
