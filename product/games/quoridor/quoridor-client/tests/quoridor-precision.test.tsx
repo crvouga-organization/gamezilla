@@ -11,6 +11,7 @@ import {
   encodeQuoridor,
   newQuoridor,
   playQuoridor,
+  replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
 
 import { fireEvent } from '@solidjs/testing-library';
@@ -74,6 +75,63 @@ test('opening destinations and d4 wall anchor have precise coordinate choices', 
     view.getByTestId('precision-action-d4').getAttribute('data-edge-top')
   ).toBe('true');
   view.unmount();
+});
+
+test('wall targets name the direction and conflicts before preview, then clear on pawn mode', () => {
+  const { view, actions } = mountBoard();
+  const press = (id: string) =>
+    fireEvent.click(view.getByTestId('precision-' + id));
+  const label = (id: string) =>
+    view.getByTestId('precision-action-' + id).getAttribute('aria-label');
+  press('mode-h');
+  expect(label('d4h')).toBe('d4: Empty. Horizontal wall allowed');
+  expect(label('i9h')).not.toContain('Horizontal wall');
+  press('action-d4h');
+  press('wall-commit');
+  press('mode-v');
+  expect(label('d4v')).toContain('wall boundaries: top, last move d4h');
+  expect(label('d4v')).toContain('Vertical wall crosses another wall');
+  expect(label('c4v')).toContain('Vertical wall allowed');
+  press('mode-h');
+  expect(label('c4h')).toContain('Horizontal wall overlaps another wall');
+  press('mode-move');
+  expect(label('d4')).toBe('d4: Empty, wall boundaries: top, last move d4h');
+  expect(actions).toEqual(['d4h']);
+  view.unmount();
+});
+
+test('wall targets warn about the last path in every variant without enabling play for observers', () => {
+  for (const [mode, moves, target] of [
+    ['classic', ['d1h', 'c1v'], 'e1'],
+    ['hill', ['d4h', 'e5h', 'd5v'], 'e4'],
+    ['four', ['a4h', 'a6', 'a6h', 'h5'], 'a5'],
+  ] as const) {
+    const game = replayQuoridor(mode, moves);
+    const cells = (active: boolean) =>
+      quoridorBoardCells(game, 'v', active).map(renderSquare);
+    const blocked = cells(true).find((cell) => cell.id === target);
+    expect(blocked?.label).toContain(
+      "Vertical wall would block a player's last path"
+    );
+    expect(blocked?.enabled).toBe(true);
+    const observed = cells(false);
+    expect(observed.some((cell) => cell.enabled)).toBe(false);
+    expect(observed.some((cell) => cell.label.includes('Vertical wall'))).toBe(
+      false
+    );
+  }
+});
+
+test('only in-bounds wall targets explain an empty supply on every board size', () => {
+  for (const size of [5, 7, 9] as const) {
+    const game = newQuoridor('four', { size, walls: 0 });
+    const targets = quoridorBoardCells(game, 'h', true).map(renderSquare);
+    const marked = targets.filter((cell) =>
+      cell.label.includes('Horizontal wall unavailable, no walls left')
+    );
+    expect(marked).toHaveLength((size - 1) ** 2);
+    expect(marked).toEqual(targets.filter((cell) => cell.enabled));
+  }
 });
 
 test('wall modes, target and confirmation share the working board container', () => {

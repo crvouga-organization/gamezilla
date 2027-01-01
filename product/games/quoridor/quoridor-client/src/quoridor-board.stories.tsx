@@ -261,13 +261,19 @@ export const RefuseACrossingWall: Story = {
     await userEvent.click(
       await canvas.findByTestId('game-session-board-mode-v')
     );
-    await userEvent.click(canvas.getByTestId('game-session-board-action-b3v'));
+    const legal = canvas.getByTestId('game-session-board-action-b3v');
+    await expect(legal).toHaveAccessibleName(/Vertical wall allowed/);
+    await userEvent.click(legal);
     await userEvent.click(canvas.getByTestId('game-session-board-wall-commit'));
     await expect(
       canvas.getByTestId('game-session-board-action-b3')
     ).toHaveAccessibleName(/wall boundaries/);
     await userEvent.click(canvas.getByTestId('game-session-board-mode-v'));
-    await userEvent.click(canvas.getByTestId('game-session-board-action-e5v'));
+    const crossing = canvas.getByTestId('game-session-board-action-e5v');
+    await expect(crossing).toHaveAccessibleName(
+      /Vertical wall crosses another wall/
+    );
+    await userEvent.click(crossing);
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
     ).toHaveTextContent('Crosses another wall');
