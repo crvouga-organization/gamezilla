@@ -8,7 +8,7 @@ import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit
 
 const LAPTOP = { clientId: 'laptop', token: 'laptop-token' };
 const OTHER_DEVICE = {
-  clientId: 'phone',
+  rule: 'run',
   message: 'Use this device before changing the game.',
   code: 'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
 };
