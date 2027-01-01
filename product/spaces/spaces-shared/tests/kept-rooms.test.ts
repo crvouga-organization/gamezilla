@@ -1,7 +1,10 @@
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
+import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import { isPlainRecord } from '@platform/message-shared/message';
 import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { RoomState } from '@platform/room-shared/types';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import {
   canonicalJson,
@@ -27,6 +30,14 @@ const BOB = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';
 const SPACE = 'f724f291-a735-477a-b014-e07c4d070f8c';
 const TOPIC = `space:${SPACE}`;
 const NOW = '2026-12-31T12:00:00.000Z';
+const KEPT_ROOM_LIMIT_BYTES = 16 * 1024 * 1024;
+const currentGame = createAttrNamespace('space', 'games').json(
+  'current',
+  (value) => {
+    if (!isPlainRecord(value)) throw new Error('expected game state');
+    return value;
+  }
+);
 
 function envFor(actorId: string): MutationEnv {
   let seq = 0;
@@ -104,22 +115,21 @@ function realisticStoppedSpaceState(): RoomState {
       [BOB]: { joinedAt: '2026-12-31T11:40:30.000Z' },
     }),
     ...SpaceMembersRoomAttr.revisions({ [ALICE]: 1, [BOB]: 2 }),
-    ...SpaceMembersRoomAttr.away({}),
     ...SpaceMembersRoomAttr.arrived({ [ALICE]: true, [BOB]: true }),
     ...SpaceMembersRoomAttr.restrictions([]),
     ...SpaceMembersRoomAttr.away({
       [ALICE]: entries.length,
       [BOB]: entries[0]?.clockMs ?? 0,
     }),
-    ['space.games/current' as keyof RoomState]: {
-      gameId: 'chess',
+    ...currentGame({
+      gameId: 'sample-game',
       matchId: 'match-9f2a1d8c-4a3b-4c5d-8e9f-001122334455',
       white: ALICE,
       black: BOB,
       outcome: 'white',
       reason: 'resignation',
       moves: entries,
-    },
+    }),
   };
 }
 
@@ -161,6 +171,30 @@ test('deflate-raw round-trips losslessly with canonical SHA-256 parity', async (
   ).rejects.toThrow('content_sha256 mismatch');
 });
 
+function paddedKeptRoom(byteLength: number) {
+  const json = canonicalJson(SpaceMembersRoomAttr.stopped(true));
+  return {
+    format_version: KEPT_ROOM_FORMAT_VERSION,
+    state_compressed: Bun.deflateSync(json.padEnd(byteLength)).toBase64(),
+    content_sha256: sha256Hex(json),
+  };
+}
+
+test('a kept room can expand to exactly 16 MiB', async () => {
+  const row = paddedKeptRoom(KEPT_ROOM_LIMIT_BYTES);
+  await expect(decompressRoomState(row, { verifyHash: true })).resolves.toEqual(
+    SpaceMembersRoomAttr.stopped(true)
+  );
+});
+
+test('a small kept room payload cannot expand one byte beyond 16 MiB', async () => {
+  const row = paddedKeptRoom(KEPT_ROOM_LIMIT_BYTES + 1);
+  expect(row.state_compressed.length).toBeLessThan(KEPT_ROOM_LIMIT_BYTES);
+  await expect(decompressRoomState(row)).rejects.toThrow(
+    'kept room codec output exceeds maximum size'
+  );
+});
+
 test('realistic stopped shared space state compresses substantially', async () => {
   const state = realisticStoppedSpaceState();
   const packed = await compressRoomState(state);
@@ -177,22 +211,43 @@ test('realistic stopped shared space state compresses substantially', async () =
   expect(roundTripped).toEqual(state);
 });
 
-test('SPACES_PRIVACY snapshots decompressed state and erases identity with updated digest and erased_at', async () => {
-  const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
-  try {
-    await db.run(sql`INSERT INTO spaces (
+async function seedStoppedSpace(db: SqlTx) {
+  await db.run(sql`INSERT INTO spaces (
         id, title, host_id, host_member_id, host_account_id,
         visibility, discoverable, stopped_at, ended_at, created_at, updated_at, deleted_at
       ) VALUES (
-        ${SPACE}, ${'Evening chess'}, ${ALICE}, ${ALICE}, ${ALICE},
+        ${SPACE}, ${'Evening match'}, ${ALICE}, ${ALICE}, ${ALICE},
         ${'private'}, ${false}, ${NOW}, ${NOW}, ${NOW}, ${NOW}, NULL
       )`);
-    await db.run(sql`INSERT INTO spaces_users (
+  await db.run(sql`INSERT INTO spaces_users (
         id, space_id, user_id, created_by_account_id, joined, participation_revision,
         created_at, updated_at, deleted_at
       ) VALUES (
         ${'seat-alice'}, ${SPACE}, ${ALICE}, ${ALICE}, ${true}, ${1}, ${NOW}, ${NOW}, NULL
       )`);
+}
+
+function privacyRooms(
+  eraseIdentity: RoomServicePort['eraseIdentity']
+): RoomServicePort {
+  function unexpectedCall(): never {
+    throw new Error('kept room state must come from SQL');
+  }
+  return {
+    read: unexpectedCall,
+    hasAuthority: unexpectedCall,
+    setAvailability: unexpectedCall,
+    send: unexpectedCall,
+    disconnect: unexpectedCall,
+    sendAndDisconnect: unexpectedCall,
+    eraseIdentity,
+  };
+}
+
+test('SPACES_PRIVACY snapshots decompressed state and erases identity with updated digest and erased_at', async () => {
+  const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
+  try {
+    await seedStoppedSpace(db);
     const original = realisticStoppedSpaceState();
     const before = await writeKeptRoomToSql(db, {
       topic: TOPIC,
@@ -201,10 +256,15 @@ test('SPACES_PRIVACY snapshots decompressed state and erases identity with updat
       createId: () => 'kept-1',
     });
     const env = envFor(ALICE);
+    const eraseIdentity = mock<RoomServicePort['eraseIdentity']>(() =>
+      Promise.resolve()
+    );
+    const rooms = privacyRooms(eraseIdentity);
     const snapshot = await db.transaction(async (raw) => {
       const { tx } = wrapMutationDb(raw, env);
-      return SPACES_PRIVACY.snapshot({ tx, env }, {} as RoomServicePort);
+      return SPACES_PRIVACY.snapshot({ tx, env }, rooms);
     });
+    expect(eraseIdentity).not.toHaveBeenCalled();
     expect(snapshot).toMatchObject({
       keptRooms: [
         {
@@ -219,23 +279,17 @@ test('SPACES_PRIVACY snapshots decompressed state and erases identity with updat
       ],
     });
 
-    const erasedCalls: string[] = [];
-    const rooms = {
-      eraseIdentity: async (
-        topic: string,
-        identity: string,
-        replacement: string
-      ) => {
-        erasedCalls.push(`${topic}:${identity}:${replacement}`);
-      },
-    } as RoomServicePort;
-
     await db.transaction(async (raw) => {
       const { tx } = wrapMutationDb(raw, env);
       await SPACES_PRIVACY.erase({ tx, env }, rooms);
     });
 
-    expect(erasedCalls).toHaveLength(1);
+    expect(eraseIdentity).toHaveBeenCalledTimes(1);
+    expect(eraseIdentity).toHaveBeenCalledWith(
+      TOPIC,
+      ALICE,
+      expect.stringContaining('former-person:')
+    );
     const row = await readKeptRoomRowFromSql(db, TOPIC);
     expect(row).not.toBeNull();
     expect(row?.erased_at).toBe(NOW);
