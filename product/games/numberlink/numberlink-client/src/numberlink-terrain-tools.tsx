@@ -5,6 +5,8 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { cellFromIndex } from '@product/numberlink-shared/numberlink-drawing-grid';
+import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
 import { GATE_DIRECTIONS } from '@product/numberlink-shared/numberlink-special-tiles';
 import {
   reserved,
@@ -20,7 +22,7 @@ import {
   type WrapMode,
 } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 type Tool =
   | 'new'
@@ -244,14 +246,15 @@ export function createTerrainTools(deps: TerrainToolDeps) {
   const { board, selectedPair, change, placePair, add } = deps;
   const { t } = useLingui();
   const { tool, pending, select, setAnchor } = createToolSelection(board);
-  const shape = shapeControl(board, change, () => setAnchor(null));
-  const wrap = wrapControl(board, change, () => setAnchor(null));
+  const cancel = () => setAnchor(null);
+  const shape = shapeControl(board, change, cancel);
+  const wrap = wrapControl(board, change, cancel);
   const refusal = () =>
     tool() === 'wall'
       ? t`Choose two neighboring playable cells.`
       : tool() === 'gate'
-        ? t`Choose a tile between two open neighboring cells.`
-        : t`Choose an empty cell away from endpoints and other features.`;
+        ? t`Pick a tile between two open cells.`
+        : t`Choose an empty cell without features.`;
   const place = (index: number) => {
     const current = board();
     if (!current) return;
@@ -260,19 +263,19 @@ export function createTerrainTools(deps: TerrainToolDeps) {
       placePair(index);
       return;
     }
-    const cell = (i: number) => {
-      assert.positiveInteger(
-        current.width,
-        'numberlink board width must be a positive integer'
-      );
-      return {
-        x: i % current.width,
-        y: Math.floor(i / current.width),
-      };
-    };
+    assert.positiveInteger(
+      current.width,
+      'numberlink board width must be a positive integer'
+    );
+    const cell = (i: number) => cellFromIndex(current.width, i);
     const first = pending();
+    const refusalForTile = () => {
+      if (first === undefined) return t`Choose a free tile.`;
+      const at = formatNotationCell(cell(first));
+      return t`Pick a free tile. ${at} or Esc cancels.`;
+    };
     if (invalidPair(tool(), current, cell(index))) {
-      change(null, t`Choose a free tile.`);
+      change(null, refusalForTile());
       return;
     }
     if (needsAnchor(tool(), first)) {
@@ -304,44 +307,30 @@ function toolHint(props: {
   selectedLabel?: string | undefined;
 }) {
   const { t } = useLingui();
-  const pairedHint = (tool: Tool) => {
-    const first = props.controls.pending() === undefined;
-    if (tool === 'new')
-      return first
-        ? t`Choose two free tiles for the new pair.`
-        : t`Choose its partner or tap again to cancel.`;
-    if (tool === 'portal')
-      return first
-        ? t`Choose the first portal.`
-        : t`Choose its exit or tap the first portal to cancel.`;
-    return first
-      ? t`Tap two neighbors to add or remove their wall.`
-      : t`Choose a neighbor or tap the same cell to cancel.`;
-  };
-  const singleHint = (tool: Tool) => {
-    if (tool === 'hole')
-      return t`Tap empty cells to cut them out of the board.`;
-    if (tool === 'bridge')
-      return props.board.hex
+  const instructions = {
+    new: () => t`Choose two free tiles for the new pair.`,
+    portal: () => t`Choose two free tiles to link the portals.`,
+    wall: () => t`Tap two neighbors to add or remove their wall.`,
+    hole: () => t`Tap empty cells to cut them out of the board.`,
+    bridge: () =>
+      props.board.hex
         ? t`Cross each bridge with three straight paths.`
-        : t`Cross each bridge with two straight paths.`;
-    if (missingPair(tool, props.board))
-      return t`No pairs yet. Choose New pair, then tap two free tiles.`;
-    if (tool === 'lock') {
+        : t`Cross each bridge with two straight paths.`,
+    lock: () => {
       const label = props.selectedLabel;
       return t`Tap tiles in route order for pair ${label}. Tap a waypoint again to remove it.`;
-    }
-    if (tool === 'gate')
-      return t`Tap an open tile to place a one-way gate, or tap an existing gate to rotate its arrow.`;
-    if (tool === 'erase')
-      return t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`;
-    return t`Drag a number or tap it, then tap a free tile to move it.`;
+    },
+    gate: () =>
+      t`Tap an open tile to place a one-way gate, or tap an existing gate to rotate its arrow.`,
+    erase: () =>
+      t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`,
+    pair: () => t`Drag a number or tap it, then tap a free tile to move it.`,
   };
   return () => {
     const tool = props.controls.tool();
-    return tool === 'new' || tool === 'portal' || tool === 'wall'
-      ? pairedHint(tool)
-      : singleHint(tool);
+    return missingPair(tool, props.board)
+      ? t`No pairs yet. Choose New pair, then tap two free tiles.`
+      : instructions[tool]();
   };
 }
 type TerrainToolsProps = {
@@ -350,33 +339,6 @@ type TerrainToolsProps = {
   selectedLabel?: string | undefined;
   disabled: boolean;
 };
-function ToolHelp(props: { hint: string; pending: boolean }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={props.pending}
-      fallback={
-        <Details
-          purpose="help"
-          title={t`Tool instructions`}
-          toggleTestId="numberlink-tool-help"
-        >
-          <Narrative purpose="body" testId="numberlink-tool-hint">
-            {props.hint}
-          </Narrative>
-        </Details>
-      }
-    >
-      <Narrative
-        purpose="annotation"
-        update="event"
-        testId="numberlink-tool-hint"
-      >
-        {props.hint}
-      </Narrative>
-    </Show>
-  );
-}
 export function TerrainTools(props: TerrainToolsProps): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
@@ -405,13 +367,15 @@ export function TerrainTools(props: TerrainToolsProps): JSX.Element {
         change={props.controls.select}
         dataSet={{ testid: 'numberlink-tools' }}
       />
-      <ToolHelp
-        hint={hint()}
-        pending={
-          props.controls.pending() !== undefined ||
-          missingPair(props.controls.tool(), props.board)
-        }
-      />
+      <Details
+        purpose="help"
+        title={t`Tool instructions`}
+        toggleTestId="numberlink-tool-help"
+      >
+        <Narrative purpose="body" testId="numberlink-tool-hint">
+          {hint()}
+        </Narrative>
+      </Details>
     </>
   );
 }
