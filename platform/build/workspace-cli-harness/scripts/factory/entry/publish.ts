@@ -14,7 +14,7 @@ if (!file || !base || !token)
   );
 const { id, run } = context();
 const proposal: unknown = await Bun.file(file).json();
-await publish(
+const outcome = await publish(
   github(),
   github(token),
   {
@@ -30,3 +30,7 @@ await publish(
   },
   proposal
 );
+
+const summary = process.env['GITHUB_STEP_SUMMARY'];
+if (summary) await Bun.write(summary, `### Issue #${id}\n\n${outcome}\n`);
+process.stdout.write(`Issue #${id} — ${outcome}\n`);

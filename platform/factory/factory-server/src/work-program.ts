@@ -105,7 +105,7 @@ export async function workProgram(config: FactoryConfig) {
       process.stdout.write(
         '::warning::Inference capacity exhausted. Releasing the issue for retry.\n'
       );
-      return { skip: true };
+      return { skip: true, busy: true };
     }
     if (!(error instanceof InvalidProposal)) throw error;
     return { reason: plain(error.message, 600) };

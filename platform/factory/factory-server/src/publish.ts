@@ -87,7 +87,7 @@ async function merge(
   );
   if (jsonField(merged, 'merged') !== true)
     throw new Error(`Unable to merge #${pr.number}`);
-  return checked(objectSha, merged, 'merge').sha;
+  return { sha: checked(objectSha, merged, 'merge').sha, number: pr.number };
 }
 async function protectedPath(changes: readonly Change[], request: Request) {
   for (const change of changes) {
@@ -98,7 +98,12 @@ async function protectedPath(changes: readonly Change[], request: Request) {
 }
 
 function released(result: unknown, issue: Issue) {
-  return !eligible(issue) || jsonField(result, 'skip') === true;
+  if (!eligible(issue))
+    return 'Released because the issue is no longer eligible.';
+  if (jsonField(result, 'skip') !== true) return;
+  return jsonField(result, 'busy') === true
+    ? 'Deferred because homelab inference was busy. No attempt charged.'
+    : 'Released without a proposal. No attempt charged.';
 }
 
 export async function publish(
@@ -114,16 +119,20 @@ export async function publish(
     !labelled(issue, 'claimed') ||
     !current(await history(api, id), run, request.now)
   )
-    return;
-  if (released(result, issue)) {
+    return 'Skipped because the lease is no longer current.';
+  const release = released(result, issue);
+  if (release) {
     await api(`${path}/labels/claimed`, undefined, 'DELETE');
-    return;
+    return release;
   }
   const reason = jsonField(result, 'reason');
   let body: string;
+  let outcome = 'No valid proposal. The failure is recorded on the issue.';
   if (typeof reason === 'string') {
-    if (jsonField(result, 'restricted') === true)
+    if (jsonField(result, 'restricted') === true) {
       await api(`${path}/labels`, { labels: ['triage'] });
+      outcome = 'Needs maintainer review for a restricted path.';
+    }
     body = `<!-- agent-failed:${run} -->\nRepair attempt failed.\n\n    ${plain(reason, 600)}`;
   } else {
     const changes = checked(
@@ -139,18 +148,20 @@ export async function publish(
         body: `<!-- agent-failed:${run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
       });
       await api(`${path}/labels/claimed`, undefined, 'DELETE');
-      return;
+      return 'Needs maintainer review for protected changes.';
     }
     if ((await coveredIssues(api)).has(id)) {
       await api(`${path}/labels/claimed`, undefined, 'DELETE');
-      return;
+      return 'Skipped because an open pull request already covers this issue.';
     }
     const fix = await merge(writer, request, changes);
-    body = `<!-- agent-fix:${fix} -->\nMerged ${fix}. Awaiting verification.`;
+    outcome = `Merged PR #${fix.number}. Awaiting verification.`;
+    body = `<!-- agent-fix:${fix.sha} -->\n${outcome} Commit ${fix.sha}.`;
   }
   await api(`${path}/comments`, { body });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
   if (typeof reason !== 'string' && labelled(issue, 'agent-ready')) {
     await api(`${path}/labels/agent-ready`, undefined, 'DELETE');
   }
+  return outcome;
 }
