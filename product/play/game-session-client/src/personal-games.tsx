@@ -6,6 +6,7 @@ import { useSpaceNames } from '@product/spaces-client/use-space-people';
 import { createContext, createMemo, Show, useContext } from 'solid-js';
 import { PersonalGamesView } from './personal-games-view';
 import type { PersonalGame } from './personal-history';
+import { PersonalPosition } from './personal-position';
 import {
   type HistoryCatalog,
   personalRecords,
@@ -69,6 +70,11 @@ function OwnedGames(props: Source & { owner: string }) {
       history={view()}
       friends={props.friends}
       names={names()}
+      position={(game) =>
+        game.imported ? null : (
+          <PersonalPosition owner={props.owner} id={game.id} />
+        )
+      }
       onBack={props.onBack}
     />
   );
