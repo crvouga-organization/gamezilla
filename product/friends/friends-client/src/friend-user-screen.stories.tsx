@@ -1,4 +1,9 @@
-import { JORDAN } from '@product/spaces-client/example-people.example';
+import {
+  JORDAN,
+  seedPeople,
+} from '@product/spaces-client/example-people.example';
+import { GAME_NIGHT } from '@product/spaces-client/example-spaces.example';
+import { Handles } from '@product/test-ids-shared/handles';
 import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendUserScreen } from './friend-user-screen';
@@ -16,10 +21,45 @@ const meta = {
   title: 'Screens/App/Friend',
   component: FriendUserScreen,
   parameters: { liveAudio: true },
-  render: () => friendsApp({ path: PATH })(),
+  render: () =>
+    friendsApp({
+      path: PATH,
+      answers: {
+        ...FREE_TO_PLAY,
+        onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id] },
+      },
+    })(),
 } satisfies Meta<typeof FriendUserScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const RequestsUnavailable: Story = {
+  render: () =>
+    friendsApp({
+      path: PATH,
+      synced: [seedPeople],
+      answers: {
+        ...FREE_TO_PLAY,
+        userProfileView: {
+          ...FREE_TO_PLAY.userProfileView,
+          canSendFriendRequest: false,
+        },
+      },
+    })(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByTestId(Handles.friendUserUsername)
+        ).toHaveTextContent('@jordan_plays'),
+      LOADED
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Add friend' })
+    ).toBeNull();
+  },
+};
 
 /** A friend is hosting a space right now, so their page leads with Join. */
 export const HostingASpace: Story = {

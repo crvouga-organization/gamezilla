@@ -12,9 +12,12 @@ import { FriendUserRow } from '@product/friends-client/friend-user-row';
 import { FriendUserPlaceholder } from '@product/friends-client/friend-user-screen-content';
 import { FriendUserScreenView } from '@product/friends-client/friend-user-screen-view';
 import { useFriendRequestFeedback } from '@product/friends-client/use-friend-request-feedback';
+import type { FriendshipStatus } from '@product/friends-shared/friends-types';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { markWritten } from '@product/moderation-shared/user-written';
+import { STORY_PROFILE_VIEW } from '@product/profile-client/profile-social-story.example';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen } from '@solidjs/testing-library';
@@ -47,6 +50,13 @@ test('loading a friend names the profile before their identity is available', ()
 });
 
 const MORGAN = '5a1e0000-0000-4000-8000-000000000003';
+const PRIVATE_PROFILE: UserProfileViewResult = {
+  ...STORY_PROFILE_VIEW,
+  userId: MORGAN,
+  username: markWritten('username', 'morgan'),
+  isPrivateAccount: true,
+  canSendFriendRequest: false,
+};
 
 function requestEngine() {
   const [delivery, setDelivery] = createSignal<MutationStatus | null>();
@@ -91,14 +101,10 @@ function requestEngine() {
   return { engine, setDelivery, setLatest, setOnline };
 }
 
-function statusWith(blocked: boolean, requestId: string | null) {
-  if (blocked) return 'blocked_by_me';
-  return requestId ? 'pending_outgoing' : 'none';
-}
-
 function OutgoingProfile(props: {
   readonly requestId: () => string | null;
-  readonly blocked: () => boolean;
+  readonly status: FriendshipStatus;
+  readonly view: UserProfileViewResult | null;
   readonly held: () => boolean;
   readonly cancelRequest: () => Promise<void>;
 }) {
@@ -117,7 +123,8 @@ function OutgoingProfile(props: {
         avatarConfig: null,
       }}
       requestOutcome={outcome()}
-      status={statusWith(props.blocked(), props.requestId())}
+      status={props.status}
+      profileView={props.view}
       identityHeld={props.held()}
       sectionsHeld={props.held()}
       headToHead={(name) => (
@@ -148,7 +155,8 @@ function renderOutgoingRequest() {
   const harness = createHarnessClock();
   const fixture = requestEngine();
   const [requestId, setRequestId] = createSignal<string | null>('current');
-  const [blocked, setBlocked] = createSignal(false);
+  const [status, setStatus] = createSignal<FriendshipStatus>('none');
+  const [view, setView] = createSignal<UserProfileViewResult | null>(null);
   const [held, setHeld] = createSignal(false);
   const cancelRequest = mock(() => Promise.resolve());
   renderWithI18n(() => (
@@ -158,7 +166,8 @@ function renderOutgoingRequest() {
           <SyncEngineProvider value={fixture.engine}>
             <OutgoingProfile
               requestId={requestId}
-              blocked={blocked}
+              status={requestId() ? 'pending_outgoing' : status()}
+              view={view()}
               held={held}
               cancelRequest={cancelRequest}
             />
@@ -167,8 +176,52 @@ function renderOutgoingRequest() {
       </TaskContext>
     </ClockProvider>
   ));
-  return { ...fixture, setRequestId, setBlocked, setHeld, cancelRequest };
+  return {
+    ...fixture,
+    setRequestId,
+    setStatus,
+    setView,
+    setHeld,
+    cancelRequest,
+  };
 }
+
+test('only a grant for the person being viewed offers Add friend', () => {
+  const { setRequestId, setView } = renderOutgoingRequest();
+  const add = () => screen.queryByRole('button', { name: 'Add friend' });
+  setRequestId(null);
+  setView(PRIVATE_PROFILE);
+  flush();
+  expect(add()).toBeNull();
+  const allowed = { ...PRIVATE_PROFILE, canSendFriendRequest: true };
+  setView(allowed);
+  flush();
+  expect(add()).toBeEnabled();
+  setView({ ...allowed, userId: 'another-person' });
+  flush();
+  expect(add()).toBeNull();
+  setView(null);
+  flush();
+  expect(add()).toBeNull();
+});
+
+test('a restriction on sending keeps existing requests actionable', () => {
+  const { setRequestId, setView, setStatus, setHeld, setDelivery } =
+    renderOutgoingRequest();
+  setView(PRIVATE_PROFILE);
+  setDelivery('pending');
+  setHeld(true);
+  flush();
+  expect(screen.getByRole('button', { name: 'Cancel request' })).toBeEnabled();
+  expect(screen.getByTestId(Handles.friendRequestPending)).toBeVisible();
+  setRequestId(null);
+  setStatus('pending_incoming');
+  flush();
+  for (const name of ['Accept', 'Decline']) {
+    expect(screen.getByRole('button', { name })).toBeEnabled();
+  }
+  expect(screen.queryByRole('button', { name: 'Add friend' })).toBeNull();
+});
 
 test('a profile keeps Cancel available and only says Request sent after sharing', () => {
   const { setDelivery, setOnline, cancelRequest } = renderOutgoingRequest();
@@ -224,9 +277,10 @@ test('a retained refusal suppresses sent and remains visible by person after rol
 });
 
 test('a profile names what you played with this person until you block them', () => {
-  const { setBlocked } = renderOutgoingRequest();
+  const { setRequestId, setStatus } = renderOutgoingRequest();
   expect(screen.getByText('Played with @morgan')).toBeVisible();
-  setBlocked(true);
+  setRequestId(null);
+  setStatus('blocked_by_me');
   flush();
   expect(screen.queryByText('Played with @morgan')).toBeNull();
 });
