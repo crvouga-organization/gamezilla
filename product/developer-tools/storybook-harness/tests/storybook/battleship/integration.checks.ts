@@ -9,6 +9,41 @@ test.use({
   hasTouch: true,
 });
 
+for (const height of [650, 768]) {
+  test(`storybook integration: Battleship replay keeps the board and shot controls together at 1024×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height });
+    await openBattleStory(
+      page,
+      'screens-games-battleship-review--recorded-game'
+    );
+    await page.getByTestId('game-history-review-last').press('Enter');
+    const grid = page.locator(
+      '[data-panel][data-shown="true"] [data-board-theme="battleship"]'
+    );
+    const button = (name: string) =>
+      page.getByRole('button', { name, exact: true });
+    const compare = button('Review shots');
+    await expect(button('Analyze shot')).toBeInViewport({ ratio: 1 });
+    await expect(compare).toBeInViewport({ ratio: 1 });
+    await expect(grid).toBeInViewport({ ratio: 1 });
+    const before = await grid.boundingBox();
+    expect(before?.width).toBeGreaterThan(300);
+    await button('First shot').press('Enter');
+    await button('Analyze shot').press('Enter');
+    await expect(page.getByText(/Relative density/)).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(compare).toBeInViewport({ ratio: 1 });
+    expect(await grid.boundingBox()).toEqual(before);
+    await compare.tap();
+    await expect(
+      page.getByRole('dialog', { name: 'Shot comparison' })
+    ).toBeVisible();
+  });
+}
+
 test('storybook integration: Battleship compares both hit rates above the result controls throughout replay', async ({
   page,
 }) => {
