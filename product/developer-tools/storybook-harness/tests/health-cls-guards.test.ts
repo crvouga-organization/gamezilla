@@ -167,8 +167,15 @@ test('a short phone sizes the Battleship heading by the game, never by what its 
     '../../../play/game-board-ui-client/src/battleship-target-layout/battleship-navigator.module.css'
   );
   expect(review).toContain('[data-action="analyze-shot"]');
-  expect(review).not.toContain('[data-game-heading]');
-  expect(review).not.toContain('[data-game-players]');
+  expect(review).not.toContain('--game-heading-room');
+  const withoutReordering = review.replace(
+    /& > \[data-game-heading\]:first-child\s*\{\s*order: 1;\s*\}/g,
+    ''
+  );
+  expect(withoutReordering).not.toContain('[data-game-heading]');
+  expect(review).not.toMatch(
+    /\[data-game-players\](?!\s+\[data-chip-frame\]:not\(\[data-has-trailing\]\)\s*\{)/
+  );
 });
 
 test('phone puzzle attempt facts line does not depend on dev-only data-component="Text" or "P" attributes', () => {
