@@ -20,10 +20,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { PuzzleScore } from '@product/game-board-ui-client/composition';
-import {
-  type CompanionPrompt,
-  Guidance,
-} from '@product/game-companion-client/guidance';
+import { Guidance } from '@product/game-companion-client/guidance';
 import { PuzzleFinish } from '@product/game-companion-client/puzzle-tasks';
 import { solveStars } from '@product/game-puzzle-shared/puzzle-stars';
 import {
@@ -272,7 +269,7 @@ function AttemptFacts(props: {
 }
 
 function SolvedCard(props: {
-  readonly prompt: CompanionPrompt | undefined;
+  readonly prompt: AttemptPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
     | 'packComplete'
@@ -315,8 +312,8 @@ function SolvedCard(props: {
           </Show>
           <Guidance
             purpose="completion"
-            prompt={props.prompt}
-            message={message()}
+            prompt={props.prompt?.hintMessage ? undefined : props.prompt}
+            message={props.prompt?.hintMessage ?? message()}
           />
           <Show when={props.attempt.daily}>
             {(daily) => (
@@ -470,10 +467,12 @@ function useAttemptPrompts(props: StageSessionProps) {
       : props.attempt.prompt;
   const showingResult = () => solved() && !props.resultDismissed;
   const board = () => (showingResult() ? undefined : prompt());
-  const result = () =>
-    showingResult() && prompt()?.query.concept === 'puzzleSolved'
-      ? prompt()
+  const result = () => {
+    const current = showingResult() ? prompt() : undefined;
+    return current?.hintMessage || current?.query.concept === 'puzzleSolved'
+      ? current
       : undefined;
+  };
   return { solved, readOnly, board, result };
 }
 

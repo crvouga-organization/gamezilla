@@ -492,30 +492,48 @@ test.each([390, 1440])(
   }
 );
 
+const clue = {
+  scope: 'pack',
+  key: 'hint-1',
+  query: { concept: 'puzzleHint', solution: false },
+  hintMessage: 'From C2, push C3 to C4.',
+} as const;
+
+const finish = {
+  ...clue,
+  key: 'hint-2',
+  query: { concept: 'observing' },
+  hintMessage: 'The crate reached C4.',
+} as const;
+
 test.each([390, 1440])(
   'the companion explains an assisted move at %i px',
   (width) => {
-    mount(width, 'attempt', {
-      prompt: {
-        scope: 'pack',
-        key: 'hint-1',
-        query: { concept: 'puzzleHint', solution: false },
-        hintMessage: 'From C2, push C3 to C4.',
-      },
-    });
-    expect(screen.getByText('From C2, push C3 to C4.')).toBeVisible();
+    mount(width, 'attempt', { prompt: clue });
+    expect(screen.getByText(clue.hintMessage)).toBeVisible();
   }
 );
 
-test('a spectator never sees the private hint explanation', () => {
-  mount(390, 'attempt', {
-    spectating: true,
-    prompt: {
-      scope: 'pack',
-      key: 'hint-1',
-      query: { concept: 'puzzleHint', solution: false },
-      hintMessage: 'From C2, push C3 to C4.',
-    },
-  });
-  expect(screen.queryByText('From C2, push C3 to C4.')).toBeNull();
-});
+test.each([false, true])(
+  'spectators cannot see hint explanations with complete=%s',
+  (complete) => {
+    const prompt = complete ? finish : clue;
+    mount(390, 'attempt', { complete, spectating: true, prompt });
+    expect(screen.queryByText(prompt.hintMessage)).toBeNull();
+  }
+);
+
+test.each([320, 1440])(
+  'a final hint explains the solve in the existing result at %i px',
+  (width) => {
+    mount(width, 'attempt', { complete: true, hintsUsed: 1, prompt: finish });
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Puzzle solved' })
+    );
+    expect(dialog.getByText(finish.hintMessage)).toBeVisible();
+    expect(dialog.getByTestId('puzzle-solved-title')).toHaveTextContent(
+      'Puzzle solved!'
+    );
+    expect(screen.queryByTestId('puzzle-hint-explanation')).toBeNull();
+  }
+);

@@ -170,13 +170,15 @@ test('switching attempts drops an uncommitted action and does not claim a restor
   expect(probe.prompt()).toBeUndefined();
 });
 
-test('a hint explains one accepted step, never the next move, a restored game or the result', () => {
+test('a hint explains its own accepted step, including a final one, without carrying over', () => {
   const notes: string[] = [];
   const probe = attempt(
     () => ['move'],
     ({ definition, before, action, after }) => {
       notes.push([definition, before, action, after].join(' '));
-      return 'Walk to C2 for a push.';
+      return action === 'finish'
+        ? 'The crate reached C4.'
+        : 'Walk to C2 for a push.';
     }
   );
   probe.played.note('r', true);
@@ -193,6 +195,11 @@ test('a hint explains one accepted step, never the next move, a restored game or
   expect(probe.prompt()?.hintMessage).toBeUndefined();
   probe.played.note('finish', true);
   probe.show({ state: 't2', complete: true });
+  expect(probe.prompt()?.hintMessage).toBe('The crate reached C4.');
+  expect(notes).toEqual(['d1 s0 r s1', 'd1 t1 finish t2']);
+  probe.show({ state: 't1', complete: false });
   expect(probe.prompt()?.hintMessage).toBeUndefined();
-  expect(notes).toEqual(['d1 s0 r s1']);
+  probe.played.note('finish');
+  probe.show({ state: 't2', complete: true });
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
 });
