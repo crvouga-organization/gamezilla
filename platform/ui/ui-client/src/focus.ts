@@ -47,8 +47,9 @@ export function createFocusContinuation(
     request(true);
   };
   createSteadyEffect(
-    () => waiting() && source.element(),
-    (element) => {
+    () => waiting() && source.element() !== undefined,
+    (ready) => {
+      const element = ready && source.current();
       if (!element) return;
       const page = element.ownerDocument;
       const focused = reveal && focusedElement(page);

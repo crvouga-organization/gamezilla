@@ -81,3 +81,52 @@ test('a late return target yields to a player who has moved focus elsewhere', ()
     view.unmount();
   }
 });
+
+test.each([false, true])(
+  'a continuation goes to the newly selected action when two mounted actions exchange it (reveal %s)',
+  (reveal) => {
+    const [last, setLast] = createSignal(false);
+    const view = renderWithI18n(() => {
+      const active = useContinuation(reveal ? { reveal: true } : undefined);
+      const change = (value: boolean) => {
+        setLast(value);
+        active.resume();
+      };
+      return (
+        <TaskContext scope="content">
+          <Action
+            scope="item"
+            purpose="support"
+            label="Next"
+            disabled={last()}
+            continuation={last() ? undefined : active}
+            run={() => change(true)}
+          />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label="Previous"
+            disabled={!last()}
+            continuation={last() ? active : undefined}
+            run={() => change(false)}
+          />
+        </TaskContext>
+      );
+    });
+    try {
+      const next = view.getByRole('button', { name: 'Next' });
+      const previous = view.getByRole('button', { name: 'Previous' });
+      next.focus();
+      next.click();
+      flush();
+      expect(next).toBeDisabled();
+      expect(previous).toHaveFocus();
+      previous.click();
+      flush();
+      expect(previous).toBeDisabled();
+      expect(next).toHaveFocus();
+    } finally {
+      view.unmount();
+    }
+  }
+);
