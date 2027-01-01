@@ -259,6 +259,13 @@ async function finishPop(
   await userEvent.click(await page.findByTestId('rematch-pop'));
   await userEvent.click(page.getByTestId('rematch-board-column-4'));
   await expectPracticeText(await page.findByText(message));
+  for (const name of ['Undo', 'Restart']) {
+    const action = await page.findByRole('button', { name });
+    await expect(action).toBeVisible();
+    await expect(action).toBeEnabled();
+  }
+  for (const name of ['Pop bottom', 'Drop disc', 'Hint', 'Show move'])
+    await expect(page.queryByRole('button', { name })).toBeNull();
   for (const cell of winning) {
     await expect(
       page.getByTestId(`rematch-board-cell-${cell}`)
