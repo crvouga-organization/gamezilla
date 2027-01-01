@@ -301,6 +301,14 @@ test('whoever leads a rotating first trick hears one reason for every card held 
   };
   const unbroken = 'hearts not broken';
   expect(reasons(pointsAllowed)).toEqual([null, null, unbroken, unbroken]);
+  const open: HeartsPosition = {
+    ...matched,
+    rules: { ...positionRules(matched), breaking: 'open' },
+  };
+  expect(reasons(open)).toEqual([null, null, unbroken, unbroken]);
+  const onlyPoints = [QUEEN_OF_SPADES, 'AH'] as const;
+  expect(legalCards(matched, leader, onlyPoints)).toEqual([QUEEN_OF_SPADES]);
+  expect(cardRefusal(matched, leader, onlyPoints, 'AH')).toBe(unbroken);
 });
 
 test('No Passing plays full multi-deal games with bots and replays deterministically', () => {

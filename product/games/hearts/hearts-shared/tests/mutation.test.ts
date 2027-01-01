@@ -29,6 +29,7 @@ test('Hearts scoring detects every scripted mutation', () => {
       'allow-opening-queen-discard',
       'allow-first-trick-queen-discard',
       'block-forced-penalty-discard',
+      'misreport-open-lead-restriction',
       'lead-unbroken-hearts',
     ])
   );

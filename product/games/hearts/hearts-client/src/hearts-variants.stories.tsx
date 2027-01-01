@@ -149,6 +149,17 @@ export const HouseRules: Story = {
     }),
     hand: '3C6CAC2D7DJDKD2SQSAS4H5HKH',
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('game-session-board-card-4H')
+    ).toHaveAccessibleDescription(
+      'Hearts are not broken yet. Lead another suit.'
+    );
+    await expect(
+      canvas.getByTestId('game-session-board-card-QS')
+    ).not.toHaveAttribute('aria-disabled', 'true');
+  },
 };
 
 function sweepPosition(sun: boolean): string {
