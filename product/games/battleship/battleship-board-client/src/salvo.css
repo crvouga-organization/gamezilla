@@ -1,0 +1,13 @@
+@media (550px <= width < 1024px) and (height < 440px) {
+  [data-game-board]:has([data-battleship-rounds="salvo"])
+    > [data-game-board-feedback][data-board-refusal] {
+    inset-inline: calc(100% + var(--ui-space-2)) auto;
+    inset-block: 9.75rem auto;
+    inline-size: clamp(16rem, 32vw, var(--ui-max-width-panel));
+    max-width: none;
+    padding: var(--ui-space-1);
+    line-height: var(--ui-leading-xs);
+    font-size: var(--ui-font-size-xs);
+    box-shadow: none;
+  }
+}
