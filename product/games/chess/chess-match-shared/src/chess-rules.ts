@@ -74,10 +74,20 @@ const configuration: NonNullable<GameRules['configuration']> = {
   },
 };
 
+function createPositionRecognizer(): GameRules['recognizes'] {
+  let accepted: string | null = null;
+  return (position) => {
+    if (accepted !== null && position === accepted) return true;
+    if (readChessPosition(position) === null) return false;
+    if (position.length <= 160) accepted = position;
+    return true;
+  };
+}
+
 export const chessRules: GameRules = {
   id: 'chess',
   configuration,
-  recognizes: (position) => readChessPosition(position) !== null,
+  recognizes: createPositionRecognizer(),
   initial: () => DEFAULT_POSITION,
   play: (position, ...move) =>
     isChess960(position)
