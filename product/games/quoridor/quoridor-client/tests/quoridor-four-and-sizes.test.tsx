@@ -18,7 +18,7 @@ import {
 } from '@product/quoridor-shared/quoridor';
 import { fireEvent } from '@solidjs/testing-library';
 
-test('route comparison opens on the viewer and follows a different selected pawn without playing', () => {
+function mountWestTurn() {
   const position = encodeQuoridor(replayQuoridor('four', ['e2']));
   const actions: string[] = [];
   const view = render(() => (
@@ -41,6 +41,11 @@ test('route comparison opens on the viewer and follows a different selected pawn
       </GamePreferencesDevice>
     </TaskContext>
   ));
+  return { view, actions };
+}
+
+test('route comparison opens on the viewer and follows a different selected pawn without playing', () => {
+  const { view, actions } = mountWestTurn();
   try {
     const trigger = view.getByTestId('compare-routes');
     fireEvent.click(trigger);
@@ -69,6 +74,32 @@ test('route comparison opens on the viewer and follows a different selected pawn
     expect(trigger).toHaveAccessibleName('Compare routes');
     expect(view.getByTestId('west-action-e2')).not.toHaveAccessibleName(
       /shortest route/
+    );
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a proposed wall distinguishes unchanged routes from lengthened ones and past standings', () => {
+  const { view, actions } = mountWestTurn();
+  const press = (id: string) => fireEvent.click(view.getByTestId(id));
+  try {
+    press('west-coordinates');
+    press('west-mode-h');
+    press('west-action-e5h');
+    press('compare-routes');
+    expect(view.getByTestId('route-1')).toHaveAccessibleName(
+      'West gold diamond distance stays at 8 with this wall'
+    );
+    expect(view.getByTestId('route-0')).toHaveAccessibleName(
+      'South red circle distance 7 now, 8 with this wall'
+    );
+    expect(
+      view.getByText('Before this wall, West gold diamond trails by 1 step.')
+    ).toBeDefined();
+    expect(view.getByTestId('route-chart')).toHaveAccessibleName(
+      /West gold diamond.*0, -1/
     );
     expect(actions).toEqual([]);
   } finally {

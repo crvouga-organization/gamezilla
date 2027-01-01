@@ -7,16 +7,16 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { createQuoridorBoard } from '@product/quoridor-client/quoridor-board';
 import {
   encodeQuoridor,
-  newQuoridor,
   playQuoridor,
+  replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
 
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
-function mountBoard(mode: 'classic' | 'hill') {
+function mountBoard(mode: 'classic' | 'hill', moves: readonly string[] = []) {
   const { clock, timers } = createHarnessClock();
-  const [game, setGame] = createSignal(newQuoridor(mode));
+  const [game, setGame] = createSignal(replayQuoridor(mode, moves));
   const [syncKey, setSyncKey] = createSignal(0);
   const [news, setNews] = createSignal(0);
   const actions: string[] = [];
@@ -151,9 +151,18 @@ test('comparing routes keeps the wall pending until the player places or cancels
   const press = (target: string) => fireEvent.click(view.getByTestId(target));
   const trigger = view.getByTestId('compare-routes');
   press('compare-routes');
+  expect(view.getByTestId('route-0')).toHaveAccessibleName(
+    'South red circle distance 8 now, 9 with this wall'
+  );
+  expect(view.getByTestId('route-0')).toHaveTextContent('8→9');
+  expect(
+    view.getByText('Steps before and after this wall, ignoring pawns.')
+  ).toBeDefined();
   press('route-1');
   press('show-route');
-  expect(trigger).toHaveAccessibleName(/North gold diamond/);
+  expect(trigger).toHaveAccessibleName(
+    'Compare routes. North gold diamond distance 8 now, 9 with this wall'
+  );
   expect(anchor()).toHaveAttribute('data-preview-edge-top', 'true');
   press('compare-routes');
   expect(view.getByTestId('route-1')).toHaveAttribute('aria-pressed', 'true');
@@ -165,6 +174,34 @@ test('comparing routes keeps the wall pending until the player places or cancels
   press('lifecycle-wall-commit');
   expect(actions).toEqual(['d4h']);
   view.unmount();
+});
+
+test('a crossing wall never counts as a route change and cancelling restores current distances', () => {
+  const { view, anchor, actions } = mountBoard('classic', ['d4v']);
+  const press = (id: string) => fireEvent.click(view.getByTestId(id));
+  try {
+    expect(anchor()).toHaveAccessibleName(/crosses another wall/);
+    press('compare-routes');
+    expect(view.getByTestId('route-0')).toHaveAccessibleName(
+      'South red circle distance 8'
+    );
+    expect(
+      view.getByText('Steps left to the goal, ignoring pawns.')
+    ).toBeDefined();
+    press('show-route');
+    press('lifecycle-action-e5h');
+    const trigger = view.getByTestId('compare-routes');
+    expect(trigger).toHaveAccessibleName(/8 now, 9 with this wall/);
+    fireEvent.keyDown(view.getByTestId('lifecycle-action-e5h'), {
+      key: 'Escape',
+    });
+    expect(trigger).toHaveAccessibleName(
+      'Compare routes. South red circle distance 8'
+    );
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
 });
 
 test('wall history restores anchors and directions locally and commits only the final plan', () => {
