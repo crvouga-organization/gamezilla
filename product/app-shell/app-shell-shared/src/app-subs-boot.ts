@@ -18,6 +18,7 @@ import { AUTH_QUERIES } from '@product/auth-shared/queries';
 import { AUTH_TOPIC_MAP } from '@product/auth-shared/topic-map';
 import { BILLING_QUERIES } from '@product/billing-shared/queries';
 import { BILLING_TOPIC_MAP } from '@product/billing-shared/topic-map';
+import { FEEDBACK_TOPIC_MAP } from '@product/feedback-shared/sub';
 import { FRIENDS_QUERIES } from '@product/friends-shared/queries';
 import {
   FRIENDS_FOREIGN_TOPICS,
@@ -285,6 +286,9 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
       queries: [onlineNow, liveSession],
     }
   ),
+  feedback: bootSub('feedback', BOOT_TABLES.feedback, FEEDBACK_TOPIC_MAP, {
+    queries: [],
+  }),
 });
 
 const composed = composeSubs(BOOT_SUBS);

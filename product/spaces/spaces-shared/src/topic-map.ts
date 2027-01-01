@@ -67,6 +67,9 @@ export const SPACES_TOPIC_MAP = {
     topics: (row, ctx) =>
       row['device_id'] === ctx.deviceId ? [`user:${ctx.actorId}`] : [],
   },
+  spaces_kept_rooms: {
+    topics: () => [],
+  },
 } satisfies TopicMap;
 
 type SpaceUserRow = {

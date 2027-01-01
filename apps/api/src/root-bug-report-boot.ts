@@ -2,6 +2,8 @@
 
 import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { BUG_REPORTER_TRUST_PATH } from '@product/app-root-server/bug-reporter-trust-path';
 import { createApiObjectStore } from '@product/app-root-server/object-store';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
@@ -23,6 +25,7 @@ import {
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@product/feedback-shared/bug-report';
+import type { BugReportRecords } from '@product/feedback-shared/types';
 import { bugReportDailyLimitForTrust } from '@product/permissions-server/bug-reporter-trust';
 import { bugReportLabels } from './bug-report-labels';
 import { bugReportOrigins } from './bug-report-origins';
@@ -214,14 +217,99 @@ function dailyLimitFor(
   });
 }
 
+async function openBugReportDb(env: ApiWorkerEnv): Promise<SqlClient | null> {
+  const { readOptionalDatabaseUrlOverride } = await import(
+    '@product/app-root-shared/env'
+  );
+  const url = readOptionalDatabaseUrlOverride(env);
+  if (url === null) return null;
+  const [{ openRequestDb }, { appPostgresDbScope }] = await Promise.all([
+    import('@product/app-root-server/open-request-db-postgres'),
+    import('@product/infra-storage-shared/scope'),
+  ]);
+  const opened = await openRequestDb(url, appPostgresDbScope(), {
+    now: wallClock.now,
+    connections: 1,
+  });
+  return opened.sqlClient;
+}
+
+async function openBugReportDeps(
+  env: ApiWorkerEnv,
+  http: ReturnType<typeof createTimeoutHttp>
+): Promise<{ readonly store: ObjectStore; readonly db: SqlClient | null }> {
+  const [storeResult, dbResult] = await Promise.allSettled([
+    openBugReportStore(env, http),
+    openBugReportDb(env),
+  ]);
+  if (storeResult.status === 'rejected') {
+    if (dbResult.status === 'fulfilled' && dbResult.value !== null) {
+      await dbResult.value.disconnect().catch(() => undefined);
+    }
+    throw storeResult.reason;
+  }
+  if (dbResult.status === 'rejected') {
+    throw dbResult.reason;
+  }
+  return { store: storeResult.value, db: dbResult.value };
+}
+
+async function buildBugReportRecords(args: {
+  readonly db: SqlClient | null;
+  readonly github: GitHubBugReportRecords;
+  readonly indexed: ReturnType<typeof createIndexedBugReportRecords>;
+  readonly store: ObjectStore;
+}): Promise<BugReportRecords> {
+  const { db, github, indexed, store } = args;
+  if (db === null) {
+    return {
+      readForSubmission: () => indexed.readForSubmission?.() ?? indexed,
+      reserve: (id) => indexed.reserve(id),
+      find: (id) => indexed.find(id),
+      countOnDay: (day, reporterId) => indexed.countOnDay(day, reporterId),
+      record: (report) => indexed.record(report),
+      check: () => throttledDestinationCheck(() => github.check()),
+    };
+  }
+  const { createPostgresBugReportRecords } = await import(
+    '@product/feedback-server/postgres-bug-report-records'
+  );
+  const pg = createPostgresBugReportRecords({
+    db,
+    inner: github,
+    fallback: indexed,
+    mirrorStore: store,
+    clock: wallClock,
+    createId: () => crypto.randomUUID(),
+    onMirrorError: (error) =>
+      console.error('bug report index write failed', error),
+  });
+  return {
+    readForSubmission: () => pg.readForSubmission?.() ?? pg,
+    reserve: (id) => pg.reserve(id),
+    find: (id) => pg.find(id),
+    countOnDay: (day, reporterId) => pg.countOnDay(day, reporterId),
+    record: (report) => pg.record(report),
+    check: async () => {
+      await Promise.all([
+        throttledDestinationCheck(() => github.check()),
+        pg.checkDb(),
+      ]);
+    },
+  };
+}
+
 export async function handleRootBugReport(
   request: Request,
   env: ApiWorkerEnv,
   ctx: ExecutionContext
 ): Promise<Response> {
   const http = createTimeoutHttp();
+  let db: SqlClient | null = null;
   try {
-    const store = await openBugReportStore(env, http);
+    const deps = await openBugReportDeps(env, http);
+    const { store } = deps;
+    db = deps.db;
     const origin = new URL(request.url).origin;
     const github = createGitHubRecords(env, origin, http);
     const indexed = createIndexedBugReportRecords({
@@ -232,17 +320,11 @@ export async function handleRootBugReport(
       onIndexError: (error) =>
         console.error('bug report index write failed', error),
     });
+    const records = await buildBugReportRecords({ db, github, indexed, store });
     const response = createBugReportHttpApp({
       requestScope: env,
       store: {
-        records: {
-          readForSubmission: () => indexed.readForSubmission?.() ?? indexed,
-          reserve: (id) => indexed.reserve(id),
-          find: (id) => indexed.find(id),
-          countOnDay: (day, reporterId) => indexed.countOnDay(day, reporterId),
-          record: (report) => indexed.record(report),
-          check: () => throttledDestinationCheck(() => github.check()),
-        },
+        records,
         attachments: objectStoreBugReportAttachments(store),
       },
       clock: wallClock,
@@ -250,15 +332,19 @@ export async function handleRootBugReport(
       dailyLimitFor: dailyLimitFor(request.url, env, ctx),
       onFailure: (error) => console.error('bug report not received', error),
     })(request);
+    const settled = response.finally(() => {
+      void db?.disconnect().catch(() => undefined);
+    });
     if (request.method === 'POST')
       ctx.waitUntil(
-        response.then(
+        settled.then(
           () => undefined,
           () => undefined
         )
       );
-    return await response;
+    return await settled;
   } catch (error) {
+    await db?.disconnect().catch(() => undefined);
     return bugReportUnavailable(error, request, env);
   }
 }
