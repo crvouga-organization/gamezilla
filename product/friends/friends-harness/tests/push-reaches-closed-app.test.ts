@@ -27,18 +27,18 @@ const usernameOf = async (s: ProductHarness, actorId: string) =>
 
 type Phone = {
   held: HeldPush | null;
+  granted: boolean;
   given: number;
   opened: Set<(path: string) => void>;
 };
 
 function browserOn(id: string, phone: Phone): PushPort {
-  let consent: 'default' | 'granted' = phone.held ? 'granted' : 'default';
   return {
     needsInstall: false,
-    consent: () => consent,
+    consent: () => (phone.granted ? 'granted' : 'default'),
     askConsent: async () => {
-      consent = 'granted';
-      return consent;
+      phone.granted = true;
+      return 'granted';
     },
     held: async () => phone.held,
     take: async (serverKey) => {
@@ -65,7 +65,12 @@ function pretendPhones() {
   const dead = new Set<string | undefined>();
   const received: { readonly phone: string; readonly text: unknown }[] = [];
   const phoneOf = (id: string) => {
-    const phone = phones.get(id) ?? { held: null, given: 0, opened: new Set() };
+    const phone = phones.get(id) ?? {
+      held: null,
+      granted: false,
+      given: 0,
+      opened: new Set(),
+    };
     phones.set(id, phone);
     return phone;
   };
@@ -115,6 +120,12 @@ const tapPush = scenarioAction({
   },
 });
 
+const delayPhoneStorage = scenarioAction({
+  name: 'delayPhoneStorage',
+  act: (s, actorId: string, delayMs: number) =>
+    s.harness.setDeviceDataDelay(actorId, delayMs),
+});
+
 async function untilPushIs(
   s: OpenHarness,
   actorId: string,
@@ -123,7 +134,9 @@ async function untilPushIs(
 ): Promise<void> {
   await s.until(async (h) => {
     const ui = await actorUi(h, actorId);
-    return (await ui.get(row).attribute('data-state')) === state;
+    const device = ui.get(row);
+    if (!(await device.isVisible())) return false;
+    return (await device.attribute('data-state')) === state;
   });
 }
 
@@ -144,6 +157,8 @@ async function openSettingsAgain(
   await s.apply(restartApp, actorId);
   await s.apply(openSettings, actorId);
   await untilPushIs(s, actorId, Handles.notifyDeviceInSettings, state);
+  const { env } = await s.read(({ harness }) => harness.spawnClient(actorId));
+  expect(env.serverDemand?.needsLiveSocket()).toBe(false);
 }
 
 const runBackgroundRound = scenarioAction({
@@ -197,7 +212,7 @@ test('a friend request reaches a phone while the app is closed, and tapping it o
   expect(phones.addressOf('bob')).toEndWith('/bob/1');
 });
 
-test('a phone gets another address when its push service gave the old one up, and none once it is turned off', async () => {
+async function checkRenewalAndOptOut(delayMs: number) {
   const phones = pretendPhones();
   await using s = await openHarness(phones.system);
   await openWithPushOn(s, 'bob');
@@ -206,6 +221,7 @@ test('a phone gets another address when its push service gave the old one up, an
   await deliverAfterMinute(s);
   expect(phones.received).toEqual([]);
 
+  await s.apply(delayPhoneStorage, 'bob', delayMs);
   await openSettingsAgain(s, 'bob', 'on');
   expect(phones.addressOf('bob')).toEndWith('/bob/2');
 
@@ -214,4 +230,9 @@ test('a phone gets another address when its push service gave the old one up, an
   await s.apply(letTimePass, MINUTE_MS);
   await untilPushIs(s, 'bob', Handles.notifyDeviceInSettings, 'off');
   expect(phones.addressOf('bob')).toBeUndefined();
-});
+}
+
+test.each([0, 15])(
+  'a phone gets another address when its push service gave the old one up, and none once it is turned off (%i ms storage delay)',
+  checkRenewalAndOptOut
+);
