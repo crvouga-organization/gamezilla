@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import type { LightCyclesRiderCount } from '@product/light-cycles-shared/light-cycles-config';
@@ -12,15 +11,13 @@ import {
 import { lightCyclesCompanionTip } from './light-cycles-companion';
 import { courseLabel } from './light-cycles-course-label';
 import { decodeLightCycles } from './light-cycles-decode';
-import { lightCyclesFrame } from './light-cycles-frame';
+import {
+  DeferredLightCyclesBoardView,
+  lightCyclesFrame,
+} from './light-cycles-frame';
 import { lightCyclesLesson } from './light-cycles-lesson';
 import { lightCyclesSettings } from './light-cycles-settings';
 import { riderName } from './light-cycles-view';
-
-const LightCyclesBoardView = deferredComponent(
-  () => import('./light-cycles-board-view'),
-  'LightCyclesBoardView'
-);
 
 function sharedLead(position: string): string | undefined {
   const state = decodeLightCycles(position);
@@ -39,7 +36,7 @@ const presentation = (name: () => string, riders: LightCyclesRiderCount) => ({
   canFlip: false,
   companionTip: lightCyclesCompanionTip,
   cues: lightCyclesCues,
-  Board: LightCyclesBoardView,
+  Board: DeferredLightCyclesBoardView,
   sideLabel: riderName,
   historyVariant: (position: string) => {
     const state = decodeLightCycles(position);
@@ -67,6 +64,7 @@ export const lightCyclesDuelClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '2 players' },
   caption: 'Two riders, one arena of light trails',
   subtitle: () => <Trans>Outlast your rival on the grid.</Trans>,
+  loadBoardAssets: DeferredLightCyclesBoardView.preload,
   lesson: lightCyclesLesson(2),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Duel`, 2),
@@ -79,6 +77,7 @@ export const lightCyclesTrioClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '3 players' },
   caption: 'Three riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of three riders riding.</Trans>,
+  loadBoardAssets: DeferredLightCyclesBoardView.preload,
   lesson: lightCyclesLesson(3),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Trio`, 3),
@@ -90,6 +89,7 @@ export const lightCyclesQuadClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '4 players' },
   caption: 'Four riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of four riders riding.</Trans>,
+  loadBoardAssets: DeferredLightCyclesBoardView.preload,
   lesson: lightCyclesLesson(4),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Quad`, 4),
