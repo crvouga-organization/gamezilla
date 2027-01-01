@@ -166,7 +166,8 @@ export function useFramePlay(
     const game = model.current();
     if (!game || !live() || !model.canPlay() || frameViewerHeld(model))
       return undefined;
-    return takebackVote(game, model.myId(), rules);
+    const undo = takebackVote(game, model.myId(), rules);
+    return undo ? { ...undo, requester: game.undoApprovals?.[0] } : undefined;
   });
   const away = useAwayFacts(model);
   const offerer = createMemo(() => {
