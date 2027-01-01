@@ -12,7 +12,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
-import { openReplay } from './open-replay';
+import { checkComputerChoice, openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Ui = Awaited<ReturnType<typeof actorUi>>;
@@ -218,16 +218,16 @@ test('analysis counts earlier occurrences and ends computer practice on repetiti
   const path = ui.get('companion-analysis-path');
   await path.expect.text('Ng8');
   await ui.get('companion-analysis-ending').expect.visible();
-  await ui.get('companion-opponent-start').expect.hidden();
+  await checkComputerChoice(ui, false);
   await ui.get('companion-opponent-stop').expect.hidden();
   await ui.get('companion-analysis-legal').expect.hidden();
   await ui.get('companion-analysis-suggest').expect.hidden();
   await s.advanceTime(2_000);
   await path.expect.text('Ng8');
   await ui.get('companion-analysis-undo').tap();
-  await ui.get('companion-opponent-start').expect.visible();
+  await checkComputerChoice(ui);
   await ui.get('companion-analysis-step-1').tap();
   await path.expect.text('Ng8');
   await ui.get('companion-analysis-ending').expect.visible();
-  await ui.get('companion-opponent-start').expect.hidden();
+  await checkComputerChoice(ui, false);
 }, 120_000);
