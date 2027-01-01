@@ -19,7 +19,7 @@ export function sharedInstruction(
   if (assignment === 'independent') return null;
   return mode === 'wide'
     ? t`Each player moves their own paddle: W and S the left, the arrow keys the right.`
-    : t`Each player drags their own paddle up and down.`;
+    : t`Drag your own paddle up or down.`;
 }
 
 const REACH: Readonly<Record<string, number>> = {

@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import styles from './paddle-court.module.css';
+import styles from './obstacles.module.css';
 
 export type CourtObstacles = {
   readonly resting?: boolean | undefined;
