@@ -114,7 +114,7 @@ export function observeSyncNow<T>(
   attributes?: Attributes
 ): T {
   const finish = beginSyncMeasurement(stage);
-  using span = startSpan(`sync.work.${stage}`, attributes);
+  const span = startSpan(`sync.work.${stage}`, attributes);
   try {
     const result = context.with(trace.setSpan(context.active(), span), run);
     finish(true);
@@ -124,5 +124,7 @@ export function observeSyncNow<T>(
     recordException(span, error);
     span.setStatus({ code: SpanStatusCode.ERROR });
     throw error;
+  } finally {
+    span.end();
   }
 }
