@@ -89,7 +89,7 @@ function placementMessage(
   const words = score.words.map((w) => w.word).join(' + ');
   const points = score.total;
   if (placed.length === RULESET.rackSize && score.bonus > 0)
-    return t`Full-rack seven-tile bonus! ${words} scored ${pointsText(points)}.`;
+    return t`${score.bonus}-point seven-tile bonus.`;
   if (loss >= 10)
     return t`${words} scored ${pointsText(points)}, but those same tiles had a much stronger square.`;
   if (twRisk > 0 && points < 18)
@@ -106,11 +106,8 @@ function placementMessage(
 }
 
 function scoreBandText(position: WordTilesPosition): string {
-  const first = position.scores[0] ?? 0;
-  const second = Math.max(...position.scores.slice(1));
-  const diff = first - second;
-  if (diff === 0) return '0';
-  return diff > 0 ? `+${diff}` : String(diff);
+  const totals = position.scores.join('–');
+  return t`Score ${totals}`;
 }
 
 type ReviewedTurn = {
@@ -214,7 +211,9 @@ function privateSummary(
     : t`Best score found: ${target}.`;
   const change = delta > 0 ? `+${delta}` : String(delta);
   const lead = bingo ? t`Missed seven-tile bonus.` : t`You scored ${points}.`;
-  return `${lead} ${strength} ${t`Points missed: ${loss}. Estimated equity change: ${change}.`}`;
+  const summary =
+    loss > 0 ? t`${pointsText(loss)} short. ${strength}` : strength;
+  return `${summary} ${lead} ${t`Estimated equity change: ${change}.`}`;
 }
 
 function comparePrivateTurn(
