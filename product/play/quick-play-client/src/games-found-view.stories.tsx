@@ -30,7 +30,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Players can choose a bot or find a match with another person. */
+/** A named game offers its supported modes. */
 export const GameByName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -38,7 +38,11 @@ export const GameByName: Story = {
       name: 'Play a bot · Chess',
     });
     const match = canvas.getByRole('button', { name: 'Find match · Chess' });
-    for (const action of [bot, match]) {
+    const puzzle = canvas.getByRole('button', { name: 'Puzzle · Chess' });
+    for (const action of [bot, match, puzzle]) {
+      await expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(
+        canvasElement.getBoundingClientRect().right
+      );
       await expect(
         action.getBoundingClientRect().height
       ).toBeGreaterThanOrEqual(44);
@@ -47,6 +51,8 @@ export const GameByName: Story = {
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'computer');
     await userEvent.click(match);
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
+    await userEvent.click(puzzle);
+    await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'puzzle');
   },
 };
 

@@ -242,6 +242,7 @@ const workspaceSections = {
   query: { direction: 'vertical', paddingX: 'sm', paddingBottom: 'sm' },
   queryActions: {
     direction: 'horizontal',
+    wrap: true,
     align: 'center',
     gap: 'xs',
     paddingX: 'sm',
