@@ -245,3 +245,36 @@ test('shot analysis is opt-in, follows the replay cursor and can be hidden', () 
   expect(view.getByText(/^Shot 1 of 33/)).toBeVisible();
   expect(button('Analyze shot')).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('shot review hands keyboard focus to the next available control at each boundary', () => {
+  const view = finished('white', null);
+  const button = (name: string) => view.getByRole('button', { name });
+  const activate = (name: string) => {
+    const action = button(name);
+    action.focus();
+    fireEvent.click(action);
+  };
+  activate('First shot');
+  expect(button('First shot')).toBeDisabled();
+  expect(button('Next shot')).toHaveFocus();
+  activate('Next shot');
+  expect(button('Next shot')).toHaveFocus();
+  activate('Previous shot');
+  expect(button('Previous shot')).toHaveFocus();
+  activate('Previous shot');
+  expect(button('Previous shot')).toBeDisabled();
+  expect(button('Next shot')).toHaveFocus();
+  activate('Next sinking');
+  expect(button('Next sinking')).toHaveFocus();
+  activate('Final position');
+  expect(button('Final position')).toBeDisabled();
+  expect(button('Previous shot')).toHaveFocus();
+  activate('Previous shot');
+  activate('Next shot');
+  expect(button('Next shot')).toBeDisabled();
+  expect(button('Previous shot')).toHaveFocus();
+  activate('Previous shot');
+  activate('Next sinking');
+  expect(button('Next sinking')).toBeDisabled();
+  expect(button('Analyze shot')).toHaveFocus();
+});
