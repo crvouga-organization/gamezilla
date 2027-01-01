@@ -167,6 +167,8 @@ test('HTTPS sign-in and universal links identify the same iOS app', () => {
             { '/': '/sso-callback' },
             { '/': '/chess/puzzle/*' },
             { '/': '/daily/*' },
+            { '/': '/play' },
+            { '/': '/play/*' },
             { '/': '/*/multiplayer' },
             { '/': '/profile/user/*' },
             { '/': '/space/*' },
