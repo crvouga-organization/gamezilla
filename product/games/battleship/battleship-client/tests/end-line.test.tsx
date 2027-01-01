@@ -131,9 +131,10 @@ test('the comparison cannot show a future shot when rewinding a completed game',
   expect(final).toContain('17 hits · 0 misses · 5 sunk');
 });
 
-function salvoVictory() {
+function salvoVictory(opening: readonly string[] = []) {
   const actions: string[] = [];
   for (const targets of [
+    ...opening,
     'f2+g2+h2+i2+j2',
     'a2+b2+c2+d2',
     'f4+g4+h4+i4+f6',
@@ -165,6 +166,18 @@ test('a partial salvo compares just the resolved cells of the selected round', (
   const next = compareAt(view, 'Next shot');
   expect(next).toContain('Round 2 · Red fleet · Salvo · A2 miss');
   expect(next).not.toMatch(/B2|Destroyer/);
+});
+
+test('shot advice never suggests a target already covered by this salvo', () => {
+  const position = salvoVictory(['e5+a10+f5+b10+c10', 'a10+b10+c10+d10+e10']);
+  const view = finished('white', null, position);
+  for (const name of ['First shot', 'Next shot', 'Analyze shot']) {
+    fireEvent.click(view.getByRole('button', { name }));
+  }
+  const advice = view.getByText(/Relative density/).textContent;
+  expect(advice).toContain('A10');
+  expect(advice).toMatch(/Consider (E6|F6)\./);
+  expect(advice).not.toMatch(/Consider (E5|F5)\./);
 });
 
 test('a finished game keeps replay steps ready and the comparison available', () => {

@@ -27,7 +27,7 @@ import {
 } from '@product/battleship-shared/battleship-review';
 import { strongestShot } from '@product/battleship-shared/shot-codec';
 import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
-import { assessTargets } from './battleship-companion';
+import { assessShot } from './battleship-companion';
 import {
   powerName,
   shotSentence,
@@ -134,9 +134,10 @@ function reviewHint(battle: BattleshipPosition, entry: Launch | undefined) {
       battle.mode
     )
   );
-  const report = assessTargets(before, [entry.shot.cell]);
+  const action = battle.actions[entry.roundIndex] ?? '';
+  const report = assessShot(before, entry.shot.cell, action);
   const at = entry.shot.cell.toUpperCase();
-  return t`${at} · Relative density ${report.accuracy}% of peak. ${report.message}`;
+  return t`${report.message} ${at} · Relative density ${report.accuracy}% of peak.`;
 }
 function createReviewTools(
   battle: () => BattleshipPosition,

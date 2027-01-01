@@ -267,6 +267,20 @@ export function assessTargets(
   } as const;
 }
 
+export function assessShot(
+  battle: BattleshipPosition,
+  cell: string,
+  action: string
+) {
+  const round = parseRound(action);
+  if (round?.round !== 'salvo') return assessTargets(battle, [cell]);
+  const remaining = new Map(shotDensity(shotIntel(battle)));
+  for (const target of round.shots) {
+    if (target.cell !== cell) remaining.delete(target.cell);
+  }
+  return assessTargets(battle, [cell], remaining);
+}
+
 function reviewTurn(
   move: RecordedMove,
   ply: number,
