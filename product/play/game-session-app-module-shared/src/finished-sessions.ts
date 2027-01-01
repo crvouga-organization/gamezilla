@@ -57,7 +57,8 @@ export function sessionsWorthKeeping({ current, history }: GameSessions) {
       (game) =>
         game.status === 'completed' &&
         game.endedAt !== null &&
-        gameSessionSeatedPeople(game).length > 1
+        gameSessionSeatedPeople(game).length > 1 &&
+        !(game.outcome === 'aborted' && game.moves.length < game.sides.length)
     )
     .reverse();
 }

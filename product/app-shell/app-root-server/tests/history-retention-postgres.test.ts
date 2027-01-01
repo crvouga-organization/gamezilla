@@ -24,7 +24,8 @@ type OutboxEnv = ConstructorParameters<typeof Outbox>[0]['env'];
 
 const DAY_MS = 86_400_000;
 const TRAIL_DAYS = 30;
-const WORK_DAYS = 7;
+const WORK_DAYS = 1;
+const RECEIPT_DAYS = 2;
 const ALLOWANCE_DAYS = 100;
 const START = Date.parse('2026-11-29T12:00:00.000Z');
 
@@ -185,7 +186,7 @@ async function openHistory() {
 }
 
 // regression: bookkeeping-tables-grew-forever
-test('steady use for two months stores a week of delivered work and a month of the trail', async () => {
+test('steady use for two months stores settled work bounded by 24h retention and a month of the trail', async () => {
   const h = await openHistory();
   try {
     await h.round();
@@ -196,8 +197,14 @@ test('steady use for two months stores a week of delivered work and a month of t
       await h.round();
       stored.push(await h.stored());
     }
-    expect(stored[TRAIL_DAYS - 1]).toEqual([WORK_DAYS, WORK_DAYS, TRAIL_DAYS]);
-    expect(stored.at(-1)).toEqual([WORK_DAYS, WORK_DAYS, TRAIL_DAYS]);
+    // With once-daily rounds, reconcileSinceMs lags by 1 day + 5m commit lag,
+    // so steady state retains today's and yesterday's delivered row (<= 2).
+    expect(stored[TRAIL_DAYS - 1]).toEqual([
+      WORK_DAYS + 1,
+      WORK_DAYS + 1,
+      TRAIL_DAYS,
+    ]);
+    expect(stored.at(-1)).toEqual([WORK_DAYS + 1, WORK_DAYS + 1, TRAIL_DAYS]);
   } finally {
     await h.db.disconnect();
   }
@@ -290,7 +297,7 @@ test('a kind of record that cannot be deleted leaves the others their turn', asy
   }
 });
 
-test('receipts of saved changes shrink to a mark each after a week', async () => {
+test('receipts of saved changes shrink to a mark each after two days', async () => {
   const h = await openHistory();
   try {
     await h.round();
@@ -309,7 +316,7 @@ test('receipts of saved changes shrink to a mark each after a week', async () =>
       INSERT INTO sync_engine_write_rejections (id, mutation_id, client_id, code, message, created_at, updated_at, deleted_at, acknowledged)
       VALUES (${'refusal'}, ${'four'}, ${'phone'}, ${'not_granted'}, ${'No.'}, ${at}, ${at}, ${null}, ${0})
     `);
-    h.at(WORK_DAYS * DAY_MS + 5 * 60_000);
+    h.at(RECEIPT_DAYS * DAY_MS + 5 * 60_000);
     await h.round();
     const kept = await h.db.query(sql<{ rows: number }>`
       SELECT (SELECT COUNT(*) FROM sync_engine_mutations_applied)
@@ -325,7 +332,7 @@ test('receipts of saved changes shrink to a mark each after a week', async () =>
       ['2026-11:tablet', 1],
     ]);
     const known = (id: string, clientId: string) =>
-      isSettledMutation(h.db, { id, clientId }, START + WORK_DAYS * DAY_MS);
+      isSettledMutation(h.db, { id, clientId }, START + RECEIPT_DAYS * DAY_MS);
     expect(await known('two', 'phone')).toBe(true);
     expect(await known('three', 'tablet')).toBe(true);
     expect(await known('four', 'phone')).toBe(false);

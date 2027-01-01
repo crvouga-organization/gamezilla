@@ -275,10 +275,29 @@ test.each([
       { fen: 'gone' }
     ),
   },
+  {
+    why: 'a game aborted before both sides moved',
+    session: finished(
+      'aborted-early',
+      { white: 'alice', black: 'bob' },
+      { outcome: 'aborted', moves: [{ uci: 'go', san: 'Go' }] }
+    ),
+  },
 ])('$why is not kept', ({ session }) =>
   withDb(async (db) => {
     await note(db, { current: session, history: [] });
     expect(await kept(db)).toEqual([]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM match_history`)
+    ).toEqual([]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM match_history_spaces`)
+    ).toEqual([]);
+    expect(
+      await db.query(
+        sql<{ id: string }>`SELECT id FROM match_history_extra_seats`
+      )
+    ).toEqual([]);
   })
 );
 

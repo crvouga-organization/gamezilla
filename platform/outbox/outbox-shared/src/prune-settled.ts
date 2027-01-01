@@ -2,7 +2,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 
-export const OUTBOX_RETENTION_MS = 7 * 86_400_000;
+// Safe at 24h: only fully processed, reconciled events past available_at are
+// removed (unprocessed/errored/future rows stay indefinitely). 24h is 24x the
+// 60m reconciliation window and 288x the longest recurring slot period (5m).
+export const OUTBOX_RETENTION_MS = 86_400_000;
 
 export async function pruneSettledOutbox(
   db: SqlClient,
