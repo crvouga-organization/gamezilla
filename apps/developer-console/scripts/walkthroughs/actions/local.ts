@@ -231,7 +231,12 @@ export const local: Plan[] = [
 
 const court = 'game-session-board-';
 async function courtControls(a: Player, sides: string[]) {
-  await a.see(court + 'status');
+  await a.see('game-session-board');
+  await a.attribute(
+    'game-session-board',
+    'data-interactive',
+    String(sides.length > 0)
+  );
   await a.verify(
     'Available paddles: ' + (sides.join(', ') || 'none'),
     async () => {
@@ -272,13 +277,9 @@ async function setupCourt(d: Director, bot: boolean) {
         await a.see('game-session-start');
         return;
       }
-      await a.hit(
-        'game-session-create',
-        'game-session-black-choices',
-        'game-session-black-local',
-        'game-session-ready'
-      );
-      await expectStartable(a.ui);
+      await a.hit('friend-device-local');
+      await a.see('game-session-create', 'Start game');
+      await expect(a.loc('game-session-create')).toBeEnabled();
     }
   );
   return a;
@@ -329,7 +330,7 @@ async function watchPong(d: Director) {
     'Share the device and start the game',
     'Both paddle controls belong to the host device',
     async () => {
-      await a.hit('game-session-start');
+      await a.hit('game-session-create');
       await courtControls(a, ['white', 'black']);
       await steer(a, 'w');
     }
