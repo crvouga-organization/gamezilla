@@ -141,16 +141,67 @@ type ExplorerProps = {
 };
 
 function usePracticePuzzle(props: ExplorerProps, play: () => ScoringPlay) {
-  const validWords = createMemo(() => {
+  return createMemo(() => {
     const state = props.lexicon.state();
-    return (
+    const selected = play();
+    if (state.status === 'unavailable')
+      return { puzzle: null, reason: t`Practice needs the game's word list.` };
+    if (
       state.status !== 'ready' ||
-      props.plays.every(
-        ({ score }) => unknownWords(score, state.lexicon.has).length === 0
-      )
-    );
+      state.lexicon.identity.key !== selected.before.lexicon
+    )
+      return {
+        puzzle: null,
+        reason: t`Checking this play against the game's word list…`,
+      };
+    const missing = unknownWords(selected.score, state.lexicon.has).join(', ');
+    if (missing)
+      return {
+        puzzle: null,
+        reason: t`The word list doesn't include ${missing}. This score stays in the game record, but practice requires every word to be listed.`,
+      };
+    const puzzle = practicePuzzle(selected);
+    return {
+      puzzle,
+      reason: puzzle
+        ? null
+        : t`The tiles for this play could not be restored for practice.`,
+    };
   });
-  return createMemo(() => (validWords() ? practicePuzzle(play()) : null));
+}
+
+function PracticeAction(props: {
+  reason: string | null;
+  lexicon: ExplorerProps['lexicon'];
+  start: () => void;
+}) {
+  return (
+    <Show
+      when={props.reason}
+      fallback={
+        <Action
+          purpose="primary"
+          label={t`Try another play`}
+          run={props.start}
+        />
+      }
+    >
+      {(reason) => (
+        <>
+          <Narrative purpose="guidance" update="event">
+            {reason()}
+          </Narrative>
+          <Show when={props.lexicon.state().status === 'unavailable'}>
+            <Action
+              purpose="alternative"
+              label={t`Retry word list`}
+              run={props.lexicon.retry}
+            />
+          </Show>
+        </>
+      )}
+    </Show>
+  );
 }
 
 function PlayExplorer(props: ExplorerProps) {
@@ -158,7 +209,7 @@ function PlayExplorer(props: ExplorerProps) {
   const [before, setBefore] = createSignal(false);
   const [practice, setPractice] = createSignal(false);
   const play = () => present(props.plays[index()], 'selected play');
-  const puzzle = usePracticePuzzle(props, play);
+  const target = usePracticePuzzle(props, play);
   function select(next: number) {
     setIndex(next);
     setBefore(false);
@@ -166,7 +217,7 @@ function PlayExplorer(props: ExplorerProps) {
   return (
     <Section purpose="description">
       <Show
-        when={practice() && puzzle()}
+        when={practice() && target().puzzle}
         keyed
         fallback={
           <>
@@ -182,13 +233,11 @@ function PlayExplorer(props: ExplorerProps) {
               purpose="alternative"
               run={() => setBefore(!before())}
             />
-            <Show when={puzzle()}>
-              <Action
-                purpose="primary"
-                label={t`Try another play`}
-                run={() => setPractice(true)}
-              />
-            </Show>
+            <PracticeAction
+              reason={target().reason}
+              lexicon={props.lexicon}
+              start={() => setPractice(true)}
+            />
             <ReviewBoard
               play={play()}
               before={before()}

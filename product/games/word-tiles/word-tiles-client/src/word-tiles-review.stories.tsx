@@ -307,6 +307,13 @@ const SETTLED_GAME = [
 ];
 
 const SETTLED_WITH_BONUS = [...REVIEW_ACTIONS, ...SETTLED_GAME.slice(2)];
+const ACCEPTED_PLAYS = [
+  'play:h8W.i8N',
+  'accept',
+  'play:g8O',
+  'accept',
+  ...SETTLED_GAME.slice(2),
+].map((action) => `r1.double~${action}`);
 
 function settledGame(
   actions: readonly string[] = SETTLED_GAME
@@ -358,6 +365,28 @@ export const ScoringPlays: StoryObj = {
       dialog.getByTestId('game-session-board-review-cell-g8')
     ).toHaveAttribute('data-state', 'empty');
     await expect(dialog.getByRole('button', { name: 'Next' })).toBeEnabled();
+  },
+};
+
+/** WN was allowed to stand. Its recorded score remains visible and OWN can be practised. */
+export const AcceptedUnlistedPlay: StoryObj = {
+  parameters: {
+    table: {
+      ...SETTLED_TABLE.table,
+      moves: recorded(ACCEPTED_PLAYS).map((move) => move.label),
+    } satisfies GameTableStory,
+  },
+  render: (args, context) => settledGame(ACCEPTED_PLAYS)(args, context),
+  play: async ({ canvasElement }) => {
+    const dialog = await openScoringPlays(canvasElement);
+    await expect(
+      dialog.getByText(/word list doesn't include WN/)
+    ).toBeVisible();
+    const practice = { name: 'Try another play' };
+    await expect(dialog.queryByRole('button', practice)).toBeNull();
+    await userEvent.click(dialog.getByRole('button', { name: 'Next' }));
+    await expect(dialog.getByRole('button', practice)).toBeEnabled();
+    await userEvent.click(dialog.getByRole('button', { name: 'Previous' }));
   },
 };
 
