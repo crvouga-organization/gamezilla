@@ -267,6 +267,19 @@ test('returning to Active shows the same pending creation until it opens', async
   expect(rig.history.get()).toBe('/space/space-1');
 });
 
+test('daily puzzles opens only from Puzzles and never starts a space', async () => {
+  const rig = mountSpacesScreen();
+  await rig.paintThenRun();
+  fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+  await screen.findByTestId('browse-mode-puzzle');
+  expect(screen.queryByTestId('daily-puzzles-entry')).toBeNull();
+  fireEvent.click(screen.getByTestId('browse-mode-puzzle'));
+  fireEvent.click(await screen.findByTestId('daily-puzzles-entry'));
+  await rig.paintThenRun();
+  expect(rig.history.get()).toBe('/daily');
+  expect(rig.mutations).toEqual([]);
+});
+
 test.each([
   ['Bots', 'computer'],
   ['Online', 'person'],
