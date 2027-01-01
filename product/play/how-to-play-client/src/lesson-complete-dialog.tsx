@@ -50,7 +50,7 @@ export function PracticeNext(props: {
 }
 
 export const LessonPlayContext = createContext<{
-  readonly resume: boolean | 'search';
+  readonly resume: boolean | 'search' | 'result';
   readonly play: () => void;
 } | null>(null);
 
@@ -73,9 +73,11 @@ export function PracticeSecondaryActions(props: {
             label={
               offer().resume === 'search'
                 ? t`Back to search`
-                : offer().resume
-                  ? t`Back to game`
-                  : t`Easy game`
+                : offer().resume === 'result'
+                  ? t`Back to results`
+                  : offer().resume
+                    ? t`Back to game`
+                    : t`Easy game`
             }
             task="play"
             run={offer().play}

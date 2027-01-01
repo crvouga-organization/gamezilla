@@ -42,6 +42,7 @@ import { nextIncompleteStep } from './navigation';
 import { Syllabus } from './syllabus';
 
 export { LessonPlayContext } from './lesson-complete-dialog';
+export { ResultPracticeContext } from './result-practice';
 
 type PracticeProps = {
   title: string;

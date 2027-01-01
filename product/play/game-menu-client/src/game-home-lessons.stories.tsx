@@ -13,7 +13,7 @@ import {
   storyGame,
   storyLesson,
 } from './game-menu-catalog.example';
-import { SearchLessonProvider } from './search-lesson';
+import { PracticeBesidePlay } from './practice-beside-play';
 
 const meta = {
   id: 'screens-game-home-lessons',
@@ -36,7 +36,7 @@ export const WarmUpWhileSearching: Story = {
     const game = storyGame(context.loaded, { id: games.quoridor });
     return (
       <SpacesNavProvider>
-        <SearchLessonProvider
+        <PracticeBesidePlay
           gameId={game.id}
           title={game.title}
           lesson={storyLesson(game)}
@@ -62,7 +62,7 @@ export const WarmUpWhileSearching: Story = {
               },
             }}
           />
-        </SearchLessonProvider>
+        </PracticeBesidePlay>
       </SpacesNavProvider>
     );
   },
