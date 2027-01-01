@@ -154,13 +154,27 @@ function MorePuzzles(): JSX.Element {
 function UnopenableNotice(props: {
   readonly context: PuzzlePackPlayerProps['context'];
 }): JSX.Element {
+  const { t } = useLingui();
+  const action = () => {
+    const run = props.context?.kind === 'pack' && props.context.onOpenPack;
+    return run ? { label: t`Pack overview`, run } : undefined;
+  };
   return (
-    <Alert severity="error" dataSet={{ testid: 'numberlink-unreadable' }}>
+    <Alert
+      severity="error"
+      action={action()}
+      dataSet={{ testid: 'numberlink-unreadable' }}
+    >
       <Switch
         fallback={
           <Trans>This puzzle cannot be opened. Choose another puzzle.</Trans>
         }
       >
+        <Match when={action()}>
+          <Trans>
+            This puzzle cannot be opened. Choose another in this pack.
+          </Trans>
+        </Match>
         <Match when={props.context?.kind === 'pack'}>
           <Trans>
             This puzzle cannot be opened. Choose another from Pack overview.

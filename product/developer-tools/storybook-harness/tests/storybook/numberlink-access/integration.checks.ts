@@ -15,6 +15,27 @@ test.use({
   trace: 'retain-on-failure',
 });
 
+test('storybook integration: an unreadable Numberlink puzzle offers its pack on the shortest screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openStory(page, 'screens-games-numberlink-puzzle--unreadable');
+  const notice = page.getByTestId('numberlink-unreadable');
+  const exit = notice.getByRole('button', { name: 'Pack overview' });
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect(exit).toBeInViewport({ ratio: 1 });
+  await exit.focus();
+  await expect(exit).toBeFocused();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect(exit).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'More puzzles' })).toHaveCount(
+    0
+  );
+  await exit.press('Enter');
+  await expect(page.getByTestId('numberlink-board')).toHaveCount(0);
+});
+
 async function tabUntilFirstCell(page: Page, first: Locator) {
   const visited: (string | null)[] = [];
   for (let step = 0; step < 20; step++) {

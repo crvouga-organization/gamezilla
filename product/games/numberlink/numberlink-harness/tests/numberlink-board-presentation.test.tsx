@@ -2,8 +2,43 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { endpointLines } from '@product/game-board-ui-client/path-grid-board';
+import { NumberlinkPlayer } from '@product/numberlink-client/numberlink-player';
 import { fireEvent } from '@solidjs/testing-library';
-import { playerFixture } from './numberlink-client-fixture';
+import { createSignal, flush } from 'solid-js';
+import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
+
+test('an unreadable Numberlink board opens only the selected pack and never plays a move', () => {
+  const opened: string[] = [];
+  const [pack, setPack] = createSignal('first');
+  const choose = (id: string) => (id ? () => opened.push(id) : undefined);
+  const view = renderNumberlink(() => (
+    <NumberlinkPlayer
+      definition="{}"
+      state="{}"
+      disabled={false}
+      onAction={() => opened.push('move')}
+      context={{
+        kind: 'pack',
+        shellOffersWayOn: true,
+        onOpenPack: choose(pack()),
+      }}
+    />
+  ));
+  const button = () => view.queryByRole('button', { name: 'Pack overview' });
+  expect(view.queryByTestId('numberlink-board')).toBeNull();
+  expect(view.queryByRole('button', { name: 'More puzzles' })).toBeNull();
+  fireEvent.click(view.getByRole('button', { name: 'Pack overview' }));
+  setPack('');
+  flush();
+  expect(button()).toBeNull();
+  expect(view.getByTestId('numberlink-unreadable')).toHaveTextContent(
+    'Choose another from Pack overview.'
+  );
+  setPack('second');
+  flush();
+  fireEvent.click(view.getByRole('button', { name: 'Pack overview' }));
+  expect(opened).toEqual(['first', 'second']);
+});
 
 const BOARD_CSS = readFileSync(
   join(
