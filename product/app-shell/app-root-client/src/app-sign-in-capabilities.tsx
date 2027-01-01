@@ -43,6 +43,8 @@ export function AppSignInCapabilities(props: {
           });
         },
         askServer: reachServer,
+        copyAccountLink: () =>
+          env.clipboard.writeText(new URL('/more/account', env.origin()).href),
       }}
     >
       {props.children}
