@@ -1,17 +1,17 @@
 import '@product/test-world-harness/preload';
 
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql from '@platform/sql-shared/sql';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
-import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { seekGameOpponentInLocalSpace } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { actionUsage } from '@product/infra-cost-shared/infra-cost-actions';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp } from '@product/test-world-harness/actions';
@@ -51,10 +51,9 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
   };
   await boardsAt(0);
   await pass(1_000);
-  const { game } = await s.read((world) => multiplayerView(world, 'bob'));
-  const { id, white_id } = present(game, 'a match to play');
-  const alice = await s.read(playerIdOf, 'alice');
-  const [white, black] = white_id === alice ? PEOPLE : PEOPLE.toReversed();
+  const board = await s.read((world) => multiplayerBoardShown(world, 'alice'));
+  const id = present(board.gameId, 'a match to play');
+  const [white, black] = board.canMove ? PEOPLE : PEOPLE.toReversed();
   for (const [place, move] of EIGHT_MOVES.entries()) {
     const mover = place % 2 === 0 ? white : black;
     await s.apply(moveOnTheBoard, String(mover), move);
@@ -66,6 +65,30 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
     args: { gameId: id, requestId: `resign-${id}` },
   });
   await pass(MINUTE);
+}
+
+async function measureRoomCalls(app: MeteredApp) {
+  const { s, pass } = app;
+  const rooms = await s.read(async ({ harness }) => harness.roomNode.services);
+  const calls = [
+    spyOn(rooms, 'read'),
+    spyOn(rooms, 'send'),
+    spyOn(rooms, 'disconnect'),
+    spyOn(rooms, 'sendAndDisconnect'),
+  ];
+  try {
+    for (const person of PEOPLE) {
+      await s.apply(press, person, 'multiplayer-find');
+      await pass(2_000);
+    }
+    await playAMatch(app);
+    expect(calls.map((call) => call.mock.calls.length)).toEqual([0, 3, 0, 0]);
+    expect(calls.reduce((sum, call) => sum + call.mock.calls.length, 0)).toBe(
+      actionUsage('onlineMatch', 'now').roomCalls * PEOPLE.length
+    );
+  } finally {
+    for (const call of calls) call.mockRestore();
+  }
 }
 
 async function exportYearOfPlay({ s, pass, take }: MeteredApp) {
@@ -109,11 +132,7 @@ test('an online match costs what the cost model plans, also after a year of them
   for (const person of PEOPLE) await s.apply(restartApp, person);
   await pass(6 * MINUTE);
   expect(take().sentBytes).toBeGreaterThan(450_000);
-  for (const person of PEOPLE) {
-    await s.apply(press, person, 'multiplayer-find');
-    await pass(2_000);
-  }
-  await playAMatch(app);
+  await measureRoomCalls(app);
   expectPlanned('onlineMatch', take(), { people: 2, onlineReports: 6 });
   expect(
     await s.read(({ harness }) =>
