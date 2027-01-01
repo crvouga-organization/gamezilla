@@ -365,6 +365,7 @@ export function useCommandSpace() {
 }
 
 export type SessionFacts = {
+  responding: boolean;
   canFlip: boolean;
   observing: boolean;
   accompanied: boolean;
@@ -378,7 +379,6 @@ export type SessionFacts = {
     canResign: boolean;
     canTakeBack?: boolean;
     canOfferDraw: boolean;
-    canAnswerDraw: boolean;
     canClaimWin: boolean;
     heldResign: boolean;
     heldOfferDraw: boolean;
@@ -397,9 +397,8 @@ function reserved(facts: SessionFacts) {
     Number(play.heldResign) +
     Number(play.heldOfferDraw) +
     Number(play.canClaimWin) +
-    (play.canAnswerDraw ? 2 : 0) +
     Number(play.canOfferDraw) +
-    Number(play.canResign && !play.canAnswerDraw)
+    Number(play.canResign)
   );
 }
 function cancelOffered(play: SessionFacts['play']) {
@@ -410,13 +409,13 @@ function sessionChoices(facts: SessionFacts) {
   return [
     ...(facts.record !== 'none' ? ['moves'] : []),
     ...(facts.history ? ['history'] : []),
-    ...(play.canAnswerDraw && play.canResign ? ['resign'] : []),
     ...(cancelOffered(play) ? ['cancel'] : []),
   ];
 }
 export function sessionPlan(facts: SessionFacts, capacity: number) {
   const play = facts.play;
-  if (facts.botPlayer && play.canResign) return { menu: true, direct: [] };
+  if (facts.responding || (facts.botPlayer && play.canResign))
+    return { menu: true, direct: [] };
   const choices = sessionChoices(facts);
   const room = capacity - reserved(facts);
   const menu =
@@ -437,22 +436,26 @@ export type MatchFacts = {
   claiming?: boolean;
 };
 export function matchPlan(game: MatchFacts, capacity: number) {
+  if (game.draw === 'answer')
+    return {
+      menu: game.canFlip || game.recorded || game.leave !== null,
+      direct: [],
+      leave: null,
+    };
   const slots = game.choosing ? 0 : capacity;
-  const answering = game.draw === 'answer';
-  const used = answering
-    ? 2
-    : Number(game.draw !== 'none') +
-      Number(!!game.leave) +
-      Number(game.claiming === true);
+  const used =
+    Number(game.draw !== 'none') +
+    Number(!!game.leave) +
+    Number(game.claiming === true);
   const tools = [
     ...(game.canFlip ? ['flip'] : []),
     ...(game.recorded ? ['moves'] : []),
   ];
-  const menu = slots < used + tools.length + Number(answering && !!game.leave);
+  const menu = slots < used + tools.length;
   return {
     menu,
     direct: tools.slice(0, Math.max(0, slots - used - Number(menu))),
-    leave: answering && menu ? null : game.leave,
+    leave: game.leave,
   };
 }
 

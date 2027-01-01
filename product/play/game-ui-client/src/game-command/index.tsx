@@ -365,15 +365,6 @@ function DirectDecisions(props: Decisions): JSX.Element {
           dataSet={{ testid: 'game-session-history-stats' }}
         />
       </Show>
-      <Show when={choices().direct.includes('resign')}>
-        <Action
-          purpose="request-removal"
-          label={<Trans>Resign</Trans>}
-          task="resign"
-          run={() => props.confirm('resign')}
-          dataSet={{ testid: 'game-session-resign' }}
-        />
-      </Show>
       <Show when={choices().direct.includes('cancel')}>
         <Action
           purpose="request-removal"
@@ -396,7 +387,10 @@ function DirectDecisions(props: Decisions): JSX.Element {
 export function SessionDecisions(props: Decisions): JSX.Element {
   const space = useCommandSpace();
   return (
-    <Show when={space.separated()} fallback={<DirectDecisions {...props} />}>
+    <Show
+      when={space.separated() && !props.facts.responding}
+      fallback={<DirectDecisions {...props} />}
+    >
       <Section
         purpose="workflow"
         dataSet={{ testid: 'game-session-commands-inline' }}
@@ -420,7 +414,7 @@ export function GameResponse(props: {
   const space = useCommandSpace();
   const choices = createMemo(() => sessionPlan(props.facts, space.capacity()));
   return (
-    <Show when={!space.separated()}>
+    <Show when={!space.separated() && !props.facts.responding}>
       <Show when={props.facts.play.canOfferDraw && props.offer}>
         {(offer) => (
           <GameCommand
@@ -438,12 +432,7 @@ export function GameResponse(props: {
           />
         )}
       </Show>
-      <Show
-        when={
-          props.facts.play.canResign &&
-          (!props.offer || !props.facts.play.canAnswerDraw)
-        }
-      >
+      <Show when={props.facts.play.canResign}>
         <Action
           purpose="request-removal"
           label={<Trans>Resign</Trans>}
