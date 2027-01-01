@@ -1,3 +1,5 @@
+import { useScreenActive } from '@platform/clock-client/display-refresh';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
@@ -6,8 +8,9 @@ import {
 
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { FriendRequestRows } from './friend-request-rows';
+import { useRequestPanel } from './friend-request-visit';
 import {
   FriendRequestCount,
   OutgoingRequestCount,
@@ -43,7 +46,11 @@ export function FriendRequestsEntryView(props: RequestEntryProps): JSX.Element {
 }
 
 function WaitingRequests(props: RequestEntryProps): JSX.Element {
-  const [open, setOpen] = createSignal(false);
+  const panel = useRequestPanel();
+  const [open, setOpen] = createSteadySignal<boolean, boolean>(
+    useScreenActive(),
+    (active, previous) => active && previous === undefined && panel.resume
+  );
   return (
     <>
       <Collection scope="sequence">
@@ -71,10 +78,7 @@ function WaitingRequests(props: RequestEntryProps): JSX.Element {
         onClose={() => setOpen(false)}
         title={<Trans>Friend requests</Trans>}
       >
-        <Collection
-          scope="sequence"
-          dataSet={{ 'panel-id': 'friend-requests' }}
-        >
+        <Collection scope="sequence" dataSet={panel.dataSet}>
           <Show when={props.incomingIds.length > 0}>
             <FriendRequestRows
               ids={props.incomingIds}

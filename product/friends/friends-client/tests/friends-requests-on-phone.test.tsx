@@ -30,6 +30,7 @@ const router: AppRouter = {
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const ASKERS = ['quinn', 'dana_r'];
+const OLDER_REQUESTS = [...ASKERS, 'riley', 'ren', 'imani'];
 const CASEY = {
   userId: 'casey',
   username: markWritten('username', 'casey'),
@@ -104,7 +105,7 @@ function renderFriends(
 ) {
   const harness = createHarnessClock();
   const { props, ...state } = requestFixture(incoming, outgoing);
-  const { container } = renderWithI18n(() => (
+  const { container, unmount } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext scope="content" viewport={size} destination={router}>
         <ModerationProvider rules={shippedModerationRules()}>
@@ -137,7 +138,7 @@ function renderFriends(
       </TaskContext>
     </ClockProvider>
   ));
-  return { container, ...state };
+  return { container, unmount, ...state };
 }
 
 function phoneEntry() {
@@ -443,4 +444,87 @@ test('resizing Friends switches between the request sheet and the desktop column
   fireEvent.click(phoneEntry());
   fireEvent.click(screen.getByText('@quinn'));
   expect(opened).toEqual(['quinn']);
+});
+
+test('the focused older request moves between the sheet and column exactly once', () => {
+  const [width, resize] = createSignal(1023);
+  const { answers, opened, unmount } = renderFriends(
+    {
+      get width() {
+        return width();
+      },
+      height: 768,
+    },
+    OLDER_REQUESTS
+  );
+  fireEvent.click(phoneEntry());
+  const more = screen.getByRole('button', { name: /Show more requests/ });
+  more.focus();
+  fireEvent.click(more);
+  flush();
+  const imani = () => screen.getByRole('link', { name: /@imani/ });
+  expect(imani()).toHaveFocus();
+
+  for (const next of [1024, 1023]) {
+    resize(next);
+    flush();
+    expect(screen.getAllByText('@imani')).toHaveLength(1);
+    expect(
+      screen.getByRole(next === 1024 ? 'complementary' : 'dialog')
+    ).toContainElement(imani());
+    expect(screen.getByText('5 requests shown')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Show more requests/ })
+    ).toBeNull();
+    expect(imani()).toHaveFocus();
+  }
+  expect(answers).toEqual([]);
+  expect(opened).toEqual([]);
+  fireEvent.click(imani());
+  expect(opened).toEqual(['imani']);
+  unmount();
+
+  renderFriends(PHONE, OLDER_REQUESTS);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(phoneEntry());
+  expect(screen.queryByText('@imani')).toBeNull();
+  expect(screen.getAllByText('Asked you')).toHaveLength(4);
+});
+
+test('rotating follows the chosen request action until focus leaves the list', () => {
+  const [width, resize] = createSignal(1024);
+  const { answers, opened } = renderFriends(
+    {
+      get width() {
+        return width();
+      },
+      height: 768,
+    },
+    OLDER_REQUESTS,
+    ['ada', 'tom', 'ray', 'liv', 'max']
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: /Show more outgoing requests/ })
+  );
+  const cancel = () =>
+    screen.getByRole('button', { name: 'Cancel request to @max' });
+  cancel().focus();
+  resize(1023);
+  flush();
+  expect(cancel()).toHaveFocus();
+  expect(screen.getAllByText('@max')).toHaveLength(1);
+  expect(screen.queryByText('@imani')).toBeNull();
+  const decline = () =>
+    screen.getByRole('button', { name: 'Decline friend request from @ren' });
+  decline().focus();
+  resize(1024);
+  flush();
+  expect(decline()).toHaveFocus();
+  expect(screen.getAllByText('@max')).toHaveLength(1);
+  screen.getByRole('link', { name: '@casey' }).focus();
+  resize(1023);
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(answers).toEqual([]);
+  expect(opened).toEqual([]);
 });

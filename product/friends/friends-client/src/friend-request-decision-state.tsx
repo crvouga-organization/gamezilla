@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -21,6 +22,7 @@ const FriendRequestDecisionModal = deferredComponent(
 type RequestSubject = {
   readonly current: () => Notification;
   readonly actions: NotificationCardActions;
+  readonly restoreFocus?: (() => void) | undefined;
 };
 
 type OpenRequest = RequestSubject & { readonly failure?: FailedAnswer };
@@ -63,6 +65,9 @@ function createLeftAnswers() {
 export function createRequestDecisions() {
   const left = createLeftAnswers();
   const [shown, setShown] = createSignal<OpenRequest | null>(null);
+  createSteadyEffect(shown, (current, previous) => {
+    if (!current) previous?.restoreFocus?.();
+  });
   const [pending, setPending] = createSignal<readonly Notification[]>([]);
   const busy = (item: Notification) =>
     shown() !== null || pending().some((row) => sameRequest(row, item));
@@ -85,6 +90,7 @@ export function createRequestDecisions() {
     setPending((rows) => [...rows, item]);
     try {
       await perform(request.actions, item.id, choice);
+      request.restoreFocus?.();
     } catch (cause) {
       const current = request.current();
       if (current.isActive && !current.isDismissed) {

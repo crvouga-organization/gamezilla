@@ -83,7 +83,14 @@ function renderInbox(
   {
     sections = SECTIONS,
     offer,
-  }: { sections?: readonly NotificationSection[]; offer?: PushSwitch } = {}
+    mark = () => undefined,
+    pending = () => false,
+  }: {
+    sections?: readonly NotificationSection[];
+    offer?: PushSwitch;
+    mark?: () => void;
+    pending?: () => boolean;
+  } = {}
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -100,10 +107,10 @@ function renderInbox(
             isLoading={false}
             filter={filter}
             failure={failure()}
-            markingAllRead={false}
+            markingAllRead={pending()}
             renderCard={(item) => item.title}
             onFilterChange={() => undefined}
-            onMarkAllRead={() => undefined}
+            onMarkAllRead={mark}
           />
         </ModerationProvider>
       </TaskContext>
@@ -256,7 +263,7 @@ test.each([
 });
 
 test.each([PHONE, DESKTOP])(
-  'an inbox error floats without adding a controls row or moving tab focus at %o',
+  'a bulk error stays with a single retry in the first heading without moving tab focus at %o',
   (size) => {
     const [failure, setFailure] = createSignal<InboxChoiceFailure | null>(null);
     const container = renderInbox(size, 'all', failure);
@@ -265,13 +272,80 @@ test.each([PHONE, DESKTOP])(
     setFailure('failed');
     flush();
     const notice = screen.getByTestId(Handles.notificationsChoiceFailed);
-    expect(notice.closest('[data-component="ToastStack"]')).not.toBeNull();
+    expect(notice.closest('[data-component="ToastStack"]')).toBeNull();
+    expect(notice.closest('[role="tabpanel"]')).toBeTruthy();
+    expect(notice).toHaveAttribute('role', 'alert');
+    expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
+    const retry = screen.getByRole('button', { name: 'Retry Mark all read' });
+    expect(retry).toBe(screen.getByTestId(Handles.notificationsMarkAllRead));
+    expect(retry).toHaveAttribute('aria-describedby', notice.id);
     expect(
       container.querySelector('[data-component="CollectionControls"]')
     ).toBeNull();
     expect(document.activeElement).toBe(tab);
   }
 );
+
+test('when pending disables Mark all read, a failed attempt returns to its retry unless the reader moved', () => {
+  const [failure, setFailure] = createSignal<InboxChoiceFailure | null>(null);
+  const [pending, setPending] = createSignal(false);
+  renderInbox(PHONE, 'all', failure, { pending });
+  const action = screen.getByRole('button', { name: 'Mark all read' });
+  action.focus();
+  setPending(true);
+  action.blur();
+  flush();
+  expect(action).toBeDisabled();
+  setFailure('connection-missing');
+  setPending(false);
+  flush();
+  expect(
+    screen.getByRole('button', { name: 'Retry Mark all read' })
+  ).toHaveFocus();
+  setPending(true);
+  flush();
+  const tab = screen.getByRole('tab', { name: 'All' });
+  tab.focus();
+  setPending(false);
+  flush();
+  expect(tab).toHaveFocus();
+});
+
+test('retrying Mark all read keeps the control, guards pending and drops a refused choice', () => {
+  const [failure, setFailure] = createSignal<InboxChoiceFailure | null>(null);
+  const [pending, setPending] = createSignal(false);
+  let calls = 0;
+  renderInbox(PHONE, 'all', failure, {
+    pending,
+    mark: () => {
+      calls++;
+      setPending(true);
+    },
+  });
+  const action = screen.getByRole('button', { name: 'Mark all read' });
+  action.focus();
+  setFailure('connection-missing');
+  flush();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Mark all read needs a connection.'
+  );
+  expect(screen.getByRole('button', { name: 'Retry Mark all read' })).toBe(
+    action
+  );
+  expect(action).toHaveFocus();
+  fireEvent.click(action);
+  expect(action).toBeDisabled();
+  fireEvent.click(action);
+  expect(calls).toBe(1);
+  setPending(false);
+  setFailure('refused');
+  flush();
+  expect(screen.getByRole('alert')).toHaveTextContent('refused');
+  expect(screen.queryByRole('button', { name: /Mark all read/ })).toBeNull();
+  setFailure(null);
+  flush();
+  expect(screen.getByRole('button', { name: 'Mark all read' })).toBeEnabled();
+});
 
 test.each(['turns', 'action_required', 'archived'] as const)(
   'the %s tab cannot mark unseen notifications read',

@@ -23,6 +23,7 @@ import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendAcceptedNotificationCard } from './friend-accepted-notification-card';
+import { FriendRequestDecisionProvider } from './friend-request-decision-state';
 import { FriendRequestNotificationCard } from './friend-request-notification-card';
 
 const AVERY_ID = '5a1e0000-0000-4000-8000-000000000001';
@@ -104,16 +105,18 @@ const meta = {
   },
   args: { interaction: REQUEST, actions: ACTIONS },
   render: (args) => (
-    <NotificationsScreenView
-      sections={SECTIONS}
-      isLoading={false}
-      filter="all"
-      failure={null}
-      markingAllRead={false}
-      renderCard={(interaction) => renderCard(interaction, args.actions)}
-      onFilterChange={fn()}
-      onMarkAllRead={fn()}
-    />
+    <FriendRequestDecisionProvider>
+      <NotificationsScreenView
+        sections={SECTIONS}
+        isLoading={false}
+        filter="all"
+        failure={null}
+        markingAllRead={false}
+        renderCard={(interaction) => renderCard(interaction, args.actions)}
+        onFilterChange={fn()}
+        onMarkAllRead={fn()}
+      />
+    </FriendRequestDecisionProvider>
   ),
 } satisfies Meta<typeof FriendRequestNotificationCard>;
 export default meta;
@@ -218,6 +221,7 @@ export const WaitingInInbox: Story = {
     await expect(
       await canvas.findByText('Waiting for confirmation…')
     ).toBeVisible();
+    await expect(canvas.getByTestId(card)).toHaveFocus();
     await expect(canvas.queryByTestId(`${card}-decline`)).toBeNull();
     await expect(args.actions.performAction).toHaveBeenCalledTimes(1);
   },
@@ -248,6 +252,31 @@ export const AnswerUnconfirmed: Story = {
     await expect(
       dialog.queryByRole('button', { name: /Retry|Change answer|Accept/ })
     ).toBeNull();
+  },
+};
+
+/** Checking a saved answer returns to the requester after Review disappears. */
+export const AnswerConfirmed: Story = {
+  args: { ...AnswerUnconfirmed.args },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(await canvas.findByTestId(`${card}-decline`));
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Back to inbox' })
+    );
+    await expect(canvas.getByTestId(card)).toHaveFocus();
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Review answer' })
+    );
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Check answer' })
+    );
+    await expect(await canvas.findByText('Answer confirmed.')).toBeVisible();
+    await expect(canvas.getByTestId(card)).toHaveFocus();
+    await expect(canvas.queryByTestId(`${card}-accept`)).toBeNull();
+    await expect(args.actions.performAction).toHaveBeenCalledTimes(1);
   },
 };
 
