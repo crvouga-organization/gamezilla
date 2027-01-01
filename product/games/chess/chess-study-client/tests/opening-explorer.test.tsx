@@ -4,7 +4,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { positionPartOf } from '@product/chess-rules-shared/fen';
 import { createSignal, flush } from 'solid-js';
 import { OpeningResults } from '../src/opening-explorer';
-import { openingLookup } from '../src/opening-lookup';
+import { openingLookup, openingScores } from '../src/opening-lookup';
 import { START, trace } from '../src/study-lines';
 
 const start = positionPartOf(START);
@@ -52,6 +52,26 @@ test('unavailable, illegal and malformed data allow retry, an absent key means n
   expect(await lookup(START)).toEqual([]);
 });
 
+test('compare points before rounding and use sample size to break exact ties', async () => {
+  const lookup = openingLookup(async () =>
+    Response.json({
+      [start]: [
+        ['d2d4', 554, 0, 446],
+        ['c2c4', 50, 10, 40],
+        ['e2e4', 1100, 0, 900],
+      ],
+    })
+  );
+  const popular = (await lookup(START)) ?? [];
+  expect(popular.map((move) => move.score)).toEqual([55, 55, 55]);
+  expect(openingScores(popular).map((move) => move.san)).toEqual([
+    'd4',
+    'e4',
+    'c4',
+  ]);
+  expect(popular.map((move) => move.san)).toEqual(['e4', 'd4', 'c4']);
+});
+
 test('a move plays through the host and scores switch to the new side to move', async () => {
   const [position, set] = createSignal(START);
   const lookup = openingLookup(async () => Response.json(book));
@@ -71,12 +91,72 @@ test('a move plays through the host and scores switch to the new side to move', 
     expect(await view.findByText(/e4 was played most/)).toBeTruthy();
     view
       .getByRole('button', {
-        name: 'Play e4 · 100 games (98%), 50 wins · 10 draws · 40 losses, 55% for White',
+        name: "Play e4 · King's Pawn Game, 100 games (98%), 50 wins · 10 draws · 40 losses, 55% for White",
       })
       .click();
     flush();
     expect(await view.findByText(/King's Pawn Game/)).toBeTruthy();
     expect(await view.findByText(/Black scored 70%/)).toBeTruthy();
+    expect(
+      view.getByRole('button', { name: /Play c5 · Sicilian Defense/ })
+    ).toBeTruthy();
+    expect(view.queryByRole('radio', { name: 'Highest score' })).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('score order compares common replies for the moving side without changing their shares or fetching again', async () => {
+  const played: string[] = [];
+  let requests = 0;
+  const lookup = openingLookup(async () => {
+    requests++;
+    return Response.json({
+      [positionPartOf(e4)]: [
+        ['e7e5', 110, 20, 120],
+        ['c7c5', 70, 20, 60],
+        ['e7e6', 30, 10, 60],
+        ['c7c6', 0, 0, 99],
+        ['d7d5', 0, 0, 1],
+      ],
+    });
+  });
+  const view = renderWithI18n(() => (
+    <TaskContext scope="task" viewport={{ width: 320, height: 640 }}>
+      <OpeningResults
+        position={e4}
+        play={(uci) => played.push(uci)}
+        lookup={lookup}
+      />
+    </TaskContext>
+  ));
+  try {
+    expect(await view.findByText(/e5 was played most/)).toHaveTextContent(
+      '65% with e6'
+    );
+    view.getByRole('button', { name: 'Show all 5 moves' }).click();
+    flush();
+    expect(view.getByRole('button', { name: /Play d5/ })).toBeTruthy();
+    view.getByRole('radio', { name: 'Highest score' }).click();
+    flush();
+    expect(view.getByText(/played at least 100 times/)).toBeTruthy();
+    const sorted = view.getAllByRole('button', { name: /^Play / });
+    expect(sorted).toHaveLength(3);
+    expect(sorted[0]).toHaveAccessibleName(
+      'Play e6 · French Defense, 100 games (16.7%), 60 wins · 10 draws · 30 losses, 65% for Black'
+    );
+    expect(sorted[1]).toHaveAccessibleName(/Play e5/);
+    expect(sorted[2]).toHaveAccessibleName(/Play c5/);
+    sorted[0]?.click();
+    flush();
+    expect(played).toEqual(['e7e6']);
+    view.getByRole('radio', { name: 'Most played' }).click();
+    flush();
+    expect(
+      view.getAllByRole('button', { name: /^Play / })[0]
+    ).toHaveAccessibleName(/Play e5/);
+    expect(view.getByRole('button', { name: /Play c6/ })).toBeTruthy();
+    expect(requests).toBe(1);
   } finally {
     view.unmount();
   }

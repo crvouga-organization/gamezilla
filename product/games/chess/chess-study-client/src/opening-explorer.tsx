@@ -8,14 +8,20 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { ecoAt } from '@product/chess-companion-shared/openings';
 import { positionPartOf } from '@product/chess-rules-shared/fen';
 import { OPENING_MINIMUM } from '@product/chess-rules-shared/opening-position';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
-import type { Lookup, Reply } from './opening-lookup';
-import { START } from './study-lines';
+import {
+  type Lookup,
+  openingScores,
+  type Reply,
+  SCORE_MINIMUM,
+} from './opening-lookup';
+import { play, START } from './study-lines';
 import { loadOpening } from './wall-opening';
 
 type Props = {
@@ -25,7 +31,11 @@ type Props = {
   lookup?: Lookup | undefined;
 };
 
-function takeaway(moves: Reply[], side: string) {
+function takeaway(
+  moves: Reply[],
+  side: string,
+  alternative: Reply | undefined
+) {
   const first = moves[0];
   if (!first) return '';
   const { san, score, games } = first;
@@ -33,8 +43,7 @@ function takeaway(moves: Reply[], side: string) {
     return t`Too few games per move to spot a clear trend.`;
   if (games === moves[1]?.games)
     return t`${san} tied for most played. ${side} scored ${score}% with it.`;
-  const alternative = moves[1];
-  if (alternative && alternative.games >= 100 && alternative.score >= score + 3)
+  if (alternative && alternative.score >= score + 3)
     return t`${san} was played most. ${side} scored ${score}% with it and ${alternative.score}% with ${alternative.san}.`;
   return t`${san} was played most. ${side} scored ${score}% with it.`;
 }
@@ -47,56 +56,101 @@ function resultCounts(wins: number, draws: number, losses: number) {
   ].join(' · ');
 }
 
+function ReplyList(
+  props: Props & {
+    shown: readonly Reply[];
+    total: () => number;
+    side: string;
+  }
+) {
+  return (
+    <Collection
+      scope="topic"
+      title={t`${props.side}’s score`}
+      summary={t`A win earns one point and a draw earns half. Tap a move to try it.`}
+    >
+      <For each={props.shown}>
+        {({ san, uci, score, games, wins, draws, losses }) => {
+          const title = createMemo(() => {
+            const next = play(props.position, uci);
+            const opening = next && ecoAt(next.fen);
+            return opening ? t`${san} · ${opening.name}` : san;
+          });
+          const share = () =>
+            games / props.total() < 0.0005
+              ? t`Under 0.1%`
+              : i18n.number(games / props.total(), {
+                  style: 'percent',
+                  maximumFractionDigits: 1,
+                });
+          const counts = () => resultCounts(wins, draws, losses);
+          const gamesLabel = () =>
+            plural(games, { one: '# game', other: '# games' });
+          const frequency = () => t`${gamesLabel()} (${share()})`;
+          return (
+            <Entry
+              behavior="perform"
+              title={title()}
+              description={t`${frequency()} · ${counts()}`}
+              value={t`${score}%`}
+              name={t`Play ${title()}, ${frequency()}, ${counts()}, ${score}% for ${props.side}`}
+              disabled={props.disabled}
+              run={() => props.play(uci)}
+            />
+          );
+        }}
+      </For>
+    </Collection>
+  );
+}
+
 function Results(props: Props & { moves: Reply[] }) {
   const [all, setAll] = createSignal(false);
+  const [order, setOrder] = createSignal<'games' | 'score'>('games');
+  const scores = createMemo(() => openingScores(props.moves));
+  const ranked = () => order() === 'score';
+  const replies = () => (ranked() ? scores() : props.moves);
   const total = createMemo(() => props.moves.reduce((n, m) => n + m.games, 0));
   const number = (n: number) => i18n.number(n);
   const side = () => (props.position.includes(' w ') ? t`White` : t`Black`);
   return (
     <Section purpose="sequence">
+      <Show when={scores().length > 1}>
+        <Choice<'games' | 'score'>
+          purpose="sort"
+          accessibleName={t`Compare replies`}
+          options={[
+            { key: 'games', label: t`Most played` },
+            { key: 'score', label: t`Highest score` },
+          ]}
+          value={order()}
+          change={(next) => {
+            setAll(false);
+            setOrder(next);
+          }}
+        />
+      </Show>
       <Narrative purpose="instruction" update="event">
-        {takeaway(props.moves, side())}
+        {ranked()
+          ? t`Only moves played at least ${SCORE_MINIMUM} times, ranked by ${side()}’s score. Move frequencies include all games.`
+          : takeaway(props.moves, side(), scores()[0])}
       </Narrative>
       <Narrative purpose="metadata">{t`${number(total())} rated games · Lichess, January 2013`}</Narrative>
-      <Collection
-        scope="topic"
-        title={t`${side()}’s score`}
-        summary={t`A win earns one point and a draw earns half. Tap a move to try it.`}
-      >
-        <For each={all() ? props.moves : props.moves.slice(0, 4)}>
-          {({ san, uci, score, games, wins, draws, losses }) => {
-            const share = () =>
-              games / total() < 0.0005
-                ? t`Under 0.1%`
-                : i18n.number(games / total(), {
-                    style: 'percent',
-                    maximumFractionDigits: 1,
-                  });
-            const counts = () => resultCounts(wins, draws, losses);
-            const gamesLabel = () =>
-              plural(games, { one: '# game', other: '# games' });
-            const title = () => t`${san} · ${gamesLabel()} (${share()})`;
-            return (
-              <Entry
-                behavior="perform"
-                title={title()}
-                description={counts()}
-                value={t`${score}%`}
-                name={t`Play ${title()}, ${counts()}, ${score}% for ${side()}`}
-                disabled={props.disabled}
-                run={() => props.play(uci)}
-              />
-            );
-          }}
-        </For>
-      </Collection>
-      <Show when={props.moves.length > 4}>
+      <ReplyList
+        position={props.position}
+        play={props.play}
+        disabled={props.disabled}
+        shown={all() ? replies() : replies().slice(0, 4)}
+        total={total}
+        side={side()}
+      />
+      <Show when={replies().length > 4}>
         <Action
           purpose="support"
           scope="item"
           expanded={all()}
           label={
-            all() ? t`Show top four` : t`Show all ${props.moves.length} moves`
+            all() ? t`Show top four` : t`Show all ${replies().length} moves`
           }
           run={() => setAll(!all())}
         />

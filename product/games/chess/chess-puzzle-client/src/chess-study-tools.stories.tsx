@@ -214,14 +214,23 @@ export const PublicOpenings: Story = {
           [START.split(' ', 4).join(' ')]: [
             ['e2e4', 120, 20, 110],
             ['d2d4', 60, 10, 30],
+            ['c2c4', 1, 0, 0],
           ],
         })
       )
     ),
   play: async ({ canvasElement }) => {
-    const { page, press } = studyPage(canvasElement);
+    const { page, press, choose } = studyPage(canvasElement);
     await press('Opening explorer');
     await expect(await page.findByText(/e4 was played most/)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Play c4 · English Opening/ })
+    ).toBeVisible();
+    await choose('Highest score');
+    await expect(page.queryByRole('button', { name: /Play c4/ })).toBeNull();
+    await expect(
+      page.getAllByRole('button', { name: /^Play / })[0]
+    ).toHaveAccessibleName(/Play d4 · Queen's Pawn Game/);
     await press(/Play e4/);
     await expect(await page.findByText(/No sample here/)).toBeVisible();
     await press('Undo move');

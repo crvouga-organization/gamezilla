@@ -15,6 +15,14 @@ Feature: Compare public results while studying an opening
       When Alice explores replies to "d4"
       Then Alice finds no public moves for this position
 
+  Rule: Compare replies with at least 100 games by the moving side's score
+
+    Scenario: A rare reply with a perfect record stays in the full list only
+      Given Alice has a public sample after "e4" where Black scored 52 percent in 250 games with e5, 65 percent in 100 games with e6 and won all 99 games with c6
+      When Alice explores replies to "e4"
+      Then Alice finds the most played replies in order "e5 e6 c6"
+      And Alice finds the replies ranked by score in order "e6 e5"
+
   Rule: Reuse previously opened positions offline
 
     Scenario: The same position is available after losing the connection
