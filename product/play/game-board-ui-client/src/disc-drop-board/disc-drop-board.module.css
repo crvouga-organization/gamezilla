@@ -19,6 +19,41 @@
 .board[data-numbered="true"] {
   --disc-header: calc(var(--ui-space-5) + 3 * var(--disc-gap));
 }
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-column] > [data-game-fixed]:has(.board):has([data-game-tools]) {
+    --tools-room: min(40cqi, 12rem);
+  }
+}
+
+@container game-column (27rem <= width < 550px) and (height < 440px) and (
+  aspect-ratio > 1.24
+) {
+  [data-game-column]
+    > [data-game-fixed][data-component="PlayBotsContent"]:has(.board):has(
+      [data-game-tools]
+    ):has([data-component="CompanionLine"]) {
+    --tools-room: min(56%, 8.5rem);
+    & [data-game-tools] {
+      grid-area: 4 / 2;
+    }
+  }
+}
+
+@container game-column (width >= 550px) and (height < 440px) {
+  [data-game-column]
+    > [data-game-fixed]:has(.board)
+    [data-game-tools]
+    [data-component="GameActionBar"] {
+    flex-wrap: nowrap;
+    & > button[aria-pressed] {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      padding-inline: var(--ui-space-2);
+    }
+  }
+}
 :global([data-game-fixed="true"]) .board {
   width: 100%;
 }

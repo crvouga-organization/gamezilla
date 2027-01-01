@@ -151,6 +151,11 @@ export const PopOutDefense = {
       'Pop Out hint'
     );
     const [stage, setStage] = createSignal(0);
+    const board = merge(boardArgs(args.position, { interactive: true }), {
+      get suggested() {
+        return stage() === hint.steps.length - 1 ? hint.action : null;
+      },
+    });
     const table: GameTableStory = {
       mode: 'vs-bot',
       turn: 'white',
@@ -171,7 +176,7 @@ export const PopOutDefense = {
     return renderGameTable(
       { gameId: 'connect-four', presentation: connectFourPresentation },
       TWO_PLAYER_SIDES,
-      boardArgs(args.position, { interactive: true }),
+      board,
       { parameters: { table } }
     );
   },
@@ -180,14 +185,30 @@ export const PopOutDefense = {
     await expect(
       await canvas.findByText(/They can win with a pop/)
     ).toBeVisible();
-    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    const ask = async () => {
+      if (!canvas.queryByRole('button', { name: 'Hint' }))
+        await userEvent.click(
+          await canvas.findByRole('button', { name: 'More' })
+        );
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Hint' })
+      );
+    };
+    await ask();
     await expect(
       await canvas.findByText(/Would you drop or pop there/)
     ).toBeVisible();
-    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await ask();
     await expect(
       await canvas.findByText(/If they pop column 4 now, you win the round/)
     ).toBeVisible();
+    await expect(canvas.getByTestId('game-session-board-pop')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(
+      canvas.getByTestId('game-session-board-column-2')
+    ).toHaveAccessibleName(/Suggested move.*Pop bottom disc from column 2/);
   },
 } satisfies Story;
 

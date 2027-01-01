@@ -93,6 +93,60 @@ for (const [story, keys] of [
   });
 }
 
+test('storybook integration: Pop Out keeps both move tools clear of the rack through rotation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await page.goto(
+    '/iframe.html?id=screens-games-connect-four-variants--pop-out-defense&viewMode=story&globals=motion:reduced'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true',
+    { timeout: 15_000 }
+  );
+  await expect(
+    page.getByText(/If they pop column 4 now, you win the round/)
+  ).toBeVisible();
+  const rack = page.getByTestId('game-session-board');
+  const cells = await rack.getAttribute('data-cells');
+  for (const [width, height] of [
+    [320, 454],
+    [432, 320],
+    [480, 320],
+    [568, 320],
+    [844, 390],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Drop disc', 'Pop bottom']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() =>
+          button.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const board = document
+              .querySelector('[data-game-surface="connect-four"]')
+              ?.getBoundingClientRect();
+            return (
+              board !== undefined &&
+              box.width >= 44 &&
+              box.height >= 44 &&
+              (box.top >= board.bottom ||
+                box.left >= board.right ||
+                box.right <= board.left)
+            );
+          })
+        )
+        .toBe(true);
+      await button.tap();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    }
+  }
+});
+
 for (const action of ['drop', 'pop'] as const) {
   test(`storybook integration: a second tap confirms the revised ${action} on a short phone`, async ({
     page,

@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { heartsCues } from '@product/hearts-shared/hearts-cues';
 import {
@@ -9,12 +8,11 @@ import {
 import { HEARTS_REASON } from '@product/hearts-shared/hearts-rules';
 import { heartsCompanionTip } from './hearts-companion';
 import { heartsRefusal, heartsSeatName } from './hearts-copy';
-import { heartsFrame, heartsHistoryVariant } from './hearts-frame';
-
-const HeartsBoard = deferredComponent(
-  () => import('./hearts-board'),
-  'HeartsBoard'
-);
+import {
+  DeferredHeartsBoard,
+  heartsFrame,
+  heartsHistoryVariant,
+} from './hearts-frame';
 
 function everyScoreLevel(position: string): boolean {
   const decoded = decodeHearts(position);
@@ -44,7 +42,7 @@ export const heartsPresentation: GameClientPresentation = {
   ruleReminder: () => t`Follow the suit that was led if you can.`,
   goal: () =>
     t`Avoid the hearts and the queen of spades. The lowest score wins.`,
-  Board: HeartsBoard,
+  Board: DeferredHeartsBoard,
   sideLabel: heartsSeatName,
   frame: heartsFrame,
   historyVariant: heartsHistoryVariant,

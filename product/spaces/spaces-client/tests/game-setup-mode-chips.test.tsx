@@ -124,3 +124,30 @@ test('matchmaking shows only supported player counts and respects host control',
     'true'
   );
 });
+
+test('opening the mode picker for longer rule names interrupts a pending match before a selection', async () => {
+  const onOpen = mock(() => {});
+  const onSelect = mock(() => {});
+  renderSetup(() => (
+    <GameSetupModeContext
+      value={{
+        segments: [
+          { key: 'board-classic', label: 'Classic race across the board' },
+          { key: 'board-four', label: 'Four-player race across the board' },
+          { key: 'board-hill', label: 'Four-player king of the hill' },
+        ],
+        selected: 'board-classic',
+        onSelect,
+      }}
+    >
+      <GameSetupMode activity="matchmaking" onOpen={onOpen} />
+    </GameSetupModeContext>
+  ));
+  const name = 'Four-player race across the board';
+  expect(screen.queryByText(name)).toBeNull();
+  expect(onOpen).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId('game-modes'));
+  expect(await screen.findByText(name)).toBeVisible();
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(onSelect).not.toHaveBeenCalled();
+});

@@ -8,7 +8,7 @@ import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { SignOutConfirmationModal } from '@product/auth-client/sign-out-confirmation-modal';
 import { SignOutEverywhereConfirm } from '@product/auth-client/sign-out-everywhere';
-import { SignOutIntentContext } from '@product/auth-client/sign-out-intent';
+import { type SignOutIntent, SignOutIntentContext } from '@product/auth-client/sign-out-intent';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -31,7 +31,11 @@ function session(countUnshared: () => Promise<number>) {
   };
 }
 
-function openDialog(scope: Scope, countUnshared: () => Promise<number>) {
+function openDialog(
+  scope: Scope,
+  countUnshared: () => Promise<number>,
+  prepareConfirmation?: SignOutIntent['prepareConfirmation']
+) {
   const time = createHarnessClock();
   const [visible, setVisible] = createSignal(true);
   const close = mock(() => {
@@ -49,7 +53,7 @@ function openDialog(scope: Scope, countUnshared: () => Promise<number>) {
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <LoggerProvider value={createNoopLogger()}>
-        <SignOutIntentContext value={session(countUnshared)}>
+        <SignOutIntentContext value={{ ...session(countUnshared), ...(prepareConfirmation && { prepareConfirmation }) }}>
           <TaskContext
             viewport={{ width: 320, height: 568 }}
             destination={router}
@@ -167,6 +171,29 @@ test.each(SCOPES)(
     fireEvent.click(modal.submit());
     await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
     expect(modal.push).not.toHaveBeenCalled();
+  }
+);
+
+test.each(SCOPES)(
+  'a stale discard on %s names the account change and requires a fresh review',
+  async (scope) => {
+    let owner = 'first';
+    const modal = openDialog(scope, async () => 1, () => {
+      const reviewed = owner;
+      return () => owner === reviewed;
+    });
+    await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+    owner = 'second';
+    fireEvent.click(modal.submit());
+    const retry = await screen.findByRole('button', { name: 'Check again' });
+    expect(screen.getByRole('alert')).toHaveTextContent(/account changed/i);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/couldn't check/i);
+    expect(modal.signOut).not.toHaveBeenCalled();
+    fireEvent.click(retry);
+    await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+    expect(modal.signOut).not.toHaveBeenCalled();
+    fireEvent.click(modal.submit());
+    await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
   }
 );
 

@@ -1,5 +1,18 @@
-import { deferredModule } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  deferredModule,
+} from '@platform/async-client/deferred-component';
 import { perStart } from '@platform/cache-shared/fresh-start';
+
+export const GameSettingsScreen = deferredComponent(
+  () => import('./game-settings-screen'),
+  'GameSettingsScreen'
+);
+
+export const PuzzlePacksExperience = deferredComponent(
+  () => import('@product/game-puzzle-client/puzzle-packs-experience'),
+  'PuzzlePacksExperience'
+);
 
 const GAME_MENU = deferredModule(() => import('./game-menu'));
 

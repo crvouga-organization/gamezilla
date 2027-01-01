@@ -16,6 +16,7 @@ async function mountBoard(mode: 'live' | 'analysis') {
   const [position, setPosition] = createSignal(start);
   const [interactive, enable] = createSignal(true);
   const [syncKey, sync] = createSignal(0);
+  const [suggested, suggest] = createSignal<string | null>(null);
   const sent: string[] = [];
   const props = {
     get position() {
@@ -26,6 +27,9 @@ async function mountBoard(mode: 'live' | 'analysis') {
     },
     get syncKey() {
       return syncKey();
+    },
+    get suggested() {
+      return suggested();
     },
     viewer: 'white' as const,
     orientation: 'white' as const,
@@ -63,7 +67,49 @@ async function mountBoard(mode: 'live' | 'analysis') {
     else column.click();
     flush();
   };
-  return { view, column, tap, sent, setPosition, enable, sync };
+  return { view, column, tap, sent, setPosition, enable, sync, suggest };
+}
+
+for (const [kind, other, action] of [
+  ['pop', 'drop', 'p71:p0'],
+  ['drop', 'pop', 'p71:0'],
+] as const) {
+  test(
+    'revealing a live ' +
+      kind +
+      ' selects only that tool and leaves the move to the player',
+    async () => {
+      const { view, column, tap, sent, suggest } = await mountBoard('live');
+      try {
+        tap(other);
+        tap();
+        expect(column).toHaveAccessibleName(/to confirm/);
+        for (const invalid of ['p71:p1', 'p81:p0', '8']) {
+          suggest(invalid);
+          flush();
+          expect(column).toHaveAccessibleName(/to confirm/);
+          expect(column.getAttribute('aria-label')).not.toContain('Suggested');
+        }
+        suggest(action);
+        flush();
+        const recommendation =
+          kind === 'pop'
+            ? /^Suggested move\. Choose column 1 to pop/
+            : /^Suggested move\. Choose column 1, 1 of 6 occupied/;
+        expect(column).toHaveAccessibleName(recommendation);
+        tap(other);
+        expect(column.getAttribute('aria-label')).not.toContain('Suggested');
+        tap(kind);
+        expect(column).toHaveAccessibleName(recommendation);
+        tap();
+        expect(sent).toEqual([]);
+        tap();
+        expect(sent).toEqual([action]);
+      } finally {
+        view.unmount();
+      }
+    }
+  );
 }
 
 for (const mode of ['live', 'analysis'] as const) {

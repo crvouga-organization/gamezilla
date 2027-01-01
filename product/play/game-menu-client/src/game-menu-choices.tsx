@@ -22,6 +22,10 @@ import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
 import {
+  GameSettingsScreen,
+  PuzzlePacksExperience,
+} from './game-menu-downloads';
+import {
   DeferredDailyPuzzlePlay,
   DeferredPuzzleChallenge,
   DeferredPuzzleFeedPlay,
@@ -31,17 +35,9 @@ import {
   SHARED_GAME_SCREEN,
 } from './shared-game-screens';
 
-const PuzzlePacksExperience = deferredComponent(
-  () => import('@product/game-puzzle-client/puzzle-packs-experience'),
-  'PuzzlePacksExperience'
-);
 const GameHistory = deferredComponent(
   () => import('@product/game-session-client/game-history'),
   'GameHistory'
-);
-const GameSettingsScreen = deferredComponent(
-  () => import('./game-settings-screen'),
-  'GameSettingsScreen'
 );
 const PuzzleReviewScreen = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-review-screen'),

@@ -329,7 +329,7 @@ type ReviewView = Awaited<ReturnType<typeof board>>['view'];
 
 async function practice(view: ReviewView) {
   fireEvent.click(view.getByTestId('wt-review-scoring'));
-  fireEvent.click(view.getByText('Try another play'));
+  fireEvent.click(await view.findByText('Try another play'));
   await view.findByText('Choose a tile, then a square.');
   return (tile: number, cell: string) => {
     fireEvent.click(view.getByTestId(`wt-practice-rack-${tile}`));
@@ -343,6 +343,7 @@ test('try the public TAX tiles on a triple letter and leave the matched game unc
   const original = log();
   const place = await practice(view);
   const dialog = view.getByRole('dialog');
+  expect(document.activeElement).toBe(view.getByTestId('wt-practice-rack-0'));
   expect(dialog.textContent).toContain(
     'Original play · TAX 10 × 2 = 20 points'
   );
@@ -362,6 +363,10 @@ test('try the public TAX tiles on a triple letter and leave the matched game unc
   place(94, 'i8');
   expect(dialog.textContent).toContain('You found the original play.');
   fireEvent.click(view.getByText('Back to scoring plays'));
+  flush();
+  expect(document.activeElement).toBe(
+    view.getByRole('button', { name: 'Try another play' })
+  );
   expect(view.queryByTestId('wt-practice-rack')).toBeNull();
   expect(view.getByTestId('wt-review-cell-i8').getAttribute('data-state')).toBe(
     'recent'

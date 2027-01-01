@@ -22,7 +22,7 @@ import {
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import type { JSX } from '@solidjs/web';
 
-const QuoridorBoard = deferredComponent(
+export const DeferredQuoridorBoard = deferredComponent(
   () => import('./quoridor-board'),
   'QuoridorBoard'
 );
@@ -142,7 +142,7 @@ export function quoridorFrame(
       facts: () => [],
       out: () => false,
     },
-    createBoard: boardOnly(QuoridorBoard),
+    createBoard: boardOnly(DeferredQuoridorBoard),
     turnStatus: quoridorTurnStatus,
     result: (_position, winner) => ({
       scoreLabel: null,

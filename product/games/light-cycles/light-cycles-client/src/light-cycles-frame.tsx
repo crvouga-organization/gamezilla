@@ -42,7 +42,7 @@ import { winsText } from './light-cycles-course-label';
 import { decodeLightCycles, sameArena } from './light-cycles-decode';
 import { roundStatus, steeringLine } from './light-cycles-view';
 
-const LightCyclesBoardView = deferredComponent(
+export const DeferredLightCyclesBoardView = deferredComponent(
   () => import('./light-cycles-board-view'),
   'LightCyclesBoardView'
 );
@@ -114,7 +114,7 @@ function lightCyclesBoard(
     return state === null ? null : steeringLine(state, props.simulation);
   });
   return {
-    Board: () => LightCyclesBoardView(props),
+    Board: () => DeferredLightCyclesBoardView(props),
     actions: () => (props.simulation?.paused ? [] : rideHere(props.simulation)),
     line,
   };

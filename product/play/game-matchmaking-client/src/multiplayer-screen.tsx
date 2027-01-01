@@ -39,6 +39,7 @@ import { useMatchmakingSearchExtras } from './multiplayer-search-board';
 import type { MultiplayerSearchYou } from './multiplayer-waiting';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
+import { useCasualMatch } from './use-casual-match';
 import { useGameDeadline } from './use-game-deadline';
 import {
   useClockCountdown,
@@ -76,11 +77,14 @@ import {
 } from './use-multiplayer-stage';
 import { type OwnBoard, useOwnBoard } from './use-own-board';
 import { useReportOpponent } from './use-report-opponent';
+import { useSearchSettlement } from './use-search-settlement';
 
 export type ScreenProps = {
   readonly title: string;
   readonly data: ReturnType<typeof useMultiplayerData>;
   readonly controls: ReturnType<typeof useMultiplayerControls>;
+  readonly onManualChoice?: (() => void) | undefined;
+  readonly settlement: ReturnType<typeof useSearchSettlement>;
   readonly view: OwnBoard;
   readonly onLeave: () => void;
   readonly onBackFromBoard: (personal: boolean) => void;
@@ -166,7 +170,7 @@ export function useMultiplayerScreen(props: ScreenProps) {
   const stage = useMultiplayerStage(
     props.data,
     () => denial() !== undefined,
-    pending
+    () => pending() || props.settlement() !== null
   );
   const goal = useGameGoal();
   const ratings = useMultiplayerRatings(props.data.gameId, props.data.ratings);
@@ -341,7 +345,6 @@ function useMatchContent(props: ScreenProps) {
   );
   const navigation = useMatchNavigation(props, screen);
 
-  const review = useMatchReview(data);
   const searchExtras = useMatchmakingSearchExtras({
     active: () => screen.stage() === 'searching',
     gameId: () => screen.search()?.gameId ?? null,
@@ -355,7 +358,6 @@ function useMatchContent(props: ScreenProps) {
       return controls.searchAt(timeControl, stakes);
     },
   });
-  const asking = multiplayerFindActions(controls, screen.finding);
   useBoardReadiness(data, boardPending);
   const devicePending = useDevicePending(
     screen.stage,
@@ -367,10 +369,14 @@ function useMatchContent(props: ScreenProps) {
     screen,
     commands,
     navigation,
-    review,
+    review: useMatchReview(data),
     boardPending,
     searchExtras,
-    asking,
+    asking: multiplayerFindActions(
+      controls,
+      screen.finding,
+      props.onManualChoice
+    ),
     devicePending,
   };
 }
@@ -407,14 +413,17 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         title={props.title}
         goal={screen.goal()}
         stage={screen.stage()}
+        withdrawal={props.settlement()}
         onLeave={props.onLeave}
         onCancelSearch={content.navigation.back}
         denial={screen.denial()}
         error={controls.error()}
+        quickSearch={controls.quickSearch()}
         online={sync.status().online}
         devicePending={content.devicePending()}
         find={screen.finding.find()}
         onChooseTimeControl={content.asking.chooseTimeControl}
+        onOpenSettings={props.onManualChoice}
         onChooseStakes={content.asking.chooseStakes}
         onFind={content.asking.find}
         returnTo={controls.returnInstead() ?? undefined}
@@ -459,6 +468,13 @@ export default function MultiplayerScreen(props: {
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);
+  const settlement = useSearchSettlement(data, optimistic);
+  const cancelQuick = useCasualMatch(
+    data,
+    controls,
+    optimistic,
+    () => settlement() !== null
+  );
   const view = useOwnBoard(data.game);
   return (
     <MultiplayerContent
@@ -466,7 +482,12 @@ export default function MultiplayerScreen(props: {
       data={data}
       controls={controls}
       view={view}
-      onLeave={props.onBack}
+      settlement={settlement}
+      onManualChoice={cancelQuick}
+      onLeave={() => {
+        cancelQuick?.();
+        props.onBack();
+      }}
       onBackFromBoard={props.onBackFromBoard}
     />
   );

@@ -4,6 +4,7 @@ import sql, { idents } from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -13,6 +14,8 @@ import {
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { createServerTimedValue } from '@product/game-session-client/server-time';
 import { REACTION_POLICY } from '@product/game-session-shared/simulation-match-input';
 import {
   useCan,
@@ -42,6 +45,7 @@ import {
 } from './optimistic-matchmaking';
 import { useCurrentSearch } from './use-current-search';
 import { useMatchRoom } from './use-match-room';
+import { usePairedGameNavigation } from './use-paired-game-navigation';
 import { useWatchedMatch } from './use-watched-match';
 
 export type MultiplayerSearchRow = {
@@ -150,7 +154,23 @@ function useMatchRows(
 export function useMultiplayerSpaceWarming() {
   const spaceId = useSpaceRoomSessionId();
   const { standalone } = useMultiplayerStandalone(spaceId);
-  const { games } = useMatchRows(useMyId(), spaceId, standalone);
+  const { games, searches } = useMatchRows(useMyId(), spaceId, standalone);
+  const personal = () => Boolean(spaceId()) && standalone();
+  const waitingUntil = createServerTimedValue(
+    (now) => {
+      const search = personal() ? searches.rows()[0] : undefined;
+      const until = search?.lease_until_ms ?? 0;
+      return search?.standing === 'waiting' && until > now ? until : null;
+    },
+    (until) => until
+  );
+  const liveMatch = (game: MultiplayerGame) =>
+    game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
+  useLiveSocket(
+    'return-to-game',
+    () =>
+      personal() && (waitingUntil() !== null || games.rows().some(liveMatch))
+  );
   useMatchedGameToday();
   return { boards: games.rows, standalone };
 }
@@ -347,6 +367,12 @@ function useSeekPermission(
   return () => (standalone() ? canUse() : spaceSeek());
 }
 
+function heldByPlayer(current: MultiplayerGame | null, player: string) {
+  return current?.outcome === 'ongoing' && computerPlays(current, player)
+    ? null
+    : current;
+}
+
 export function useMultiplayerData(
   gameId: () => string,
   optimistic?: OptimisticMatchmaking
@@ -362,12 +388,7 @@ export function useMultiplayerData(
   useSpaceSubscription(spaceId, sync);
   const match = useStoredMatch(games, gameId);
   const { ownGame, roomGame, awaitingRoom, rawGame } = match;
-  const heldGame = () => {
-    const current = rawGame();
-    return current?.outcome === 'ongoing' && computerPlays(current, myId())
-      ? null
-      : current;
-  };
+  const heldGame = () => heldByPlayer(rawGame(), myId());
   const rawSearch = useCurrentSearch(searches.rows);
   useOptimisticReconcile(rawSearch, rawGame, optimistic);
   const current = () =>
@@ -377,7 +398,7 @@ export function useMultiplayerData(
     (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
   );
   const search = useUnmatchedSearch(rawSearch, heldGame, optimistic);
-  return {
+  const data = {
     gameId,
     myId,
     spaceId,
@@ -405,6 +426,8 @@ export function useMultiplayerData(
     loading: () =>
       searches.isLoading() || ratings.isLoading() || awaitingRoom(),
   };
+  usePairedGameNavigation(data, games.rows, optimistic);
+  return data;
 }
 
 export type MultiplayerData = ReturnType<typeof useMultiplayerData>;

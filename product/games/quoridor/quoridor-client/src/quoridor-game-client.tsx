@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
@@ -14,16 +13,11 @@ import {
   quoridorHillGameShared,
 } from '@product/quoridor-shared/quoridor-game';
 import { quoridorCompanionTip } from './quoridor-companion';
-import { quoridorFrame } from './quoridor-frame';
+import { DeferredQuoridorBoard, quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
 import { quoridorCompanion } from './quoridor-review';
 import { QuoridorStudy } from './quoridor-trials';
-
-const QuoridorBoard = deferredComponent(
-  () => import('./quoridor-board'),
-  'QuoridorBoard'
-);
 
 function sideLabel(side: GameSide, fourPlayer: boolean): string {
   if (side === 'white') return t`South red circle`;
@@ -65,7 +59,7 @@ function presentation(mode: QuoridorMode): GameClientPresentation {
         : mode === 'four'
           ? t`Reach the edge opposite your start first. Walls slow the others down.`
           : t`Reach the opposite home row first. Walls slow the others down.`,
-    Board: QuoridorBoard,
+    Board: DeferredQuoridorBoard,
     sideLabel: (side) => sideLabel(side, fourPlayer),
     frame: quoridorFrame(mode),
     endingDescription: (reason) =>
@@ -97,6 +91,7 @@ export const quoridorGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Race your pawn across the board. Shape the path with walls.</Trans>
   ),
+  loadBoardAssets: DeferredQuoridorBoard.preload,
   lesson: quoridorLesson('classic'),
   presentation: presentation('classic'),
   settings: quoridorSettings,
@@ -110,6 +105,7 @@ export const quoridorFourGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Four pawns race to their opposite edges with five walls each.</Trans>
   ),
+  loadBoardAssets: DeferredQuoridorBoard.preload,
   lesson: quoridorLesson('four'),
   presentation: presentation('four'),
   settings: quoridorSettings,
@@ -123,6 +119,7 @@ export const quoridorHillGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Move your pawn to the center hill (e5) first to win.</Trans>
   ),
+  loadBoardAssets: DeferredQuoridorBoard.preload,
   lesson: quoridorLesson('hill'),
   presentation: presentation('hill'),
   settings: quoridorSettings,

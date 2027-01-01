@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { currencyForLocale } from '@platform/payments-shared/regional-pricing';
@@ -168,14 +169,14 @@ function FeedbackAction(props: {
   readonly billing: BillingScreenViewProps;
   readonly render: NonNullable<BillingScreenViewProps['cancellationFeedback']>;
 }): JSX.Element {
-  const [open, setOpen] = createSignal(false);
   const launcher = useContinuation();
-  const close = () => {
+  const close = (): void => {
     setOpen(false);
     launcher.resume();
   };
   const form = children(() => props.render(close));
-  useDeviceBack(() => (open() && form() ? close : undefined), '/more');
+  const [open, setOpen] = createSteadySignal(form, () => false);
+  useDeviceBack(() => (open() ? close : undefined), '/more');
   return (
     <Show when={form()}>
       <Action
@@ -324,6 +325,22 @@ export function BillingScreenBody(source: BillingScreenViewProps): JSX.Element {
  * subscription row and the permission system's decisions.
  */
 export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
+  const body = (
+    <BillingScreenBody
+      benefits={props.benefits}
+      view={props.view}
+      offer={props.offer}
+      locale={props.locale}
+      billingLocale={props.billingLocale}
+      formatDate={props.formatDate}
+      actions={props.actions}
+      storePrices={props.storePrices}
+      storePricesLoading={props.storePricesLoading}
+      storePricesError={props.storePricesError}
+      onRetryStorePrices={props.onRetryStorePrices}
+      cancellationFeedback={props.cancellationFeedback}
+    />
+  );
   return (
     <Page
       purpose="directory"
@@ -337,20 +354,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         <BillingManagementDecision view={props.view} actions={props.actions} />
       }
     >
-      <BillingScreenBody
-        benefits={props.benefits}
-        view={props.view}
-        offer={props.offer}
-        locale={props.locale}
-        billingLocale={props.billingLocale}
-        formatDate={props.formatDate}
-        actions={props.actions}
-        storePrices={props.storePrices}
-        storePricesLoading={props.storePricesLoading}
-        storePricesError={props.storePricesError}
-        onRetryStorePrices={props.onRetryStorePrices}
-        cancellationFeedback={props.cancellationFeedback}
-      />
+      {body}
       {props.welcome}
     </Page>
   );

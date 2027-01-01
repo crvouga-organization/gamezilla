@@ -133,6 +133,49 @@ describe('offline HTTP responses', () => {
   });
 });
 
+describe('offline live requests', () => {
+  test('a live request follows the open subscription without opening a socket', async () => {
+    const controller = createOfflineNetworkController(
+      new KvImplInMemory(),
+      silentOfflineLogger
+    );
+    await controller.ready();
+    let opens = 0;
+    const push = createOfflinePubSub(controller, () => {
+      opens++;
+      const id = opens;
+      return {
+        liveRequest: {
+          supports: (name) => name === 'echo',
+          send: async () => ({ kind: 'ok', status: 200, results: id }),
+        },
+        publish: async () => undefined,
+        subscribe: () => () => undefined,
+        status: () => 'connected',
+        onStatus: () => () => undefined,
+        close: () => undefined,
+      };
+    });
+    expect(push.liveRequest).toBeUndefined();
+    expect(opens).toBe(0);
+    const leave = push.subscribe('user:a', () => undefined);
+    const first = push.liveRequest;
+    expect(first?.supports('echo')).toBe(true);
+    controller.setOffline(true);
+    expect(push.liveRequest).toBeUndefined();
+    expect(opens).toBe(1);
+    controller.setOffline(false);
+    expect(push.liveRequest).not.toBe(first);
+    expect(await push.liveRequest?.send('echo', {})).toMatchObject({
+      results: 2,
+    });
+    leave();
+    push.close();
+    expect(push.liveRequest).toBeUndefined();
+    expect(opens).toBe(2);
+  });
+});
+
 describe('offline push subscriptions', () => {
   test('switching offline closes push and restores subscriptions on a fresh port', async () => {
     const controller = createOfflineNetworkController(

@@ -25,8 +25,10 @@ function useSignOutCheck(visible: Accessor<boolean>) {
     (): Check => 'checking'
   );
   let revision = 0;
-  const read = async (): Promise<Check> => {
+  let confirmAccount: ((discard: boolean) => boolean) | undefined;
+  const read = async (beginReview = false): Promise<Check> => {
     try {
+      if (beginReview) confirmAccount = intent.prepareConfirmation?.();
       return (await intent.countUnshared()) > 0 ? 'unshared' : 'clear';
     } catch {
       return 'failed';
@@ -35,7 +37,7 @@ function useSignOutCheck(visible: Accessor<boolean>) {
   const retry = async () => {
     const request = ++revision;
     setState('checking');
-    const result = await read();
+    const result = await read(true);
     if (request === revision) setState(result);
   };
   createSteadyEffect(visible, (open) => {
@@ -43,6 +45,7 @@ function useSignOutCheck(visible: Accessor<boolean>) {
     void untrack(retry);
     return () => {
       revision++;
+      confirmAccount = undefined;
     };
   });
   const loss = () => state() === 'unshared';
@@ -61,6 +64,10 @@ function useSignOutCheck(visible: Accessor<boolean>) {
         setState(latest);
         throw explained(t`Review your changes before signing out.`);
       }
+    }
+    if (confirmAccount && !confirmAccount(loss())) {
+      setState('failed');
+      throw explained(t`The account changed. Check again before signing out.`);
     }
     await signOut();
   };

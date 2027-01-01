@@ -18,6 +18,7 @@ import { parseClientConfigRows } from '@product/app-config-shared/parse-client-c
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type { ChannelsCtx } from '@product/app-module-shared/sync';
 import { canSubscribeToTopic } from '@product/app-module-shared/sync';
+import type { DeviceOnlyTopics } from './sync-engine-pool';
 
 export async function readPubSubUrlFromLocalDb(
   db: SqlClient
@@ -88,12 +89,18 @@ export function appHeldTopicProgram(
 export function createMembershipChannels(args: {
   readonly auth: SyncClientAuth;
   readonly userId: string;
+  readonly canSubscribe?: typeof canSubscribeToTopic | undefined;
+  readonly deviceOnlyTopics?: DeviceOnlyTopics | undefined;
 }): {
   readonly getChannelsCtx: () => ChannelsCtx;
   readonly onBindTopicRefresh: (refresh: () => void) => void;
+  readonly canSubscribe: typeof canSubscribeToTopic;
 } {
   return {
-    onBindTopicRefresh: (_refresh) => undefined,
+    onBindTopicRefresh: (refresh) => args.deviceOnlyTopics?.bind(refresh),
+    canSubscribe: (topic, ctx) =>
+      args.canSubscribe?.(topic, ctx) !== false &&
+      !args.deviceOnlyTopics?.has(topic, ctx.actorId),
     getChannelsCtx: () => ({
       actorId: args.auth.getAccountId() ?? args.userId,
     }),

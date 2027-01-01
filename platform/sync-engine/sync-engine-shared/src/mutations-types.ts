@@ -209,6 +209,7 @@ export type ServerMutation<N extends string, A, R> = MutationContract<A> & {
 export type ReplicatedMutationInput<A> = MutationContract<A> & {
   readonly run: MutationRun<A>;
   readonly execution?: 'replicated';
+  readonly withdrawal?: true;
 };
 
 export type AnyServerMutation = ServerMutation<string, unknown, unknown>;

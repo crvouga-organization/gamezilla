@@ -1,5 +1,8 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
@@ -381,6 +384,7 @@ function PushControls(props: { frame: Frame; seek: (step: number) => void }) {
 function MoveReview(props: { replay: Replay }) {
   const { t } = useLingui();
   const words = useSokobanWords();
+  const launcher = useContinuation();
   const [step, seek] = createSignal(0);
   const [practice, setPractice] = createSignal<Practice | null>(null);
   const frame = createMemo(() => props.replay.frame(step()));
@@ -414,13 +418,20 @@ function MoveReview(props: { replay: Replay }) {
             <Action
               purpose="alternative"
               label={t`Practice this push`}
+              continuation={launcher}
               run={() => setPractice(pushPractice(props.replay, step()))}
             />
           </Show>
         </Show>
         <Show when={practice()} keyed>
           {(drill) => (
-            <PracticePush drill={drill} back={() => setPractice(null)} />
+            <PracticePush
+              drill={drill}
+              back={() => {
+                setPractice(null);
+                launcher.resume();
+              }}
+            />
           )}
         </Show>
       </WarehouseReview>

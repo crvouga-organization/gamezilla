@@ -1,6 +1,5 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import { cardLabel } from '@product/hearts-shared/card-values';
 import { type Card, parseCards } from '@product/hearts-shared/hearts-cards';
 import { practiceEnding } from '@product/hearts-shared/hearts-ending';
@@ -21,18 +20,14 @@ import {
   practiceBoard,
   turnLessonStep,
 } from '@product/how-to-play-client/lesson';
-
-const HeartsBoard = deferredComponent(
-  () => import('./hearts-board'),
-  'HeartsBoard'
-);
+import { DeferredHeartsBoard } from './hearts-frame';
 
 function remaining(hand: readonly Card[], played: readonly Card[]) {
   return hand.filter((card) => !played.includes(card));
 }
 
 function practiceHand(side: HeartsSide, hand: readonly Card[]) {
-  return practiceBoard(HeartsBoard, {
+  return practiceBoard(DeferredHeartsBoard, {
     side,
     hand(position) {
       const played = decodeHearts(position)?.plays ?? [];

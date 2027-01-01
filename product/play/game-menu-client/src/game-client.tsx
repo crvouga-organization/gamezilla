@@ -38,7 +38,11 @@ import {
   buildGameClientActions,
 } from './game-client-actions';
 import { assertContentFrame, assertFrame } from './game-frame-contract';
-import { warmInTurn } from './game-menu-downloads';
+import {
+  GameSettingsScreen,
+  PuzzlePacksExperience,
+  warmInTurn,
+} from './game-menu-downloads';
 import { assertGameSettings, type GameSettings } from './game-settings';
 import {
   MultiplayerScreen,
@@ -121,6 +125,10 @@ function createScreenWarmer(game: GameClient): () => Promise<void> {
   return warmInTurn([
     [plays ? preloadPlayScreens : undefined, game.loadBoardAssets],
     [
+      game.settings === undefined ? undefined : GameSettingsScreen.preload,
+      game.puzzlePacks === undefined
+        ? undefined
+        : PuzzlePacksExperience.preload,
       matches ? () => MultiplayerScreen.preload() : undefined,
       game.puzzleFeed === undefined ? undefined : preloadPuzzleScreens,
     ],
