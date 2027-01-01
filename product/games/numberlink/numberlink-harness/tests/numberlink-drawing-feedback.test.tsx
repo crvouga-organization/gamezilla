@@ -4,8 +4,34 @@ import {
   FIVE_BY_FIVE,
   SOLUTION,
 } from '@product/numberlink-client/numberlink-player.example';
+import { NumberlinkReview } from '@product/numberlink-client/numberlink-replay';
 import { fireEvent } from '@solidjs/testing-library';
 import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
+
+test('checking a full-looking bridge announces the missing lane without prescribing an unverified redraw', async () => {
+  const paths = ['A', 'B', 'C'].map((pairId, y) => ({
+    pairId,
+    cells: [0, 1, 2].map((x) => ({ x, y })),
+  }));
+  const view = renderNumberlink(() => (
+    <NumberlinkReview
+      definition="NL1:A1A/B1B/C1C;bridge=B2"
+      state={JSON.stringify({ paths })}
+      disabled={false}
+    />
+  ));
+  try {
+    fireEvent.click(view.getByRole('button', { name: 'Check paths' }));
+    const note = await view.findByText(/A bridge lane at B2 is empty/);
+    expect(note).toHaveAttribute('role', 'status');
+    expect(note.textContent).toContain('1 gap left');
+    expect(note.textContent).not.toContain('Try redrawing');
+    fireEvent.click(view.getByTestId('numberlink-review-close'));
+    expect(view.queryByRole('dialog')).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
 
 test('drawing, backtracking and reaching a match leave cues to the saved move', () => {
   const f = playerFixture();

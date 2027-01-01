@@ -2,6 +2,7 @@ import { expect } from 'bun:test';
 import {
   numberlinkDefinitionUnchanged,
   numberlinkEmpty,
+  numberlinkGaps,
   numberlinkPairConnected,
   numberlinkPath,
   numberlinkPathsUnchanged,
@@ -39,6 +40,27 @@ When('Alice follows the Numberlink hint', async (w) => {
 Then('Numberlink offers no more hints', async (w) => {
   expect(await w.s.read(pathHint)).toBeNull();
 });
+
+Then(
+  'the Numberlink check finds {int} gaps starting at {word} and suggests redrawing only pair {string}',
+  async (w, remaining: number, cell: string, redraw: string) => {
+    expect(await w.s.read(numberlinkGaps)).toMatchObject({
+      cell,
+      remaining,
+      redraw: { label: redraw },
+    });
+  }
+);
+
+Then(
+  'the Numberlink check names the gap at {word} without promising a single redraw',
+  async (w, cell: string) => {
+    expect(await w.s.read(numberlinkGaps)).toMatchObject({
+      cell,
+      redraw: null,
+    });
+  }
+);
 
 When(
   'Alice draws Numberlink pair {string} through {string}',

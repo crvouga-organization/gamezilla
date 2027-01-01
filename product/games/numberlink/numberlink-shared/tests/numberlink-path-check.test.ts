@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
-import { checkNumberlinkPaths } from '@product/numberlink-shared/numberlink-path-check';
+import {
+  checkNumberlinkGaps,
+  checkNumberlinkPaths,
+} from '@product/numberlink-shared/numberlink-path-check';
 import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import { numberlinkReview } from '@product/numberlink-shared/numberlink-replay';
 import {
@@ -27,6 +30,74 @@ function checkPaths(definition: string, ...paths: NumberlinkPath[]) {
   if (review?.kind !== 'check') throw new Error('Expected an incomplete board');
   return checkNumberlinkPaths(review.definition, review.state);
 }
+
+function gaps(definition: string, ...paths: NumberlinkPath[]) {
+  const review = numberlinkReview(definition, JSON.stringify({ paths }));
+  if (review?.kind !== 'check') throw new Error('Expected an incomplete board');
+  const before = JSON.stringify(review.state);
+  const result = checkNumberlinkGaps(review.definition, review.state);
+  expect(JSON.stringify(review.state)).toBe(before);
+  return result;
+}
+
+test('coverage checks preserve a reversed alternate path and report a single verified redraw', () => {
+  const board = 'NL1:A1A/3/3/B1B';
+  expect(gaps(board, path('A', 3, 2, 1, 0), path('B', 3, 11, 10, 9))).toEqual({
+    kind: 'gap',
+    cell: 'A2',
+    bridge: false,
+    remaining: 6,
+    redraw: { label: '1', from: 'A1', to: 'C1' },
+  });
+  expect(gaps(board, path('A', 3, 2, 1, 0))).toBeNull();
+  expect(checkNumberlinkGaps(TWO_ROWS, TWO_ROWS_SOLUTION)).toBeNull();
+});
+
+test('a hole is never a gap, and an unverified redraw is never prescribed', () => {
+  expect(
+    gaps('NL1:A1A/B1B/3;holes=A3', path('A', 3, 0, 1, 2), path('B', 3, 3, 4, 5))
+  ).toMatchObject({
+    cell: 'B3',
+    remaining: 2,
+    redraw: { label: '2', from: 'A2', to: 'C2' },
+  });
+  expect(
+    checkNumberlinkGaps({ ...TWO_ROWS, height: 3 }, TWO_ROWS_SOLUTION)
+  ).toMatchObject({
+    cell: 'A3',
+    remaining: 3,
+    redraw: null,
+  });
+});
+
+test('the restart coordinate follows the verified route through a westbound gate', () => {
+  const result = gaps(
+    'NL1:A1A/3/3/B1B;gate=B3:w',
+    path('A', 3, 0, 1, 2),
+    path('B', 3, 9, 10, 11)
+  );
+  expect(result?.redraw).toEqual({ label: '1', from: 'C1', to: 'A1' });
+});
+
+test('a partly used bridge still needs each open lane, including both hex diagonals', () => {
+  for (const hex of [false, true]) {
+    const board = 'NL1:A1A/B1B/C1C;bridge=B2' + (hex ? ';hex=1' : '');
+    expect(
+      gaps(
+        board,
+        path('A', 3, 0, 1, 2),
+        path('B', 3, 3, 4, 5),
+        path('C', 3, 6, 7, 8)
+      )
+    ).toEqual({
+      kind: 'gap',
+      cell: 'B2',
+      bridge: true,
+      remaining: hex ? 2 : 1,
+      redraw: null,
+    });
+  }
+});
 
 function check(
   definition: string,

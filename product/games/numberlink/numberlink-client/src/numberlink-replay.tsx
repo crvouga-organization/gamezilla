@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
@@ -6,7 +7,6 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
-import type { PathCheck } from '@product/numberlink-shared/numberlink-path-check';
 import {
   type numberlinkReplay,
   numberlinkReview,
@@ -93,12 +93,29 @@ function PathReview(props: { replay: Replay }) {
 
 type Review = NonNullable<ReturnType<typeof numberlinkReview>>;
 
-function PathFeedback(props: {
-  result: PathCheck | { kind: 'space'; cell: string };
-}) {
+function gapMessage(
+  result: Extract<NumberlinkPathCheckResult, { kind: 'gap' }>
+) {
+  const { t } = useLingui();
+  const count = plural(result.remaining, {
+    one: '# gap left',
+    other: '# gaps left',
+  });
+  const location = result.bridge
+    ? t`A bridge lane at ${result.cell} is empty.`
+    : t`${result.cell} is empty.`;
+  if (!result.redraw)
+    return t`All pairs joined, ${count}. ${location} Reroute nearby paths to fill the board.`;
+  const { label, from, to } = result.redraw;
+  return t`All pairs joined, ${count}. ${location} Try redrawing just path ${label} from ${from} to ${to}.`;
+}
+
+function PathFeedback(props: { result: NumberlinkPathCheckResult | null }) {
   const { t } = useLingui();
   const message = () => {
     const result = props.result;
+    if (!result) return t`Checking paths…`;
+    if (result.kind === 'gap') return gapMessage(result);
     if (result.kind === 'space')
       return t`${result.cell} needs a way in and a way out. Fewer than two sides are open. Back up or redraw a path beside it.`;
     if (result.kind === 'inconclusive')
@@ -113,7 +130,11 @@ function PathFeedback(props: {
       return t`Pair ${result.pair} is cut off. Try shortening path ${result.redraw} to make room.`;
     return t`Pair ${result.pair} is cut off. Check the paths around both ends.`;
   };
-  return <Narrative purpose="instruction">{message()}</Narrative>;
+  return (
+    <Narrative purpose="instruction" update="event">
+      {message()}
+    </Narrative>
+  );
 }
 
 function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
@@ -129,7 +150,7 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
   );
   return (
     <Section purpose="sequence">
-      <Show when={result()}>{(res) => <PathFeedback result={res()} />}</Show>
+      <PathFeedback result={result()} />
       <PathPuzzle
         task="inspect"
         definition={props.review.definition}
