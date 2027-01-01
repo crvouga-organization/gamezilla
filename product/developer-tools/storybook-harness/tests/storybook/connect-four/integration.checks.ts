@@ -80,7 +80,7 @@ for (const [story, keys] of [
     await expect(column).toBeFocused();
     if (story === 'confirm-before-dropping') {
       await page.keyboard.press('Enter');
-      await expect(guide).toHaveText('Enter to confirm · 7');
+      await expect(guide).toHaveText('Enter to drop in 7');
       await expect(column).toHaveAccessibleName(/Drop in column 7 to confirm/);
     }
     await expect(rack).toHaveAttribute('data-cells', cells ?? '');
@@ -90,6 +90,49 @@ for (const [story, keys] of [
     await page.keyboard.press('Shift+Tab');
     await expect(guide).toBeHidden();
     expect(await rack.boundingBox()).toEqual(before);
+  });
+}
+
+for (const action of ['drop', 'pop'] as const) {
+  test(`storybook integration: a second tap confirms the revised ${action} on a short phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    if (action === 'drop') await openBoard(page, 'confirm-before-dropping');
+    else {
+      await page.goto(
+        '/iframe.html?id=screens-games-connect-four-variants--confirm-pop&viewMode=story&globals=motion:reduced'
+      );
+      await expect(
+        page.getByTestId('game-session-board-column-4')
+      ).toHaveAccessibleName(/Pop bottom disc from column 4 to confirm/);
+    }
+    const rack = page.getByTestId('game-session-board');
+    const caption = page.getByTestId('game-session-board-rack-caption');
+    const column = page.getByTestId('game-session-board-column-1');
+    const initial = await rack.boundingBox();
+    const cells = await rack.getAttribute('data-cells');
+    if (action === 'drop')
+      await page.getByTestId('game-session-board-column-4').tap();
+    await column.tap();
+    await expect(caption).toBeVisible();
+    await expect(caption).toHaveText('Select 1 again to ' + action);
+    await expect(caption).toBeInViewport({ ratio: 1 });
+    await expect(rack).toHaveAccessibleDescription(
+      `Select column 1 again to ${action} Enter or Space to confirm. Choose another column to change your selection.`
+    );
+    await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    expect(await rack.boundingBox()).toEqual(initial);
+    await column.tap();
+    await expect(rack).not.toHaveAttribute('data-cells', cells ?? '');
+    await expect(page.getByTestId('game-session-board-cell-0')).toHaveAttribute(
+      'data-disc',
+      action === 'pop' ? '0' : '2'
+    );
+    await expect(page.getByTestId('game-session-board-cell-3')).toHaveAttribute(
+      'data-disc',
+      '1'
+    );
   });
 }
 

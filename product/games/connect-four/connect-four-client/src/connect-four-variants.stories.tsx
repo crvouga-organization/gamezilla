@@ -22,6 +22,7 @@ import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PARITY_SETUP } from './connect-four-challenges';
+import { OnDevice } from './connect-four-device.example';
 import {
   ConnectFourAnalysisBoard,
   ConnectFourGameBoard,
@@ -114,6 +115,31 @@ export const PopOutWin: Story = {
         canvas.getByTestId(`game-session-board-cell-${cell}`)
       ).toHaveAttribute('data-winning', 'true');
     }
+  },
+};
+
+export const ConfirmPop: Story = {
+  args: { position: 'c4:2:p71:0,1,3,4' },
+  render: (args, context) => (
+    <OnDevice saved={{ confirmDrop: true }}>
+      {variantRender(args, context)}
+    </OnDevice>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('game-session-board-pop'));
+    const column = canvas.getByTestId('game-session-board-column-4');
+    await userEvent.click(column);
+    await userEvent.unhover(column);
+    await expect(column).toHaveAccessibleName(
+      /Pop bottom disc from column 4 to confirm/
+    );
+    await expect(
+      canvas.getByTestId('game-session-board-rack-caption')
+    ).toHaveTextContent('Select 4 again to pop');
+    await expect(
+      canvas.getByTestId('game-session-board-cell-3')
+    ).toHaveAttribute('data-disc', '1');
   },
 };
 
