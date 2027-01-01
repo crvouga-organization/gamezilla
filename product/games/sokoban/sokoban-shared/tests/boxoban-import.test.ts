@@ -128,6 +128,32 @@ test('a scan keeps proven levels once and skips boards another pack holds', () =
   ).toEqual([1]);
 });
 
+test('Boxoban v1 keeps its original ranking when live search finds a shorter path', () => {
+  const level = { number: 0, rows: [' . ~~', ' $ $ ', '~+   ', '     '] };
+  const maxExpansions = 1000;
+  const board = validateSokobanDefinition(
+    present(boxobanNotation(level), 'level')
+  );
+  if (!board.valid) throw new Error('refused');
+  expect(solveSokobanByPushes(board.value, { maxExpansions })).toMatchObject({
+    status: 'solved',
+    pushes: 6,
+  });
+  const scan = scanBoxobanLevels([level], new Set(), {
+    pool: 1,
+    examine: 1,
+    maxExpansions,
+  });
+  expect(scan.solved).toEqual([
+    {
+      number: 0,
+      board: 'SK1:-.-~~/-$-$-/~+3-/#4-',
+      solution: 'ruuldrdrrullulldrurdrddlluurrdl',
+      pushes: 8,
+    },
+  ]);
+});
+
 test('ranking is total and spreading never repeats an entry', () => {
   const ranked = [
     { number: 3, board: 'a', solution: 'rr', pushes: 2 },

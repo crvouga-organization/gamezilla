@@ -11,7 +11,7 @@ import {
   initialSokobanPosition,
   sokobanComplete,
 } from './sokoban-position';
-import { solveSokobanByPushes } from './sokoban-push-solver';
+import { solveBoxobanCatalogV1 } from './sokoban-push-solver';
 import {
   boardFromRows,
   reachableStandable,
@@ -372,9 +372,7 @@ function evaluateBoxobanCandidate(
   rawSeen.add(board);
   const decoded = validateSokobanDefinition(board);
   if (!decoded.valid) return null;
-  const result = solveSokobanByPushes(decoded.value, {
-    maxExpansions: scan.maxExpansions,
-  });
+  const result = solveBoxobanCatalogV1(decoded.value, scan.maxExpansions);
   const minPushes = scan.minPushes ?? 1;
   if (result.status !== 'solved' || result.pushes < minPushes) return null;
 

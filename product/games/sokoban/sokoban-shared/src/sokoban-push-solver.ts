@@ -68,6 +68,7 @@ type PushSearch = {
   readonly reachableGoals: readonly (readonly number[])[];
   readonly frontier: Frontier;
   readonly weight: number;
+  readonly revisit: 'first-path' | 'fewer-pushes';
 };
 
 function costAt(frontier: Frontier, at: number): number {
@@ -145,7 +146,11 @@ function popFrontier(frontier: Frontier): number | undefined {
   return top;
 }
 
-function startSearch(board: SokobanBoard, weight: number): PushSearch | null {
+function startSearch(
+  board: SokobanBoard,
+  weight: number,
+  revisit: PushSearch['revisit']
+): PushSearch | null {
   if (board.worker === null) return null;
   const grid = crateGridOf(board);
   const distance = nearestGoalDistances(grid);
@@ -181,6 +186,7 @@ function startSearch(board: SokobanBoard, weight: number): PushSearch | null {
     reachableGoals,
     frontier,
     weight,
+    revisit,
   };
 }
 
@@ -209,7 +215,11 @@ function keepPush(
   const mark = walkFrom(search.after, grid, states.occupied, move.from);
   const pushes = factOf(states, move.parent, PUSHES) + 1;
   const known = findCrateState(states, move, mark);
-  if (known !== -1 && factOf(states, known, PUSHES) <= pushes) return;
+  if (
+    known !== -1 &&
+    (search.revisit === 'first-path' || factOf(states, known, PUSHES) <= pushes)
+  )
+    return;
   const row = known === -1 ? addCrateState(states, move, mark) : known;
   const remaining =
     factOf(states, move.parent, REMAINING) -
@@ -333,12 +343,28 @@ export function solveSokobanByPushes(
   board: SokobanBoard,
   options: SokobanPushSolverOptions
 ): SokobanPushSolution {
-  const search = startSearch(board, options.weight ?? 1);
+  return solve(
+    startSearch(board, options.weight ?? 1, 'fewer-pushes'),
+    options.maxExpansions
+  );
+}
+
+export function solveBoxobanCatalogV1(
+  board: SokobanBoard,
+  maxExpansions: number
+): SokobanPushSolution {
+  return solve(startSearch(board, 1, 'first-path'), maxExpansions);
+}
+
+function solve(
+  search: PushSearch | null,
+  maxExpansions: number
+): SokobanPushSolution {
   if (search === null) return { status: 'unsolved' };
   const { frontier } = search;
   for (
     let expanded = 0;
-    frontier.size > 0 && expanded < options.maxExpansions;
+    frontier.size > 0 && expanded < maxExpansions;
     expanded += 1
   ) {
     const row = present(popFrontier(frontier), 'popFrontier(frontier)');
