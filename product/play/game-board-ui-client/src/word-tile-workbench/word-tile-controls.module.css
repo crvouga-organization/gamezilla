@@ -121,6 +121,76 @@
   }
 }
 
+@media (width >= 33rem) and (height < 30rem) {
+  [data-word-tile-workspace][data-task="puzzle"][data-layout="stacked"]:not(
+    [data-fill]
+  ) {
+    & .actions > * > *:has(> button) {
+      flex-wrap: nowrap;
+      gap: var(--ui-space-1);
+    }
+    & .actions button {
+      padding-inline: var(--ui-space-1);
+      min-height: var(--ui-control-size-md);
+    }
+    & .actions [data-button-label] {
+      font-size: var(--ui-font-size-base);
+    }
+    & .tray .rack {
+      margin-inline: var(--ui-space-1);
+    }
+    & .words > * {
+      padding-inline: var(--ui-space-1);
+    }
+    & [data-return-rack] {
+      padding-block: 0;
+    }
+    & .board > * {
+      padding-inline: 0;
+    }
+  }
+}
+
+@media (width >= 550px) and (height < 357px) {
+  [data-component="SpaceShell"][data-layout="compact"]:has(
+    [data-word-tile-workspace][data-task="puzzle"]:not([data-fill])
+  ) {
+    & > [data-bar-frame] {
+      position: absolute;
+      inset-inline-end: 0;
+      width: calc(100% - 7 * var(--ui-control-size-md));
+      z-index: 1;
+      padding-inline: 0;
+      overflow-x: clip;
+      @media (width < 574px) {
+        & > [data-space-row="actions"] {
+          width: calc(100% / 0.91);
+          transform: scale(0.91);
+          transform-origin: top left;
+        }
+      }
+    }
+    &
+      [data-component="ScrollViewContent"]
+      > div:has(> [data-task="puzzle"]:not([data-fill])) {
+      grid-template-columns: var(--board-span) minmax(0, 1fr);
+      & > :first-child {
+        margin-block-start: var(--ui-space-12);
+        padding-inline: var(--ui-space-1);
+        & > div {
+          padding-block: 0;
+        }
+      }
+      @media (height < 328px) {
+        & [data-square-details] {
+          font-size: var(--ui-font-size-xs);
+          line-height: var(--ui-font-size-xs);
+        }
+      }
+    }
+  }
+}
+
 @media (max-height: 30rem) {
   :global(.scroll):has(.letters) {
     scrollbar-gutter: auto;
