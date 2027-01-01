@@ -105,6 +105,6 @@ test('TypeScript proposals require package typechecks and their actual regressio
     'product/a/src/a.ts',
     'product/a/tests/a.test.ts',
   ]);
-  expect(script).toContain('bun run tc');
+  expect(script).toContain('bun run tc && bun run --if-present test');
   expect(script).toContain("bun test './product/a/tests/a.test.ts'");
 });
