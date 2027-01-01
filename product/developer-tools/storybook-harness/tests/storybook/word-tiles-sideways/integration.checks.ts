@@ -241,6 +241,7 @@ test('storybook integration: Word Tiles separates missed points and the rack bon
 
 for (const [width, height] of [
   [320, 454],
+  [320, 496],
   [320, 568],
   [568, 320],
   [768, 512],
@@ -265,6 +266,7 @@ for (const [width, height] of [
     await page.getByRole('button', { name: 'Replay seven-tile bonus' }).click();
     const part = (id: string) => page.getByTestId(`word-tiles-puzzle-${id}`);
     await expect(part('rack')).toBeVisible();
+    await expect(part('rack')).toBeInViewport({ ratio: 1 });
     const stage = await boxOf(page.locator('[data-game-board]'));
     const stearin = [76, 80, 17, 0, 70, 36, 53];
     for (const [index, tile] of stearin.entries()) {
