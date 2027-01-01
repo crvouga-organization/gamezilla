@@ -65,3 +65,65 @@ describe('session refresh waits for owed sign-out revocations', () => {
     expect(await bearerStore.pendingRevocations()).toEqual([]);
   });
 });
+
+function checkingDevice() {
+  const bearerStore = createBearerTokenStore({ storageKey: BEARER_KEY });
+  const port = createInhouseAuthClient({
+    baseURL: BASE_URL,
+    ...createHarnessClock(),
+    callbackUrl: 'myapp://callback',
+    bearerStore,
+    fetch: () => answer(),
+  });
+  let answer = async () => Response.json({ user: { id: 'alice' } });
+  return {
+    bearerStore,
+    port,
+    check: (next: () => Promise<Response>) => {
+      answer = next;
+      return port.session.refresh();
+    },
+  };
+}
+
+test.each([429, 503, 200])(
+  'a session check without a usable answer (%i) neither signs in nor signs out',
+  async (status) => {
+    const { bearerStore, port, check } = checkingDevice();
+    await bearerStore.write('session-a');
+    const unavailable = async () => Response.json({}, { status });
+    await check(unavailable);
+    expect(port.session.getSnapshot().session).toBeNull();
+    expect(port.session.getSnapshot().error).toBeInstanceOf(Error);
+    await check(async () => Response.json({user: {id:'alice'}}));
+    const verified = port.session.getSnapshot();
+    expect(verified.session?.externalUserId).toBe('alice');
+    await check(unavailable);
+    expect(port.session.getSnapshot()).toBe(verified);
+    expect(await port.getFreshToken()).toBe('session-a');
+  }
+);
+
+test.each([401, 403])(
+  'a late %i can only revoke the session that was checked',
+  async (status) => {
+    const { bearerStore, port, check } = checkingDevice();
+    await bearerStore.write('previous');
+    const started = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<Response>();
+    const oldCheck = check(() => {
+      started.resolve();
+      return pending.promise;
+    });
+    await started.promise;
+    await bearerStore.write('new-session');
+    await check(async () => Response.json({user:{id:'alice'}}));
+    pending.resolve(Response.json({}, {status}));
+    await oldCheck;
+    expect(await port.getFreshToken()).toBe('new-session');
+    expect(port.session.getSnapshot().session?.externalUserId).toBe('alice');
+    await check(async () => Response.json({}, {status}));
+    expect(await port.getFreshToken()).toBeNull();
+    expect(port.session.getSnapshot()).toEqual({isHydrated:true,session:null,error:null});
+  }
+);
