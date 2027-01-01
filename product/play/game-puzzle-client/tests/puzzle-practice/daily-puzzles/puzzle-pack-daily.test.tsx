@@ -524,3 +524,21 @@ test('Puzzle Packs keeps practice between Continue and Packs, with Daily Puzzle 
     expect(button.classList.contains('self-stretch')).toBe(false);
   }
 });
+
+test('filtering packs keeps unrelated practice and resume actions out of results', () => {
+  mountPlayPacksWithChallenges();
+  const field = screen.getByRole('searchbox', {
+    name: 'Search packs and puzzles',
+  });
+  field.focus();
+  fireEvent.input(field, { target: { value: 'no such pack' } });
+  flush();
+  expect(field).toHaveFocus();
+  expect(screen.queryByTestId('content-pack-continue-card')).toBeNull();
+  expect(screen.queryByTestId('puzzle-pack-practice-choices')).toBeNull();
+  fireEvent.input(field, { target: { value: '' } });
+  flush();
+  expect(screen.getByTestId('content-pack-continue-card')).toBeVisible();
+  expect(screen.getByTestId('content-pack-practice')).toBeVisible();
+  expect(field).toHaveFocus();
+});
