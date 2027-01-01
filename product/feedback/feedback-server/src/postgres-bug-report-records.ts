@@ -126,7 +126,7 @@ async function reserveInPostgres(
     if (result.changes === 0) {
       const existing = await readBugReportRow(tx, reportId);
       if (existing?.status === 'recorded') {
-        return { release: async () => undefined };
+        return { release: () => Promise.resolve() };
       }
       return null;
     }
@@ -324,20 +324,12 @@ async function mirrorRecordedToObjectStore(
   }
 }
 
-async function recordInPostgres(
-  options: PostgresBugReportRecordsOptions,
-  report: BugReport
-): Promise<CreatedIssue> {
-  const existing = await readBugReportRow(options.db, report.id);
-  const recorded = existing === null ? null : receivedFromRow(existing);
-  if (recorded !== null) {
-    if (recorded.reporterId !== report.reporterId) {
-      throw new Error('Bug report id already used');
-    }
-    return recorded.issue;
-  }
-  const created = await options.inner.record(report);
-  const nowIso = new Date(options.clock.now()).toISOString();
+async function saveReport(
+  tx: SqlTx,
+  report: BugReport,
+  created: CreatedIssue,
+  nowIso: string
+) {
   const reportDay = nowIso.slice(0, 10);
   const contentSha256 = sha256Hex(canonicalJson(report));
   assert.equals(
@@ -346,9 +338,8 @@ async function recordInPostgres(
     'bug report content_sha256 must be a 64-character hex digest'
   );
   const reportJson = JSON.stringify(report);
-  const savedIssue = await options.db.transaction(async (tx) => {
-    const result = await tx.run(
-      sql`INSERT INTO bug_reports (
+  return tx.run(
+    sql`INSERT INTO bug_reports (
           id, created_at, updated_at, deleted_at,
           report_id, reporter_id, report_day, status,
           schema_version, description, reported_at, report_json,
@@ -378,7 +369,26 @@ async function recordInPostgres(
           updated_at = ${nowIso},
           deleted_at = NULL
         WHERE bug_reports.status <> ${'recorded'}`
-    );
+  );
+}
+
+async function recordInPostgres(
+  options: PostgresBugReportRecordsOptions,
+  report: BugReport
+): Promise<CreatedIssue> {
+  const existing = await readBugReportRow(options.db, report.id);
+  const recorded = existing === null ? null : receivedFromRow(existing);
+  if (recorded !== null) {
+    if (recorded.reporterId !== report.reporterId) {
+      throw new Error('Bug report id already used');
+    }
+    return recorded.issue;
+  }
+  const created = await options.inner.record(report);
+  const nowIso = new Date(options.clock.now()).toISOString();
+  const reportDay = nowIso.slice(0, 10);
+  const savedIssue = await options.db.transaction(async (tx) => {
+    const result = await saveReport(tx, report, created, nowIso);
     if (result.changes > 0) {
       await incrementDailyLimit(tx, {
         day: reportDay,

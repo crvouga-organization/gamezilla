@@ -86,49 +86,56 @@ test('readyOpponentPools keeps live standalone searches, expires lapsed standalo
   }
 });
 
+function seatControlRecorder() {
+  const sent: SentRecord[] = [];
+  const registry = registryFor({
+    ...recordingRooms([]),
+    send: async (topic, _id, message, options) => {
+      sent.push({
+        topic,
+        type: message.type,
+        payload: message.payload,
+        options,
+      });
+      return options?.mayBegin === true
+        ? { ok: true, isFirst: true, state: {} }
+        : { ok: true, state: {} };
+    },
+  });
+  let nextId = 0;
+  const createId = () => `gen-open-${++nextId}`;
+  return { sent, registry, createId };
+}
+
+function expectInitialControl(sent: readonly SentRecord[], tokenHash: string) {
+  expect(sent.filter((call) => call.type === SeatControlChanged.type)).toEqual([
+    {
+      topic: matchRoomTopic('standalone-game'),
+      type: SeatControlChanged.type,
+      payload: {
+        ownerId: 'alice',
+        clientId: 'alice-tab',
+        tokenHash,
+        epoch: 2,
+      },
+      options: { mayBegin: false },
+    },
+  ]);
+}
+
 test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatControlChanged', async () => {
   const db = await openRoomDb();
   try {
     const tokenHash = await hashControlToken('tok-alice');
     await seedStandaloneOpening(db, tokenHash);
-    const sent: SentRecord[] = [];
-    const registry = registryFor({
-      ...recordingRooms([]),
-      send: async (topic, _id, message, options) => {
-        sent.push({
-          topic,
-          type: message.type,
-          payload: message.payload,
-          options,
-        });
-        return options?.mayBegin === true
-          ? { ok: true, isFirst: true, state: {} }
-          : { ok: true, state: {} };
-      },
-    });
-    let nextId = 0;
-    const createId = () => `gen-open-${++nextId}`;
+    const { sent, registry, createId } = seatControlRecorder();
     await drainOutbox({
       db,
       clock: { now: () => NOW_MS },
       createId,
       registry,
     });
-    expect(
-      sent.filter((call) => call.type === SeatControlChanged.type)
-    ).toEqual([
-      {
-        topic: matchRoomTopic('standalone-game'),
-        type: SeatControlChanged.type,
-        payload: {
-          ownerId: 'alice',
-          clientId: 'alice-tab',
-          tokenHash,
-          epoch: 2,
-        },
-        options: { mayBegin: false },
-      },
-    ]);
+    expectInitialControl(sent, tokenHash);
     sent.length = 0;
     const nextHash = await hashControlToken('tok-alice-2');
     await db.transaction((tx) =>

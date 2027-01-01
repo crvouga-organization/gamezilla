@@ -160,10 +160,10 @@ test('friend history never assigns an unknown game or an unreadable future forma
   }
 });
 
-const quoridorRules: GameRules = {
-  id: 'quoridor',
-  recognizes: (fen) => fen.startsWith('quoridor:'),
-  initial: () => 'quoridor:0',
+const customRules: GameRules = {
+  id: 'custom',
+  recognizes: (fen) => fen.startsWith('custom:'),
+  initial: () => 'custom:0',
   play: () => null,
   replay: () => '',
   legal: () => [],
@@ -171,11 +171,11 @@ const quoridorRules: GameRules = {
   moves: () => [],
 };
 
-const QUORIDOR_GAME: RegisteredGame = {
-  rules: quoridorRules,
+const CUSTOM_GAME: RegisteredGame = {
+  rules: customRules,
   capabilities: {
     matchmaking: {
-      namespace: 'quoridor/',
+      namespace: 'custom/',
       clockChoices: true,
       notice: {
         side: (side) => side,
@@ -187,13 +187,13 @@ const QUORIDOR_GAME: RegisteredGame = {
   },
 };
 
-const QUORIDOR_RULES = createTurnGames([QUORIDOR_GAME]);
+const CUSTOM_RULES = createTurnGames([CUSTOM_GAME]);
 
-function makeQuoridorSession() {
+function makeCustomSession() {
   const base = newGameSession({
     id: 'q-1',
     creator: 'alice',
-    position: 'quoridor:4',
+    position: 'custom:4',
   });
   return {
     ...base,
@@ -207,7 +207,7 @@ function makeQuoridorSession() {
   };
 }
 
-async function readQuoridorFriendRows(
+async function readCustomFriendRows(
   db: Awaited<ReturnType<typeof openConformanceDb>>,
   actorId: string
 ) {
@@ -220,7 +220,7 @@ async function readQuoridorFriendRows(
     },
     {
       name: finishedSessionsQuery.name,
-      params: { gameId: 'quoridor', ...FINISHED_SESSIONS_START },
+      params: { gameId: 'custom', ...FINISHED_SESSIONS_START },
     }
   );
   if (!('tables' in answer)) throw new Error(answer.status);
@@ -230,12 +230,12 @@ async function readQuoridorFriendRows(
 test('friend-space known game writes compact match_history row with zero game_finished_sessions rows', async () => {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
   try {
-    const session = makeQuoridorSession();
+    const session = makeCustomSession();
     const aliceEnv = envFor('alice');
     await keepFinishedSessions(
       {
         tx: wrapMutationDb(db, aliceEnv).tx,
-        env: { ...aliceEnv, turnGames: QUORIDOR_RULES },
+        env: { ...aliceEnv, turnGames: CUSTOM_RULES },
       },
       'space-q',
       { current: session, history: [] }
@@ -252,7 +252,7 @@ test('friend-space known game writes compact match_history row with zero game_fi
       keepFinishedSessions(
         {
           tx: wrapMutationDb(db, aliceEnv).tx,
-          env: { ...aliceEnv, turnGames: QUORIDOR_RULES },
+          env: { ...aliceEnv, turnGames: CUSTOM_RULES },
         },
         'space-q',
         {
@@ -261,11 +261,11 @@ test('friend-space known game writes compact match_history row with zero game_fi
         }
       )
     ).rejects.toThrow('Conflicting');
-    const bobRows = await readQuoridorFriendRows(db, 'bob');
+    const bobRows = await readCustomFriendRows(db, 'bob');
     expect(bobRows.map(keptSessionOf)).toMatchObject([
       {
         id: 'q-1',
-        fen: 'quoridor:4',
+        fen: 'custom:4',
         moves: [{ uci: 'e2e3', san: 'e3' }],
         outcome: 'white wins',
       },
@@ -274,7 +274,7 @@ test('friend-space known game writes compact match_history row with zero game_fi
       tx: wrapMutationDb(db, aliceEnv).tx,
       env: aliceEnv,
     });
-    const bobRow = (await readQuoridorFriendRows(db, 'bob'))[0];
+    const bobRow = (await readCustomFriendRows(db, 'bob'))[0];
     expect(bobRow?.['white_id']).toBe('deleted:space-q:q-1:white');
     expect(keptSessionOf(bobRow ?? {})).toMatchObject({
       white: { kind: 'person', person: 'deleted' },
@@ -285,18 +285,18 @@ test('friend-space known game writes compact match_history row with zero game_fi
   }
 });
 
-async function seedAndArchiveOnlineQuoridor(
+async function seedAndArchiveOnlineCustom(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
   await db.run(sql`INSERT INTO chess_multiplayer_games
     (id, match_id, created_at, updated_at, white_id, black_id, fen, pgn, turn_times, revision, turn, outcome, time_control, stakes, white_rating, black_rating)
-    VALUES ('mp-q1', 'mp-q1', ${NOW_ISO}, ${NOW_ISO}, 'alice', 'bob', 'quoridor:0', 'e2e3 e8e7', '1,white,1000,299000;2,black,1200,298800;', 2, 'alice', 'ongoing', 'quoridor/5+0', 'rated', '1500?', '1500?')`);
+    VALUES ('mp-q1', 'mp-q1', ${NOW_ISO}, ${NOW_ISO}, 'alice', 'bob', 'custom:0', 'e2e3 e8e7', '1,white,1000,299000;2,black,1200,298800;', 2, 'alice', 'ongoing', 'custom/5+0', 'rated', '1500?', '1500?')`);
   const repo = new MultiplayerGameRepository(db);
   const before = await repo.byId('mp-q1');
   if (before === null) throw new Error('missing seeded game');
   const after: MultiplayerGame = {
     ...before,
-    fen: 'quoridor:2',
+    fen: 'custom:2',
     outcome: 'white',
     reason: 'resign',
     turn: '',
@@ -307,10 +307,10 @@ async function seedAndArchiveOnlineQuoridor(
   return repo;
 }
 
-async function verifyQuoridorRecordAndErase(
+async function verifyCustomRecordAndErase(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
-  const [recordRunner, activityRunner] = profileMatchRunners(QUORIDOR_RULES);
+  const [recordRunner, activityRunner] = profileMatchRunners(CUSTOM_RULES);
   const ctx = {
     db: {
       query: (q: Sql<unknown>) =>
@@ -351,7 +351,7 @@ test('completed online match archives to match_history, clears legacy pgn/turn_t
     finishedSessions,
   ]);
   try {
-    const repo = await seedAndArchiveOnlineQuoridor(db);
+    const repo = await seedAndArchiveOnlineCustom(db);
     const stub = await db.query(sql<{ pgn: string; turn_times: string | null }>`
       SELECT pgn, turn_times FROM chess_multiplayer_games WHERE id = 'mp-q1'`);
     expect(stub).toEqual([{ pgn: '', turn_times: null }]);
@@ -375,10 +375,10 @@ test('completed online match archives to match_history, clears legacy pgn/turn_t
       id: 'mp-q1',
       match_id: 'mp-q1',
       pgn: 'e2e3 e8e7',
-      fen: 'quoridor:2',
+      fen: 'custom:2',
       outcome: 'white',
     });
-    await verifyQuoridorRecordAndErase(db);
+    await verifyCustomRecordAndErase(db);
   } finally {
     await db.disconnect();
   }
