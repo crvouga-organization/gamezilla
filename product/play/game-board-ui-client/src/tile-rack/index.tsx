@@ -28,10 +28,28 @@ export type TileRackProps = {
   readonly tiles: readonly TileRackTile[];
   /** Defaults to `${testId}-${id}`. */
   readonly placement?: RackPlacement | undefined;
+  readonly enteringPractice?: boolean;
   readonly tileTestId?: ((id: string) => string) | undefined;
   readonly showPoints?: boolean | undefined;
   readonly onActivate: (id: string) => void;
 };
+
+function createPracticeEntry(
+  props: TileRackProps,
+  rack: () => HTMLDivElement | undefined
+) {
+  createSteadyEffect(
+    () => props.enteringPractice,
+    (practice) => {
+      if (practice)
+        rack()
+          ?.querySelector<HTMLButtonElement>(
+            '[data-rack-tile][aria-disabled="false"]'
+          )
+          ?.focus();
+    }
+  );
+}
 
 /**
  * A player's own rack of tiles: one button per tile with its letter and
@@ -43,6 +61,7 @@ export function TileRack(props: TileRackProps): JSX.Element {
   const cue = useUiCue();
   let rack: HTMLDivElement | undefined;
   const boardId = createMemo(() => props.placement?.boardId);
+  createPracticeEntry(props, () => rack);
   createSteadyEffect(boardId, (id) =>
     rack && id ? bindRackDrag(rack, () => props.placement, cue) : undefined
   );

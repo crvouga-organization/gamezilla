@@ -1,7 +1,10 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Selection } from '@platform/ui-semantic-client/semantic-selection';
@@ -170,10 +173,20 @@ function usePracticePuzzle(props: ExplorerProps, play: () => ScoringPlay) {
   });
 }
 
+function useScoringPractice() {
+  const launcher = useContinuation({ reveal: true });
+  const [active, setActive] = createSignal(false);
+  function back() {
+    setActive(false);
+    launcher.resume();
+  }
+  return { launcher, active, back, start: () => setActive(true) };
+}
+
 function PracticeAction(props: {
+  practice: ReturnType<typeof useScoringPractice>;
   reason: string | null;
   lexicon: ExplorerProps['lexicon'];
-  start: () => void;
 }) {
   return (
     <Show
@@ -182,7 +195,8 @@ function PracticeAction(props: {
         <Action
           purpose="primary"
           label={t`Try another play`}
-          run={props.start}
+          continuation={props.practice.launcher}
+          run={props.practice.start}
         />
       }
     >
@@ -205,9 +219,9 @@ function PracticeAction(props: {
 }
 
 function PlayExplorer(props: ExplorerProps) {
+  const practice = useScoringPractice();
   const [index, setIndex] = createSignal(0);
   const [before, setBefore] = createSignal(false);
-  const [practice, setPractice] = createSignal(false);
   const play = () => present(props.plays[index()], 'selected play');
   const target = usePracticePuzzle(props, play);
   function select(next: number) {
@@ -217,7 +231,7 @@ function PlayExplorer(props: ExplorerProps) {
   return (
     <Section purpose="description">
       <Show
-        when={practice() && target().puzzle}
+        when={practice.active() && target().puzzle}
         keyed
         fallback={
           <>
@@ -234,9 +248,9 @@ function PlayExplorer(props: ExplorerProps) {
               run={() => setBefore(!before())}
             />
             <PracticeAction
+              practice={practice}
               reason={target().reason}
               lexicon={props.lexicon}
-              start={() => setPractice(true)}
             />
             <ReviewBoard
               play={play()}
@@ -254,7 +268,7 @@ function PlayExplorer(props: ExplorerProps) {
             disabled={false}
             state={INITIAL_WORD_TILES_PUZZLE_STATE}
             onRetryLexicon={props.lexicon.retry}
-            onReturnToLibrary={() => setPractice(false)}
+            onReturnToLibrary={practice.back}
           />
         )}
       </Show>

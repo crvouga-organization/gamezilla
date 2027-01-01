@@ -91,7 +91,13 @@ type Turn = {
 };
 type Offer = { message: JSX.Element; answers: JSX.Element | null };
 type Play = Base & { points: boolean; bonuses: boolean; finished: boolean } & (
-    | { task: 'puzzle'; turn: Turn; progress: JSX.Element; blank: JSX.Element }
+    | {
+        task: 'puzzle';
+        practice?: boolean;
+        turn: Turn;
+        progress: JSX.Element;
+        blank: JSX.Element;
+      }
     | {
         task: 'match';
         turn: Turn | null;
@@ -166,6 +172,9 @@ function Rack(props: { play: Play; id: string }) {
       {(turn) => (
         <Show when={!props.play.finished || turn().letters.length > 0}>
           <TileRack
+            enteringPractice={
+              props.play.task === 'puzzle' && props.play.practice === true
+            }
             placement={placement()}
             label={t`Your rack`}
             testId={`${props.play.testId}-rack`}

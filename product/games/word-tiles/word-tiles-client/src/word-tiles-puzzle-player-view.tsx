@@ -434,6 +434,7 @@ function puzzleWorkbench(
   return (
     <WordPlay
       task="puzzle"
+      practice={props.practice !== undefined}
       cells={cells()}
       points={points()}
       bonuses={bonuses()}
