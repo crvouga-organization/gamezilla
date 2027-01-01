@@ -200,6 +200,7 @@ describe('one answer for several commands that was not expected', () => {
       kind: 'sync',
       fromSeq: 0,
       keepsEntries: true,
+      entryLimit: 120,
     });
   });
 

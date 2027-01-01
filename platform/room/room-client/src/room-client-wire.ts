@@ -11,7 +11,10 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import { isSessionExpired } from '@platform/room-shared/types';
-import { returnedEntries } from '@platform/room-shared/unsaved';
+import {
+  MAX_UNSAVED_READ_ENTRIES,
+  returnedEntries,
+} from '@platform/room-shared/unsaved';
 import {
   type ClientToServerWire,
   ROOM_WIRE_KIND,
@@ -298,6 +301,7 @@ export function syncFrame({
     kind: ROOM_WIRE_KIND.sync,
     fromSeq: lastSeq,
     keepsEntries: true,
+    entryLimit: MAX_UNSAVED_READ_ENTRIES,
     ...(returns === null ? {} : { returns }),
   };
 }

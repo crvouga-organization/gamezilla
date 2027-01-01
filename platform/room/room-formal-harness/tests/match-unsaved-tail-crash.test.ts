@@ -314,11 +314,12 @@ test('outdated returnedEntries outside tail window are refused', async () => {
     seal: 'A'.repeat(43),
     entries: [{ seq: 1, ts: 1, event: buildChessMove(0) }],
   };
+  const future = MAX_UNSAVED_READ_ENTRIES + 6;
   const futureAnchor: ReturnedEntries = {
-    after: 99,
+    after: future,
     ids: ['future-1'],
     seal: 'A'.repeat(43),
-    entries: [{ seq: 100, ts: 1, event: buildChessMove(0) }],
+    entries: [{ seq: future + 1, ts: 1, event: buildChessMove(0) }],
   };
   const beforeLists = world.kv.listCalls.length;
   await world.sync('alice', { returns: outOfWindow });

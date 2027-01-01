@@ -448,7 +448,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       onError: (error) => this.reportLiveError(error, moduleName),
       ...(authorize === undefined ? {} : { authorize }),
       effectHandlers: [schedule.handler, ...effectHandlers],
-      onKeepsEntries: (id) => noteThatItKeepsEntries(this.ctx, id),
+      onKeepsEntries: (id, entryLimit) =>
+        noteThatItKeepsEntries(this.ctx, id, entryLimit),
       onForgotten: async () => {
         await schedule.forget();
         this.usage.emit(moduleName, 'forgotten');
