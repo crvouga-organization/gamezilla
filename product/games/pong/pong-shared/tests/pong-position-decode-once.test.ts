@@ -23,3 +23,14 @@ test('one position is decoded once for every reader of the same tick', () => {
   expect(pongPositionCodec.decode('pong:not-a-position')).toBeNull();
   expect(pongPositionCodec.decode(position)).toBe(first);
 });
+
+test('a position that was just read stays decoded when a new one arrives', () => {
+  const start = initialPongState(pongConfig(), () => 0);
+  const at = (countdown: number) =>
+    pongPositionCodec.encode({ ...start, countdown });
+  const read = pongPositionCodec.decode(at(30));
+  pongPositionCodec.decode(at(20));
+  expect(pongPositionCodec.decode(at(30))).toBe(read);
+  pongPositionCodec.decode(at(10));
+  expect(pongPositionCodec.decode(at(30))).toBe(read);
+});
