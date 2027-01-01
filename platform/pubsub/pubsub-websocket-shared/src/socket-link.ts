@@ -1,0 +1,142 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
+import type { Logger } from '@platform/logger-shared/logger';
+import type { PubSubMuxAuthRevoked } from '@platform/pubsub-shared/interface';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
+import type { MuxClientController } from './mux-client';
+import { OrderedDecoder } from './ordered-decoder';
+import type { OpenSocket, SocketConnection } from './socket';
+
+export type WebSocketPubSubCredentials = (
+  fresh: boolean
+) => Promise<Readonly<Record<string, string>>>;
+
+export type WebSocketPubSubOptions = {
+  readonly url: string;
+  readonly credentials: WebSocketPubSubCredentials;
+  readonly openSocket: OpenSocket;
+  readonly timers: Timers;
+  readonly random: () => number;
+  readonly logger: Logger;
+  readonly reconnect?: { readonly baseMs?: number; readonly maxMs?: number };
+  readonly keepaliveMs?: number;
+};
+
+export type Live = {
+  readonly decoder: OrderedDecoder<DecodedHubFrame>;
+  readonly socket: SocketConnection;
+  readonly wantedAtConnect: readonly Topic[];
+  readonly unanswered: Topic[];
+  readonly positions: Map<Topic, string>;
+  readonly looks: Set<(isAnswered: boolean) => void>;
+  returnWithinMs: number;
+  answersLooks: boolean;
+  muxEnabled: boolean;
+  revokedNotified: boolean;
+  admitted: boolean;
+  awaitingPong: boolean;
+};
+
+export type LinkEvents = {
+  readonly open: (live: Live) => void;
+  readonly message: (live: Live, raw: string) => void;
+  readonly close: (live: Live, code?: number) => void;
+  readonly reconnectDue: () => void;
+};
+
+export function openLink(
+  query: Readonly<Record<string, string>>,
+  wantedAtConnect: readonly Topic[],
+  options: WebSocketPubSubOptions,
+  events: LinkEvents & {
+    current: () => Live | null;
+    frame: (live: Live, frame: DecodedHubFrame, epoch: number) => void;
+  }
+): Live {
+  const endpoint = new URL(options.url);
+  for (const [name, value] of Object.entries(query))
+    endpoint.searchParams.set(name, value);
+  const url = endpoint.toString();
+  assert.nonEmptyString(url, 'WebSocketPubSub: connect url must be non-empty');
+  let live: Live | null = null;
+  const socket = options.openSocket(url, {
+    onOpen: () => {
+      if (live !== null && events.current() === live) events.open(live);
+    },
+    onMessage: (raw) => {
+      if (live !== null && events.current() === live) events.message(live, raw);
+    },
+    onClose: (code) => {
+      if (live !== null && events.current() === live) events.close(live, code);
+    },
+  });
+  live = {
+    decoder: new OrderedDecoder(
+      hubDecode,
+      decodeHub,
+      (frame, epoch) => {
+        if (live !== null && events.current() === live)
+          events.frame(live, frame, epoch);
+      },
+      options.timers
+    ),
+    socket,
+    wantedAtConnect,
+    unanswered: [],
+    positions: new Map(),
+    looks: new Set(),
+    returnWithinMs: 0,
+    answersLooks: false,
+    muxEnabled: false,
+    revokedNotified: false,
+    admitted: false,
+    awaitingPong: false,
+  };
+  return live;
+}
+
+export function dispatchMuxFrame(
+  controller: MuxClientController,
+  frame: DecodedHubFrame,
+  revoke: (event: PubSubMuxAuthRevoked) => void
+): boolean {
+  if (frame === null) return false;
+  if (frame.op === 'sync.qr' || frame.op === 'sync.mr') {
+    controller.settleSync(frame.id, {
+      kind: 'ok',
+      status: frame.status,
+      results: frame.results,
+    });
+    return true;
+  }
+  if (frame.op === 'sync.http') {
+    controller.settleSync(frame.id, {
+      kind: 'http',
+      reason: frame.reason,
+    });
+    return true;
+  }
+  if (frame.op === 'obs.full') {
+    controller.notifyObsFull();
+    return true;
+  }
+  if (frame.op === 'auth.revoked') {
+    revoke({ reason: frame.reason, epoch: frame.epoch });
+    return true;
+  }
+  return false;
+}
+
+export function linkTiming(options: WebSocketPubSubOptions) {
+  const baseMs = options.reconnect?.baseMs ?? 500;
+  const maxMs = options.reconnect?.maxMs ?? 30_000;
+  const keepaliveMs = options.keepaliveMs ?? 25_000;
+  assert.positive(baseMs, 'WebSocketPubSub: reconnect baseMs must be positive');
+  assert.ok(
+    maxMs >= baseMs,
+    'WebSocketPubSub: reconnect maxMs must be at least baseMs'
+  );
+  assert.positive(keepaliveMs, 'WebSocketPubSub: keepaliveMs must be positive');
+  return { baseMs, maxMs, keepaliveMs };
+}

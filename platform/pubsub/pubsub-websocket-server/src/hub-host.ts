@@ -5,6 +5,7 @@ import {
   KEEPALIVE_PONG,
 } from '@platform/pubsub-websocket-shared/wire';
 import { type HubSocket, PubSubHub } from './hub';
+import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-headers';
 import {
   decodeHubGrants,
   HUB_GRANTS_HEADER,
@@ -13,7 +14,6 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
-import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
 import type { HubNamespace } from './hub-publisher';
 import { createMemoryHubStore } from './memory-hub-store';
 import type { PositionsSource } from './shared-reading';

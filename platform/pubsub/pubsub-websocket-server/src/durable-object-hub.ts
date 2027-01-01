@@ -15,6 +15,13 @@ import {
 import { type HubMuxHandler, type HubSocket, PubSubHub } from './hub';
 import { tellingCount, wrongHub } from './hub-answers';
 import {
+  decodeHubListenOnly,
+  decodeHubMux,
+  HUB_LISTEN_ONLY_HEADER,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from './hub-headers';
+import {
   decodeHubGrants,
   HUB_GRANTS_HEADER,
   HUB_PUBLISH_BATCH_PATH,
@@ -23,13 +30,8 @@ import {
   readHubPublishBatch,
 } from './hub-http';
 import {
-  decodeHubListenOnly,
-  decodeHubMux,
   decodeHubMuxIdentity,
   encodeHubMuxIdentity,
-  HUB_LISTEN_ONLY_HEADER,
-  HUB_MUX_HEADER,
-  HUB_MUX_IDENTITY_HEADER,
   type HubMuxIdentity,
 } from './hub-listen-only';
 import { type HubSeat, hubIndexOf } from './hub-seat';

@@ -1,14 +1,13 @@
 import { crash } from '@platform/assert-shared/crash';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { isWrongHub } from './hub-answers';
-import { encodeHubGrants, HUB_GRANTS_HEADER } from './hub-http';
 import {
-  encodeHubMuxIdentity,
   HUB_LISTEN_ONLY_HEADER,
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
-  type HubMuxIdentity,
-} from './hub-listen-only';
+} from './hub-headers';
+import { encodeHubGrants, HUB_GRANTS_HEADER } from './hub-http';
+import { encodeHubMuxIdentity, type HubMuxIdentity } from './hub-listen-only';
 import { type HubNamespace, type HubRing, hubAt } from './hub-ring';
 import { type HubSeat, hubIndexOf, RING_SIZES, seated } from './hub-seat';
 

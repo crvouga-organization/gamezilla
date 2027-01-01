@@ -1,34 +1,10 @@
-import { crash } from '@platform/assert-shared/crash';
 import type { Topic } from '@platform/pubsub-shared/topic';
-import {
-  type ClientFrame,
-  frameBytesAtMost,
-  type HubFrame,
-  MAX_CLIENT_FRAME_BYTES,
-  MAX_MUX_REBIND_BYTES,
-  MAX_MUX_SYNC_BYTES,
-  MAX_MUX_TELEMETRY_BYTES,
-  type MuxClientFrame,
-  type SyncHttpReason,
-  WS_CLOSE_AUTH_REVOKED,
+import type {
+  MuxClientFrame,
+  SyncHttpReason,
 } from '@platform/pubsub-websocket-shared/wire';
 
-export {
-  frameBytesAtMost,
-  MAX_CLIENT_FRAME_BYTES,
-  MAX_MUX_REBIND_BYTES,
-  MAX_MUX_SYNC_BYTES,
-  MAX_MUX_TELEMETRY_BYTES,
-  WS_CLOSE_AUTH_REVOKED,
-};
-
-export const HUB_LISTEN_ONLY_HEADER = 'x-pubsub-listen-only';
-export const HUB_MUX_HEADER = 'x-pubsub-mux';
-export const HUB_MUX_IDENTITY_HEADER = 'x-pubsub-mux-identity';
-
-export const DEFAULT_MAX_CONCURRENT_MUX = 12;
-export const MAX_CONCURRENT_MUX_LIMIT = 16;
-export const MAX_SOCKET_MUX_IN_FLIGHT = 4;
+export { WS_CLOSE_AUTH_REVOKED } from '@platform/pubsub-websocket-shared/wire';
 
 const MAX_IDENTITY_FIELD_LENGTH = 128;
 export const USER_TOPIC_PREFIX = 'user:';
@@ -89,14 +65,6 @@ export type HubMuxHandler = {
     connId?: string
   ) => Promise<HubMuxRebindOutcome>;
 };
-
-export function decodeHubListenOnly(raw: string | null): boolean {
-  return raw === '1';
-}
-
-export function decodeHubMux(raw: string | null): boolean {
-  return raw === '1';
-}
 
 function isIdentityId(value: unknown): value is string {
   return (
@@ -163,24 +131,6 @@ export function parseStoredMuxIdentity(value: unknown): HubMuxIdentity | null {
   );
 }
 
-export function isMuxFrame(frame: ClientFrame): frame is MuxClientFrame {
-  return (
-    frame.op === 'obs.beat' ||
-    frame.op === 'obs.end' ||
-    frame.op === 'obs.tel' ||
-    frame.op === 'sync.q' ||
-    frame.op === 'sync.m' ||
-    frame.op === 'auth.rebind'
-  );
-}
-
-export function muxByteLimitOf(frame: MuxClientFrame): number {
-  if (frame.op === 'sync.q' || frame.op === 'sync.m') return MAX_MUX_SYNC_BYTES;
-  return frame.op === 'auth.rebind'
-    ? MAX_MUX_REBIND_BYTES
-    : MAX_MUX_TELEMETRY_BYTES;
-}
-
 export type RevocationNotice = {
   readonly reason: string;
   readonly epoch: number;
@@ -232,91 +182,6 @@ export function revocationOf(
   return parsed === null ? null : parseRevocationPayload(parsed, accountId);
 }
 
-type RateBucketKind = 'sync' | 'obs' | 'tel' | 'rebind';
-type RateRule = { readonly limit: number; readonly windowMs: number };
-type RateWindow = { count: number; resetAt: number };
-
-const MUX_RATE_RULES: Readonly<Record<RateBucketKind, RateRule>> = {
-  sync: { limit: 30, windowMs: 10_000 },
-  obs: { limit: 6, windowMs: 10_000 },
-  tel: { limit: 6, windowMs: 10_000 },
-  rebind: { limit: 4, windowMs: 60_000 },
-};
-
-function rateBucketOf(frame: MuxClientFrame): RateBucketKind {
-  if (frame.op === 'sync.q' || frame.op === 'sync.m') return 'sync';
-  if (frame.op === 'obs.tel') return 'tel';
-  if (frame.op === 'auth.rebind') return 'rebind';
-  return 'obs';
-}
-
-function clampMaxConcurrent(value: number | undefined): number {
-  const raw = value ?? DEFAULT_MAX_CONCURRENT_MUX;
-  if (!Number.isFinite(raw)) return DEFAULT_MAX_CONCURRENT_MUX;
-  return Math.min(MAX_CONCURRENT_MUX_LIMIT, Math.max(1, Math.trunc(raw)));
-}
-
-export class MuxGate {
-  private readonly maxConcurrent: number;
-  private inFlight = 0;
-  private readonly socketInFlight = new Map<string, number>();
-  private readonly socketLimits = new Map<
-    string,
-    Partial<Record<RateBucketKind, RateWindow>>
-  >();
-
-  constructor(
-    private readonly now: (() => number) | null,
-    maxConcurrent?: number
-  ) {
-    crash(now === null || typeof now === 'function', 'mux gate clock');
-    this.maxConcurrent = clampMaxConcurrent(maxConcurrent);
-  }
-
-  tryAcquire(connId: string, frame: MuxClientFrame): boolean {
-    crash(connId.length > 0, 'mux gate connection id');
-    if (!this.allowRate(connId, rateBucketOf(frame))) return false;
-    if (this.inFlight >= this.maxConcurrent) return false;
-    const current = this.socketInFlight.get(connId) ?? 0;
-    if (current >= MAX_SOCKET_MUX_IN_FLIGHT) return false;
-    this.inFlight += 1;
-    this.socketInFlight.set(connId, current + 1);
-    return true;
-  }
-
-  release(connId: string): void {
-    crash(connId.length > 0, 'mux gate release connection id');
-    this.inFlight = Math.max(0, this.inFlight - 1);
-    const current = this.socketInFlight.get(connId) ?? 0;
-    if (current <= 1) this.socketInFlight.delete(connId);
-    else this.socketInFlight.set(connId, current - 1);
-  }
-
-  forget(connId: string): void {
-    this.socketLimits.delete(connId);
-    this.socketInFlight.delete(connId);
-  }
-
-  private allowRate(connId: string, kind: RateBucketKind): boolean {
-    if (this.now === null) return false;
-    const nowMs = this.now();
-    const rule = MUX_RATE_RULES[kind];
-    let buckets = this.socketLimits.get(connId);
-    if (buckets === undefined) {
-      buckets = {};
-      this.socketLimits.set(connId, buckets);
-    }
-    const existing = buckets[kind];
-    if (existing === undefined || existing.resetAt <= nowMs) {
-      buckets[kind] = { count: 1, resetAt: nowMs + rule.windowMs };
-      return true;
-    }
-    if (existing.count >= rule.limit) return false;
-    existing.count += 1;
-    return true;
-  }
-}
-
 export type StoredConnection = {
   readonly grants: readonly Topic[] | null;
   readonly listenOnly?: boolean;
@@ -365,78 +230,4 @@ export function readLoadedConnection(
     mux: stored.mux === true && identity !== null,
     identity,
   };
-}
-
-export type MuxDispatchResult =
-  | { readonly kind: 'none' }
-  | {
-      readonly kind: 'revoked';
-      readonly reason: string;
-      readonly epoch: number;
-    }
-  | { readonly kind: 'frame'; readonly frame: HubFrame };
-
-async function runSyncMux(
-  handler: HubMuxHandler,
-  identity: HubMuxIdentity,
-  frame: Extract<MuxClientFrame, { readonly op: 'sync.q' | 'sync.m' }>,
-  connId?: string
-): Promise<MuxDispatchResult> {
-  const outcome =
-    frame.op === 'sync.q'
-      ? await handler.syncQuery(identity, frame, connId)
-      : await handler.syncMutate(identity, frame, connId);
-  if (outcome.kind === 'revoked') return outcome;
-  if (outcome.kind === 'http') {
-    return {
-      kind: 'frame',
-      frame: { op: 'sync.http', id: frame.id, reason: outcome.reason },
-    };
-  }
-  return {
-    kind: 'frame',
-    frame: {
-      op: frame.op === 'sync.q' ? 'sync.qr' : 'sync.mr',
-      id: frame.id,
-      status: outcome.status,
-      results: outcome.results,
-    },
-  };
-}
-
-async function runObsMux(
-  handler: HubMuxHandler,
-  identity: HubMuxIdentity,
-  frame: Extract<
-    MuxClientFrame,
-    { readonly op: 'obs.beat' | 'obs.end' | 'obs.tel' }
-  >,
-  connId?: string
-): Promise<MuxDispatchResult> {
-  const outcome =
-    frame.op === 'obs.beat'
-      ? await handler.obsBeat(identity, frame, connId)
-      : frame.op === 'obs.end'
-        ? await handler.obsEnd(identity, connId)
-        : await handler.obsTelemetry(identity, frame, connId);
-  if (outcome.kind === 'revoked') return outcome;
-  return outcome.kind === 'full'
-    ? { kind: 'frame', frame: { op: 'obs.full' } }
-    : { kind: 'none' };
-}
-
-export async function runMuxHandler(
-  handler: HubMuxHandler,
-  identity: HubMuxIdentity,
-  frame: MuxClientFrame,
-  connId?: string
-): Promise<MuxDispatchResult> {
-  if (frame.op === 'sync.q' || frame.op === 'sync.m') {
-    return runSyncMux(handler, identity, frame, connId);
-  }
-  if (frame.op === 'auth.rebind') {
-    const outcome = await handler.authRebind(identity, frame.token, connId);
-    return outcome.kind === 'revoked' ? outcome : { kind: 'none' };
-  }
-  return runObsMux(handler, identity, frame, connId);
 }

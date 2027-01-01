@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
   decodeHubMux,
-  decodeHubMuxIdentity,
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
-} from '@platform/pubsub-websocket-server/hub-listen-only';
+} from '@platform/pubsub-websocket-server/hub-headers';
+import { decodeHubMuxIdentity } from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   SYNC_PROTOCOL_PARAM,

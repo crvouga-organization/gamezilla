@@ -3,14 +3,16 @@ import { expect, test } from 'bun:test';
 import { PubSubHub, sanitizeMuxUpgradeRequest } from '@apps/api/pubsub-hub';
 import type { HubDurableObjectState } from '@platform/pubsub-websocket-server/durable-object-hub';
 import {
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
   HUB_PUBLISH_PATH,
 } from '@platform/pubsub-websocket-server/hub-http';
 import {
   encodeHubMuxIdentity,
-  HUB_MUX_HEADER,
-  HUB_MUX_IDENTITY_HEADER,
   type HubMuxIdentity,
   WS_CLOSE_AUTH_REVOKED,
 } from '@platform/pubsub-websocket-server/hub-listen-only';

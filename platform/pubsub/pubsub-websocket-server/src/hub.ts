@@ -10,16 +10,24 @@ import {
   parseClientFrame,
 } from '@platform/pubsub-websocket-shared/wire';
 import {
-  DEFAULT_MAX_CONCURRENT_MUX,
-  frameBytesAtMost,
   type HubMuxHandler,
   type HubMuxIdentity,
   type HubMuxObsOutcome,
   type HubMuxRebindOutcome,
   type HubMuxRevoked,
   type HubMuxSyncOutcome,
-  isMuxFrame,
   type LoadedConnection,
+  type RevocationNotice,
+  readLoadedConnection,
+  revocationOf,
+  type StoredConnection,
+  USER_TOPIC_PREFIX,
+  WS_CLOSE_AUTH_REVOKED,
+} from './hub-listen-only';
+import { isMuxFrame, muxByteLimitOf, runMuxHandler } from './mux-dispatch';
+import {
+  DEFAULT_MAX_CONCURRENT_MUX,
+  frameBytesAtMost,
   MAX_CLIENT_FRAME_BYTES,
   MAX_CONCURRENT_MUX_LIMIT,
   MAX_MUX_REBIND_BYTES,
@@ -27,15 +35,7 @@ import {
   MAX_MUX_TELEMETRY_BYTES,
   MAX_SOCKET_MUX_IN_FLIGHT,
   MuxGate,
-  muxByteLimitOf,
-  type RevocationNotice,
-  readLoadedConnection,
-  revocationOf,
-  runMuxHandler,
-  type StoredConnection,
-  USER_TOPIC_PREFIX,
-  WS_CLOSE_AUTH_REVOKED,
-} from './hub-listen-only';
+} from './mux-gate';
 import { type PositionsSource, SharedReading } from './shared-reading';
 
 export {

@@ -6,12 +6,14 @@ import type {
   PubSubMuxAuthRevoked,
 } from '@platform/pubsub-shared/interface';
 import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
+import {
+  MAX_MUX_SYNC_BYTES,
+  MAX_MUX_TELEMETRY_BYTES,
+} from '@platform/pubsub-websocket-shared/frame-limits';
 import { createLazyWebSocketPubSub } from '@platform/pubsub-websocket-shared/lazy-websocket-pubsub';
 import type { SocketHandlers } from '@platform/pubsub-websocket-shared/socket';
 import {
   encodeFrame,
-  MAX_MUX_SYNC_BYTES,
-  MAX_MUX_TELEMETRY_BYTES,
   MUX_PROTOCOL_VERSION,
   parseClientFrame,
   WS_CLOSE_AUTH_REVOKED,
@@ -37,7 +39,8 @@ function socketHarness(options?: {
       return { token: `tok-${String(credCalls)}`, anonId: 'dev-1' };
     },
     openSocket: (_url, handlers) => {
-      const entry = { sent: [] as string[], handlers, closed: false };
+      const sent: string[] = [];
+      const entry = { sent, handlers, closed: false };
       sockets.push(entry);
       return {
         send: (raw) => void entry.sent.push(raw),
@@ -68,7 +71,13 @@ function socketHarness(options?: {
     for (let i = 0; i < 10; i += 1) await Promise.resolve();
     return ws;
   };
-  return { pubsub, time, sockets, freshFlags, admit };
+  const support = requiredMux(pubsub.mux);
+  return { pubsub, time, sockets, freshFlags, admit, ...support };
+}
+
+function requiredMux(mux: PubSubMux | undefined) {
+  if (!mux?.syncHttp) throw new Error('Expected mux support');
+  return { mux, syncHttp: mux.syncHttp.bind(mux) };
 }
 
 test('client mux stays disabled when grants.mux !== 1 and while connecting or closed', async () => {
@@ -90,6 +99,29 @@ test('client mux stays disabled when grants.mux !== 1 and while connecting or cl
   f.pubsub.close();
 });
 
+async function checkOversize(mux: PubSubMux, sent: string[]) {
+  const sentBeforeOversize = sent.length;
+  expect(
+    await mux.syncRequest({
+      op: 'sync.m',
+      batch: { pad: '漢'.repeat(12_000) },
+    })
+  ).toEqual({ kind: 'http', reason: 'too_large' });
+  expect(
+    await mux.syncRequest({
+      op: 'sync.m',
+      batch: { pad: 'x'.repeat(MAX_MUX_SYNC_BYTES) },
+    })
+  ).toEqual({ kind: 'http', reason: 'too_large' });
+  expect(
+    mux.sendObs({
+      op: 'obs.tel',
+      sample: { pad: 't'.repeat(MAX_MUX_TELEMETRY_BYTES) },
+    })
+  ).toBe(false);
+  expect(sent.length).toBe(sentBeforeOversize);
+}
+
 test('client mux handles sync replies, sync.http failover, oversized caps, obs.full, and timeout', async () => {
   const f = socketHarness({ mux: true });
   const ws = await f.admit();
@@ -99,7 +131,7 @@ test('client mux handles sync replies, sync.http failover, oversized caps, obs.f
     fullCount += 1;
   });
 
-  const qPromise = f.pubsub.mux!.syncRequest({
+  const qPromise = f.mux.syncRequest({
     op: 'sync.q',
     batch: { queries: [{ name: 'q1' }] },
   });
@@ -120,7 +152,7 @@ test('client mux handles sync replies, sync.http failover, oversized caps, obs.f
     results: { responses: [{ ok: true }] },
   });
 
-  const busyPromise = f.pubsub.mux!.syncRequest({
+  const busyPromise = f.mux.syncRequest({
     op: 'sync.m',
     batch: { mutations: [] },
   });
@@ -131,33 +163,13 @@ test('client mux handles sync replies, sync.http failover, oversized caps, obs.f
   );
   expect(await busyPromise).toEqual({ kind: 'http', reason: 'busy' });
 
-  const sentBeforeOversize = ws.sent.length;
-  expect(
-    await f.pubsub.mux!.syncRequest({
-      op: 'sync.m',
-      batch: { pad: '漢'.repeat(12_000) },
-    })
-  ).toEqual({ kind: 'http', reason: 'too_large' });
-  expect(
-    await f.pubsub.mux!.syncRequest({
-      op: 'sync.m',
-      batch: { pad: 'x'.repeat(MAX_MUX_SYNC_BYTES) },
-    })
-  ).toEqual({ kind: 'http', reason: 'too_large' });
-  expect(
-    f.pubsub.mux!.sendObs({
-      op: 'obs.tel',
-      sample: { pad: 't'.repeat(MAX_MUX_TELEMETRY_BYTES) },
-    })
-  ).toBe(false);
-  expect(ws.sent.length).toBe(sentBeforeOversize);
-
-  expect(f.pubsub.mux!.sendObs({ op: 'obs.end' })).toBe(true);
+  await checkOversize(f.mux, ws.sent);
+  expect(f.mux.sendObs({ op: 'obs.end' })).toBe(true);
   ws.handlers.onMessage(encodeFrame({ op: 'obs.full' }));
   for (let i = 0; i < 5; i += 1) await Promise.resolve();
   expect(fullCount).toBe(1);
 
-  const timeoutPromise = f.pubsub.mux!.syncRequest(
+  const timeoutPromise = f.mux.syncRequest(
     { op: 'sync.q', batch: { queries: [] } },
     { timeoutMs: 250 }
   );
@@ -171,7 +183,7 @@ test('auth.revoked and close 4401 fail pending mux requests, fire listener once,
   const events: PubSubMuxAuthRevoked[] = [];
   f.pubsub.mux?.onAuthRevoked((event) => events.push(event));
   const ws0 = await f.admit(0);
-  const p0 = f.pubsub.mux!.syncRequest({
+  const p0 = f.mux.syncRequest({
     op: 'sync.q',
     batch: { queries: [] },
   });
@@ -189,7 +201,7 @@ test('auth.revoked and close 4401 fail pending mux requests, fire listener once,
   f.time.clock.advance(30_000);
   const ws1 = await f.admit(1);
   expect(f.freshFlags[1]).toBe(true);
-  const p1 = f.pubsub.mux!.syncRequest({
+  const p1 = f.mux.syncRequest({
     op: 'sync.q',
     batch: { queries: [] },
   });
@@ -275,7 +287,7 @@ test('syncHttp skips non-POST, non-sync paths, and oversized batches without sen
   ];
   for (const input of skipCases) {
     expect(
-      await f.pubsub.mux!.syncHttp!({ ...input, ...paths, bearer: 'tok-a' })
+      await f.syncHttp({ ...input, ...paths, bearer: 'tok-a' })
     ).toBeNull();
   }
   expect(ws.sent).toHaveLength(0);
@@ -286,7 +298,7 @@ test('syncHttp rebinds once per bearer per socket, handles busy fallback, and ma
   const f = socketHarness({ mux: true });
   const ws = await f.admit(0);
   const paths = { queryPath: '/api/query', mutationsPath: '/api/mutations' };
-  const p1 = f.pubsub.mux!.syncHttp!({
+  const p1 = f.syncHttp({
     method: 'POST',
     path: '/api/query',
     ...paths,
@@ -304,7 +316,7 @@ test('syncHttp rebinds once per bearer per socket, handles busy fallback, and ma
   expect(r1?.status).toBe(200);
   expect(await r1?.json()).toEqual({ ok: 1 });
 
-  const p2 = f.pubsub.mux!.syncHttp!({
+  const p2 = f.syncHttp({
     method: 'POST',
     path: '/api/mutations',
     ...paths,
@@ -318,7 +330,7 @@ test('syncHttp rebinds once per bearer per socket, handles busy fallback, and ma
   );
   expect(await p2).toBeNull();
 
-  const p3 = f.pubsub.mux!.syncHttp!({
+  const p3 = f.syncHttp({
     method: 'POST',
     path: '/api/query',
     ...paths,

@@ -12,9 +12,11 @@ import {
   WS_CLOSE_AUTH_REVOKED,
 } from '@platform/pubsub-websocket-server/hub';
 import {
-  encodeHubMuxIdentity,
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
+  encodeHubMuxIdentity,
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-upgrade';
@@ -287,7 +289,7 @@ test('cross-account topic injection and listen-only mux attempts are blocked', a
   expect(door.closes).toEqual([{ code: 1008, reason: 'listen only' }]);
 });
 
-test('oversized sync sheds too_large while oversized telemetry/rebind/raw close 1009', async () => {
+function oversizedFixture() {
   let called = 0;
   const f = hubFixture(
     noopMux({
@@ -309,6 +311,11 @@ test('oversized sync sheds too_large while oversized telemetry/rebind/raw close 
       },
     })
   );
+  return { f, calls: () => called };
+}
+
+test('oversized sync sheds too_large while oversized telemetry/rebind/raw close 1009', async () => {
+  const { f, calls } = oversizedFixture();
   const ws = await f.connect('c-alice', ['user:alice'], {
     mux: true,
     identity: ALICE,
@@ -351,7 +358,7 @@ test('oversized sync sheds too_large while oversized telemetry/rebind/raw close 
     })
   );
   await f.hub.message('c-alice', 'x'.repeat(MAX_CLIENT_FRAME_BYTES + 1));
-  expect(called).toBe(0);
+  expect(calls()).toBe(0);
   expect(ws.closes).toEqual([
     { code: 1009, reason: 'message too large' },
     { code: 1009, reason: 'message too large' },

@@ -3,14 +3,14 @@ import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import {
+  decodeHubListenOnly,
+  HUB_LISTEN_ONLY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
   decodeHubGrants,
   encodeHubGrants,
   HUB_GRANTS_HEADER,
 } from '@platform/pubsub-websocket-server/hub-http';
-import {
-  decodeHubListenOnly,
-  HUB_LISTEN_ONLY_HEADER,
-} from '@platform/pubsub-websocket-server/hub-listen-only';
 import {
   DOORBELL_HUB_COUNT,
   doorbellHubName,

@@ -6,15 +6,15 @@ import {
   type HubDurableObjectState,
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import {
+  decodeHubListenOnly,
+  HUB_LISTEN_ONLY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
   hubPublishBatchRequest,
   hubPublishRequest,
 } from '@platform/pubsub-websocket-server/hub-http';
-import {
-  decodeHubListenOnly,
-  HUB_LISTEN_ONLY_HEADER,
-} from '@platform/pubsub-websocket-server/hub-listen-only';
 import {
   encodeFrame,
   parseHubFrame,

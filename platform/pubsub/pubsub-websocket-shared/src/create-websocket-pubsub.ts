@@ -1,6 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { Timers } from '@platform/clock-shared/types';
-import type { Logger } from '@platform/logger-shared/logger';
 import type {
   PubSub,
   PubSubConnection,
@@ -14,11 +12,17 @@ import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error
 import { PubSubTopicNotGrantedError } from '@platform/pubsub-shared/pubsub-topic-not-granted-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { assertValidTopic } from '@platform/pubsub-shared/topic';
-import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
+import type { DecodedHubFrame } from './hub-decode.actor';
 import { MuxClientController } from './mux-client';
-import { OrderedDecoder } from './ordered-decoder';
 import { fullJitterDelayMs } from './reconnect-backoff';
-import type { OpenSocket, SocketConnection } from './socket';
+import {
+  dispatchMuxFrame,
+  type LinkEvents,
+  type Live,
+  linkTiming,
+  openLink,
+  type WebSocketPubSubOptions,
+} from './socket-link';
 import { TopicGrants } from './topic-grants';
 import { type TopicHandler, TopicHandlers } from './topic-handlers';
 import {
@@ -32,46 +36,13 @@ import {
 
 const LOOK_ANSWERED_WITHIN_MS = { now: 2_000, patiently: 6_000 } as const;
 
-export type WebSocketPubSubCredentials = (
-  fresh: boolean
-) => Promise<Readonly<Record<string, string>>>;
-
-export type WebSocketPubSubOptions = {
-  readonly url: string;
-  readonly credentials: WebSocketPubSubCredentials;
-  readonly openSocket: OpenSocket;
-  readonly timers: Timers;
-  readonly random: () => number;
-  readonly logger: Logger;
-  readonly reconnect?: { readonly baseMs?: number; readonly maxMs?: number };
-  readonly keepaliveMs?: number;
-};
-
+export type {
+  WebSocketPubSubCredentials,
+  WebSocketPubSubOptions,
+} from './socket-link';
 export function createWebSocketPubSub(options: WebSocketPubSubOptions): PubSub {
   return new WebSocketPubSub(options);
 }
-
-type Live = {
-  readonly decoder: OrderedDecoder<DecodedHubFrame>;
-  readonly socket: SocketConnection;
-  readonly wantedAtConnect: readonly Topic[];
-  readonly unanswered: Topic[];
-  readonly positions: Map<Topic, string>;
-  readonly looks: Set<(isAnswered: boolean) => void>;
-  returnWithinMs: number;
-  answersLooks: boolean;
-  muxEnabled: boolean;
-  revokedNotified: boolean;
-  admitted: boolean;
-  awaitingPong: boolean;
-};
-
-type LinkEvents = {
-  readonly open: (live: Live) => void;
-  readonly message: (live: Live, raw: string) => void;
-  readonly close: (live: Live, code?: number) => void;
-  readonly reconnectDue: () => void;
-};
 
 class WebSocketPubSub implements PubSub {
   private readonly baseMs: number;
@@ -99,21 +70,10 @@ class WebSocketPubSub implements PubSub {
       'WebSocketPubSub: url must be non-empty'
     );
     this.handlers = new TopicHandlers(options.logger);
-    this.baseMs = options.reconnect?.baseMs ?? 500;
-    this.maxMs = options.reconnect?.maxMs ?? 30_000;
-    this.keepaliveMs = options.keepaliveMs ?? 25_000;
-    assert.positive(
-      this.baseMs,
-      'WebSocketPubSub: reconnect baseMs must be positive'
-    );
-    assert.ok(
-      this.maxMs >= this.baseMs,
-      'WebSocketPubSub: reconnect maxMs must be at least baseMs'
-    );
-    assert.positive(
-      this.keepaliveMs,
-      'WebSocketPubSub: keepaliveMs must be positive'
-    );
+    const timing = linkTiming(options);
+    this.baseMs = timing.baseMs;
+    this.maxMs = timing.maxMs;
+    this.keepaliveMs = timing.keepaliveMs;
     this.linkEvents = {
       open: (live) => this.startKeepalive(live),
       message: (live, raw) => this.receive(live, raw),
@@ -223,64 +183,24 @@ class WebSocketPubSub implements PubSub {
 
   private async openConnection(): Promise<void> {
     if (this.closed) return;
+    assert.nonEmptyString(
+      this.options.url,
+      'WebSocketPubSub: missing connection URL'
+    );
     this.setStatus('connecting');
     const wantedAtConnect = this.handlers.topics;
     try {
       const query = await this.options.credentials(this.renewCredentials);
       if (this.closed) return;
-      const url = new URL(this.options.url);
-      for (const [name, value] of Object.entries(query)) {
-        url.searchParams.set(name, value);
-      }
-      this.connect(url.toString(), wantedAtConnect);
+      this.live = openLink(query, wantedAtConnect, this.options, {
+        ...this.linkEvents,
+        current: () => this.live,
+        frame: (live, frame, epoch) => this.onFrame(live, frame, epoch),
+      });
     } catch (error) {
       this.options.logger.warn('connect failed', { error: String(error) });
       this.connectionLost(null);
     }
-  }
-
-  private connect(url: string, wantedAtConnect: readonly Topic[]): void {
-    assert.nonEmptyString(
-      url,
-      'WebSocketPubSub: connect url must be non-empty'
-    );
-    let live: Live | null = null;
-    const socket = this.options.openSocket(url, {
-      onOpen: () => {
-        if (live !== null && this.live === live) this.linkEvents.open(live);
-      },
-      onMessage: (raw) => {
-        if (live !== null && this.live === live)
-          this.linkEvents.message(live, raw);
-      },
-      onClose: (code) => {
-        if (live !== null && this.live === live)
-          this.linkEvents.close(live, code);
-      },
-    });
-    live = {
-      decoder: new OrderedDecoder(
-        hubDecode,
-        decodeHub,
-        (frame, epoch) => {
-          if (live !== null && this.live === live)
-            this.onFrame(live, frame, epoch);
-        },
-        this.options.timers
-      ),
-      socket,
-      wantedAtConnect,
-      unanswered: [],
-      positions: new Map(),
-      looks: new Set(),
-      returnWithinMs: 0,
-      answersLooks: false,
-      muxEnabled: false,
-      revokedNotified: false,
-      admitted: false,
-      awaitingPong: false,
-    };
-    this.live = live;
   }
 
   private receive(live: Live, raw: string): void {
@@ -325,36 +245,13 @@ class WebSocketPubSub implements PubSub {
       this.refused(frame.topic);
       return;
     }
-    if (this.dispatchMuxFrame(live, frame)) return;
+    if (
+      dispatchMuxFrame(this.muxController, frame, (event) =>
+        this.revokeAndClose(live, event)
+      )
+    )
+      return;
     this.deliverMessage(live, frame, epoch);
-  }
-
-  private dispatchMuxFrame(live: Live, frame: DecodedHubFrame): boolean {
-    if (frame === null) return false;
-    if (frame.op === 'sync.qr' || frame.op === 'sync.mr') {
-      this.muxController.settleSync(frame.id, {
-        kind: 'ok',
-        status: frame.status,
-        results: frame.results,
-      });
-      return true;
-    }
-    if (frame.op === 'sync.http') {
-      this.muxController.settleSync(frame.id, {
-        kind: 'http',
-        reason: frame.reason,
-      });
-      return true;
-    }
-    if (frame.op === 'obs.full') {
-      this.muxController.notifyObsFull();
-      return true;
-    }
-    if (frame.op === 'auth.revoked') {
-      this.revokeAndClose(live, { reason: frame.reason, epoch: frame.epoch });
-      return true;
-    }
-    return false;
   }
 
   private deliverMessage(
