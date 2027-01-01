@@ -3,7 +3,10 @@ import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconci
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
-import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import {
+  SERVER_PRIVATE,
+  type TopicMap,
+} from '@platform/sync-engine-shared/topic-map';
 
 const AUTH = {
   actorId: 'white',
@@ -232,6 +235,36 @@ test('rowImageFanout resolves each table topics once and pipelines across tables
       chess_multiplayer_games: [GAME_ROW],
       chess_multiplayer_players: [playerRow],
     });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a server-only receipt without a returned row preserves game updates for both players', async () => {
+  const db = await openServerDb();
+  try {
+    const push = await prepareMutationPush({
+      db,
+      auth: AUTH,
+      captures: [
+        {
+          tables: ['chess_multiplayer_games', 'commands'],
+          ids: { chess_multiplayer_games: ['game-1'] },
+          images: { chess_multiplayer_games: [GAME_ROW] },
+        },
+      ],
+      topicMap: { ...TOPIC_MAP, commands: SERVER_PRIVATE },
+      rowImageFanout: true,
+      now: () => 1_000,
+    });
+    for (const topic of ['user:white', 'user:black'] as const) {
+      expect(push.rowsByTopic?.get(topic)).toEqual({
+        chess_multiplayer_games: [GAME_ROW],
+      });
+      expect(push.tablesByTopic?.get(topic)).toEqual(
+        new Set(['chess_multiplayer_games'])
+      );
+    }
   } finally {
     await db.disconnect();
   }

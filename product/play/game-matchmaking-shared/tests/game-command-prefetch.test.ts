@@ -132,13 +132,12 @@ test('game command mutations declare matching topic prefetches', () => {
     declineMultiplayerDrawMutation.prefetchTopics?.(BASE_ARGS, AUTH),
   ];
   for (const entries of prefetchSets) {
-    expect(entries).toHaveLength(2);
+    expect(entries?.map(({ table }) => table)).toEqual([
+      'chess_multiplayer_games',
+    ]);
     const gameEntry = entries?.[0];
-    const cmdEntry = entries?.[1];
     expect(gameEntry?.match?.({ id: 'game-1' })).toBe(true);
     expect(gameEntry?.match?.({ id: 'other' })).toBe(false);
-    expect(cmdEntry?.match?.({ owner_id: 'alice' })).toBe(true);
-    expect(cmdEntry?.match?.({ owner_id: 'bob' })).toBe(false);
   }
 });
 

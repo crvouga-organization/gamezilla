@@ -17,7 +17,7 @@ export const chooseMultiplayerSetupMutation = defineMutation({
   pendingUx: 'pending',
   args: gameCommandArgs.extend({ setup: z.string().min(1).max(512) }),
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
-  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prefetchTopics: (args) => gameCommandPrefetchTopics(args),
   prepareRequiresRooms: true,
   prepare: (ctx, args) => prepareGameCommand(ctx, { ...args, kind: 'setup' }),
   run: (ctx, args) =>

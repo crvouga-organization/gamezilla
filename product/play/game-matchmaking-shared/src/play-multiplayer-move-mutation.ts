@@ -27,7 +27,7 @@ export const playMultiplayerMoveMutation = defineMutation({
     uci: z.string().min(1).max(256),
   }),
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
-  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prefetchTopics: (args) => gameCommandPrefetchTopics(args),
   prepareRequiresRooms: true,
   prepare: (ctx, args) => prepareGameCommand(ctx, { ...args, kind: 'move' }),
   run: (ctx, args) =>

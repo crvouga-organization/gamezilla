@@ -54,6 +54,16 @@ export type TopicMapEntry = {
   readonly rowImage?: TopicMapRowImageGuard;
 };
 
+export const SERVER_PRIVATE: TopicMapEntry = Object.freeze({
+  topics: () => [],
+  fallbackTopics: () => [],
+  rowImage: { publish: () => false },
+});
+
+export function skipRowCapture(entry: TopicMapEntry | undefined): boolean {
+  return entry === undefined || entry === SERVER_PRIVATE;
+}
+
 export type TopicMap = Readonly<Record<string, TopicMapEntry>>;
 
 export function defineTopicMap(map: TopicMap): TopicMap {

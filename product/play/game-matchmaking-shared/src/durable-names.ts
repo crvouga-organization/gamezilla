@@ -1,4 +1,7 @@
-import { sha256Hex } from '@platform/sync-engine-shared/canonical';
+import {
+  compactId128,
+  sha256Hex,
+} from '@platform/sync-engine-shared/canonical';
 
 export const GAME_PLATFORM_NAMESPACE = 'chess'; // @durable-name
 
@@ -11,5 +14,5 @@ export function rematchIdForGame(gameId: string): string {
 }
 
 export function commandReceiptId(ownerId: string, requestId: string): string {
-  return sha256Hex(JSON.stringify([ownerId, requestId])).slice(0, 32);
+  return compactId128(JSON.stringify([ownerId, requestId]));
 }

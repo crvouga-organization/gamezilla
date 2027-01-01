@@ -8,6 +8,8 @@ import type {
 } from '@platform/sync-engine-shared/topic-map';
 import {
   defineTopicMap,
+  SERVER_PRIVATE,
+  skipRowCapture,
   subscribeTables,
   topicsFromHeldRows,
   topicsFromWriteCapture,
@@ -293,4 +295,13 @@ describe('filterPublishableImages', () => {
       })
     );
   });
+});
+
+test('only explicitly private or unmapped runs skip row capture', () => {
+  expect(skipRowCapture(undefined)).toBe(true);
+  expect(skipRowCapture(SERVER_PRIVATE)).toBe(true);
+  expect(skipRowCapture({ topics: () => [] })).toBe(false);
+  expect(
+    skipRowCapture({ ...SERVER_PRIVATE, topics: () => ['user:alice'] })
+  ).toBe(false);
 });

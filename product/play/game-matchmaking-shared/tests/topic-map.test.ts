@@ -264,7 +264,11 @@ test('a deleted account is made known to everybody who ever played it', async ()
   }
 });
 
-test.each(['chess_multiplayer_reports', 'chess_multiplayer_thinking_times'])(
+test.each([
+  'chess_multiplayer_reports',
+  'chess_multiplayer_thinking_times',
+  'chess_multiplayer_commands',
+])(
   'no device hears about a row of %s, not even of the person in it',
   async (table) => {
     const rows = [

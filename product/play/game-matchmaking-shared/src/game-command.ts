@@ -81,8 +81,7 @@ export function readGameCommandAhead(
 }
 
 export function gameCommandPrefetchTopics(
-  args: Pick<GameCommandArgs, 'gameId' | 'spaceId'>,
-  auth: MutationReadAheadAuth
+  args: Pick<GameCommandArgs, 'gameId' | 'spaceId'>
 ) {
   return [
     {
@@ -94,12 +93,6 @@ export function gameCommandPrefetchTopics(
           : (['spaces', 'chess_multiplayer_players'] as const),
       match: (row: Readonly<Record<string, unknown>>) =>
         row['id'] === args.gameId,
-    },
-    {
-      table: 'chess_multiplayer_commands',
-      row: { owner_id: auth.actorId },
-      match: (row: Readonly<Record<string, unknown>>) =>
-        row['owner_id'] === auth.actorId,
     },
   ] as const;
 }
