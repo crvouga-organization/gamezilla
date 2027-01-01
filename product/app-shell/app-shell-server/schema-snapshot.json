@@ -739,241 +739,57 @@
     },
     "retiredTables": [],
     "indexes": [
-      [
-        "auth_account_devices",
-        "device_id",
-        "user_id"
-      ],
-      [
-        "auth_consumed_room_tickets",
-        "expires_at"
-      ],
-      [
-        "auth_issued_room_tickets",
-        "expires_at"
-      ],
-      [
-        "billing_account_closures",
-        "account_id"
-      ],
-      [
-        "billing_cancellation_feedback",
-        "account_id"
-      ],
-      [
-        "billing_payment_evidence",
-        "erase_by"
-      ],
-      [
-        "billing_subscriptions",
-        "account_id",
-        "updated_at"
-      ],
-      [
-        "bug_reports",
-        "report_day",
-        "reporter_id"
-      ],
-      [
-        "bug_reports",
-        "reporter_id"
-      ],
-      [
-        "chess_multiplayer_games",
-        "black_id",
-        "created_at"
-      ],
-      [
-        "chess_multiplayer_games",
-        "blue_id",
-        "created_at"
-      ],
-      [
-        "chess_multiplayer_games",
-        "red_id",
-        "created_at"
-      ],
-      [
-        "chess_multiplayer_games",
-        "white_id",
-        "created_at"
-      ],
-      [
-        "chess_multiplayer_hands",
-        "owner_id"
-      ],
-      [
-        "chess_multiplayer_players",
-        "game_id"
-      ],
-      [
-        "chess_multiplayer_reports",
-        "reporter_id",
-        "created_at"
-      ],
-      [
-        "chess_multiplayer_reports",
-        "subject_id"
-      ],
-      [
-        "chess_multiplayer_setups",
-        "owner_id"
-      ],
-      [
-        "chess_multiplayer_thinking_times",
-        "owner_id"
-      ],
-      [
-        "chess_opponent_searches",
-        "space_id"
-      ],
-      [
-        "chess_puzzle_interactions",
-        "owner_id",
-        "activity_order"
-      ],
-      [
-        "chess_puzzle_interactions",
-        "owner_id",
-        "puzzle_id"
-      ],
-      [
-        "chess_puzzle_rating_events",
-        "owner_id",
-        "outcome",
-        "at"
-      ],
-      [
-        "chess_puzzles",
-        "popularity",
-        "nb_plays"
-      ],
-      [
-        "friends_blocks",
-        "blocked_id",
-        "blocker_id"
-      ],
-      [
-        "friends_friendships",
-        "user_high",
-        "user_low"
-      ],
-      [
-        "friends_reports",
-        "decision",
-        "created_at"
-      ],
-      [
-        "friends_reports",
-        "reporter_id",
-        "created_at"
-      ],
-      [
-        "friends_reports",
-        "subject_id",
-        "created_at"
-      ],
-      [
-        "friends_requests",
-        "from_user_id",
-        "status"
-      ],
-      [
-        "friends_requests",
-        "to_user_id",
-        "status"
-      ],
-      [
-        "game_finished_sessions",
-        "space_id"
-      ],
-      [
-        "match_history",
-        "black_id",
-        "created_at"
-      ],
-      [
-        "match_history",
-        "white_id",
-        "created_at"
-      ],
-      [
-        "match_history_extra_seats",
-        "owner_id",
-        "ended_at"
-      ],
-      [
-        "match_history_spaces",
-        "space_id",
-        "ended_at"
-      ],
-      [
-        "notifications_push_devices",
-        "user_id"
-      ],
-      [
-        "permissions_quota_ledger",
-        "consumed_at"
-      ],
-      [
-        "permissions_quota_ledger",
-        "owner_id",
-        "quota",
-        "consumed_at"
-      ],
-      [
-        "permissions_rule_changes",
-        "changed_by"
-      ],
-      [
-        "permissions_rule_changes",
-        "owner_id"
-      ],
-      [
-        "population_commands",
-        "user_id"
-      ],
-      [
-        "population_events",
-        "created_at"
-      ],
-      [
-        "population_events",
-        "user_id",
-        "created_at"
-      ],
-      [
-        "population_sign_in_mail",
-        "email",
-        "created_at"
-      ],
-      [
-        "population_users",
-        "lease_until"
-      ],
-      [
-        "population_users",
-        "worker_id"
-      ],
-      [
-        "population_workers",
-        "heartbeat_at"
-      ],
-      [
-        "profile_activity_posts",
-        "author_id",
-        "created_at"
-      ],
-      [
-        "profile_activity_reactions",
-        "target_owner_id",
-        "target_key"
-      ],
-      [
-        "puzzle_content_attempts",
-        "owner_id",
-        "activity_order"
-      ],
+      ["auth_account_devices", "device_id", "user_id"],
+      ["auth_consumed_room_tickets", "expires_at"],
+      ["auth_issued_room_tickets", "expires_at"],
+      ["billing_account_closures", "account_id"],
+      ["billing_cancellation_feedback", "account_id"],
+      ["billing_payment_evidence", "erase_by"],
+      ["billing_subscriptions", "account_id", "updated_at"],
+      ["bug_reports", "report_day", "reporter_id"],
+      ["bug_reports", "reporter_id"],
+      ["chess_multiplayer_games", "black_id", "created_at"],
+      ["chess_multiplayer_games", "blue_id", "created_at"],
+      ["chess_multiplayer_games", "red_id", "created_at"],
+      ["chess_multiplayer_games", "white_id", "created_at"],
+      ["chess_multiplayer_hands", "owner_id"],
+      ["chess_multiplayer_players", "game_id"],
+      ["chess_multiplayer_reports", "reporter_id", "created_at"],
+      ["chess_multiplayer_reports", "subject_id"],
+      ["chess_multiplayer_setups", "owner_id"],
+      ["chess_multiplayer_thinking_times", "owner_id"],
+      ["chess_opponent_searches", "space_id"],
+      ["chess_puzzle_interactions", "owner_id", "activity_order"],
+      ["chess_puzzle_interactions", "owner_id", "puzzle_id"],
+      ["chess_puzzle_rating_events", "owner_id", "outcome", "at"],
+      ["chess_puzzles", "popularity", "nb_plays"],
+      ["friends_blocks", "blocked_id", "blocker_id"],
+      ["friends_friendships", "user_high", "user_low"],
+      ["friends_reports", "decision", "created_at"],
+      ["friends_reports", "reporter_id", "created_at"],
+      ["friends_reports", "subject_id", "created_at"],
+      ["friends_requests", "from_user_id", "status"],
+      ["friends_requests", "to_user_id", "status"],
+      ["game_finished_sessions", "space_id"],
+      ["match_history", "black_id", "created_at"],
+      ["match_history", "white_id", "created_at"],
+      ["match_history_extra_seats", "owner_id", "ended_at"],
+      ["match_history_spaces", "space_id", "ended_at"],
+      ["notifications_push_devices", "user_id"],
+      ["permissions_quota_ledger", "consumed_at"],
+      ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
+      ["permissions_rule_changes", "changed_by"],
+      ["permissions_rule_changes", "owner_id"],
+      ["population_commands", "user_id"],
+      ["population_events", "created_at"],
+      ["population_events", "user_id", "created_at"],
+      ["population_sign_in_mail", "email", "created_at"],
+      ["population_users", "lease_until"],
+      ["population_users", "worker_id"],
+      ["population_workers", "heartbeat_at"],
+      ["profile_activity_posts", "author_id", "created_at"],
+      ["profile_activity_reactions", "target_owner_id", "target_key"],
+      ["puzzle_content_attempts", "owner_id", "activity_order"],
       [
         "puzzle_content_attempts",
         "owner_id",
@@ -981,191 +797,47 @@
         "mode",
         "pack_revision_id"
       ],
-      [
-        "puzzle_content_attempts",
-        "owner_id",
-        "pack_revision_id"
-      ],
-      [
-        "puzzle_content_completions",
-        "puzzle_revision_id"
-      ],
-      [
-        "puzzle_content_documents",
-        "game_id",
-        "status"
-      ],
-      [
-        "puzzle_content_pack_items",
-        "puzzle_revision_id"
-      ],
-      [
-        "puzzle_content_positions",
-        "attempt_id"
-      ],
-      [
-        "puzzle_content_publications",
-        "game_id",
-        "status"
-      ],
-      [
-        "puzzle_content_publications",
-        "owner_id"
-      ],
-      [
-        "puzzle_content_revisions",
-        "document_id",
-        "edition"
-      ],
-      [
-        "puzzle_content_revisions",
-        "owner_id"
-      ],
-      [
-        "spaces",
-        "host_account_id",
-        "stopped_at",
-        "ended_at"
-      ],
-      [
-        "spaces",
-        "host_id"
-      ],
-      [
-        "spaces",
-        "host_member_id",
-        "stopped_at",
-        "ended_at"
-      ],
-      [
-        "spaces_kept_rooms",
-        "space_id"
-      ],
-      [
-        "spaces_users",
-        "user_id",
-        "space_id"
-      ]
+      ["puzzle_content_attempts", "owner_id", "pack_revision_id"],
+      ["puzzle_content_completions", "puzzle_revision_id"],
+      ["puzzle_content_documents", "game_id", "status"],
+      ["puzzle_content_pack_items", "puzzle_revision_id"],
+      ["puzzle_content_positions", "attempt_id"],
+      ["puzzle_content_publications", "game_id", "status"],
+      ["puzzle_content_publications", "owner_id"],
+      ["puzzle_content_revisions", "document_id", "edition"],
+      ["puzzle_content_revisions", "owner_id"],
+      ["spaces", "host_account_id", "stopped_at", "ended_at"],
+      ["spaces", "host_id"],
+      ["spaces", "host_member_id", "stopped_at", "ended_at"],
+      ["spaces_kept_rooms", "space_id"],
+      ["spaces_users", "user_id", "space_id"]
     ],
     "uniqueIndexes": [
-      [
-        "auth_account_devices",
-        "user_id",
-        "device_id"
-      ],
-      [
-        "auth_external_accounts",
-        "provider",
-        "external_id"
-      ],
-      [
-        "auth_external_accounts",
-        "user_id",
-        "provider"
-      ],
-      [
-        "billing_account_closures",
-        "provider",
-        "subscription_id"
-      ],
-      [
-        "billing_cancellation_feedback",
-        "subscription_id"
-      ],
-      [
-        "billing_payment_evidence",
-        "provider",
-        "payment_id"
-      ],
-      [
-        "billing_reconciliation_progress",
-        "provider"
-      ],
-      [
-        "billing_subscriptions",
-        "provider",
-        "provider_subscription_id"
-      ],
-      [
-        "bug_report_daily_limits",
-        "day",
-        "scope",
-        "reporter_id"
-      ],
-      [
-        "bug_reports",
-        "report_id"
-      ],
-      [
-        "chess_game_session_seats",
-        "owner_id",
-        "space_id"
-      ],
-      [
-        "chess_multiplayer_commands",
-        "owner_id",
-        "request_id"
-      ],
-      [
-        "chess_multiplayer_device_control",
-        "owner_id"
-      ],
-      [
-        "chess_multiplayer_games",
-        "match_id"
-      ],
-      [
-        "chess_multiplayer_hands",
-        "game_id",
-        "side"
-      ],
-      [
-        "chess_multiplayer_hidden",
-        "game_id"
-      ],
-      [
-        "chess_multiplayer_players",
-        "owner_id"
-      ],
-      [
-        "chess_multiplayer_ratings",
-        "owner_id",
-        "speed"
-      ],
-      [
-        "chess_multiplayer_reports",
-        "reporter_id",
-        "game_id",
-        "subject_id"
-      ],
-      [
-        "chess_multiplayer_setups",
-        "game_id",
-        "side"
-      ],
-      [
-        "chess_multiplayer_thinking_times",
-        "game_id",
-        "side"
-      ],
-      [
-        "chess_opponent_searches",
-        "owner_id"
-      ],
-      [
-        "chess_puzzles",
-        "position_key"
-      ],
-      [
-        "friends_blocks",
-        "blocker_id",
-        "blocked_id"
-      ],
-      [
-        "friends_friendships",
-        "user_low",
-        "user_high"
-      ],
+      ["auth_account_devices", "user_id", "device_id"],
+      ["auth_external_accounts", "provider", "external_id"],
+      ["auth_external_accounts", "user_id", "provider"],
+      ["billing_account_closures", "provider", "subscription_id"],
+      ["billing_cancellation_feedback", "subscription_id"],
+      ["billing_payment_evidence", "provider", "payment_id"],
+      ["billing_reconciliation_progress", "provider"],
+      ["billing_subscriptions", "provider", "provider_subscription_id"],
+      ["bug_report_daily_limits", "day", "scope", "reporter_id"],
+      ["bug_reports", "report_id"],
+      ["chess_game_session_seats", "owner_id", "space_id"],
+      ["chess_multiplayer_commands", "owner_id", "request_id"],
+      ["chess_multiplayer_device_control", "owner_id"],
+      ["chess_multiplayer_games", "match_id"],
+      ["chess_multiplayer_hands", "game_id", "side"],
+      ["chess_multiplayer_hidden", "game_id"],
+      ["chess_multiplayer_players", "owner_id"],
+      ["chess_multiplayer_ratings", "owner_id", "speed"],
+      ["chess_multiplayer_reports", "reporter_id", "game_id", "subject_id"],
+      ["chess_multiplayer_setups", "game_id", "side"],
+      ["chess_multiplayer_thinking_times", "game_id", "side"],
+      ["chess_opponent_searches", "owner_id"],
+      ["chess_puzzles", "position_key"],
+      ["friends_blocks", "blocker_id", "blocked_id"],
+      ["friends_friendships", "user_low", "user_high"],
       [
         "friends_reports",
         "reporter_id",
@@ -1173,21 +845,9 @@
         "target_kind",
         "target_id"
       ],
-      [
-        "game_lesson_completions",
-        "owner_id",
-        "game_id",
-        "lesson_id"
-      ],
-      [
-        "match_history_extra_seats",
-        "match_id",
-        "seat"
-      ],
-      [
-        "match_history_spaces",
-        "match_id"
-      ],
+      ["game_lesson_completions", "owner_id", "game_id", "lesson_id"],
+      ["match_history_extra_seats", "match_id", "seat"],
+      ["match_history_spaces", "match_id"],
       [
         "notifications",
         "user_id",
@@ -1195,203 +855,78 @@
         "source_type",
         "source_id"
       ],
-      [
-        "notifications_push_devices",
-        "device_id"
-      ],
-      [
-        "permissions_quota_ledger",
-        "owner_id",
-        "idempotency_key"
-      ],
-      [
-        "permissions_rule_changes",
-        "rule_id",
-        "revision"
-      ],
-      [
-        "permissions_rules",
-        "owner_id"
-      ],
-      [
-        "population_live_sessions",
-        "account_id",
-        "device_id"
-      ],
-      [
-        "population_live_watches",
-        "account_id",
-        "device_id"
-      ],
-      [
-        "population_users",
-        "account_id"
-      ],
-      [
-        "population_users",
-        "email"
-      ],
-      [
-        "profile",
-        "username_norm"
-      ],
-      [
-        "profile_account_privacy",
-        "owner_id"
-      ],
-      [
-        "profile_activity_reactions",
-        "target_key",
-        "user_id"
-      ],
-      [
-        "profile_deletion_receipts",
-        "owner_id"
-      ],
-      [
-        "profile_details",
-        "owner_id"
-      ],
-      [
-        "profile_privacy_settings",
-        "owner_id"
-      ],
-      [
-        "puzzle_content_completions",
-        "owner_id",
-        "puzzle_revision_id"
-      ],
-      [
-        "puzzle_content_daily_results",
-        "owner_id",
-        "day",
-        "game_id"
-      ],
-      [
-        "puzzle_content_pack_items",
-        "pack_revision_id",
-        "position"
-      ],
-      [
-        "puzzle_content_pack_items",
-        "pack_revision_id",
-        "puzzle_id"
-      ],
-      [
-        "spaces_kept_rooms",
-        "topic"
-      ],
-      [
-        "spaces_open_sessions",
-        "device_id",
-        "space_id"
-      ],
-      [
-        "spaces_users",
-        "space_id",
-        "user_id"
-      ]
+      ["notifications_push_devices", "device_id"],
+      ["permissions_quota_ledger", "owner_id", "idempotency_key"],
+      ["permissions_rule_changes", "rule_id", "revision"],
+      ["permissions_rules", "owner_id"],
+      ["population_live_sessions", "account_id", "device_id"],
+      ["population_live_watches", "account_id", "device_id"],
+      ["population_users", "account_id"],
+      ["population_users", "email"],
+      ["profile", "username_norm"],
+      ["profile_account_privacy", "owner_id"],
+      ["profile_activity_reactions", "target_key", "user_id"],
+      ["profile_deletion_receipts", "owner_id"],
+      ["profile_details", "owner_id"],
+      ["profile_privacy_settings", "owner_id"],
+      ["puzzle_content_completions", "owner_id", "puzzle_revision_id"],
+      ["puzzle_content_daily_results", "owner_id", "day", "game_id"],
+      ["puzzle_content_pack_items", "pack_revision_id", "position"],
+      ["puzzle_content_pack_items", "pack_revision_id", "puzzle_id"],
+      ["spaces_kept_rooms", "topic"],
+      ["spaces_open_sessions", "device_id", "space_id"],
+      ["spaces_users", "space_id", "user_id"]
     ],
     "partialIndexes": [
       {
         "table": "chess_multiplayer_ratings",
-        "columns": [
-          "speed",
-          "rating",
-          "owner_id"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["speed", "rating", "owner_id"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "chess_puzzle_profiles",
-        "columns": [
-          "rating",
-          "owner_id"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["rating", "owner_id"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "game_finished_sessions",
-        "columns": [
-          "black_id",
-          "ended_at"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["black_id", "ended_at"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "game_finished_sessions",
-        "columns": [
-          "blue_id",
-          "ended_at"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["blue_id", "ended_at"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "game_finished_sessions",
-        "columns": [
-          "red_id",
-          "ended_at"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["red_id", "ended_at"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "game_finished_sessions",
-        "columns": [
-          "white_id",
-          "ended_at"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["white_id", "ended_at"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "game_lesson_completions",
-        "columns": [
-          "owner_id",
-          "created_at"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["owner_id", "created_at"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "population_live_sessions",
-        "columns": [
-          "heartbeat_at",
-          "account_id"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["heartbeat_at", "account_id"],
+        "whereNull": ["deleted_at"]
       },
       {
         "table": "spaces",
-        "columns": [
-          "updated_at"
-        ],
-        "whereNull": [
-          "deleted_at",
-          "stopped_at"
-        ]
+        "columns": ["updated_at"],
+        "whereNull": ["deleted_at", "stopped_at"]
       },
       {
         "table": "spaces_open_sessions",
-        "columns": [
-          "space_id"
-        ],
-        "whereNull": [
-          "deleted_at"
-        ]
+        "columns": ["space_id"],
+        "whereNull": ["deleted_at"]
       }
     ]
   }

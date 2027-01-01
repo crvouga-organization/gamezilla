@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
+import { afterAll, beforeEach, expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { pruneOperations } from '@platform/sync-engine-server/operation-store';
 import {
@@ -8,11 +8,7 @@ import {
   openReplayHarness,
 } from './hostile-mutation-replay-fixture';
 
-let h: Awaited<ReturnType<typeof openReplayHarness>>;
-
-beforeAll(async () => {
-  h = await openReplayHarness();
-});
+const h = await openReplayHarness();
 
 afterAll(async () => {
   await h.state.db.disconnect();
@@ -71,6 +67,10 @@ test('blockUser and unblockUser forged createdAt replays cannot re-block, unbloc
   expect(reportRow?.decision).toBe('dismiss');
   expect(await h.countRows('outbox_events')).toBe(outboxBefore);
 
+  await verifyReblocked(outboxBefore);
+});
+
+async function verifyReblocked(outboxBefore: number) {
   const reblockAt = new Date(h.state.nowMs).toISOString();
   await h.state.db.run(sql`
     UPDATE friends_blocks SET deleted_at = ${null}, updated_at = ${reblockAt}
@@ -88,7 +88,7 @@ test('blockUser and unblockUser forged createdAt replays cannot re-block, unbloc
   );
   expect(stillBlocked?.deleted_at).toBeNull();
   expect(await h.countRows('outbox_events')).toBe(outboxBefore);
-});
+}
 
 test('sendFriendRequest and acceptFriendRequest forged replays cannot duplicate requests, friendships, or outbox events', async () => {
   expect(
@@ -189,36 +189,7 @@ test('confirmAccountDeletion and requestPersonalDataExport forged replays cannot
 });
 
 test('addSpaceUser, joinSpace, and leaveSpace forged replays cannot restore membership or duplicate outbox events', async () => {
-  const now = new Date(h.state.nowMs).toISOString();
-  await h.state.db.run(sql`
-    INSERT INTO spaces (id, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
-    VALUES (${'sp-1'}, ${'dev-alice'}, ${ALICE}, ${ALICE}, ${'public'}, ${false}, ${now}, ${now})
-  `);
-  await h.state.db.run(sql`
-    INSERT INTO friends_friendships (id, user_low, user_high, created_at, updated_at, source_request_id)
-    VALUES (${'alice:bob'}, ${ALICE}, ${BOB}, ${now}, ${now}, ${'fr-seed'})
-  `);
-
-  expect(
-    (
-      await h.send({
-        id: 'm-add-1',
-        name: 'addSpaceUser',
-        payload: { spaceId: 'sp-1', userId: BOB },
-      })
-    ).status
-  ).toBe('applied');
-  expect(
-    (
-      await h.send({
-        id: 'm-join-1',
-        name: 'joinSpace',
-        payload: { spaceId: 'sp-1' },
-        actorId: BOB,
-        clientId: 'phone-bob',
-      })
-    ).status
-  ).toBe('applied');
+  await seedJoinedSpace();
   expect(
     (
       await h.send({
@@ -364,3 +335,36 @@ test('a rejected product mutation stays rejected with forged createdAt while rec
   });
   expect(replayed.status).toBe('rejected');
 });
+
+async function seedJoinedSpace() {
+  const now = new Date(h.state.nowMs).toISOString();
+  await h.state.db.run(sql`
+    INSERT INTO spaces (id, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES (${'sp-1'}, ${'dev-alice'}, ${ALICE}, ${ALICE}, ${'public'}, ${false}, ${now}, ${now})
+  `);
+  await h.state.db.run(sql`
+    INSERT INTO friends_friendships (id, user_low, user_high, created_at, updated_at, source_request_id)
+    VALUES (${'alice:bob'}, ${ALICE}, ${BOB}, ${now}, ${now}, ${'fr-seed'})
+  `);
+
+  expect(
+    (
+      await h.send({
+        id: 'm-add-1',
+        name: 'addSpaceUser',
+        payload: { spaceId: 'sp-1', userId: BOB },
+      })
+    ).status
+  ).toBe('applied');
+  expect(
+    (
+      await h.send({
+        id: 'm-join-1',
+        name: 'joinSpace',
+        payload: { spaceId: 'sp-1' },
+        actorId: BOB,
+        clientId: 'phone-bob',
+      })
+    ).status
+  ).toBe('applied');
+}

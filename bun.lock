@@ -5121,7 +5121,6 @@
         "@product/auth-shared": "workspace:*",
         "@product/billing-server": "workspace:*",
         "@product/billing-shared": "workspace:*",
-        "@product/feedback-server": "workspace:*",
         "@product/feedback-shared": "workspace:*",
         "@product/friends-server": "workspace:*",
         "@product/friends-shared": "workspace:*",
