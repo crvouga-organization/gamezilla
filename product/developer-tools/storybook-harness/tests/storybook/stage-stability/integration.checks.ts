@@ -105,6 +105,35 @@ async function expectFeedbackClear(page: Page) {
     .toBe(true);
 }
 
+async function expectTurnNotice(page: Page) {
+  const message = page.locator('[data-game-board-feedback]');
+  await expect(message).toHaveAttribute('data-edge', 'turn');
+  await expect(message.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() =>
+      message.evaluate((line) => {
+        const stage = line.closest('[data-game-board-stage]');
+        const board = stage
+          ?.querySelector('[data-game-surface]')
+          ?.getBoundingClientRect();
+        const status = stage
+          ?.querySelector('[data-game-information]')
+          ?.getBoundingClientRect();
+        const notice = line.getBoundingClientRect();
+        return (
+          !!board &&
+          !!status &&
+          notice.left >= status.left &&
+          notice.right <= status.right &&
+          notice.top >= status.top &&
+          notice.bottom <= status.bottom &&
+          (notice.bottom <= board.top || notice.left >= board.right)
+        );
+      })
+    )
+    .toBe(true);
+}
+
 for (const state of ['choice-refused', 'long-content']) {
   test(`the ${state} notice uses free space without moving the rack`, async ({
     page,
@@ -121,23 +150,19 @@ for (const state of ['choice-refused', 'long-content']) {
     await switchTo(page, `screens-game-sessions-stage--${state}`);
     await expectFeedbackClear(page);
     expect(await board.boundingBox()).toEqual(starting);
-    await page.setViewportSize({ width: 320, height: 568 });
-    const message = page.locator('[data-game-board-feedback]');
-    await expect(message).toBeInViewport({ ratio: 1 });
-    await expect
-      .poll(() =>
-        message.evaluate((line) => {
-          const frame = line.parentElement?.getBoundingClientRect();
-          if (!frame) throw new Error('Missing feedback frame');
-          return Math.abs(frame.bottom - line.getBoundingClientRect().bottom);
-        })
-      )
-      .toBeLessThanOrEqual(1);
+    for (const compact of [
+      { width: 320, height: 568 },
+      { width: 320, height: 454 },
+      { width: 568, height: 320 },
+    ]) {
+      await page.setViewportSize(compact);
+      await expectTurnNotice(page);
+    }
     await page.setViewportSize(phone);
     await expectFeedbackClear(page);
     expect(await board.boundingBox()).toEqual(starting);
     await switchTo(page, 'screens-game-sessions-stage--choice-retried');
-    await expect(message).toHaveCount(0);
+    await expect(page.locator('[data-game-board-feedback]')).toHaveCount(0);
     expect(await board.boundingBox()).toEqual(starting);
   });
 }
