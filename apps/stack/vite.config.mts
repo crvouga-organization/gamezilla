@@ -202,6 +202,17 @@ function devPlugins(): PluginOption[] {
     stageDynamicEntry('/src/main.tsx', [], WEB_STAGES),
     openingChunks({
       bootEntries: OPENING_FILES,
+      isolatedEntries: [
+        {
+          name: 'screen-icons',
+          entries: [
+            '/platform/ui/ui-client/src/editing-icons.ts',
+            '/platform/ui/ui-client/src/file-icons.ts',
+            '/platform/ui/ui-client/src/playback-icons.ts',
+            '/platform/ui/ui-client/src/preference-icons.ts',
+          ],
+        },
+      ],
       deferredEntries: DEFERRED_ENTRIES,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',

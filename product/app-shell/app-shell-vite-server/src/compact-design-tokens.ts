@@ -1,6 +1,10 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
-import { compileTokenTables } from '@platform/ui-shared/document-build';
+import { transformSync, types } from '@babel/core';
+import {
+  compileArtworkPaint,
+  compileTokenTables,
+} from '@platform/ui-shared/document-build';
 import type { Plugin } from 'vite';
 
 const DESIGN_TOKENS_SUFFIX = '/platform/ui/ui-shared/src/design-tokens.json';
@@ -90,6 +94,49 @@ export function compactDesignTokensJson(rawJson: string): string {
   return JSON.stringify(stripDesignTokenMetadata(parsed));
 }
 
+function isPaintAttribute(parent: types.Node, attribute: types.JSXAttribute) {
+  return (
+    types.isJSXOpeningElement(parent) &&
+    types.isJSXIdentifier(parent.name) &&
+    /^[a-z]/.test(parent.name.name) &&
+    (attribute.name.name === 'fill' || attribute.name.name === 'stroke')
+  );
+}
+
+export function inlineArtworkColors(code: string) {
+  return (
+    transformSync(code, {
+      babelrc: false,
+      configFile: false,
+      parserOpts: { plugins: ['jsx', 'typescript'] },
+      plugins: [
+        {
+          visitor: {
+            JSXAttribute(path) {
+              if (!isPaintAttribute(path.parent, path.node)) return;
+              const value = path.get('value');
+              if (!value.isJSXExpressionContainer()) return;
+              const expr = value.get('expression');
+              if (!expr.isMemberExpression() || expr.node.computed) return;
+              const key = expr.node.property;
+              if (
+                !types.isIdentifier(key) ||
+                !expr
+                  .get('object')
+                  .referencesImport('@platform/ui-shared/artwork', 'ART')
+              )
+                return;
+              const color = compileArtworkPaint(key.name);
+              if (color !== undefined)
+                value.replaceWith(types.stringLiteral(color));
+            },
+          },
+        },
+      ],
+    })?.code ?? code
+  );
+}
+
 export function compactDesignTokens(): Plugin {
   let production = false;
   return {
@@ -98,6 +145,12 @@ export function compactDesignTokens(): Plugin {
     },
     name: 'compact-design-tokens',
     enforce: 'pre',
+    transform: {
+      filter: { id: /\.tsx$/, code: '@platform/ui-shared/artwork' },
+      handler(code) {
+        return production ? inlineArtworkColors(code) : null;
+      },
+    },
     load(id) {
       const normalized = id.replaceAll('\\', '/');
       if (!normalized.endsWith(DESIGN_TOKENS_SUFFIX))

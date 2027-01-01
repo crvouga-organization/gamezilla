@@ -216,10 +216,17 @@ test('boot entries group their dependencies only after opening chunks claim shar
     openingChunks({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
+      isolatedEntries: ['/runtime/screen-icons.ts'],
       bootEntries: ['/runtime/boot.ts'],
       deferredEntries: ['/runtime/search.tsx'],
     })
   );
+  expect(
+    groups.find((group) => group['name'] === 'screen-icons')
+  ).toMatchObject({
+    priority: 3,
+    includeDependenciesRecursively: false,
+  });
   const boot = groups.find((group) => group['name'] === 'boot');
   const deferred = groups.find((group) => group['name'] === 'search');
   expect(boot).toMatchObject({
