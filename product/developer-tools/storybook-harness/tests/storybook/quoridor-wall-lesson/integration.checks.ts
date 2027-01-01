@@ -172,6 +172,26 @@ async function compareNorth(page: Page) {
 
 test.describe('compact route details', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a rotation that removes Details returns focus to the selected route', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await compareNorth(page);
+    await tapWallGap(page, true, 'e5');
+    const details = page.getByTestId('route-details');
+    await details.tap();
+    await expect(
+      page.getByRole('dialog', { name: 'Route details' })
+    ).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(details).toBeHidden();
+    await page.keyboard.press('Escape');
+    const selected = page.getByTestId('route-2');
+    await expect(selected).toBeFocused();
+    await expect(selected).toContainText('2→6');
+    await expect(page.getByTestId('practice-board-wall-commit')).toBeEnabled();
+  });
+
   test('the standing and chart open without changing the proposed wall', async ({
     page,
   }) => {
