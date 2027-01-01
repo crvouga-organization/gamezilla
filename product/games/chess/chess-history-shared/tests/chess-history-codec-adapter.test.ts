@@ -226,9 +226,35 @@ test('archived Scholar’s Mate PGN hydrates cleanly and replays all 7 moves via
   expect(directPgn).toBe(
     '[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'
   );
-  expect(
-    chessRules.moves(finalFen, directPgn, []).map((move) => move.label)
-  ).toEqual(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']);
+  const replayedMoves = chessRules.moves(finalFen, directPgn, []);
+  expect(replayedMoves.map((move) => move.label)).toEqual([
+    'e4',
+    'e5',
+    'Qh5',
+    'Nc6',
+    'Bc4',
+    'Nf6',
+    'Qxf7#',
+  ]);
+  expect(replayedMoves.at(-1)?.after).toBe(finalFen);
+  for (let i = 1; i < replayedMoves.length; i += 1) {
+    expect(replayedMoves[i]?.before).toBe(replayedMoves[i - 1]?.after);
+  }
+  const emptyEncoded = chessHistoryCodecAdapter.encode({ moves: [] });
+  expect(emptyEncoded.ok).toBe(true);
+  if (emptyEncoded.ok) {
+    expect(
+      decodeArchivedPgnFromRow(
+        {
+          meta: archivedMeta,
+          payload: Buffer.from(emptyEncoded.value).toString('base64url'),
+          white_id: 'alice',
+          black_id: 'bob',
+        },
+        chessHistoryCodecAdapter
+      )
+    ).toBe('');
+  }
 
   registerChessHistoryCodecLoader(() =>
     Promise.resolve(chessHistoryCodecAdapter)

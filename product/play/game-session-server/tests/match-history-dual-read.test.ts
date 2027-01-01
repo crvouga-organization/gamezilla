@@ -331,7 +331,7 @@ async function verifyQuoridorRecordAndErase(
   });
 }
 
-test('completed online match archives to match_history, clears legacy turn_times, and never double-counts', async () => {
+test('completed online match archives to match_history, clears legacy pgn/turn_times, and never double-counts', async () => {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
@@ -345,7 +345,7 @@ test('completed online match archives to match_history, clears legacy turn_times
     const repo = await seedAndArchiveOnlineQuoridor(db);
     const stub = await db.query(sql<{ pgn: string; turn_times: string | null }>`
       SELECT pgn, turn_times FROM chess_multiplayer_games WHERE id = 'mp-q1'`);
-    expect(stub).toEqual([{ pgn: 'e2e3 e8e7', turn_times: null }]);
+    expect(stub).toEqual([{ pgn: '', turn_times: null }]);
     const archived = await db.query(sql<Record<string, unknown>>`
       SELECT * FROM match_history WHERE id = 'mp-q1'`);
     expect(archived).toHaveLength(1);

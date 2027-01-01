@@ -12,11 +12,11 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {
   type MatchRooms,
+  pgnExtends,
   replayEndedLiveMatchCommand,
   runLiveMatchCommand,
 } from './live-match-command';
 import {
-  encodePgnDelta,
   isDoAuthoritativeTurnGame,
   isMatchIntentKind,
   type MatchDecision,
@@ -437,8 +437,7 @@ function isPartOfEndedGame(
   if (kind !== 'move')
     return decided.outcome === ended.outcome && decided.reason === ended.reason;
   return (
-    decided.revision <= ended.revision &&
-    encodePgnDelta(decided.pgn, ended.pgn).pgnMode !== 'replace'
+    decided.revision <= ended.revision && pgnExtends(decided.pgn, ended.pgn)
   );
 }
 

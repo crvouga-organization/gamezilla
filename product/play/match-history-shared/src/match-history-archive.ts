@@ -146,10 +146,15 @@ export async function readAndPrepareEnd(
   }
 ): Promise<{
   readonly fullTurnTimes: string | null;
+  readonly writesArchive: boolean;
   readonly archive: () => Promise<void>;
 }> {
   if (isUnstartedAbort(game)) {
-    return { fullTurnTimes: null, archive: () => Promise.resolve() };
+    return {
+      fullTurnTimes: null,
+      writesArchive: false,
+      archive: () => Promise.resolve(),
+    };
   }
   const fullTurnTimes = await readTurnTimesForArchive(tx, game, {
     turnTime: options.turnTime,
@@ -159,6 +164,7 @@ export async function readAndPrepareEnd(
   const clocks = options.toClocks(fullTurnTimes, game.revision);
   return {
     fullTurnTimes,
+    writesArchive: true,
     archive: () =>
       archiveMultiplayerGame(tx, game, {
         stakes: options.stakes,
@@ -183,6 +189,7 @@ export function decodeArchivedPgnFromRow(
   if (meta === null) return '';
   const decoded = decodeMatchHistoryPayload(row, codec);
   if (decoded.kind === 'chess') {
+    if (decoded.moves.length === 0) return '';
     const erased = META_FLAGS.erasedSeats(meta.flags);
     return formatMatchHistoryPgn({
       meta,

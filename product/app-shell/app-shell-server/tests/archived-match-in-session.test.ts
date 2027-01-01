@@ -5,6 +5,7 @@ import sql from '@platform/sql-shared/sql';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { gameAppSubServers } from '@product/app-shell-server/app-sub-servers';
 import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
@@ -82,17 +83,38 @@ describe('a finished online match', () => {
   });
 
   // regression: a-finished-match-lost-its-moves-on-the-device
-  test('what devices are told about a finished match still has its moves', async () => {
+  test('archived rows clear chess_multiplayer_games.pgn while session hydration replays every move', async () => {
     const rows = await db.query(
       sql<{ pgn: string }>`SELECT pgn FROM chess_multiplayer_games`
     );
-    expect(rows).toEqual([{ pgn: PGN }]);
+    expect(rows).toEqual([{ pgn: '' }]);
+    const games = await gamesOf('bob');
+    expect(games).toHaveLength(1);
+    const hydratedPgn = String(games[0]?.['pgn']);
+    expect(hydratedPgn).toContain('4. Qxf7# 1-0');
+    const replayed =
+      TURN_GAMES.turnsForPosition(FINAL_FEN)?.moves(
+        FINAL_FEN,
+        hydratedPgn,
+        []
+      ) ?? [];
+    expect(replayed.map((move) => move.label)).toEqual([
+      'e4',
+      'e5',
+      'Qh5',
+      'Nc6',
+      'Bc4',
+      'Nf6',
+      'Qxf7#',
+    ]);
+    expect(replayed.at(-1)?.after).toBe(FINAL_FEN);
+    for (let i = 1; i < replayed.length; i += 1) {
+      expect(replayed[i]?.before).toBe(replayed[i - 1]?.after);
+    }
   });
 
   test('a match stored without its moves gets them from the archive', async () => {
-    await db.run(sql`UPDATE chess_multiplayer_games SET pgn = ''`);
     const games = await gamesOf('bob');
-    await db.run(sql`UPDATE chess_multiplayer_games SET pgn = ${PGN}`);
     expect(String(games[0]?.['pgn'])).toContain('4. Qxf7# 1-0');
   });
 
