@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   decodeConnectFour,
@@ -115,6 +116,54 @@ export const PopOutWin: Story = {
     }
   },
 };
+
+export const PopOutDefense = {
+  args: { position: 'c4:2:p71:6,2,0,0,1,1,4,3,3,3,5,2' },
+  render: (args) => {
+    const hint = present(
+      connectFourCompanion.suggest(args.position),
+      'Pop Out hint'
+    );
+    const [stage, setStage] = createSignal(0);
+    const table: GameTableStory = {
+      mode: 'vs-bot',
+      turn: 'white',
+      companion: {
+        get line() {
+          return {
+            message: present(hint.steps[stage()], 'hint stage').message,
+            mood: 'thinking' as const,
+          };
+        },
+        get canHint() {
+          return stage() < hint.steps.length - 1;
+        },
+        onHint: () =>
+          setStage((step) => Math.min(step + 1, hint.steps.length - 1)),
+      },
+    };
+    return renderGameTable(
+      { gameId: 'connect-four', presentation: connectFourPresentation },
+      TWO_PLAYER_SIDES,
+      boardArgs(args.position, { interactive: true }),
+      { parameters: { table } }
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText(/They can win with a pop/)
+    ).toBeVisible();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await expect(
+      await canvas.findByText(/Would you drop or pop there/)
+    ).toBeVisible();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await expect(
+      await canvas.findByText(/If they pop column 4 now, you win the round/)
+    ).toBeVisible();
+  },
+} satisfies Story;
 
 /** Wide 8×7 board with extra tactical space across 8 columns. */
 export const WideBoard8x7: Story = {

@@ -114,6 +114,26 @@ test('review identifies a winning pop and a legal defensive pop by their actual 
   ).not.toBe('white');
 });
 
+test('a Pop Out hint distinguishes the winning pop from the defensive column and saves the action for the last step', () => {
+  const before = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2';
+  const hint = connectFourCompanion.suggest(before);
+  expect(hint?.steps[0]).toEqual({
+    message: 'They can win with a pop. Look at columns 1 to 3.',
+    cells: ['column-0', 'column-1', 'column-2'],
+  });
+  expect(hint?.steps[1]?.message).toBe(
+    'Look at column 2. Would you drop or pop there?'
+  );
+  expect(hint?.steps[2]?.message).toBe(
+    'Pop column 2. Now popping column 4 won’t complete their line.'
+  );
+  expect(hint?.action).toBe('p71:p1');
+  expect(connectFourCompanion.watch(before)[0]).toMatchObject({
+    topic: 'discBlock',
+    cells: ['column-3'],
+  });
+});
+
 test('both winning ends are credited on larger boards and explained to the player', () => {
   for (const [position, a, b, size] of [
     ['c4:2:c81:1,7,2,7,3,6', 0, 4, 'four'],
