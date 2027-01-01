@@ -80,6 +80,7 @@ test('the board reads reactive semantic identity rather than the lent JSX', () =
       })}
     >
       <HeartsBoard
+        seats={[{ side: 'red', name: 'Unlisted identity' }]}
         position={NORTH_TURN}
         orientation="white"
         interactive={false}
@@ -103,4 +104,56 @@ test('the board reads reactive semantic identity rather than the lent JSX', () =
   setName(null);
   flush();
   expect(byTestId('named-hearts-center').textContent).toBe('North to play.');
+  expect(byTestId('named-hearts-seat-red').textContent).toContain(
+    'Opaque player content'
+  );
+  expect(document.body.textContent).not.toContain('Unlisted identity');
+});
+
+test('a spectator follows the listed players around the table, even as names resolve and seats rotate', () => {
+  const [orientation, turn] = createSignal<GameSide>('blue');
+  const [name, setName] = createSignal<string | undefined>('  ');
+  renderBoard(() => (
+    <HeartsBoard
+      position={NORTH_TURN}
+      orientation={orientation()}
+      seats={[
+        { side: 'white', name: 'avery_and_friends_1' },
+        { side: 'black', name: 'avery_and_friends_2' },
+        { side: 'red', name: name() },
+      ]}
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      setup={null}
+      hand={null}
+      commitment={null}
+      committed={[]}
+      testId="spectator"
+      onAction={() => undefined}
+    />
+  ));
+  const red = () => byTestId('spectator-seat-red');
+  expect(red()).toHaveAttribute('data-position', 'right');
+  expect(red()).toHaveAttribute('aria-label', 'North');
+  expect(byTestId('spectator-seat-blue')).toHaveAttribute('aria-label', 'East');
+  expect(byTestId('spectator-seat-white')).toHaveAttribute(
+    'aria-label',
+    'South · avery_and_friends_1'
+  );
+  expect(byTestId('spectator-seat-black')).toHaveAttribute(
+    'aria-label',
+    'West · avery_and_friends_2'
+  );
+  setName('  Mei Chen  ');
+  turn('red');
+  flush();
+  expect(red()).toHaveAttribute('data-position', 'bottom');
+  expect(red()).toHaveAttribute('aria-label', 'Mei Chen');
+  expect(byTestId('spectator-center').textContent).toBe('Mei Chen to play.');
+  expect(document.body.textContent).not.toContain('(you)');
+  setName(undefined);
+  flush();
+  expect(red()).toHaveAttribute('aria-label', 'North');
+  expect(document.body.textContent).not.toContain('Mei Chen');
 });

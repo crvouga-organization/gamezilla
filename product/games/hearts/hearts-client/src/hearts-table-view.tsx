@@ -104,8 +104,21 @@ function seatDealScores(position: HeartsPosition) {
 
 type SeatsBoard = Pick<
   GameBoardProps,
-  'orientation' | 'committed' | 'testId' | 'hand'
+  'orientation' | 'committed' | 'testId' | 'hand' | 'seats'
 > & { readonly position: HeartsPosition | null; readonly ended?: boolean };
+
+export function listedPlayerName(
+  seats: GameBoardProps['seats'],
+  side: GameSide
+): string | null {
+  const name = seats?.find((seat) => seat.side === side)?.name?.trim();
+  if (!name) return null;
+  const prefix = name.slice(0, 8);
+  const ambiguous = seats?.some(
+    (seat) => seat.side !== side && seat.name?.trim().slice(0, 8) === prefix
+  );
+  return ambiguous ? t`${heartsSeatName(side)} · ${name}` : name;
+}
 
 function seatTurn(
   board: SeatsBoard,
@@ -136,14 +149,17 @@ export function tableSeats(
     const seat = seatAfter(near, offset);
     const side = sideOfSeat(seat);
     const played = trick?.cards[(seat - trick.leader + 4) % 4];
-    const name = heartsSeatName(side);
+    const direction = heartsSeatName(side);
     const held =
       position.phase === 'done'
         ? 0
         : 13 - priorTricks - Number(played !== undefined);
     return {
       turnOffset: offset,
-      name: offset === 0 && board.hand !== null ? t`${name} (you)` : name,
+      name:
+        offset === 0 && board.hand !== null
+          ? t`${direction} (you)`
+          : (listedPlayerName(board.seats, side) ?? direction),
       facts: seatFacts(held, position.scores[seat] ?? 0, points?.[seat]),
       ...seatTurn(board, position, seat),
       player: player?.(side),

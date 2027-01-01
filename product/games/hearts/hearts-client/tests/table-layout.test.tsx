@@ -36,6 +36,7 @@ function board(overrides: Partial<GameBoardProps> = {}) {
       position={state.position}
       lastAction={state.lastAction}
       orientation={state.orientation}
+      seats={state.seats}
       interactive={state.interactive}
       sound={state.sound}
       syncKey={state.syncKey}
@@ -51,6 +52,29 @@ function board(overrides: Partial<GameBoardProps> = {}) {
     />
   ));
 }
+
+test('a rotated private hand names the same pass recipient on the table and action', () => {
+  board({
+    orientation: 'red',
+    seats: [
+      { side: 'red', name: 'Mei' },
+      { side: 'blue', name: 'Zoë Martin' },
+    ],
+  });
+  expect(byTestId('hearts-seat-red')).toHaveAttribute(
+    'aria-label',
+    'North (you)'
+  );
+  expect(byTestId('hearts-seat-blue')).toHaveAttribute('data-position', 'left');
+  expect(byTestId('hearts-seat-blue')).toHaveAttribute(
+    'aria-label',
+    'Zoë Martin'
+  );
+  expect(byTestId('hearts-center').textContent).toContain('Zoë Martin');
+  for (const card of ['2C', '3C', '4C'])
+    fireEvent.click(byTestId(`hearts-card-${card}`));
+  expect(byTestId('hearts-pass').textContent).toContain('Zoë Martin');
+});
 
 // regression: hearts-seat-facts-shown-twice
 test("the list of players says each seat's score; the table says its cards too", () => {
