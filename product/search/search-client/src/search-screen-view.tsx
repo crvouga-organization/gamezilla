@@ -3,7 +3,6 @@ import {
   expectSoon,
 } from '@platform/async-client/deferred-component';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -44,15 +43,11 @@ type PeopleSearchState = {
 };
 
 export type SearchScreenViewProps = {
-  readonly onHistory?: (() => void) | undefined;
   /** The text in the search field, as typed. */
   readonly query: string;
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
-  /**
-   * Browse games while idle, then show matching games ahead of people.
-   * Absent when the text names no game or the app has no games.
-   */
+  /** Matching games for the current query, before any people it found. */
   readonly games?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
   /** Set when the person may not search people; shown once they type. */
@@ -65,21 +60,6 @@ export type SearchScreenViewProps = {
     user: UserSearchResult,
     query: string
   ) => JSX.Element;
-  /**
-   * What another sub adds to the desktop column, below the search's own
-   * note on how to find people (such as friend requests waiting).
-   */
-  readonly aside?: JSX.Element | undefined;
-  /**
-   * What another sub puts under the search field on a phone, which has no
-   * desktop column (such as an entry to the friend requests waiting).
-   */
-  readonly requests?: JSX.Element | undefined;
-  /**
-   * People another sub suggests before anything is typed (people you may
-   * know), under the recent searches or the idle invitation.
-   */
-  readonly suggestions?: JSX.Element | undefined;
   readonly onQueryChange: (query: string) => void;
   readonly onSelectRecent: (query: string) => void;
   readonly onClearRecent: () => void;
@@ -355,46 +335,10 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
   );
 }
 
-function SearchHowTo(): JSX.Element {
-  return (
-    <Section purpose="introduction">
-      <Heading purpose="section">
-        <Trans>How to find people</Trans>
-      </Heading>
-      <Narrative purpose="annotation">
-        <Trans>
-          Search by username, user ID, or public profile details like location
-          and play style. Partial names and close spellings work too.
-        </Trans>
-      </Narrative>
-      <Narrative purpose="annotation">
-        <Trans>
-          Add them as a friend, then invite them to a space to play together.
-        </Trans>
-      </Narrative>
-    </Section>
-  );
-}
-
-function SearchAside(props: {
-  readonly extra: JSX.Element | undefined;
-}): JSX.Element {
-  return (
-    <Section purpose="directory">
-      <SearchHowTo />
-      {props.extra}
-    </Section>
-  );
-}
-
 function SearchIdle(
   props: Pick<
     SearchScreenViewProps,
-    | 'recentQueries'
-    | 'suggestions'
-    | 'games'
-    | 'onSelectRecent'
-    | 'onClearRecent'
+    'recentQueries' | 'onSelectRecent' | 'onClearRecent'
   >
 ): JSX.Element {
   const { t } = useLingui();
@@ -404,21 +348,11 @@ function SearchIdle(
       <Show
         when={props.recentQueries.length > 0}
         fallback={
-          <Show when={props.games === undefined}>
-            <Section purpose="suggestions">
-              <Empty
-                scope="section"
-                subject="search"
-                title={<Trans>Play a game or find a friend</Trans>}
-                body={
-                  <Trans>
-                    Enter a game title, try “{puzzle()}”, or look for friends by
-                    username or location.
-                  </Trans>
-                }
-              />
-            </Section>
-          </Show>
+          <Narrative purpose="annotation">
+            <Trans>
+              You can also search for “{puzzle()}” or a player’s location.
+            </Trans>
+          </Narrative>
         }
       >
         <SearchRecentQueries
@@ -427,44 +361,10 @@ function SearchIdle(
           onClear={() => props.onClearRecent()}
         />
       </Show>
-      {props.games}
-      {props.suggestions}
     </Records>
   );
 }
 
-function SearchTools(
-  props: Pick<SearchScreenViewProps, 'query' | 'onHistory' | 'onQueryChange'>
-) {
-  const { t } = useLingui();
-  return (
-    <>
-      <Field
-        meaning="search"
-        name="people-search"
-        value={props.query}
-        onEdit={(query) => props.onQueryChange(query)}
-        placeholder={t`Game title or username`}
-        accessibleName={t`Search games and people`}
-        initial
-        dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
-      />
-      <Show when={props.onHistory}>
-        {(open) => (
-          <Action
-            scope="task"
-            purpose="support"
-            label={t`My games and stats`}
-            run={() => open()()}
-            dataSet={{ testid: 'open-personal-history' }}
-          />
-        )}
-      </Show>
-    </>
-  );
-}
-
-/** Find people by username and open their profiles. */
 export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
   expectSoon(SearchResultsList.preload);
@@ -476,21 +376,22 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
     <Directory
       route="search"
       trail={[{ name: t`Search` }]}
-      context={<SearchAside extra={props.aside} />}
       tools={
-        <SearchTools
-          query={props.query}
-          onHistory={props.onHistory}
-          onQueryChange={props.onQueryChange}
+        <Field
+          meaning="search"
+          name="people-search"
+          value={props.query}
+          onEdit={(query) => props.onQueryChange(query)}
+          placeholder={t`Game title or username`}
+          accessibleName={t`Search games and people`}
+          initial
+          dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
         />
       }
-      pendingRequests={props.requests}
     >
       <Show when={showRecent()}>
         <SearchIdle
-          games={games()}
           recentQueries={props.recentQueries}
-          suggestions={props.suggestions}
           onSelectRecent={props.onSelectRecent}
           onClearRecent={props.onClearRecent}
         />
