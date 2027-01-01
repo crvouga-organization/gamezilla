@@ -254,6 +254,7 @@ export function FrameScenario(input: Scenario) {
       next={state().next}
       record={state().record}
       companion={state().companion}
+      boardTip={state().boardTip}
       companionReview={state().companionReview}
       board={state().board}
       canFlip={state().canFlip}
