@@ -8,9 +8,17 @@ import type {
   PuzzleRules,
 } from '@platform/turn-game-shared/game-puzzle-packs';
 import type { PuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  attemptIdOf,
+  playedPuzzles,
+} from '@product/game-puzzle-client/content-story-attempts.example';
+import { shippedEdition } from '@product/game-puzzle-client/content-story-editions.example';
+import { StoryPuzzleGame } from '@product/game-puzzle-client/content-story-game.example';
 import { PuzzlePackAttemptControls } from '@product/game-puzzle-client/puzzle-pack-attempt-controls';
 import { usePuzzlePackAttemptHint } from '@product/game-puzzle-client/puzzle-pack-attempt-hint';
+import { PuzzlePackAttemptScreen } from '@product/game-puzzle-client/puzzle-pack-attempt-screen';
 import {
   type ContentGame,
   ContentGameProvider,
@@ -204,4 +212,47 @@ test('an unavailable hint belongs only to this attempt, board and continuous pos
   expect(button).toBeEnabled();
   fireEvent.click(button);
   expect(view.played).toEqual(['right']);
+});
+
+const router: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
+test('the attempt shows an unavailable hint without saving a move or disabling undo', () => {
+  const source = shippedEdition('Count to 5');
+  const pack = shippedEdition('First counts').id;
+  const attemptId = attemptIdOf(source);
+  const time = createHarnessClock();
+  const writes: string[] = [];
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext
+        scope="workspace"
+        viewport={{ width: 390, height: 757 }}
+        destination={router}
+      >
+        <StoryPuzzleGame
+          play={playedPuzzles([{ source, pack, counts: [0, 2] }])}
+          subject={{ kind: 'attempt', attemptId }}
+          hint={() => null}
+          write={(name) => {
+            writes.push(name);
+            return undefined;
+          }}
+        >
+          {() => <PuzzlePackAttemptScreen attemptId={attemptId} />}
+        </StoryPuzzleGame>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const hint = screen.getByTestId('content-hint');
+  fireEvent.click(hint);
+  flush();
+  expect(screen.getByTestId('content-hint-unavailable')).toBeVisible();
+  expect(screen.getByTestId('content-undo')).toBeEnabled();
+  expect(hint).toBeDisabled();
+  expect(writes).toEqual([]);
 });
