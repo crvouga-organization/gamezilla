@@ -40,7 +40,18 @@ const BYTES_PER_GB = 1_000_000_000;
 const MONTHS_OF_PLAY = 12;
 const MESSAGES_PER_BILLED_CALL = 20;
 const MOVES_WHEN_MEASURED = 4;
-const MOVES_PER_SAVED_ROW = 20;
+// Wave 2C Release 2 (#4772): chess-match/mv (MatchMoveCompact) holds 80 entries
+// at 6,430 B (< MAX_HELD_BYTES = 12,000), hitting MAX_UNSAVED_ENTRIES = 80.
+const ONLINE_MOVES_PER_SAVED_ROW = 80;
+// friendGame uses GameSessionProgressed, which holds 14 entries at 11,581 B
+// and flushes on every 15th ply.
+const FRIEND_MOVES_PER_SAVED_ROW = 15;
+// #4952 keeps chess_multiplayer_games.pgn (135 B at 8 plies, 499 B at 70 plies;
+// delta = 364 B / 62 extra plies = 5.871 B per extra move per seat).
+const ONLINE_EXTRA_PGN_BYTES_PER_EXTRA_MOVE = 364 / 62;
+// #4780 match_history binary payload grows from 11 B (8 plies) to 70 B (70 plies;
+// delta = 59 B / 62 extra plies = 0.952 B per extra move per seat).
+const EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
 const PUZZLES_PER_VISIT = 5;
 const PEOPLE_PER_HUB = 10_000;
 const MOST_HUBS = 1_024;
@@ -55,7 +66,7 @@ const ONLINE_REPORTS_PER_MATCH = 3;
 export const STATEMENTS_PER_ONLINE_REPORT = 3;
 const ASKS_WHILE_LIST_IS_FULL = 3;
 const SESSIONS_KEPT_BEFORE = 2_000;
-const KEPT_ROOM_PG_BYTES_PER_SHARED_SPACE = 1_770;
+const KEPT_ROOM_PG_BYTES_PER_SHARED_SPACE = 1_763;
 
 export type ForecastBasis = {
   readonly side: MeasuredSide;
@@ -172,10 +183,10 @@ export type Play = ActionUsage & { readonly known: number };
 
 function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   const known = mau * (1 - values.serverFree);
-  const moves =
-    known *
-    (values.onlineMatches + values.friendGames) *
-    Math.max(0, values.movesPerMatch - MOVES_WHEN_MEASURED);
+  const extraMoves = Math.max(0, values.movesPerMatch - MOVES_WHEN_MEASURED);
+  const onlineMoves = known * values.onlineMatches * extraMoves;
+  const friendMoves = known * values.friendGames * extraMoves;
+  const moves = onlineMoves + friendMoves;
   const played = scale(usageOf(knownCounts(values), side), known);
   const alone =
     side === 'before'
@@ -188,7 +199,11 @@ function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
     known,
     roomMessages: all.roomMessages + moves,
     roomRows:
-      all.roomRows + (side === 'before' ? moves : moves / MOVES_PER_SAVED_ROW),
+      all.roomRows +
+      (side === 'before'
+        ? moves
+        : onlineMoves / ONLINE_MOVES_PER_SAVED_ROW +
+          friendMoves / FRIEND_MOVES_PER_SAVED_ROW),
   };
 }
 
@@ -220,6 +235,25 @@ export function liveOpenShare(
   return liveOpens(values, side) / values.opens;
 }
 
+function extraMatchStoredBytes(
+  known: number,
+  values: AssumptionValues,
+  side: MeasuredSide
+): number {
+  if (side !== 'now') return 0;
+  const extraMoves = Math.max(0, values.movesPerMatch - MOVES_WHEN_MEASURED);
+  return (
+    known *
+      values.onlineMatches *
+      extraMoves *
+      ONLINE_EXTRA_PGN_BYTES_PER_EXTRA_MOVE +
+    known *
+      (values.onlineMatches + values.friendGames) *
+      extraMoves *
+      EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE
+  );
+}
+
 function databaseGb(
   { known, ...kept }: Play,
   values: AssumptionValues,
@@ -234,7 +268,8 @@ function databaseGb(
       : 0;
   const valueBytes =
     known * values.accountsPerActive * values.accountBytes +
-    kept.keptForGoodBytes * monthsOfPlay +
+    (kept.keptForGoodBytes + extraMatchStoredBytes(known, values, side)) *
+      monthsOfPlay +
     keptRoomBytes +
     (kept.keptSevenDaysBytes * 7) / DAYS_PER_MONTH +
     kept.keptThirtyDaysBytes +
@@ -497,7 +532,8 @@ export function buildForecast(
 
 export const FORECAST_INTERNALS = {
   movesWhenMeasured: MOVES_WHEN_MEASURED,
-  movesPerSavedRow: MOVES_PER_SAVED_ROW,
+  onlineMovesPerSavedRow: ONLINE_MOVES_PER_SAVED_ROW,
+  friendMovesPerSavedRow: FRIEND_MOVES_PER_SAVED_ROW,
   peopleLoadFromPlay,
   ownLoad,
   rowFromLoads,

@@ -47,12 +47,12 @@ export const MEASURED_ACTIONS = {
   signIn: {
     name: 'Signing in',
     before: [20, 80, 0, 114_687, 0, 0, 0, 9, 0, 3345, 0, 1232, 0],
-    now: [13, 64, 3, 18_328, 0, 0, 0, 4, 0, 3345, 1039, 645, 0],
+    now: [13, 61, 2, 18_466, 0, 0, 0, 4, 0, 3345, 665, 645, 0],
   },
   openAfterPlay: {
     name: 'Opening the app after a match',
     before: [12, 75, 0, 367_794, 2, 1, 7, 0, 0, 0, 0, 0, 0],
-    now: [3, 4, 14, 7663, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+    now: [3, 4, 14, 6968, 0, 0, 0, 1, 0, 0, 0, 0, 0],
   },
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
@@ -62,12 +62,12 @@ export const MEASURED_ACTIONS = {
   openAfterPuzzles: {
     name: 'Opening the app after puzzles',
     before: [9, 49, 0, 227_138, 1, 1, 8, 0, 0, 234, 0, 249, 0],
-    now: NOTHING,
+    now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openAfterFriend: {
     name: 'Opening the app after a game with a friend',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [2, 8, 10, 4967, 1, 1, 6, 0, 4, 0, 0, 0, 0],
+    now: [2, 9, 10, 4945, 1, 1, 6, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
     name: 'Reopening a solo space',
@@ -77,7 +77,7 @@ export const MEASURED_ACTIONS = {
   openSharedAgain: {
     name: 'Reopening a shared space',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [2, 8, 8, 4679, 1, 1, 6, 0, 4, 0, 0, 0, 0],
+    now: [2, 8, 8, 4685, 1, 1, 6, 0, 4, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -102,27 +102,27 @@ export const MEASURED_ACTIONS = {
   puzzleFeed: {
     name: 'Opening the puzzles',
     before: [19, 50, 0, 148_460, 0, 0, 4, 4, 0, 1335, 0, 1147, 0],
-    now: [3, 16, 0, 4978, 0, 0, 0, 1, 0, 506, 996, 430, 193],
+    now: [4, 18, 8, 6265, 0, 0, 0, 1, 0, 506, 487, 430, 193],
   },
   puzzle: {
     name: 'A solved puzzle',
     before: [21, 72, 0, 221_354, 0, 0, 6, 10, 0, 2824, 0, 2145, 0],
-    now: [1, 19, 0, 4554, 0, 0, 0, 1, 0, 552, 1086, 645, 193],
+    now: [1, 19, 2, 4215, 0, 0, 0, 1, 0, 552, 687, 645, 193],
   },
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [2.5, 39, 1, 22_956, 1, 3.5, 6, 3, 3, 520, 4360, 428, 0],
+    now: [4, 37, 1, 22_518, 1, 3.5, 6, 3, 3, 457, 961, 428, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
     before: [11, 59, 0, 257_098, 3, 2, 7, 2, 0, 1175, 0, 1777, 0],
-    now: [9, 28, 1, 16_656, 2, 2, 8, 2, 5, 808, 1378, 214, 0],
+    now: [8, 30, 1, 16_636, 2, 2, 8, 2, 5, 787, 366, 214, 0],
   },
   friendGame: {
     name: 'A game with a friend, per person',
     before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 2849, 0, 759, 0],
-    now: [6.5, 24.5, 9, 12_769.5, 2, 3, 14.5, 2, 10, 1320.5, 207, 214, 0],
+    now: [6, 26, 10.5, 10_987, 2, 3, 14.5, 2, 10, 470, 200, 214, 0],
   },
 } as const satisfies Readonly<Record<string, MeasuredAction>>;
 
