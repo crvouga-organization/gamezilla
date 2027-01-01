@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { BattleshipShipsLayer } from '@product/game-board-ui-client/battleship-ships';
-import { GameTile } from '@product/game-ui-client/game-tile';
 import {
   AFLOAT_PAINT,
   FLAGSHIP,
   FLEET_COLORS,
 } from '@product/game-ui-client/game-tile/board-art';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { render } from '@solidjs/testing-library';
 
 const FLEET_SHIPS = [
@@ -38,7 +38,7 @@ const FLEET_SHIPS = [
 function renderFleet() {
   return render(() => (
     <>
-      <GameTile motif="fleet" size="hero" />
+      <BoardSample motif="fleet" size="hero" />
       <BattleshipShipsLayer
         columns={5}
         rows={5}

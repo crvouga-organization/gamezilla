@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { defaultBoardTheme } from '@product/chess-board-shared/board-theme';
-import { GameTile } from '@product/game-ui-client/game-tile';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { mountBoard } from './board-fixture';
 
-test('the picker prints the live board inks, silhouettes and cuts on the same squares', () => {
+test('the board sample prints the live board inks, silhouettes and cuts on the same squares', () => {
   const board = mountBoard();
-  const tile = renderWithI18n(() => <GameTile motif="checkered" />);
+  const tile = renderWithI18n(() => <BoardSample motif="checkered" />);
   try {
     const svg = tile.container.querySelector('svg');
     const theme = defaultBoardTheme();

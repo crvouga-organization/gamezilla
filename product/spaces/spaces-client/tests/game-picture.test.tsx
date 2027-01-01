@@ -1,51 +1,40 @@
 import { afterEach, expect, test } from 'bun:test';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import {
-  GamePicture,
-  loadGamePictures,
-} from '@product/collab-ui-client/game-picture';
+import { GamePicture } from '@product/collab-ui-client/game-picture';
+import { GameReference } from '@product/collab-ui-client/space-directory';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, render } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
 
 const PHONE = { width: 390, height: 844 };
-
 afterEach(cleanup);
 
-const picture = (page: Element) =>
-  page.querySelector('[data-component="GameTile"]');
-
-async function unloadedGamePictures() {
-  for (const path of Object.keys(require.cache))
-    if (path.endsWith('/src/game-picture/index.tsx'))
-      delete require.cache[path];
-  return import('@product/collab-ui-client/game-picture');
-}
-
-test('a picture on its way holds its square', async () => {
-  const fresh = await unloadedGamePictures();
+test('a game picture and a directory row have the same inline art on the first paint', () => {
   const { container } = render(() => (
     <TaskContext scope="content" viewport={PHONE}>
-      <fresh.GamePicture game="first" />
-      <fresh.GamePicture game="second" />
+      <GamePicture game={games.quoridor} />
+      <GameReference gameId={games.quoridorHill} />
+      <GamePicture game={games.quoridorFour} />
     </TaskContext>
   ));
-  expect(picture(container)).toBeNull();
-  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(2);
-
-  await fresh.loadGamePictures();
-  flush();
+  const pictures = container.querySelectorAll(
+    '[data-component="GameTile"] svg[data-art]'
+  );
+  expect(pictures).toHaveLength(3);
   expect(
-    container.querySelectorAll('[data-component="GameTile"] svg')
-  ).toHaveLength(2);
+    new Set(Array.from(pictures, (picture) => picture.outerHTML)).size
+  ).toBe(1);
+  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(3);
+  expect(container.querySelector('img, canvas')).toBeNull();
 });
 
-test('a picture already downloaded is whole on its first paint', async () => {
-  await loadGamePictures();
+test('an unknown game holds its square without borrowing a registered identity', () => {
   const { container } = render(() => (
     <TaskContext scope="content" viewport={PHONE}>
-      <GamePicture game="third" />
+      <GamePicture game="unknown" />
     </TaskContext>
   ));
-  expect(picture(container)?.querySelector('svg')).not.toBeNull();
-  expect(picture(container)?.getAttribute('data-size')).toBe('md');
+  const picture = container.querySelector('[data-component="GameTile"]');
+  expect(picture?.querySelector('svg')).not.toBeNull();
+  expect(picture?.querySelector('[data-art]')).toBeNull();
+  expect(picture?.getAttribute('data-size')).toBe('md');
 });

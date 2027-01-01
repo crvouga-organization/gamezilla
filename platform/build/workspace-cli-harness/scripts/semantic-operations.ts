@@ -64,7 +64,7 @@ const OPERATIONS = new Set(
     'dinosaurPreset sameDinosaurLook',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
-    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
+    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
   ].flatMap((group) => group.split(' '))
 );
 
