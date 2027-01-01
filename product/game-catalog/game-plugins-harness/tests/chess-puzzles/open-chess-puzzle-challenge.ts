@@ -12,7 +12,7 @@ export async function openChessPuzzleChallenge(
   screen: 'puzzle-sprint' | 'puzzle-survival'
 ) {
   const ui = await s.read(actorUi, actor);
-  if (!(await ui.get(Handles.gameChoice(screen)).isVisible()))
+  if (!(await ui.get(Handles.gameChoices).isVisible()))
     await s.apply(pickGame, actor, 'chess');
   await s.apply(openGameChoice, actor, screen);
 }

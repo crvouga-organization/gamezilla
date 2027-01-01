@@ -34,25 +34,35 @@ type Story = StoryObj<typeof meta>;
 export const GameByName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const bot = await canvas.findByRole('button', {
-      name: 'Play a bot · Chess',
+    const bot = await canvas.findByTestId('game-found-chess');
+    const more = canvas.getByRole('button', {
+      name: 'More ways to play Chess',
     });
-    const match = canvas.getByRole('button', { name: 'Find match · Chess' });
-    const puzzle = canvas.getByRole('button', { name: 'Puzzle · Chess' });
-    for (const action of [bot, match, puzzle]) {
-      await expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(
+    const overlay = within(canvasElement.ownerDocument.body);
+    await expect(bot).toHaveTextContent('Play a bot');
+    await expect(canvas.queryByText('Find match')).not.toBeInTheDocument();
+    for (const action of [bot, more]) {
+      const box = action.getBoundingClientRect();
+      await expect(box.right).toBeLessThanOrEqual(
         canvasElement.getBoundingClientRect().right
       );
-      await expect(
-        action.getBoundingClientRect().height
-      ).toBeGreaterThanOrEqual(44);
+      await expect(box.height).toBeGreaterThanOrEqual(44);
+      await expect(box.width).toBeGreaterThanOrEqual(44);
     }
     await userEvent.click(bot);
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'computer');
-    await userEvent.click(match);
+    await userEvent.click(more);
+    await expect(args.onPlay).toHaveBeenCalledTimes(1);
+    await userEvent.click(
+      await overlay.findByRole('menuitem', { name: 'Find match' })
+    );
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
-    await userEvent.click(puzzle);
+    await userEvent.click(more);
+    await userEvent.click(
+      await overlay.findByRole('menuitem', { name: 'Puzzle' })
+    );
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'puzzle');
+    await expect(args.onPlay).toHaveBeenCalledTimes(3);
   },
 };
 
@@ -93,5 +103,52 @@ export const BrowseByMode: Story = {
     );
     await userEvent.click(crate);
     await expect(args.onPlay).toHaveBeenCalledWith(games.sokoban, 'puzzle');
+  },
+};
+
+const findCasual = fn();
+export const CasualOrSettings: Story = {
+  render: (args) => (
+    <BrowseGames
+      games={[
+        { ...CHESS, online: { players: 2, pace: 'clock' } },
+        {
+          alsoCalled: '',
+          goal: 'Avoid penalty cards.',
+          id: games.hearts,
+          name: 'Hearts',
+          kinds: ['computer', 'person'],
+          online: { players: 4, pace: { turnSeconds: 30 } },
+        },
+        {
+          alsoCalled: '',
+          goal: 'Avoid trails and be the last rider moving.',
+          id: games.lightCyclesQuad,
+          name: 'Light Cycles Quad',
+          kinds: ['computer', 'person'],
+          online: { players: 4, pace: 'real-time' },
+        },
+      ]}
+      onPlay={args.onPlay}
+      onFind={findCasual}
+    />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    findCasual.mockClear();
+    await userEvent.click(await canvas.findByText('Online'));
+    const settings = canvas.getByTestId('match-settings-hearts');
+    const quick = canvas.getByTestId('browse-game-hearts');
+    await expect(quick).toHaveTextContent('Casual · 4 players · 30s per turn');
+    await expect(settings).toHaveAccessibleName('Match settings · Hearts');
+    await userEvent.click(settings);
+    await expect(findCasual).not.toHaveBeenCalled();
+    await expect(args.onPlay).toHaveBeenCalledWith(games.hearts, 'person');
+    await userEvent.click(quick);
+    await expect(findCasual).toHaveBeenCalledTimes(1);
+    await expect(findCasual).toHaveBeenCalledWith(games.hearts, {
+      players: 4,
+      pace: { turnSeconds: 30 },
+    });
   },
 };

@@ -2,7 +2,8 @@ import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { useMyId } from '@product/auth-client/use-current-user';
+import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
+import { resolveMyId } from '@product/auth-shared/resolve-client-identity';
 import type {
   FriendRequest,
   FriendRequestStatus,
@@ -109,7 +110,8 @@ function usePendingRequests(
   readonly isLoading: Accessor<boolean>;
 } {
   const { paintReady } = useSyncEngine();
-  const myId = useMyId();
+  const account = useAccountIdRead();
+  const myId = createMemo(() => resolveMyId(account.value()));
   const enabled = createMemo(() => paintReady() && myId().length > 0);
   const { rows, isLoading } = createQuery(() => sqlFor(myId(), enabled()));
   const requests = createMemo(() => {
@@ -117,7 +119,7 @@ function usePendingRequests(
     return rows().map(mapRequestRow);
   });
   const loading = createMemo(() => {
-    if (!paintReady()) return true;
+    if (!paintReady() || !account.isHydrated()) return true;
     return myId().length === 0 ? false : isLoading();
   });
   return { requests, isLoading: loading };

@@ -55,7 +55,8 @@ test('personal history follows the result of the two hosts’ match', () => {
     step: 'find-win',
   });
   const screen = plans.find((plan) => plan.spec.id === 'connect');
-  expect(screen?.spec.routes).toContain('/search');
+  expect(screen?.spec.routes).toContain('/profile');
+  expect(screen?.spec.routes).toContain('/profile/games');
 });
 
 test('watcher recovery and local review have distinct checkpoints across two spaces', () => {

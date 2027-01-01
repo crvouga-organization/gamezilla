@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
 
 export type ProfileScreenSlots = {
+  readonly personalGamesHref?: string;
   readonly matchActivity?: (userId?: string) => JSX.Element;
   readonly leaderboard?: (userId?: string) => JSX.Element;
   readonly headToHead?: (userId: string, name: () => string) => JSX.Element;

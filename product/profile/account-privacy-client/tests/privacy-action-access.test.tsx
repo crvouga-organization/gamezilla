@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -6,7 +6,10 @@ import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ExportChoice } from '@product/account-privacy-client/export-choice';
 import type { PrivacyActionAccess } from '@product/account-privacy-client/privacy-action-access';
-import { PrivacyScreenView } from '@product/account-privacy-client/privacy-screen-view';
+import {
+  PrivacyScreenView,
+  type PrivacyScreenViewProps,
+} from '@product/account-privacy-client/privacy-screen-view';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -161,29 +164,113 @@ test('a live denial does not erase an earlier refusal notice or preparing export
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
 });
 
+const receipt = {
+  eraseBy: '2026-12-02T12:00:00.000Z',
+  cancellationComplete: false,
+};
+
+function privacy(task: PrivacyScreenViewProps['task'], props: Partial<PrivacyScreenViewProps> = {}) {
+  const onNavigate = mock((_href: string) => undefined);
+  const onReviewDelete = mock(() => undefined);
+  const onConfirmDelete = mock(done);
+  const onRequestExport = mock(done);
+  mount(() => (
+    <PrivacyScreenView
+      task={task}
+      onNavigate={onNavigate}
+      status="ready"
+      row={null}
+      exportPhase="none"
+      exportAccess={allowed}
+      deletionAccess={allowed}
+      replacingExport={false}
+      download={{ kind: 'none' }}
+      deletionConfirming={false}
+      deletionReceipt={null}
+      onRequestExport={onRequestExport}
+      onReviewReplaceExport={done}
+      onCancelReplaceExport={done}
+      onReviewDelete={onReviewDelete}
+      onCancelDelete={done}
+      onConfirmDelete={onConfirmDelete}
+      {...props}
+    />
+  ), 320);
+  return { onNavigate, onReviewDelete, onConfirmDelete, onRequestExport };
+}
+
+function expectNoDeletion() {
+  expect(screen.queryByTestId('privacy-deletion-task')).toBeNull();
+  expect(screen.queryByTestId('privacy-consequences')).toBeNull();
+  expect(screen.queryByTestId('privacy-delete-modal')).toBeNull();
+}
+
+test('Profile offers separate destinations, including a past receipt, without starting work', () => {
+  const actions = privacy('privacy', { deletionReceipt: receipt });
+  for (const task of ['export', 'delete', 'receipt']) {
+    const link = screen.getByTestId(`privacy-open-${task}`);
+    const href = `/profile/privacy?task=${task}`;
+    expect(link).toHaveAttribute('href', href);
+    fireEvent.click(link);
+    expect(actions.onNavigate).toHaveBeenLastCalledWith(href);
+  }
+  expectNoDeletion();
+  expect(screen.queryByTestId('privacy-export-task')).toBeNull();
+  expect(screen.queryByTestId('privacy-deletion-outcome')).toBeNull();
+  expect(actions.onReviewDelete).not.toHaveBeenCalled();
+  expect(actions.onConfirmDelete).not.toHaveBeenCalled();
+  expect(actions.onRequestExport).not.toHaveBeenCalled();
+});
+
+test('an export stays focused even with a device receipt and stale deletion state', () => {
+  privacy('export', { deletionReceipt: receipt, deletionConfirming: true });
+  expect(screen.getByTestId('privacy-export-request')).toBeDefined();
+  expect(screen.queryByTestId('privacy-deletion-outcome')).toBeNull();
+  expectNoDeletion();
+});
+
+test('a foreign export offers no request, replacement or deletion for the current account', () => {
+  privacy('export', {
+    download: { kind: 'ownerDenied' },
+    exportPhase: 'readyToReplace',
+    replacingExport: true,
+  });
+  expect(screen.getByTestId('privacy-export-owner-denial')).toBeDefined();
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-replace-modal')).toBeNull();
+  expectNoDeletion();
+});
+
+test('a receipt shows the deadline and cancellation status without actions or permission prompts', () => {
+  privacy('receipt', {
+    deletionReceipt: receipt,
+    deletionAccess: denied,
+    exportAccess: denied,
+    deletionConfirming: true,
+    replacingExport: true,
+  });
+  expect(screen.getByTestId('privacy-deletion-outcome')).toHaveTextContent('Dec 2, 2026');
+  expect(screen.getByTestId('privacy-cancellation-outcome')).toHaveTextContent('still being completed');
+  expect(screen.queryByTestId('privacy-export-task')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-access')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expectNoDeletion();
+});
+
+test('deletion explains retention and opens review without exporting or deleting', () => {
+  const actions = privacy('delete');
+  expect(screen.getByTestId('privacy-retention')).toHaveTextContent('7 years');
+  expect(screen.getByTestId('privacy-consequences')).toHaveTextContent('not refunded');
+  expect(screen.queryByTestId('privacy-export-task')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByTestId('privacy-delete-review'));
+  expect(actions.onReviewDelete).toHaveBeenCalledTimes(1);
+  expect(actions.onConfirmDelete).not.toHaveBeenCalled();
+  expect(actions.onRequestExport).not.toHaveBeenCalled();
+});
+
 test('the narrow deletion dialog names permanence before the short destructive action', () => {
-  mount(
-    () => (
-      <PrivacyScreenView
-        status="ready"
-        row={null}
-        exportPhase="none"
-        exportAccess={allowed}
-        deletionAccess={allowed}
-        replacingExport={false}
-        download={{ kind: 'none' }}
-        deletionConfirming
-        deletionReceipt={null}
-        onRequestExport={done}
-        onReviewReplaceExport={done}
-        onCancelReplaceExport={done}
-        onReviewDelete={done}
-        onCancelDelete={done}
-        onConfirmDelete={done}
-      />
-    ),
-    320
-  );
+  privacy('delete', { deletionConfirming: true });
   flush();
   expect(screen.getByTestId('privacy-delete-modal').textContent).toContain(
     'Confirm permanent deletion'

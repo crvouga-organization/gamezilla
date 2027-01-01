@@ -1,13 +1,13 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
+  type Option,
+  Options,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { GamePicture } from '@product/collab-ui-client/game-picture';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { For } from 'solid-js';
 import type { GameFound } from './game-search';
 import type { QuickPlayKind } from './quick-play-kind';
 
@@ -25,70 +25,51 @@ type GameFoundEntryProps = {
 
 function GameFoundEntry(props: GameFoundEntryProps): JSX.Element {
   const { t } = useLingui();
-  const name = (): string => props.found.game.name;
-  return (
-    <Show
-      when={props.found.starts === 'computer'}
-      fallback={
-        <Entry
-          behavior="open"
-          identity={<GamePicture game={props.found.game.id} />}
-          title={props.found.starts === 'puzzle' ? t`${name()} puzzle` : name()}
-          description={
-            props.found.starts === 'person' ? t`Find a match` : undefined
-          }
-          pressDataSet={{
-            testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}`,
-          }}
-          run={() => props.onPlay(props.found.game.id, props.found.starts)}
-        />
-      }
-    >
-      <Section purpose="queryResult">
-        <Entry
-          behavior="read"
-          identity={<GamePicture game={props.found.game.id} />}
-          title={name()}
-        />
-        <NamedGameActions found={props.found} onPlay={props.onPlay} />
-      </Section>
-    </Show>
-  );
-}
-
-function NamedGameActions(props: GameFoundEntryProps): JSX.Element {
-  const { t } = useLingui();
-  const name = (): string => props.found.game.name;
-  return (
-    <Section purpose="queryActions">
-      <Action
-        scope="task"
-        purpose="primary"
-        label={t`Play a bot`}
-        name={t`Play a bot · ${name()}`}
-        dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
-        run={() => props.onPlay(props.found.game.id, 'computer')}
+  const name = () => props.found.game.name;
+  const play = (kind: QuickPlayKind) => props.onPlay(props.found.game.id, kind);
+  const alternatives = (): Option[] => {
+    if (props.found.starts !== 'computer') return [];
+    const actions: Option[] = [];
+    const { kinds } = props.found.game;
+    if (kinds.includes('person'))
+      actions.push({
+        task: 'find-match',
+        label: t`Find match`,
+        run: () => play('person'),
+      });
+    if (kinds.includes('puzzle'))
+      actions.push({
+        task: 'puzzle',
+        label: t`Puzzle`,
+        run: () => play('puzzle'),
+      });
+    return actions;
+  };
+  const description = () => {
+    if (props.found.starts === 'computer') return t`Play a bot`;
+    return props.found.starts === 'person' ? t`Find a match` : undefined;
+  };
+  const more = () => {
+    const actions = alternatives();
+    if (actions.length === 0) return;
+    return (
+      <Options
+        scope="game"
+        name={t`More ways to play ${name()}`}
+        actions={actions}
       />
-
-      <Show when={props.found.game.kinds.includes('person')}>
-        <Action
-          scope="task"
-          purpose="alternative"
-          label={t`Find match`}
-          name={t`Find match · ${name()}`}
-          run={() => props.onPlay(props.found.game.id, 'person')}
-        />
-      </Show>
-      <Show when={props.found.game.kinds.includes('puzzle')}>
-        <Action
-          scope="task"
-          purpose="alternative"
-          label={t`Puzzle`}
-          name={t`Puzzle · ${name()}`}
-          run={() => props.onPlay(props.found.game.id, 'puzzle')}
-        />
-      </Show>
-    </Section>
+    );
+  };
+  return (
+    <Entry
+      behavior="open"
+      identity={<GamePicture game={props.found.game.id} />}
+      title={props.found.starts === 'puzzle' ? t`${name()} puzzle` : name()}
+      description={description()}
+      pressDataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
+      run={() => play(props.found.starts)}
+      secondaryAction={more()}
+    />
   );
 }
 

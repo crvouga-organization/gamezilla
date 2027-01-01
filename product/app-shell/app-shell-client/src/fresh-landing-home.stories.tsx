@@ -59,8 +59,8 @@ export const Games: Story = {
       'Join matching numbers'
     );
     await expect(
-      canvas.getByRole('button', { name: 'New space' })
-    ).toBeVisible();
+      canvas.queryByRole('button', { name: 'New space' })
+    ).toBeNull();
     await userEvent.click(games.getByText('All games'));
     await expect(games.getAllByTestId(/^browse-game-/)).toHaveLength(10);
   },

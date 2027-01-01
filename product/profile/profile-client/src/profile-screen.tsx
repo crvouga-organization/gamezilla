@@ -2,7 +2,15 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
-import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
+import {
+  useNavigationState,
+  useRouter,
+} from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
@@ -54,6 +62,28 @@ function useOwnProfileView(userId: () => string, enabled: boolean) {
   };
 }
 
+function OwnMatches(props: { readonly userId: string }): JSX.Element {
+  const { t } = useLingui();
+  const router = useRouter();
+  const { personalGamesHref, matchActivity } = useProfileScreenSlots();
+  if (!personalGamesHref) return matchActivity?.(props.userId);
+  return (
+    <Section purpose="chapter">
+      <Collection scope="sequence">
+        <Entry
+          behavior="visit"
+          topic="gameHistory"
+          title={t`My games and stats`}
+          href={personalGamesHref}
+          navigate={router.push}
+          dataSet={{ testid: 'open-personal-history' }}
+        />
+      </Collection>
+      {matchActivity?.(props.userId)}
+    </Section>
+  );
+}
+
 /** `/profile`: wires `ProfileScreenView` to profile data and Instagram-style tabs. */
 export function ProfileScreen(): JSX.Element {
   const slots = useProfileScreenSlots();
@@ -62,7 +92,10 @@ export function ProfileScreen(): JSX.Element {
   const { profileId, status, identity, standInName } = useOwnProfile();
   const appearance = useOwnProfileAppearance();
   const usernameChange = useUsernameChange();
-  const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
+  const start = useNavigationState('tab');
+  const [activeTab, setActiveTab] = createSignal<ProfileTabKey>(() =>
+    start.value() === 'matches' ? 'matches' : 'activity'
+  );
   const myId = () => identity()?.profileId ?? '';
   const share = useProfileShare(myId);
   const socialEnabled = slots.socialEnabled === true;
@@ -100,7 +133,7 @@ export function ProfileScreen(): JSX.Element {
             onFindFriends={() => router.push('/search')}
             friendsPlaying={slots.playing?.()}
             recommendedFriends={slots.recommendedFriends?.()}
-            matchActivity={slots.matchActivity?.(myId())}
+            matchActivity={<OwnMatches userId={myId()} />}
             leaderboard={slots.leaderboard?.(myId())}
           />
         ) : undefined

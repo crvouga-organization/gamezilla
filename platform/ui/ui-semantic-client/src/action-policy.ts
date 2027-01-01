@@ -11,6 +11,7 @@ import {
   CrossArt,
   EnterArt,
   FlagArt,
+  FriendsArt,
   HapticsArt,
   LeaveArt,
   LockArt,
@@ -20,6 +21,7 @@ import {
   PencilArt,
   PowerArt,
   ProfileArt,
+  PuzzleArt,
   RemoveArt,
   SendArt,
   SettingsArt,
@@ -265,6 +267,7 @@ import type { Tracking } from './structure-policy';
 
 const triggers = {
   entry: { size: 'sm', width: 'sm', icon: EllipsisIcon },
+  game: { size: 'lg', width: 'md', icon: EllipsisIcon },
   sequence: { size: 'sm', width: 'md', icon: EllipsisIcon },
   profile: { size: 'md', width: 'lg', icon: EllipsisIcon },
   account: { size: 'md', width: 'lg', icon: MenuIcon },
@@ -287,6 +290,8 @@ const tasks = {
   block: [LockArt, 'exit'],
   report: [FlagArt, 'exit'],
   account: [ProfileArt, 'navigation'],
+  'find-match': [FriendsArt, 'navigation'],
+  puzzle: [PuzzleArt, 'navigation'],
   'sign-in': [EnterArt, 'navigation'],
   settings: [SettingsArt, 'navigation'],
   connectivity: [EllipsisIcon, 'device'],

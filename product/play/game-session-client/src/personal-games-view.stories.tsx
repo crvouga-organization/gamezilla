@@ -41,9 +41,13 @@ function records(size: number) {
 }
 
 const meta = {
-  id: 'screens-search-personal',
-  title: 'Screens/Search/My games',
+  id: 'screens-profile-personal',
+  title: 'Screens/Profile/Matches/My games and stats',
   component: PersonalGamesView,
+  parameters: {
+    appRouter: true,
+    storyRoute: { pathname: '/profile/games', tab: false, spaceBody: false },
+  },
   args: { onBack: fn(), names, friends, history: undefined },
   render: (args, context) => {
     const size = Number(context.parameters['games'] ?? 36);

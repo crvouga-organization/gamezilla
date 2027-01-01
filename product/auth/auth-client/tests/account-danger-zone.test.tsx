@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -7,7 +7,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { AccountScreenView } from '@product/auth-client/account-screen-view';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
@@ -18,8 +18,9 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mountAccount(syncFailed = false, signedIn = true): void {
+function mountAccount(syncFailed = false, signedIn = true) {
   const harness = createHarnessClock();
+  const navigate = mock((_href: string) => undefined);
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 1440, height: 900 }} destination={router}>
@@ -45,8 +46,8 @@ function mountAccount(syncFailed = false, signedIn = true): void {
           removingMethod={null}
           signingOutEverywhere={false}
           onOpenDevices={() => undefined}
-          onOpenPrivacy={() => undefined}
-          onOpenDeletion={() => undefined}
+          onOpenPrivacy={navigate}
+          onOpenDeletion={navigate}
           onSignIn={() => undefined}
           onSignOut={() => undefined}
           onConnectMethod={() => Promise.resolve()}
@@ -62,21 +63,30 @@ function mountAccount(syncFailed = false, signedIn = true): void {
       </TaskContext>
     </ClockProvider>
   ));
+  return navigate;
 }
 
 function rowText(testid: string): string {
   return screen.getByTestId(testid).textContent ?? '';
 }
 
-test('devices and the privacy review are destinations, sign-out is an action', () => {
-  mountAccount();
+test('the two Account links open their own reviews and keep Account as their parent', () => {
+  const navigate = mountAccount();
   expect(screen.getByTestId(Handles.accountDevices)).toHaveAttribute(
     'href',
     '/more/account/devices'
   );
-  for (const id of ['account-privacy', 'account-delete']) {
-    expect(screen.getByTestId(id)).toHaveAttribute('href', '/profile/privacy');
+  for (const [id, task] of [
+    ['account-privacy', 'export'],
+    ['account-delete', 'delete'],
+  ] as const) {
+    const link = screen.getByTestId(id);
+    const href = `/profile/privacy?task=${task}&from=account`;
+    expect(link).toHaveAttribute('href', href);
+    fireEvent.click(link);
+    expect(navigate).toHaveBeenLastCalledWith(href);
   }
+  expect(navigate).toHaveBeenCalledTimes(2);
   expect(screen.getByTestId(Handles.accountSignOut).tagName).toBe('BUTTON');
 });
 

@@ -104,6 +104,33 @@ export const NoSubscription: Story = {
     await expect(
       canvas.getByTestId(Handles.billingSubscribe)
     ).toHaveTextContent('7-day free trial');
+    await expect(canvas.queryByTestId('pet-preview')).toBeNull();
+    await expect(
+      canvas.getByRole('button', { name: 'Preview dinosaur' })
+    ).toHaveAttribute('aria-haspopup', 'dialog');
+  },
+};
+
+/** The try-on opens separately and never starts checkout or saves a profile. */
+export const DinosaurPreview: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Preview dinosaur' })
+    );
+    const preview = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+        name: 'Dinosaur preview',
+      })
+    );
+    await expect(preview.getByText(/Preview only/)).toBeVisible();
+    await userEvent.click(preview.getByTestId('pet-part-species'));
+    await userEvent.click(await preview.findByTestId('pet-species-stegosaurus'));
+    await expect(preview.getByTestId('pet-preview')).toHaveAttribute(
+      'data-species',
+      'stegosaurus'
+    );
+    await expect(args.actions.subscribe).not.toHaveBeenCalled();
   },
 };
 

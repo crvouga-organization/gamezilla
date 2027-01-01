@@ -6,6 +6,7 @@ import {
 import {
   goBackInGame,
   offeredGameChoices,
+  openGameChoice,
   showsGameScreen,
 } from '@product/game-session-harness/game-navigation';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
@@ -15,6 +16,8 @@ import {
   gameSystem,
   openGameHarness,
 } from '@product/game-session-harness/game-system';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import { COUNTING_RACE_GAME } from './counting-race-game';
 
 const RACE_SYSTEM = gameSystem('counting-race', [COUNTING_RACE_GAME]);
@@ -41,7 +44,11 @@ test('a game registered only through the public contracts is offered, played and
     'vs-bot',
     'history',
     'puzzle',
-    'puzzle-sprint',
-    'puzzle-survival',
+    'puzzle-modes',
   ]);
+  await s.apply(openGameChoice, 'alice', 'puzzle-modes');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get(Handles.gameChoice('puzzle-sprint')).expect.visible();
+  await ui.get(Handles.gameChoice('puzzle-survival')).expect.visible();
+  await ui.get(Handles.gameChoice('puzzle-daily')).expect.hidden();
 }, 120_000);

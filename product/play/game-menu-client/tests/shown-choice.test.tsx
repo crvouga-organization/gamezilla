@@ -64,7 +64,7 @@ const SAMPLE_LESSON: GameLesson = [
   { ...SAMPLE_STEP, id: 'step-2', title: () => 'Second step' },
 ];
 
-function menu() {
+function menu(choices = CHOICES, active = () => true) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
   const opened: string[] = [];
@@ -75,10 +75,11 @@ function menu() {
       <GameHomeScreenView
         title="Discs"
         gameId="fixture-game"
+        active={active()}
         subtitle="Drop discs in a row"
         Study={() => null}
         lesson={SAMPLE_LESSON}
-        choices={CHOICES}
+        choices={choices}
         onChoose={(choice) =>
           shown.openAfterShowing(choice, () => opened.push(choice))
         }
@@ -99,7 +100,7 @@ function menu() {
   }
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers} frame={screen.port}>
-      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
         <Menu />
       </TaskContext>
     </ClockProvider>
@@ -117,6 +118,57 @@ function menu() {
   };
   return { view, opened, places, tap, busy, paintThenRun };
 }
+
+const WITH_PUZZLES = [
+  ...CHOICES,
+  { screen: 'puzzle', title: 'Puzzle Feed' },
+  { screen: 'puzzle-daily', title: 'Daily Puzzle' },
+  { screen: 'puzzle-sprint', title: 'Puzzle Sprint' },
+  { screen: 'puzzle-survival', title: 'Puzzle Survival' },
+];
+
+test('Escape returns to More puzzles, and selecting a mode marks that row busy until navigation', () => {
+  const { view, opened, tap, busy, paintThenRun } = menu(WITH_PUZZLES);
+  const more = view.getByTestId('game-choice-puzzle-modes');
+  more.focus();
+  tap('puzzle-modes');
+  paintThenRun();
+  const dialog = view.getByRole('dialog', { name: 'More puzzles' });
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  dialog.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+  );
+  flush();
+  paintThenRun();
+  expect(document.activeElement).toBe(more);
+  expect(view.queryByRole('dialog')).toBeNull();
+  tap('puzzle-modes');
+  paintThenRun();
+  tap('puzzle-survival');
+  expect(opened).toEqual([]);
+  expect(busy('puzzle-modes')).toBe('true');
+  expect(busy('puzzle')).toBeNull();
+  paintThenRun();
+  expect(opened).toEqual(['puzzle-survival']);
+  expect(busy('puzzle-modes')).toBeNull();
+  view.unmount();
+});
+
+test('a room changing screens dismisses the local chooser even after returning home', () => {
+  const [active, setActive] = createSignal(true);
+  const { view, opened, tap, paintThenRun } = menu(WITH_PUZZLES, active);
+  tap('puzzle-modes');
+  paintThenRun();
+  expect(view.getByRole('dialog')).toBeTruthy();
+  setActive(false);
+  flush();
+  paintThenRun();
+  setActive(true);
+  flush();
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(opened).toEqual([]);
+  view.unmount();
+});
 
 // regression: game-screen-built-before-the-tap-showed
 test('a tapped choice shows it is opening before the screen is built', () => {

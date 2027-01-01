@@ -71,7 +71,7 @@ export const LoadingGames: Story = {
     );
     await expect(canvas.queryByRole('button', { name: 'Play now' })).toBeNull();
     await expect(
-      canvas.getByRole('button', { name: 'New space' })
-    ).toBeVisible();
+      canvas.queryByRole('button', { name: 'New space' })
+    ).toBeNull();
   },
 };

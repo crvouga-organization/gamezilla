@@ -9,7 +9,12 @@ export async function findWin(d: Director, winner: Player) {
     async () => {
       if (await winner.loc('game-result-close').isVisible())
         await winner.hit('game-result-close');
-      await winner.hit(H.spaceClose, H.tabSearch, 'open-personal-history');
+      await winner.hit(
+        H.spaceClose,
+        H.tabProfile,
+        'profile-tabs-matches',
+        'open-personal-history'
+      );
       await winner.see('personal-result', 'Won');
       await winner.ui.get('personal-search').input('connect lost');
       await winner.absent('personal-result');

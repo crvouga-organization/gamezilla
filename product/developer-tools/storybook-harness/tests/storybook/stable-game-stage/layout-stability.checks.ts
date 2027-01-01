@@ -375,10 +375,22 @@ for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
     const observer = await observeBoard(
       page,
       `screens-matchmaking-result--${result}`,
-      '[data-board-drawing]'
+      result === 'many-players'
+        ? '[data-component="CardTable"]'
+        : '[data-board-drawing]'
     );
     await page.getByTestId('game-result-close').click();
     const bar = page.locator('[data-game-slot="controls"]');
+    if (result === 'many-players') {
+      const table = page.getByRole('group', { name: 'Last trick' });
+      await expect(table.locator('[data-card]')).toHaveCount(4);
+      await expect(
+        bar.getByTestId('multiplayer-rematch-offered')
+      ).toContainText('2/4');
+      await expect(
+        bar.getByTestId('multiplayer-new-opponent')
+      ).not.toHaveAccessibleName(/5\+0/);
+    }
     const report = bar.getByTestId('multiplayer-report');
     await expect(report).toBeInViewport({ ratio: 1 });
     await expect(bar.getByTestId('multiplayer-open-moves')).toBeInViewport({
@@ -393,6 +405,13 @@ for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
     await expectStable(page, observer);
     await report.click();
     await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
+    if (result === 'many-players') {
+      await expect(page.getByTestId('multiplayer-report-send')).toBeDisabled();
+      await page.getByTestId('multiplayer-report-red').click();
+      await expect(page.getByRole('dialog')).toHaveAccessibleName(
+        /Report morgan/i
+      );
+    }
   });
 }
 

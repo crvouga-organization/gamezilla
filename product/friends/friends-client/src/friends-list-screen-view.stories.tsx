@@ -13,7 +13,6 @@ import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
-  AcceptRequestPill,
   FriendRequestRow,
   FriendRequestsAsideView,
 } from './friend-requests-aside';
@@ -128,6 +127,7 @@ function askerById(userId: string): Friend {
 }
 
 const ACCEPT = fn();
+const DECLINE = fn();
 
 function askerRow(userId: string): JSX.Element {
   const asker = askerById(userId);
@@ -136,13 +136,8 @@ function askerRow(userId: string): JSX.Element {
     <FriendRequestRow
       profile={asker}
       onOpen={fn()}
-      accept={
-        <AcceptRequestPill
-          username={name}
-          userId={asker.userId}
-          onAccept={() => Promise.resolve(ACCEPT(name))}
-        />
-      }
+      onAccept={() => Promise.resolve(ACCEPT(name))}
+      onDecline={() => Promise.resolve(DECLINE(name))}
     />
   );
 }
@@ -219,11 +214,9 @@ function renderWithRequests(args: FriendsListScreenViewProps): JSX.Element {
  * under their name — the room's own tile, then "Hosting Friday chess" with
  * the online dot — and ends in Join, which goes in; every other row ends
  * in the chevron, so a row never offers two targets (a profile not yet on
- * this device shows its initials). On a desktop the friend requests
- * waiting on an answer sit in a column beside the list, each with Accept
- * on its row (the row opens the person, where a request is declined); on
- * a phone a "Friend requests" row with their count tops the list instead,
- * as on Search, and opens to the same rows.
+ * this device shows its initials). On desktop a column beside the list
+ * shows the incoming count and the requests. On a phone the count tops
+ * the list and opens the same requests. Each row offers Accept and Decline.
  * Join lives only on the rows. Find friends sits in the header as the page's next step.
  */
 export const Populated: Story = {
@@ -260,17 +253,18 @@ export const Populated: Story = {
   },
 };
 
-/**
- * A waiting request is accepted without leaving the list: on a phone the
- * Friend requests row opens the people who asked, each with Accept on
- * their row; a desktop has the same rows in the column beside the list.
- */
+/** Answer two different requests without leaving Friends. */
 export const AcceptRequest: Story = {
   ...Populated,
   play: async ({ canvasElement }) => {
     ACCEPT.mockClear();
+    DECLINE.mockClear();
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Friend requests'));
+    await expect(
+      await canvas.findByTestId('friend-requests-count')
+    ).toHaveTextContent('2');
+    const phone = canvas.queryByRole('button', { name: /Friend requests/ });
+    if (phone) await userEvent.click(phone);
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       await page.findByRole('button', {
@@ -278,6 +272,12 @@ export const AcceptRequest: Story = {
       })
     );
     await expect(ACCEPT).toHaveBeenCalledWith('quinn');
+    await userEvent.click(
+      await page.findByRole('button', {
+        name: 'Decline friend request from @dana_r',
+      })
+    );
+    await expect(DECLINE).toHaveBeenCalledWith('dana_r');
   },
 };
 

@@ -3,13 +3,13 @@ import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   GameHomeScreenView,
   type GameMenuChoiceView,
 } from '@product/game-menu-client/game-home-screen-view';
 import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
+import { flush } from 'solid-js';
 
 const PROMPT = 'Drop your disc in the middle column.';
 const step = {
@@ -43,6 +43,11 @@ const FIND_AN_OPPONENT: GameMenuChoiceView = {
   screen: 'multiplayer',
   title: 'Find opponents',
 };
+
+const FEED = { screen: 'puzzle', title: 'Puzzle Feed' };
+const DAILY = { screen: 'puzzle-daily', title: 'Daily Puzzle' };
+const SPRINT = { screen: 'puzzle-sprint', title: 'Puzzle Sprint' };
+const SURVIVAL = { screen: 'puzzle-survival', title: 'Puzzle Survival' };
 
 function menu(options: {
   width: number;
@@ -390,18 +395,75 @@ test('the game menu offers its destinations without a mode choice', () => {
   view.unmount();
 });
 
+test.each([390, 1440])(
+  'at %ipx the feed stays direct and More puzzles names and opens only the other modes offered',
+  (width) => {
+    const onChoose = mock((_screen: string) => undefined);
+    const view = menu({
+      width,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      choices: [
+        FIND_AN_OPPONENT,
+        FEED,
+        SURVIVAL,
+        SPRINT,
+        { screen: 'history', title: 'History and stats' },
+        { screen: 'settings', title: 'Settings' },
+      ],
+      onChoose,
+    });
+    expect(view.getAllByRole('listitem').map((row) => row.textContent)).toEqual(
+      [
+        'Find opponents',
+        'Puzzle Feed',
+        'More puzzlesSurvival · Sprint',
+        'History and stats',
+        'How to play',
+        'Settings',
+      ]
+    );
+    view.getByTestId('game-choice-puzzle').click();
+    const more = view.getByRole('button', { name: /More puzzles/ });
+    expect(more.getAttribute('aria-haspopup')).toBe('dialog');
+    more.click();
+    flush();
+    expect(onChoose.mock.calls).toEqual([['puzzle']]);
+    const dialog = view.getByRole('dialog', { name: 'More puzzles' });
+    expect(dialog.textContent).not.toContain(DAILY.title);
+    expect(
+      [...dialog.querySelectorAll('li')].map((row) => row.textContent)
+    ).toEqual([SURVIVAL.title, SPRINT.title]);
+    view.getByRole('button', { name: SPRINT.title }).click();
+    flush();
+    expect(onChoose.mock.calls).toEqual([['puzzle'], ['puzzle-sprint']]);
+    view.unmount();
+  }
+);
+
+test('a single extra mode stays direct alongside the feed', () => {
+  const onChoose = mock((_screen: string) => undefined);
+  const view = menu({
+    width: 390,
+    lesson: undefined,
+    place: { screen: 'home' },
+    choices: [FIND_AN_OPPONENT, FEED, DAILY],
+    onChoose,
+  });
+  expect(view.queryByRole('button', { name: /More puzzles/ })).toBeNull();
+  view.getByRole('button', { name: DAILY.title }).click();
+  expect(onChoose.mock.calls).toEqual([['puzzle-daily']]);
+  view.unmount();
+});
+
 // regression: game-menu-puzzles-show-books
-test('each puzzle mode has distinct artwork on its own play row', async () => {
-  const reference = renderWithI18n(() => <Subject subject="puzzle" />);
-  const puzzleSource = (await reference.findByAltText('')).getAttribute('src');
-  expect(puzzleSource).toBeTruthy();
-  reference.unmount();
+test('a puzzle-only game keeps each mode on its own play row with distinct artwork', () => {
   const choices = [
     { screen: 'puzzle-library', title: 'Puzzle Packs' },
-    { screen: 'puzzle', title: 'Puzzle Feed' },
-    { screen: 'puzzle-daily', title: 'Daily Puzzle' },
-    { screen: 'puzzle-sprint', title: 'Puzzle Sprint' },
-    { screen: 'puzzle-survival', title: 'Puzzle Survival' },
+    FEED,
+    DAILY,
+    SPRINT,
+    SURVIVAL,
   ];
   const view = menu({
     width: 390,
@@ -409,17 +471,18 @@ test('each puzzle mode has distinct artwork on its own play row', async () => {
     place: { screen: 'home' },
     choices,
   });
-  const artwork = new Set<string>();
-  for (const { screen, title } of choices) {
+  const artwork = choices.map(({ screen, title }) => {
     const row = view.getByTestId(`game-choice-${screen}`);
     expect(row.textContent).toBe(title);
     expect(row.closest('li')?.dataset['activity']).toBe('play');
-    const image = await view.findByAltText((_, node) => row.contains(node));
-    const source = image.getAttribute('src');
-    expect(source).toBeTruthy();
-    if (screen === 'puzzle') expect(source).toBe(puzzleSource);
-    if (source) artwork.add(source);
-  }
-  expect(artwork.size).toBe(choices.length);
+    return row.querySelector('svg[data-art]')?.getAttribute('data-art');
+  });
+  expect(artwork).toEqual([
+    'file-box',
+    'puzzle-piece',
+    'calendar',
+    'stopwatch',
+    'heart',
+  ]);
   view.unmount();
 });

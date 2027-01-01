@@ -218,7 +218,7 @@ export const games: Plan[] = [
       features: ['matchmaking', 'games'],
       roles: ['Host', 'Opponent'],
       states: ['queue', 'turns', 'victory', 'loss', 'history'],
-      routes: [...spaceRoutes, '/search'],
+      routes: [...spaceRoutes, '/profile', '/profile/games'],
       sources: ['journeys/connect-four-game', 'play/matched-game-turns'],
     }),
     async perform(d) {

@@ -12,7 +12,7 @@ import type { JSX } from '@solidjs/web';
  * is about to appear.
  */
 export function NoFriendRequests(props: {
-  /** The requests, or the code that lists them, are still on the way. */
+  /** The first read is still pending. */
   readonly loading?: boolean | undefined;
 }): JSX.Element {
   return (

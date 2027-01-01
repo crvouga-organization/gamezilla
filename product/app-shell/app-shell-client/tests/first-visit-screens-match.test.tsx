@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
 import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
+import { TaskSession } from '@platform/ui-semantic-client/testing';
 import {
   ColdSpacesShell,
   coldActionTarget,
@@ -12,6 +11,8 @@ import {
   coldSpacesTab,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
+import { FreshLandingShell } from '@product/app-root-client/fresh-landing-shell';
+import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 import { FreshLandingHome } from '@product/app-shell-client/fresh-landing-home';
 import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
@@ -158,22 +159,12 @@ test('the opening screen follows device motion changes unless given an override'
 });
 
 function mountLobby(width = 390) {
-  const time = createHarnessClock();
   const choose = mock();
-  const viewport = { width, height: 844 };
   renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext
-        scope="content"
-        viewport={viewport}
-        collection={viewport}
-        destination={{
-          push: () => undefined,
-          replace: () => undefined,
-          back: () => undefined,
-          canGoBack: () => false,
-        }}
-      >
+    <FreshLandingShell
+      subs={APP_SUB_CLIENTS}
+      viewport={{ width, height: 844 }}
+      home={() => (
         <SpacesScreenView
           status="ready"
           hostedCount={0}
@@ -185,8 +176,8 @@ function mountLobby(width = 390) {
           onOpenSpace={() => undefined}
           onPlayNow={() => undefined}
         />
-      </TaskContext>
-    </ClockProvider>
+      )}
+    />
   ));
   return choose;
 }
@@ -218,34 +209,52 @@ test.each([
   }
 );
 
+function expectBrowsingTab(tab: HTMLElement) {
+  expect(screen.getByRole('tab', { selected: true })).toBe(tab);
+  const panel = screen.getByRole('tabpanel');
+  expect(tab).toHaveAttribute('aria-controls', panel.id);
+  expect(panel).toHaveAttribute('aria-labelledby', tab.id);
+  expect(screen.queryByRole('button', { name: 'New space' })).toBeNull();
+  expect(document.querySelector('[data-component="ScreenFooter"]')).toBeNull();
+}
+
 test.each([
   [320, 'games', 'ArrowRight', Handles.spacesGamesTab],
   [1440, 'games', 'ArrowRight', Handles.spacesGamesTab],
   [390, 'discover', 'End', Handles.spacesDiscoverTab],
   [1440, 'discover', 'End', Handles.spacesDiscoverTab],
 ] as const)(
-  'at %i px selecting %s then tabbing to New space preserves both',
+  'at %i px selecting %s preserves navigation focus and leaves creation on Active',
   async (width, kind, key, id) => {
     const intent = await mountCold(undefined, width);
     const active = screen.getByTestId(Handles.spacesActiveTab);
     active.focus();
     fireEvent.keyDown(active, { key });
-    screen.getByTestId(Handles.spaceStart).focus();
+    const current = screen.getByTestId(id);
+    expect(document.activeElement).toBe(current);
+    expectBrowsingTab(current);
+    screen.getByTestId(Handles.tabSpaces).focus();
     expect(intent).toHaveBeenLastCalledWith({ kind });
-    const replay = prepareColdAction({ kind }, screen.getByTestId(id));
+    const replay = prepareColdAction({ kind }, current);
     cleanup();
     const choose = mountLobby(width);
-    const create = screen.getByTestId(Handles.spaceStart);
+    const navigation = screen.getByTestId(Handles.tabSpaces);
     const click = mock();
-    create.addEventListener('click', click);
+    navigation.addEventListener('click', click);
     const tab = screen.getByTestId(id);
     replay(tab);
     flush();
     expect(choose).toHaveBeenCalledTimes(1);
     expect(choose).toHaveBeenCalledWith(kind);
-    expect(tab).toHaveAttribute('aria-selected', 'true');
-    expect(document.activeElement).toBe(create);
+    expectBrowsingTab(tab);
+    expect(document.activeElement).toBe(navigation);
     expect(click).not.toHaveBeenCalled();
+    tab.focus();
+    fireEvent.keyDown(tab, { key: 'Home' });
+    expect(document.activeElement).toBe(
+      screen.getByTestId(Handles.spacesActiveTab)
+    );
+    expect(screen.getByRole('button', { name: 'New space' })).toBeVisible();
   }
 );
 
@@ -414,5 +423,6 @@ test('Discover gives feedback while opening and Active supersedes the pending se
   fireEvent.click(screen.getByRole('tab', { name: /Active/ }));
   expect(intent).toHaveBeenLastCalledWith({ kind: 'active' });
   expect(screen.getByText('No spaces yet')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'New space' })).toBeVisible();
   expect(screen.queryByRole('status')).toBeNull();
 });

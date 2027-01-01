@@ -45,12 +45,25 @@ export const pickGame = scenarioAction({
   },
 });
 
+const PUZZLE_MODES = [
+  'puzzle-daily',
+  'puzzle-sprint',
+  'puzzle-survival',
+] as const;
+
 export const openGameChoice = scenarioAction({
   name: 'openGameChoice',
   act: async (s, actor: string, screen: string) => {
     const ui = await actorUi(s, actor);
     await bringToFront(s, actor);
     const choice = ui.get(Handles.gameChoice(screen));
+    if (
+      PUZZLE_MODES.some((mode) => mode === screen) &&
+      !(await choice.isVisible())
+    ) {
+      const more = ui.get(Handles.gameChoice('puzzle-modes'));
+      if (await more.isVisible()) await more.tap();
+    }
     await choice.expect.visible();
     await choice.tap();
   },
@@ -69,9 +82,8 @@ export const goBackInGame = scenarioAction({
 
 const PUZZLE_GAME_CHOICES = [
   'puzzle',
-  'puzzle-daily',
-  'puzzle-sprint',
-  'puzzle-survival',
+  'puzzle-modes',
+  ...PUZZLE_MODES,
   'stats',
 ] as const;
 

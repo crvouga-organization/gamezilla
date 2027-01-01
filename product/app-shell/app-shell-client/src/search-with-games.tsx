@@ -1,10 +1,6 @@
-import { deferredComponent } from '@platform/async-client/deferred-component';
-import { PrimaryJourney } from '@platform/ui-semantic-client/semantic-section';
 import { useLocalIdentity } from '@product/app-root-client/identity-context';
-import type { GameFilter } from '@product/quick-play-client/browse-games';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
-import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import {
   type SearchGames,
   SearchGamesProvider,
@@ -16,74 +12,29 @@ import {
   useQuickPlay,
 } from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
-
-const BrowseGames = deferredComponent(
-  () => import('@product/quick-play-client/browse-games'),
-  'BrowseGames',
-  { fallback: () => null }
-);
+import { type Accessor, createMemo, untrack } from 'solid-js';
 
 export function useGamesNamed(
   query: Accessor<string>,
   play: QuickPlay['play']
 ): Accessor<JSX.Element | undefined> {
-  const games = useQuickPlayGames();
-  const [mode, choose] = createSignal<GameFilter>('all');
-  const filtered = createMemo(() => mode() !== 'all');
-  const browsing = createMemo(
-    () => query().trim() === '' && games().length > 0
-  );
   const found = useGamesFound(query);
   const named = createMemo(() => found().length > 0);
-  return createMemo(() => {
-    if (browsing())
-      return (
-        <BrowseGames games={games()} selection={[mode, choose]} onPlay={play} />
-      );
-    if (!named()) return;
-    return filtered() ? (
-      <BrowseGames
-        games={games()}
-        selection={[mode, choose]}
-        named={found()}
-        onPlay={play}
-      />
-    ) : (
-      <GamesFoundView found={found()} onPlay={play} />
-    );
-  });
+  return createMemo(() =>
+    named() ? <GamesFoundView found={found()} onPlay={play} /> : undefined
+  );
 }
 
 const playableGames: SearchGames = (query) =>
   useGamesNamed(query, useQuickPlay().play);
 
-const MyGames = deferredComponent(() => import('./search-my-games'));
-
-/** `/search` in the app: a game by that name comes before people. */
 export default function SearchWithGames(): JSX.Element {
   const owner = untrack(useLocalIdentity().userId);
-  const [personal, show] = createSignal(false);
   return (
     <SearchGamesProvider value={playableGames}>
-      <PrimaryJourney
-        purpose="retained-pane"
-        paneId="search-results"
-        active={() => !personal()}
-      >
-        <SearchHistoryOwner value={owner}>
-          <SearchScreen onHistory={() => show(true)} />
-        </SearchHistoryOwner>
-      </PrimaryJourney>
-      <Show when={personal()}>
-        <MyGames onBack={() => show(false)} />
-      </Show>
+      <SearchHistoryOwner value={owner}>
+        <SearchScreen />
+      </SearchHistoryOwner>
     </SearchGamesProvider>
   );
 }

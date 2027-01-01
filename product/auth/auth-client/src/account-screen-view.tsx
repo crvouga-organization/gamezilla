@@ -35,9 +35,9 @@ export type AccountScreenViewProps = {
   /** The sign-out-everywhere confirmation is open. */
   readonly signingOutEverywhere: boolean;
   readonly onOpenDevices: () => void;
-  readonly onOpenPrivacy: () => void;
+  readonly onOpenPrivacy: (href: string) => void;
   /** Opens what deletion removes, where it is confirmed. */
-  readonly onOpenDeletion: () => void;
+  readonly onOpenDeletion: (href: string) => void;
   readonly onSignIn: () => void;
   readonly onSignOut: () => void;
   /** Connects a provider; rejects when it could not. */
@@ -57,7 +57,7 @@ export type AccountScreenViewProps = {
 };
 
 function AccountDangerZone(props: {
-  readonly onOpenDeletion: () => void;
+  readonly onOpenDeletion: (href: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -71,7 +71,7 @@ function AccountDangerZone(props: {
         title={t`Delete account`}
         topic="deleteAccount"
         consequence="destructive"
-        href="/profile/privacy"
+        href="/profile/privacy?task=delete&from=account"
         navigate={props.onOpenDeletion}
         dataSet={{ testid: 'account-delete' }}
       />
@@ -141,7 +141,7 @@ type AccountSignedInProps = Pick<
 >;
 
 function AccountDataSection(props: {
-  readonly onOpenPrivacy: () => void;
+  readonly onOpenPrivacy: (href: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -157,7 +157,7 @@ function AccountDataSection(props: {
         title={t`Export your data`}
         description={t`Download a personal-data export`}
         topic="exportData"
-        href="/profile/privacy"
+        href="/profile/privacy?task=export&from=account"
         navigate={props.onOpenPrivacy}
         dataSet={{ testid: 'account-privacy' }}
       />

@@ -2,7 +2,7 @@ import { ResumeGame } from '@product/game-ui-client/return-to-game';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { useArgs } from 'storybook/preview-api';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   GameHomeScreenView,
@@ -107,7 +107,7 @@ export const SharedChoices: Story = {
   },
 };
 
-/** A game offering puzzles and settings: puzzles follow the ways to play, settings close the list. */
+/** Puzzle Feed opens directly. Daily, Sprint and Survival share one chooser. */
 export const WithPuzzlesAndSettings: Story = {
   parameters: {
     storyRoute: {
@@ -125,11 +125,35 @@ export const WithPuzzlesAndSettings: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const more = await canvas.findByRole('button', { name: /More puzzles/ });
+    await expect(more).toHaveTextContent('Daily · Sprint · Survival');
     for (const choice of PUZZLE_MODES) {
-      const button = await canvas.findByTestId(`game-choice-${choice.screen}`);
+      if (choice.screen !== 'puzzle') await userEvent.click(more);
+      const button = await page.findByTestId(`game-choice-${choice.screen}`);
       await userEvent.click(button);
       await expect(args.onChoose).toHaveBeenLastCalledWith(choice.screen);
+      await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
     }
+  },
+};
+
+/** Keyboard users can dismiss the chooser and reopen it at the same row. */
+export const OpenPuzzleModes: Story = {
+  ...WithPuzzlesAndSettings,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const more = await page.findByRole('button', { name: /More puzzles/ });
+    more.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await page.findByRole('dialog', { name: 'More puzzles' });
+    await waitFor(() => expect(dialog).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(more).toHaveFocus());
+    await userEvent.keyboard(' ');
+    await expect(
+      await page.findByRole('button', { name: 'Daily Puzzle' })
+    ).toBeVisible();
   },
 };
 
@@ -184,8 +208,8 @@ function NoStudy(): JSX.Element {
 }
 
 /**
- * The longest menu a game can have: every way to play, puzzles, the looks
- * back, practice, lessons and settings, all directly accessible.
+ * Regular play, the puzzle feed and the other puzzle modes precede
+ * history, practice, lessons and settings.
  */
 export const EveryChoice: Story = {
   args: {

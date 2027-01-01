@@ -163,22 +163,23 @@ function PrivateReturn(props: {
         obstacles={obstacles()}
         sensitivity={sensitivity()}
       />
-      <Narrative
-        purpose="instruction"
-        update="event"
-        testId="pong-retry-feedback"
-      >
-        {message()}
-      </Narrative>
+      <Section purpose="resultNotice">
+        <Narrative
+          purpose="instruction"
+          update="event"
+          testId="pong-retry-feedback"
+        >
+          {message()}
+        </Narrative>
+      </Section>
       <Section purpose="playCommands">
-        <Show when={play.started()}>
-          <Action
-            purpose="alternative"
-            scope="turn"
-            label={t`Try again`}
-            run={play.reset}
-          />
-        </Show>
+        <Action
+          purpose="alternative"
+          scope="turn"
+          label={t`Try again`}
+          disabled={!play.started()}
+          run={play.reset}
+        />
         <Action
           purpose="support"
           scope="turn"

@@ -351,6 +351,7 @@ export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
   readonly breadcrumbLabel: string;
   readonly title: JSX.Element;
   readonly actionLabel: string;
+  readonly showAction?: boolean | undefined;
   readonly actionTestId?: string | undefined;
   readonly onAction: () => void;
   readonly topicsLabel: string;
@@ -443,6 +444,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       breadcrumbLabel={props.breadcrumbLabel}
       title={props.title}
       actionLabel={props.actionLabel}
+      showAction={props.showAction}
       actionTestId={props.actionTestId}
       onAction={props.onAction}
       topicsLabel={props.topicsLabel}

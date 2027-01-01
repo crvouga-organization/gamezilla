@@ -258,6 +258,30 @@
   content: attr(data-kept-hint) / "";
 }
 
+[data-public-trick="true"] {
+  & .tray {
+    display: none;
+  }
+  & .seat:is([data-position="top"], [data-position="bottom"]) {
+    width: 100%;
+    max-width: 16rem;
+  }
+  & .seat[data-player="false"] {
+    align-self: center;
+    padding-inline: var(--ui-space-1);
+    & > :first-child {
+      flex: 0 1 auto;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & .facts:empty {
+      display: none;
+    }
+  }
+}
+
 @container card-table not (min-width: 22rem) {
   .table > .center {
     max-width: min(16rem, 30cqw);

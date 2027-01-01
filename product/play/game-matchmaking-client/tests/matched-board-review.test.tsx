@@ -9,6 +9,7 @@ import {
   storyArgs,
 } from '@product/game-matchmaking-client/matchmaking-screen-view.example';
 import {
+  heartsMatch,
   LiveMatch,
   MID_GAME,
   matchAfter,
@@ -42,6 +43,18 @@ function press(id: string) {
 
 for (const me of [AVERY, CASEY]) {
   const playing = me === AVERY;
+  test(`a ${playing ? 'player' : 'spectator'} sees four public cards and no private hand in the Hearts table snapshot`, () => {
+    mountBoard(() => <LiveMatch game={heartsMatch()} me={me.id} online />);
+    const trick = screen.getByRole('group', { name: 'Last trick' });
+    expect(within(trick).getAllByRole('img')).toHaveLength(4);
+    expect(
+      within(trick).getByRole('img', { name: /Ace of clubs, Won/ })
+    ).toBeVisible();
+    expect(screen.queryByLabelText('Your hand')).toBeNull();
+    expect(screen.queryByText(/Discs on board/)).toBeNull();
+    expect(screen.queryByText(/5\+0/)).toBeNull();
+  });
+
   test(`a ${playing ? 'player' : 'spectator'} can inspect earlier boards and return to the live turn`, () => {
     const game = matchAfter(MID_GAME);
     mountBoard(() => <LiveMatch game={game} me={me.id} online />);
