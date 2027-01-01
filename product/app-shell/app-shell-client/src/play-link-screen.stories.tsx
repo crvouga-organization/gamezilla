@@ -20,6 +20,17 @@ export const Opening: Story = {
   },
 };
 
+/** Play now is still reading the player's most recent game. */
+export const ReadingHistory: Story = {
+  args: { game: undefined, pending: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('status')).toBeInTheDocument();
+    await expect(canvas.queryByTestId('play-link-unavailable')).toBeNull();
+    await expect(canvas.queryByText('Opening Chess…')).toBeNull();
+  },
+};
+
 /** The link names no game that can be played alone: the way out is home. */
 export const Unavailable: Story = {
   args: { game: undefined },

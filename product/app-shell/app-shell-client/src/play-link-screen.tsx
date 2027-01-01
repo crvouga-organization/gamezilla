@@ -1,3 +1,4 @@
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
@@ -8,7 +9,6 @@ import {
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
-  type GameToStart,
   gameToStart,
   startAlone,
 } from '@product/spaces-client/space-home-actions';
@@ -16,8 +16,10 @@ import { useSpaceOpenRooms } from '@product/spaces-client/space-open-rooms-store
 import { quickPlayHref } from '@product/spaces-client/space-routes';
 import { useOwnSpace } from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onCleanup, Show, untrack } from 'solid-js';
+import { Match, Switch, untrack } from 'solid-js';
 import { GAME_OUTLINES } from './game-outlines';
+
+const HISTORY_DEADLINE_MS = 5_000;
 
 function NoSuchGame(props: { readonly onGoHome: () => void }): JSX.Element {
   return (
@@ -35,6 +37,7 @@ function NoSuchGame(props: { readonly onGoHome: () => void }): JSX.Element {
 /** What a play link shows while its board opens, or when no such game is played alone. */
 export function PlayLinkScreenView(props: {
   readonly game: string | undefined;
+  readonly pending?: boolean;
   readonly onGoHome: () => void;
 }): JSX.Element {
   return (
@@ -43,28 +46,40 @@ export function PlayLinkScreenView(props: {
       route="play-link"
       trail={[{ name: <Trans>Play</Trans> }]}
     >
-      <Show
-        when={props.game}
-        fallback={<NoSuchGame onGoHome={props.onGoHome} />}
-      >
-        {(game) => (
-          <Loading scope="page" caption={<Trans>Opening {game()}…</Trans>} />
-        )}
-      </Show>
+      <Switch fallback={<NoSuchGame onGoHome={props.onGoHome} />}>
+        <Match when={props.pending}>
+          <Loading scope="page" />
+        </Match>
+        <Match when={props.game}>
+          {(game) => (
+            <Loading scope="page" caption={<Trans>Opening {game()}…</Trans>} />
+          )}
+        </Match>
+      </Switch>
     </Page>
   );
 }
 
-function useLinkedGame(): () => GameToStart | undefined {
+function useLinkedGame() {
   const params = useLocalSearchParams<{ gameId?: string | undefined }>();
   const { recentActions } = useSpaceOpenRooms();
-  return createMemo(() => {
-    const id = params().gameId;
-    if (id === undefined)
-      return gameToStart(GAME_OUTLINES, recentActions.getSnapshot());
-    const named = GAME_OUTLINES.find((game) => game.id === id);
-    return named && startAlone(named);
-  });
+  const deadline = useClock().now() + HISTORY_DEADLINE_MS;
+  return createTimedValue(
+    (now) => {
+      const id = params().gameId;
+      if (id !== undefined) {
+        const named = GAME_OUTLINES.find((game) => game.id === id);
+        return { pending: false, game: named && startAlone(named) };
+      }
+      if (!recentActions.ready() && now < deadline)
+        return { pending: true, game: undefined };
+      return {
+        pending: false,
+        game: gameToStart(GAME_OUTLINES, recentActions.getSnapshot()),
+      };
+    },
+    ({ pending }) => (pending ? deadline : null)
+  );
 }
 
 /**
@@ -77,25 +92,38 @@ export function PlayLinkScreen(): JSX.Element {
   const router = useRouter();
   const report = useOutcome();
   const ownSpace = useOwnSpace();
-  const game = useLinkedGame();
-  let left = false;
-  onCleanup(() => {
-    left = true;
-  });
+  const link = useLinkedGame();
+  let opening: Promise<string | null> | undefined;
   const goHome = (): void => router.replace('/');
-  const open = async ({ id, kind }: GameToStart): Promise<void> => {
-    const spaceId = await ownSpace();
-    if (left) return;
-    if (spaceId === null) goHome();
-    else router.replace(quickPlayHref(spaceId, id, kind));
-  };
-  createSteadyEffect(game, (start) => {
-    if (start === undefined) return;
-    void untrack(() => open(start)).catch(() => {
-      if (left) return;
-      report({ result: 'failed', message: t`Couldn't start a game` });
-      goHome();
-    });
-  });
-  return <PlayLinkScreenView game={game()?.name} onGoHome={goHome} />;
+  createSteadyEffect(
+    () => link().game !== undefined,
+    (playable) => {
+      if (!playable) return;
+      let current = true;
+      opening ??= untrack(ownSpace);
+      void opening
+        .then((spaceId) => {
+          if (!current) return;
+          const start = untrack(link).game;
+          if (start === undefined) return;
+          if (spaceId === null) goHome();
+          else router.replace(quickPlayHref(spaceId, start.id, start.kind));
+        })
+        .catch(() => {
+          if (!current) return;
+          report({ result: 'failed', message: t`Couldn't start a game` });
+          goHome();
+        });
+      return () => {
+        current = false;
+      };
+    }
+  );
+  return (
+    <PlayLinkScreenView
+      game={link().game?.name}
+      pending={link().pending}
+      onGoHome={goHome}
+    />
+  );
 }
