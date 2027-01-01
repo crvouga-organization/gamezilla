@@ -17,24 +17,21 @@ import {
 } from '@product/how-to-play-client/lesson';
 import { merge, Show } from 'solid-js';
 import { extraDefenses } from './connect-four-defense-bank';
-import { connectFourFrame } from './connect-four-frame';
+import { createConnectFourBoardSession } from './connect-four-frame';
 import { withSeriesPractice } from './connect-four-series-practice';
 
-function defenseBoard(hint: string | null, needsPop: boolean, testId: string) {
+function defenseBoard(hint: string | null, testId: string) {
   return practiceBoard((props) => {
-    const session = connectFourFrame.createBoard(
+    const session = createConnectFourBoardSession(
       merge(props, {
         viewer: 'white' as const,
         seats: [],
         testId,
         get suggested(): string | null {
-          if (!hint || !props.showGuide || !props.interactive) return null;
-          const pop = session
-            .actions()
-            .some((action) => action.id === 'pop' && action.selected);
-          return pop === needsPop ? hint : null;
+          return props.showGuide && props.interactive ? hint : null;
         },
-      })
+      }),
+      'lesson'
     );
     return (
       <>
@@ -94,7 +91,6 @@ function solve(start: string, testId: string) {
     game,
     Board: defenseBoard(
       hint ? formatRulesAction(game.config, hint) : null,
-      hint?.kind === 'pop',
       testId
     ),
   };
