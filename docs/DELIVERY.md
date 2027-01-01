@@ -129,8 +129,10 @@ The `factory` environment holds `INFERENCE_TOKEN`. When `AGENT_APP_ID` is
 configured, only the publish job uses `AGENT_APP_PRIVATE_KEY` to mint a
 token for contents and pull requests. Otherwise it uses `FACTORY_GITHUB_TOKEN`.
 The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no
-external fallback. Commands run in a network-isolated container. The worker checks formatting and runs the affected packages’ typechecks
-and submitted regression tests for TypeScript changes. Failed checks return
+external fallback. Commands run in a network-isolated container. The worker
+checks formatting. For TypeScript changes it runs each affected package’s
+typecheck and existing unit test script, then runs the submitted regression
+files explicitly. Failed checks return
 to the model for correction within its remaining budget. A separate
 job validates the proposal and uses the publication token to open and
 squash-merge a PR, allowing push workflows to run. Verification closes the

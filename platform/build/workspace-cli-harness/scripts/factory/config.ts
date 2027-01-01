@@ -60,7 +60,7 @@ export const factoryConfig: FactoryConfig = {
         '  while [[ "$dir" != . && ! -f "$dir/package.json" ]]; do dir=$(dirname "$dir"); done',
         '  [[ "$dir" != . ]] || { echo "No package for $file" >&2; exit 1; }',
         '  if [[ -z "${checked[$dir]:-}" ]]; then',
-        '    (cd "$dir" && bun run tc)',
+        '    (cd "$dir" && bun run tc && bun run --if-present test)',
         '    checked[$dir]=1',
         '  fi',
         'done',
