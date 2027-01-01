@@ -1,3 +1,12 @@
+@container arena-room (width < 31.5rem) and (height < 26rem) {
+  [data-game-fixed="true"]
+    [data-hearts-table]:has([data-trick="true"])
+    div:has(> p[aria-live] + button)
+    > button {
+    min-height: var(--ui-control-size-lg);
+  }
+}
+
 @container arena-room (height < 26rem) {
   [data-game-fixed="true"]
     [data-hearts-table]:has([data-trick="true"], [data-passed="true"]) {
