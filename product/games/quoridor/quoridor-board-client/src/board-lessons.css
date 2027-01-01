@@ -208,7 +208,7 @@
 }
 
 @container game-column ((width < 27rem) and (height < 540px)) or (
-  (width < 600px) and (height < 440px)
+  (width < 880px) and (height < 440px)
 ) {
   [data-screen="game-lesson"]
     [data-game-column]:has([data-quoridor-turn]):has(
