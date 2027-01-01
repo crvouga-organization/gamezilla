@@ -183,7 +183,7 @@ function buildRoomTelemetry(
   const sink = telemetrySink(env, http, createId);
   if (sink === undefined) return { flushWith: () => undefined };
   const buildSha = env.BUILD_SHA?.trim() || 'development';
-  return createWorkerTelemetry({
+  const runtime = createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
@@ -200,6 +200,15 @@ function buildRoomTelemetry(
     logsUrl: sink.urls.logs,
     ...metricOptions(env, sink),
   });
+  return {
+    flushWith: flushesTogether(env)
+      ? createCoalescedFlush({
+          forceFlush: runtime.forceFlush,
+          now: wallClock.now,
+          timers: wallTimers,
+        })
+      : runtime.flushWith,
+  };
 }
 
 function aggregateFetcher(aggregate: RoomNamespace) {
