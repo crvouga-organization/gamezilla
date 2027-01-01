@@ -7,6 +7,8 @@ import {
   lockOwnerRowForUpdate,
   lockOwnerRowsForUpdate,
   lockOwnerWithWaitingRowForUpdate,
+  type OwnerLockGuard,
+  requireOwnerGuard,
 } from './owner-lock';
 
 export type OwnerRow = {
@@ -15,7 +17,7 @@ export type OwnerRow = {
 };
 
 export type OwnerWithWaitingRow = OwnerRow & {
-  readonly current_waiting?: boolean | number;
+  readonly current_waiting?: boolean | number | null;
 };
 
 function readOwnerRow(tx: SqlTx, ownerId: string): Promise<OwnerRow[]> {
@@ -57,13 +59,19 @@ export async function lockOwner(
 export async function lockOwnerWithWaiting(
   tx: SqlTx,
   ownerId: string,
-  iso: string
+  iso: string,
+  guard?: OwnerLockGuard
 ): Promise<OwnerWithWaitingRow> {
-  if (!hasPostgresRowLocking(tx)) return lockOwner(tx, ownerId, iso);
+  if (!hasPostgresRowLocking(tx)) {
+    const owner = await lockOwner(tx, ownerId, iso);
+    if (guard !== undefined) await requireOwnerGuard(tx, ownerId, guard);
+    return owner;
+  }
   assert.nonEmptyString(ownerId, 'matchmaking: ownerId required');
   const existing = await lockOwnerWithWaitingRowForUpdate<OwnerWithWaitingRow>(
     tx,
-    ownerId
+    ownerId,
+    guard
   );
   if (existing[0] !== undefined) return existing[0];
   const inserted = await tx.query(sql<OwnerRow>`
@@ -71,11 +79,14 @@ export async function lockOwnerWithWaiting(
     VALUES (${ownerId}, ${null}, ${true}, ${iso}, ${iso}, ${null})
     ON CONFLICT (id) DO NOTHING
     RETURNING current_id, available`);
-  if (inserted[0] !== undefined)
+  if (inserted[0] !== undefined) {
+    if (guard !== undefined) await requireOwnerGuard(tx, ownerId, guard);
     return { ...inserted[0], current_waiting: false };
+  }
   const rows = await lockOwnerWithWaitingRowForUpdate<OwnerWithWaitingRow>(
     tx,
-    ownerId
+    ownerId,
+    guard
   );
   assert.defined(rows[0], 'matchmaking: owner lookup did not return a row');
   return rows[0];

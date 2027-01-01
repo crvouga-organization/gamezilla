@@ -237,6 +237,7 @@ function ChipNameLine(props: {
 }): JSX.Element {
   return (
     <span
+      data-chip-name-line=""
       class={`box flex-row items-center gap-1 min-w-0 max-w-full ${styles['chipNameLine']}`}
     >
       <ChipSwatch chip={props.chip} />
@@ -295,7 +296,10 @@ function ChipFace(props: {
   return (
     <>
       <ChipAvatar avatar={props.chip.avatar} out={out()} />
-      <span class={`box flex-1 min-w-0 items-start ${styles['chipLines']}`}>
+      <span
+        data-chip-lines=""
+        class={`box flex-1 min-w-0 items-start ${styles['chipLines']}`}
+      >
         <ChipNameLine chip={props.chip} slots={props.slots} />
         <span
           class={`box flex-row flex-wrap items-center gap-1 min-w-0 ${styles['chipFacts']}`}

@@ -349,17 +349,21 @@ export const EmptyArchived: Story = {
 /** Mark all read is in flight: its button at the first heading's end shows it. */
 export const MarkingAllRead: Story = { args: { markingAllRead: true } };
 
-/** A bulk action alone reports its failure across the inbox. */
+/** The first heading keeps its single action and an inline explanation. */
 export const ConnectionMissing: Story = {
   args: { failure: 'connection-missing' },
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement.ownerDocument.body);
+    const canvas = within(canvasElement);
+    const problem = await canvas.findByText(/Mark all read needs a connection/);
+    await expect(problem.closest('[role="tabpanel"]')).toBeVisible();
     await expect(
-      await canvas.findByText(/Mark all read needs a connection/)
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Retry Mark all read' })
+      canvas.queryByRole('button', { name: 'Mark all read' })
+    ).toBeNull();
+    const retry = canvas.getByRole('button', { name: 'Retry Mark all read' });
+    await expect(retry).toHaveAccessibleDescription(
+      'Mark all read needs a connection.'
     );
+    await userEvent.click(retry);
     await expect(args.onMarkAllRead).toHaveBeenCalledTimes(1);
   },
 };

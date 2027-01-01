@@ -149,6 +149,7 @@ function MenuRowValue(props: {
       <div
         class={[
           'box min-w-0 text-right',
+          styles['value'],
           props.chevron ? '-me-1' : '',
           props.arrives
             ? `${styles['arrives']} flex-row items-center justify-end text text-text-secondary shrink-0 w-2/5`
@@ -212,6 +213,7 @@ function MenuRowCaption(props: MenuRowProps): JSX.Element {
       <div
         class={[
           'text textCaption w-full max-w-full',
+          styles['caption'],
           { holdsLines2: props.captionUpdates === true },
         ]}
         aria-live={props.captionUpdates ? 'polite' : undefined}
@@ -321,6 +323,7 @@ function MenuRowLink(
     <LinkHost
       class={[
         `clickable ${rowClass(props.selected === true)}`,
+        styles['link'],
         props.disabled === true ? 'cursor-not-allowed' : 'clickableTint',
       ]}
       {...partAttrs(props.part, props.dataSet, props.pressDataSet)}
@@ -418,10 +421,9 @@ function MenuRowSplit(
  * `MenuRow` -- a tappable navigation row with title, optional caption, and a
  * trailing disclosure chevron.
  *
- * One anatomy for every row in the product: at least 52px tall with 16px
- * insets, a leading slot (an icon on a 36px tinted tile, or an avatar), a
- * one-line `textBody` title that ends in an ellipsis, an optional caption,
- * an optional right-aligned secondary value, and a 20px trailing chevron.
+ * Each row is at least 52px tall with a leading icon or avatar, a wrapping
+ * title, an optional caption and value, and a trailing chevron. A narrow
+ * link places its value below the text to keep both readable.
  * Rows live inside a panel (`MenuList`), which owns the surface and the
  * radius; a row never paints its own, and always spans the full line of
  * whatever holds it, so its value and chevron end at the panel's edge. The hairline above a row starts at its

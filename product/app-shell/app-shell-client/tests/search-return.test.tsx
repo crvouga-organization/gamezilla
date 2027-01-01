@@ -42,12 +42,17 @@ function deviceWrites() {
   };
 }
 
-async function searchApp(device?: ReturnType<typeof deviceWrites>) {
+async function searchApp(
+  device?: ReturnType<typeof deviceWrites>,
+  people: () => readonly unknown[] = () => []
+) {
   const harness = await harnessClientEnv({ seed: 24 });
   const { env, session } = harness;
   const server = mock(
     createHarnessServerFetch(env.serverUrl, () => env.clock.now(), {
-      searchPeople: { results: [] },
+      get searchPeople() {
+        return { results: people() };
+      },
     }).fetch
   );
   await storeExampleSession(env.secureStorage, env.clock.now());
@@ -62,8 +67,8 @@ async function searchApp(device?: ReturnType<typeof deviceWrites>) {
   );
   const history = memoryHistory();
   const view = render(() => <client.App embedded history={history} />);
-  const settle = async () => {
-    await session.advanceTime(1_000);
+  const settle = async (ms = 1_000) => {
+    await session.advanceTime(ms);
     await session.waitForIdle();
   };
   return {
@@ -114,6 +119,55 @@ function scrollResults(field: HTMLElement, top: number) {
   body.scrollTop = top;
   fireEvent.scroll(body);
 }
+
+test('only a settled, active lookup rechecks whether a person is discoverable again', async () => {
+  const morgan = {
+    userId: '00000000-0000-4000-8000-000000000042',
+    username: 'morgan',
+    avatarConfig: null,
+    displayName: null,
+    locationLabel: null,
+    playStyle: null,
+  };
+  let discoverable = false;
+  const people = mock(() => (discoverable ? [morgan] : []));
+  await using app = await searchApp(undefined, people);
+  await app.open();
+  const edit = (value: string) =>
+    fireEvent.input(publicSearch(), { target: { value } });
+  for (const term of ['mo', 'mor', 'morg', 'morgan']) {
+    edit(term);
+    await app.settle(50);
+  }
+  expect(people).not.toHaveBeenCalled();
+  await app.settle();
+  expect(people).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId(Handles.searchEmpty)).toBeVisible();
+  edit(' morgan ');
+  await app.settle();
+  edit('');
+  await app.settle();
+  expect(people).toHaveBeenCalledTimes(1);
+
+  discoverable = true;
+  edit('morgan');
+  await app.settle();
+  expect(people).toHaveBeenCalledTimes(2);
+  expect(await screen.findByTestId(Handles.friendAdd('morgan'))).toBeVisible();
+
+  discoverable = false;
+  edit('');
+  await app.settle();
+  edit('morgan');
+  await app.settle();
+  expect(people).toHaveBeenCalledTimes(3);
+  expect(screen.queryByTestId(Handles.friendAdd('morgan'))).toBeNull();
+  expect(screen.getByTestId(Handles.searchEmpty)).toBeVisible();
+  edit('another');
+  fireEvent.click(screen.getByTestId(Handles.tabSpaces));
+  await app.settle();
+  expect(people).toHaveBeenCalledTimes(3);
+}, 30_000);
 
 test('a denied people lookup leaves the game visible without announcing another miss or saving the query', async () => {
   await using app = await searchApp();

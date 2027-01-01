@@ -1,3 +1,49 @@
+@container game-column (550px <= width < 880px) and (height >= 440px) {
+  [data-game-fixed][data-game-replay]:has([data-game-players]):has(
+    > [data-game-slot="companion"] [data-companion-line]
+  ):not(:has([data-task="puzzle"])) {
+    --controls-room: calc(
+      min(3.5rem, var(--ui-space-16)) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    grid-template-rows: max-content max-content var(--status-room) minmax(
+        0,
+        1fr
+      ) var(--controls-room);
+    & > [data-game-slot="companion"] {
+      block-size: min(7.5rem, 25cqb);
+    }
+    @container game-column (height < 36rem) and (aspect-ratio > 1) {
+      grid-template-columns: minmax(0, 1fr) min(48%, 100% - 320px);
+      grid-template-rows: max-content minmax(max-content, 1fr) minmax(
+          var(--status-room),
+          1fr
+        ) var(--controls-room);
+      & > [data-game-slot="companion"] {
+        grid-area: 1 / 1 / 2 / -1;
+      }
+      & [data-game-players] {
+        grid-area: 2 / 2;
+        align-self: end;
+        & [data-seat-item] {
+          flex-basis: 100%;
+        }
+      }
+      & [data-game-information] {
+        grid-area: 3 / 2;
+        align-self: start;
+        min-block-size: var(--status-room);
+      }
+      & [data-game-board-stage] > [data-game-board] {
+        grid-area: 2 / 1 / 4 / 2;
+      }
+      & > [data-game-slot="controls"] {
+        grid-area: 4 / 1 / -1 / -1;
+      }
+    }
+  }
+}
+
 @container game-column (width < 550px) and (
   ((height >= 440px) and (aspect-ratio > 0.58)) or (width < 17rem)
 ) {
@@ -12,7 +58,7 @@
     & [data-command-part="row"] [data-slot="button"] {
       min-height: var(--ui-control-size-md);
     }
-    @container game-column (width >= 17rem) {
+    @container game-column (width >= 17rem) or (height < 440px) {
       --status-room: var(--ui-control-size-md);
       --controls-room: calc(
         var(--ui-control-size-md) +
@@ -20,7 +66,10 @@
       );
       & [data-game-information] {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+        grid-template-columns: minmax(0, 1fr) minmax(
+            0,
+            var(--position-share, 40%)
+          );
         column-gap: var(--ui-space-2);
         padding-inline: var(--ui-space-2);
       }
@@ -35,6 +84,13 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto max-content max-content minmax(55cqi, 1fr) max-content;
       overflow: auto;
+      @container game-column (height < 440px) {
+        --position-share: 44%;
+        grid-template-rows: auto max-content max-content minmax(
+            min(50cqi, 40cqb),
+            1fr
+          ) max-content;
+      }
       & > [data-game-slot="companion"] {
         grid-area: 1 / 1;
         block-size: auto;
@@ -53,10 +109,13 @@
       }
       & [data-game-information] {
         grid-area: 3 / 1;
-        min-block-size: calc(2 * var(--ui-control-size-md));
+        min-block-size: var(--ui-control-size-md);
         & [data-stage-status] {
           min-block-size: var(--ui-control-size-md);
-          & [data-shown-position] {
+        }
+        @container game-column (height >= 440px) {
+          min-block-size: calc(2 * var(--ui-control-size-md));
+          & [data-stage-status] [data-shown-position] {
             flex-direction: row;
           }
         }
@@ -72,6 +131,30 @@
           env(safe-area-inset-bottom, 0px)
         );
       }
+    }
+  }
+}
+
+@container game-column (width < 550px) and (width < 17rem) and (
+  height < 440px
+) {
+  [data-game-column]:has(
+      > [data-game-fixed][data-game-replay] > [data-game-slot="companion"]
+    ):has([data-game-information][data-has-history] [data-shown-position]):not(
+      :has([data-companion-figures])
+    )
+    > [data-screen-intro][data-has-actions="true"]:first-child {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+    block-size: var(--ui-control-size-lg);
+    padding-inline: var(--ui-space-1);
+    & > [data-screen-intro-words] {
+      position: absolute;
+      width: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 }
@@ -214,12 +297,12 @@
         align-items: center;
         flex-wrap: nowrap;
       }
-      & [data-chip-frame] > :has([data-chip-name]) {
+      & [data-chip-frame] > [data-chip-lines] {
         display: flex;
         flex-direction: column;
         gap: 0;
       }
-      & [data-chip-frame] > :has([data-chip-name]) > :has(> [data-chip-name]) {
+      & [data-chip-frame] > [data-chip-lines] > [data-chip-name-line] {
         width: 100%;
         flex: none;
         min-height: 0;

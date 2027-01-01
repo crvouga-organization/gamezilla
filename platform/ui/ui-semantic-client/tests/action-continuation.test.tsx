@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { createSignal, flush, Show } from 'solid-js';
-import { Action, useContinuation } from '../src/semantic-action';
+import {
+  Action,
+  useContinuation,
+  useStepNavigation,
+} from '../src/semantic-action';
 import { TaskContext } from './task-context';
 
 function exercise(reveal: boolean) {
@@ -125,6 +129,55 @@ test.each([false, true])(
       flush();
       expect(previous).toBeDisabled();
       expect(next).toHaveFocus();
+    } finally {
+      view.unmount();
+    }
+  }
+);
+
+test.each([2, 3])(
+  'a %i-step review keeps focus on the active direction until its last step',
+  (total) => {
+    const [index, select] = createSignal(0);
+    const view = renderWithI18n(() => {
+      const steps = useStepNavigation(() => total);
+      return (
+        <TaskContext scope="content" viewport={{ width: 320, height: 454 }}>
+          <Action
+            purpose="alternative"
+            task="previous"
+            label="Previous"
+            continuation={steps.previous}
+            disabled={index() === 0}
+            run={() => steps.goTo(index() - 1, select)}
+          />
+          <Action
+            purpose="alternative"
+            task="next"
+            label="Next"
+            continuation={steps.next}
+            disabled={index() === total - 1}
+            run={() => steps.goTo(index() + 1, select)}
+          />
+        </TaskContext>
+      );
+    });
+    try {
+      const next = view.getByRole('button', { name: 'Next' });
+      const previous = view.getByRole('button', { name: 'Previous' });
+      next.focus();
+      for (let i = 1; i < total; i++) {
+        next.click();
+        flush();
+        expect(index()).toBe(i);
+        expect(document.activeElement).toBe(i === total - 1 ? previous : next);
+      }
+      for (let i = total - 2; i >= 0; i--) {
+        previous.click();
+        flush();
+        expect(index()).toBe(i);
+        expect(document.activeElement).toBe(i === 0 ? next : previous);
+      }
     } finally {
       view.unmount();
     }

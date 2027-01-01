@@ -11,8 +11,8 @@ import type { AccountDeviceView } from './account-device-view';
 
 export type AccountDeviceDetailScreenViewProps = {
   /**
-   * `missingId`: the link names no device. `notFound`: this copy has no row
-   * for it. Otherwise the device is still reading or shown.
+   * `missingId`: the link names no device. `notFound`: the device is absent
+   * from this account's roster. Otherwise the device is loading or shown.
    */
   readonly status: 'missingId' | 'loading' | 'notFound' | 'ready';
   /** The device, when `status` is `ready`. */
@@ -32,6 +32,7 @@ function DeviceMissing(props: {
     <Empty
       scope="page"
       subject="device"
+      dataSet={{ testid: 'account-device-missing' }}
       title={<Trans>Device not found</Trans>}
       body={props.body}
       action={{

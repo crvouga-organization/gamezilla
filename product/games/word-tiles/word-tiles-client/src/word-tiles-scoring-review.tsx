@@ -4,6 +4,7 @@ import type { GameBoardProps } from '@platform/turn-game-shared/game-presentatio
 import {
   Action,
   useContinuation,
+  useStepNavigation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -71,6 +72,7 @@ function PlayNavigation(props: {
   index: number;
   select: (next: number) => void;
 }) {
+  const steps = useStepNavigation(() => props.plays.length);
   return (
     <Show when={props.plays.length > 1}>
       <Selection
@@ -93,14 +95,16 @@ function PlayNavigation(props: {
           purpose="alternative"
           label={t`Previous`}
           disabled={props.index === 0}
-          run={() => props.select(props.index - 1)}
+          continuation={steps.previous}
+          run={() => steps.goTo(props.index - 1, props.select)}
         />
         <Action
           task="next"
           purpose="alternative"
           label={t`Next`}
           disabled={props.index === props.plays.length - 1}
-          run={() => props.select(props.index + 1)}
+          continuation={steps.next}
+          run={() => steps.goTo(props.index + 1, props.select)}
         />
       </Section>
     </Show>

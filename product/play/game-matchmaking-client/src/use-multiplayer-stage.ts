@@ -133,19 +133,24 @@ export function useMultiplayerFind(
 
 export function multiplayerFindActions(
   controls: MultiplayerControlsModel,
-  finding: ReturnType<typeof useMultiplayerFind>
+  finding: ReturnType<typeof useMultiplayerFind>,
+  onManualChoice?: () => void
 ) {
   return {
     chooseTimeControl: (timeControl: string) => {
+      onManualChoice?.();
       controls.clearError();
       finding.choose(timeControl);
     },
     chooseStakes: (stakes: PlayStakes) => {
+      onManualChoice?.();
       controls.clearError();
       finding.chooseStakes(stakes);
     },
-    find: (choice: string | undefined) =>
-      controls.begin(choice, stakesOf(finding.find())),
+    find: (choice: string | undefined) => {
+      onManualChoice?.();
+      return controls.begin(choice, stakesOf(finding.find()));
+    },
   };
 }
 

@@ -13,12 +13,16 @@ import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notificatio
 import { Handles } from '@product/test-ids-shared/handles';
 import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createUniqueId, Show } from 'solid-js';
 import { InboxCards, useInboxCards } from './inbox-card-display';
+import type { InboxChoiceFailure } from './inbox-choice-failure';
+import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
+import { InboxReaderHost } from './inbox-message-reader';
 import { NotificationsEmptyState } from './notifications-empty-state';
 
 export type MarkAllRead = {
   readonly pending: boolean;
+  readonly failure: InboxChoiceFailure | null;
   readonly run: () => void;
 };
 
@@ -213,19 +217,43 @@ function ListHeading(props: { readonly row: HeadingRow }): JSX.Element {
   );
 }
 
-function MarkAllReadAction(props: {
+function InboxHeading(props: {
+  readonly row: HeadingRow;
   readonly markAllRead: MarkAllRead;
 }): JSX.Element {
   const { t } = useLingui();
+  const noticeId = createUniqueId();
+  const choice = () => t`Mark all read`;
+  const problem = () => props.markAllRead.failure;
   return (
-    <Action
-      scope="item"
-      purpose="support"
-      label={t`Mark all read`}
-      pending={props.markAllRead.pending}
-      run={() => props.markAllRead.run()}
-      dataSet={{ testid: Handles.notificationsMarkAllRead }}
-    />
+    <Section purpose="description">
+      <Section purpose="collectionTitle">
+        <Section purpose="heading">
+          <HeadingWords row={props.row} />
+        </Section>
+        <Show when={problem() !== 'refused'}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={problem() ? t`Retry` : choice()}
+            name={problem() ? t`Retry ${choice()}` : undefined}
+            describedBy={problem() ? noticeId : undefined}
+            pending={props.markAllRead.pending}
+            run={() => props.markAllRead.run()}
+            dataSet={{ testid: Handles.notificationsMarkAllRead }}
+          />
+        </Show>
+      </Section>
+      <Show when={problem()}>
+        {(failure) => (
+          <InboxChoiceFailureNotice
+            id={noticeId}
+            failure={failure()}
+            choice={choice()}
+          />
+        )}
+      </Show>
+    </Section>
   );
 }
 
@@ -250,23 +278,20 @@ function renderListRow(
   }
   if (row.kind === 'item') {
     return (
-      <Section purpose="contained">{list.renderCard(row.interaction)}</Section>
+      <Section
+        purpose="contained"
+        dataSet={{ kind: 'inbox-item', sourceid: row.key }}
+      >
+        {list.renderCard(row.interaction)}
+      </Section>
     );
   }
   return (
     <Show
       when={first ? list.markAllRead : undefined}
-      keyed
       fallback={<ListHeading row={row} />}
     >
-      {(markAllRead) => (
-        <Section purpose="collectionTitle">
-          <Section purpose="heading">
-            <HeadingWords row={row} />
-          </Section>
-          <MarkAllReadAction markAllRead={markAllRead} />
-        </Section>
-      )}
+      {(markAllRead) => <InboxHeading row={row} markAllRead={markAllRead()} />}
     </Show>
   );
 }
@@ -298,28 +323,30 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
 
   const first = createMemo(() => rows()[0]);
   return (
-    <Show
-      when={!noItems()}
-      fallback={
-        <Section purpose="directoryPanel">
-          <NotificationsEmptyState
-            filter={props.filter}
-            loading={props.isLoading}
-          />
-        </Section>
-      }
-    >
-      <InboxCards value={cards}>
-        <Entries
-          purpose="inbox"
-          items={rows()}
-          identify={(row) => row.key}
-          describe={(row) =>
-            renderListRow(row, props, row.kind !== 'item' && row === first())
+    <InboxCards value={cards}>
+      <InboxReaderHost items={cards().items}>
+        <Show
+          when={!noItems()}
+          fallback={
+            <Section purpose="directoryPanel">
+              <NotificationsEmptyState
+                filter={props.filter}
+                loading={props.isLoading}
+              />
+            </Section>
           }
-          isRecord={(row) => row.kind === 'item'}
-        />
-      </InboxCards>
-    </Show>
+        >
+          <Entries
+            purpose="inbox"
+            items={rows()}
+            identify={(row) => row.key}
+            describe={(row) =>
+              renderListRow(row, props, row.kind !== 'item' && row === first())
+            }
+            isRecord={(row) => row.kind === 'item'}
+          />
+        </Show>
+      </InboxReaderHost>
+    </InboxCards>
   );
 }

@@ -9,7 +9,10 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type {
+  CreateLocalSyncEngineOptions,
+  SyncEngine,
+} from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,
   SyncClientAuth,
@@ -64,8 +67,10 @@ import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
   postAppQueries,
+  postAppWithdrawal,
   postMutationBatch,
 } from './sync-api';
+import type { DeviceOnlyTopics } from './sync-engine-pool';
 
 export type CreateAppLocalSyncEngineArgs = {
   readonly loadApp: () => Promise<ComposedSubs>;
@@ -77,6 +82,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly databaseName: string;
   readonly getFreshAuthToken: GetFreshAuthToken;
   readonly getMux?: (() => PubSub['mux'] | null) | undefined;
+  readonly supportsLiveRequest?: ((name: string) => boolean) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;
@@ -94,6 +100,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly openSqlClient?: OpenSqlClient | undefined;
   readonly syncLease?: SyncLeasePort | undefined;
   readonly createPubSub: (args: ClientPubSubArgs) => PubSub | null;
+  readonly deviceOnlyTopics?: DeviceOnlyTopics;
   readonly canSubscribe?:
     | ((topic: Topic, ctx: ChannelsCtx) => boolean)
     | undefined;
@@ -105,7 +112,10 @@ export type CreateAppLocalSyncEngineArgs = {
 
 export type CreateAppLocalSyncEnginePoolArgs = Omit<
   CreateAppLocalSyncEngineArgs,
-  'mutationRegistry' | 'loadMutationRegistry' | 'useAppReplay'
+  | 'mutationRegistry'
+  | 'loadMutationRegistry'
+  | 'useAppReplay'
+  | 'deviceOnlyTopics'
 >;
 
 declare const __SQLITE_TRANSACTION_PROGRAM__: string | undefined;
@@ -153,7 +163,6 @@ function sessionQuerySpecs(
 function pushOptions(
   args: CreateAppLocalSyncEngineArgs,
   app: ComposedSubs,
-  pushCtx: ReturnType<typeof createMembershipChannels>,
   pubsubUrlHolder: { url: string | null }
 ) {
   return {
@@ -172,8 +181,7 @@ function pushOptions(
           logger: createLogger({ name: 'pubsub', now: args.clock.now }),
         });
       },
-      getChannelsCtx: pushCtx.getChannelsCtx,
-      onBindTopicRefresh: pushCtx.onBindTopicRefresh,
+      ...createMembershipChannels(args),
       rowImageFanout: true,
       topicMap: app.topicMap,
       heldTopicProgram: appHeldTopicProgram(
@@ -184,9 +192,6 @@ function pushOptions(
         args.canSubscribe
       ),
       defaultEntryChannel,
-      ...(args.canSubscribe !== undefined
-        ? { canSubscribe: args.canSubscribe }
-        : {}),
     },
   };
 }
@@ -267,6 +272,21 @@ function schemaOptions(app: ComposedSubs, db: SqlClient) {
   };
 }
 
+function transports(
+  args: CreateAppLocalSyncEngineArgs
+): Pick<
+  CreateLocalSyncEngineOptions,
+  'postQueries' | 'postMutations' | 'postWithdrawal'
+> {
+  return {
+    postQueries: (requests) => postAppQueries({ ...args, requests }),
+    postWithdrawal: (request, signal) =>
+      postAppWithdrawal(args, request, signal),
+    postMutations: (mutations, signal) =>
+      postMutationBatch({ ...args, mutations, signal }),
+  };
+}
+
 function buildEngine(params: {
   readonly args: CreateAppLocalSyncEngineArgs;
   readonly app: ComposedSubs;
@@ -276,10 +296,6 @@ function buildEngine(params: {
   readonly lifecycle: DisposableAppLifecycle;
 }): Promise<SyncEngine> {
   const { args, app, db, isOwner, handedOver, lifecycle } = params;
-  const pushCtx = createMembershipChannels({
-    auth: args.auth,
-    userId: args.userId,
-  });
   const pubsubUrlHolder = pubsubUrlHolderFor(args.databaseName);
   return createLocalSyncEngine({
     db,
@@ -294,9 +310,7 @@ function buildEngine(params: {
     getClientId: () => args.auth.getDeviceId() ?? args.databaseName,
     queryRegistry: app.queries,
     sessionQueries: sessionQuerySpecs(args, app),
-    postQueries: (requests) => postAppQueries({ ...args, requests }),
-    postMutations: (mutations, signal) =>
-      postMutationBatch({ ...args, mutations, signal }),
+    ...transports(args),
     serverDemand: args.serverDemand,
     releasedAnswers: args.releasedAnswers,
     blobs: appBlobTransport(args),
@@ -323,7 +337,7 @@ function buildEngine(params: {
       : {}),
     ...webChangeBridge(db),
     ...(isOwner || handedOver !== undefined
-      ? pushOptions(args, app, pushCtx, pubsubUrlHolder)
+      ? pushOptions(args, app, pubsubUrlHolder)
       : {}),
   });
 }

@@ -49,7 +49,7 @@ function mount(providers: readonly OauthProviderId[], email = false) {
   expect(help).not.toHaveTextContent(/Google|Apple|connect/i);
   setLoading(false);
   flush();
-  return { help, actions, copyAccountLink };
+  return { help, actions, copyAccountLink, clock: time.clock };
 }
 
 test('a player with only a passkey can copy the website link and come back with Apple', async () => {
@@ -60,7 +60,8 @@ test('a player with only a passkey can copy the website link and come back with 
   expect(screen.queryByTestId(Handles.authPasskeySignIn)).toBeNull();
   expect(screen.queryByTestId(Handles.authRecoveryCodeUse)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Copy website link' }));
-  expect(await screen.findByText('Link copied')).toBeTruthy();
+  const copied = await screen.findByText('Link copied');
+  expect(copied.closest('[data-component="ToastStack"]')).toBeNull();
   expect(actions).toEqual(['copy']);
   fireEvent.click(screen.getByTestId(Handles.authMethodApple));
   expect(actions).toEqual(['copy', 'apple']);
@@ -78,9 +79,36 @@ test('a blocked clipboard leaves the instructions and sign-in choices usable', a
   const { help, actions, copyAccountLink } = mount(['google']);
   copyAccountLink.mockRejectedValueOnce(new Error('Clipboard unavailable'));
   fireEvent.click(screen.getByRole('button', { name: 'Copy website link' }));
-  expect(await screen.findByText(/Couldn't copy the link/)).toBeTruthy();
+  const failure = await screen.findByRole('button', {
+    name: 'Copy failed. Retry',
+  });
+  expect(failure.closest('[data-component="ToastStack"]')).toBeNull();
   expect(screen.queryByText('Link copied')).toBeNull();
   expect(help).toHaveTextContent('connect Google');
+  expect(help).toHaveTextContent('Open the website');
+  fireEvent.click(failure);
+  expect(await screen.findByText('Link copied')).toBeTruthy();
+  expect(screen.queryByText('Copy failed. Retry')).toBeNull();
+  expect(copyAccountLink).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByTestId(Handles.authMethodGoogle));
-  expect(actions).toEqual(['google']);
+  expect(actions).toEqual(['copy', 'google']);
+});
+
+test('waiting for clipboard permission never puts a notice over the exit', async () => {
+  const { copyAccountLink, clock } = mount(['google']);
+  const permission = Promise.withResolvers<void>();
+  copyAccountLink.mockReturnValueOnce(permission.promise);
+  fireEvent.click(screen.getByRole('button', { name: 'Copy website link' }));
+  clock.advance(60_000);
+  flush();
+  expect(screen.queryByText('Not confirmed yet')).toBeNull();
+  expect(screen.queryByText('Link copied')).toBeNull();
+  permission.reject(new Error('Permission declined'));
+  const retry = await screen.findByRole('button', {
+    name: 'Copy failed. Retry',
+  });
+  expect(retry).toBeEnabled();
+  fireEvent.click(retry);
+  expect(await screen.findByText('Link copied')).toBeTruthy();
+  expect(copyAccountLink).toHaveBeenCalledTimes(2);
 });

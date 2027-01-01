@@ -5,6 +5,7 @@ import { useGamePresentation } from '@product/turn-game-client/turn-games-contex
 import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import { recordOutcome, useGameRecordEnding } from './game-record-label';
+import { botName } from './game-session-bot-name';
 import { clockShare } from './history-clock';
 import { historyPositionIndex } from './history-explorer';
 import { sameItems } from './history-identity';
@@ -19,7 +20,11 @@ export function historyPlayer(
 ) {
   return {
     person: participant.person,
-    plainName: '',
+    plainName: participant.bot
+      ? botName(participant.botLevel)
+      : participant.local
+        ? t`Player on this device`
+        : '',
     rating: participant.rating,
     bot: participant.bot,
     local: participant.local,

@@ -3,11 +3,12 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { AdminDashboardScreenView } from '@product/observatory-client/admin-dashboard-screen-view';
 import { tallyOnlineNow } from '@product/observatory-client/live-labels';
 import { LiveWatchScreenView } from '@product/observatory-client/live-watch-screen-view';
 import { OnlineNowScreenView } from '@product/observatory-client/online-now-screen-view';
 import type { OnlineNowEntry } from '@product/observatory-shared/online-now-query';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -24,13 +25,13 @@ const entry: OnlineNowEntry = {
   heartbeatAtMs: 1000,
 };
 
-function mount(body: () => JSX.Element, width = 390) {
+function mount(body: () => JSX.Element, width = 390, hasHistory = false) {
   const { clock, timers } = createHarnessClock();
   const router = {
     back: mock(),
     push: mock(),
     replace: mock(),
-    canGoBack: () => false,
+    canGoBack: () => hasHistory,
   };
   renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
@@ -39,7 +40,45 @@ function mount(body: () => JSX.Element, width = 390) {
       </TaskContext>
     </ClockProvider>
   ));
+  return router;
 }
+
+test.each([true, false])(
+  'a direct Administration visit can return to Spaces (denied %s)',
+  async (denied) => {
+    const signOut = mock();
+    const router = mount(() => (
+      <AdminDashboardScreenView
+        denial={
+          denied
+            ? {
+                subject: 'permission',
+                title: 'This page is for our team',
+                body: 'Everything else in the app is still open to you.',
+                dataSet: { testid: 'administration-denied' },
+              }
+            : undefined
+        }
+        onSignOut={signOut}
+      />
+    ));
+    fireEvent.click(screen.getByTestId('nav-back'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+    expect(router.back).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+  }
+);
+
+test('Administration goes back to the previous screen when there is one', async () => {
+  const router = mount(
+    () => <AdminDashboardScreenView onSignOut={mock()} />,
+    320,
+    true
+  );
+  fireEvent.click(screen.getByTestId('nav-back'));
+  await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+  expect(router.replace).not.toHaveBeenCalled();
+});
 
 test('a requested update keeps the last known place until a newer report arrives', async () => {
   const status = Promise.withResolvers<boolean>();

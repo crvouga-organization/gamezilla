@@ -1,4 +1,7 @@
+import { expect } from 'bun:test';
 import { readToastText } from '@product/profile-harness/profile-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   confirmAccountLink,
   keepSeparateAccount,
@@ -124,10 +127,11 @@ When('{actor} keeps the accounts separate', async (w, actor: Actor) => {
 Then(
   '{actor} is told that Apple account belongs to another account',
   async (w, actor: Actor) => {
-    await w.s.until((harness) => readToastText(harness, actor), {
-      pred: (text) => text.includes(ALREADY_LINKED),
-      maxMs: PROMPT_WAIT_MS,
-    });
+    const ui = await w.s.read(actorUi, actor);
+    await ui
+      .get(Handles.accountSignInMethod('apple'))
+      .expect.text(ALREADY_LINKED, { exact: false, timeoutMs: PROMPT_WAIT_MS });
+    expect(await w.s.read(readToastText, actor)).not.toContain(ALREADY_LINKED);
   }
 );
 

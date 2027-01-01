@@ -24,7 +24,9 @@ import type { ModerationRules } from '@product/moderation-shared/moderation-rule
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { Hono } from 'hono';
 import { settleAfterResponse } from './after-response';
+import { takeLiveSearchIdentity } from './live-search-request';
 import {
   drainCommittedMutationOutbox,
   scopeMutationOutbox,
@@ -41,6 +43,7 @@ import {
 import { capturedOutboxScope, consumersForEvents } from './outbox-event-scope';
 import { countTruncatedQuery } from './query-truncation';
 import { queryBatchConnectionCount } from './request-db-middleware';
+import { reserveOpponentSearch } from './reserve-opponent-search';
 import {
   createSaveAuthHintCache,
   resolveSaveAuth,
@@ -321,6 +324,14 @@ function syncEngineRequestSettings(args: {
   };
 }
 
+function liveSearchApp(settings: ReturnType<typeof syncEngineRequestSettings>) {
+  return new Hono().post('/mutations', (ctx, next) => {
+    const identity = takeLiveSearchIdentity(ctx.req.raw);
+    if (identity === undefined) return next();
+    return reserveOpponentSearch(settings, ctx.req.raw, identity);
+  });
+}
+
 export async function createSyncApp(deps: SyncAppDeps) {
   const nextCheckpoint =
     deps.nextCheckpoint ?? createCheckpointSource(deps.now);
@@ -340,14 +351,15 @@ export async function createSyncApp(deps: SyncAppDeps) {
   const external = createExternalReads({ now: deps.now, timers: deps.timers });
   deps.hosts.externalReads.install(external);
   const timestampColumns = collectTimestampColumns(deps.app.tables);
-  return createSyncEngineApp({
-    ...syncEngineRequestSettings({
-      deps,
-      mutations,
-      authorize,
-      nextCheckpoint,
-      timestampColumns,
-    }),
+  const settings = syncEngineRequestSettings({
+    deps,
+    mutations,
+    authorize,
+    nextCheckpoint,
+    timestampColumns,
+  });
+  const engine = createSyncEngineApp({
+    ...settings,
     executors,
     composed: { external, timers: deps.timers },
     onOperationsAccepted: async () => {
@@ -375,4 +387,5 @@ export async function createSyncApp(deps: SyncAppDeps) {
     ),
     settleCommitted: settleAfterResponse,
   });
+  return liveSearchApp(settings).route('/', engine);
 }

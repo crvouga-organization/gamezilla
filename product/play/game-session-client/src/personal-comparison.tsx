@@ -31,6 +31,7 @@ import {
   ratingTrend,
   type Score,
 } from './personal-history';
+import { revealHistoryItem } from './personal-history-focus';
 
 type Props = {
   readonly names: ReadonlyMap<string, string>;
@@ -137,7 +138,11 @@ function GroupEntry(props: {
           title={props.expanded ? t`All comparisons` : title()}
           description={!props.expanded && <ScoreLine score={props.score} />}
           run={toggle()}
-          dataSet={{ testid: 'personal-group', sensitive: 'true' }}
+          dataSet={{
+            testid: 'personal-group',
+            kind: 'comparison-group',
+            sensitive: 'true',
+          }}
         />
       )}
     </Show>
@@ -150,9 +155,13 @@ function GroupRows(props: GroupProps) {
   const visible = () =>
     props.selected ? [props.selected] : keys().slice(0, limit());
   function toggle(key: string) {
-    if (!props.selected) return props.pick?.({ by: props.by, key });
-    more(Math.max(limit(), keys().indexOf(key) + 1));
-    props.pick?.(undefined);
+    const origin = document.activeElement;
+    if (props.selected) {
+      more(Math.max(limit(), keys().indexOf(key) + 1));
+      props.pick?.(undefined);
+    } else props.pick?.({ by: props.by, key });
+    if (origin?.matches('[data-kind="comparison-group"]'))
+      queueMicrotask(() => revealHistoryItem(origin));
   }
   return (
     <Section purpose="sequence">

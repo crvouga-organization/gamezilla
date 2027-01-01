@@ -105,3 +105,50 @@ export const BrowseByMode: Story = {
     await expect(args.onPlay).toHaveBeenCalledWith(games.sokoban, 'puzzle');
   },
 };
+
+const findCasual = fn();
+export const CasualOrSettings: Story = {
+  render: (args) => (
+    <BrowseGames
+      games={[
+        { ...CHESS, online: { players: 2, pace: 'clock' } },
+        {
+          alsoCalled: '',
+          goal: 'Avoid penalty cards.',
+          id: games.hearts,
+          name: 'Hearts',
+          kinds: ['computer', 'person'],
+          online: { players: 4, pace: { turnSeconds: 30 } },
+        },
+        {
+          alsoCalled: '',
+          goal: 'Avoid trails and be the last rider moving.',
+          id: games.lightCyclesQuad,
+          name: 'Light Cycles Quad',
+          kinds: ['computer', 'person'],
+          online: { players: 4, pace: 'real-time' },
+        },
+      ]}
+      onPlay={args.onPlay}
+      onFind={findCasual}
+    />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    findCasual.mockClear();
+    await userEvent.click(await canvas.findByText('Online'));
+    const settings = canvas.getByTestId('match-settings-hearts');
+    const quick = canvas.getByTestId('browse-game-hearts');
+    await expect(quick).toHaveTextContent('Casual · 4 players · 30s per turn');
+    await expect(settings).toHaveAccessibleName('Match settings · Hearts');
+    await userEvent.click(settings);
+    await expect(findCasual).not.toHaveBeenCalled();
+    await expect(args.onPlay).toHaveBeenCalledWith(games.hearts, 'person');
+    await userEvent.click(quick);
+    await expect(findCasual).toHaveBeenCalledTimes(1);
+    await expect(findCasual).toHaveBeenCalledWith(games.hearts, {
+      players: 4,
+      pace: { turnSeconds: 30 },
+    });
+  },
+};

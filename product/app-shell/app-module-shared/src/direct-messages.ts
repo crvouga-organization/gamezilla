@@ -1,4 +1,8 @@
-import type { PubSub, PubSubMux } from '@platform/pubsub-shared/interface';
+import type {
+  LiveRequest,
+  PubSub,
+  PubSubMux,
+} from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 
 type Handler = (data: unknown) => void;
@@ -7,6 +11,7 @@ export type DirectMessages = {
   readonly subscribe: (topic: Topic, handler: Handler) => () => void;
   readonly heardFrom: (live: PubSub | null) => PubSub | null;
   readonly mux?: PubSubMux | undefined;
+  readonly liveRequest?: LiveRequest | undefined;
   onMux?: ((mux: PubSubMux) => void) | undefined;
 };
 
@@ -23,6 +28,9 @@ export function createDirectMessages(): DirectMessages {
   const direct: DirectMessages = {
     get mux() {
       return active?.mux;
+    },
+    get liveRequest() {
+      return active?.liveRequest;
     },
     subscribe(topic, handler) {
       const handlers = listeners.get(topic) ?? new Set<Handler>();
@@ -42,6 +50,9 @@ export function createDirectMessages(): DirectMessages {
       live.onStatus(sync);
       const { publishBatch } = live;
       return {
+        get liveRequest() {
+          return active === live ? live.liveRequest : undefined;
+        },
         publish: (topic, data) => live.publish(topic, data),
         ...(publishBatch === undefined
           ? {}

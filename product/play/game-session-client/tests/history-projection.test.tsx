@@ -28,7 +28,7 @@ import {
 import { openConformanceDb } from '@product/permissions-shared/world';
 import * as room from '@product/spaces-client/use-space-room-selector';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
 import {
@@ -132,7 +132,7 @@ function gamePresentation(
   };
 }
 
-function mount(engine = pendingSyncEngine()) {
+function mount(engine = pendingSyncEngine(), catalogue = games) {
   const i18n = setupI18n({ locale: 'en', messages: { en: {}, fr: {} } });
   const [owner, changeOwner] = createSignal('alice');
   const [history, update] = createSignal([first, second]);
@@ -165,7 +165,7 @@ function mount(engine = pendingSyncEngine()) {
         <KvProvider value={kv}>
           <SyncEngineProvider value={engine}>
             <TurnGamesProvider
-              rules={games}
+              rules={catalogue}
               presentations={[{ ...presentation, historyPositionKey: key() }]}
             >
               <Probe />
@@ -199,6 +199,96 @@ function showHistory(model: ReturnType<typeof archive>) {
     </ClockProvider>
   ));
 }
+
+function botGame(id: string, level: 'easy' | 'hard'): GameSession {
+  const game = session(id, level === 'hard' ? 2 : 1);
+  return {
+    ...game,
+    mode: 'vs-bot',
+    black: { kind: 'bot', person: '' },
+    difficulty: { ...game.difficulty, black: level },
+  };
+}
+
+test('the bot level survives replay projection and distinguishes opponents in search', () => {
+  const catalogue = createTurnGames([
+    {
+      rules,
+      capabilities: {
+        'vs-bot': { bots: { difficulties: ['easy', 'medium', 'hard'] } },
+      },
+    },
+  ]);
+  const model = mount(pendingSyncEngine(), catalogue);
+  model.update([botGame('alpha', 'easy'), botGame('beta', 'hard')]);
+  flush();
+  expect(model.records()[0]?.participants[1]).toMatchObject({
+    bot: true,
+    botLevel: 'hard',
+  });
+  expect(model.records()[0]?.participants[0]?.botLevel).toBeUndefined();
+  const view = showHistory(model);
+  expect(
+    view.getAllByTestId('game-history-record').map((row) => row.textContent)
+  ).toEqual([
+    expect.stringContaining('Bot (hard)'),
+    expect.stringContaining('Bot (easy)'),
+  ]);
+  const search = view.getByLabelText('Search game history');
+  for (const [value, name] of [
+    ['@HARD', 'Bot (hard)'],
+    ['@easy', 'Bot (easy)'],
+  ] as const) {
+    fireEvent.input(search, { target: { value } });
+    flush();
+    expect(view.getByTestId('game-history-record')).toHaveTextContent(name);
+  }
+});
+
+test('each bot on a mixed table retains its own level', () => {
+  const catalogue = createTurnGames([
+    {
+      rules: { ...rules, sides: ['white', 'black', 'red', 'blue'] },
+      capabilities: {
+        'vs-bot': { bots: { difficulties: ['easy', 'medium', 'hard'] } },
+      },
+    },
+  ]);
+  const model = mount(pendingSyncEngine(), catalogue);
+  const game = botGame('mixed', 'easy');
+  model.update([
+    {
+      ...game,
+      mode: 'vs-human',
+      sides: ['white', 'black', 'red', 'blue'],
+      red: { kind: 'bot', person: '' },
+      blue: { kind: 'person', person: 'carol' },
+      difficulty: { ...game.difficulty, red: 'hard' },
+    },
+  ]);
+  flush();
+  expect(model.records()[0]?.participants.map((seat) => seat.botLevel)).toEqual(
+    [undefined, 'easy', 'hard', undefined]
+  );
+  expect(model.rows()[0]?.players.map((seat) => seat.plainName)).toEqual([
+    'Bot (easy)',
+    'Bot (hard)',
+    '',
+  ]);
+});
+
+test('a game with one bot level keeps the generic opponent name', () => {
+  const catalogue = createTurnGames([
+    { rules, capabilities: { 'vs-bot': { bots: { difficulties: ['easy'] } } } },
+  ]);
+  const model = mount(pendingSyncEngine(), catalogue);
+  model.update([botGame('alpha', 'easy')]);
+  flush();
+  expect(model.records()[0]?.participants[1]?.botLevel).toBeUndefined();
+  const row = showHistory(model).getByTestId('game-history-record');
+  expect(row).toHaveTextContent('Bot');
+  expect(row).not.toHaveTextContent('Bot (easy)');
+});
 
 test('only the players who stayed see a draw by agreement in history', async () => {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);

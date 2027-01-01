@@ -200,7 +200,11 @@ test('switching defenses clears the hint, feedback and answer without changing c
   try {
     await press('practice-series');
     await press('series-help');
+    const next = view.getByTestId('series-next');
+    const previous = view.getByTestId('series-previous');
+    next.focus();
     await press('series-next');
+    expect(next).toHaveFocus();
     expect(dialog()).toContain('Classic · 8×7');
     expect(view.queryByTestId('series-board-pop')).toBeNull();
     expect(prompt()).toContain('Red to play');
@@ -212,7 +216,10 @@ test('switching defenses clears the hint, feedback and answer without changing c
     );
     await press('series-board-column-7');
     expect(prompt()).toContain('broke the diagonal');
+    next.focus();
     await press('series-next');
+    expect(next).toBeDisabled();
+    expect(previous).toHaveFocus();
     expect(dialog()).toContain('Pop Out · 9×7');
     expect(dialog()).toContain('Best of five · Round 5 · Red 2–2 Yellow');
     expect(prompt()).toContain('connecting five');
@@ -231,6 +238,10 @@ test('switching defenses clears the hint, feedback and answer without changing c
     expect(prompt()).toContain('stopped the diagonal drop');
     await press('series-previous');
     expect(prompt()).toContain('Red to play');
+    previous.focus();
+    await press('series-previous');
+    expect(previous).toBeDisabled();
+    expect(next).toHaveFocus();
     await press('series-close');
     expect(complete()).toBe(false);
     expect(syncKey()).toBe(0);

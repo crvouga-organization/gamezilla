@@ -216,9 +216,17 @@ export const ConnectFailed: Story = {
       await canvas.findByTestId(Handles.accountLinkProvider('apple'))
     );
     await expect(args.onConnectMethod).toHaveBeenCalledWith('apple');
+    const conflict = await canvas.findByRole('alert');
+    const apple = canvas.getByTestId(Handles.accountSignInMethod('apple'));
+    await expect(apple).toContainElement(conflict);
+    await expect(conflict).toHaveTextContent(
+      'Apple is already connected to this account.'
+    );
     await expect(
-      await within(canvasElement.ownerDocument.body).findByRole('alert')
-    ).toHaveTextContent('Apple is already connected to this account.');
+      within(canvasElement.ownerDocument.body).getAllByText(
+        /Apple is already connected/
+      )
+    ).toHaveLength(1);
     await expect(
       canvas.getByRole('button', { name: 'Refresh sign-in methods' })
     ).toBeVisible();
@@ -272,8 +280,13 @@ export const MethodsLoadingUnknown: Story = {
     methods: methods({ status: 'loading', identities: [], providers: [] }),
   },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByText('Loading your sign-in methods…')
-    ).toBeVisible();
+    const panel = within(
+      within(canvasElement).getByTestId(Handles.accountSignInMethods)
+    );
+    await expect(panel.getByRole('status')).toHaveTextContent(
+      'Checking sign-in methods…'
+    );
+    await expect(panel.getAllByText(/checking|loading/i)).toHaveLength(1);
+    await expect(panel.queryByRole('button')).toBeNull();
   },
 };

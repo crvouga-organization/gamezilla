@@ -125,7 +125,10 @@
   [data-word-tile-workspace][data-task="puzzle"][data-layout="stacked"]:not(
     [data-fill]
   ) {
-    & .actions > * > *:has(> button) {
+    &
+      .actions
+      > :where(:global(.box))
+      > :where(:global(.flex-row)):has(> button) {
       flex-wrap: nowrap;
       gap: var(--ui-space-1);
     }

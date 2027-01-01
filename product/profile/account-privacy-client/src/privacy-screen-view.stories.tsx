@@ -299,7 +299,7 @@ export const ConfirmDeletion: Story = {
   args: { task: 'delete', deletionConfirming: true },
 };
 
-/** Confirming deletion failed: the dialog says why; nothing was deleted. */
+/** An unknown error leaves the deletion outcome unconfirmed. */
 export const DeletionFailed: Story = {
   args: {
     task: 'delete',
@@ -312,7 +312,7 @@ export const DeletionFailed: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId('privacy-delete-confirm'));
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      'Nothing was deleted. Check your connection and try again.'
+      'We couldn’t confirm deletion. Check your connection and review the status before trying again.'
     );
   },
 };
@@ -513,4 +513,34 @@ export const DeletionAccessNeedsProof: Story = {
 
 export const DeletionAccessOffline: Story = {
   args: { ...AccessOffline.args, task: 'delete' },
+};
+
+/** The confirmation was queued while online, before the connection failed. */
+export const DeletionPending: Story = {
+  args: { ...DeletionAccessOffline.args, deletionPending: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('privacy-delete-pending')
+    ).toHaveTextContent('will retry automatically');
+    await expect(canvas.queryByTestId('privacy-delete-access')).toBeNull();
+    await expect(canvas.getByTestId('privacy-delete-review')).toBeDisabled();
+    await expect(args.onConfirmDelete).not.toHaveBeenCalled();
+  },
+};
+
+/** The server refused the request after its confirmation dialog was closed. */
+export const DeletionRefused: Story = {
+  args: {
+    ...DeletionAccessNeedsProof.args,
+    deletionFailure: 'Account deletion was refused. Nothing was deleted.',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('privacy-delete-failed')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('privacy-delete-access')).toBeVisible();
+    await expect(canvas.queryByTestId('privacy-delete-review')).toBeNull();
+  },
 };
