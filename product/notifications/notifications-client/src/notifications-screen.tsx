@@ -116,7 +116,7 @@ function usePushOffer(): Accessor<PushSwitch | null> {
 function NotificationsInbox(props: {
   readonly initialFilter?: NotificationFilter | undefined;
 }): JSX.Element {
-  useLiveSocket('notifications-inbox');
+  useLiveSocket('notifications-inbox', useScreenActive());
   const inbox = useNotifications({
     get filter() {
       return props.initialFilter;
