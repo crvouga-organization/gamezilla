@@ -5,6 +5,7 @@ import type { AnyRoomClient } from '@platform/room-client/room-clients-context';
 import {
   RoomClientsProvider,
   useNamedRoomRoster,
+  useRoomCommand,
   useRoomDispatch,
   useRoomSelector,
 } from '@platform/room-client/room-clients-context';
@@ -180,6 +181,39 @@ describe('createRoomSnapshot', () => {
   test('log, roster, and dispatch follow the room accessor', () => {
     logRosterAndDispatchFollowRoom();
   });
+});
+
+test('a named command returns its room receipt without dispatching to a removed room', async () => {
+  const lobby = createFakeRoom({});
+  const [rooms, setRooms] = createSignal<ReadonlyMap<
+    string,
+    AnyRoomClient
+  > | null>(new Map([['main', lobby]]));
+  const receipts: ReturnType<ReturnType<typeof useRoomCommand>>[] = [];
+  function Send() {
+    const command = useRoomCommand('main');
+    return (
+      <SampleAction run={() => receipts.push(command(HELLO))}>
+        Send
+      </SampleAction>
+    );
+  }
+  const view = render(() => (
+    <RoomClientsProvider rooms={rooms()}>
+      <Send />
+    </RoomClientsProvider>
+  ));
+  const send = view.getByRole('button', { name: 'Send' });
+  send.click();
+  expect(lobby.dispatched).toEqual([HELLO]);
+  expect(receipts[0]?.id).toBe('fake-command-1');
+  expect((await receipts[0]?.wait())?.kind).toBe('committed');
+  setRooms(null);
+  flush();
+  send.click();
+  expect(receipts).toHaveLength(2);
+  expect(receipts[1]).toBeUndefined();
+  expect(lobby.dispatched).toEqual([HELLO]);
 });
 
 describe('RoomClientsProvider', () => {

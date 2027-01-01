@@ -1,4 +1,5 @@
 import {
+  useRoomCommand,
   useRoomDispatch,
   useRoomSelector,
   useRoomStatus,
@@ -39,6 +40,18 @@ export function useSpaceRoomDispatch(): (payload: RoomCommandPayload) => void {
       return;
     }
     registryDispatch(payload);
+  };
+}
+
+export function useSpaceRoomCommand() {
+  const spaceId = useSpaceRoomSessionId();
+  const openRooms = useSpaceOpenRooms();
+  const registryCommand = useRoomCommand(SPACE_ROOM_NAME);
+  return (payload: RoomCommandPayload) => {
+    const id = untrack(spaceId);
+    if (!id) return registryCommand(payload);
+    const entry = openRooms.getEntry(id);
+    return entry?.isCurrent() ? entry.room.command(payload) : undefined;
   };
 }
 

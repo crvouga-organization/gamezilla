@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
+import { RoomClientsProvider } from '@platform/room-client/room-clients-context';
 import type { RoomCommandPayload } from '@platform/room-shared/types';
 import { SampleAction } from '@platform/ui-evidence-client/testing';
 import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
@@ -9,6 +10,11 @@ import {
   useSpaceOpenRooms,
   useSpaceOpenRoomsRegistry,
 } from '@product/spaces-client/space-open-rooms-store';
+import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
+import {
+  SPACE_ROOM_NAME,
+  useSpaceRoomCommand,
+} from '@product/spaces-client/use-space-room-selector';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';
@@ -176,7 +182,72 @@ async function holdsCommandForReplacementRoom(): Promise<void> {
   unmount();
 }
 
+async function receivesOnlyActiveRoomCommands() {
+  const toNamed: RoomCommandPayload[] = [];
+  const toSpace: RoomCommandPayload[] = [];
+  let current = true;
+  const named = await stubEntry('named', (p) => toNamed.push(p));
+  const space = await stubEntry(
+    'active',
+    (p) => toSpace.push(p),
+    () => current
+  );
+  const receipts: ReturnType<ReturnType<typeof useSpaceRoomCommand>>[] = [];
+  const payload = {
+    type: asKeyword('team-cmd/select-game'),
+    payload: { game: 'race' },
+  };
+  function Send(props: { id: string }) {
+    const command = useSpaceRoomCommand();
+    return (
+      <SampleAction
+        testId={props.id}
+        run={() => receipts.push(command(payload))}
+      >
+        Send
+      </SampleAction>
+    );
+  }
+  const unmount = mount(() => (
+    <SpaceOpenRoomsStoreProvider>
+      <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, named.room]])}>
+        <Send id="named" />
+        <SpaceRoomProvider spaceId="space-4">
+          <Send id="active" />
+        </SpaceRoomProvider>
+      </RoomClientsProvider>
+      <CommitButton spaceId="space-4" entry={space} />
+    </SpaceOpenRoomsStoreProvider>
+  ));
+  try {
+    screen.getByTestId('named').click();
+    screen.getByTestId('active').click();
+    screen.getByTestId('commit').click();
+    await flush();
+    expect(toSpace).toEqual([]);
+    screen.getByTestId('active').click();
+    current = false;
+    screen.getByTestId('active').click();
+    expect(toNamed).toEqual([payload]);
+    expect(toSpace).toEqual([payload]);
+    expect(receipts.map((receipt) => receipt?.id)).toEqual([
+      'stub',
+      undefined,
+      'stub',
+      undefined,
+    ]);
+    for (const receipt of [receipts[0], receipts[2]])
+      expect((await receipt?.wait())?.kind).toBe('committed');
+  } finally {
+    unmount();
+  }
+}
+
 describe('SpaceOpenRoomsStoreProvider entries notify', () => {
+  it(
+    'returns receipts for named and active rooms and never queues a missing or stale request',
+    receivesOnlyActiveRoomCommands
+  );
   it(
     're-renders useSpaceOpenRoomEntry after registry commit',
     reRendersEntryAfterRegistryCommit
