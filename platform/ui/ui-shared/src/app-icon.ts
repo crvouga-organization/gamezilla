@@ -16,14 +16,14 @@ export const DINOSAUR: readonly {
     fill: ART.gold,
     d: 'M36 28L29 15Q25 9 32 9Q46 9 55 21ZM22 47L14 30Q10 24 17 24Q31 24 36 33ZM21 66L10 51Q5 45 13 45Q24 45 30 52Z',
   },
-  { fill: ART.green, d: silhouette, detail: true },
+  { fill: ART.brand, d: silhouette, detail: true },
   {
     fill: ART.ivory,
     d: `M31 86C34 65 42 48 55 51Q75 56 92 47${jawline}Q40 90 31 86Z`,
     detail: true,
   },
   {
-    fill: ART.pine,
+    fill: ART.brandDeep,
     d: 'M21 43L30 45Q34 46 33 49Q32 52 29 51L19 49ZM20 54L25 56Q29 57 28 60Q27 63 24 62L18 60Z',
     detail: true,
   },

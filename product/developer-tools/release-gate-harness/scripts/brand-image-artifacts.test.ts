@@ -212,11 +212,11 @@ test('the launch tile matches the flat launcher and dinosaur inside its rounded 
   }
   expect(colorAt(0.48, 0.34)).toBe(ART.paper);
   expect(colorAt(0.47, 0.39)).toBe(ART.ink);
-  expect(colorAt(0.6, 0.36)).toBe(ART.green);
+  expect(colorAt(0.6, 0.36)).toBe(ART.brand);
   expect(colorAt(0.18, 0.29)).toBe(ART.gold);
   expect(colorAt(0.53, 0.7)).toBe(ART.ivory);
-  expect(colorAt(0.24, 0.72)).toBe(ART.green);
-  expect(colorAt(0.75, 0.86)).toBe(ART.pine);
+  expect(colorAt(0.24, 0.72)).toBe(ART.brand);
+  expect(colorAt(0.75, 0.86)).toBe(ART.brandDeep);
 });
 
 describe('brand artwork pixels', () => {

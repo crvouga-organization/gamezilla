@@ -4,7 +4,7 @@ import { illustration } from './frame';
 export const GaugeArt = /* @__PURE__ */ illustration('gauge', () => (
   <>
     <circle cx="24" cy="24" r="21" fill={c.gold} />
-    <circle cx="24" cy="24" r="17" fill={c.lagoon} />
+    <circle cx="24" cy="24" r="17" fill={c.brandStrong} />
     <path
       d="M11 24H14M15 15L17 17M24 11V14M34 24H37"
       stroke={c.ivory}
@@ -18,7 +18,7 @@ export const GaugeArt = /* @__PURE__ */ illustration('gauge', () => (
 export const CompassArt = /* @__PURE__ */ illustration('compass', () => (
   <>
     <circle cx="24" cy="24" r="21" fill={c.ochre} />
-    <circle cx="24" cy="24" r="17" fill={c.teal} />
+    <circle cx="24" cy="24" r="17" fill={c.accent} />
     <path d="M34 10L29 28L14 38L19 20Z" fill={c.ivory} />
     <path d="M34 10L29 28L19 20Z" fill={c.red} />
     <circle cx="24" cy="24" r="2" fill={c.ink} stroke="none" />
@@ -28,7 +28,7 @@ export const StatsArt = /* @__PURE__ */ illustration('bar-chart', () => (
   <>
     <rect x="4" y="28" width="11" height="15" rx="3" fill={c.orange} />
     <rect x="18" y="17" width="11" height="26" rx="3" fill={c.gold} />
-    <rect x="32" y="5" width="11" height="38" rx="3" fill={c.green} />
+    <rect x="32" y="5" width="11" height="38" rx="3" fill={c.brand} />
   </>
 ));
 export const HeartArt = /* @__PURE__ */ illustration('heart', () => (
@@ -57,6 +57,6 @@ export const TargetArt = /* @__PURE__ */ illustration('target', () => (
     <circle cx="22" cy="26" r="13" fill={c.ivory} stroke="none" />
     <circle cx="22" cy="26" r="7" fill={c.red} stroke="none" />
     <path d="M22 26L41 7" stroke={c.ink} stroke-width="3" />
-    <path d="M32 15V9L40 2V8H46L39 15Z" fill={c.teal} />
+    <path d="M32 15V9L40 2V8H46L39 15Z" fill={c.accent} />
   </>
 ));

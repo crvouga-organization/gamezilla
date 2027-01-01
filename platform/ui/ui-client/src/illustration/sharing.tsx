@@ -28,14 +28,14 @@ export const RemoveArt = /* @__PURE__ */ illustration('wastebasket', () => (
       stroke-width="2.4"
     />
     <rect x="18" y="4" width="12" height="7" rx="3" fill={c.mist} />
-    <rect x="5" y="10" width="38" height="6" rx="3" fill={c.teal} />
+    <rect x="5" y="10" width="38" height="6" rx="3" fill={c.accent} />
   </>
 ));
 export const DownloadArt = /* @__PURE__ */ illustration('download', () => (
   <>
     <path d="M6 24H42V43H6Z" fill={c.sand} />
     <path d="M6 23H42L46 32H29L24 24L19 32H2Z" fill={c.ivory} />
-    <path d="M19 3H29V13H36L24 25L12 13H19Z" fill={c.green} />
+    <path d="M19 3H29V13H36L24 25L12 13H19Z" fill={c.brand} />
   </>
 ));
 export const EnterArt = /* @__PURE__ */ illustration('enter', () => (
@@ -43,7 +43,7 @@ export const EnterArt = /* @__PURE__ */ illustration('enter', () => (
     <rect x="17" y="5" width="26" height="38" rx="3" fill={c.sand} />
     <path d="M43 5L24 10V39L43 45Z" fill={c.ochre} />
     <circle cx="29" cy="25" r="2" fill={c.ink} stroke="none" />
-    <path d="M3 21H15V14L27 25L15 36V29H3Z" fill={c.green} />
+    <path d="M3 21H15V14L27 25L15 36V29H3Z" fill={c.brand} />
   </>
 ));
 export const LeaveArt = /* @__PURE__ */ illustration('leave', () => (
@@ -51,7 +51,7 @@ export const LeaveArt = /* @__PURE__ */ illustration('leave', () => (
     <rect x="5" y="5" width="25" height="38" rx="3" fill={c.sand} />
     <path d="M5 5L20 10V39L5 45Z" fill={c.ochre} />
     <circle cx="15" cy="25" r="2" fill={c.ink} stroke="none" />
-    <path d="M23 21H34V14L46 25L34 36V29H23Z" fill={c.green} />
+    <path d="M23 21H34V14L46 25L34 36V29H23Z" fill={c.brand} />
   </>
 ));
 export const ChatArt = /* @__PURE__ */ illustration('chat', () => (
@@ -71,7 +71,7 @@ export const FlagArt = /* @__PURE__ */ illustration('flag', () => (
 ));
 export const PointerArt = /* @__PURE__ */ illustration('pointer', () => (
   <>
-    <path d="M11 10L43 24L30 28L40 39L33 45L23 32L18 42Z" fill={c.teal} />
+    <path d="M11 10L43 24L30 28L40 39L33 45L23 32L18 42Z" fill={c.accent} />
     <path d="M4 14H7M14 3V6M4 4L7 7" stroke={c.ochre} stroke-width="3" />
   </>
 ));

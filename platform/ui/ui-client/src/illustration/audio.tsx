@@ -6,10 +6,10 @@ function Signal() {
     <>
       <path
         d="M5 15Q24 0 43 15M11 23Q24 12 37 23M17 31Q24 25 31 31"
-        stroke={c.green}
+        stroke={c.brand}
         stroke-width="5.5"
       />
-      <circle cx="24" cy="39" r="3.5" fill={c.lagoon} stroke="none" />
+      <circle cx="24" cy="39" r="3.5" fill={c.brandStrong} stroke="none" />
     </>
   );
 }
@@ -41,7 +41,7 @@ function Microphone() {
       />
       <path
         d="M9 21C9 42 39 42 39 21M24 37V44M17 44H31"
-        stroke={c.lagoon}
+        stroke={c.brandStrong}
         stroke-width="3.5"
       />
     </>
@@ -62,8 +62,8 @@ function Speaker() {
     <>
       <path d="M14 29L19 42H12L7 29Z" fill={c.ochre} />
       <rect x="3" y="17" width="16" height="14" rx="4" fill={c.gold} />
-      <path d="M13 17L29 7V39L13 31Z" fill={c.green} />
-      <rect x="26" y="6" width="6" height="34" rx="3" fill={c.teal} />
+      <path d="M13 17L29 7V39L13 31Z" fill={c.brand} />
+      <rect x="26" y="6" width="6" height="34" rx="3" fill={c.accent} />
     </>
   );
 }
@@ -88,7 +88,7 @@ export const HeadphonesArt = /* @__PURE__ */ illustration('headphones', () => (
   <>
     <path
       d="M4 31V23C4-4 44-4 44 23V31H38V23C38 5 10 5 10 23V31Z"
-      fill={c.green}
+      fill={c.brand}
     />
     <rect x="3" y="22" width="13" height="20" rx="5" fill={c.gold} />
     <rect x="32" y="22" width="13" height="20" rx="5" fill={c.gold} />

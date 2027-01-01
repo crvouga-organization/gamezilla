@@ -137,6 +137,7 @@
   --color-primary-deep: var(--ui-color-primary-deep);
   --color-primary-lip: var(--ui-color-primary-lip);
   --color-primary-glow: var(--ui-color-primary-glow);
+  --color-art-glow: var(--ui-color-art-glow);
   --color-toggle-on: var(--ui-color-toggle-on);
   --color-toggle-off: var(--ui-color-toggle-off);
   --color-amber: var(--ui-color-amber);
