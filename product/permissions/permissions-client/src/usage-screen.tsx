@@ -19,7 +19,7 @@ function quotaRowFromDecision(decision: Decision): UsageQuotaRow {
   const remaining = decision.allowed
     ? (decision.remaining ?? 0) + 1
     : (decision.remaining ?? 0);
-  return { remaining, limit: decision.limit };
+  return { remaining, limit: decision.limit, resetsAtMs: decision.resetsAtMs };
 }
 
 type LedgerUsageQuota =
@@ -36,6 +36,7 @@ function readLedgerQuotaRow(
   return {
     remaining: permissions.remaining(quota),
     limit: decision.limit ?? null,
+    resetsAtMs: decision.resetsAtMs,
   };
 }
 
