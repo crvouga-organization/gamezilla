@@ -1,19 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createHealthApp } from '../src/health-route.ts';
-
-const deps = {
-  clock: { now: () => 1_700_000_000_000 },
-  timers: {
-    setTimeout: globalThis.setTimeout,
-    clearTimeout: globalThis.clearTimeout,
-    setInterval: globalThis.setInterval,
-    clearInterval: globalThis.clearInterval,
-  },
-};
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createHealthApp } from '@product/app-root-server/health-route';
 
 describe('createHealthApp', () => {
   test('serves readiness on both bare and api-prefixed paths', () => {
-    const app = createHealthApp(deps);
+    const app = createHealthApp(createHarnessClock());
     const paths = app.routes
       .filter((route) => route.method === 'GET')
       .map((route) => route.path);

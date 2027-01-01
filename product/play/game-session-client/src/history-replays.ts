@@ -132,13 +132,14 @@ function prepare<T extends Game>(
 export function useHistoryReplays<T extends Game>(
   games: () => readonly T[],
   selected: () => GamePositionRules,
-  catalogue?: TurnGames
+  catalogue?: () => TurnGames
 ) {
   const timers = useOptionalTimers();
   const now = useOptionalFramePort()?.monotonicNow;
   const source = createSteadyMemo(() => ({
     games: games(),
     rules: selected(),
+    catalogue: catalogue?.(),
   }));
   type Page = {
     source: ReturnType<typeof source>;
@@ -154,7 +155,8 @@ export function useHistoryReplays<T extends Game>(
     const current = source();
     const previous = untrack(page);
     const retained =
-      previous?.source.rules === current.rules
+      previous?.source.rules === current.rules &&
+      previous.source.catalogue === current.catalogue
         ? previous.replays
         : new Map<string, HistoryReplay<T>>();
     return { current, ...prepare(current.games, retained) };
@@ -165,7 +167,7 @@ export function useHistoryReplays<T extends Game>(
     if (!missing.length) return;
     return loadReplays(current.rules, missing, {
       timers,
-      catalogue,
+      catalogue: current.catalogue,
       now,
       done: (lines) =>
         setPage({ source: current, replays: finish(lines), loading: false }),

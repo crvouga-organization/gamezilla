@@ -1,5 +1,5 @@
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import {
   HEALTH_HEADERS,
   type HealthAppDeps,
@@ -18,7 +18,7 @@ export {
 };
 
 export function createHealthApp(deps: HealthAppDeps) {
-  const ready = async (c: Parameters<Parameters<typeof Hono>[0]>[0]) => {
+  const ready = async (c: Context<ApiHonoEnv>) => {
     const body = await readiness(deps, c.get('sqlClient'));
     return c.body(JSON.stringify(body), body.status === 'pass' ? 200 : 503, {
       ...HEALTH_HEADERS,

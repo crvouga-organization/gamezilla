@@ -66,7 +66,7 @@ export function useKeptSearch<A>(args: {
     let active = true;
     const keep = async (): Promise<boolean> => {
       try {
-        const prepared = await args.prepare(search);
+        const prepared = await untrack(() => args.prepare(search));
         if (active) await args.renew(prepared);
         return true;
       } catch {
