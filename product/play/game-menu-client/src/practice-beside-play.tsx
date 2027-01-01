@@ -13,7 +13,7 @@ import {
 import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { children, createMemo, createSignal, Show, untrack } from 'solid-js';
 
 type Course = {
   readonly gameId: string;
@@ -74,6 +74,34 @@ function SideLesson(props: {
   );
 }
 
+function ResultLesson(props: {
+  readonly course: Course;
+  readonly step: string | null;
+  readonly close: () => void;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const result = children(() => props.children);
+  const table = createMemo(() => {
+    const mounted = result();
+    return props.step === null ? mounted : null;
+  });
+  return (
+    <>
+      {table()}
+      <Show when={props.step} keyed>
+        {(id) => (
+          <SideLesson
+            source="result"
+            course={props.course}
+            first={id}
+            close={props.close}
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
 /** The queue owns when a warm-up ends. A completed board can name a drill to repeat. */
 export function PracticeBesidePlay(
   props: Course & { readonly children: JSX.Element }
@@ -104,19 +132,11 @@ export function PracticeBesidePlay(
         ),
       }}
     >
-      <Show
-        when={step()}
-        keyed
-        fallback={
-          <ResultPracticeContext value={{ offers, open: choose, continuation }}>
-            {props.children}
-          </ResultPracticeContext>
-        }
-      >
-        {(id) => (
-          <SideLesson source="result" course={props} first={id} close={close} />
-        )}
-      </Show>
+      <ResultPracticeContext value={{ offers, open: choose, continuation }}>
+        <ResultLesson course={props} step={step()} close={close}>
+          {props.children}
+        </ResultLesson>
+      </ResultPracticeContext>
     </SearchWarmUpContext>
   );
 }

@@ -25,7 +25,7 @@ import {
 import { createPongStep } from '@product/pong-shared/pong-step';
 import { configurePong } from '@product/pong-shared/pong-variant';
 import { createSignal } from 'solid-js';
-import { expect, fireEvent, fn, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PongBoardView } from './pong-board-view';
 import { pongBoardOf, pongFrame } from './pong-frame';
@@ -183,16 +183,19 @@ export const Finished: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-result-close'));
     const drill = () =>
       canvas.findByRole('button', { name: 'Practice angled returns' });
-    await fireEvent.click(await drill());
+    await userEvent.click(await drill());
     const board = await canvas.findByTestId('practice-board');
     await fireEvent.keyDown(board, { key: 'ArrowDown' });
     await fireEvent.keyUp(board, { key: 'ArrowDown' });
     await expect(await canvas.findByTestId('practice-next')).toBeEnabled();
-    await fireEvent.click(
+    await userEvent.click(
       canvas.getByRole('button', { name: 'Back to results' })
     );
+    await expect(page.queryByTestId('game-result-close')).toBeNull();
     await expect(await drill()).toHaveFocus();
     await expect(
       canvas.getByTestId('game-session-board-status')

@@ -130,6 +130,11 @@ export const Finished: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-result-close'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Review final score' })
+    );
     const drill = () =>
       canvas.findByRole('button', { name: 'Practice avoiding trails' });
     await userEvent.click(await drill());
@@ -140,6 +145,7 @@ export const Finished: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Back to results' })
     );
+    await expect(page.queryByTestId('game-result-close')).toBeNull();
     await expect(await drill()).toHaveFocus();
     await expect(
       canvas.getByTestId('game-session-board-review')
