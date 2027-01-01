@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { changedColors } from '@platform/ui-shared/testing';
 import {
   compactDesignTokensJson,
+  inlineArtworkColors,
   stripDesignTokenMetadata,
 } from '@product/app-shell-vite-server/compact-design-tokens';
 
@@ -106,4 +107,18 @@ describe('compacted color tokens', () => {
       )
     ).toEqual([]);
   });
+});
+
+test('only direct palette colors on native elements become literal SVG paint', () => {
+  const output = inlineArtworkColors(`
+    import { ART as palette } from '@platform/ui-shared/artwork';
+    const scene = <path fill={palette.ink} stroke={palette.ivory} />;
+    const dynamic = <path fill={palette[key]} stroke={palette.unknown} />;
+    const component = <Shape fill={palette.ink} />;
+    const shadowed = (palette) => <circle stroke={palette.ink} />;
+  `);
+  expect(output).toMatch(/<path fill="#[a-f0-9]+" stroke="#[a-f0-9]+"/i);
+  expect(output).toContain('fill={palette[key]} stroke={palette.unknown}');
+  expect(output).toContain('<Shape fill={palette.ink}');
+  expect(output).toContain('<circle stroke={palette.ink}');
 });

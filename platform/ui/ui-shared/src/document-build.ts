@@ -114,6 +114,12 @@ import * as scales from './scale.ts';
 import * as sizes from './sizes.ts';
 import * as tones from './tones.ts';
 
+const artworkColors = new Map(Object.entries(colors.ART));
+
+export function compileArtworkPaint(token: string): string | undefined {
+  return artworkColors.get(token);
+}
+
 type Table =
   | string
   | number

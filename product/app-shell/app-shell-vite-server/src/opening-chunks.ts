@@ -360,6 +360,7 @@ export function openingChunks(args: {
   readonly opening: string;
   readonly bootEntries?: readonly ChunkEntry[];
   readonly deferredEntries?: readonly ChunkEntry[];
+  readonly isolatedEntries?: readonly ChunkEntry[];
   readonly openingGroups?: readonly OpeningSubgroup[];
 }): Plugin {
   let groups: OpeningGroupsState = {
@@ -377,6 +378,11 @@ export function openingChunks(args: {
           output: {
             codeSplitting: {
               groups: [
+                ...(args.isolatedEntries ?? []).map((entry) => ({
+                  ...chunkEntryGroup(entry),
+                  priority: subgroups.length + 3,
+                  includeDependenciesRecursively: false,
+                })),
                 ...openingCodeSplittingGroups(() => groups, subgroups),
                 ...entryGroups,
               ],
