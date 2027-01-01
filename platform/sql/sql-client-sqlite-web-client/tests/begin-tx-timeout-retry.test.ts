@@ -60,8 +60,6 @@ async function runWithBeginOutcomes(
   return { result, beginCalls };
 }
 
-// regression: beginTx timeout retry only fired once, so a slow worker
-// that missed two windows failed the whole boot.
 test('beginTx is retried after repeated timeouts until the worker answers', async () => {
   const { result, beginCalls } = await runWithBeginOutcomes([
     'timeout',

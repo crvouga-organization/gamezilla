@@ -164,10 +164,8 @@ async function runTransactionOnce<T>(
     }
   };
   return gate.use(async () => {
-    // Both transports roll back late begin replies. No user work has run yet,
-    // so a timed-out beginTx is safe to ask again while the worker warms up.
     let begin: unknown;
-    for (let attempt = 1; ; attempt += 1) {
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
       try {
         begin = await request('beginTx', how);
         break;

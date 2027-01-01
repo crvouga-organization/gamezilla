@@ -19,17 +19,15 @@ export async function lockOwnerWithWaitingRowForUpdate<
   T extends Record<string, unknown>,
 >(tx: SqlTx, ownerId: string): Promise<T[]> {
   return tx.query(sql<T>`
-    SELECT current_id, available,
-      CASE WHEN current_id IS NULL THEN FALSE
-        ELSE EXISTS (
-          SELECT 1 FROM matchmaking_waiting AS w
-          WHERE w.id = matchmaking_owners.current_id
-            AND w.owner_id = matchmaking_owners.id
-            AND w.deleted_at IS NULL
-        ) END AS current_waiting
-    FROM matchmaking_owners
-    WHERE id = ${ownerId}
-    FOR UPDATE`);
+    WITH locked_owner AS (
+      SELECT id, current_id, available FROM matchmaking_owners
+      WHERE id = ${ownerId}
+      FOR UPDATE
+    )
+    SELECT o.current_id, o.available, w.id IS NOT NULL AS current_waiting
+    FROM locked_owner AS o
+    LEFT JOIN matchmaking_waiting AS w ON w.id = o.current_id
+      AND w.owner_id = o.id AND w.deleted_at IS NULL`);
 }
 
 export async function lockOwnerRowsForUpdate(
