@@ -4,29 +4,22 @@ export const LAUNCH_ICON_PERCENT = 28;
 
 type IconSurface = 'rounded' | 'launcher' | 'background' | 'foreground';
 
-const plates = 'C6 57 11 47 21 48C11 40 19 31 28 34C21 23 32 18 41 24';
-const silhouette = `M15 70Q16 67 17 63${plates}C49 19 55 19 63 16C75 11 85 17 86 29C87 42 76 52 62 56C53 58 54 73 60 85Q62 89 57 89C41 91 26 85 16 76Q13 74 15 70Z`;
-
 export const DINOSAUR: readonly {
   d: string;
   fill: string;
   detail?: boolean;
 }[] = [
-  { fill: ART.paper, d: silhouette, detail: true },
   {
-    fill: ART.brandSoft,
-    d: `M17 63${plates}C24 33 25 49 17 63Z`,
-    detail: true,
+    fill: ART.brand,
+    d: 'M45 27C30 9 37 5 57 16ZM35 42C12 24 20 15 40 27ZM29 56C7 42 15 33 34 43Z',
   },
-  { fill: 'none', d: silhouette },
   {
-    fill: ART.brandSoft,
-    d: 'M45.5 44a5.5 3 0 1 1-11 0a5.5 3 0 1 1 11 0Z',
-    detail: true,
+    fill: ART.paper,
+    d: 'M14 54C23 61 28 54 29 41C31 22 44 15 63 15C80 15 90 23 90 36C90 48 83 53 65 53Q66 59 75 59C84 59 82 72 70 68Q72 73 71 80Q71 86 65 86H59Q52 86 52 79Q45 80 39 79Q39 86 33 86H28Q22 86 22 80V74C14 70 9 63 9 56C9 52 11 51 14 54Z',
   },
   {
     fill: ART.ink,
-    d: 'M51 36a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM61 42C59 40 61 38 63 39Q69 42 75 37C77 35 79 38 77 40Q69 46 61 42Z',
+    d: 'M59.5 34a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0Z',
     detail: true,
   },
 ] as const;
