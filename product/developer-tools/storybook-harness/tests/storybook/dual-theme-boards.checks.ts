@@ -1,3 +1,4 @@
+import { contrastRatio, parseColor } from '@platform/ui-shared/contrast';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../storybook/browser-test';
 
@@ -93,6 +94,50 @@ async function resolveStoryColor(
   } finally {
     page.off('pageerror', onError);
   }
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`storybook integration: depleted Word Tiles letters and counts stay readable in ${theme} mode`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/iframe.html?id=screens-games-word-tiles-tools--tile-bag-tracker&viewMode=story&globals=theme:${theme}`
+    );
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true',
+      { timeout: 15_000 }
+    );
+    const list = page.getByRole('list', { name: 'Remaining unseen letters' });
+    const depleted = list.locator('[data-depleted="true"]');
+    await expect(depleted).toHaveCount(2);
+    for (const name of [
+      'C, 3 points, 0 of 2 unseen',
+      'Q, 10 points, 0 of 1 unseen',
+    ]) {
+      const tile = list.getByRole('listitem', { name, exact: true });
+      await expect(tile).toContainText('×0');
+      await expect(tile).toHaveCSS('border-top-style', 'dotted');
+      await expect(tile).toHaveCSS('opacity', '1');
+      const colors = await tile.evaluate((node) => ({
+        background: getComputedStyle(node).backgroundColor,
+        labels: Array.from(node.querySelectorAll('span'), (span) => {
+          const style = getComputedStyle(span);
+          return { color: style.color, opacity: style.opacity };
+        }),
+      }));
+      const surface = parseColor(colors.background);
+      if (!surface) throw new Error('Invalid tile surface');
+      expect(colors.labels.length).toBeGreaterThanOrEqual(3);
+      for (const label of colors.labels) {
+        const text = parseColor(label.color);
+        if (!text) throw new Error('Invalid tile text color');
+        expect(label.opacity).toBe('1');
+        expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 }
 
 test('storybook integration: settings adapt to dark and light themes while all ten game boards keep unified compatible palettes', async ({
