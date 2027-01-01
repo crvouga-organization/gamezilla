@@ -240,7 +240,9 @@ export function useBattleReview(battle: () => BattleshipPosition) {
   );
   const controls = () => <Show when={battle().winner}>{steps()}</Show>;
   const fleets = createMemo(() => revealedFleets(battle()));
-  return { position, controls, fleets };
+  const through = () =>
+    cursor() === events().length ? null : events().slice(0, cursor());
+  return { position, controls, fleets, through };
 }
 
 export const LOCK_ON_MS = 900;

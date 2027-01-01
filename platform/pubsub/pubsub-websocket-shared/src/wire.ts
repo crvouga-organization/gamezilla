@@ -47,6 +47,7 @@ type Admission = Returning & {
   readonly topics: readonly Topic[] | null;
   readonly answersLooks?: true;
   readonly mux?: typeof MUX_PROTOCOL_VERSION;
+  readonly requestNames?: readonly string[];
 };
 
 type Sighting = Returning & {
@@ -93,6 +94,7 @@ export const KEEPALIVE_PONG = 'pong';
 
 const MAX_ID_LENGTH = 128;
 const MAX_LABEL_LENGTH = 64;
+const MAX_REQUEST_NAMES = 16;
 const MAX_TOKEN_LENGTH = 4_096;
 
 const FORBIDDEN_MUX_FIELDS = [
@@ -141,6 +143,32 @@ function isTopicList(value: unknown): value is readonly Topic[] {
   );
 }
 
+export function isRequestNameList(value: unknown): value is readonly string[] {
+  if (!Array.isArray(value) || !value.length || value.length > MAX_REQUEST_NAMES)
+    return false;
+  const names = new Set<string>();
+  for (const name of value) {
+    if (
+      !isBoundedString(name, MAX_LABEL_LENGTH) ||
+      !/^[A-Za-z][A-Za-z0-9_.:@-]*$/.test(name) ||
+      Object.hasOwn(Object.prototype, name) ||
+      name === 'prototype' ||
+      names.has(name)
+    )
+      return false;
+    names.add(name);
+  }
+  return true;
+}
+
+export function muxGrant(
+  mux: unknown,
+  requestNames: unknown
+): Pick<Admission, 'mux' | 'requestNames'> {
+  if (mux !== MUX_PROTOCOL_VERSION) return {};
+  return isRequestNameList(requestNames) ? { mux, requestNames } : { mux };
+}
+
 export function isPositionsByTopic(value: unknown): value is PositionsByTopic {
   return (
     isRecord(value) &&
@@ -155,13 +183,13 @@ function returning({ returnWithinMs }: Record<string, unknown>): Returning {
 }
 
 function parseAdmission(frame: Record<string, unknown>): Admission | null {
-  const { topics, answersLooks, mux } = frame;
+  const { topics, answersLooks, mux, requestNames } = frame;
   if (topics !== null && !isTopicList(topics)) return null;
   return {
     op: 'grants',
     topics,
     ...(answersLooks === true ? { answersLooks } : {}),
-    ...(mux === MUX_PROTOCOL_VERSION ? { mux } : {}),
+    ...muxGrant(mux, requestNames),
     ...returning(frame),
   };
 }

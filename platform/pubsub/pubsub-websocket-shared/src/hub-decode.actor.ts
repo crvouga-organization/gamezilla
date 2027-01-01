@@ -1,5 +1,11 @@
 import { type ActorDefinition, actorEntry } from '@platform/actor-shared/actor';
-import { type HubFrame, isPositionsByTopic, parseHubFrame } from './wire';
+import {
+  type HubFrame,
+  isPositionsByTopic,
+  isRequestNameList,
+  MUX_PROTOCOL_VERSION,
+  parseHubFrame,
+} from './wire';
 
 export type DecodedHubFrame =
   | Exclude<HubFrame, { op: 'msg' }>
@@ -22,6 +28,13 @@ export function decodeHub(raw: string): DecodedHubFrame {
 
 function validGrants(frame: object): boolean {
   if (!('topics' in frame)) return false;
+  if (
+    'requestNames' in frame &&
+    (!('mux' in frame) ||
+      frame.mux !== MUX_PROTOCOL_VERSION ||
+      !isRequestNameList(frame.requestNames))
+  )
+    return false;
   const value = frame.topics;
   return (
     value === null ||

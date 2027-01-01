@@ -7,6 +7,7 @@ import {
 export type SignOutIntent = {
   readonly expect: () => void;
   readonly cancel: () => void;
+  readonly prepareConfirmation?: () => (discard: boolean) => boolean;
   readonly countUnshared: () => Promise<number>;
   readonly forgetUnshared: () => Promise<void>;
   readonly becomeGuest: () => Promise<void>;
@@ -36,8 +37,12 @@ export function signOutIntentOf(
       refs.signingInTokenRef.current = null;
     },
     cancel: () => {
-      deps().signOutIntentRef.current = false;
+      const intent = deps().signOutIntentRef;
+      intent.current = false;
+      intent.confirmation = undefined;
     },
+    prepareConfirmation: () =>
+      new AuthBridgeRefresh(deps()).prepareConfirmation(),
     countUnshared: () => new AuthBridgeRefresh(deps()).countUnshared(),
     forgetUnshared: () => new AuthBridgeRefresh(deps()).forgetUnshared(),
     becomeGuest: () => new AuthBridgeRefresh(deps()).becomeGuest(),

@@ -14,6 +14,7 @@ export type SpaceShareMode = 'native' | 'copy';
 
 export type SpaceSharingPanelProps = {
   readonly onPrepare?: (() => Promise<void>) | undefined;
+  readonly localOnly?: boolean | undefined;
   /** Shares the space via the built-in share API or copies the link to the clipboard. */
   readonly onShare: () => Promise<void>;
   /** `'native'` invokes the OS/browser share sheet; `'copy'` copies the link with a toast. */
@@ -45,10 +46,7 @@ function InvitationAudience(
           }
         >
           <Match when={props.audience?.visibility === 'private'}>
-            <Trans>
-              This space is private. Only the host’s friends and people with
-              access can join while the host is online.
-            </Trans>
+            <PrivateAudience youHost={props.youHost} />
           </Match>
           <Match when={props.audience?.visibility === 'public'}>
             <Show
@@ -80,6 +78,25 @@ function InvitationAudience(
         </Narrative>
       </Show>
     </Section>
+  );
+}
+
+function PrivateAudience(props: Pick<SpaceSharingPanelProps, 'youHost'>) {
+  return (
+    <Show
+      when={props.youHost}
+      fallback={
+        <Trans>
+          This space is private. Only the host’s friends and people with access
+          can join while the host is online.
+        </Trans>
+      }
+    >
+      <Trans>
+        This space is private. Only your friends and people with access can join
+        while you’re online.
+      </Trans>
+    </Show>
   );
 }
 
@@ -135,6 +152,11 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   return (
     <Section purpose="workflow">
       <InvitationAudience audience={props.audience} youHost={props.youHost} />
+      <Show when={props.localOnly && props.youHost && props.onPrepare}>
+        <Narrative purpose="annotation">
+          <Trans>Prepare a link to see this space on your other devices.</Trans>
+        </Narrative>
+      </Show>
       <Section purpose="moreActions" name={t`Share this space`}>
         <Show when={props.canManage}>{props.addPeople}</Show>
         <Action

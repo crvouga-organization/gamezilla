@@ -43,6 +43,7 @@ function SpacePeopleActions(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const link = useSpaceLink();
+  const solo = useOptionalLocalSoloSpaces();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
@@ -73,6 +74,11 @@ function SpacePeopleActions(props: {
         {(parts) => (
           <SpaceSharingPanel
             onPrepare={prepare()}
+            localOnly={
+              solo?.ready() === true &&
+              solo.isActiveLocal(props.spaceId) &&
+              !solo.isSharing(props.spaceId)
+            }
             onShare={onShare}
             shareMode={link.isNative() ? 'native' : 'copy'}
             canManage

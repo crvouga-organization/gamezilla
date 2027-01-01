@@ -88,6 +88,7 @@ export function modeArtwork(segment: {
 
 type ModeProps = {
   activity: GameQuickActionKind;
+  onOpen?: (() => void) | undefined;
   disabled?: boolean;
   arena?: string | undefined;
 };
@@ -141,6 +142,7 @@ export function GameSetupMode(props: ModeProps): JSX.Element {
         fallback={
           <SetupChoice
             label={selection.label}
+            onOpen={props.onOpen}
             value={selection.value}
             disabled={selection.disabled}
             options={selection.options}

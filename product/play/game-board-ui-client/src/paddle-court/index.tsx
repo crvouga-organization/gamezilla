@@ -1,5 +1,7 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import { moveFocus } from '@platform/ui-client/move-focus';
 import { Pressable } from '@platform/ui-client/pressable';
 import { SwapText } from '@platform/ui-client/text';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -25,6 +27,7 @@ export type { CourtSide } from '../paddle-court-input';
 export type { CourtObstacles } from './obstacles';
 
 export type PaddleCourtProps = CourtControls & {
+  readonly focusForInput?: boolean | undefined;
   /** A non-playing state placed where the player watches, without taking input. */
   readonly activity?:
     | { readonly label: () => string; readonly detail: () => string }
@@ -326,6 +329,23 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
   );
 }
 
+function usePaddleControls(props: PaddleCourtProps) {
+  const input = paddleCourtInput(props);
+  const controlled = () => props.enabled && props.controlled.length > 0;
+  let court: HTMLDivElement | undefined;
+  useCourtInputLifecycle(props, input.release, () => court);
+  createSteadyEffect(
+    () => props.focusForInput && controlled(),
+    (ready) => {
+      if (ready) moveFocus(court);
+    }
+  );
+  const attach = (element: HTMLDivElement) => {
+    court = element;
+  };
+  return { input, controlled, attach };
+}
+
 /**
  * Geometric play surface under its scoreboard (each side's points large
  * at its own end, `score`, with who plays it beside them, `sideLabels`):
@@ -335,10 +355,7 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
  * Resizing changes its viewBox projection, never the court coordinates.
  */
 export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
-  const input = paddleCourtInput(props);
-  const controlled = () => props.enabled && props.controlled.length > 0;
-  let court: HTMLDivElement | undefined;
-  useCourtInputLifecycle(props, input.release, () => court);
+  const { input, controlled, attach } = usePaddleControls(props);
   return (
     <div
       class={styles['frame']}
@@ -359,9 +376,7 @@ export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
           enabled={props.enabled}
           onTarget={props.onTarget}
           onDirection={props.onDirection}
-          ref={(element) => {
-            court = element;
-          }}
+          ref={attach}
           class={styles['court']}
           data-game-surface="pong"
           data-interactive={String(controlled())}

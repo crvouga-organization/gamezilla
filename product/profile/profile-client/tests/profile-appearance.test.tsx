@@ -83,6 +83,11 @@ function choose(key: string) {
   flush();
 }
 
+function customize(part: string) {
+  choose('pet-category');
+  choose('pet-part-' + part);
+}
+
 function studio(editable: boolean, initial: ProfilePet = FIRST_PET) {
   const save = mock(async (): Promise<void> => {});
   const history = dinosaurHistory(() => initial);
@@ -110,6 +115,32 @@ function studio(editable: boolean, initial: ProfilePet = FIRST_PET) {
   return { history, save };
 }
 
+test('the studio starts with just the current category and its illustrated choices before the optional tools', () => {
+  const { history } = studio(true);
+  const category = screen.getByTestId('pet-category');
+  expect(category).toHaveAccessibleName('Customize Style · Classic');
+  expect(category).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByTestId('pet-part-species')).toBeNull();
+  expect(screen.getByRole('radio', { name: 'Classic' })).toBeChecked();
+  const styles = screen.getByRole('radiogroup', { name: 'Style' });
+  for (const id of ['pet-poses', 'pet-tools']) {
+    const toggle = screen.getByTestId(id);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      styles.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  }
+  choose('pet-category');
+  expect(screen.getAllByRole('option')).toHaveLength(
+    Object.keys(choices).length + 1
+  );
+  choose('pet-part-species');
+  expect(category).toHaveAccessibleName('Customize Species · T. rex');
+  expect(screen.queryByRole('radiogroup', { name: 'Style' })).toBeNull();
+  expect(screen.getByRole('radio', { name: 'T. rex' })).toBeChecked();
+  expect(history.changed()).toBe(false);
+});
+
 test('a guest can explore all the styles but cannot publish a look', async () => {
   const { history, save } = studio(false);
   const portrait = screen.getByTestId('pet-preview');
@@ -135,7 +166,7 @@ test('a guest can explore all the styles but cannot publish a look', async () =>
 // regression: avatar-background-picker-never-shown
 test('the studio exposes and applies each backdrop in the dinosaur catalog', () => {
   const { history } = studio(true);
-  choose('pet-part-backdrop');
+  customize('backdrop');
   expect(choices.backdrop.length).toBeGreaterThan(1);
   for (const backdrop of choices.backdrop) {
     const option = 'pet-backdrop-' + backdrop;
@@ -181,7 +212,7 @@ test('every part can be changed independently and sharing a look requires an exp
     backdrop: 'night',
   } as const;
   for (const [key, value] of Object.entries(look)) {
-    choose('pet-part-' + key);
+    customize(key);
     choose('pet-' + key + '-' + value);
   }
   const name = screen.getByRole('textbox', { name: 'Dinosaur name' });
@@ -190,6 +221,7 @@ test('every part can be changed independently and sharing a look requires an exp
   expect(history.draft()).toEqual({ name: 'Mochi', look, shared: false });
   choose('profile-share-pet');
   expect(history.draft().shared).toBe(true);
+  choose('pet-tools');
   choose('pet-undo');
   expect(history.draft().shared).toBe(false);
   choose('pet-redo');
@@ -201,6 +233,7 @@ test('every part can be changed independently and sharing a look requires an exp
 
 test('undo followed by another edit drops the redo branch', () => {
   const { history } = studio(true);
+  choose('pet-tools');
   choose('pet-next-look');
   choose('pet-next-look');
   choose('pet-undo');
@@ -214,6 +247,7 @@ test('start over restores the original privacy choice and leaves the draft recov
   choose('pet-style-bold');
   choose('profile-share-pet');
   const draft = history.draft();
+  choose('pet-tools');
   choose('pet-reset');
   expect(history.draft()).toEqual(FIRST_PET);
   choose('pet-undo');
@@ -230,6 +264,7 @@ test('the save button follows the public avatar choice through undo and redo', (
   expect(save).toHaveTextContent('Save privately');
   choose('profile-share-pet');
   expect(save).toHaveTextContent('Save as public avatar');
+  choose('pet-tools');
   choose('pet-undo');
   expect(save).toHaveTextContent('Save privately');
   choose('pet-redo');
@@ -241,15 +276,18 @@ test('a pending save locks the exact draft and a failed save enables retry', asy
   const pending = Promise.withResolvers<void>();
   save.mockImplementationOnce(() => pending.promise);
   choose('pet-style-bold');
-  choose('pet-part-features');
+  customize('features');
+  choose('pet-tools');
   choose(Handles.profileAvatarSave);
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   const controls = [
     screen.getByRole('textbox', { name: 'Dinosaur name' }),
     screen.getByTestId('profile-share-pet'),
+    screen.getByTestId('pet-category'),
     screen.getByTestId('pet-shape-eyeSize'),
     screen.getByTestId('pet-undo'),
     screen.getByTestId('pet-next-look'),
+    screen.getByTestId('pet-shuffle'),
     screen.getByTestId('pet-reset'),
   ];
   for (const control of controls) expect(control).toBeDisabled();
@@ -269,6 +307,7 @@ test('next preset advances from an already saved preset and follows undo', () =>
     ...FIRST_PET,
     look: present(DINOSAUR_PRESETS[0], 'the first dinosaur preset'),
   });
+  choose('pet-tools');
   choose('pet-next-look');
   expect(history.draft().look).toEqual(second);
   expect(screen.getByTestId('pet-preview')).toHaveAccessibleName(
@@ -284,7 +323,7 @@ test('next preset advances from an already saved preset and follows undo', () =>
 
 test('returning the last adjusted slider to center makes the draft clean again', () => {
   const { history } = studio(true);
-  choose('pet-part-features');
+  customize('features');
   const slider = screen.getByRole('slider', { name: 'Eye size' });
   fireEvent.input(slider, { target: { value: '3' } });
   flush();
@@ -295,6 +334,7 @@ test('returning the last adjusted slider to center makes the draft clean again',
   expect(history.draft().look.features?.eyeSize).toBe(0);
   expect(history.changed()).toBe(false);
   expect(screen.getByTestId(Handles.profileAvatarSave)).toBeDisabled();
+  choose('pet-tools');
   choose('pet-undo');
   expect(history.draft().look.features?.eyeSize).toBe(3);
 });

@@ -6,6 +6,7 @@ import {
   encodeFrame,
   type HubFrame,
   MUX_PROTOCOL_VERSION,
+  muxGrant,
   type MuxClientFrame,
   parseClientFrame,
 } from '@platform/pubsub-websocket-shared/wire';
@@ -197,7 +198,7 @@ export class PubSubHub {
       ...(this.soon === null || options.listenOnly
         ? {}
         : { answersLooks: true }),
-      ...(enableMux ? { mux: MUX_PROTOCOL_VERSION } : {}),
+      ...(enableMux ? muxGrant(MUX_PROTOCOL_VERSION, this.mux?.requestNames) : {}),
       ...(await this.returning()),
     });
   }

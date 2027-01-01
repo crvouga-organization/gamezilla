@@ -16,6 +16,7 @@ import {
   readAlreadyLooking,
   readSearchRatingAhead,
 } from '@product/game-matchmaking-shared/opponent-search';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import {
   readSearchGateGames,
   utcDayStartMs,
@@ -27,6 +28,7 @@ import { requireUnfinishedGamesInMutation } from '@product/permissions-shared/un
 const SEARCH_MUTATIONS: ReadonlySet<string> = new Set([
   findOpponentMutation.name,
   findNewOpponentMutation.name,
+  preparedOpponentSearchMutation.name,
 ]);
 
 function isPlainArgs(
@@ -39,8 +41,16 @@ function prefetchFindOpponentGates(
   ctx: Parameters<MutationAuthorize>[0],
   person: string
 ): void {
-  if (ctx.name !== findOpponentMutation.name || !isPlainArgs(ctx.args)) return;
+  if (!isPlainArgs(ctx.args)) return;
   const args = ctx.args;
+  if (
+    ctx.name !== findOpponentMutation.name &&
+    !(
+      ctx.name === preparedOpponentSearchMutation.name &&
+      args['phase'] === 'activate'
+    )
+  )
+    return;
   void prefetchMultiplayerTopics(ctx.tx, [person]).catch(() => undefined);
   if (typeof args['requestId'] === 'string' && args['requestId'].length > 0) {
     void readReceipt(
@@ -62,30 +72,39 @@ function prefetchFindOpponentGates(
   }
 }
 
+function unfinishedMultiplayer(
+  ctx: Parameters<MutationAuthorize>[0],
+  person: string
+) {
+  const games = new MultiplayerGameRepository(ctx.tx);
+  if (ctx.serverNow === undefined) return games.unfinishedCount(person);
+  const sinceMs = utcDayStartMs(ctx.serverNow().getTime());
+  if (
+    ctx.name === preparedOpponentSearchMutation.name &&
+    isPlainArgs(ctx.args) &&
+    ctx.args['phase'] === 'prepare'
+  ) {
+    return games
+      .preparedSearchLimits(person, sinceMs)
+      .then((limits) => limits.unfinished);
+  }
+  return readSearchGateGames(ctx.tx, person, sinceMs).then(
+    (rows) =>
+      rows.filter(
+        (row) => row.outcome === 'ongoing' && !computerPlays(row, person)
+      ).length
+  );
+}
+
 export function opponentSearchGuard(
   rooms: Pick<RoomServicePort, 'read'>
 ): MutationAuthorize {
   return async (ctx) => {
     if (!SEARCH_MUTATIONS.has(ctx.name)) return;
     const person = ctx.env.actorId;
-    const serverNow = ctx.serverNow;
     prefetchFindOpponentGates(ctx, person);
-    const multiplayerP =
-      serverNow !== undefined
-        ? readSearchGateGames(
-            ctx.tx,
-            person,
-            utcDayStartMs(serverNow().getTime())
-          ).then(
-            (rows) =>
-              rows.filter(
-                (row) =>
-                  row.outcome === 'ongoing' && !computerPlays(row, person)
-              ).length
-          )
-        : new MultiplayerGameRepository(ctx.tx).unfinishedCount(person);
     const [multiplayer, gameSessions] = await Promise.all([
-      multiplayerP,
+      unfinishedMultiplayer(ctx, person),
       activeGameSessionsOf(ctx.tx, rooms, person),
     ]);
     await requireUnfinishedGamesInMutation(ctx, { multiplayer, gameSessions });

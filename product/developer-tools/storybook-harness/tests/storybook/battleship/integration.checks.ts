@@ -38,9 +38,14 @@ for (const height of [650, 768]) {
     await expect(compare).toBeInViewport({ ratio: 1 });
     expect(await grid.boundingBox()).toEqual(before);
     await compare.tap();
-    await expect(
-      page.getByRole('dialog', { name: 'Shot comparison' })
-    ).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: 'Shot comparison' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(
+      'Round 1 · Blue fleet · Single · F2 hit'
+    );
+    await expect(dialog).toContainText('1 hit · 0 misses · 0 sunk');
+    await expect(dialog).toContainText('No shots fired');
+    await expect(dialog).not.toContainText(/G10|Destroyer|Round 33/);
   });
 }
 

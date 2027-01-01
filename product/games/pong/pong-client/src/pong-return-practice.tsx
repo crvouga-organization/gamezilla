@@ -155,6 +155,7 @@ function PrivateReturn(props: {
         rules={rules}
         state={state()}
         board={play.board}
+        focusForInput={!play.started()}
         enabled={play.enabled()}
         serve={undefined}
         stakes={undefined}

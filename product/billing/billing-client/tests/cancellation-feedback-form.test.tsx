@@ -142,10 +142,19 @@ function renderBillingFeedback(
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   const save = mock(async (_answer: CancellationFeedback): Promise<void> => {});
   const manage = mock(async () => undefined);
+  const [size, resize] = createSignal(width);
+  const viewport = {
+    get width() {
+      return size();
+    },
+    get height() {
+      return size() === 320 ? 568 : 844;
+    },
+  };
   render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={clock.clock} timers={clock.timers}>
-        <TaskContext scope="conversation" viewport={{ width, height: 844 }}>
+        <TaskContext scope="conversation" viewport={viewport}>
           <BillingScreenView
             view={buildBillingView(input)}
             benefits={BENEFITS}
@@ -167,8 +176,64 @@ function renderBillingFeedback(
       </ClockProvider>
     </I18nProvider>
   ));
-  return { save, manage };
+  return { save, manage, resize };
 }
+
+test.each([
+  [320, 1440],
+  [1440, 390],
+] as const)(
+  'feedback keeps the focused selection and a single save from %dpx to %dpx',
+  async (from, to) => {
+    const { save, manage, resize } = renderBillingFeedback(
+      from,
+      inputFor('account', 'canceling', true, true)
+    );
+    const saving = Promise.withResolvers<void>();
+    save.mockImplementationOnce(() => saving.promise);
+    fireEvent.click(screen.getByTestId('billing-feedback-open'));
+    const dialog = await screen.findByRole('dialog');
+    const comment = within(dialog).getByTestId('billing-feedback-comment');
+    if (!(comment instanceof HTMLTextAreaElement))
+      throw new Error('Expected a feedback comment');
+    comment.focus();
+    fireEvent.input(comment, { target: { value: 'Taking a break.' } });
+    comment.setSelectionRange(2, 8, 'backward');
+    resize(to);
+    flush();
+    expect(screen.queryByRole('dialog')).toBe(dialog);
+    expect(document.activeElement).toBe(comment);
+    expect(comment).toHaveValue('Taking a break.');
+    expect(comment.selectionStart).toBe(2);
+    expect(comment.selectionEnd).toBe(8);
+    expect(comment.selectionDirection).toBe('backward');
+    fireEvent.click(screen.getByTestId('billing-feedback-save'));
+    resize(from);
+    flush();
+    expect(comment).toBeDisabled();
+    fireEvent.click(screen.getByTestId('billing-feedback-save'));
+    saving.resolve();
+    const done = await screen.findByTestId('billing-feedback-done');
+    resize(to);
+    flush();
+    expect(document.activeElement).toBe(done);
+    expect(screen.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'Waiting to share'
+    );
+    fireEvent.click(done);
+    flush();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByTestId('billing-feedback-open')
+    );
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({
+      reason: '',
+      comment: 'Taking a break.',
+    });
+    expect(manage).not.toHaveBeenCalled();
+  }
+);
 
 test.each([390, 1440])(
   'a failed save has one inline retry, then Done restores focus at %dpx',

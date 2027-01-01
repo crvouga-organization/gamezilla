@@ -131,12 +131,14 @@ function Studio(props: StudioProps): JSX.Element {
             props.editor.onDraftChange({ ...props.editor.draft, look })
           }
           tools={<DraftTools editor={props.editor} saving={props.saving} />}
+          studioDetails={() => (
+            <Show when={props.editor.editable} fallback={<GuestPreview />}>
+              <PetIdentity editor={props.editor} saving={props.saving} />
+            </Show>
+          )}
         />
         {props.editor.notice}
       </Section>
-      <Show when={props.editor.editable} fallback={<GuestPreview />}>
-        <PetIdentity editor={props.editor} saving={props.saving} />
-      </Show>
     </Task>
   );
 }

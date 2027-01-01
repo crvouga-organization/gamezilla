@@ -20,6 +20,8 @@
     "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
+    "@platform/browser-client": "workspace:*",
+    "@platform/browser-shared": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/device-client": "workspace:*",
     "@platform/device-shared": "workspace:*",
@@ -69,6 +71,7 @@
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/kv-web-client": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@platform/sync-engine-results-shared": "workspace:*",

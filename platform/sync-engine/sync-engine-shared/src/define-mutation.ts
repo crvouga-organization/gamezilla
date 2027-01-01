@@ -243,6 +243,11 @@ export function defineMutation(
   m: AnyServerMutationInput | ReplicatedMutationInput<unknown>
 ): Mutation<unknown> {
   if (m.execution === 'server') return toServerMutation(m);
+  if (m.withdrawal)
+    assert.ok(
+      m.requiresOnline === true && m.pendingUx === 'pending',
+      `Mutation ${m.name} requires a server verdict to withdraw a command`
+    );
   assertMayBeSharedLater(m);
   return withModeratedText(m);
 }

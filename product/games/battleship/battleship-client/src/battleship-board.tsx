@@ -433,7 +433,11 @@ function renderEncounter(
       review={
         <Show when={showReview()}>
           {review.controls()}
-          <ShotReview battle={battle()} testId={props.testId} />
+          <ShotReview
+            battle={review.position()}
+            through={review.through()}
+            testId={props.testId}
+          />
         </Show>
       }
       density={grids.guide.controls}

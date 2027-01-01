@@ -324,6 +324,22 @@ export function BillingScreenBody(source: BillingScreenViewProps): JSX.Element {
  * subscription row and the permission system's decisions.
  */
 export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
+  const body = (
+    <BillingScreenBody
+      benefits={props.benefits}
+      view={props.view}
+      offer={props.offer}
+      locale={props.locale}
+      billingLocale={props.billingLocale}
+      formatDate={props.formatDate}
+      actions={props.actions}
+      storePrices={props.storePrices}
+      storePricesLoading={props.storePricesLoading}
+      storePricesError={props.storePricesError}
+      onRetryStorePrices={props.onRetryStorePrices}
+      cancellationFeedback={props.cancellationFeedback}
+    />
+  );
   return (
     <Page
       purpose="directory"
@@ -337,20 +353,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         <BillingManagementDecision view={props.view} actions={props.actions} />
       }
     >
-      <BillingScreenBody
-        benefits={props.benefits}
-        view={props.view}
-        offer={props.offer}
-        locale={props.locale}
-        billingLocale={props.billingLocale}
-        formatDate={props.formatDate}
-        actions={props.actions}
-        storePrices={props.storePrices}
-        storePricesLoading={props.storePricesLoading}
-        storePricesError={props.storePricesError}
-        onRetryStorePrices={props.onRetryStorePrices}
-        cancellationFeedback={props.cancellationFeedback}
-      />
+      {body}
       {props.welcome}
     </Page>
   );

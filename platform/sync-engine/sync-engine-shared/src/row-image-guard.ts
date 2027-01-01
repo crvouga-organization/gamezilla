@@ -1,6 +1,8 @@
 import type { TopicMap, TopicMapCtx } from './topic-map';
 import type { QueryRow } from './v2';
 
+export const NOTIFY_ONLY = Object.freeze({ publish: () => false });
+
 export function filterPublishableImages(
   rows: Readonly<Record<string, readonly QueryRow[]>>,
   topicMap: TopicMap | undefined,

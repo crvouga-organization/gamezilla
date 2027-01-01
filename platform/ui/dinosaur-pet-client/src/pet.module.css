@@ -1,7 +1,6 @@
 .workshop,
 .workshop *,
-.model,
-.tile {
+.model {
   box-sizing: border-box;
 }
 .button {
@@ -67,57 +66,6 @@
   80% {
     transform: rotate(2deg);
   }
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr));
-  gap: var(--dino-space-sm);
-  width: 100%;
-}
-.tile {
-  position: relative;
-  & > input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
-    z-index: 1;
-  }
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--dino-space-xs);
-  padding: var(--dino-space-sm) var(--dino-space-xs);
-  font: inherit;
-  font-size: var(--dino-font-size-sm);
-  font-weight: var(--dino-font-weight-semibold);
-  color: var(--dino-color-text);
-  border-radius: var(--dino-radius-lg);
-  background: var(--dino-color-surface);
-  border: var(--dino-ring-edge) solid transparent;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-  &:hover,
-  &:has(input:checked) {
-    border-color: var(--dino-color-primary);
-  }
-  &:has(input:focus-visible) {
-    outline: var(--dino-ring-edge) solid var(--dino-color-text);
-    outline-offset: var(--dino-ring-edge);
-  }
-  &:has(input:disabled) {
-    cursor: default;
-    opacity: var(--dino-opacity-resting);
-  }
-}
-.sample {
-  display: block;
-  width: min(100%, 4.25rem);
-  aspect-ratio: 1;
 }
 .model {
   display: block;
@@ -313,7 +261,6 @@
   }
 }
 @media (forced-colors: active) {
-  .tile:has(input:checked),
   .actions [aria-pressed="true"] .move {
     outline: var(--dino-ring-edge) solid Highlight;
     outline-offset: calc(-1 * var(--dino-ring-band));
@@ -336,6 +283,88 @@
 }
 .disclosure [aria-expanded="true"] svg {
   transform: rotate(180deg);
+}
+
+.turntable[data-studio] {
+  & .disclosure {
+    display: grid;
+  }
+  & .title,
+  & .actions[data-open="false"] {
+    display: none;
+  }
+  & .panel,
+  & .editor,
+  & .tools {
+    scroll-padding-block: var(--dino-space-sm);
+  }
+  & .tools {
+    gap: var(--dino-space-sm);
+  }
+  & .details {
+    min-width: 0;
+    padding: var(--dino-space-xs);
+  }
+}
+@container (max-width: 33.99rem) {
+  .workshop .turntable[data-studio] {
+    --dino-preview: min(14rem, 25svh, max(min(6rem, 17svh), 100svh - 29.5rem));
+    & .portrait {
+      width: min(100%, var(--dino-preview));
+    }
+    & .editor {
+      --dino-screen-inset: calc(6rem + 160px);
+      max-height: max(
+        min(10rem, 36svh),
+        100svh -
+        var(--dino-preview) -
+        var(--dino-screen-inset)
+      );
+      scroll-snap-type: y proximity;
+    }
+    & .panel,
+    & .details {
+      scroll-snap-align: start;
+    }
+    & .history {
+      scroll-snap-align: end;
+    }
+    & .details {
+      padding: 0;
+    }
+  }
+}
+@media (max-height: 40rem) {
+  @container (max-width: 27.99rem) {
+    .workshop .turntable[data-studio] {
+      & .panel,
+      & .editor {
+        gap: var(--dino-space-sm);
+      }
+    }
+  }
+}
+@media (height > 34rem) {
+  @container (min-width: 34rem) {
+    .turntable[data-studio] {
+      --dino-preview: clamp(10rem, 100svh - 30rem, 20rem);
+      row-gap: var(--dino-space-md);
+      & .portrait {
+        width: min(100%, var(--dino-preview));
+      }
+      & .panel {
+        grid-row: 1;
+        max-height: min(24rem, 100svh - 14rem);
+      }
+      & .panel:has([data-part="style"]) {
+        align-self: stretch;
+        grid-template-rows: auto 1fr;
+      }
+      & .details {
+        grid-area: 2 / 2;
+      }
+    }
+  }
 }
 @container (max-width: 33.99rem) {
   .disclosure {
@@ -364,6 +393,16 @@
     .workshop[data-compact="false"] .editor {
       max-height: max(7rem, calc(100svh - 14rem));
     }
+    .workshop .turntable[data-studio] {
+      --dino-preview: max(5rem, 100svh - 14.5rem);
+      align-items: start;
+      & .editor {
+        max-height: max(7rem, 100svh - 13rem);
+      }
+      & .panel {
+        gap: var(--dino-space-xs);
+      }
+    }
   }
 }
 
@@ -382,6 +421,15 @@
       max-height: max(7rem, calc(100svh - 14rem));
       overflow-y: auto;
       padding: var(--dino-space-xs);
+    }
+    .turntable[data-studio] .details {
+      grid-column: 1 / -1;
+    }
+    .workshop .turntable[data-studio] {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.22fr) minmax(0, 1fr);
+      & .panel {
+        grid-area: 1 / 2;
+      }
     }
   }
 }

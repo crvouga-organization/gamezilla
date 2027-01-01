@@ -9,7 +9,10 @@ import {
   unannouncedChanges,
 } from '@platform/sync-engine-shared/owner-changes';
 import { appendCompanionFanoutRows } from '@platform/sync-engine-shared/partition-fanout-rows';
-import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
+import {
+  filterPublishableImages,
+  NOTIFY_ONLY,
+} from '@platform/sync-engine-shared/row-image-guard';
 import {
   fanoutRowsForCapture,
   fanoutRowsWithinCap,
@@ -78,9 +81,10 @@ function scopeCaptureToTopicMap(
   topicMap: TopicMap | undefined
 ): WriteCaptureSnapshot {
   if (topicMap === undefined) return capture;
-  const tables = capture.tables.filter(
-    (table) => !skipRowCapture(topicMap[table])
-  );
+  const tables = capture.tables.filter((table) => {
+    const entry = topicMap[table];
+    return !skipRowCapture(entry) && entry?.rowImage !== NOTIFY_ONLY;
+  });
   const ids: Record<string, readonly string[]> = {};
   const images: Record<string, readonly QueryRow[]> = {};
   for (const table of tables) {
