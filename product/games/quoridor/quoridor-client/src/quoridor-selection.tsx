@@ -172,7 +172,7 @@ function createWallHistory(props: BoardViewProps) {
     orient,
     rotate,
     undo,
-    canUndo: () => walls().length > 1,
+    canUndo: () => props.interactive && walls().length > 1,
     clear: () => setWalls([]),
   };
 }
@@ -189,7 +189,12 @@ function createWallProposal(props: BoardViewProps) {
   };
   createSteadyEffect(
     () =>
-      [props.position, props.syncKey, props.viewer, props.interactive] as const,
+      [
+        props.position,
+        props.syncKey,
+        props.viewer,
+        props.interactive || Boolean(props.training?.example?.frame()),
+      ] as const,
     cancel
   );
   createSteadyEffect(
