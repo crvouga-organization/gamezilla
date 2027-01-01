@@ -141,6 +141,35 @@
       var(--ui-space-hairline)
     );
   }
+}
+[data-component="GameSessionReview"]:has(
+  > .list[data-layout="table"][data-one-a-row="true"]
+) {
+  min-block-size: 0;
+  & > .list {
+    min-block-size: 0;
+  }
+  & > .list > .turns {
+    min-block-size: var(--ui-control-size-md);
+  }
+  @media (height < 30rem) {
+    padding-block: var(--ui-space-2);
+    &,
+    & > .list {
+      gap: var(--ui-space-1);
+    }
+    &:has(> .list > :not(.turns)) > [data-section-part="head"] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+.list[data-layout="table"][data-record="analysis"],
+[data-component="GameSessionReview"]
+  > .list[data-layout="table"][data-one-a-row="true"] {
   & .turn {
     position: relative;
   }
