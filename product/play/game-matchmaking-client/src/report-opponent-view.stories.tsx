@@ -31,6 +31,13 @@ export const SeveralOpponents: Story = {
       { id: 'dave', side: 'blue', name: 'Dave' },
     ],
   },
+  play: async () => {
+    const send = await screen.findByTestId('multiplayer-report-send');
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveAccessibleDescription(
+      'Choose a player to report.'
+    );
+  },
 };
 
 export const Sent: Story = {
@@ -57,4 +64,13 @@ export const TooManyToday: Story = {
   },
 };
 
-export const Offline: Story = { args: { online: false } };
+export const Offline: Story = {
+  args: { online: false },
+  play: async () => {
+    const send = await screen.findByTestId('multiplayer-report-send');
+    await expect(send).toBeDisabled();
+    await expect(send).toHaveAccessibleDescription(
+      'Reconnect to report this match.'
+    );
+  },
+};
