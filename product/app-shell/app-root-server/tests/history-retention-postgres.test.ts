@@ -15,7 +15,11 @@ import type {
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
-import { isSettledMutation } from '@platform/sync-engine-server/known-mutations';
+import {
+  CHANGES_KNOWN_PER_MONTH,
+  forgetSettledReceipts,
+  isSettledMutation,
+} from '@platform/sync-engine-server/known-mutations';
 import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
 import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
 import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
@@ -372,3 +376,62 @@ test('used allowances are forgotten after a hundred days', async () => {
     await h.db.disconnect();
   }
 });
+
+test.each(['distinct', 'collision', 'unicode'])(
+  'a full replay bucket preserves both receipt IDs with %s return tokens',
+  async (kind) => {
+    const account = 'a'.repeat(36);
+    const first = '1'.repeat(36);
+    const tail = '3'.repeat(36);
+    const fullDevice =
+      kind === 'collision'
+        ? first.slice(0, 35) + '9'
+        : kind === 'unicode'
+          ? '🦊'.repeat(20)
+          : '2'.repeat(36);
+    const h = await openHistory();
+    try {
+      const at = new Date(START).toISOString();
+      const nowMs = START + (RECEIPT_DAYS + 1) * DAY_MS;
+      const full = '0123456789ab'.repeat(CHANGES_KNOWN_PER_MONTH);
+      await h.db.run(sql`
+      INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at)
+      VALUES ${bulk(['', '#1', '#2', '#3'].map((suffix) => ['2026-11:' + fullDevice + suffix, full, at, at]))}
+    `);
+      await h.db.run(sql`
+      INSERT INTO sync_engine_mutations_applied (id, mutation_id, client_id, account_id, seq, status, created_at, updated_at)
+      VALUES ${bulk(['first', 'middle', 'old', 'tail'].map((id, seq) => [id, id === 'old' ? 'legacy-id' : id, seq === 0 ? first : seq === 3 ? tail : fullDevice, account, seq, 'applied', at, at]))}
+    `);
+      expect(await forgetSettledReceipts(h.db, { nowMs, limit: 25 })).toBe(2);
+      expect(
+        await h.db.query(
+          sql<{
+            id: string;
+            mutation_id: string;
+          }>`SELECT id, mutation_id FROM sync_engine_mutations_applied ORDER BY id`
+        )
+      ).toEqual([
+        { id: 'middle', mutation_id: 'middle' },
+        { id: 'old', mutation_id: 'legacy-id' },
+      ]);
+      for (const id of ['first', 'tail']) {
+        expect(
+          await isSettledMutation(
+            h.db,
+            { id, clientId: id === 'first' ? first : tail },
+            nowMs
+          )
+        ).toBe(true);
+        expect(
+          await isSettledMutation(
+            h.db,
+            { id, clientId: 'other', accountId: account },
+            nowMs
+          )
+        ).toBe(true);
+      }
+    } finally {
+      await h.db.disconnect();
+    }
+  }
+);

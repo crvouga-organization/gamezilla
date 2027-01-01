@@ -54,8 +54,7 @@ const ACCOUNT_ID_BYTES = 36;
 const REPLAY_KEY_BYTES = 12;
 const REPLAY_MONTH_BUCKETS = 14;
 const PRUNED_RECEIPT_BYTES = 236 - 24;
-const DEVICE_BUCKET_ID_BYTES = 44;
-const ACCOUNT_BUCKET_ID_BYTES = 49;
+const BUCKET_TOKEN_BYTES = 12;
 
 export function receiptCount(counts: ActionCounts, side: MeasuredSide): number {
   if (side === 'before') return 0;
@@ -76,8 +75,6 @@ export function replayMaintenance(receipts: number, monthsOfPlay: number) {
     storedBytes:
       receipts *
       ((ACCOUNT_ID_BYTES * 7) / DAYS_PER_MONTH + 2 * REPLAY_KEY_BYTES * months),
-    sentBytes:
-      receipts *
-      (PRUNED_RECEIPT_BYTES + DEVICE_BUCKET_ID_BYTES + ACCOUNT_BUCKET_ID_BYTES),
+    sentBytes: receipts * (PRUNED_RECEIPT_BYTES + 2 * BUCKET_TOKEN_BYTES),
   };
 }
