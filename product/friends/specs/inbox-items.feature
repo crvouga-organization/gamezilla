@@ -24,17 +24,15 @@ Feature: Choose what the inbox shows
 
   Rule: A failed decline keeps the person's answer until they choose to change it
 
-    Background:
+    Scenario: Declining offline leaves the request waiting with only the decline offered again
       Given Bob can see the friend request from Alice in the inbox
       And Bob is offline
-
-    Scenario: Declining offline leaves the request waiting with only the decline offered again
       When Bob tries to decline Alice's friend request in the inbox
       Then Bob can retry declining Alice's friend request without an offer to accept
       And Bob's inbox shows the friend request from Alice as still waiting
 
     Scenario: Leaving a failed decline to look at Friends keeps the request unanswered
-      Given Bob has tried to decline Alice's friend request in the inbox
+      Given Bob has tried to decline Alice's friend request offline in the inbox
       And the connection has come back
       When Bob opens their friends list
       Then Bob's inbox shows a friend request from Alice within 15 seconds
@@ -42,7 +40,7 @@ Feature: Choose what the inbox shows
       And Bob's friends list does not show Alice
 
     Scenario: Retrying the decline after the connection returns ends the request without a friendship
-      Given Bob has tried to decline Alice's friend request in the inbox
+      Given Bob has tried to decline Alice's friend request offline in the inbox
       And the connection has come back
       When Bob retries declining Alice's friend request
       Then Bob's inbox stops showing the friend request from Alice within 15 seconds

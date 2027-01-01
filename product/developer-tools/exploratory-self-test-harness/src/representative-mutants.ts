@@ -14,9 +14,9 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
   {
     id: 'sync/applies-a-known-write-again',
     kind: 'duplicate effect',
-    file: 'platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts',
-    find: 'return claimed.length > 0;',
-    replace: 'return claimed.length >= 0;',
+    file: 'platform/sync-engine/sync-engine-server/src/claim-applied-mutation.ts',
+    find: 'if (claimed.length > 0) return true;',
+    replace: 'if (claimed.length >= 0) return true;',
     breaks:
       'platform/sync-engine/specs/notes-saved-once.feature: a note shows once for everyone',
   },

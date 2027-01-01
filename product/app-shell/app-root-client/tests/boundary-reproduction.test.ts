@@ -6,7 +6,6 @@ import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-m
 import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
 import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
-import { createWorkerTelemetry } from '@platform/observability-server/worker-worker';
 import { ATTR } from '@platform/observability-shared/attributes';
 import { spansOfText } from '@platform/observability-shared/ndjson';
 import { ReproducibleError } from '@platform/observability-shared/reproducible-error';
@@ -26,11 +25,13 @@ afterEach(resetTelemetry);
 
 test('the existing browser root error keeps a replay diagnostic on its returned trace', async () => {
   const exporter = new InMemorySpanExporter();
-  const runtime = createWorkerTelemetry({
+  const runtime = createBrowserTelemetry({
     serviceName: 'browser-test',
     serviceVersion: '1',
     environment: 'test',
     buildSha: 'abc',
+    instrumentFetch: false,
+    alwaysSampledRoots: ALWAYS_SAMPLED_BROWSER_ROOTS,
     exporter,
   });
   try {

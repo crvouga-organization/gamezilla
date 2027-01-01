@@ -13,7 +13,7 @@ Feature: What the subscription offer includes
     save a dinosaur. Sharing the dinosaur and showing a badge are separate choices.
     When new subscriptions are unavailable, current subscribers can still manage
     their subscription, cancel it or restore the subscription entitlement through their provider.
-    In the native app, Alice can restore paid access without starting checkout.
+    In the native app, Alice can restore her subscription entitlement without starting checkout.
     If the store finds none, Alice is asked to check the store account used to pay.
     Only payments confirmed for Alice's account are marked complete with the store.
     Alice sees "Purchases restored" only when the store found at least one

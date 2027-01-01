@@ -4777,7 +4777,6 @@
         "@platform/a11y-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
-        "@platform/observability-server": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",

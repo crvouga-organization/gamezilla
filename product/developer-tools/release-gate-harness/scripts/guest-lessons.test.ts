@@ -47,7 +47,6 @@ test('each game has one guest route, one first move and three captures', async (
   expect(journey).toContain('"\\(name)-diagnostics"');
 });
 
-// regression: the space header replaces the game menu's Games label with the room name.
 test('the game menu returns to a guest space without assuming its owner name', async () => {
   const journey = await route.text();
   const pattern = present(

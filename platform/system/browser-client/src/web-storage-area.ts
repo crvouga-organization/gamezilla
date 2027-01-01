@@ -10,13 +10,17 @@ function isQuotaError(error: unknown): boolean {
 
 export function webStorageArea(
   reach: () => Storage | null | undefined
-): StorageAreaPort {
+): StorageAreaPort & {
+  readonly setOrThrow: StorageAreaPort['set'];
+} {
   const open = (): Storage => {
     const area = maybeMissing(reach());
     if (area === undefined) throw new Error('this page has no storage');
     return area;
   };
+  const setOrThrow = (key: string, value: string) => open().setItem(key, value);
   return {
+    setOrThrow,
     isAvailable: () => {
       try {
         return maybeMissing(reach()) !== undefined;
@@ -27,7 +31,7 @@ export function webStorageArea(
     get: (key) => open().getItem(key),
     set: (key, value) => {
       try {
-        open().setItem(key, value);
+        setOrThrow(key, value);
       } catch (error) {
         if (!isQuotaError(error)) throw error;
       }

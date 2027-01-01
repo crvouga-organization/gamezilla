@@ -44,6 +44,12 @@ terms:
     published: true
 
   # Borrowed.
+  - term: account
+    from: profile
+  - term: space
+    from: spaces
+  - term: space link
+    from: spaces
   - term: place in the app
     from: app-shell
   - term: Settings

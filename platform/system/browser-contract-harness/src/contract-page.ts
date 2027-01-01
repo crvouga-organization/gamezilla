@@ -76,7 +76,7 @@ function fillArea(area: Area): string {
   const store = areas[area];
   const block = 'x'.repeat(1 << 20);
   const outcomes = Array.from({ length: 24 }, (_, at) =>
-    attempt(() => store.set(`block ${String(at)}`, block))
+    attempt(() => store.setOrThrow(`block ${String(at)}`, block))
   );
   const refused = outcomes.find((outcome) => outcome !== undefined);
   return `${String(refused)} after ${String(outcomes.filter((outcome) => outcome === undefined).length)} MiB`;
