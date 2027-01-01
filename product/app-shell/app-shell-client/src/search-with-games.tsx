@@ -1,6 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { BrowseGames } from '@product/quick-play-client/browse-games';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
+import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import {
   type SearchGames,
   SearchGamesProvider,
@@ -17,11 +19,18 @@ export function useGamesNamed(
   query: Accessor<string>,
   play: QuickPlay['play']
 ): Accessor<JSX.Element | undefined> {
+  const games = useQuickPlayGames();
+  const browsing = createMemo(
+    () => query().trim() === '' && games().length > 0
+  );
   const found = useGamesFound(query);
   const named = createMemo(() => found().length > 0);
-  return createMemo(() =>
-    named() ? <GamesFoundView found={found()} onPlay={play} /> : undefined
-  );
+  return createMemo(() => {
+    if (browsing()) return <BrowseGames games={games()} onPlay={play} />;
+    return named() ? (
+      <GamesFoundView found={found()} onPlay={play} />
+    ) : undefined;
+  });
 }
 
 const playableGames: SearchGames = (query) =>

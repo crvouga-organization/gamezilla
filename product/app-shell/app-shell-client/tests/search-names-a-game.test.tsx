@@ -28,6 +28,7 @@ const GAMES: readonly QuickPlayGame[] = [
     id: 'draughts',
     name: 'Draughts',
     alsoCalled: 'checkers',
+    goal: 'Capture the other pieces.',
     kinds: ['computer', 'person', 'puzzle'],
   },
 ];
