@@ -309,7 +309,7 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
           visible={props.deletionConfirming}
           onClose={() => props.onCancelDelete()}
           title={t`Confirm permanent deletion`}
-          message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges will end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Take an export first if you want a copy of your personal data.`}
+          message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Export first to keep a copy.`}
           operation={() => props.onConfirmDelete()}
           submitLabel={t`Delete account`}
           loadingLabel={t`Deleting…`}
