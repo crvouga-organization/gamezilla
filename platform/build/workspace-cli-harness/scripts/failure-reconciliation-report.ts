@@ -269,6 +269,16 @@ function allShardsPassed(siblings: Job[]) {
   });
 }
 
+const priorRun =
+  /^(?:\[Run \d+, attempt \d+\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\)|Run \d+, attempt \d+) · commit `[a-f0-9]{40}`(?=\n\n<!-- ci-result:)/m;
+
+export function updatedEvidence(current: string, change: Change) {
+  const marked = current.replace(metadata, () => identity(change.body));
+  return change.state === 'open' && change.run.event === 'push'
+    ? marked.replace(priorRun, () => evidence(change.run))
+    : marked;
+}
+
 export function identity(body: string) {
   const marker = body.match(metadata)?.[0];
   if (!marker) throw new Error('Missing result identity');
