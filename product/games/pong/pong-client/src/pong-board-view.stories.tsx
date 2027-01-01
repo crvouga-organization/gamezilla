@@ -231,18 +231,18 @@ export const EndlessRallyOver: Story = {
   },
 };
 
-/** A position this app cannot read says so, with Try again and the way back. */
+/** An unreadable court offers a single way back to Spaces. */
 export const Unreadable: Story = {
   args: { position: 'pong:not-a-position', simulation: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of ['Try again', 'Back to Spaces']) {
-      const button = canvas.getByRole('button', { name });
-      const bounds = button.getBoundingClientRect();
-      await expect(bounds.top).toBeGreaterThanOrEqual(0);
-      await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
-      await expect(bounds.height).toBeGreaterThanOrEqual(32);
-    }
+    const alert = within(canvas.getByRole('alert'));
+    await expect(alert.queryByRole('button', { name: 'Try again' })).toBeNull();
+    const exit = alert.getByRole('button', { name: 'Back to Spaces' });
+    const bounds = exit.getBoundingClientRect();
+    await expect(bounds.top).toBeGreaterThanOrEqual(0);
+    await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(bounds.height).toBeGreaterThanOrEqual(32);
   },
 };
 
