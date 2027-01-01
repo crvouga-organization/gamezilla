@@ -31,6 +31,7 @@ Feature: Learn on a practice board and try a game against the computer
       When Alice inspects the king squares in Chess Study
       Then Alice sees the queen on h4 checking the king on e1
       And Alice sees that f2 is attacked while her queen occupies d1
+      And Alice cannot start King of the Hill or Three-Check from checkmate
 
   Rule: The first pawn move is enough to try a game
 
