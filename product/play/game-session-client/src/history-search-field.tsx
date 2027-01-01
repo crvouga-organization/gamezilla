@@ -15,6 +15,7 @@ import type {
 function searchable(history: GameHistoryScreenViewProps): boolean {
   return (
     history.loading ||
+    !!history.onLoadMore ||
     history.records.length > 0 ||
     history.controls.query !== ''
   );
@@ -49,11 +50,6 @@ export function SearchTipsAction(props: {
         toggleTestId="history-search-tips"
       >
         <HistorySearchTips records={props.history.records} />
-        <Show when={props.history.onLoadMore}>
-          <Narrative purpose="metadata">
-            <Trans>Search and totals cover loaded games only.</Trans>
-          </Narrative>
-        </Show>
       </Details>
     </Show>
   );

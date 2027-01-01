@@ -39,6 +39,9 @@ Feature: History and review of every game
       Then Alice sees no victories
 
   Rule: A finished game stays with the people who played it
+    Alice can load older games with her filters still applied. The totals describe the games loaded so far.
+    If only the 51st game with a friend used a takeback, Alice can choose With takebacks before loading it.
+    History shows that no loaded game matches until she loads that game. Clearing the filter keeps all 51 games available.
 
     Scenario: A victory and its achievement outlive the space they were earned in
       Given Alice has won a game session

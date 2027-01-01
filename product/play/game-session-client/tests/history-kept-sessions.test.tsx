@@ -1,10 +1,15 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import sql, { bulk } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import * as user from '@product/auth-client/use-current-user';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { keptSessionId } from '@product/game-session-app-module-shared/finished-sessions';
@@ -13,26 +18,47 @@ import {
   FINISHED_SESSIONS_START,
 } from '@product/game-session-app-module-shared/finished-sessions-query';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
+import { GameHistory } from '@product/game-session-client/game-history';
 import {
   useDeviceGameRecords,
   useGameRecords,
 } from '@product/game-session-client/use-game-records';
 import { GameSessionHandsAttr } from '@product/game-session-shared/game-session-hands';
 import {
+  BOT_GAME_SESSION_SIDE,
   type GameSession,
   GameSessionsAttr,
+  LOCAL_GAME_SESSION_SIDE,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import * as place from '@product/spaces-client/space-room-context';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
+import * as decision from '@product/spaces-client/use-space-decision';
 import * as room from '@product/spaces-client/use-space-room-selector';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
+import { fixturePresentation } from './frame-pending-status-fixture';
 import { readingFrom } from './history-sql';
-import { fixtureRules, turns } from './review-fixture';
+import { fixtureRules } from './review-fixture';
 
 afterEach(cleanup);
+
+const cooperative = (position: string) => position === 'fixture:team';
+const turns = createTurnGames([
+  { rules: { ...fixtureRules, cooperative }, capabilities: {} },
+]);
+const presentations = [
+  {
+    ...fixturePresentation,
+    teamResultLabel: (position: string) =>
+      cooperative(position) ? 'Team result' : undefined,
+  },
+];
 
 function won(id: string, endedAt: number): GameSession {
   return {
@@ -72,7 +98,11 @@ type Setting = {
   readonly storage?: KvImplInMemory;
 };
 
-async function openHistoryIn(space: string, setting: Setting = {}) {
+async function mountHistoryIn(
+  space: string,
+  setting: Setting,
+  content: () => JSX.Element
+) {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
   for (const [spaceId, games] of Object.entries(setting.kept ?? {}))
     await keep(db, spaceId, games);
@@ -93,6 +123,10 @@ async function openHistoryIn(space: string, setting: Setting = {}) {
     },
   };
   const spies = [
+    spyOn(decision, 'useSpaceDecision').mockReturnValue(() => ({
+      allowed: true,
+      policyVersion: 'test',
+    })),
     spyOn(user, 'useMyId').mockReturnValue(() => 'alice'),
     spyOn(place, 'useSpaceRoomSessionId').mockReturnValue(() => space),
     spyOn(room, 'useSpaceRoomSelector').mockImplementation(
@@ -106,22 +140,31 @@ async function openHistoryIn(space: string, setting: Setting = {}) {
         })
     ),
   ];
+  try {
+    renderWithI18n(() => (
+      <KvProvider value={setting.storage ?? new KvImplInMemory()}>
+        <SyncEngineProvider value={answering}>
+          <TurnGamesProvider rules={turns} presentations={presentations}>
+            {content()}
+          </TurnGamesProvider>
+        </SyncEngineProvider>
+      </KvProvider>
+    ));
+    flush();
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+  return { db, asked, settled };
+}
+
+async function openHistoryIn(space: string, setting: Setting = {}) {
   const opened: ReturnType<typeof useGameRecords>[] = [];
   function Probe() {
     const records = setting.deviceOnly ? useDeviceGameRecords : useGameRecords;
     opened.push(records(() => fixtureRules.id));
     return null;
   }
-  render(() => (
-    <KvProvider value={setting.storage ?? new KvImplInMemory()}>
-      <SyncEngineProvider value={answering}>
-        <TurnGamesProvider rules={turns} presentations={[]}>
-          <Probe />
-        </TurnGamesProvider>
-      </SyncEngineProvider>
-    </KvProvider>
-  ));
-  for (const spy of spies) spy.mockRestore();
+  const { asked, settled } = await mountHistoryIn(space, setting, Probe);
   const [history] = opened;
   if (history === undefined) throw new Error('History did not open');
   flush();
@@ -131,6 +174,183 @@ async function openHistoryIn(space: string, setting: Setting = {}) {
 
 const ids = (history: ReturnType<typeof useGameRecords>) =>
   history.records().map((record) => record.id);
+
+async function showHistory(setting: Setting) {
+  const time = createHarnessClock();
+  const { db, settled } = await mountHistoryIn('garden', setting, () => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <SpacesNavProvider>
+            <GameHistory gameId={fixtureRules.id} onBack={() => undefined} />
+          </SpacesNavProvider>
+        </ModerationProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  await db.run(
+    sql`CREATE TABLE profile (id TEXT PRIMARY KEY, created_at TEXT, username TEXT, username_changed_at TEXT, avatar_config TEXT, account_kind TEXT, deleted_at TEXT)`
+  );
+  await db.run(
+    sql`INSERT INTO profile (id, username) VALUES ('bob', 'BrightKiwi505')`
+  );
+  const refresh = async () => {
+    await settled();
+    time.clock.advance(100);
+    flush();
+    await settled();
+  };
+  await refresh();
+  return { db, refresh };
+}
+
+function click(element: Element) {
+  fireEvent.click(element);
+  flush();
+}
+
+const totals = () => screen.getByTestId('game-history-statistics');
+const more = () => screen.getByTestId('game-history-load-more');
+
+async function addMatches(db: SyncEngine['db']) {
+  const matches = Array.from({ length: 101 }, (_, i) => i);
+  await db.run(sql`INSERT INTO chess_multiplayer_games
+    (id,white_id,black_id,fen,pgn,revision,outcome,updated_at,white_rating_diff)
+    VALUES ${bulk(
+      matches.map((i) => [
+        'match-' + i,
+        'alice',
+        'bob',
+        'fixture:end',
+        '',
+        1,
+        'draw',
+        new Date(i).toISOString(),
+        i === 0 ? 0 : null,
+      ])
+    )}`);
+}
+
+function recentGames(pages = 1) {
+  return Array.from({ length: FINISHED_SESSIONS_PAGE * pages }, (_, i) =>
+    won('game-' + i, i + 2)
+  );
+}
+
+test('With takebacks and Rated each advance only their own history', async () => {
+  const { db, refresh } = await showHistory({
+    here: [{ ...won('newer', 102), rewound: true }],
+    kept: {
+      kitchen: [...recentGames(2), { ...won('older', 1), rewound: true }],
+    },
+  });
+  try {
+    await addMatches(db);
+    await refresh();
+    click(screen.getByTestId('history-filters'));
+    click(screen.getByText('With takebacks'));
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    click(more());
+    expect(more()).toBeDisabled();
+    await refresh();
+    expect(totals()).toHaveAttribute('data-wins', '1');
+    click(screen.getByText('Rated'));
+    expect(totals()).toHaveAttribute('data-draws', '0');
+    click(more());
+    await refresh();
+    expect(totals()).toHaveAttribute('data-draws', '1');
+    expect(screen.queryByTestId('game-history-load-more')).toBeNull();
+    click(screen.getByText('With takebacks'));
+    expect(totals()).toHaveAttribute('data-wins', '1');
+    click(more());
+    await refresh();
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
+    expect(totals()).toHaveAttribute('data-wins', '2');
+    expect(screen.queryByTestId('game-history-load-more')).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test.each([
+  { type: 'With takebacks', mark: 'Takeback used', extra: { rewound: true } },
+  { type: 'With bots', mark: 'Bot', extra: { red: BOT_GAME_SESSION_SIDE } },
+  {
+    type: 'On this device',
+    mark: 'Player on this device',
+    extra: { red: LOCAL_GAME_SESSION_SIDE },
+  },
+  { type: 'People only', mark: 'BrightKiwi505', extra: {} },
+] as const)(
+  '$type reaches an older loss after a page without one, even after reset',
+  async ({ type, mark, extra }) => {
+    const games = recentGames();
+    const older: GameSession = {
+      ...won('older', 1),
+      ...extra,
+      sides: 'red' in extra ? ['white', 'black', 'red'] : ['white', 'black'],
+      outcome: 'black wins by finish',
+    };
+    const { db, refresh } = await showHistory({
+      here: [{ ...won('bot', 102), black: BOT_GAME_SESSION_SIDE }],
+      kept: { kitchen: [older, ...games] },
+    });
+    try {
+      click(screen.getByTestId('history-filters'));
+      click(screen.getByText(type));
+      click(screen.getByRole('radio', { name: /^Lost/ }));
+      expect(screen.queryByTestId('game-history-record')).toBeNull();
+      expect(screen.queryByText('No matching games')).toBeNull();
+      expect(screen.getByText('No matches in loaded games')).toBeVisible();
+      expect(totals()).toHaveAttribute('data-losses', '0');
+      click(more());
+      await refresh();
+      expect(screen.getByTestId('game-history-record')).toHaveTextContent(mark);
+      expect(totals()).toHaveAttribute('data-losses', '1');
+      expect(screen.queryByTestId('game-history-load-more')).toBeNull();
+      click(screen.getByRole('radio', { name: /^Draws/ }));
+      expect(screen.getByText('No matching games')).toBeVisible();
+      click(screen.getByText('All games'));
+      click(screen.getByRole('radio', { name: 'All' }));
+      expect(totals()).toHaveAttribute('data-wins', String(games.length + 1));
+      click(screen.getByText(type));
+      click(screen.getByRole('radio', { name: /^Lost/ }));
+      await refresh();
+      expect(screen.getByTestId('game-history-record')).toHaveTextContent(mark);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
+
+test('a cooperative game can have its first Team result on an older page', async () => {
+  const team = { ...won('together', 1), fen: 'fixture:team', outcome: 'draw' };
+  const draw = { ...won('draw', 0), outcome: 'draw' };
+  const { db, refresh } = await showHistory({
+    kept: { kitchen: [...recentGames(), team, draw] },
+  });
+  try {
+    click(screen.getByRole('radio', { name: 'Team' }));
+    expect(screen.queryByTestId('game-history-filter-empty')).toBeNull();
+    click(more());
+    await refresh();
+    expect(screen.getByTestId('game-history-record')).toHaveTextContent(
+      'Team result'
+    );
+    expect(totals()).toHaveAttribute('data-draws', '1');
+    click(screen.getByRole('radio', { name: /^Draws/ }));
+    expect(screen.getByTestId('game-history-outcome')).toHaveTextContent(
+      'Draw'
+    );
+    click(screen.getByRole('radio', { name: /^Won/ }));
+    expect(totals()).toHaveAttribute(
+      'data-wins',
+      String(FINISHED_SESSIONS_PAGE)
+    );
+  } finally {
+    await db.disconnect();
+  }
+});
 
 test('a victory over a friend is in the history of every other space', async () => {
   const { history, asked } = await openHistoryIn('garden', {
@@ -195,15 +415,20 @@ test('history waits for the server before saying there are no games, but not wit
   expect(alone.history.isLoading()).toBe(false);
 });
 
-test('a game saved in its own space is saved in every history', async () => {
+async function saveInKitchen(game: GameSession) {
   const storage = new KvImplInMemory();
-  const game = won('there', 1);
   const first = await openHistoryIn('kitchen', { here: [game], storage });
   const [played] = first.history.records();
   if (played === undefined) throw new Error('The game is not in history');
   first.history.bookmarks.replay(played).toggle();
   flush();
   await first.settled();
+  return storage;
+}
+
+test('a game saved in its own space is saved in every history', async () => {
+  const game = won('there', 1);
+  const storage = await saveInKitchen(game);
   const second = await openHistoryIn('garden', {
     kept: { kitchen: [game] },
     storage,
@@ -212,6 +437,56 @@ test('a game saved in its own space is saved in every history', async () => {
   expect(second.history.records().map(second.history.bookmarks.has)).toEqual([
     true,
   ]);
+});
+
+test('an empty first page of Saved keeps search and older friend games available', async () => {
+  const game = {
+    ...won('there', FINISHED_SESSIONS_PAGE),
+    rewound: true as const,
+  };
+  const { db, refresh } = await showHistory({
+    storage: await saveInKitchen(game),
+    kept: { kitchen: [game, ...recentGames(2)] },
+  });
+  try {
+    click(screen.getByTestId('game-history-saved'));
+    await refresh();
+    expect(screen.queryByTestId('game-history-saved-empty')).toBeNull();
+    expect(
+      screen.getByText('Search and totals cover loaded games only.')
+    ).toBeVisible();
+    fireEvent.input(screen.getByLabelText('Search game history'), {
+      target: { value: '@BrightKiwi505' },
+    });
+    flush();
+    click(screen.getByTestId('history-filters'));
+    click(screen.getByText('With takebacks'));
+    click(more());
+    await refresh();
+    expect(screen.getByTestId('game-history-record')).toHaveTextContent(
+      'Saved'
+    );
+    expect(totals()).toHaveAttribute('data-wins', '1');
+    expect(
+      screen.queryByText('Search and totals cover loaded games only.')
+    ).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('Saved does not offer older games when there are no bookmarks', async () => {
+  const { db, refresh } = await showHistory({
+    kept: { kitchen: recentGames() },
+  });
+  try {
+    click(screen.getByTestId('game-history-saved'));
+    await refresh();
+    expect(screen.queryByTestId('game-history-load-more')).toBeNull();
+    expect(screen.getByTestId('game-history-saved-empty')).toBeVisible();
+  } finally {
+    await db.disconnect();
+  }
 });
 
 test('file export can read every local page without subscribing to remote history', async () => {

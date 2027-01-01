@@ -1,27 +1,47 @@
 import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import { ExampleSection } from '@platform/ui-client/fixtures/example-section';
-import { Pressable } from '@platform/ui-client/pressable';
-import { Code, P } from '@platform/ui-client/text';
+import { Activate, Command } from '@platform/ui-semantic-client/semantic-action';
+import { Notation } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { MoveStrip } from '@product/game-ui-client/move-strip';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 
 const MOVES = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6'];
 
 export default function MoveStripExample(): JSX.Element {
+  const [selected, select] = createSignal(0);
+  const last = MOVES.length - 1;
+  const jump = (start: boolean) => (
+    <Command
+      intent="history"
+      movement={start ? 'start' : 'end'}
+      label={start ? 'Jump to start' : 'Jump to end'}
+      reviewing={selected() !== last}
+      disabled={selected() === (start ? 0 : last)}
+      run={() => select(start ? 0 : last)}
+    />
+  );
   return (
     <ExampleRoot>
       <ExampleSection title="Moves between jump controls">
-        <MoveStrip
-          leading={<P variant="caption">{'«'}</P>}
-          trailing={<P variant="caption">{'»'}</P>}
-        >
+        <MoveStrip leading={jump(true)} trailing={jump(false)}>
           <For each={MOVES}>
-            {(move) => (
-              <Pressable shape="chip" paddingX="sm">
-                <Code variant="label">{move}</Code>
-              </Pressable>
-            )}
+            {(move, index) => {
+              const current = () => selected() === index();
+              return (
+                <Activate
+                  intent="review-move"
+                  name={move}
+                  selected={current()}
+                  run={() => select(index())}
+                >
+                  <Section purpose="move" current={current()}>
+                    <Notation current={current()}>{move}</Notation>
+                  </Section>
+                </Activate>
+              );
+            }}
           </For>
         </MoveStrip>
       </ExampleSection>

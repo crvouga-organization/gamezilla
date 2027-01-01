@@ -1,5 +1,13 @@
-.strip[data-overflow="scroll"] [aria-pressed]:focus-visible {
-  outline-offset: calc(-1 * var(--ui-ring-edge));
+.strip button[aria-pressed] {
+  min-inline-size: var(--ui-control-size-md);
+  min-block-size: var(--ui-control-size-md);
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--ui-ring-edge));
+  }
 }
 
 .slot {

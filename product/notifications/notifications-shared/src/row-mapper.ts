@@ -88,6 +88,15 @@ function buildDeepLink(row: StoredNotificationRow) {
   if (row.deep_link_path === null || row.deep_link_path.length === 0) {
     return undefined;
   }
+  // Earlier daily results kept the match id only in their source and payload.
+  if (
+    row.source_type === 'multiplayer-result' &&
+    /^\/[^/?#]+\/multiplayer$/.test(row.deep_link_path)
+  ) {
+    return {
+      path: `${row.deep_link_path}?result=${encodeURIComponent(row.source_id)}`,
+    };
+  }
   const deepLinkParams = parseJsonObject(row.deep_link_params);
   if (Object.keys(deepLinkParams).length === 0) {
     return { path: row.deep_link_path };

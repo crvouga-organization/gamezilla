@@ -50,6 +50,7 @@ export type UnfinishedGame =
     }
   | {
       readonly kind: 'matched';
+      readonly matchId?: string;
       readonly gameId: string;
       readonly daily: DailyMatchPreview | null;
       readonly live?: LiveMatchPreview | undefined;
@@ -65,6 +66,7 @@ type SeatRow = { readonly space_id: string };
 
 type MatchedRow = Pick<
   MultiplayerGame,
+  | 'id'
   | 'fen'
   | 'pgn'
   | 'time_control'
@@ -171,7 +173,7 @@ function useSpaceUnderWay(myId: Accessor<string>) {
 function useMatchedRows(myId: Accessor<string>) {
   const matched = createQuery(
     () => sql<MatchedRow>`
-      SELECT g.fen, g.pgn, g.time_control, g.turn, g.white_id, g.black_id, g.red_id, g.blue_id, g.stand_ins FROM chess_multiplayer_games AS g
+      SELECT g.id, g.fen, g.pgn, g.time_control, g.turn, g.white_id, g.black_id, g.red_id, g.blue_id, g.stand_ins FROM chess_multiplayer_games AS g
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       WHERE p.owner_id = ${myId()} AND p.deleted_at IS NULL
         AND g.deleted_at IS NULL AND g.outcome = ${'ongoing'}
@@ -200,6 +202,7 @@ function matchedGame(row: MatchedRow, context: DailyContext): UnfinishedGame {
   const gameId = context.rules.forPosition(row.fen).id;
   return {
     kind: 'matched',
+    matchId: row.id,
     gameId,
     daily: dailyPreview(row, context),
     live: livePreview(row, context),

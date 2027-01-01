@@ -5,7 +5,12 @@ import { heartsFrame } from '@product/hearts-client/hearts-frame';
 import { scorebook } from '@product/hearts-client/hearts-scorebook';
 import { sweepResult } from '@product/hearts-client/hearts-sweep';
 import { JACK_OF_DIAMONDS } from '@product/hearts-shared/card-values';
-import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
+import {
+  type Card,
+  DECK,
+  RANKS,
+  SUITS,
+} from '@product/hearts-shared/hearts-cards';
 import { encodeHearts } from '@product/hearts-shared/hearts-position';
 import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 import { fireEvent } from '@solidjs/testing-library';
@@ -91,6 +96,65 @@ test('Omnibus Jack of Diamonds displays a -10 bonus mark on JD', () => {
       ?.textContent
   ).toBe('+13');
 });
+
+for (const sweep of ['sun', 'moon'] as const) {
+  test(`the claim names the last two tricks and previews shooting the ${sweep}`, () => {
+    const actions: string[] = [];
+    const position = encodeHearts({
+      rules: { ...DEFAULT_HEARTS_RULES, shootTheSun: sweep === 'sun' },
+      deal: 1,
+      phase: 'play',
+      scores: [0, 0, 0, 0],
+      lead: 0,
+      plays: RANKS.slice(0, 11).flatMap((rank) =>
+        SUITS.map((suit): Card => `${rank}${suit}`)
+      ),
+      last: null,
+    });
+    const view = renderVariantBoard({ position, hand: 'KCAC' }, actions);
+    const claim = byTestId('hearts-claim');
+    expect(claim.textContent).toContain('Claim 2 tricks');
+    expect(view.container.textContent).toContain(`shoot the ${sweep}`);
+    expect(actions).toEqual([]);
+    fireEvent.click(claim);
+    expect(actions).toEqual(['claim']);
+  });
+}
+
+for (const [format, points] of [
+  ['classic', -8],
+  ['spot', 17],
+] as const) {
+  test(`an ordinary claim counts the two remaining hearts and bonus jack under ${format} scoring`, () => {
+    const remaining = new Set<Card>([
+      'KC',
+      'AC',
+      'KD',
+      'AD',
+      'JD',
+      'AS',
+      'KH',
+      'AH',
+    ]);
+    const position = encodeHearts({
+      rules: { ...DEFAULT_HEARTS_RULES, format, jackOfDiamonds: true },
+      deal: 1,
+      phase: 'play',
+      scores: [0, 0, 0, 0],
+      lead: 0,
+      plays: DECK.filter((card) => !remaining.has(card)),
+      last: null,
+    });
+    const view = renderVariantBoard({
+      position,
+      hand: 'KCAC',
+      orientation: 'red',
+    });
+    expect(view.container.textContent).toContain(
+      `win the rest for ${points} points`
+    );
+  });
+}
 
 test('Shooter Choice renders interactive add and subtract controls for the moon shooter', () => {
   const actions: string[] = [];

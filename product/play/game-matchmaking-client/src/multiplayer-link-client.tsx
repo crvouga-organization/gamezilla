@@ -55,6 +55,10 @@ const MultiplayerLinkScreen = deferredComponent(
   MULTIPLAYER_LINK_SCREEN.load,
   'MultiplayerLinkScreen'
 );
+const MultiplayerResultLink = deferredComponent(
+  () => import('./multiplayer-result-link'),
+  'MultiplayerResultLink'
+);
 
 export type MultiplayerRulesSource = TurnGames | (() => Promise<TurnGames>);
 
@@ -71,7 +75,7 @@ export function UnavailableGameLink(): JSX.Element {
 }
 
 function RegisteredGameLink(props: { rules: TurnGames }): JSX.Element {
-  const params = useLocalSearchParams<{ gameId?: string }>();
+  const params = useLocalSearchParams<{ gameId?: string; result?: string }>();
   const gameId = () => {
     const id = params().gameId;
     return id !== undefined && props.rules.offers(id, 'matchmaking')
@@ -80,7 +84,14 @@ function RegisteredGameLink(props: { rules: TurnGames }): JSX.Element {
   };
   return (
     <Show when={gameId()} keyed fallback={<UnavailableGameLink />}>
-      {(id) => <MultiplayerLinkScreen gameId={id} />}
+      {(id) => (
+        <Show
+          when={params().result !== undefined}
+          fallback={<MultiplayerLinkScreen gameId={id} />}
+        >
+          <MultiplayerResultLink gameId={id} matchId={params().result ?? ''} />
+        </Show>
+      )}
     </Show>
   );
 }

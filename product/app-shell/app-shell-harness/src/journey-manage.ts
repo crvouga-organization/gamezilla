@@ -88,6 +88,20 @@ export async function refused(w: AppWorld): Promise<Path> {
     },
   };
 }
+async function probeDeviceState(d: Device, stage: string) {
+  const { default: sql } = await import('@platform/sql-shared/sql');
+  const { actorLocalSql, serverKnowsDeviceAs } = await import('@product/test-world-harness/identity');
+  const peer = 'laptop';
+  const a = await signedInAccountOf(d.s, d.id);
+  const first = await d.s.actors.get(d.id)?.deviceId();
+  const second = await d.s.actors.get(peer)?.deviceId();
+  const accounts = [await serverKnowsDeviceAs(d.s, d.id) === a, await serverKnowsDeviceAs(d.s, peer) === a];
+  const counts = [];
+  for (const db of [d.s.harness.serverSql.sqlClient, actorLocalSql(d.s, d.id), actorLocalSql(d.s, peer)]) {
+    counts.push(await db?.query(sql`SELECT (SELECT count(*) FROM auth_devices WHERE user_id = ${a} AND deleted_at IS NULL) AS devices, (SELECT count(*) FROM auth_account_devices WHERE user_id = ${a} AND deleted_at IS NULL) AS memberships`));
+  }
+  console.log('[device-test]', stage, Boolean(first && second && first !== second), accounts.join(','), JSON.stringify(counts), d.s.harness.clock.now());
+}
 function signOutBothDevices(d: Device): Transition[] {
   const w = d.w;
   return [
@@ -100,7 +114,12 @@ function signOutBothDevices(d: Device): Transition[] {
       'Profile: Account devices',
       async () => {
         await w.s.apply(openDevices, d.id);
-        await w.s.until((s) => devicesShown(s, d.id), {
+        await probeDeviceState(d, 'open');
+        let polls = 0;
+        await w.s.until(async (s) => {
+          if (++polls === 298) await probeDeviceState(d, 'last');
+          return devicesShown(s, d.id);
+        }, {
           pred: (n) => n === 2,
           maxMs: 15000,
         });
@@ -135,6 +154,7 @@ export async function everywhere(w: AppWorld): Promise<Path> {
         const a = await signedInAccountOf(d.s, d.id);
         expect(a).toBeTruthy();
         expect(await signedInAccountOf(d.s, peer)).toBe(a);
+        await probeDeviceState(d, 'initial');
       }),
       ...signOutBothDevices(d),
       via(

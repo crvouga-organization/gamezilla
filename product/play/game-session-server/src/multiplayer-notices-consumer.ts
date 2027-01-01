@@ -4,6 +4,7 @@ import { changesToOwners } from '@platform/sync-engine-shared/owner-changes';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { dismissMultiplayerResultNotice } from '@product/game-matchmaking-shared/match-result-mutations';
+import { multiplayerLinkRoute } from '@product/game-matchmaking-shared/multiplayer-link';
 import {
   DISMISS_RESULT_NOTICE_ACTION,
   MULTIPLAYER_NOTICE_NAMESPACE,
@@ -57,7 +58,7 @@ async function reconcileResultNotice(r: NoticeReconcile): Promise<boolean> {
             ? undefined
             : resultReasonText(r.game, r.text),
       },
-      r.gameType
+      `${multiplayerLinkRoute(r.gameType)}?result=${encodeURIComponent(r.game.id)}`
     ),
     actions: [
       { id: DISMISS_RESULT_NOTICE_ACTION, label: 'Dismiss', variant: 'ghost' },

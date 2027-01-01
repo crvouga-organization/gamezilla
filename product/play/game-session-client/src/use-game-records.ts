@@ -41,6 +41,7 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
+import type { GameType } from './history-filter';
 import { sameEntries, sameItems } from './history-identity';
 import {
   createFinishedMatches,
@@ -273,6 +274,30 @@ export function useDeviceGameRecords(gameId: () => string) {
 export function useGameRecords(gameId: () => string) {
   return useRecords(gameId, false);
 }
+
+function historyPages(
+  matches: ReturnType<typeof createFinishedMatches>,
+  kept: ReturnType<typeof useKeptSessions>
+) {
+  const sources = {
+    all: [matches, kept],
+    human: [matches, kept],
+    rated: [matches],
+    bots: [kept],
+    local: [kept],
+    takeback: [kept],
+  };
+  return {
+    hasMore: (type: GameType = 'all') =>
+      sources[type].some((source) => source.hasMore()),
+    loadMore(type: GameType = 'all') {
+      for (const source of sources[type]) {
+        if (source.hasMore()) source.loadMore();
+      }
+    },
+  };
+}
+
 function useRecords(gameId: () => string, deviceOnly: boolean) {
   const { myId, rules, space } = useSpaceRecords(gameId);
   const { bookmarks } = space;
@@ -319,15 +344,18 @@ function useRecords(gameId: () => string, deviceOnly: boolean) {
       local.loading() ||
       matched.loading()
   );
+  const moreSessions = createMemo(
+    () =>
+      kept.hasMore() &&
+      (!bookmarks.active() ||
+        records().filter((row) => !row.matched).length <
+          bookmarks.sessionCount())
+  );
   return {
     records,
     ...space,
     isLoading,
-    hasMore: () => matches.hasMore() || kept.hasMore(),
-    loadMore() {
-      if (matches.hasMore()) matches.loadMore();
-      if (kept.hasMore()) kept.loadMore();
-    },
+    ...historyPages(matches, { ...kept, hasMore: moreSessions }),
   };
 }
 

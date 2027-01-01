@@ -220,7 +220,7 @@ test('a crashed rider, a round result and a lost connection each refuse steering
       config.tickRate
   );
   expect(view.getByTestId('arena-status').textContent).toContain(
-    `Next round starts in ${seconds} s.`
+    `Next round in ${seconds} s.`
   );
   expect(view.queryByText(/The round result is showing/)).toBeNull();
   expect(view.getByTestId('arena-result').textContent).toContain(

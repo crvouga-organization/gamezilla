@@ -40,7 +40,7 @@ export async function noticeOpponent(
 export function noticePresentation(
   opponent: NoticeOpponent,
   text: { readonly title: string; readonly body?: string | undefined },
-  gameType: string
+  path: string
 ): PublishNotificationInput['presentation'] {
   return {
     title: text.title,
@@ -49,7 +49,7 @@ export function noticePresentation(
       fallbackLabel: opponentLabel(opponent),
       avatarConfig: opponent.avatarConfig,
     },
-    deepLink: { path: multiplayerLinkRoute(gameType) },
+    deepLink: { path },
   };
 }
 
@@ -101,7 +101,11 @@ function turnPresentation(r: TurnNoticeReconcile, reminder: boolean) {
   const title = reminder
     ? turnReminderTitle(opponent)
     : turnNoticeTitle(opponent);
-  return noticePresentation(r.opponent, { title }, r.gameType);
+  return noticePresentation(
+    r.opponent,
+    { title },
+    multiplayerLinkRoute(r.gameType)
+  );
 }
 
 export async function sendTurnNotice(

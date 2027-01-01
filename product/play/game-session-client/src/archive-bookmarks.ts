@@ -55,6 +55,9 @@ export function useArchiveBookmarks(
   return {
     active,
     matched,
+    sessionCount: () =>
+      store.ids().filter((id) => ofThisGame(id) && !id.startsWith(remote()))
+        .length,
     replay,
     ready: store.ready,
     loadFailed: store.loadFailed,

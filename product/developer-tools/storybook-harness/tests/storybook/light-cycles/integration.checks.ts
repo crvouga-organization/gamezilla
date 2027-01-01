@@ -208,6 +208,48 @@ test('storybook integration: light-cycles evidence shared native pointer', async
   await accessibility(page, info);
 });
 
+for (const [width, height] of [
+  [320, 454],
+  [375, 812],
+  [390, 844],
+] as const) {
+  test(`storybook integration: light-cycles keeps the win labels and round timer in view at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openArena(page, 'round-over');
+    const labels = page.getByText('Wins', { exact: true });
+    await expect(labels).toHaveCount(3);
+    for (const label of await labels.all()) {
+      await expect(label).toHaveCSS('opacity', '1');
+      await expect(label).toBeInViewport({ ratio: 1 });
+    }
+    await expect(
+      page.getByText('22 trail cells', { exact: true })
+    ).toBeInViewport({ ratio: 1 });
+    const status = page.locator('[data-stage-status]');
+    await expect(status).toContainText(
+      'Ember wins the round. Next round in 5 s.'
+    );
+    expect(
+      await status.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        const box = element.getBoundingClientRect();
+        const lines = Array.from(text.getClientRects()).filter(
+          (line) => line.width > 1
+        );
+        return (
+          lines.length > 0 &&
+          lines.every(
+            (line) => line.top >= box.top - 1 && line.bottom <= box.bottom + 1
+          )
+        );
+      })
+    ).toBe(true);
+  });
+}
+
 test('storybook integration: light-cycles returns from practice with the focused review action in view', async ({
   page,
 }) => {

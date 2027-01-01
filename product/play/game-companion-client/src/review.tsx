@@ -15,6 +15,7 @@ import {
   Show,
   useContext,
 } from 'solid-js';
+import { useSeparatePuzzleMoves } from './puzzle-tasks/fitted-row';
 import {
   compactPuzzleStepName,
   PUZZLE_NAV_INTENT,
@@ -144,15 +145,14 @@ type LineProps = {
 
 const HasStudyControls = createContext<Accessor<boolean>>(() => false);
 
-function ReviewedMoves(props: LineProps) {
-  const separate = useContext(HasStudyControls);
+function ReviewedMoves(props: LineProps & { showNavigation: boolean }) {
   const swipe = createMemo(() =>
     props.nav ? puzzleSwipeHandlers(props.nav.onNavigate) : undefined
   );
   const recorded = () => props.length > 0;
   return (
     <Section purpose="history" testId="puzzle-feed-moves">
-      <Show when={!separate()}>
+      <Show when={props.showNavigation}>
         <Section purpose="accessory">
           <Narrative purpose="navigation" testId="puzzle-feed-moves-label">
             <Trans>Moves</Trans>
@@ -181,6 +181,8 @@ function ReviewedMoves(props: LineProps) {
 /** Follow the recorded puzzle line and request moves by their position in it. */
 export function PuzzleLine(props: LineProps): JSX.Element {
   const { t } = useLingui();
+  const studyControls = useContext(HasStudyControls);
+  const separateMoves = useSeparatePuzzleMoves();
   const moves = () => (
     <Show when={props.length > 0}>
       {props.children}
@@ -193,8 +195,12 @@ export function PuzzleLine(props: LineProps): JSX.Element {
   );
   return (
     <Show
-      when={props.activity === 'solve'}
-      fallback={<ReviewedMoves {...props}>{moves()}</ReviewedMoves>}
+      when={props.activity === 'solve' || (studyControls() && !separateMoves())}
+      fallback={
+        <ReviewedMoves {...props} showNavigation={!studyControls()}>
+          {moves()}
+        </ReviewedMoves>
+      }
     >
       <Section purpose="record" testId="puzzle-feed-moves">
         <Section purpose="workspace">

@@ -23,6 +23,7 @@
 .column:has(.layout[data-has-stage="true"][data-has-aside="true"]),
 .column:has(.layout[data-has-stage="true"][data-has-setup="true"]),
 .column:has([data-setup-split="true"]),
+.column:has(.layout [data-setup-split="true"][data-details-across="true"]),
 .column:has([data-section-media="true"]) {
   max-width: calc(
     var(--game-board-measure) +
@@ -31,11 +32,6 @@
   );
 }
 .column:has(.layout [data-setup-split="true"][data-details-across="true"]) {
-  max-width: calc(
-    var(--game-board-measure) +
-    var(--ui-space-6) +
-    var(--game-rail-measure)
-  );
   margin-inline: 0 auto;
 }
 .layout {
@@ -296,6 +292,16 @@
   font-weight: var(--ui-font-weight-bold);
   line-height: var(--ui-leading-sm);
 }
+@container game-column (width < 26rem) {
+  [data-seats-3plus="true"]:not([data-has-trailing])
+    [data-has-facts]:has(.seatStatGlance) {
+    column-gap: calc(var(--ui-space-1) / 2);
+    & > [data-component="Badge"]:last-child {
+      padding-inline: var(--ui-space-1);
+    }
+  }
+}
+
 .turnPill {
   display: flex;
   align-items: stretch;

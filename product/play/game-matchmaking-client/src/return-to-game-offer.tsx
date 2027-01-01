@@ -255,15 +255,17 @@ export function matchedGameToRestore(input: {
  * seeking). A seek refused for the game is told even on its board.
  */
 export function ReturnToGameInSpace(): JSX.Element {
-  useMultiplayerSpaceWarming();
+  const watched = useMultiplayerSpaceWarming();
   return (
     <LiveQueryScope value={true}>
-      <MatchReturnController />
+      <MatchReturnController watched={watched} />
     </LiveQueryScope>
   );
 }
 
-function MatchReturnController(): JSX.Element {
+function MatchReturnController(props: {
+  readonly watched: ReturnType<typeof useMultiplayerSpaceWarming>;
+}): JSX.Element {
   const hosting = useMultiplayerHost();
   const { game } = useUnfinishedGame();
   const seek = useRefusedSeek();
@@ -278,10 +280,14 @@ function MatchReturnController(): JSX.Element {
     PERMISSION.spacesShowScreen
   );
   const open = useOpenSpaceGameScreen('restore');
-  const onItsBoard = (waiting: UnfinishedGame): boolean =>
-    waiting.kind === 'custom'
-      ? waiting.spaceId === spaceId()
-      : screen() === SHARED_MATCHMAKING_SCREEN;
+  const alreadyShown = (waiting: UnfinishedGame): boolean => {
+    if (waiting.kind === 'custom') return waiting.spaceId === spaceId();
+    if (screen() !== SHARED_MATCHMAKING_SCREEN) return false;
+    const shown = props.watched.boards();
+    if (selected() !== waiting.gameId || shown.length === 0)
+      return hosting() || props.watched.standalone();
+    return shown.some((row) => row.id === waiting.matchId);
+  };
   const restore = createMemo(() => {
     const waiting = game();
     return matchedGameToRestore({
@@ -291,10 +297,7 @@ function MatchReturnController(): JSX.Element {
       canShow: canShow(),
       online: sync.status().online,
       sameGame: waiting?.kind === 'matched' && selected() === waiting.gameId,
-      onBoard:
-        waiting?.kind === 'matched' &&
-        selected() === waiting.gameId &&
-        screen() === SHARED_MATCHMAKING_SCREEN,
+      onBoard: screen() !== 'choices',
     });
   });
   createSteadyEffect(restore, (id) => {
@@ -303,7 +306,7 @@ function MatchReturnController(): JSX.Element {
   const shown = createMemo(() => {
     const waiting = game();
     if (waiting === null) return null;
-    return seek.told() || !onItsBoard(waiting) ? waiting : null;
+    return seek.told() || !alreadyShown(waiting) ? waiting : null;
   });
   return (
     <Show when={shown()} keyed>
