@@ -118,27 +118,25 @@ export function useContentAttemptCues(args: {
       ...promptFor(now, said, hintedAttempt === now.attemptId),
       hintMessage: message,
     });
-  const finish = (now: AttemptShown, played: Played | null) => {
-    port.play(now.packComplete ? 'pack-completed' : 'puzzle-solved');
-    if (!played) {
-      setPrompt(undefined);
-      return;
-    }
-    show(now, { kind: 'solved', packComplete: !!now.packComplete });
-  };
   const move = (now: ReadyAttempt, before: ReadyAttempt) => {
     if (before.state === now.state && before.complete === now.complete) return;
     const played = args.played.take();
     if (played?.hint) hintedAttempt = now.attemptId;
     const emitted = moveCues(args.cues, played, before.state, now);
     for (const cue of emitted) port.play(cue);
-    if (!before.complete && now.complete) finish(now, played);
-    else if (!now.complete)
-      show(
-        now,
-        stepEvent(played),
-        hintMessage(args.explainHint, played, before, now)
-      );
+    if (now.complete && before.complete) {
+      setPrompt(undefined);
+      return;
+    }
+    const message = hintMessage(args.explainHint, played, before, now);
+    if (!now.complete) {
+      show(now, stepEvent(played), message);
+      return;
+    }
+    port.play(now.packComplete ? 'pack-completed' : 'puzzle-solved');
+    if (played)
+      show(now, { kind: 'solved', packComplete: !!now.packComplete }, message);
+    else setPrompt(undefined);
   };
   createSteadyEffect(args.shown, (now, before) => {
     if (!ready(now)) {
