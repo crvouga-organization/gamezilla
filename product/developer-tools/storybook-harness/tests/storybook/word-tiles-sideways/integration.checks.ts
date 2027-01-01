@@ -75,6 +75,63 @@ for (const [width, height, across] of [
   });
 }
 
+for (const [width, height] of [
+  [320, 454],
+  [320, 568],
+  [568, 320],
+  [768, 512],
+] as const) {
+  test(`storybook integration: word-tiles review drill at ${width}x${height} keeps Play word and the solved board in view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      '/iframe.html?id=screens-games-word-tiles-review--missed-bingo&viewMode=story'
+    );
+    const root = page.locator('#storybook-root');
+    await expect(root).toHaveAttribute('data-story-ready', 'true', {
+      timeout: 15_000,
+    });
+    await expect(root).not.toHaveAttribute('data-story-status', 'error');
+    const better = page.getByTestId('companion-review-best');
+    if (!(await better.isVisible())) {
+      await page.getByTestId('game-command-more').click();
+    }
+    await better.click();
+    await page.getByRole('button', { name: 'Replay seven-tile bonus' }).click();
+    const part = (id: string) => page.getByTestId(`word-tiles-puzzle-${id}`);
+    await expect(part('rack')).toBeVisible();
+    const stage = await boxOf(page.locator('[data-game-board]'));
+    const stearin = [76, 80, 17, 0, 70, 36, 53];
+    for (const [index, tile] of stearin.entries()) {
+      await part(`rack-${tile}`).click();
+      await part(`cell-h${4 + index}`).click();
+    }
+    await expect(part('submit')).toBeEnabled();
+    for (const id of ['rack', 'submit', 'recall']) {
+      const box = await boxOf(part(id));
+      expect(inside(box, stage), id).toBe(true);
+      expect(box.height, id).toBeGreaterThanOrEqual(44);
+    }
+    await part('submit').click();
+    await expect(part('complete')).toContainText('Puzzle solved');
+    await expect(part('score')).toContainText('72 of 72');
+    await expect
+      .poll(async () => {
+        const board = await boxOf(page.getByTestId('word-tiles-puzzle'));
+        return (
+          inside(board, stage) && Math.min(board.width, board.height) >= 180
+        );
+      })
+      .toBe(true);
+    await page.getByRole('button', { name: 'Back to review' }).click();
+    await expect(
+      page.getByRole('button', { name: 'View report' })
+    ).toBeVisible();
+    await expect(part('complete')).toHaveCount(0);
+  });
+}
+
 const SMALL_AND_COMMON_PHONE = [
   { width: 640, height: 360 },
   { width: 844, height: 390 },
