@@ -133,6 +133,30 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+.list[data-layout="table"][data-record="analysis"] {
+  & > .turns {
+    max-block-size: calc(
+      2 *
+      var(--ui-control-size-md) +
+      var(--ui-space-hairline)
+    );
+  }
+  & .turn {
+    position: relative;
+  }
+  & .moveButton {
+    position: static;
+    min-inline-size: var(--ui-control-size-md);
+    min-block-size: var(--ui-control-size-md);
+    flex-grow: 1;
+    justify-content: flex-start;
+  }
+  & .moveButton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .moveButton:hover {
     background: var(--ui-color-interactive-hover);
