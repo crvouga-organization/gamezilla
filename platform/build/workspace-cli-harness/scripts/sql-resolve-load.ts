@@ -33,7 +33,7 @@ type LoadJob = {
   source: ts.SourceFile | null;
   exports: Map<string, Binding>;
   local: Map<string, Binding>;
-  statements: ts.Statement[];
+  exportStatements: ts.Statement[];
   index: number;
   varIndex: number;
   decls: readonly ts.VariableDeclaration[];
@@ -72,7 +72,7 @@ function loadStart(path: string, box: FactBox): LoadJob {
     source: null,
     exports: new Map(),
     local: new Map(),
-    statements: [],
+    exportStatements: [],
     index: 0,
     varIndex: 0,
     decls: [],
@@ -140,7 +140,6 @@ function beginLoad(job: LoadJob, stack: LoadJob[], session: Session): void {
   session.inlinePath = job.path;
   job.source = parseSource(job.path, text);
   registerFns(session, job.path, job.source);
-  job.statements = [...job.source.statements];
   job.phase = 'stmt';
   stack.push(job);
 }
@@ -156,17 +155,28 @@ function parseSource(path: string, text: string): ts.SourceFile {
 }
 
 function stepStmt(job: LoadJob, stack: LoadJob[], session: Session): void {
-  const statement = job.statements[job.index];
+  const statement = job.source?.statements[job.index];
   if (statement === undefined) {
     job.phase = 'export';
     job.index = 0;
     stack.push(job);
     return;
   }
+  if (isExportCandidate(statement)) job.exportStatements.push(statement);
   if (queueImport(job, statement, stack, session)) return;
   if (queueVars(job, statement, stack)) return;
   job.index += 1;
   stack.push(job);
+}
+
+function isExportCandidate(statement: ts.Statement): boolean {
+  if (ts.isExportDeclaration(statement)) return true;
+  if (ts.isVariableStatement(statement))
+    return hasModifier(statement, ts.SyntaxKind.ExportKeyword);
+  return (
+    ts.isFunctionDeclaration(statement) &&
+    hasModifier(statement, ts.SyntaxKind.DefaultKeyword)
+  );
 }
 
 function queueImport(
@@ -284,7 +294,7 @@ function rememberInit(
 }
 
 function stepExport(job: LoadJob, stack: LoadJob[], session: Session): void {
-  const statement = job.statements[job.index];
+  const statement = job.exportStatements[job.index];
   if (statement === undefined) {
     finishLoad(job, session);
     return;
@@ -355,14 +365,12 @@ function bindNamedExports(
 function noteDefaultFn(statement: ts.Statement, job: LoadJob): void {
   if (!ts.isFunctionDeclaration(statement) || statement.name === undefined)
     return;
-  if (!hasModifier(statement, ts.SyntaxKind.DefaultKeyword)) return;
   if (statement.name.text === 'sql' && job.path === SQL_FILE)
     job.exports.set('default', { kind: 'sql' });
 }
 
 function noteExportedVars(statement: ts.Statement, job: LoadJob): void {
   if (!ts.isVariableStatement(statement)) return;
-  if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) return;
   for (const declaration of statement.declarationList.declarations)
     copyExport(declaration, job);
 }
