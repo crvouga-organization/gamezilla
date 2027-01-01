@@ -27,6 +27,11 @@ export type PubSubTopicCtx = {
   readonly nowMs: number;
 };
 
+export type PubSubSessionRead = Pick<
+  PubSubTopicCtx,
+  'db' | 'deviceId' | 'nowMs'
+> & { readonly hasBearer: boolean };
+
 export type TopicFollowersCtx = {
   readonly db: SqlClient;
   readonly topics: readonly Topic[];
@@ -80,6 +85,7 @@ export type SubServer = {
   readonly register?: () => void;
   readonly routes?: (ctx: SubServerCtx) => SubRouter;
   readonly registerOutbox?: (registry: OutboxConsumerRegistry) => void;
+  readonly prefetchPubsubTopics?: (ctx: PubSubSessionRead) => void;
   readonly pubsubTopics?: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
   readonly topicFollowers?: (ctx: TopicFollowersCtx) => Promise<TopicFollowers>;
   readonly roomGrants?: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
