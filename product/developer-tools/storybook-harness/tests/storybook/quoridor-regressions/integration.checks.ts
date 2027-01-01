@@ -60,6 +60,47 @@ test.describe('short phone lessons', () => {
   });
 });
 
+test.describe('short phone lessons with route comparison', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a selected route leaves the worked example and round undo reachable', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 9);
+    const tap = (id: string) => page.getByTestId(id).tap();
+    await tap('practice-board-action-e2');
+    await tap('compare-routes');
+    await tap('route-2');
+    const board = await expectLessonButtons(
+      page,
+      'route-0',
+      'route-2',
+      'route-details',
+      'undo-round',
+      'trial-example'
+    );
+    await tap('trial-example');
+    const controls = await expectLessonButtons(
+      page,
+      'trial-previous',
+      'trial-next',
+      'trial-return',
+      'route-details'
+    );
+    expect(controls).toEqual(board);
+    await tap('trial-next');
+    await tap('trial-return');
+    await expect(page.getByTestId('route-2')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await tap('undo-round');
+    await expect(page.getByTestId('undo-round')).toHaveCount(0);
+    expect(
+      await expectLessonButtons(page, 'trial-example', 'route-details')
+    ).toEqual(board);
+  });
+});
+
 // regression: quoridor-pawn-ink-vanishes-in-dark-theme
 test('storybook integration: quoridor overhaul regression, every Hill pawn is readable on sand in the dark theme', async ({
   page,
