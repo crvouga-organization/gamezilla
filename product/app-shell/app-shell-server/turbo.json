@@ -60,6 +60,7 @@
         "@product/infra-database-server#src",
         "@product/infra-shared#src",
         "@product/infra-storage-shared#src",
+        "@product/match-history-shared#src",
         "@product/notifications-server#src",
         "@product/notifications-shared#src",
         "@product/observatory-server#src",
