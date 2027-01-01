@@ -87,6 +87,7 @@ export const chooseDinosaur = scenarioAction({
   name: 'chooseDinosaur',
   act: async (s, actorId: string, species: string) => {
     const ui = await actorUi(s, actorId);
+    await ui.get('pet-category').tap();
     await ui.get('pet-part-species').tap();
     await ui.get('pet-species-' + species).tap();
   },
