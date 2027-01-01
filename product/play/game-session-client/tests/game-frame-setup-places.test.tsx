@@ -250,63 +250,82 @@ function theLobbyPart8(): void {
   });
 }
 
-function theLobbyPart9(): void {
-  test('an invitation is answered where the invited person lands', () => {
-    const chosen: unknown[] = [];
-    mountFrame(() =>
-      setupProps({
-        viewerSide: null,
-        play: FRAME_NO_PLAY,
-        onChoose: async (input) => {
-          chosen.push(input);
+function mountInvitation(canAnswer: boolean) {
+  const chosen: unknown[] = [];
+  mountFrame(() =>
+    setupProps({
+      viewerSide: null,
+      play: FRAME_NO_PLAY,
+      onChoose: async (input) => {
+        chosen.push(input);
+      },
+      setup: hostSetup({
+        seats: [
+          setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
+            host: true,
+            ready: true,
+          }),
+          setupSeat(
+            'black',
+            { kind: 'invitation', person: 'j' },
+            'Invited person: jordan',
+            {
+              invitation: {
+                mine: true,
+                inviter: 'a',
+                inviterName: 'avery',
+                canAnswer,
+                canRevoke: false,
+              },
+            }
+          ),
+        ],
+        start: {
+          reason: { kind: 'invitations', count: 1 },
+          hostStarts: false,
+          readiness: null,
+          canStart: false,
         },
-        setup: hostSetup({
-          seats: [
-            setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
-              host: true,
-              ready: true,
-            }),
-            setupSeat(
-              'black',
-              { kind: 'invitation', person: 'j' },
-              'Invited person: jordan',
-              {
-                invitation: {
-                  mine: true,
-                  inviter: 'a',
-                  inviterName: 'avery',
-                  canAnswer: true,
-                  canRevoke: false,
-                },
-              }
-            ),
-          ],
-          start: {
-            reason: { kind: 'invitations', count: 1 },
-            hostStarts: false,
-            readiness: null,
-            canStart: false,
-          },
-        }),
-      })
-    );
+      }),
+    })
+  );
+  return chosen;
+}
+
+function theLobbyPart9(): void {
+  test.each(['accept', 'decline'] as const)(
+    'both choices describe the invitation before %s',
+    (operation) => {
+      const chosen = mountInvitation(true);
+      expect(
+        screen.getByTestId('game-session-black-invitation').textContent
+      ).toContain('avery invites you to play Second side.');
+      const roster = screen.getByTestId('game-session-setup-seats');
+      for (const name of ['Accept', 'Decline']) {
+        expect(
+          screen.getByRole('button', { name })
+        ).toHaveAccessibleDescription('avery invites you to play Second side.');
+      }
+      const invitation = screen.getByTestId('game-session-black-invitation');
+      expect(
+        roster.compareDocumentPosition(invitation) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      expect(filled().map((button) => button.dataset['testid'])).toEqual([
+        'game-session-black-accept',
+      ]);
+      fireEvent.click(screen.getByTestId(`game-session-black-${operation}`));
+      expect(chosen).toEqual([{ operation, side: 'black' }]);
+    }
+  );
+  test('a guest who cannot answer keeps the invitation without either command', () => {
+    mountInvitation(false);
     expect(
-      screen.getByTestId('game-session-black-invitation').textContent
-    ).toContain('avery invites you to play Second side.');
-    const roster = screen.getByTestId('game-session-setup-seats');
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Accept to play Second side, or decline.'
-    );
-    const invitation = screen.getByTestId('game-session-black-invitation');
-    expect(
-      roster.compareDocumentPosition(invitation) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-    expect(filled().map((button) => button.dataset['testid'])).toEqual([
-      'game-session-black-accept',
-    ]);
-    fireEvent.click(screen.getByTestId('game-session-black-accept'));
-    expect(chosen).toEqual([{ operation: 'accept', side: 'black' }]);
+      screen.getByTestId('game-session-black-invitation')
+    ).toHaveTextContent('avery invites you to play Second side.');
+    expect(screen.queryByTestId('game-session-black-accept')).toBeNull();
+    expect(screen.queryByTestId('game-session-black-decline')).toBeNull();
+    expect(screen.queryByTestId('game-session-take-seat')).toBeNull();
   });
 }
 

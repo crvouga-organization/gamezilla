@@ -154,6 +154,30 @@ test('storybook integration: a small phone shows both ready players and the comm
   });
 });
 
+test('storybook integration: on a short phone both invitation choices name the inviter and the side', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await open(page, [
+    'screens-game-sessions-setup--invited-to-play',
+    'data-testid=game-session-black-accept',
+  ]);
+  const invitation = page.getByTestId('game-session-black-invitation');
+  const details = 'avery invites you to play Yellow diamond.';
+  await expect(invitation).toHaveText(details);
+  await expect(invitation).toBeInViewport({ ratio: 1 });
+  const accept = page.getByRole('button', { name: 'Accept', exact: true });
+  const decline = page.getByRole('button', { name: 'Decline', exact: true });
+  for (const button of [accept, decline]) {
+    await expect(button).toHaveAccessibleDescription(details);
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
+  await accept.focus();
+  await page.keyboard.press('Tab');
+  await expect(decline).toBeFocused();
+  await expect(invitation).toBeInViewport({ ratio: 1 });
+});
+
 test('storybook integration: a small phone keeps the reason for a blocked start in view', async ({
   page,
 }) => {
