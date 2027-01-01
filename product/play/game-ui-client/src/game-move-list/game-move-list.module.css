@@ -144,7 +144,7 @@
 }
 .moveButton:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .moveButton {

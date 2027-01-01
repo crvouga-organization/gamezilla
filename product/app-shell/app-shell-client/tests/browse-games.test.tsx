@@ -11,7 +11,7 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function browse() {
+async function browse() {
   const time = createHarnessClock();
   const phone = { width: 320, height: 568 };
   const plays: string[] = [];
@@ -47,6 +47,7 @@ function browse() {
       </TaskContext>
     </ClockProvider>
   ));
+  await screen.findByTestId('browse-games');
   return { plays, setQuery };
 }
 
@@ -56,8 +57,8 @@ function choose(label: string) {
   flush();
 }
 
-test('a blank search explains all ten games without starting a space or losing recent people', () => {
-  const { plays } = browse();
+test('a blank search explains all ten games without starting a space or losing recent people', async () => {
+  const { plays } = await browse();
   expect(games()).toHaveLength(10);
   expect(screen.getByTestId('browse-game-quoridor')).toHaveTextContent(
     'Race to the opposite side'
@@ -72,8 +73,8 @@ test('a blank search explains all ten games without starting a space or losing r
   expect(plays).toEqual(['sokoban:puzzle', 'hearts:computer']);
 });
 
-test('every play filter shows only supported games and starts the chosen mode', () => {
-  const { plays } = browse();
+test('every play filter shows only supported games and starts the chosen mode', async () => {
+  const { plays } = await browse();
   choose('Online');
   expect(games()).toHaveLength(8);
   expect(screen.queryByTestId('browse-game-numberlink')).toBeNull();
@@ -95,8 +96,8 @@ test('every play filter shows only supported games and starts the chosen mode', 
   ]);
 });
 
-test('typing replaces the catalogue and clearing the field restores it', () => {
-  const { setQuery, plays } = browse();
+test('typing replaces the catalogue and clearing the field restores it', async () => {
+  const { setQuery, plays } = await browse();
   choose('Puzzles');
   setQuery('pong');
   flush();
@@ -108,6 +109,7 @@ test('typing replaces the catalogue and clearing the field restores it', () => {
   expect(screen.getByText('No people found')).toBeVisible();
   setQuery('');
   flush();
+  await screen.findByTestId('browse-games');
   expect(games()).toHaveLength(10);
   expect(plays).toEqual([]);
 });

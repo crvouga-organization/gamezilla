@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -8,6 +8,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
@@ -34,11 +35,13 @@ import { preloadStartSpaceMutation } from '@product/spaces-client/use-start-spac
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
+import { paintedFrame } from './painted-frame';
 import {
   answeredEmpty,
   settledQuerySubscription,
   syncEngineDouble,
+  watchRows,
 } from './sync-engine-double';
 
 beforeAll(preloadStartSpaceMutation);
@@ -54,30 +57,6 @@ const GAMES: readonly QuickPlayGame[] = [
     kinds: ['computer', 'person', 'puzzle'],
   },
 ];
-
-function paintedScreen() {
-  const waiting = new Map<number, (at: number) => void>();
-  let requested = 0;
-  const port: FramePort = {
-    synchronizedWithPaint: true,
-    request: (callback) => {
-      requested += 1;
-      waiting.set(requested, callback);
-      return requested;
-    },
-    cancel: (handle) => {
-      waiting.delete(handle);
-    },
-  };
-  return {
-    port,
-    paint: (): void => {
-      const due = [...waiting.values()];
-      waiting.clear();
-      for (const callback of due) callback(0);
-    },
-  };
-}
 
 function fakeAuthPort(): AuthClientPort {
   const unused = (): never => {
@@ -104,17 +83,34 @@ function fakeAuthPort(): AuthClientPort {
   };
 }
 
-function createLobbyEnvironment(mutations: string[]) {
+type LobbyOptions = {
+  readonly synchronized?: boolean;
+  readonly readingHostedSpace?: boolean;
+  readonly created?: Promise<void>;
+};
+
+function createLobbyEnvironment(mutations: string[], options: LobbyOptions) {
+  const [active, setActive] = createSignal(true);
+  const [hostedReady, setHostedReady] = createSignal(
+    !options.readingHostedSpace
+  );
   const mutationClient: MutationClient = {
     query: async () => [],
     drain: async () => undefined,
     mutate: async (mutation) => {
       mutations.push(mutation.name);
+      await options.created;
       return { ok: true, mutationId: 'mut-1' };
     },
   };
   const engine = syncEngineDouble({
-    watch: () => answeredEmpty(),
+    watch: watchRows(({ sql }) => ({
+      rows: () => [],
+      hydrated: sql.includes('SELECT id FROM spaces')
+        ? hostedReady
+        : () => true,
+      subscribe: () => () => undefined,
+    })),
     subscribeQuery: () => settledQuerySubscription(),
     subscribeQueries: () => ({
       ready: Promise.resolve(true),
@@ -141,7 +137,9 @@ function createLobbyEnvironment(mutations: string[]) {
         component: () => (
           <QuickPlayGamesContext value={() => GAMES}>
             <EnsureGamesLoadedContext value={loadGames}>
-              <SpacesScreen />
+              <ScreenActivityContext value={{ active }}>
+                <SpacesScreen />
+              </ScreenActivityContext>
             </EnsureGamesLoadedContext>
           </QuickPlayGamesContext>
         ),
@@ -149,18 +147,27 @@ function createLobbyEnvironment(mutations: string[]) {
       { path: '/space/:spaceId', component: () => null },
     ],
   });
-  return { mutationClient, engine, storage, Router, history, loadGames };
+  return {
+    mutationClient,
+    engine,
+    storage,
+    Router,
+    history,
+    loadGames,
+    setActive,
+    setHostedReady,
+  };
 }
 
-function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
+function mountSpacesScreen(options: LobbyOptions = {}) {
   const { clock, timers } = createHarnessClock();
-  const painted = paintedScreen();
+  const painted = paintedFrame();
   const mutations: string[] = [];
-  const env = createLobbyEnvironment(mutations);
+  const env = createLobbyEnvironment(mutations, options);
   const frame = options.synchronized === false ? undefined : painted.port;
   const { unmount } = renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <ClockProvider clock={clock} timers={timers} frame={frame}>
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <TaskContext scope="messages" viewport={{ width: 390, height: 844 }}>
         <SecureStorageStoreProvider value={env.storage}>
           <AuthClientProvider port={fakeAuthPort()}>
             <IdProvider createId={() => 'space-1'} random={() => 0.5}>
@@ -195,8 +202,8 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
             </IdProvider>
           </AuthClientProvider>
         </SecureStorageStoreProvider>
-      </ClockProvider>
-    </TaskContext>
+      </TaskContext>
+    </ClockProvider>
   ));
   flush();
 
@@ -207,8 +214,16 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
     await flushAsync();
   };
 
-  const { history, loadGames } = env;
-  return { mutations, paintThenRun, unmount, history, loadGames };
+  const { history, loadGames, setActive, setHostedReady } = env;
+  return {
+    mutations,
+    paintThenRun,
+    unmount,
+    history,
+    loadGames,
+    setActive,
+    setHostedReady,
+  };
 }
 
 const MOST_TURNS_BEFORE_IT_SETTLES = 100;
@@ -274,6 +289,96 @@ test('leaving Games before paint cancels the pending choice', async () => {
   expect(rig.loadGames).not.toHaveBeenCalled();
   expect(rig.mutations).toEqual([]);
   expect(screen.getByTestId(Handles.playNow)).toBeVisible();
+});
+
+async function chooseGame(options: LobbyOptions = {}) {
+  const rig = mountSpacesScreen(options);
+  await rig.paintThenRun();
+  fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+  const game = await screen.findByTestId('browse-game-draughts');
+  fireEvent.click(game);
+  return { ...rig, game };
+}
+
+test('switching app tabs before paint cancels a choice on the retained Games screen', async () => {
+  const rig = await chooseGame();
+  rig.setActive(false);
+  flush();
+  await rig.paintThenRun();
+  expect(rig.loadGames).not.toHaveBeenCalled();
+  expect(rig.mutations).toEqual([]);
+  expect(rig.game.isConnected).toBe(true);
+});
+
+test('returning to Games while hosted spaces load requires a new choice', async () => {
+  const rig = await chooseGame({ readingHostedSpace: true });
+  await rig.paintThenRun();
+  expect(rig.loadGames).toHaveBeenCalledTimes(1);
+  expect(rig.mutations).toEqual([]);
+  rig.setActive(false);
+  flush();
+  rig.setActive(true);
+  flush();
+  rig.setHostedReady(true);
+  flush();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual([]);
+  fireEvent.click(rig.game);
+  await rig.paintThenRun();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  expect(rig.history.get()).toBe('/space/space-1?game=draughts&play=computer');
+});
+
+test('a space created after switching app tabs does not take the player back', async () => {
+  const created = Promise.withResolvers<void>();
+  const rig = await chooseGame({ created: created.promise });
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  rig.setActive(false);
+  flush();
+  created.resolve();
+  await flushAsync();
+  await rig.paintThenRun();
+  expect(rig.history.get()).toBe('/');
+});
+
+test('a failed start is reported only for the current visit to Games', async () => {
+  const created = Promise.withResolvers<void>();
+  const rig = await chooseGame({ created: created.promise });
+  await rig.paintThenRun();
+  rig.setActive(false);
+  flush();
+  rig.setActive(true);
+  flush();
+  created.reject(new Error('creation failed'));
+  await flushAsync();
+  expect(screen.queryByText("Couldn't start a game")).toBeNull();
+
+  fireEvent.click(rig.game);
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace', 'startSpace']);
+  expect(screen.getByText("Couldn't start a game")).toBeVisible();
+  expect(rig.history.get()).toBe('/');
+});
+
+test('a new choice after returning uses the space still being created', async () => {
+  const created = Promise.withResolvers<void>();
+  const rig = await chooseGame({ created: created.promise });
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  rig.setActive(false);
+  flush();
+  rig.setActive(true);
+  flush();
+  fireEvent.click(screen.getByText('Online'));
+  fireEvent.click(screen.getByTestId('browse-game-draughts'));
+  await rig.paintThenRun();
+  created.resolve();
+  await flushAsync();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  expect(rig.history.get()).toBe('/space/space-1?game=draughts&play=person');
 });
 
 test('leaving the lobby before paint cancels a deferred New space start', async () => {

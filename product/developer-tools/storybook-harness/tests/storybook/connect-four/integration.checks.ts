@@ -4,6 +4,33 @@ import { boardContext } from './matrix';
 
 test.use(boardContext(390));
 
+test('storybook integration: connect-four inspection keeps the winning line in view on a short phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openBoard(page, 'lost');
+  await page.getByTestId('game-result-close').click();
+  const rack = page.getByTestId('game-session-board');
+  const caption = page.getByTestId('game-session-board-result-caption');
+  await expect(caption).toHaveText('Last move · Column 4');
+  await expect(caption).toBeVisible();
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  const before = await rack.boundingBox();
+  await page.getByTestId('game-show-result').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('game-session-board-column-1')).toBeFocused();
+  await expect(
+    page.getByTestId('game-session-board-keyboard-help')
+  ).toBeVisible();
+  await page.keyboard.press('7');
+  await expect(page.getByTestId('game-session-board-column-7')).toBeFocused();
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  expect(await rack.boundingBox()).toEqual(before);
+  await page.keyboard.press('Shift+Tab');
+  await expect(caption).toBeVisible();
+  expect(await rack.boundingBox()).toEqual(before);
+});
+
 // regression: connect-four-evidence-waits-for-spectator-enable
 test('storybook integration: connect-four spectator native touch remains inert', async ({
   page,

@@ -17,6 +17,14 @@ Feature: Learn on a practice board and try a game against the computer
       When Alice moves the practice queen to d8
       Then Alice can continue to the lesson on promoting a pawn
 
+  Rule: Chess Study explains how checkmate closes the king's escape squares
+
+    Scenario: The queen's diagonal and White's own pieces close the first rank
+      Given Alice reaches checkmate after f3 e5 g4 Qh4 in Chess Study
+      When Alice inspects the king squares in Chess Study
+      Then Alice sees the queen on h4 checking the king on e1
+      And Alice sees that f2 is attacked while her queen occupies d1
+
   Rule: The first pawn move is enough to try a game
 
     Scenario: A legal shorter push gets a tip and another try

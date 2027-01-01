@@ -251,6 +251,14 @@
   }
 }
 
+@container game-column (width < 550px) and (height < 440px) {
+  [data-game-column]:has([data-stage-status][data-has-result])
+    > [data-game-heading] {
+    --game-heading-room: var(--ui-control-size-md);
+    row-gap: 0;
+  }
+}
+
 @container game-column (width < 550px) and (height < 47rem) {
   [data-heading-room="short"] {
     & > [data-game-heading] {

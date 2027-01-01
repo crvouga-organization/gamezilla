@@ -23,6 +23,54 @@ import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given(
+  '{actor} reaches checkmate after f3 e5 g4 Qh4 in Chess Study',
+  async (w, actor: Actor) => {
+    await w.s.apply(startSpace, actor);
+    await w.s.apply(pickGame, actor, 'chess');
+    await w.s.apply(openGameChoice, actor, 'study');
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('chess-study-board').wait('visible');
+    await ui.get('study-lines').tap();
+    await ui.get('study-analyze-root').tap();
+    for (const square of ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4'])
+      await ui.get('chess-study-board-square-' + square).key('enter');
+    expect(
+      await ui.get('chess-study-board-square-h4').attribute('aria-label')
+    ).toContain('Black queen');
+  }
+);
+When(
+  '{actor} inspects the king squares in Chess Study',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('study-lines').tap();
+    await ui.get('study-engine').tap();
+    await ui.get('study-inspect-king').tap();
+  }
+);
+Then(
+  '{actor} sees the queen on h4 checking the king on e1',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    expect(await ui.get('study-king-status').text()).toContain(
+      'queen on h4 checks the king on e1'
+    );
+  }
+);
+Then(
+  '{actor} sees that f2 is attacked while her queen occupies d1',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    expect(await ui.get('study-exit-f2').text()).toContain(
+      'Covered by the queen on h4'
+    );
+    expect(await ui.get('study-exit-d1').text()).toContain(
+      'Occupied by White’s queen'
+    );
+  }
+);
+
+Given(
   '{actor} is practising how to avoid a stalemate',
   async (w, actor: Actor) => {
     await w.s.apply(startSpace, actor);

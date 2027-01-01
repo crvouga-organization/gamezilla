@@ -235,7 +235,11 @@ function ProfileFacts(props: {
   const joined = useJoinedLabel(() => props.joinedAt);
   const month = () => joined() ?? '–';
   return (
-    <Section purpose="biography" testId={Handles.profileFacts}>
+    <Section
+      purpose="biography"
+      testId={Handles.profileFacts}
+      dataSet={{ kind: 'profile-facts' }}
+    >
       <Show when={props.friendsCount !== undefined}>
         <ProfileFriendsFact
           count={props.friendsCount}

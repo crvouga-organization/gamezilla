@@ -22,6 +22,7 @@ import {
   SocialProfileTabs,
 } from '@product/profile-client/social-profile-tabs-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import { USERNAME_MAX_LENGTH } from '@product/profile-shared/username';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
@@ -89,6 +90,7 @@ function mountProfile(
   onChangeAvatar = () => {},
   viewport = PHONE,
   social?: {
+    readonly username?: string;
     readonly onOpenFriends?: () => void;
     readonly loading?: () => boolean;
     readonly onTabs?: () => void;
@@ -114,7 +116,10 @@ function mountProfile(
                 ? STORY_IDENTITY
                 : {
                     ...STORY_IDENTITY,
-                    username: markWritten('username', SOCIAL_NAME),
+                    username: markWritten(
+                      'username',
+                      social.username ?? SOCIAL_NAME
+                    ),
                   }
             }
             standInName={null}
@@ -396,14 +401,25 @@ test("another person's profile still counts their matches from zero", () => {
 });
 
 // regression: profile-phone-avatar-echoes-header
-test('on a phone the picture stands over the banner, beside the name', () => {
-  const container = mountProfile(true);
-  const avatar = container.querySelector<HTMLElement>(
-    '[data-component="ProfileIdentity"] [data-component="Avatar"]'
-  );
-  expect(avatar).not.toBeNull();
-  expect(avatar?.style.width).toBe('160px');
-});
+// regression: own-name-breaks-in-the-middle-on-a-phone
+for (const width of [320, 390]) {
+  test(`the editable portrait, full handle and facts share the responsive card at ${width}px`, () => {
+    const username =
+      width === 320 ? 'W'.repeat(USERNAME_MAX_LENGTH) : 'WisePuma650';
+    mountProfile(true, undefined, { ...PHONE, width }, { username });
+    const portrait = screen.getByRole('button', {
+      name: 'Customize your dinosaur',
+    });
+    const card = portrait.closest('[data-component="ProfileIdentity"]');
+    expect(portrait.querySelector('[data-component="Avatar"]')).not.toBeNull();
+    expect(card).toContainElement(
+      screen.getByRole('heading', { name: `@${username}` })
+    );
+    const facts = screen.getByTestId(Handles.profileFacts);
+    expect(card).toContainElement(facts);
+    expect(facts).toHaveAttribute('data-kind', 'profile-facts');
+  });
+}
 
 test('on a desktop the picture is large, overlapping the identity banner', () => {
   const container = mountProfile(true, () => {}, DESKTOP);

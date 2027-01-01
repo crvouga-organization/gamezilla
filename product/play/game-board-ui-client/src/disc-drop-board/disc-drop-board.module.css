@@ -193,6 +193,26 @@
 .board[data-numbered="true"] .viewport {
   grid-row: 2;
 }
+.reviewGuide {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  padding-inline: var(--ui-space-1);
+  border-radius: var(--ui-radius-control);
+  background: var(--disc-hole);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-space-4);
+  text-align: center;
+}
+.reviewGuide > span {
+  grid-area: 1 / 1;
+}
+.board[data-keyboard-help="true"] .reviewGuide > :first-child,
+.board[data-keyboard-help="false"] .reviewGuide > :last-child {
+  visibility: hidden;
+}
 .cell {
   display: grid;
   place-items: center;

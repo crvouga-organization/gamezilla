@@ -553,13 +553,17 @@ export type RoomPuzzlePack = {
 export type RecentTasks = Pick<
   HistoryStore,
   'getSnapshot' | 'getIds' | 'subscribe' | 'touch'
->;
+> & {
+  /** The initial read has finished, including when storage is empty or unavailable. */
+  readonly ready: () => boolean;
+};
 
 export function recentTasks(
   kv: HistoryStoreOptions['kv'],
   storageKey: NonNullable<HistoryStoreOptions['storageKey']>
 ): RecentTasks {
   const recent = new HistoryStore({ kv, storageKey, limit: 8 });
-  void recent.hydrate();
-  return recent;
+  const [ready, setReady] = createSignal(false);
+  void recent.hydrate().then(() => setReady(true));
+  return Object.assign(recent, { ready });
 }

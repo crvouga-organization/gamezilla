@@ -148,7 +148,7 @@ describe('a visit to the store', () => {
 
   test('restoring waits for the person who may have to sign in to the store', async () => {
     const { steps, visit } = visitStore(PROOF);
-    await restoreFromStore(visit);
+    expect(await restoreFromStore(visit)).toBe('restored');
     expect(steps).toEqual([
       'the store asks',
       'the person has decided',
@@ -156,5 +156,19 @@ describe('a visit to the store', () => {
       'the store is told',
       'asks again',
     ]);
+  });
+
+  test('an empty store has no purchases to restore', async () => {
+    const { steps, visit } = visitStore(null);
+    expect(await restoreFromStore(visit)).toBe('empty');
+    expect(steps).not.toContain('the store is told');
+  });
+
+  test('a refused receipt stays unfinished and the restore fails', async () => {
+    const { steps, visit } = visitStore(PROOF);
+    await expect(
+      restoreFromStore({ ...visit, confirm: async () => false })
+    ).rejects.toThrow();
+    expect(steps).not.toContain('the store is told');
   });
 });

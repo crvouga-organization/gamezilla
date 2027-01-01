@@ -207,7 +207,10 @@ export class SubscriptionRuntime {
         ? { queryRegistry: this.options.queryRegistry }
         : {}),
       onError: this.options.onError,
-      onSynced: this.options.onSynced,
+      // A fresh list recalled on this device can settle before we need a server.
+      onSynced: this.demand.isNeeded()
+        ? this.options.onSynced
+        : () => undefined,
       onQueryNotice: (scope, notice) => this.queryOutcomes.set(scope, notice),
       activity: this.activity,
       recordSources: this.tables.recordSources,

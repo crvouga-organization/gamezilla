@@ -461,7 +461,9 @@
       &:has([data-has-status], [data-has-history]) {
         --status-room: var(--ui-space-10);
         @container game-column (height < 440px) {
-          --status-room: var(--ui-space-6);
+          &:not(:has([data-has-result])) {
+            --status-room: var(--ui-space-6);
+          }
         }
       }
       &:has(

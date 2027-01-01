@@ -140,6 +140,31 @@ test('modified, composing and out-of-range numbers leave the keyboard destinatio
   view.unmount();
 });
 
+test('a finished rack names the last column only when its marker is enabled', async () => {
+  const position = encodeConnectFour(replayConnectFour([0, 1, 0, 1, 0, 1, 0]));
+  for (const markLastDisc of [true, false]) {
+    const view = board({ markLastDisc }, { position, interactive: false });
+    await settled();
+    const rack = view.getByTestId('board');
+    const caption = view.getByTestId('board-result-caption');
+    const expected = markLastDisc
+      ? 'Last move · Column 1'
+      : 'Discs on board · 7';
+    expect(caption.textContent).toBe(expected);
+    expect(rack).toHaveAccessibleDescription(
+      `${expected}. 1–7 or arrows to inspect columns`
+    );
+    column(view, 1).focus();
+    press(column(view, 1), { key: '7' });
+    expect(column(view, 7)).toHaveFocus();
+    expect(view.drops).toEqual([]);
+    view.setPosition(MID_GAME);
+    await settled();
+    expect(view.queryByTestId('board-result-caption')).toBeNull();
+    view.unmount();
+  }
+});
+
 test('numbers inspect a full column and a spectator board without offering a drop', async () => {
   const position = encodeConnectFour(replayConnectFour([1, 1, 1, 1, 1, 1]));
   for (const interactive of [true, false]) {

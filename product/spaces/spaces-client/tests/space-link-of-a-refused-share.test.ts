@@ -62,6 +62,7 @@ test.each(WAYS)(
     const outcome = await handOut(how, isNative, REFUSED);
     expect(outcome.failed).toBe(true);
     expect(outcome.isStillLocal).toBe(true);
+    expect(outcome.handedOut).toEqual([]);
   }
 );
 
