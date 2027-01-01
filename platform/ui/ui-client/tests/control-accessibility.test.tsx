@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -6,6 +6,8 @@ import { Button } from '@platform/ui-client/button';
 import { ChipGroup } from '@platform/ui-client/chip-group';
 import { FocusTrap } from '@platform/ui-client/focus-trap';
 import { FormField } from '@platform/ui-client/form-field';
+import { MutationModal } from '@platform/ui-client/mutation-modal';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { Switch } from '@platform/ui-client/switch';
 import { TextInput } from '@platform/ui-client/text-input';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
@@ -15,7 +17,7 @@ import {
   useToast,
 } from '@platform/ui-client/toaster';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 test('Tab stays in a busy dialog even when every action is unavailable', () => {
   const view = render(() => (
@@ -168,4 +170,48 @@ test('a portaled toast respects reduced motion and waits while focus or hover is
   clock.advance(TOAST_DURATION_MS);
   flush();
   expect(screen.queryByTestId('toast')).toBeNull();
+});
+
+test('the submit explanation follows the reason the form is unavailable', async () => {
+  const { clock, timers } = createHarnessClock();
+  const [offline, setOffline] = createSignal(true);
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+        <ToastProvider>
+          <SurfaceStackProvider>
+            <MutationModal
+              visible
+              title="Save changes?"
+              submitLabel="Save"
+              submitDisabled={offline()}
+              submitDescribedBy={offline() ? 'save-reason' : undefined}
+              successTitle="Saved"
+              errorBody="Please try again."
+              operation={() => Promise.resolve()}
+              onClose={mock()}
+            >
+              <Show when={offline()}>
+                <p id="save-reason">Reconnect to save changes.</p>
+              </Show>
+            </MutationModal>
+          </SurfaceStackProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </ClockProvider>
+  ));
+  try {
+    const submit = await view.findByRole('button', { name: 'Save' });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAccessibleDescription('Reconnect to save changes.');
+    expect(view.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute(
+      'aria-describedby'
+    );
+    setOffline(false);
+    flush();
+    expect(submit).toBeEnabled();
+    expect(submit).not.toHaveAttribute('aria-describedby');
+  } finally {
+    view.unmount();
+  }
 });
