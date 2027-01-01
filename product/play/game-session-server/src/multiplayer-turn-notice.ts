@@ -1,19 +1,17 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 import { multiplayerLinkRoute } from '@product/game-matchmaking-shared/multiplayer-link';
 import type { MultiplayerNoticePerson } from '@product/game-matchmaking-shared/multiplayer-notices';
 import { multiplayerTurnNoticeSource } from '@product/game-matchmaking-shared/multiplayer-notices';
 import type { Notifications } from '@product/notifications-server/notifications-service';
 import { findNotificationBySource } from '@product/notifications-server/publish';
+import type { Notification } from '@product/notifications-shared/notification';
 import { TIME_CRITICAL_PRIORITY } from '@product/notifications-shared/notifications-sections';
 import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
 import type { ProfileReadRepository } from '@product/profile-shared/read-profile';
-import {
-  turnNoticeTitle,
-  turnReminderBody,
-  turnReminderTitle,
-} from './multiplayer-notice-text';
+import { turnNoticeTitle, turnReminderTitle } from './multiplayer-notice-text';
 
 const TURN_NOTICE_PRIORITY = 10;
 
@@ -65,71 +63,78 @@ export type NoticeReconcile = {
   readonly opponent: NoticeOpponent;
 };
 
-export type TurnNoticeReconcile = Omit<
-  NoticeReconcile,
-  'notifications' | 'game'
-> & {
+export type TurnNoticeReconcile = Omit<NoticeReconcile, 'notifications'> & {
   readonly notifications: {
     readonly send: (input: PublishNotificationInput) => Promise<unknown>;
   };
-  readonly game: Pick<MultiplayerGame, 'id' | 'revision'>;
 };
 
-type HeldTurnNotice = {
-  readonly thisTurn: boolean;
-  readonly reminderLeft: string | null;
-};
-
-async function heldTurnNotice(r: TurnNoticeReconcile): Promise<HeldTurnNotice> {
+async function heldTurnNotice(
+  r: TurnNoticeReconcile
+): Promise<Notification | null> {
   const existing = await findNotificationBySource(r.tx, {
     userId: r.person.userId,
     source: multiplayerTurnNoticeSource(r.game.id),
   });
-  const thisTurn =
-    existing?.isActive === true &&
-    existing.payload['revision'] === r.game.revision;
-  const left = existing?.payload['left'];
-  return {
-    thisTurn,
-    reminderLeft:
-      thisTurn &&
-      existing?.payload['reminder'] === true &&
-      typeof left === 'string'
-        ? left
-        : null,
-  };
+  return existing?.isActive && existing.payload['revision'] === r.game.revision
+    ? existing
+    : null;
+}
+
+function sameReminder(
+  held: Notification,
+  deadline: number | null,
+  opponent: NoticeOpponent
+): boolean {
+  const previous =
+    held.expiresAt === undefined ? null : new Date(held.expiresAt).getTime();
+  return (
+    previous === deadline &&
+    held.payload['opponentUserId'] === opponent.userId &&
+    held.payload['opponentUsername'] === opponent.username &&
+    held.avatar?.avatarConfig === opponent.avatarConfig
+  );
+}
+
+function turnPresentation(r: TurnNoticeReconcile, reminder: boolean) {
+  const opponent = opponentLabel(r.opponent);
+  const title = reminder
+    ? turnReminderTitle(opponent)
+    : turnNoticeTitle(opponent);
+  return noticePresentation(r.opponent, { title }, r.gameType);
 }
 
 export async function sendTurnNotice(
   r: TurnNoticeReconcile,
-  remindLeft: string | null
-): Promise<void> {
+  kind: 'turn' | 'reminder'
+): Promise<boolean> {
   const held = await heldTurnNotice(r);
-  const left = held.reminderLeft ?? remindLeft;
-  const opponent = opponentLabel(r.opponent);
+  const reminded = held?.payload['reminder'] === true;
+  const reminder = reminded || kind === 'reminder';
+  const deadline = reminder ? multiplayerDeadlineMs(r.game) : null;
+  if (reminded && sameReminder(held, deadline, r.opponent)) return false;
+
+  const urgent = kind === 'reminder' && !reminded;
   await r.notifications.send({
     userId: r.person.userId,
     source: multiplayerTurnNoticeSource(r.game.id),
     category: 'action_required',
-    presentation: noticePresentation(
-      r.opponent,
-      left === null
-        ? { title: turnNoticeTitle(opponent) }
-        : { title: turnReminderTitle(opponent), body: turnReminderBody(left) },
-      r.gameType
-    ),
+    presentation: turnPresentation(r, reminder),
     actions: [],
     payload: {
       gameId: r.game.id,
       revision: r.game.revision,
       opponentUserId: r.opponent.userId,
       opponentUsername: r.opponent.username,
-      ...(left === null ? {} : { reminder: true, left }),
+      ...(reminder ? { reminder: true } : {}),
     },
+    ...(deadline === null
+      ? {}
+      : { expiresAt: new Date(deadline).toISOString() }),
     groupKey: 'chess:multiplayer-turns',
-    priority: left === null ? TURN_NOTICE_PRIORITY : TIME_CRITICAL_PRIORITY,
-    resurface:
-      !held.thisTurn || (remindLeft !== null && held.reminderLeft === null),
-    urgent: remindLeft !== null,
+    priority: reminder ? TIME_CRITICAL_PRIORITY : TURN_NOTICE_PRIORITY,
+    resurface: held === null || urgent,
+    urgent,
   });
+  return true;
 }
