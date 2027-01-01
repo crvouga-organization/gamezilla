@@ -22,3 +22,9 @@ export function useAttemptBookmarks() {
     toggle: (id: string) => marks.toggle(key(id)),
   };
 }
+
+export function useOwnedAttemptBookmarks(ownerId: () => string) {
+  const owner = useMyId();
+  const bookmarks = useAttemptBookmarks();
+  return () => (ownerId() === owner() ? bookmarks : undefined);
+}

@@ -472,3 +472,22 @@ test('the stage draws no difficulty or saved line; the progress place says the d
     'Easy'
   );
 });
+
+test.each([390, 1440])(
+  'a missing hint keeps the board and offers a way forward at %i px',
+  (width) => {
+    const [unavailable, setUnavailable] = createSignal(true);
+    mount(width, 'attempt', {
+      get hintUnavailable() {
+        return unavailable();
+      },
+    });
+    expect(screen.getByTestId('content-hint-unavailable')).toHaveTextContent(
+      'Try a different move'
+    );
+    expect(screen.getByTestId('player')).toBeVisible();
+    setUnavailable(false);
+    flush();
+    expect(screen.queryByTestId('content-hint-unavailable')).toBeNull();
+  }
+);

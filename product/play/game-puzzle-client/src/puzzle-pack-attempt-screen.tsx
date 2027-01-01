@@ -1,6 +1,5 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
-import { useMyId } from '@product/auth-client/use-current-user';
 import { easyDifficulty } from '@product/game-companion-shared/practice-voice';
 import { attemptHistoryActions } from '@product/game-puzzle-shared/attempt-history';
 import { projectAttemptHistory } from '@product/game-puzzle-shared/attempt-library';
@@ -26,7 +25,7 @@ import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
-import { useAttemptBookmarks } from './attempt-bookmarks';
+import { useOwnedAttemptBookmarks } from './attempt-bookmarks';
 import {
   ContentKeptPositions,
   ContentPositionConfirm,
@@ -197,6 +196,7 @@ function useAttemptPlay(
     });
   };
   const hint = usePuzzlePackAttemptHint({
+    attemptId: () => props.attempt.id,
     definition: () => props.source.definition,
     standing,
     play: (action) => play(action, true),
@@ -355,14 +355,8 @@ function attemptControlSlots(input: AttemptSlotInput) {
   };
 }
 
-function useOwnedAttemptBookmarks(props: ActiveAttempt) {
-  const owner = useMyId();
-  const bookmarks = useAttemptBookmarks();
-  return () => (props.attempt.owner_id === owner() ? bookmarks : undefined);
-}
-
 function AttemptBody(props: ActiveAttempt): JSX.Element {
-  const bookmarks = useOwnedAttemptBookmarks(props);
+  const bookmarks = useOwnedAttemptBookmarks(() => props.attempt.owner_id);
   const game = useContentGame();
   const nav = useContentPlace();
   const restart = usePuzzlePackAttemptRestart(() => props.attempt);
@@ -383,6 +377,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       onOpen={nav.open}
       figures={standing.figures()}
       hintsUsed={standing.progress()?.hintsUsed}
+      hintUnavailable={hint?.unavailable()}
       moveTarget={standing.moveTarget()}
       figuresPlacement={game.client.frame.figuresPlacement}
       attempt={summaryOf(props.attempt, props.source, text)}
