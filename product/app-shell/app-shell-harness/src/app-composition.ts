@@ -14,6 +14,7 @@ import { preparePuzzleModelPool } from '@product/chess-puzzle-harness/puzzle-mod
 import { FRIENDS_HARNESS_ACTIONS } from '@product/friends-harness/friends-actions';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
+import { loadBuiltInPacks } from '@product/game-plugins-shared/load-built-in-packs';
 import { seedHarnessPacks } from '@product/game-puzzle-harness/seed-harness-packs';
 import { PROFILE_HARNESS_ACTIONS } from '@product/profile-harness/profile-actions';
 import { createBuiltInAnswers } from '@product/puzzle-import-shared/built-in-answers';
@@ -69,9 +70,7 @@ export const APP_COMPOSITION: HarnessComposition = {
   release: {
     questions: RELEASED_QUESTIONS,
     publicQuestions: PUBLIC_QUESTIONS,
-    packs: createBuiltInAnswers(async (gameId) =>
-      STARTER_PACKS.find((set) => set.gameId === gameId)
-    ),
+    packs: createBuiltInAnswers(loadBuiltInPacks),
   },
   billingOffer: SUBSCRIPTION_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],
