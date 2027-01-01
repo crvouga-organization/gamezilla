@@ -305,7 +305,7 @@ import {
   SocialSignInButton,
   SocialSignInRoom,
 } from '@platform/ui-client/social-sign-in-button';
-import { Action } from './semantic-action';
+import { Action, type Continuation } from './semantic-action';
 import { Entry } from './semantic-collection';
 import { Narrative } from './semantic-content';
 import { Section } from './semantic-section';
@@ -316,7 +316,13 @@ type Methods = {
   providers: readonly SignInProvider[];
   onSelect: (provider: SignInProvider) => void;
   testId: (provider: SignInProvider) => string;
-  email: { start: () => void; testId: string } | undefined;
+  email:
+    | {
+        start: () => void;
+        testId: string;
+        continuation?: Continuation | undefined;
+      }
+    | undefined;
 } & (
   | {
       purpose: 'authenticate';
@@ -377,6 +383,7 @@ function EmailChoice(props: Pick<Methods, 'email'>): JSX.Element {
           purpose="alternative"
           label={t`Continue with email`}
           task="email"
+          continuation={method().continuation}
           run={() => method().start()}
           dataSet={{ testid: method().testId }}
         />

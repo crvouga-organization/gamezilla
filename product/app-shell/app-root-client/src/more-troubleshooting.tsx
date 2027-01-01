@@ -18,15 +18,7 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
   const sync = useSyncStatus();
   const availability = useOptionalOriginAvailability();
   useServerNeed('connection-screen');
-  const cause = createConnectionCause(() => {
-    const status = sync();
-    return (
-      status.connection === 'connected' &&
-      status.hasSynced &&
-      status.online &&
-      (status.lastError === null || status.lastError.length === 0)
-    );
-  });
+  const cause = createConnectionCause();
   return (
     <ConnectionDiagnostics cause={cause()}>
       <LanguageScope>
@@ -36,6 +28,9 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
           perfEnabled={enabled()}
           onNavigate={(href) => router.push(href)}
           onCheckAgain={async () => {
+            const current = cause();
+            if (current === 'deviceOffline' || current === 'workingOffline')
+              return current;
             await availability?.refresh();
             flush();
             return cause();

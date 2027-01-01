@@ -48,8 +48,7 @@ export function useConnectionExplanation(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
   const productName = isolateName(PRODUCT_NAME);
   return (cause) => {
-    if (cause === 'connected')
-      return t`${productName} can be reached. What you do is shared with everyone else.`;
+    if (cause === 'connected') return t`${productName} can be reached.`;
     if (cause === 'checking')
       return t`Checking whether ${productName} can be reached.`;
     if (cause === 'workingOffline')

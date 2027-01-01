@@ -18,36 +18,41 @@ const LINK_REQUIRED = new AuthLinkRequiredError({
   provider: 'apple',
 });
 
-function withMethods(email: boolean) {
-  return (args: SignInModalViewProps) => (
-    <SignInCapabilitiesProvider
-      value={{
-        google: args.providers.includes('google'),
-        apple: args.providers.includes('apple'),
-        email,
-        ready: !args.methodsLoading,
-        copyAccountLink: fn(async () => undefined),
-      }}
-    >
-      <SignInModalView
-        visible={args.visible}
-        phase={args.phase}
-        error={args.error}
-        methodsLoading={args.methodsLoading}
-        providers={args.providers}
-        signInUnavailableReason={args.signInUnavailableReason}
-        onClose={args.onClose}
-        onDismiss={args.onDismiss}
-        onSignIn={args.onSignIn}
-        onRetry={args.onRetry}
-        onProveLink={args.onProveLink}
-        onSeparate={args.onSeparate}
-        onContinueWithEmail={args.onContinueWithEmail}
-        passkeys={args.passkeys}
-        onUseRecoveryCode={args.onUseRecoveryCode}
-      />
-    </SignInCapabilitiesProvider>
-  );
+function withMethods(email: boolean, blocked = false) {
+  return (args: SignInModalViewProps) => {
+    const copyAccountLink = fn(async () => undefined);
+    if (blocked)
+      copyAccountLink.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+    return (
+      <SignInCapabilitiesProvider
+        value={{
+          google: args.providers.includes('google'),
+          apple: args.providers.includes('apple'),
+          email,
+          ready: !args.methodsLoading,
+          copyAccountLink,
+        }}
+      >
+        <SignInModalView
+          visible={args.visible}
+          phase={args.phase}
+          error={args.error}
+          methodsLoading={args.methodsLoading}
+          providers={args.providers}
+          signInUnavailableReason={args.signInUnavailableReason}
+          onClose={args.onClose}
+          onDismiss={args.onDismiss}
+          onSignIn={args.onSignIn}
+          onRetry={args.onRetry}
+          onProveLink={args.onProveLink}
+          onSeparate={args.onSeparate}
+          onContinueWithEmail={args.onContinueWithEmail}
+          passkeys={args.passkeys}
+          onUseRecoveryCode={args.onUseRecoveryCode}
+        />
+      </SignInCapabilitiesProvider>
+    );
+  };
 }
 
 const meta = {
@@ -120,6 +125,30 @@ export const NoPasskeysHere: Story = {
       body.getByRole('button', { name: 'Copy website link' })
     ).toBeEnabled();
     await expect(body.queryByTestId(Handles.authPasskeySignIn)).toBeNull();
+  },
+};
+
+// The copy result stays inside the dialog so the next tab stop remains usable.
+export const ClipboardRetry: Story = {
+  args: { passkeys: null },
+  render: withMethods(false, true),
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(await body.findByRole('dialog'));
+    const copy = await dialog.findByRole('button', {
+      name: 'Copy website link',
+    });
+    await userEvent.click(copy);
+    const retry = await dialog.findByRole('button', { name: 'Copy failed. Retry' });
+    await expect(retry).toBeVisible();
+    await userEvent.click(retry);
+    await expect(await dialog.findByText('Link copied')).toBeVisible();
+    await expect(dialog.queryByText('Copy failed. Retry')).toBeNull();
+    await userEvent.tab();
+    const exit = dialog.getByRole('button', { name: 'Not now' });
+    await expect(exit).toHaveFocus();
+    await userEvent.click(exit);
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
   },
 };
 

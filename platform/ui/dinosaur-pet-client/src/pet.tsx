@@ -172,6 +172,27 @@ function PetEditor(props: {
   );
 }
 
+const keepStudioFocus: JSX.EventHandler<HTMLDivElement, FocusEvent> = (
+  event
+) => {
+  const { target, currentTarget: studio } = event;
+  if (event.relatedTarget !== null || !(target instanceof HTMLElement)) return;
+  const previousPath = event.composedPath();
+  queueMicrotask(() => {
+    const page = target.ownerDocument;
+    if (
+      !target.isConnected ||
+      !studio.contains(target) ||
+      page.activeElement !== page.body
+    )
+      return;
+    const layoutChanged = previousPath.some(
+      (node) => node instanceof Element && !node.isConnected
+    );
+    if (layoutChanged) target.focus();
+  });
+};
+
 function Turntable(props: PetProps): JSX.Element {
   const { director, delighted, pet } = usePetReaction(props);
   const { reducedMotion } = usePetSettings();
@@ -182,6 +203,9 @@ function Turntable(props: PetProps): JSX.Element {
     <div
       class={styles['turntable']}
       data-studio={props.studioDetails ? 'true' : undefined}
+      onFocusOut={(event) => {
+        if (props.studioDetails) keepStudioFocus(event);
+      }}
     >
       <div class={styles['viewfinder']}>
         <button

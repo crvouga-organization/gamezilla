@@ -13,7 +13,10 @@ import {
   type QueryRegion,
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
-import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
+import type {
+  QueryState,
+  QueryWatchOptions,
+} from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type DenialView,
   Restriction,
@@ -94,10 +97,15 @@ function toRemoteSnapshot(
   };
 }
 
+type PeopleSearchOptions = {
+  readonly watch?: QueryWatchOptions;
+  readonly onCompleted?: ((query: string) => void) | undefined;
+};
+
 function useRemotePeopleSearch(
   debouncedQuery: Accessor<string>,
   canSearch: Accessor<boolean>,
-  onCompleted: ((query: string) => void) | undefined
+  options: PeopleSearchOptions
 ): Accessor<RemoteSnapshot | null> {
   const sync = useSyncEngineInstance();
   const [snapshot, setSnapshot] = createSignal<RemoteSnapshot | null>(null);
@@ -122,11 +130,11 @@ function useRemotePeopleSearch(
           next.region.notice === null
         ) {
           completed = true;
-          onCompleted?.(query);
+          options.onCompleted?.(query);
         }
       };
       syncSnapshot();
-      const unsubscribe = watch.subscribe(syncSnapshot);
+      const unsubscribe = watch.subscribe(syncSnapshot, options.watch);
       return () => {
         unsubscribe();
       };
@@ -309,14 +317,18 @@ export function useDebouncedUserSearchEffect(
 ) {
   const canSearch = useCan(PERMISSION.peopleSearch);
   const debouncedQuery = useDebouncedSearchQuery(query, canSearch);
-  return usePeopleSearch(query, debouncedQuery, canSearch, onCompleted);
+  // Discoverability can change without a notification to a past searcher.
+  return usePeopleSearch(query, debouncedQuery, canSearch, {
+    watch: { asksAgain: true },
+    onCompleted,
+  });
 }
 
 function usePeopleSearch(
   query: Accessor<string>,
   debouncedQuery: Accessor<string>,
   canSearch: Accessor<boolean>,
-  onCompleted?: (query: string) => void
+  options: PeopleSearchOptions = {}
 ) {
   const myId = useMyId();
   const engine = useSyncEngine();
@@ -324,7 +336,7 @@ function usePeopleSearch(
   const remoteState = useRemotePeopleSearch(
     debouncedQuery,
     canSearch,
-    onCompleted
+    options
   );
   const local = createLocalFallbackResults(
     myId,

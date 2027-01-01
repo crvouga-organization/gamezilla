@@ -143,6 +143,16 @@ export const ConfirmPop: Story = {
   },
 };
 
+async function chooseHint(
+  canvasElement: HTMLElement,
+  name: 'Hint' | 'Show move'
+) {
+  const canvas = within(canvasElement);
+  if (!canvas.queryByRole('button', { name }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'More' }));
+  await userEvent.click(await canvas.findByRole('button', { name }));
+}
+
 export const PopOutDefense = {
   args: { position: 'c4:2:p71:6,2,0,0,1,1,4,3,3,3,5,2' },
   render: (args) => {
@@ -185,20 +195,11 @@ export const PopOutDefense = {
     await expect(
       await canvas.findByText(/They can win with a pop/)
     ).toBeVisible();
-    const ask = async () => {
-      if (!canvas.queryByRole('button', { name: 'Hint' }))
-        await userEvent.click(
-          await canvas.findByRole('button', { name: 'More' })
-        );
-      await userEvent.click(
-        await canvas.findByRole('button', { name: 'Hint' })
-      );
-    };
-    await ask();
+    await chooseHint(canvasElement, 'Hint');
     await expect(
       await canvas.findByText(/Would you drop or pop there/)
     ).toBeVisible();
-    await ask();
+    await chooseHint(canvasElement, 'Hint');
     await expect(
       await canvas.findByText(/If they pop column 4 now, you win the round/)
     ).toBeVisible();
@@ -292,13 +293,12 @@ export const RetryPop: Story = {
       'Replay'
     );
     await expect(page.getByText('From move 13 · Game unchanged')).toBeVisible();
-    const hint = await page.findByRole('button', { name: 'Hint' });
-    await userEvent.click(hint);
+    await chooseHint(canvasElement, 'Hint');
     await expectPracticeText(await page.findByText(/Look across row 2/));
     await expect(
       page.queryByRole('button', { name: /Suggested move/ })
     ).toBeNull();
-    await userEvent.click(page.getByRole('button', { name: 'Show move' }));
+    await chooseHint(canvasElement, 'Show move');
     await expectPracticeText(
       await page.findByText(/Pop the bottom disc in column 4 to win/)
     );
@@ -306,7 +306,7 @@ export const RetryPop: Story = {
       'data-pop-mode',
       'true'
     );
-    await userEvent.click(hint);
+    await chooseHint(canvasElement, 'Hint');
     await expect(page.getByTestId('rematch-board')).not.toHaveAttribute(
       'data-pop-mode'
     );
@@ -372,7 +372,8 @@ export const SaveTheDraw: Story = {
   ),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
-    await userEvent.click(await page.findByTestId('rematch-hint'));
+    await page.findByTestId('rematch-board');
+    await chooseHint(canvasElement, 'Show move');
     await expectPracticeText(
       await page.findByText('With best play · Column 2 draws · Column 5 loses')
     );

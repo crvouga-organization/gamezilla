@@ -150,14 +150,22 @@ export const globalActionMenuAlwaysVisible = defineProperty({
   },
 });
 
+type ProductSystemOptions = Pick<
+  CreateHarnessOptions,
+  'secretValues' | 'sharedDataStore' | 'inProcessPubSub'
+>;
+
 async function createProductSurface(
   session: ProductSession,
   composition: HarnessComposition,
-  options: Pick<CreateHarnessOptions, 'secretValues' | 'sharedDataStore'>
+  { inProcessPubSub, ...options }: ProductSystemOptions
 ): Promise<ProductHarness> {
   const extra = extraOf(session);
   const harness = await createHarness(session, {
     ...options,
+    ...(extra.http.kind === 'in-process' && inProcessPubSub !== undefined
+      ? { inProcessPubSub }
+      : {}),
     composition,
     serverSql: extra.sql,
     clientConfigOwner: extra.http.kind === 'stack' ? 'external' : 'this-server',
@@ -211,7 +219,7 @@ async function publishServerConfig(harness: Harness): Promise<void> {
 
 export function defineProductSystem(
   composition: HarnessComposition,
-  options: Pick<CreateHarnessOptions, 'secretValues' | 'sharedDataStore'> = {}
+  options: ProductSystemOptions = {}
 ) {
   return defineSystem<ProductHarness>({
     name: `harness.${composition.name}`,

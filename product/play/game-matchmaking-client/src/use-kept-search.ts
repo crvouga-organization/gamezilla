@@ -1,12 +1,47 @@
-import { useTimers } from '@platform/clock-client/solid';
+import { useClock, useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { SEARCH_LEASE_MS } from '@product/game-matchmaking-shared/search-projection';
-import { type Accessor, untrack } from 'solid-js';
+import { useAppLifecycle } from '@platform/device-client/solid';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import {
+  renewOpponentSearchMutation,
+  SEARCH_LEASE_MS,
+} from '@product/game-matchmaking-shared/search-projection';
+import { type Accessor, onCleanup, untrack } from 'solid-js';
+
+import type { OptimisticMatchmaking } from './optimistic-matchmaking';
+import { searchActivationLog } from './pending-search-activation';
+import { useMultiplayerControlCapture } from './use-match-room';
+import type { MultiplayerData } from './use-multiplayer-data';
+import { useSearchDevice } from './use-search-admission';
+import { useSearchProjection } from './use-search-projection';
 
 export const SEARCH_RENEWAL_MS = SEARCH_LEASE_MS / 3;
 const SEARCH_MAX_BACKOFF_MS = 120_000;
 const MAX_SEARCH_FAILURES = 6;
 const MAX_SEARCH_TURNS = 1_000_000;
+
+export function useConnectedSearch() {
+  const lifecycle = useAppLifecycle();
+  let pending: AbortController | undefined;
+  onCleanup(() => pending?.abort());
+  return async (send: (request: AbortController) => Promise<void>) => {
+    if (!lifecycle.isOnline() || !lifecycle.isForeground()) return;
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
+    const stop = lifecycle.subscribe((event) => {
+      if (event === 'offline' || event === 'background') request.abort();
+    });
+    try {
+      await send(request);
+    } finally {
+      stop();
+      if (pending === request) pending = undefined;
+    }
+  };
+}
 
 export type KeptSearch = {
   readonly spaceId?: string | undefined;
@@ -81,5 +116,52 @@ export function useKeptSearch<A>(args: {
       active = false;
       stop();
     };
+  });
+}
+
+export function useSearchLease(
+  data: MultiplayerData,
+  optimistic?: OptimisticMatchmaking
+) {
+  const clock = useClock();
+  const client = useMutationClient();
+  const session = useSpaceSessionStatus();
+  const sync = useSyncEngine();
+  const capture = useMultiplayerControlCapture(data);
+  const device = useSearchDevice();
+  const projection = useSearchProjection(data, optimistic);
+  useKeptSearch({
+    search: () => {
+      const row = data.rawSearch();
+      if (
+        row?.standing !== 'waiting' ||
+        !data.seeksForSpace() ||
+        !projection.online() ||
+        session?.readOnly ||
+        session?.checking
+      )
+        return null;
+      if (row.space_id == null) return { searchId: row.search_id };
+      const spaceId = data.spaceId();
+      return !data.standalone() && spaceId && row.space_id === spaceId
+        ? { spaceId, searchId: row.search_id }
+        : null;
+    },
+    leftMs: () =>
+      (data.rawSearch()?.lease_until_ms ?? 0) -
+      (clock.now() + sync.getStatus().serverAheadMs),
+    prepare: async (search) => {
+      const ticket = searchActivationLog(device);
+      if ((await ticket.unresolved(search.searchId)) || !ticket.current())
+        return null;
+      return capture(search, true);
+    },
+    renew: async (search) => {
+      if (search === null) return;
+      const previousLease = data.rawSearch()?.lease_until_ms;
+      const result = await client.mutate(renewOpponentSearchMutation, search);
+      if (result.ok)
+        projection.renewed({ searchId: search.searchId, previousLease });
+    },
   });
 }

@@ -28,15 +28,11 @@ type ResultBoard = {
   gameId: string;
 };
 
-export function SharedPosition(
+function SharedPosition(
   props: ResultBoard & { play: (href: string) => void }
 ) {
   return (
-    <GameActivity
-      activity="result"
-      name={props.title}
-      facts={t`Final position`}
-    >
+    <GameActivity activity="result" name={null} facts={t`Final position`}>
       <PlaySession
         task="practice"
         commands={
@@ -109,7 +105,10 @@ export function ResultLinkScreenView(props: {
     <Page
       purpose="workbench"
       route="result-link"
-      trail={[{ name: t`Shared game` }]}
+      trail={[
+        { name: t`Spaces`, href: '/' },
+        { name: props.target?.title ?? t`Shared game` },
+      ]}
     >
       <Show
         when={props.target}

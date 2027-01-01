@@ -415,12 +415,19 @@ export type AdminDashboardScreenViewProps = {
   readonly onSignOut: () => void;
 };
 
+function administrationTrail() {
+  return [
+    { name: <Trans>Spaces</Trans>, href: '/' },
+    { name: <Trans>Administration</Trans> },
+  ];
+}
+
 function AdminDenial(props: { denial: DenialView }): JSX.Element {
   return (
     <Page
       purpose="document"
       route="admin-denied"
-      trail={[{ name: <Trans>Administration</Trans> }]}
+      trail={administrationTrail()}
     >
       <Restriction denial={props.denial} />
     </Page>
@@ -493,7 +500,7 @@ function AdminDashboardMenu(props: {
     <Page
       purpose="settings"
       route="admin-dashboard"
-      trail={[{ name: <Trans>Administration</Trans> }]}
+      trail={administrationTrail()}
       actions={[
         {
           task: 'sign-out',

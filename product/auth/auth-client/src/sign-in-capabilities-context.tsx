@@ -1,4 +1,5 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
+import type { Continuation } from '@platform/ui-semantic-client/semantic-action';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createContext, useContext } from 'solid-js';
@@ -65,8 +66,17 @@ export function useServerSignInMethods(shown: Accessor<boolean>): void {
   );
 }
 
-export function useEmailSignIn(start: () => void) {
+export function useEmailSignIn(
+  start: () => void,
+  continuation?: Accessor<Continuation | undefined>
+) {
   const capabilities = useSignInCapabilities();
-  const method = { start, testId: Handles.authMethodEmail };
+  const method = {
+    start,
+    testId: Handles.authMethodEmail,
+    get continuation() {
+      return continuation?.();
+    },
+  };
   return () => (capabilities.email ? method : undefined);
 }

@@ -41,14 +41,38 @@ function showOverflow(
   );
 }
 
-function watchDirection(row: HTMLElement, fit: () => void) {
+function typeScale(style: string | null) {
+  return style
+    ?.match(
+      /(?:^|;)\s*(?:font-size|--ui-(?:font-size|leading)-[\w-]+)\s*:[^;]+/g
+    )
+    ?.join('');
+}
+
+function watchLayout(row: HTMLElement, fit: () => void) {
   if (typeof MutationObserver === 'undefined') return undefined;
-  const observer = new MutationObserver(fit);
-  const ancestor =
-    row.parentElement?.closest('[dir]') ?? row.ownerDocument.documentElement;
+  const root = row.ownerDocument.documentElement;
+  const ancestor = row.parentElement?.closest('[dir]') ?? root;
+  // A temporary smaller font can clamp scrollLeft. Reapplying the same
+  // scale in that frame leaves the ResizeObserver boxes unchanged.
+  const observer = new MutationObserver((changes) => {
+    const current = typeScale(root.getAttribute('style'));
+    if (
+      changes.some(
+        (change) =>
+          change.attributeName === 'dir' ||
+          typeScale(change.oldValue) !== current
+      )
+    )
+      fit();
+  });
   const options = { attributeFilter: ['dir'] };
   observer.observe(row, options);
-  observer.observe(ancestor, options);
+  if (ancestor !== root) observer.observe(ancestor, options);
+  observer.observe(root, {
+    attributeFilter: ['dir', 'style'],
+    attributeOldValue: true,
+  });
   return observer;
 }
 
@@ -61,14 +85,14 @@ export function followSelectedTab(row: HTMLElement, index: number): () => void {
     scroll();
   };
   fit();
-  const direction = watchDirection(row, fit);
+  const layout = watchLayout(row, fit);
   const resize =
     typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(fit);
   resize?.observe(row);
   for (const tab of tabs) resize?.observe(tab);
   row.addEventListener('scroll', scroll);
   return () => {
-    direction?.disconnect();
+    layout?.disconnect();
     resize?.disconnect();
     row.removeEventListener('scroll', scroll);
   };

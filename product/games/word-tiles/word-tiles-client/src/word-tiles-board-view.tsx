@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import type { GameFrameBoardSession } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Destination,
   Narrative,
@@ -123,6 +126,11 @@ function SeatBoard(props: {
   );
   const [drill, setDrill] =
     createSignal<ReturnType<typeof suggestedPlacement>>(null);
+  const launcher = useContinuation({ reveal: true });
+  function back() {
+    setDrill(null);
+    launcher.resume();
+  }
   return (
     <Show
       when={drill() && drill() === suggestion() ? drill() : null}
@@ -133,6 +141,8 @@ function SeatBoard(props: {
               <Action
                 purpose="alternative"
                 label={t`Replay seven-tile bonus`}
+                dataSet={{ action: 'practice-bonus' }}
+                continuation={launcher}
                 run={() => setDrill(suggestion())}
               />
             </Section>
@@ -150,7 +160,7 @@ function SeatBoard(props: {
         <WordTilesDrill
           definition={active().definition}
           lexicon={props.draft.lexicon}
-          close={() => setDrill(null)}
+          close={back}
         />
       )}
     </Show>

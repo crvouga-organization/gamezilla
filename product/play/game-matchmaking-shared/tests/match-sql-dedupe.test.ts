@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { asKeywordRecord } from '@platform/keyword-shared/keyword';
-import { lockPartition } from '@platform/matchmaking-sql-shared/partition-lock';
+import {
+  lockPartition,
+  lockPartitionForBegin,
+} from '@platform/matchmaking-sql-shared/partition-lock';
 import {
   isJoinResult,
   readReceipt,
@@ -187,7 +190,8 @@ test('readReceipt memoizes per scope, isolates keys, rejects kind reuse with CHE
 
 function recordingPgTx(
   db: SqlTx,
-  statements: string[]
+  statements: string[],
+  concurrentCreator = false
 ): SqlTx & { dbScope: { schema: string } } {
   return {
     dbScope: { schema: 'public' },
@@ -197,8 +201,10 @@ function recordingPgTx(
       const text = q.sql.replace(/\s+/g, ' ').trim();
       statements.push(text);
       if (text.includes('FOR UPDATE')) {
+        if (concurrentCreator && text.includes('RETURNING accepted_count'))
+          return [];
         return db.query(
-          sql<T>`SELECT id FROM matchmaking_active_partitions WHERE id = ${q.values[0]}`
+          sql<T>`SELECT id, accepted_count FROM matchmaking_active_partitions WHERE id = ${q.values[0]}`
         );
       }
       return db.query(q);
@@ -259,6 +265,39 @@ test('lockPartition uses zero-write FOR UPDATE on Postgres dbScope and ON CONFLI
     });
     expect(sqliteStatements[0]).toContain('ON CONFLICT (id) DO NOTHING');
     expect(sqliteStatements[0]).not.toContain('DO UPDATE');
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('begin locks or creates in one statement and re-locks an invisible concurrent creator', async () => {
+  const db = await openSearchDb();
+  try {
+    const args = { signature: 'pool', groupSize: 2, nowMs: CASE_NOW_MS };
+    await lockPartition(db, args);
+    await db.run(
+      sql`UPDATE matchmaking_active_partitions SET accepted_count = 41`
+    );
+    const statements: string[] = [];
+    const tx = recordingPgTx(db, statements);
+    expect(await lockPartitionForBegin(tx, args)).toBe(41);
+    expect(statements).toHaveLength(1);
+    expect(statements[0]).toContain('FOR UPDATE');
+    expect(statements[0]).toContain(
+      'WHERE NOT EXISTS (SELECT 1 FROM existing)'
+    );
+    expect(statements[0]).toContain(
+      'ON CONFLICT (id) DO NOTHING RETURNING accepted_count'
+    );
+    statements.length = 0;
+    const raced = recordingPgTx(db, statements, true);
+    expect(await lockPartitionForBegin(raced, args)).toBe(41);
+    expect(statements).toHaveLength(2);
+    expect(statements[1]).toContain('FOR UPDATE');
+    expect(statements[1]).not.toContain('INSERT');
+    await expect(
+      lockPartitionForBegin(raced, { ...args, signature: 'gone' })
+    ).rejects.toThrow();
   } finally {
     await db.disconnect();
   }

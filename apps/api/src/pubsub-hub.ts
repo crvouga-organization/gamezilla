@@ -28,6 +28,7 @@ import {
   isMuxFlagKilled,
   readFeatureFlagOverrides,
 } from '@product/app-root-shared/feature-flags';
+import { RESERVE_OPPONENT_SEARCH } from '@product/app-root-shared/live-requests';
 import {
   createRoomAuthorityStore,
   isRoomAuthorityPath,
@@ -175,6 +176,7 @@ export class PubSubHub {
       passThroughOnException: () => undefined,
     });
     return createAppMuxHandler({
+      reserveOpponentSearch: true,
       isEnabledFor: (identity) => this.isMuxEnabledFor(identity),
       tokenFor: (connId) => this.muxTokens.get(connId),
       setToken: (connId, token) => this.storeMuxToken(connId, token),
@@ -246,6 +248,7 @@ export class PubSubHub {
       return undefined;
     }
     return {
+      requestNames: [RESERVE_OPPONENT_SEARCH],
       syncQuery: async (identity, request, connId) =>
         this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).syncQuery(identity, request, connId)

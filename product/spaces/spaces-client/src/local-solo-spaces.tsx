@@ -4,7 +4,11 @@ import type { Kv } from '@platform/kv-shared/interface';
 import type { Decision } from '@platform/policy-shared/decision';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import {
+  useOptionalClientEnv,
+  useSyncEnginePool,
+} from '@product/app-env-client/client-env-context';
+import type { AppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
 import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
 import {
@@ -14,6 +18,7 @@ import {
   type SoloEntries,
   type SoloSpaceList,
 } from '@product/solo-spaces-client/solo-space-list';
+import { roomTopic } from '@product/spaces-shared/space-room-topic';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -124,12 +129,31 @@ async function promoteSoloEntry(
   }
 }
 
+function reportDeviceOnlyTopics(
+  update: AppSyncEnginePool['setDeviceOnlyTopics']
+) {
+  let active = true;
+  onCleanup(() => {
+    active = false;
+    update?.(new Map());
+  });
+  return (entries: SoloEntries) => {
+    if (!active || !update) return;
+    const topics = new Map<string, string>();
+    for (const [id, entry] of entries)
+      topics.set(roomTopic(id), entry.accountId);
+    update(topics);
+  };
+}
+
 export function createLocalSoloSpaces(
   kv: Kv | null,
-  accountId: Accessor<string | null>
+  accountId: Accessor<string | null>,
+  setDeviceOnlyTopics?: AppSyncEnginePool['setDeviceOnlyTopics']
 ): LocalSoloSpaces {
   const [entries, setEntries] = createSignal<SoloEntries>(new Map());
   const [ready, setReady] = createSignal(kv === null);
+  const reportTopics = reportDeviceOnlyTopics(setDeviceOnlyTopics);
   let latest: SoloEntries = new Map();
   const shown = (spaceId: string) => mine(entries(), spaceId, accountId());
   const waiters = createPromotionWaiters((spaceId) => {
@@ -142,6 +166,7 @@ export function createLocalSoloSpaces(
     isMine: (entry) => ownedBy(entry, untrack(accountId)),
     hear: (next) => {
       latest = next;
+      reportTopics(next);
       setEntries(next);
       waiters.settle();
     },
@@ -187,7 +212,8 @@ export function LocalSoloSpacesProvider(props: {
 }): JSX.Element {
   const kv = useKvOptional() ?? null;
   const accountId = useMyAccountId();
-  const store = createLocalSoloSpaces(kv, accountId);
+  const pool = useOptionalClientEnv() && useSyncEnginePool();
+  const store = createLocalSoloSpaces(kv, accountId, pool?.setDeviceOnlyTopics);
   return (
     <LocalSoloSpacesContext value={store}>
       {props.children}

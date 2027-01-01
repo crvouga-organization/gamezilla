@@ -15,6 +15,7 @@ import type { CreateAppLocalSyncEngineArgs } from '@product/app-env-client/creat
 import { createAppLocalSyncEngine } from '@product/app-env-client/create-local-sync-engine';
 import { MAX_OWNER_HANDOFFS } from '@product/app-env-client/initialize-with-owner-handoff';
 import { composeSubs } from '@product/app-module-shared/compose';
+import { signOutQueue } from '@product/app-root-client/app-auth-provider';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { STORAGE_FAULT_NAMES } from './storage-fault-names';
 
@@ -49,7 +50,7 @@ afterEach(async () => {
   for (const client of opened.splice(0).reverse()) await client.disconnect();
 });
 
-async function openEmulates(): Promise<SqlClient> {
+async function openEmulates(): Promise<SqlClientImplEmulatesSqlite> {
   const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
   opened.push(client);
@@ -276,6 +277,111 @@ test('a new engine exposes saved rows before any network response', async () => 
   expect(await next.db.query(READ_ITEMS)).toEqual([
     { id: 'old', label: 'cached' },
   ]);
+});
+
+const signedIn = {
+  userId: () => 'alice',
+  deviceId: () => 'device-1',
+  sessionToken: () => 'session',
+};
+
+const READ_EDITS = sql<{ id: string }>`
+  SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+`;
+
+async function queueEdit(db: SqlClient) {
+  await db.run(sql`INSERT INTO sync_engine_mutations (id, name, args, client_id, seq, created_at)
+    VALUES ('mine', 'edit', '{}', 'device-1', 1, '2026-11-01T08:59:59Z'),
+           ('theirs', 'edit', '{}', 'device-2', 1, '2026-11-01T08:59:59Z')`);
+}
+
+async function engineWithQueuedEdit() {
+  const engine = await createAppLocalSyncEngine(world(openEmulates).args);
+  engines.push(engine);
+  await queueEdit(engine.db);
+  return engine;
+}
+
+function reopeningDatabase(sessionToken = signedIn.sessionToken) {
+  const next = Promise.withResolvers<SyncEngine>();
+  const open = () => next.promise;
+  const identity = { ...signedIn, sessionToken };
+  const queue = signOutQueue(identity, () => null, open);
+  return { queue, resume: next.resolve };
+}
+
+test('discard reopens the released account database and withdraws only this device’s edits', async () => {
+  const pool = createSyncEnginePool();
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  const open = (userId: string, storage: SqlClient) =>
+    pool.getOrCreate(`user_${userId}`, () =>
+      createAppLocalSyncEngine(world(async () => storage).args)
+    );
+  try {
+    const first = await open('alice', db);
+    await queueEdit(first.db);
+    const next = await openEmulates();
+    const queue = signOutQueue(
+      signedIn,
+      (id) => pool.peekReady(`user_${id}`),
+      (id) => open(id, next)
+    );
+    expect(await queue.countUnshared('alice')).toBe(1);
+    next.importDatabaseBytes(db.exportDatabaseBytes());
+    await pool.releaseAll();
+    expect(pool.peekReady('user_alice')).toBeNull();
+    await queue.forgetUnshared('alice');
+    expect(await queue.countUnshared('alice')).toBe(0);
+    expect(await next.query(READ_EDITS)).toEqual([{ id: 'theirs' }]);
+  } finally {
+    await pool.releaseAll();
+  }
+});
+
+test('a clear that completes with an unchanged queue cannot confirm discard', async () => {
+  const engine = await engineWithQueuedEdit();
+  const closing = { ...engine, clearLocalData: async () => undefined };
+  const open = async () => engine;
+  const queue = signOutQueue(signedIn, () => closing, open);
+  await expect(queue.forgetUnshared('alice')).rejects.toThrow(
+    /unsent changes remain/i
+  );
+  expect(await engine.pendingMutationCount()).toBe(1);
+});
+
+test('a session change while reopening the database cancels the old withdrawal', async () => {
+  const engine = await engineWithQueuedEdit();
+  let session = 'first';
+  const { queue, resume } = reopeningDatabase(() => session);
+  const discard = queue.forgetUnshared('alice');
+  session = 'replacement';
+  resume(engine);
+  await expect(discard).rejects.toThrow(/sign-in changed/i);
+  expect(await engine.pendingMutationCount()).toBe(1);
+});
+
+test('a timed-out attempt cannot start a discard when its database finally opens', async () => {
+  const engine = await engineWithQueuedEdit();
+  const { queue, resume } = reopeningDatabase();
+  const cancellation = new AbortController();
+  const discard = queue.forgetUnshared('alice', cancellation.signal);
+  cancellation.abort();
+  resume(engine);
+  await expect(discard).rejects.toMatchObject({ name: 'AbortError' });
+  expect(await engine.pendingMutationCount()).toBe(1);
+});
+
+test('a disposable fallback cannot stand in for the lost database on a retry', async () => {
+  const engine = await boot(world(() => Promise.reject(noStorageError())));
+  const open = async () => engine;
+  let ready: SyncEngine | null = null;
+  const queue = signOutQueue(signedIn, () => ready, open);
+  await expect(queue.countUnshared('alice')).rejects.toThrow(/unavailable/);
+  ready = engine;
+  await expect(queue.forgetUnshared('alice')).rejects.toThrow(/unavailable/);
+  const privateSession = signOutQueue(signedIn, () => engine, open);
+  expect(await privateSession.countUnshared('alice')).toBe(0);
 });
 
 describe('a database that works', () => {

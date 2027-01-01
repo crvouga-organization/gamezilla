@@ -45,7 +45,8 @@ export type FailedAnswer = {
 
 function useAnswerOperation(props: NotificationActionButtonProps) {
   const { t } = useLingui();
-  const focus = useContinuation();
+  const focus = useContinuation({ reveal: true });
+  let origin: Element | null = null;
   const [receipt, setReceipt] = createSignal<InboxAnswerUnconfirmed>();
   const failure = () =>
     mutation.phase() === 'error' ? inboxChoiceFailure(mutation.error()) : null;
@@ -57,6 +58,7 @@ function useAnswerOperation(props: NotificationActionButtonProps) {
   const mutation: Operation = useOperation({
     inlineError: true,
     operation: (_allowDeparture, whilePersonDecides) => {
+      origin = document.activeElement;
       props.report(null);
       const submitted = receipt();
       return whilePersonDecides(
@@ -65,14 +67,23 @@ function useAnswerOperation(props: NotificationActionButtonProps) {
           : props.actions.performAction(props.interaction.id, props.action.id)
       );
     },
-    onSuccess: () => setReceipt(undefined),
+    onSuccess: () => {
+      origin = null;
+      setReceipt(undefined);
+    },
     onError: (error) => {
       const submitted =
         error instanceof InboxAnswerUnconfirmed ? error : undefined;
       setReceipt(submitted);
       const reason = submitted ? 'unconfirmed' : inboxChoiceFailure(error);
       props.report({ action: props.action, reason });
-      if (reason !== 'refused') focus.resume();
+      const active = document.activeElement;
+      if (
+        reason !== 'refused' &&
+        (active === document.body || active === origin)
+      )
+        focus.resume();
+      origin = null;
     },
     labels: {
       get idle() {

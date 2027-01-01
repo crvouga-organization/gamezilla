@@ -39,6 +39,7 @@ export type HubMuxObsOutcome =
 export type HubMuxRebindOutcome = { readonly kind: 'ok' } | HubMuxRevoked;
 
 export type HubMuxHandler = {
+  readonly requestNames?: readonly string[] | undefined;
   readonly syncQuery: (
     identity: HubMuxIdentity,
     request: Extract<MuxClientFrame, { readonly op: 'sync.q' }>,

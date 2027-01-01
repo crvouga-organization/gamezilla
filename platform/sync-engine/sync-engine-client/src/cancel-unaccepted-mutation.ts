@@ -63,16 +63,20 @@ async function withdrawQueuedServerMutation(
 export function withdrawPendingMutations(
   db: SqlClient,
   clientId: string,
-  nowIso: string
+  nowIso: string,
+  checkOwner?: () => void
 ): Promise<readonly string[]> {
   return db.transaction(async (tx) => {
+    checkOwner?.();
     const rows = await tx.query(sql<{ id: string }>`
       SELECT id FROM sync_engine_mutations
       WHERE client_id = ${clientId} AND deleted_at IS NULL
       ORDER BY seq ASC, id ASC
     `);
     const ids = rows.map((row) => row.id);
+    checkOwner?.();
     await markMutationsDeleted(tx, ids, nowIso);
+    checkOwner?.();
     return ids;
   });
 }

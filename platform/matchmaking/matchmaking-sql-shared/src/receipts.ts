@@ -86,21 +86,39 @@ export async function readReceipt<T>(
   return result;
 }
 
-export async function writeReceipt(
-  tx: SqlTx,
-  args: {
-    readonly input: OwnerRequest;
-    readonly kind: string;
-    readonly result: unknown;
-    readonly iso: string;
-  }
-): Promise<void> {
-  await tx.run(sql<void>`
+type ReceiptWrite = {
+  readonly input: OwnerRequest;
+  readonly kind: string;
+  readonly result: unknown;
+  readonly iso: string;
+};
+
+export function invalidateReceipt(tx: SqlTx, input: OwnerRequest): void {
+  bumpRequestReadVersion(tx, receiptScopeKey(input.ownerId, input.requestId));
+}
+
+function receiptInsert(args: ReceiptWrite) {
+  return sql<void>`
     INSERT INTO matchmaking_requests (id, owner_id, request_id, kind, result, created_at, updated_at, deleted_at)
     VALUES (${JSON.stringify([args.input.ownerId, args.input.requestId])}, ${args.input.ownerId},
-      ${args.input.requestId}, ${args.kind}, ${JSON.stringify(args.result)}, ${args.iso}, ${args.iso}, ${null})`);
-  bumpRequestReadVersion(
-    tx,
-    receiptScopeKey(args.input.ownerId, args.input.requestId)
+      ${args.input.requestId}, ${args.kind}, ${JSON.stringify(args.result)}, ${args.iso}, ${args.iso}, ${null})`;
+}
+
+export async function writeReceipt(
+  tx: SqlTx,
+  args: ReceiptWrite
+): Promise<void> {
+  await tx.run(receiptInsert(args));
+  invalidateReceipt(tx, args.input);
+}
+
+export async function tryWriteReceipt(
+  tx: SqlTx,
+  args: ReceiptWrite
+): Promise<boolean> {
+  const inserted = await tx.run(
+    sql<void>`${receiptInsert(args)} ON CONFLICT (owner_id, request_id) DO NOTHING`
   );
+  invalidateReceipt(tx, args.input);
+  return inserted.changes === 1;
 }

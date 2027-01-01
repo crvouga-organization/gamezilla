@@ -70,7 +70,7 @@ export const SyncFailed: Story = {
   },
 };
 
-/** A long device name wraps in full; a long version clamps to one line. */
+/** Name and hardware can wrap without hiding the session date. */
 export const LongNames: Story = {
   args: {
     devices: [

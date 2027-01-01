@@ -87,6 +87,7 @@ export function puzzleAction(
 
 type PuzzleBoardProps = {
   puzzle: WordTilesPuzzle;
+  drill?: true | undefined;
   disabled: boolean;
   state: string;
   lexicon: LexiconState;
@@ -434,7 +435,7 @@ function puzzleWorkbench(
   return (
     <WordPlay
       task="puzzle"
-      practice={props.practice !== undefined}
+      practice={props.practice !== undefined || props.drill === true}
       cells={cells()}
       points={points()}
       bonuses={bonuses()}
@@ -472,6 +473,7 @@ function puzzleWorkbench(
 }
 
 export type WordTilesPuzzlePlayerViewProps = PuzzlePackPlayerProps & {
+  readonly drill?: true | undefined;
   /** The word list the puzzle pins: loading, ready, or unavailable. */
   readonly lexicon: LexiconState;
   readonly onRetryLexicon: () => void;
@@ -502,6 +504,7 @@ export function WordTilesPuzzlePlayerView(
       {(read) => (
         <PuzzleBoard
           puzzle={read()}
+          drill={props.drill}
           disabled={props.disabled}
           state={props.state}
           lexicon={props.lexicon}

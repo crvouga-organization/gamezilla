@@ -3,17 +3,17 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
-import { SESSION_REFRESHED_AT_KEY } from '@product/auth-shared/auth-storage-keys';
+import {
+  DEVICE_ID_KEY,
+  SESSION_REFRESHED_AT_KEY,
+} from '@product/auth-shared/auth-storage-keys';
 import { finishGuestIntroduction } from '@product/auth-shared/guest-introduction';
 import {
   isUnauthorizedRefreshError,
   refreshAuth,
 } from '@product/auth-shared/refresh-auth-fetch';
 import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
-import {
-  clearSignedOutNotice,
-  recordSignedOutNotice,
-} from '@product/auth-shared/signed-out-notice';
+import { clearSignedOutNotice } from '@product/auth-shared/signed-out-notice';
 import {
   askAgainOrGiveUp,
   askWhileWanted,
@@ -29,6 +29,7 @@ import {
 } from './guest-account';
 import { type SessionSave, saveSession } from './save-session';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
+import { finishSignOutChanges, pendingChanges } from './sign-out-changes';
 
 export type AuthBridgeRefreshDeps = GuestAccountDeps & {
   timers: Timers;
@@ -39,9 +40,14 @@ export type AuthBridgeRefreshDeps = GuestAccountDeps & {
   inFlightRef: { current: boolean };
   pendingTokenRef: { current: string | null };
   signingInTokenRef: { current: string | null };
-  signOutIntentRef: { current: boolean };
+  signOutIntentRef: {
+    current: boolean;
+    confirmation?: { current: () => boolean; discard: boolean } | undefined;
+  };
   countUnshared?: ((accountId: string) => Promise<number | null>) | undefined;
-  forgetUnshared?: ((accountId: string) => Promise<void>) | undefined;
+  forgetUnshared?:
+    | ((accountId: string, signal: AbortSignal) => Promise<void>)
+    | undefined;
 };
 
 export type AuthBridgeRefs = Pick<
@@ -84,9 +90,6 @@ export const SIGN_IN_TRUSTED_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SIGN_IN_PROOF_LASTS_MS = 10 * 60 * 1000;
 const TOKEN_EXPIRY_BUFFER_MS = 60_000;
-const SHARING_LOOKS = 10;
-const SHARING_LOOK_EVERY_MS = 150;
-
 const pendingRequests = new WeakMap<
   AuthBridgeRefreshDeps['pendingTokenRef'],
   Omit<RefreshRequest, 'force'>
@@ -183,6 +186,9 @@ export class AuthBridgeRefresh {
   }): Promise<void> {
     const { token } = args;
     if (this.wantedToken() !== token) return;
+    const sameSession =
+      this.session().readToken() === token &&
+      readStoredAccountId(this.deps.store) === args.accountId;
     this.deps.signingInTokenRef.current = null;
     if (
       !(await saveSession(this.deps.store, args, this.deps.reportSessionSave))
@@ -201,7 +207,10 @@ export class AuthBridgeRefresh {
         String(nowMs)
       );
     }
-    this.deps.signOutIntentRef.current = false;
+    if (!sameSession) {
+      this.deps.signOutIntentRef.current = false;
+      this.deps.signOutIntentRef.confirmation = undefined;
+    }
     await Promise.all([
       clearSignedOutNotice(this.deps.store),
       finishGuestIntroduction(this.deps.store),
@@ -251,8 +260,10 @@ export class AuthBridgeRefresh {
   }): Promise<void> {
     const asked = this.deps.signOutIntentRef.current;
     this.deps.signOutIntentRef.current = false;
-    if (args?.endedElsewhere === true) {
-      await (asked ? this.forgetUnshared() : this.noteSignedOutElsewhere());
+    if (args?.endedElsewhere) {
+      const exit = asked ? 'everywhere' : 'revoked';
+      if (!(await finishSignOutChanges(this.deps, this.signOutSession(), exit)))
+        return;
     }
     this.deps.lastSyncedTokenRef.current = null;
     if (this.deps.lastSyncedAtRef !== undefined) {
@@ -279,25 +290,45 @@ export class AuthBridgeRefresh {
   }
 
   async countUnshared(): Promise<number> {
-    let unshared = await this.unsharedNow();
-    for (let look = 0; look < SHARING_LOOKS && unshared > 0; look++) {
-      await new Promise<void>((resolve) => {
-        this.deps.timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
-      });
-      unshared = await this.unsharedNow();
-    }
+    const owner = this.signOutSession();
+    const unshared = await pendingChanges(this.deps, owner, true);
+    if (unshared === null || !owner.current())
+      throw new Error('Could not check for unsent changes');
     return unshared;
   }
 
-  private async unsharedNow(): Promise<number> {
-    const accountId = readStoredAccountId(this.deps.store);
-    if (accountId === null || this.deps.countUnshared === undefined) return 0;
-    const unshared = await this.deps.countUnshared(accountId).catch(() => null);
-    return unshared ?? 0;
+  private signOutSession() {
+    const { store } = this.deps;
+    const accountId = readStoredAccountId(store);
+    const deviceId = store.getValue(DEVICE_ID_KEY);
+    const session = this.session();
+    const token = session.readToken();
+    const wanted = this.wantedToken();
+    const sameSession = () =>
+      readStoredAccountId(store) === accountId &&
+      session.readToken() === token &&
+      this.wantedToken() === wanted;
+    const current = () =>
+      sameSession() && store.getValue(DEVICE_ID_KEY) === deviceId;
+    return { accountId, current, sameSession };
+  }
+
+  prepareConfirmation() {
+    const { current } = this.signOutSession();
+    const confirm = (discard: boolean) => {
+      if (!current()) return false;
+      this.deps.signOutIntentRef.confirmation = { current, discard };
+      return true;
+    };
+    return Object.assign(confirm, { current });
   }
 
   async forgetUnshared(): Promise<void> {
-    if ((await this.countUnshared()) > 0) await this.dropUnshared();
+    if (await finishSignOutChanges(this.deps, this.signOutSession(), 'local'))
+      return;
+    if (this.wantedToken() === null) return;
+    this.deps.signOutIntentRef.current = false;
+    throw new Error('The account changed during sign-out');
   }
 
   private async drainRefreshes(first: RefreshRequest): Promise<void> {
@@ -396,24 +427,6 @@ export class AuthBridgeRefresh {
       error,
       question: () => this.again(request),
     });
-  }
-
-  private async noteSignedOutElsewhere(): Promise<void> {
-    const unshared = await this.unsharedNow();
-    await recordSignedOutNotice(this.deps.store, { unshared });
-    if (unshared > 0) await this.dropUnshared();
-  }
-
-  private async dropUnshared(): Promise<void> {
-    const accountId = readStoredAccountId(this.deps.store);
-    if (accountId === null) return;
-    try {
-      await this.deps.forgetUnshared?.(accountId);
-    } catch (error) {
-      this.deps.log.warn('forgetting unshared changes failed', {
-        error: errorMessage(error),
-      });
-    }
   }
 
   private wantedToken(): string | null {

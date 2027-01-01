@@ -39,6 +39,10 @@ import {
   harnessAppleClientKeys,
   harnessIdpFetchFrom,
 } from './idp';
+import type {
+  InProcessPubSub,
+  InProcessPubSubOptions,
+} from './in-process-pubsub';
 import type { HarnessLoadBalancer } from './load-balancer';
 import { createHarnessLoadBalancer } from './load-balancer';
 import { compositionMigratePostgres } from './migrate-composition';
@@ -65,6 +69,7 @@ import type { HarnessTeamRules } from './team-rules';
 import { createHarnessTeamRules } from './team-rules';
 
 export type CreateHarnessOptions = {
+  readonly inProcessPubSub?: InProcessPubSubOptions;
   readonly clientConfigOwner?: 'this-server' | 'external';
   readonly serverEvents?: PubSub;
   readonly serverRooms?: RoomServicePort;
@@ -131,6 +136,7 @@ export type Harness = {
 };
 
 export type HarnessKernel = {
+  readonly inProcessPubSub?: InProcessPubSub;
   readonly session: Session;
   readonly composition: HarnessComposition;
   readonly idps: HarnessIdps;
@@ -455,5 +461,10 @@ export async function createHarness(
   opts: CreateHarnessOptions
 ): Promise<Harness> {
   const kernel = await bootHarnessKernel(session, opts);
-  return createHarnessHandle(kernel);
+  if (opts.inProcessPubSub === undefined) return createHarnessHandle(kernel);
+  const { createInProcessPubSub } = await import('./in-process-pubsub');
+  return createHarnessHandle({
+    ...kernel,
+    inProcessPubSub: createInProcessPubSub(kernel, opts.inProcessPubSub),
+  });
 }

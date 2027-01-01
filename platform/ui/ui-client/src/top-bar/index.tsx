@@ -49,6 +49,7 @@ function FlexLayout(props: SlotsProps): JSX.Element {
       <div
         class={[
           'box grow shrink basis-auto min-w-0 flex-row items-center',
+          styles['topBarCenter'],
           {
             [ALIGN_CLASS[props.centerAlign ?? 'start']]: true,
           },
@@ -79,8 +80,8 @@ function AbsoluteCenterLayout(props: SlotsProps): JSX.Element {
 }
 
 /**
- * `TopBar` -- header row with leading / center / trailing slots: one 52px
- * row on the `background` canvas, at every breakpoint, with page gutters.
+ * `TopBar` -- header with leading / center / trailing slots and page gutters.
+ * The in-flow row is at least 52px tall and grows with the title.
  * Titles sit left, after the 44px back control (`TopBarTitle`); icon
  * buttons in the side slots keep their own 40px+ hit areas. It sits above
  * the screen's scroller, so it stays put while the body scrolls.
@@ -92,9 +93,8 @@ function AbsoluteCenterLayout(props: SlotsProps): JSX.Element {
  *
  * `centerAlign="center"` overlays the center slot across the full width so a
  * title stays visually centered regardless of side-slot widths; pass
- * `centerPosition="flex"` to keep it in flow instead. In flow, the title
- * keeps the room first: trailing actions collapse into their More menu
- * before it truncates, and nothing ever paints over it.
+ * `centerPosition="flex"` to keep it in flow. A narrow screen can give the
+ * heading a separate line below the controls.
  */
 export function TopBar(props: TopBarProps): JSX.Element {
   const useAbsoluteCenter = () =>
@@ -120,7 +120,12 @@ export function TopBar(props: TopBarProps): JSX.Element {
         ...props.dataSet,
       })}
     >
-      <div class="box flex-row items-center gap-2 pageInset w-full h-13">
+      <div
+        class={[
+          'box flex-row items-center gap-2 pageInset w-full',
+          useAbsoluteCenter() ? 'h-13' : 'min-h-13',
+        ]}
+      >
         <Show when={useAbsoluteCenter()} fallback={<FlexLayout {...props} />}>
           <AbsoluteCenterLayout {...props} />
         </Show>

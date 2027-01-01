@@ -12,6 +12,7 @@ import { ConnectionScreenView } from '@product/app-root-client/connection-screen
 import { SyncScreenView } from '@product/app-root-client/sync-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -98,4 +99,43 @@ test('a failed update check never reports a connection or exposes the server res
     '1 change wasn’t saved'
   );
   expect(document.body.textContent).not.toContain('private diagnostic');
+});
+
+test('a late check reflects the current connection and its message expires when that changes', async () => {
+  const [cause, setCause] = createSignal<ConnectionCause>('connected');
+  const answer = Promise.withResolvers<ConnectionCause>();
+  renderWithNotices(() => (
+    <ConnectionScreenView
+      cause={cause()}
+      lastSyncedAtMs={null}
+      perfEnabled={false}
+      onCheckAgain={() => answer.promise}
+      onNavigate={() => undefined}
+    />
+  ));
+  fireEvent.click(screen.getByTestId('connection-check-again'));
+  setCause('unreachable');
+  flush();
+  answer.resolve('connected');
+  expect((await screen.findByTestId('toast')).textContent).toContain(
+    'Can’t reach'
+  );
+  setCause('connected');
+  flush();
+  expect(screen.queryByTestId('toast')).toBeNull();
+});
+
+test('a rejected check cannot repeat the previous success or leak the response', async () => {
+  renderWithNotices(() => (
+    <ConnectionScreenView
+      cause="connected"
+      lastSyncedAtMs={null}
+      perfEnabled={false}
+      onCheckAgain={() => Promise.reject(new Error('private diagnostic'))}
+      onNavigate={() => undefined}
+    />
+  ));
+  const message = await answerTo('connection-check-again');
+  expect(message).not.toContain('Connected');
+  expect(message).not.toContain('private diagnostic');
 });

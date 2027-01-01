@@ -161,6 +161,7 @@ function StillSettling(props: {
 }
 
 type TimeControlProps = {
+  readonly onOpen?: (() => void) | undefined;
   readonly modeName?: string | undefined;
   readonly customIncrement?: boolean | undefined;
   readonly presets?: readonly GamePreset[] | undefined;
@@ -248,6 +249,7 @@ export function MultiplayerTimeControlView(
       title={t`Time control`}
       surfaceHelp={<ClockGuide clock={props} />}
       dataSet={{ testid: 'multiplayer-clock-select' }}
+      onOpen={props.onOpen}
       value={props.timeControl}
       label={
         <>

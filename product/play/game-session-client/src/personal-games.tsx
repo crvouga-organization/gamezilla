@@ -1,9 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import {
-  useSyncEngine,
-  useSyncEngineInstance,
-} from '@platform/sync-engine-client/sync-engine-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   FINISHED_SESSIONS_START,
@@ -38,11 +35,6 @@ type Source = {
   readonly onBack: () => void;
 };
 
-const retained = new WeakMap<
-  object,
-  { scope: string; read: ReturnType<typeof personalRecordsIndex> }
->();
-
 const HISTORY_WAIT_MS = 15_000;
 
 function useArchiveGames() {
@@ -64,12 +56,18 @@ function useArchiveGames() {
         params: { gameId, ...FINISHED_SESSIONS_START },
       },
     ]);
-    const timeout = timers.setTimeout(request.unsubscribe, HISTORY_WAIT_MS);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      request.unsubscribe();
+    };
+    const timeout = timers.setTimeout(release, HISTORY_WAIT_MS);
     return {
       ready: request.ready,
       unsubscribe() {
         timers.clearTimeout(timeout);
-        request.unsubscribe();
+        release();
       },
     };
   };
@@ -82,22 +80,17 @@ function useArchiveGames() {
 }
 
 function OwnedGames(props: Source & { owner: string }) {
-  const engine = useSyncEngineInstance();
   const source = useContext(ImportedHistory);
   const imported = createMemo(() => source(props.owner));
   const { titles, fromSpaces } = useArchiveGames();
   const query = createQuery(() => personalRecords(props.owner));
+  // The index includes private imports. Keep it only for this owner's visit.
   const index = createMemo(() => {
     const names = new Map(titles().map((game) => [game.id, game.name]));
-    const scope = JSON.stringify([props.owner, ...names]);
-    const cached = retained.get(engine);
-    if (cached?.scope === scope) return cached.read;
-    const read = personalRecordsIndex(props.owner, {
+    return personalRecordsIndex(props.owner, {
       ...props.catalog,
       title: (id) => names.get(id) ?? id.replaceAll('-', ' '),
     });
-    retained.set(engine, { scope, read });
-    return read;
   });
   const view = createMemo(() =>
     query.isLoading() ? undefined : index()(query.rows(), imported()?.rows)

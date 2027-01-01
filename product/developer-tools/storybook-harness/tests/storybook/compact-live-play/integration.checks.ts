@@ -192,3 +192,40 @@ test('storybook integration: final scores and the missed return stay together wh
   await page.getByRole('button', { name: 'Back to results' }).click();
   await expect(retry).toBeFocused();
 });
+
+async function playOpeningWord(page: Page) {
+  await openLargeGame(page, 'word-tiles-board--two-player-match');
+  await page.setViewportSize(sideways);
+  const game = (id: string) => page.getByTestId('game-session-board-' + id);
+  const tiles = game('rack').getByRole('button');
+  await expect(tiles).toHaveCount(7);
+  for (const tile of await tiles.all()) {
+    await expect(tile).toBeInViewport({ ratio: 0.99 });
+    await expect
+      .poll(async () => (await tile.boundingBox())?.width)
+      .toBeGreaterThanOrEqual(44);
+  }
+  await expect(game('more')).toBeInViewport({ ratio: 0.99 });
+  for (const [i, square] of ['g8', 'h8', 'i8'].entries()) {
+    await tiles.nth(i).click();
+    await expect(game('cell-' + square)).toBeInViewport({ ratio: 0.99 });
+    await game('cell-' + square).click();
+    await expect(game('more')).toBeInViewport({ ratio: 0.99 });
+  }
+  await expect(game('status')).toContainText('CAT');
+  await expect(game('submit')).toBeInViewport({ ratio: 0.99 });
+  await expect(game('more')).toBeInViewport({ ratio: 0.99 });
+  await game('submit').click();
+  await expect(page.locator('[data-player-rail]')).toContainText('Score 10');
+}
+
+for (const hasTouch of [true, false]) {
+  test.describe(hasTouch ? 'touch' : 'mouse', () => {
+    test.use({ hasTouch });
+    test('storybook integration: the whole rack and move controls fit beside a word at 200% text', async ({
+      page,
+    }) => {
+      await playOpeningWord(page);
+    });
+  });
+}

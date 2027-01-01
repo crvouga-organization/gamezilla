@@ -1,3 +1,36 @@
+[data-game-replay]
+  [data-game-board-content]
+  > fieldset:has([data-action="practice-bonus"]) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  & > .layout {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+}
+
+[data-game-replay]
+  .layout[data-fill="true"][data-layout="wide"][data-task="match"]:not(
+    [data-has-rack]
+  ) {
+  --word-tile-board-least: 0px;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+
+@container game-column (width < 550px) and (height < 440px) {
+  [data-game-column]
+    > [data-game-fixed][data-game-replay]:has([data-game-players]):has(
+      [data-companion-figures]
+    ):has([data-game-board] [data-action="practice-bonus"]) {
+    --companion-room: 5rem;
+  }
+}
+
 @container game-column (max-width: 372px) {
   [data-game-column]:has(.layout[data-task="match"])
     [data-player-rail][data-paired="true"][data-has-trailing] {
@@ -240,6 +273,46 @@
           padding-inline: 0;
         }
       }
+    }
+  }
+}
+
+@container game-column (550px <= width < 32rem) and (height < 440px) {
+  [data-game-fixed]:not([data-game-replay])
+    .layout[data-task="match"][data-fill="true"][data-has-rack="true"][data-letters="beside"] {
+    --beside-width: min(9rem, 4 * var(--ui-control-size-md));
+    --readout-height: calc(var(--ui-control-size-md) + var(--ui-space-5));
+    & [data-rack-tile] {
+      max-width: var(--ui-control-size-md);
+    }
+    & [data-action="submit"] {
+      font-size: var(--ui-font-size-sm);
+    }
+    & [data-adjustable] {
+      --word-tile-view-height: calc(
+        min(100cqb, 100dvh) -
+        var(--readout-height)
+      );
+      & > :has(> [data-square-details]) {
+        height: var(--readout-height);
+      }
+    }
+    & [data-square-details] {
+      max-height: var(--readout-height);
+      line-height: var(--ui-leading-xs);
+      overflow-y: auto;
+    }
+    & .board > * {
+      --word-tile-enlarged-height: calc(100cqb - var(--readout-height));
+    }
+    & .board > *,
+    & [data-adjustable] {
+      --word-tile-cell-size: clamp(
+        var(--ui-space-6),
+        (100cqi - 8 * var(--ui-space-hairline) - var(--ui-space-6)) /
+        5,
+        var(--ui-control-size-md)
+      );
     }
   }
 }

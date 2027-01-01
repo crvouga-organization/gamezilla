@@ -142,6 +142,35 @@ test('storybook integration: the companion keeps its words beside the clock of a
   }
 });
 
+test('storybook integration: Word Tiles replays use the empty rack area for the full board', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 879, height: 720 });
+  await page.goto(
+    '/iframe.html?id=screens-games-word-tiles-review--review-bingo-turn&viewMode=story'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const stage = page.locator('[data-game-board]');
+  const board = page.getByTestId('game-replay-board');
+  for (const height of [720, 512, 497]) {
+    await page.setViewportSize({ width: 879, height });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(board.locator('[data-cell="o15"]')).toBeInViewport({
+      ratio: 1,
+    });
+    await expect
+      .poll(async () => {
+        const available = await stage.boundingBox();
+        const drawn = await board.boundingBox();
+        return available && drawn ? drawn.height / available.height : 0;
+      })
+      .toBeGreaterThan(0.85);
+  }
+});
+
 for (const story of [
   'word-tiles-review--review-bingo-turn',
   'chess-review--slip',

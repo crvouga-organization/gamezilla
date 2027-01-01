@@ -11,15 +11,13 @@ export type TopBarTitleProps = {
 };
 
 /**
- * Single-line screen title (`h1`) in the `heading` role (the brief's 18/24
- * bold title style), left-aligned after the back control; the `TopBar` slot
- * sets alignment and a long title truncates with an ellipsis.
+ * Screen heading (`h1`). The in-flow `TopBar` grows to fit wrapped titles.
  */
 export function TopBarTitle(props: TopBarTitleProps): JSX.Element {
   return (
     <h1
       class={[
-        'text truncate min-w-0 max-w-full',
+        'text min-w-0 max-w-full',
         {
           textHeading: props.size !== 'large',
           textTitle: props.size === 'large',

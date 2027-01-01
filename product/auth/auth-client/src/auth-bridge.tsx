@@ -287,7 +287,7 @@ function useReconcileAuthSession(args: {
 }
 
 type CountUnshared = (accountId: string) => Promise<number | null>;
-type ForgetUnshared = (accountId: string) => Promise<void>;
+type ForgetUnshared = NonNullable<AuthBridgeRefreshDeps['forgetUnshared']>;
 
 type RevocationChannelProp =
   | AuthRevocationSubscriber
