@@ -143,6 +143,7 @@ test('createAppMuxHandler enforces server identity, and token memory', async () 
   expect(f.ws.frames().at(-1)).toEqual({
     op: 'sync.http',
     id: 'no-tok',
+    rebind: true,
     reason: 'busy',
   });
   expect(

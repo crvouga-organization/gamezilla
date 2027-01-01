@@ -111,10 +111,14 @@ export function dispatchMuxFrame(
     return true;
   }
   if (frame.op === 'sync.http') {
-    controller.settleSync(frame.id, {
-      kind: 'http',
-      reason: frame.reason,
-    });
+    controller.settleSync(
+      frame.id,
+      {
+        kind: 'http',
+        reason: frame.reason,
+      },
+      frame.rebind === true
+    );
     return true;
   }
   if (frame.op === 'obs.full') {
