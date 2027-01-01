@@ -117,10 +117,12 @@ test.describe('Sokoban saved solution', () => {
     const floor = (cell: string) =>
       board.getByRole('img', { name: `${cell}: floor`, exact: true });
     await expect(board).toBeInViewport({ ratio: 1 });
-    await swipeFrom(floor('D2'), 0, 145);
-    await expect(status).toContainText('Moves 1');
-    await button('Reset push').tap();
-    await expect(status).toContainText('Moves 0');
+    for (const distance of [145, 58, 145]) {
+      await swipeFrom(floor('D2'), 0, distance);
+      await expect(status).toContainText('Moves 1');
+      await button('Reset push').tap();
+      await expect(status).toContainText('Moves 0');
+    }
     await page.setViewportSize({ width: 568, height: 320 });
     await expect(board).toBeInViewport({ ratio: 1 });
     expect((await board.boundingBox())?.height).toBeGreaterThanOrEqual(170);
