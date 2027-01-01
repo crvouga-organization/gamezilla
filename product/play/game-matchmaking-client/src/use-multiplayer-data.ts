@@ -149,8 +149,9 @@ function useMatchRows(
 export function useMultiplayerSpaceWarming() {
   const spaceId = useSpaceRoomSessionId();
   const { standalone } = useMultiplayerStandalone(spaceId);
-  useMatchRows(useMyId(), spaceId, standalone);
+  const { games } = useMatchRows(useMyId(), spaceId, standalone);
   useMatchedGameToday();
+  return { boards: games.rows, standalone };
 }
 
 export function useMultiplayerHost() {
@@ -333,6 +334,18 @@ function useStoredMatch(
   return { ownGame, roomGame, awaitingRoom, rawGame };
 }
 
+function useSeekPermission(
+  spaceId: Accessor<string | null | undefined>,
+  standalone: Accessor<boolean>
+) {
+  const spaceSeek = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.matchmakingSeekForSpace
+  );
+  const canUse = useCan(PERMISSION.matchmakingUse);
+  return () => (standalone() ? canUse() : spaceSeek());
+}
+
 export function useMultiplayerData(
   gameId: () => string,
   optimistic?: OptimisticMatchmaking
@@ -344,12 +357,7 @@ export function useMultiplayerData(
     useMultiplayerStandalone(spaceId);
   const scope = useMultiplayerScopeQueries(myId, spaceId, standalone);
   const { searches, ratings, spaces, games } = scope;
-  const spaceSeek = useSpaceCan(
-    () => spaceId() ?? '',
-    PERMISSION.matchmakingSeekForSpace
-  );
-  const canUse = useCan(PERMISSION.matchmakingUse);
-  const seeksForSpace = () => (standalone() ? canUse() : spaceSeek());
+  const seeksForSpace = useSeekPermission(spaceId, standalone);
   useSpaceSubscription(spaceId, sync);
   const match = useStoredMatch(games, gameId);
   const { ownGame, roomGame, awaitingRoom, rawGame } = match;
