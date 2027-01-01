@@ -205,6 +205,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       })}
     >
       <ScrollView
+        dataSet={{ 'lobby-scroll': 'true' }}
         scrollScope={props.screenId === 'game-history' ? 'archive' : undefined}
         grow
         self="stretch"
