@@ -28,6 +28,8 @@ export function mobileAssociations(
               { '/': '/daily/*' },
               { '/': '/*/multiplayer' },
               { '/': '/profile/user/*' },
+              { '/': '/space/*' },
+              { '/': '/result/*' },
             ],
           },
         ],
