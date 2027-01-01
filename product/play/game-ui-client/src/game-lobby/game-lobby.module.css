@@ -193,7 +193,14 @@
   }
 }
 
-@media (width < 880px) and (height < 37.5rem) {
+@media (width < 880px) {
+  .screen[data-screen="vs-human"]:has([data-phase="configuring"])
+    .dockStatus:empty {
+    display: none;
+  }
+}
+
+@media (width < 880px) and (height < 55rem) {
   .screen[data-screen="vs-human"]:has([data-phase="configuring"]) {
     & [data-phase="configuring"] {
       row-gap: var(--ui-space-2);
@@ -201,6 +208,11 @@
     & .mode {
       padding-block: 0;
     }
+  }
+}
+
+@media (width < 880px) and (height < 37.5rem) {
+  .screen[data-screen="vs-human"]:has([data-phase="configuring"]) {
     & .modeHead,
     & .dockColumn {
       gap: var(--ui-space-2);
@@ -226,6 +238,7 @@
     }
     & .dockActions {
       flex-flow: row wrap;
+      min-block-size: var(--ui-control-size-lg);
     }
     & .dockActions > button,
     & .dockActions > [data-sizing="fill"] > button {
