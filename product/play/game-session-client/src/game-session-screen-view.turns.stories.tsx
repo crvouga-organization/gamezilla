@@ -243,22 +243,28 @@ export const SecretChoices: Story = {
   },
 };
 
+function tableSeat(base: typeof AVERY, sideLabel: string) {
+  return playSeat(base, {
+    sideLabel,
+    participant: { gameId: games.hearts, side: base.side },
+    facts: ['3 cards'],
+    deciding: base.side === 'black',
+  });
+}
+
 const BOARD_TABLE: FrameTable = {
   shape: 'board',
-  near: playSeat(
-    seat('white', person('avery'), 'avery', { value: '4:12', active: false }),
-    { committed: true, facts: ['North'] }
-  ),
+  near: tableSeat(AVERY, 'South'),
   others: [
-    playSeat(JORDAN, { facts: ['East'], deciding: true }),
-    playSeat(seat('red', person('morgan'), 'morgan'), {
-      facts: ['South'],
+    tableSeat(JORDAN, 'West'),
+    {
+      ...tableSeat(seat('red', person('morgan'), 'morgan'), 'North'),
       state: { kind: 'reconnecting', label: 'Away' },
-    }),
-    playSeat(seat('blue', person('robin'), 'robin'), {
-      facts: ['West'],
+    },
+    {
+      ...tableSeat(seat('blue', person('robin'), 'robin'), 'East'),
       standIn: true,
-    }),
+    },
   ],
 };
 
@@ -491,13 +497,26 @@ export const StepWithKeys: Story = {
 
 /** The board draws the table itself, with every player at their own place. */
 export const PlayersOnBoard: Story = {
-  args: { table: BOARD_TABLE },
+  args: {
+    title: 'Hearts',
+    goal: 'Avoid hearts and the queen of spades. The lowest score wins.',
+    ruleReminder: 'Follow suit if you can.',
+    sides: ['white', 'black', 'red', 'blue'],
+    table: BOARD_TABLE,
+    status: status({
+      lineup: 'South: avery. West: jordan_plays. North: morgan. East: robin.',
+      description: 'jordan_plays leads the next trick.',
+      actor: 'none',
+    }),
+    record: null,
+  },
   render: (args) => (
     <FrameStory
+      gameId={games.hearts}
       session={args}
       changes={{
         get board() {
-          return <StoryRoundTable moves={MID_GAME_MOVES} />;
+          return <StoryRoundTable testId="game-session-board" />;
         },
       }}
     />

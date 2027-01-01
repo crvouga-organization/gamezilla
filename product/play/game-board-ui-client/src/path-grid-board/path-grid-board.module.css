@@ -34,6 +34,59 @@
   --path-minimum: clamp(13rem, 100dvh - 13.5rem, 16rem);
 }
 
+@media (orientation: landscape) and (height < 31rem) {
+  [role="dialog"]
+    [data-component="StackVertical"]:has(
+      > .board + [data-component="StackHorizontal"]
+    ) {
+    --board-fit-block-size: calc(100dvh - 7.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, min(50%, var(--board-fit-block-size))) minmax(
+        0,
+        1fr
+      );
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: var(--ui-space-3);
+    &:has(> button) {
+      grid-template-rows: 1fr repeat(3, auto);
+    }
+    & > .board {
+      grid-area: 1 / 1 / -1;
+    }
+    & > [data-component="StackHorizontal"]:last-child {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (orientation: portrait) and (height < 33rem) {
+  [role="dialog"]
+    [data-component="StackVertical"]:has(
+      > .board + [data-component="StackHorizontal"]:last-child
+    ) {
+    --board-fit-block-size: calc(100dvh - 14.5rem);
+    & > [role="status"] {
+      font-size: var(--ui-font-size-sm);
+      line-height: var(--ui-leading-sm);
+      min-block-size: 3lh;
+    }
+    & > [data-component="StackHorizontal"] {
+      display: grid;
+      gap: var(--ui-space-1);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      & > button {
+        min-inline-size: 0;
+        padding-inline: var(--ui-space-1);
+      }
+      & [data-button-label] {
+        font-size: var(--ui-font-size-sm);
+      }
+    }
+  }
+}
+
 .board[data-native-stroke] .cell {
   -webkit-tap-highlight-color: transparent;
 }

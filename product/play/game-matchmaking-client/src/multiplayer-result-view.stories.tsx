@@ -1,5 +1,7 @@
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { EVERYONE_LEFT } from '@product/game-matchmaking-shared/match-presence';
+import { AVERY, JORDAN } from '@product/spaces-client/spaces-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -10,6 +12,8 @@ import {
   StoryAvatar,
   storyArgs,
 } from './matchmaking-screen-view.example';
+import { heartsMatch, LiveMatch } from './multiplayer-match.example';
+import { HEARTS_FINISHED } from './multiplayer-match-games.example';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 
 function caption(reason: string, change: number) {
@@ -160,18 +164,27 @@ export const RematchRequested: Story = {
   args: { game: { ...STORY_FINISHED_GAME, rematch: 'offered' } },
 };
 
+function tableResult(over: Parameters<typeof heartsMatch>[0]): Story {
+  const game = heartsMatch({
+    fen: HEARTS_FINISHED,
+    outcome: 'red',
+    reason: 'target score',
+    turn: '',
+    ...over,
+  });
+  return {
+    args: { title: 'Hearts' },
+    render: (args) => (
+      <LiveMatch game={game} me={AVERY.id} online={args.online} />
+    ),
+  };
+}
+
 /** A bigger game finds new players and shows rematch agreement progress. */
-export const ManyPlayers: Story = {
-  args: {
-    title: 'Hearts',
-    game: {
-      ...STORY_FINISHED_GAME,
-      players: 4,
-      rematch: 'offered',
-      rematchVotes: { agreed: 2, total: 4 },
-    },
-  },
-};
+export const ManyPlayers: Story = tableResult({
+  rematch_offer_by: AVERY.id,
+  rematch_votes: JSON.stringify([AVERY.id, JORDAN.id]),
+});
 
 /** Offline: a rematch waits for the connection. */
 export const Offline: Story = {
@@ -280,33 +293,13 @@ export const WonByStaying: Story = {
 };
 
 /** The others finished the game; leaving it counts as a loss. */
-export const LeftBeforeTheEnd: Story = {
-  render: (args) =>
-    renderStory({
-      result: {
-        verdict: 'lost',
-        title: 'You lost',
-        ...caption('You left before the end, so it counts as a loss.', -8),
-      },
-    })(args),
-  args: {
-    title: 'Hearts',
-    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
-  },
-};
+export const LeftBeforeTheEnd: Story = tableResult({
+  stand_ins: 'white',
+});
 
 /** The last person at the table wins when everybody else left. */
-export const EveryoneElseLeft: Story = {
-  render: (args) =>
-    renderStory({
-      result: {
-        verdict: 'won',
-        title: 'You won',
-        ...caption('Everyone else left.', 8),
-      },
-    })(args),
-  args: {
-    title: 'Hearts',
-    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
-  },
-};
+export const EveryoneElseLeft: Story = tableResult({
+  outcome: 'white',
+  reason: EVERYONE_LEFT,
+  stand_ins: 'black,red,blue',
+});

@@ -11,14 +11,16 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-async function browse() {
+async function browse(find?: Parameters<typeof useGamesNamed>[2]) {
   const time = createHarnessClock();
   const phone = { width: 320, height: 568 };
   const plays: string[] = [];
   const [query, setQuery] = createSignal('  ');
   function Search() {
-    const games = useGamesNamed(query, (id, kind) =>
-      plays.push(`${id}:${kind}`)
+    const games = useGamesNamed(
+      query,
+      (id, kind) => plays.push(`${id}:${kind}`),
+      find
     );
     return (
       <SearchScreenView
@@ -119,6 +121,50 @@ test('online entries disclose seats and pace before opening match settings', asy
     );
   }
   expect(plays).toEqual([]);
+});
+
+test('all eight online entries keep search and settings distinct and disclose the casual terms', async () => {
+  const searches: unknown[] = [];
+  const { plays, setQuery } = await browse((id, format) =>
+    searches.push({ id, format })
+  );
+  expect(screen.queryByTestId(/^match-settings-/)).toBeNull();
+  choose('Online');
+  const rows = games();
+  expect(rows).toHaveLength(8);
+  for (const row of rows) {
+    const id = row.dataset['testid']?.replace('browse-game-', '');
+    const pace =
+      id === 'hearts'
+        ? { turnSeconds: 30 }
+        : ['pong', 'light-cycles'].includes(id ?? '')
+          ? 'real-time'
+          : 'clock';
+    const players = id === 'hearts' ? 4 : 2;
+    const timing =
+      pace === 'clock'
+        ? '5 min each'
+        : pace === 'real-time'
+          ? 'Real time'
+          : '30s per turn';
+    expect(row).toHaveTextContent(`Casual · ${players} players · ${timing}`);
+    fireEvent.click(screen.getByTestId(`match-settings-${id}`));
+    expect(plays.splice(0)).toEqual([`${id}:person`]);
+    expect(searches).toHaveLength(0);
+    fireEvent.click(row);
+    expect(searches.splice(0)).toEqual([{ id, format: { players, pace } }]);
+    expect(plays).toHaveLength(0);
+  }
+  setQuery('word tiles for four');
+  flush();
+  const group = screen.getByTestId('game-found-word-tiles-4');
+  expect(group).toHaveTextContent('Casual · 4 players · 5 min each');
+  fireEvent.click(group);
+  expect(searches).toEqual([
+    { id: 'word-tiles-4', format: { players: 4, pace: 'clock' } },
+  ]);
+  choose('Bots');
+  expect(screen.queryByTestId(/^match-settings-/)).toBeNull();
 });
 
 test('typing and clearing a search preserve the selected mode without hiding people', async () => {

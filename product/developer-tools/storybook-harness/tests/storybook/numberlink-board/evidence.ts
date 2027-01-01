@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import type { Page, TestInfo } from '@playwright/test';
+import type { Locator, Page, TestInfo } from '@playwright/test';
 import axe from 'axe-core';
 import { expect } from '../../../storybook/browser-test';
 import { markStorybookHighlightReady, messageKeyOf } from '../axe-support';
@@ -113,8 +113,8 @@ export async function accessibility(page: Page, info: TestInfo) {
   ).toEqual([]);
 }
 
-export async function center(page: Page, index: number) {
-  const cell = page.getByTestId(`numberlink-board-cell-${index}`);
+export async function center(scope: Page | Locator, index: number) {
+  const cell = scope.getByTestId(`numberlink-board-cell-${index}`);
   const box = await cell.boundingBox();
   if (!box) throw new Error(`Missing cell ${index}`);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -133,17 +133,21 @@ export async function mousePath(page: Page, cells: readonly number[]) {
   await page.mouse.up();
 }
 
-export async function touchPath(page: Page, cells: readonly number[]) {
+export async function touchPath(
+  page: Page,
+  cells: readonly number[],
+  scope: Page | Locator = page
+) {
   const session = await page.context().newCDPSession(page);
   const first = cells[0];
   if (first === undefined) throw new Error('A touch path needs a start');
-  const start = await center(page, first);
+  const start = await center(scope, first);
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [{ ...start, id: 1 }],
   });
   for (const cell of cells.slice(1)) {
-    const point = await center(page, cell);
+    const point = await center(scope, cell);
     await session.send('Input.dispatchTouchEvent', {
       type: 'touchMove',
       touchPoints: [{ ...point, id: 1 }],

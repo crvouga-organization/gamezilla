@@ -3,7 +3,7 @@ import { createSteadySignal } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import ratings from './column-ratings.module.css';
-import { DiscDropBoard } from './disc-drop-board';
+import { DiscDropBoard, type DiscFocusRequest } from './disc-drop-board';
 
 const DEFAULT_COLUMNS = 7;
 const DEFAULT_ROWS = 6;
@@ -20,6 +20,7 @@ type LinePosition = {
 
 type TurnProps = {
   game: LinePosition;
+  focusRequest?: DiscFocusRequest | undefined;
   revision: string;
   latest: number | undefined;
   popMode?: boolean | undefined;
@@ -241,6 +242,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
 
   return (
     <DiscDropBoard
+      focusRequest={props.focusRequest}
       testId={props.testId}
       columnTestId={(column) => `${props.testId}-column-${column + 1}`}
       cells={game().board}

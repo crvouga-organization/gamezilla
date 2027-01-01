@@ -11,6 +11,7 @@ import {
   playStep,
 } from '@product/connect-four-shared/connect-four';
 import { poppableColumns } from '@product/connect-four-shared/connect-four-variants';
+import type { DiscFocusRequest } from '@product/game-board-ui-client/disc-drop-board';
 import { FourInLine } from '@product/game-board-ui-client/four-in-line';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
@@ -38,6 +39,7 @@ function lastCellOf(position: ConnectFour): number | undefined {
 type BoardProps = {
   position: string;
   interactive: boolean;
+  focusRequest?: DiscFocusRequest | undefined;
   syncKey?: number | undefined;
   drawToAnswer?: boolean;
   popMode?: boolean | undefined;
@@ -106,6 +108,7 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
   return (
     <FourInLine
       testId={props.testId}
+      focusRequest={props.focusRequest}
       game={game()}
       revision={`${props.position}:${props.syncKey ?? ''}:${popActive()}`}
       latest={latest()}

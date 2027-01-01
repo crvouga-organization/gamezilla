@@ -20,6 +20,10 @@ import styles from './disc-drop-board.module.css';
 import { RackViewport } from './rack-gestures';
 import { RackGuide } from './rack-guide';
 import { WinningLine } from './winning-line';
+export type DiscFocusRequest = {
+  readonly column: number;
+  readonly sequence: number;
+};
 export type DiscDropBoardProps = {
   readonly cells: readonly number[];
   readonly columns: number;
@@ -28,6 +32,7 @@ export type DiscDropBoardProps = {
   readonly active: number;
   readonly winning: readonly number[];
   readonly interactive: boolean;
+  readonly focusRequest?: DiscFocusRequest | undefined;
   readonly popMode?: boolean | undefined;
   readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
@@ -246,8 +251,12 @@ function BoardPrompt(props: {
   );
 }
 
-function focusColumn(root: HTMLDivElement | undefined, column: number): void {
-  root?.querySelector<HTMLButtonElement>(`[data-column="${column}"]`)?.focus();
+function focusColumn(
+  root: HTMLDivElement | undefined,
+  column: number,
+  options?: FocusOptions
+): void {
+  root?.querySelector<HTMLButtonElement>(`[data-column="${column}"]`)?.focus(options);
 }
 
 function createBoardPreview(props: DiscDropBoardProps) {
@@ -279,6 +288,14 @@ function createBoardInput(
     createBoardPreview(props);
   const keys = createColumnFocus(() => setPreview(null));
   const { focused, focus } = keys;
+  createSteadyEffect(
+    () => props.focusRequest,
+    (request) => {
+      if (request && props.interactive && !thumbnail())
+        focusColumn(root(), request.column, { preventScroll: true });
+    },
+    { defer: true }
+  );
   const columns = createMemo(() => rackRange(props.columns));
   const numbered = () => props.numbered === true && !thumbnail();
   const target = createMemo(() => {
