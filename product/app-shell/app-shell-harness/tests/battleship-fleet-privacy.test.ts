@@ -1,9 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  battleshipFleetsSeenBeyondShots,
+  fireBattleshipShot,
+} from '@product/app-shell-harness/battleship-journey';
+import {
   boardsShownIn,
   fleetSeenBeyondShots,
   wholeFleetShown,
 } from '@product/battleship-harness/battleship-boards-shown';
+import { journeyDiagnosticDriver } from './journey-diagnostic-driver';
 
 const BOARD = 'multiplayer-board';
 
@@ -97,4 +102,54 @@ describe('what a Battleship screen shows of the rival fleet', () => {
       })
     ).toBe(1);
   });
+});
+
+test('a wide board and a phone on Targeting check both fleets without changing views', async () => {
+  const wide = journeyDiagnosticDriver({
+    html: screen({ a1: { tone: 'alert', label: 'A1: hit' } }),
+    visible: [BOARD, BOARD + '-own-key'],
+    texts: { [BOARD + '-own-key']: 'Ship Miss Hit Sunk' },
+    captions: {},
+  });
+  const phone = journeyDiagnosticDriver({
+    html: screen({ b1: { tone: 'occupied', label: 'B1: carrier' } }),
+    visible: [BOARD, BOARD + '-view-own'],
+    texts: { [BOARD + '-view-own']: 'Your fleet' },
+    captions: {},
+  });
+  const seen = await battleshipFleetsSeenBeyondShots({
+    act: (_name, read) => read(wide.ui),
+    actAsGuest: (_name, read) => read(phone.ui),
+  });
+  expect(seen).toEqual({ host: 0, guest: 1 });
+  expect(wide.taps).toEqual([]);
+  expect(phone.taps).toEqual([]);
+});
+
+test('the next captain waits for the target panel before firing once', async () => {
+  const { ui } = journeyDiagnosticDriver({
+    html: null,
+    visible: [],
+    texts: {},
+    captions: {},
+  });
+  const events: string[] = [];
+  const get = ui.get.bind(ui);
+  ui.get = (id) => ({
+    ...get(id),
+    wait: async (state) => {
+      events.push(`${id} ${state}`);
+    },
+    key: async (key) => {
+      events.push(`${id} ${key}`);
+    },
+  });
+  await fireBattleshipShot(ui, 'a2');
+  expect(events).toEqual([
+    'multiplayer-board-confirmation visible',
+    'multiplayer-board-target-a2 enabled',
+    'multiplayer-board-target-a2 enter',
+    'multiplayer-board-lock-on visible',
+    'multiplayer-board-lock-on hidden',
+  ]);
 });

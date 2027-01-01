@@ -6,6 +6,7 @@ import {
   fleetShown,
   wholeFleetShown,
 } from '@product/battleship-harness/battleship-boards-shown';
+import { BATTLESHIP_PLAYABLE } from '@product/battleship-harness/battleship-playable';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   publicJourneyCaption,
@@ -14,6 +15,15 @@ import {
 } from './journey-failure-context';
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
+
+// The turn can change while a phone still shows the incoming shot.
+export function fireBattleshipShot(ui: Driver, cell: string): Promise<void> {
+  return BATTLESHIP_PLAYABLE.shared.automation.turns.perform(
+    ui,
+    Handles.multiplayerBoard,
+    cell
+  );
+}
 
 type ScreenShown = {
   readonly html: string;
@@ -24,13 +34,16 @@ async function screenShown(ui: Driver, playing = true): Promise<ScreenShown> {
   await ui
     .get(Handles.multiplayerBoard)
     .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-  if (playing)
-    await ui
-      .get(`${Handles.multiplayerBoard}-view-own`)
-      .expect.text('Your fleet', {
-        exact: false,
-        timeoutMs: JOURNEY_WAIT_MS,
-      });
+  if (playing) {
+    // Wide boards hide the switch. Only the owner’s legend includes “Ship”.
+    const key = ui.get(`${Handles.multiplayerBoard}-own-key`);
+    const options = { exact: false, timeoutMs: JOURNEY_WAIT_MS };
+    if (await key.isVisible()) await key.expect.text('Ship', options);
+    else
+      await ui
+        .get(`${Handles.multiplayerBoard}-view-own`)
+        .expect.text('Your fleet', options);
+  }
   const html = await ui.snapshotHtml();
   const boards = boardsShownIn(html ?? '', Handles.multiplayerBoard);
   if (!wholeFleetShown(boards.own)) {

@@ -1,5 +1,6 @@
 import { storedContextId } from '@platform/conformance-server/stored-contexts';
 import { expect } from '@playwright/test';
+import { fireBattleshipShot } from '@product/app-shell-harness/battleship-journey';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
@@ -210,11 +211,9 @@ async function sinking(d: Director) {
       'Fire on the agreed formation at ' + cell.toUpperCase(),
       'Both shot histories update and the target reports damage',
       async () => {
-        const button = p.loc(board + 'target-' + cell);
-        await button.press('Enter');
-        if (await p.loc(board + 'patterns').isVisible())
-          await button.press('Enter');
+        await fireBattleshipShot(p.ui, cell);
         await turn(d, i);
+        const button = p.loc(board + 'target-' + cell);
         await p.verify('Visible damage', async () => {
           await expect(button).toHaveAttribute('aria-label', /hit|sunk/i);
           return (await button.getAttribute('aria-label')) ?? cell;
