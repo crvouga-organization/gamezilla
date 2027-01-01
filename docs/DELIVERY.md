@@ -121,7 +121,10 @@ can verify a finding. Investigate
 missed schedules separately. Assign an issue or add `needs-human` to
 block publication. A bot comment records the one-hour `claimed` lease.
 Three failed attempts add `triage`. Remove it after investigating to retry.
-Busy inference releases claims without counting an attempt. Reduce
+A completed repair or rejected proposal requests one more assignment after
+releasing its lease. That replacement cannot dispatch more workers.
+Busy inference releases claims without counting an attempt or requesting a
+replacement. Reduce
 `AGENT_CONCURRENCY` if capacity warnings persist.
 
 [Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted

@@ -149,7 +149,7 @@ jobs:
   publish:
     name: Publish (${{ matrix.issue }})
     outputs:
-      merged: ${{ steps.publish.outputs.merged }}
+      refill: ${{ steps.publish.outputs.refill }}
     needs: [assign, propose]
     concurrency:
       group: factory-publish-${{ matrix.issue }}
@@ -199,13 +199,13 @@ jobs:
         run: bun platform/build/workspace-cli-harness/scripts/factory/entry/publish.ts "$RUNNER_TEMP/proposal/proposal.json"
 
   replace:
-    name: Replace a worker after a merge
+    name: Replace a worker after a completed attempt
     concurrency:
-      group: factory-after-merge
+      group: factory-after-attempt
       cancel-in-progress: false
     needs: publish
     if: >-
-      needs.publish.outputs.merged == 'true' && !inputs.ci_issue &&
+      needs.publish.outputs.refill == 'true' && !inputs.ci_issue &&
       (inputs.queue_depth || 0) < 15 && vars.FACTORY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
