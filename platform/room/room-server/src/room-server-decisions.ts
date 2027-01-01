@@ -14,6 +14,7 @@ import type {
   HandleResult,
   RoomCommand,
   RoomCommandPayload,
+  RoomEffect,
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
@@ -44,6 +45,7 @@ type DecisionPorts<S extends RoomState, Identity> = {
   };
   readonly readRoom?: ((topic: string) => Promise<RoomState>) | undefined;
   readonly timers?: Timers | undefined;
+  readonly applyEffects?: (effects: readonly RoomEffect[]) => Promise<void>;
   readonly onTamper?: RoomTamperSink;
 };
 
@@ -86,6 +88,9 @@ export class RoomDecisions<S extends RoomState, Identity> {
       handle: (command) => this.decide(command, args.identity),
       reject: (id, error) => this.reject(id, error, null),
       commit,
+      ...(this.ports.applyEffects === undefined
+        ? {}
+        : { applyEffects: this.ports.applyEffects }),
     });
   }
 

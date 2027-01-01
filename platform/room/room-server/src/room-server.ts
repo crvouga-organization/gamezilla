@@ -189,6 +189,7 @@ export class RoomServer<
       runtime,
       ...(config.readRoom === undefined ? {} : { readRoom: config.readRoom }),
       ...(config.timers === undefined ? {} : { timers: config.timers }),
+      applyEffects: this.applyCommittedEffects,
       ...this.tamperOption(),
     });
   }

@@ -27,6 +27,7 @@ import {
 } from './game-session-commit-play';
 import { rematchGameSession } from './game-session-configuration';
 import { gameSessionCreatorCan } from './game-session-creator-permission';
+import { gameSessionEffects } from './game-session-effects';
 import {
   dealtHandsChoice,
   decideGameSessionMove,
@@ -437,6 +438,20 @@ function wakeUnauthorized(
   );
 }
 
+function noopWake(
+  ctx: GameCommandContext,
+  games: GameSessions,
+  rules: TurnGames
+): HandleResult {
+  if (ctx.identity !== ROOM_SCHEDULER_IDENTITY)
+    return changedGameSessions(games, ctx, rules);
+  return {
+    ok: true,
+    events: [],
+    effects: gameSessionEffects(games.current, rules),
+  };
+}
+
 function playWakeAt(decision: {
   readonly state: RoomState;
   readonly ctx: GameCommandContext;
@@ -454,7 +469,7 @@ function playWakeAt(decision: {
   if (expired !== game)
     return changedGameSessions({ ...games, current: expired }, ctx, rules);
   if (!bot || !gameSessionBotPlays(game, wake.side))
-    return changedGameSessions(games, ctx, rules);
+    return noopWake(ctx, games, rules);
   return playBotWake({ state, ctx, game, rules }, wake, at);
 }
 
@@ -476,7 +491,7 @@ export function handleGameSessionWake(
   )
     return refuseGameSession('only the game may move a bot or end a clock');
   if (!GameSessionAvailableAttr.from(state) && !soloGameSession(game, rules))
-    return changedGameSessions(games, ctx, rules);
-  if (!currentWake(game, wake)) return changedGameSessions(games, ctx, rules);
+    return noopWake(ctx, games, rules);
+  if (!currentWake(game, wake)) return noopWake(ctx, games, rules);
   return playWakeAt({ state, ctx, games, game, wake, bot, rules });
 }
