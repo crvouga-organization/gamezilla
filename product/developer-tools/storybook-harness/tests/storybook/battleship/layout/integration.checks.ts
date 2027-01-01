@@ -14,6 +14,49 @@ test.use({
   trace: 'retain-on-failure',
 });
 
+test('storybook integration: Battleship salvo previews the shots in order before firing', async ({
+  page,
+}) => {
+  await openBattleStory(page, 'screens-games-battleship-board--salvo-armed');
+  const part = (id: string) => page.getByTestId(`game-session-board-${id}`);
+  const status = part('salvo-status');
+  const fire = part('salvo-fire');
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [1024, 768],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settleMotion(page);
+    await expect(fire).toHaveAccessibleDescription(
+      '5 of 5 targets armed. Ready to fire. B2, D4, F6, H8, J10'
+    );
+    await expect(status).toBeInViewport({ ratio: 1 });
+    const bounds = await status.boundingBox();
+    const last = await part('target-j10').boundingBox();
+    const button = await fire.boundingBox();
+    if (!bounds || !last || !button) throw new Error('Missing salvo controls');
+    expect(bounds.y).toBeGreaterThanOrEqual(last.y + last.height);
+    expect(button.y).toBeGreaterThanOrEqual(bounds.y + bounds.height);
+    expect(
+      await status.evaluate((el) => el.scrollWidth <= el.clientWidth)
+    ).toBe(true);
+  }
+  await part('target-d4').click();
+  await expect(fire).toBeDisabled();
+  await expect(fire).toHaveAccessibleDescription(
+    '4 of 5 targets armed. Select 1 more. B2, F6, H8, J10'
+  );
+  await part('target-a1').click();
+  await expect(fire).toHaveAccessibleDescription(
+    '5 of 5 targets armed. Ready to fire. B2, F6, H8, J10, A1'
+  );
+  await fire.click();
+  await expect(part('target-a1')).toHaveAccessibleName(/A1: miss/);
+  await expect(part('target-d4')).not.toHaveAccessibleName(/latest shot/);
+});
+
 // regression: battleship-target-instructions-crowd-cells
 test('storybook integration: battleship targeting instructions label their surface', async ({
   page,
