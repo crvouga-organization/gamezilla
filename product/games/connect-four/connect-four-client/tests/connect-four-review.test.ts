@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
+import { exactEndgame } from '@product/connect-four-shared/connect-four-endgame';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import { connectFourPresentation } from '../src/connect-four-presentation';
-import { connectFourCompanion } from '../src/connect-four-review';
+import {
+  connectFourCompanion,
+  practiceEndgame,
+} from '../src/connect-four-review';
 
 function history(drops: string) {
   return connectFourRules.moves('c4:1:' + drops, '', [...drops]);
@@ -149,7 +155,7 @@ test('an exact line explains the pop and keeps the legal results, while the seri
   const last = cycle.repeat(17) + bothLines + ',6,6,p3';
   const exact = reviewPop('p71:' + last);
   expect(exact?.message).toContain(tieBreak);
-  expect(exact?.message).toContain('Win Pop 4');
+  expect(exact?.message).toContain('Popping column 4 wins');
   const drawn = reviewPop('p72:' + cycle.repeat(147) + last);
   expect(drawn?.message).not.toContain(tieBreak);
   expect(drawn?.score).toBe('Draw');
@@ -277,6 +283,68 @@ test('only full review of a finished record reports exact choices', () => {
   });
 });
 
+function outcomeAfter(position: string, action: string) {
+  const played = present(
+    connectFourRules.play(position, action, '', []),
+    'legal action'
+  );
+  const next = decodeConnectFour(played.position);
+  if (next.result === 3) return 'draw';
+  if (next.result !== 0)
+    return next.result === decodeConnectFour(position).turn ? 'win' : 'loss';
+  const reply = present(exactEndgame(next)?.[0], 'best reply');
+  if (reply.forced === 'draw') return 'draw';
+  return reply.forced === 'win' ? 'loss' : 'win';
+}
+
+for (const { position, summary, outcomes } of [
+  {
+    position:
+      'c4:2:c91:' +
+      Array.from(
+        '4387558804063727850638638287055446627372664322371052501014'
+      ).join(','),
+    summary: 'Column 2 draws · Column 5 loses',
+    outcomes: { 'c91:1': 'draw', 'c91:4': 'loss' },
+  },
+  {
+    position: 'c4:1:611523561222603364514146102042630440',
+    summary: 'Column 6 wins · Column 1 draws · Column 4 loses',
+    outcomes: { '0': 'draw', '3': 'loss', '5': 'win' },
+  },
+  {
+    position: 'c4:1:204602601460652350145555222644361341',
+    summary: 'Column 1 wins · Columns 2, 4 lose',
+    outcomes: { '0': 'win', '1': 'loss', '3': 'loss' },
+  },
+  {
+    position: 'c4:2:p71:' + '0,1,p0,p1,'.repeat(17) + bothLines + ',6,6',
+    summary:
+      'Popping column 4 wins · Dropping in columns 1, 2, 3, 4, 5, 6, 7 draws · Popping column 3 draws',
+    outcomes: {
+      'p71:p3': 'win',
+      'p71:p2': 'draw',
+      'p71:0': 'draw',
+      'p71:1': 'draw',
+      'p71:2': 'draw',
+      'p71:3': 'draw',
+      'p71:4': 'draw',
+      'p71:5': 'draw',
+      'p71:6': 'draw',
+    },
+  },
+]) {
+  test('each named result matches the legal move for ' + summary, () => {
+    const actual = connectFourRules
+      .legal(position)
+      .map((action) => [action, outcomeAfter(position, action)]);
+    expect(Object.fromEntries(actual)).toEqual(outcomes);
+    expect(practiceEndgame(decodeConnectFour(position))?.summary).toBe(
+      'With best play · ' + summary
+    );
+  });
+}
+
 test('an exact Pop Out recommendation keeps the action distinct from the drop', () => {
   const record =
     'c4:2:p71:' + '0,1,p0,p1,'.repeat(17) + '2,0,0,1,1,4,3,3,3,5,2,6,6,6,3,1';
@@ -284,7 +352,7 @@ test('an exact Pop Out recommendation keeps the action distinct from the drop', 
   const verdict = connectFourCompanion
     .review({ moves, viewer: null, from: 82 })
     .next();
-  expect(verdict?.message).toContain('Win Pop 4');
+  expect(verdict?.message).toContain('Popping column 4 wins');
   expect(verdict?.better).toMatchObject({
     action: 'p71:p3',
     label: 'Pop column 4',
@@ -298,7 +366,7 @@ test('review proves a five-turn win and gives full credit when every reply loses
   expect(review.next()).toMatchObject({
     score: 'Forced win',
     grade: 'great',
-    message: 'With best play · Win 1 · Loss 2, 4',
+    message: 'With best play · Column 1 wins · Columns 2, 4 lose',
     firstSeatShare: 1,
   });
   expect(review.next()).toMatchObject({
