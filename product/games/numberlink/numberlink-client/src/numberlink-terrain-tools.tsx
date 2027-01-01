@@ -1,9 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
+import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { cellFromIndex } from '@product/numberlink-shared/numberlink-drawing-grid';
 import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
@@ -22,7 +27,7 @@ import {
   type WrapMode,
 } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, onSettled, untrack } from 'solid-js';
 
 type Tool =
   | 'new'
@@ -216,10 +221,46 @@ function missingPair(tool: Tool, board: NumberlinkDefinition) {
 function needsAnchor(tool: Tool, first: number | undefined) {
   return first === undefined && ['new', 'wall', 'portal'].includes(tool);
 }
+function createToolPanel() {
+  const [panel, setPanel] = createSignal<'tools' | 'options' | null>(null);
+  const [adjusting, setAdjusting] = createSignal(false);
+  const optionsAction = useContinuation();
+  const moreAction = useContinuation();
+  const reveal = () => {
+    setAdjusting(true);
+    onSettled(() => {
+      setAdjusting(false);
+    });
+  };
+  const toggle = (next: 'tools' | 'options') => {
+    const moveActions = next === 'options' || panel() === 'options';
+    setPanel((open) => (open === next ? null : next));
+    if (moveActions) {
+      (next === 'options' ? optionsAction : moreAction).resume();
+    }
+    reveal();
+  };
+  return {
+    expanded: () => panel() === 'tools',
+    options: () => panel() === 'options',
+    optionsAction,
+    moreAction,
+    adjusting,
+    reveal,
+    toggleMore: () => toggle('tools'),
+    toggleOptions: () => toggle('options'),
+    closePanel: () => setPanel(null),
+  };
+}
+
 function createToolSelection(board: () => NumberlinkDefinition | null) {
   const [tool, setTool] = createSignal<Tool>(
     untrack(board)?.pairs.length === 0 ? 'new' : 'pair'
   );
+  const panel = createToolPanel();
+  const afterPlacement = (accepted: boolean) => {
+    if (accepted) panel.closePanel();
+  };
   const [anchor, setAnchor] = createSignal<{
     board: NumberlinkDefinition;
     index: number;
@@ -232,7 +273,14 @@ function createToolSelection(board: () => NumberlinkDefinition | null) {
     setAnchor(null);
     setTool(value);
   };
-  return { tool, pending, select, setAnchor };
+  return {
+    tool,
+    pending,
+    select,
+    setAnchor,
+    ...panel,
+    afterPlacement,
+  };
 }
 type TerrainToolDeps = {
   readonly board: () => NumberlinkDefinition | null;
@@ -245,7 +293,8 @@ type TerrainToolDeps = {
 export function createTerrainTools(deps: TerrainToolDeps) {
   const { board, selectedPair, change, placePair, add } = deps;
   const { t } = useLingui();
-  const { tool, pending, select, setAnchor } = createToolSelection(board);
+  const { setAnchor, afterPlacement, ...controls } = createToolSelection(board);
+  const { tool, pending, select } = controls;
   const cancel = () => setAnchor(null);
   const shape = shapeControl(board, change, cancel);
   const wrap = wrapControl(board, change, cancel);
@@ -296,9 +345,9 @@ export function createTerrainTools(deps: TerrainToolDeps) {
       start: first === undefined ? undefined : cell(first),
       selectedPair: selectedPair(),
     });
-    change(checked(next), refusal());
+    afterPlacement(change(checked(next), refusal()));
   };
-  return { tool, pending, select, shape, wrap, place };
+  return { ...controls, shape, wrap, place };
 }
 
 function toolHint(props: {
@@ -333,15 +382,53 @@ function toolHint(props: {
       : instructions[tool]();
   };
 }
-type TerrainToolsProps = {
-  controls: ReturnType<typeof createTerrainTools>;
+type ToolControls = ReturnType<typeof createTerrainTools>;
+
+export function ToolActions(props: {
+  controls: ToolControls;
   board: NumberlinkDefinition;
   selectedLabel?: string | undefined;
-  disabled: boolean;
-};
-export function TerrainTools(props: TerrainToolsProps): JSX.Element {
+}): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
+  return (
+    <Section purpose="tools">
+      <Details
+        purpose="help"
+        title={t`Tool instructions`}
+        toggleTestId="numberlink-tool-help"
+      >
+        <Narrative purpose="body" testId="numberlink-tool-hint">
+          {hint()}
+        </Narrative>
+      </Details>
+      <Action
+        purpose="support"
+        scope="item"
+        label={props.controls.expanded() ? t`Fewer tools` : t`More tools`}
+        expanded={props.controls.expanded()}
+        continuation={props.controls.moreAction}
+        run={props.controls.toggleMore}
+        dataSet={{ testid: 'numberlink-more-tools' }}
+      />
+      <Action
+        purpose="alternative"
+        scope="item"
+        label={props.controls.options() ? t`Done` : t`Board options`}
+        expanded={props.controls.options()}
+        continuation={props.controls.optionsAction}
+        run={props.controls.toggleOptions}
+        dataSet={{ testid: 'numberlink-options-toggle' }}
+      />
+    </Section>
+  );
+}
+
+export function TerrainTools(props: {
+  controls: ToolControls;
+  disabled: boolean;
+}): JSX.Element {
+  const { t } = useLingui();
   const tools = (): readonly { key: Tool; label: string }[] => [
     { key: 'pair', label: t`Move endpoints` },
     { key: 'new', label: t`New pair` },
@@ -353,29 +440,27 @@ export function TerrainTools(props: TerrainToolsProps): JSX.Element {
     { key: 'gate', label: t`One-way gate` },
     { key: 'erase', label: t`Erase` },
   ];
+  const visible = (key: Tool) =>
+    props.controls.expanded() ||
+    key === props.controls.tool() ||
+    key === 'pair' ||
+    key === 'new' ||
+    key === 'erase';
   return (
-    <>
-      <Choice
-        purpose="mode"
-        label={t`Tool`}
-        options={tools().map((tool) => ({
+    <Choice
+      purpose="mode"
+      accessibleName={t`Tool`}
+      labelledByHeading
+      options={tools()
+        .filter(({ key }) => visible(key))
+        .map((tool) => ({
           ...tool,
           testid: `numberlink-tool-${tool.key}`,
         }))}
-        value={props.controls.tool()}
-        disabled={props.disabled}
-        change={props.controls.select}
-        dataSet={{ testid: 'numberlink-tools' }}
-      />
-      <Details
-        purpose="help"
-        title={t`Tool instructions`}
-        toggleTestId="numberlink-tool-help"
-      >
-        <Narrative purpose="body" testId="numberlink-tool-hint">
-          {hint()}
-        </Narrative>
-      </Details>
-    </>
+      value={props.controls.tool()}
+      disabled={props.disabled}
+      change={props.controls.select}
+      dataSet={{ testid: 'numberlink-tools' }}
+    />
   );
 }

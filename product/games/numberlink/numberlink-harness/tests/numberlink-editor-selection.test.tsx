@@ -2,6 +2,15 @@ import { expect, test } from 'bun:test';
 import { fireEvent } from '@solidjs/testing-library';
 import { editorFixture } from './numberlink-client-fixture';
 
+function chooseTerrain(
+  fixture: ReturnType<typeof editorFixture>,
+  name: string
+) {
+  const { view } = fixture;
+  fireEvent.click(view.getByRole('button', { name: 'More tools' }));
+  fireEvent.click(view.getByRole('radio', { name }));
+}
+
 // regression: numberlink-editor-endpoint-selection-invisible
 test('the editor identifies the selected endpoint and updates its location after placement', () => {
   const f = editorFixture();
@@ -43,7 +52,9 @@ for (const [name, index, cue] of [
   test(`${name} can be canceled from another tile or by selecting its first tile again`, () => {
     const f = editorFixture();
     try {
-      fireEvent.click(f.view.getByRole('radio', { name }));
+      if (name === 'New pair')
+        fireEvent.click(f.view.getByRole('radio', { name }));
+      else chooseTerrain(f, name);
       const tile = f.view.getByTestId(`numberlink-board-cell-${index}`);
       const other = f.view.getByTestId('numberlink-board-cell-4');
       const target = f.view.getByTestId('numberlink-placement-target');
@@ -77,7 +88,7 @@ test('a refused second tile keeps the start available to retry or cancel', () =>
   const tile = (index: number) =>
     f.view.getByTestId(`numberlink-board-cell-${index}`);
   try {
-    fireEvent.click(f.view.getByRole('radio', { name: 'Portal pair' }));
+    chooseTerrain(f, 'Portal pair');
     fireEvent.click(tile(1));
     fireEvent.click(tile(0));
     expect(f.view.getByRole('alert').textContent).toContain(
@@ -110,21 +121,28 @@ test('builder saves paired features atomically and can erase them after a draft 
   const f = editorFixture();
   const click = (index: number) =>
     fireEvent.click(f.view.getByTestId(`numberlink-board-cell-${index}`));
-  const tool = (name: string) =>
-    fireEvent.click(f.view.getByRole('radio', { name }));
   try {
     fireEvent.click(f.view.getByTestId('numberlink-options-toggle'));
     fireEvent.click(f.view.getByRole('radio', { name: 'Hexagons' }));
     expect(f.board().hex).toBe(true);
-    tool('Portal pair');
+    chooseTerrain(f, 'Portal pair');
     click(1);
     expect(f.board().portals).toBeUndefined();
+    expect(
+      f.view.getByTestId('numberlink-more-tools').getAttribute('aria-expanded')
+    ).toBe('true');
     click(7);
     expect(f.board().portals).toHaveLength(1);
-    tool('Bridge');
+    expect(
+      f.view.getByTestId('numberlink-more-tools').getAttribute('aria-expanded')
+    ).toBe('false');
+    expect(
+      f.view.getByRole('radio', { name: 'Portal pair', checked: true })
+    ).toBeDefined();
+    chooseTerrain(f, 'Bridge');
     click(4);
     expect(f.board().bridges).toEqual([{ x: 1, y: 1 }]);
-    tool('Wall');
+    chooseTerrain(f, 'Wall');
     click(0);
     click(3);
     expect(f.board().walls).toHaveLength(1);
@@ -134,10 +152,10 @@ test('builder saves paired features atomically and can erase them after a draft 
     expect(
       f.view.getByTestId('numberlink-board').querySelectorAll('[data-portal]')
     ).toHaveLength(2);
-    tool('Erase');
+    fireEvent.click(f.view.getByRole('radio', { name: 'Erase' }));
     click(7);
     expect(f.board().portals).toHaveLength(0);
-    tool('Cutout');
+    chooseTerrain(f, 'Cutout');
     click(1);
     expect(f.board().holes).toEqual([{ x: 1, y: 0 }]);
   } finally {
@@ -182,17 +200,15 @@ test('editor taps place once while dragging from a blank and Escape leave the dr
 
 test('the editor rotates a gate and binds a waypoint to the chosen pair', () => {
   const f = editorFixture();
-  const tool = (name: string) =>
-    fireEvent.click(f.view.getByRole('radio', { name }));
   const tap = (i: number) =>
     fireEvent.click(f.view.getByTestId(`numberlink-board-cell-${i}`));
   try {
-    tool('One-way gate');
+    chooseTerrain(f, 'One-way gate');
     tap(1);
     expect(f.board().gates?.[0]?.direction).toBe('e');
     tap(1);
     expect(f.board().gates?.[0]?.direction).toBe('w');
-    tool('Color waypoint');
+    chooseTerrain(f, 'Color waypoint');
     tap(4);
     expect(f.board().locks?.[0]?.pairId).toBe(f.board().pairs[0]?.id);
   } finally {
