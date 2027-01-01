@@ -154,6 +154,47 @@ test('storybook integration: word-tiles keeps Play again on the screen after a g
   }
 });
 
+async function checkBotControls(page: Page) {
+  const board = page.getByRole('region', { name: 'Scrollable word board' });
+  await expect(board).toBeInViewport({ ratio: 0.99 });
+  await expect(
+    page.locator('[data-stage-status]').getByText(/Your turn/)
+  ).toBeInViewport({ ratio: 0.99 });
+  for (const id of [
+    'game-session-board-rack',
+    'game-session-board-submit',
+    'play-bots-hint',
+    'game-session-commands',
+    'play-bots-resign-now',
+  ]) {
+    const control = page.getByTestId(id);
+    await expect(control).toBeInViewport({ ratio: 0.99 });
+    expect((await boxOf(control)).height, id).toBeGreaterThanOrEqual(44);
+  }
+}
+
+test('storybook integration: Word Tiles keeps bot help, the turn and the rack reachable on the shortest phones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openStory(page, 'board-states--against-a-bot');
+  await checkBotControls(page);
+  const board = page.getByRole('region', { name: 'Scrollable word board' });
+  const before = await boxOf(board);
+  await page.getByRole('button', { name: 'Show the whole message' }).click();
+  const message = page.locator('[data-speech-room] p');
+  await expect(message).toContainText('two words at once.');
+  await expect(message).toBeInViewport({ ratio: 0.99 });
+  await page
+    .getByRole('button', { name: 'Show less of the message' })
+    .press('Enter');
+  expect(await boxOf(board)).toEqual(before);
+  for (const { width, height } of SHORTER_PHONES) {
+    await page.setViewportSize({ width, height });
+    await checkBotControls(page);
+  }
+});
+
 function squaresWidth(page: Page): Promise<number> {
   return page
     .getByRole('region', { name: 'Scrollable word board' })
