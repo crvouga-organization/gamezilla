@@ -32,6 +32,7 @@ function openLink() {
     shown,
     answered,
     arrive: () => answer.resolve(true),
+    fail: () => answer.reject(new Error('Puzzle query failed')),
     connection: (now: boolean) => {
       online = now;
       for (const changed of [...listeners]) changed();
@@ -67,4 +68,13 @@ test('leaving a puzzle link that still waits stops following the connection', as
   link.leave();
   expect(await link.answered).toBe(false);
   expect(link.watching()).toBe(0);
+});
+
+test('a rejected puzzle query releases the connection listener before retry', async () => {
+  const link = openLink();
+  link.fail();
+  await expect(link.answered).rejects.toThrow('Puzzle query failed');
+  expect(link.watching()).toBe(0);
+  link.connection(false);
+  expect(link.shown).toEqual([true]);
 });
