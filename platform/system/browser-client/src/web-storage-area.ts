@@ -4,10 +4,8 @@ import { maybeMissing } from './maybe-missing';
 
 function isQuotaError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
-  const name = (error as { name?: unknown }).name;
-  if (name === 'QuotaExceededError') return true;
-  const code = (error as { code?: unknown }).code;
-  return code === 22 || code === 1014;
+  if ('name' in error && error.name === 'QuotaExceededError') return true;
+  return 'code' in error && (error.code === 22 || error.code === 1014);
 }
 
 export function webStorageArea(
@@ -32,13 +30,6 @@ export function webStorageArea(
         open().setItem(key, value);
       } catch (error) {
         if (!isQuotaError(error)) throw error;
-        const area = open();
-        for (const other of area.keys()) if (other !== key) area.remove(other);
-        try {
-          area.setItem(key, value);
-        } catch {
-          // Storage stays full even after eviction; keep the page alive.
-        }
       }
     },
     remove: (key) => open().removeItem(key),
