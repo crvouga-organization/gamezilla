@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { observeInput, openStory } from '../word-tiles/evidence';
-import { playWord } from '../word-tiles/native-input';
+import { checkDrawReplies, playWord } from '../word-tiles/native-input';
 
 test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
 test.beforeEach(async ({ page }) => observeInput(page));
@@ -66,5 +66,42 @@ test('storybook integration: Word Tiles phone exchange keeps the selected tiles 
   await expect(confirm).toHaveAccessibleName('Exchange 1 tile');
   await action('exchange-cancel').press('Enter');
   await expect(action('submit')).toBeInViewport({ ratio: 0.99 });
+  await checkTurn(page);
+});
+
+test('storybook integration: Word Tiles keeps a draw open during a draft and clears it after a scored move on a phone', async ({
+  page,
+}) => {
+  await openStory(page, 'playing-through-a-draw-offer', 'board-states');
+  const board = page.getByRole('region', { name: 'Scrollable word board' });
+  const center = page.getByTestId('game-session-board-cell-h8');
+  const offer = page.getByTestId('game-session-draw-offer');
+  const submit = page.getByTestId('game-session-board-submit');
+  for (const [width, height, minimum] of [
+    [320, 454, 120],
+    [360, 640, 308],
+    [320, 568, 240],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkDrawReplies(page);
+    await expect(page.getByTestId('game-session-board-rack')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(submit).toBeInViewport({ ratio: 0.99 });
+    expect((await board.boundingBox())?.height).toBeGreaterThanOrEqual(minimum);
+    expect((await center.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+    expect((await center.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  const before = await board.boundingBox();
+  await playWord(page, 'touch', async () => {
+    await expect(page.getByTestId('game-session-board-status')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(offer).toBeInViewport({ ratio: 0.99 });
+    await expect(submit).toBeInViewport({ ratio: 0.99 });
+    expect(await board.boundingBox()).toEqual(before);
+  });
+  await expect(offer).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Accept draw' })).toBeHidden();
   await checkTurn(page);
 });

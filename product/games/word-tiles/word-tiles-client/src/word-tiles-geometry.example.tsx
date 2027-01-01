@@ -20,13 +20,25 @@ const BOARD_EDGE_BESIDE_LETTERS = 144;
 const SHORT_VIEWPORT_HEIGHT = 560;
 const ENLARGED_ROWS_SHOWN = 2;
 const ENLARGED_CELL_EDGE = 44;
+const DRAW_RESPONSE_HEIGHT = 2 * ENLARGED_CELL_EDGE;
 const CELL_EDGE_BESIDE_LETTERS = 24;
 
 export function precisionBoardHeight(doc: Document): number {
   const height = doc.documentElement.clientHeight;
-  return height >= SHORT_VIEWPORT_HEIGHT
-    ? PRECISION_BOARD_EDGE
-    : ENLARGED_ROWS_SHOWN * ENLARGED_CELL_EDGE;
+  if (height < SHORT_VIEWPORT_HEIGHT)
+    return ENLARGED_ROWS_SHOWN * ENLARGED_CELL_EDGE;
+  if (
+    doc.documentElement.clientWidth < 550 &&
+    doc.querySelector('[data-game-fixed] [data-answering="true"]')
+  )
+    return Math.min(
+      PRECISION_BOARD_EDGE,
+      PRECISION_BOARD_EDGE -
+        DRAW_RESPONSE_HEIGHT +
+        height -
+        SHORT_VIEWPORT_HEIGHT
+    );
+  return PRECISION_BOARD_EDGE;
 }
 
 export function leastBoard(element: Element): {

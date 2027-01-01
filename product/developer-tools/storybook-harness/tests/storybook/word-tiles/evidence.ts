@@ -136,10 +136,14 @@ export async function markEvidencePhase(
   }, phase);
 }
 
-export async function openStory(page: Page, story: string): Promise<void> {
+export async function openStory(
+  page: Page,
+  story: string,
+  section: 'board' | 'board-states' = 'board'
+): Promise<void> {
   await page.mouse.move(0, 0);
   await page.goto(
-    `/iframe.html?id=screens-games-word-tiles-board--${story}&viewMode=story&globals=motion:system`
+    `/iframe.html?id=screens-games-word-tiles-${section}--${story}&viewMode=story&globals=motion:system`
   );
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
