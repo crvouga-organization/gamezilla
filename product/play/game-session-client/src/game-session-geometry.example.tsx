@@ -88,6 +88,24 @@ export async function expectTerminalVisible(canvasElement: HTMLElement) {
   ).toHaveLength(1);
 }
 
+export async function expectResultFocusReturn(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const showResult = canvas.getByRole('button', { name: 'Show result' });
+  await expect(showResult).toBeVisible();
+  showResult.focus();
+  await userEvent.keyboard('{Enter}');
+  const reopened = await canvas.findByRole('dialog', { name: 'Game over' });
+  await waitFor(() =>
+    expect(reopened.contains(canvasElement.ownerDocument.activeElement)).toBe(
+      true
+    )
+  );
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() =>
+    expect(canvas.getByRole('button', { name: 'Show result' })).toHaveFocus()
+  );
+}
+
 export async function expectReviewControls(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   const view = canvasElement.ownerDocument.defaultView;

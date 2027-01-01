@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { botGameReview } from './companion-analysis-story.example';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
@@ -32,7 +32,10 @@ import {
   WON_MOVES,
 } from './game-frame-story.example';
 import type { FrameNext, FrameTable } from './game-frame-view-types';
-import { expectReviewControls } from './game-session-geometry.example';
+import {
+  expectResultFocusReturn,
+  expectReviewControls,
+} from './game-session-geometry.example';
 import { PlayFriendScreenView } from './session-screen-view';
 
 const DRAWN_MOVES = '000000111111222222433333344444555555666666'
@@ -116,20 +119,7 @@ export const RematchFromDialog: Story = {
       canvas.queryByRole('dialog', { name: 'Game over' })
     ).toBeNull();
     await expect(canvas.getByTestId('game-session-rematch')).toBeVisible();
-    const showResult = canvas.getByRole('button', { name: 'Show result' });
-    await expect(showResult).toBeVisible();
-    showResult.focus();
-    await userEvent.keyboard('{Enter}');
-    const reopened = await canvas.findByRole('dialog', { name: 'Game over' });
-    await waitFor(() =>
-      expect(reopened.contains(canvasElement.ownerDocument.activeElement)).toBe(
-        true
-      )
-    );
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Show result' })).toHaveFocus()
-    );
+    await expectResultFocusReturn(canvasElement);
   },
 };
 
