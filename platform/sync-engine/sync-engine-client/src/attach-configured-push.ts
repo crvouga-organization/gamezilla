@@ -43,6 +43,7 @@ export type SyncEnginePushOptions = {
 
 export type PushAttachState = {
   readonly connected: boolean;
+  readonly canAttachPush?: () => boolean;
   readonly options: {
     readonly push?: SyncEnginePushOptions;
     readonly db: SqlClient;
@@ -164,7 +165,12 @@ async function attachUnlessLost(
       download(),
       describeQueries(push.queryRegistry),
     ]);
-    if (!state.connected || state.disposePush !== null) return true;
+    if (
+      !state.connected ||
+      state.disposePush !== null ||
+      state.canAttachPush?.() === false
+    )
+      return true;
     const created = tryCreatePushPubSub(push.createPubSub);
     if (created === null) goOnWithoutPush(state);
     else bindConfiguredPush(attachPush, state, { push, created }, getMergeDeps);

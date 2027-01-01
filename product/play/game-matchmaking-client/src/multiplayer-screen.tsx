@@ -2,6 +2,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
@@ -453,6 +454,7 @@ export default function MultiplayerScreen(props: {
   title: string;
 }): JSX.Element {
   demandNeeded(useOptionalClientEnv());
+  useLiveSocket('multiplayer');
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);

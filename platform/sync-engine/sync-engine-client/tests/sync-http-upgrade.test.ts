@@ -8,7 +8,13 @@ import {
 function clientWithRefusal(
   reason: string,
   recover: boolean = false,
-  rawBody?: string
+  rawBody?: string,
+  options?: {
+    readonly onAuthHttpStatus?: (status: number, accountId?: string) => void;
+    readonly getFreshAuthToken?: (() => Promise<string | null>) | undefined;
+    readonly getAccountId?: () => string | null;
+    readonly onBeforeRefresh?: () => void;
+  }
 ) {
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const requests: (string | null)[] = [];
@@ -24,14 +30,19 @@ function clientWithRefusal(
         : new Response(rawBody, { status: 401 });
     },
     auth: {
-      getAccountId: () => 'account',
+      getAccountId: options?.getAccountId ?? (() => 'account'),
       getDeviceId: () => 'device',
       getSessionToken: () => 'saved-token',
     },
-    getFreshAuthToken: async () => {
-      refreshes++;
-      return 'refreshed-token';
-    },
+    getFreshAuthToken:
+      options !== undefined && 'getFreshAuthToken' in options
+        ? options.getFreshAuthToken
+        : async () => {
+            options?.onBeforeRefresh?.();
+            refreshes++;
+            return 'refreshed-token';
+          },
+    onAuthHttpStatus: options?.onAuthHttpStatus,
     timers,
     now: clock.now,
   });
@@ -82,3 +93,67 @@ test.each(['null', '{', ''])(
     expect(host.requests).toHaveLength(2);
   }
 );
+
+test.each(['revoked', 'expired'] as const)(
+  'an unrecoverable %s 401 notifies auth status once with the original account id',
+  async (reason) => {
+    const notices: Array<readonly [number, string | undefined]> = [];
+    let activeAccount: string | null = 'account-1';
+    const host = clientWithRefusal(reason, false, undefined, {
+      getAccountId: () => activeAccount,
+      onBeforeRefresh: () => {
+        activeAccount = 'account-2';
+      },
+      onAuthHttpStatus: (status, accountId) =>
+        notices.push([status, accountId]),
+    });
+    const refusal: unknown = await host.client
+      .postQueries([{ name: 'client_config', params: {} }])
+      .catch((error: unknown) => error);
+    expect(refusal).toBeInstanceOf(SyncApiAuthError);
+    expect(refusal).toMatchObject({ reason });
+    expect(notices).toEqual([[401, 'account-1']]);
+  }
+);
+
+test('a recoverable 401, upgrade refusal, or anonymous 401 does not notify auth invalidation', async () => {
+  const notices: Array<readonly [number, string | undefined]> = [];
+  const onAuthHttpStatus = (status: number, accountId?: string) =>
+    notices.push([status, accountId]);
+
+  const recovered = clientWithRefusal('expired', true, undefined, {
+    onAuthHttpStatus,
+  });
+  await recovered.client.postQueries([{ name: 'client_config', params: {} }]);
+
+  const upgrade = clientWithRefusal('upgrade_required', false, undefined, {
+    onAuthHttpStatus,
+  });
+  await upgrade.client
+    .postQueries([{ name: 'client_config', params: {} }])
+    .catch(() => undefined);
+
+  const anonymous = clientWithRefusal('expired', false, undefined, {
+    getAccountId: () => null,
+    getFreshAuthToken: undefined,
+    onAuthHttpStatus,
+  });
+  await anonymous.client
+    .postQueries([{ name: 'client_config', params: {} }])
+    .catch(() => undefined);
+
+  expect(notices).toEqual([]);
+});
+
+test('an unrecoverable 401 on mutations notifies auth status', async () => {
+  const notices: Array<readonly [number, string | undefined]> = [];
+  const host = clientWithRefusal('revoked', false, undefined, {
+    getFreshAuthToken: undefined,
+    onAuthHttpStatus: (status, accountId) => notices.push([status, accountId]),
+  });
+  const refusal: unknown = await host.client
+    .postMutations([])
+    .catch((error: unknown) => error);
+  expect(refusal).toBeInstanceOf(SyncApiAuthError);
+  expect(notices).toEqual([[401, 'account']]);
+});

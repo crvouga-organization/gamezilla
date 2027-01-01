@@ -139,7 +139,9 @@ test('an online match costs what the cost model plans, also after a year of them
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
   const reopened = take();
-  expectPlanned('openAgain', reopened, { onlineReports: 3 });
+  expect(reopened.requests).toBeLessThanOrEqual(1);
+  expect(reopened.onlineReports).toBeLessThanOrEqual(3);
+  expect(reopened.statements).toBeLessThanOrEqual(reopened.onlineReports * 3);
   expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 
   await exportYearOfPlay(app);

@@ -16,11 +16,13 @@ import {
   createReadServices,
   expectLiveUpdates,
   recoveryFor,
+  registerMutationDrainFor,
   relayCacheChanges,
   type ServiceErrorSink,
   startUploads,
   takeOverUploads,
   wakeUploads,
+  wantsLiveSocket,
 } from './local-sync-engine-services';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
 import '@platform/sync-engine-shared/tiger-invariants';
@@ -44,7 +46,12 @@ import { mutationTraits } from './mutation-traits';
 import { MutationUploadQueue } from './mutation-upload-queue';
 import { createOnlineOnlyRefusal } from './online-only-refusal';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
-import { reachServerWhenNeeded } from './reach-server';
+import {
+  cancelBackgroundDetach,
+  createEngineConnectivityHandlers,
+  ensurePushFor,
+  reachServerWhenNeeded,
+} from './reach-server';
 import { stopMergePreparation } from './result-merge';
 import { fenceSave } from './save-fence';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
@@ -80,7 +87,10 @@ type LocalEngineState = {
   readonly watches: ReturnType<typeof createSqlWatchRegistry>;
   readonly observers: QueryObservers;
   readonly sessionHandles: readonly QuerySubscription[];
+  readonly canAttachPush: () => boolean;
   connected: boolean;
+  liveSocketBackgrounded: boolean;
+  backgroundDetachTimer: unknown;
   disconnectGeneration: number;
   revokePromise: Promise<void> | null;
   disposePush: (() => void) | null;
@@ -191,6 +201,8 @@ function createRuntime(
     actorId: () => options.getMutationEnv().actorId,
     retention: options.retention,
     serverDemand: options.serverDemand,
+    expectsLink: () =>
+      stateRef.current === null || wantsLiveSocket(stateRef.current),
     releasedAnswers: options.releasedAnswers,
   });
 }
@@ -283,7 +295,10 @@ function createState(
     observers,
     sessionHandles,
     connected: false,
+    liveSocketBackgrounded: false,
+    backgroundDetachTimer: null,
     disconnectGeneration: 0,
+    canAttachPush: () => expectLiveUpdates(state),
     revokePromise: null,
     disposePush: null,
     refreshTopics: null,
@@ -306,11 +321,15 @@ async function connectState(state: LocalEngineState): Promise<void> {
   state.disposeConnectivity ??= bindSyncConnectivity(
     state.options.lifecycle,
     state.status,
-    (online) => (online ? startRecovery(state) : state.recovery.cancel()),
-    () => {
-      state.recovery.discard();
-      void state.keeper.save();
-    }
+    createEngineConnectivityHandlers(state, {
+      observeOnline: (online) =>
+        online ? startRecovery(state) : state.recovery.cancel(),
+      onBackground: () => {
+        state.recovery.discard();
+        void state.keeper.save();
+      },
+      getMergeDeps: () => mergeDeps(state),
+    })
   );
   if (state.connected) {
     wakeUploads(state);
@@ -346,6 +365,8 @@ async function connectState(state: LocalEngineState): Promise<void> {
 }
 
 async function stopSyncWork(state: LocalEngineState): Promise<void> {
+  cancelBackgroundDetach(state);
+  state.liveSocketBackgrounded = false;
   state.recovery.cancel();
   state.reachability.stop();
   state.disposeConnectivity?.();
@@ -420,26 +441,6 @@ function subscribeQueryFor(
     });
 }
 
-function registerDrainFor(
-  state: LocalEngineState
-): SyncEngine['registerMutationDrain'] {
-  return (drain) => {
-    state.mutationDrains.add(drain);
-    return () => {
-      state.mutationDrains.delete(drain);
-    };
-  };
-}
-
-function ensurePushFor(state: LocalEngineState): SyncEngine['ensurePush'] {
-  return () => {
-    if (!state.connected) return;
-    void attachLiveUpdates(state, () => mergeDeps(state)).catch(
-      state.reportError
-    );
-  };
-}
-
 function toEngine(state: LocalEngineState): SyncEngine {
   const subscribeQuery = subscribeQueryFor(state);
   const outcomeReads = writeOutcomeReads({
@@ -484,8 +485,8 @@ function toEngine(state: LocalEngineState): SyncEngine {
     trackUploadRetry: (id, signal) => state.uploadQueue.trackRetry(id, signal),
     wakeUploads: () => wakeUploads(state),
     shareWaitingChanges: () => state.uploadQueue.shareWaiting(),
-    registerMutationDrain: registerDrainFor(state),
-    ensurePush: ensurePushFor(state),
+    registerMutationDrain: registerMutationDrainFor(state),
+    ensurePush: ensurePushFor(state, () => mergeDeps(state)),
   };
 }
 

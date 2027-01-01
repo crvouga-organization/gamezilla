@@ -12,6 +12,7 @@ import {
 } from '@product/app-env-client/client-env-context';
 import type { SyncApiFetch } from '@product/app-env-client/sync-api';
 import { exposeLocalSqlForTests } from '@product/app-root-shared/test-local-sql';
+import { notifyAuthHttpStatus } from '@product/auth-client/session-invalidation';
 import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
 import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { useAppData, useReleasedAnswers } from './app-subs-context';
@@ -65,6 +66,7 @@ function buildSyncPoolOptions(args: {
     lifecycle: env.lifecycle,
     moderation: env.moderation,
     getFreshAuthToken: args.getFreshAuthToken,
+    onAuthHttpStatus: notifyAuthHttpStatus,
     databaseName: args.databaseName,
     userId: args.userId,
     ...(availability.kind === 'health'

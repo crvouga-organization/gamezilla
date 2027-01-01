@@ -43,6 +43,7 @@ type ReconcileTickOptions = {
     readonly covers: PushCovers;
     readonly keepsCurrent: (list: NamedScope) => boolean;
     readonly dueAtTick: () => readonly string[];
+    readonly expectsLink?: () => boolean;
   };
   readonly ask: (scopes: 'all' | readonly string[]) => void;
 };
@@ -119,6 +120,7 @@ function createBackoff(): Backoff {
 }
 
 export const FOREGROUND_RECONCILE_FRESH_MS = 900_000;
+export const RECONCILE_CLOSED_WS_MAX_MS = 3_600_000;
 
 export function isForegroundSyncFresh(args: {
   readonly pushCovers: PushCovers;
@@ -134,29 +136,74 @@ export function isForegroundSyncFresh(args: {
   return args.activeScopes.every(args.pushCovers);
 }
 
+function createClosedWsTicker(
+  intervalMs: number,
+  ask: ReconcileTickOptions['ask']
+) {
+  const firstTicks =
+    intervalMs > 0
+      ? Math.max(1, Math.ceil(FOREGROUND_RECONCILE_FRESH_MS / intervalMs))
+      : 1;
+  const maxTicks =
+    intervalMs > 0
+      ? Math.max(firstTicks, Math.ceil(RECONCILE_CLOSED_WS_MAX_MS / intervalMs))
+      : 1;
+  let every = firstTicks;
+  let waited = 0;
+  return {
+    reset: () => {
+      every = firstTicks;
+      waited = 0;
+    },
+    tick: (): void => {
+      waited += 1;
+      if (waited >= every) {
+        waited = 0;
+        every = Math.min(every * 2, maxTicks);
+        ask('all');
+      }
+    },
+  };
+}
+
 export function createReconcileTick(
   options: ReconcileTickOptions
 ): ReconcileTick {
   const { checks } = options;
   const backoff = createBackoff();
+  const closed = createClosedWsTicker(options.intervalMs, options.ask);
   let timer: unknown = null;
   const tick = (): void => {
     if (!options.canAsk()) return;
     const active = options.lists();
     const late = new Set(checks.dueAtTick());
-    const due = active.filter((list) => {
-      const { scope } = list;
-      if (checks.keepsCurrent(list)) return late.has(scope);
-      return backoff.due(scope, checks.covers(scope)) || late.has(scope);
-    });
+    if (checks.expectsLink?.() === false) {
+      if (active.length > 0) closed.tick();
+      return;
+    }
+    const due = active.filter((list) =>
+      checks.keepsCurrent(list)
+        ? late.has(list.scope)
+        : backoff.due(list.scope, checks.covers(list.scope)) ||
+          late.has(list.scope)
+    );
     if (due.length === active.length) options.ask('all');
     else if (due.length > 0) options.ask(due.map(({ scope }) => scope));
   };
   return {
-    answered: backoff.answered,
+    answered: (scope, response) => {
+      if (response.status === 'ok') closed.reset();
+      backoff.answered(scope, response);
+    },
     forget: backoff.forget,
-    saved: backoff.saved,
-    reset: backoff.reset,
+    saved: () => {
+      closed.reset();
+      backoff.saved();
+    },
+    reset: () => {
+      closed.reset();
+      backoff.reset();
+    },
     start: () => {
       if (timer !== null || options.intervalMs <= 0) return;
       timer = options.timers.setInterval(tick, options.intervalMs);

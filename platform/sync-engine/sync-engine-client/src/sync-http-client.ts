@@ -55,6 +55,9 @@ export type CreateSyncHttpClientOptions = {
   readonly fetchFn: SyncHttpFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly paths?: SyncHttpClientPaths | undefined;
   readonly anonIdHeader?: string | undefined;
   readonly timers: Timers;
@@ -227,10 +230,24 @@ async function throwIfBlobRefused(response: Response): Promise<void> {
     throw new BlobRefusedError(json.code);
 }
 
-async function throwForUnauthorized(response: Response): Promise<never> {
+async function throwForUnauthorized(
+  response: Response,
+  authStatus?: {
+    readonly onAuthHttpStatus?:
+      | ((status: number, accountId?: string) => void)
+      | undefined;
+    readonly accountId: string | null;
+  }
+): Promise<never> {
   const json = await readJsonRecord(response);
   if (json.reason === 'upgrade_required') {
     throw new SyncApiAuthError('upgrade_required');
+  }
+  if (authStatus !== undefined && authStatus.accountId !== null) {
+    authStatus.onAuthHttpStatus?.(
+      response.status,
+      authStatus.accountId.length > 0 ? authStatus.accountId : undefined
+    );
   }
   throw new SyncApiAuthError(
     json.reason === 'revoked' ? 'revoked' : 'expired',
@@ -250,10 +267,16 @@ async function throwForFailedStatus(
 
 async function throwForFailure(
   response: Response,
-  path: string
+  path: string,
+  authStatus?: {
+    readonly onAuthHttpStatus?:
+      | ((status: number, accountId?: string) => void)
+      | undefined;
+    readonly accountId: string | null;
+  }
 ): Promise<void> {
   await throwIfBlobRefused(response);
-  if (response.status === 401) await throwForUnauthorized(response);
+  if (response.status === 401) await throwForUnauthorized(response, authStatus);
   if (response.status === 429 || response.status === 413)
     throw syncLimitError(
       response,
@@ -269,6 +292,7 @@ type AuthedSend = {
   readonly request: SyncRequest;
   readonly deps: { readonly now: () => number; readonly timers: Timers };
   readonly deviceId: string | null;
+  readonly accountId: string | null;
 };
 
 function isUpgradeRequiredRefusal(refusal: unknown): boolean {
@@ -292,7 +316,7 @@ function isSameDeviceBearer(
 async function sendNetworkRequest(
   args: AuthedSend & { readonly bearer: string | null }
 ): Promise<unknown> {
-  const { options, anonIdHeader, request, bearer, deviceId } = args;
+  const { options, anonIdHeader, request, bearer, deviceId, accountId } = args;
   const response = await postJson({
     options,
     anonIdHeader,
@@ -300,7 +324,10 @@ async function sendNetworkRequest(
     bearer,
     deviceId,
   });
-  await throwForFailure(response, request.path);
+  await throwForFailure(response, request.path, {
+    onAuthHttpStatus: options.onAuthHttpStatus,
+    accountId,
+  });
   return decodeSync(response, request.queryCount);
 }
 
@@ -344,10 +371,16 @@ async function readAuthedResult(args: {
   readonly request: SyncRequest;
   readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
   readonly measured?: MeasuredStage | undefined;
+  readonly authStatus: {
+    readonly onAuthHttpStatus?:
+      | ((status: number, accountId?: string) => void)
+      | undefined;
+    readonly accountId: string | null;
+  };
 }): Promise<unknown> {
-  const { response, request, finish, measured } = args;
+  const { response, request, finish, measured, authStatus } = args;
   try {
-    await throwForFailure(response, request.path);
+    await throwForFailure(response, request.path, authStatus);
     const result = await decodeSync(response, request.queryCount);
     finish?.(measured?.success?.(result) ?? true);
     return result;
@@ -355,6 +388,28 @@ async function readAuthedResult(args: {
     finish?.(false);
     throw error;
   }
+}
+
+async function handleFirstUnauthorized(
+  first: Response,
+  args: {
+    readonly send: AuthedSend;
+    readonly bearer: string | null;
+    readonly finishFirst: ReturnType<typeof beginSyncMeasurement> | undefined;
+    readonly measured?: MeasuredStage | undefined;
+  }
+): Promise<unknown> {
+  const refusal: unknown = await first.json().catch(() => null);
+  if (isUpgradeRequiredRefusal(refusal)) {
+    args.finishFirst?.(false);
+    throw new SyncApiAuthError('upgrade_required');
+  }
+  args.finishFirst?.discard();
+  return retryAuthedOnUnauthorized({
+    send: args.send,
+    bearer: args.bearer,
+    measured: args.measured,
+  });
 }
 
 async function sendAuthed(
@@ -365,12 +420,24 @@ async function sendAuthed(
 ): Promise<unknown> {
   const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
+  const accountId = options.auth.getAccountId();
+  const authStatus = {
+    onAuthHttpStatus: options.onAuthHttpStatus,
+    accountId,
+  };
   const bearer = await resolveBearerToken(
     options.auth,
     options.getFreshAuthToken,
     deps
   );
-  const send: AuthedSend = { options, anonIdHeader, request, deps, deviceId };
+  const send: AuthedSend = {
+    options,
+    anonIdHeader,
+    request,
+    deps,
+    deviceId,
+    accountId,
+  };
   const finishFirst =
     measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
   let first: Response;
@@ -387,15 +454,10 @@ async function sendAuthed(
     throw error;
   }
   if (first.status === 401 && options.getFreshAuthToken !== undefined) {
-    const refusal: unknown = await first.json().catch(() => null);
-    if (isUpgradeRequiredRefusal(refusal)) {
-      finishFirst?.(false);
-      throw new SyncApiAuthError('upgrade_required');
-    }
-    finishFirst?.discard();
-    return retryAuthedOnUnauthorized({
+    return handleFirstUnauthorized(first, {
       send,
       bearer,
+      finishFirst,
       measured,
     });
   }
@@ -404,6 +466,7 @@ async function sendAuthed(
     request,
     finish: finishFirst,
     measured,
+    authStatus,
   });
 }
 

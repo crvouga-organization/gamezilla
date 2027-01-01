@@ -162,6 +162,7 @@ export class SubscriptionRuntime {
         leaveUnasked(options, sweepEntries(this.entries, new Set(scopes))),
       onPositionsChanged: () => options.onPositionsChanged?.(),
       onTick: () => void this.askAboutLeftovers().catch(options.onError),
+      expectsLink: options.expectsLink,
     });
     this.reconcileTick = createReconcileTick({
       timers: options.timers,
@@ -380,8 +381,7 @@ export class SubscriptionRuntime {
 
   private catchUp(isFresh: boolean): void {
     this.reconcileTick.start();
-    if (this.checks.canLook()) void this.checks.catchUp();
-    else if (!isFresh) this.wakeAll();
+    if (!this.checks.resume(isFresh)) this.wakeAll();
     if (this.pending !== null) this.scheduleFlush();
   }
 
