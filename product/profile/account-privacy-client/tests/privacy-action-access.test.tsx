@@ -386,6 +386,13 @@ test('the receipt replaces review immediately and keeps the success dialog until
   expect(screen.queryByTestId('privacy-consequences')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(
+    screen.getByRole('heading', { name: 'Deletion confirmed' })
+  ).toHaveFocus();
+  expect(screen.getByTestId('privacy-deletion-outcome')).toHaveAttribute(
+    'role',
+    'status'
+  );
   expect(screen.getByTestId('privacy-deletion-outcome')).toHaveTextContent(
     'Dec 2, 2026'
   );

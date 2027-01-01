@@ -169,8 +169,13 @@ test('storybook integration: receiving a deletion receipt preserves confirm-firs
 }) => {
   await open(page, 'confirm-then-receipt', { width: 390, height: 844 });
   await expect(page.getByTestId('privacy-deletion-outcome')).toHaveCount(0);
-  await page.getByTestId('privacy-delete-review').click();
+  const review = page.getByTestId('privacy-delete-review');
+  await review.click();
   const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(review).toBeFocused();
+  await review.press('Enter');
   await expect(dialog).toContainText('This cannot be undone.');
   await expect(dialog).toContainText(
     'The remaining paid time and subscription credit are not refunded'
@@ -181,6 +186,12 @@ test('storybook integration: receiving a deletion receipt preserves confirm-firs
   await expect(page.getByTestId('privacy-deletion-outcome')).toHaveCount(1);
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Deletion confirmed', exact: true })
+  ).toBeFocused();
+  await expect(page.getByTestId('privacy-deletion-outcome')).toHaveRole(
+    'status'
+  );
   await expect(page.getByTestId('privacy-deletion-outcome')).toContainText(
     'complete by Dec 2, 2026.'
   );
