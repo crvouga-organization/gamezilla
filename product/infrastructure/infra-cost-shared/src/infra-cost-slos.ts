@@ -24,7 +24,7 @@ export const MONTHLY_LIMITS_USD: Readonly<Record<ForecastPeople, number>> = {
   10: 10.01,
   100: 10.01,
   1_000: 10.1,
-  10_000: 15,
+  10_000: 14.7,
   100_000: 97,
   1_000_000: 1_040,
   4_000_000: 4_310,

@@ -35,6 +35,7 @@ import {
 import {
   DEVICE_ID_KEY,
   SESSION_EXPIRES_AT_KEY,
+  SESSION_REFRESHED_AT_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
 import { cleanup, render } from '@solidjs/testing-library';
@@ -208,6 +209,7 @@ async function mountRevocationApp(args?: {
     view,
     time,
     control,
+    store,
     syncStatus,
     refreshPosts: () => refreshPosts,
     sessionRevalidates: () => sessionRevalidates,
@@ -315,5 +317,27 @@ test('a connection that comes back asks nothing about the sign-in, because the c
   await settle();
   expect(app.sessionRevalidates()).toBe(0);
   expect(app.refreshPosts()).toBe(1);
+  app.view.unmount();
+});
+
+test('revocation push inside the 10-minute SIGN_IN_PROOF_LASTS_MS window immediately clears SESSION_REFRESHED_AT_KEY and revalidates', async () => {
+  const channel = createFakeChannel();
+  const app = await mountRevocationApp({ revocationChannel: channel });
+  await app.store.write(SESSION_REFRESHED_AT_KEY, String(app.time.clock.now()));
+  app.time.clock.advance(60_000);
+  await settle();
+  expect(app.store.getValue(SESSION_REFRESHED_AT_KEY)).not.toBeNull();
+  expect(app.sessionRevalidates()).toBe(0);
+
+  await publishAuthRevocation({
+    publisher: channel,
+    accountId: 'acc-1',
+    reason: 'signed_out',
+    now: app.time.clock.now,
+  });
+  await settle();
+  expect(app.sessionRevalidates()).toBe(1);
+  expect(app.store.getValue(SESSION_REFRESHED_AT_KEY)).toBeNull();
+
   app.view.unmount();
 });

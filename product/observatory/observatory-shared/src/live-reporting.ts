@@ -2,7 +2,7 @@ import { userTopic } from '@product/app-module-shared/sync';
 import * as z from 'zod';
 import { liveSessionIdSchema } from './live-session';
 
-export const LIVE_HEARTBEAT_MS = 10 * 60_000;
+export const LIVE_HEARTBEAT_MS = 20 * 60_000;
 export const LIVE_HEARTBEAT_RETRY_MS = 60_000;
 export const LIVE_CHANGE_GATHER_MS = 3_000;
 export const LIVE_HIDDEN_GRACE_MS = 30_000;

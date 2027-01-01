@@ -1,5 +1,6 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import {
+  useClock,
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
@@ -42,53 +43,118 @@ function waitAfter(answer: LiveHeartbeatAnswer | null): number {
   return answer.full === true ? LIVE_FULL_RETRY_MS : LIVE_HEARTBEAT_MS;
 }
 
+function sameActivity(a: LiveHeartbeat, b: LiveHeartbeat | null): boolean {
+  return b !== null && a.activity === b.activity && a.game === b.game;
+}
+
+type BeatState = {
+  readonly active: boolean;
+  readonly turnedAway: boolean;
+  readonly last: LiveHeartbeat | null;
+  readonly nextDueAtMs: number | null;
+};
+
+function resumeAction(
+  state: BeatState,
+  doing: LiveHeartbeat,
+  watched: boolean,
+  nowMs: number
+): { readonly kind: 'send' } | { readonly kind: 'wait'; readonly ms: number } {
+  if (state.turnedAway) return { kind: 'wait', ms: LIVE_FULL_RETRY_MS };
+  if (
+    !state.active ||
+    watched ||
+    state.nextDueAtMs === null ||
+    !sameActivity(doing, state.last)
+  )
+    return { kind: 'send' };
+  const leftMs = state.nextDueAtMs - nowMs;
+  return leftMs <= 0 ? { kind: 'send' } : { kind: 'wait', ms: leftMs };
+}
+
+function createBeatTimer(args: {
+  readonly now: () => number;
+  readonly timers: ReturnType<typeof useTimers>;
+  readonly onDue: () => void;
+}) {
+  let beat: unknown;
+  let nextDueAtMs: number | null = null;
+  let generation = 0;
+  return {
+    generation: () => generation,
+    nextDueAtMs: () => nextDueAtMs,
+    clearDue: () => {
+      nextDueAtMs = null;
+    },
+    setDueIn: (ms: number) => {
+      nextDueAtMs = args.now() + ms;
+    },
+    stop: () => {
+      generation += 1;
+      args.timers.clearTimeout(beat);
+      beat = undefined;
+    },
+    after: (ms: number) => {
+      nextDueAtMs = args.now() + ms;
+      beat = args.timers.setTimeout(args.onDue, ms);
+    },
+  };
+}
+
 function createBeats(args: {
   readonly report: LiveReport;
+  readonly now: () => number;
   readonly timers: ReturnType<typeof useTimers>;
   readonly isHidden: () => boolean;
   readonly onDue: () => void;
 }) {
-  let beat: unknown;
+  const timer = createBeatTimer(args);
   let last: LiveHeartbeat | null = null;
   let active = false;
   let turnedAway = false;
-  let generation = 0;
-  const stop = (): void => {
-    generation += 1;
-    args.timers.clearTimeout(beat);
-    beat = undefined;
-  };
-  const after = (ms: number): void => {
-    beat = args.timers.setTimeout(args.onDue, ms);
+  const send = async (doing: LiveHeartbeat): Promise<void> => {
+    timer.stop();
+    if (args.isHidden()) return;
+    turnedAway = false;
+    const mine = timer.generation();
+    last = doing;
+    active = true;
+    timer.setDueIn(LIVE_HEARTBEAT_MS);
+    const answer = await args.report.heartbeat(doing);
+    if (mine !== timer.generation() || args.isHidden()) return;
+    turnedAway = answer?.full === true;
+    if (turnedAway) active = false;
+    timer.after(waitAfter(answer));
   };
   return {
-    stop,
+    stop: timer.stop,
     last: () => last,
     isTurnedAway: () => turnedAway,
     takeActive: (): boolean => {
       if (!active) return false;
       active = false;
+      timer.clearDue();
       return true;
     },
     gather: (): void => {
       if (turnedAway) return;
-      stop();
-      after(LIVE_CHANGE_GATHER_MS);
+      timer.stop();
+      timer.after(LIVE_CHANGE_GATHER_MS);
     },
-    waitForRoom: () => after(LIVE_FULL_RETRY_MS),
-    send: async (doing: LiveHeartbeat): Promise<void> => {
-      stop();
-      if (args.isHidden()) return;
-      turnedAway = false;
-      const mine = generation;
-      last = doing;
-      active = true;
-      const answer = await args.report.heartbeat(doing);
-      if (mine !== generation || args.isHidden()) return;
-      turnedAway = answer?.full === true;
-      if (turnedAway) active = false;
-      after(waitAfter(answer));
+    resume: (doing: LiveHeartbeat, watched: boolean): void => {
+      const next = resumeAction(
+        { active, turnedAway, last, nextDueAtMs: timer.nextDueAtMs() },
+        doing,
+        watched,
+        args.now()
+      );
+      if (next.kind === 'send') void send(doing);
+      else {
+        timer.stop();
+        timer.after(next.ms);
+      }
     },
+    send,
   };
 }
 
@@ -139,29 +205,28 @@ export function useLiveHeartbeatLoop(args: {
 }): void {
   const timers = useTimers();
   const visibility = useOptionalVisibilityPort();
-  const isHidden = (): boolean =>
-    visibility !== undefined && !visibility.isVisible();
+  const isHidden = () => visibility !== undefined && !visibility.isVisible();
   const [due, setDue] = createSignal(0);
   const beats = createBeats({
     report: args.report,
+    now: useClock().now,
     timers,
     isHidden,
     onDue: () => setDue((times) => times + 1),
   });
   const watch = createWatchLease(timers);
-  const report = (): void => {
+  const report = () => {
     const doing = untrack(args.activity);
     if (doing !== null) void beats.send(doing);
   };
-  const leave = (): void => {
+  const leave = () => {
     if (beats.takeActive() && !beats.isTurnedAway()) void args.report.end();
   };
   createSteadyEffect(args.activity, (doing) => {
     if (doing === null) return;
     const last = beats.last();
     if (last === null || watch.isWatched()) void beats.send(doing);
-    else if (doing.activity !== last.activity || doing.game !== last.game)
-      beats.gather();
+    else if (!sameActivity(doing, last)) beats.gather();
   });
   createSteadyEffect(due, (times) => {
     if (times > 0) report();
@@ -177,8 +242,8 @@ export function useLiveHeartbeatLoop(args: {
     onHidden: beats.stop,
     onLeave: leave,
     onReturn: () => {
-      if (beats.isTurnedAway()) beats.waitForRoom();
-      else report();
+      const doing = untrack(args.activity);
+      if (doing !== null) beats.resume(doing, watch.isWatched());
     },
   });
   const stopListening = webPageLifecycle().onLeave(leave);
