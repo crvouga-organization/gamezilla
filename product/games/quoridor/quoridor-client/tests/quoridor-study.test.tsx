@@ -110,6 +110,26 @@ for (const [size, pawn, target] of [
   });
 }
 
+test('the previous wall keeps its spoken history without looking like a fifth hint square', async () => {
+  const { view, click } = practice(trialStart('classic', 'defense'), 'e1h');
+  try {
+    const previous = await view.findByTestId('study-board-action-a1');
+    expect(previous).toHaveAttribute('data-emphasis', 'recent');
+    click('Show hint');
+    click('Next hint');
+    expect(previous).toHaveAccessibleName(/last move/);
+    expect(previous).toHaveAttribute('data-emphasis', 'none');
+    expect(previous).toHaveAttribute('data-outlined', 'false');
+    expect(
+      view.container.querySelectorAll('[data-outlined="true"]')
+    ).toHaveLength(4);
+    click('Try again');
+    expect(previous).toHaveAttribute('data-emphasis', 'recent');
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a mandatory pass has one clue and no redundant reveal button', async () => {
   const line =
     'e2 a4 e8 i6 e1 b4 e7 i5 e2 c4 f7 i6 a1h d4 f6 i5 c7h d3 f5 a3h f7h e3 f4 c5h a7v d2v e4 g3h g1h e2v d1h a5v';
