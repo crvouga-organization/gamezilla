@@ -98,6 +98,7 @@
     "@platform/postgres-emulates-server": "workspace:*",
     "@platform/sql-client-sqlite-shared": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",
+    "@product/match-history-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
