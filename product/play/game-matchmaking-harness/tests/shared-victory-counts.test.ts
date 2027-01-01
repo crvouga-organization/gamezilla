@@ -24,7 +24,7 @@ import { userProfileViewRunner } from '@product/friends-server/social-profile-ru
 import { friendships } from '@product/friends-shared/friendships-query';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { matchedResult } from '@product/game-matchmaking-shared/match-winners';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { uniqueTables } from '@product/permissions-shared/world';
 import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';

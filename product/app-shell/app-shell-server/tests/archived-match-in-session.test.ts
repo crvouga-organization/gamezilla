@@ -10,7 +10,7 @@ import { gameAppSubServers } from '@product/app-shell-server/app-sub-servers';
 import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
-import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
+import { MULTIPLAYER_TOPIC_MAP } from '@product/match-projection-shared/topic-map';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   decodeSessionGameRowsAsync,

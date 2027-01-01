@@ -24,17 +24,11 @@ import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
 } from '@product/friends-shared/topic-map';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
-import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import {
   matchmakingStats,
   PROFILE_MATCH_QUERIES,
 } from '@product/game-matchmaking-shared/profile-match-queries';
-import {
-  MULTIPLAYER_FOREIGN_TOPICS,
-  MULTIPLAYER_TOPIC_MAP,
-} from '@product/game-matchmaking-shared/topic-map';
 import { puzzleFeedByIdQuery } from '@product/game-puzzle-shared/by-id-query';
 import { CONTENT_QUERIES } from '@product/game-puzzle-shared/content-query-registry';
 import { puzzleFeedInteractionsQuery } from '@product/game-puzzle-shared/interactions-query';
@@ -60,6 +54,12 @@ import {
   lessonCompletionTopic,
   myLessonCompletions,
 } from '@product/game-session-app-module-shared/lesson-completions';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
+import { multiplayerSpaceQuery } from '@product/match-projection-shared/multiplayer-space-query';
+import {
+  MULTIPLAYER_FOREIGN_TOPICS,
+  MULTIPLAYER_TOPIC_MAP,
+} from '@product/match-projection-shared/topic-map';
 import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notifications-active-query';
 import { NOTIFICATIONS_TOPIC_MAP } from '@product/notifications-shared/topic-map';
 import { liveSession } from '@product/observatory-shared/live-session-query';

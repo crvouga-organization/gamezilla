@@ -1,6 +1,6 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
+import { createCompositeFit } from '@product/game-stage-fit-client/viewport-fit';
 import { createRoot, flush } from 'solid-js';
-import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
 
 const ROOM = 311;
 const cleanups: (() => void)[] = [];

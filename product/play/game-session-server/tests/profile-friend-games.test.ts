@@ -11,7 +11,7 @@ import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   multiplayerSessionQuery,
-} from '@product/game-matchmaking-shared/multiplayer-session-query';
+} from '@product/match-projection-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   PROFILE_KEPT_QUERIES,

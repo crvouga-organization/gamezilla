@@ -13,7 +13,7 @@ import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reco
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 import { loadChessHistoryCodec } from '@product/game-plugins-shared/game-plugins';
 import { gameSessionPrivacy } from '@product/game-session-app-module-shared/account-privacy';
 import {

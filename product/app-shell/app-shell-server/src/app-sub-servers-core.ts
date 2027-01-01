@@ -18,7 +18,7 @@ import { FEEDBACK_PRIVACY } from '@product/feedback-shared/account-privacy';
 import { FRIENDS_SERVER } from '@product/friends-server/sub-server';
 import { FRIENDS_PRIVACY } from '@product/friends-shared/account-privacy';
 import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
-import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { multiplayerSpaceQuery } from '@product/match-projection-shared/multiplayer-space-query';
 import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
 import { gameSessionPrivacy } from '@product/game-session-app-module-shared/account-privacy';
 import { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-codec-registry';

@@ -4,7 +4,7 @@ import {
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import { readSharedUserMultiplayerGames } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { readSharedUserMultiplayerGames } from '@product/match-projection-shared/multiplayer-session-query';
 import {
   type HeadToHeadGame,
   type MatchActivityEntry,

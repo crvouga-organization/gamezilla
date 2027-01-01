@@ -791,6 +791,9 @@
       "@product/game-simulation-shared/*": [
         "./product/play/game-simulation-shared/src/*"
       ],
+      "@product/game-stage-fit-client/*": [
+        "./product/play/game-stage-fit-client/src/*"
+      ],
       "@product/hearts-client/*": [
         "./product/games/hearts/hearts-client/src/*"
       ],
@@ -853,6 +856,9 @@
       ],
       "@product/match-history-shared/*": [
         "./product/play/match-history-shared/src/*"
+      ],
+      "@product/match-projection-shared/*": [
+        "./product/play/match-projection-shared/src/*"
       ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"

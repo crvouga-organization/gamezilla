@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reachOf } from '@platform/sync-engine-client/push-lists';
-import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { multiplayerSpaceQuery } from '@product/match-projection-shared/multiplayer-space-query';
 
 const game = {
   id: 'game-1',

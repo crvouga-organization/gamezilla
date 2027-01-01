@@ -24,6 +24,7 @@
     "@product/game-matchmaking-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",
     "@product/match-history-shared": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*",
     "zod": "catalog:"
   },

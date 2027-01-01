@@ -9,8 +9,8 @@ import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multipla
 import {
   multiplayerSessionQuery,
   preloadMatchHistoryQuerySql,
-} from '@product/game-matchmaking-shared/multiplayer-session-query';
-import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+} from '@product/match-projection-shared/multiplayer-session-query';
+import { multiplayerSpaceQuery } from '@product/match-projection-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import {
@@ -20,7 +20,7 @@ import {
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
-} from '@product/game-matchmaking-shared/topic-map';
+} from '@product/match-projection-shared/topic-map';
 import { gameSessionPrivacy } from './account-privacy';
 import {
   FINISHED_SESSIONS_TOPIC_MAP,

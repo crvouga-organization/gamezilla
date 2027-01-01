@@ -31,7 +31,7 @@ import {
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
-import { prefetchMultiplayerTopics } from './multiplayer-topics';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import {
   type CommandDecision,
   type DeviceControlCheck,

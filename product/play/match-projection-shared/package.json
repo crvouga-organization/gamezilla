@@ -1,0 +1,34 @@
+{
+  "name": "@product/match-projection-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "devDependencies": {
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript",
+  "dependencies": {
+    "@platform/matchmaking-sql-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/match-history-shared": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
+    "zod": "catalog:"
+  }
+}

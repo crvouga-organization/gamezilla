@@ -2,12 +2,12 @@
 import { expect, test } from 'bun:test';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createFitObserver } from '@platform/ui-client/observe-element-resize';
-import { createRoot, flush } from 'solid-js';
-import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import {
   createCompositeFit,
   createViewportSquareFit,
-} from '../src/game-board-stage/viewport-fit';
+} from '@product/game-stage-fit-client/viewport-fit';
+import { createRoot, flush } from 'solid-js';
+import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 
 test('a self-fitting court bypasses computed style, and replacing it restores ordinary room fitting', async () => {
   const cell = document.createElement('div');

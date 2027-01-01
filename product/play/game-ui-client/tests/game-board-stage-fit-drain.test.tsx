@@ -5,10 +5,10 @@ import {
   ClockProvider,
   type FramePort,
 } from '@platform/clock-client/solid';
+import { createCompositeFit } from '@product/game-stage-fit-client/viewport-fit';
 import { render } from '@solidjs/testing-library';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
-import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
 
 function wrappingHeight(width: number): number {
   if (width <= 324) return 341;

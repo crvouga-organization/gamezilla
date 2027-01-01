@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
-import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { multiplayerSpaceQuery } from '@product/match-projection-shared/multiplayer-space-query';
 import {
   DEVICE,
   HOST,

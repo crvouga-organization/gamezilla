@@ -3,13 +3,12 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
-
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountDeviceIdField } from './account-device-id-field';
 import { AccountDeviceMetaGrid } from './account-device-meta-grid';
-import { AccountDeviceUserAgentBlock } from './account-device-user-agent-block';
 import type { AccountDeviceView } from './account-device-view';
 
 export type AccountDeviceDetailBodyProps = {
@@ -34,9 +33,7 @@ export function AccountDeviceDetailBody(
             <Entry
               behavior="read"
               title={<Trans>Browser</Trans>}
-              description={
-                <AccountDeviceUserAgentBlock userAgent={userAgent()} />
-              }
+              description={<Phrase purpose="agent">{userAgent()}</Phrase>}
             />
           </Collection>
         )}

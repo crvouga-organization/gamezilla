@@ -284,6 +284,7 @@
     "@product/game-session-shared": "workspace:*",
     "@product/game-simulation-shared": "workspace:*",
     "@product/how-to-play-client": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/numberlink-shared": "workspace:*",
     "@product/permissions-client": "workspace:*",
     "@product/permissions-harness": "workspace:*",

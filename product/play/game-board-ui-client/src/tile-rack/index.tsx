@@ -5,12 +5,12 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { createRackFace } from '../word-tile-board/word-tile-drag';
 import {
   bindWordPointers,
   type Contact,
 } from '../word-tile-board/word-tile-navigation';
 import styles from './tile-rack.module.css';
-import { createRackFace } from './word-drag-face';
 
 export type TileRackTile = {
   readonly id: string;

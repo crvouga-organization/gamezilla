@@ -12,7 +12,7 @@ import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game
 import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { readStandaloneDeviceControl } from '@product/game-matchmaking-shared/multiplayer-device-control';
-import { prefetchMultiplayerTopics } from '@product/game-matchmaking-shared/multiplayer-topics';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import {
   readAlreadyLooking,
   readSearchRatingAhead,

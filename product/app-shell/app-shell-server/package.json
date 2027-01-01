@@ -79,6 +79,7 @@
     "@product/infra-shared": "workspace:*",
     "@product/infra-storage-shared": "workspace:*",
     "@product/match-history-shared": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/notifications-server": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "@product/observatory-server": "workspace:*",

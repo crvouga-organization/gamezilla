@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reachOf } from '@platform/sync-engine-client/push-lists';
 import { describeQueryStatements } from '@platform/sync-engine-snapshots-client/query-statements';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 
 const settledGame = {
   id: 'game-1',

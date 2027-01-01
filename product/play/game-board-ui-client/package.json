@@ -40,7 +40,6 @@
     "./puzzle-grid/puzzle-grid.example": "./src/puzzle-grid/puzzle-grid.example.tsx",
     "./race": "./src/race/index.tsx",
     "./rally": "./src/rally/index.tsx",
-    "./rally/instructions": "./src/rally/instructions.ts",
     "./tile-board": "./src/tile-board/index.tsx",
     "./tile-board/tile-board.example": "./src/tile-board/tile-board.example.tsx",
     "./tile-rack": "./src/tile-rack/index.tsx",

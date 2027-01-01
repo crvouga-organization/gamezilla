@@ -11,7 +11,7 @@ import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choi
 import {
   MULTIPLAYER_SESSION_ROWS_LIMIT,
   readSharedUserMultiplayerGames,
-} from '@product/game-matchmaking-shared/multiplayer-session-query';
+} from '@product/match-projection-shared/multiplayer-session-query';
 import {
   matchKeptActivity,
   matchKeptRecord,
