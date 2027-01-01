@@ -245,6 +245,11 @@ function useRecordReview(props: RecordReviewProps) {
     companion,
   };
 }
+
+function reviewTitle(record: GameHistoryRecord) {
+  return record.moves.length > 0 ? t`Game replay` : t`Game result`;
+}
+
 function RecordReview(props: RecordReviewProps): JSX.Element {
   const r = useRecordReview(props);
   const team = () =>
@@ -261,7 +266,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             onPress={props.onBack}
             label={props.backLabel ?? t`Game history`}
           />
-          <DefineSpaceTitle title={t`Game replay`} />
+          <DefineSpaceTitle title={reviewTitle(props.record)} />
           <GameReplayScreenView
             pace={r.pace}
             backLabel={props.backLabel}
@@ -313,7 +318,7 @@ function RecordStudy(props: {
   const close = () => props.review.setStudying(false);
   return (
     <>
-      <DefineBackButton onPress={close} label={t`Game replay`} />
+      <DefineBackButton onPress={close} label={reviewTitle(props.record)} />
       <props.Study
         position={props.review.position()}
         exercises={retryLines(

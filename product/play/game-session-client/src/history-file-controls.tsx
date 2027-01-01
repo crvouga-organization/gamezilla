@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import type {
   GamePresentation,
   PortableGame,
@@ -185,7 +186,7 @@ function FileSource(props: Pick<ImportProps, 'draft'> & { pgn: boolean }) {
           void draft.load(file);
         }}
         guidance={
-          <Trans>Up to 8 MiB. Played here without uploading or saving.</Trans>
+          <Trans>Up to 8 MiB. Opened here without uploading or saving.</Trans>
         }
       />
       <Show when={props.pgn && !draft.name()}>
@@ -248,11 +249,17 @@ function OpenGame(props: ImportProps) {
           <Alert
             severity="warning"
             dataSet={{ testid: 'history-file-error' }}
-          >{t`Could not open this game. Check the file size, game number and moves for ${props.game.name()}.`}</Alert>
+          >{t`Could not open this game. Check the file size, game number and format for ${props.game.name()}.`}</Alert>
         </Show>
         <Action
           purpose="alternative"
-          label={draft.reading() ? t`Reading file…` : t`Replay game`}
+          label={
+            draft.reading()
+              ? t`Reading file…`
+              : isTurnRules(props.rules)
+                ? t`Replay game`
+                : t`View result`
+          }
           disabled={draft.reading() || !draft.text().trim()}
           run={open}
           dataSet={{ testid: 'history-file-replay' }}

@@ -207,11 +207,14 @@ test('a bot replay with no recorded clocks keeps its compact layout', () => {
 
 test('opening the replay menu pauses until the player explicitly resumes', () => {
   const { click, tick, ply } = mountScreen();
+  expect(screen.getByRole('button', { name: 'Replay menu' })).toBeDefined();
   click('game-history-review-play');
   tick();
   expect(ply()).toBe(1);
   click('game-session-commands');
-  expect(screen.getByTestId('game-session-resume')).toBeDefined();
+  expect(screen.getByTestId('game-session-resume')).toHaveTextContent(
+    'Back to replay'
+  );
   expect(screen.queryByTestId('game-history-bookmark')).toBeNull();
   expect(screen.queryByTestId('game-history-find-position')).toBeNull();
   expect(
@@ -398,6 +401,7 @@ test('a completed simulation shows its final board and result without move contr
   expect(summary.getAttribute('data-shown-position')).toBe('fixture:1:final');
   expect(summary.textContent).toContain('Final position');
   expect(summary.textContent).toContain('You won');
+  expect(document.body.textContent).toContain('Result · You won');
   expect(screen.getByText('Completed board')).toBeDefined();
   for (const suffix of ['play', 'speed', 'steps', 'moves']) {
     expect(screen.queryByTestId('game-history-review-' + suffix)).toBeNull();

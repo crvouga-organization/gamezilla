@@ -6,7 +6,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
@@ -21,6 +21,10 @@ function searchable(history: GameHistoryScreenViewProps): boolean {
   );
 }
 
+function hasMoves(records: readonly GameHistoryRow[]) {
+  return records.some((row) => row.notation?.length);
+}
+
 export function HistorySearch(props: {
   history: GameHistoryScreenViewProps;
 }): JSX.Element {
@@ -30,7 +34,11 @@ export function HistorySearch(props: {
         meaning="search"
         name="game-history-search"
         accessibleName={t`Search game history`}
-        placeholder={t`Player or moves`}
+        placeholder={
+          hasMoves(props.history.records)
+            ? t`Player or moves`
+            : t`Player or date`
+        }
         value={props.history.controls.query}
         onEdit={props.history.controls.onQuery}
         dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
@@ -56,6 +64,7 @@ export function SearchTipsAction(props: {
 }
 
 function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
+  const moves = createMemo(() => hasMoves(props.records));
   return (
     <Narrative purpose="metadata" update="event">
       <Trans>Use @ before a name to search players only.</Trans>{' '}
@@ -73,11 +82,13 @@ function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
       >
         <Trans>
           Find opponents rated 1600 or higher with 1600+, or 1600 or lower with
-          1600-. Use 1400..1600 for a range. Add a move sequence or @name after
-          the rating to narrow your search.
+          1600-. Use 1400..1600 for a range.
         </Trans>{' '}
+        {moves()
+          ? t`Add a move sequence or @name after the rating to narrow your search.`
+          : t`Add @name after the rating to narrow your search.`}{' '}
       </Show>
-      <Show when={props.records.some((row) => row.notation?.length)}>
+      <Show when={moves()}>
         <Trans>
           Enter consecutive moves to open the replay at the last matching move.
         </Trans>{' '}
