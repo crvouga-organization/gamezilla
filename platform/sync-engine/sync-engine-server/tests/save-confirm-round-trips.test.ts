@@ -150,18 +150,20 @@ async function openItemsDb(): Promise<SqlClient> {
 }
 
 function confirmApp(db: SqlClient, now: () => number) {
+  const auth = {
+    actorId: 'alice',
+    deviceId: 'dev-1',
+    accountId: 'alice',
+    isAnon: false,
+  };
   return createSyncApp({
     resolveAuth: async (_request, sqlClient) => {
       if (sqlClient !== undefined) {
         await sqlClient.query(sql<Record<string, unknown>>`SELECT 1`);
       }
-      return {
-        actorId: 'alice',
-        deviceId: 'dev-1',
-        accountId: 'alice',
-        isAnon: false,
-      };
+      return auth;
     },
+    resolveAuthHint: () => auth,
     getSql: () => db,
     queries: queryRegistry([]),
     mutations: mutationRegistry([saveItemMutation()]),
@@ -282,18 +284,20 @@ function watchedConfirmApp(args: {
   readonly onLookup: () => void;
 }) {
   let ids = 0;
+  const auth = {
+    actorId: 'alice',
+    deviceId: 'dev-1',
+    accountId: 'alice',
+    isAnon: false,
+  };
   return createSyncApp({
     resolveAuth: async (_request, sqlClient) => {
       if (sqlClient !== undefined) {
         await sqlClient.query(sql<Record<string, unknown>>`SELECT 1`);
       }
-      return {
-        actorId: 'alice',
-        deviceId: 'dev-1',
-        accountId: 'alice',
-        isAnon: false,
-      };
+      return auth;
     },
+    resolveAuthHint: () => auth,
     getSql: () => args.db,
     queries: queryRegistry([]),
     mutations: args.mutations,
