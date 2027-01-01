@@ -1,6 +1,10 @@
 import { plural, t } from '@lingui/core/macro';
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -22,6 +26,59 @@ import { parseRound } from '@product/battleship-shared/shot-codec';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { shipName, sideName } from './battleship-copy';
 import { roundName } from './battleship-target-grid';
+
+export function ShotNavigation(props: {
+  currentShot: number;
+  total: number;
+  seek: (index: number) => void;
+}) {
+  const previous = useContinuation({ reveal: true });
+  const next = useContinuation({ reveal: true });
+  const seek = (index: number, focus?: Continuation) => {
+    props.seek(Math.max(0, Math.min(props.total, index)));
+    focus?.resume();
+  };
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={t`First shot`}
+        disabled={props.currentShot <= 1}
+        run={() => seek(1, next)}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Previous shot`}
+        disabled={props.currentShot === 0}
+        continuation={previous}
+        run={() =>
+          seek(
+            props.currentShot - 1,
+            props.currentShot === 1 ? next : undefined
+          )
+        }
+      />
+      <Action
+        purpose="alternative"
+        label={t`Next shot`}
+        disabled={props.currentShot === props.total}
+        continuation={next}
+        run={() =>
+          seek(
+            props.currentShot + 1,
+            props.currentShot + 1 === props.total ? previous : undefined
+          )
+        }
+      />
+      <Action
+        purpose="alternative"
+        label={t`Final position`}
+        disabled={props.currentShot === props.total}
+        run={() => seek(props.total, previous)}
+      />
+    </>
+  );
+}
 
 function FleetShots(props: { side: BattleshipSide; shots: readonly Shot[] }) {
   const stats = createMemo(() => shotBreakdown(props.shots));

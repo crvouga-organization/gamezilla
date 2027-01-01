@@ -201,3 +201,25 @@ test('storybook integration: a finished Battleship game keeps every shot label i
     await expect(analyze).toBeInViewport({ ratio: 0.99 });
   }
 });
+
+test('storybook integration: the last shot leaves a usable review button focused', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openStory(page, 'screens-games-battleship-board--won-against-a-bot');
+  const action = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await action('First shot').press('Enter');
+  await expect(action('Next shot')).toBeFocused();
+  await expect(action('Next shot')).toBeInViewport({ ratio: 0.99 });
+  await action('Final position').press('Enter');
+  await expect(action('Previous shot')).toBeFocused();
+  await expect(action('Previous shot')).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press('Enter');
+  await action('Next sinking').press('Enter');
+  await expect(action('Analyze shot')).toBeFocused();
+  await expect(action('Analyze shot')).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press('Enter');
+  await expect(action('Hide analysis')).toBeFocused();
+  await expect(page.getByText(/G10 · Relative density/)).toBeVisible();
+});
