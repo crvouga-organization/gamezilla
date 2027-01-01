@@ -54,3 +54,49 @@ export async function tryInsertSingleCompact(
   }
   return true;
 }
+
+export type StoredCompactRow = {
+  readonly id: string;
+  readonly space_id: string | null;
+  readonly white_id: string | null;
+  readonly black_id: string | null;
+  readonly red_id: string | null;
+  readonly blue_id: string | null;
+  readonly meta: unknown;
+  readonly payload: string;
+  readonly deleted_at: string | null;
+};
+
+function compactSeat(
+  incoming: MatchHistoryRowWrite,
+  seatNumber: number
+): string | null {
+  return (
+    incoming.extraSeats.find((seat) => seat.seat === seatNumber)?.ownerId ??
+    null
+  );
+}
+
+function sameCompactRow(
+  stored: StoredCompactRow,
+  incoming: MatchHistoryRowWrite
+): boolean {
+  return (
+    stored.space_id === (incoming.spaceId ?? null) &&
+    stored.white_id === incoming.whiteId &&
+    stored.black_id === incoming.blackId &&
+    stored.red_id === compactSeat(incoming, 2) &&
+    stored.blue_id === compactSeat(incoming, 3) &&
+    Number(stored.meta) === incoming.meta &&
+    stored.payload === incoming.payload
+  );
+}
+
+export function assertCompactRetry(
+  stored: StoredCompactRow,
+  incoming: MatchHistoryRowWrite
+): void {
+  if (!sameCompactRow(stored, incoming)) {
+    throw new Error('Conflicting finished game session');
+  }
+}
