@@ -9,6 +9,7 @@ import type {
 } from './types';
 import { ROOM_ERROR_TYPE, ROOM_ERROR_TYPES } from './types';
 import {
+  MAX_UNSAVED_READ_ENTRIES,
   parseReturnedEntries,
   parseUnsaved,
   type ReturnedEntries,
@@ -85,6 +86,7 @@ export type ClientToServerWire =
       kind: typeof ROOM_WIRE_KIND.sync;
       fromSeq: number;
       keepsEntries?: true;
+      entryLimit?: typeof MAX_UNSAVED_READ_ENTRIES;
       returns?: ReturnedEntries;
     }
   | {
@@ -220,6 +222,10 @@ function parseClientSync(
     kind: ROOM_WIRE_KIND.sync,
     fromSeq,
     ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
+    ...(raw['keepsEntries'] === true &&
+    raw['entryLimit'] === MAX_UNSAVED_READ_ENTRIES
+      ? { entryLimit: MAX_UNSAVED_READ_ENTRIES }
+      : {}),
     ...(returns === null ? {} : { returns }),
   };
 }

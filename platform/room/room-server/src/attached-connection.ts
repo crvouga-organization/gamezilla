@@ -17,7 +17,7 @@ const crash: Assert = Assert.crash();
 
 export type Attached = RoomConnection & {
   readonly peer: RoomPeer;
-  readonly keepEntries: () => void;
+  readonly keepEntries: (entryLimit?: number) => void;
 };
 
 export function attachedConnection<Identity>(
@@ -34,7 +34,9 @@ export function attachedConnection<Identity>(
     readonly view: (grants: readonly string[]) => RoomConnectionView;
     readonly receive: (from: Attached, raw: unknown) => Promise<void>;
     readonly leave: (leaving: Attached) => void;
-    readonly onKeepsEntries: ((id: string) => void) | undefined;
+    readonly onKeepsEntries:
+      | ((id: string, entryLimit?: number) => void)
+      | undefined;
   }
 ): Attached {
   const grants = withoutServiceGrant(requested ?? NO_GRANTS);
@@ -52,8 +54,8 @@ export function attachedConnection<Identity>(
       close: () => ports.leave(connection),
     },
     keepsEntries: () => keeps,
-    keepEntries: () => {
-      if (!keeps) ports.onKeepsEntries?.(id);
+    keepEntries: (entryLimit) => {
+      if (!keeps) ports.onKeepsEntries?.(id, entryLimit);
       keeps = true;
     },
   };

@@ -69,7 +69,13 @@ function lastSyncRequest(rig: ClientRig): unknown {
 }
 
 function syncFrom(fromSeq: number) {
-  return { v: WIRE_VERSION, kind: 'sync', fromSeq, keepsEntries: true };
+  return {
+    v: WIRE_VERSION,
+    kind: 'sync',
+    fromSeq,
+    keepsEntries: true,
+    entryLimit: 120,
+  };
 }
 
 function settled(wait: Promise<unknown>): Promise<unknown> {

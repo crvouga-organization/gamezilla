@@ -81,11 +81,16 @@ export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
 
 export function noteThatItKeepsEntries(
   ctx: DurableObjectInstanceState,
-  connectionId: string
+  connectionId: string,
+  entryLimit?: number
 ): void {
   for (const socket of ctx.getWebSockets(connectionId)) {
     const note = readRoomSocketAttachment(socket);
     if (note?.connId === connectionId)
-      writeRoomSocketAttachment(socket, { ...note, keepsEntries: true });
+      writeRoomSocketAttachment(socket, {
+        ...note,
+        keepsEntries: true,
+        ...(entryLimit === undefined ? {} : { entryLimit }),
+      });
   }
 }

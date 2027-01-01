@@ -102,7 +102,7 @@ export async function syncRoomConnection(
     return;
   }
   const keepsEntries = frame.keepsEntries === true;
-  if (keepsEntries) conn.keepEntries();
+  if (keepsEntries) conn.keepEntries(frame.entryLimit);
   else await deps.storage.unsaved?.save(deps.topic);
   const taken =
     returns === undefined

@@ -27,6 +27,7 @@ export type RoomSocketAttachment = {
   readonly traceparent: string | null;
   readonly grants: readonly string[];
   readonly keepsEntries?: true;
+  readonly entryLimit?: number;
   readonly connectedAt?: number;
   readonly held?: HeldEntries;
 };
@@ -158,6 +159,9 @@ function readHeader(
     traceparent,
     grants: readGrants(raw),
     ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
+    ...(typeof raw['entryLimit'] === 'number'
+      ? { entryLimit: raw['entryLimit'] }
+      : {}),
     ...readConnectedAt(raw),
   };
 }

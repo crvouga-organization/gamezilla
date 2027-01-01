@@ -161,6 +161,7 @@ test('opening a space whose lobby connection is live shows its room at once whil
       kind: ROOM_WIRE_KIND.sync,
       fromSeq: 1,
       keepsEntries: true,
+      entryLimit: 120,
     });
     expect(stage(room)).toBe('picker');
     open.detail.deliver(welcome(1, 2, [gameEntry(2, 'example-puzzle')]));

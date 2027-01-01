@@ -73,9 +73,9 @@ describe('a room says which entries it has not saved yet', () => {
       ).toEqual(frame);
   });
 
-  test('writer cap and reader cap are both 80', () => {
+  test('readers accept up to 120 while writers remain at 80', () => {
     expect(MAX_UNSAVED_ENTRIES).toBe(80);
-    expect(MAX_UNSAVED_READ_ENTRIES).toBe(80);
+    expect(MAX_UNSAVED_READ_ENTRIES).toBe(120);
     const most = { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES) };
     expect<unknown>(
       parseServerToClientWire({ ...told, unsaved: most })
@@ -108,24 +108,24 @@ describe('a phone that asks what it missed', () => {
     });
   });
 
-  test('accepts 80 returned entries and drops 81', () => {
-    const eighty = {
+  test('accepts 120 returned entries and drops 121', () => {
+    const full = {
       after: 4,
       ids: ids(MAX_UNSAVED_READ_ENTRIES),
       seal: 'sealed',
       entries: entries(5, MAX_UNSAVED_READ_ENTRIES),
     };
-    expect<unknown>(
-      parseClientToServerWire({ ...ask, returns: eighty })
-    ).toEqual({ ...ask, returns: eighty });
-    const eightyOne = {
+    expect<unknown>(parseClientToServerWire({ ...ask, returns: full })).toEqual(
+      { ...ask, returns: full }
+    );
+    const tooMany = {
       after: 4,
       ids: ids(MAX_UNSAVED_READ_ENTRIES + 1),
       seal: 'sealed',
       entries: entries(5, MAX_UNSAVED_READ_ENTRIES + 1),
     };
     expect<unknown>(
-      parseClientToServerWire({ ...ask, returns: eightyOne })
+      parseClientToServerWire({ ...ask, returns: tooMany })
     ).toEqual(ask);
   });
 
@@ -164,4 +164,18 @@ describe('what a phone can bring back', () => {
     expect(returnedEntries({ ...unsaved, after: 0 }, [entry(1)])).toBeNull();
     expect(returnedEntries(unsaved, [])).toBeNull();
   });
+});
+
+test('only an explicit supported limit from a keeper advertises longer recovery', () => {
+  const ask = { v: WIRE_VERSION, kind: 'sync', fromSeq: 6 };
+  const legacy = { ...ask, keepsEntries: true };
+  const current = { ...legacy, entryLimit: 120 };
+  expect<unknown>(parseClientToServerWire(current)).toEqual(current);
+  expect<unknown>(parseClientToServerWire({ ...ask, entryLimit: 120 })).toEqual(
+    ask
+  );
+  for (const entryLimit of [undefined, '120', -1, 80, 121, true])
+    expect<unknown>(parseClientToServerWire({ ...legacy, entryLimit })).toEqual(
+      legacy
+    );
 });

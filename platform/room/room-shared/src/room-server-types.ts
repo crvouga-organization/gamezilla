@@ -35,7 +35,7 @@ export type RoomServerConfig<
   timers?: Timers;
   onError?: (error: unknown) => void;
   effectHandlers?: readonly RoomEffectHandler[];
-  onKeepsEntries?: (connectionId: string) => void;
+  onKeepsEntries?: (connectionId: string, entryLimit?: number) => void;
   onForgotten?: () => Promise<void>;
   onTamper?: RoomTamperSink;
 };
