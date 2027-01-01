@@ -5,6 +5,7 @@ import type {
   CompanionWords,
   GameCompanion,
   MoveVerdict,
+  ReviewedOutcome,
 } from '@platform/turn-game-shared/game-companion';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
@@ -72,7 +73,7 @@ function reviewPlayers(
       plainName: 'avery',
       bot: false,
       local: false,
-      winner: true,
+      winner: game.outcome === 'won',
       you: true,
     },
     {
@@ -81,7 +82,7 @@ function reviewPlayers(
       plainName: game.opponent?.plainName ?? 'Bot (medium)',
       bot: game.opponent === undefined,
       local: false,
-      winner: false,
+      winner: game.outcome === 'lost',
       you: false,
     },
   ];
@@ -94,6 +95,7 @@ export type CompanionReviewStoryArgs = {
 };
 
 export type CompanionReviewStoryGame = {
+  readonly outcome: ReviewedOutcome | null;
   readonly presentation: Pick<
     GamePresentation,
     'id' | 'sideLabel' | 'moveHeading'
@@ -126,7 +128,7 @@ function summaryOf(
     : game.companion.recap({
         id: 'game',
         viewer: 'white',
-        outcome: 'won',
+        outcome: game.outcome,
         verdicts,
       });
 }
@@ -185,7 +187,7 @@ export function renderCompanionReview(
   return (
     <GameReplayScreenView
       players={reviewPlayers(game)}
-      outcome="won"
+      outcome={game.outcome === 'drawn' ? 'draw' : game.outcome}
       endedAt={null}
       ply={ply()}
       moves={replayMoves(game, verdicts)}
@@ -285,7 +287,7 @@ export function renderAccompaniedGame(
 
 export type LiveCompanionStoryGame = Omit<
   CompanionReviewStoryGame,
-  'companion'
+  'companion' | 'outcome'
 > & {
   readonly title: string;
   readonly games: TurnGames;

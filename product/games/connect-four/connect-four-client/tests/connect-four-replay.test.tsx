@@ -29,6 +29,7 @@ const fullRack = '611523561222603364514146102042630440033555';
 function replay(record: string, opening?: number) {
   const { clock, timers } = createHarnessClock();
   const moves = connectFourRules.moves(record, '', []);
+  const outcomes = [null, 'won', 'lost', 'drawn'] as const;
   const actions: string[] = [];
   const view = renderOnDevice({}, () => (
     <Loading fallback={null}>
@@ -36,6 +37,7 @@ function replay(record: string, opening?: number) {
         <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
           {renderCompanionReview(
             {
+              outcome: outcomes[decodeConnectFour(record).result],
               presentation: {
                 ...connectFourPresentation,
                 id: connectFourRules.id,
@@ -80,6 +82,18 @@ function key(name: string, target: EventTarget = document) {
   flush();
   return event.defaultPrevented;
 }
+
+test('an unfinished replay ends at the recorded position without awarding a win', async () => {
+  const { view } = replay('c4:1:001020', 6);
+  try {
+    await view.findByTestId('rack');
+    const move = view.getByTestId('game-history-review-move');
+    expect(move).toHaveTextContent('Final position');
+    expect(move).not.toHaveTextContent('You won');
+  } finally {
+    view.unmount();
+  }
+});
 
 test('the yellow diamond ends the first round and opens the second in the same replay', async () => {
   const series = 'c4:2:c72:6,0,6,1,5,2,5,3,6,0,6,1,5,2,5,3,0,6,1,6,2,5,3';
