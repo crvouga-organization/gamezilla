@@ -79,11 +79,15 @@ async function expectFinishedOnce(f: Fixture) {
   const ratings = await f.db.query(sql<{ games: number }>`
     SELECT games FROM chess_multiplayer_ratings ORDER BY owner_id`);
   expect(ratings.map((row) => row.games)).toEqual([1, 1]);
-  const times = await f.db.query(sql<{ turn_times: string }>`
+  const times = await f.db.query(sql<{ turn_times: string | null }>`
     SELECT turn_times FROM chess_multiplayer_games WHERE id = ${'chess-live-1'}`);
-  expect(times).toEqual([
-    { turn_times: '3,white,2000,298000;4,black,2000,298000;' },
-  ]);
+  expect(times).toEqual([{ turn_times: null }]);
+  const archived = await f.db.query(sql<{ payload: string }>`
+    SELECT payload FROM match_history WHERE id = ${'chess-live-1'}`);
+  expect(archived).toHaveLength(1);
+  expect(JSON.parse(archived[0]?.payload ?? '{}')).toMatchObject({
+    c: [null, null, 298_000, 298_000],
+  });
 }
 
 test('rejects spectator, non-participant, wrong-turn, and illegal moves on the DO', async () => {

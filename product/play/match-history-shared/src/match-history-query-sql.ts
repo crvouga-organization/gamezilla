@@ -1,5 +1,6 @@
 import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
+import type { ChessHistoryCodecPort } from './match-history-codec';
 import {
   MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
@@ -11,8 +12,12 @@ import {
   matchHistoryOutcomeSql,
   matchHistoryWinnersSql,
 } from './match-history-sql-exprs';
+import {
+  codecForMatchHistoryRows,
+  decodeFriendSessionRow,
+} from './match-history-wire';
 
-export { exportMatchHistoryRecord } from './match-history-codec';
+export { exportMatchHistoryRecord } from './match-history-export';
 export { eraseMatchHistory } from './match-history-sql';
 export { MATCH_HISTORY_SQL_EXPRS } from './match-history-sql-exprs';
 
@@ -91,15 +96,17 @@ function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
   ${mhNamedViewSql(actor, bookmark?.open ?? [])}`;
 }
 
+const NOT_ARCHIVED = sql`AND NOT EXISTS (SELECT 1 FROM match_history AS mh_arch WHERE mh_arch.id = chess_multiplayer_games.id)`;
+
 function legacyGameIdsSql(actor: string, bookmark: Bookmark | undefined) {
   return sql`
-  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
   ${namedGameIdsSql(actor, bookmark?.open ?? [])}`;
 }
 
@@ -169,12 +176,21 @@ ORDER BY CASE WHEN outcome = 'ongoing' THEN 0 ELSE 1 END,
   created_at DESC NULLS LAST, id ASC`;
 }
 
-export function decodeSessionGameRows(rows: readonly Row[]): Row[] {
+export function decodeSessionGameRows(
+  rows: readonly Row[],
+  chessCodec?: ChessHistoryCodecPort
+): Row[] {
   return rows.flatMap((row) => {
     const meta = row['mh_m'];
     if (meta != null && MATCH_HISTORY_META.unpack(meta) === null) return [];
-    return [decodeUnionSessionGameRow(row)];
+    return [decodeUnionSessionGameRow(row, chessCodec)];
   });
+}
+
+export async function decodeSessionGameRowsAsync(
+  rows: readonly Row[]
+): Promise<Row[]> {
+  return decodeSessionGameRows(rows, await codecForMatchHistoryRows(rows));
 }
 
 export function ownedSessionTablesSql(actor: string, bookmark?: Bookmark) {
@@ -275,10 +291,11 @@ ORDER BY id ASC`;
 }
 
 const LEGACY_SESSION_COLS = sql`id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at`;
+const LEGACY_SESSION_UNION_COLS = sql`${LEGACY_SESSION_COLS}, CAST(NULL AS BIGINT) AS mh_m`;
 
 const MH_FRIEND_JOINS = sql`INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
 
-const MH_FRIEND_TAIL = sql`mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at`;
+const MH_FRIEND_TAIL = sql`mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at, mh.meta AS mh_m`;
 
 const MH_FRIEND_PRED = sql`(mh.meta % 16) = ${MATCH_HISTORY_META_VERSION} AND ${matchHistoryFriendPredicate()}`;
 
@@ -289,16 +306,16 @@ export function friendSessionsPageSql(
 ): Sql<Row> {
   const code = META_CODES.gameKind(gameId) || -1;
   return sql<Row>`WITH played AS (
-        SELECT ${LEGACY_SESSION_COLS}
+        SELECT ${LEGACY_SESSION_UNION_COLS}
         FROM game_finished_sessions WHERE white_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT ${LEGACY_SESSION_COLS}
+        SELECT ${LEGACY_SESSION_UNION_COLS}
         FROM game_finished_sessions WHERE black_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT ${LEGACY_SESSION_COLS}
+        SELECT ${LEGACY_SESSION_UNION_COLS}
         FROM game_finished_sessions WHERE red_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT ${LEGACY_SESSION_COLS}
+        SELECT ${LEGACY_SESSION_UNION_COLS}
         FROM game_finished_sessions WHERE blue_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
         SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, ${MH_FRIEND_TAIL}
@@ -313,6 +330,16 @@ export function friendSessionsPageSql(
         FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_FRIEND_JOINS}
         WHERE es.owner_id = ${person} AND ${MH_FRIEND_PRED} AND ((mh.meta / 16) % 32) = ${code} AND es.ended_at <= ${cursor.beforeAt} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
       )
-      SELECT ${LEGACY_SESSION_COLS}
+      SELECT ${LEGACY_SESSION_COLS}, mh_m
       FROM played ORDER BY ended_at DESC, id DESC`;
+}
+
+export async function decodeFriendSessionRowsAsync(
+  rows: readonly Row[]
+): Promise<Row[]> {
+  const codec = await codecForMatchHistoryRows(rows);
+  return rows.flatMap((row) => {
+    const decoded = decodeFriendSessionRow(row, codec);
+    return decoded === null ? [] : [decoded];
+  });
 }

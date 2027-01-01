@@ -10,6 +10,12 @@ import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
+import {
+  hydrateSettledGamePgn,
+  loadedTurnTimesFor,
+  readAndPrepareEnd,
+  takeLoadedTurnTimes,
+} from '@product/match-history-shared/match-history-archive';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
@@ -20,13 +26,14 @@ import {
 } from './game-state';
 import { stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
-import { stopMultiplayerClock } from './multiplayer-clock';
+import { decodeTurnTimes, stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
+import { isDailyTimeControl } from './time-control';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
 
@@ -76,15 +83,6 @@ export function readMultiplayerCommandReceipt(
 
 function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
-}
-
-function turnLimitColumns(game: MultiplayerGame) {
-  return {
-    dueMs: game.turn_due_ms ?? null,
-    dueRevision: game.turn_due_revision ?? null,
-    standIns: game.stand_ins ?? null,
-    seatChanges: game.seat_changes ?? null,
-  };
 }
 
 function unsavedTurnTimes(
@@ -144,24 +142,27 @@ function assertRowUpdated(changes: number): void {
     );
 }
 
+const orNull = <T>(v: T | null | undefined): T | null => v ?? null;
+
 function updateGameRow(
   game: MultiplayerGame,
   before: MultiplayerGame,
   nowMs: number,
-  turnTime?: string
+  options?: { readonly turnTime?: string; readonly archived?: boolean }
 ) {
-  const { dueMs, dueRevision, standIns, seatChanges } = turnLimitColumns(game);
-  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
-      turn_times = CASE WHEN ${turnTime !== undefined}
-        THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
-      revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${game.winners ?? null}, reason = ${game.reason},
+  const turnTime = options?.turnTime;
+  const archived = options?.archived === true;
+  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${archived ? '' : game.pgn},
+      turn_times = CASE WHEN ${archived} THEN NULL
+        WHEN ${turnTime !== undefined} THEN COALESCE(turn_times, '') || ${turnTime ?? null}
+        ELSE turn_times END,
+      revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${orNull(game.winners)}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
       white_rating_diff = ${game.white_rating_diff}, black_rating_diff = ${game.black_rating_diff},
-      red_ms = ${game.red_ms ?? null}, blue_ms = ${game.blue_ms ?? null},
-      red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
-      draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
-      turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns}, seat_changes = ${seatChanges},
+      red_ms = ${orNull(game.red_ms)}, blue_ms = ${orNull(game.blue_ms)}, red_rating_diff = ${orNull(game.red_rating_diff)}, blue_rating_diff = ${orNull(game.blue_rating_diff)},
+      draw_votes = ${orNull(game.draw_votes)}, rematch_votes = ${orNull(game.rematch_votes)},
+      turn_due_ms = ${orNull(game.turn_due_ms)}, turn_due_revision = ${orNull(game.turn_due_revision)}, stand_ins = ${orNull(game.stand_ins)}, seat_changes = ${orNull(game.seat_changes)},
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()}
       WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${before.revision} AND fen = ${before.fen} AND pgn = ${before.pgn} AND deleted_at IS NULL`;
 }
@@ -179,20 +180,6 @@ function updateSettledGameAgreements(
       rematch_votes = ${game.rematch_votes ?? null},
       updated_at = ${new Date(nowMs).toISOString()}
       WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision} AND deleted_at IS NULL`;
-}
-
-function holdsSeat(row: SeatedGame, ownerId: string): boolean {
-  return [row.white_id, row.black_id, row.red_id, row.blue_id].includes(
-    ownerId
-  );
-}
-
-function wholeNumber(value: unknown): number {
-  const counted = Number(value);
-  assert.ok(Number.isSafeInteger(counted), 'a colour balance counts games', {
-    value,
-  });
-  return counted;
 }
 
 type SaveGameWrite = {
@@ -303,11 +290,21 @@ export class MultiplayerGameRepository {
     ]);
     for (const [ownerId, fact] of facts)
       fact.unfinished = running.filter(
-        (row) => holdsSeat(row, ownerId) && !computerPlays(row, ownerId)
+        (row) =>
+          [row.white_id, row.black_id, row.red_id, row.blue_id].includes(
+            ownerId
+          ) && !computerPlays(row, ownerId)
       ).length;
-    for (const { owner_id, balance } of colours)
+    for (const { owner_id, balance } of colours) {
+      const counted = Number(balance);
+      assert.ok(
+        Number.isSafeInteger(counted),
+        'a colour balance counts games',
+        { value: balance }
+      );
       present(facts.get(owner_id), 'facts.get(owner_id)').colourBalance =
-        wholeNumber(balance);
+        counted;
+    }
     return facts;
   }
 
@@ -336,16 +333,21 @@ export class MultiplayerGameRepository {
   }
 
   async byId(gameId: string): Promise<MultiplayerGame | null> {
-    const rows = await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}
+    const rows =
+      await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times
       FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`);
-    return rows[0] ?? null;
+    const game = rows[0];
+    return game === undefined
+      ? null
+      : hydrateSettledGamePgn(this.tx, takeLoadedTurnTimes(game));
   }
 
   private async readOwned(
     gameId: string,
     ownerId: string
   ): Promise<MultiplayerGame> {
-    const rows = await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}
+    const rows =
+      await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times
       FROM chess_multiplayer_games
       WHERE id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`);
     const game = rows[0];
@@ -354,22 +356,59 @@ export class MultiplayerGameRepository {
         'CHESS_GAME_UNAVAILABLE',
         'No multiplayer game is available to you.'
       );
-    return game;
+    return hydrateSettledGamePgn(this.tx, takeLoadedTurnTimes(game));
   }
 
   private async persistUpdate(
     before: MultiplayerGame,
     game: MultiplayerGame,
     nowMs: number,
-    turnTime?: string
+    options?: { readonly turnTime?: string; readonly archived?: boolean }
   ): Promise<void> {
     assertMutableOrSettledAgreement(before, game);
     const res = await this.tx.run(
       before.outcome === 'ongoing'
-        ? updateGameRow(game, before, nowMs, turnTime)
+        ? updateGameRow(game, before, nowMs, options)
         : updateSettledGameAgreements(game, before.revision, nowMs)
     );
     assertRowUpdated(res.changes);
+  }
+
+  private async prepareFinishedSave(
+    before: MultiplayerGame,
+    stopped: MultiplayerGame,
+    nowMs: number,
+    turnTime: string | undefined
+  ) {
+    let persistRating: (() => Promise<void>) | undefined;
+    const game = await rateFinishedGame(this.tx, stopped, nowMs, {
+      waitingOwners: standInSides(before).map((s) =>
+        multiplayerOwner(before, s)
+      ),
+      deferPersist: (persist) => {
+        persistRating = persist;
+      },
+    });
+    const end = await readAndPrepareEnd(this.tx, game, {
+      turnTime,
+      isDaily: isDailyTimeControl(game.time_control),
+      stakes: stakesOf(game),
+      nowMs,
+      knownTurnTimes: loadedTurnTimesFor(before),
+      toClocks: (raw, rev) =>
+        decodeTurnTimes(raw, rev)?.map((e) => e?.remainingMs ?? null),
+    });
+    return { game, persistRating, end };
+  }
+
+  private endFollowUps(
+    game: MultiplayerGame,
+    nowMs: number,
+    end: Awaited<ReturnType<typeof readAndPrepareEnd>> | null
+  ): Promise<void>[] {
+    if (end === null) return [];
+    const timed = { ...game, turn_times: end.fullTurnTimes };
+    return [end.archive(), recordThinkingTimes(this.tx, timed, nowMs)];
   }
 
   async save(
@@ -385,36 +424,33 @@ export class MultiplayerGameRepository {
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
         : decided;
-    let persistRating: (() => Promise<void>) | undefined;
-    const game =
-      server && ended
-        ? await rateFinishedGame(this.tx, stopped, nowMs, {
-            waitingOwners: standInSides(before).map((s) =>
-              multiplayerOwner(before, s)
-            ),
-            deferPersist: (persist) => {
-              persistRating = persist;
-            },
-          })
-        : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
+    const finished =
+      server && ended
+        ? await this.prepareFinishedSave(before, stopped, nowMs, turnTime)
+        : { game: stopped, persistRating: undefined, end: null };
+    const { game, persistRating, end } = finished;
     const ratingWrite = persistRating?.();
-    const written = this.persistUpdate(before, game, nowMs, turnTime);
+    const opts = {
+      ...(turnTime === undefined ? {} : { turnTime }),
+      archived: end !== null,
+    };
+    const written = this.persistUpdate(before, game, nowMs, opts);
     if (!server) {
       await written;
       return game;
     }
     const followed = Promise.all([
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
-      ...publishedStates(game, ended, write.announce).map((state) =>
-        this.publishSaved(state, nowMs, publish)
+      ...this.endFollowUps(game, nowMs, end),
+      ...publishedStates(game, ended, write.announce).map((s) =>
+        this.publishSaved(s, nowMs, publish)
       ),
       this.afterServerWrite(before, game, nowMs, {
         ended,
         synthetic: publish?.synthetic,
         serverNow: publish?.serverNow,
       }),
-      ...(ended ? [recordThinkingTimes(this.tx, game, nowMs)] : []),
     ]);
     await Promise.allSettled([written, followed]);
     await written;

@@ -2,6 +2,7 @@ import {
   type ComposedSubs,
   composeSubs,
 } from '@product/app-module-shared/compose';
+import { registerChessHistoryCodecLoader } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import type { LOADED_GAME_PLUGINS } from './game-plugins-loader';
 import { loadAfterWarmup } from './game-warmup';
 
@@ -36,6 +37,7 @@ export function loadBootGamePlugins(): Promise<LoadedBootGames> {
     () => import('./game-plugins-loader')
   ).then(
     ({ LOADED_GAME_PLUGINS: loaded }) => {
+      registerChessHistoryCodecLoader(loaded.loadChessHistoryCodec);
       bootPluginsState.loaded = {
         turnGames: loaded.turnGames,
         puzzlePacksCatalog: loaded.puzzlePacksCatalog,

@@ -5,6 +5,7 @@ import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 export const MATCH_HISTORY_DOMAIN = 'match_history';
 
 const META_ERASED_MASK = 0x3c0000000n;
+const META_FRIEND_SPACE_MASK = 0x10000000n;
 
 function toNonNegativeBigInt(raw: unknown): bigint | null {
   if (typeof raw === 'bigint') return raw >= 0n ? raw : null;
@@ -18,6 +19,11 @@ function toNonNegativeBigInt(raw: unknown): bigint | null {
 export function hasErasedMatchHistorySeat(raw: unknown): boolean {
   const packed = toNonNegativeBigInt(raw);
   return packed !== null && (packed & META_ERASED_MASK) !== 0n;
+}
+
+function isFriendSpaceMatchHistory(raw: unknown): boolean {
+  const packed = toNonNegativeBigInt(raw);
+  return packed !== null && (packed & META_FRIEND_SPACE_MASK) !== 0n;
 }
 
 function matchHistorySeatIdsForMeta(
@@ -58,9 +64,12 @@ async function spaceMatchTopics(
 export const MATCH_HISTORY_TOPIC_MAP = {
   match_history: {
     topics: (row) =>
-      matchHistorySeatIdsForMeta(row).map(
-        (person) => `user:${person}` as const
-      ),
+      isFriendSpaceMatchHistory(row['meta']) &&
+      !hasErasedMatchHistorySeat(row['meta'])
+        ? []
+        : matchHistorySeatIdsForMeta(row).map(
+            (person) => `user:${person}` as const
+          ),
     reachesBehindBookmarks: (row) => hasErasedMatchHistorySeat(row['meta']),
   },
   match_history_extra_seats: {

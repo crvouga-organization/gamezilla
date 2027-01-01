@@ -3,8 +3,8 @@ import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   type ChessHistoryCodecPort,
   decodeMatchHistoryPayload,
-  formatMatchHistoryPgn,
 } from './match-history-codec';
+import { formatMatchHistoryPgn } from './match-history-export';
 import {
   EXTRA_SEAT_NUMBER,
   MATCH_HISTORY_META,
@@ -15,33 +15,38 @@ import {
   META_FLAG,
   META_FLAGS,
 } from './match-history-meta';
+import { formatOnlineWireRow } from './match-history-wire';
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
 export function decodeUnionSessionGameRow(
-  row: Record<string, unknown>
+  row: Record<string, unknown>,
+  chessCodec?: ChessHistoryCodecPort
 ): Record<string, unknown> {
   if (row['mh_m'] === null || row['mh_m'] === undefined) {
     if (!('mh_m' in row)) return row;
     const { mh_m: _m, mh_r: _r, mh_p: _p, ...legacy } = row;
     return legacy;
   }
-  return normalizeMatchHistoryRow({
-    id: row['id'],
-    created_at: row['created_at'],
-    updated_at: row['updated_at'],
-    deleted_at: row['deleted_at'],
-    white_id: row['white_id'],
-    black_id: row['black_id'],
-    red_id: row['red_id'],
-    blue_id: row['blue_id'],
-    rematch_of: row['rematch_of'],
-    meta: row['mh_m'],
-    ratings: row['mh_r'],
-    payload: row['mh_p'],
-  });
+  return formatOnlineWireRow(
+    {
+      id: row['id'],
+      created_at: row['created_at'],
+      updated_at: row['updated_at'],
+      deleted_at: row['deleted_at'],
+      white_id: row['white_id'],
+      black_id: row['black_id'],
+      red_id: row['red_id'],
+      blue_id: row['blue_id'],
+      rematch_of: row['rematch_of'],
+      meta: row['mh_m'],
+      ratings: row['mh_r'],
+      payload: row['mh_p'],
+    },
+    chessCodec
+  );
 }
 
 function hydrateReplayFields(

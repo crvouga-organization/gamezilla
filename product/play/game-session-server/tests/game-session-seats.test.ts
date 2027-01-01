@@ -7,6 +7,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import { MATCH_HISTORY_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   dueSeatsNote,
   type NoteGameSessionSeats,
@@ -140,6 +141,7 @@ async function openSpace(first: GameSessions) {
   const db = await openConformanceDb([
     ...GAME_SESSION_SEATS_TABLES,
     finishedSessions,
+    ...MATCH_HISTORY_TABLES,
   ]);
   let room = first;
   let nowMs = NOW;

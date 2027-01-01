@@ -47,6 +47,12 @@ export function matchHistoryGameKindSql(): Sql<unknown> {
     WHEN 12 THEN 'light-cycles'
     WHEN 13 THEN 'numberlink'
     WHEN 14 THEN 'sokoban'
+    WHEN 15 THEN 'custom'
+    WHEN 16 THEN 'quoridor-hill'
+    WHEN 17 THEN 'light-cycles-3'
+    WHEN 18 THEN 'light-cycles-4'
+    WHEN 19 THEN 'word-tiles-3'
+    WHEN 20 THEN 'word-tiles-4'
     ELSE ''
   END`;
 }

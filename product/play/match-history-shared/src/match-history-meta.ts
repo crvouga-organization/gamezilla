@@ -69,6 +69,11 @@ const MATCH_HISTORY_GAME_KINDS = [
   'numberlink',
   'sokoban',
   'custom',
+  'quoridor-hill',
+  'light-cycles-3',
+  'light-cycles-4',
+  'word-tiles-3',
+  'word-tiles-4',
 ] as const;
 
 export type MatchHistoryGameKind = (typeof MATCH_HISTORY_GAME_KINDS)[number];

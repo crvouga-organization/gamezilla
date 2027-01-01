@@ -1,16 +1,14 @@
-import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { base64UrlDecode, base64UrlEncode } from './base64-url';
 import {
-  DELETED_ACCOUNT_LABEL,
+  type GenericHistoryExtras,
+  readHistoryExtras,
+} from './match-history-extras';
+import {
   MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
-  MATCH_HISTORY_RATINGS,
-  type MatchHistoryMeta,
   type MatchHistoryRatings,
-  META_CODES,
   META_FLAG,
-  META_FLAGS,
 } from './match-history-meta';
 
 export { base64UrlDecode, base64UrlEncode };
@@ -25,6 +23,11 @@ const FORBIDDEN_PLAYER_KEYS = new Set([
   'creator',
   'userId',
   'accountId',
+  'tournamentSeats',
+  'drawOfferedBy',
+  'drawAcceptedBy',
+  'undoApprovals',
+  'declinedOffers',
 ]);
 
 export type ChessHistoryMovePort = {
@@ -63,6 +66,11 @@ export type ChessHistoryCodecPort = {
   readonly encode: (
     input: ChessHistoryEncodePortInput
   ) => ChessHistoryPortResult<Uint8Array>;
+  readonly encodeFromPgn?: (input: {
+    readonly pgn: string;
+    readonly fen: string;
+    readonly remainingClocksMs?: readonly (number | null)[];
+  }) => ChessHistoryPortResult<Uint8Array>;
   readonly decode: (
     bytes: Uint8Array
   ) => ChessHistoryPortResult<ChessHistoryDecodePortValue>;
@@ -76,6 +84,7 @@ export type GenericMatchHistoryPayload = {
   readonly s?: string;
   readonly c?: readonly (number | null)[];
   readonly r?: Readonly<Record<string, number>>;
+  readonly x?: GenericHistoryExtras;
 };
 
 export type MatchHistoryRowLike = {
@@ -112,6 +121,7 @@ export type DecodedMatchHistoryPayload =
       readonly finalFen?: string;
       readonly remainingClocksMs?: readonly (number | null)[];
       readonly extraRatings?: Readonly<Record<string, number>>;
+      readonly extras?: GenericHistoryExtras;
     }
   | {
       readonly kind: 'error';
@@ -144,15 +154,18 @@ export type PortableMatchHistoryExport = {
   readonly decodeError?: string;
 };
 
+export const STANDARD_START_FEN =
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
 const MAX_WALK_NODES = 10_000;
 
-function assertNoEmbeddedPlayerIds(root: unknown): void {
+function findUnsafePayloadKey(root: unknown): string | null {
   const stack: Array<{ readonly value: unknown; readonly path: string }> = [
     { value: root, path: 'payload' },
   ];
   for (let visited = 0; visited < MAX_WALK_NODES; visited += 1) {
     const current = stack.pop();
-    if (current === undefined) return;
+    if (current === undefined) return null;
     const { value, path } = current;
     if (typeof value !== 'object' || value === null) continue;
     if (Array.isArray(value)) {
@@ -162,14 +175,18 @@ function assertNoEmbeddedPlayerIds(root: unknown): void {
       continue;
     }
     for (const [key, entry] of Object.entries(value)) {
-      assert.ok(
-        !FORBIDDEN_PLAYER_KEYS.has(key),
-        `${path}.${key} must not embed player identifiers`
-      );
+      if (FORBIDDEN_PLAYER_KEYS.has(key)) {
+        return `${path}.${key} must not embed player identifiers`;
+      }
       stack.push({ value: entry, path: `${path}.${key}` });
     }
   }
-  assert.ok(stack.length === 0, 'payload exceeds max walk nodes');
+  return stack.length === 0 ? null : 'payload exceeds max walk nodes';
+}
+
+function assertNoEmbeddedPlayerIds(root: unknown): void {
+  const issue = findUnsafePayloadKey(root);
+  assert.ok(issue === null, issue ?? 'payload must not embed player IDs');
 }
 
 export function encodeGenericHistoryPayload(
@@ -211,11 +228,13 @@ function isNumberRecord(value: unknown): value is Record<string, number> {
 }
 
 function readGenericExtras(obj: Record<string, unknown>) {
+  const extras = readHistoryExtras(obj['x']);
   return {
     ...(typeof obj['f'] === 'string' ? { startFen: obj['f'] } : {}),
     ...(typeof obj['s'] === 'string' ? { finalFen: obj['s'] } : {}),
     ...(isClockArray(obj['c']) ? { remainingClocksMs: obj['c'] } : {}),
     ...(isNumberRecord(obj['r']) ? { extraRatings: obj['r'] } : {}),
+    ...(extras === undefined ? {} : { extras }),
   };
 }
 
@@ -246,9 +265,7 @@ export function decodeGenericHistoryPayload(
       message: 'unsupported generic history version',
     };
   }
-  try {
-    assertNoEmbeddedPlayerIds(parsed);
-  } catch {
+  if (findUnsafePayloadKey(parsed) !== null) {
     return {
       kind: 'error',
       code: 'invalid-envelope',
@@ -280,6 +297,26 @@ export function encodeChessHistoryPayloadText(
   return { ok: true, value: base64UrlEncode(encoded.value) };
 }
 
+function decodeNonBinaryPayload(
+  gameKind: string,
+  payload: string
+): DecodedMatchHistoryPayload {
+  const decoded = decodeGenericHistoryPayload(payload);
+  if (
+    decoded.kind === 'generic' &&
+    gameKind !== 'custom' &&
+    gameKind !== 'unknown' &&
+    decoded.gameId !== gameKind
+  ) {
+    return {
+      kind: 'error',
+      code: 'game-mismatch',
+      message: 'history payload belongs to a different game',
+    };
+  }
+  return decoded;
+}
+
 export function decodeMatchHistoryPayload(
   row: Pick<MatchHistoryRowLike, 'meta' | 'payload'>,
   chessCodec?: ChessHistoryCodecPort
@@ -307,26 +344,15 @@ export function decodeMatchHistoryPayload(
     };
   }
   if ((meta.flags & META_FLAG.chessBinary) === 0) {
-    const decoded = decodeGenericHistoryPayload(row.payload);
-    if (
-      decoded.kind === 'generic' &&
-      meta.gameKind !== 'custom' &&
-      meta.gameKind !== 'unknown' &&
-      decoded.gameId !== meta.gameKind
-    )
-      return {
-        kind: 'error',
-        code: 'game-mismatch',
-        message: 'history payload belongs to a different game',
-      };
-    return decoded;
+    return decodeNonBinaryPayload(meta.gameKind, row.payload);
   }
-  if (meta.gameKind !== 'chess' && meta.gameKind !== 'chess960')
+  if (meta.gameKind !== 'chess' && meta.gameKind !== 'chess960') {
     return {
       kind: 'error',
       code: 'game-mismatch',
       message: 'binary history belongs to a different game',
     };
+  }
   return decodeChessReplay(row.payload, chessCodec);
 }
 
@@ -367,132 +393,4 @@ function decodeChessReplay(
     };
   }
   return { kind: 'chess', ...decoded.value };
-}
-
-function pgnResultToken(meta: MatchHistoryMeta): string {
-  if (meta.outcome === 'white') return '1-0';
-  if (meta.outcome === 'black') return '0-1';
-  if (meta.outcome === 'draw') return '1/2-1/2';
-  return '*';
-}
-
-function formatMoveText(sanMoves: readonly string[]): string {
-  const tokens: string[] = [];
-  for (let i = 0; i < sanMoves.length; i += 2) {
-    const white = present(sanMoves[i], 'white SAN move');
-    const black = sanMoves[i + 1];
-    const moveNo = String(Math.floor(i / 2) + 1);
-    tokens.push(black ? `${moveNo}. ${white} ${black}` : `${moveNo}. ${white}`);
-  }
-  return tokens.join(' ');
-}
-
-export function formatMatchHistoryPgn(args: {
-  readonly meta: MatchHistoryMeta;
-  readonly whiteLabel: string;
-  readonly blackLabel: string;
-  readonly sanMoves: readonly string[];
-}): string {
-  const result = pgnResultToken(args.meta);
-  const body = formatMoveText(args.sanMoves);
-  const moves = body.length > 0 ? `${body} ${result}` : result;
-  return [
-    `[White "${args.whiteLabel || DELETED_ACCOUNT_LABEL}"]`,
-    `[Black "${args.blackLabel || DELETED_ACCOUNT_LABEL}"]`,
-    `[Result "${result}"]`,
-    '',
-    moves,
-  ].join('\n');
-}
-
-function isoOrNull(value: unknown): string | null {
-  if (value instanceof Date) return value.toISOString();
-  return typeof value === 'string' && value.length > 0 ? value : null;
-}
-
-function buildExportBase(
-  row: MatchHistoryRowLike,
-  meta: MatchHistoryMeta
-): PortableMatchHistoryExport {
-  const erasedSeats = META_FLAGS.erasedSeats(meta.flags);
-  const white = MATCH_HISTORY_META.seatLabel(
-    typeof row.white_id === 'string' ? row.white_id : null,
-    erasedSeats.includes('white')
-  );
-  const black = MATCH_HISTORY_META.seatLabel(
-    typeof row.black_id === 'string' ? row.black_id : null,
-    erasedSeats.includes('black')
-  );
-  return {
-    id: String(row.id ?? ''),
-    endedAt: isoOrNull(row.created_at),
-    source: 'match_history',
-    codecVersion: meta.codecVersion,
-    gameKind: meta.gameKind,
-    timeControl: META_CODES.timeControlLabel(meta.timeControlId),
-    outcome: meta.outcome,
-    winners: META_FLAGS.winners(meta.flags),
-    reason: META_CODES.reasonLabel(meta.reasonCode),
-    rated:
-      meta.codecVersion === MATCH_HISTORY_META_VERSION &&
-      (meta.flags & META_FLAG.rated) !== 0,
-    clocksRounded: (meta.flags & META_FLAG.clocksRounded) !== 0,
-    erasedSeats,
-    white,
-    black,
-    ratings:
-      meta.codecVersion === MATCH_HISTORY_META_VERSION
-        ? MATCH_HISTORY_RATINGS.unpack(row.ratings)
-        : null,
-    moves: [],
-  };
-}
-
-function attachDecodedExport(
-  base: PortableMatchHistoryExport,
-  meta: MatchHistoryMeta,
-  decoded: DecodedMatchHistoryPayload
-): PortableMatchHistoryExport {
-  if (decoded.kind === 'error') {
-    return { ...base, decodeError: `${decoded.code}: ${decoded.message}` };
-  }
-  if (decoded.kind === 'chess') {
-    const sanMoves = decoded.moves.map((move) => move.san);
-    return {
-      ...base,
-      moves: decoded.moves.map((move) => move.uci),
-      sanMoves,
-      startFen: decoded.startFen,
-      finalFen: decoded.finalFen,
-      remainingClocksMs: decoded.remainingClocksMs,
-      pgn: formatMatchHistoryPgn({
-        meta,
-        whiteLabel: base.white,
-        blackLabel: base.black,
-        sanMoves,
-      }),
-    };
-  }
-  return {
-    ...base,
-    moves: decoded.moves,
-    ...(decoded.startFen !== undefined ? { startFen: decoded.startFen } : {}),
-    ...(decoded.finalFen !== undefined ? { finalFen: decoded.finalFen } : {}),
-    ...(decoded.remainingClocksMs !== undefined
-      ? { remainingClocksMs: decoded.remainingClocksMs }
-      : {}),
-  };
-}
-
-export function exportMatchHistoryRecord(
-  row: MatchHistoryRowLike,
-  chessCodec?: ChessHistoryCodecPort
-): PortableMatchHistoryExport | null {
-  const meta = MATCH_HISTORY_META.unpack(row.meta);
-  if (meta === null) return null;
-  return attachDecodedExport(
-    buildExportBase(row, meta),
-    meta,
-    decodeMatchHistoryPayload(row, chessCodec)
-  );
 }
