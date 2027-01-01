@@ -138,18 +138,18 @@ export function counterIncrease(
   return groups.list();
 }
 
-function bucketIndex(bounds: readonly number[], under: number): number {
-  return bounds.findIndex((bound) => Math.abs(bound - under) < 1e-9);
-}
-
 function countUnder(point: HistogramPoint, under: number | null): number {
   if (under === null) return point.count;
-  const index = bucketIndex(point.bounds, under);
-  if (index < 0) {
-    throw new Error(
-      `metric ${point.name} has no bucket bound at ${String(under)} (bounds: ${point.bounds.join(', ')})`
-    );
+  // Production exporters may emit bucket bounds that do not include the
+  // SLO threshold exactly. Use the largest bound at or below the
+  // threshold instead of throwing, so one archive shape cannot fail
+  // the whole alert evaluation.
+  let index = -1;
+  for (const [i, bound] of point.bounds.entries()) {
+    if (bound <= under) index = i;
+    else break;
   }
+  if (index < 0) return 0;
   return point.counts
     .slice(0, index + 1)
     .reduce((total, count) => total + count, 0);
