@@ -4,6 +4,7 @@ import {
   compareCheckpoint,
   isContiguousNext,
 } from '@platform/sync-engine-shared/push-applied';
+import type { SnapshotPosition } from '@platform/sync-engine-shared/v2';
 
 export type TopicNumbers = ReadonlyMap<Topic, string>;
 
@@ -197,11 +198,27 @@ export class ListPositions {
       };
   }
 
-  confirm(scope: string, nowMs: number): void {
+  private confirmFirstPlacement(
+    list: List,
+    confirmed: Numbers,
+    position?: SnapshotPosition
+  ): void {
+    if (
+      position !== undefined &&
+      !confirmed.has(position.topic) &&
+      list.topics?.has(position.topic) === true &&
+      this.placed.has(position.topic) &&
+      this.heard.get(position.topic) === position.number
+    )
+      confirmed.set(position.topic, position.number);
+  }
+
+  confirm(scope: string, nowMs: number, position?: SnapshotPosition): void {
     const list = this.lists.get(scope);
     const question = list?.question ?? null;
     if (list === undefined || question === null) return;
     const confirmed = question.numbers;
+    this.confirmFirstPlacement(list, confirmed, position);
     for (const [topic, number] of list.confirmed ?? [])
       raise(confirmed, topic, number);
     list.confirmed = confirmed;

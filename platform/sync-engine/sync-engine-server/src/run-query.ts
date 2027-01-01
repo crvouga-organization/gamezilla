@@ -309,11 +309,37 @@ async function finishQuery(
       }
     }
   }
-  return responseFromCached(
+  const response = responseFromCached(
     { seq: '', hash, tables: limited },
     lastHash,
     checkpoint
   );
+  return withSnapshotPosition(response, def, prepared.params, {
+    truncated,
+    snapshotSeq,
+  });
+}
+
+function withSnapshotPosition(
+  response: QueryResponse,
+  def: QueryDef<unknown>,
+  params: unknown,
+  {
+    truncated,
+    snapshotSeq,
+  }: { readonly truncated: boolean; readonly snapshotSeq: string | null }
+): QueryResponse {
+  if (
+    truncated ||
+    snapshotSeq === null ||
+    response.status !== 'ok' ||
+    !('tables' in response)
+  )
+    return response;
+  const topic = sharedTopicForParams(def, params);
+  return topic === undefined
+    ? response
+    : { ...response, snapshotPosition: { topic, number: snapshotSeq } };
 }
 
 async function runPreparedWithSnapshot(

@@ -55,6 +55,16 @@ function validResult(value: unknown): boolean {
   );
 }
 
+function validPosition(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (record(value) &&
+      typeof value['topic'] === 'string' &&
+      typeof value['number'] === 'string' &&
+      /^[0-9]+$/.test(value['number']))
+  );
+}
+
 function validSnapshot(value: Record<string, unknown>): boolean {
   const { checkpoint, hash, tables } = value;
   if (typeof checkpoint !== 'string' || typeof hash !== 'string') return false;
@@ -62,6 +72,7 @@ function validSnapshot(value: Record<string, unknown>): boolean {
     return !('tables' in value) && validResult(value['result']);
   return (
     validStamp(value) &&
+    validPosition(value['snapshotPosition']) &&
     record(tables) &&
     Object.values(tables).every(
       (rows) => Array.isArray(rows) && rows.every(record)
@@ -96,6 +107,7 @@ function isClientResponse(value: unknown): value is SyncQueryResponse {
       typeof value['hash'] === 'string' &&
       validStamp(value) &&
       !('result' in value) &&
+      validPosition(value['snapshotPosition']) &&
       isPackedTables(value['tables']))
   );
 }
@@ -165,6 +177,9 @@ export function packQueryBatch(
       checkpoint,
       hash,
       ...(stamp === undefined ? {} : { stamp }),
+      ...(response.snapshotPosition === undefined
+        ? {}
+        : { snapshotPosition: response.snapshotPosition }),
       ...(bookmark === undefined ? {} : { bookmark }),
       tables: { bytes: payload, ...tableCounts(tables) },
     };

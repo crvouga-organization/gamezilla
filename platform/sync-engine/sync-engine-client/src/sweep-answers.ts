@@ -217,7 +217,8 @@ async function entityAnswer(
     settle: (outcome) => {
       if (!settlement.isCurrent()) return false;
       if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
-      if (outcome === 'applied') ctx.positions?.confirmed(entry.scope);
+      if (outcome === 'applied')
+        ctx.positions?.confirmed(entry.scope, response.snapshotPosition);
       ctx.activity.succeeded(entry.scope);
       markSweepFirst(entry);
       ctx.onSynced();

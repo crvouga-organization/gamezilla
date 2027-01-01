@@ -166,7 +166,10 @@ test.each(['direct', 'gated', 'grouped'] as const)(
     const f = await openSnapshotFixture({ mode });
     try {
       const first = await f.invoke();
-      expect(first.status).toBe('ok');
+      expect(first).toMatchObject({
+        status: 'ok',
+        snapshotPosition: { topic: TOPIC, number: '1' },
+      });
       expect(f.executions()).toBe(1);
       if (first.status !== 'ok') throw new Error('expected ok');
 
@@ -282,7 +285,9 @@ async function openMultiPartFixture() {
 test('multi-query cold read skips caching when companion seq changes between queries', async () => {
   const f = await openMultiPartFixture();
   try {
-    expect((await f.invoke()).status).toBe('ok');
+    const first = await f.invoke();
+    expect(first.status).toBe('ok');
+    expect(first).not.toHaveProperty('snapshotPosition');
     expect(f.executions()).toBe(1);
     expect((await f.invoke()).status).toBe('ok');
     expect(f.executions()).toBe(2);
@@ -294,7 +299,7 @@ test('multi-query cold read skips caching when companion seq changes between que
 test('null snapshot companion safely skips caching on first cold request', async () => {
   const f = await openSnapshotFixture({ mode: 'direct', companionNull: true });
   try {
-    await f.invoke();
+    expect(await f.invoke()).not.toHaveProperty('snapshotPosition');
     await f.invoke();
     expect(f.executions()).toBe(2);
   } finally {
