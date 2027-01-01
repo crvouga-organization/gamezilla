@@ -39,9 +39,10 @@ const { sqlClient: db } = createEmulatesPostgresSqlClient({ seed: 9, dbScope });
 
 async function gamesOf(
   actor: string,
-  bookmark?: Parameters<typeof ownGamesSql>[1]
+  bookmark?: Parameters<typeof ownGamesSql>[1],
+  target = db
 ) {
-  const rows = await db.query(
+  const rows = await target.query(
     Sql.retype<Record<string, unknown>>(ownGamesSql(actor, bookmark))
   );
   return decodeSessionGameRowsAsync(rows);
@@ -141,10 +142,20 @@ async function expectEmptyStoredPgn(target: typeof db, id: string) {
   expect(stub?.pgn).toBe('');
 }
 
+type FinishedMatch = {
+  readonly fen: string;
+  readonly livePgn: string;
+  readonly archivedPgn: string;
+  readonly timeControl: string;
+  readonly reason: string;
+  readonly labels: readonly string[];
+};
+
 async function assertEndPushHasHydratedPgn(
   target: typeof db,
   capture: ReturnType<ReturnType<typeof wrapMutationDb>['getCapture']>,
-  env: ReturnType<typeof pushTestEnv>
+  env: ReturnType<typeof pushTestEnv>,
+  match: FinishedMatch
 ) {
   const push = await prepareMutationPush({
     db: target,
@@ -154,28 +165,40 @@ async function assertEndPushHasHydratedPgn(
     rowImageFanout: true,
     now: () => ENDED_MS,
   });
+  const expected = {
+    id: 'live-push',
+    fen: match.fen,
+    pgn: match.archivedPgn,
+    outcome: 'white',
+    reason: match.reason,
+    revision: 7,
+  };
+  expect(await gamesOf('bob', undefined, target)).toMatchObject([expected]);
   for (const topic of ['user:alice', 'user:bob'] as const) {
     const row = push.rowsByTopic
       ?.get(topic)
       ?.['chess_multiplayer_games']?.find((item) => item['id'] === 'live-push');
-    expect(String(row?.['pgn'])).toBe(PGN);
-    expect(
-      TURN_GAMES.turnsForPosition(FINAL_FEN)
-        ?.moves(FINAL_FEN, String(row?.['pgn']), [])
-        .map((move) => move.label)
-    ).toEqual(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']);
+    expect(row).toMatchObject(expected);
+    const moves = TURN_GAMES.turnsForPosition(match.fen)?.moves(
+      match.fen,
+      String(row?.['pgn']),
+      []
+    );
+    expect(moves?.map((move) => move.label)).toEqual([...match.labels]);
+    expect(moves?.at(-1)?.after).toBe(match.fen);
   }
 }
 
-test('ending and updating an archived match pushes hydrated PGN via withOutboxCausation while Postgres keeps pgn empty', async () => {
+async function verifyPushedMatch(match: FinishedMatch) {
   const target = await openPushTestDb();
   try {
+    gameAppSubServers({ rooms: ROOMS, billing: null });
     const queries: string[] = [];
     const env = pushTestEnv(queries);
     const countingTx = countingDbTx(target, queries);
     await target.run(sql`INSERT INTO chess_multiplayer_games
       (id, match_id, created_at, updated_at, white_id, black_id, fen, pgn, revision, turn, outcome, time_control, stakes)
-      VALUES ('live-push', 'live-push', ${STARTED_ISO}, ${STARTED_ISO}, 'alice', 'bob', ${FINAL_FEN}, ${PGN}, 7, 'alice', 'ongoing', '5+0', 'casual')`);
+      VALUES ('live-push', 'live-push', ${STARTED_ISO}, ${STARTED_ISO}, 'alice', 'bob', ${match.fen}, ${match.livePgn}, 7, 'alice', 'ongoing', ${match.timeControl}, 'casual')`);
     const endWrap = wrapMutationDb(countingTx, env);
     const endRepo = new MultiplayerGameRepository(
       withOutboxCausation(endWrap.tx, '["alice","end-push"]')
@@ -185,7 +208,7 @@ test('ending and updating an archived match pushes hydrated PGN via withOutboxCa
     queries.length = 0;
     await endRepo.save(
       beforeEnd,
-      { ...beforeEnd, outcome: 'white', reason: 'checkmate', turn: '' },
+      { ...beforeEnd, outcome: 'white', reason: match.reason, turn: '' },
       ENDED_MS,
       { server: true, publish: env }
     );
@@ -193,7 +216,7 @@ test('ending and updating an archived match pushes hydrated PGN via withOutboxCa
       queries.filter((q) => q.includes('FROM match_history'))
     ).toHaveLength(0);
     await expectEmptyStoredPgn(target, 'live-push');
-    await assertEndPushHasHydratedPgn(target, endWrap.getCapture(), env);
+    await assertEndPushHasHydratedPgn(target, endWrap.getCapture(), env, match);
 
     const rematchWrap = wrapMutationDb(countingTx, env);
     const rematchRepo = new MultiplayerGameRepository(
@@ -217,13 +240,33 @@ test('ending and updating an archived match pushes hydrated PGN via withOutboxCa
       .images['chess_multiplayer_games']?.find(
         (row) => row['id'] === 'live-push'
       );
-    expect(String(rematchRow?.['pgn'])).toContain('4. Qxf7# 1-0');
+    expect(rematchRow?.['pgn']).toBe(match.archivedPgn);
     expect(rematchRow?.['rematch_offer_by']).toBe('bob');
     expect(rematchRow?.['revision']).toBe(8);
   } finally {
     await target.disconnect();
   }
-});
+}
+
+test('ending and updating an archived match pushes hydrated PGN via withOutboxCausation while Postgres keeps pgn empty', () =>
+  verifyPushedMatch({
+    fen: FINAL_FEN,
+    livePgn: PGN,
+    archivedPgn: `[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n\n${PGN} 1-0`,
+    timeControl: '5+0',
+    reason: 'checkmate',
+    labels: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'],
+  }));
+
+test('a Connect Four result push and a reopened session replay the same drops', () =>
+  verifyPushedMatch({
+    fen: 'c4:1:0010203',
+    livePgn: '0010203',
+    archivedPgn: '0010203',
+    timeControl: 'connect-four/5+0',
+    reason: 'four in a row',
+    labels: ['1', '1', '2', '1', '3', '1', '4'],
+  }));
 
 async function seedFinishedMatch() {
   const ports = createHarnessAdapters({ seed: 9, startMs: ENDED_MS });

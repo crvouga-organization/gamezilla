@@ -28,6 +28,7 @@ import {
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { Chess } from 'chess.js';
 import { withBoardMoves } from './game-session-move-list';
 import { existing } from './journey-account';
 import type { Device } from './journey-app';
@@ -137,8 +138,36 @@ export async function rematch(w: AppWorld): Promise<Path> {
     },
   };
 }
+async function expectReturnedWin(d: Device, id: string, fen: string) {
+  await expectMultiplayerWin(d.ui);
+  const g = await sameBoards(d.w, d.id, other);
+  expect(g.id).toBe(id);
+  expect(g.revision).toBe(3);
+  expect(g.reason).toBe('resignation');
+  expect(g.outcome).toBe(
+    g.white_id === (await ownerOf(d.w, d.id)) ? 'white' : 'black'
+  );
+  expect(g.fen).toBe(fen);
+  expect(
+    await d.ui.get('multiplayer-game').attribute('data-shown-position')
+  ).toBe(g.fen);
+  const replay = new Chess();
+  replay.loadPgn(g.pgn);
+  expect(replay.history()).toEqual(['e4', 'e5']);
+  expect(replay.fen()).toBe(g.fen);
+  expect(replay.getHeaders()['Result']).toBe(
+    g.outcome === 'white' ? '1-0' : '0-1'
+  );
+}
+
 export async function offline(w: AppWorld): Promise<Path> {
   const { d, begin, initial } = await game(w);
+  const board = d.ui.get('multiplayer-game');
+  const opening = new Chess();
+  opening.move('e4');
+  const afterE4 = opening.fen();
+  opening.move('e5');
+  const afterE5 = opening.fen();
   return {
     steps: [
       ...begin,
@@ -147,6 +176,8 @@ export async function offline(w: AppWorld): Promise<Path> {
         'Multiplayer: Offline multiplayer',
         async () => {
           await openWithE4AndE5(w.journey);
+          expect(await board.attribute('data-revision')).toBe('2');
+          expect(await board.attribute('data-shown-position')).toBe(afterE5);
           await w.s.apply(setMultiplayerConnection, d.id, false);
           await d.see('multiplayer-offline');
         }
@@ -168,6 +199,7 @@ export async function offline(w: AppWorld): Promise<Path> {
         async () => {
           await w.s.apply(reviewMultiplayerMoves, d.id, 1);
           expect(await shownEarlierPosition(d.s, d.id)).toBe(1);
+          expect(await board.attribute('data-shown-position')).toBe(afterE4);
         }
       ),
       via(
@@ -182,15 +214,8 @@ export async function offline(w: AppWorld): Promise<Path> {
       ),
     ],
     ends: {
-      'Multiplayer: Finished multiplayer': async () => {
-        await expectMultiplayerWin(d.ui);
-        const g = await sameBoards(w, d.id, other);
-        expect(g.id).toBe(initial());
-        expect(g.revision).toBe(2);
-        expect(g.outcome).toBe(
-          g.white_id === (await ownerOf(w, d.id)) ? 'white' : 'black'
-        );
-      },
+      'Multiplayer: Finished multiplayer': () =>
+        expectReturnedWin(d, initial(), afterE5),
     },
   };
 }
