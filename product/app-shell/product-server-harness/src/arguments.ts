@@ -85,7 +85,11 @@ function listOf(value: unknown): readonly unknown[] {
 
 function limitIn(check: Fields): number | null {
   const limit = check['minimum'] ?? check['maximum'] ?? check['value'];
-  return typeof limit === 'number' ? limit : null;
+  if (typeof limit !== 'number') return null;
+  if (check['inclusive'] !== false) return limit;
+  if (check['check'] === 'less_than') return Math.ceil(limit) - 1;
+  if (check['check'] === 'greater_than') return Math.floor(limit) + 1;
+  return limit;
 }
 
 function limitsOf(fields: Fields): Limits {
