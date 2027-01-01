@@ -1,0 +1,81 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../storybook/browser-test';
+
+const upright = { width: 320, height: 454 };
+const sideways = { width: 568, height: 320 };
+
+async function openLargeGame(page: Page, story: string) {
+  await page.setViewportSize(upright);
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await page.goto(`/iframe.html?id=screens-games-${story}&viewMode=story`);
+  const root = page.locator('#storybook-root');
+  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).toHaveAttribute('data-story-status', 'success');
+}
+
+async function expectPlayers(page: Page, count: number) {
+  const players = page.locator('[data-player-rail] [role="listitem"]');
+  await expect(players).toHaveCount(count);
+  for (const player of await players.all()) {
+    await expect(player).toBeInViewport({ ratio: 0.99 });
+  }
+  await expect(page.getByTestId('game-session-resign')).toBeInViewport({
+    ratio: 0.99,
+  });
+}
+
+test('storybook integration: at 200% text both paddles respond on a phone after rotation', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'pong-stage--shared-paddle-movement');
+  const court = page.getByTestId('game-session-board');
+  for (const screen of [upright, sideways, upright]) {
+    await page.setViewportSize(screen);
+    await expectPlayers(page, 2);
+    await expect(court).toBeInViewport({ ratio: 0.99 });
+    const heading = await page.locator('[data-game-heading]').boundingBox();
+    const players = await page.locator('[data-game-players]').boundingBox();
+    if (!heading || !players)
+      throw new Error('Missing Pong heading or players');
+    expect(heading.y + heading.height).toBeLessThanOrEqual(players.y + 1);
+    await expect
+      .poll(async () => (await court.boundingBox())?.width)
+      .toBeGreaterThanOrEqual(screen === sideways ? 260 : 180);
+  }
+  for (const [side, key] of [
+    ['first', 's'],
+    ['second', 'ArrowDown'],
+  ] as const) {
+    const paddle = page.getByTestId(`game-session-board-${side}-paddle`);
+    const before = Number(await paddle.getAttribute('y'));
+    await page.keyboard.press(key);
+    await expect(court).toBeFocused();
+    expect(Number(await paddle.getAttribute('y'))).toBeGreaterThan(before);
+  }
+});
+
+test('storybook integration: at 200% text three riders and both steering regions fit beside the Light Cycles arena', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'light-cycles-stage--shared-countdown');
+  const arena = page.getByTestId('game-session-board-arena-drawing');
+  for (const screen of [upright, sideways]) {
+    await page.setViewportSize(screen);
+    await expectPlayers(page, 3);
+    await expect(arena).toBeInViewport({ ratio: 0.99 });
+    await expect
+      .poll(async () => (await arena.boundingBox())?.width)
+      .toBeGreaterThanOrEqual(screen === sideways ? 240 : 140);
+    await expect(
+      page.getByTestId('game-session-board-arena-touch-regions')
+    ).toBeInViewport({ ratio: 0.99 });
+  }
+});

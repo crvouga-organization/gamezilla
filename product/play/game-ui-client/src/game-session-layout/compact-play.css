@@ -1,0 +1,69 @@
+@container game-column (
+  (width < 550px) and (width < 19rem) and (height < 24rem)
+) or ((550px <= width < 32rem) and (height < 440px)) {
+  [data-game-column]:has(
+    > [data-game-fixed]:not(
+        [data-game-replay],
+        [data-bot-result],
+        [data-puzzle-attempt]
+      )
+      [data-game-board-stage]
+  ) {
+    &
+      [data-game-slot="controls"]
+      [data-command-part="row"]
+      [data-slot="button"] {
+      min-height: var(--ui-control-size-md);
+    }
+    @container game-column (width < 550px) {
+      & > [data-game-heading] {
+        --game-heading-room: var(--ui-control-size-md);
+      }
+      & > [data-game-fixed] {
+        --controls-room: calc(
+          var(--ui-control-size-md) +
+          var(--ui-space-hairline) +
+          env(safe-area-inset-bottom, 0px)
+        );
+        &:has([data-playfield="card-table"]) {
+          grid-template-rows: max-content max-content var(
+              --offer-room,
+              max-content
+            ) minmax(0, 1fr) var(--controls-room);
+        }
+        &
+          [data-player-rail][data-paired="true"]
+          [data-chip-frame]:not([data-has-trailing], :has([data-has-facts])) {
+          min-height: var(--ui-control-size-md);
+          padding-block: 0;
+          & :has(> [data-chip-name]) {
+            grid-row: 1 / -1;
+            transform: none;
+          }
+        }
+      }
+    }
+    @container game-column (width >= 550px) {
+      & > :is([data-game-heading], [data-game-fixed], [data-screen-intro]) {
+        --game-side-width: 48cqi;
+      }
+      &:not(:has([data-player-rail][data-seats-3plus], [data-paired-panels]))
+        > :is([data-game-heading], [data-game-fixed]) {
+        --game-side-head: var(--ui-control-size-lg);
+      }
+      & > [data-game-fixed] {
+        --game-information-room: var(--ui-control-size-md);
+        & [data-game-players] [data-player-rail] > [data-seat-item] {
+          flex-basis: 0;
+          min-width: 0;
+        }
+        &
+          [data-game-players]
+          [data-player-rail][data-seats-3plus]
+          > [data-seat-item] {
+          flex-basis: 40%;
+        }
+      }
+    }
+  }
+}
