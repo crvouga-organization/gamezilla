@@ -120,13 +120,18 @@ Then('{actor} cannot see what Bob searched for', async (w, watcher: Actor) => {
 Then(
   '{actor} is told Bob is no longer online now within {int} seconds',
   async (w, watcher: Actor, seconds: number) => {
-    await w.s.until((s) => watchEndedShown(s, watcher), {
-      pred: Boolean,
-      maxMs: seconds * SECOND_MS,
-    });
     const { env } = await w.s.read(({ harness }) =>
       harness.spawnClient(watcher)
     );
-    expect(env.serverDemand?.needsLiveSocket()).toBe(false);
+    await w.s.until(
+      async (s) => ({
+        ended: await watchEndedShown(s, watcher),
+        connected: env.serverDemand?.needsLiveSocket(),
+      }),
+      {
+        pred: ({ ended, connected }) => ended && connected === false,
+        maxMs: seconds * SECOND_MS,
+      }
+    );
   }
 );
