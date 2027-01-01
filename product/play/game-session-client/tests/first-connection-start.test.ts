@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { confirmGameSessionChoice } from '@product/game-session-client/confirm-game-session-choice';
+import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import { localFailure } from './reference-local-failure';
 
 const INVITE = {
@@ -10,7 +11,10 @@ const INVITE = {
   revision: 0,
 } as const;
 
-async function inviteOffline(arriving: boolean) {
+async function inviteOffline(
+  arriving: boolean,
+  choice: GameSessionChoice = INVITE
+) {
   const { room, timers, clock, rules } = await localFailure();
   const pending = new Set<() => void>();
   let answer = 'none';
@@ -25,7 +29,7 @@ async function inviteOffline(arriving: boolean) {
       mayRunLocally: () => false,
       arriving: () => arriving,
     },
-    INVITE
+    choice
   ).then(
     () => {
       answer = 'accepted';
@@ -37,6 +41,25 @@ async function inviteOffline(arriving: boolean) {
   await Promise.resolve();
   return { room, clock, pending, answered, answer: () => answer };
 }
+
+test.each(['accept', 'decline'] as const)(
+  '%s cannot queue an answer to a cached invitation before the room syncs',
+  async (operation) => {
+    const invite = await inviteOffline(true, {
+      operation,
+      side: 'black',
+      gameId: INVITE.gameId,
+      revision: 2,
+    });
+    try {
+      expect(invite.pending.size).toBe(0);
+      await invite.answered;
+      expect(invite.answer()).toBe('connection needed');
+    } finally {
+      invite.room.close();
+    }
+  }
+);
 
 test('without a connection on its way a choice for the shared game is refused at once', async () => {
   const invite = await inviteOffline(false);
