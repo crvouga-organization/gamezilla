@@ -253,9 +253,26 @@ export const ReviewPaths: Story = {
       dialog.queryAllByRole('button', { name: /endpoint .*, connected$/ });
     await expect(joined()).toHaveLength(0);
     await expect(button('Previous path')).toBeDisabled();
+    await expect(button('Practice this path')).toBeDisabled();
     button('Next path').focus();
     await userEvent.keyboard('{Enter}');
     await expect(joined()).toHaveLength(2);
+    await userEvent.click(button('Practice this path'));
+    await expect(joined()).toHaveLength(6);
+    dialog.getByRole('button', { name: /^A1: endpoint 1/ }).focus();
+    await userEvent.keyboard(
+      '{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}'
+    );
+    await expect(dialog.getByRole('status')).toHaveTextContent(
+      'Pair 1 complete'
+    );
+    await expect(joined()).toHaveLength(8);
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await userEvent.click(button('Try again'));
+    await expect(joined()).toHaveLength(6);
+    await userEvent.click(button('Back to review'));
+    await expect(joined()).toHaveLength(2);
+    await expect(dialog.getByText(/Path 1 of 4/)).toBeVisible();
     await userEvent.click(button('Show last path'));
     await expect(joined()).toHaveLength(8);
     await expect(button('Next path')).toBeDisabled();

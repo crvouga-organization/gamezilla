@@ -12,13 +12,131 @@ import {
   numberlinkReview,
 } from '@product/numberlink-shared/numberlink-replay';
 import { connectedPairs } from '@product/numberlink-shared/numberlink-state';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { NumberlinkAction } from '@product/numberlink-shared/numberlink-types';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import { createNumberlinkDrawing } from './create-numberlink-drawing';
 import {
   type NumberlinkPathCheckResult,
   requestNumberlinkPathCheck,
 } from './numberlink-path-check.actor';
+import {
+  finishAtEndPreference,
+  flashBlockedPreference,
+  showCutPathsPreference,
+} from './numberlink-preferences';
 
 type Replay = NonNullable<ReturnType<typeof numberlinkReplay>>;
+type Practice = NonNullable<ReturnType<Replay['practice']>>;
+type Attempt = ReturnType<Practice['attempt']>;
+
+function practiceMessage(pair: Practice['pair'], result: Attempt | null) {
+  const { t } = useLingui();
+  const { label, from, to } = pair;
+  if (result?.kind === 'complete')
+    return t`Pair ${label} complete. Every space is filled.`;
+  if (result?.kind === 'gap') {
+    const gaps = plural(result.remaining, {
+      one: '# gap left',
+      other: '# gaps left',
+    });
+    return t`Pair ${label} joined, ${gaps}. Try a longer route.`;
+  }
+  if (result?.kind === 'partial')
+    return t`Keep going. Continue from the loose end of path ${label}.`;
+  if (result?.kind === 'blocked')
+    return t`That would cut a saved path. Use the open spaces for pair ${label}.`;
+  if (result?.kind === 'other')
+    return t`Keep the other paths in place. Join pair ${label} at ${from} and ${to}.`;
+  return t`Redraw pair ${label} between ${from} and ${to}. Fill every open space.`;
+}
+
+function PracticeBoard(props: {
+  definition: Replay['definition'];
+  state: Practice['start'];
+  disabled: boolean;
+  onAction: (action: NumberlinkAction) => void;
+}) {
+  const flashBlocked = flashBlockedPreference.use();
+  const showCutPaths = showCutPathsPreference.use();
+  const drawing = createNumberlinkDrawing({
+    definition: () => props.definition,
+    state: () => props.state,
+    disabled: () => props.disabled,
+    finishAtEnd: finishAtEndPreference.use(),
+    showCutPaths,
+    onAction: (action) => props.onAction(action),
+  });
+  const joined = createMemo(() =>
+    connectedPairs(props.definition, drawing.preview())
+  );
+  return (
+    <PathPuzzle
+      task="solve"
+      definition={props.definition}
+      liveStroke={drawing.liveStroke}
+      labelState={drawing.labelState()}
+      state={drawing.preview()}
+      joined={joined()}
+      severed={showCutPaths() ? drawing.severed() : undefined}
+      drawingPair={drawing.scenePair()}
+      rejected={flashBlocked() ? drawing.rejected() : undefined}
+      disabled={props.disabled}
+      begin={drawing.begin}
+      extend={drawing.extend}
+      extendSegment={drawing.extendSegment}
+      finish={drawing.finish}
+      interrupt={drawing.release}
+      onActivate={drawing.activate}
+      tip={drawing.tip}
+      clear={drawing.clear}
+      cancel={drawing.abandon}
+    />
+  );
+}
+
+function PathPractice(props: {
+  definition: Replay['definition'];
+  practice: Practice;
+  back: () => void;
+}) {
+  const { t } = useLingui();
+  const [result, setResult] = createSignal<Attempt | null>(null);
+  const [state, setState] = createSignal(untrack(() => props.practice.start));
+  const complete = () => result()?.kind === 'complete';
+  return (
+    <>
+      <Narrative purpose="instruction" update="event">
+        {practiceMessage(props.practice.pair, result())}
+      </Narrative>
+      <PracticeBoard
+        definition={props.definition}
+        state={state()}
+        disabled={complete()}
+        onAction={(action) => {
+          const next = props.practice.attempt(action);
+          if ('state' in next) setState(next.state);
+          setResult(next);
+        }}
+      />
+      <Section purpose="navigation">
+        <Action
+          purpose="alternative"
+          label={complete() ? t`Try again` : t`Clear path`}
+          disabled={state() === props.practice.start}
+          run={() => {
+            setResult(null);
+            setState(props.practice.start);
+          }}
+        />
+        <Action
+          purpose="alternative"
+          label={t`Back to review`}
+          run={props.back}
+        />
+      </Section>
+    </>
+  );
+}
 
 function PathControls(props: {
   step: number;
@@ -60,6 +178,7 @@ function PathReview(props: { replay: Replay }) {
   const { t } = useLingui();
   const [step, seek] = createSignal(0);
   const [isolated, setIsolated] = createSignal(false);
+  const [practice, setPractice] = createSignal<Practice | null>(null);
   const frame = createMemo(() => props.replay.frame(step(), isolated()));
   const summary = () => {
     const pair = frame().pair;
@@ -69,24 +188,48 @@ function PathReview(props: { replay: Replay }) {
   };
   return (
     <Section purpose="sequence">
-      <Narrative purpose="instruction" update="event">
-        {summary()}
-      </Narrative>
-      <PathPuzzle
-        task="inspect"
-        definition={props.replay.definition}
-        state={frame().state}
-        joined={frame().joined}
-      />
-      <PathControls step={step()} end={props.replay.length} seek={seek} />
-      <Action
-        purpose="alternative"
-        label={
-          isolated() ? t`Show paths together` : t`Show only the current path`
+      <Show
+        when={practice()}
+        keyed
+        fallback={
+          <>
+            <Narrative purpose="instruction" update="event">
+              {summary()}
+            </Narrative>
+            <PathPuzzle
+              task="inspect"
+              definition={props.replay.definition}
+              state={frame().state}
+              joined={frame().joined}
+            />
+            <PathControls step={step()} end={props.replay.length} seek={seek} />
+            <Action
+              purpose="primary"
+              label={t`Practice this path`}
+              disabled={step() === 0}
+              run={() => setPractice(props.replay.practice(step()))}
+            />
+            <Action
+              purpose="alternative"
+              label={
+                isolated()
+                  ? t`Show paths together`
+                  : t`Show only the current path`
+              }
+              disabled={step() === 0}
+              run={() => setIsolated((value) => !value)}
+            />
+          </>
         }
-        disabled={step() === 0}
-        run={() => setIsolated((value) => !value)}
-      />
+      >
+        {(drill) => (
+          <PathPractice
+            practice={drill}
+            definition={props.replay.definition}
+            back={() => setPractice(null)}
+          />
+        )}
+      </Show>
     </Section>
   );
 }

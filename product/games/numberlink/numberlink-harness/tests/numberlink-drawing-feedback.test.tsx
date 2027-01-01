@@ -6,7 +6,114 @@ import {
 } from '@product/numberlink-client/numberlink-player.example';
 import { NumberlinkReview } from '@product/numberlink-client/numberlink-replay';
 import { fireEvent } from '@solidjs/testing-library';
-import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
+import {
+  playerFixture,
+  pointerOn,
+  renderNumberlink,
+  stubBoardGeometry,
+} from './numberlink-client-fixture';
+
+function practicePair() {
+  const view = renderNumberlink(() => (
+    <NumberlinkReview
+      definition={JSON.stringify(FIVE_BY_FIVE)}
+      state={JSON.stringify({ paths: SOLUTION })}
+      disabled={false}
+    />
+  ));
+  const button = (name: string) => view.getByRole('button', { name });
+  const click = (name: string) => fireEvent.click(button(name));
+  const joined = () =>
+    view.queryAllByRole('button', { name: /endpoint .*, connected$/ });
+  click('Review paths');
+  expect(button('Practice this path')).toBeDisabled();
+  click('Next path');
+  click('Show only the current path');
+  click('Practice this path');
+  expect(joined()).toHaveLength(8);
+  return { view, button, click, joined };
+}
+
+test('a replay drill keeps the other routes fixed and returns to the isolated step', () => {
+  const { view, click, joined, button } = practicePair();
+  try {
+    const board = view.getByTestId('numberlink-board');
+    stubBoardGeometry(board, 250);
+    expect(board).toHaveAttribute('data-swipe-ignore');
+    const draw = pointerOn(board);
+    expect(view.getByRole('status').textContent).toContain(
+      'Redraw pair 1 between A1 and D3'
+    );
+    expect(button('Clear path')).toBeDisabled();
+    draw('pointerdown', 225, 25);
+    draw('pointermove', 225, 75);
+    draw('pointerup', 225, 75);
+    expect(view.getByRole('status').textContent).toContain(
+      'Keep the other paths'
+    );
+    expect(joined()).toHaveLength(8);
+    draw('pointerdown', 175, 125);
+    for (const [x, y] of [
+      [175, 75],
+      [175, 25],
+      [125, 25],
+      [75, 25],
+      [25, 25],
+    ] as const)
+      draw('pointermove', x, y);
+    draw('pointerup', 25, 25);
+    expect(view.getByRole('status').textContent).toContain('Pair 1 complete');
+    expect(board).not.toHaveAttribute('data-swipe-ignore');
+    expect(joined()).toHaveLength(10);
+    click('Try again');
+    expect(board).toHaveAttribute('data-swipe-ignore');
+    expect(joined()).toHaveLength(8);
+    expect(button('Clear path')).toBeDisabled();
+    click('Back to review');
+    expect(view.getByRole('status').textContent).toContain('Path 1 of 5');
+    expect(joined()).toHaveLength(2);
+    click('Show paths together');
+    click('Show last path');
+    expect(joined()).toHaveLength(10);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('keyboard practice can stop, clear and finish a path before reopening the saved solution', () => {
+  const { view, click, joined } = practicePair();
+  const cell = (index: number) =>
+    view.getByTestId(`numberlink-board-cell-${index}`);
+  const activate = (index: number) => {
+    cell(index).focus();
+    fireEvent.click(cell(index), { detail: 0 });
+  };
+  const trace = (index: number, key: string) =>
+    fireEvent.keyDown(cell(index), { key });
+  try {
+    activate(0);
+    trace(0, 'ArrowRight');
+    activate(1);
+    expect(view.getByRole('status').textContent).toContain('loose end');
+    click('Clear path');
+    expect(joined()).toHaveLength(8);
+    activate(0);
+    for (const index of [0, 1, 2]) trace(index, 'ArrowRight');
+    for (const index of [3, 8]) trace(index, 'ArrowDown');
+    activate(13);
+    expect(joined()).toHaveLength(10);
+    expect(view.getByRole('status').textContent).toContain('Pair 1 complete');
+    fireEvent.click(view.getByTestId('numberlink-review-close'));
+    click('Review paths');
+    expect(joined()).toHaveLength(0);
+    click('Next path');
+    expect(view.getByRole('status').textContent).toContain(
+      'Pair 1 from A1 to D3'
+    );
+  } finally {
+    view.unmount();
+  }
+});
 
 test('checking a full-looking bridge announces the missing lane without prescribing an unverified redraw', async () => {
   const paths = ['A', 'B', 'C'].map((pairId, y) => ({
