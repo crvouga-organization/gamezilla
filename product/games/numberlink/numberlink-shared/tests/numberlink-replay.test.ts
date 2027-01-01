@@ -60,6 +60,71 @@ test('step, isolate and rewind preserve saved order and drawing direction', () =
   expect(replay.frame(replay.length).state).toEqual({ paths });
 });
 
+test('practice removes only the chosen path and protects every other route', () => {
+  const replay = numberlinkReplay(
+    definition,
+    JSON.stringify(TWO_ROWS_SOLUTION)
+  );
+  if (!replay) throw new Error('Missing replay');
+  expect(replay.practice(0)).toBeNull();
+  expect(replay.practice(replay.length + 1)).toBeNull();
+  const drill = replay.practice(1);
+  const [first, second] = TWO_ROWS_SOLUTION.paths;
+  if (!drill || !first || !second) throw new Error('Missing practice route');
+  expect(drill.pair).toEqual({ label: '1', from: 'A1', to: 'C1' });
+  expect(drill.start).toEqual({ paths: [second] });
+  expect(drill.attempt(second)).toEqual({ kind: 'other' });
+  const partial = { ...first, cells: first.cells.slice(0, 2) };
+  expect(drill.attempt(partial)).toEqual({
+    kind: 'partial',
+    state: { paths: [second, partial] },
+  });
+  expect(
+    drill.attempt({
+      ...partial,
+      cells: [...partial.cells, { x: 1, y: 1 }],
+    })
+  ).toEqual({ kind: 'blocked' });
+  expect(drill.attempt({ ...first, cells: [] })).toEqual({
+    kind: 'cleared',
+    state: drill.start,
+  });
+  const reversed = { ...first, cells: first.cells.toReversed() };
+  expect(drill.attempt(reversed)).toEqual({
+    kind: 'complete',
+    state: { paths: [second, reversed] },
+  });
+  expect(drill.start).toEqual({ paths: [second] });
+  expect(replay.frame(2).state).toEqual({ paths: [first, second] });
+});
+
+test('practice accepts another complete route and counts the gaps in a shortcut', () => {
+  const board = { ...TWO_ROWS, height: 3, pairs: TWO_ROWS.pairs.slice(0, 1) };
+  const path = (...cells: number[]) => ({
+    pairId: 'first',
+    cells: cells.map((i) => ({ x: i % 3, y: Math.floor(i / 3) })),
+  });
+  const paths = [path(0, 3, 6, 7, 8, 5, 4, 1, 2)];
+  const replay = numberlinkReplay(
+    JSON.stringify(board),
+    JSON.stringify({ paths })
+  );
+  const drill = replay?.practice(1);
+  if (!drill) throw new Error('Missing practice route');
+  const shortcut = path(0, 1, 2);
+  expect(drill.attempt(shortcut)).toEqual({
+    kind: 'gap',
+    state: { paths: [shortcut] },
+    remaining: 6,
+  });
+  const alternative = path(0, 1, 4, 3, 6, 7, 8, 5, 2);
+  expect(drill.attempt(alternative)).toEqual({
+    kind: 'complete',
+    state: { paths: [alternative] },
+  });
+  expect(replay?.frame(1).state.paths).toEqual(paths);
+});
+
 test('shipped terrain replays reproduce every saved board and preserve crossings', () => {
   for (const puzzle of [crossroads, ...routePacks].flatMap(
     (pack) => pack.puzzles
@@ -81,6 +146,9 @@ test('shipped terrain replays reproduce every saved board and preserve crossings
       expect(JSON.stringify(replay.frame(step).state)).toBe(saved);
       const isolated = JSON.stringify(replay.frame(step, true).state);
       expect(rules.validateState(puzzle.definition, isolated).valid).toBe(true);
+      const path = replay.frame(step, true).state.paths[0];
+      if (path)
+        expect(replay.practice(step)?.attempt(path).kind).toBe('complete');
     }
   }
 });
