@@ -49,6 +49,8 @@ const PRICED_RESOURCES = new Set([
   'cloudflare_r2_bucket_lifecycle',
   'cloudflare_ruleset',
   'cloudflare_workers_custom_domain',
+  // $0 policy resource (#4776); backup storage over the branch allowance shows up on the PlanetScale invoice.
+  'planetscale_postgres_backup_policy',
   'planetscale_postgres_branch',
   'planetscale_postgres_branch_role',
   'random_password',
