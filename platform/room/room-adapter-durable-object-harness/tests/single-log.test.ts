@@ -12,7 +12,7 @@ import {
   eventKey,
   roomDoKeyNs,
 } from '@platform/room-adapter-durable-object-shared/storage-keys';
-import type { RoomEvent } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE, type RoomEvent } from '@platform/room-shared/types';
 import { unsavedText } from '@platform/room-shared/unsaved';
 import { connectionsThatHold } from './holders';
 import { MemoryKv } from './memory-kv';
@@ -472,4 +472,49 @@ test('eraseIdentity compacts legacy e.<seq> rows and removes erased identity fro
       (e) => e.actor?.id
     )
   ).toEqual(['deleted:9', 'bob', 'deleted:9', undefined]);
+});
+
+test('absentDedup caches undecided command misses once and invalidates on commit, reject, and forget', async () => {
+  const kv = new MemoryKv();
+  const dedupGets: string[] = [];
+  const origGet = kv.get.bind(kv);
+  kv.get = <T>(key: string) => {
+    if (key.includes('.d.')) dedupGets.push(key);
+    return origGet<T>(key);
+  };
+  const storage = new DurableObjectRoomStorage(
+    kv,
+    undefined,
+    connectionsThatHold()
+  );
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-1')).toBeNull();
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-1')).toBeNull();
+  expect(dedupGets).toHaveLength(1);
+
+  await storage.commitCommand(TOPIC, 'cmd-1', [plainMove(1)]);
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-1')).toEqual({
+    kind: 'committed',
+    entries: [plainMove(1)],
+  });
+  expect(dedupGets).toHaveLength(1);
+
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-bad')).toBeNull();
+  expect(dedupGets).toHaveLength(2);
+  await storage.putDedupOutcome(TOPIC, 'cmd-bad', {
+    kind: 'rejected',
+    error: { type: ROOM_ERROR_TYPE.conflict, reason: 'stale' },
+  });
+  const afterReject = dedupGets.length;
+  expect(afterReject).toBe(3);
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-bad')).toEqual({
+    kind: 'rejected',
+    error: { type: ROOM_ERROR_TYPE.conflict, reason: 'stale' },
+  });
+  expect(dedupGets).toHaveLength(afterReject);
+
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-2')).toBeNull();
+  expect(dedupGets).toHaveLength(afterReject + 1);
+  await storage.forget();
+  expect(await storage.getDedupOutcome(TOPIC, 'cmd-2')).toBeNull();
+  expect(dedupGets).toHaveLength(afterReject + 2);
 });
