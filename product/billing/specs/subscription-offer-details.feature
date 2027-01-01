@@ -13,6 +13,14 @@ Feature: What the subscription offer includes
     save a dinosaur. Sharing the dinosaur and showing a badge are separate choices.
     When new subscriptions are unavailable, current subscribers can still manage
     their subscription, cancel it or restore the subscription entitlement through their provider.
+    In the native app, Alice can restore purchases without starting checkout.
+    If the store finds none, Alice is asked to check the store account used to pay.
+    Only purchases confirmed for Alice's account are marked complete with the store.
+    Alice sees "Purchases restored" only when the store found at least one
+    purchase and every purchase was completed.
+    If one of two purchases is restored, Alice is told that some were restored
+    and can try again for the other. If none can be confirmed or the store cannot
+    be reached, Alice is told the restore failed and can try again.
 
     Scenario: A signed-in person without a subscription sees both prices and a 7-day free trial
       Given Alice is signed in with Google

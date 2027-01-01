@@ -3,6 +3,7 @@ import {
   Action,
   type Operation,
   useOperation,
+  useOutcome,
   type WhilePersonDecides,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -21,6 +22,10 @@ import type {
   OfferedPrice,
   SubscriptionState,
 } from './billing-view-model';
+import {
+  StoreRestoreError,
+  type StoreRestoreResult,
+} from './manage-subscription';
 
 export type SubscribeOptions = {
   readonly priceKey?: string | undefined;
@@ -36,7 +41,9 @@ export type BillingActions = {
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly unlock: () => void;
   readonly checkAgain: () => void;
-  readonly restore?: (whilePersonDecides: WhilePersonDecides) => Promise<void>;
+  readonly restore?: (
+    whilePersonDecides: WhilePersonDecides
+  ) => Promise<StoreRestoreResult>;
 };
 
 function useSubscribeButton(props: {
@@ -119,14 +126,26 @@ function useManageButton(props: {
 
 function useRestoreButton(props: {
   readonly view: BillingView;
-  readonly restore: NonNullable<BillingActions['restore']>;
+  readonly actions: BillingActions;
 }): Operation {
   const { t } = useLingui();
-  return useOperation({
-    operation: (_allowDeparture, whilePersonDecides) =>
-      props.restore(whilePersonDecides),
+  const report = useOutcome();
+  let dismissEmpty: (() => void) | undefined;
+  const button: Operation = useOperation({
+    operation: async (_allowDeparture, whilePersonDecides) => {
+      dismissEmpty?.();
+      const result = await props.actions.restore?.(whilePersonDecides);
+      if (result === 'restored') return undefined;
+      if (result === 'empty') {
+        dismissEmpty = report({
+          result: 'deferred',
+          message: t`No purchases found. Check that you're using the store account you paid with.`,
+        });
+      }
+      return 'handled' as const;
+    },
     get disabled() {
-      return !props.view.online;
+      return !props.view.online || props.actions.restore === undefined;
     },
     labels: {
       get idle() {
@@ -139,40 +158,14 @@ function useRestoreButton(props: {
         return t`Purchases restored`;
       },
       get error() {
-        return t`Couldn't restore purchases`;
+        const error = button.error();
+        return error instanceof StoreRestoreError && error.partial
+          ? t`Some purchases were restored. Try again for the rest.`
+          : t`Couldn't restore purchases. Try again.`;
       },
     },
   });
-}
-
-function RestoreButton(props: {
-  readonly view: BillingView;
-  readonly restore: NonNullable<BillingActions['restore']>;
-}): JSX.Element {
-  const button = useRestoreButton(props);
-  return (
-    <Action
-      scope="step"
-      purpose="alternative"
-      operation={button}
-      task="refresh"
-    />
-  );
-}
-
-function Restoring(props: {
-  readonly view: BillingView;
-  readonly actions: BillingActions;
-}): JSX.Element {
-  return (
-    <Show when={props.actions.restore && props.view.entitlement === 'none'}>
-      {(_) =>
-        props.actions.restore ? (
-          <RestoreButton view={props.view} restore={props.actions.restore} />
-        ) : null
-      }
-    </Show>
-  );
+  return button;
 }
 
 function ManageButton(props: {
@@ -327,6 +320,7 @@ export function SubscriptionActions(props: {
   readonly storePricesError?: boolean | undefined;
 }): JSX.Element {
   const subscribe = useSubscribeButton(props);
+  const restore = useRestoreButton(props);
   return (
     <>
       <Show when={offersAction(props.view, props.actions)}>
@@ -336,6 +330,7 @@ export function SubscriptionActions(props: {
           actions={props.actions}
           price={props.price}
           subscribe={subscribe}
+          restore={restore}
         />
       </Show>
       <PaymentHandoff operation={subscribe} />
@@ -358,6 +353,7 @@ function SubscriptionActionList(props: {
   readonly actions: BillingActions;
   readonly price: OfferedPrice | null;
   readonly subscribe: Operation;
+  readonly restore: Operation;
 }): JSX.Element {
   return (
     <Section purpose="actions">
@@ -370,7 +366,14 @@ function SubscriptionActionList(props: {
         subscribe={props.subscribe}
         price={props.price}
       />
-      <Restoring view={props.view} actions={props.actions} />
+      <Show when={props.actions.restore && props.view.entitlement === 'none'}>
+        <Action
+          scope="step"
+          purpose="alternative"
+          operation={props.restore}
+          task="refresh"
+        />
+      </Show>
       <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
         {(label) => (
           <Action
