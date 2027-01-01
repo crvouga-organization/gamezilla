@@ -295,3 +295,57 @@ export function visitBadges(view: 'friend' | 'owner' | 'new') {
     }
   };
 }
+
+type ProfileCanvas = { readonly canvasElement: HTMLElement };
+
+export async function checkFriendDestinations({
+  canvasElement,
+}: ProfileCanvas) {
+  const canvas = within(canvasElement);
+  await canvasElement.ownerDocument.fonts.ready;
+  const settings = canvas.getByRole('link', { name: /^Settings/ });
+  await expect(settings).toHaveAttribute('href', '/more');
+  for (const [row, art] of [
+    [canvas.getByRole('button', { name: 'All friends' }), 'handshake'],
+    [canvas.getByRole('button', { name: /^Find friends/ }), 'magnifier'],
+    [settings, 'gear'],
+  ] as const) {
+    const image = row.querySelector('svg[data-icon-family="artwork"]');
+    if (!image) throw new Error(`Missing destination artwork for ${art}`);
+    await expect(image).toHaveAttribute('data-art', art);
+    await expect(image).toHaveAttribute('aria-hidden', 'true');
+    await expect(image.querySelector('path')).toBeVisible();
+    const picture = image.getBoundingClientRect();
+    await expect(picture.width).toBe(36);
+    await expect(picture.height).toBe(36);
+    const target = row.getBoundingClientRect();
+    await expect(target.width).toBeGreaterThanOrEqual(44);
+    await expect(target.height).toBeGreaterThanOrEqual(44);
+    await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+  }
+}
+
+export async function checkFriendsTarget({ canvasElement }: ProfileCanvas) {
+  const page = canvasElement.ownerDocument;
+  const canvas = within(canvasElement);
+  const friends = canvas.getByRole('button', { name: /^All friends/ });
+  await page.fonts.ready;
+  await expect(friends).toBeEnabled();
+  const box = friends.getBoundingClientRect();
+  await expect(box.height).toBeGreaterThanOrEqual(36);
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const cornerPixel = 44 / 2 - 0.5;
+  for (const dx of [-cornerPixel, cornerPixel]) {
+    for (const dy of [-cornerPixel, cornerPixel]) {
+      const hit = page.elementFromPoint(x + dx, y + dy);
+      await expect(hit?.closest('button')).toBe(friends);
+    }
+  }
+  const joined = canvas
+    .getByText('Joined November 2023')
+    .getBoundingClientRect();
+  await expect(
+    page.elementFromPoint(joined.left + 1, joined.top + 1)?.closest('button')
+  ).toBeNull();
+}
