@@ -314,7 +314,7 @@
       > [data-game-fixed][data-bot-result]
     ):not(:has([data-move-steps]))
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
-    --game-side-width: min(20rem, 100% - 15rem);
+    --game-side-width: min(20rem, max(48cqi, 100% - 15rem));
   }
 }
 
@@ -497,7 +497,7 @@
   }
 }
 
-@container game-column (27rem <= width < 550px) and (height < 440px) and (
+@container game-column (432px <= width < 550px) and (height < 440px) and (
   aspect-ratio > 1.24
 ) {
   [data-game-column]
@@ -533,6 +533,7 @@
       padding: 0;
       & > [data-seat-item] {
         flex: 1 1 0;
+        min-width: 0;
       }
       & [data-chip-frame] {
         padding-inline: var(--ui-space-1);

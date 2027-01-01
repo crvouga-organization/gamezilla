@@ -403,8 +403,8 @@
       ):where(:not(:has([data-paired-panels]))),
       [data-game-replay]:has([data-companion-figures])
     ) {
-    grid-template-columns: minmax(12.5rem, 58%) minmax(0, 1fr);
-    --companion-room: 5.5rem;
+    grid-template-columns: minmax(min(12.5rem, 62.5%), 58%) minmax(0, 1fr);
+    --companion-room: min(5.5rem, 2 * var(--ui-control-size-md));
     grid-template-rows:
       var(--companion-room) minmax(0, 1fr)
       minmax(var(--status-room), max-content) var(--controls-room);
@@ -423,6 +423,7 @@
       align-self: center;
       & [data-component="GamePlayerRail"] > [data-seat-item] {
         flex-basis: 100%;
+        min-width: 0;
       }
       & [data-chip-frame] {
         flex-wrap: wrap;
