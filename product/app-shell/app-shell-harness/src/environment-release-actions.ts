@@ -52,8 +52,11 @@ function compete(
 ) {
   const queue = releaseQueue(rehearsal.policy, condition);
   const second = rehearsal.start(queue, 'edition-b');
-  if (condition === 'release-check' && second.status !== 'running')
-    throw new Error('An independent release check was blocked');
+  if (condition !== 'release-check') return;
+  const first = rehearsal.runs[0];
+  const expected = first?.group === second.group ? 'queued' : 'running';
+  if (second.status !== expected)
+    throw new Error(`Expected the new release check to be ${expected}`);
 }
 
 export const overlapReleases = scenarioAction({

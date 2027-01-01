@@ -5,6 +5,7 @@ import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-f
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
@@ -123,6 +124,7 @@ export function useSpaceInvitation(
 
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
+  useLiveSocket('space-join');
   const router = useRouter();
   const snapshot = useSpaceJoinSnapshot(
     () => props.spaceId,

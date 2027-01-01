@@ -4,6 +4,7 @@ import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
@@ -235,6 +236,7 @@ function useFriendProfileContent(
 }
 
 function FriendUserScreenBody(props: { userId: string }): JSX.Element {
+  useLiveSocket('friend-profile');
   const userId = () => props.userId;
   const slots = useProfileScreenSlots();
   const relation = useFriendshipRelation(userId);
