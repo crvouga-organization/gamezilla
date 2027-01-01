@@ -19,18 +19,18 @@ import {
   seeSearchClock,
   seeWatchedSearch,
 } from './match-board';
-export async function host(p: Player) {
+export async function host(p: Player, target?: 'second-device') {
   await hostSpace(p.ui);
   await p.see(H.gameMenu('chess'));
   await p.see(H.spaceStop);
+  if (target === 'second-device') await prepareForSecondDevice(p);
 }
-export async function prepareForSecondDevice(owner: Player) {
+async function prepareForSecondDevice(owner: Player) {
   await owner.hit(H.spaceMembersButton, H.spaceInviteFriends);
   await owner.see(H.spaceCopyLink, 'Prepare link');
   await owner.hit(H.spaceCopyLink);
-  await expect(owner.page.getByText('Link ready', { exact: true })).toBeVisible({
-    timeout: 15000,
-  });
+  const ready = owner.page.getByText('Link ready', { exact: true });
+  await expect(ready).toBeVisible({ timeout: 15000 });
   await owner.hit(H.spaceShareClose, H.spaceMembersClose);
 }
 export async function join(p: Player, owner: Player) {

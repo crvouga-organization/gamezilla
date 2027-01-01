@@ -37,7 +37,7 @@ import type {
 import { seeSessionMove } from './actions/board-moves';
 import { counts, starter } from './actions/content';
 import { accounts, authenticate } from './actions/people';
-import { host, join, prepareForSecondDevice, presence } from './actions/play';
+import { host, join, presence } from './actions/play';
 import { hosting } from './actions/variants';
 import { finishSolution } from './puzzles';
 
@@ -93,8 +93,7 @@ async function mirrored(d: Director) {
     'Host on the first device',
     'The same space appears in the second lobby',
     async () => {
-      await host(a);
-      await prepareForSecondDevice(a);
+      await host(a, 'second-device');
       await openTab(b.ui, H.tabSpaces);
       await b.see(lobbyCard(a));
     }
@@ -288,8 +287,7 @@ async function firstSolve(d: Director) {
     'Start a puzzle in the first browser',
     'The second device shows the same person’s space',
     async () => {
-      await host(a);
-      await prepareForSecondDevice(a);
+      await host(a, 'second-device');
       await openTab(b.ui, H.tabSpaces);
       await b.see(lobbyCard(a));
       await startChessPuzzle(a.ui);

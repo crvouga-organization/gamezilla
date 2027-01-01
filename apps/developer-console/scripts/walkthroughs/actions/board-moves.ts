@@ -5,8 +5,6 @@ type Reader = Pick<Player, 'ui' | 'see'>;
 type Observer = Pick<Player, 'ui' | 'absent'>;
 
 async function seeMove(p: Reader, id: string, notation?: string) {
-  // A reload can return before the board header has mounted. The review
-  // screen can also show the record inline, without a popover.
   const trigger = p.ui.get('board-moves');
   if (!(await trigger.isVisible()))
     await trigger.wait('visible', { visibleOr: [id], timeoutMs: 15_000 });
@@ -45,7 +43,6 @@ export async function selectMatchMove(
   ply: number
 ) {
   const row = 'multiplayer-move-' + ply;
-  // Selection opens a review screen. Escape would dismiss that new screen.
   if (!(await p.ui.get(row).isVisible())) await p.hit('board-moves');
   await p.hit(row);
 }

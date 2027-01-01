@@ -21,8 +21,7 @@ async function compareLobbies(d: Director) {
       })
   );
 }
-export async function offlineSpace(d: Director) {
-  await authenticate(d, false, true);
+async function hostOffline(d: Director) {
   const a = d.actor('A'),
     b = d.actor('B');
   await compareLobbies(d);
@@ -50,7 +49,14 @@ export async function offlineSpace(d: Director) {
   );
   const id = spaceLinkFromLocation(a.page.url()).split('/')[2];
   if (!id) throw Error('The offline space has no address');
-  const card = H.spaceLobbyCard(id);
+  return H.spaceLobbyCard(id);
+}
+
+export async function offlineSpace(d: Director) {
+  await authenticate(d, false, true);
+  const card = await hostOffline(d);
+  const a = d.actor('A'),
+    b = d.actor('B');
   await d.step(
     ['prepare', 'Devices', 'A'],
     'Prepare the space link while offline',
