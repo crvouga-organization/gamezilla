@@ -27,6 +27,35 @@ async function openStory(page: Page, id: string): Promise<void> {
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
+test('storybook integration: Battleship keeps the failed fleet save and its retry together after rotation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openStory(page, 'screens-games-battleship-setup--fleet-save-failed');
+  const retry = page.getByRole('button', { name: 'Retry save' });
+  const alert = page.getByRole('alert');
+  const ready = page.getByTestId('game-session-setup-choose');
+  for (const size of [
+    { width: 320, height: 454 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(retry).toBeFocused();
+    await expect(retry).toBeInViewport({ ratio: 1 });
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    await expect(retry).toHaveAccessibleDescription(/on this device/);
+    await expect(ready).toBeEnabled();
+    await expect(ready).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Saved', exact: true })
+  ).toBeDisabled();
+  await expect(alert).toHaveCount(0);
+  await ready.click();
+  await expect(page.getByTestId('game-session-setup-locked')).toBeVisible();
+});
+
 function coveredParts(page: Page, parts: string): Promise<string[]> {
   return page.locator(parts).evaluateAll((elements) =>
     elements

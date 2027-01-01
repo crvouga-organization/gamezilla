@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { useUiCue } from '@platform/ui-client/theme-context';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { createScrollTarget } from '@platform/ui-client/scroll';
+import { StackHorizontal } from '@platform/ui-client/stack';
+import { useThemeLayout, useUiCue } from '@platform/ui-client/theme-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
@@ -202,6 +205,34 @@ function SetupLockedNotice(props: {
         {t`Your fleet is locked in and can no longer change.`}
       </Alert>
     </Show>
+  );
+}
+
+export function FleetSaveFailure(props: { id: string }): JSX.Element {
+  const viewport = useThemeLayout();
+  const message = createScrollTarget();
+  createSteadyEffect(viewport.layout, () => {
+    message.scrollIntoView({
+      scope: 'scroller',
+      block: 'nearest',
+      behavior: 'instant',
+    });
+  });
+  return (
+    <StackHorizontal
+      width="full"
+      justify="center"
+      scrollTarget={message.target}
+    >
+      <Narrative
+        purpose="guidance"
+        meaning="failure"
+        update="urgent"
+        id={props.id}
+      >
+        {t`Couldn’t save this fleet on this device. You can still use it in this game.`}
+      </Narrative>
+    </StackHorizontal>
   );
 }
 
