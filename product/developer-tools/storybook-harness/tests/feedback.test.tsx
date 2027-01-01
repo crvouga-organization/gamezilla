@@ -514,6 +514,31 @@ describe('DismissibleBanner', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
+  test('lets taps through the sheet to the screen beneath, keeping only its controls', () => {
+    renderUi(() => (
+      <DismissibleBannerPortalProvider>
+        <DismissibleBanner
+          visible
+          onDismiss={() => {}}
+          title="Update available"
+          actionLabel="Reload"
+          onActionClick={() => {}}
+        />
+      </DismissibleBannerPortalProvider>
+    ));
+    const banner = screen.getByRole('status');
+    expect(banner.className).toMatch(/\bpointer-events-none\b/);
+    const wrapper = banner.parentElement;
+    if (wrapper === null) throw new Error('banner has no wrapper');
+    expect(wrapper.className).toMatch(/\bpointer-events-none\b/);
+    for (const name of ['Reload', 'Dismiss']) {
+      const control = screen.getByRole('button', { name });
+      expect(control.closest('.pointer-events-auto')?.className).toMatch(
+        /\bpointer-events-auto\b/
+      );
+    }
+  });
+
   test('is not rendered while hidden', () => {
     const { container } = renderUi(() => (
       <DismissibleBannerPortalProvider>
