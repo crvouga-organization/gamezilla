@@ -22,6 +22,10 @@ const outcome = await publish(
     run,
     base,
     now: scriptClock.now(),
+    onMerged: async () => {
+      const output = process.env['GITHUB_OUTPUT'];
+      if (output) await Bun.write(output, 'merged=true\n');
+    },
     allow: repairConfig(process.env).allow,
     original: async (path) => {
       const source = Bun.file(path);

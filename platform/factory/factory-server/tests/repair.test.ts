@@ -155,7 +155,12 @@ test('publish binds the merge to the proposed SHA and leaves the issue open (reg
     if (path.endsWith('/merge')) return { merged: true, sha };
     return { sha: base, tree: { sha: base } };
   };
-  expect(await publish(api, writer, options, proposal)).toBe(
+  const released: number[] = [];
+  const onMerged = () => {
+    released.push(events.length);
+    return Promise.resolve();
+  };
+  expect(await publish(api, writer, { ...options, onMerged }, proposal)).toBe(
     'Merged PR #55. Awaiting verification.'
   );
   expect(events).toContainEqual({
@@ -164,6 +169,7 @@ test('publish binds the merge to the proposed SHA and leaves the issue open (reg
     body: { sha: base, merge_method: 'squash' },
   });
   expect(events).toHaveLength(8);
+  expect(released).toEqual([8]);
   expect(JSON.stringify(events)).toContain('Refs #2');
   expect(JSON.stringify(events)).not.toContain('closed');
   expect(JSON.stringify(events)).toContain(`<!-- agent-fix:${sha} -->`);
@@ -331,7 +337,15 @@ test('deferred work releases the lease without spending a repair attempt', async
     return {};
   };
   expect(
-    await publish(api, api, options, { skip: true, busy: true })
+    await publish(
+      api,
+      api,
+      {
+        ...options,
+        onMerged: () => Promise.reject(new Error('busy worker refilled')),
+      },
+      { skip: true, busy: true }
+    )
   ).toContain('homelab inference was busy');
   expect(writes).toEqual(['DELETE issues/2/labels/claimed']);
 });

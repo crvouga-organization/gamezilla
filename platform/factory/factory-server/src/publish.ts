@@ -33,6 +33,7 @@ type Request = {
   run: string;
   now: number;
   allow: Allow;
+  onMerged?: () => Promise<void>;
   original: (path: string) => Promise<string>;
 };
 async function merge(
@@ -106,6 +107,20 @@ function released(result: unknown, issue: Issue) {
     : 'Released without a proposal. No attempt charged.';
 }
 
+async function referProtectedEdit(
+  api: Api,
+  path: string,
+  run: string,
+  protectedFile: string
+) {
+  await api(`${path}/labels`, { labels: ['triage'] });
+  await api(`${path}/comments`, {
+    body: `<!-- agent-failed:${run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
+  });
+  await api(`${path}/labels/claimed`, undefined, 'DELETE');
+  return 'Needs maintainer review for protected changes.';
+}
+
 export async function publish(
   api: Api,
   writer: Api,
@@ -142,14 +157,7 @@ export async function publish(
     );
     validate(changes, allow);
     const protectedFile = await protectedPath(changes, request);
-    if (protectedFile) {
-      await api(`${path}/labels`, { labels: ['triage'] });
-      await api(`${path}/comments`, {
-        body: `<!-- agent-failed:${run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
-      });
-      await api(`${path}/labels/claimed`, undefined, 'DELETE');
-      return 'Needs maintainer review for protected changes.';
-    }
+    if (protectedFile) return referProtectedEdit(api, path, run, protectedFile);
     if ((await coveredIssues(api)).has(id)) {
       await api(`${path}/labels/claimed`, undefined, 'DELETE');
       return 'Skipped because an open pull request already covers this issue.';
@@ -160,8 +168,10 @@ export async function publish(
   }
   await api(`${path}/comments`, { body });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
-  if (typeof reason !== 'string' && labelled(issue, 'agent-ready')) {
-    await api(`${path}/labels/agent-ready`, undefined, 'DELETE');
+  if (typeof reason !== 'string') {
+    if (labelled(issue, 'agent-ready'))
+      await api(`${path}/labels/agent-ready`, undefined, 'DELETE');
+    await request.onMerged?.();
   }
   return outcome;
 }
