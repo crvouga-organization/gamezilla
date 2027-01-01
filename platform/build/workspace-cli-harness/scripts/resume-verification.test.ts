@@ -68,6 +68,10 @@ test('missed verification schedules resume only when an equivalent check is idle
   const now = Date.parse('2027-01-01T03:46:00Z');
   const last = { created_at: '2027-01-01T02:10:00Z', conclusion: 'success' };
   const file = 'verify-health.yml';
+  expect(overdue(file, yaml, { created_at: last.created_at }, now)).toBeTrue();
+  expect(
+    overdue(file, yaml, { created_at: last.created_at }, now - 120000)
+  ).toBeFalse();
   expect(overdue(file, yaml, last, now)).toBeTrue();
   expect(overdue(file, yaml, last, now - 120000)).toBeFalse();
   expect(overdue(file, yaml, { ...last, conclusion: null }, now)).toBeFalse();

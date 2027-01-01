@@ -13,19 +13,18 @@ import {
   type Change,
   type Issue,
   identity,
+  independentFailure,
   metadata,
-  newFailureRevision,
   reconcile,
   red,
   scheduledSkip,
   scope,
-  sourceOrder,
+  unchangedFailure,
 } from './failure-reconciliation-report';
 import {
   currentIssueKey,
   currentRun,
   definition,
-  scheduleObserved,
   sourceAttempt,
   sourceJob,
   workflowFiles,
@@ -48,6 +47,7 @@ import {
 } from './workflow-evidence';
 import {
   scheduleDue,
+  scheduleObserved,
   workflowCreatedMap,
   workflowsShape,
 } from './workflow-schedule';
@@ -129,14 +129,7 @@ async function persist(change: Change, prior?: Issue) {
   const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
   const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
 
-  const changedSource = newFailureRevision(change, old);
-  if (
-    state === 'open' &&
-    !extra &&
-    !changedSource &&
-    sourceOrder(body) === sourceOrder(old)
-  )
-    return;
+  if (!extra && unchangedFailure(change, old)) return;
   const current = await freshIssue(prior);
   return api('issues/' + prior.number, issueShape, {
     ...(state === 'closed' ? { state } : {}),
@@ -364,13 +357,7 @@ async function applicable(
   comparisons: Map<string, boolean>
 ) {
   const { run } = change;
-  if (
-    change.state === 'open' &&
-    (previous?.state === 'closed' ||
-      (run.event !== 'workflow_run' &&
-        !newFailureRevision(change, previous?.body ?? '')))
-  )
-    return true;
+  if (independentFailure(change, previous)) return true;
   const prior = revision(previous?.body);
   if (prior === '-') return false;
   if (!prior) return change.state === 'open';
