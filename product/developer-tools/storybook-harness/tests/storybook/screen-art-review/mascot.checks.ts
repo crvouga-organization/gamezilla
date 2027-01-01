@@ -2,12 +2,16 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
 
-const robotSource = `data:image/webp;base64,${readFileSync(
-  new URL(
-    '../../../../../../platform/ui/ui-client/assets/fluent-emoji/robot.webp',
+function imageSource(name: 'robot' | 'robot-visor') {
+  const file = new URL(
+    `../../../../../../platform/ui/ui-client/assets/illustrations/${name}.webp`,
     import.meta.url
-  )
-).toString('base64')}`;
+  );
+  return `data:image/webp;base64,${readFileSync(file).toString('base64')}`;
+}
+
+const robotSource = imageSource('robot');
+const visorSource = imageSource('robot-visor');
 
 const screens = [
   'space-person-menu--add-bot',
@@ -49,10 +53,16 @@ for (const id of screens) {
       }
       if (id === 'screens-puzzle-feed-stage--hint') {
         await expect(portrait).toHaveAttribute('width', '64');
-        await page
+        const companion = page
           .locator('[data-component="CompanionFace"]:visible')
-          .first()
-          .screenshot({ path: info.outputPath(`companion--${width}.png`) });
+          .first();
+        const visor = await companion.evaluate(
+          (face) => getComputedStyle(face, '::before').backgroundImage
+        );
+        expect(visor).toContain(visorSource);
+        await companion.screenshot({
+          path: info.outputPath(`companion--${width}.png`),
+        });
       }
     });
   }

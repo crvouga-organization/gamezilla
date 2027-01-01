@@ -4,7 +4,6 @@ The product's own code is proprietary ([`LICENSE`](LICENSE)). Third-party materi
 
 | Material | License & notice |
 | --- | --- |
-| [Microsoft Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets) | MIT — [`platform/ui/ui-client/assets/fluent-emoji/LICENSE`](platform/ui/ui-client/assets/fluent-emoji/LICENSE) |
 | [Microsoft Fluent UI System Icons Regular](https://github.com/microsoft/fluentui-system-icons) (npm 1.1.347) | MIT — [`platform/ui/ui-client/assets/fluent-icons/LICENSE`](platform/ui/ui-client/assets/fluent-icons/LICENSE) |
 | Social sign-in button font/assets | SIL OFL 1.1 — [`platform/ui/ui-client/src/social-sign-in-button/license.txt`](platform/ui/ui-client/src/social-sign-in-button/license.txt) |
 | Sound effects (`platform/sounds/sounds-shared/sounds.lock.json`) | CC0-1.0 & project-original — multi-take studio foley from [Kenney Audio Packs](https://kenney.nl/assets/category:Audio) (`Impact Sounds`, `Interface Sounds`, `Casino Audio`, `RPG Audio`, `Sci-Fi Sounds`; evidence in `platform/sounds/sounds-shared/licenses/kenney-cc0.json`) and original D-major motifs (`platform/sounds/sounds-shared/licenses/project-original.json`); third-party automation restricted to CC0-1.0 (`https://creativecommons.org/publicdomain/zero/1.0/`) |

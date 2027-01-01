@@ -29,13 +29,17 @@ export const Catalog: StoryObj = {
   play: async ({ canvasElement }) => {
     const pictures = canvasElement.querySelectorAll('img');
     await expect(pictures).toHaveLength(Object.keys(artwork).length);
+    const sources = new Set<string>();
     for (const picture of pictures) {
-      await expect(picture.currentSrc).toMatch(/^data:image\/webp;base64,/);
       await picture.decode();
-      await expect(picture.naturalWidth).toBeGreaterThan(0);
+      await expect(picture.currentSrc).toMatch(/^data:image\/webp;base64,/);
+      sources.add(picture.currentSrc);
+      await expect(picture.naturalWidth).toBe(96);
+      await expect(picture.naturalHeight).toBe(96);
       await expect(picture).toHaveAttribute('alt', '');
       await expect(picture).toHaveAttribute('aria-hidden', 'true');
       await expect(picture.width).toBe(32);
     }
+    await expect(sources.size).toBe(pictures.length);
   },
 };
