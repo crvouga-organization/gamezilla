@@ -43,6 +43,7 @@ const REVIEWED_MOVES = chessStoryMoves([
 
 const GAME = {
   title: 'Chess',
+  presentation: { ...chessPresentation, id: chessTurnGame.rules.id },
   companion: chessCompanion,
   moves: REVIEWED_MOVES,
   board: (shown: {
@@ -130,7 +131,7 @@ export function ChessLiveCompanionStory(
       board: GAME.board,
       moves: FOLLOWED_MOVES,
       games: CHESS_TURN_GAMES,
-      presentation: { ...chessPresentation, id: chessTurnGame.rules.id },
+      presentation: GAME.presentation,
     },
     props
   );

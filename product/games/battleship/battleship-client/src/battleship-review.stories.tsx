@@ -96,6 +96,8 @@ export const ShotComparison: Story = {
 };
 
 const RECORDED_GAME: CompanionReviewStoryGame = {
+  presentation: { ...battleshipPresentation, id: battleshipRules.id },
+  opponent: { person: 'admiral', plainName: 'admiral_of_the_north_sea' },
   companion: battleshipCompanion,
   moves: battleshipRules.moves(after(BLUE_VICTORY), '', []),
   scored: true,
@@ -125,4 +127,13 @@ export const RecordedGame: StoryObj<CompanionReviewStoryArgs> = {
   globals: { spaceViewpoint: 'host' },
   args: { ply: 12, report: false },
   render: (args) => renderCompanionReview(RECORDED_GAME, args),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const players = within(
+      await page.findByTestId('game-history-review-players')
+    );
+    await expect(players.getByTitle('admiral_of_the_north_sea')).toBeVisible();
+    const move = within(await page.findByTestId('game-history-review-move'));
+    await expect(move.getByRole('img', { name: 'Red fleet' })).toBeVisible();
+  },
 };
