@@ -42,7 +42,7 @@ test('a game with a friend costs what the cost model plans', async () => {
   }
   await s.apply(operateGameSession, 'bob', { operation: 'resign' });
   await pass(10 * MINUTE);
-  expectPlanned('friendGame', take(), { people: 2, onlineReports: 4 });
+  expectPlanned('friendGame', take(), { people: 2, onlineReports: 0 });
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);

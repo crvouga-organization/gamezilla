@@ -9,6 +9,7 @@ import {
   LIVE_CHANGE_GATHER_MS,
   LIVE_HEARTBEAT_MS,
   LIVE_HEARTBEAT_RETRY_MS,
+  LIVE_HIDDEN_GRACE_MS,
   LIVE_WATCH_LEASE_MS,
 } from '@product/observatory-shared/live-reporting';
 import {
@@ -258,4 +259,81 @@ test('an app turned away because the list is full stays quiet for an hour, whate
   expect(app.sent).toHaveLength(1);
   await app.pass(1);
   expect(app.sent).toHaveLength(2);
+});
+
+function mountVisibleReporter() {
+  const time = createHarnessClock();
+  const visibility = controllableVisibility(true);
+  const [doing, setDoing] = createSignal<LiveHeartbeat>(BROWSING);
+  const sent: LiveHeartbeat[] = [];
+  let wanted = (): void => undefined;
+  function Harness() {
+    useLiveHeartbeatLoop({
+      report: {
+        heartbeat: async (value) => {
+          sent.push(value);
+          return { watched: false };
+        },
+        end: async () => true,
+      },
+      activity: doing,
+      onPlaceWanted: (listener) => {
+        wanted = listener;
+        return () => undefined;
+      },
+    });
+    return null;
+  }
+  const view = render(() => (
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      visibility={visibility.port}
+    >
+      <Harness />
+    </ClockProvider>
+  ));
+  return { time, visibility, setDoing, sent, watch: () => wanted(), view };
+}
+
+test('a brief hide before the grace window skips redundant heartbeats while reporting activity changes or watched returns', async () => {
+  const app = mountVisibleReporter();
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(1);
+
+  app.visibility.setVisible(false);
+  app.time.clock.advance(LIVE_HIDDEN_GRACE_MS - 1_000);
+  app.visibility.setVisible(true);
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(1);
+
+  app.time.clock.advance(LIVE_HEARTBEAT_MS - LIVE_HIDDEN_GRACE_MS + 1_000);
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(2);
+
+  app.visibility.setVisible(false);
+  app.setDoing({ ...BROWSING, activity: 'playing', game: 'Chess' });
+  flush();
+  app.time.clock.advance(1_000);
+  app.visibility.setVisible(true);
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(3);
+  expect(app.sent[2]?.activity).toBe('playing');
+
+  app.watch();
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(4);
+  app.visibility.setVisible(false);
+  app.time.clock.advance(1_000);
+  app.visibility.setVisible(true);
+  flush();
+  await settle();
+  expect(app.sent).toHaveLength(5);
+
+  app.view.unmount();
 });
