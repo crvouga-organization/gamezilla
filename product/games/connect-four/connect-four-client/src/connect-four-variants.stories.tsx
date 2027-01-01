@@ -374,7 +374,7 @@ export const SaveTheDraw: Story = {
     const page = within(canvasElement);
     await userEvent.click(await page.findByTestId('rematch-hint'));
     await expectPracticeText(
-      await page.findByText('With best play · Draw 2 · Loss 5')
+      await page.findByText('With best play · Column 2 draws · Column 5 loses')
     );
     await expectPracticeText(
       await page.findByText(/Drop in column 2 to secure a draw/)
