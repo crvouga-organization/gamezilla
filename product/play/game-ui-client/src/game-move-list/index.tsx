@@ -5,10 +5,11 @@ import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { For, onCleanup, Show } from 'solid-js';
+import { createSignal, For, onCleanup, Show } from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
 import { type MoveGrade, MoveGradeMark } from '../move-strip';
 import styles from './game-move-list.module.css';
+import { createMoveFocus } from './move-focus';
 import {
   createFrameCallback,
   createTurnWindow,
@@ -95,7 +96,7 @@ export type GameMoveListProps = {
 function MoveButton(props: {
   readonly locked?: boolean | undefined;
   readonly move: GameMoveListEntry;
-  readonly layout: GameMoveListProps['layout'];
+  readonly focus?: ReturnType<typeof createMoveFocus>;
   readonly perTurn: number;
   readonly current: boolean;
   readonly onSelect: (ply: number) => void;
@@ -111,6 +112,11 @@ function MoveButton(props: {
       <SdkButton
         type="button"
         disabled={props.locked === true}
+        tabindex={props.focus?.tabStop() === props.move.ply ? 0 : -1}
+        onFocus={(event) =>
+          props.focus?.enter(event.currentTarget, props.move.ply)
+        }
+        onKeyDown={(event) => props.focus?.move(event, props.move.ply)}
         class={`${styles['moveButton']} text textLabel`}
         data-current={String(props.current)}
         aria-current={props.current ? 'step' : undefined}
@@ -135,9 +141,10 @@ function MoveButton(props: {
  * `GameMoveList` -- a game's record as numbered turns: each turn's number,
  * then every move in it behind the swatch of the seat that made it
  * (`1 ● e4 ◆ e5`), the move on the board marked (also `aria-current`). A
- * move is a button that shows its position. `turn` shows only the turn
- * holding the shown move, whole and centred, for a `MoveStrip` under a
- * phone's board (stepping moves it along); `table` gives every turn its
+ * move is a button that shows its position. Tab enters on the shown move.
+ * Arrows, Home and End browse without choosing. Enter or Space chooses.
+ * `turn` shows only the turn holding the shown move, whole and centred,
+ * for a `MoveStrip` under a phone's board. `table` gives every turn its
  * own line with the moves in columns, for the record beside a wide board
  * (one line that scrolls sideways over a phone's fixed board), and scrolls
  * the marked move into view, the latest while the game is live.
@@ -175,6 +182,7 @@ export function GameMoveList(props: GameMoveListProps): JSX.Element {
           >
             <TurnList
               {...props}
+              locked
               moves={turn().sample.map((move) => ({
                 ...move,
                 testId: undefined,
@@ -213,7 +221,11 @@ function TableHeading(props: GameMoveListProps): JSX.Element {
 }
 
 function TurnItem(
-  props: GameMoveListProps & { turn: Turn; last: number }
+  props: GameMoveListProps & {
+    turn: Turn;
+    last: number;
+    focus: ReturnType<typeof createMoveFocus>;
+  }
 ): JSX.Element {
   return (
     <li
@@ -249,7 +261,7 @@ function TurnItem(
           <MoveButton
             locked={props.locked}
             move={move()}
-            layout={props.layout}
+            focus={props.focus}
             perTurn={props.perTurn}
             current={props.current === move().ply}
             onSelect={(ply) => props.onSelect(ply)}
@@ -261,11 +273,7 @@ function TurnItem(
           props.layout === 'turn' && props.wrap === true && props.ended !== true
         }
       >
-        <TurnReserve
-          moves={props.turn.moves}
-          perTurn={props.perTurn}
-          layout={props.layout}
-        />
+        <TurnReserve moves={props.turn.moves} perTurn={props.perTurn} />
       </Show>
     </li>
   );
@@ -275,18 +283,15 @@ function turnKey(turn: Turn, layout: GameMoveListProps['layout']): number {
   return layout === 'table' ? turn.number : 0;
 }
 
-function watchMoveList(
-  props: GameMoveListProps,
-  record: ReturnType<typeof createTurnWindow>,
-  readRoot: () => HTMLDivElement | undefined
-) {
-  let focused: Element | null = null;
-  const rememberFocus = () => {
-    focused = readRoot()?.ownerDocument.activeElement ?? null;
-  };
-  const sync = createFrameCallback(readRoot, (node) =>
-    syncMarkedMoveView(node, props.current === 0)
-  );
+function watchMoveList(props: GameMoveListProps) {
+  const record = createTurnWindow(props);
+  const focus = createMoveFocus(props, record);
+  let root: HTMLDivElement | undefined;
+  const readRoot = () => root;
+  const [direction, setDirection] = createSignal<'horizontal' | 'vertical'>();
+  const sync = createFrameCallback(readRoot, (node) => {
+    setDirection(syncMarkedMoveView(node, props.current === 0));
+  });
   const scroll = createFrameCallback(readRoot, (node) => {
     const rows = node.querySelector('ol');
     if (rows) record.scrolled(node, rows);
@@ -297,36 +302,26 @@ function watchMoveList(
     scroll.cancel();
   });
   createSteadyEffect(
-    () => [props.layout, props.current, record.turns()] as const,
-    ([layout, current]) => {
-      if (layout !== 'table' || record.restore()) return;
-      const root = readRoot();
+    () => ({
+      layout: props.layout,
+      current: props.current,
+      turns: record.turns(),
+      tabStop: focus.tabStop(),
+    }),
+    (view, previous) => {
+      if (record.restore()) return;
+      if (root) focus.restore(root);
+      if (view.layout !== 'table') return;
+      const recordChanged =
+        !previous ||
+        view.current !== previous.current ||
+        view.turns !== previous.turns;
       if (
-        root &&
-        focused &&
-        !focused.isConnected &&
-        root.ownerDocument.activeElement === root.ownerDocument.body
-      ) {
-        focused = null;
-        root
-          .querySelector<HTMLElement>(
-            current === 0 ? 'li button' : '[aria-current="step"]'
-          )
-          ?.focus({ preventScroll: true });
-      }
-      sync.schedule();
+        recordChanged ||
+        !root?.querySelector('li button:focus:not(:focus-visible)')
+      )
+        sync.schedule();
     }
-  );
-  return { sync, scroll, rememberFocus };
-}
-
-function TurnList(props: GameMoveListProps): JSX.Element {
-  const record = createTurnWindow(props);
-  let root: HTMLDivElement | undefined;
-  const { sync, scroll, rememberFocus } = watchMoveList(
-    props,
-    record,
-    () => root
   );
   const turnsStop = createScrollStop(
     undefined,
@@ -339,13 +334,26 @@ function TurnList(props: GameMoveListProps): JSX.Element {
     root = element;
     stop.ref(element);
   };
+  return { record, focus, scroll, bind, turnsStop, stop, direction };
+}
+
+function TurnList(props: GameMoveListProps): JSX.Element {
+  const { record, focus, scroll, bind, turnsStop, stop, direction } =
+    watchMoveList(props);
   const columns = (): number => Math.max(1, props.perTurn);
+  const toolbar = () => focus.tabStop() !== undefined;
+  const scrollStop = () => (props.locked ? stop.tabIndex() : -1);
   return (
     <div
       ref={bind}
-      tabindex={stop.tabIndex()}
-      role={stop.tabIndex() === 0 ? 'region' : undefined}
-      aria-label={stop.tabIndex() === 0 ? props['aria-label'] : undefined}
+      tabindex={scrollStop()}
+      role={toolbar() ? 'toolbar' : scrollStop() === 0 ? 'region' : undefined}
+      aria-orientation={
+        toolbar() && props.layout === 'table' ? direction() : undefined
+      }
+      aria-label={
+        toolbar() || scrollStop() === 0 ? props['aria-label'] : undefined
+      }
       class={styles['list']}
       onScroll={() => {
         if (props.layout === 'table') scroll.schedule();
@@ -361,10 +369,9 @@ function TurnList(props: GameMoveListProps): JSX.Element {
       <TableHeading {...props} />
       <ol
         ref={turnsStop.ref}
-        onFocusIn={rememberFocus}
-        onFocusOut={rememberFocus}
+        onFocusOut={focus.leave}
         onScroll={scroll.schedule}
-        tabindex={props.locked ? turnsStop.tabIndex() : undefined}
+        tabindex={props.locked ? turnsStop.tabIndex() : -1}
         class={styles['turns']}
         aria-label={props['aria-label']}
       >
@@ -372,7 +379,14 @@ function TurnList(props: GameMoveListProps): JSX.Element {
           keyed={(turn) => turnKey(turn, props.layout)}
           each={record.turns()}
         >
-          {(turn) => <TurnItem {...props} turn={turn()} last={record.last()} />}
+          {(turn) => (
+            <TurnItem
+              {...props}
+              turn={turn()}
+              last={record.last()}
+              focus={focus}
+            />
+          )}
         </For>
       </ol>
     </div>
@@ -382,7 +396,6 @@ function TurnList(props: GameMoveListProps): JSX.Element {
 function TurnReserve(props: {
   moves: readonly GameMoveListEntry[];
   perTurn: number;
-  layout: 'turn' | 'table';
 }): JSX.Element {
   const last = (): GameMoveListEntry | undefined => props.moves.at(-1);
   const missing = (): number[] =>
@@ -403,7 +416,6 @@ function TurnReserve(props: {
             >
               <MoveButton
                 move={{ ...move(), testId: undefined }}
-                layout={props.layout}
                 perTurn={props.perTurn}
                 current={false}
                 onSelect={() => undefined}
