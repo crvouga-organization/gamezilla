@@ -174,3 +174,79 @@ for (const story of [
     }
   });
 }
+
+async function openLargeReview(page: Page, story: string) {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await page.setViewportSize({ width: 320, height: 454 });
+  await page.goto(`/iframe.html?id=screens-games-${story}&viewMode=story`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test('storybook integration: at 200% text a small phone can seek a replay and scroll to both players and the report', async ({
+  page,
+}) => {
+  await openLargeReview(page, 'battleship-review--recorded-game');
+  const board = page.locator('[data-game-board]');
+  await expect(board).toBeInViewport({ ratio: 0.99 });
+  expect((await board.boundingBox())?.height).toBeGreaterThan(240);
+  const last = page.getByTestId('game-history-review-last');
+  const back = page.getByTestId('game-history-review-back');
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await last.tap();
+  await expect(back).toBeInViewport({ ratio: 0.99 });
+  await back.tap();
+  const selected = page.getByTestId('game-history-review-move');
+  await expect(selected).toContainText('Move 32 of 33');
+  await back.hover();
+  await page.mouse.wheel(0, 800);
+  const players = page.getByTestId('game-history-review-players');
+  await expect(players).toBeInViewport({ ratio: 0.99 });
+  const opponent = players.getByText('admiral_of_the_north_sea', {
+    exact: true,
+  });
+  await expect(opponent).toBeInViewport({ ratio: 0.99 });
+  expect(
+    await opponent.evaluate((name) => name.scrollWidth <= name.clientWidth)
+  ).toBe(true);
+  const count = players.locator('[data-component="GameSeatStat"]').last();
+  await expect(count).toHaveAttribute('data-value', '1');
+  await expect(count).toBeInViewport({ ratio: 0.99 });
+  const report = page.getByTestId('companion-review-open');
+  await expect(report).toBeInViewport({ ratio: 0.99 });
+  await report.tap();
+  const dialog = page.getByTestId('companion-review-report');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(selected).toContainText('Move 32 of 33');
+});
+
+test('storybook integration: at 200% text Pop Out keeps both move choices above a playable rack', async ({
+  page,
+}) => {
+  await openLargeReview(page, 'connect-four-variants--analyze-pop-out');
+  const rack = page.getByTestId('companion-analysis-board');
+  const drop = page.getByTestId('companion-drop');
+  const pop = page.getByTestId('companion-pop');
+  for (const part of [drop, pop, rack]) {
+    await expect(part).toBeInViewport({ ratio: 0.99 });
+  }
+  const first = page.getByTestId('companion-analysis-board-column-1');
+  expect((await first.boundingBox())?.width).toBeGreaterThanOrEqual(24);
+  await drop.tap();
+  await expect(drop).toHaveAttribute('aria-pressed', 'true');
+  await pop.tap();
+  await expect(rack).toHaveAttribute('data-pop-mode', 'true');
+});
