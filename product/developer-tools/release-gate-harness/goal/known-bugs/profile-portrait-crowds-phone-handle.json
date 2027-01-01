@@ -1,0 +1,4 @@
+{
+  "summary": "A generated handle wrapped in the middle beside the portrait at 390 pixels with the production typeface. On small screens the profile now gives the name its own line and keeps the portrait, editing controls and long names in the card.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/profile-identity/integration.checks.ts"
+}

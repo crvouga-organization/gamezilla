@@ -6,7 +6,7 @@ const profiles = [
   { story: 'long-name', handle: `@${'W'.repeat(32)}` },
 ] as const;
 
-// regression: own-name-breaks-in-the-middle-on-a-phone
+// regression: profile-portrait-crowds-phone-handle
 for (const theme of ['light', 'dark']) {
   test(`storybook integration: profile header keeps names and controls readable in ${theme}`, async ({
     page,

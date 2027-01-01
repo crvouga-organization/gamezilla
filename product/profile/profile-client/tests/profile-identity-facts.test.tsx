@@ -401,7 +401,6 @@ test("another person's profile still counts their matches from zero", () => {
 });
 
 // regression: profile-phone-avatar-echoes-header
-// regression: own-name-breaks-in-the-middle-on-a-phone
 for (const width of [320, 390]) {
   test(`the editable portrait, full handle and facts share the responsive card at ${width}px`, () => {
     const username =
