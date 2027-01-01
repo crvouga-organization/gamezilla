@@ -198,7 +198,6 @@ export function useMatchmakingSearchExtras(args: SearchArgs) {
   const board = useSearchBoardPreview(args.rawTimeControl, args.active);
   const help = useWaitingHelp(args, stats);
   const crowd = () => waitingCrowd(stats(), args.rawTimeControl() ?? null);
-  // Use the existing search clock. Instant pairings never need queue stats.
   const watcher = (): JSX.Element => (
     <Show
       when={args.active() && args.waitedSeconds() >= 1 ? args.gameId() : null}
