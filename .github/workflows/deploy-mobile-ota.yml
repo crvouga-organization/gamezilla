@@ -36,8 +36,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Keep ancestry for publication ordering. Only download file contents
-          # for the checked-out client, skipping historical asset versions.
           fetch-depth: 0
           filter: blob:none
       - uses: ./.github/actions/setup

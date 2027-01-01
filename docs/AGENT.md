@@ -10,7 +10,7 @@ Claim by assignment. Merge immediately. Verification closes issues.
 
 At root use mise’s Bun and ast-grep, Git and ripgrep.
 [Refresh patched installs](ROOT_CLEANUP_PLAN.md) once.
-Run `bun install --frozen-lockfile` to generate artifacts. Keep existing identity files. Without identity use this fixture.
+Run `bun install --frozen-lockfile` to generate artifacts. Keep existing identities. If absent, use this fixture.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -25,7 +25,7 @@ App and release checks use normal generation. No hook, key or MCP setup needed. 
 
 ## Find the smallest useful answer
 
-Three roots: `apps/` (entry points), `product/<context>/` (plus `product/games/<game>/`) and `platform/<context>/` (product-agnostic). `platform` never imports `product`; a game imports no other game or `game-catalog`. Context folders hold `specs/` and layer packages (`-shared`, `-server`, `-client`, `-harness`); scope=root, name=directory and `category` matches the layer (`shared`, `server`, `client`, `harness`). Contexts and membership tests live in `platform/build/workspace-cli-harness/reorg/registry.json`. Use public subpaths (e.g. `@product/pong-shared/pong-state`), declared exports and explicit I/O declarations. Keep simulations deterministic. See [BDD](BDD.md).
+Use apps/ for entry points, product/<context>/ (games in product/games/<game>/) and platform/<context>/. Platform never imports product. Games never import one another or game-catalog. Each context has specs/ and layer packages (-shared, -server, -client, -harness). Scope matches root, name matches directory and category matches layer. See platform/build/workspace-cli-harness/reorg/registry.json. Declare I/O and exports, import public subpaths and keep simulations deterministic. See [BDD](BDD.md).
 
 | Need | After `bun agent` |
 | --- | --- |
@@ -44,9 +44,9 @@ Three roots: `apps/` (entry points), `product/<context>/` (plus `product/games/<
 
 `scope` compares up to 16 local `fix/issue-N` or `t3/fix-issue-N-…` worktrees with HEAD at their merge base. Results cover committed changes only and can be stale. Check GitHub assignees and open PRs.
 
-Use `--path` to select a declaration, optionally with `Class.member` or `Outer.inner`. A duplicate returns candidates and exit 2. Use Serena for overloads, anonymous declarations, complex generics and reference-aware edits. For refs and callers the path scopes the definition. Add `--verbose` for use excerpts. Paths use one-based line and column.
+Select definitions with `--path` and optionally `Class.member` or `Outer.inner`. Ambiguity lists candidates and exits 2. Use Serena for overloads, anonymous declarations, complex generics and reference-aware edits. Add `--verbose` for excerpts. Lines and columns start at 1.
 
-Impact follows static workspace and relative imports (types, re-exports, literal dynamic imports). d0 is input, d1 direct; the first two levels list exports and owners show package crossings. Verify external visibility against manifest exports. Dynamic/computed imports, callbacks, ambient types and runtime wiring can escape detection. Test paths are candidates, not coverage. Context prioritizes exact declarations, then path/text matches, previews eight lines and follows the top file; `--docs` matches root guides, top-level docs and feature specs.
+Impact traces static imports, types, re-exports and literal dynamic imports. d0 is input, d1 direct. Check manifest exports and runtime wiring separately. Test paths suggest candidates. Context ranks declarations before path/text, previews eight lines and follows the top file. `--docs` includes guides, docs and specs.
 
 ## Fast and structural search
 
@@ -66,9 +66,9 @@ Add a production story per distinct state with behavior checks. `bun run storybo
 
 Use `bun agent check --tests --path product/games/pong/pong-shared/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path product/games/pong/pong-shared` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
 
-Local checks, fixes and batch types share a queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See [root tooling](ROOT_CLEANUP_PLAN.md).
+Local checks, fixes and batch types queue across checkouts. Direct Biome and tsc bypass it. Preview `bun agent fix --lint --path <pkg>` before adding `--write`. See [root tooling](ROOT_CLEANUP_PLAN.md).
 
-`bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
+`VERIFY_KEEP_GOING=1 bun verify` continues independent tasks after failure and exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to Chromium’s absolute path. Other hosts use mise.
 
 Run `bun run debt:check` to check every workspace for responsibility violations, unused code and runtime import cycles. Package lint reports each responsibility violation with a suggested repair. The Architecture scope checks the graph independently on main. Review `.cache/architecture/unused.json` for Knip findings. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
 
