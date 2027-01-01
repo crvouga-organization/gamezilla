@@ -86,6 +86,30 @@ test('storybook integration: a blocked step in the relay shows the whole hint an
   }
 });
 
+for (const story of [
+  'chess-board--checkmate-won',
+  'connect-four-board--won',
+  'light-cycles-stage--finished',
+  'pong-stage--finished',
+]) {
+  test(`storybook integration: a short phone keeps Show result fully visible in ${story}`, async ({
+    page,
+  }) => {
+    await show(page, `screens-games-${story}`, [320, 454]);
+    const close = page.getByTestId('game-result-close');
+    if (await close.isVisible()) await close.click();
+    const result = page.getByRole('button', { name: 'Show result' });
+    await expect(result).toBeInViewport({ ratio: 1 });
+    const board = page.locator('[data-game-board]');
+    const before = await board.boundingBox();
+    await result.click();
+    await expect(close).toBeVisible();
+    await close.click();
+    await expect(result).toBeInViewport({ ratio: 1 });
+    expect(await board.boundingBox()).toEqual(before);
+  });
+}
+
 // regression: puzzle-result-unreachable-on-phones
 test('storybook integration: a solved puzzle keeps its result and its companion within reach on phones', async ({
   page,
