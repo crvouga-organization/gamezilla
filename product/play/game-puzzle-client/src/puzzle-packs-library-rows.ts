@@ -81,10 +81,8 @@ export function progressOf(
         segments:
           sequence &&
           packSegments({
-            ...progress,
-            next: sequence.resume
-              ? { revisionId: sequence.resume.id }
-              : progress.next,
+            steps: progress.steps,
+            current: sequence.resume?.id ?? progress.current,
           }),
       };
 }

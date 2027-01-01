@@ -66,6 +66,11 @@ function packOf(
   ).length;
   return {
     items: [...items],
+    steps: Array.from({ length: total }, (_, index) => ({
+      revisionId: items[index]?.revisionId ?? null,
+      completed: items[index]?.status === 'completed',
+    })),
+    current: next?.revisionId ?? null,
     completedCount,
     total,
     complete: total > 0 && completedCount === total,

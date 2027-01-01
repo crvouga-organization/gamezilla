@@ -134,6 +134,11 @@ test('pack progress totals stars separately from puzzle completions', () => {
           { ...item('B', 'completed'), stars: 1 },
           item('C', 'unplayed'),
         ],
+        steps: ['A', 'B', 'C'].map((name) => ({
+          revisionId: `revision-${name}`,
+          completed: name !== 'C',
+        })),
+        current: 'revision-C',
         completedCount: 2,
         total: 3,
         complete: false,
