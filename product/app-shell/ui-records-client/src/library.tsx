@@ -4,8 +4,10 @@ import {
   PreviewCard,
   PreviewCardGrid,
 } from '@platform/ui-client/preview-card-grid';
-import { PreviewThumbnail } from '@platform/ui-client/preview-thumbnail';
-import { useDrawingTurn } from '@platform/ui-client/screen-slot';
+import {
+  PreviewDrawing,
+  PreviewThumbnail,
+} from '@platform/ui-client/preview-thumbnail';
 import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
@@ -30,16 +32,10 @@ type PublicationSource = {
   onPreviewLabel?: ((label: string | undefined) => void) | undefined;
   kind: PublicationKind;
   preview: string | undefined;
+  /** The board is still on its way: keep its slot empty, not a stand-in. */
+  arriving?: boolean | undefined;
   renderPreview: ((definition: string) => JSX.Element) | undefined;
 };
-function PublicationBoard(props: {
-  definition: string;
-  render: (definition: string) => JSX.Element;
-}): JSX.Element {
-  const turn = useDrawingTurn();
-  return <Show when={turn()}>{props.render(props.definition)}</Show>;
-}
-
 export function Publication(
   props: PublicationSource & { purpose: keyof typeof publicationPolicy }
 ): JSX.Element {
@@ -55,17 +51,17 @@ export function Publication(
       <Show
         when={board()}
         fallback={
-          <Show
-            when={props.kind === 'pack'}
-            fallback={<PuzzleArt size="3xl" />}
-          >
-            <BooksArt size="3xl" />
+          <Show when={!props.arriving}>
+            <Show
+              when={props.kind === 'pack'}
+              fallback={<PuzzleArt size="3xl" />}
+            >
+              <BooksArt size="3xl" />
+            </Show>
           </Show>
         }
       >
-        {(render) => (
-          <PublicationBoard definition={definition()} render={render()} />
-        )}
+        {(render) => <PreviewDrawing>{render()(definition())}</PreviewDrawing>}
       </Show>
     </PreviewThumbnail>
   );

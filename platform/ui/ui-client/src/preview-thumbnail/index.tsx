@@ -2,7 +2,8 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createContext, createSignal, useContext } from 'solid-js';
+import { createContext, createSignal, Show, useContext } from 'solid-js';
+import { useDrawingTurn } from '../screen-slot';
 import styles from './preview-thumbnail.module.css';
 
 type SetPreviewLabel = (label: string | undefined) => void;
@@ -64,6 +65,19 @@ export function PreviewThumbnail(props: PreviewThumbnailProps): JSX.Element {
           <PreviewLabel value={publish}>{props.children}</PreviewLabel>
         </span>
       </span>
+    </span>
+  );
+}
+
+/**
+ * A board inside a `PreviewThumbnail`. A screen's boards are drawn out of
+ * sight one at a time, then appear together rather than one by one.
+ */
+export function PreviewDrawing(props: { children: JSX.Element }): JSX.Element {
+  const turn = useDrawingTurn();
+  return (
+    <span class={styles['drawing']} data-shown={String(turn.show())}>
+      <Show when={turn.draw()}>{props.children}</Show>
     </span>
   );
 }

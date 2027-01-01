@@ -1,11 +1,12 @@
 import {
   afterPaint,
   type FramePort,
+  useOptionalClockContext,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import type { Timers } from '@platform/clock-shared/types';
+import type { Clock, Timers } from '@platform/clock-shared/types';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { JSX } from '@solidjs/web';
 import {
@@ -86,9 +87,41 @@ export function useStageReady(
   return useVisibleTurn((start) => afterPaints(frame, timers, paints, start));
 }
 
+/** The rest a page gets after a drawing heavy enough to be felt. */
 const DRAWING_SPACING_MS = 40;
+const NEXT_FRAME_MS = 16;
+/** Past this, what is drawn is shown, and the rest wait as a batch of their own. */
+const BATCH_WAIT_MS = 600;
 
-const queues = new WeakMap<FramePort, WeakMap<Timers, Queue>>();
+/** Twice what the drawing took, so quick boards follow frame by frame. */
+function restAfter(drawingMs: number): number {
+  return Math.min(DRAWING_SPACING_MS, Math.max(NEXT_FRAME_MS, drawingMs * 2));
+}
+
+/** Drawings asked for together, to be shown together. */
+type Batch = {
+  readonly settled: Accessor<boolean>;
+  readonly join: () => void;
+  readonly leave: () => void;
+};
+
+type Drawing = {
+  batch: Batch;
+  readonly start: (settled: Accessor<boolean>) => void;
+};
+
+type DrawingQueue = (start: Drawing['start']) => () => void;
+
+function createBatch(): Batch {
+  const [waiting, setWaiting] = createSignal(0);
+  return {
+    settled: () => waiting() === 0,
+    join: () => setWaiting((count) => count + 1),
+    leave: () => setWaiting((count) => count - 1),
+  };
+}
+
+const queues = new WeakMap<FramePort, WeakMap<Timers, DrawingQueue>>();
 
 function createPacedAlarm(timers: Timers, run: () => void) {
   let handle: unknown;
@@ -114,21 +147,46 @@ function createPacedAlarm(timers: Timers, run: () => void) {
   };
 }
 
-function createQueue(frame: FramePort, timers: Timers): Queue {
-  const pending: (() => void)[] = [];
+function createQueue(
+  frame: FramePort,
+  timers: Timers,
+  clock: Clock
+): DrawingQueue {
+  const pending: Drawing[] = [];
+  let open: Batch | null = null;
+  let begun: { readonly batch: Batch; readonly at: number } | null = null;
   let frameRequest: number | null = null;
   let fromPaint = false;
+  const splitOff = (batch: Batch): void => {
+    const rest = createBatch();
+    for (const drawing of pending) {
+      if (drawing.batch !== batch) continue;
+      drawing.batch = rest;
+      rest.join();
+      batch.leave();
+    }
+  };
+  const drawNext = (): void => {
+    const next = pending.shift();
+    if (next === undefined) return;
+    const { batch } = next;
+    if (open === batch) open = null;
+    if (begun?.batch !== batch) begun = { batch, at: clock.now() };
+    next.start(batch.settled);
+    batch.leave();
+    if (clock.now() - begun.at >= BATCH_WAIT_MS) splitOff(batch);
+  };
   const pace = createPacedAlarm(timers, () => {
     const painted = fromPaint;
     fromPaint = false;
-    const next = pending.shift();
+    const startedAt = clock.now();
     try {
       if (painted) frame.beforePostPaint?.();
-      next?.();
+      drawNext();
       flush();
     } finally {
       if (pending.length > 0 && !pace.active()) {
-        pace.after(DRAWING_SPACING_MS);
+        pace.after(restAfter(clock.now() - startedAt));
       }
     }
   });
@@ -143,11 +201,17 @@ function createQueue(frame: FramePort, timers: Timers): Queue {
     });
   };
   return (start) => {
-    pending.push(start);
+    open ??= createBatch();
+    const drawing: Drawing = { batch: open, start };
+    drawing.batch.join();
+    pending.push(drawing);
     startIfIdle();
     return () => {
-      const index = pending.indexOf(start);
-      if (index !== -1) pending.splice(index, 1);
+      const index = pending.indexOf(drawing);
+      if (index !== -1) {
+        pending.splice(index, 1);
+        drawing.batch.leave();
+      }
       if (pending.length === 0) {
         if (frameRequest !== null) {
           frame.cancel(frameRequest);
@@ -159,12 +223,28 @@ function createQueue(frame: FramePort, timers: Timers): Queue {
   };
 }
 
-export function useDrawingTurn(): Accessor<boolean> {
+export type DrawingTurn = {
+  /** Build the drawing now: one at a time, so no frame freezes the page. */
+  readonly draw: Accessor<boolean>;
+  /** Show it: true for every drawing of the batch in the same moment. */
+  readonly show: Accessor<boolean>;
+};
+
+export function useDrawingTurn(): DrawingTurn {
   const { frame, timers } = useInitialPaintPorts();
-  if (!frame?.synchronizedWithPaint || !timers) return () => true;
-  const byTimer = queues.get(frame) ?? new WeakMap<Timers, Queue>();
+  const clock = untrack(() => useOptionalClockContext()?.clock);
+  if (!frame?.synchronizedWithPaint || !timers || !clock)
+    return { draw: () => true, show: () => true };
+  const byTimer = queues.get(frame) ?? new WeakMap<Timers, DrawingQueue>();
   queues.set(frame, byTimer);
-  const queue = byTimer.get(timers) ?? createQueue(frame, timers);
+  const queue = byTimer.get(timers) ?? createQueue(frame, timers, clock);
   byTimer.set(timers, queue);
-  return useVisibleTurn(queue);
+  const [batch, setBatch] = createSignal<Pick<Batch, 'settled'>>();
+  const draw = useVisibleTurn((ready) =>
+    queue((settled) => {
+      setBatch({ settled });
+      ready();
+    })
+  );
+  return { draw, show: () => draw() && batch()?.settled() === true };
 }

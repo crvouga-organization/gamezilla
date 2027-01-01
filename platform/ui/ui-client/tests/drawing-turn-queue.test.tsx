@@ -38,10 +38,10 @@ function DrawingSlot(props: {
   readonly id: string;
   readonly onReady?: (() => void) | undefined;
 }) {
-  const ready = useDrawingTurn();
+  const turn = useDrawingTurn();
   return (
-    <span data-testid={props.id}>
-      <Show when={ready()} fallback="waiting">
+    <span data-testid={props.id} data-shown={String(turn.show())}>
+      <Show when={turn.draw()} fallback="waiting">
         {(() => {
           props.onReady?.();
           return 'ready';
@@ -94,6 +94,82 @@ test('useDrawingTurn paces the next drawing 40ms after a slow drawing finishes i
   flush();
   expect(states()).toEqual(['ready', 'ready', 'ready']);
   expect(pendingFrames()).toBe(0);
+});
+
+test('drawings asked for together are shown together, once the last is drawn', () => {
+  const time = createHarnessClock();
+  const { frame, flushFrame } = createControlledFramePort();
+  const [third, setThird] = createSignal(true);
+  const [late, setLate] = createSignal(false);
+  const view = render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers} frame={frame}>
+      <DrawingSlot id="slot-1" />
+      <DrawingSlot id="slot-2" />
+      <Show when={third()}>
+        <DrawingSlot id="slot-3" />
+      </Show>
+      <Show when={late()}>
+        <DrawingSlot id="slot-late" />
+      </Show>
+    </ClockProvider>
+  ));
+  const shown = (id: string) => view.getByTestId(id).dataset['shown'];
+  flushFrame(16);
+  time.clock.advance(0);
+  flush();
+  expect(view.getByTestId('slot-1').textContent).toBe('ready');
+  expect(shown('slot-1')).toBe('false');
+
+  setLate(true);
+  flush();
+  time.clock.advance(16);
+  flush();
+  expect(view.getByTestId('slot-2').textContent).toBe('ready');
+  expect([shown('slot-1'), shown('slot-2')]).toEqual(['false', 'false']);
+
+  // One that leaves unseen does not hold the others back, and neither does
+  // one that was asked for after they began.
+  setThird(false);
+  flush();
+  expect([shown('slot-1'), shown('slot-2')]).toEqual(['true', 'true']);
+  expect(shown('slot-late')).toBe('false');
+  time.clock.advance(16);
+  flush();
+  expect(shown('slot-late')).toBe('true');
+});
+
+test('slow drawings are shown in groups instead of keeping every slot empty', () => {
+  const time = createHarnessClock();
+  let spentDrawing = 0;
+  const clock = { now: () => time.clock.now() + spentDrawing };
+  const { frame, flushFrame } = createControlledFramePort();
+  const ids = ['one', 'two', 'three', 'four'];
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={time.timers} frame={frame}>
+      {ids.map((id) => (
+        <DrawingSlot
+          id={id}
+          onReady={() => {
+            spentDrawing += 300;
+          }}
+        />
+      ))}
+    </ClockProvider>
+  ));
+  const shown = () => ids.map((id) => view.getByTestId(id).dataset['shown']);
+  const next = (ms: number) => {
+    time.clock.advance(ms);
+    flush();
+  };
+  flushFrame(16);
+  next(0);
+  expect(shown()).toEqual(['false', 'false', 'false', 'false']);
+  next(40);
+  expect(shown()).toEqual(['true', 'true', 'false', 'false']);
+  next(40);
+  expect(shown()).toEqual(['true', 'true', 'false', 'false']);
+  next(40);
+  expect(shown()).toEqual(['true', 'true', 'true', 'true']);
 });
 
 test('useDrawingTurn skips unmounted queued drawings and cancels timers when empty', () => {
