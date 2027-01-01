@@ -7,6 +7,7 @@ import {
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
 import { GamePreferencesDevice } from '@product/game-menu-client/game-preferences-device';
+import { PracticeJourney } from '@product/game-menu-client/practice-beside-play.example';
 import {
   ArenaSetup,
   BOARD_CONTROLS_EXCLUDE,
@@ -173,6 +174,30 @@ export const Watching: Story = {
 /** Right reached three points: the court says who won and the controls stop. */
 export const Finished: Story = {
   args: { position: court(543), simulation: playing(['white']) },
+  decorators: [
+    (Story) => (
+      <PracticeJourney game={pongGameClient}>
+        <Story />
+      </PracticeJourney>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const drill = () =>
+      canvas.findByRole('button', { name: 'Practice angled returns' });
+    await fireEvent.click(await drill());
+    const board = await canvas.findByTestId('practice-board');
+    await fireEvent.keyDown(board, { key: 'ArrowDown' });
+    await fireEvent.keyUp(board, { key: 'ArrowDown' });
+    await expect(await canvas.findByTestId('practice-next')).toBeEnabled();
+    await fireEvent.click(
+      canvas.getByRole('button', { name: 'Back to results' })
+    );
+    await expect(await drill()).toHaveFocus();
+    await expect(
+      canvas.getByTestId('game-session-board-status')
+    ).toHaveTextContent('Final score 0–3');
+  },
   parameters: {
     table: {
       ending: { winner: 'black', reason: 'score target' },

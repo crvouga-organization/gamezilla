@@ -6,6 +6,75 @@ import { renderPlace, renderWide, VIEW } from './puzzle-packs-library-fixtures';
 afterEach(cleanup);
 
 for (const render of [renderPlace, renderWide]) {
+  test('find a pack or a playable puzzle by its details with ' + render.name, () => {
+    const opened: string[] = [];
+    const played: string[] = [];
+    render('packs', {
+      bundledPacks: VIEW.bundledPacks.map((pack) => ({
+        ...pack,
+        title: 'Grid 7×7',
+        description: 'Join the pairs.',
+        difficulty: 'Medium',
+        resume: { revisionId: 'saved', title: 'Seven', preview: 'board' },
+      })),
+      onOpenEdition: (id) => opened.push(id),
+      onPlay: (id) => played.push(id),
+    });
+    const field = screen.getByRole('searchbox', { name: 'Search packs and puzzles' });
+    const search = (value: string) => {
+      fireEvent.input(field, { target: { value } });
+      flush();
+    };
+    const resume = screen.getByTestId('content-pack-continue');
+    search('  PAIRS   medium 7x7 ');
+    expect(screen.queryByTestId('content-published-revision-1')).toBeNull();
+    fireEvent.click(screen.getByTestId('content-bundled-bundled-1'));
+    expect(opened).toEqual(['bundled-r1']);
+    search('easy seven');
+    expect(screen.queryByTestId('content-starter-packs')).toBeNull();
+    fireEvent.click(screen.getByTestId('content-published-revision-1'));
+    expect(played).toEqual(['revision-1']);
+    search('nothing here');
+    expect(screen.getByText('No matching packs or puzzles')).toBeTruthy();
+    expect(screen.queryByText('No published puzzles yet')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    flush();
+    expect(field).toHaveValue('');
+    expect(screen.getByTestId('content-bundled-bundled-1')).toBeTruthy();
+    expect(screen.getByTestId('content-published-revision-1')).toBeTruthy();
+    expect(screen.getByTestId('content-pack-continue')).toBe(resume);
+  });
+}
+
+test('a pack search waits for later pages and sync before calling a search empty', () => {
+  const [page, setPage] = createSignal(1);
+  renderPlace('packs', {
+    get more() {
+      return { ...VIEW.more, published: page() === 1 };
+    },
+    get syncing() {
+      return page() === 2;
+    },
+    get published() {
+      return page() === 3 ? VIEW.published : [];
+    },
+  });
+  const field = screen.getByRole('searchbox', { name: 'Search packs and puzzles' });
+  fireEvent.input(field, { target: { value: 'seven' } });
+  flush();
+  expect(screen.queryByText('No matching packs or puzzles')).toBeNull();
+  expect(screen.getByTestId('content-more-published')).toBeTruthy();
+  setPage(2);
+  flush();
+  expect(screen.queryByText('No matching packs or puzzles')).toBeNull();
+  setPage(3);
+  flush();
+  expect(field).toHaveValue('seven');
+  expect(screen.queryByTestId('content-starter-packs')).toBeNull();
+  expect(screen.getByTestId('content-published-revision-1')).toBeTruthy();
+});
+
+for (const render of [renderPlace, renderWide]) {
   test(
     'search pack history and reopen either progress state with ' + render.name,
     () => {

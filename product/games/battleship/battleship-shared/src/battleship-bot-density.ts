@@ -78,14 +78,17 @@ function densityScores(intel: ShotIntel): Float64Array {
   return density;
 }
 
-export function shotDensity(intel: ShotIntel): ReadonlyMap<string, number> {
-  const scores = densityScores(intel);
+function positiveScores(scores: Float64Array): ReadonlyMap<string, number> {
   const density = new Map<string, number>();
   for (let index = 0; index < scores.length; index += 1) {
     const score = scores[index] ?? 0;
     if (score > 0) density.set(present(CELLS[index], 'CELLS[index]'), score);
   }
   return density;
+}
+
+export function shotDensity(intel: ShotIntel): ReadonlyMap<string, number> {
+  return positiveScores(densityScores(intel));
 }
 
 export function densestCell(
@@ -142,14 +145,14 @@ function discountNeighbors(scores: Float64Array, cell: string): void {
   }
 }
 
-export function densestSalvo(
+function pickSalvo(
   intel: ShotIntel,
   count: number,
-  random: () => number
+  random: () => number,
+  scores: Float64Array
 ): readonly string[] {
   const limit = Math.min(count, intel.legal.length);
   if (limit <= 0) return [];
-  const scores = new Float64Array(densityScores(intel));
   const remaining = new Set(intel.legal);
   const hunting = intel.unresolved.length === 0;
   const chosen: string[] = [];
@@ -160,4 +163,19 @@ export function densestSalvo(
     if (hunting) discountNeighbors(scores, picked);
   }
   return chosen;
+}
+
+export function densestSalvo(
+  intel: ShotIntel,
+  count: number,
+  random: () => number
+): readonly string[] {
+  return pickSalvo(intel, count, random, densityScores(intel));
+}
+
+export function hintSalvo(intel: ShotIntel, count: number) {
+  const density = densityScores(intel);
+  const scores = [...positiveScores(density)];
+  const cells = pickSalvo(intel, count, () => 0, density);
+  return { cells, scores };
 }

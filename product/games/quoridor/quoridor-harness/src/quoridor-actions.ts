@@ -88,6 +88,7 @@ export const placeQuoridorWall = scenarioAction({
       readonly orientation: string;
       readonly cell: string;
       readonly keyboard?: boolean;
+      readonly previewOnly?: boolean;
     }
   ) => {
     const { orientation, cell, keyboard } = placement;
@@ -104,6 +105,7 @@ export const placeQuoridorWall = scenarioAction({
       !(await wallMode.isVisible()) ||
       (await wallMode.attribute('disabled')) !== null
     ) {
+      if (placement.previewOnly) throw new Error('Wall preview unavailable');
       await chooseGameSession(s, actor, {
         operation: 'move',
         uci: action,
@@ -113,10 +115,13 @@ export const placeQuoridorWall = scenarioAction({
     }
     await wallMode.key('enter');
     const target = ui.get(`${GAME_SESSION_BOARD}-action-${action}`);
-    if (await gameSessionBoardTakes(s, actor, action)) {
+    const select = () => (keyboard ? target.key('enter') : target.tap());
+    if (placement.previewOnly) {
+      await select();
+      await s.session.waitForIdle();
+    } else if (await gameSessionBoardTakes(s, actor, action)) {
       await playOnGameSessionBoard(s, actor, async () => {
-        if (keyboard) await target.key('enter');
-        else await target.tap();
+        await select();
         const confirm = ui.get(`${GAME_SESSION_BOARD}-wall-commit`);
         if (keyboard) await confirm.key('enter');
         else await confirm.tap();
@@ -125,8 +130,7 @@ export const placeQuoridorWall = scenarioAction({
     } else {
       await target.key('arrowRight');
       await target.key('arrowLeft');
-      if (keyboard) await target.key('enter');
-      else await target.tap();
+      await select();
       await s.session.waitForIdle();
     }
   },

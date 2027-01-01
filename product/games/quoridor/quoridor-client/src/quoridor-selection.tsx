@@ -19,6 +19,7 @@ import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   type QuoridorTool,
+  quoridorBlockedCrossings,
   quoridorBoardCells,
   quoridorBoundary,
   quoridorWallMessage,
@@ -92,13 +93,16 @@ function previewMessage(
   reason: ReturnType<typeof wallRefusal>,
   confirmWalls: boolean
 ): string {
-  if (reason === null && !confirmWalls && props.state.tool() === 'move')
-    return t`${quoridorBoundary(action)}. Release to place.`;
-  const note =
-    reason === null && !confirmWalls
-      ? t`Tap to place this wall.`
-      : wallMessage(props.state.game(), action, reason);
-  return `${quoridorBoundary(action)}. ${note}`;
+  const game = props.state.game();
+  const boundary = quoridorBoundary(action);
+  if (reason !== null)
+    return `${boundary}. ${wallMessage(game, action, reason)}`;
+  const note = confirmWalls
+    ? wallMessage(game, action, reason)
+    : props.state.tool() === 'move'
+      ? t`Release to place.`
+      : t`Tap to place this wall.`;
+  return `${boundary}. ${quoridorBlockedCrossings(action, game.size)} ${note}`;
 }
 
 function boardMessage(

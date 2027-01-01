@@ -45,8 +45,8 @@ async function home(view: () => JSX.Element) {
   return { words, tabs, actions };
 }
 
-test.each([390, 1440])(
-  'the printed page and cold start keep both Spaces tabs in place at %i px',
+test.each([320, 390, 1440])(
+  'the printed page and cold start keep all Spaces tabs in place at %i px',
   async (width) => {
     const time = createHarnessClock();
     const viewport = { width, height: 844 };
@@ -66,6 +66,7 @@ test.each([390, 1440])(
     expect(printed.tabs[0]?.label).toMatch(/^Active/);
     expect(printed.tabs[0]?.id).toBe(Handles.spacesActiveTab);
     expect(printed.tabs.slice(1)).toEqual([
+      { label: 'Games', id: Handles.spacesGamesTab },
       { label: 'Discover', id: Handles.spacesDiscoverTab },
     ]);
     expect(printed.actions.map(({ label, id }) => ({ label, id }))).toEqual([
@@ -77,6 +78,7 @@ test.each([390, 1440])(
 
 test('the latest filter selected before the lobby opens wins', async () => {
   const intent = await mountCold();
+  fireEvent.click(screen.getByTestId(Handles.spacesGamesTab));
   fireEvent.click(screen.getByTestId(Handles.spacesDiscoverTab));
   fireEvent.click(screen.getByTestId(Handles.spacesActiveTab));
   expect(intent).toHaveBeenLastCalledWith({ kind: 'active' });
@@ -90,6 +92,7 @@ test('cold actions target the same control after replacement', () => {
   expect(coldActionTarget({ kind: 'account-menu' })).toBe(
     Handles.statusCurrentUser
   );
+  expect(coldActionTarget({ kind: 'games' })).toBe(Handles.spacesGamesTab);
   expect(coldActionTarget({ kind: 'discover' })).toBe(
     Handles.spacesDiscoverTab
   );
@@ -176,6 +179,7 @@ function mountLobby(width = 390) {
           hostedCount={0}
           spaces={[]}
           showDiscover
+          renderGames={() => <span>Games panel</span>}
           onFilterChange={choose}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
@@ -214,30 +218,32 @@ test.each([
   }
 );
 
-test.each([390, 1440])(
-  'selecting Discover then tabbing to New space preserves both at %i px',
-  async (width) => {
+test.each([
+  [320, 'games', 'ArrowRight', Handles.spacesGamesTab],
+  [1440, 'games', 'ArrowRight', Handles.spacesGamesTab],
+  [390, 'discover', 'End', Handles.spacesDiscoverTab],
+  [1440, 'discover', 'End', Handles.spacesDiscoverTab],
+] as const)(
+  'at %i px selecting %s then tabbing to New space preserves both',
+  async (width, kind, key, id) => {
     const intent = await mountCold(undefined, width);
     const active = screen.getByTestId(Handles.spacesActiveTab);
     active.focus();
-    fireEvent.keyDown(active, { key: 'ArrowRight' });
+    fireEvent.keyDown(active, { key });
     screen.getByTestId(Handles.spaceStart).focus();
-    expect(intent).toHaveBeenLastCalledWith({ kind: 'discover' });
-    const replay = prepareColdAction(
-      { kind: 'discover' },
-      screen.getByTestId(Handles.spacesDiscoverTab)
-    );
+    expect(intent).toHaveBeenLastCalledWith({ kind });
+    const replay = prepareColdAction({ kind }, screen.getByTestId(id));
     cleanup();
     const choose = mountLobby(width);
     const create = screen.getByTestId(Handles.spaceStart);
     const click = mock();
     create.addEventListener('click', click);
-    const discover = screen.getByTestId(Handles.spacesDiscoverTab);
-    replay(discover);
+    const tab = screen.getByTestId(id);
+    replay(tab);
     flush();
     expect(choose).toHaveBeenCalledTimes(1);
-    expect(choose).toHaveBeenCalledWith('discover');
-    expect(discover).toHaveAttribute('aria-selected', 'true');
+    expect(choose).toHaveBeenCalledWith(kind);
+    expect(tab).toHaveAttribute('aria-selected', 'true');
     expect(document.activeElement).toBe(create);
     expect(click).not.toHaveBeenCalled();
   }
@@ -245,7 +251,8 @@ test.each([390, 1440])(
 
 test.each([
   ['active', ['ArrowRight', 'ArrowLeft'], Handles.spacesActiveTab],
-  ['discover', ['ArrowRight'], Handles.spacesDiscoverTab],
+  ['games', ['ArrowRight'], Handles.spacesGamesTab],
+  ['discover', ['ArrowLeft'], Handles.spacesDiscoverTab],
 ] as const)(
   'keyboard focus survives the handoff to %s',
   async (kind, keys, id) => {
@@ -275,10 +282,11 @@ test.each([
   }
 );
 
-test('a late Discover replay leaves a newer keyboard selection alone', async () => {
+test.each([
+  ['games', Handles.spacesGamesTab],
+  ['discover', Handles.spacesDiscoverTab],
+] as const)('a late %s replay leaves a newer keyboard selection alone', async (kind, id) => {
   await mountCold();
-  const kind = 'discover';
-  const id = Handles.spacesDiscoverTab;
   const current = screen.getByTestId(id);
   current.focus();
   current.click();
@@ -292,6 +300,26 @@ test('a late Discover replay leaves a newer keyboard selection alone', async () 
   expect(document.activeElement).toBe(active);
   expect(active).toHaveAttribute('aria-selected', 'true');
   expect(choose).not.toHaveBeenCalled();
+});
+
+test('a first tap on Games gives feedback and opens just the live Games panel once', async () => {
+  const intent = await mountCold();
+  const tab = screen.getByRole('tab', { name: 'Games' });
+  fireEvent.click(tab);
+  expect(intent).toHaveBeenCalledTimes(1);
+  expect(intent).toHaveBeenCalledWith({ kind: 'games' });
+  expect(screen.getByRole('status')).toHaveTextContent('Loading games…');
+  expect(screen.queryByTestId(Handles.playNow)).toBeNull();
+  expect(screen.queryByTestId('browse-games')).toBeNull();
+  const replay = prepareColdAction({ kind: 'games' }, tab);
+  cleanup();
+  const choose = mountLobby();
+  expect(screen.queryByText('Games panel')).toBeNull();
+  replay(screen.getByTestId(Handles.spacesGamesTab));
+  flush();
+  expect(choose).toHaveBeenCalledTimes(1);
+  expect(choose).toHaveBeenCalledWith('games');
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Games panel');
 });
 
 test('reselecting Spaces during startup leaves history alone and other tabs still open', async () => {

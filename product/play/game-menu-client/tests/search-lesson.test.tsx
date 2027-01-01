@@ -3,11 +3,15 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SampleAction } from '@platform/ui-evidence-client/testing';
+import { SessionState } from '@platform/ui-semantic-client/semantic-session';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { MultiplayerSearchingView } from '@product/game-matchmaking-client/multiplayer-searching-view';
-import { SearchLessonProvider } from '@product/game-menu-client/search-lesson';
+import { PracticeBesidePlay } from '@product/game-menu-client/practice-beside-play';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
-import type { LessonStep } from '@product/how-to-play-client/lesson';
+import {
+  type LessonStep,
+  ResultPractice,
+} from '@product/how-to-play-client/lesson';
 import {
   SpacesNavProvider,
   useSpacesNavBack,
@@ -58,7 +62,7 @@ function mountWarmUp() {
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <SpacesNavProvider>
           <Observer />
-          <SearchLessonProvider
+          <PracticeBesidePlay
             gameId={games.chess}
             title="Chess"
             lesson={[opening, challenge]}
@@ -84,7 +88,7 @@ function mountWarmUp() {
                 }}
               />
             </Show>
-          </SearchLessonProvider>
+          </PracticeBesidePlay>
         </SpacesNavProvider>
       </TaskContext>
     </ClockProvider>
@@ -156,6 +160,70 @@ test('a warm-up cannot cover the match or remain open on a device no longer sear
     expect(view.queryByTestId('practice-prompt')).toBeNull();
     expect(session.finished()).toEqual([]);
     expect(session.cancel).not.toHaveBeenCalled();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a result can revisit a completed skill and return by Back without changing progress', () => {
+  const { clock, timers } = createHarnessClock();
+  const [mode, setMode] = createSignal('');
+  const [gameId, setGameId] = createSignal('local-game');
+  const finish = mock(() => undefined);
+  let back: ReturnType<typeof useSpacesNavBack> | undefined;
+  function Observer() {
+    back = useSpacesNavBack();
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <SpacesNavProvider>
+          <Observer />
+          <SessionState
+            value={{
+              readOnly: mode() === 'reader',
+              paused: mode() === 'paused',
+              following: mode() === 'following',
+              content: null,
+            }}
+          >
+            <PracticeBesidePlay
+              gameId={gameId()}
+              title="Game"
+              lesson={[opening, challenge]}
+              progress={{ completed: () => true, finish }}
+            >
+              <ResultPractice
+                step={mode() === 'missing' ? 'unknown' : challenge.id}
+                label="Try again"
+              />
+            </PracticeBesidePlay>
+          </SessionState>
+        </SpacesNavProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  try {
+    for (const condition of ['reader', 'paused', 'following', 'missing']) {
+      setMode(condition);
+      flush();
+      expect(view.queryByTestId('result-practice')).toBeNull();
+    }
+    setMode('');
+    flush();
+    view.getByTestId('result-practice').click();
+    expect(view.getByTestId('practice-prompt')).toHaveTextContent(
+      'Find the winning tactic.'
+    );
+    back?.()?.();
+    flush();
+    expect(document.activeElement).toBe(view.getByTestId('result-practice'));
+    view.getByTestId('result-practice').click();
+    setGameId('other-game');
+    flush();
+    expect(view.queryByTestId('practice-prompt')).toBeNull();
+    expect(finish).not.toHaveBeenCalled();
   } finally {
     view.unmount();
   }

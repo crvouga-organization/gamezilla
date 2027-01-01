@@ -12,6 +12,8 @@ export function PongBoard(props: PongBoardViewProps): JSX.Element {
       onBrowse={props.onBrowse}
       simulation={props.simulation}
       position={props.position}
+      finalPosition={props.finalPosition}
+      replay={props.replay}
       lastAction={props.lastAction}
       orientation={props.orientation}
       interactive={props.interactive}

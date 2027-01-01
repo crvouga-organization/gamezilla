@@ -140,6 +140,9 @@ test('d4 search names only its anchor and rotation keeps a persistent wall previ
   expect(option.textContent).toContain('Wall starts above d4');
   fireEvent.click(option);
   fireEvent.pointerLeave(view.getByTestId('precision-action-d4h'));
+  expect(view.getByTestId('precision-wall-status').textContent).toBe(
+    'Wall starts above d4. Blocks d4 to d5 and e4 to e5. Preview only. Place wall to confirm.'
+  );
   for (const cell of ['d4', 'e4'])
     expect(
       view
@@ -154,7 +157,7 @@ test('d4 search names only its anchor and rotation keeps a persistent wall previ
         .getAttribute('data-preview-edge-right')
     ).toBe('true');
   expect(view.getByTestId('precision-wall-status').textContent).toBe(
-    'Wall starts to the right of d4. Preview only. Place wall to confirm.'
+    'Wall starts to the right of d4. Blocks d4 to e4 and d5 to e5. Preview only. Place wall to confirm.'
   );
   expect(actions).toEqual([]);
   fireEvent.click(view.getByTestId('precision-wall-commit'));

@@ -3,6 +3,7 @@ import {
   type AttemptLibrary,
   projectAttemptPosition,
 } from '@product/game-puzzle-shared/attempt-library';
+import { BUNDLED_OWNER_ID } from '@product/game-puzzle-shared/bundled-content';
 import type {
   ContentKind,
   ContentRevision,
@@ -88,6 +89,19 @@ export function progressOf(
       };
 }
 
+/** Built-in packs carry grades on their puzzles. A partial pack cannot establish a grade. */
+function editionDifficulty(edition: ContentRevision, revisions: PackIndex['revisions']) {
+  if (edition.kind !== 'pack' || edition.difficulty || edition.owner_id !== BUNDLED_OWNER_ID)
+    return edition.difficulty;
+  let grade: string | undefined;
+  for (const item of packDefinition(edition)?.items ?? []) {
+    const puzzle = item.revisionId && revisions.get(item.revisionId);
+    if (!puzzle || !puzzle.difficulty || (grade && grade !== puzzle.difficulty)) return '';
+    grade = puzzle.difficulty;
+  }
+  return grade ?? '';
+}
+
 export function editionCard(
   content: PuzzlePacksLibrary,
   revisions: PackIndex['revisions'],
@@ -99,6 +113,7 @@ export function editionCard(
     ...edition,
     title: text.title(edition),
     description: text.description(edition),
+    difficulty: editionDifficulty(edition, revisions),
     preview: () =>
       (preview ??= {
         value: previewOf(content, edition.kind, edition, revisions),

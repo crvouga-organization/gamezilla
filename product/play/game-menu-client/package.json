@@ -75,7 +75,8 @@
     "game-client",
     "game-preferences",
     "game-preferences-device",
-    "game-settings"
+    "game-settings",
+    "practice-beside-play.example"
   ],
   "language": "typescript"
 }

@@ -220,6 +220,10 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
     flush();
     expect(h.search()?.time_control).toBe('fixture/5+0');
     expect(f.state.error()).toContain('connection');
+    mountScreen({ stage: 'searching', props: { error: f.state.error() } });
+    const alert = screen.getByTestId('multiplayer-error');
+    expect(alert).toHaveTextContent('5+0');
+    expect(alert).not.toHaveTextContent('Press Back');
     await f.state.search('stop', () => runOptimisticStop(h.reads, h.commands));
     expect(f.state.error()).toBeNull();
     expect(h.search()?.standing).not.toBe('waiting');
@@ -228,6 +232,59 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
     h.dispose();
   }
 });
+
+test.each(['rated', 'casual'] as const)(
+  'a failed switch at the same clock warns that the %s search is still active',
+  async (stakes) => {
+    const timeControl = 'fixture/5+0';
+    const row = { ...searchRow('previous', 'waiting', timeControl), stakes };
+    const target = stakes === 'rated' ? 'casual' : 'rated';
+    const h = createRaceHarness({ initialSearch: row });
+    const f = feedback(row, h.search);
+    try {
+      flush();
+      const attempt = f.state.search(
+        'begin',
+        () =>
+          runOptimisticBegin(
+            h.reads,
+            {
+              ...h.commands,
+              send: async () => {
+                throw new Error('Disconnected');
+              },
+            },
+            { timeControl, requestId: 'switch', stakes: target }
+          ),
+        timeControl,
+        target
+      );
+      await expect(attempt).rejects.toThrow('Disconnected');
+      flush();
+      expect(h.search()).toEqual(row);
+      expect(f.state.error()).toBeTruthy();
+      const choose = mock(() => h.begin('retry', timeControl, target));
+      mountScreen({
+        stage: 'searching',
+        props: {
+          error: f.state.error(),
+          waitingHelp: { otherStakes: { stakes: target, searching: 1, choose } },
+        },
+      });
+      const alert = screen.getByTestId('multiplayer-error');
+      expect(alert).toHaveTextContent(new RegExp(stakes, 'i'));
+      expect(alert).not.toHaveTextContent('Press Back');
+      expect(choose).not.toHaveBeenCalled();
+      screen.getByTestId('multiplayer-while-waiting').click();
+      flush();
+      expect(screen.getByTestId('multiplayer-other-stakes')).toBeVisible();
+      expect(choose).not.toHaveBeenCalled();
+    } finally {
+      f.dispose();
+      h.dispose();
+    }
+  }
+);
 
 test.each([false, true])(
   'a refused withdrawal keeps Stop and its warning after losing Find acknowledgement (synced=%s)',

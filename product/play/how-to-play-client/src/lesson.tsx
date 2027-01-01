@@ -10,6 +10,8 @@ import type {
 import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { JSX } from '@solidjs/web';
 
+export { ResultPractice } from './result-practice';
+
 export type PracticeBoardProps = {
   readonly position: string;
   readonly lastAction?: string | null | undefined;
