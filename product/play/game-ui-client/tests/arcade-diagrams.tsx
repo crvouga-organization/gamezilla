@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
-import { CourtBall, CourtLines, CourtPaddle } from '../src/game-tile/court-art';
+import { CourtBall, CourtLines, CourtPaddle } from '../src/game-tile/board-art';
 import paint from '../src/game-tile/game-tile.module.css';
 import {
   CycleHull,
