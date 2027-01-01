@@ -1,6 +1,5 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { createFrameResizeObserver } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { SwapText } from '@platform/ui-client/text';
@@ -19,6 +18,7 @@ import {
 import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
+import { followFeedback } from './feedback-placement';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
 import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
@@ -138,8 +138,8 @@ export type GameBoardStageProps = {
    */
   overlay?: JSX.Element | undefined;
   /**
-   * A short reason for the last move, drawn on the board. It takes no
-   * space, so the board stays where it was, and it is not an alert card.
+   * A short reason for the last move, shown next to the playing surface
+   * or in the turn prompt without moving the board.
    * A board's own `BoardRefusal` is drawn here too, when this is empty.
    */
   feedback?: JSX.Element | undefined;
@@ -266,51 +266,6 @@ function PlayerRegion(props: { children: JSX.Element }) {
 }
 
 type Press = Accessor<number | null>;
-
-function playingSurface(region: HTMLElement): HTMLElement | undefined {
-  const surfaces = region.querySelectorAll<HTMLElement>('[data-game-surface]');
-  return Array.from(surfaces).find((surface) => surface.offsetHeight > 0);
-}
-
-function placeFeedback(
-  region: HTMLElement,
-  line: HTMLElement,
-  pressed: number | null
-): void {
-  const surface = playingSurface(region);
-  if (!surface) return;
-  const frame = region.getBoundingClientRect();
-  const board = surface.getBoundingClientRect();
-  const above = board.top - frame.top;
-  const below = frame.bottom - board.bottom;
-  const height = line.getBoundingClientRect().height;
-  const low =
-    pressed !== null &&
-    pressed > board.top + board.height / 2 &&
-    pressed <= board.bottom;
-  const fitsAbove = height > 0 && above >= height;
-  const fitsBelow = height > 0 && below >= height;
-  const top = fitsAbove === fitsBelow ? low : fitsAbove;
-  const inset = (top ? above : below) - height;
-  line.dataset['edge'] = top ? 'top' : 'bottom';
-  line.style.setProperty(
-    '--feedback-inset',
-    `${Math.max(0, Math.floor(inset))}px`
-  );
-}
-
-function followFeedback(line: HTMLElement, pressed: number | null) {
-  const region = line.parentElement;
-  const view = line.ownerDocument.defaultView;
-  if (!region || !view) return undefined;
-  const place = () => placeFeedback(region, line, pressed);
-  place();
-  const observer = createFrameResizeObserver(view, place);
-  observer?.observe(region);
-  observer?.observe(line);
-  if (region.firstElementChild) observer?.observe(region.firstElementChild);
-  return () => observer?.disconnect();
-}
 
 function FeedbackLine(props: {
   pressed: Press;
