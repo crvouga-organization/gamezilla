@@ -59,13 +59,20 @@ export const FindTimed: Story = {
   },
 };
 
-/** Hearts matches four players without a clock. */
+/** Hearts matches four players with a fixed limit on each turn. */
 export const FindPlayers: Story = {
   render: (args) => renderStory({ gameId: games.hearts })(args),
   args: {
     title: 'Hearts',
     goal: 'No passing. The opening lead rotates each deal. Lowest score wins at 100.',
-    find: { players: 4, timed: false, timeControl: '5+0' },
+    find: { players: 4, timed: false, turnSeconds: 30, timeControl: '5+0' },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-find-clock')
+    ).toHaveTextContent('30 seconds per turn');
+    await expect(canvas.queryByTestId('multiplayer-clock-select')).toBeNull();
   },
 };
 

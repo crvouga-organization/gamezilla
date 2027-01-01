@@ -75,6 +75,37 @@ test('an untimed game has no clock row and no fake clock', () => {
   expect(container.querySelector('[data-component="GameClock"]')).toBeNull();
 });
 
+test('Hearts shows its fixed turn limit in Settings for either rating choice', () => {
+  const view = mountScreen({
+    stage: 'idle',
+    width: 320,
+    props: {
+      title: 'Hearts',
+      find: {
+        players: 4,
+        timed: false,
+        turnSeconds: 30,
+        timeControl: '5+0',
+        stakes: 'casual',
+      },
+    },
+  });
+  const clock = () => screen.getByTestId('multiplayer-find-clock').textContent;
+  expect(clock()).toBe('30 seconds per turn');
+  expect(screen.queryByTestId('multiplayer-clock-select')).toBeNull();
+  expect(screen.getByTestId('multiplayer-stakes-casual')).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
+  screen.getByTestId('multiplayer-stakes-rated').click();
+  expect(screen.getByTestId('multiplayer-stakes-note')).toHaveTextContent(
+    'The result counts toward your rating.'
+  );
+  expect(clock()).toBe('30 seconds per turn');
+  screen.getByTestId('multiplayer-find').click();
+  expect(view.props().onFind).toHaveBeenCalledWith(undefined);
+});
+
 test('the clock presets mark the chosen control pressed and no other', () => {
   mountScreen({
     stage: 'idle',
@@ -201,6 +232,8 @@ test('a search without a preview board still renders a loading board stage and h
         gameName: 'Hearts',
         gameId: games.hearts,
         timeControl: null,
+        turnSeconds: 30,
+        stakes: 'rated',
         seconds: 12,
       },
     },
@@ -214,7 +247,14 @@ test('a search without a preview board still renders a loading board stage and h
   expect(
     screen.getByTestId('multiplayer-stats-typical-wait').textContent
   ).toContain('—');
-  expect(screen.getByTestId('multiplayer-target').textContent).toBe('Untimed');
+  expect(screen.getByTestId('multiplayer-target').textContent).toBe(
+    '30 seconds per turn'
+  );
+  expect(screen.getByTestId('multiplayer-stakes-shown')).toHaveTextContent(
+    'Rated'
+  );
+  expect(screen.queryByTestId('multiplayer-waiting-clock')).toBeNull();
+  expect(screen.queryByTestId('multiplayer-time-control')).toBeNull();
 });
 
 test('an untimed search says untimed once in the header facts and shows no clock on the seat', () => {

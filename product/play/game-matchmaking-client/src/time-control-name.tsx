@@ -1,5 +1,13 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { daysPerMoveOf } from '@product/game-matchmaking-shared/time-control';
+
+export function turnLimitText(seconds: number | undefined): string | undefined {
+  if (seconds === undefined) return undefined;
+  return plural(seconds, {
+    one: '# second per turn',
+    other: '# seconds per turn',
+  });
+}
 
 function untimed(id: string | null | undefined): boolean {
   return id?.split('/').at(-1) === 'play';

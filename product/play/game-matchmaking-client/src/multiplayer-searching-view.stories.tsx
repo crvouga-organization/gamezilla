@@ -80,10 +80,17 @@ export const SearchingForPlayers: Story = {
       gameName: 'Hearts',
       gameId: games.hearts,
       timeControl: null,
+      turnSeconds: 30,
       seconds: 7,
       rating: '1512',
       range: { radius: 120, maxRadius: 400, widest: false },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const target = await canvas.findByTestId('multiplayer-target');
+    await expect(target).toHaveTextContent('30 seconds per turn');
+    await expect(canvas.queryByTestId('multiplayer-waiting-clock')).toBeNull();
   },
 };
 

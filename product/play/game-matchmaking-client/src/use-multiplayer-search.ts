@@ -76,6 +76,7 @@ export function useMultiplayerSearch(
       players: gameSides(game).length,
       gameName: shown.name(),
       gameId: game.id,
+      turnSeconds: rules.capability(game.id, 'matchmaking')?.turnLimit?.seconds,
       goal: shown.goal?.(),
       timeControl:
         timeControlOf(row.time_control) === null
