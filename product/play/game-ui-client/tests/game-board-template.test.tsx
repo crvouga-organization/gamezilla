@@ -14,7 +14,8 @@ afterEach(cleanup);
 
 function mountResult(
   activity: 'play' | 'match' | 'puzzle',
-  initial: 'playing' | 'dismissed'
+  initial: 'playing' | 'dismissed',
+  status: string | null = 'Game status'
 ) {
   const [finished, setFinished] = createSignal(initial === 'dismissed');
   renderWithI18n(() => (
@@ -22,7 +23,7 @@ function mountResult(
       <SurfaceStackProvider>
         <GameBoardTemplate
           activity={activity}
-          status="Game status"
+          status={status}
           sheet={finished() ? <p>You won</p> : undefined}
           initialResultDismissed={initial === 'dismissed'}
           detailsOnly={activity === 'play'}
@@ -55,6 +56,17 @@ function reopenResult() {
   expect(screen.queryByRole('button', { name: 'Show result' })).toBeNull();
   return dialog;
 }
+
+test('an automatic match result reserves the Show result row without an empty scroll region', () => {
+  const finish = mountResult('match', 'playing', null);
+  finish();
+  const row = document.querySelector('[data-stage-status][data-has-result]');
+  expect(row?.childElementCount).toBe(0);
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  flush();
+  const trigger = screen.getByRole('button', { name: 'Show result' });
+  expect(trigger.closest('[data-stage-status]')).toBe(row);
+});
 
 test.each(['play', 'match', 'puzzle'] as const)(
   'Escape returns focus to Show result after reopening a %s result',
