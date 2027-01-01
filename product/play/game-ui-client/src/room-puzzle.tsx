@@ -59,6 +59,7 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
       >
         <Show
           when={editing() && props.pack.Editor}
+          keyed
           fallback={
             <PuzzleChoices
               pack={props.pack}
@@ -67,8 +68,7 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
             />
           }
         >
-          {(Editor) => {
-            const View = Editor();
+          {(View) => {
             return (
               <>
                 <EditorStartsAtSheetTop />
@@ -257,11 +257,9 @@ function PuzzleControls(props: { pack: RoomPuzzlePack; close: () => void }) {
   return (
     <Show
       when={props.pack.seat >= 0 && !props.pack.disabled && props.pack.Controls}
+      keyed
     >
-      {(Controls) => {
-        const View = Controls();
-        return <View close={props.close} />;
-      }}
+      {(View) => <View close={props.close} />}
     </Show>
   );
 }
