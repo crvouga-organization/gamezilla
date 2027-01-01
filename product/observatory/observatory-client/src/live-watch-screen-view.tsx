@@ -1,3 +1,4 @@
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
@@ -24,7 +25,7 @@ import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import { useLiveLabels } from './live-labels';
 import { ObservatoryDenial } from './observatory-denial';
 
@@ -42,16 +43,70 @@ export type LiveWatchScreenViewProps = {
   readonly state: LiveWatchState;
   /** Set when the person may not watch someone live; replaces the screen. */
   readonly denial?: DenialView | undefined;
-  /** Tries again after a failed read. */
-  readonly onRetry: () => Promise<unknown>;
+  /** Requests another report and refreshes the session. False means the request failed. */
+  readonly onRetry: () => Promise<boolean>;
   /** Stops watching: back to the list of those online now. */
   readonly onBack: () => void;
 };
 
-function Watching(props: { entry: OnlineNowEntry }): JSX.Element {
-  const labels = useLiveLabels();
+type ReportRequest = {
+  readonly at: number;
+  readonly state: 'sending' | 'sent' | 'failed';
+};
+
+function RequestUpdate(props: {
+  readonly entry: OnlineNowEntry;
+  readonly onRetry: LiveWatchScreenViewProps['onRetry'];
+}): JSX.Element {
+  const { t } = useLingui();
+  const [request, setRequest] = createSignal<ReportRequest | null>(null);
+  const pending = () => request()?.state === 'sending';
+  const ask = async () => {
+    if (pending()) return;
+    const at = props.entry.heartbeatAtMs;
+    setRequest({ at, state: 'sending' });
+    try {
+      const sent = await props.onRetry();
+      setRequest({ at, state: sent ? 'sent' : 'failed' });
+    } catch {
+      setRequest({ at, state: 'failed' });
+    }
+  };
+  const description = () => {
+    const last = request();
+    if (last === null) return t`The device must be connected to respond.`;
+    if (props.entry.heartbeatAtMs > last.at) return t`New report received.`;
+    if (last.state === 'sending') return t`Requesting an update…`;
+    if (last.state === 'failed')
+      return t`Couldn’t request an update. Try again.`;
+    return t`Request sent. No newer report yet.`;
+  };
   return (
-    <Collection scope="topic" title={<Trans>Live activity</Trans>}>
+    <Entry
+      behavior="perform"
+      title={<Trans>Request update</Trans>}
+      name={t`Request update`}
+      description={description()}
+      valueKind="progress"
+      disabled={pending()}
+      run={() => void ask()}
+    />
+  );
+}
+
+function Watching(props: {
+  readonly entry: OnlineNowEntry;
+  readonly stale: boolean;
+  readonly onRetry: LiveWatchScreenViewProps['onRetry'];
+}): JSX.Element {
+  const labels = useLiveLabels();
+  const { i18n } = useLingui();
+  const when = () =>
+    dateTimeFormat(i18n().locale, { timeStyle: 'medium' }).format(
+      new Date(props.entry.heartbeatAtMs)
+    );
+  return (
+    <Collection scope="topic" title={<Trans>Last report at {when()}</Trans>}>
       <Entry
         behavior="read"
         identity={
@@ -80,6 +135,9 @@ function Watching(props: { entry: OnlineNowEntry }): JSX.Element {
         }
         valueKind="progress"
       />
+      <Show when={!props.stale}>
+        <RequestUpdate entry={props.entry} onRetry={props.onRetry} />
+      </Show>
     </Collection>
   );
 }
@@ -141,7 +199,11 @@ function LiveWatchBody(props: {
                 retry={() => props.administration.onRetry()}
               />
             </Show>
-            <Watching entry={state().entry} />
+            <Watching
+              entry={state().entry}
+              stale={state().stale === true}
+              onRetry={props.administration.onRetry}
+            />
           </>
         )}
       </Match>
