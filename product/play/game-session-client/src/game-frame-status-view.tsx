@@ -381,6 +381,8 @@ export function frameStageHeldUp(props: {
     props.stopped ||
     props.connection === 'needed' ||
     props.connection === 'waiting' ||
-    props.play.away !== null
+    (props.play.away !== null &&
+      !props.play.canAnswerDraw &&
+      props.play.undo?.action !== 'answer')
   );
 }
