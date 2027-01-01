@@ -22,7 +22,7 @@ import {
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 import { TURN_RULES } from './match-room-fixture';
 import {
@@ -88,7 +88,11 @@ function mount(
   timeControl: string,
   stakes: PlayStakes,
   clocks?: readonly string[],
-  otherStakesSearching = 0
+  options: {
+    otherStakesSearching?: number;
+    waitedSeconds?: () => number;
+    opened?: () => void;
+  } = {}
 ) {
   const searchAt = mock((_control: string, _stakes: PlayStakes) =>
     Promise.resolve()
@@ -101,11 +105,12 @@ function mount(
     def: ObservableQuery,
     params: unknown
   ): QueryWatch<unknown> {
+    options.opened?.();
     expect(def).toBe(matchmakingStats);
     expect(params).toEqual({ gameId: 'fixture', timeControl, stakes });
     return {
       subscribe: () => () => undefined,
-      getSnapshot: () => queueStats(clocks, otherStakesSearching),
+      getSnapshot: () => queueStats(clocks, options.otherStakesSearching ?? 0),
     };
   }
   function Search() {
@@ -115,7 +120,8 @@ function mount(
       gameId: () => 'fixture',
       rawTimeControl: () => timeControl,
       stakes: () => stakes,
-      slow: () => clocks === undefined,
+      waitedSeconds:
+        options.waitedSeconds ?? (() => (clocks === undefined ? 30 : 1)),
       searchAt,
     });
     return (
@@ -183,7 +189,7 @@ test('the separate stakes action keeps the original preset and clock', () => {
     'fixture/quick/3+2',
     'casual',
     ['fixture/quick/10+0'],
-    2
+    { otherStakesSearching: 2 }
   );
   click('multiplayer-while-waiting');
   expect(screen.getByTestId('multiplayer-other-clock')).toHaveTextContent(
@@ -207,4 +213,26 @@ test('a slow search without stats makes no claim about waiting players', () => {
   );
   expect(screen.getByRole('dialog')).not.toHaveTextContent(/looking there now/);
   expect(searchAt).not.toHaveBeenCalled();
+});
+
+test('instant pairings skip queue stats and longer waits subscribe once', () => {
+  const [seconds, setSeconds] = createSignal(0);
+  const opened = mock(() => undefined);
+  mount('fixture/quick/3+2', 'rated', ['fixture/quick/10+0'], {
+    waitedSeconds: seconds,
+    opened,
+  });
+  expect(screen.getByText('turn:8')).toBeVisible();
+  expect(opened).not.toHaveBeenCalled();
+  setSeconds(1);
+  flush();
+  expect(screen.getByTestId('multiplayer-while-waiting')).toHaveTextContent(
+    'Try 10+0'
+  );
+  setSeconds(2);
+  flush();
+  expect(opened).toHaveBeenCalledTimes(1);
+  setSeconds(0);
+  flush();
+  expect(screen.queryByTestId('multiplayer-while-waiting')).toBeNull();
 });
