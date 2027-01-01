@@ -24,6 +24,7 @@ import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { GameActionBar } from '../game-action-bar/index';
+import { plainKey } from '../game-move-list/move-focus';
 
 type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 
@@ -175,6 +176,7 @@ const navigationWidgets = [
   '[role="listbox"]',
   '[role="radiogroup"]',
   '[role="tablist"]',
+  '[role="toolbar"]',
   '[role="slider"]',
   '[role="spinbutton"]',
   '[role="grid"]',
@@ -183,16 +185,6 @@ const navigationWidgets = [
   '[role="tree"]',
   '[contenteditable="plaintext-only"]',
 ].join(',');
-
-function plainKey(event: KeyboardEvent) {
-  return (
-    !event.altKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey &&
-    !event.isComposing
-  );
-}
 
 function navigationKey(event: KeyboardEvent) {
   if (!plainKey(event)) return null;

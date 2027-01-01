@@ -68,8 +68,9 @@ function edgeDirection(element: HTMLElement, horizontal: boolean): number {
 export function createTurnWindow(props: GameMoveListProps) {
   const perTurn = () => Math.max(1, props.perTurn);
   const firstPly = createMemo(() => props.moves.at(0)?.ply ?? 1);
+  const lastPly = () => firstPly() + props.moves.length - 1;
   const first = () => turnOf(firstPly(), props.perTurn);
-  const last = () => turnOf(firstPly() + props.moves.length - 1, props.perTurn);
+  const last = () => turnOf(lastPly(), props.perTurn);
   const latest = () => Math.max(first(), last() - TABLE_TURNS + 1);
   const clamp = (turn: number) => Math.max(first(), Math.min(latest(), turn));
   const startFor = (current: number): number =>
@@ -92,27 +93,25 @@ export function createTurnWindow(props: GameMoveListProps) {
       Math.min(props.moves.length, offset + count * perTurn())
     );
   });
+  const reveal = (ply: number) => {
+    if (props.layout !== 'table') return;
+    const turn = turnOf(ply, props.perTurn);
+    if (turn < start() || turn >= start() + TABLE_TURNS)
+      setStart(startFor(turn));
+  };
   let anchor: Anchor | undefined;
-  const shift = (
-    scroller: HTMLElement,
-    rows: HTMLElement,
-    horizontal: boolean,
-    direction: number
-  ) => {
-    if (direction === 0 || props.layout !== 'table' || latest() === first())
-      return;
+  const scrolled = (root: HTMLElement, rows: HTMLElement) => {
+    if (props.layout !== 'table' || latest() === first()) return;
+    const horizontal = getComputedStyle(root).flexDirection.startsWith('row');
+    const scroller = horizontal ? root : rows;
+    const direction = edgeDirection(scroller, horizontal);
+    if (direction === 0) return;
     const next = clamp(start() + (direction * TABLE_TURNS) / 2);
     if (next === start()) return;
     const row = direction < 0 ? rows.firstElementChild : rows.lastElementChild;
     if (!row) return;
     anchor = { row, scroller, horizontal, before: row.getBoundingClientRect() };
     setStart(next);
-  };
-  const scrolled = (root: HTMLElement, rows: HTMLElement) => {
-    if (latest() === first()) return;
-    const horizontal = getComputedStyle(root).flexDirection.startsWith('row');
-    const scroller = horizontal ? root : rows;
-    shift(scroller, rows, horizontal, edgeDirection(scroller, horizontal));
   };
   const restore = () => {
     const previous = anchor;
@@ -121,7 +120,7 @@ export function createTurnWindow(props: GameMoveListProps) {
     restoreAnchor(previous);
     return true;
   };
-  return { turns, last, scrolled, restore };
+  return { turns, last, firstPly, lastPly, reveal, scrolled, restore };
 }
 
 type MoveStripMetrics = {
@@ -218,9 +217,11 @@ function scrollMarkedIntoView(
   strip: MoveStripMetrics,
   opening: boolean
 ): void {
-  const marked = root.querySelector<HTMLElement>(
-    opening ? 'li button' : '[aria-current="step"]'
-  );
+  const marked =
+    root.querySelector<HTMLElement>('li button:focus-visible') ??
+    root.querySelector<HTMLElement>(
+      opening ? 'li button' : '[aria-current="step"]'
+    );
   if (marked === null) return;
   const box = root.getBoundingClientRect();
   const move = (marked.closest('li') ?? marked).getBoundingClientRect();
@@ -317,7 +318,7 @@ export function updateStripOnScroll(root: HTMLElement): void {
   markMoreAfter(root, strip.reversed);
 }
 
-export function syncMarkedMoveView(root: HTMLElement, opening: boolean): void {
+export function syncMarkedMoveView(root: HTMLElement, opening: boolean) {
   clearCustomProperty(root, '--strip-end');
   const rows = root.querySelector<HTMLElement>(`:scope > .${styles['turns']}`);
   if (rows !== null) clearCustomProperty(rows, '--rows-end');
@@ -330,6 +331,7 @@ export function syncMarkedMoveView(root: HTMLElement, opening: boolean): void {
   scrollMarkedIntoView(root, rows, strip, opening);
   alignAndMarkStrip(root, strip);
   markMoreAfter(root, strip.reversed);
+  return strip.flexDirection.startsWith('row') ? 'horizontal' : 'vertical';
 }
 
 export function createFrameCallback(
