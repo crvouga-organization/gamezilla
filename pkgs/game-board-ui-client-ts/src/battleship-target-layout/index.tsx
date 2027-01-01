@@ -154,12 +154,14 @@ export function BattleshipWholeBoard(props: {
   focus?: 'active' | 'resting' | undefined;
 }): JSX.Element {
   const [board, setBoard] = createSignal<HTMLDivElement>();
-  const fit = createWholeBoardFit(board);
+  const [measured, setMeasured] = createSignal(false);
+  const fit = createWholeBoardFit(board, () => setMeasured(true));
   return (
     <div
       ref={setBoard}
       class={styles['whole']}
       data-board-fits="itself"
+      data-board-fit-pending={measured() ? undefined : 'true'}
       data-finished={String(props.finished === true)}
       data-scrolls={String(props.scrolls === true)}
       data-focus={props.focus}
@@ -234,7 +236,8 @@ type PairFit = {
 };
 
 export function createWholeBoardFit(
-  board: Accessor<HTMLElement | undefined>
+  board: Accessor<HTMLElement | undefined>,
+  onMeasured?: () => void
 ): Accessor<number | undefined> {
   const [fit, setFit] = createSignal<number>();
   const [pairFit, setPairFit] = createSignal<PairFit | null>(null);
@@ -251,8 +254,11 @@ export function createWholeBoardFit(
     () => board(),
     (whole) => {
       const view = whole?.ownerDocument.defaultView;
-      if (!whole || !view) return undefined;
-      return watchWholeBoard(whole, view, setFit, setPairFit);
+      if (!whole || !view) {
+        if (whole) onMeasured?.();
+        return undefined;
+      }
+      return watchWholeBoard(whole, view, { setFit, setPairFit, onMeasured });
     }
   );
   return fit;
@@ -424,17 +430,24 @@ function nextPairFit(
   return fit !== undefined && arrangement !== 'side-by-side' ? `${fit}px` : '';
 }
 
+type WholeBoardSetters = {
+  readonly setFit: Setter<number | undefined>;
+  readonly setPairFit: Setter<PairFit | null>;
+  readonly onMeasured?: (() => void) | undefined;
+};
+
 function watchWholeBoard(
   whole: HTMLElement,
   view: Window,
-  setFit: Setter<number | undefined>,
-  setPairFit: Setter<PairFit | null>
+  setters: WholeBoardSetters
 ): () => void {
+  const { setFit, setPairFit, onMeasured } = setters;
   const watched = new Set<Element>();
   const pair = whole.closest<HTMLElement>('[data-side-by-side="wide"]');
   let lastRoomHeight: number | undefined;
   let lastFinished: string | undefined;
   const read = () => {
+    onMeasured?.();
     const room = stageRoom(whole, view);
     if (room === undefined) {
       lastRoomHeight = undefined;

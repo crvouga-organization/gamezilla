@@ -434,3 +434,32 @@ test('enlarged WordTileBoard defers gutter writes until flush so WordTileWorkspa
     env.restore();
   }
 });
+
+test('WordTileWorkspace keeps the board mounted without detaching when layout switches from stacked to wide', async () => {
+  const { region, workspace } = renderFixedMatchWorkspace();
+  const boardSlot = workspace.querySelector('[data-testid="board-slot"]');
+  if (!boardSlot) throw new Error('Missing board slot');
+  let boardRemoved = false;
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const removed of record.removedNodes) {
+        if (removed === boardSlot || removed.contains(boardSlot)) {
+          boardRemoved = true;
+        }
+      }
+    }
+  });
+  observer.observe(workspace, { childList: true, subtree: true });
+  try {
+    Object.defineProperty(region, 'clientHeight', { value: 1083 });
+    workspace.getBoundingClientRect = () => new DOMRect(0, 0, 776, 480);
+
+    await settledPaint();
+
+    expect(workspace.dataset['layout']).toBe('wide');
+    expect(boardSlot.isConnected).toBe(true);
+    expect(boardRemoved).toBe(false);
+  } finally {
+    observer.disconnect();
+  }
+});

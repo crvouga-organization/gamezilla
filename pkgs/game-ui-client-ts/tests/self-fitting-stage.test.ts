@@ -448,3 +448,66 @@ test('proportional fixed room fit probes once to verify scaling and avoids DOM p
     stage.close();
   }
 });
+
+test('composite fit waits for pending self-fitting boards before zooming and shares one rAF with sibling fit observers', async () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const box = document.createElement('div');
+  const content = document.createElement('div');
+  const board = document.createElement('div');
+  board.setAttribute('data-board-fits', 'itself');
+  board.setAttribute('data-board-fit-pending', 'true');
+  content.append(board);
+  box.append(content);
+  fixed.append(box);
+  document.body.append(fixed);
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 480 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 600 },
+  });
+  Object.defineProperties(content, {
+    scrollWidth: { value: 390 },
+    scrollHeight: { value: 600 },
+  });
+
+  const originalRaf = window.requestAnimationFrame;
+  let rafRequests = 0;
+  window.requestAnimationFrame = (cb: FrameRequestCallback): number => {
+    rafRequests += 1;
+    return originalRaf.call(window, cb);
+  };
+  let siblingReads = 0;
+  const sibling = createFitObserver(window, () => {
+    siblingReads += 1;
+    return 1;
+  });
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => content
+    );
+    return stop;
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    expect(content.style.zoom).toBe('');
+
+    rafRequests = 0;
+    siblingReads = 0;
+    const child = document.createElement('div');
+    content.append(child);
+    await Promise.resolve();
+    expect(rafRequests).toBe(1);
+    await new Promise((resolve) => originalRaf.call(window, resolve));
+    expect(siblingReads).toBeGreaterThan(0);
+    expect(content.style.zoom).toBe('');
+  } finally {
+    window.requestAnimationFrame = originalRaf;
+    sibling?.disconnect();
+    dispose();
+    fixed.remove();
+  }
+});

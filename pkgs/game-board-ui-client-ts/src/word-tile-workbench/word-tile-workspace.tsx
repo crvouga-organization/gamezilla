@@ -190,26 +190,24 @@ function WordTileRegions(props: {
   readonly actions: () => JSX.Element;
 }): JSX.Element {
   return (
-    <Show
-      when={props.wide}
-      fallback={
-        <>
-          {props.notice()}
-          {props.board()}
+    <>
+      {props.notice()}
+      {props.board()}
+      <Show
+        when={props.wide}
+        fallback={
           <div class={styles['tray']}>
             {props.feedback()}
             {props.rack()}
             {props.actions()}
           </div>
-        </>
-      }
-    >
-      {props.notice()}
-      {props.board()}
-      {props.feedback()}
-      {props.rack()}
-      {props.actions()}
-    </Show>
+        }
+      >
+        {props.feedback()}
+        {props.rack()}
+        {props.actions()}
+      </Show>
+    </>
   );
 }
 

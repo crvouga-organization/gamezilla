@@ -2,32 +2,65 @@ import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resiz
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onCleanup, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+} from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
 import glance from '../game-session-layout/game-session-layout.module.css';
 import styles from '../game-ui.module.css';
 
 export function markTight(line: HTMLElement): void {
-  line.removeAttribute('data-tight');
-  line.toggleAttribute('data-tight', line.scrollHeight > line.clientHeight + 1);
+  if (line.hasAttribute('data-tight')) line.removeAttribute('data-tight');
+  const tight = line.scrollHeight > line.clientHeight + 1;
+  if (tight) line.setAttribute('data-tight', '');
 }
+
+type PendingTight = {
+  readonly target: HTMLElement;
+  readonly tight: boolean;
+};
 
 function createLineFit(): (line: HTMLElement) => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   const widths = new WeakMap<Element, number>();
+  const [pendingTight, setPendingTight] = createSignal<PendingTight | null>(
+    null,
+    { equals: false }
+  );
+  createEffect(pendingTight, (next) => {
+    if (next === null || !next.target.isConnected) return;
+    if (next.tight) {
+      if (!next.target.hasAttribute('data-tight'))
+        next.target.setAttribute('data-tight', '');
+    } else if (next.target.hasAttribute('data-tight')) {
+      next.target.removeAttribute('data-tight');
+    }
+  });
   let cancelSettle: (() => void) | undefined;
-  const measure = (target: HTMLElement): number | undefined => {
+  const measure = (
+    target: HTMLElement,
+    deferWrite: boolean
+  ): number | undefined => {
     const width = target.clientWidth;
     if (width <= 0) return undefined;
     if (widths.get(target) === width) return width;
     widths.set(target, width);
-    markTight(target);
+    if (deferWrite && !target.hasAttribute('data-tight')) {
+      const tight = target.scrollHeight > target.clientHeight + 1;
+      if (tight) setPendingTight({ target, tight });
+    } else {
+      markTight(target);
+    }
     return width;
   };
   const observer = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (!(target instanceof HTMLElement)) continue;
-      measure(target);
+      measure(target, false);
     }
   });
   onCleanup(() => {
@@ -40,7 +73,7 @@ function createLineFit(): (line: HTMLElement) => void {
     observer.disconnect();
     const view = line.ownerDocument.defaultView;
     if (view !== null) {
-      cancelSettle = settleBeforePaint(view, () => measure(line), {
+      cancelSettle = settleBeforePaint(view, () => measure(line, true), {
         passes: 1,
       });
     }

@@ -4,10 +4,12 @@ import {
   deferredComponent,
 } from '@pkgs/async-root-client-ts/deferred-component';
 import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { Errored, Loading } from 'solid-js';
+import { Errored, flush, Loading } from 'solid-js';
 
 function Screen(props: { readonly name: string }): JSX.Element {
   return <Observation subject="route">{props.name}</Observation>;
@@ -207,5 +209,86 @@ describe('optional deferred slot', () => {
     renderSlotUnderErrorBoundary(module.load, true);
     module.fail(new Error('Boom'));
     expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
+  });
+});
+
+function paintedFrames() {
+  const waiting = new Map<number, (timestampMs: number) => void>();
+  let nextId = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      const id = ++nextId;
+      waiting.set(id, callback);
+      return id;
+    },
+    cancel: (id) => {
+      waiting.delete(id);
+    },
+  };
+  return {
+    port,
+    pendingCount: () => waiting.size,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+describe('deferredComponent paint boundary', () => {
+  test('waits one painted frame after a cold lazy module arrives before mounting its tree', async () => {
+    const { clock, timers } = createHarnessClock();
+    const frames = paintedFrames();
+    const module = controlledModule();
+    const Deferred = deferredComponent(module.load, 'Screen');
+
+    render(() => (
+      <ClockProvider clock={clock} timers={timers} frame={frames.port}>
+        <Loading fallback={<Observation>Loading</Observation>}>
+          <Deferred name="Battleship" />
+        </Loading>
+      </ClockProvider>
+    ));
+    expect(screen.getByText('Loading')).toBeInTheDocument();
+
+    module.arrive();
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    expect(screen.queryByRole('heading', { name: 'Battleship' })).toBeNull();
+    expect(frames.pendingCount()).toBe(1);
+
+    frames.paint();
+    clock.advance(0);
+    flush();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Battleship' })
+      ).toBeInTheDocument()
+    );
+  });
+
+  test('waits one painted frame under DeferredFallback and cancels cleanly on unmount', async () => {
+    const { clock, timers } = createHarnessClock();
+    const frames = paintedFrames();
+    const module = controlledModule();
+    const Deferred = deferredComponent(module.load, 'Screen');
+
+    const view = render(() => (
+      <ClockProvider clock={clock} timers={timers} frame={frames.port}>
+        <DeferredFallback value={() => <Observation>Loading…</Observation>}>
+          <Deferred name="WordTiles" />
+        </DeferredFallback>
+      </ClockProvider>
+    ));
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+
+    module.arrive();
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    expect(screen.queryByRole('heading', { name: 'WordTiles' })).toBeNull();
+    expect(frames.pendingCount()).toBe(1);
+
+    view.unmount();
+    expect(frames.pendingCount()).toBe(0);
   });
 });

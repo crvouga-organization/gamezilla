@@ -95,16 +95,25 @@ function createRelaxations(content: HTMLElement) {
   };
 }
 
+function selfFitPending(content: HTMLElement): boolean {
+  return content.querySelector('[data-board-fit-pending]') !== null;
+}
+
 function fitContents(box: HTMLElement, content: HTMLElement) {
   let width = 0;
   let height = 0;
   let scale = 1;
   let fills = false;
+  let pendingReset = false;
   const relaxations = createRelaxations(content);
   const zoom = (next: number): void => {
     scale = next;
-    if (next === 1) content.style.removeProperty('zoom');
-    else content.style.zoom = String(next);
+    if (next === 1) {
+      if (content.style.getPropertyValue('zoom') !== '')
+        content.style.removeProperty('zoom');
+    } else if (content.style.zoom !== String(next)) {
+      content.style.zoom = String(next);
+    }
   };
   const relax = (): void => {
     relaxations.held();
@@ -119,11 +128,13 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
     filling !== fills ||
     width !== box.clientWidth ||
     height !== box.clientHeight;
-  return (reset = false) => {
+  const read = (reset = false) => {
+    const shouldReset = reset || pendingReset;
+    pendingReset = false;
     const state = workspaceFillState(content);
-    if (state === 'pending') return scale;
+    if (state === 'pending' || selfFitPending(content)) return scale;
     const filling = state === 'filled';
-    if (boxChanged(reset, filling)) {
+    if (boxChanged(shouldReset, filling)) {
       fills = filling;
       width = box.clientWidth;
       height = box.clientHeight;
@@ -145,6 +156,12 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
     );
     if (next > 0 && next < scale) zoom(next);
     return scale;
+  };
+  return {
+    read,
+    markReset: (): void => {
+      pendingReset = true;
+    },
   };
 }
 
@@ -184,16 +201,18 @@ function observeCompositeChanges(
   view: Window,
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
-  read: ReadFit
+  composite: ReturnType<typeof fitContents>
 ): () => void {
   let frame: number | null = null;
-  let collapsed = false;
   const schedule = (): void => {
+    if (observer !== undefined) {
+      scheduleFitSettle(view, { full: true });
+      return;
+    }
     if (frame !== null) return;
     frame = view.requestAnimationFrame(() => {
       frame = null;
-      settleFit(read, collapsed);
-      collapsed = false;
+      settleFit(composite.read, false);
     });
   };
   if (typeof MutationObserver === 'undefined') return () => undefined;
@@ -203,10 +222,13 @@ function observeCompositeChanges(
   });
   childObserver.observe(content, { childList: true });
   const stateObserver = new MutationObserver((records) => {
-    collapsed ||= records.some(
-      (record) =>
-        record.attributeName === 'aria-expanded' && record.oldValue === 'true'
-    );
+    if (
+      records.some(
+        (record) =>
+          record.attributeName === 'aria-expanded' && record.oldValue === 'true'
+      )
+    )
+      composite.markReset();
     schedule();
   });
   stateObserver.observe(content, {
@@ -230,16 +252,16 @@ export function createCompositeFit(region: ElementRef, board: ElementRef) {
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const read = fitContents(box, content);
-      const stop = settleBeforePaint(view, read);
-      const observer = createFitObserver(view, read);
+      const composite = fitContents(box, content);
+      const stop = settleBeforePaint(view, composite.read);
+      const observer = createFitObserver(view, composite.read);
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
       const stopChanges = observeCompositeChanges(
         view,
         content,
         observer,
-        read
+        composite
       );
       return () => {
         stop();
