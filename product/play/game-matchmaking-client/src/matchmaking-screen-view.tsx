@@ -482,9 +482,7 @@ function ResultPlace(
     () => asked() && props.game.reportable.length > 0
   );
   const result = () =>
-    props.match.confirming === null && !reporting()
-      ? props.match.result
-      : undefined;
+    props.match.confirming === null ? props.match.result : undefined;
   return (
     <>
       <MultiplayerResultView
@@ -498,6 +496,7 @@ function ResultPlace(
         board={props.match.board}
         reactions={props.match.reactions}
         result={result()}
+        reporting={reporting()}
         game={props.game}
         commands={props.match.commands}
         commandBlock={
