@@ -410,14 +410,17 @@ export const MoonDefenseReview: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const summary = await canvas.findByText('Score progression', {
-      selector: 'summary',
-    });
+    const summary = (await canvas.findByText('Score progression')).closest(
+      'summary'
+    );
+    if (!summary) throw new Error('The scorebook must open from its summary');
     summary.focus();
     await userEvent.keyboard('{Enter}');
     await expect(
-      await canvas.findByText(/Trick 11 · South played 5♥ last/)
-    ).toHaveTextContent('J♥ would take 4 penalty points and stop West’s moon.');
+      await canvas.findByText(/Trick 11 · avery played 5♥ last/)
+    ).toHaveTextContent(
+      'J♥ would take 4 penalty points and stop jordan_plays’s moon.'
+    );
   },
 };
 
