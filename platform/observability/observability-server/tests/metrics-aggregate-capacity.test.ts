@@ -20,6 +20,7 @@ import {
   type MetricContract,
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_METRIC,
 } from '@platform/observability-shared/metric-contract';
 
 const LARGEST_STORED_VALUE_BYTES = 2_000_000;
@@ -146,6 +147,7 @@ test('a promise first counted after every device and speed series is still sent,
       EXPERIENCE_TARGET_METRIC,
       RESIZE_CADENCE_METRIC,
       SYNC_TARGET_METRIC,
+      SYNC_TRANSPORT_METRIC,
       SYNC_PHASE_METRIC,
     ])
       await first.ingest(payload(service, contract, everySeries(contract)));

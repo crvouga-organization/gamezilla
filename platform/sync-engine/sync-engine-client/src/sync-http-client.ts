@@ -1,7 +1,7 @@
 import type { Timers } from '@platform/clock-shared/types';
 import {
   beginSyncMeasurement,
-  type SyncPerformanceStage,
+  recordSyncTransport,
 } from '@platform/observability-shared/metric-contract';
 import { withSpan } from '@platform/observability-shared/span';
 import type { PubSubMux } from '@platform/pubsub-shared/interface';
@@ -324,7 +324,7 @@ async function sendNetworkRequest(
 }
 
 type MeasuredStage = {
-  readonly stage: SyncPerformanceStage;
+  readonly stage: 'read' | 'write';
   readonly success?: (result: unknown) => boolean;
 };
 
@@ -406,11 +406,15 @@ async function handleFirstUnauthorized(
 function postFirst(
   send: AuthedSend,
   paths: SyncHttpClientPaths,
-  bearer: string | null
+  bearer: string | null,
+  stage?: MeasuredStage['stage']
 ): Promise<Response> {
-  const http = () => postJson({ ...send, bearer });
+  const http = (outcome: 'http' | 'fallback') => {
+    if (stage !== undefined) recordSyncTransport(stage, outcome);
+    return postJson({ ...send, bearer });
+  };
   const mux = send.options.getMux?.();
-  if (!mux?.isEnabled() || mux.syncHttp === undefined) return http();
+  if (!mux?.isEnabled() || mux.syncHttp === undefined) return http('http');
   const { signal, ...request } = send.request;
   signal?.throwIfAborted();
   return mux
@@ -420,7 +424,12 @@ function postFirst(
       mutationsPath: paths.mutations,
       bearer,
     })
-    .then((response) => response ?? http());
+    .then((response) => {
+      if (response === null) return http('fallback');
+      if (stage !== undefined)
+        recordSyncTransport(stage, response.ok ? 'socket_ok' : 'socket_error');
+      return response;
+    });
 }
 
 async function sendAuthed(
@@ -451,7 +460,7 @@ async function sendAuthed(
     measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
   let first: Response;
   try {
-    const post = () => postFirst(send, paths, bearer);
+    const post = () => postFirst(send, paths, bearer, measured?.stage);
     first = await (measured?.stage === 'read'
       ? readPhase('read-answer', post, (answer) => answer.status !== 401)
       : post());

@@ -27,7 +27,7 @@ function recordSyncTargets() {
       add: (_value: number, attributes?: MetricAttributes) => {
         if (!name.startsWith('sync.work.')) return;
         recorded.push({
-          target: String(attributes?.['app.sync.target']),
+          target: String(attributes?.['app.sync.target'] ?? name),
           outcome: String(attributes?.['app.outcome']),
         });
       },
@@ -74,6 +74,7 @@ test('401 retry measures the retried load without charging token renewal time', 
       client.postQueries([{ name: 'probe', params: {} }])
     ).resolves.toEqual([{ status: 'not_modified' }]);
     expect(recorded).toEqual([
+      { target: 'sync.work.transport', outcome: 'http' },
       { target: 'read-fast', outcome: 'good' },
       { target: 'read-tail', outcome: 'good' },
       { target: 'read-deadline', outcome: 'good' },
@@ -110,12 +111,13 @@ test('401 upgrade_required refusal settles immediately without leaking a deadlin
     expect(error).toBeInstanceOf(SyncApiAuthError);
     expect(error).toMatchObject({ reason: 'upgrade_required' });
     expect(recorded).toEqual([
+      { target: 'sync.work.transport', outcome: 'http' },
       { target: 'read-fast', outcome: 'bad' },
       { target: 'read-tail', outcome: 'bad' },
       { target: 'read-deadline', outcome: 'bad' },
     ]);
     clock.advance(5_000);
-    expect(recorded).toHaveLength(3);
+    expect(recorded).toHaveLength(4);
   } finally {
     stop();
   }
