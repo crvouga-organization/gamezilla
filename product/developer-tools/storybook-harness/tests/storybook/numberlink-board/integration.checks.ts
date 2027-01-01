@@ -5,6 +5,7 @@ import {
   expectConnectedPairs,
   mousePath,
   openBoard,
+  openStory,
   touchPath,
 } from './evidence';
 import { reportMeasurements, startMeasurements } from './performance';
@@ -14,6 +15,24 @@ test.use({
   video: { mode: 'on', size: { width: 1440, height: 1024 } },
   trace: 'retain-on-failure',
   hasTouch: true,
+});
+
+test('storybook integration: Numberlink routes leave their endpoint numbers unobstructed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'product-pathgridboard--activate');
+  for (const index of [0, 5, 6, 11, 12, 18, 24, 30]) {
+    const cell = page.getByTestId(`example-paths-cell-${index}`);
+    const number = cell.locator('[data-shape] > span');
+    await expect(number).toHaveText(String(1 + Math.floor(index / 6)));
+    const drawn = await number.screenshot({ animations: 'disabled' });
+    const unobstructed = await number.screenshot({
+      animations: 'disabled',
+      style: '[data-layer="cables"] {visibility: hidden !important}',
+    });
+    expect(drawn.equals(unobstructed), `Label at cell ${index}`).toBe(true);
+  }
 });
 
 for (const width of [320, 390, 768, 1440])
