@@ -60,35 +60,38 @@ const currentBuilds = () =>
     app: apps[0].id,
     version: MOBILE_BUILD_NUMBER,
   });
+async function isTesting(build) {
+  const { processingState, buildAudienceType, expired } = build.attributes;
+  if (expired || !['PROCESSING', 'VALID'].includes(processingState))
+    throw new Error('Apple processing failed or the build expired');
+  if (processingState === 'VALID') {
+    if (buildAudienceType !== 'INTERNAL_ONLY')
+      throw new Error('Expected an internal-only TestFlight build');
+    const detail = await records(
+      'builds/' + encodeURIComponent(build.id) + '/buildBetaDetail'
+    );
+    const state = detail.attributes.internalBuildState;
+    process.stdout.write(
+      'TestFlight ' + MOBILE_BUILD_NUMBER + ': ' + state + '\n'
+    );
+    if (state === 'IN_BETA_TESTING') return true;
+    if (
+      ![
+        'PROCESSING',
+        'READY_FOR_BETA_TESTING',
+        'IN_EXPORT_COMPLIANCE_REVIEW',
+      ].includes(state)
+    )
+      throw new Error('Apple requires attention before internal testing');
+  }
+  return false;
+}
+
 async function verifyAvailability() {
   const deadline = Date.now() + 9 * 60_000;
   while (Date.now() < deadline) {
     const [build] = await currentBuilds();
-    if (build) {
-      const { processingState, buildAudienceType, expired } = build.attributes;
-      if (expired || !['PROCESSING', 'VALID'].includes(processingState))
-        throw new Error('Apple processing failed or the build expired');
-      if (processingState === 'VALID') {
-        if (buildAudienceType !== 'INTERNAL_ONLY')
-          throw new Error('Expected an internal-only TestFlight build');
-        const detail = await records(
-          'builds/' + encodeURIComponent(build.id) + '/buildBetaDetail'
-        );
-        const state = detail.attributes.internalBuildState;
-        process.stdout.write(
-          'TestFlight ' + MOBILE_BUILD_NUMBER + ': ' + state + '\n'
-        );
-        if (state === 'IN_BETA_TESTING') return;
-        if (
-          ![
-            'PROCESSING',
-            'READY_FOR_BETA_TESTING',
-            'IN_EXPORT_COMPLIANCE_REVIEW',
-          ].includes(state)
-        )
-          throw new Error('Apple requires attention before internal testing');
-      }
-    }
+    if (build && (await isTesting(build))) return;
     await delay(30000);
   }
   throw new Error(
