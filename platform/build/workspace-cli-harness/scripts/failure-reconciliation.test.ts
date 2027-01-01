@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { due, reconcile } from './failure-reconciliation';
 import {
@@ -124,6 +124,101 @@ test('retired shards recover only when all replacement shards pass', () => {
   ).toEqual([]);
   expect(report(next, [first], prior)).toEqual([]);
   expect(report(next, [first, second], prior)[0]?.state).toBe('closed');
+});
+
+const replacements = {
+  'verify-game-tests.yml': 'Game Tests',
+  'verify-contracts.yml': 'Contracts',
+  'verify-fast-unit-tests.yml': 'Fast unit tests',
+  'verify-worker-bundle.yml': 'Worker bundle',
+  'verify-architecture.yml': 'Architecture',
+  'verify-specifications.yml': 'Specifications',
+  'verify-lint.yml': 'Lint',
+  'verify-generated-files.yml': 'Generated',
+};
+
+const retiredAlertsApi = `
+ const now=new Date().toISOString();
+ const sha=c=>c.repeat(40);
+ const encode=v=>encodeURIComponent(v).replaceAll('-','%2D');
+ const alert=(number,file,path,event,job)=>({number,state:'open',user:{login:'github-actions[bot]'},body:[
+  'Workflow \`.github/workflows/'+file+'\` · event \`schedule-watch\` · job \`schedule\`',
+  '[Schedule history](https://github.com/example/repo/actions/workflows/'+file+') · commit \`'+sha('a')+'\`',
+  '<!-- ci-result:'+encode(JSON.stringify(['.github/workflows/'+path,event]))+'.'+encode(job)+' 100 1 -->'].join('\\n\\n')});
+ const retired=Object.entries(${JSON.stringify(replacements)});
+ const issues=retired.map(([file,job],i)=>alert(i+1,file,'verify-source.yml','push',job));
+ const unrelated=alert(99,'verify-retired.yml','verify-retired.yml','schedule-watch','schedule');
+ issues.push(unrelated);
+ const names=retired.map(([,job])=>job);
+ const source={...${JSON.stringify(run)},path:'.github/workflows/verify-source.yml',head_sha:sha('b'),updated_at:now};
+ let runs=[],outcome=()=>'success',ancestry='ahead';
+ globalThis.fetch=async (url,options)=>{
+  const {pathname,searchParams}=new URL(url);
+  if(pathname.endsWith('/issues')){
+   if(!options.method)return Response.json(issues.filter(i=>i.state===searchParams.get('state')));
+   return Response.json({...JSON.parse(options.body),number:1000,state:'open',user:{login:'github-actions[bot]'}});
+  }
+  if(pathname.includes('/issues/')){
+   const issue=issues.find(i=>i.number===Number(pathname.split('/').at(-1)));
+   if(options.method)Object.assign(issue,JSON.parse(options.body));
+   return Response.json(issue);
+  }
+  if(pathname.includes('/compare/'))return Response.json({status:ancestry});
+  if(pathname.endsWith('/jobs'))return Response.json({jobs:names.map(name=>{
+   const conclusion=outcome(name);
+   return {name,conclusion,steps:conclusion==='cancelled'?[]:[{name:'Run the task graph',conclusion}]};
+  })});
+  if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
+  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:runs.length,workflow_runs:runs});
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[]});
+  throw Error(pathname);
+ };
+ const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+`;
+
+test('retired schedule alerts close only on their own replacement job passing at a later revision', () => {
+  fixture(`
+${retiredAlertsApi}
+ const expectOpen=async (label,expected)=>{
+  await sweep();
+  const open=issues.filter(i=>i.state==='open').map(i=>i.number).join();
+  if(open!==expected.join())throw Error(label+' left open '+open);
+ };
+ const all=issues.map(i=>i.number);
+ await expectOpen('no replacement run',all);
+ runs=[{...source,id:200,conclusion:null}];
+ await expectOpen('unfinished replacement run',all);
+ for(const conclusion of ['failure','cancelled','skipped']){
+  outcome=()=>conclusion;
+  runs=[{...source,id:200,conclusion:conclusion==='skipped'?'success':conclusion}];
+  await expectOpen(conclusion,all);
+ }
+ outcome=()=>'success';
+ runs=[{...source,id:201,conclusion:'failure',path:'.github/workflows/verify-other.yml'}];
+ await expectOpen('another workflow',all);
+ ancestry='behind';
+ runs=[{...source,id:202,conclusion:'failure'}];
+ await expectOpen('an older revision',all);
+ ancestry='ahead';
+ const remaining=[...all];
+ for(const [index,passing] of names.entries()){
+  outcome=name=>name===passing?'success':'failure';
+  runs=[{...source,id:300+index,conclusion:'failure'}];
+  remaining.shift();
+  await expectOpen(passing,remaining);
+ }
+ if(unrelated.state!=='open')throw Error('unrelated alert closed');
+`);
+});
+
+test('every retired schedule alert maps to a job Verify Source still runs on push', () => {
+  const root = join(import.meta.dir, '../../../../.github/workflows');
+  const source = readFileSync(join(root, 'verify-source.yml'), 'utf8');
+  expect(source).toContain('push:');
+  for (const [file, job] of Object.entries(replacements)) {
+    expect(existsSync(join(root, file)), file).toBe(false);
+    expect(source).toContain(`{ scope: ${job},`);
+  }
 });
 
 // regression: release-issue-tracks-a-job-that-never-ran
