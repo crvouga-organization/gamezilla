@@ -48,11 +48,12 @@ function suggestedStep(
 ) {
   if (!suggested) return null;
   const game = currentGame();
-  const step = parseRulesAction(suggested, game.config);
-  if (step) return playStep(game, step) ? step : null;
-  return interactive && /^[0-8]$/.test(suggested)
-    ? { kind: 'drop' as const, column: Number(suggested) }
-    : null;
+  const step =
+    parseRulesAction(suggested, game.config) ??
+    (interactive && /^[0-8]$/.test(suggested)
+      ? { kind: 'drop' as const, column: Number(suggested) }
+      : null);
+  return step && playStep(game, step) ? step : null;
 }
 
 type BoardProps = Pick<
@@ -85,9 +86,8 @@ function createBoardView(props: BoardProps, analysis: boolean) {
     const suggested = () => {
       const step = hint();
       if (
-        analysis &&
         props.interactive &&
-        (step?.kind === 'pop') !== mode.popMode
+        (step?.kind === 'pop') !== (mode.popMode === true)
       )
         return undefined;
       return step?.column.toString();
@@ -190,7 +190,10 @@ function targetSummary(position: string): string {
   return parts.join(' · ');
 }
 
-function createMoveChoice(props: GameBoardProps, analysis: boolean) {
+type BoardContext = 'live' | 'analysis' | 'lesson';
+
+function createMoveChoice(props: GameBoardProps, context: BoardContext) {
+  const analysis = context === 'analysis';
   const { game, hint, Board } = createBoardView(props, analysis);
   const canPop = createMemo(
     () => props.interactive && poppableColumns(game()).length > 0
@@ -202,7 +205,7 @@ function createMoveChoice(props: GameBoardProps, analysis: boolean) {
     () => ({
       position: props.position,
       attempt: analysis ? props.syncKey : undefined,
-      hinted: analysis ? hint() : undefined,
+      hinted: context === 'lesson' ? null : hint(),
       canPop: canPop(),
       canDrop: canDrop(),
     }),
@@ -212,12 +215,12 @@ function createMoveChoice(props: GameBoardProps, analysis: boolean) {
   return { game, canPop, canDrop, popMode, setPopChoice, Board };
 }
 
-function createConnectFourBoardSession(
+export function createConnectFourBoardSession(
   props: GameBoardProps,
-  analysis = false
+  context: BoardContext = 'live'
 ) {
   const { game, canPop, canDrop, popMode, setPopChoice, Board } =
-    createMoveChoice(props, analysis);
+    createMoveChoice(props, context);
   const actions = createMemo((): readonly GameFrameAction[] => {
     if (game().config.mode !== 'pop-out') return [];
     return [
@@ -247,7 +250,7 @@ function createConnectFourBoardSession(
 }
 
 export function ConnectFourAnalysisBoard(props: GameBoardProps): JSX.Element {
-  const session = createConnectFourBoardSession(props, true);
+  const session = createConnectFourBoardSession(props, 'analysis');
   return (
     <>
       <Show when={session.canPop()}>
