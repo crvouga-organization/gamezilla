@@ -7,8 +7,42 @@ import {
   type AchievementFacts,
   userAchievements,
 } from '@product/profile-shared/user-achievements-query';
+import {
+  mhBlackDiffSql,
+  mhControlSql,
+  mhGameKindSql,
+  mhOutcomeSql,
+  mhRatedPred,
+  mhStandInsSql,
+  mhWhiteDiffSql,
+  mhWinnersOrNullSql,
+} from './match-history-sql-compat';
+import { isMissingRelation } from './missing-relation';
 
-function settledGames(userId: string) {
+function compactAchievementArms(userId: string) {
+  const isFriend = sql`((mh.meta / 268435456) % 2) <> 0`;
+  const ctrl = sql`CASE WHEN ${isFriend} THEN NULL ELSE ${mhControlSql()} END`;
+  const game = sql`CASE WHEN ${isFriend} THEN ${mhGameKindSql()} ELSE NULL END`;
+  const stakes = sql`CASE WHEN ${isFriend} THEN NULL WHEN ${mhRatedPred()} THEN 'rated' ELSE 'casual' END`;
+  return sql`
+    UNION ALL
+    SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()}, 'white',
+      mh.rematch_of, ${stakes}, ${mhWhiteDiffSql()}, ${mhStandInsSql()}
+    FROM match_history AS mh WHERE mh.white_id = ${userId} AND (mh.meta % 16) = 1 AND mh.deleted_at IS NULL
+    UNION ALL
+    SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()}, 'black',
+      mh.rematch_of, ${stakes}, ${mhBlackDiffSql()}, ${mhStandInsSql()}
+    FROM match_history AS mh WHERE mh.black_id = ${userId} AND (mh.meta % 16) = 1 AND mh.deleted_at IS NULL
+    UNION ALL
+    SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()},
+      CASE es.seat WHEN 2 THEN 'red' ELSE 'blue' END,
+      mh.rematch_of, ${stakes}, 0, ${mhStandInsSql()}
+    FROM match_history_extra_seats AS es
+    INNER JOIN match_history AS mh ON mh.id = es.match_id
+    WHERE es.owner_id = ${userId} AND es.deleted_at IS NULL AND (mh.meta % 16) = 1 AND mh.deleted_at IS NULL`;
+}
+
+function settledGames(userId: string, includeCompact: boolean) {
   return sql`WITH seated AS (
     SELECT time_control AS control, NULL AS game, outcome, winners, 'white' AS side,
       rematch_of, stakes, white_rating_diff AS gain, stand_ins
@@ -34,6 +68,7 @@ function settledGames(userId: string) {
     UNION ALL
     SELECT NULL, game_id, outcome, winners, 'blue', NULL, NULL, 0, NULL
     FROM game_finished_sessions WHERE blue_id = ${userId} AND deleted_at IS NULL
+    ${includeCompact ? compactAchievementArms(userId) : sql``}
   ), results AS (
     SELECT control, game, outcome, winners, rematch_of, stakes, gain,
       CASE WHEN (',' || COALESCE(winners,outcome) || ',') LIKE ('%,' || side || ',%') THEN 1 ELSE 0 END AS won
@@ -110,6 +145,11 @@ export const userAchievementsRunner = implementQuery(userAchievements, {
     ].every((key) => decide(key, { person }).allowed);
   },
   async run({ db }, { userId }) {
-    return facts(await db.query(settledGames(userId)));
+    try {
+      return facts(await db.query(settledGames(userId, true)));
+    } catch (error) {
+      if (!isMissingRelation(error)) throw error;
+      return facts(await db.query(settledGames(userId, false)));
+    }
   },
 });

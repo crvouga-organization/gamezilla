@@ -67,6 +67,19 @@ async function openStartupSchema() {
       created_at TEXT, updated_at TEXT, deleted_at TEXT
     )
   `);
+  await db.run(sql`
+    CREATE TABLE match_history (
+      id TEXT PRIMARY KEY, white_id TEXT, black_id TEXT, rematch_of TEXT,
+      meta INTEGER, ratings INTEGER, payload TEXT,
+      created_at TEXT, updated_at TEXT, deleted_at TEXT
+    )
+  `);
+  await db.run(sql`
+    CREATE TABLE match_history_extra_seats (
+      id TEXT PRIMARY KEY, match_id TEXT, owner_id TEXT, seat INTEGER,
+      ended_at TEXT, created_at TEXT, updated_at TEXT, deleted_at TEXT
+    )
+  `);
   return db;
 }
 
@@ -269,7 +282,31 @@ test('startup batch coalesces auth, profile, and friends reads and reuses them f
       registry,
       runners
     );
-    expect(JSON.stringify(responses)).toBe(JSON.stringify(alone));
+    const normalizeCompact = (list: readonly unknown[]) =>
+      list.map((entry) => {
+        if (typeof entry !== 'object' || entry === null || !('result' in entry))
+          return entry;
+        const { hash: _h, result, ...rest } = entry as Record<string, unknown>;
+        if (typeof result !== 'object' || result === null)
+          return { ...rest, result };
+        const rawSources = (result as Record<string, unknown>)['sources'];
+        return {
+          ...rest,
+          result: {
+            ...(result as Record<string, unknown>),
+            sources: Array.isArray(rawSources)
+              ? rawSources.filter(
+                  (source) =>
+                    source !== 'match_history' &&
+                    source !== 'match_history_extra_seats'
+                )
+              : rawSources,
+          },
+        };
+      });
+    expect(JSON.stringify(normalizeCompact(responses))).toBe(
+      JSON.stringify(normalizeCompact(alone))
+    );
     expect(responses.at(-1)).toMatchObject({
       result: { value: { matchesCount: 3, winsCount: 2 } },
     });

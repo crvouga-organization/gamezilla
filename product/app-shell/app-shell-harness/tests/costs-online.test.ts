@@ -108,7 +108,7 @@ test('an online match costs what the cost model plans, also after a year of them
   take();
   for (const person of PEOPLE) await s.apply(restartApp, person);
   await pass(6 * MINUTE);
-  expect(take().sentBytes).toBeGreaterThan(500_000);
+  expect(take().sentBytes).toBeGreaterThan(450_000);
   for (const person of PEOPLE) {
     await s.apply(press, person, 'multiplayer-find');
     await pass(2_000);

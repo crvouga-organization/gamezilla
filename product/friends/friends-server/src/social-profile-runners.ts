@@ -28,6 +28,11 @@ import {
   type PlayStyle,
   type SocialPrivacySettings,
 } from '@product/profile-shared/social-types';
+import {
+  mhFinishedPred,
+  mhOutcomeSql,
+  mhWinnersOrNullSql,
+} from './match-history-sql-compat';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
 import { privacyFromRow } from './social-privacy-db';
 
@@ -137,7 +142,31 @@ function friendAndMutualTotalsCtes(viewerId: string, userId: string) {
     )`;
 }
 
-function userGamesCte(userId: string) {
+function compactUserGamesArms(userId: string) {
+  const outcomeExpr = sql`COALESCE(${mhWinnersOrNullSql()}, ${mhOutcomeSql()})`;
+  return sql`
+      UNION
+      SELECT mh.id, ${outcomeExpr} AS outcome, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      FROM match_history AS mh
+      LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
+      LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
+      WHERE mh.white_id = ${userId} AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)
+      UNION
+      SELECT mh.id, ${outcomeExpr} AS outcome, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      FROM match_history AS mh
+      LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
+      LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
+      WHERE mh.black_id = ${userId} AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)
+      UNION
+      SELECT mh.id, ${outcomeExpr} AS outcome, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      FROM match_history_extra_seats AS es
+      INNER JOIN match_history AS mh ON mh.id = es.match_id
+      LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
+      LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
+      WHERE es.owner_id = ${userId} AND es.deleted_at IS NULL AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)`;
+}
+
+function userGamesCte(userId: string, includeCompact = true) {
   return sql`
     user_games AS (
       SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
@@ -171,6 +200,7 @@ function userGamesCte(userId: string) {
       SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM game_finished_sessions
       WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      ${includeCompact ? compactUserGamesArms(userId) : sql``}
     )`;
 }
 
@@ -258,17 +288,23 @@ function readMatchCounts(row: Record<string, unknown> | undefined) {
 }
 
 async function loadMatchCounts(db: QueryDb, userId: string) {
-  const [row] = await rowsOrEmpty(
-    db,
-    sql`WITH ${userGamesCte(userId)}
+  const countsFor = (
+    includeCompact: boolean
+  ) => sql`WITH ${userGamesCte(userId, includeCompact)}
       SELECT COUNT(*) AS total,
         SUM(CASE WHEN (outcome LIKE '%white%' AND white_id = ${userId})
           OR (outcome LIKE '%black%' AND black_id = ${userId})
           OR (outcome LIKE '%red%' AND red_id = ${userId})
           OR (outcome LIKE '%blue%' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
-      FROM user_games`
-  );
-  return readMatchCounts(row);
+      FROM user_games`;
+  try {
+    const [row] = await db.query(countsFor(true));
+    return readMatchCounts(row);
+  } catch (err) {
+    if (!isMissingRelation(err)) throw err;
+    const [row] = await rowsOrEmpty(db, countsFor(false));
+    return readMatchCounts(row);
+  }
 }
 
 const FINISHED_OUTCOMES = new Set<unknown>([

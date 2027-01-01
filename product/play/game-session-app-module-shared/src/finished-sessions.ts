@@ -23,7 +23,6 @@ import type { ChessHistoryCodecPort } from '@product/match-history-shared/match-
 import type { MatchHistorySeatKindCode } from '@product/match-history-shared/match-history-extras';
 import {
   MATCH_HISTORY_META,
-  type MatchHistoryOutcome,
   META_CODES,
 } from '@product/match-history-shared/match-history-meta';
 import {
@@ -33,6 +32,10 @@ import {
   type MatchHistoryRowWrite,
 } from '@product/match-history-shared/match-history-writer';
 import * as z from 'zod';
+import {
+  asHistoryOutcome,
+  tryInsertSingleCompact,
+} from './finished-sessions-compact';
 import { seatedIn } from './finished-sessions-query';
 
 const compactSessionRecordSchema = z.object({
@@ -170,20 +173,6 @@ const SEAT_KIND_TO_CODE: Readonly<
   closed: 'c',
   invitation: 'i',
 };
-
-function asHistoryOutcome(outcome: string): MatchHistoryOutcome {
-  if (
-    outcome === 'white' ||
-    outcome === 'black' ||
-    outcome === 'red' ||
-    outcome === 'blue' ||
-    outcome === 'draw' ||
-    outcome === 'aborted'
-  ) {
-    return outcome;
-  }
-  return 'unscored';
-}
 
 function friendWriteFor(
   row: SessionRow,
@@ -325,6 +314,13 @@ function reconcileCompactBatch(
   }
 }
 
+type LegacyRow = Omit<SessionRow, 'game'> & { deleted_at: string | null };
+type CombinedStoredRow = LegacyRow & {
+  readonly row_kind: 'legacy' | 'compact';
+  readonly meta: unknown;
+  readonly payload: string | null;
+};
+
 async function missingSessions(
   tx: KeepingCtx['tx'],
   rows: ReadonlyMap<string, SessionRow>,
@@ -339,21 +335,34 @@ async function missingSessions(
   );
   for (const batch of batches) {
     const idSql = batch.map((id) => sql`${id}`);
-    const [foundLegacy, foundCompact] = await Promise.all([
-      tx.query(
-        sql<
-          Omit<SessionRow, 'game'> & { deleted_at: string | null }
-        >`SELECT id,space_id,game_id,white_id,black_id,red_id,blue_id,outcome,winners,started_at,ended_at,record,deleted_at FROM game_finished_sessions WHERE id IN (${join(idSql)})`
-      ),
-      tx.query(sql<StoredCompactRow>`SELECT mh.id, sp.space_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, mh.meta, mh.payload, mh.deleted_at
+    const found = await tx.query(sql<CombinedStoredRow>`
+      SELECT 'legacy' AS row_kind, id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, CAST(NULL AS BIGINT) AS meta, CAST(NULL AS TEXT) AS payload, deleted_at
+        FROM game_finished_sessions WHERE id IN (${join(idSql)})
+      UNION ALL
+      SELECT 'compact' AS row_kind, mh.id, sp.space_id, '' AS game_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, '' AS outcome, CAST(NULL AS TEXT) AS winners, CASE WHEN 1 = 0 THEN mh.created_at ELSE NULL END AS started_at, CASE WHEN 1 = 0 THEN mh.created_at ELSE NULL END AS ended_at, CAST(NULL AS TEXT) AS record, mh.meta, mh.payload, mh.deleted_at
         FROM match_history AS mh
         LEFT JOIN match_history_spaces AS sp ON sp.match_id = mh.id
         LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2
         LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-        WHERE mh.id IN (${join(idSql)})`),
-    ]);
-    reconcileLegacyBatch(foundLegacy, rows, missing);
-    reconcileCompactBatch(foundCompact, rows, missing, chessCodec);
+        WHERE mh.id IN (${join(idSql)})`);
+    reconcileLegacyBatch(
+      found
+        .filter((row) => row.row_kind === 'legacy')
+        .map(({ row_kind: _k, meta: _m, payload: _p, ...legacy }) => ({
+          ...legacy,
+          outcome: asHistoryOutcome(legacy.outcome),
+        })),
+      rows,
+      missing
+    );
+    reconcileCompactBatch(
+      found
+        .filter((row) => row.row_kind === 'compact')
+        .map((row) => ({ ...row, payload: row.payload ?? '' })),
+      rows,
+      missing,
+      chessCodec
+    );
   }
   return [...missing.values()];
 }
@@ -408,6 +417,20 @@ async function insertLegacySessions(
   return result.changes;
 }
 
+async function tryKeepSingleSession(
+  tx: KeepingCtx['tx'],
+  allRows: ReadonlyMap<string, SessionRow>,
+  chessCodec: ChessHistoryCodecPort | undefined,
+  iso: string
+): Promise<boolean> {
+  if (allRows.size !== 1) return false;
+  const [only] = allRows.values();
+  if (only === undefined || META_CODES.gameKind(only.game_id) === 0)
+    return false;
+  const write = friendWriteFor(only, chessCodec);
+  return write !== null && (await tryInsertSingleCompact(tx, write, iso));
+}
+
 export async function keepFinishedSessions(
   ctx: KeepingCtx,
   spaceId: string,
@@ -422,8 +445,10 @@ export async function keepFinishedSessions(
   const chessCodec = needsChess
     ? await loadRegisteredChessHistoryCodec()
     : undefined;
-  const unkept = await missingSessions(ctx.tx, allRows, chessCodec);
   const iso = ctx.env.now().toISOString();
+  if (await tryKeepSingleSession(ctx.tx, allRows, chessCodec, iso))
+    return { all: true };
+  const unkept = await missingSessions(ctx.tx, allRows, chessCodec);
   const missing = unkept.slice(0, KEPT_SESSIONS_AT_ONCE);
   const all = missing.length === unkept.length;
   if (missing.length === 0) return { all };

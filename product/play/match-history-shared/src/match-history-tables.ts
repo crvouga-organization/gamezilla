@@ -5,7 +5,6 @@ import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 export const MATCH_HISTORY_DOMAIN = 'match_history';
 
 const META_ERASED_MASK = 0x3c0000000n;
-const META_FRIEND_SPACE_MASK = 0x10000000n;
 
 function toNonNegativeBigInt(raw: unknown): bigint | null {
   if (typeof raw === 'bigint') return raw >= 0n ? raw : null;
@@ -19,11 +18,6 @@ function toNonNegativeBigInt(raw: unknown): bigint | null {
 export function hasErasedMatchHistorySeat(raw: unknown): boolean {
   const packed = toNonNegativeBigInt(raw);
   return packed !== null && (packed & META_ERASED_MASK) !== 0n;
-}
-
-function isFriendSpaceMatchHistory(raw: unknown): boolean {
-  const packed = toNonNegativeBigInt(raw);
-  return packed !== null && (packed & META_FRIEND_SPACE_MASK) !== 0n;
 }
 
 function matchHistorySeatIdsForMeta(
@@ -40,11 +34,8 @@ function matchHistorySeatIdsForMeta(
 async function spaceMatchTopics(
   row: Readonly<Record<string, unknown>>,
   db?: MutationDb
-): Promise<readonly (`room:${string}` | `user:${string}`)[]> {
-  const topics = new Set<`room:${string}` | `user:${string}`>();
-  if (typeof row['space_id'] === 'string' && row['space_id'].length > 0) {
-    topics.add(`room:${row['space_id']}`);
-  }
+): Promise<readonly `user:${string}`[]> {
+  const topics = new Set<`user:${string}`>();
   const matchId = row['match_id'];
   if (db !== undefined && typeof matchId === 'string' && matchId.length > 0) {
     const seats = await db.query(sql<Record<string, unknown>>`
@@ -64,12 +55,11 @@ async function spaceMatchTopics(
 export const MATCH_HISTORY_TOPIC_MAP = {
   match_history: {
     topics: (row) =>
-      isFriendSpaceMatchHistory(row['meta']) &&
-      !hasErasedMatchHistorySeat(row['meta'])
-        ? []
-        : matchHistorySeatIdsForMeta(row).map(
+      hasErasedMatchHistorySeat(row['meta'])
+        ? matchHistorySeatIdsForMeta(row).map(
             (person) => `user:${person}` as const
-          ),
+          )
+        : [],
     reachesBehindBookmarks: (row) => hasErasedMatchHistorySeat(row['meta']),
   },
   match_history_extra_seats: {
