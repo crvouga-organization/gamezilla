@@ -1,7 +1,9 @@
 import { plural } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import type { RoomPuzzlePack } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   ChangeRelay,
@@ -102,8 +104,41 @@ function useRoomTitles() {
   ] as const;
 }
 
+function useRestart(props: RelayProps) {
+  const { t } = useLingui();
+  const [asked, setAsked] = createSteadySignal(
+    () => [props.run.revision, props.identity, props.disabled] as const,
+    () => false
+  );
+  const allowed = () =>
+    !props.disabled &&
+    props.run.players.includes(props.identity) &&
+    props.run.frame.moves > 0;
+  const cancel = () => setAsked(false);
+  return {
+    request: () => setAsked(allowed()),
+    Dialog: () => (
+      <Confirmation
+        consequence="destructive"
+        visible={asked() && allowed()}
+        title={t`Restart for everyone?`}
+        message={t`Both movers start over. This clears the move history and any saved checkpoint.`}
+        confirmLabel={t`Restart puzzle`}
+        cancelLabel={t`Keep playing`}
+        onCancel={cancel}
+        onConfirm={() => {
+          if (!asked() || !allowed()) return;
+          cancel();
+          props.send({ type: 'reset' });
+        }}
+      />
+    ),
+  };
+}
+
 function puzzleActivities(
   props: RelayProps,
+  restart: ReturnType<typeof useRestart>,
   setBlocked: (revision: number) => void
 ): Pick<RoomPuzzlePack, 'Board' | 'Editor' | 'Controls'> {
   return {
@@ -116,15 +151,18 @@ function puzzleActivities(
       />
     ),
     Board: () => (
-      <RelayBoard
-        run={props.run}
-        identity={props.identity}
-        disabled={props.disabled}
-        send={props.send}
-        tap={props.tap}
-        repeat={props.repeat}
-        onBlocked={setBlocked}
-      />
+      <>
+        <RelayBoard
+          run={props.run}
+          identity={props.identity}
+          disabled={props.disabled}
+          send={props.send}
+          tap={props.tap}
+          repeat={props.repeat}
+          onBlocked={setBlocked}
+        />
+        <restart.Dialog />
+      </>
     ),
     Editor: (editor) => (
       <PuzzleEditor
@@ -143,6 +181,7 @@ function puzzleActivities(
 export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
   const [blocked, setBlocked] = createSignal(-1);
   const progress = useProgress(props, blocked);
+  const restart = useRestart(props);
   return {
     get activity() {
       return progress.activity;
@@ -187,7 +226,8 @@ export function useWarehousePuzzles(props: RelayProps): RoomPuzzlePack {
       return props.run.frame.moves > 0;
     },
     ...roomActions(props),
-    ...puzzleActivities(props, setBlocked),
+    restart: restart.request,
+    ...puzzleActivities(props, restart, setBlocked),
   };
 }
 export function useRoomPack(identity: () => string): RoomPuzzlePack {
@@ -221,7 +261,7 @@ export function useRoomPack(identity: () => string): RoomPuzzlePack {
 }
 function roomActions(
   props: RelayProps
-): Pick<RoomPuzzlePack, 'select' | 'take' | 'leave' | 'undo' | 'restart'> {
+): Pick<RoomPuzzlePack, 'select' | 'take' | 'leave' | 'undo'> {
   return {
     select: (level) => props.send({ type: 'select', level }),
     take: () => {
@@ -230,7 +270,6 @@ function roomActions(
     },
     leave: () => props.send({ type: 'leave' }),
     undo: () => props.send({ type: 'undo' }),
-    restart: () => props.send({ type: 'reset' }),
   };
 }
 
