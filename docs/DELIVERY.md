@@ -108,49 +108,8 @@ outage if scheduling has stalled.
 Claim the issue by assignment, reproduce, fix and merge. Leave closure to
 matching verification. Keep [security findings](../SECURITY.md) private.
 
-## Automated issue repair
-
-[Ops Agent Assignment](../.github/workflows/ops-agent-assignment.yml) runs on
-issue events, every five minutes and on manual dispatch from main. Set the
-repository variable `FACTORY_ENABLED` to `false` to stop new claims.
-`AGENT_CONCURRENCY` defaults to two workers. They claim unassigned
-`bug`, `ci-failure` and `agent-ready` issues without open PRs. They also investigate unassigned exploratory findings
-with a confirmed reproduction and an unconfirmed cause. P0 findings share
-production priority. Self-tests are excluded. Only a passing replay on main
-can verify a finding. Investigate
-missed schedules separately. Assign an issue or add `needs-human` to
-block publication. A bot comment records the one-hour `claimed` lease.
-Three failed attempts add `triage`. Remove it after investigating to retry.
-A completed repair or rejected proposal requests one more assignment after
-releasing its lease. That replacement cannot dispatch more workers.
-Busy inference releases claims without counting an attempt or requesting a
-replacement. Reduce
-`AGENT_CONCURRENCY` if capacity warnings persist.
-
-[Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
-runners. Only model requests go to the homelab chat completions endpoint.
-The `factory` environment holds `INFERENCE_TOKEN`. When `AGENT_APP_ID` is
-configured, only the publish job uses `AGENT_APP_PRIVATE_KEY` to mint a
-token for contents and pull requests. Otherwise it uses `FACTORY_GITHUB_TOKEN`.
-The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no
-external fallback. Commands run in a network-isolated container. The worker
-checks formatting. For TypeScript changes it runs each affected package’s
-typecheck and existing unit test script, then runs the submitted regression
-files explicitly. Failed checks return
-to the model for correction within its remaining budget. A separate
-job validates the proposal and uses the publication token to open and
-squash-merge a PR, allowing push workflows to run. Verification closes the
-issue only when evidence covers the reported failure.
-
-Read the Actions summary to distinguish an empty queue, full capacity,
-a deferred or rejected proposal, and a merged PR awaiting verification.
-A successful queue run alone does not establish a repair. The issue comment
-records the merged commit. If verification is still missing after 48 hours,
-the queue flags the issue for triage when it next evaluates it.
-
-Workflow definitions, infrastructure and credentials remain outside
-automated edits. Only a maintainer listed in `CI_REPAIR_MAINTAINERS` can
-dispatch `ci_issue` to target the limited set of CI tooling files.
+GitHub Actions reports failures and verifies fixes. It does not claim issues,
+send them to homelab inference, or publish agent-generated fixes.
 
 ## Operations
 
