@@ -220,6 +220,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
       'include-hidden-files': true,
       // regression: throughput-diagnostic-artifact-contract
       'if-no-files-found': [
+        'swift-coverage-${{ github.run_id }}',
         'verify-nightly-random-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}',
         'ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
