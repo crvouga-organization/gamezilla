@@ -112,7 +112,12 @@ export const startPuzzleAttemptMutation = (
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzlePacksCatalog };
       const consumeArgs = puzzlePlayConsumeArgs(args.attemptId);
-      consumeQuotaMutation.readAhead?.(ctx.tx, consumeArgs, ctx.env);
+      consumeQuotaMutation.readAhead?.(
+        ctx.tx,
+        consumeArgs,
+        ctx.env,
+        () => consumeClock(ctx).nowMs
+      );
       const [permissions, revision, pack, existingAttempt] = await Promise.all([
         readMutationPermissionSnapshot(ctx),
         readEditionWithStatus(ctx, args.revisionId),

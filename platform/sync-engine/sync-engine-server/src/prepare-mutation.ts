@@ -112,7 +112,12 @@ async function prepareSingleMutation(input: {
     readOnly: true,
   });
   void authP.catch(() => undefined);
-  preparsed.mutation.readAhead?.(prepareDb, preparsed.parsedValue, authHint);
+  preparsed.mutation.readAhead?.(
+    prepareDb,
+    preparsed.parsedValue,
+    authHint,
+    deps.now
+  );
   const auth = await authP;
   if (isAuthErrorBody(auth)) return { kind: 'auth-error', body: auth };
   if (authHint !== undefined && !authMatchesHint(auth, authHint)) {

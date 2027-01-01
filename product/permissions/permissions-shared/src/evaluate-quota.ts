@@ -52,7 +52,7 @@ export function readQuotaLedgerRows(
 ): Promise<readonly QuotaLedgerRow[]> {
   return rememberRead(
     db,
-    `permissions-quota-ledger:${args.ownerId}:${args.quota}`,
+    `permissions-quota-ledger:${JSON.stringify([args.ownerId, args.quota, args.windowStartIso])}`,
     async () => {
       const rows = await db.query(quotaLedgerQuery(args));
       return rows.map((row) => ({

@@ -85,8 +85,9 @@ describe('consumeQuota fast path', () => {
       consumeQuotaMutation.readAhead?.(scoped, args, undefined);
       expect(statements).toHaveLength(0);
 
-      consumeQuotaMutation.readAhead?.(scoped, args, identity);
+      consumeQuotaMutation.readAhead?.(scoped, args, identity, () => DAY0);
       expect(statements).toHaveLength(2);
+      expect(statements[1]).toContain('consumed_at >=');
 
       await applyConsume(scoped, identity, args, {
         nowMs: DAY0,

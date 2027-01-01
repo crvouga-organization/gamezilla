@@ -77,7 +77,12 @@ export type TopicPrefetchRow = {
 };
 
 type MutationReadAhead<A> = {
-  bivarianceHack(tx: MutationDb, args: A, auth?: MutationReadAheadAuth): void;
+  bivarianceHack(
+    tx: MutationDb,
+    args: A,
+    auth?: MutationReadAheadAuth,
+    serverNow?: () => number
+  ): void;
 }['bivarianceHack'];
 
 type MutationPrefetchTopics<A> = {

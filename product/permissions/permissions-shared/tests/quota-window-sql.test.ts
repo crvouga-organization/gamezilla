@@ -16,7 +16,10 @@ import {
   grantKeyOf,
 } from '@product/permissions-shared/capabilities';
 import { quotaLimitForActor } from '@product/permissions-shared/decide-for-actor';
-import { evaluateQuota } from '@product/permissions-shared/evaluate-quota';
+import {
+  evaluateQuota,
+  readQuotaLedgerRows,
+} from '@product/permissions-shared/evaluate-quota';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import {
   begunGamesSql,
@@ -439,6 +442,42 @@ test('requireMatchedGameLimitsInMutation refuses too many games, unfinished or b
         return { unfinished: 0, startedAt: full };
       })
     ).rejects.toThrow('denied');
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a prefetched day cannot hide prior charges from offline or longer-window checks', async () => {
+  const db = await openDb(LIMITED);
+  try {
+    const scoped = attachRequestReadScope(db);
+    const actor = { ownerId: 'anon-1', quota: ACTION.puzzleRatedSolve };
+    await db.run(sql`
+      INSERT INTO permissions_quota_ledger
+        (id, owner_id, quota, amount, idempotency_key, consumed_at, policy_version, created_at, updated_at)
+      VALUES ('old', 'anon-1', ${actor.quota}, 20, 'k-old', ${YESTERDAY_ISO}, 'v1', ${YESTERDAY_ISO}, ${YESTERDAY_ISO})`);
+    expect(
+      await readQuotaLedgerRows(scoped, {
+        ...actor,
+        windowStartIso: DAY_START_ISO,
+      })
+    ).toEqual([]);
+    expect(await readQuotaLedgerRows(scoped, actor)).toHaveLength(1);
+    const decision = await evaluateQuota(scoped, {
+      identity: { actorId: actor.ownerId, accountId: null, isAnon: true },
+      quota: actor.quota,
+      nowMs: NOW_MS,
+      clientAtMs: DAY_START_MS - 1000,
+      chargedAtMs: DAY_START_MS - 1000,
+      amount: 1,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(
+      await readQuotaLedgerRows(scoped, {
+        ...actor,
+        windowStartIso: DAY_START_ISO,
+      })
+    ).toEqual([]);
   } finally {
     await db.disconnect();
   }
