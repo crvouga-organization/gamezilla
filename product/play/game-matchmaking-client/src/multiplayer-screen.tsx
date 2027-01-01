@@ -39,6 +39,7 @@ import { useMatchmakingSearchExtras } from './multiplayer-search-board';
 import type { MultiplayerSearchYou } from './multiplayer-waiting';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
+import { useCasualMatch } from './use-casual-match';
 import { useGameDeadline } from './use-game-deadline';
 import {
   useClockCountdown,
@@ -460,6 +461,7 @@ export default function MultiplayerScreen(props: {
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);
+  useCasualMatch(data, controls, optimistic);
   const view = useOwnBoard(data.game);
   return (
     <MultiplayerContent

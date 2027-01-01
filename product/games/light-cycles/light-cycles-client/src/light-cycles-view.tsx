@@ -42,7 +42,7 @@ export type LightCyclesSteering =
   | 'countdown'
   | 'riding';
 
-function directionText(heading: LightCyclesHeading): string {
+export function directionText(heading: LightCyclesHeading): string {
   return { up: t`up`, right: t`right`, down: t`down`, left: t`left` }[heading];
 }
 

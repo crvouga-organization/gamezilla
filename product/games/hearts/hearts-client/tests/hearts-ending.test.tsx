@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { HeartsBoard } from '@product/hearts-client/hearts-board';
+import { scorebook } from '@product/hearts-client/hearts-scorebook';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -9,6 +10,119 @@ const plays =
   '2C AC 3C 4C KC 5C 6C 7C QC 8C 9C TC JC 2D 3D 4D AD 5D 6D 7D KD 8D 9D TD QD JD 2S 3S AS 4S 5S 6S KS 7S 8S 9S QS TS JS 2H AH 3H 4H 5H TH 6H 7H 8H KH 9H QH'.split(
     ' '
   );
+
+const earlyMoon = plays.map((card) =>
+  card === 'AH' ? 'TH' : card === 'TH' ? 'AH' : card
+);
+
+function reviewed(actions: readonly string[]) {
+  return heartsRules.moves('', '', actions);
+}
+
+for (const [pass, cost, shot] of [
+  ['pass:white', 4, 'moon'],
+  ['pass:white:spot', 28, 'moon'],
+  ['pass:white:sun', 4, 'sun'],
+  ['pass:white:jd.mchoice', 4, 'moon'],
+] as const) {
+  test(`${pass} shows a proven defense before the two-card ending`, () => {
+    const end = pass.endsWith('mchoice')
+      ? ['JH', 'moon:sub+deal']
+      : ['JH+deal'];
+    const moves = reviewed([pass, ...earlyMoon, ...end]);
+    const note = scorebook(moves, 'white', undefined, moves)?.rows[0]?.note;
+    expect(note).toBe(
+      `Trick 11 · South played 5♥ last. J♥ would take ${cost} penalty points and stop West’s ${shot}.`
+    );
+    expect(scorebook(moves, 'black', undefined, moves)?.rows[0]?.note).toBe(
+      'You swept the points.'
+    );
+    expect(scorebook(moves, 'red', undefined, moves)?.rows[0]?.note).toBe(
+      `West shot the ${shot}.`
+    );
+  });
+}
+
+test('winning the first penalties cannot yet guarantee that a sweep is impossible', () => {
+  const moves = reviewed([
+    'pass:white',
+    ...earlyMoon.slice(0, 28),
+    ...'AS 5S 6S 7S JS 8S 9S TS QS 2H 3H 4S AH 4H 5H 6H KH 7H 8H 9H QH TH JH KS+deal'.split(
+      ' '
+    ),
+  ]);
+  expect(scorebook(moves, 'white', undefined, moves)?.rows[0]?.note).toBe(
+    'West shot the moon.'
+  );
+});
+
+test('redacted plays, reneges and claims give no defense advice', () => {
+  const illegal = earlyMoon.map((card) =>
+    card === '5C' ? '2D' : card === '2D' ? '5C' : card
+  );
+  const complete = reviewed(['pass:white', ...earlyMoon, 'JH+deal']);
+  const incomplete = complete.filter((_, index) => index < 5 || index > 8);
+  const redacted = complete.map((move, index) =>
+    index === 3 ? { ...move, action: '' } : move
+  );
+  const claim = reviewed([
+    'pass:white',
+    ...earlyMoon.slice(0, 44),
+    'claim:AH6H7H8HKH9HQHJH+deal',
+  ]);
+  for (const moves of [
+    incomplete,
+    redacted,
+    claim,
+    reviewed(['pass:white', ...illegal, 'JH+deal']),
+  ]) {
+    expect(scorebook(moves, 'white', undefined, moves)?.rows[0]?.note).toBe(
+      'West shot the moon.'
+    );
+  }
+});
+
+test('only the displayed history can reveal a defense, without consulting private passes', () => {
+  const moves = reviewed(['pass:white', ...earlyMoon, 'JH+deal']);
+  const [replay, setReplay] = createSignal(false);
+  const [through, setThrough] = createSignal(moves.length);
+  const sent: string[] = [];
+  const view = renderBoard(() => (
+    <HeartsBoard
+      position={moves[through() - 1]?.after ?? heartsRules.initial()}
+      replay={replay()}
+      playedMoves={moves.slice(0, through())}
+      replayMoves={moves}
+      privateChoices={[
+        { side: 'black', ply: 0, hand: 'KDJSKC', commitment: 'KDJSKC' },
+      ]}
+      orientation="white"
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      testId="review"
+      onAction={(action) => sent.push(action)}
+    />
+  ));
+  const book = () => view.container.querySelector('table')?.textContent;
+  expect(book()).not.toContain('J♥');
+  setThrough(moves.length - 1);
+  setReplay(true);
+  flush();
+  expect(book()).not.toContain('J♥');
+  setThrough(moves.length);
+  flush();
+  expect(book()).toContain(
+    'Trick 11 · South played 5♥ last. J♥ would take 4 penalty points'
+  );
+  expect(book()).not.toContain('You passed');
+  expect(book()).not.toContain('King of diamonds');
+  expect(sent).toEqual([]);
+});
 
 function mount(actions: string[]) {
   const [moves, update] = createSignal(actions);

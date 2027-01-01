@@ -446,6 +446,13 @@ function useTable(props: GameBoardProps) {
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
   const { review, view, nameOf } = table;
+  const book = () =>
+    scorebook(
+      props.replayMoves,
+      props.orientation,
+      props.privateChoices,
+      props.replay ? props.playedMoves : undefined
+    );
   const action = () =>
     review.reviewing()
       ? review.practice.action(props.testId)
@@ -456,11 +463,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
   );
   return (
     <HeartsDeal
-      book={scorebook(
-        props.replayMoves,
-        props.orientation,
-        props.privateChoices
-      )}
+      book={book()}
       diamondDeck={view.diamondDeck()}
       guide={tableGuide(table, props.hand)}
       revision={props.position}

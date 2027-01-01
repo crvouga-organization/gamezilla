@@ -32,7 +32,8 @@ const BrowseGames = deferredComponent(
 
 export function useGamesNamed(
   query: Accessor<string>,
-  play: QuickPlay['play']
+  play: QuickPlay['play'],
+  find?: QuickPlay['find']
 ): Accessor<JSX.Element | undefined> {
   const games = useQuickPlayGames();
   const [mode, choose] = createSignal<GameFilter>('all');
@@ -45,7 +46,12 @@ export function useGamesNamed(
   return createMemo(() => {
     if (browsing())
       return (
-        <BrowseGames games={games()} selection={[mode, choose]} onPlay={play} />
+        <BrowseGames
+          games={games()}
+          selection={[mode, choose]}
+          onPlay={play}
+          onFind={find}
+        />
       );
     if (!named()) return;
     return filtered() ? (
@@ -54,6 +60,7 @@ export function useGamesNamed(
         selection={[mode, choose]}
         named={found()}
         onPlay={play}
+        onFind={find}
       />
     ) : (
       <GamesFoundView found={found()} onPlay={play} />
@@ -61,8 +68,10 @@ export function useGamesNamed(
   });
 }
 
-const playableGames: SearchGames = (query) =>
-  useGamesNamed(query, useQuickPlay().play);
+const playableGames: SearchGames = (query) => {
+  const { play, find } = useQuickPlay();
+  return useGamesNamed(query, play, find);
+};
 
 const MyGames = deferredComponent(() => import('./search-my-games'));
 

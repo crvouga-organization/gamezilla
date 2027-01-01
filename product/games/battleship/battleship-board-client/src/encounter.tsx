@@ -18,7 +18,7 @@ import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
 import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/board-presentation';
 import { GameActions } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createSignal, createUniqueId, Show, untrack } from 'solid-js';
 import './spectator.css';
 import type { Vessel } from './waters';
 import { type Water, Waters, WatersKey } from './waters';
@@ -253,23 +253,30 @@ export type SalvoState = {
   readonly clear: () => void;
 };
 
-function salvoStatusText(salvo: SalvoState): string {
+function salvoStatus(salvo: SalvoState): JSX.Element {
   const { needed, staged, firing } = salvo;
-  if (firing) return t`Firing ${needed}-shot salvo…`;
-  if (staged.length === 0)
+  const count = staged.length;
+  if (count === 0)
     return t`Salvo: select ${needed} targets (one per ship afloat).`;
-  if (staged.length < needed) {
-    const count = staged.length;
-    const left = needed - count;
-    return t`${count} of ${needed} targets armed. Select ${left} more.`;
-  }
-  return t`${needed} of ${needed} targets armed. Ready to fire.`;
+  const targets = staged.join(', ').toUpperCase();
+  if (firing) return t`Firing ${needed}-shot salvo… ${targets}`;
+  return (
+    <>
+      <Supplement purpose="description">
+        {t`${count} of ${needed} targets armed.`}{' '}
+      </Supplement>
+      {count === needed
+        ? t`Ready to fire. ${targets}`
+        : t`Select ${needed - count} more. ${targets}`}
+    </>
+  );
 }
 
 function SalvoControls(props: {
   readonly salvo: SalvoState;
   readonly testId: string;
 }): JSX.Element {
+  const statusId = createUniqueId();
   const ready = () =>
     props.salvo.staged.length === props.salvo.needed && !props.salvo.firing;
   const hasTargets = () => props.salvo.staged.length > 0 && !props.salvo.firing;
@@ -284,16 +291,18 @@ function SalvoControls(props: {
       <Narrative
         purpose="guidance"
         update="event"
+        id={statusId}
         testId={`${props.testId}-salvo-status`}
         dataSet={{ 'battleship-rounds': 'salvo' }}
         liveValue
       >
-        {salvoStatusText(props.salvo)}
+        {salvoStatus(props.salvo)}
       </Narrative>
       <GameActions sizing="content">
         <Action
           purpose="primary"
           label={t`Fire salvo (${props.salvo.staged.length}/${props.salvo.needed})`}
+          describedBy={statusId}
           disabled={!ready()}
           run={props.salvo.fire}
           dataSet={{ testid: `${props.testId}-salvo-fire` }}
@@ -301,6 +310,7 @@ function SalvoControls(props: {
         <Action
           purpose="alternative"
           label={t`Clear targets`}
+          describedBy={statusId}
           disabled={!hasTargets()}
           run={props.salvo.clear}
           dataSet={{ testid: `${props.testId}-salvo-clear` }}

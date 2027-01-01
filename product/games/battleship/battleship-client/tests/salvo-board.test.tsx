@@ -63,6 +63,36 @@ test('stages numbered salvo targets, supports unstaging and clear, and fires ato
   expect(actions).toEqual(['salvo/f2+g2+h2+i2+j2']);
 });
 
+test('the salvo description follows corrections in the order actually fired', () => {
+  const { actions } = salvoBoard();
+  const tap = (cell: string) =>
+    fireEvent.click(byTestId(`board-target-${cell}`));
+  const status = byTestId('board-salvo-status');
+  const fire = byTestId('board-salvo-fire');
+  const clear = byTestId('board-salvo-clear');
+  const coordinates = () => status.textContent?.match(/\b[A-Z]\d+\b/g) ?? [];
+  expect(status.id).toBeTruthy();
+  expect(fire.getAttribute('aria-describedby')).toBe(status.id);
+  expect(clear.getAttribute('aria-describedby')).toBe(status.id);
+  tap('c4');
+  tap('j10');
+  expect(coordinates()).toEqual(['C4', 'J10']);
+  fireEvent.click(clear);
+  expect(coordinates()).toEqual([]);
+
+  for (const cell of ['j10', 'c3', 'f6', 'h8', 'a1']) tap(cell);
+  tap('c3');
+  expect(coordinates()).toEqual(['J10', 'F6', 'H8', 'A1']);
+  expect(status.textContent).toContain('Select 1 more.');
+  tap('d4');
+  tap('b7');
+  const announced = coordinates();
+  expect(announced).toEqual(['J10', 'F6', 'H8', 'A1', 'D4']);
+  fireEvent.click(fire);
+  expect(actions).toEqual([`salvo/${announced.join('+').toLowerCase()}`]);
+  expect(coordinates()).toEqual(announced);
+});
+
 test('a press past the last salvo target says why nothing was added, until the targets change', () => {
   salvoBoard();
   const target = (cell: string) => byTestId(`board-target-${cell}`);
