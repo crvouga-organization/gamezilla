@@ -41,6 +41,10 @@ type SharedCommit = (first: string, second: string) => string;
 const sharedCommit: SharedCommit = (first, second) =>
   runCapture('git', ['merge-base', first, second]).trim();
 
+function archivePath(update: PreparedMobileUpdate) {
+  return 'assets/mobile-' + update.checksum + '.zip';
+}
+
 export async function publishMobileUpdate(
   store: PublicationStore,
   update: PreparedMobileUpdate,
@@ -53,11 +57,10 @@ export async function publishMobileUpdate(
     createHash('sha256').update(update.bytes).digest('hex') !== update.checksum
   )
     throw new Error('Invalid mobile bundle identity');
-  const archive = 'assets/mobile-' + update.checksum + '.zip';
   const prepare = async (lane: string) => {
     const target =
       lane === version || !storeForLane ? store : await storeForLane(lane);
-    return prepareAdvertisement(target, lane, update, archive, sharedCommitOf);
+    return prepareAdvertisement(target, lane, update, sharedCommitOf);
   };
   const shared = await prepare(version);
   const additional = storeForLane
@@ -65,7 +68,7 @@ export async function publishMobileUpdate(
         [installedLane('ios'), ...previousLanes(version)].map(prepare)
       )
     : [];
-  await store.put(archive, update.bytes, 'application/zip');
+  await store.put(archivePath(update), update.bytes, 'application/zip');
   // Reconciliation watches the shared descriptor. Write it last so an
   // interrupted publication is retried even after the iOS pointer advances.
   if (!shared) return 'overtaken';
@@ -78,7 +81,6 @@ async function prepareAdvertisement(
   store: PublicationStore,
   lane: string,
   update: PreparedMobileUpdate,
-  archive: string,
   sharedCommitOf: SharedCommit
 ) {
   const descriptor = 'mobile-update/' + lane + '.json';
@@ -95,7 +97,7 @@ async function prepareAdvertisement(
     );
   const description = JSON.stringify({
     version: lane + '+' + update.commit,
-    url: webOrigin() + '/' + archive,
+    url: webOrigin() + '/' + archivePath(update),
     checksum: update.checksum,
   });
   if (overtaken) return null;
