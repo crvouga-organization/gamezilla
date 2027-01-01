@@ -39,7 +39,7 @@ import {
 } from './match-choice';
 import { computerPlays } from './match-turn-limit';
 import {
-  claimOrVerifyStandaloneDeviceControl,
+  claimStandaloneDeviceControl,
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
@@ -349,7 +349,7 @@ async function resolveReadyControl(
         'Use this device before changing the game.'
       );
     }
-    await claimOrVerifyStandaloneDeviceControl(ctx, input.spaceControl);
+    await claimStandaloneDeviceControl(ctx, input.spaceControl);
   } else {
     requireSearchScope(permissions, await present(gates.space, 'gates.space'));
     if (gates.deviceControl !== undefined) await gates.deviceControl;
