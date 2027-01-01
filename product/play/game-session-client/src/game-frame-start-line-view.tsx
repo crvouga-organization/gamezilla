@@ -108,20 +108,16 @@ function StartButton(props: {
 }
 
 type StartFacts = StartProps & {
-  readonly invitedTo?: string | undefined;
   readonly watching?: boolean | undefined;
 };
 
 function startLine(session: StartFacts): string | null {
-  const { start, invitedTo } = session;
+  const { start } = session;
   if (startsAtOnce(session)) return null;
   if (mustGetReady(start) && start.readiness?.blocked === true)
     return t`Finish your private setup to get ready.`;
-  const reason = start.reason;
-  if (reason?.kind === 'invitations' && invitedTo !== undefined)
-    return t`Accept to play ${invitedTo}, or decline.`;
   if (mustGetReady(start)) return null;
-  return frameStartLine(reason);
+  return frameStartLine(start.reason);
 }
 
 function StartStatus(props: {
@@ -168,8 +164,6 @@ function StartStatus(props: {
 export function FrameStartView(
   props: StartProps & {
     readonly seat?: JSX.Element | undefined;
-    /** The side the viewer is invited to play, while they have not answered. */
-    readonly invitedTo?: string | undefined;
     /**
      * The viewer only watches: no seat, no invitation, no open seat to take.
      * They are told the host moves the game on.

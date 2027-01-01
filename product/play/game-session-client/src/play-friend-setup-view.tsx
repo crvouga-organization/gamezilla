@@ -18,13 +18,21 @@ import {
 } from '@platform/ui-semantic-client/semantic-status';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import {
+  PreparationStep,
   SetupSeatDetails,
   SetupSeatIdentity,
 } from '@product/game-ui-client/game-menu-screen';
 import { SetupDecision } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, For, Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createUniqueId,
+  For,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -216,59 +224,54 @@ function SeatRow(
   );
 }
 
-function OwnInvitation(
-  props: { readonly session: Pick<Props, 'people'> } & {
-    readonly seat: FrameSetupSeat;
-  }
-): JSX.Element {
-  const side = () => props.seat.side;
+function OwnInvitation(props: {
+  readonly session: Pick<Props, 'people'>;
+  readonly seat: FrameSetupSeat;
+  readonly id?: string;
+}): JSX.Element {
   return (
     <Show when={props.seat.invitation?.mine ? props.seat.invitation : null}>
       {(invitation) => (
-        <Alert severity="info">
-          <Section purpose="workflow">
-            <Narrative
-              purpose="body"
-              update="event"
-              testId={`game-session-${side()}-invitation`}
-            >
-              <FramePersonName
-                person={invitation().inviter}
-                plainName={invitation().inviterName}
-                people={props.session.people}
-                player
-              />{' '}
-              <Trans>invites you to play {props.seat.sideLabel}.</Trans>
-            </Narrative>
-          </Section>
-        </Alert>
+        <Narrative
+          purpose="body"
+          update="event"
+          id={props.id}
+          testId={`game-session-${props.seat.side}-invitation`}
+        >
+          <FramePersonName
+            person={invitation().inviter}
+            plainName={invitation().inviterName}
+            people={props.session.people}
+            player
+          />{' '}
+          <Trans>invites you to play {props.seat.sideLabel}.</Trans>
+        </Narrative>
       )}
     </Show>
   );
 }
 
-function InvitationAnswer(
-  props: { readonly session: Pick<Props, 'onChoose'> } & {
-    readonly setup: FrameSetup;
-  }
-): JSX.Element {
-  const seat = () =>
-    props.setup.seats.find(
-      (each) =>
-        each.invitation?.mine === true && each.invitation.canAnswer === true
-    );
+function InvitationAnswer(props: {
+  readonly session: FriendSetupProps;
+  readonly seat: FrameSetupSeat;
+}): JSX.Element {
+  const id = createUniqueId();
   return (
-    <Show when={seat()}>
-      {(own) => (
-        <SetupDecision
-          task="invitation"
-          side={own().side}
-          answer={(operation) =>
-            props.session.onChoose({ operation, side: own().side })
-          }
-        />
-      )}
-    </Show>
+    <PreparationStep
+      task="start"
+      progress={
+        <OwnInvitation session={props.session} seat={props.seat} id={id} />
+      }
+    >
+      <SetupDecision
+        task="invitation"
+        side={props.seat.side}
+        describedBy={id}
+        answer={(operation) =>
+          props.session.onChoose({ operation, side: props.seat.side })
+        }
+      />
+    </PreparationStep>
   );
 }
 
@@ -320,24 +323,17 @@ function FriendTakeSeat(props: {
   readonly invited: boolean;
 }): JSX.Element {
   return (
-    <Show
-      when={!props.invited}
-      fallback={
-        <InvitationAnswer session={props.session} setup={props.session.setup} />
-      }
-    >
-      <Show when={props.session.setup.takeSeat}>
-        {(side) => (
-          <GameCommand
-            intent="join-seat"
-            label={<Trans>Take a seat</Trans>}
-            dataSet={{ testid: 'game-session-take-seat' }}
-            run={() =>
-              props.session.onChoose({ operation: 'claim', side: side() })
-            }
-          />
-        )}
-      </Show>
+    <Show when={!props.invited && props.session.setup.takeSeat}>
+      {(side) => (
+        <GameCommand
+          intent="join-seat"
+          label={<Trans>Take a seat</Trans>}
+          dataSet={{ testid: 'game-session-take-seat' }}
+          run={() =>
+            props.session.onChoose({ operation: 'claim', side: side() })
+          }
+        />
+      )}
     </Show>
   );
 }
@@ -345,15 +341,32 @@ function FriendTakeSeat(props: {
 export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const invited = () =>
+    props.session.setup.seats.find((seat) => seat.invitation?.mine);
+  return (
+    <Show
+      when={invited()?.invitation?.canAnswer ? invited() : null}
+      fallback={
+        <FriendStartControls session={props.session} invited={!!invited()} />
+      }
+    >
+      {(seat) => <InvitationAnswer session={props.session} seat={seat()} />}
+    </Show>
+  );
+}
+
+function FriendStartControls(props: {
+  readonly session: FriendSetupProps;
+  readonly invited: boolean;
+}): JSX.Element {
   const setup = () => props.session.setup;
-  const invited = () => setup().seats.find((seat) => seat.invitation?.mine);
   const invite = () =>
     props.session.play.canCancel &&
     setup().start.reason?.kind === 'open-seats' &&
     setup().seats.some(
       (seat) => !seat.reserved && seat.holder.kind === 'open'
     ) &&
-    !invited()
+    !props.invited
       ? props.session.onShare
       : undefined;
   return (
@@ -364,9 +377,8 @@ export function FriendStartDock(props: {
         !setup().start.canStart &&
         setup().start.readiness === null &&
         setup().takeSeat === null &&
-        !invited()
+        !props.invited
       }
-      invitedTo={invited()?.sideLabel}
       onChoose={props.session.onChoose}
       onReady={props.session.onReady}
       onStart={props.session.onStartTable}
@@ -376,7 +388,7 @@ export function FriendStartDock(props: {
         <Show
           when={invite()}
           fallback={
-            <FriendTakeSeat session={props.session} invited={!!invited()} />
+            <FriendTakeSeat session={props.session} invited={props.invited} />
           }
         >
           {(share) => (
@@ -459,7 +471,15 @@ export function PlayFriendSetupPlace(props: {
       </Show>
       <DeclinedInvitations session={props.session} />
       <For each={props.session.setup.seats}>
-        {(seat) => <OwnInvitation session={props.session} seat={seat} />}
+        {(seat) => (
+          <Show when={seat.invitation?.mine && !seat.invitation.canAnswer}>
+            <Alert severity="info">
+              <Section purpose="workflow">
+                <OwnInvitation session={props.session} seat={seat} />
+              </Section>
+            </Alert>
+          </Show>
+        )}
       </For>
       <ViewerNotice setup={props.session.setup} />
     </>

@@ -251,6 +251,7 @@ type Decision =
   | {
       task: 'invitation';
       side: string;
+      describedBy: string;
       answer: (answer: 'accept' | 'decline') => Promise<void>;
     }
   | {
@@ -268,12 +269,14 @@ function decisions(req: Decision): JSX.Element {
         <>
           <GameCommand
             intent="accept-invite"
+            describedBy={req.describedBy}
             label={<Trans>Accept</Trans>}
             dataSet={{ testid: `game-session-${req.side}-accept` }}
             run={() => req.answer('accept')}
           />
           <GameCommand
             intent="decline-invite"
+            describedBy={req.describedBy}
             label={<Trans>Decline</Trans>}
             dataSet={{ testid: `game-session-${req.side}-decline` }}
             run={() => req.answer('decline')}
