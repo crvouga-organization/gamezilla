@@ -1,12 +1,13 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ClipboardProvider } from '@platform/device-client/solid';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { readBoard } from '@product/game-puzzle-client/result-board';
-import { SharedPosition } from '@product/game-puzzle-client/result-link-screen';
+import { ResultLinkScreenView } from '@product/game-puzzle-client/result-link-screen';
 import { ShareResult } from '@product/game-puzzle-client/share-result';
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import {
@@ -23,12 +24,16 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function mount(view: () => JSX.Element) {
+function mount(view: () => JSX.Element, destination?: AppRouter) {
   const copied: string[] = [];
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="application" viewport={{ width: 390, height: 844 }}>
+      <TaskContext
+        scope="application"
+        viewport={{ width: 390, height: 844 }}
+        destination={destination}
+      >
         <ClipboardProvider
           value={{
             writeText: async (text) => {
@@ -84,29 +89,63 @@ test('the result dialog shares the terminal board only for a player', async () =
   expect(copies[0]).not.toContain('Private opponent');
 });
 
-test('a newcomer sees a read-only board and can start playing', async () => {
+function openResult(hasHistory = false) {
   const board = readBoard('4-0101010');
   if (!board) throw new Error('Missing position');
-  const starts: string[] = [];
-  mount(() => (
-    <SharedPosition
-      title="Four in a row"
-      position={board.position}
-      Board={(props) => (
-        <Observation testId={props.testId}>
-          {props.interactive ? 'playing' : props.position}
-        </Observation>
-      )}
-      gameId={board.gameId}
-      play={(href) => {
-        starts.push(href);
-      }}
-    />
-  ));
+  const router = {
+    canGoBack: () => hasHistory,
+    back: mock(),
+    push: mock(),
+    replace: mock(),
+  };
+  mount(
+    () => (
+      <ResultLinkScreenView
+        pending={false}
+        target={{
+          ...board,
+          title: 'Four in a row',
+          Board: (props) => (
+            <Observation testId={props.testId}>
+              {props.interactive ? 'playing' : props.position}
+            </Observation>
+          ),
+        }}
+        onGoHome={() => router.replace('/')}
+        onPlay={router.push}
+      />
+    ),
+    router
+  );
+  return router;
+}
+
+test('a newcomer sees a read-only board and can start playing', async () => {
+  const router = openResult();
   expect((await screen.findByTestId('shared-final-position')).textContent).toBe(
     'c4:1:0101010'
   );
-  expect(starts).toEqual([]);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+    'Four in a row'
+  );
+  expect(router.push).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Play Four in a row' }));
-  expect(starts).toEqual(['/play/connect-four']);
+  expect(router.push.mock.calls).toEqual([['/play/connect-four']]);
 });
+
+test.each([false, true])(
+  'Back leaves the shared board without starting a game (history %s)',
+  async (hasHistory) => {
+    const router = openResult(hasHistory);
+    fireEvent.click(await screen.findByTestId('shared-final-position'));
+    fireEvent.click(screen.getByTestId('nav-back'));
+    if (hasHistory) {
+      await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+      expect(router.replace).not.toHaveBeenCalled();
+    } else {
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+      expect(router.back).not.toHaveBeenCalled();
+    }
+    expect(router.push).not.toHaveBeenCalled();
+  }
+);
