@@ -49,6 +49,21 @@ function routeSteps(game: Quoridor, player: number) {
   return steps;
 }
 
+function routeDistance(game: Quoridor, preview: Quoridor, seat: number) {
+  const player = quoridorPlayerName(game, seat);
+  const from = quoridorDistance(game, seat);
+  if (preview === game)
+    return { value: String(from), name: t`${player} distance ${from}` };
+  const to = quoridorDistance(preview, seat);
+  return {
+    value: routeChange(from, to),
+    name:
+      to === from
+        ? t`${player} distance stays at ${from} with this wall`
+        : t`${player} distance ${from} now, ${to} with this wall`,
+  };
+}
+
 export function createRoutes(
   board: BoardViewProps,
   selection: ReturnType<typeof createBoardSelection>
@@ -68,13 +83,9 @@ export function createRoutes(
     if (seat === null) return selection.cells();
     return mark(preview(), seat, selection.cells());
   });
-  const distance = (seat: number) => {
-    const from = quoridorDistance(game(), seat);
-    if (preview() === game()) return String(from);
-    const to = quoridorDistance(preview(), seat);
-    return routeChange(from, to);
-  };
-  return { player, setPlayer, compare, cells, distance };
+  const distance = (seat: number) => routeDistance(game(), preview(), seat);
+  const previewing = () => preview() !== game();
+  return { player, setPlayer, compare, cells, distance, previewing };
 }
 
 function RouteToggle(props: {
@@ -96,9 +107,7 @@ function RouteToggle(props: {
       }
     >
       <For each={props.game.pawns.map((_, i) => i)}>
-        {(seat) => (
-          <RouteButton routes={props.routes} game={props.game} seat={seat} />
-        )}
+        {(seat) => <RouteButton routes={props.routes} seat={seat} />}
       </For>
     </Show>
   );
@@ -135,10 +144,7 @@ export function RouteControls(props: {
               when={props.board.training}
               fallback={
                 <RoutePicker game={game()} routes={props.routes}>
-                  <RouteHistory
-                    game={game()}
-                    seat={props.routes.player() ?? 0}
-                  />
+                  <RouteHistory game={game()} routes={props.routes} />
                 </RoutePicker>
               }
             >
@@ -158,7 +164,7 @@ export function RouteControls(props: {
         </Show>
       </Section>
       <Show when={props.board.training && props.routes.player() !== null}>
-        <RouteHistory game={game()} seat={props.routes.player() ?? 0} />
+        <RouteHistory game={game()} routes={props.routes} />
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>
@@ -173,13 +179,20 @@ function raceStanding(name: string, lead: number): string {
     : t`${name} trails by ${steps}.`;
 }
 
-function RouteHistory(props: { game: Quoridor; seat: number }) {
-  const history = createMemo(() => routeMargins(props.game, props.seat));
-  const name = () => quoridorPlayerName(props.game, props.seat);
+function RouteHistory(props: {
+  game: Quoridor;
+  routes: ReturnType<typeof createRoutes>;
+}) {
+  const seat = () => props.routes.player() ?? 0;
+  const history = createMemo(() => routeMargins(props.game, seat()));
+  const name = () => quoridorPlayerName(props.game, seat());
+  const standing = () => raceStanding(name(), history().at(-1) ?? 0);
   return (
     <Show when={history().length > 1}>
       <Narrative purpose="distance" update="event">
-        {raceStanding(name(), history().at(-1) ?? 0)}
+        {props.routes.previewing()
+          ? t`Before this wall, ${standing()}`
+          : standing()}
       </Narrative>
       <RouteChart name={name()} leads={history()} />
     </Show>
@@ -188,7 +201,6 @@ function RouteHistory(props: { game: Quoridor; seat: number }) {
 
 function RouteButton(props: {
   routes: ReturnType<typeof createRoutes>;
-  game: Quoridor;
   seat: number;
 }) {
   const distance = createMemo(() => props.routes.distance(props.seat));
@@ -197,8 +209,8 @@ function RouteButton(props: {
     <Action
       scope="item"
       purpose={selected() ? 'alternative' : 'support'}
-      label={`${participantMark(props.seat)} ${distance()}`}
-      name={t`${quoridorPlayerName(props.game, props.seat)} distance ${distance()}`}
+      label={`${participantMark(props.seat)} ${distance().value}`}
+      name={distance().name}
       selected={selected()}
       dataSet={{ testid: `route-${props.seat}` }}
       run={() => props.routes.setPlayer(selected() ? null : props.seat)}

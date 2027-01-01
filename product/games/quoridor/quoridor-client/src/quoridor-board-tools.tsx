@@ -31,7 +31,8 @@ type RoutePickerProps = {
   readonly routes: {
     readonly player: () => number | null;
     readonly compare: () => void;
-    readonly distance: (seat: number) => string;
+    readonly distance: (seat: number) => { value: string; name: string };
+    readonly previewing: () => boolean;
     readonly setPlayer: (seat: number | null) => void;
   };
   readonly children: JSX.Element;
@@ -48,8 +49,8 @@ function RouteSeats(props: Pick<RoutePickerProps, 'game' | 'routes'>) {
           <Action
             scope="choice"
             purpose={selected() ? 'alternative' : 'support'}
-            label={t`${player()} · ${distance()}`}
-            name={t`${player()} distance ${distance()}`}
+            label={t`${player()} · ${distance().value}`}
+            name={distance().name}
             selected={selected()}
             dataSet={{ testid: `route-${seat}` }}
             run={() => props.routes.setPlayer(selected() ? null : seat)}
@@ -60,21 +61,20 @@ function RouteSeats(props: Pick<RoutePickerProps, 'game' | 'routes'>) {
   );
 }
 
-function routeSummary(game: Quoridor, routes: RoutePickerProps['routes']) {
+function routeSummary(routes: RoutePickerProps['routes']) {
   const seat = routes.player();
   if (seat === null) return { label: t`Routes`, name: t`Compare routes` };
-  const distance = routes.distance(seat);
-  const player = quoridorPlayerName(game, seat);
+  const { value, name } = routes.distance(seat);
   return {
-    label: `${participantMark(seat)} ${distance}`,
-    name: t`Compare routes. ${player} distance ${distance}`,
+    label: `${participantMark(seat)} ${value}`,
+    name: t`Compare routes. ${name}`,
   };
 }
 
 export function RoutePicker(props: RoutePickerProps) {
   const [open, setOpen] = createSignal(false);
   const player = () => props.routes.player();
-  const summary = createMemo(() => routeSummary(props.game, props.routes));
+  const summary = createMemo(() => routeSummary(props.routes));
   return (
     <>
       <Action
@@ -98,7 +98,11 @@ export function RoutePicker(props: RoutePickerProps) {
         closeDataSet={{ testid: 'close-routes' }}
       >
         <Section purpose="description">
-          <Narrative purpose="distance">{t`Steps left to the goal, ignoring pawns.`}</Narrative>
+          <Narrative purpose="distance">
+            {props.routes.previewing()
+              ? t`Steps before and after this wall, ignoring pawns.`
+              : t`Steps left to the goal, ignoring pawns.`}
+          </Narrative>
           <RouteSeats game={props.game} routes={props.routes} />
           {props.children}
           <Section purpose="decisions" scope="task">
