@@ -339,17 +339,17 @@ export class SubscriptionRuntime {
     entry.stopped = false;
     const stopWatching = watch(entry, spec, this.demand);
     this.checks.somethingHappened();
-    if (spec.asksAgain === true) this.enqueue([entry.scope]);
+    if (spec.asksAgain && 'version' in spec) this.checks.forget(entry.scope);
+    if (spec.asksAgain) this.enqueue([entry.scope]);
     else if (this.running && isUnasked(entry)) this.checks.check([entry.scope]);
     this.changes.emit();
     const stopNotice =
-      spec.onQueryNotice === undefined
-        ? () => {}
-        : this.queryOutcomes.subscribe(entry.scope, spec.onQueryNotice);
+      spec.onQueryNotice &&
+      this.queryOutcomes.subscribe(entry.scope, spec.onQueryNotice);
     return {
       waitForFirstSync: () => entry.firstSync,
       unsubscribe: () => {
-        stopNotice();
+        stopNotice?.();
         stopWatching();
         this.unsubscribe(entry);
       },

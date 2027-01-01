@@ -41,9 +41,6 @@ const STATE_CONTRACT_EXCEPTIONS: Readonly<
     'failed-read':
       'an old link, not a read: it says the link may be out of date',
   },
-  'product/play/game-matchmaking-client/src/multiplayer-status-view.tsx': {
-    'empty-wait': 'one item, not a list: there is no row shape to wait with',
-  },
   'product/play/game-puzzle-client/src/catalogue-load.ts': {
     'thrown-copy':
       'a developer source view prints the reason a catalogue file failed',

@@ -39,3 +39,20 @@
     }
   }
 }
+
+@container game-column (550px <= width < 32rem) and (height < 440px) {
+  [data-game-column]:has(
+      > [data-game-fixed][data-component]
+        [data-game-board-stage]
+        [data-hearts-table]
+    )
+    > :is([data-game-heading], [data-game-fixed]) {
+    --game-side-width: min(
+      48cqi,
+      100cqi -
+      7 *
+      var(--ui-control-size-md) -
+      var(--ui-space-12)
+    );
+  }
+}

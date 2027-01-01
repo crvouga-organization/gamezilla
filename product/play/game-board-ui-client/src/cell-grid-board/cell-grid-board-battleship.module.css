@@ -292,8 +292,8 @@
     @container arena-room (height < 380px) {
       &:where(
           :not(
-            [data-game-replay] *,
-            [data-paired-panels]:has([data-battleship-rounds="salvo"]) *
+            [data-game-replay] .board,
+            [data-paired-panels]:has([data-battleship-rounds="salvo"]) .board
           )
         ) {
         padding-block-start: 0;
@@ -317,7 +317,7 @@
   [data-paired-panels]:not(:has([data-battleship-rounds="salvo"]))
     [data-finished="false"]
     .board[data-board-theme="battleship"][data-fill="true"]:where(
-      :not([data-game-replay] *)
+      :not([data-game-replay] .board)
     ) {
     padding-inline: 0;
     & .oceanField {
@@ -335,7 +335,7 @@
   [data-paired-panels]:not(:has([data-battleship-rounds="salvo"]))
     [data-finished="false"]
     .board[data-board-theme="battleship"][data-fill="true"]:where(
-      :not([data-game-replay] *)
+      :not([data-game-replay] .board)
     )
     .coordinate[data-corner="column"] {
     padding: var(--ui-space-hairline) calc(var(--ui-space-hairline) * 3) 0 0;

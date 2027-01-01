@@ -35,7 +35,7 @@ function HistoryPlayer(props: {
               when={props.player.bot}
               fallback={props.player.plainName || <Trans>No participant</Trans>}
             >
-              <Trans>Bot</Trans>
+              {props.player.plainName || <Trans>Bot</Trans>}
             </Show>
           }
         >

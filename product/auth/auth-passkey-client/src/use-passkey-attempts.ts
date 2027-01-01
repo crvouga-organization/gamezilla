@@ -9,6 +9,7 @@ export type PasskeyAttempts = {
   readonly choices: PasskeyWays | null;
   readonly triedToReturn: Accessor<boolean>;
   readonly recovering: Start;
+  readonly reset: () => void;
 };
 
 export function usePasskeyAttempts(args: {
@@ -22,9 +23,10 @@ export function usePasskeyAttempts(args: {
     setTriedToReturn(back);
     return args.start(runner);
   };
+  const reset = () => setTriedToReturn(false);
   const recovering: Start = (runner) => attempt(true, runner);
   if (passkeys === undefined)
-    return { choices: null, triedToReturn, recovering };
+    return { choices: null, triedToReturn, recovering, reset };
   const label = usePasskeyLabel(args.playerId);
   return {
     choices: {
@@ -39,5 +41,6 @@ export function usePasskeyAttempts(args: {
     },
     triedToReturn,
     recovering,
+    reset,
   };
 }

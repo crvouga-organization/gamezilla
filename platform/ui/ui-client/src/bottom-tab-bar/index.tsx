@@ -2,13 +2,14 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, For, Show } from 'solid-js';
-import styles from '../app-bar/bar-surface.module.css';
+import surface from '../app-bar/bar-surface.module.css';
 import { Bar, scrollActiveTabPaneToTop } from '../app-frame-chrome/index';
 import { Badge } from '../badge/index';
 import { SdkButton } from '../button-parts/index';
 import { type IconComponent, iconPixels } from '../create-icon/index';
 import { LinkHost } from '../link-host';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
+import styles from './destinations.module.css';
 
 export type BottomTabBarItem = {
   readonly id: string;
@@ -149,8 +150,8 @@ function Destination(props: { item: BottomTabBarItem }): JSX.Element {
 }
 
 /**
- * `BottomTabBar` -- the compact bottom navigation: one destination per item, icon
- * over label, pinned under the content on phones. A minimized space's
+ * `BottomTabBar` -- the compact bottom navigation pinned under phone content.
+ * When captions need more room the destinations form two rows. A minimized space's
  * `LiveSpacePill` docks above it (`dock`).
  *
  * - **Look.** Each destination has an illustration and a caption. A green
@@ -180,9 +181,9 @@ function Destination(props: { item: BottomTabBarItem }): JSX.Element {
 export function BottomTabBar(props: BottomTabBarProps): JSX.Element {
   return (
     <>
-      <div class={styles['tabBarLive']}>{props.dock}</div>
+      <div class={surface['tabBarLive']}>{props.dock}</div>
       <div
-        class={[styles['tabBarDock'], 'safeBottom']}
+        class={[surface['tabBarDock'], 'safeBottom']}
         {...dataAttrs({ component: 'BottomTabBar', ...props.dataSet })}
       >
         <Bar as="nav" label={props['aria-label']}>

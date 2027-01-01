@@ -334,7 +334,12 @@
               }
               & > [data-quoridor-turn] {
                 margin-block-start: var(--ui-control-size-md);
-                &:not(:has(button)) {
+                &:not(
+                    :has(
+                      > button,
+                      > :where([data-quoridor-confirmation]) > button
+                    )
+                  ) {
                   display: none;
                 }
               }

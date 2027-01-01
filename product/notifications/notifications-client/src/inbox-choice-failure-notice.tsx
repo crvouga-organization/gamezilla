@@ -46,6 +46,7 @@ export function InboxItemFailureNotice(props: {
 }
 
 type NoticeProps = {
+  readonly id?: string;
   readonly failure: InboxChoiceFailure | 'unconfirmed';
   readonly choice: string;
   readonly subject?: string | undefined;
@@ -83,6 +84,7 @@ export function InboxChoiceFailureNotice(props: NoticeProps): JSX.Element {
     <Switch>
       <Match when={props.failure === 'connection-missing'}>
         <Alert
+          id={props.id}
           cause="offline"
           action={action()}
           dataSet={{ testid: Handles.notificationsConnectionMissing }}
@@ -94,6 +96,7 @@ export function InboxChoiceFailureNotice(props: NoticeProps): JSX.Element {
       </Match>
       <Match when={props.failure === 'refused'}>
         <Alert
+          id={props.id}
           severity="error"
           dataSet={{ testid: Handles.notificationsChoiceRefused }}
         >
@@ -104,6 +107,7 @@ export function InboxChoiceFailureNotice(props: NoticeProps): JSX.Element {
         when={props.failure === 'failed' || props.failure === 'unconfirmed'}
       >
         <Alert
+          id={props.id}
           severity="error"
           action={action()}
           dataSet={{ testid: Handles.notificationsChoiceFailed }}

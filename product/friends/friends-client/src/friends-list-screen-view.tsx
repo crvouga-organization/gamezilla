@@ -16,6 +16,7 @@ import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { RecentPlayCaption } from './friend-activity';
+import { FriendRequestVisit } from './friend-request-visit';
 import { FriendUserRow } from './friend-user-row';
 import { type InviteFriend, PlayWithFriendView } from './play-with-friend';
 import { usePersonLabel } from './use-person-label';
@@ -287,6 +288,14 @@ function DeniedFriendsScreen(props: { denial: DenialView }): JSX.Element {
 export function FriendsListScreenView(
   props: FriendsListScreenViewProps
 ): JSX.Element {
+  return (
+    <FriendRequestVisit>
+      <FriendsDirectory {...props} />
+    </FriendRequestVisit>
+  );
+}
+
+function FriendsDirectory(props: FriendsListScreenViewProps): JSX.Element {
   const headerActions = useFindFriendsAction(props);
 
   const items = createMemo(() =>

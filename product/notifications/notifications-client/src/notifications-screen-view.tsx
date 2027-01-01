@@ -4,10 +4,7 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
-import {
-  Alerts,
-  Restriction,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Notification,
@@ -17,16 +14,14 @@ import {
 } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, onSettled, Show } from 'solid-js';
 import {
   type InboxChoiceFailure,
   type InboxItemFailure,
   stillOffered,
 } from './inbox-choice-failure';
-import {
-  InboxChoiceFailureNotice,
-  InboxItemFailureNotice,
-} from './inbox-choice-failure-notice';
+import { InboxItemFailureNotice } from './inbox-choice-failure-notice';
+import { useInboxReturn } from './inbox-return';
 import { NotificationsFilterBar } from './notifications-filter-bar';
 
 import { type MarkAllRead, NotificationsList } from './notifications-list';
@@ -69,14 +64,15 @@ function useMarkAllRead(props: InboxViewProps) {
       section.items.some((item) => item.isUnread)
     )
   );
-  return createMemo((): MarkAllRead | undefined =>
-    props.notification.filter === 'all' && hasUnread()
-      ? {
-          pending: props.notification.markingAllRead,
-          run: () => props.notification.onMarkAllRead(),
-        }
-      : undefined
-  );
+  return createMemo((): MarkAllRead | undefined => {
+    if (props.notification.filter !== 'all' || !hasUnread()) return;
+    const { failure, markingAllRead } = props.notification;
+    return {
+      pending: markingAllRead,
+      failure: typeof failure === 'string' && !markingAllRead ? failure : null,
+      run: () => props.notification.onMarkAllRead(),
+    };
+  });
 }
 
 function useDeviceSettings(props: InboxViewProps) {
@@ -120,40 +116,40 @@ function InboxView(props: InboxViewProps): JSX.Element {
   const { t } = useLingui();
   const settings = useDeviceSettings(props);
   const markAllRead = useMarkAllRead(props);
-  const bulkFailure = () => {
-    const failure = props.notification.failure;
-    return typeof failure === 'string' && markAllRead() ? failure : null;
-  };
   const renderCard = inboxCard(props);
+  const returning = useInboxReturn(() => [
+    props.notification.sections,
+    props.notification.failure,
+    markAllRead(),
+  ]);
+  const list = createMemo(() => {
+    const filter = props.notification.filter;
+    return (
+      <Section
+        purpose="process"
+        dataSet={{ kind: 'inbox-list', 'view-id': returning.id }}
+      >
+        <NotificationsList
+          sections={props.notification.sections}
+          isLoading={props.notification.isLoading}
+          filter={filter}
+          renderCard={renderCard}
+          markAllRead={markAllRead()}
+          onSettings={settings.offer() ? settings.open : undefined}
+        />
+      </Section>
+    );
+  });
   return (
     <Directory route="notifications" trail={[{ name: t`Notifications` }]}>
-      <Alerts scope="page" lifetime="event">
-        <Show when={bulkFailure()} keyed>
-          {(current) => (
-            <InboxChoiceFailureNotice
-              failure={current}
-              choice={t`Mark all read`}
-              retry={markAllRead()?.run}
-            />
-          )}
-        </Show>
-      </Alerts>
       <NotificationsFilterBar
         filter={props.notification.filter}
         onFilterChange={props.notification.onFilterChange}
       >
-        {(filter) => (
-          <Section purpose="process">
-            <NotificationsList
-              sections={props.notification.sections}
-              isLoading={props.notification.isLoading}
-              filter={filter}
-              renderCard={renderCard}
-              markAllRead={markAllRead()}
-              onSettings={settings.offer() ? settings.open : undefined}
-            />
-          </Section>
-        )}
+        {() => {
+          onSettled(returning.watch);
+          return list();
+        }}
       </NotificationsFilterBar>
       <Show when={settings.offer()}>
         {(push) => (

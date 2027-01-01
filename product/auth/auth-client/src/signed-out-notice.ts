@@ -1,5 +1,8 @@
 import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
-import { SIGNED_OUT_NOTICE_KEY } from '@product/auth-shared/auth-storage-keys';
+import {
+  SESSION_TOKEN_KEY,
+  SIGNED_OUT_NOTICE_KEY,
+} from '@product/auth-shared/auth-storage-keys';
 import {
   parseSignedOutNotice,
   type SignedOutNotice,
@@ -11,6 +14,11 @@ export function useSignedOutNotice(): {
   readonly dismiss: () => Promise<void>;
 } {
   const item = createSecureStorageItem(SIGNED_OUT_NOTICE_KEY);
-  const notice = createMemo(() => parseSignedOutNotice(item.value()));
+  const token = createSecureStorageItem(SESSION_TOKEN_KEY);
+  const notice = createMemo(() =>
+    token.isHydrated() && token.value() === null
+      ? parseSignedOutNotice(item.value())
+      : null
+  );
   return { notice, dismiss: () => item.setValue(null) };
 }

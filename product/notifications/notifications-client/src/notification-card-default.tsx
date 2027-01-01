@@ -18,12 +18,13 @@ import { notificationTimeCritical } from '@product/notifications-shared/notifica
 import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show, useContext } from 'solid-js';
 
 import { useInboxCard } from './inbox-card-display';
 import { InboxCardMenu } from './inbox-card-menu';
 import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
-import { InboxMessageReader } from './inbox-message-reader';
+import { InboxMessageReader, OpenInboxMessage } from './inbox-message-reader';
+import { rememberInboxItem } from './inbox-return';
 import {
   type FailedAnswer,
   NotificationActionButton,
@@ -126,6 +127,7 @@ function CardOpenAnswer(props: {
               purpose="alternative"
               label={label}
               name={props.target && t`${label} ${props.target}`}
+              dataSet={{ action: 'open-message' }}
               run={open}
             />
           )}
@@ -156,7 +158,7 @@ function CardResponse(props: {
           <CardOpenAnswer
             label={props.response.nextStep()}
             target={props.target}
-            onOpen={props.response.destination.open()}
+            onOpen={props.response.destination.next()}
           />
         </>
       }
@@ -198,6 +200,7 @@ export type NotificationCardDefaultProps = {
 
 function useMessageDestination(props: NotificationCardDefaultProps) {
   const router = useOptionalRouter();
+  const reader = useContext(OpenInboxMessage);
   const [reading, setReading] = createSteadySignal(
     () => props.interaction.id,
     () => false
@@ -215,10 +218,25 @@ function useMessageDestination(props: NotificationCardDefaultProps) {
     props.onPress ??
     props.onOpen ??
     (router && props.interaction.deepLink?.path ? visit : undefined);
-  const read = () => setReading(true);
+  const read = (launcher: 'title' | 'read') => () => {
+    if (!reader) {
+      setReading(true);
+      return;
+    }
+    reader({
+      item: props.interaction,
+      actions: props.actions,
+      clock: () => props.turnClock,
+      restoreFocus: rememberInboxItem(props.interaction.id, launcher),
+    });
+  };
+  const title = read('title');
+  const full = read('read');
   return {
-    open: () => destination() ?? read,
+    open: () => destination() ?? title,
+    next: () => destination() ?? full,
     preview: () => !destination(),
+    local: !reader,
     reading,
     close: () => setReading(false),
   };
@@ -300,7 +318,7 @@ export function NotificationCardDefault(
           />
         )}
       </Show>
-      <Show when={destination.preview()}>
+      <Show when={destination.local && destination.preview()}>
         <InboxMessageReader
           visible={destination.reading()}
           close={destination.close}

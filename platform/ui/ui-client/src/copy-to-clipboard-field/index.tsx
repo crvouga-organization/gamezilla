@@ -134,6 +134,7 @@ export function CopyToClipboardField(
     try {
       await props.copy(props.value);
     } catch {
+      setCopied(false);
       return;
     }
     cue('copy');

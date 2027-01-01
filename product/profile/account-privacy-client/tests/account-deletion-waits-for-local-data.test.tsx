@@ -69,25 +69,23 @@ function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
   };
 }
 
-function slowLocalDatabase() {
+function slowAnswer() {
   let hydrated = false;
   let asked = false;
   const listeners = new Set<() => void>();
-  const engine = fakeSyncEngine({
-    watch: () => {
-      asked = true;
-      return {
-        getSnapshot: () => [],
-        getHydrated: () => hydrated,
-        subscribe: (listener: () => void) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-      };
-    },
-  });
+  const watch = () => {
+    asked = true;
+    return {
+      getSnapshot: () => [],
+      getHydrated: () => hydrated,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+  };
   return {
-    engine,
+    watch,
     asked: () => asked,
     answer: () => {
       hydrated = true;
@@ -177,15 +175,23 @@ function mount(engine: SyncEngine) {
   ));
 }
 
-test('account deletion is loading, and cannot be reviewed, until the local receipt and permissions answer', async () => {
-  const device = slowLocalDatabase();
-  mount(device.engine);
-  await waitFor(() => expect(device.asked()).toBe(true));
+test('account deletion waits for receipts, permissions and the saved confirmation before review', async () => {
+  const local = slowAnswer();
+  const confirmation = slowAnswer();
+  mount(
+    fakeSyncEngine({ watch: local.watch, mutationFeedback: confirmation.watch })
+  );
+  await waitFor(() => expect(local.asked() && confirmation.asked()).toBe(true));
   expect(screen.getByTestId('loading').textContent).toBe('true');
   screen.getByText('review').click();
   flush();
   expect(screen.getByTestId('confirming').textContent).toBe('false');
-  device.answer();
+  local.answer();
+  expect(screen.getByTestId('loading').textContent).toBe('true');
+  screen.getByText('review').click();
+  flush();
+  expect(screen.getByTestId('confirming').textContent).toBe('false');
+  confirmation.answer();
   await waitFor(() =>
     expect(screen.getByTestId('loading').textContent).toBe('false')
   );

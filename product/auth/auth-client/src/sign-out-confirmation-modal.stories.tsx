@@ -74,7 +74,7 @@ export const UnsharedChanges: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      /changes that haven't synced.*will be lost/i
+      /removes pending changes from this device.*already sent may still reach your account/i
     );
     await expect(
       body.getByRole('button', { name: 'Review sync' })

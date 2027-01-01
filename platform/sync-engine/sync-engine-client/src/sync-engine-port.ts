@@ -42,6 +42,7 @@ import type {
   LocalMigratePhase,
 } from './local-schema-migrate';
 import type { PostMutations } from './mutation-upload-queue';
+import type { WithdrawalUpload } from './post-withdrawal';
 import type {
   QuerySubscription,
   QuerySubscriptionSpec,
@@ -74,9 +75,21 @@ export type ClearLocalDataReason =
   | 'revoked'
   | 'replaced';
 
+export type ClearLocalDataOptions = {
+  readonly reason?: ClearLocalDataReason;
+  readonly signal?: AbortSignal | undefined;
+  readonly owner?: {
+    readonly accountId: string;
+    readonly clientId: string;
+    readonly isCurrent: () => boolean;
+    readonly reviewed?: ReadonlyMap<string, string> | undefined;
+  };
+};
+
 type RefreshedLists = 'all' | 'changed';
 
 export type SyncEngine = {
+  readonly postWithdrawal?: WithdrawalUpload | undefined;
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
     query: Sql<T>
@@ -87,9 +100,7 @@ export type SyncEngine = {
   ): QueryWatch<QueryValue<D>>;
   connect(): Promise<void>;
   disconnect(): Promise<void>;
-  clearLocalData(options?: {
-    readonly reason?: ClearLocalDataReason;
-  }): Promise<void>;
+  clearLocalData(options?: ClearLocalDataOptions): Promise<void>;
   waitForFirstSync(): Promise<void>;
   refreshQueries(lists?: RefreshedLists): Promise<void>;
   readonly subscribeQuery: (
@@ -130,6 +141,7 @@ export type SyncEngine = {
 };
 
 export type CreateLocalSyncEngineOptions = {
+  readonly postWithdrawal?: WithdrawalUpload | undefined;
   readonly db: SqlClient;
   readonly localSchema: LocalDomainSchema;
   readonly mutationRegistry?: MutationRegistry | undefined;

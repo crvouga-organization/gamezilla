@@ -66,6 +66,7 @@ function mountButton(performAction: NotificationCardActions['performAction']) {
           <NotificationCardDefault
             interaction={INVITE}
             actions={actions}
+            testID={INVITE.id}
             actionTestID={() => BUTTON}
           />
         </ModerationProvider>
@@ -119,6 +120,21 @@ test('a failed answer keeps focus and retries the same action on the same item',
     [INVITE.id, ACTION.id],
   ]);
   expect(screen.getByRole('button', { name: 'Join' })).toHaveFocus();
+});
+
+test('a delayed failure leaves focus on the message the reader has moved to', async () => {
+  const pending = Promise.withResolvers<void>();
+  mountButton(() => pending.promise);
+  const join = screen.getByTestId(BUTTON);
+  join.focus();
+  fireEvent.click(join);
+  const headline = screen.getByTestId(`${INVITE.id}-open`);
+  headline.focus();
+  pending.reject(new Error('offline'));
+  expect(
+    await screen.findByRole('button', { name: 'Retry Join' })
+  ).toBeEnabled();
+  expect(headline).toHaveFocus();
 });
 
 test('checking an unconfirmed join reuses the submitted answer', async () => {

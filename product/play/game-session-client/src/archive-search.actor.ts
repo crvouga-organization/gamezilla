@@ -24,7 +24,7 @@ function searchArchive(names: ReadonlyMap<string, string>) {
     }
     return row.players.map((p, i) => {
       if (p.person) return names.get(p.person) ?? plain?.[i] ?? '';
-      if (p.bot) return query.bot;
+      if (p.bot) return plain?.[i] || query.bot;
       return p.local ? query.local : '';
     });
   }

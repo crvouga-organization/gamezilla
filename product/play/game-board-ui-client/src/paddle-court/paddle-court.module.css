@@ -447,7 +447,7 @@
     }
     & [data-component="ScrollViewContent"] {
       padding: 0 var(--ui-space-2) var(--ui-space-2);
-      & > :has(> .frame) {
+      & > :where(:global(.box)):has(> .frame) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
         gap: var(--ui-space-1) var(--ui-space-3);
