@@ -247,6 +247,13 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
           tabindex={-1}
           role="region"
           aria-label={reviewLabel()}
+          onFocusIn={(event) => {
+            if (
+              event.target instanceof HTMLElement &&
+              event.target !== event.currentTarget
+            )
+              event.target.scrollIntoView({ block: 'nearest' });
+          }}
         >
           {scoring.content()}
         </div>

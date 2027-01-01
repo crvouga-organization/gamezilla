@@ -208,6 +208,17 @@ test('storybook integration: light-cycles evidence shared native pointer', async
   await accessibility(page, info);
 });
 
+test('light-cycles returns from practice with the focused review action in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openArena(page, 'finished');
+  const practice = page.getByTestId('result-practice');
+  await expect(practice).toBeFocused();
+  await expect(practice).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('game-result-close')).toHaveCount(0);
+});
+
 test('storybook integration: light-cycles evidence simultaneous native touch', async ({
   page,
 }, info) => {

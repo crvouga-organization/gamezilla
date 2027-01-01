@@ -136,7 +136,12 @@ test('a wall crash leads to a turn drill including feedback on reversal, then re
   const result = () => screen.getByTestId('arena-review');
   const before = result().textContent;
   expect(before).toContain('Comet hit a wall.');
-  screen.getByRole('button', { name: 'Practice turning at a wall' }).click();
+  const drill = screen.getByRole('button', {
+    name: 'Practice turning at a wall',
+  });
+  const reveal = mock(() => {});
+  drill.scrollIntoView = reveal;
+  drill.click();
   const arena = await screen.findByTestId('practice-board-arena');
   fireEvent.keyDown(arena, { key: 'ArrowDown' });
   expect(screen.getByTestId('practice-prompt')).toHaveTextContent(
@@ -149,9 +154,11 @@ test('a wall crash leads to a turn drill including feedback on reversal, then re
   expect(completed).not.toHaveBeenCalled();
   fireEvent.keyDown(arena, { key: 'ArrowLeft' });
   expect(completed).toHaveBeenCalledWith('turn-at-the-wall');
+  reveal.mockClear();
   screen.getByRole('button', { name: 'Back to results' }).click();
   expect(result().textContent).toBe(before);
   expect(document.activeElement).toBe(screen.getByTestId('result-practice'));
+  expect(reveal).toHaveBeenCalledWith({ block: 'nearest' });
 });
 
 test('two riders meeting in the same cell get the head-on drill', async () => {
