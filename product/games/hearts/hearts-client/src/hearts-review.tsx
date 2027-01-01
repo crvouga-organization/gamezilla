@@ -68,6 +68,30 @@ function useReviewDeal(board: ReviewBoard) {
   return { live, deal, label, count, cursor, setCursor, reviewing };
 }
 
+function scorebookJump(review: ReturnType<typeof useReviewDeal>) {
+  return (source: HeartsPosition, number: number) => {
+    function available() {
+      const shown = review.deal();
+      return (
+        shown !== null &&
+        !review.reviewing() &&
+        number >= 1 &&
+        number <= review.count() &&
+        encodeHearts(shown) === encodeHearts(source)
+      );
+    }
+    if (!available()) return undefined;
+    return {
+      label: t`Review trick ${number}`,
+      open: () => {
+        if (!available()) return false;
+        review.setCursor(number * 4);
+        return true;
+      },
+    };
+  };
+}
+
 function reviewPosition(
   source: HeartsPosition | null,
   cursor: number
@@ -86,8 +110,15 @@ function reviewPosition(
 }
 
 export function useTrickReview(board: ReviewBoard, nameOf: GamePlayerName) {
-  const { live, deal, label, count, cursor, setCursor, reviewing } =
-    useReviewDeal(board);
+  const review = useReviewDeal(board);
+  return { ...useTrickView(review, nameOf), jump: scorebookJump(review) };
+}
+
+function useTrickView(
+  review: ReturnType<typeof useReviewDeal>,
+  nameOf: GamePlayerName
+) {
+  const { live, deal, label, count, cursor, setCursor, reviewing } = review;
   const practice = useEndingPractice(
     () => (reviewing() ? deal() : null),
     nameOf
