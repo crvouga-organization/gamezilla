@@ -1,7 +1,9 @@
 import { useOptionalFramePort } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { bindElementTargets } from '@platform/ui-client/element-targets';
+import { createFocusTarget } from '@platform/ui-client/focus';
 import {
   HistoryIcon,
   ListChecksIcon,
@@ -217,8 +219,22 @@ type StageInformationProps = {
   dialog: ReturnType<typeof createGameResultDialog>;
 };
 
+function useResultTrigger(props: StageInformationProps) {
+  const trigger = createFocusTarget();
+  let reopened = false;
+  createSteadyEffect(
+    () => (props.outcome.present() ? props.dialog.open() : undefined),
+    (open, wasOpen) => {
+      if (open === false && reopened) trigger.focus({ preventScroll: true });
+      reopened = open === true && wasOpen === false;
+    }
+  );
+  return trigger.target;
+}
+
 function StageInformation(props: StageInformationProps): JSX.Element {
   const { t } = useLingui();
+  const resultTrigger = useResultTrigger(props);
   const status = createScreenSlot(() => props.source.status);
   const history = createScreenSlot(() => props.source.history);
   const showStatus = (): boolean =>
@@ -265,7 +281,10 @@ function StageInformation(props: StageInformationProps): JSX.Element {
             <div class={`${styles['statusLine']} ${railStyles['line']}`}>
               {props.source.statusSpokenOnly === true ? null : status.content()}
               <Show when={props.outcome.present() && !props.dialog.open()}>
-                <ShowResultButton state={props.dialog} />
+                <ShowResultButton
+                  state={props.dialog}
+                  focusTarget={resultTrigger}
+                />
               </Show>
             </div>
           </ScrollView>

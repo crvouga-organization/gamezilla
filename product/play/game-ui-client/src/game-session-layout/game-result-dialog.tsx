@@ -2,6 +2,7 @@ import { useOptionalTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
+import type { FocusTarget } from '@platform/ui-client/focus';
 import { CrownIcon } from '@platform/ui-client/icons';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { useSurfaceStackOptional } from '@platform/ui-client/surface-stack';
@@ -105,6 +106,7 @@ export function GameResultDialog(props: {
 /** The way back to the outcome once its dialog is closed. */
 export function ShowResultButton(props: {
   readonly state: GameResultDialogState;
+  readonly focusTarget?: FocusTarget | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -114,6 +116,7 @@ export function ShowResultButton(props: {
         icon={CrownIcon}
         size="sm"
         variant="ghost"
+        focusTarget={props.focusTarget}
         onClick={() => props.state.reopen()}
         dataSet={{ testid: 'game-show-result' }}
       />
