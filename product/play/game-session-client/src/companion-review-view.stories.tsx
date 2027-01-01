@@ -130,9 +130,16 @@ export const AnalyzeBranches: Story = {
       'companion-analysis-undo',
       'companion-analysis-flip'
     );
+    const page = pageOf(canvasElement);
     await expect(
-      await pageOf(canvasElement).findAllByTestId('companion-analysis-reply')
+      await page.findAllByTestId('companion-analysis-reply')
     ).toHaveLength(2);
+    await expect(
+      page.getByTestId('companion-analysis-flip')
+    ).toHaveAccessibleName('Restore view · Yellow diamond facing you');
+    await expect(page.getByTestId('companion-analysis-turn')).toHaveTextContent(
+      'Yellow diamond to move'
+    );
   },
 };
 

@@ -31,20 +31,17 @@ import { DuePractice } from './notebook-recall';
 type LineProps = { readonly line: AnalysisLine };
 
 function LineBoard(
-  props: LineProps & { readonly flipped: boolean; seat: GameSide | undefined }
+  props: LineProps & { readonly facing: GameSide }
 ): JSX.Element {
   const { source, lastAction, position, canPlay, play, path, suggestion } =
     untrack(() => props.line);
   const Board = source.game.AnalysisBoard ?? source.game.Board;
-  const viewer = () => props.seat ?? source.viewer ?? 'white';
   return (
     <Board
       position={position()}
       suggested={suggestion()?.action}
       lastAction={lastAction()}
-      orientation={
-        props.flipped ? (viewer() === 'black' ? 'white' : 'black') : viewer()
-      }
+      orientation={props.facing}
       interactive={canPlay()}
       sound={false}
       syncKey={path().length}
@@ -101,16 +98,21 @@ function LineAdvice(props: LineProps): JSX.Element {
   );
 }
 
+function nextMove(line: AnalysisLine) {
+  return line.variation()[line.path().length];
+}
+
 function LineForward(props: LineProps): JSX.Element {
   const current = () => props.line.path().length;
   const end = () => props.line.variation().length;
+  const label = () => nextMove(props.line)?.played.label;
   return (
     <Show when={end() > 0}>
       <Action
         scope="command"
         purpose="alternative"
         task="forward"
-        label={<Trans>Next in line</Trans>}
+        label={label() ? t`Next in line · ${label()}` : t`Next in line`}
         disabled={current() >= end()}
         run={() => props.line.seek(current() + 1)}
         dataSet={{ testid: 'companion-analysis-next' }}
@@ -128,9 +130,14 @@ function LineForward(props: LineProps): JSX.Element {
   );
 }
 
-function LineNavigation(
-  props: LineProps & { readonly flipped: boolean; readonly onFlip: () => void }
-): JSX.Element {
+type NavigationProps = LineProps & {
+  readonly flipped: boolean;
+  readonly facing: GameSide;
+  readonly onFlip: () => void;
+};
+
+function LineNavigation(props: NavigationProps): JSX.Element {
+  const viewer = () => props.line.source.game.sideLabel(props.facing);
   return (
     <Section purpose="commands">
       <Action
@@ -157,8 +164,12 @@ function LineNavigation(
           scope="command"
           purpose="alternative"
           task="flip-board"
-          label={<Trans>Flip board</Trans>}
-          selected={props.flipped}
+          label={props.flipped ? t`Restore view` : t`Flip board`}
+          name={
+            props.flipped
+              ? t`Restore view · ${viewer()} facing you`
+              : t`Flip board · ${viewer()} facing you`
+          }
           run={props.onFlip}
           dataSet={{ testid: 'companion-analysis-flip' }}
         />
@@ -232,9 +243,34 @@ function activePath(line: AnalysisLine): string {
   return path.map((branch) => branch.played.label).join(' · ');
 }
 
+function LineHeading(props: HistoryProps): JSX.Element {
+  const { line } = untrack(() => props);
+  return (
+    <Section purpose="sequence">
+      <Show when={line.canPlay() && (line.played()?.turn ?? props.rootSide)}>
+        {(side) => (
+          <Narrative purpose="label" testId="companion-analysis-turn">
+            <Trans>{line.source.game.sideLabel(side())} to move</Trans>
+          </Narrative>
+        )}
+      </Show>
+      <Narrative purpose="metadata">
+        <Trans>
+          Recorded move {line.index + 1} · {line.recorded.label}
+        </Trans>
+      </Narrative>
+    </Section>
+  );
+}
+
 function LineHistory(props: HistoryProps): JSX.Element {
   const reason = () => props.line.played()?.reason;
-  const replies = createMemo(() => props.line.replies());
+  const replies = createMemo(() => {
+    const options = props.line.replies();
+    return options.length === 1 && options[0] === nextMove(props.line)
+      ? []
+      : options;
+  });
   const { game } = untrack(() => props.line.source);
   return (
     <Section purpose="sequence">
@@ -242,17 +278,6 @@ function LineHistory(props: HistoryProps): JSX.Element {
         {activePath(props.line)}
       </Narrative>
       <VariationMoves line={props.line} rootSide={props.rootSide} />
-      <Show
-        when={
-          props.line.canPlay() && (props.line.played()?.turn ?? props.rootSide)
-        }
-      >
-        {(side) => (
-          <Narrative purpose="metadata" testId="companion-analysis-turn">
-            <Trans>{game.sideLabel(side())} to move</Trans>
-          </Narrative>
-        )}
-      </Show>
       <Show when={reason()}>
         {(text) => (
           <Narrative purpose="metadata" testId="companion-analysis-ending">
@@ -271,9 +296,7 @@ function LineHistory(props: HistoryProps): JSX.Element {
                 scope="command"
                 purpose="alternative"
                 label={reply.played.label}
-                selected={
-                  reply === props.line.variation()[props.line.path().length]
-                }
+                selected={reply === nextMove(props.line)}
                 run={() => props.line.play(reply.action)}
                 dataSet={{ testid: 'companion-analysis-reply' }}
               />
@@ -410,6 +433,10 @@ function ExploreBoard(props: ExploreProps) {
   const original = untrack(() => props.original);
   const practice = usePracticeLine(original, () => props.rootSide);
   const line = practice.line;
+  const facing = () => {
+    const seat = practice.side() ?? line.source.viewer ?? 'white';
+    return props.flipped ? (seat === 'black' ? 'white' : 'black') : seat;
+  };
   const practiceRoot = () =>
     line.variation().length ? props.rootSide : undefined;
   const rehearse = (round: Rehearsal) => {
@@ -418,18 +445,16 @@ function ExploreBoard(props: ExploreProps) {
   };
   return (
     <>
-      <Narrative purpose="metadata">
-        <Trans>
-          Before move {line.index + 1} · Recorded {line.recorded.label}
-        </Trans>
-      </Narrative>
-      <LineBoard line={line} flipped={props.flipped} seat={practice.side()} />
+      <LineHeading line={line} rootSide={props.rootSide} />
+      <LineBoard line={line} facing={facing()} />
       <LineHistory line={line} rootSide={props.rootSide} />
       <LineNavigation
         line={line}
         flipped={props.flipped}
+        facing={facing()}
         onFlip={props.onFlip}
       />
+      <LineAdvice line={line} />
       <PracticeChoices
         line={line}
         rootSide={practiceRoot()}
@@ -450,7 +475,6 @@ function ExploreBoard(props: ExploreProps) {
           </Show>
         )}
       </Show>
-      <LineAdvice line={line} />
       <Show when={line.position()} keyed>
         {(_position) => <LineMoves line={line} />}
       </Show>
