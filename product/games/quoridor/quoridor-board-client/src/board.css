@@ -25,8 +25,7 @@
         > :is(
           [data-quoridor-surface],
           [data-quoridor-tools],
-          [data-quoridor-notes],
-          [data-quoridor-access]
+          [data-quoridor-notes]
         ) {
         grid-column: 1 / -1;
       }
@@ -45,9 +44,6 @@
 
 [data-quoridor-turn] {
   min-block-size: var(--ui-control-size-md);
-}
-[data-quoridor-turn]:has(+ [data-quoridor-access]:focus-within) {
-  visibility: hidden;
 }
 [data-quoridor-mode]:has(> [data-quoridor-turn]) {
   --quoridor-turn-room: calc(var(--ui-control-size-md) + var(--ui-space-1));
@@ -80,26 +76,14 @@
   }
 }
 
-[data-quoridor-access]:not(:focus-within) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+[data-quoridor-access]:empty {
+  display: none;
 }
-[data-quoridor-mode]:has(> [data-quoridor-access]) {
-  position: relative;
+[data-quoridor-access] > button {
+  min-inline-size: var(--ui-control-size-md);
+  min-block-size: var(--ui-control-size-md);
 }
-[data-quoridor-access]:focus-within {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: var(--ui-space-1);
-  z-index: 1;
-}
-[data-quoridor-access]:focus-within + [data-quoridor-notes] {
-  visibility: hidden;
-}
-[data-quoridor-access] + [data-quoridor-notes] {
+:is([data-quoridor-turn], [data-quoridor-access]) + [data-quoridor-notes] {
   min-block-size: var(--ui-control-size-md);
 }
 
@@ -317,12 +301,15 @@
       [data-stage-status]
     ):has([data-quoridor-mode]):has([data-board-workspace]) {
     & [data-quoridor-mode] {
-      --tool-gap: 0px;
+      --tool-gap: calc(var(--ui-space-1) / 2);
       --row-room: calc(var(--ui-control-size-md) + var(--tool-gap));
       --quoridor-row-gap: 0px;
       row-gap: var(--quoridor-row-gap);
       @container game-column (height >= 440px) {
         --tool-gap: var(--ui-space-1);
+      }
+      &:has(> [data-quoridor-turn]) {
+        grid-template-rows: auto var(--row-room);
       }
       & > [data-quoridor-surface] [data-board-theme="quoridor"][data-fill] {
         padding-inline: max(

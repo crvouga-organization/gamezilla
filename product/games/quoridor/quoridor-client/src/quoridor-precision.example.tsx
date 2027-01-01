@@ -1,5 +1,5 @@
 import { ancestorsOf } from '@platform/a11y-shared/dom-access';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 export async function expectQuoridorWorkingArea(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
@@ -8,6 +8,20 @@ export async function expectQuoridorWorkingArea(canvasElement: HTMLElement) {
   if (coordinates) {
     await expectQuoridorTargetVisible(board);
     await expect(coordinates).toHaveAccessibleName('Coordinates');
+    await waitFor(() => {
+      const bounds = coordinates.getBoundingClientRect();
+      const x = bounds.left + bounds.width / 2;
+      for (const y of [
+        bounds.top + 1,
+        bounds.top + bounds.height / 2,
+        bounds.bottom - 1,
+      ]) {
+        const hit = coordinates.ownerDocument.elementFromPoint(x, y);
+        if (!coordinates.contains(hit))
+          throw new Error('Coordinates must be tappable before keyboard focus');
+      }
+    });
+    await expectQuoridorTargetVisible(coordinates);
     return;
   }
   const tools = canvas.getByTestId('game-session-board-tools');

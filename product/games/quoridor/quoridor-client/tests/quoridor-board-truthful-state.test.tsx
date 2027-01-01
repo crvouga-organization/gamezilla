@@ -150,6 +150,38 @@ test('the wall anchor picker filters by coordinate, not by shared label words', 
   );
 });
 
+test('the turn offers Coordinates for either tool and Done returns focus without spending the turn', () => {
+  for (const mode of ['classic', 'four', 'hill'] as const) {
+    const opening = newQuoridor(mode);
+    const { view, game } = mount(opening, true);
+    const coordinates = () => view.getByRole('button', { name: 'Coordinates' });
+    for (const [choice, tool] of [
+      ['move', 'move'],
+      ['wall', 'h'],
+    ] as const) {
+      const choose = view.getByTestId('truth-turn-' + choice);
+      fireEvent.click(choose);
+      expect(choose.closest('[data-quoridor-turn]')).toContainElement(
+        coordinates()
+      );
+      fireEvent.click(coordinates());
+      const active = view.getByTestId('truth-mode-' + tool);
+      expect(active).toHaveAttribute('aria-pressed', 'true');
+      expect(active).toHaveFocus();
+      fireEvent.click(view.getByRole('button', { name: 'Done' }));
+      expect(coordinates()).toHaveFocus();
+      expect(game()).toEqual(opening);
+    }
+    fireEvent.click(view.getByTestId('truth-turn-wall'));
+    fireEvent.click(view.getByTestId('truth-action-d4h'));
+    expect(view.queryByTestId('truth-coordinates')).toBeNull();
+    fireEvent.click(view.getByTestId('truth-wall-cancel'));
+    expect(coordinates()).toBeEnabled();
+    expect(game()).toEqual(opening);
+    view.unmount();
+  }
+});
+
 // regression: quoridor-wall-confirmation-drops-focus
 test('Cancel and Place wall return focus to the active tool instead of the page', () => {
   for (const mode of ['classic', 'hill'] as const) {

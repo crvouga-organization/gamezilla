@@ -5,7 +5,6 @@ import type {
   GameFrameBoardSession,
 } from '@platform/turn-game-shared/game-frame';
 import {
-  Activate,
   Command,
   useContinuation,
 } from '@platform/ui-semantic-client/semantic-action';
@@ -156,25 +155,6 @@ function PreciseControls(props: { readonly game: BoardControls }): JSX.Element {
   );
 }
 
-function CoordinatesButton(props: {
-  readonly game: BoardControls;
-}): JSX.Element {
-  return (
-    <Activate
-      intent="choose-coordinates"
-      name={t`Coordinates`}
-      continuation={props.game.continuation}
-      testId={`${props.game.board.testId}-coordinates`}
-      disabled={!playable(props.game.board)}
-      run={() => {
-        props.game.selection.cancel();
-        props.game.setPrecise(true);
-        props.game.continuation.resume();
-      }}
-    />
-  );
-}
-
 function UndoWall(props: { readonly game: BoardControls }) {
   return (
     <Command
@@ -212,16 +192,7 @@ function reviewing(board: BoardViewProps): boolean {
 
 function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
   return (
-    <Switch
-      fallback={
-        <>
-          <TurnChoice game={props} />
-          <QuoridorInteraction task="access">
-            <CoordinatesButton game={props} />
-          </QuoridorInteraction>
-        </>
-      }
-    >
+    <Switch fallback={<TurnChoice game={props} />}>
       <Match
         when={props.board.finalPosition !== undefined || reviewing(props.board)}
       >
