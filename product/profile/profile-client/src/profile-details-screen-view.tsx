@@ -1,8 +1,12 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useOutcome,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Details,
+  explained,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import {
@@ -20,7 +24,7 @@ import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { PlayStyle } from '@product/profile-shared/social-types';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import {
   type LocationAudience,
   type LocationPrivacy,
@@ -145,6 +149,7 @@ function LocationGroup(props: {
 function SavedDeviceLocation(props: {
   readonly removing: boolean;
   readonly saving: boolean;
+  readonly failed: boolean;
   readonly onChange: (choice: 'saved' | 'remove') => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -152,12 +157,6 @@ function SavedDeviceLocation(props: {
     <Collection scope="directory" title={<Trans>Saved device location</Trans>}>
       <Task>
         <Section purpose="form">
-          <Narrative purpose="annotation">
-            <Trans>
-              Removing your saved device location keeps the city, region and
-              country you entered.
-            </Trans>
-          </Narrative>
           <Action
             purpose="support"
             label={
@@ -167,16 +166,24 @@ function SavedDeviceLocation(props: {
             run={() => props.onChange(props.removing ? 'saved' : 'remove')}
             dataSet={{ testid: 'profile-stop-geolocation' }}
           />
-          <Show when={props.removing}>
+          <Show when={!props.removing}>
+            <Narrative purpose="annotation">
+              <Trans>
+                Removing it keeps the city, region and country you entered.
+              </Trans>
+            </Narrative>
+          </Show>
+          <Show when={props.removing && !props.saving && !props.failed}>
             <FormFeedback>
-              <Alert
-                severity="info"
-                dataSet={{ testid: 'profile-location-feedback' }}
+              <Narrative
+                purpose="annotation"
+                update="event"
+                testId="profile-location-feedback"
               >
                 <Trans>
                   Save details to remove your saved device location.
                 </Trans>
-              </Alert>
+              </Narrative>
             </FormFeedback>
           </Show>
         </Section>
@@ -241,11 +248,104 @@ export type ProfileDetailsScreenViewProps = {
   readonly onCancel: () => void;
 };
 
+function detailsFailureCode(error: Error) {
+  if ('code' in error) return error.code;
+  if (error.name === 'HttpNetworkError' || error.message === 'offline')
+    return 'OFFLINE';
+  return undefined;
+}
+
+function useDetailsSave(props: ProfileDetailsScreenViewProps) {
+  const { t } = useLingui();
+  const report = useOutcome();
+  const [state, setState] = createSignal<Error | 'saving'>();
+  let dismissSaved: (() => void) | undefined;
+  let active = true;
+  onCleanup(() => {
+    active = false;
+  });
+  const reason = (error: unknown) => {
+    if (!(error instanceof Error))
+      return new Error('Profile details save failed');
+    switch (detailsFailureCode(error)) {
+      case 'OFFLINE':
+      case 'requires_connection':
+        return explained(t`Reconnect and try again.`);
+      case 'FORBIDDEN':
+      case 'not_granted':
+      case 'restricted':
+        return explained(
+          t`You need permission to edit this profile. Check your account.`
+        );
+      default:
+        return error;
+    }
+  };
+  const save = async () => {
+    dismissSaved?.();
+    setState('saving');
+    try {
+      await props.onSave();
+    } catch (error) {
+      setState(reason(error));
+      return 'handled' as const;
+    }
+    setState(undefined);
+    if (active)
+      dismissSaved = report({
+        result: 'completed',
+        message: t`Profile details saved`,
+      });
+    return 'handled' as const;
+  };
+  const failure = () => {
+    const result = state();
+    return result instanceof Error ? result : undefined;
+  };
+  return {
+    failure,
+    saving: () => props.saving || state() === 'saving',
+    command: () => ({
+      label: failure() ? t`Retry save` : t`Save details`,
+      pending: t`Saving…`,
+      failure: t`Couldn't save your details. Your edits are still here.`,
+      run: save,
+      allowed: !props.loading && !props.saving,
+      dataSet: { testid: 'profile-details-save' },
+    }),
+  };
+}
+
+function DetailsFailure(props: {
+  readonly error: Error;
+  readonly removing: boolean;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <FormFeedback>
+      <Alert
+        severity="error"
+        dataSet={{
+          testid: props.removing
+            ? 'profile-location-feedback'
+            : 'profile-details-error',
+        }}
+      >
+        <Narrative purpose="cause" failure={props.error}>
+          {props.removing
+            ? t`Your device location is still saved.`
+            : t`Your profile is unchanged.`}
+        </Narrative>
+      </Alert>
+    </FormFeedback>
+  );
+}
+
 /** Edit the place shown on the profile, remove an old device location, and choose a play style. */
 export function ProfileDetailsScreenView(
   props: ProfileDetailsScreenViewProps
 ): JSX.Element {
-  const { t } = useLingui();
+  const request = useDetailsSave(props);
   return (
     <Edit
       subject="profile-details"
@@ -253,21 +353,11 @@ export function ProfileDetailsScreenView(
       trail={[
         { name: <Trans>Profile</Trans>, href: '/profile' },
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
-        { name: <Trans>Location & play style</Trans> },
+        { name: <Trans>Details</Trans> },
       ]}
       reading={props.loading}
       cancel={{ label: <Trans>Cancel</Trans>, run: props.onCancel }}
-      save={{
-        label: <Trans>Save details</Trans>,
-        pending: <Trans>Saving…</Trans>,
-        success: t`Profile details saved`,
-        failure: t`Couldn't save your details`,
-        run: props.onSave,
-        get allowed() {
-          return !props.loading;
-        },
-        dataSet: { testid: 'profile-details-save' },
-      }}
+      save={request.command()}
     >
       <LocationGroup
         fields={props.draft}
@@ -288,7 +378,8 @@ export function ProfileDetailsScreenView(
         <Show when={props.draft.deviceLocation !== null}>
           <SavedDeviceLocation
             removing={props.draft.deviceLocation === 'remove'}
-            saving={props.saving === true}
+            saving={request.saving()}
+            failed={!!request.failure()}
             onChange={(deviceLocation) => props.onPatch({ deviceLocation })}
           />
         </Show>
@@ -296,6 +387,14 @@ export function ProfileDetailsScreenView(
           playStyle={props.draft.playStyle}
           onPlayStyle={(playStyle) => props.onPatch({ playStyle })}
         />
+      </Show>
+      <Show when={request.failure()} keyed>
+        {(error) => (
+          <DetailsFailure
+            error={error}
+            removing={props.draft.deviceLocation === 'remove'}
+          />
+        )}
       </Show>
     </Edit>
   );

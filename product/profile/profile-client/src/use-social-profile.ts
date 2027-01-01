@@ -184,7 +184,10 @@ export function useOwnProfileDetails() {
         updateProfileDetailsMutation,
         input
       );
-      if (!result.ok) throw refused(result.failures[0]);
+      if (!result.ok) {
+        const failure = result.failures[0];
+        throw Object.assign(refused(failure), { code: failure?.code });
+      }
     } finally {
       setIsSaving(false);
     }
