@@ -27,7 +27,7 @@
   }
 }
 
-@container game-column (27rem <= width < 550px) and (height < 440px) and (
+@container game-column (432px <= width < 550px) and (height < 440px) and (
   aspect-ratio > 1.24
 ) {
   [data-game-column]
@@ -51,6 +51,48 @@
       flex: 1 1 0;
       min-inline-size: 0;
       padding-inline: var(--ui-space-2);
+    }
+  }
+}
+@container game-column (height < 440px) {
+  [data-game-column]
+    > [data-game-fixed][data-component="PlayBotsContent"]:has(.board):has(
+      [data-game-tools]
+    ):has([data-component="CompanionLine"]) {
+    & [data-component="SpeakingAvatar"] {
+      --speech-leading: var(--ui-space-4);
+      --speech-lines: 2;
+      & [data-speech-heading]:empty {
+        display: none;
+      }
+    }
+    @container game-column (550px <= width < 880px) and (height < 320px) {
+      --tools-room: min(52%, calc(var(--ui-control-size-md) * 3));
+      grid-template-rows: var(--game-side-head, 0px) minmax(0, 1fr) max-content max-content 0 max-content;
+      & [data-game-tools] {
+        grid-area: 6 / 2;
+        align-self: center;
+        justify-self: start;
+        inline-size: var(--tools-room);
+        padding-inline: var(--ui-space-1);
+        z-index: 2;
+        & [data-component="GameActionBar"] {
+          gap: var(--ui-space-1);
+          & > button[aria-pressed] {
+            padding-inline: calc(var(--ui-space-1) / 2);
+            & [data-button-icon] {
+              display: none;
+            }
+            & p {
+              font-size: var(--ui-text-caption-size);
+              line-height: var(--ui-line-height-compact);
+            }
+          }
+        }
+      }
+      & > [data-game-slot="controls"][data-component="GameControls"] {
+        padding-inline-start: calc(var(--tools-room) + var(--ui-space-1));
+      }
     }
   }
 }
