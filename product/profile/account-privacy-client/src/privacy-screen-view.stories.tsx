@@ -88,6 +88,31 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function checkRestriction(
+  task: 'download' | 'export' | 'delete',
+  recovery: 'sign-in' | 'reconnect'
+): NonNullable<Story['play']> {
+  return async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const notice = await canvas.findByTestId(`privacy-${task}-denial`);
+    await expect(notice).toBeVisible();
+    await expect(canvas.queryByTestId('privacy-export-request')).toBeNull();
+    await expect(canvas.queryByTestId('privacy-delete-review')).toBeNull();
+    await expect(canvas.queryByTestId('privacy-export-summary')).toBeNull();
+    if (recovery === 'sign-in') {
+      await expect(
+        within(notice).getByRole('button', { name: 'Sign in' })
+      ).toBeEnabled();
+    } else {
+      await expect(notice).toHaveTextContent('nothing is saved to send later');
+      await expect(within(notice).queryByRole('button')).toBeNull();
+    }
+    await expect(args.onRequestExport).not.toHaveBeenCalled();
+    await expect(args.onReviewDelete).not.toHaveBeenCalled();
+    await expect(args.onConfirmDelete).not.toHaveBeenCalled();
+  };
+}
+
 /** The original Profile link offers two destinations without starting either task. */
 export const PrivacyChoices: Story = {
   args: { task: 'privacy' },
@@ -196,6 +221,7 @@ export const Expired: Story = {
 
 /** The ready export needs a recent sign-in before it can be downloaded. */
 export const DownloadNeedsProof: Story = {
+  play: checkRestriction('download', 'sign-in'),
   args: {
     row: READY,
     exportPhase: 'readyToReplace',
@@ -219,6 +245,7 @@ export const ExportOwnerDenied: Story = {
 
 /** Requesting the export was refused: it needs a recent sign-in. */
 export const ExportNeedsProof: Story = {
+  play: checkRestriction('export', 'sign-in'),
   args: {
     exportDenial: {
       ...PROOF_REQUIRED,
@@ -232,6 +259,7 @@ export const ExportNeedsProof: Story = {
 
 /** Requesting the export offline is refused: nothing queues to send later. */
 export const ExportOffline: Story = {
+  play: checkRestriction('export', 'reconnect'),
   args: {
     exportDenial: {
       ...OFFLINE,
@@ -284,6 +312,7 @@ export const DeletionFailed: Story = {
 
 /** Deletion was refused: it needs a recent sign-in. */
 export const DeletionNeedsProof: Story = {
+  play: checkRestriction('delete', 'sign-in'),
   args: {
     task: 'delete',
     deletionDenial: {
@@ -298,6 +327,7 @@ export const DeletionNeedsProof: Story = {
 
 /** Deletion offline is refused: nothing is deleted later by surprise. */
 export const DeletionOffline: Story = {
+  play: checkRestriction('delete', 'reconnect'),
   args: {
     task: 'delete',
     deletionDenial: {

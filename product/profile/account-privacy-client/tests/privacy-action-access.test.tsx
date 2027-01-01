@@ -105,28 +105,36 @@ test('permission changing during a request retains its failure and retry outcome
 });
 
 // regression: privacy-current-access-obsolete-actions
-test('an existing replacement confirmation stays mounted when live access changes', async () => {
+test('losing access invalidates a replacement review without submitting it', async () => {
   const [access, setAccess] = createSignal<PrivacyActionAccess>(allowed);
+  const [replacing, setReplacing] = createSignal(true);
   let requests = 0;
   mount(() => (
     <ExportChoice
       access={access()}
       row={null}
       phase="readyToReplace"
-      replacing={true}
+      replacing={replacing()}
       onRequest={async () => {
         requests += 1;
       }}
-      onReviewReplace={() => undefined}
-      onCancelReplace={() => undefined}
+      onReviewReplace={() => setReplacing(true)}
+      onCancelReplace={() => setReplacing(false)}
     />
   ));
-  setAccess(denied);
-  flush();
   expect(screen.getByRole('dialog').textContent).toContain(
     'Replace your ready export?'
   );
+  setAccess(denied);
+  flush();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.getByTestId('privacy-export-access')).toBeVisible();
+  setAccess(allowed);
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByTestId('privacy-export-request'));
+  expect(requests).toBe(0);
   fireEvent.click(screen.getByTestId('privacy-export-replace-confirm'));
   await waitFor(() =>
     expect(screen.getByRole('dialog').textContent).toContain(
@@ -162,6 +170,7 @@ test('a live denial does not erase an earlier refusal notice or preparing export
   );
   expect(screen.queryByTestId('privacy-export-deadline')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
+  expect(screen.getAllByRole('button', { name: 'Sign in' })).toHaveLength(1);
 });
 
 const receipt = {
@@ -186,7 +195,9 @@ function privacy(
         row={null}
         exportPhase={props.exportPhase ?? 'none'}
         exportAccess={props.exportAccess ?? allowed}
+        exportDenial={props.exportDenial}
         deletionAccess={props.deletionAccess ?? allowed}
+        deletionDenial={props.deletionDenial}
         replacingExport={props.replacingExport ?? false}
         download={props.download ?? { kind: 'none' }}
         deletionConfirming={props.deletionConfirming ?? false}
@@ -203,6 +214,81 @@ function privacy(
   );
   return { onNavigate, onReviewDelete, onConfirmDelete, onRequestExport };
 }
+
+for (const reason of ['requires_connection', 'requires_recent_proof']) {
+  for (const task of ['export', 'delete'] as const) {
+    test(`${task} refusal for ${reason} leaves one way forward and never replays`, () => {
+      const [blocked, setBlocked] = createSignal(true);
+      const signIn = mock(() => undefined);
+      const denial = () =>
+        blocked()
+          ? {
+              subject: 'permission' as const,
+              title:
+                reason === 'requires_connection'
+                  ? 'Reconnect'
+                  : 'Prove your account',
+              dataSet: { testid: 'refused', reason },
+              action:
+                reason === 'requires_connection'
+                  ? undefined
+                  : { label: 'Sign in', onPress: signIn },
+            }
+          : undefined;
+      const actions = privacy(task, {
+        get exportDenial() {
+          return denial();
+        },
+        get deletionDenial() {
+          return denial();
+        },
+      });
+      const id =
+        task === 'export' ? 'privacy-export-request' : 'privacy-delete-review';
+      expect(screen.queryByTestId(id)).toBeNull();
+      expect(screen.getByTestId('refused')).toBeVisible();
+      if (reason === 'requires_recent_proof') {
+        fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+        expect(signIn).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId(id)).toBeNull();
+      } else expect(screen.queryByTestId('refused-action')).toBeNull();
+      setBlocked(false);
+      flush();
+      expect(screen.getByTestId(id)).toBeEnabled();
+      expect(actions.onRequestExport).not.toHaveBeenCalled();
+      expect(actions.onReviewDelete).not.toHaveBeenCalled();
+      expect(actions.onConfirmDelete).not.toHaveBeenCalled();
+    });
+  }
+}
+
+test('a denied download cannot be replaced, even with a stale review', () => {
+  privacy('export', {
+    exportPhase: 'readyToReplace',
+    download: denied,
+    replacingExport: true,
+  });
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-replace-confirm')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-summary')).toBeNull();
+});
+
+test('a download refusal leads once even while the ready phase is catching up', () => {
+  privacy('export', { download: denied });
+  expect(screen.getAllByRole('button', { name: 'Sign in' })).toHaveLength(1);
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+});
+
+test('a refusal hides stale private file links before the ready phase updates', () => {
+  privacy('export', {
+    exportDenial: denied.denial,
+    download: { kind: 'ready', summary: 'Private summary', detail: '{}' },
+  });
+  expect(screen.queryByTestId('privacy-export-summary')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-detail')).toBeNull();
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+});
 
 function expectNoDeletion() {
   expect(screen.queryByTestId('privacy-deletion-task')).toBeNull();
@@ -338,6 +424,44 @@ test('the narrow deletion dialog names permanence before the short destructive a
   expect(screen.getByTestId('privacy-delete-confirm').textContent).toBe(
     'Delete account'
   );
+});
+
+test('closing pending deletion keeps it visible and disabled until a late refusal settles', async () => {
+  const pending = Promise.withResolvers<void>();
+  const [confirming, setConfirming] = createSignal(true);
+  const [access, setAccess] = createSignal<PrivacyActionAccess>(allowed);
+  const onConfirmDelete = mock(() => pending.promise);
+  const actions = privacy('delete', {
+    get deletionConfirming() {
+      return confirming();
+    },
+    get deletionAccess() {
+      return access();
+    },
+    onConfirmDelete,
+    onCancelDelete: () => setConfirming(false),
+  });
+  fireEvent.click(screen.getByTestId('privacy-delete-confirm'));
+  setAccess(denied);
+  flush();
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toBeVisible();
+  fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const review = screen.getByTestId('privacy-delete-review');
+  expect(review).toBeDisabled();
+  fireEvent.click(review);
+  expect(actions.onReviewDelete).not.toHaveBeenCalled();
+  pending.reject(explained('Deletion was refused.'));
+  await waitFor(() =>
+    expect(screen.queryByTestId('privacy-delete-review')).toBeNull()
+  );
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  setAccess(allowed);
+  flush();
+  expect(screen.getByTestId('privacy-delete-review')).toBeEnabled();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(onConfirmDelete).toHaveBeenCalledTimes(1);
 });
 
 test('a refused deletion keeps the consequences and lets the owner cancel safely', async () => {
