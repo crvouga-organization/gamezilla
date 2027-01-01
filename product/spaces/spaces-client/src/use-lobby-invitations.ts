@@ -34,7 +34,7 @@ function useInvitationWindow(viewer: Accessor<string | null>) {
   return {
     check: () => setPhase('checking'),
     found: () => {
-      if (phase() === 'checking') setPhase('idle');
+      setPhase((current) => (current === 'checking' ? 'idle' : current));
     },
     listening: () => phase() === 'listening',
   };
