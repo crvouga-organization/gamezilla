@@ -218,3 +218,40 @@ test_readonly_database_url_is_not_retired if {
 	]
 	count(deny) == 1 with input as plan(changes, "production")
 }
+
+load_test_plan(changes) := object.union(plan(changes, "production"), {"m3_load_test": true})
+
+load_test_copy_destroyed := [
+	at("planetscale_postgres_branch.load_test[0]", "planetscale_postgres_branch", ["delete"]),
+	at("planetscale_postgres_branch_role.load_test_migrate[0]", "planetscale_postgres_branch_role", ["delete"]),
+	at("planetscale_postgres_branch_role.load_test_app[0]", "planetscale_postgres_branch_role", ["delete"]),
+	at("planetscale_postgres_branch_role.load_test_delivery[0]", "planetscale_postgres_branch_role", ["delete"]),
+	at("planetscale_postgres_branch_role.load_test_runtime[0]", "planetscale_postgres_branch_role", ["delete"]),
+	at("planetscale_postgres_branch_role.load_test_obs_read[0]", "planetscale_postgres_branch_role", ["delete"]),
+	at("module.object_store[0].cloudflare_r2_bucket.objects", "cloudflare_r2_bucket", ["delete"]),
+]
+
+test_m3_load_test_deletes_its_copy if {
+	count(deny) == 0 with input as load_test_plan(load_test_copy_destroyed)
+}
+
+test_m3_load_test_replaces_its_branch if {
+	count(deny) == 0 with input as load_test_plan([at(
+		"planetscale_postgres_branch.load_test[0]",
+		"planetscale_postgres_branch",
+		["delete", "create"],
+	)])
+}
+
+test_m3_load_test_addresses_outside_flag_denied if {
+	count(deny) == 8 with input as plan(load_test_copy_destroyed, "production")
+}
+
+test_m3_load_test_never_deletes_production_resources if {
+	production := [
+		at("module.database.planetscale_postgres_branch.production[0]", "planetscale_postgres_branch", ["delete"]),
+		at("module.database.planetscale_postgres_backup_policy.production_daily", "planetscale_postgres_backup_policy", ["delete"]),
+		at("module.object_store.cloudflare_r2_bucket.objects", "cloudflare_r2_bucket", ["delete"]),
+	]
+	count(deny) == 3 with input as load_test_plan(production)
+}

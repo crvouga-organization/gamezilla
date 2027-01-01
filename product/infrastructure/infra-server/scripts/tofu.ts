@@ -178,7 +178,11 @@ function checkPolicy(
     `${target.stack}: tofu show output`
   );
   const marked: PlanJson =
-    target.stack === 'restore-drill' ? { ...plan, restore_drill: true } : plan;
+    target.stack === 'restore-drill'
+      ? { ...plan, restore_drill: true }
+      : target.stack === 'm3-load-test'
+        ? { ...plan, m3_load_test: true }
+        : plan;
   const verdict = evaluatePlanPolicy(marked, POLICY_DIR, conftest);
   const denials = [
     ...verdict.denials,

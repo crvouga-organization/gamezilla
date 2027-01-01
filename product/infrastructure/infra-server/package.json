@@ -20,6 +20,7 @@
     "apply:fleet": "bun run scripts/tofu.ts apply --stack fleet",
     "apply:foundation": "bun run scripts/tofu.ts apply --stack foundation",
     "apply:github-security": "bun run scripts/github-security.ts apply --stack bootstrap",
+    "apply:m3-load-test": "bun run scripts/tofu.ts apply --stack m3-load-test",
     "apply:repository-policy": "bun run scripts/tofu.ts apply --stack bootstrap --repository-policy",
     "apply:restore-drill": "bun run scripts/tofu.ts apply --stack restore-drill",
     "drift:edge": "bun run scripts/tofu.ts drift --stack edge",
@@ -34,11 +35,13 @@
     "plan:fleet": "bun run scripts/tofu.ts plan --stack fleet",
     "plan:foundation": "bun run scripts/tofu.ts plan --stack foundation",
     "plan:github-security": "bun run scripts/github-security.ts plan --stack bootstrap",
+    "plan:m3-load-test": "bun run scripts/tofu.ts plan --stack m3-load-test",
     "plan:repository-policy": "bun run scripts/tofu.ts plan --stack bootstrap --repository-policy",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests",
     "unlock:foundation": "bun run scripts/unlock-foundation.ts",
     "unlock:repository-policy": "bun run scripts/unlock-repository-policy.ts",
+    "verify:m3-load-test-absent": "bun run scripts/m3-load-test-cleanup.ts verify-absent",
     "verify:restore-drill": "bun run scripts/restore-drill.ts"
   },
   "dependencies": {

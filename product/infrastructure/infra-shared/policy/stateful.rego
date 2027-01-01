@@ -67,6 +67,21 @@ drill_copy(rc) if {
 	rc.address in disposable_copy
 }
 
+disposable_load_test := {
+	"planetscale_postgres_branch.load_test[0]",
+	"planetscale_postgres_branch_role.load_test_migrate[0]",
+	"planetscale_postgres_branch_role.load_test_app[0]",
+	"planetscale_postgres_branch_role.load_test_delivery[0]",
+	"planetscale_postgres_branch_role.load_test_runtime[0]",
+	"planetscale_postgres_branch_role.load_test_obs_read[0]",
+	"module.object_store[0].cloudflare_r2_bucket.objects",
+}
+
+load_test_copy(rc) if {
+	input.m3_load_test == true
+	rc.address in disposable_load_test
+}
+
 managed_changes := [rc | some rc in input.resource_changes; rc.mode == "managed"]
 
 deletes(rc) if "delete" in rc.change.actions
@@ -82,6 +97,7 @@ deny contains msg if {
 	not rc.type in deletable
 	not retired_address(rc)
 	not drill_copy(rc)
+	not load_test_copy(rc)
 	msg := sprintf(
 		"%s: refusing to %s a %s — it may hold data. Use a `removed { lifecycle { destroy = false } }` block to stop managing it.",
 		[rc.address, verb(rc), rc.type],
@@ -112,7 +128,7 @@ deny contains msg if {
 	some type in {rc.type | some rc in managed_changes}
 	not type in retired_types
 
-	instances := [rc | some rc in managed_changes; rc.type == type; not retired_address(rc)]
+	instances := [rc | some rc in managed_changes; rc.type == type; not retired_address(rc); not load_test_copy(rc)]
 	removed := [rc | some rc in instances; drops(rc)]
 	count(removed) >= 2
 	count(removed) * 2 > count(instances)
