@@ -18,6 +18,7 @@ import {
 import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
+import { followFeedback } from './feedback-placement';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
 import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
@@ -92,10 +93,10 @@ function DeskRefusal(props: {
  * `BoardRefusal` -- the one way a board says why a move was refused
  * (`That wall would block every path.`). Render it anywhere inside the board
  * while the refusal stands and remove it when the next move is made. On a
- * stage it is drawn in the board's feedback line, over the playing surface
- * and away from the press it answers, which every viewport shows and a screen
- * reader hears; outside a stage it floats over the playing surface that holds
- * it, or stands where it was written.
+ * stage the screen reader announces it in the board's feedback line. The
+ * line uses the space above or below the surface when it fits. Otherwise
+ * it stays away from the press it answers. Outside a stage it floats over
+ * the playing surface that holds it, or stands where it was written.
  *
  * @example
  * ```tsx
@@ -137,8 +138,8 @@ export type GameBoardStageProps = {
    */
   overlay?: JSX.Element | undefined;
   /**
-   * A short reason for the last move, drawn on the board. It takes no
-   * space, so the board stays where it was, and it is not an alert card.
+   * A short reason for the last move, shown next to the playing surface
+   * or in the turn prompt without moving the board.
    * A board's own `BoardRefusal` is drawn here too, when this is empty.
    */
   feedback?: JSX.Element | undefined;
@@ -266,29 +267,6 @@ function PlayerRegion(props: { children: JSX.Element }) {
 
 type Press = Accessor<number | null>;
 
-function playingSurface(region: HTMLElement): HTMLElement | undefined {
-  const surfaces = region.querySelectorAll<HTMLElement>('[data-game-surface]');
-  return Array.from(surfaces).find((surface) => surface.offsetHeight > 0);
-}
-
-function placeOverSurface(line: HTMLElement, pressed: number | null): void {
-  const region = line.parentElement;
-  const surface = region === null ? undefined : playingSurface(region);
-  if (region === null || surface === undefined) return;
-  const frame = region.getBoundingClientRect();
-  const board = surface.getBoundingClientRect();
-  const low =
-    pressed !== null &&
-    pressed > board.top + board.height / 2 &&
-    pressed <= board.bottom;
-  const inset = low ? board.top - frame.top : frame.bottom - board.bottom;
-  line.dataset['edge'] = low ? 'top' : 'bottom';
-  line.style.setProperty(
-    '--feedback-inset',
-    `${Math.max(0, Math.round(inset))}px`
-  );
-}
-
 function FeedbackLine(props: {
   pressed: Press;
   refusal?: Refusal | undefined;
@@ -297,9 +275,8 @@ function FeedbackLine(props: {
   const [line, setLine] = createSignal<HTMLDivElement>();
   createSteadyEffect(
     () => [line(), props.refusal, props.pressed()] as const,
-    ([element, , pressed]) => {
-      if (element !== undefined) placeOverSurface(element, pressed);
-    }
+    ([element, , pressed]) =>
+      element === undefined ? undefined : followFeedback(element, pressed)
   );
   return (
     <div

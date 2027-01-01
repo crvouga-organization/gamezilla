@@ -19,7 +19,7 @@ export function productionTraceStore(
     );
   if (archive.store === null)
     throw new SourceUnavailable(
-      `the telemetry archive needs ${archive.missing.join(', ')}; next: run \`bun obs ... --source prod\` so they load from the secret store, or set them`
+      `the telemetry archive needs ${archive.missing.join(', ')}. For a crash reference, run Ops Diagnostics on main (ops-diagnostics.yml) with traces_only=true and trace_ids set to the reference`
     );
   return new ArchiveTraceStore({
     store: archive.store,

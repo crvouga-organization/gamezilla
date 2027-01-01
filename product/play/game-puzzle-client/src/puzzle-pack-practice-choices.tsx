@@ -131,10 +131,10 @@ export function PuzzlePackDailyView(props: Preview): JSX.Element {
 }
 
 export function PuzzlePackPracticeChoices(
-  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
+  props: Preview & { children?: JSX.Element }
 ): JSX.Element {
   const player = LibraryPlayer.useOptional();
-  if (!player) return [props.children, props.packs];
+  if (!player) return props.children;
   const { readyDay, daily } = usePracticeDay(player);
   const practice = usePackPractice({
     player,
@@ -162,7 +162,6 @@ export function PuzzlePackPracticeChoices(
           </Collection>
         )}
       </Show>
-      {props.packs}
     </>
   );
 }

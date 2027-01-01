@@ -12,7 +12,7 @@ import { DiscDropBoard } from '@product/game-board-ui-client/disc-drop-board';
 import GameArenaExample from '@product/game-board-ui-client/disc-drop-board/game-arena.example';
 import { WinningLine } from '@product/game-board-ui-client/disc-drop-board/winning-line';
 import { GameBoardStage } from '@product/game-ui-client/game-board-stage';
-import { GameTile } from '@product/game-ui-client/game-tile';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
@@ -344,7 +344,7 @@ test('portrait phones keep the Connect Four board fitted to its stage room inste
 test('the discs tile and rack share socket paint, seat colors and stamp geometry', () => {
   const board = bareBoard({});
   const rack = board.getByTestId('bare-board');
-  const icon = render(() => <GameTile motif="discs" size="hero" />);
+  const icon = render(() => <BoardSample motif="discs" size="hero" />);
   const tile = icon.container.querySelector('[data-motif="discs"]');
   expect(tile?.querySelectorAll('circle[r="20"]')).toHaveLength(9);
   const paint = (role: string) => rack.style.getPropertyValue(`--disc-${role}`);

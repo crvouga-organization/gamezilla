@@ -209,8 +209,9 @@ test('a decoder failure affects only its game and leaves the v1 replay intact af
   }
 });
 
+const archivedMeta = 70369285769745n;
+
 test('archived Scholar’s Mate PGN hydrates cleanly and replays all 7 moves via chessRules.moves', async () => {
-  const archivedMeta = 70369285769745n;
   const archivedPayload = 'AQYHJ2OEECI5iOdsXQ';
   const finalFen =
     'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4';
@@ -240,22 +241,6 @@ test('archived Scholar’s Mate PGN hydrates cleanly and replays all 7 moves via
   for (let i = 1; i < replayedMoves.length; i += 1) {
     expect(replayedMoves[i]?.before).toBe(replayedMoves[i - 1]?.after);
   }
-  const emptyEncoded = chessHistoryCodecAdapter.encode({ moves: [] });
-  expect(emptyEncoded.ok).toBe(true);
-  if (emptyEncoded.ok) {
-    expect(
-      decodeArchivedPgnFromRow(
-        {
-          meta: archivedMeta,
-          payload: Buffer.from(emptyEncoded.value).toString('base64url'),
-          white_id: 'alice',
-          black_id: 'bob',
-        },
-        chessHistoryCodecAdapter
-      )
-    ).toBe('');
-  }
-
   registerChessHistoryCodecLoader(() =>
     Promise.resolve(chessHistoryCodecAdapter)
   );
@@ -278,5 +263,23 @@ test('archived Scholar’s Mate PGN hydrates cleanly and replays all 7 moves via
     }
   } finally {
     resetRegisteredChessHistoryCodecForTests();
+  }
+});
+
+test('an encoded empty game decodes to an empty PGN', () => {
+  const emptyEncoded = chessHistoryCodecAdapter.encode({ moves: [] });
+  expect(emptyEncoded.ok).toBe(true);
+  if (emptyEncoded.ok) {
+    expect(
+      decodeArchivedPgnFromRow(
+        {
+          meta: archivedMeta,
+          payload: Buffer.from(emptyEncoded.value).toString('base64url'),
+          white_id: 'alice',
+          black_id: 'bob',
+        },
+        chessHistoryCodecAdapter
+      )
+    ).toBe('');
   }
 });

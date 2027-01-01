@@ -82,8 +82,8 @@ async function importer(
     flush();
   };
   const open = async () => {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
+
     click('Import or export PGN');
   };
   const field = () => view.getByRole('textbox', { name: 'Study PGN' });
@@ -118,11 +118,14 @@ test('a long game reopens with late variations and annotations after a failed im
   try {
     load(longGame);
     await open();
+    view.tab('Analysis');
     expect(view.getByText('54... a1=B?! $14 · Note')).toBeVisible();
+    view.tab('Import/export');
     const overflow = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_MOVES / 4) + 'Nf3 *';
     load(overflow);
     expect(field()).toHaveValue(overflow);
     expect(view.getByText(/Nothing was saved/)).toBeVisible();
+    view.tab('Analysis');
     expect(view.getByText('54... a1=B?! $14 · Note')).toBeVisible();
     click('52... Re5+! · Note');
     click('Kf4');
@@ -276,12 +279,16 @@ test('a collection opens its first game and extends a named line without exporti
   try {
     load('[Event "Private event"]\n1.e4 e5 *\n\n' + custom + '\n1.e4 c5 *');
     await open();
+    view.tab('Analysis');
     expect(view.getByText('Jump to a move in Private plan')).toBeTruthy();
+    view.tab('Import/export');
     click('Export all saved variations from this starting position');
     expect(field()).toHaveValue(
       '[Result "*"]\n\n1. e4 {Centre} 1... e5 (1... c5) *'
     );
-    click('Saved lines (3)');
+    view.closeTools();
+    view.getByTestId('study-lines').click();
+    flush();
     click('Resume Nf6');
     await open();
     click('Export current line to PGN field');
@@ -371,7 +378,9 @@ test('preview skips a conflicting chapter and imports selected games with all va
     click('Import or export PGN');
     click('Import selected games');
     await open();
+    view.tab('Analysis');
     expect(view.getByText('1... d5')).toBeVisible();
+    view.tab('Import/export');
     click('Export entire study');
     expect(field()).toHaveValue(
       exportStudy([...(importPgn(selected) ?? []), ...original])
@@ -450,7 +459,9 @@ test('named study transfer preserves notes and local practice progress without s
     to.load(pasted, 'Preview games');
     to.click('Import selected games');
     await to.open();
+    to.view.tab('Analysis');
     expect(to.view.getByText('Jump to a move in Plan 0')).toBeVisible();
+    to.view.tab('Import/export');
     to.click('Export entire study with line names');
     expect(to.field()).toHaveValue(pasted);
   } finally {

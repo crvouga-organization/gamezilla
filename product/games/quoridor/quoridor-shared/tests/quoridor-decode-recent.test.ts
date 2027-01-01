@@ -4,22 +4,23 @@ import { present } from '@platform/assert-shared/present';
 import {
   decodeQuoridor,
   encodeQuoridor,
-  legalQuoridorActions,
   newQuoridor,
   playQuoridor,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
-import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
+import {
+  type Quoridor,
+  quoridorCellName,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 
 function longHillGame(moves: number): readonly string[] {
   const positions: string[] = [];
   let game: Quoridor = newQuoridor('hill');
   positions.push(encodeQuoridor(game));
   for (let move = 0; move < moves; move += 1) {
-    const steps = legalQuoridorActions(game).filter(
-      (action) => action.length === 2
-    );
-    const next = steps
+    const next = pawnMoves(game)
+      .map((cell) => quoridorCellName(cell, game.size))
       .map((action) => present(playQuoridor(game, action), 'a legal step'))
       .find((played) => played.winner === null);
     if (next === undefined) break;

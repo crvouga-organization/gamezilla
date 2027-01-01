@@ -1,7 +1,7 @@
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
-import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './game-state';
 import { stakesOf } from './match-choice';
 import type { MatchRoomGame } from './match-room';
+import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './settled-fields';
 
 type SetupSnapshot = Pick<MatchRoomGame, 'revision' | 'setup_ready'>;
 

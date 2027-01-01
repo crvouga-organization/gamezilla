@@ -196,14 +196,7 @@ test('ongoing match takeover emits SeatControlChanged, fences stale moves/rematc
       expectedToken: CURRENT_CONTROL.token,
     });
     const laptopHash = await hashControlToken(LAPTOP.token);
-    const outbox = await readSeatControlOutbox(f);
-    expect(outbox).toHaveLength(2);
-    expect(JSON.parse(outbox[1]?.payload ?? '{}')).toEqual({
-      ownerId: f.env.actorId,
-      clientId: LAPTOP.clientId,
-      tokenHash: laptopHash,
-      epoch: 2,
-    });
+    await expectTakeover(f, laptopHash);
     await f.run(playMultiplayerMoveMutation, tab2Move);
     await expect(
       f.run(playMultiplayerMoveMutation, {
@@ -350,30 +343,7 @@ test('cached pre-PR3 space-bound client paired against new standalone client pla
     await f.db.run(sql`UPDATE chess_multiplayer_games
       SET black_id = 'bob', red_id = ${f.env.actorId}, blue_id = 'bob'
       WHERE id = 'four-people'`);
-    const bobReads: string[] = [];
-    const bobEnv = {
-      ...f.env,
-      actorId: 'bob',
-      accountId: 'bob',
-      rooms: emptyMatchRooms(async (topic) => {
-        bobReads.push(topic);
-        return SpaceDeviceControlAttr.controls({ bob: OLD_CONTROL });
-      }),
-    };
-    const bobMove = (requestId: string, revision: number) =>
-      f.db.transaction((tx) =>
-        playMultiplayerMoveMutation.run(
-          { tx, env: bobEnv },
-          {
-            spaceId: 'other-space',
-            gameId: MOVE.gameId,
-            requestId,
-            revision,
-            uci: 'step',
-            spaceControl: OLD_CONTROL,
-          }
-        )
-      );
+    const { bobReads, bobMove } = cachedPlayer(f);
     await f.run(takeMultiplayerDeviceControlMutation, CURRENT_CONTROL);
     await f.run(playMultiplayerMoveMutation, {
       ...MOVE,
@@ -493,3 +463,42 @@ test('another device of the same person takes over a running game and the room h
     await f.db.disconnect();
   }
 });
+
+async function expectTakeover(f: Fixture, laptopHash: string) {
+  const outbox = await readSeatControlOutbox(f);
+  expect(outbox).toHaveLength(2);
+  expect(JSON.parse(outbox[1]?.payload ?? '{}')).toEqual({
+    ownerId: f.env.actorId,
+    clientId: LAPTOP.clientId,
+    tokenHash: laptopHash,
+    epoch: 2,
+  });
+}
+
+function cachedPlayer(f: Fixture) {
+  const bobReads: string[] = [];
+  const bobEnv = {
+    ...f.env,
+    actorId: 'bob',
+    accountId: 'bob',
+    rooms: emptyMatchRooms(async (topic) => {
+      bobReads.push(topic);
+      return SpaceDeviceControlAttr.controls({ bob: OLD_CONTROL });
+    }),
+  };
+  const bobMove = (requestId: string, revision: number) =>
+    f.db.transaction((tx) =>
+      playMultiplayerMoveMutation.run(
+        { tx, env: bobEnv },
+        {
+          spaceId: 'other-space',
+          gameId: MOVE.gameId,
+          requestId,
+          revision,
+          uci: 'step',
+          spaceControl: OLD_CONTROL,
+        }
+      )
+    );
+  return { bobReads, bobMove };
+}

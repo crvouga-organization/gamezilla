@@ -429,6 +429,11 @@ function PublishedPacks(props: {
 function BrowsePacks(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const results = useLibrarySearch(props);
+  const suggestions = (
+    <PuzzlePackPracticeChoices renderPreview={props.view.renderPreview}>
+      <ContinuePack view={props.view} />
+    </PuzzlePackPracticeChoices>
+  );
   return (
     <>
       <Show
@@ -448,6 +453,7 @@ function BrowsePacks(props: { view: View }): JSX.Element {
           dataSet={{ testid: 'content-library-search', sensitive: 'true' }}
         />
       </Show>
+      <Show when={!results.search()}>{suggestions}</Show>
       <Show when={results.bundled().length > 0}>
         <EditionSection
           title={<Trans>Packs</Trans>}
@@ -487,12 +493,7 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
           />
         }
       >
-        <PuzzlePackPracticeChoices
-          renderPreview={props.view.renderPreview}
-          packs={<BrowsePacks view={props.view} />}
-        >
-          <ContinuePack view={props.view} />
-        </PuzzlePackPracticeChoices>
+        <BrowsePacks view={props.view} />
       </Show>
     </Section>
   );

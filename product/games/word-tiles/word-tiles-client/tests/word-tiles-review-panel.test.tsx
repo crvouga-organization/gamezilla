@@ -438,6 +438,44 @@ test('an invalid crossing in the original record cannot become a practice target
   flush();
   expect(view.getByRole('dialog').textContent).toContain('CX down');
   expect(view.queryByText('Try another play')).toBeNull();
+  expect(view.getByRole('dialog').textContent).toContain(
+    "word list doesn't include CX"
+  );
+});
+
+test('an accepted WN stays in history without blocking practice of the listed OWN extension', async () => {
+  const actions = [
+    'r1.double~play:h8W.i8N',
+    'r1.double~accept',
+    'r1.double~play:g8O',
+    'r1.double~accept',
+  ];
+  const { view, setCompleted, log, sent } = await board(
+    2,
+    actions,
+    'matched',
+    'external'
+  );
+  setCompleted(true);
+  flush();
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  const dialog = view.getByRole('dialog');
+  expect(dialog.textContent).toContain('WN across');
+  expect(dialog.textContent).toContain("word list doesn't include WN");
+  expect(view.queryByText('Try another play')).toBeNull();
+  fireEvent.click(view.getByText('Next'));
+  expect(dialog.textContent).toContain('OWN across');
+  fireEvent.click(view.getByText('Try another play'));
+  expect(view.getByText(/Original play · OWN/)).toBeVisible();
+  fireEvent.click(view.getByTestId('wt-practice-rack-59'));
+  fireEvent.click(view.getByTestId('wt-practice-cell-g8'));
+  expect(dialog.textContent).toContain('You found the original play.');
+  fireEvent.click(view.getByText('Back to scoring plays'));
+  expect(dialog.textContent).toContain('OWN across');
+  fireEvent.click(view.getByText('Previous'));
+  expect(view.queryByText('Try another play')).toBeNull();
+  expect(log()).toEqual(actions);
+  expect(sent).toEqual([]);
 });
 
 test('a broken history entry disables review without losing final scoring', async () => {

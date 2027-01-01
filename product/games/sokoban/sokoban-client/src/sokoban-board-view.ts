@@ -1,11 +1,16 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { squareName } from '@product/sokoban-shared/sokoban-notation';
-import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
+import {
+  applySokobanMove,
+  decodeSokobanAction,
+  walkingRoute,
+} from '@product/sokoban-shared/sokoban-position';
 import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
   type Cell,
   isStandable,
   type SokobanBoard,
+  type SokobanPosition,
   sameCell,
 } from '@product/sokoban-shared/sokoban-types';
 
@@ -23,6 +28,55 @@ type Frame = ReturnType<Replay['frame']>;
 const MAX_PUSHES = 256;
 const ORIGINAL_PREVIEW = 32;
 
+function walkTo(board: Frame['board'], stand: Cell) {
+  const index = (cell: Cell) => cell.y * board.width + cell.x;
+  const crates = new Set(board.crates.map(index));
+  return walkingRoute(
+    board.width,
+    index(board.worker),
+    index(stand),
+    (i) => isStandable(board.squares[i] ?? null) && !crates.has(i)
+  );
+}
+
+export function pushPractice(replay: Replay, step: number) {
+  if (!Number.isInteger(step) || step <= 0 || step > replay.moves) return null;
+  const target = replay.frame(step);
+  if (!target.push) return null;
+  const start = replay.frame(target.previousPush ?? 0);
+  const stand = replay.frame(step - 1).board.worker;
+  const { board } = start;
+  const initial: SokobanPosition = {
+    worker: board.worker,
+    crates: board.crates,
+    moves: 0,
+    pushes: 0,
+  };
+  return {
+    board,
+    initial,
+    push: target.push,
+    saved: step - start.moves,
+    shortest: walkTo(board, stand).length + 1,
+    move(position: SokobanPosition, action: string) {
+      if (position.pushes !== 0) return null;
+      const direction = decodeSokobanAction(action);
+      if (!direction.valid) return null;
+      const moved = applySokobanMove(board, position, direction.value);
+      if (!moved.valid) return null;
+      const next = moved.value;
+      if (next.pushes === 0) return { kind: 'walk', position: next } as const;
+      if (
+        !sameCell(position.worker, stand) ||
+        !sameCell(next.worker, target.board.worker)
+      ) {
+        return { kind: 'other', position } as const;
+      }
+      return { kind: 'complete', position: next } as const;
+    },
+  };
+}
+
 function shortcut(replay: Replay, start: Frame, pushMove: number) {
   const length = pushMove - start.moves - 1;
   if (length < 2) return null;
@@ -30,14 +84,7 @@ function shortcut(replay: Replay, start: Frame, pushMove: number) {
   const a = board.worker;
   const b = replay.frame(pushMove - 1).board.worker;
   if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= length) return null;
-  const index = (cell: Cell) => cell.y * board.width + cell.x;
-  const crates = new Set(board.crates.map(index));
-  const shorter = walkingRoute(
-    board.width,
-    index(a),
-    index(b),
-    (i) => isStandable(board.squares[i] ?? null) && !crates.has(i)
-  );
+  const shorter = walkTo(board, b);
   if (!shorter.length && !sameCell(a, b)) return null;
   if (shorter.length >= length) return null;
   const push = replay.frame(pushMove).push;

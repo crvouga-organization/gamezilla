@@ -33,7 +33,11 @@ for (const render of [renderPlace, renderWide]) {
         flush();
       };
       const resume = screen.getByTestId('content-pack-continue');
+      search('   ');
+      expect(screen.getByTestId('content-pack-continue')).toBe(resume);
       search('  PAIRS   medium 7x7 ');
+      expect(screen.queryByTestId('content-pack-continue-card')).toBeNull();
+      expect(screen.getByRole('searchbox')).toBe(field);
       expect(screen.queryByTestId('content-published-revision-1')).toBeNull();
       const pack = screen.getByTestId('content-bundled-bundled-1');
       expect(pack.textContent).toContain('2 of 5 solved · Medium');
@@ -44,6 +48,7 @@ for (const render of [renderPlace, renderWide]) {
       fireEvent.click(screen.getByTestId('content-published-revision-1'));
       expect(played).toEqual(['revision-1']);
       search('nothing here');
+      expect(screen.queryByTestId('content-pack-continue-card')).toBeNull();
       expect(screen.getByText('No matching packs or puzzles')).toBeTruthy();
       expect(screen.queryByText('No published puzzles yet')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));

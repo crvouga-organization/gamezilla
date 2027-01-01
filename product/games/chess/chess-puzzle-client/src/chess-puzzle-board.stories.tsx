@@ -25,6 +25,7 @@ import {
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
 import { ChessStudy } from './chess-study';
+import { studyPage } from './chess-study.example';
 import { puzzleRectangle } from './puzzle-rectangle.example';
 
 async function completeChessPuzzle(canvasElement: HTMLElement) {
@@ -236,7 +237,7 @@ export const StudyAnalysis: Story = {
   render: () => <ChessStudy position={START} onExit={() => undefined} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await studyPage(canvasElement).openTools('Analysis');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Show engine' })
     );
@@ -257,7 +258,7 @@ export const TimedPractice: Story = {
   render: () => <ChessStudy position={START} onExit={() => undefined} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await studyPage(canvasElement).openTools('Train');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Three-minute rush' })
     );
@@ -282,7 +283,7 @@ export const Chess960: Story = {
     const canvas = within(canvasElement.ownerDocument.body);
     const press = async (name: string) =>
       userEvent.click(await canvas.findByRole('button', { name }));
-    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await studyPage(canvasElement).openTools('Analysis');
     const pressTool = async (name: string) => {
       if (!canvas.queryByRole('button', { name })) await press('More');
       await press(name);
@@ -306,7 +307,7 @@ export const TacticResults: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
-    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await studyPage(canvasElement).openTools('Train');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Tactic results' })
     );

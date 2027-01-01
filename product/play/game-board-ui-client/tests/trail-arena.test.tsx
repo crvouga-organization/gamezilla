@@ -10,8 +10,8 @@ import {
   trailShapes,
 } from '@product/game-board-ui-client/trail-arena/geometry';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
-import { GameTile } from '@product/game-ui-client/game-tile';
 import { TRAIL_PALETTE } from '@product/game-ui-client/game-tile/puzzle-art';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
 import { createSignal, For, flush } from 'solid-js';
@@ -446,7 +446,7 @@ test("a trail paint's swatch matches its rider's trail token", () => {
 
 test('picker and arena share both pilot hulls and the striped trail', () => {
   const surface = arena({ riders: [rider(0, 0), rider(1, null)] }).element;
-  const tile = render(() => <GameTile motif="trails" />).container;
+  const tile = render(() => <BoardSample motif="trails" />).container;
   for (const paint of TRAIL_PALETTE.riders.slice(0, 2)) {
     const hull = (root: Element) =>
       root.querySelector(`g[fill="${paint}"] path`)?.getAttribute('d');

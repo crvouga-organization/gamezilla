@@ -1,5 +1,4 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
-import { loadGamePictures } from '@product/collab-ui-client/game-picture';
 import { preloadGamesBootstrapRuntime } from './deferred-games-provider';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { preloadStartSpaceMutation } from './use-start-space';
@@ -11,7 +10,6 @@ export function preloadSpaceEntry(): Promise<void> {
     SPACE_SCREEN.load(),
     preloadSpaceRoomComposer(),
     preloadGamesBootstrapRuntime(),
-    loadGamePictures(),
     preloadStartSpaceMutation(),
   ]).then(() => undefined);
 }

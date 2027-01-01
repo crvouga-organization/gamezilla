@@ -1,6 +1,9 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { advanceStoryTime, outlastLoadingDelay } from '../story-time';
+import {
+  advanceStoryTime,
+  outlastLoadingDelay,
+} from '../../storybook/fixtures/story-time';
 import { MutationModal } from './index';
 import Example, { MutationModalStateExample } from './mutation-modal.example';
 

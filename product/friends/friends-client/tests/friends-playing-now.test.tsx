@@ -227,7 +227,12 @@ test('on a desktop the friends list column carries no Join: each live friend has
           incomingIds={[QUINN.userId]}
           outgoingCount={0}
           request={() => (
-            <FriendRequestRow profile={QUINN} onOpen={() => undefined} />
+            <FriendRequestRow
+              profile={QUINN}
+              onOpen={() => undefined}
+              onAccept={async () => undefined}
+              onDecline={async () => undefined}
+            />
           )}
         />
       }

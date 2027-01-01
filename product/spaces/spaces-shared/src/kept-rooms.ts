@@ -84,7 +84,7 @@ async function pipeBytes(
   return output;
 }
 
-export function spaceIdOfTopic(topic: string): string | null {
+function spaceIdOfTopic(topic: string): string | null {
   return topic.startsWith('space:') ? topic.slice('space:'.length) : null;
 }
 

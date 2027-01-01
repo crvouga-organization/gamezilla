@@ -30,6 +30,9 @@ jobs:
       (github.event_name != 'issues' || (!github.event.issue.pull_request &&
         (contains(github.event.issue.labels.*.name, 'agent-ready') ||
          contains(github.event.issue.labels.*.name, 'bug') ||
+         (contains(github.event.issue.labels.*.name, 'source:exploratory-testing') &&
+          contains(github.event.issue.labels.*.name, 'reproduction:confirmed') &&
+          contains(github.event.issue.labels.*.name, 'finding:unconfirmed')) ||
          contains(github.event.issue.labels.*.name, 'ci-failure'))))
     runs-on: ubuntu-24.04
     timeout-minutes: 4
@@ -145,6 +148,8 @@ jobs:
 
   publish:
     name: Publish (${{ matrix.issue }})
+    outputs:
+      refill: ${{ steps.publish.outputs.refill }}
     needs: [assign, propose]
     concurrency:
       group: factory-publish-${{ matrix.issue }}
@@ -187,7 +192,28 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Publish and merge the exact proposal
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_TOKEN: ${{ steps.app.outputs.token || secrets.FACTORY_GITHUB_TOKEN }}
         run: bun platform/build/workspace-cli-harness/scripts/factory/entry/publish.ts "$RUNNER_TEMP/proposal/proposal.json"
+
+  replace:
+    name: Replace a worker after a completed attempt
+    concurrency:
+      group: factory-after-attempt
+      cancel-in-progress: false
+    needs: publish
+    if: >-
+      needs.publish.outputs.refill == 'true' && !inputs.ci_issue &&
+      (inputs.queue_depth || 0) < 15 && vars.FACTORY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: write # request one main-only assignment after the lease is released
+    steps:
+      - name: Recheck the queue for the newly available slot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run ops-agent-assignment.yml --ref main -F queue_depth=15

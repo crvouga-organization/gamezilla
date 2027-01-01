@@ -340,7 +340,6 @@ test('an earlier Trio crash is reviewed only in the same confirmed finish', () =
     review: present(lightCyclesEscape('red', before, impact, 3), 'Trio crash'),
     position: final,
   });
-  // The same three riders can crash at identical cells on another course.
   const otherCourse = race(3, '1', 'finite').move(21);
   expect(game.read(otherCourse).crashes).toEqual(game.read(final).crashes);
   for (const mismatch of [

@@ -8,7 +8,7 @@ import { For } from 'solid-js';
 import { renderUi } from './render';
 
 // regression: game-picker-board-art-replaced-with-emoji
-test('each game has its own decorative board miniature in the picker', () => {
+test('each game has its own decorative emblem in the picker', () => {
   const { container } = renderUi(() => (
     <For each={GAME_TILE_MOTIFS}>
       {(motif) => <GameTile motif={motif} size="xl" />}
@@ -21,7 +21,7 @@ test('each game has its own decorative board miniature in the picker', () => {
     expect(tile).toHaveAttribute('aria-hidden', 'true');
     const board = tile.querySelector('svg');
     if (!board)
-      throw new Error(`Missing board for ${tile.getAttribute('data-motif')}`);
+      throw new Error(`Missing emblem for ${tile.getAttribute('data-motif')}`);
     expect(board.querySelectorAll('path, rect, circle').length).toBeGreaterThan(
       1
     );
@@ -30,7 +30,7 @@ test('each game has its own decorative board miniature in the picker', () => {
   expect(drawings.size).toBe(tiles.length);
 });
 
-test('game menus give each game a distinct decorative piece without a board', () => {
+test('each menu uses an inline game emblem with no image requests', () => {
   const { container } = renderUi(() => (
     <For each={GAME_TILE_MOTIFS}>
       {(motif) => <GameEmblem motif={motif} size="lg" />}

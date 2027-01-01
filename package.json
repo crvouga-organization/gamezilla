@@ -460,8 +460,15 @@
           "scripts/prepare-spec.ts"
         ]
       },
+      "platform/observability/observability-shared": {
+        "entry": [
+          "tests/span-without-disposal.fixture.ts"
+        ]
+      },
       "product/app-shell/app-shell-server": {
         "entry": [
+          "scripts/install-delivery.ts",
+          "tests/native-delivery.ts",
           "tests/native-index-deadline.ts"
         ]
       },

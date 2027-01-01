@@ -43,6 +43,7 @@ export function bootBrowserObservability(args: BrowserObservabilityArgs): void {
       targetWindow: window,
       targetDocument: document,
       onEarlyCrash: () => {
+        startNow();
         document.dispatchEvent(new Event('app:prefetch-now'));
       },
     });

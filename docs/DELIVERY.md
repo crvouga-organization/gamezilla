@@ -113,15 +113,19 @@ matching verification. Keep [security findings](../SECURITY.md) private.
 [Ops Agent Assignment](../.github/workflows/ops-agent-assignment.yml) runs on
 issue events, every five minutes and on manual dispatch from main. Set the
 repository variable `FACTORY_ENABLED` to `false` to stop new claims.
-`AGENT_CONCURRENCY` defaults to two parallel repairs. The queue includes
-unassigned `bug`, `ci-failure` and `agent-ready` issues. Missed schedules
-need operational investigation. Assign the issue to take over or add
-`needs-human` to prevent automated publication. The workflow uses a
-`claimed` label and a one-hour Actions lease recorded in a bot comment.
-It skips issues referenced by open PRs. After three unsuccessful attempts
-it adds `triage`. When inference remains busy after retries, the worker
-releases the claim without charging a repair attempt. Lower
-`AGENT_CONCURRENCY` if capacity warnings persist. Remove `triage` to retry after investigating.
+`AGENT_CONCURRENCY` defaults to two workers. They claim unassigned
+`bug`, `ci-failure` and `agent-ready` issues without open PRs. They also investigate unassigned exploratory findings
+with a confirmed reproduction and an unconfirmed cause. P0 findings share
+production priority. Self-tests are excluded. Only a passing replay on main
+can verify a finding. Investigate
+missed schedules separately. Assign an issue or add `needs-human` to
+block publication. A bot comment records the one-hour `claimed` lease.
+Three failed attempts add `triage`. Remove it after investigating to retry.
+A completed repair or rejected proposal requests one more assignment after
+releasing its lease. That replacement cannot dispatch more workers.
+Busy inference releases claims without counting an attempt or requesting a
+replacement. Reduce
+`AGENT_CONCURRENCY` if capacity warnings persist.
 
 [Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
 runners. Only model requests go to the homelab chat completions endpoint.

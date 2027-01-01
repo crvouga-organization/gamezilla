@@ -12,7 +12,7 @@ export type PubSubConnection = {
   readonly returnWithinMs?: number | undefined;
 };
 
-export type PubSubMuxSyncFallbackReason =
+type PubSubMuxSyncFallbackReason =
   | 'busy'
   | 'too_large'
   | 'unavailable'

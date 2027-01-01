@@ -52,9 +52,8 @@
     "./resolve-color": "./src/resolve-color.ts",
     "./roving-focus": "./src/roving-focus.ts",
     "./scale": "./src/scale.ts",
-    "./screen-title-reveal": "./src/screen-title-reveal.ts",
     "./select-logic": "./src/select-logic.ts",
-    "./select-types": "./src/select-types.ts",
+    "./select-types": "./src/select-logic.ts",
     "./shadows": "./src/shadows.ts",
     "./sizes": "./src/sizes.ts",
     "./testing": "./src/startup-shell-check.ts",
@@ -63,7 +62,7 @@
     "./tones": "./src/tones.ts",
     "./tooltip-coordinator": "./src/tooltip-coordinator.ts",
     "./typography": "./src/typography.ts",
-    "./virtual-list-types": "./src/virtual-list-types.ts"
+    "./virtual-list-types": "./src/combobox-types.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

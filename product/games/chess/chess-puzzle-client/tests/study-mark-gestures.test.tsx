@@ -65,7 +65,7 @@ test('right-click and drag save markings on a move and repeat gestures remove th
     draw('d5');
     draw('b1', 'c3');
     marked(run);
-    await run.details();
+    await run.details('Analysis');
     run.click('Board markings');
     expect(run.view.getByText('Green highlight on d5')).toBeVisible();
     expect(run.view.getByText('Green arrow from b1 to c3')).toBeVisible();
@@ -80,10 +80,9 @@ test('right-click and drag save markings on a move and repeat gestures remove th
   }
   const restored = controls(run.kv);
   try {
-    await restored.details();
+    await restored.details('Analysis');
     restored.click('1. e4 · Marked board');
-    restored.view.getByTestId('study-lines-close').click();
-    flush();
+    restored.view.closeTools();
     marked(restored);
     const draw = drawing(restored);
     draw('d5');
@@ -91,7 +90,7 @@ test('right-click and drag save markings on a move and repeat gestures remove th
     expect(layer(restored, 'arrows')).toContain('arrow:primary@b1-c3');
     draw('b1', 'c3');
     expect(layer(restored, 'arrows')).toEqual([]);
-    await restored.details();
+    await restored.details('Analysis');
     expect(restored.view.getByText('1. e4')).toBeVisible();
   } finally {
     restored.view.unmount();
@@ -115,7 +114,7 @@ test('canceling a drag and drawing during rehearsal leave saved markings untouch
     draw('g1', 'f3', 'pointercancel');
     expect(layer(run, 'arrows')).toEqual([]);
     run.move('e7e5');
-    await run.details();
+    await run.details('Train');
     run.click('Play as Black');
     expect(run.view.getByText('Black to move')).toBeTruthy();
     const practice = drawing(run);
@@ -126,7 +125,7 @@ test('canceling a drag and drawing during rehearsal leave saved markings untouch
     expect(layer(run, 'shapes')).toEqual([]);
     expect(layer(run, 'squares')).not.toContain('highlight:ring@d5');
     run.click('Analyze');
-    await run.details();
+    await run.details('Analysis');
     run.click('1. e4 · Marked board');
     run.click('Board markings');
     expect(run.view.getByText('Green highlight on d5')).toBeVisible();

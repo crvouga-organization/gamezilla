@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { PathGridBoard } from '@product/game-board-ui-client/path-grid-board';
-import { GameTile } from '@product/game-ui-client/game-tile';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { cssOf, mustQuery, renderUi } from './render';
 
-test('the paths tile is a solved miniature of the live path grid', () => {
+test('the paths sample is a solved miniature of the live path grid', () => {
   const lines = [
     { id: '1', cells: [0, 3, 6, 7], tone: 'orange', connected: true },
     { id: '2', cells: [2, 1, 4, 5, 8], tone: 'purple', connected: true },
@@ -18,7 +18,7 @@ test('the paths tile is a solved miniature of the live path grid', () => {
   );
   const view = renderUi(() => (
     <>
-      <GameTile motif="paths" />
+      <BoardSample motif="paths" />
       <PathGridBoard
         columns={3}
         rows={3}

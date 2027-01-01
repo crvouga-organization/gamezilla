@@ -35,7 +35,9 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
   const { t } = useLingui();
   const [open, setOpen] = createSignal(false);
   const [editing, setEditing] = createSignal(false);
+  let requestEditorClose: (() => void) | undefined;
   const close = () => {
+    requestEditorClose = undefined;
     setEditing(false);
     setOpen(false);
   };
@@ -51,7 +53,7 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
       />
       <ResponsiveSurface
         visible={open()}
-        onClose={close}
+        onClose={() => (requestEditorClose ?? close)()}
         title={editing() ? t`Edit puzzle` : props.pack.title}
         size="large"
       >
@@ -70,7 +72,12 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
             return (
               <>
                 <EditorStartsAtSheetTop />
-                <View close={close} />
+                <View
+                  close={close}
+                  registerClose={(request) => {
+                    requestEditorClose = request;
+                  }}
+                />
               </>
             );
           }}

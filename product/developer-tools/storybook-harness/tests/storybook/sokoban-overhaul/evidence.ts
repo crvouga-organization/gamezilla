@@ -18,6 +18,15 @@ export async function openSokoban(
   await page.goto(
     `/iframe.html?id=screens-games-sokoban-${story}&viewMode=story${motion ? '&globals=motion:system' : ''}`
   );
+  await page
+    .locator(
+      '#storybook-root[data-story-ready="true"], #storybook-root[data-story-status="error"]'
+    )
+    .waitFor({ state: 'attached' });
+  await expect(page.locator('#storybook-root')).not.toHaveAttribute(
+    'data-story-status',
+    'error'
+  );
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true'

@@ -20,15 +20,36 @@ import {
 
 const version = installedLane();
 
+// The last shared builds differ only in Android links, launcher colors and
+// updater settings. Stop updating those URLs on any further runtime change.
+export function previousLanes(runtime: string): readonly string[] {
+  return runtime ===
+    '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146'
+    ? [
+        '1.0.0',
+        '1.0.0-071b4985c73df7ac6a9ec001b038d45f40bb55b9e6499e58a25c4a3b452e739a',
+        '1.0.0-ca5c95a7e39e8d05a85bc9fef624f04a061f30f936cbb01fc0cbee3a0404a624',
+        '1.0.0-c9617f11b02992d1ad1f58b1193f22df01e92871e78fc85089880d7749a3b023',
+      ]
+    : [];
+}
+
+type PublicationStore = Pick<ObjectStore, 'put' | 'get'>;
+
 type SharedCommit = (first: string, second: string) => string;
 
 const sharedCommit: SharedCommit = (first, second) =>
   runCapture('git', ['merge-base', first, second]).trim();
 
+function archivePath(update: PreparedMobileUpdate) {
+  return 'assets/mobile-' + update.checksum + '.zip';
+}
+
 export async function publishMobileUpdate(
-  store: Pick<ObjectStore, 'put' | 'get'>,
+  store: PublicationStore,
   update: PreparedMobileUpdate,
-  sharedCommitOf: SharedCommit = sharedCommit
+  sharedCommitOf: SharedCommit = sharedCommit,
+  storeForLane?: (lane: string) => Promise<PublicationStore>
 ): Promise<'published' | 'overtaken'> {
   if (
     update.lane !== version ||
@@ -36,7 +57,37 @@ export async function publishMobileUpdate(
     createHash('sha256').update(update.bytes).digest('hex') !== update.checksum
   )
     throw new Error('Invalid mobile bundle identity');
-  const descriptor = 'mobile-update/' + version + '.json';
+  const prepare = async (lane: string) => {
+    const target =
+      lane === version || !storeForLane ? store : await storeForLane(lane);
+    return prepareAdvertisement(target, lane, update, sharedCommitOf);
+  };
+  const shared = await prepare(version);
+  const additional = storeForLane
+    ? await Promise.all(
+        [
+          installedLane('ios'),
+          installedLane('android'),
+          ...previousLanes(version),
+        ].map(prepare)
+      )
+    : [];
+  await store.put(archivePath(update), update.bytes, 'application/zip');
+  // Reconciliation watches the shared descriptor. Write it last so an
+  // interrupted publication is retried even after the iOS pointer advances.
+  if (!shared) return 'overtaken';
+  await Promise.all(additional.map((write) => write?.()));
+  await shared();
+  return 'published';
+}
+
+async function prepareAdvertisement(
+  store: PublicationStore,
+  lane: string,
+  update: PreparedMobileUpdate,
+  sharedCommitOf: SharedCommit
+) {
+  const descriptor = 'mobile-update/' + lane + '.json';
   const previous = await store.get(descriptor);
   if (previous && !previous.etag)
     throw new Error('Missing native descriptor validator');
@@ -44,44 +95,47 @@ export async function publishMobileUpdate(
     previous !== null &&
     isOvertaken(
       await new Response(previous.body).json(),
+      lane,
       update,
       sharedCommitOf
     );
-  const archive = 'assets/mobile-' + update.checksum + '.zip';
   const description = JSON.stringify({
-    version: version + '+' + update.commit,
-    url: webOrigin() + '/' + archive,
+    version: lane + '+' + update.commit,
+    url: webOrigin() + '/' + archivePath(update),
     checksum: update.checksum,
   });
-  await store.put(archive, update.bytes, 'application/zip');
-  if (overtaken) return 'overtaken';
-  await store.put(
-    descriptor,
-    new TextEncoder().encode(description),
-    'application/json',
-    previous?.etag ?? null
-  );
-  return 'published';
+  if (overtaken) return null;
+  return () =>
+    store.put(
+      descriptor,
+      new TextEncoder().encode(description),
+      'application/json',
+      previous?.etag ?? null
+    );
 }
 
-function hasMobileVersion(current: unknown): current is { version: string } {
+function hasMobileVersion(
+  current: unknown,
+  lane: string
+): current is { version: string } {
   return (
     !!current &&
     typeof current === 'object' &&
     'version' in current &&
     typeof current.version === 'string' &&
-    current.version.startsWith(version + '+')
+    current.version.startsWith(lane + '+')
   );
 }
 
 function isOvertaken(
   current: unknown,
+  lane: string,
   update: PreparedMobileUpdate,
   sharedCommitOf: SharedCommit
 ): boolean {
-  if (!hasMobileVersion(current))
+  if (!hasMobileVersion(current, lane))
     throw new Error('Unexpected mobile update descriptor');
-  const prior = current.version.slice(version.length + 1);
+  const prior = current.version.slice(lane.length + 1);
   if (!COMMIT_HASH_HEX_REGEX.test(prior))
     throw new Error('Invalid previous mobile commit');
   if (prior !== update.commit) {
@@ -110,18 +164,22 @@ if (import.meta.main) {
   if (process.argv[2] === 'build') {
     await buildMobileBundle(root, commit, 'https://' + apiHost());
   } else if (process.argv[2] === 'upload') {
-    const store = await retainedAssetStore(
-      process.env,
-      createGlobalHttpClient(),
-      5,
-      { lane: version }
-    );
-    if (!store) throw new Error('Mobile updates require S3 credentials');
+    const http = createGlobalHttpClient();
+    const storeForLane = async (lane: string) => {
+      const store = await retainedAssetStore(process.env, http, 5, { lane });
+      if (!store) throw new Error('Mobile updates require S3 credentials');
+      return store;
+    };
     const update = await prepareMobileUpdate(
       join(root, '../client/dist-mobile'),
       commit
     );
-    const outcome = await publishMobileUpdate(store, update);
+    const outcome = await publishMobileUpdate(
+      await storeForLane(version),
+      update,
+      sharedCommit,
+      storeForLane
+    );
     process.stdout.write(`mobile update ${update.commit}: ${outcome}\n`);
     const output = process.env['GITHUB_OUTPUT'];
     if (output) appendFileSync(output, 'checksum=' + update.checksum + '\n');

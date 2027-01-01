@@ -77,8 +77,8 @@ function studyHelp(state: StudyState) {
   const note = savedNote(state);
   if (!note) return t`Swipe vertically from an empty square to flip.`;
   if (note.marks?.length === MARK_LIMIT)
-    return t`All ${MARK_LIMIT} markings used. Remove one in My lines to add another.`;
-  return t`Right-click or drag with the right button to save marks. On touch, use My lines.`;
+    return t`All ${MARK_LIMIT} markings used. Remove one in Study tools under Analysis.`;
+  return t`Right-click or drag with the right button to save marks. On touch, open Analysis in Study tools.`;
 }
 
 function studyMarkings(state: StudyState) {

@@ -22,22 +22,23 @@ const GAME: MatchRoomGame = {
   paused_at_ms: null,
 };
 
-test('SeedMatchRoom atomically emits standard events, guards live games, and blocks invalid payloads', () => {
-  const hashA = 'a'.repeat(64);
-  const hashB = 'b'.repeat(64);
-  const alice = {
-    ownerId: 'alice',
-    clientId: 'phone',
-    tokenHash: hashA,
-    epoch: 2,
-  };
-  const bob = {
-    ownerId: 'bob',
-    clientId: 'tablet',
-    tokenHash: hashB,
-    epoch: 3,
-  };
-  const seed = SeedMatchRoom({ game: GAME, controls: [alice, bob] });
+const hashA = 'a'.repeat(64);
+const hashB = 'b'.repeat(64);
+const alice = {
+  ownerId: 'alice',
+  clientId: 'phone',
+  tokenHash: hashA,
+  epoch: 2,
+};
+const bob = {
+  ownerId: 'bob',
+  clientId: 'tablet',
+  tokenHash: hashB,
+  epoch: 3,
+};
+const seed = SeedMatchRoom({ game: GAME, controls: [alice, bob] });
+
+test('only the room service can seed a game and seat controls atomically', () => {
   for (const caller of ['alice', 'bob', 'guest', ROOM_PRESENCE_IDENTITY]) {
     expect(
       matchRoomModule.decide(
@@ -61,6 +62,9 @@ test('SeedMatchRoom atomically emits standard events, guards live games, and blo
       SeatControlChanged(bob),
     ],
   });
+});
+
+test('a late seed fills missing controls and preserves newer game and seat state', () => {
   const live = matchRoomModule.reduce(
     matchRoomModule.reduce(
       {},
@@ -75,6 +79,9 @@ test('SeedMatchRoom atomically emits standard events, guards live games, and blo
       ROOM_SERVICE_IDENTITY
     )
   ).toEqual({ ok: true, events: [SeatControlChanged(bob)] });
+});
+
+test('seeding rejects outsiders and invalid seat controls', () => {
   expect(
     matchRoomModule.decide(
       {},

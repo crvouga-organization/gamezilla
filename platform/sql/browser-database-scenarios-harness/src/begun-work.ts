@@ -55,3 +55,18 @@ export function noticingWork(
     return onTheWay(data);
   };
 }
+
+export function loseFirstTransactionReply() {
+  let replies = 0;
+  const deliver: OnTheWay = (message) => {
+    if (typeof partOf(partOf(message, 'result'), 'txId') === 'string') {
+      replies += 1;
+      if (replies === 1) return [];
+    }
+    return [message];
+  };
+  return {
+    tampering: { toTab: deliver, betweenTabs: deliver },
+    replies: () => replies,
+  };
+}

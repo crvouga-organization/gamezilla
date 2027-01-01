@@ -7,7 +7,10 @@ import {
   pressTile,
 } from '@product/word-tiles-client/word-tiles-candidate';
 import { previewCandidate } from '@product/word-tiles-client/word-tiles-preview';
-import { wordTilesCompanion } from '@product/word-tiles-client/word-tiles-review';
+import {
+  loadWordTilesCompanion,
+  wordTilesCompanion,
+} from '@product/word-tiles-client/word-tiles-review';
 import { playedWords } from '@product/word-tiles-client/word-tiles-word-history';
 import * as analysis from '@product/word-tiles-shared/word-tiles-analysis';
 import { parseCell } from '@product/word-tiles-shared/word-tiles-board';
@@ -158,15 +161,23 @@ function recorded(
   return rules.moves(rules.replay(actions, actions.length), '', actions);
 }
 
-test('remote review waits for one turn at a time and preserves private grades', async () => {
-  const moves = recorded(WORD_TILES_RULES[2], ['play:g8R.h8A.i8T', 'pass']);
+test('remote review waits for one turn at a time and preserves private and challenge grades', async () => {
+  const localCompanion = await loadWordTilesCompanion();
+  const moves = recorded(WORD_TILES_RULES[2], [
+    'r1.short.double~play:g8R.h8A.i8T',
+    'r1.short.double~accept',
+    'r1.short.double~play:g9X.h9I',
+    'r1.short.double~accept',
+  ]);
   const request = {
     moves,
     privateHand: '1,2|0|RETAINS',
     viewer: 'white',
   } as const;
-  const local = wordTilesCompanion.review(request);
+  const local = localCompanion.review(request);
   const expected = moves.map(() => local.next());
+  expect(expected[0]?.message).toContain('equity change');
+  expect(expected[3]?.grade).toBe('miss');
   const actor = analysis.wordTilesActor();
   const tasks: Promise<analysis.Result>[] = [];
   const service = spyOn(analysis, 'wordTilesActor').mockReturnValue({
@@ -174,12 +185,12 @@ test('remote review waits for one turn at a time and preserves private grades', 
     remote: true,
     ask(input, options) {
       const task = actor.ask(input, options);
-      tasks.push(task);
+      if (input.kind === 'review') tasks.push(task);
       return task;
     },
   });
   try {
-    const reviewer = wordTilesCompanion.review(request);
+    const reviewer = (await loadWordTilesCompanion()).review(request);
     for (const [index, verdict] of expected.entries()) {
       expect(reviewer.think()).toBe(false);
       expect(reviewer.think()).toBe(false);

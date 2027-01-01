@@ -217,7 +217,7 @@ function mountSpacesScreen(options: LobbyOptions = {}) {
     await flushAsync();
   };
 
-  return { ...env, mutations, paintThenRun, unmount };
+  return { ...env, clock, mutations, paintThenRun, unmount };
 }
 
 const MOST_TURNS_BEFORE_IT_SETTLES = 100;
@@ -243,6 +243,28 @@ test('tapping New space paints before starting the space mutation', async () => 
   await flushAsync();
 
   expect(rig.mutations).toEqual(['startSpace']);
+});
+
+test('returning to Active shows the same pending creation until it opens', async () => {
+  const created = Promise.withResolvers<void>();
+  const rig = mountSpacesScreen({ created: created.promise });
+  await rig.paintThenRun();
+  fireEvent.click(screen.getByTestId(Handles.spaceStart));
+  await rig.paintThenRun();
+  fireEvent.click(screen.getByTestId(Handles.spacesGamesTab));
+  expect(screen.queryByTestId(Handles.spaceStart)).toBeNull();
+  rig.clock.advance(500);
+  flush();
+  fireEvent.click(screen.getByTestId(Handles.spacesActiveTab));
+  expect(screen.getByTestId(Handles.spaceStart)).toHaveAttribute(
+    'aria-busy',
+    'true'
+  );
+  created.resolve();
+  await flushAsync();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  expect(rig.history.get()).toBe('/space/space-1');
 });
 
 test.each([

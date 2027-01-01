@@ -21,7 +21,6 @@ import {
   gameAnalysis,
   type Session,
   type StudyState,
-  savedBranches,
   useStudySession,
 } from '@product/chess-study-client/study-session';
 import {
@@ -34,14 +33,17 @@ import {
   moveLabel,
   StudyAnnotation,
   StudyLoadFailure,
-  StudySaveWarning,
 } from './study-annotation';
 import { ComputerPractice, StudyBoard, StudyStatus } from './study-board';
 import { Challenge } from './study-challenge';
 import { StudyEditor } from './study-editor';
-import { StudyFen, StudyPgn } from './study-exchange';
-import { Library, type StudyProps, useLibrary } from './study-library';
-import { RehearsalResult, RehearsalStart } from './study-lines';
+import {
+  Library,
+  type StudyProps,
+  StudyTasks,
+  useLibraryFilters,
+} from './study-library';
+import { RehearsalResult } from './study-lines';
 import {
   CastleControls,
   ComputerStart,
@@ -221,28 +223,22 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
   );
 }
 
-function StudyAside(props: ActiveProps): JSX.Element {
-  const s = props.state;
-  const library = useLibrary(props);
-  const branches = createMemo(() =>
-    savedBranches(props.book.entries(), s.line.position)
-  );
+function StudyAnalysis(props: { puzzle: ActiveProps }) {
+  const s = props.puzzle.state;
   return (
     <Section purpose="workflow">
-      <StudySaveWarning book={props.book} retry />
       <Show when={!s.practice}>
+        <BranchHistory state={s} />
         <Show when={!s.variant}>
           <StudyTools
             state={s}
             load={(line) =>
-              props.open(analysis(line.position, line.actions, line.variant))
+              props.puzzle.open(
+                analysis(line.position, line.actions, line.variant)
+              )
             }
           />
-          <Show when={!library.filtering()}>
-            <RehearsalStart entries={branches()} open={props.open} />
-          </Show>
         </Show>
-        <BranchHistory state={s} />
         <Show when={s.branch() && s.moves().at(-1)} keyed>
           {(move) => (
             <StudyAnnotation
@@ -256,19 +252,20 @@ function StudyAside(props: ActiveProps): JSX.Element {
         <Narrative purpose="identifier">
           {s
             .moves()
-            .map((m) => m.san)
+            .map((move) => move.san)
             .join('  ')}
         </Narrative>
       </Show>
-      <StudyFen
-        fen={s.fen()}
-        outcome={s.outcome()}
-        analyze={(fen, variant) => props.open(analysis(fen, [], variant))}
+      <Action
+        purpose="alternative"
+        dataSet={{ testid: 'study-analyze-root' }}
+        label={
+          props.puzzle.root === START
+            ? t`Analyze from the start`
+            : t`Analyze replay position`
+        }
+        run={() => props.puzzle.open(gameAnalysis(props.puzzle.root))}
       />
-      <StudyPgn book={props.book} open={props.open} state={s} />
-      <Show when={!s.rehearsal}>
-        <Library puzzle={props} library={library} />
-      </Show>
     </Section>
   );
 }
@@ -287,6 +284,7 @@ function Workspace(
       />
     );
   const s = useStudySession(props.session, props.book);
+  const filters = useLibraryFilters();
   const [computer, start] = createSignal<ComputerGame>();
   return (
     <Show
@@ -294,6 +292,7 @@ function Workspace(
       keyed
       fallback={
         <StudyWorkspace
+          filters={filters}
           review={props.review}
           open={props.open}
           book={props.book}
@@ -323,6 +322,7 @@ function Workspace(
 }
 
 type WorkspaceProps = ActiveProps & {
+  filters: ReturnType<typeof useLibraryFilters>;
   review: boolean;
   onExit: () => void;
   start: (config: ComputerGame) => void;
@@ -425,6 +425,12 @@ function StudyWorkspace(props: WorkspaceProps) {
     <GameActivity
       activity="study"
       name={props.review ? s.line.title : studyTitle(s)}
+      boardMenu={
+        <StudyTasks
+          puzzle={props}
+          analysis={<StudyAnalysis puzzle={props} />}
+        />
+      }
       finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
     >
       <GuidedPlay
@@ -442,15 +448,7 @@ function StudyWorkspace(props: WorkspaceProps) {
           </>
         }
         commands={studyCommands(props)}
-        explanation={
-          <StudyAside
-            open={props.open}
-            book={props.book}
-            deck={props.deck}
-            root={props.root}
-            state={props.state}
-          />
-        }
+        explanation={<Library puzzle={props} filters={props.filters} />}
       >
         <StudyBoard state={s} />
       </GuidedPlay>
@@ -460,7 +458,7 @@ function StudyWorkspace(props: WorkspaceProps) {
 
 /** Guided chess study: the board, the lesson steps and the tools to browse and try lines. */
 export function ChessStudy(
-  props: GameStudyProps & { readonly review?: PracticeLine }
+  props: GameStudyProps & { readonly review?: PracticeLine | undefined }
 ): JSX.Element {
   const book = useStudyBook();
   const builtIn = tactics();

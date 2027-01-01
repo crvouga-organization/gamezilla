@@ -23,6 +23,7 @@ import {
   DEFAULT_LEXICON_KEY,
   loadedLexicon,
   loadLexicon,
+  SHORT_LEXICON,
 } from '@product/word-tiles-shared/word-tiles-lexicon';
 import type { GeneratedMove } from '@product/word-tiles-shared/word-tiles-moves';
 import {
@@ -34,6 +35,7 @@ import {
   type WordTilesPosition,
 } from '@product/word-tiles-shared/word-tiles-position';
 import { RULESET, sideOf } from '@product/word-tiles-shared/word-tiles-ruleset';
+import { reviewDecision, reviewOffer } from './word-tiles-challenge-review';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { pointsText } from './word-tiles-counts';
 import { searchWordTilesHint } from './word-tiles-hints';
@@ -111,14 +113,19 @@ function scoreBandText(position: WordTilesPosition): string {
   return diff > 0 ? `+${diff}` : String(diff);
 }
 
-function placementVerdict(args: {
+type ReviewedTurn = {
   readonly before: WordTilesPosition;
   readonly after: WordTilesPosition;
-  readonly placed: readonly PlacedLetter[];
   readonly label: string;
   readonly ply: number;
-  readonly best: GeneratedMove | null;
-}): MoveVerdict | null {
+};
+
+function placementVerdict(
+  args: ReviewedTurn & {
+    readonly placed: readonly PlacedLetter[];
+    readonly best: GeneratedMove | null;
+  }
+): MoveVerdict | null {
   const { before, after, placed, label, ply, best } = args;
   const evaluated = evaluatePlacement(before.board, placed, before.ruleset);
   if (!evaluated.ok) return null;
@@ -162,13 +169,11 @@ function placementVerdict(args: {
   };
 }
 
-function nonPlacementVerdict(args: {
-  readonly before: WordTilesPosition;
-  readonly after: WordTilesPosition;
-  readonly kind: 'pass' | 'exchange';
-  readonly label: string;
-  readonly ply: number;
-}): MoveVerdict {
+function nonPlacementVerdict(
+  args: ReviewedTurn & {
+    readonly kind: 'pass' | 'exchange';
+  }
+): MoveVerdict {
   const { before, after, kind, label, ply } = args;
   const isExchange = kind === 'exchange';
   const nearStall = after.scoreless >= RULESET.scorelessTurnLimit - 1;
@@ -239,87 +244,52 @@ function comparePrivateTurn(
   };
 }
 
+function reviewRackPlay(
+  turn: ReviewedTurn,
+  action: ReturnType<typeof parseAction>,
+  { best, comparison }: TurnAnalysis
+) {
+  if (!action || action.kind === 'exchange')
+    return nonPlacementVerdict({ ...turn, kind: action?.kind ?? 'pass' });
+  const placed = action.kind === 'place' ? action.placed : [];
+  const verdict = placed.length
+    ? placementVerdict({ ...turn, placed, best })
+    : nonPlacementVerdict({ ...turn, kind: 'pass' });
+  return verdict && comparison
+    ? comparePrivateTurn(verdict, turn.before, comparison, placed)
+    : verdict;
+}
+
 function verdictForMove(
   move: RecordedMove,
   ply: number,
-  { best, comparison }: TurnAnalysis
-): MoveVerdict | null {
-  const verdict = publicVerdict(move, ply, best);
-  if (!verdict || !comparison) return verdict;
-  const before = decodePosition(move.before);
-  const parsed = parseAction(move.action ?? '');
-  if (!before || !parsed || parsed.kind === 'exchange') return verdict;
-  return comparePrivateTurn(
-    verdict,
-    before,
-    comparison,
-    parsed.kind === 'place' ? parsed.placed : []
-  );
-}
-
-function decisionVerdict(decision: string, base: MoveVerdict): MoveVerdict {
-  const failed = decision === 'overruled';
-  const message = failed
-    ? t`The challenge failed. All words were valid.`
-    : decision === 'upheld'
-      ? t`The challenge removed the play.`
-      : t`The play was accepted.`;
-  return {
-    ...base,
-    message,
-    grade: failed ? 'mistake' : 'good',
-    accuracy: failed ? 50 : 100,
-    mood: failed ? 'concerned' : 'calm',
-  };
-}
-
-function publicVerdict(
-  move: RecordedMove,
-  ply: number,
-  best: GeneratedMove | null
+  analysis: TurnAnalysis,
+  next: RecordedMove | undefined
 ): MoveVerdict | null {
   const before = decodePosition(move.before);
   const after = decodePosition(move.after);
-  if (before === null || after === null) return null;
-  const parsed = parseAction(move.action ?? '');
-  if (parsed?.kind === 'decision') {
-    return decisionVerdict(
-      parsed.decision,
-      nonPlacementVerdict({
-        before,
-        after,
-        kind: 'pass',
-        label: move.label,
-        ply,
-      })
-    );
-  }
-  if (parsed === null || parsed.kind === 'pass') {
-    return nonPlacementVerdict({
-      before,
-      after,
-      kind: 'pass',
-      label: move.label,
+  if (!before || !after) return null;
+  const parsed = parseAction(move.action);
+  const response = parsed?.kind === 'decision';
+  const assessment = response
+    ? reviewDecision(before, after, parsed.decision)
+    : after.pending && next?.before === move.after
+      ? reviewOffer(after, next.action)
+      : null;
+  if (assessment)
+    return {
+      ...assessment,
       ply,
-    });
-  }
-  if (parsed.kind === 'exchange') {
-    return nonPlacementVerdict({
-      before,
-      after,
-      kind: 'exchange',
+      side: sideOf(before.turn),
       label: move.label,
-      ply,
-    });
-  }
-  return placementVerdict({
-    before,
-    after,
-    placed: parsed.placed,
-    label: move.label,
-    ply,
-    best,
-  });
+      firstSeatShare: firstSeatShare(after),
+      score: scoreBandText(after),
+      better: null,
+      remarks: [],
+    };
+  if (response) return null;
+  const turn = { before, after, label: move.label, ply };
+  return reviewRackPlay(turn, parsed, analysis);
 }
 
 function guide(tip?: GameCompanionTip | null): CompanionRemark {
@@ -392,7 +362,8 @@ export const wordTilesCompanion: GameCompanion = {
           );
         ready = undefined;
         pending = false;
-        return verdictForMove(move, ++ply, analysis);
+        ply += 1;
+        return verdictForMove(move, ply, analysis, moves[ply]);
       },
     };
   },
@@ -438,6 +409,9 @@ export const wordTilesCompanion: GameCompanion = {
 };
 
 export async function loadWordTilesCompanion(): Promise<GameCompanion> {
-  await loadLexicon(DEFAULT_LEXICON_KEY);
+  await Promise.all([
+    loadLexicon(DEFAULT_LEXICON_KEY),
+    loadLexicon(SHORT_LEXICON.key),
+  ]);
   return wordTilesCompanion;
 }

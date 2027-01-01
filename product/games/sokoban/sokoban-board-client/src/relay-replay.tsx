@@ -1,5 +1,7 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { createScrollTarget } from '@platform/ui-client/scroll';
+import { StackVertical } from '@platform/ui-client/stack';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -9,9 +11,39 @@ import {
   readDepot,
   type solveRelay,
 } from '@product/sokoban-shared/relay-rules';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { RelayFloor } from './depot';
 import { requestRelaySolution } from './relay-solver';
+import './review.css';
+
+export function WarehouseReview(props: {
+  step: number;
+  practicing: boolean;
+  children: JSX.Element;
+}) {
+  const view = createScrollTarget();
+  createSteadyEffect(
+    () => [props.step, props.practicing] as const,
+    (_, before) => {
+      if (before)
+        view.scrollIntoView({
+          block: 'start',
+          behavior: 'instant',
+          scope: 'scroller',
+        });
+    }
+  );
+  return (
+    <StackVertical
+      gap="xs"
+      dataSet={{ 'warehouse-review': props.practicing ? 'practice' : 'replay' }}
+      scrollTarget={view.target}
+    >
+      {props.children}
+    </StackVertical>
+  );
+}
 
 function useRelayReplay(props: { rows: string[] }) {
   const { t } = useLingui();

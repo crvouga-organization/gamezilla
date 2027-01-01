@@ -27,11 +27,7 @@ import {
   notedPresence,
   restartedAbsences,
 } from './match-presence';
-import {
-  isStaleUpdate,
-  keepRoomFacts,
-  readinessWithdrawn,
-} from './match-room-guards';
+import { isStaleUpdate, keepRoomFacts } from './match-room-guards';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
@@ -44,8 +40,6 @@ import {
   simulationExecutionSchema,
 } from './simulation-execution';
 import { isDailyTimeControl } from './time-control';
-
-export { readinessWithdrawn };
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
@@ -214,6 +208,18 @@ function playing(state: RoomState, id: string): MatchRoomGame | null {
   return game?.id === id && game.outcome === 'ongoing' ? game : null;
 }
 
+function moveClocks(delta: MatchMoveAppliedPayload) {
+  return {
+    ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
+    ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
+    ...(delta.red_ms === undefined ? {} : { red_ms: delta.red_ms }),
+    ...(delta.blue_ms === undefined ? {} : { blue_ms: delta.blue_ms }),
+    ...(delta.clock_at_ms === undefined
+      ? {}
+      : { clock_at_ms: delta.clock_at_ms }),
+  };
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
@@ -234,13 +240,7 @@ function applyMatchMoveDelta(
     outcome: delta.outcome,
     winners: delta.winners,
     reason: delta.reason,
-    ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
-    ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
-    ...(delta.red_ms === undefined ? {} : { red_ms: delta.red_ms }),
-    ...(delta.blue_ms === undefined ? {} : { blue_ms: delta.blue_ms }),
-    ...(delta.clock_at_ms === undefined
-      ? {}
-      : { clock_at_ms: delta.clock_at_ms }),
+    ...moveClocks(delta),
     ...(delta.draw_offer_by === undefined
       ? {}
       : { draw_offer_by: delta.draw_offer_by, draw_revision: 0 }),

@@ -6,7 +6,10 @@ import { ClipboardProvider } from '@platform/device-client/solid';
 import { KvProvider } from '@platform/kv-client/solid';
 import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
-import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import type {
+  GameStudyProps,
+  PracticeLine,
+} from '@platform/turn-game-shared/game-presentation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import {
@@ -72,11 +75,13 @@ export async function session(kv = chessSavedKv({}), practice = true) {
   };
 }
 
+type StudyTool = 'Analysis' | 'Import/export' | 'Train';
+
 export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
   writeText: (text: string) => Promise<void> = () => Promise.resolve(),
   viewport = { width: 390, height: 844 },
-  study: Partial<GameStudyProps> = {}
+  study: Partial<GameStudyProps> & { review?: PracticeLine } = {}
 ) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
@@ -87,6 +92,7 @@ export function studyView(
             <ClipboardProvider value={{ writeText }}>
               <IdProvider random={() => 0.5} createId={() => 'practice'}>
                 <ChessStudy
+                  review={study.review}
                   position={study.position ?? START}
                   exercises={study.exercises}
                   onExit={study.onExit ?? (() => undefined)}
@@ -98,7 +104,20 @@ export function studyView(
       </KvProvider>
     </ClockProvider>
   ));
-  return { ...view, clock };
+  const tab = (name: StudyTool) => {
+    view.getByRole('tab', { name }).click();
+    flush();
+  };
+  const openTools = async (name: StudyTool) => {
+    (await view.findByTestId('study-tools')).click();
+    flush();
+    tab(name);
+  };
+  const closeTools = () => {
+    view.getByTestId('study-tools-close').click();
+    flush();
+  };
+  return { ...view, clock, openTools, closeTools, tab };
 }
 
 export function controls(
@@ -110,7 +129,8 @@ export function controls(
     view.getByText(text).click();
     flush();
   };
-  const details = async () => {
+  const details = async (tool?: StudyTool) => {
+    if (tool) return view.openTools(tool);
     (await view.findByTestId('study-lines')).click();
     flush();
   };

@@ -1,4 +1,4 @@
-import { PaddleArt } from '@platform/ui-client/illustration';
+import { HandArt, PaddleArt } from '@platform/ui-client/illustration';
 import { illustration } from '@platform/ui-client/illustration-frame';
 import { ART as c } from '@platform/ui-shared/artwork';
 import type { GameTileMotif } from './index';
@@ -50,22 +50,6 @@ const FleetArt = /* @__PURE__ */ illustration('battleship', () => (
     />
   </>
 ));
-const CardsArt = /* @__PURE__ */ illustration('hearts', () => (
-  <>
-    <g transform="rotate(-18 24 24)">
-      <rect x="6" y="7" width="23" height="33" rx="3" fill={c.sand} />
-    </g>
-    <rect x="11" y="6" width="24" height="35" rx="3" fill={c.ivory} />
-    <g transform="rotate(13 24 24)">
-      <rect x="18" y="7" width="25" height="35" rx="3" fill={c.paper} />
-      <path
-        d="M30 32C7 15 28 13 30 21C34 13 53 16 30 32Z"
-        fill={c.red}
-        stroke="none"
-      />
-    </g>
-  </>
-));
 const LettersArt = /* @__PURE__ */ illustration('word-tiles', () => (
   <>
     <rect x="14" y="3" width="20" height="20" rx="3" fill={c.sand} />
@@ -80,15 +64,16 @@ const LettersArt = /* @__PURE__ */ illustration('word-tiles', () => (
     <path d="M39 30C28 23 28 45 39 38" stroke={c.ink} stroke-width="2.5" />
   </>
 ));
+const cornerWall =
+  'M2 28V4Q2 2 4 2H21Q23 2 23 4V6Q23 8 21 8H8V28Q8 30 6 30H4Q2 30 2 28Z';
 const WallsArt = /* @__PURE__ */ illustration('quoridor', () => (
   <>
-    <path d="M4 19L24 8L44 19V31L24 43L4 31Z" fill={c.ochre} />
-    <path d="M4 19L24 8L44 19L24 31Z" fill={c.ivory} />
-    <path d="M14 14L35 25M34 14L13 25" stroke={c.wood} stroke-width="1.5" />
-    <path d="M6 19V9L23 2V12Z" fill={c.wood} />
-    <path d="M24 28V18L39 10V20Z" fill={c.wood} />
-    <path d="M17 31L22 18L28 18L32 31Z" fill={c.red} />
-    <circle cx="24" cy="17" r="6" fill={c.red} />
+    <path d={cornerWall} fill={c.gold} />
+    <path d={cornerWall} fill={c.gold} transform="rotate(180 24 24)" />
+    <path
+      d="M14 34C14 31 19 30 20.5 26A7.5 7.5 0 1 1 27.5 26C29 30 34 31 34 34Q34 36 31 36H17Q14 36 14 34Z"
+      fill={c.red}
+    />
   </>
 ));
 const CratesArt = /* @__PURE__ */ illustration('sokoban', () => (
@@ -174,7 +159,7 @@ const TrailsArt = /* @__PURE__ */ illustration('light-cycles', () => (
 ));
 
 export const emblems = {
-  cards: CardsArt,
+  cards: HandArt,
   checkered: KnightArt,
   court: PaddleArt,
   crates: CratesArt,

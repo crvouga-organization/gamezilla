@@ -5,11 +5,9 @@ import { SecureStorageStore } from '@platform/secure-storage-shared/secure-stora
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { DeferredFriendRequests } from '@product/friends-client/deferred-friend-requests';
 import { FriendRequestsEntry } from '@product/friends-client/friend-requests-entry';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { lateRowEngine, type Row } from './fake-sync-engine';
 
@@ -27,7 +25,7 @@ const REQUEST = {
   responded_at: null,
 };
 
-function mountRequests(rows: readonly Row[], requests: () => JSX.Element) {
+async function openRequests(rows: readonly Row[]) {
   const device = lateRowEngine(rows);
   const storage = new SecureStorageStore({
     getItem: async (key: string) =>
@@ -48,16 +46,15 @@ function mountRequests(rows: readonly Row[], requests: () => JSX.Element) {
             canGoBack: () => false,
           }}
         >
-          <TaskSession collection={PHONE}>{requests()}</TaskSession>
+          <TaskSession collection={PHONE}>
+            <FriendRequestsEntry />
+          </TaskSession>
         </TaskContext>
       </SyncEngineProvider>
     </SecureStorageStoreProvider>
   ));
-  return device;
-}
-
-async function openRequests(rows: readonly Row[]) {
-  const device = mountRequests(rows, () => <FriendRequestsEntry />);
+  expect(screen.getByText('Friend requests')).toBeVisible();
+  expect(screen.queryByText('None')).toBeNull();
   await waitFor(() => expect(device.asked()).toBe(true));
   return () => {
     device.answer();
@@ -81,12 +78,4 @@ test('the row says None once the requests are read and nobody asked', async () =
   const answer = await openRequests([]);
   answer();
   expect(await screen.findByText('None')).toBeVisible();
-});
-
-test('the row does not say that nobody asked while its code is on the way', async () => {
-  const device = mountRequests([REQUEST], () => <DeferredFriendRequests />);
-  expect(screen.getByText('Friend requests')).toBeVisible();
-  expect(screen.queryByText('None')).toBeNull();
-  await waitFor(() => expect(device.asked()).toBe(true));
-  expect(screen.queryByText('None')).toBeNull();
 });

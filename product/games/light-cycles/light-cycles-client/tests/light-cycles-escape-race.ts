@@ -26,7 +26,6 @@ const games = {
   4: lightCyclesQuadShared,
 };
 
-// Start at the registered game's countdown. No cells or crash events are staged.
 export function race(count: LightCyclesRiderCount, ...settings: string[]) {
   const { rules, simulation } = games[count].registration;
   const sim = present(simulation, 'registered simulation');

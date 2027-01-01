@@ -11,11 +11,13 @@ import { WithScreenBasePrimaryAction } from '../screen-base-primary-action/index
 import { useBodyScrolled } from '../screen-base-scroll-edge';
 import type { ScreenBaseProps } from '../screen-base-types';
 import { useScreenFocus } from '../screen-focus/index';
-import { ScreenTitleProvider } from '../screen-title-context/index';
+import type { ScreenTitleScrollProps } from '../screen-title-context/index';
+import {
+  ScreenTitleProvider,
+  useScreenTitleScroll,
+} from '../screen-title-context/index';
 import { useUiCue } from '../theme-context/index';
 import { useBreadcrumbClick } from '../use-breadcrumb-nav';
-import type { ScreenTitleScrollProps } from '../use-screen-title-scroll';
-import { useScreenTitleScroll } from '../use-screen-title-scroll';
 
 const EDGE_BACK_ZONE_PX = 28;
 

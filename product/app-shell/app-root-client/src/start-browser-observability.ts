@@ -14,7 +14,6 @@ import {
   personDeviceOs,
 } from '@platform/observability-client/experience-device';
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
-import { SLOW_INTERACTION_SPAN } from '@platform/observability-client/interaction-timing';
 import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
 import {
   installMainThreadStallWatch,
@@ -35,6 +34,7 @@ import {
 import { browserTelemetryPreparation } from '@platform/observability-transport-client/telemetry-preparation';
 import { createTelemetryShareGate } from '@platform/observability-transport-client/telemetry-share-gate';
 import {
+  ALWAYS_SAMPLED_BROWSER_ROOTS,
   installBrowserObservabilityBoundaries,
   setBrowserTraceFlush,
 } from '@product/app-env-client/browser-boundaries';
@@ -98,7 +98,9 @@ function attachRuntimeListeners(args: {
 }
 
 const TELEMETRY_MUX_MAX_BYTES = 3_500;
-const TELEMETRY_PATH_RE = /\/api\/observability\/v1\/(traces|logs|metrics)$/;
+// A queued mux frame can be shed without acknowledgement. Keep traces in
+// the durable outbox until the HTTP ingestion endpoint accepts them.
+const TELEMETRY_PATH_RE = /\/api\/observability\/v1\/(logs|metrics)$/;
 
 function readTelemetryBodyText(body: RequestInit['body']): string | null {
   if (typeof body === 'string') return body;
@@ -269,7 +271,7 @@ function openTelemetry(input: {
     environment: UNSTATED_ENVIRONMENT,
     buildSha,
     traceSampleRatio: BROWSER_TRACE_SAMPLE_RATIO,
-    alwaysSampledRoots: [SLOW_INTERACTION_SPAN],
+    alwaysSampledRoots: ALWAYS_SAMPLED_BROWSER_ROOTS,
     identity: browserObservabilityIdentity,
     page,
     exporter: createHttpSpanExporter({

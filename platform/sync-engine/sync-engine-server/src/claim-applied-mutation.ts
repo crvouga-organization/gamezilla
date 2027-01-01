@@ -56,7 +56,7 @@ export async function claimAppliedInTxn(args: {
     mutationAppliedId(args.m.id)
   );
   const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
-  const status = args.status ?? 'applied';
+  const status = args.status === 'rejected' ? sql`'rejected'` : sql`'applied'`;
   const months: readonly string[] = knownRowIds(args.clientId, nowMs);
   const keyLike = knownKeyLikePattern(args.m.id);
   const claimed = await args.txc.query(sql<{ id: string }>`
@@ -67,7 +67,7 @@ export async function claimAppliedInTxn(args: {
     SELECT
       ${applied.id}, ${args.m.id}, ${args.clientId},
       ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
+      ${status}, ${applied.created_at}, ${keptFrom}, NULL
     WHERE NOT EXISTS (
       SELECT 1
         FROM sync_engine_known_mutations
@@ -95,7 +95,7 @@ export async function claimAppliedInTxn(args: {
     VALUES (
       ${applied.id}, ${args.m.id}, ${args.clientId},
       ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
+      ${status}, ${applied.created_at}, ${keptFrom}, NULL
     )
     ON CONFLICT (id) DO NOTHING
     RETURNING id

@@ -232,17 +232,8 @@ function useResultTrigger(props: StageInformationProps) {
   return trigger.target;
 }
 
-function keepStatusRoom(props: StageInformationProps, visible: boolean) {
-  return (
-    visible || (props.source.activity === 'match' && props.outcome.present())
-  );
-}
-
-function StageInformation(props: StageInformationProps): JSX.Element {
-  const { t } = useLingui();
-  const resultTrigger = useResultTrigger(props);
+function createStageStatus(props: StageInformationProps) {
   const status = createScreenSlot(() => props.source.status);
-  const history = createScreenSlot(() => props.source.history);
   const showResult = () => props.outcome.present() && !props.dialog.open();
   const showStatus = (): boolean =>
     ('status' in props.source &&
@@ -250,7 +241,18 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       props.source.statusSpokenOnly !== true &&
       status.present()) ||
     showResult();
-  const reserveStatus = () => keepStatusRoom(props, showStatus());
+  const reserveStatus = () =>
+    showStatus() ||
+    (props.source.activity === 'match' && props.outcome.present());
+  return { status, showResult, showStatus, reserveStatus };
+}
+
+function StageInformation(props: StageInformationProps): JSX.Element {
+  const { t } = useLingui();
+  const resultTrigger = useResultTrigger(props);
+  const { status, showResult, showStatus, reserveStatus } =
+    createStageStatus(props);
+  const history = createScreenSlot(() => props.source.history);
   const hasHistory = () =>
     history.present() || props.source.allMoves !== undefined;
   return (
@@ -267,32 +269,36 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       <Show when={props.source.statusSpokenOnly}>
         <div class="sr-only">{status.content()}</div>
       </Show>
-      <Show when={showStatus()}>
+      <Show when={reserveStatus()}>
         <div
           class={`${styles['status']} ${railStyles['status']}`}
           data-stage-status=""
           data-has-result={props.outcome.present() ? 'true' : undefined}
           data-component="GameStageStatus"
         >
-          <ScrollView
-            role="region"
-            aria-label={t`Game status`}
-            grow
-            fill
-            hideScrollbar
-            flushEdge={false}
-            edgeInset={false}
-          >
-            <div class={`${styles['statusLine']} ${railStyles['line']}`}>
-              {props.source.statusSpokenOnly === true ? null : status.content()}
-              <Show when={showResult()}>
-                <ShowResultButton
-                  state={props.dialog}
-                  focusTarget={resultTrigger}
-                />
-              </Show>
-            </div>
-          </ScrollView>
+          <Show when={showStatus()}>
+            <ScrollView
+              role="region"
+              aria-label={t`Game status`}
+              grow
+              fill
+              hideScrollbar
+              flushEdge={false}
+              edgeInset={false}
+            >
+              <div class={`${styles['statusLine']} ${railStyles['line']}`}>
+                {props.source.statusSpokenOnly === true
+                  ? null
+                  : status.content()}
+                <Show when={showResult()}>
+                  <ShowResultButton
+                    state={props.dialog}
+                    focusTarget={resultTrigger}
+                  />
+                </Show>
+              </div>
+            </ScrollView>
+          </Show>
         </div>
       </Show>
     </div>

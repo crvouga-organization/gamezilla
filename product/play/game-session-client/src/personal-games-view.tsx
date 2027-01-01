@@ -415,29 +415,13 @@ function Browse(props: Loaded & { query: string }) {
   );
 }
 
-function SearchTools(props: {
-  query: string;
-  setQuery: (query: string) => void;
-  onBack: () => void;
-}) {
+function EmptyHistory() {
   return (
-    <>
-      <Field
-        meaning="search"
-        name="my-games"
-        accessibleName={t`Search my games`}
-        placeholder={t`Player, result, opening, date or game`}
-        value={props.query}
-        onEdit={props.setQuery}
-        dataSet={{ testid: 'personal-search', sensitive: 'true' }}
-      />
-      <Action
-        scope="task"
-        purpose="support"
-        label={t`Back to search`}
-        run={props.onBack}
-      />
-    </>
+    <Narrative purpose="metadata">
+      <Trans>
+        No finished games here yet. Open a game’s history to load older games.
+      </Trans>
+    </Narrative>
   );
 }
 
@@ -447,22 +431,23 @@ export function PersonalGamesView(props: Props): JSX.Element {
   return (
     <Directory
       route="personal-games"
-      trail={[{ name: t`My games and stats` }]}
+      trail={[
+        { name: t`Matches`, onClick: props.onBack },
+        { name: t`My games and stats` },
+      ]}
       tools={
-        <SearchTools
-          query={query()}
-          setQuery={setQuery}
-          onBack={props.onBack}
+        <Field
+          meaning="search"
+          name="my-games"
+          accessibleName={t`Search my games`}
+          placeholder={t`Player, result, opening, date or game`}
+          value={query()}
+          onEdit={setQuery}
+          dataSet={{ testid: 'personal-search', sensitive: 'true' }}
         />
       }
     >
       <Records purpose="search">
-        <Narrative purpose="annotation">
-          <Trans>
-            Finished games on this device. Try “won”, “timeout” or a month like
-            2026-04.
-          </Trans>
-        </Narrative>
         <Show
           when={props.history}
           fallback={
@@ -472,17 +457,13 @@ export function PersonalGamesView(props: Props): JSX.Element {
           }
         >
           {(history) => (
-            <Show
-              when={history().rows.length}
-              fallback={
-                <Narrative purpose="metadata">
-                  <Trans>
-                    No finished games here yet. Open a game’s history to load
-                    older games.
-                  </Trans>
-                </Narrative>
-              }
-            >
+            <Show when={history().rows.length} fallback={<EmptyHistory />}>
+              <Narrative purpose="annotation">
+                <Trans>
+                  Finished games on this device. Try “won”, “timeout” or a month
+                  like 2026-04.
+                </Trans>
+              </Narrative>
               <Browse
                 friends={props.friends}
                 names={props.names}

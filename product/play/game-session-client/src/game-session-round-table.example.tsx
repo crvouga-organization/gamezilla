@@ -1,19 +1,34 @@
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { useParticipant } from '@product/game-ui-client/participants';
+import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { TrickDiagram } from '@product/game-board-ui-client/diagrams';
 import type { JSX } from '@solidjs/web';
-import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 
-export function StoryRoundTable(props: {
-  readonly moves: readonly number[];
-}): JSX.Element {
-  const player = useParticipant();
+const LAST_TRICK = [
+  ['red', 'North', '9', 'Nine'],
+  ['black', 'West', 'A', 'Ace'],
+  ['blue', 'East', '5', 'Five'],
+  ['white', 'South', 'J', 'Jack'],
+] as const;
+
+export function StoryRoundTable(
+  props: Pick<GameBoardProps, 'seats' | 'testId'>
+): JSX.Element {
   return (
-    <Section purpose="workflow">
-      {player?.('red').content}
-      {player?.('black').content}
-      <ConnectFourStoryBoard moves={props.moves} />
-      {player?.('blue').content}
-      {player?.('white').content}
-    </Section>
+    <TrickDiagram
+      label="Last trick"
+      testId={props.testId}
+      summary="Last trick · Ace of clubs wins"
+      plays={LAST_TRICK.map(([side, place, rank, spoken]) => ({
+        side,
+        name: props.seats?.find((seat) => seat.side === side)?.name ?? place,
+        won: rank === 'A' ? 'Won' : undefined,
+        card: {
+          id: `${rank}C`,
+          rank,
+          suit: 'clubs',
+          suitName: 'clubs',
+          label: `${spoken} of clubs`,
+        },
+      }))}
+    />
   );
 }

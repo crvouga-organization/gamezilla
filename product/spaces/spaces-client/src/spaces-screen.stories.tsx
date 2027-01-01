@@ -103,11 +103,7 @@ export const Discover: Story = {
     );
     const host = canvas.getByText(/Hosted by your friend jordan_plays/);
     await expect(host.scrollHeight).toBeLessThanOrEqual(host.clientHeight + 1);
-    await expect(
-      canvas.getByTestId(Handles.spaceStart).getBoundingClientRect().bottom
-    ).toBeLessThanOrEqual(
-      canvasElement.ownerDocument.documentElement.clientHeight
-    );
+    await expect(canvas.queryByTestId(Handles.spaceStart)).toBeNull();
     await expect(
       canvas.getByRole('button', { name: 'Join robin_42’s space' })
     ).toBeVisible();

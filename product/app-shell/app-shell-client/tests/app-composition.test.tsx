@@ -170,7 +170,7 @@ async function browseFromHome(
     await advanceToSpaces(app);
     const ready = await screen.findByTestId(Handles.spacesListReady);
     const lobby = within(ready);
-    const start = screen.getByTestId(Handles.spaceStart);
+    expect(screen.getByTestId(Handles.spaceStart)).toBeVisible();
     const active = hosting ? Handles.spacesHostingCount : Handles.playNow;
     expect(lobby.getByTestId(active)).toBeVisible();
     expect(
@@ -196,7 +196,7 @@ async function browseFromHome(
     expect(scroll?.contains(lobby.getByTestId('browse-game-numberlink'))).toBe(
       true
     );
-    expect(scroll?.contains(start)).toBe(false);
+    expect(screen.queryByTestId(Handles.spaceStart)).toBeNull();
     fireEvent.click(lobby.getByText('Puzzles'));
     expect(lobby.getAllByTestId(/^browse-game-/)).toHaveLength(4);
     expect(lobby.getByTestId('browse-game-word-tiles')).toHaveTextContent(
@@ -205,7 +205,7 @@ async function browseFromHome(
     fireEvent.click(lobby.getByTestId(Handles.spacesActiveTab));
     expect(lobby.getByTestId(active)).toBeVisible();
     expect(lobby.queryByTestId('browse-games')).toBeNull();
-    expect(screen.getByTestId(Handles.spaceStart)).toBe(start);
+    expect(screen.getByTestId(Handles.spaceStart)).toBeVisible();
     expect(app.history.get()).toBe('/');
     expect(downloaded).not.toHaveBeenCalled();
   } finally {

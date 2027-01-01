@@ -23,7 +23,7 @@ import { ScreenFooter } from '../screen-column/index';
 import { useScreenFocus } from '../screen-focus/index';
 import { ScreenTitleProvider } from '../screen-title-context/index';
 import { ScrollView } from '../scroll-view/index';
-import { useScreenMeasure } from '../use-screen-measure';
+import { useScreenMeasure } from '../use-layout-mode';
 
 type BodyProps = Pick<
   ScreenBaseProps,
