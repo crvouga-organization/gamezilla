@@ -366,3 +366,32 @@ test('storybook integration: both Pop Out actions fit the phone command row', as
   }
   await expectStable(page, observer);
 });
+
+for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
+  test(`the 320px result bar keeps Review and Report reachable in ${result}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const observer = await observeBoard(
+      page,
+      `screens-matchmaking-result--${result}`,
+      '[data-board-drawing]'
+    );
+    await page.getByTestId('game-result-close').click();
+    const bar = page.locator('[data-game-slot="controls"]');
+    const report = bar.getByTestId('multiplayer-report');
+    await expect(report).toBeInViewport({ ratio: 1 });
+    await expect(bar.getByTestId('multiplayer-open-moves')).toBeInViewport({
+      ratio: 1,
+    });
+    expect(
+      await bar.evaluate((node) => [
+        node.scrollWidth - node.clientWidth,
+        node.scrollHeight - node.clientHeight,
+      ])
+    ).toEqual([0, 0]);
+    await expectStable(page, observer);
+    await report.click();
+    await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
+  });
+}
