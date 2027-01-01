@@ -61,7 +61,7 @@ export function receiptCount(counts: ActionCounts, side: MeasuredSide): number {
   if (side === 'before') return 0;
   return (
     3 * (counts.signIn ?? 0) +
-    2 * (counts.onlineMatch ?? 0) +
+    1.5 * (counts.onlineMatch ?? 0) +
     (counts.joinFriend ?? 0) +
     (counts.friendGame ?? 0) +
     2 * (counts.puzzleFeed ?? 0) +

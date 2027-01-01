@@ -81,6 +81,7 @@ async function measureRoomCalls(app: MeteredApp) {
   ];
   try {
     for (const person of PEOPLE) {
+      await s.apply(press, person, 'multiplayer-stakes-rated');
       await s.apply(press, person, 'multiplayer-find');
       await pass(2_000);
     }
@@ -120,6 +121,41 @@ async function exportYearOfPlay({ s, pass, take }: MeteredApp) {
   });
 }
 
+async function measureRatedMatch(app: MeteredApp) {
+  const { s, take } = app;
+  const rows = async () => {
+    const [counts] = await s.read(({ harness }) =>
+      harness.serverSql.sqlClient.query<{
+        readonly rated: number;
+        readonly commands: number;
+        readonly mutations: number;
+        readonly archived: number;
+      }>(
+        sql`SELECT
+          (SELECT count(*)::int FROM chess_multiplayer_games WHERE stakes = 'rated' AND outcome <> 'ongoing') AS rated,
+          (SELECT count(*)::int FROM chess_multiplayer_commands) AS commands,
+          (SELECT count(*)::int FROM sync_engine_mutations_applied) AS mutations,
+          (SELECT count(*)::int FROM match_history WHERE ratings IS NOT NULL) AS archived`
+      )
+    );
+    if (!counts) throw new Error('Expected match storage totals');
+    return counts;
+  };
+  const before = await rows();
+  take();
+  await measureRoomCalls(app);
+  const cost = take();
+  expectPlanned('onlineMatch', cost, { people: 2, onlineReports: 4 });
+  expect(cost.requests).toBe(4);
+  expect(await rows()).toEqual({
+    rated: before.rated + 1,
+    commands: before.commands,
+    mutations: before.mutations + 3,
+    archived: before.archived + 1,
+  });
+  take();
+}
+
 test('an online match costs what the cost model plans, also after a year of them', async () => {
   await using app = await openMeteredApp();
   const { s, pass, take } = app;
@@ -142,8 +178,7 @@ test('an online match costs what the cost model plans, also after a year of them
   for (const person of PEOPLE) await s.apply(restartApp, person);
   await pass(6 * MINUTE);
   expect(take().sentBytes).toBeGreaterThan(450_000);
-  await measureRoomCalls(app);
-  expectPlanned('onlineMatch', take(), { people: 2, onlineReports: 6 });
+  await measureRatedMatch(app);
   expect(
     await s.read(({ harness }) =>
       harness.serverSql.sqlClient.query<{ readonly n: string }>(

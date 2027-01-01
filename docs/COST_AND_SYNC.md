@@ -10,7 +10,7 @@ The app must cost its flat plans up to 100 Lichess-like people a month (1,000 at
 
 The optional [subscription](MONETIZATION_STRATEGY.md) preserves equal play, hosting and history after cancellation. Everyone starts with a neutral dinosaur and can try the 3D studio. Supporters can save and share a custom portrait. It stays until reset.
 
-An even mix of US monthly and annual web plans yields $6/month per subscriber, or $5.10 after 15% for fees and losses. At 100,000 Lichess-like players, 43 subscriptions cover projected infrastructure ($214.88). Covering another $5,000 of work takes 1,023. Verify costs and net receipts before committing.
+An even mix of US monthly and annual web plans yields $6/month per subscriber, or $5.10 after 15% for fees and losses. At 100,000 Lichess-like players, 42 subscriptions cover projected infrastructure ($210.05). Covering another $5,000 of work takes 1,022. Verify costs and net receipts before committing.
 
 1,000 public Lichess games use ~0.8 MB plus indexes on device and 0 bytes ($0) in Postgres.
 
@@ -77,6 +77,8 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 
 The benchmark treats all online games as rated. Every rated move must survive losing both sockets and the room process. The eight-ply example budgets eleven writes (eight moves plus three other writes, estimated from the prior four-write budget that already counted the first move). Each additional ply costs one row. At 96 million online games of 70 plies, this adds 6,549.6 million writes per month over the previous grouped estimate. The forecast uses [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/). The room tests count storage operations locally. Production billing and game lengths still need measurement.
 
+The v24 app test selects rated play after seeding a year of games. A two-player resignation used four requests, 73 SQL statements and 22,713 response bytes, including four presence reports. It added three sync receipts, one 332-byte game and one 198-byte archive entry. A settle that only witnesses a room decision leaves no extra command receipt. Other endings, retries and fallbacks can cost more. One additional 195-byte permanent receipt per game would add about $70 a month after a year at 96 million online games per month under the assumed storage multiplier.
+
 Only explicitly casual online games can group moves. All sockets must advertise recovery of 120 moves to hold more than 80. The 12,000-byte limit, disconnects and game endings can flush the group earlier. In `negotiated-saves.test.ts` a 100-move game costs two log writes with updated players and three with a legacy keeper. The rated forecast takes no credit for this.
 
 Friend games flush on ply 15 after 14 entries (11,581 bytes). From 8 to 70 plies, PGN grows from 135 to 499 bytes per seat and binary history from 11 to 70. The $50 PlanetScale alert allows temporary branches and load tests above the $5 tier.
@@ -89,4 +91,4 @@ The rated workload averages 2,593 plies per second, with an assumed peak of 10,3
 
 On a Ryzen 9 9955HX with local NVMe, PostgreSQL 18.7 and synchronous commits, one run inserted 735,399 turns with 211 conflicts. Contents matched after restart. Median sampled latency including scheduling delay was 2.6 ms, but p99 reached 2,447 ms. This is too slow for rated play. The experiment excludes network latency, live app queries, long-term cleanup and provider limits. It earns no savings in the forecast.
 
-Even a fast journal would need to account for database capacity, response bytes and room time. At 6.72 billion plies a month, each additional 10 ms awake per move costs about $105 and 100 bytes sent per move costs about $40.32 at the model's marginal rates. An extra statement per move raises modeled peak database demand from 13,345 to 23,715 statements per second, taking the modeled single-node plan from $190 to $379 before cleanup.
+Even a fast journal would need to account for database capacity, response bytes and room time. At 6.72 billion plies a month, each additional 10 ms awake per move costs about $105 and 100 bytes sent per move costs about $40.32 at the model's marginal rates. An extra statement per move raises modeled peak database demand from 13,049 to 23,419 statements per second, taking the modeled single-node plan from $190 to $379 before cleanup.
