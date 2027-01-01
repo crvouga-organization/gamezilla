@@ -46,35 +46,44 @@ import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 import { present } from './present-value';
 
-export const seekGameOpponent = scenarioAction({
-  name: 'seekGameOpponent',
-  act: async (s, actor: string, gameId: string, clockChoice?: string) => {
-    await Promise.resolve(signInWithGoogle.act(s, actor));
-    await Promise.resolve(backToTabs.act(s, actor));
-    await Promise.resolve(givenGameSpace.act(s, actor));
-    const ui = await actorUi(s, actor);
-    await ui.get(gameTile(s, gameId)).tap();
-    await ui.get(Handles.gameChoices).expect.visible();
-    await ui.get(Handles.gameChoice('multiplayer')).tap();
-    if (gameFamilyOf(s, gameId) !== gameId) {
-      await ui.get(Handles.gameModes).expect.visible();
-      await setUpGameMode(s, ui, gameId);
-    }
-    const matched = s.harness.composition.app.turnGames.capability(
-      gameId,
-      'matchmaking'
-    );
-    if (matched === undefined)
-      throw new Error(`${gameId} offers no finding an opponent`);
-    await Promise.resolve(
-      requestGameOpponent.act(
-        s,
-        actor,
-        clockChoice ?? defaultMatchChoice(matched)
-      )
-    );
-  },
-});
+function opponentSearch(name: string, space: 'local' | 'hosted') {
+  return scenarioAction({
+    name,
+    act: async (s, actor: string, gameId: string, clockChoice?: string) => {
+      await Promise.resolve(signInWithGoogle.act(s, actor));
+      await Promise.resolve(backToTabs.act(s, actor));
+      const prepareSpace = space === 'hosted' ? givenGameSpace : startSpace;
+      await Promise.resolve(prepareSpace.act(s, actor));
+      const ui = await actorUi(s, actor);
+      await ui.get(gameTile(s, gameId)).tap();
+      await ui.get(Handles.gameChoices).expect.visible();
+      await ui.get(Handles.gameChoice('multiplayer')).tap();
+      if (gameFamilyOf(s, gameId) !== gameId) {
+        await ui.get(Handles.gameModes).expect.visible();
+        await setUpGameMode(s, ui, gameId);
+      }
+      const matched = s.harness.composition.app.turnGames.capability(
+        gameId,
+        'matchmaking'
+      );
+      if (matched === undefined)
+        throw new Error(`${gameId} offers no finding an opponent`);
+      await Promise.resolve(
+        requestGameOpponent.act(
+          s,
+          actor,
+          clockChoice ?? defaultMatchChoice(matched)
+        )
+      );
+    },
+  });
+}
+
+export const seekGameOpponent = opponentSearch('seekGameOpponent', 'hosted');
+export const seekGameOpponentInLocalSpace = opponentSearch(
+  'seekGameOpponentInLocalSpace',
+  'local'
+);
 
 const SPACE_ARRIVAL_MS = 10_000;
 const DEVICE_KNOWN_MS = 5_000;
