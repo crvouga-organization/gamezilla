@@ -7,6 +7,10 @@ on:
         description: End of trace windows in UTC (YYYY-MM-DDTHH:MM:SSZ) for diagnostics
         type: string
         default: ''
+      traces_only:
+        description: Skip general diagnostics when looking up crash references
+        type: boolean
+        default: false
       trace_ids:
         description: With diagnostics, also narrate these production traces (comma-separated 32-character trace ids)
         type: string
@@ -40,6 +44,7 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Collect bounded diagnostics
+        if: ${{ !inputs.traces_only }}
         env:
           DIAGNOSTICS_WINDOW_END: ${{ inputs.window_end_utc }}
           DIAGNOSTICS_PRODUCT_IDENTITY: ${{ vars.PRODUCT_IDENTITY_JSON }}
@@ -55,7 +60,7 @@ jobs:
           bun --no-env-file product/infrastructure/infra-secrets-server/scripts/obs.ts production-diagnostics |
             tee -a "$GITHUB_STEP_SUMMARY"
       - name: List what the servers warned about in the last hour
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.traces_only }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -65,8 +70,9 @@ jobs:
           bun --no-env-file product/infrastructure/infra-secrets-server/scripts/obs.ts platform --service "$WORKER_NAME" --window 1h |
             tee -a "$GITHUB_STEP_SUMMARY" || (( $? == none ))
       - name: Narrate requested production traces
-        if: ${{ inputs.trace_ids != '' }}
+        if: ${{ !cancelled() && (inputs.traces_only || inputs.trace_ids != '') }}
         env:
+          SECRETS_ENV: prd
           TRACE_IDS: ${{ inputs.trace_ids }}
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
@@ -75,11 +81,21 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: |
           IFS=',' read -r -a ids <<< "${TRACE_IDS// /}"
-          (( ${#ids[@]} <= 10 )) || { echo "::error::Pass at most 10 trace ids"; exit 2; }
+          (( ${#ids[@]} >= 1 && ${#ids[@]} <= 10 )) || { echo "::error::Pass 1 to 10 trace ids"; exit 2; }
           for id in "${ids[@]}"; do
             [[ "$id" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::Not a trace id: ${id:0:40}"; exit 2; }
           done
+          exec > >(tee -a "$GITHUB_STEP_SUMMARY")
+          failed=0
           for id in "${ids[@]}"; do
-            { echo "## Trace $id"; echo '```'; bun --no-env-file product/infrastructure/infra-secrets-server/scripts/obs.ts trace "$id" --source prod --env prd || true; echo '```'; } |
-              tee -a "$GITHUB_STEP_SUMMARY"
+            echo "## Trace $id"
+            echo '```'
+            status=0
+            bun --no-env-file product/infrastructure/infra-secrets-server/scripts/obs.ts trace "$id" --source prod --env prd || status=$?
+            if (( status > 1 )); then
+              echo "Trace lookup failed (exit $status). See the job log."
+              failed=1
+            fi
+            echo '```'
           done
+          exit "$failed"
