@@ -35,10 +35,7 @@ import {
 } from './multiplayer-turn-notice';
 
 async function reconcileTurnNotice(r: NoticeReconcile): Promise<boolean> {
-  if (r.person.turn) {
-    await sendTurnNotice(r, null);
-    return true;
-  }
+  if (r.person.turn) return sendTurnNotice(r, 'turn');
   return r.notifications.deactivate({
     userId: r.person.userId,
     source: multiplayerTurnNoticeSource(r.game.id),
