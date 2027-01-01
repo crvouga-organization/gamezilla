@@ -34,6 +34,10 @@ import { nullable } from './json-narrow';
 import { randomizedEvidence } from './randomized-evidence';
 import { scriptClock } from './script-clock';
 import {
+  observationOverlapMs,
+  skipDisplacedRun,
+} from './verification-replacement';
+import {
   grace,
   jobShape,
   missingObservers,
@@ -43,7 +47,6 @@ import {
   type Run,
   runShape,
   stalled,
-  superseded,
 } from './workflow-evidence';
 import {
   equivalentDispatch,
@@ -202,7 +205,8 @@ function expectedJobs(run: Run) {
 
 function observable(original: Run, from: number, known: Map<string, Issue>) {
   const run = observedRun(original);
-  if (Date.parse(run.updated_at) < from - 60000) return undefined;
+  if (Date.parse(run.updated_at) < from - observationOverlapMs)
+    return undefined;
   if (!run.conclusion || run.conclusion === 'neutral') return undefined;
   if (
     !expectedJobs(run) &&
@@ -227,7 +231,7 @@ function completion(run: Run, from: number, now: number) {
   if (!run.conclusion)
     return stalled(run, definition(run.path), now) ? 'stalled' : undefined;
   return run.conclusion === 'success' &&
-    Date.parse(run.updated_at) >= from - 60000
+    Date.parse(run.updated_at) >= from - observationOverlapMs
     ? 'success'
     : undefined;
 }
@@ -322,11 +326,9 @@ async function results(
   async function supersedingFailures(run: Run) {
     const stale = new Set<string>();
     for (const newer of runs.filter((r) => laterFailure(r, run))) {
-      const failures = reconcile(
-        observedRun(newer),
-        await jobs(newer),
-        new Map()
-      );
+      const attempted = await jobs(newer);
+      if (skipDisplacedRun(newer, attempted, runs, now)) continue;
+      const failures = reconcile(observedRun(newer), attempted, new Map());
       for (const failure of failures) stale.add(failure.key);
     }
     return stale;
@@ -335,7 +337,7 @@ async function results(
     const run = observable(original, from, known);
     if (!run) continue;
     const attempted = await jobs(run);
-    if (superseded(run, attempted, runs)) continue;
+    if (skipDisplacedRun(run, attempted, runs, now)) continue;
     const changes = reconcile(run, attempted, known);
     const stale = changes.some((c) => c.state === 'closed')
       ? await supersedingFailures(run)

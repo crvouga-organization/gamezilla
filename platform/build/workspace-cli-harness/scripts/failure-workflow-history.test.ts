@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcile } from './failure-reconciliation-report';
 import { currentIssueKey, resultKey } from './failure-workflow-history';
-import { superseded } from './workflow-evidence';
+import { skipDisplacedRun, superseded } from './verification-replacement';
 import { scheduleObserved } from './workflow-schedule';
 
 test('only equivalent verification triggers share active issues', () => {
@@ -145,4 +145,41 @@ test('only a newer queue sweep replaces a displaced assignment before work start
   expect(superseded(prior, [], [])).toBe(false);
   const step = { name: 'Assign', conclusion: 'cancelled' };
   expect(superseded(prior, [{ ...step, steps: [step] }], [next])).toBe(false);
+});
+
+test('jobless verification cancellations wait for the next overlapping scan', () => {
+  const cancelled = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'push',
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-01T00:01:00Z',
+    run_attempt: 1,
+    path: '.github/workflows/verify-source.yml',
+    conclusion: 'cancelled',
+  };
+  const at = Date.parse(cancelled.updated_at);
+  expect(skipDisplacedRun(cancelled, [], [], at - 1)).toBe(true);
+  expect(skipDisplacedRun(cancelled, [], [], at + 59_999)).toBe(true);
+  expect(skipDisplacedRun(cancelled, [], [], at + 60_000)).toBe(false);
+  expect(
+    superseded(cancelled, [], [{ ...cancelled, id: 11, conclusion: '' }])
+  ).toBe(true);
+  expect(superseded(cancelled, [], [])).toBe(false);
+  const step = { name: 'Build', conclusion: 'cancelled' };
+  expect(
+    skipDisplacedRun(cancelled, [{ ...step, steps: [step] }], [], at)
+  ).toBe(false);
+  expect(
+    skipDisplacedRun(
+      { ...cancelled, path: '.github/workflows/deploy-web.yml' },
+      [],
+      [],
+      at
+    )
+  ).toBe(false);
+  expect(
+    skipDisplacedRun({ ...cancelled, conclusion: 'failure' }, [], [], at)
+  ).toBe(false);
 });
