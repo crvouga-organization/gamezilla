@@ -32,25 +32,44 @@ function useDeviceReceipt() {
   return { receipt, receiptsLoading, receiptOwner: () => rows()[0]?.owner_id };
 }
 
-export function useAccountDeletion() {
+function useSubmitDeletion(
+  showReceipt: () => void,
+  refuse: (decision: Decision) => never
+) {
+  const { t } = useLingui();
+  const client = useMutationClient();
+  const signOut = useSignOut();
+  return async () => {
+    const result = await client.mutate(confirmAccountDeletionMutation, {
+      confirmed: true,
+    });
+    if (!result.ok) {
+      const failure = result.failures[0];
+      const refused = privacyDenial(failure, PERMISSION.profileDeleteAccount);
+      if (refused !== null) refuse(refused);
+      throw explained(
+        failure?.code === 'account_deleted'
+          ? t`This account was already deleted. Sign in again to start a new account.`
+          : t`Account deletion did not go through. Nothing was deleted. Try again.`
+      );
+    }
+    try {
+      showReceipt();
+    } finally {
+      await signOut();
+    }
+  };
+}
+
+export function useAccountDeletion(showReceipt: () => void) {
   const { t } = useLingui();
   const permissions = usePermissions();
   const myId = useMyId();
-  const client = useMutationClient();
-  const signOut = useSignOut();
   const { receipt, receiptsLoading, receiptOwner } = useDeviceReceipt();
   const [reviewedOwner, setReviewedOwner] = createSignal<string | null>(null);
-  const [confirmedOwner, setConfirmedOwner] = createSignal<string | null>(null);
-  // A device can retain a receipt from a different account. Only the owner
-  // under review can complete this flow, including after automatic sign-out.
-  const reviewReceipt = () => {
-    const owner = receiptOwner();
-    return owner === myId() || owner === confirmedOwner() ? receipt() : null;
-  };
-  const confirming = () => {
-    const owner = reviewedOwner();
-    return owner !== null && (owner === myId() || owner === confirmedOwner());
-  };
+  const reviewReceipt = () => (receiptOwner() === myId() ? receipt() : null);
+  const confirming = () =>
+    reviewedOwner() !== null && reviewedOwner() === myId();
   const cancel = () => setReviewedOwner(null);
   const [denial, setDenial] = createSignal<Decision | null>(null);
   const allowed = () => {
@@ -65,6 +84,7 @@ export function useAccountDeletion() {
       t`Account deletion was not confirmed. Nothing was deleted.`
     );
   };
+  const submit = useSubmitDeletion(showReceipt, refuse);
   return {
     isLoading: () => receiptsLoading() || permissions.isLoading(),
     receiptsLoading,
@@ -89,21 +109,7 @@ export function useAccountDeletion() {
         );
       }
       setDenial(null);
-      const result = await client.mutate(confirmAccountDeletionMutation, {
-        confirmed: true,
-      });
-      if (!result.ok) {
-        const failure = result.failures[0];
-        const refused = privacyDenial(failure, PERMISSION.profileDeleteAccount);
-        if (refused !== null) refuse(refused);
-        throw explained(
-          failure?.code === 'account_deleted'
-            ? t`This account was already deleted. Sign in again to start a new account.`
-            : t`Account deletion did not go through. Nothing was deleted. Try again.`
-        );
-      }
-      setConfirmedOwner(owner);
-      await signOut();
+      await submit();
     },
   };
 }

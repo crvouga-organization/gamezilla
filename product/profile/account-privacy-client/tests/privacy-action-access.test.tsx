@@ -184,20 +184,19 @@ function privacy(
         onNavigate={onNavigate}
         status="ready"
         row={null}
-        exportPhase="none"
-        exportAccess={allowed}
-        deletionAccess={allowed}
-        replacingExport={false}
-        download={{ kind: 'none' }}
-        deletionConfirming={false}
-        deletionReceipt={null}
+        exportPhase={props.exportPhase ?? 'none'}
+        exportAccess={props.exportAccess ?? allowed}
+        deletionAccess={props.deletionAccess ?? allowed}
+        replacingExport={props.replacingExport ?? false}
+        download={props.download ?? { kind: 'none' }}
+        deletionConfirming={props.deletionConfirming ?? false}
+        deletionReceipt={props.deletionReceipt ?? null}
         onRequestExport={onRequestExport}
         onReviewReplaceExport={done}
         onCancelReplaceExport={done}
         onReviewDelete={onReviewDelete}
-        onCancelDelete={done}
-        onConfirmDelete={onConfirmDelete}
-        {...props}
+        onCancelDelete={props.onCancelDelete ?? done}
+        onConfirmDelete={props.onConfirmDelete ?? onConfirmDelete}
       />
     ),
     320
