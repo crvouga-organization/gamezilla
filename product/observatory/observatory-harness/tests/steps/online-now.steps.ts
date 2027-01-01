@@ -9,6 +9,10 @@ import {
   lookForOpponent,
   stayAloneAsGuest,
 } from '@product/observatory-harness/person-activity-actions';
+import { searchNeedsAccount } from '@product/search-harness/search-ui-reads';
+import { openSpaceLink } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { letTimePass } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { openSettings } from '@product/test-world-harness/shell-actions';
@@ -45,7 +49,25 @@ When('{actor} closes the app', async (w, actor: Actor) => {
 When('{actor} opens Settings', async (w, actor: Actor) => {
   await w.s.apply(openSettings, actor);
 });
+When(
+  "{actor} opens {actor}'s space link",
+  async (w, visitor: Actor, host: Actor) => {
+    const link = await w.s.read(readSpaceLink, host);
+    if (link === null) throw new Error(`${host} has no space link to open`);
+    await w.s.apply(openSpaceLink, visitor, link);
+  }
+);
 
+Then('{actor} is told search needs an account', async (w, actor: Actor) => {
+  expect(await w.s.read(searchNeedsAccount, actor)).toBe(true);
+});
+Then(
+  '{actor} still sees nobody else online after {int} seconds',
+  async (w, observer: Actor, seconds: number) => {
+    await w.s.apply(letTimePass, seconds * SECOND_MS);
+    expect(await w.s.read(othersOnlineNow, observer)).toEqual([]);
+  }
+);
 Then(
   '{actor} sees {actor} online now as a person looking for a multiplayer opponent for {string}',
   async (w, observer: Actor, person: Actor, game: string) => {
