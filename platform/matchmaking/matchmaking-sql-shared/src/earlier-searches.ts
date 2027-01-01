@@ -7,9 +7,6 @@ import {
   matchmakingWaiting,
 } from './tables';
 
-// Safe at 24h: matchmaking mutations are online-only (requiresOnline: true)
-// and already deduplicated for 13 months via sync_engine_known_mutations.
-// Rows are only pruned lazily when the owner starts a later search.
 export const REQUESTS_KEPT_MS = 86_400_000;
 const FORGOTTEN_AT_ONCE = 25;
 

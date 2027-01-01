@@ -61,7 +61,7 @@ export const FEATURE_FLAGS = {
     key: 'mux_session_ws',
     defaultEnabled: false,
     description:
-      'Enable multiplexed sync, presence, telemetry, and auth frames on /api/pubsub.',
+      'Enable multiplexed sync, presence, telemetry, and auth frames on the pubsub socket.',
     owner: 'platform',
     rolloutPercentage: 0,
     killed: false,
