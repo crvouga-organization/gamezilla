@@ -368,10 +368,10 @@ export function createMatchRoomModule(
       return matchRoomModule.reduce(state, event);
     },
     groupedSaves: {
+      ...grouped,
       mayWait: (event) =>
         (MatchMoveApplied.is(event) && event.payload.outcome === 'ongoing') ||
         MatchMoveCompact.is(event),
-      keepers: (state) => grouped.keepers(state),
     },
   };
 }

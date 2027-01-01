@@ -144,6 +144,7 @@ export type RoomModule<
   reduce(state: S, event: E): S;
   audience?(event: E): readonly string[] | null;
   readonly groupedSaves?: {
+    mayGroupIn?(state: S): boolean;
     mayWait(event: E): boolean;
     keepers(state: S): readonly string[];
   };

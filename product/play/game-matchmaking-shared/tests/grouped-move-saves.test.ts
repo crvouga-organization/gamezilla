@@ -94,3 +94,18 @@ test('out-of-order, duplicate or skipped move deltas cannot rewrite the match hi
     expect(matchRoomModule.reduce(afterTwo, outOfOrder)).toBe(afterTwo);
   }
 });
+
+test('only explicitly casual matches can delay saving a move', () => {
+  const mayGroupIn = present(
+    matchRoomModule.groupedSaves?.mayGroupIn,
+    'match stakes gate'
+  );
+  expect(mayGroupIn(showing({ ...GAME, stakes: 'casual' }))).toBe(true);
+  expect(mayGroupIn(showing(GAME))).toBe(false);
+  expect(mayGroupIn(matchRoomModule.initial())).toBe(false);
+  for (const stakes of ['rated', 'unknown', null]) {
+    const state = showing({ ...GAME, stakes });
+    expect(mayGroupIn(state)).toBe(false);
+    expect([...keepers(state)].sort()).toEqual(['alice', 'bob']);
+  }
+});

@@ -251,7 +251,7 @@ test('70, 80, and 120 compact plies fit under 12k UTF-8 and 16k V8 caps', () => 
   }
 });
 
-test('UnsavedTail.keep flushes on entry 81', () => {
+test('UnsavedTail.keep flushes on entry 121', () => {
   const heldRef: { value: HeldEntries | null } = { value: null };
   const tail = new UnsavedTail({
     holders: {
@@ -278,17 +278,17 @@ test('UnsavedTail.keep flushes on entry 81', () => {
     ]);
     expect(ok).toBe(true);
   }
-  expect(tail.entries).toHaveLength(80);
+  expect(tail.entries).toHaveLength(120);
   const overflow = tail.keep([
     {
-      seq: 82,
-      ts: START_MS + 80_000,
-      _cid: makeUuidV4(81),
+      seq: 122,
+      ts: START_MS + 120_000,
+      _cid: makeUuidV4(121),
       event: { type: MOVE_TYPE, payload: [2, 'e7e5'] },
     },
   ]);
   expect(overflow).toBe(false);
-  expect(tail.entries).toHaveLength(80);
+  expect(tail.entries).toHaveLength(120);
 });
 
 test('selecting holders reads socket metadata without decoding the old moves', () => {
