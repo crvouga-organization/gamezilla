@@ -111,3 +111,15 @@ test('entries for things that no longer exist are reported', () => {
     'tools: "bun" is no longer in mise.toml; remove the entry.',
   ]);
 });
+
+test('mobile test cache paths are data and standalone Gradle commands still fail', () => {
+  const path = '.github/workflows/verify-mobile-tests.yml';
+  const text =
+    '~/.gradle/caches\n**/gradle-wrapper.properties\nrun: gradle build';
+  expect(
+    footprintViolations({ ...clean, workflows: [{ path, text }] }, policy)
+  ).toEqual([
+    path +
+      ':3: "gradle" is another runtime or package manager. Workflows run Bun scripts and the tools pinned in mise.toml.',
+  ]);
+});

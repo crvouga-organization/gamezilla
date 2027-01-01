@@ -115,16 +115,16 @@ test('storybook integration: word-tiles sideways keeps a finished board readable
 });
 
 // regression: word-tiles-puzzle-board-too-tall-sideways
-for (const [width, height] of [
-  [600, 360],
-  [667, 375],
-  [740, 360],
-  [844, 390],
-  [932, 430],
-] as const) {
-  test(`storybook integration: word-tiles sideways ${width}x${height} puzzle keeps the board and the rack on the screen`, async ({
-    page,
-  }) => {
+test('storybook integration: word-tiles sideways puzzle keeps the board and the rack on the screen', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [600, 360],
+    [667, 375],
+    [740, 360],
+    [844, 390],
+    [932, 430],
+  ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto(
       '/iframe.html?id=screens-games-word-tiles-puzzle--enlarged-blank&viewMode=story'
@@ -142,5 +142,5 @@ for (const [width, height] of [
       expect(inside(part, screen), id).toBe(true);
       expect(part.x, id).toBeGreaterThanOrEqual(board.x + board.width);
     }
-  });
-}
+  }
+});

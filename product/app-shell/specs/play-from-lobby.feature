@@ -8,12 +8,12 @@ Feature: Play from the lobby
 
     Scenario: A new guest starts playing at once
       Given Alice has opened the app as a guest
-      When Alice presses Play now in the lobby
+      When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn
 
     Scenario: A new player who just signed in starts playing at once
       Given Alice has just signed in on a new device
-      When Alice presses Play now in the lobby
+      When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn
 
   Rule: The lobby offers spaces, never a list of games
@@ -24,6 +24,6 @@ Feature: Play from the lobby
 
     Scenario: A lobby with a space offers only spaces
       Given Alice has opened the app as a guest
-      When Alice presses Play now in the lobby
+      When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn
       And Alice's lobby lists her space and offers no Play now

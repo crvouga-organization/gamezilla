@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { InvalidProposal } from '@platform/factory-shared/invalid-proposal';
 import { Unavailable } from '@platform/factory-shared/unavailable';
-import { inference } from '../src/inference-model';
+import { InferenceBusy, inference } from '../src/inference-model';
 
 const settings = {
   protocol: 'ollama',
@@ -33,6 +33,9 @@ test('invalid model providers fail closed without a fallback', () => {
 test('a model outage keeps the work queued, a refusal sends it to triage and a strange reply fails the run', async () => {
   const ask = (reply: () => Response) =>
     inference(settings, async () => reply())([]);
+  await expect(
+    ask(() => new Response(null, { status: 429 }))
+  ).rejects.toBeInstanceOf(InferenceBusy);
   for (const status of [408, 429, 500, 503])
     await expect(
       ask(() => new Response(null, { status }))

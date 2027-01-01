@@ -19,6 +19,7 @@ import {
   eligible,
   getIssue,
   history,
+  type Issue,
   labelled,
 } from './github';
 import { current } from './lease';
@@ -96,6 +97,10 @@ async function protectedPath(changes: readonly Change[], request: Request) {
   return undefined;
 }
 
+function released(result: unknown, issue: Issue) {
+  return !eligible(issue) || jsonField(result, 'skip') === true;
+}
+
 export async function publish(
   api: Api,
   writer: Api,
@@ -110,7 +115,7 @@ export async function publish(
     !current(await history(api, id), run, request.now)
   )
     return;
-  if (!eligible(issue) || jsonField(result, 'skip') === true) {
+  if (released(result, issue)) {
     await api(`${path}/labels/claimed`, undefined, 'DELETE');
     return;
   }

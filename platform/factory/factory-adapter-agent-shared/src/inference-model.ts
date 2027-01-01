@@ -13,8 +13,10 @@ export type Transport = (url: URL, init: RequestInit) => Promise<Response>;
 const MAX_TOKENS = 8192;
 const MAX_ANSWER = 64_000;
 
+export class InferenceBusy extends Unavailable {}
+
 function checkStatus({ ok, status }: Response): void {
-  if (status === 429) throw new Unavailable('Inference is busy');
+  if (status === 429) throw new InferenceBusy('Inference is busy');
   if (status >= 500 || status === 408)
     throw new Unavailable('Inference unavailable');
   if ([400, 413, 422].includes(status))

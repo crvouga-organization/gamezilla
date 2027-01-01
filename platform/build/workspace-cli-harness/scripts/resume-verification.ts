@@ -10,6 +10,7 @@ import {
 } from './checked-shape';
 import { nullable } from './json-narrow';
 import { scriptClock } from './script-clock';
+import { scheduleDue } from './workflow-schedule';
 
 const directory = '.github/workflows/';
 const triggers = objectOf({
@@ -93,6 +94,68 @@ async function api(path: string, dispatch = false) {
   return response;
 }
 
+const scheduledChecks = [
+  'verify-browser-contracts.yml',
+  'verify-code-scanning.yml',
+  'verify-coverage-and-formal-models.yml',
+  'verify-dependency-security.yml',
+  'verify-exploratory-health.yml',
+  'verify-health.yml',
+  'verify-mobile-tests.yml',
+  'verify-performance.yml',
+  'verify-regression-testing.yml',
+  'verify-release-journeys.yml',
+  'verify-service-objectives.yml',
+  'verify-visual-regression.yml',
+];
+const scheduled = objectOf({
+  on: objectOf({
+    schedule: arrayOf(objectOf({ cron: isString })),
+    workflow_dispatch: (value): value is null => value === null,
+  }),
+});
+const latest = objectOf({
+  created_at: isString,
+  conclusion: nullable(isString),
+});
+export function overdue(
+  file: string,
+  source: string,
+  last: GuardedType<typeof latest>,
+  now: number
+) {
+  if (!scheduledChecks.includes(file) || !last.conclusion) return false;
+  const workflow = Bun.YAML.parse(source);
+  const start = Date.parse(last.created_at);
+  return (
+    scheduled(workflow) &&
+    Object.keys(workflow.on).length === 2 &&
+    Number.isFinite(start) &&
+    scheduleDue(workflow.on.schedule, { start, now, createdAt: start })
+  );
+}
+
+async function resumeSchedules() {
+  const candidates = [];
+  const files = new Set(readdirSync(directory));
+  for (const file of scheduledChecks) {
+    if (!files.has(file)) continue;
+    const source = readFileSync(directory + file, 'utf8');
+    const response = await api(
+      'actions/workflows/' + file + '/runs?branch=main&per_page=1'
+    );
+    const last = checked(
+      objectOf({ workflow_runs: arrayOf(latest) }),
+      await response.json(),
+      file
+    ).workflow_runs[0];
+    if (last && overdue(file, source, last, scriptClock.now()))
+      candidates.push({ file, at: Date.parse(last.created_at) });
+  }
+  for (const { file } of candidates.sort((a, b) => a.at - b.at).slice(0, 2))
+    await api('actions/workflows/' + file + '/dispatches', true);
+}
+
 async function resume() {
   const sha = process.env['GITHUB_SHA'];
   if (!sha || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Missing main SHA');
@@ -142,4 +205,7 @@ async function resume() {
     await api('actions/workflows/' + file + '/dispatches', true);
   }
 }
-if (import.meta.main) await resume();
+if (import.meta.main) {
+  await resume();
+  await resumeSchedules();
+}

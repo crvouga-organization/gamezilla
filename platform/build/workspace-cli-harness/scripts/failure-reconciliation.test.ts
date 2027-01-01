@@ -737,3 +737,23 @@ test('separate failed steps in a single job require their own successful executi
     [1, 'closed'],
   ]);
 });
+
+test('a new failing revision reaches the repair worker without duplicating the issue', () => {
+  fixture(`
+${issueApi}
+ const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+ reject=false;
+ lose=false;
+ failed.path='.github/workflows/verify-source.yml';
+ ancestry='ahead';
+ await sweep();
+ failed.id++;
+ await sweep();
+ if(writes)throw Error('same revision wrote');
+ failed.id++;
+ failed.head_sha='b'.repeat(40);
+ await sweep().catch(e=>{if(e.message!=='close response lost')throw e});
+ await sweep();
+ if(writes!==1||issues.length!==1||issues[0].state!=='open'||!issues[0].body.includes(' 12 1 '+failed.head_sha+' - -->'))throw Error('stale failure revision');
+ `);
+});

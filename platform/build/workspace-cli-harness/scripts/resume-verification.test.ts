@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { eligible, pending } from './resume-verification';
+import { eligible, overdue, pending } from './resume-verification';
 
 const file = 'verify-lint.yml';
 const source = 'on:\n  push:\n    branches: [main]\n  workflow_dispatch:\n';
@@ -60,4 +60,23 @@ test('bound writes independently of other runs and reject truncated history', ()
   const truncated = { ...page(), total_count: 101 };
   expect(() => pending(files, truncated, page())).toThrow('Incomplete');
   expect(() => pending(files, page(), truncated)).toThrow('Incomplete');
+});
+
+test('missed verification schedules resume only when an equivalent check is idle and overdue', () => {
+  const yaml =
+    'on:\n  schedule:\n    - cron: "0 * * * *"\n  workflow_dispatch:\n';
+  const now = Date.parse('2027-01-01T03:46:00Z');
+  const last = { created_at: '2027-01-01T02:10:00Z', conclusion: 'success' };
+  const file = 'verify-health.yml';
+  expect(overdue(file, yaml, last, now)).toBeTrue();
+  expect(overdue(file, yaml, last, now - 120000)).toBeFalse();
+  expect(overdue(file, yaml, { ...last, conclusion: null }, now)).toBeFalse();
+  expect(overdue(file, yaml + '    inputs: {}', last, now)).toBeFalse();
+  for (const other of [
+    'deploy-web.yml',
+    'ops-billing-sync.yml',
+    'verify-restore-drill.yml',
+    'verify-availability.yml',
+  ])
+    expect(overdue(other, yaml, last, now)).toBeFalse();
 });

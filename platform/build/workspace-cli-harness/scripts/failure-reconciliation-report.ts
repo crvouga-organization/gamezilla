@@ -229,6 +229,21 @@ function retiredShards(
     const prefix = scope(run) + '.';
     if (!key.startsWith(prefix)) continue;
     const name = decodeURIComponent(key.slice(prefix.length));
+    if (
+      run.path === '.github/workflows/verify-behavioral-tests.yml' &&
+      /^Behavior \(\d+\) \/ Run export VERIFICATION_IMAGE=/.test(name) &&
+      jobs.some(
+        (j) =>
+          j.name === name.split(' / ')[0] &&
+          j.conclusion === 'success' &&
+          j.steps?.some(
+            (step) =>
+              step.name === 'Run the task graph' &&
+              step.conclusion === 'success'
+          )
+      )
+    )
+      record(name, true, 'replacement task graph passed');
     const family = name.replace(/ \(\d+\/\d+\)$/, '');
     if (family === name || jobs.some((j) => j.name === name)) continue;
     const siblings = jobs.filter(
@@ -252,4 +267,21 @@ function allShardsPassed(siblings: Job[]) {
       Number(match[1]) <= names.size
     );
   });
+}
+
+export function identity(body: string) {
+  const marker = body.match(metadata)?.[0];
+  if (!marker) throw new Error('Missing result identity');
+  return marker;
+}
+
+export function newFailureRevision(change: Change, old: string) {
+  const sha = old.match(metadata)?.[4];
+  return (
+    sha !== undefined &&
+    sha !== '-' &&
+    change.run.event === 'push' &&
+    change.run.path.startsWith('.github/workflows/verify-') &&
+    sha !== change.run.head_sha
+  );
 }

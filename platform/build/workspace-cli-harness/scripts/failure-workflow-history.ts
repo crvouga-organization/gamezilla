@@ -38,6 +38,15 @@ function currentEvent(path: string, event: string) {
   if (on['push']) return 'push';
   return on['schedule'] ? 'schedule' : event;
 }
+export function scheduleObserved(run: Run) {
+  return (
+    run.event === 'schedule' ||
+    (run.event === 'workflow_dispatch' &&
+      run.conclusion === 'success' &&
+      currentEvent(run.path, run.event) === 'schedule')
+  );
+}
+
 export function currentRun(run: Run): Run {
   return currentEvent(run.path, run.event) === 'push'
     ? { ...run, event: 'push' }

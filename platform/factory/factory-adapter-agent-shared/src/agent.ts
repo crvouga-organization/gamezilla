@@ -19,6 +19,7 @@ export type Tools = {
   readonly run: (changes: readonly Change[], command: string) => Result;
   readonly tidy: (changes: readonly Change[]) => Result<readonly Change[]>;
   readonly notes: readonly string[];
+  readonly remainingMs?: () => number;
   readonly expired: () => boolean;
 };
 type Result<T = string> = T | Promise<T>;
@@ -235,7 +236,12 @@ ${rules.scope} You have ${TURNS} turns to send edits, and each try at edits adds
 ${rules.conventions}`;
 }
 
-function reply(left: number, feedback: string): Message {
+function reply(left: number, feedback: string, remaining?: number): Message {
+  if (remaining !== undefined && remaining <= 5 * 60_000)
+    return {
+      role: 'user',
+      content: `At most ${left} turns and ${Math.ceil(remaining / 1000)} seconds left. Send your edits and their test now.\n${feedback}`,
+    };
   const hurry = left <= 8 ? ' Send your edits and their test now.' : '';
   return { role: 'user', content: `${left} turns left.${hurry}\n${feedback}` };
 }
@@ -300,7 +306,7 @@ export async function propose(
       feedback = error.message;
     }
     if (editing) limit = Math.min(limit + REPAIR, TURNS + EXTRA);
-    messages.push(reply(limit - turn, feedback));
+    messages.push(reply(limit - turn, feedback, desk.remainingMs?.()));
   }
   throw new InvalidProposal(`No valid proposal in ${limit} turns`);
 }

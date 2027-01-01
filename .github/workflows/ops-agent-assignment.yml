@@ -118,7 +118,6 @@ jobs:
     concurrency:
       group: factory-publish-${{ matrix.issue }}
       cancel-in-progress: false
-    # A failed sibling must not discard successful proposals.
     if: "!cancelled() && needs.assign.result == 'success' && needs.assign.outputs.issues != '[]'"
     strategy: *repairs
     env: *repair-env

@@ -258,12 +258,18 @@ describe('infrastructure map model: wiring and state', () => {
     expect(
       has(
         'module.database.planetscale_postgres_branch_role.migrate',
+        'github_actions_environment_secret.database_maintenance'
+      )
+    ).toBe(true);
+    expect(
+      has(
+        'module.database.planetscale_postgres_branch_role.delivery',
         'module.secrets.github_actions_environment_secret.managed'
       )
     ).toBe(true);
     expect(
       has(
-        'module.database.planetscale_postgres_branch_role.app',
+        'module.database.planetscale_postgres_branch_role.runtime',
         'module.database.cloudflare_hyperdrive_config.this'
       )
     ).toBe(true);

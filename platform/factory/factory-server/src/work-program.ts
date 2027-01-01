@@ -1,5 +1,8 @@
 // @io-wall-ok environment process
-import { inference } from '@platform/factory-adapter-agent-shared/inference-model';
+import {
+  InferenceBusy,
+  inference,
+} from '@platform/factory-adapter-agent-shared/inference-model';
 import { worker } from '@platform/factory-adapter-agent-shared/worker';
 import { dockerSandbox } from '@platform/factory-adapter-docker-server/docker-sandbox';
 import { inReach } from '@platform/factory-shared/edit-policy';
@@ -96,6 +99,12 @@ export async function workProgram(config: FactoryConfig) {
     const changes = await modelWorker(config)(item, previous);
     return { changes };
   } catch (error) {
+    if (error instanceof InferenceBusy) {
+      process.stdout.write(
+        '::warning::Inference capacity exhausted. Releasing the issue for retry.\n'
+      );
+      return { skip: true };
+    }
     if (!(error instanceof InvalidProposal)) throw error;
     return { reason: plain(error.message, 600) };
   }

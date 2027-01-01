@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test';
-import { currentIssueKey, resultKey } from './failure-workflow-history';
+import { reconcile } from './failure-reconciliation-report';
+import {
+  currentIssueKey,
+  resultKey,
+  scheduleObserved,
+} from './failure-workflow-history';
 
 test('only equivalent verification triggers share active issues', () => {
   for (const [file, trigger, same] of [
@@ -15,4 +20,70 @@ test('only equivalent verification triggers share active issues', () => {
     expect(manual === resultKey(path, trigger, 'check')).toBe(same);
   }
   expect(currentIssueKey('garbage%5D.%')).toBeUndefined();
+});
+
+test('a behavioral shard needs a passing task graph to retire its former unnamed step', () => {
+  const behavior = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'push',
+    created_at: '',
+    updated_at: '',
+    conclusion: 'failure',
+    run_attempt: 1,
+    path: '.github/workflows/verify-behavioral-tests.yml',
+  };
+  const job = (name: string, step: string, conclusion: string) => ({
+    name,
+    conclusion,
+    steps: [{ name: step, conclusion }],
+  });
+  const old =
+    'Run export VERIFICATION_IMAGE="${ImageOS:-linux}-${ImageVersion:-$GITHUB_RUN_ID}-$RUNNER_ARCH"';
+  const alerts = reconcile(
+    behavior,
+    [job('Behavior (0)', old, 'failure')],
+    new Map()
+  );
+  const known = new Map(
+    alerts.map(({ key, body }) => [key, { number: 42, body }])
+  );
+  const check = (name: string, step: string, conclusion: string) =>
+    reconcile(
+      { ...behavior, id: 11, conclusion },
+      [job(name, step, conclusion)],
+      known
+    ).filter((c) => c.state === 'closed');
+  expect(check('Behavior (1)', 'Run the task graph', 'success')).toEqual([]);
+  expect(check('Behavior (0)', 'Set up job', 'success')).toEqual([]);
+  expect(check('Behavior (0)', 'Run the task graph', 'failure')).toEqual([]);
+  expect(
+    check('Behavior (0)', 'Run the task graph', 'success').map((c) => c.number)
+  ).toEqual([42]);
+});
+
+test('only successful equivalent checks cover a missed schedule', () => {
+  const run = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'workflow_dispatch',
+    created_at: '',
+    updated_at: '',
+    conclusion: 'success',
+    run_attempt: 1,
+    path: '.github/workflows/verify-health.yml',
+  };
+  expect(scheduleObserved(run)).toBeTrue();
+  expect(scheduleObserved({ ...run, conclusion: 'failure' })).toBeFalse();
+  expect(
+    scheduleObserved({
+      ...run,
+      path: '.github/workflows/verify-randomized-tests.yml',
+    })
+  ).toBeFalse();
+  expect(
+    scheduleObserved({ ...run, path: '.github/workflows/deploy-web.yml' })
+  ).toBeFalse();
 });

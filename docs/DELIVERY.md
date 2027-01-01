@@ -73,7 +73,11 @@ Run `bun run spec:ownership` on a local branch to check the commits since
 [Resume Verification](../.github/workflows/ops-resume-verification.yml) checks
 the current main revision after ten minutes. It dispatches missing runs and
 retries a skipped, cancelled or timed-out first attempt once. Dispatch it
-manually on main to recover a missed sweep. Secret scanning and schema
+manually on main to recover a missed sweep. Each sweep also starts up to
+two overdue scheduled checks from an explicit list, oldest first. These
+checks must have a completed prior run and accept a dispatch without inputs.
+The availability clock restarts idle assignment, reporting and verification
+sweeps after 15 minutes. Secret scanning and schema
 evolution each cover intervening commits from their own last success.
 Without a usable checkpoint, secrets scan the full history and schema checks
 start just before the schema workflow was introduced.
@@ -104,7 +108,9 @@ need operational investigation. Assign the issue to take over or add
 `needs-human` to prevent automated publication. The workflow uses a
 `claimed` label and a one-hour Actions lease recorded in a bot comment.
 It skips issues referenced by open PRs. After three unsuccessful attempts
-it adds `triage`. Remove that label to retry after investigating.
+it adds `triage`. When inference remains busy after retries, the worker
+releases the claim without charging a repair attempt. Lower
+`AGENT_CONCURRENCY` if capacity warnings persist. Remove that label to retry after investigating.
 
 [Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
 runners. Only model requests go to the homelab chat completions endpoint.

@@ -1,7 +1,6 @@
 # Every product capability, contract, environment and release check needs
 # automated evidence. Missing coverage fails conformance verification.
 # Deployment proceeds independently. CI reports failures as GitHub issues.
-# See docs/BDD.md and docs/OPTIMISTIC_CI_CD.md.
 
 product:
   # Every bounded context, one per folder beside this file.

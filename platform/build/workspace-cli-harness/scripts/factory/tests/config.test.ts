@@ -28,6 +28,8 @@ test('the factory edits product code and never its own rules, tooling, infrastru
 });
 
 test('the worker is told the same reach the edit policy enforces', () => {
+  expect(factoryConfig.agent.readable('mise-tasks/verify-source')).toBeTrue();
+  expect(allowed('mise-tasks/verify-source')).toBeFalse();
   const text = instructions({ ...factoryConfig.agent, allow: allowed });
   expect(text).toContain('Follow AGENTS.md.');
   expect(text).toContain(
