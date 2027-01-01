@@ -138,6 +138,7 @@ export function RouteControls(props: RouteControlProps) {
               <LessonRoutes
                 routes={props.routes}
                 game={game()}
+                open={details()}
                 inspect={() => setDetails(true)}
               />
             </Show>

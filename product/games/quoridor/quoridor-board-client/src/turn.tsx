@@ -1,7 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { createMeasure } from '@platform/ui-client/measure';
 import { createScrollTarget } from '@platform/ui-client/scroll';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
-import { onSettled, Show } from 'solid-js';
+import { onSettled, Show, untrack } from 'solid-js';
 
 /** One turn keeps the playing surface, alternate input and live instructions in order. */
 export function QuoridorTurn(props: {
@@ -28,20 +30,47 @@ export function QuoridorTurn(props: {
 type Interaction = { readonly children: JSX.Element } & (
   | { readonly task: 'access' }
   | { readonly task: 'turn' }
-  | { readonly task: 'route-details' }
+  | {
+      readonly task: 'route-details';
+      readonly open: boolean;
+      readonly resumeRoute: () => void;
+    }
   | { readonly task: 'target' }
   | { readonly task: 'choices'; readonly testId: string }
   | { readonly task: 'wall'; readonly input: 'coordinate' | 'board' }
 );
 
+function routeTrigger(
+  details: Extract<Interaction, { task: 'route-details' }>
+) {
+  const trigger = createMeasure();
+  let wasOpen = false;
+  createSteadyEffect(
+    () => ({
+      open: details.open,
+      visible: trigger.width() > 0,
+      resumeRoute: details.resumeRoute,
+    }),
+    ({ open, visible, resumeRoute }) => {
+      if (wasOpen && !open && !visible) resumeRoute();
+      wasOpen = open;
+    }
+  );
+  return trigger.target;
+}
+
 /** The selected input determines when the pending wall decision must be revealed. */
 export function QuoridorInteraction(props: Interaction): JSX.Element {
+  const trigger = untrack(() =>
+    props.task === 'route-details' ? routeTrigger(props) : undefined
+  );
   return (
     <Show
       when={props.task === 'wall' && props}
       fallback={
         <StackHorizontal
           dataSet={availability(props)}
+          measureTarget={trigger}
           align={props.task === 'access' ? undefined : 'center'}
           justify={props.task === 'turn' ? 'center' : undefined}
           gap={props.task === 'access' ? undefined : 'xs'}
