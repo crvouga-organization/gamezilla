@@ -30,7 +30,12 @@ const SCREENS: readonly {
   readonly handles: readonly string[];
   readonly expected: SpaceScreen;
 }[] = [
-  { title: 'lobby', handles: [Handles.spaceStart], expected: 'lobby' },
+  { title: 'opening lobby', handles: [Handles.spaceStart], expected: 'lobby' },
+  {
+    title: 'browsing lobby',
+    handles: [Handles.spacesListReady],
+    expected: 'lobby',
+  },
   { title: 'another screen', handles: [], expected: 'elsewhere' },
   {
     title: 'host in their space',

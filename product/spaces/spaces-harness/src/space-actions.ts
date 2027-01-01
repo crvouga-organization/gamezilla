@@ -51,12 +51,19 @@ export const openSpacesTab = scenarioAction({
   act: showSpacesTab,
 });
 
+async function pressNewSpace(s: ProductHarness, actorId: string) {
+  await showSpacesTab(s, actorId);
+  const ui = await actorUi(s, actorId);
+  if (!(await ui.get(Handles.spaceStart).isVisible())) {
+    await ui.get(Handles.spacesActiveTab).tap({ timeoutMs: SPACE_WAIT_MS });
+  }
+  await ui.get(Handles.spaceStart).tap({ timeoutMs: SPACE_WAIT_MS });
+}
+
 export const startSpace = scenarioAction({
   name: 'startSpace',
   act: async (s, actorId: string) => {
-    await showSpacesTab(s, actorId);
-    const ui = await actorUi(s, actorId);
-    await ui.get(Handles.spaceStart).tap({ timeoutMs: SPACE_WAIT_MS });
+    await pressNewSpace(s, actorId);
     await waitActiveSpace(s, actorId);
   },
 });
@@ -64,9 +71,7 @@ export const startSpace = scenarioAction({
 export const startSpaceForOutcome = scenarioAction({
   name: 'startSpaceForOutcome',
   act: async (s, actorId: string) => {
-    await showSpacesTab(s, actorId);
-    const ui = await actorUi(s, actorId);
-    await ui.get(Handles.spaceStart).tap({ timeoutMs: SPACE_WAIT_MS });
+    await pressNewSpace(s, actorId);
     await waitForOneOf(
       s,
       actorId,
