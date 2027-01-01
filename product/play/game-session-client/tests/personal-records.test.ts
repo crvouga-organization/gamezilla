@@ -30,6 +30,33 @@ const catalog: HistoryCatalog = {
 };
 const shuffled = { ...played, fen: 'shuffled' };
 
+test('a draw agreed after someone left counts as a loss only for that player', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id,white_id,black_id,red_id,blue_id,outcome,reason,stand_ins,time_control,updated_at)
+      VALUES ('1','bob','carol','alice','dan','draw','agreement','red','cards/play','2026-04-22T11:00:00Z')`);
+    const read = personalRecordsIndex(owner, catalog);
+    const left = read(await db.query(personalRecords(owner)));
+    expect(left.total).toMatchObject({ played: 1, lost: 1, draw: 0 });
+    expect(left.groups.game.get('cards')?.lost).toBe(1);
+    expect(findGames(left, 'draw', new Map())).toHaveLength(0);
+    const bob = personalRecordsIndex('bob', catalog);
+    const stayed = bob(await db.query(personalRecords('bob')));
+    expect(stayed.total).toMatchObject({ played: 1, lost: 0, draw: 1 });
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET stand_ins = NULL, seat_changes = 2`
+    );
+    expect(read(await db.query(personalRecords(owner))).total).toMatchObject({
+      played: 1,
+      lost: 0,
+      draw: 1,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('a variant game is named and searchable, and never given a standard opening', async () => {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
   await db.run(sql`INSERT INTO game_finished_sessions

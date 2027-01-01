@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
+import { Sql } from '@platform/sql-shared/sql';
+import {
+  acceptDraw,
+  offerDraw,
+} from '@product/game-matchmaking-shared/game-decisions';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   boardOf,
   type FinishedMatch,
@@ -11,8 +17,14 @@ import {
   matchSpeedOf,
   withGameBetween,
 } from '@product/game-matchmaking-shared/profile-match-standings';
+import { archiveMultiplayerGame } from '@product/match-history-shared/match-history-archive';
+import {
+  decodeSessionGameRows,
+  ownGamesSql,
+} from '@product/match-history-shared/match-history-query-sql';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import fc from 'fast-check';
-import { MULTISEAT_GAMES } from './multiseat-fixture';
+import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 
 const game = (
   white: string,
@@ -235,6 +247,31 @@ function between(
     NOTHING_PLAYED
   );
 }
+
+test('an archived draw by agreement counts as a loss for the player who left', async () => {
+  const game = multiseatGame({ revision: 4, stand_ins: 'black' });
+  const offered = offerDraw(game, 'alice');
+  const agreed = acceptDraw(acceptDraw(offered, 'carol'), 'dave');
+  expect(agreed).toMatchObject({ outcome: 'draw', reason: 'agreement' });
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    await archiveMultiplayerGame(db, agreed, { stakes: 'rated', nowMs: 1_000 });
+    const games = Sql.retype<Record<string, unknown>>(ownGamesSql('bob'));
+    const [row] = decodeSessionGameRows(await db.query(games));
+    if (!row) throw new Error('Missing archived match');
+    const match = finishedMatchOf(row);
+    expect(
+      ['alice', 'bob', 'carol', 'dave'].map((id) => matchResultFor(match, id))
+    ).toEqual(['draw', 'lost', 'draw', 'draw']);
+    expect(between([match], 'bob', 'alice')).toEqual({
+      ...NOTHING_PLAYED,
+      played: 1,
+      lost: 1,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
 
 test('a game between two people counts for whoever did better in it', () => {
   const counted = [

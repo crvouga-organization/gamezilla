@@ -8,6 +8,7 @@ import type {
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   bothHaveMoved,
+  isFinished,
   type MultiplayerGame,
 } from '@product/game-matchmaking-shared/game-state';
 import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
@@ -19,6 +20,7 @@ import {
   multiplayerOwner,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { matchResultFor } from '@product/game-matchmaking-shared/profile-match-standings';
 import {
   GameSessionHandsAttr,
   ownPrivateChoices,
@@ -62,6 +64,7 @@ export type GameHistoryRecord = {
   readonly participants: readonly {
     readonly side: GameSide;
     readonly person: string;
+    readonly result?: ReturnType<typeof matchResultFor> | undefined;
     readonly remainingMs?: number | null | undefined;
     readonly rating?: string | null | undefined;
     readonly ratingChange?: number | null | undefined;
@@ -417,15 +420,22 @@ function matchedRecord(
   return {
     id: g.id,
     position: g.fen,
-    participants: sides.map((side) => ({
-      side,
-      person: multiplayerOwner(g, side),
-      remainingMs: started ? g[`${side}_ms`] : undefined,
-      rating: g[`${side}_rating`],
-      ratingChange: g[`${side}_rating_diff`],
-      bot: false,
-      local: false,
-    })),
+    participants: sides.map((side) => {
+      const person = multiplayerOwner(g, side);
+      return {
+        side,
+        person,
+        result:
+          g.stand_ins && isFinished(g.outcome)
+            ? matchResultFor(g, person)
+            : undefined,
+        remainingMs: started ? g[`${side}_ms`] : undefined,
+        rating: g[`${side}_rating`],
+        ratingChange: g[`${side}_rating_diff`],
+        bot: false,
+        local: false,
+      };
+    }),
     ...matchedResult(g, sides),
     reason: g.reason ?? '',
     moves,

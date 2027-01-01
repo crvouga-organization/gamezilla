@@ -1,8 +1,12 @@
 import { expect, mock, spyOn, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
+import sql from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   boardOnly,
@@ -11,21 +15,32 @@ import {
 } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
 import * as user from '@product/auth-client/use-current-user';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { GameSessionHandsAttr } from '@product/game-session-shared/game-session-hands';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import * as room from '@product/spaces-client/use-space-room-selector';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
-import { render } from '@solidjs/testing-library';
+import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
+import {
+  createHistoryControls,
+  GameHistoryScreenView,
+} from '../src/game-history-screen-view';
+import { recordOutcome } from '../src/game-record-label';
+import { countOutcomes } from '../src/history-filter';
 import { useHistoryReplays } from '../src/history-replays';
 import { useGameRecords } from '../src/use-game-records';
 import { useHistoryRows } from '../src/use-history-rows';
+import { readingFrom } from './history-sql';
 import { replayHost } from './replay-host';
 import { fixtureRules } from './review-fixture';
 import { pendingSyncEngine } from './synced-clock-fixture';
@@ -117,7 +132,7 @@ function gamePresentation(
   };
 }
 
-function mount() {
+function mount(engine = pendingSyncEngine()) {
   const i18n = setupI18n({ locale: 'en', messages: { en: {}, fr: {} } });
   const [owner, changeOwner] = createSignal('alice');
   const [history, update] = createSignal([first, second]);
@@ -148,7 +163,7 @@ function mount() {
     render(() => (
       <I18nProvider i18n={i18n}>
         <KvProvider value={kv}>
-          <SyncEngineProvider value={pendingSyncEngine()}>
+          <SyncEngineProvider value={engine}>
             <TurnGamesProvider
               rules={games}
               presentations={[{ ...presentation, historyPositionKey: key() }]}
@@ -166,6 +181,66 @@ function mount() {
     for (const spy of spies) spy.mockRestore();
   }
 }
+
+function showHistory(model: ReturnType<typeof archive>) {
+  const clock = createHarnessClock();
+  const controls = createHistoryControls();
+  return renderWithI18n(() => (
+    <ClockProvider clock={clock.clock} timers={clock.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <GameHistoryScreenView
+          controls={controls}
+          records={model.rows()}
+          statistics={countOutcomes(model.rows())}
+          loading={model.isLoading()}
+          onSelect={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+}
+
+test('only the players who stayed see a draw by agreement in history', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id,white_id,black_id,red_id,blue_id,outcome,reason,stand_ins,fen,pgn,revision)
+      VALUES ('match','bob','carol','alice','dan','draw','agreement','red,blue','fixture:end','moves',4)`);
+    const { engine, settled } = readingFrom(db);
+    const model = mount(engine);
+    model.update([]);
+    flush();
+    await settled();
+    const [record] = model.records();
+    if (!record) throw new Error('Missing matched game');
+    expect(record.result).toBe('draw');
+    expect(recordOutcome(record, 'alice')).toBe('lost');
+    expect(recordOutcome(record, 'dan')).toBe('lost');
+    expect(recordOutcome(record, 'bob')).toBe('draw');
+    expect(recordOutcome(record, 'guest')).toBeNull();
+    expect(
+      recordOutcome({ ...record, result: 'aborted', winners: [] }, 'alice')
+    ).toBe('cancelled');
+    const view = showHistory(model);
+    const badge = () => view.getByTestId('game-history-outcome').textContent;
+    const caption = () => view.getByTestId('game-history-record').textContent;
+    const totals = () => view.getByTestId('game-history-statistics');
+    expect(badge()).toBe('Lost');
+    expect(caption()).toContain('You left before the end');
+    expect(totals()).toHaveAttribute('data-losses', '1');
+    expect(totals()).toHaveAttribute('data-draws', '0');
+    model.changeOwner('bob');
+    flush();
+    await settled();
+    expect(badge()).toBe('Draw');
+    expect(caption()).toContain('Drawn by agreement');
+    expect(totals()).toHaveAttribute('data-losses', '0');
+    expect(totals()).toHaveAttribute('data-draws', '1');
+  } finally {
+    cleanup();
+    await db.disconnect();
+  }
+});
 
 test('refreshes update only changed rows and keep indexes through metadata and bookmark changes', () => {
   const model = mount();

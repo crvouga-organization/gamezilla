@@ -10,13 +10,14 @@ export function recordOutcome(
   record: GameHistoryRecord,
   person: string
 ): GameRecordOutcome | null {
-  const side = record.participants.find(
+  const player = record.participants.find(
     (participant) => participant.person === person
-  )?.side;
-  if (side === undefined || person === '') return null;
+  );
+  if (!player || person === '') return null;
   if (record.result === 'aborted') return 'cancelled';
+  if (player.result) return player.result;
   if (record.result === 'draw') return 'draw';
-  return record.winners.includes(side) ? 'won' : 'lost';
+  return record.winners.includes(player.side) ? 'won' : 'lost';
 }
 
 export function useGameRecordLabel(): (record: GameHistoryRecord) => string {
@@ -39,14 +40,19 @@ export function useGameRecordLabel(): (record: GameHistoryRecord) => string {
   };
 }
 
-export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
+export function useGameRecordEnding(): (
+  record: GameHistoryRecord,
+  playerResult?: GameRecordOutcome | null
+) => string {
   const presentation = useGamePresentation();
-  return (record) => {
+  return (record, playerResult) => {
     if (record.result === 'aborted')
       return record.moves.length === 0
         ? t`Cancelled before the first move`
         : t`Ended before a result`;
     if (record.result === 'draw') {
+      if (playerResult === 'lost')
+        return t`You left before the end, so it counts as a loss.`;
       if (record.reason === 'agreement') return t`Drawn by agreement`;
       return (
         endedEarly(record.reason) ??
