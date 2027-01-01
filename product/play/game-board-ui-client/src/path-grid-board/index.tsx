@@ -157,27 +157,39 @@ function unclaimed(event: KeyboardEvent): boolean {
   return target.closest(OWNS_KEYS) === null;
 }
 
+type InteractiveBoard = Pick<
+  PathGridBoardProps,
+  'disabled' | 'onActivate' | 'onTraceStart'
+>;
+
+function canPlay(board: InteractiveBoard): boolean {
+  return (
+    board.disabled !== true &&
+    (board.onActivate !== undefined || board.onTraceStart !== undefined)
+  );
+}
+
 function createBoardKeyEntry(
-  board: Pick<PathGridBoardProps, 'disabled' | 'onActivate' | 'onTraceStart'>,
+  board: InteractiveBoard,
   host: () => HTMLElement | undefined,
   enter: () => void
 ): void {
-  const playable = (): boolean =>
-    board.disabled !== true &&
-    (board.onActivate !== undefined || board.onTraceStart !== undefined);
-  createSteadyEffect(playable, (enabled) => {
-    const document = host()?.ownerDocument;
-    if (!enabled || document === undefined) return undefined;
-    const listener = (event: KeyboardEvent): void => {
-      if (!unclaimed(event)) return;
-      const target = event.target;
-      if (target instanceof Node && host()?.contains(target) === true) return;
-      event.preventDefault();
-      enter();
-    };
-    document.addEventListener('keydown', listener);
-    return () => document.removeEventListener('keydown', listener);
-  });
+  createSteadyEffect(
+    () => canPlay(board),
+    (enabled) => {
+      const document = host()?.ownerDocument;
+      if (!enabled || document === undefined) return undefined;
+      const listener = (event: KeyboardEvent): void => {
+        if (!unclaimed(event)) return;
+        const target = event.target;
+        if (target instanceof Node && host()?.contains(target) === true) return;
+        event.preventDefault();
+        enter();
+      };
+      document.addEventListener('keydown', listener);
+      return () => document.removeEventListener('keydown', listener);
+    }
+  );
 }
 
 function boardControls(
@@ -402,6 +414,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
   const hintId = createUniqueId();
   const surface = createPathSurface(props);
   const { pointer } = surface.controls;
+  const hasHint = () => canPlay(props) && props.traceHint;
   return (
     <TraceSurface
       board={props}
@@ -411,7 +424,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       role="group"
       aria-label={props.label}
       aria-describedby={
-        surface.tracing() && props.traceHint
+        hasHint()
           ? [props.describedBy, hintId].filter(Boolean).join(' ')
           : props.describedBy
       }
@@ -433,7 +446,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       onPointerCancel={pointer.lost}
       onLostPointerCapture={pointer.lost}
     >
-      <Show when={surface.tracing() && props.traceHint}>
+      <Show when={hasHint()}>
         <span hidden id={hintId}>
           {props.traceHint}
           <Show when={props.terrain?.hex}>

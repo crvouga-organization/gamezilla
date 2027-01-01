@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import {
   capture,
@@ -139,3 +140,128 @@ for (const [story, name] of [
       ).toBeVisible();
     await capture(page, info, name);
   });
+
+async function panToBottomRight(page: Page) {
+  const viewport = await page
+    .getByTestId('numberlink-board')
+    .evaluate((board) => {
+      const bounds = board.parentElement?.getBoundingClientRect();
+      if (!bounds) throw new Error('Missing Numberlink viewport');
+      return {
+        x: bounds.left,
+        y: bounds.top,
+        width: bounds.width,
+        height: bounds.height,
+      };
+    });
+  const session = await page.context().newCDPSession(page);
+  try {
+    for (const horizontal of [true, true, true, false, false, false, false]) {
+      for (let step = 0; step <= 8; step++) {
+        const offset = 0.9 - 0.1 * step;
+        const x = viewport.x + viewport.width * (horizontal ? offset : 0.5);
+        const y = viewport.y + viewport.height * (horizontal ? 0.5 : offset);
+        await session.send('Input.dispatchTouchEvent', {
+          type: step === 0 ? 'touchStart' : 'touchMove',
+          touchPoints: [{ x, y, id: 1 }],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+    }
+  } finally {
+    await session.detach();
+  }
+}
+
+test.describe('Dense Numberlink boards', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('storybook integration: pan and tap dense Numberlink routes from either edge', async ({
+    page,
+  }) => {
+    await openStory(
+      page,
+      'screens-games-numberlink-puzzle--dense-board-half-drawn'
+    );
+    const board = page.getByTestId('numberlink-board');
+    const cell = (index: number) =>
+      page.getByTestId(`numberlink-board-cell-${index}`);
+    const button = (name: string) =>
+      page.getByRole('button', { name, exact: true });
+    await expectConnectedPairs(page, 10);
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await button('Enlarge board to draw with taps').tap();
+    for (const index of [180, 200, 220]) {
+      await expect(cell(index)).toBeInViewport({ ratio: 1 });
+      const rect = await cell(index).boundingBox();
+      expect(rect?.height).toBeGreaterThanOrEqual(44);
+      expect(rect?.width).toBeGreaterThanOrEqual(44);
+    }
+    for (const index of [200, 201, 202, 201]) await cell(index).tap();
+    await expect(page.getByText('Pair 11 · B11')).toBeVisible();
+    await button('Cancel path').tap();
+    await expect(cell(201)).toHaveAccessibleName('B11: empty');
+    await expect(cell(180)).toHaveAttribute('data-connected', 'true');
+    await panToBottomRight(page);
+    await expect(cell(399)).toBeInViewport({ ratio: 1 });
+    await expectConnectedPairs(page, 10);
+    for (const index of [399, 398, 397]) await cell(index).tap();
+    await expect(page.getByText('Pair 20 · R20')).toBeVisible();
+    await button('Finish path').tap();
+    await expect(cell(397)).toHaveAccessibleName('R20: path 20, unfinished');
+    await expect(cell(377)).toHaveAccessibleName('R19: empty');
+    await button('Show whole board').tap();
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(board).toHaveAttribute('data-tracing', 'true');
+    await expect(cell(397)).toHaveAccessibleName('R20: path 20, unfinished');
+    await expectConnectedPairs(page, 10);
+  });
+});
+
+test.describe('Numberlink enlarged path overview', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('storybook integration: a paused Numberlink path stays editable across rotation', async ({
+    page,
+  }) => {
+    await openStory(
+      page,
+      'screens-games-numberlink-puzzle--dense-board-half-drawn'
+    );
+    const board = page.getByTestId('numberlink-board');
+    const cell = (index: number) =>
+      page.getByTestId(`numberlink-board-cell-${index}`);
+    const button = (name: string) =>
+      page.getByRole('button', { name, exact: true });
+    await expect(board).toHaveAccessibleDescription(/Drag to trace/);
+    await button('Enlarge board to draw with taps').tap();
+    await expect(board).toHaveAccessibleDescription(
+      /Tap a number to start.*Swipe to pan/
+    );
+    await cell(200).tap();
+    await cell(201).tap();
+    await button('Show whole board').tap();
+    await expect(board).toHaveAccessibleDescription(/Path paused/);
+    await expect(page.getByText('Pair 11 paused at B11')).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(button('Resume path')).toBeInViewport({ ratio: 1 });
+    await cell(398).tap();
+    await expect(page.getByText('Pair 11 · B11')).toBeVisible();
+    await expect(cell(201)).toBeInViewport({ ratio: 1 });
+    await cell(202).tap();
+    await button('Show whole board').tap();
+    await button('Resume path').tap();
+    await expect(page.getByText('Pair 11 · C11')).toBeVisible();
+    await button('Finish path').tap();
+    await expect(cell(202)).toHaveAccessibleName('C11: path 11, unfinished');
+    await expect(cell(398)).toHaveAccessibleName('S20: empty');
+    await button('Show whole board').tap();
+    await expect(board).toHaveAccessibleDescription(/Drag to trace/);
+    await expect(board).toHaveAttribute('data-tracing', 'true');
+  });
+});
