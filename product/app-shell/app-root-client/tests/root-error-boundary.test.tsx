@@ -1,4 +1,4 @@
-import { afterEach, expect, spyOn, test } from 'bun:test';
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 import { i18n } from '@lingui/core';
 import { type Tracer, trace } from '@opentelemetry/api';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
@@ -21,6 +21,7 @@ import { createSignal, flush } from 'solid-js';
 const FAILURE =
   'useAuthModals: AuthModalsProvider missing — wrap with AppProviders';
 
+beforeEach(() => trace.disable());
 afterEach(cleanup);
 
 function mountCrash(copy?: (text: string) => Promise<void>) {

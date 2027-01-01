@@ -69,14 +69,36 @@ function GameDetails(props: { game: QuickPlayGame; kind: QuickPlayKind }) {
   return <>{description()}</>;
 }
 
-/** A game opens in the named mode. Browsing never creates or joins a space. */
-export function BrowseGames(props: {
+function DailyPuzzlesEntry(props: {
+  readonly open: (() => void) | undefined | false;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={props.open}>
+      {(openDaily) => (
+        <Entry
+          behavior="open"
+          topic="gameChoices"
+          title={t`Daily Puzzles`}
+          description={t`Today’s puzzles and past days`}
+          pressDataSet={{ testid: 'daily-puzzles-entry' }}
+          run={() => openDaily()()}
+        />
+      )}
+    </Show>
+  );
+}
+
+type BrowseGamesProps = {
   readonly games: readonly QuickPlayGame[];
   readonly onDaily?: (() => void) | undefined;
   readonly selection?: Signal<GameFilter>;
   readonly named?: readonly GameFound[];
   readonly onPlay: (game: string, kind: QuickPlayKind) => void;
-}): JSX.Element {
+};
+
+/** A game opens in the named mode. Browsing never creates or joins a space. */
+export function BrowseGames(props: BrowseGamesProps): JSX.Element {
   const { t } = useLingui();
   const [filter, choose] =
     untrack(() => props.selection) ?? createSignal<GameFilter>('all');
@@ -110,18 +132,7 @@ export function BrowseGames(props: {
         }
       >
         <Collection scope="topic" title={<Trans>Games</Trans>}>
-          <Show when={filter() === 'puzzle' && props.onDaily}>
-            {(openDaily) => (
-              <Entry
-                behavior="open"
-                topic="gameChoices"
-                title={t`Daily Puzzles`}
-                description={t`Today’s puzzles and past days`}
-                pressDataSet={{ testid: 'daily-puzzles-entry' }}
-                run={() => openDaily()()}
-              />
-            )}
-          </Show>
+          <DailyPuzzlesEntry open={filter() === 'puzzle' && props.onDaily} />
           <For each={visible()} keyed={(each) => each.game.id}>
             {(entry) => (
               <Entry

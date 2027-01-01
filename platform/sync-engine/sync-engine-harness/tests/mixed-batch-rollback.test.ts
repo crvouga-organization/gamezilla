@@ -37,6 +37,7 @@ function openMixedApp(db: SqlClient, committed: string[][]): SyncApp {
         await db.query(sql<{ body: string }>`SELECT body FROM notes`)
       ).toEqual([{ body: 'bread' }]);
     },
+    topicMap: { notes: { topics: () => ['user:alice'] } },
     queries: {},
     mutations: mutationRegistry([pendingNote]),
     now: () => 1700000000000,
