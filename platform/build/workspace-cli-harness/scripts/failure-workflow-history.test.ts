@@ -104,3 +104,12 @@ test('only successful equivalent checks cover a missed schedule', () => {
     scheduleObserved({ ...run, path: '.github/workflows/deploy-web.yml' })
   ).toBeFalse();
 });
+
+test('the serialized release journeys retain the previous failure identity', () => {
+  const path = '.github/workflows/verify-release-journeys.yml';
+  const previous =
+    'Journeys / Run bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}';
+  const key = resultKey(path, 'schedule', 'Journeys / Run release journeys');
+  expect(resultKey(path, 'workflow_dispatch', previous)).toBe(key);
+  expect(resultKey(path, 'schedule', 'Journeys / Set up job')).not.toBe(key);
+});
