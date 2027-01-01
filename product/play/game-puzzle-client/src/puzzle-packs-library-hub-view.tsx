@@ -28,7 +28,7 @@ import {
 import { Catalogue, Publication } from '@product/ui-records-client/library';
 import { Continuation } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import { PuzzlePackPracticeChoices } from './puzzle-pack-practice-choices';
 import { packSolvedLine } from './puzzle-pack-solved-line';
 import type {
@@ -36,7 +36,7 @@ import type {
   PuzzlePacksLibraryEdition,
 } from './puzzle-packs-home-screen-view';
 import type { PuzzlePacksLibraryProgress } from './puzzle-packs-library-card';
-import { puzzleSearch } from './puzzle-search';
+import { SharedPack, useLibrarySearch } from './puzzle-packs-library-search';
 
 type View = PuzzlePacksHomeScreenViewProps;
 
@@ -236,6 +236,7 @@ export function packToContinue(
 ): PuzzlePacksLibraryEdition | undefined {
   const unfinished = packs.filter(
     (pack) =>
+      !pack.shared &&
       pack.progress !== undefined &&
       pack.progress.total > 0 &&
       !isComplete(pack.progress)
@@ -357,29 +358,14 @@ function NothingPublished(props: { view: View }): JSX.Element {
   );
 }
 
-function useLibrarySearch(props: { view: View }) {
-  const [query, setQuery] = createSignal('');
-  const search = createMemo(() => puzzleSearch(query()));
-  function matching(editions: readonly PuzzlePacksLibraryEdition[]) {
-    const matches = search();
-    return matches
-      ? editions.filter((row) =>
-          matches([row.title, row.description, row.difficulty].join(' '))
-        )
-      : editions;
-  }
-  const bundled = createMemo(() => matching(props.view.bundledPacks));
-  const published = createMemo(() => matching(props.view.published));
-  return { query, setQuery, search, bundled, published };
-}
-
 function PublishedPacks(props: {
   view: View;
   results: ReturnType<typeof useLibrarySearch>;
 }): JSX.Element {
   const { t } = useLingui();
   const settledEmpty = () =>
-    props.results.bundled().length === 0 &&
+    props.results.starters().length === 0 &&
+    !props.results.shared() &&
     props.results.published().length === 0 &&
     !props.view.more.published &&
     !props.view.syncing;
@@ -454,12 +440,15 @@ function BrowsePacks(props: { view: View }): JSX.Element {
         />
       </Show>
       <Show when={!results.search()}>{suggestions}</Show>
-      <Show when={results.bundled().length > 0}>
+      <Show when={results.shared()}>
+        {(pack) => <SharedPack pack={pack()} view={props.view} />}
+      </Show>
+      <Show when={results.starters().length > 0}>
         <EditionSection
           title={<Trans>Packs</Trans>}
           testid="content-starter-packs"
           view={props.view}
-          editions={results.bundled()}
+          editions={results.starters()}
           source="bundled"
         />
       </Show>
