@@ -248,6 +248,12 @@ export function practiceEndgame(game: ConnectFour) {
     step:
       best.forced === 'loss' ? null : { kind: best.kind, column: best.column },
     text: endgameAdvice(best),
+    clue:
+      best.forced === 'draw'
+        ? t`You can hold a draw. Which move keeps your opponent from forcing a win?`
+        : best.forced === 'win'
+          ? t`You can force a win. Check your opponent’s strongest reply to each move.`
+          : t`Every move loses with best play. How would your opponent finish?`,
     summary: exactChoices(choices),
   };
 }

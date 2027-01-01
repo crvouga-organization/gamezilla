@@ -28,4 +28,5 @@ Feature: Play Connect Four with bots
     Scenario: Only one of the last two columns saves the draw
       Given Alice is practicing Connect Five with only columns 2 and 5 open
       When Alice asks for a hint in this Connect Five ending
-      Then the hint recommends the only draw in column 2 and marks column 5 as losing
+      Then the first clue says a draw is possible without naming a column
+      And the hint recommends the only draw in column 2 and marks column 5 as losing

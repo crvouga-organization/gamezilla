@@ -1,8 +1,12 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
 import { type HintStep, hintArea } from '@platform/turn-game-shared/hint-area';
-import type { ConnectFour } from '@product/connect-four-shared/connect-four';
+import {
+  type ConnectFour,
+  playStep,
+} from '@product/connect-four-shared/connect-four';
 import {
   type ConnectFourStep,
   formatRulesAction,
@@ -14,6 +18,33 @@ import {
 import { connectFourColumnCell, opposingWins } from './connect-four-companion';
 
 const AREA_COLUMNS = 3;
+
+function coordinates(cell: number, columns: number) {
+  assert.positiveInteger(columns, 'a winning line needs a board with columns');
+  return { row: Math.floor(cell / columns), column: cell % columns };
+}
+
+export function winningClue(game: ConnectFour, step: ConnectFourStep): string {
+  const cells = (playStep(game, step)?.winning ?? []).map((cell) =>
+    coordinates(cell, game.columns)
+  );
+  const first = cells[0];
+  if (first === undefined) return t`Can you win this round in one move?`;
+  if (cells.every((cell) => cell.row === first.row))
+    return t`You can win now. Look across row ${first.row + 1}, counting from the bottom.`;
+  if (cells.every((cell) => cell.column === first.column))
+    return t`You can win now. Which stack needs just one more disc?`;
+  if (cells.length === game.connect)
+    return t`You can win now. Trace the diagonals in both directions.`;
+  return t`You can win now. Which move completes more than one line?`;
+}
+
+export function practiceArea(game: ConnectFour, column: number) {
+  const columns = nearbyColumns(game, column);
+  const from = present(columns[0], 'first candidate column') + 1;
+  const to = present(columns.at(-1), 'last candidate column') + 1;
+  return t`Look at columns ${from} to ${to}. What would each move let your opponent do?`;
+}
 
 function nearbyColumns(game: ConnectFour, column: number): readonly number[] {
   const playable = new Set(legalSteps(game).map((step) => step.column));

@@ -216,6 +216,27 @@ export const RetryPop: Story = {
       onExit={() => undefined}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const hint = await page.findByRole('button', { name: 'Hint' });
+    await userEvent.click(hint);
+    await expect(await page.findByText(/Look across row 2/)).toBeVisible();
+    await expect(
+      page.queryByRole('button', { name: /Suggested move/ })
+    ).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Show move' }));
+    await expect(
+      await page.findByText(/Pop the bottom disc in column 4 to win/)
+    ).toBeVisible();
+    await expect(page.getByTestId('rematch-board')).toHaveAttribute(
+      'data-pop-mode',
+      'true'
+    );
+    await userEvent.click(hint);
+    await expect(page.getByTestId('rematch-board')).not.toHaveAttribute(
+      'data-pop-mode'
+    );
+  },
 };
 
 /** Five spaces remain. Only the second column keeps the draw against best play. */

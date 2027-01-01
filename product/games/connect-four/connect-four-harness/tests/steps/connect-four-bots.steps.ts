@@ -50,7 +50,12 @@ When('Alice asks for a hint in this Connect Five ending', (w) => {
     'exact hint'
   );
   w.memo.set('endgame-step', hint.step);
+  w.memo.set('endgame-clue', hint.clue);
   w.memo.set('endgame-summary', hint.summary);
+});
+Then('the first clue says a draw is possible without naming a column', (w) => {
+  expect(w.memo.get('endgame-clue')).toContain('You can hold a draw');
+  expect(w.memo.get('endgame-clue')).not.toMatch(/column|[0-9]/i);
 });
 Then(
   'the hint recommends the only draw in column 2 and marks column 5 as losing',

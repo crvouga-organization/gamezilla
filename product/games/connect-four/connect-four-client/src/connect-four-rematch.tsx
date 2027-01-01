@@ -47,8 +47,9 @@ import { TurnActions } from '@product/game-ui-client/game-command';
 import { Side } from '@product/game-ui-client/participants';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
+import { practiceArea, winningClue } from './connect-four-hints';
 import {
   alternateWin,
   columnRatings,
@@ -93,24 +94,51 @@ function playCues(
       next.result === 3 ? 'draw' : next.result === viewer ? 'win' : 'lose'
     );
 }
+type HelpMode = 'clue' | 'move';
+type Help = { mode: HelpMode; advice: ReturnType<typeof practiceHint> };
+
+function createPracticeHelp(game: () => ConnectFour, canPlay: () => boolean) {
+  const port = useGameCuePort();
+  const [shown, show] = createSteadySignal(game, (): Help | null => null);
+  const [manual, setManual] = createSteadySignal(game, () => false);
+  const hint = () => (shown()?.mode === 'move' ? shown()?.advice : null);
+  const pop = () => {
+    const step = hint()?.step;
+    return step ? step.kind === 'pop' : manual();
+  };
+  return {
+    hint,
+    pop,
+    clue: () => (shown()?.mode === 'clue' ? shown()?.advice.clue : null),
+    suggest(mode: HelpMode) {
+      if (!canPlay()) return;
+      const current = shown();
+      if (current?.mode === mode) {
+        show(null);
+        return;
+      }
+      show({ mode, advice: current?.advice ?? practiceHint(game()) });
+      port.play('puzzle-hint');
+    },
+    toggle: () => {
+      setManual(!pop());
+      show(null);
+    },
+  };
+}
+
 function usePractice(position: () => string) {
   const port = useGameCuePort();
   const start = createSteadyMemo(() =>
     practiceStart(decodeConnectFour(position()))
   );
   const [game, setGame] = createSteadySignal<ConnectFour>(start);
-  const [hint, setHint] = createSignal<ReturnType<typeof practiceHint> | null>(
-    null
-  );
-  const [pop, setPop] = createSignal(false);
   const canPlay = () => game().result === 0 && game().turn === start().turn;
   const changed = () => game().moves.length > start().moves.length;
   function place(before: ConnectFour, step: ConnectFourStep) {
     if (before !== game()) return;
     const next = playStep(before, step);
     if (!next) return;
-    setHint(null);
-    setPop(false);
     setGame(next);
     playCues(port, before, next, start().turn);
   }
@@ -121,52 +149,40 @@ function usePractice(position: () => string) {
       start().moves.length,
       moves.length - (game().turn === start().turn ? 2 : 1)
     );
-    setHint(null);
-    setPop(false);
     setGame(
       undo ? replaySteps(game().config, moves.slice(0, length)) : start()
     );
   }
-  function suggest() {
-    if (!canPlay()) return;
-    const advice = practiceHint(game());
-    setPop(advice.step?.kind === 'pop');
-    setHint(advice);
-    port.play('puzzle-hint');
-  }
   return {
+    ...createPracticeHelp(game, canPlay),
     start,
     game,
     canPlay,
     changed,
-    hint,
-    suggest,
     reset,
-    pop,
-    toggle: () => {
-      setHint(null);
-      setPop(!pop());
-    },
     drop: (column: number, remove: boolean) => {
       if (canPlay()) place(game(), { kind: remove ? 'pop' : 'drop', column });
     },
   };
 }
 
+function drawReason(game: ConnectFour) {
+  if (game.config.targetWins > 1) return t`Series drawn. Round limit reached.`;
+  return game.config.mode === 'pop-out'
+    ? t`Draw. Move limit reached.`
+    : t`Draw. The rack is full.`;
+}
+
 function status(model: ReturnType<typeof usePractice>): string {
   const game = model.game();
-  if (game.result === 3 && game.config.targetWins > 1)
-    return t`Series drawn. Round limit reached.`;
-  if (game.result === 3)
-    return game.config.mode === 'pop-out'
-      ? t`Draw. Move limit reached.`
-      : t`Draw. The rack is full.`;
+  if (game.result === 3) return drawReason(game);
   if (game.result !== 0)
     return game.result === model.start().turn
       ? t`You won this line!`
       : t`The bot won. Undo to try a different defense.`;
   if (!model.canPlay()) return t`Bot is thinking…`;
   return (
+    model.clue() ??
     model.hint()?.text ??
     (game.turn === 1
       ? t`Your turn · Red circle`
@@ -259,21 +275,45 @@ function defenseHint(
 function practiceHint(game: ConnectFour): {
   step: ConnectFourStep | null;
   text: string | null;
+  clue: string;
   summary?: string;
 } {
   const solved = practiceEndgame(game);
   if (solved) return solved;
   const wins = winningSteps(game);
   const [attack, other] = wins.length ? [] : winningSetups(game);
-  if (attack) return { step: attack, text: setupHint(attack, other) };
+  if (attack)
+    return {
+      step: attack,
+      text: setupHint(attack, other),
+      clue: t`Look for a setup that wins on your next turn against every reply.`,
+    };
   const step = chooseConnectFourStep(game, 'medium', () => 0);
-  if (step && wins.length) return { step, text: winningHint(game, step) };
+  if (step && wins.length)
+    return {
+      step,
+      text: winningHint(game, step),
+      clue: winningClue(game, step),
+    };
   const danger = directDefense(game);
-  if (danger) return defenseHint(danger, step);
-  if (!step) return { step, text: null };
+  if (danger)
+    return {
+      ...defenseHint(danger, step),
+      clue:
+        danger.first.kind === 'pop'
+          ? t`Your opponent can win with a pop. Which discs would fall?`
+          : t`Your opponent can win next turn. Look for every open end of their lines.`,
+    };
+  if (!step)
+    return { step, text: null, clue: t`Check which moves are still possible.` };
+  return quietHint(game, step);
+}
+
+function quietHint(game: ConnectFour, step: ConnectFourStep) {
   const column = step.column + 1;
   return {
     step,
+    clue: practiceArea(game, step.column),
     text:
       step.kind === 'pop'
         ? t`Pop the bottom disc in column ${column}.`
@@ -313,6 +353,29 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
   );
 }
 
+function helpActions(model: ReturnType<typeof usePractice>) {
+  return [
+    {
+      id: 'clue',
+      intent: 'companion-hint' as const,
+      label: t`Hint`,
+      testId: 'rematch-clue',
+      run: () => model.suggest('clue'),
+      selected: Boolean(model.clue()),
+      enabled: model.canPlay(),
+    },
+    {
+      id: 'hint',
+      intent: 'suggest-move' as const,
+      label: t`Show move`,
+      testId: 'rematch-hint',
+      run: () => model.suggest('move'),
+      selected: Boolean(model.hint()),
+      enabled: model.canPlay(),
+    },
+  ];
+}
+
 function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
   return (
     <TurnActions
@@ -333,14 +396,7 @@ function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
               },
             ]
           : []),
-        {
-          id: 'hint',
-          intent: 'suggest-move',
-          label: t`Hint`,
-          testId: 'rematch-hint',
-          run: props.model.suggest,
-          enabled: props.model.canPlay(),
-        },
+        ...helpActions(props.model),
         {
           id: 'undo',
           intent: 'undo',
@@ -379,7 +435,9 @@ function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
             side: props.model.start().turn === 1 ? 'white' : 'black',
           }}
         />
-        <Narrative purpose="instruction">{status(props.model)}</Narrative>
+        <Narrative purpose="instruction" update="event">
+          {status(props.model)}
+        </Narrative>
         <Show when={summary()}>
           <Narrative purpose="metadata" update="event">
             {summary()}
