@@ -3,6 +3,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { preloadSpaceCards } from '@product/collab-ui-client/testing';
+import { BrowseGames } from '@product/quick-play-client/browse-games';
 import {
   preloadSpacesList,
   SpacesLobbyView,
@@ -15,7 +16,7 @@ import {
 } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 beforeAll(async () => {
@@ -23,6 +24,53 @@ beforeAll(async () => {
 });
 
 afterEach(cleanup);
+
+test.each(['Puzzles', 'Online', 'Bots'])(
+  'Games keeps %s while the first space loads and resets on a new visit',
+  (mode) => {
+    const [loading, setLoading] = createSignal(false);
+    const [spaces, setSpaces] = createSignal<readonly SpaceCardData[]>([]);
+    renderWithI18n(() => (
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <SpacesLobbyView
+          status={loading() ? 'loading' : 'ready'}
+          hostedCount={spaces().length}
+          spaces={spaces()}
+          onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
+          renderGames={() => (
+            <BrowseGames
+              games={[
+                {
+                  id: 'draughts',
+                  name: 'Draughts',
+                  alsoCalled: 'checkers',
+                  goal: 'Take all the pieces.',
+                  kinds: ['computer', 'person', 'puzzle'],
+                },
+              ]}
+              onPlay={() => setLoading(true)}
+            />
+          )}
+        />
+      </TaskContext>
+    ));
+    const click = (element: HTMLElement) => {
+      fireEvent.click(element);
+      flush();
+    };
+    click(screen.getByTestId(Handles.spacesGamesTab));
+    click(screen.getByRole('radio', { name: mode }));
+    click(screen.getByTestId('browse-game-draughts'));
+    setSpaces([HOSTED_SPACE]);
+    setLoading(false);
+    flush();
+    expect(screen.getByRole('radio', { name: mode })).toBeChecked();
+    click(screen.getByTestId(Handles.spacesActiveTab));
+    click(screen.getByTestId(Handles.spacesGamesTab));
+    expect(screen.getByRole('radio', { name: 'All games' })).toBeChecked();
+  }
+);
 
 function mountWide(spaces: readonly SpaceCardData[], hosted: number) {
   return renderWithI18n(() => (

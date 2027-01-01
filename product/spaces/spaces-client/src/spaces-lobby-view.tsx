@@ -333,11 +333,16 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
     if (tab === 'discover') return props.recommended;
     return <ActiveSpaces lobby={props} />;
   };
+  // Starting a game refreshes the space list. Keep the selected catalogue
+  // mounted through that refresh so its filter lasts until we leave Games.
+  const browsing = () =>
+    currentFilter() === 'games' && props.renderGames !== undefined;
   return (
     <Show
       when={
-        props.status === 'ready' &&
-        (props.spaces.length === 0 || (listComplete() && menusComplete()))
+        browsing() ||
+        (props.status === 'ready' &&
+          (props.spaces.length === 0 || (listComplete() && menusComplete())))
       }
       fallback={
         <Section purpose="process">
