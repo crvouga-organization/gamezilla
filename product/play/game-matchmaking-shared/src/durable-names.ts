@@ -9,3 +9,7 @@ export function matchIdForSearch(searchId: string): string {
 export function rematchIdForGame(gameId: string): string {
   return `rematch:${gameId}`;
 }
+
+export function commandReceiptId(ownerId: string, requestId: string): string {
+  return sha256Hex(JSON.stringify([ownerId, requestId])).slice(0, 32);
+}
