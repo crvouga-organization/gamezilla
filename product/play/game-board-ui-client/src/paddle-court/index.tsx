@@ -336,6 +336,7 @@ function CourtDrawing(props: PaddleCourtProps): JSX.Element {
  */
 export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
   const input = paddleCourtInput(props);
+  const controlled = () => props.enabled && props.controlled.length > 0;
   let court: HTMLDivElement | undefined;
   useCourtInputLifecycle(props, input.release, () => court);
   return (
@@ -363,14 +364,13 @@ export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
           }}
           class={styles['court']}
           data-game-surface="pong"
-          data-interactive={String(
-            props.enabled && props.controlled.length > 0
-          )}
+          data-interactive={String(controlled())}
+          data-swipe-ignore={controlled() ? '' : undefined}
           {...dataAttrs({ component: 'PaddleCourt', testid: props.testId })}
           role="application"
           aria-label={props.label}
           aria-describedby={props.instructionsId}
-          tabindex={props.enabled && props.controlled.length > 0 ? 0 : -1}
+          tabindex={controlled() ? 0 : -1}
           onKeyDown={input.keyDown}
           onKeyUp={input.keyUp}
           onBlur={() => input.release()}

@@ -1,6 +1,11 @@
 import { plural, t } from '@lingui/core/macro';
 import type { Arcade } from '@product/pong-shared/pong-arcade';
-import type { PongArena } from '@product/pong-shared/pong-arena';
+import {
+  arenaRests,
+  type PongArena,
+  pongArenaGeometry,
+} from '@product/pong-shared/pong-arena';
+import type { PongConfig } from '@product/pong-shared/pong-config';
 import type { PongState } from '@product/pong-shared/pong-state';
 import {
   type PongVariant,
@@ -26,6 +31,20 @@ function powerLabel(kind: Kind) {
 }
 
 import { createMemo } from 'solid-js';
+
+export function createObstacles(
+  variant: () => PongState['variant'],
+  rules: () => PongConfig
+) {
+  const arena = createMemo(() => variant()?.arena);
+  const tick = createMemo(() => variant()?.arenaTick ?? 0);
+  const resting = createMemo(() => arenaRests(variant()?.obstacles ?? 0));
+  return createMemo(() => {
+    const name = arena();
+    if (name === undefined || name === 'classic') return undefined;
+    return { ...pongArenaGeometry(name, rules(), tick()), resting: resting() };
+  });
+}
 
 function livesText(lives: number): string {
   return plural(lives, { one: '# life', other: '# lives' });
