@@ -125,6 +125,25 @@ function packs(play: AttemptLibrary, library: PuzzlePacksLibrary = content) {
   });
 }
 
+test('a bundled pack shows a difficulty only when all its puzzles share that grade', () => {
+  const play = { attempts: [], completions: [], positions: [] };
+  const grades = (revisions: readonly ContentRevision[]) =>
+    packs(play, { ...content, revisions }).map((pack) => pack.difficulty);
+  const last = row('A3');
+  expect(grades(content.revisions)).toEqual(['Easy', 'Easy']);
+  expect(grades(content.revisions.filter((item) => item !== last))).toEqual([
+    '',
+    'Easy',
+  ]);
+  expect(
+    grades(
+      content.revisions.map((item) =>
+        item === last ? { ...item, difficulty: 'Hard' } : item
+      )
+    )
+  ).toEqual(['', 'Easy']);
+});
+
 test('Continue names the last unfinished board even with no solves or just one pack', () => {
   const items = packs({
     attempts: [attempt(a, 'A1', 2), attempt(b, 'B3', 3)],

@@ -30,6 +30,35 @@ type Story = StoryObj<typeof meta>;
 /** Puzzle Packs shows progress through each pack and packs published by others. */
 export const Populated: Story = {};
 
+/** A size typed on a keyboard finds a pack well beyond the first screen. */
+export const FindPack: Story = {
+  args: { bundledPacks: MANY_STARTER_PACKS },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = await canvas.findByRole('searchbox', {
+      name: 'Search packs and puzzles',
+    });
+    await userEvent.type(field, '14x14 grid');
+    await expect(canvas.queryByText('From other players')).toBeNull();
+    await userEvent.click(await canvas.findByText('Grid 14×14'));
+    await expect(args.onOpenEdition).toHaveBeenCalledWith('bundled-grid-10');
+  },
+};
+
+/** A search miss offers a way back to the full list without starting a puzzle. */
+export const NoMatches: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByRole('searchbox'), 'fourteen');
+    await expect(
+      await canvas.findByText('No matching packs or puzzles')
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Clear search' })
+    ).toBeVisible();
+  },
+};
+
 /** The stored library has not been read yet: one activity indicator. */
 export const Loading: Story = { args: { status: 'loading' } };
 

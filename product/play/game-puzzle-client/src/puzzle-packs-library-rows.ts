@@ -3,6 +3,7 @@ import {
   type AttemptLibrary,
   projectAttemptPosition,
 } from '@product/game-puzzle-shared/attempt-library';
+import { BUNDLED_OWNER_ID } from '@product/game-puzzle-shared/bundled-content';
 import type {
   ContentKind,
   ContentRevision,
@@ -20,7 +21,7 @@ import {
 } from '@product/game-puzzle-shared/puzzle-packs-library';
 import type { ContentText } from '@product/moderation-client/use-content-text';
 import { byContentId } from '@product/puzzle-draft-client/use-content-pages';
-import { packSegments } from './puzzle-packs';
+import { packSegments, shippedPackItems } from './puzzle-packs';
 import type {
   PuzzlePacksLibraryAttempt,
   PuzzlePacksLibraryDraft,
@@ -88,6 +89,26 @@ export function progressOf(
       };
 }
 
+function editionDifficulty(
+  edition: ContentRevision,
+  revisions: PackIndex['revisions']
+) {
+  if (
+    edition.kind !== 'pack' ||
+    edition.difficulty ||
+    edition.owner_id !== BUNDLED_OWNER_ID
+  )
+    return edition.difficulty;
+  let grade = '';
+  for (const { item } of shippedPackItems([edition])) {
+    const puzzle = item.revisionId && revisions.get(item.revisionId);
+    if (!puzzle || !puzzle.difficulty || (grade && grade !== puzzle.difficulty))
+      return '';
+    grade = puzzle.difficulty;
+  }
+  return grade;
+}
+
 export function editionCard(
   content: PuzzlePacksLibrary,
   revisions: PackIndex['revisions'],
@@ -99,6 +120,7 @@ export function editionCard(
     ...edition,
     title: text.title(edition),
     description: text.description(edition),
+    difficulty: editionDifficulty(edition, revisions),
     preview: () =>
       (preview ??= {
         value: previewOf(content, edition.kind, edition, revisions),
