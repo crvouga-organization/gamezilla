@@ -267,10 +267,10 @@ function flattenRooms<T>(
 }
 
 export function usePlayingRooms(
-  friends: Accessor<readonly FriendProfile[]>
+  friends: Accessor<readonly FriendProfile[]>,
+  live = useLiveSpacesByPerson()
 ): Accessor<readonly PlayingRoom[]> {
   const router = useRouter();
-  const live = useLiveSpacesByPerson();
   const liveTitles = useLiveSpaceTitles();
   const open = useOpenSpaceSessionIds();
   return createMemo(() => {
