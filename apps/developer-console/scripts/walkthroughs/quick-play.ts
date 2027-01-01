@@ -1,6 +1,7 @@
 import { expect, type Locator } from '@playwright/test';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
@@ -21,8 +22,17 @@ async function readyBoard(p: Player) {
   await expectGameSessionReady(p.ui);
   await p.see('game-session-board');
   await p.absent('game-session-start');
-  await p.absent(firstMove);
+  await withBoardMoves(p.ui, () => p.absent(firstMove));
 }
+
+export async function expectConnectFourReply(p: Pick<Player, 'ui' | 'see'>) {
+  await withBoardMoves(p.ui, async () => {
+    await p.see(firstMove);
+    await p.see(botReply);
+  });
+  await p.see('game-session-status', 'Your turn.');
+}
+
 async function findByName(d: Director) {
   await open(d);
   const a = d.actor('A');
@@ -61,8 +71,7 @@ async function findByName(d: Director) {
     'The computer answers and the turn returns',
     async () => {
       await a.loc(column).press('Enter');
-      await a.see(firstMove);
-      await a.see(botReply);
+      await expectConnectFourReply(a);
     }
   );
 }
