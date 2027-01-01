@@ -18,6 +18,7 @@
         "@product/game-scenarios-harness#src",
         "@product/game-session-server#src",
         "@product/game-session-shared#src",
+        "@product/match-history-shared#src",
         "@product/permissions-shared#src",
         "@product/spaces-shared#src"
       ]

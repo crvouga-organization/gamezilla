@@ -24,11 +24,14 @@ def foldedMoves (s : Sessions) : String :=
 
 def row (b a : List Nat) (sameId : Bool) (history : Nat) : String :=
   let prev := sessionsOf 1 b 0
-  let next := sessionsOf (if sameId then 1 else 2) a history
+  let candidate := sessionsOf (if sameId then 1 else 2) a history
+  let next := if !sameId && history == 1 then
+    { candidate with history := prev.current.toList }
+    else candidate
   let event := compact prev next
   "{\"before\":" ++ jsonNats b ++ ",\"after\":" ++ jsonNats a ++ ",\"sameId\":" ++ toString sameId
     ++ ",\"history\":" ++ toString history ++ ",\"progressed\":" ++ eventJson event
-    ++ ",\"folded\":" ++ foldedMoves (apply prev event) ++ "}"
+    ++ ",\"folded\":" ++ foldedMoves (replay prev event) ++ "}"
 
 def rows : List String :=
   small.flatMap fun b => small.flatMap fun a =>

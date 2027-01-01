@@ -49,6 +49,20 @@ def apply (s : Sessions) : Event → Sessions
       else s
     | none => s
 
+def preservesHistory (prev next : Sessions) : Bool :=
+  let fresh := match next.current with
+    | none => true
+    | some a => !prev.history.any (fun h => h.id == a.id)
+  fresh && match prev.current with
+    | none => next.history.take prev.history.length == prev.history
+    | some b =>
+      if next.current.map Session.id == some b.id then next.history == prev.history
+      else next.history == prev.history ++ [b]
+
+def replay (prev : Sessions) (event : Event) : Sessions :=
+  let next := apply prev event
+  if preservesHistory prev next then next else prev
+
 def AppendOnly (prev next : Sessions) : Prop :=
   ∀ b a, prev.current = some b → next.current = some a → b.id = a.id →
     (∃ t, a.moves = b.moves ++ t) ∧

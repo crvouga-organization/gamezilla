@@ -32,6 +32,7 @@
     "@product/command-server-harness": "workspace:*",
     "@product/game-matchmaking-client": "workspace:*",
     "@product/game-matchmaking-shared": "workspace:*",
+    "@product/match-history-shared": "workspace:*",
     "@product/game-scenarios-harness": "workspace:*",
     "@product/game-session-server": "workspace:*",
     "@product/game-session-shared": "workspace:*",
