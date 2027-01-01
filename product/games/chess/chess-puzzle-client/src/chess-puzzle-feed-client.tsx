@@ -102,6 +102,13 @@ const ChessPuzzleAnnouncement = deferredComponent(
   'ChessPuzzleAnnouncement'
 );
 
+export function preloadChessPuzzleBoard() {
+  return Promise.all([
+    ChessPuzzleBoard.preload(),
+    ChessPuzzleAnnouncement.preload(),
+  ]);
+}
+
 function ChessPuzzleCompanion(props: {
   readonly attempt: PuzzleAttempt;
 }): JSX.Element {
