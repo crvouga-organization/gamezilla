@@ -97,6 +97,11 @@ export function createOfflinePubSub(
     get mux() {
       return state.closed || offline.isOffline() ? undefined : state.inner?.mux;
     },
+    get liveRequest() {
+      return state.closed || offline.isOffline()
+        ? undefined
+        : state.inner?.liveRequest;
+    },
     async publish(topic, data) {
       if (state.closed) throw new PubSubClosedError();
       const live = connectPubSub(state, offline, open);

@@ -4,7 +4,7 @@ import { SIGNED_OUT_NOTICE_KEY } from './auth-storage-keys';
 import { isJsonRecord } from './linked-account-providers';
 
 export type SignedOutNotice = {
-  readonly unshared: number;
+  readonly unshared: number | null;
 };
 
 export function parseSignedOutNotice(
@@ -15,6 +15,7 @@ export function parseSignedOutNotice(
     const parsed: unknown = JSON.parse(raw);
     if (!isJsonRecord(parsed)) return null;
     const unshared = parsed['unshared'];
+    if (unshared === null) return { unshared };
     if (typeof unshared !== 'number' || !Number.isInteger(unshared)) {
       return null;
     }
