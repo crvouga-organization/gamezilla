@@ -1,4 +1,5 @@
 import type { Model, Sandbox } from '@platform/factory-shared/agent-ports';
+import { restrictedEdit } from '@platform/factory-shared/edit-policy';
 import type {
   QueueWorker,
   Report,
@@ -27,6 +28,7 @@ export function worker(parts: WorkerParts): QueueWorker {
     return propose(
       item,
       {
+        restricted: restrictedEdit,
         files: await parts.source.files(),
         read: parts.source.read,
         search: parts.source.search,

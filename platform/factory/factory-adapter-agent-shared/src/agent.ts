@@ -12,6 +12,7 @@ const EXTRA = 15;
 const WINDOW = 16_000;
 
 export type Tools = {
+  readonly restricted?: (change: Change, before: string) => boolean;
   readonly files: ReadonlySet<string>;
   readonly read: (path: string) => Result;
   readonly search: (text: string) => Result<readonly string[]>;
@@ -161,7 +162,17 @@ async function submit(
   desk: Tools,
   rules: Rules
 ): Promise<string | undefined> {
-  keep(edits(value, draft.seen, desk.files, rules), draft);
+  const changes = edits(value, draft.seen, desk.files, rules);
+  for (const change of changes) {
+    const before = draft.original.has(change.path)
+      ? draft.original.get(change.path)
+      : draft.seen.get(change.path);
+    if (desk.restricted?.(change, before ?? ''))
+      throw new Mistake(
+        `Rejected this batch at ${change.path}. Preserve existing tests, contracts and diagnostics. Add a new regression test file or append a test. Resend the corrected batch.`
+      );
+  }
+  keep(changes, draft);
   if (!drafted(draft).length) throw new Mistake('Your edits undo each other.');
   tested(drafted(draft), rules);
   keep(await desk.tidy(drafted(draft)), draft);
@@ -228,7 +239,7 @@ Reply only with one JSON object per turn:
 {"search":"text"} lists lines that contain this exact text. Start with names or messages from the issue.
 {"find":"${rules.findExample}"} lists paths that contain this text.
 {"read":"path"} shows a file. Add "from":120 to start at that line.
-{"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most ${MAX_CHANGES} per turn, then finishes the task. Include a regression test. Never disable verification or weaken contracts to fix a failure. Use empty before only for new files.
+{"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most ${MAX_CHANGES} per turn, then finishes the task. Add a new regression test file or append a test without modifying existing test text. Keep existing assertion calls and diagnostics intact. Never disable verification or weaken contracts to fix a failure. Use empty before only for new files.
 {"run":"${rules.runExample}"} runs one shell command in the repository with your saved edits, without network. Use it to see your test fail before the fix and pass after it.
 {"skip":"reason"} gives up when the fix needs files you may not edit or facts you cannot find.
 If the issue comes with "failedAttempts", each entry says why an earlier try at it was rejected. Do not repeat that try.
