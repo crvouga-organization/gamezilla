@@ -13,9 +13,10 @@ import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { AccountDeviceMenuRow } from './account-device-menu-row';
 import type { AccountDeviceView } from './account-device-view';
+import { useAccountRefreshHeading } from './account-refresh-heading';
 import { AccountSyncErrorNotice } from './account-sync-error-notice';
 import {
   SignOutEverywhereConfirm,
@@ -82,10 +83,15 @@ function UnrecognisedDeviceRemedy(props: {
   );
 }
 
-function DeviceListCheck(props: {
+type DeviceListProps = {
+  readonly account: AccountDevicesScreenViewProps;
+  readonly heading: ReturnType<typeof useAccountRefreshHeading>;
   readonly refresh: (() => void) | undefined;
-}): JSX.Element {
-  const [requested, setRequested] = createSignal(false);
+};
+
+function DeviceListCheck(
+  props: Pick<DeviceListProps, 'refresh' | 'heading'>
+): JSX.Element {
   return (
     <Show
       when={props.refresh}
@@ -100,7 +106,7 @@ function DeviceListCheck(props: {
         <>
           <Phrase purpose="citation" update="event">
             <Show
-              when={requested()}
+              when={props.heading.requested()}
               fallback={
                 <Trans>
                   Couldn't update this list. Some devices may be missing.
@@ -117,10 +123,7 @@ function DeviceListCheck(props: {
             purpose="alternative"
             task="refresh"
             label={<Trans>Refresh devices</Trans>}
-            run={() => {
-              refresh();
-              setRequested(true);
-            }}
+            run={refresh}
             dataSet={{ testid: `${Handles.accountDevices}-refresh` }}
           />
         </>
@@ -129,19 +132,21 @@ function DeviceListCheck(props: {
   );
 }
 
-function AccountDevicesList(props: {
-  readonly account: AccountDevicesScreenViewProps;
-}): JSX.Element {
+function AccountDevicesList(props: DeviceListProps): JSX.Element {
   const { t } = useLingui();
   return (
     <Section purpose="directory">
       <AccountSyncErrorNotice failed={props.account.syncFailed}>
-        <DeviceListCheck refresh={props.account.onRefresh} />
+        <DeviceListCheck refresh={props.refresh} heading={props.heading} />
       </AccountSyncErrorNotice>
       <Collection
         scope="topic"
         title={
-          <Phrase purpose="citation" testId={Handles.accountDevicesCount}>
+          <Phrase
+            purpose="citation"
+            id={props.heading.id}
+            testId={Handles.accountDevicesCount}
+          >
             <Plural
               value={props.account.devices.length}
               one="# device"
@@ -157,10 +162,10 @@ function AccountDevicesList(props: {
           )
         }
       >
-        <For each={props.account.devices}>
+        <For each={props.account.devices} keyed={(device) => device.id}>
           {(device) => (
             <AccountDeviceMenuRow
-              device={device}
+              device={device()}
               onOpenDevice={props.account.onOpenDevice}
             />
           )}
@@ -189,12 +194,7 @@ const DEVICES_TRAIL = () => [
   { name: <Trans>Devices</Trans> },
 ];
 
-function DevicesPlaceholder(props: {
-  readonly account: Pick<
-    AccountDevicesScreenViewProps,
-    'status' | 'onSignIn' | 'syncFailed' | 'onRefresh'
-  >;
-}): JSX.Element {
+function DevicesPlaceholder(props: DeviceListProps): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
@@ -209,12 +209,14 @@ function DevicesPlaceholder(props: {
           props.account.syncFailed ? (
             <Trans>Couldn't update the device list</Trans>
           ) : (
-            <Trans>No devices to show yet</Trans>
+            <Phrase purpose="citation" id={props.heading.id}>
+              <Trans>No devices to show yet</Trans>
+            </Phrase>
           )
         }
         body={
           props.account.syncFailed ? (
-            props.account.onRefresh ? (
+            props.refresh ? (
               <Trans>No saved devices to show. Try refreshing the list.</Trans>
             ) : (
               <Trans>
@@ -228,8 +230,8 @@ function DevicesPlaceholder(props: {
           )
         }
         action={
-          props.account.syncFailed && props.account.onRefresh
-            ? { label: t`Refresh devices`, onClick: props.account.onRefresh }
+          props.account.syncFailed && props.refresh
+            ? { label: t`Refresh devices`, onClick: props.refresh }
             : undefined
         }
       />
@@ -246,13 +248,31 @@ function DevicesPlaceholder(props: {
 export function AccountDevicesScreenView(
   props: AccountDevicesScreenViewProps
 ): JSX.Element {
+  const heading = useAccountRefreshHeading(
+    () => props.status === 'ready' && !props.syncFailed,
+    () => props.accountId
+  );
+  const refresh = () => {
+    heading.request();
+    props.onRefresh?.();
+  };
   return (
     <Page purpose="settings" route="account-devices" trail={DEVICES_TRAIL()}>
       <Show
         when={props.status === 'ready' && props.devices.length > 0}
-        fallback={<DevicesPlaceholder account={props} />}
+        fallback={
+          <DevicesPlaceholder
+            account={props}
+            heading={heading}
+            refresh={props.onRefresh && refresh}
+          />
+        }
       >
-        <AccountDevicesList account={props} />
+        <AccountDevicesList
+          account={props}
+          heading={heading}
+          refresh={props.onRefresh && refresh}
+        />
       </Show>
       <SignOutEverywhereConfirm
         confirming={props.signingOutEverywhere}
