@@ -37,9 +37,13 @@
 .arena:focus-visible {
   outline: none;
 }
-.arena:focus-visible .wall {
+.arena[data-follow="arena"]:focus-visible .wall {
   stroke: var(--ui-color-focus-ring);
   stroke-width: 0.5;
+}
+.arena:focus-visible .drawing[data-pannable] {
+  outline: 3px solid var(--ui-color-focus-ring);
+  outline-offset: -3px;
 }
 .arena[data-dimmed="true"] .drawing {
   opacity: 0.85;
@@ -78,7 +82,11 @@
   stroke-width: 0.08;
   stroke-linejoin: round;
 }
-.tailFade {
+.tailFade,
+.crash,
+.torus,
+.speedPad,
+.storm {
   pointer-events: none;
 }
 .tailFadeCell {
@@ -139,9 +147,6 @@
 .shards {
   opacity: 0;
   fill: var(--ui-color-game-light-cycles-accent);
-}
-.crash {
-  pointer-events: none;
 }
 .crashBadge {
   fill: var(--ui-color-destructive-surface);
@@ -306,9 +311,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.torus {
-  pointer-events: none;
-}
 .torusEdge {
   fill: none;
   stroke: var(--ui-color-game-light-cycles-accent);
@@ -346,9 +348,6 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
-.speedPad {
-  pointer-events: none;
-}
 .speedLane {
   fill: var(--ui-color-game-light-cycles-accent);
   fill-opacity: 0.16;
@@ -363,9 +362,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.9;
-}
-.storm {
-  pointer-events: none;
 }
 .stormFill {
   fill: var(--ui-color-destructive-surface);

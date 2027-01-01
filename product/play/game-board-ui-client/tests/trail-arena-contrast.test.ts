@@ -108,9 +108,13 @@ test("a crash is never drawn in a rider's colour, and a crashed rider's letter i
 });
 
 // regression: light-cycles-arena-focus-ring-invisible-on-light-page
-test('keyboard focus thickens the arena wall and keeps it visible', () => {
-  const focusedWall = '.arena:focus-visible .wall';
+test('keyboard focus frames the full arena or the visible camera in both themes', () => {
+  const focusedWall = '.arena[data-follow="arena"]:focus-visible .wall';
   expect(tokenOf(focusedWall, 'stroke')).toBe('focus-ring');
+  const camera = '.arena:focus-visible .drawing[data-pannable]';
+  expect(sheet.split(camera)[1]?.split('}')[0]).toContain(
+    'outline: 3px solid var(--ui-color-focus-ring);'
+  );
   const material = read(
     'product/play/game-board-ui-client/src/trail-arena/parts.tsx'
   );

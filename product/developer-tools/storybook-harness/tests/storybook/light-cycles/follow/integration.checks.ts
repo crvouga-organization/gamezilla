@@ -132,6 +132,31 @@ async function openFollowStory(
   );
 }
 
+test('light-cycles rider follow keeps keyboard focus on the visible field as the camera pans', async ({
+  page,
+}, info) => {
+  await openFollowStory(page, true, true, true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  const arena = page.getByTestId('game-session-board-arena');
+  await expect(arena).toHaveAttribute('data-follow', '0');
+  await arena.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(arena).not.toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(arena).toBeFocused();
+  const camera = arena.locator('[data-pannable]');
+  await expect(camera).toHaveCSS('outline-style', 'solid');
+  await expect(camera).toHaveCSS('outline-offset', '-3px');
+  const field = arena.locator('[data-follow-field]');
+  const start = await field.getAttribute('style');
+  await ride(page, 5);
+  expect(await field.getAttribute('style')).not.toBe(start);
+  await expect(camera).toHaveCSS('outline-width', '3px');
+  await capture(arena, info, 'follow-keyboard-focus');
+  await page.keyboard.press('Tab');
+  await expect(camera).toHaveCSS('outline-style', 'none');
+});
+
 for (const phone of [true, false]) {
   for (const player of [true, false]) {
     test(`light-cycles rider follow ${phone ? 'phone' : 'desktop'} ${player ? 'player' : 'spectator'}`, async ({
