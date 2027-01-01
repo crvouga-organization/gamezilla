@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-ring';
 import {
   hubIndexOf,
   hubNameAt,
@@ -7,6 +6,7 @@ import {
   seated,
   seatIn,
 } from '@platform/pubsub-websocket-server/hub-seat';
+import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-upgrade';
 import { createPhones, openTown } from './hub-town';
 
 const phones = createPhones();

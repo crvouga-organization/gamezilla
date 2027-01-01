@@ -1,5 +1,5 @@
 import { SSO_CALLBACK_COOP, SSO_CALLBACK_PATH } from './document-policy';
-import { retainedAssetKey } from './retained-assets';
+import { retainedAssetKey } from './retained-asset-key';
 
 export type AssetFetcher = { fetch(request: Request): Promise<Response> };
 

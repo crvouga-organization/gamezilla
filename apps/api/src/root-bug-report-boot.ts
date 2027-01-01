@@ -6,8 +6,12 @@ import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { BUG_REPORTER_TRUST_PATH } from '@product/app-root-server/bug-reporter-trust-path';
 import { createApiObjectStore } from '@product/app-root-server/object-store';
+import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
-import { workerEnvToSecretRecord } from '@product/app-root-shared/env';
+import {
+  readOptionalDatabaseUrlOverride,
+  workerEnvToSecretRecord,
+} from '@product/app-root-shared/env';
 import { createApiSecretStore } from '@product/app-root-shared/secret-store';
 import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import {
@@ -21,11 +25,13 @@ import {
 } from '@product/feedback-server/github-bug-report-records';
 import { createIndexedBugReportRecords } from '@product/feedback-server/indexed-bug-report-records';
 import { objectStoreBugReportAttachments } from '@product/feedback-server/object-store-bug-reports';
+import { createPostgresBugReportRecords } from '@product/feedback-server/postgres-bug-report-records';
 import {
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@product/feedback-shared/bug-report';
 import type { BugReportRecords } from '@product/feedback-shared/types';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { bugReportDailyLimitForTrust } from '@product/permissions-server/bug-reporter-trust';
 import { bugReportLabels } from './bug-report-labels';
 import { bugReportOrigins } from './bug-report-origins';
@@ -218,15 +224,8 @@ function dailyLimitFor(
 }
 
 async function openBugReportDb(env: ApiWorkerEnv): Promise<SqlClient | null> {
-  const { readOptionalDatabaseUrlOverride } = await import(
-    '@product/app-root-shared/env'
-  );
   const url = readOptionalDatabaseUrlOverride(env);
   if (url === null) return null;
-  const [{ openRequestDb }, { appPostgresDbScope }] = await Promise.all([
-    import('@product/app-root-server/open-request-db-postgres'),
-    import('@product/infra-storage-shared/scope'),
-  ]);
   const opened = await openRequestDb(url, appPostgresDbScope(), {
     now: wallClock.now,
     connections: 1,
@@ -271,9 +270,6 @@ async function buildBugReportRecords(args: {
       check: () => throttledDestinationCheck(() => github.check()),
     };
   }
-  const { createPostgresBugReportRecords } = await import(
-    '@product/feedback-server/postgres-bug-report-records'
-  );
   const pg = createPostgresBugReportRecords({
     db,
     inner: github,

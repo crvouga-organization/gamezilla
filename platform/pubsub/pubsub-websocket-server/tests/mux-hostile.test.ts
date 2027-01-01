@@ -17,7 +17,7 @@ import {
   HUB_MUX_IDENTITY_HEADER,
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
-import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-ring';
+import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-upgrade';
 import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
 import {
   encodeFrame,

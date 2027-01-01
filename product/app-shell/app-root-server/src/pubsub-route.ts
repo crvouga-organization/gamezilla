@@ -1,5 +1,5 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
-import { connectAtHome } from '@platform/pubsub-websocket-server/hub-ring';
+import { connectAtHome } from '@platform/pubsub-websocket-server/hub-upgrade';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
 import { isOutdatedLink } from '@platform/sync-engine-server/sync-protocol-gate';

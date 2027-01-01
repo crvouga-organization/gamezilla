@@ -4,8 +4,8 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { retainedAssetKey } from '../src/retained-asset-key';
 import { retainedAssetStore } from '../src/retained-asset-store';
-import { retainedAssetKey } from '../src/retained-assets';
 
 const UPLOAD_CONCURRENCY = 32;
 export const RELEASE_STORE_ATTEMPTS = 5;
