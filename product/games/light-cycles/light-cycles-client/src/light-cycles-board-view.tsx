@@ -65,6 +65,7 @@ import {
 type ArenaProps = {
   readonly state: LightCyclesState;
   readonly board: GameBoardProps;
+  readonly practice?: boolean;
 };
 
 function steer(
@@ -152,7 +153,12 @@ function steerSlot(
   const side = simulation?.sides[slot];
   if (side === undefined || !isSteerable(props.state, simulation, side)) return;
   const rider = props.state.riders.find((one) => one.seat === side);
-  if (rider?.alive && !takesTurn(feel, props.state, rider, heading)) return;
+  if (
+    !props.practice &&
+    rider?.alive &&
+    !takesTurn(feel, props.state, rider, heading)
+  )
+    return;
   steer(simulation, props.state, side, heading);
 }
 
@@ -319,7 +325,15 @@ function FinalScoring(props: ArenaProps): JSX.Element {
         props.state.phase === 'completed' && !isAway(props.board.simulation)
       }
     >
-      <ScoringReview state={props.state} testId={props.board.testId} />
+      <ScoringReview
+        state={props.state}
+        testId={props.board.testId}
+        rider={
+          props.board.replay
+            ? undefined
+            : (props.board.simulation?.sides[0] ?? props.board.orientation)
+        }
+      />
     </Show>
   );
 }
@@ -384,6 +398,15 @@ function Arena(props: ArenaProps): JSX.Element {
  * the simulation controls.
  */
 export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
+  return arenaView(props, false);
+}
+
+/** A lesson needs every attempted turn, including a reversal the live controls would reject. */
+export function LightCyclesPracticeBoard(props: GameBoardProps): JSX.Element {
+  return arenaView(props, true);
+}
+
+function arenaView(props: GameBoardProps, practice: boolean): JSX.Element {
   const state = createMemo(() => decodeLightCycles(props.position));
   return (
     <Show
@@ -411,7 +434,7 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
         </Alert>
       }
     >
-      {(game) => <Arena state={game()} board={props} />}
+      {(game) => <Arena state={game()} board={props} practice={practice} />}
     </Show>
   );
 }
