@@ -15,7 +15,34 @@ import { harnessClientEnv } from './harness-client-env';
 
 const loading = { timeout: 10_000 };
 
-async function searchApp() {
+type Store = Awaited<ReturnType<typeof harnessClientEnv>>['env']['kv'];
+
+function deviceWrites() {
+  let reject = false;
+  const wrap = (store: Store): Store => ({
+    get: (key) => store.get(key),
+    async put(key, record, mode) {
+      if (reject && key.startsWith('search/history-')) {
+        reject = false;
+        throw new Error('Storage full');
+      }
+      await store.put(key, record, mode);
+    },
+    zap: (key) => store.zap(key),
+    tx: (edit) => store.tx(edit),
+  });
+  return {
+    wrap: (store: Store): Store => ({
+      ...wrap(store),
+      tx: (edit) => store.tx((tx) => edit(wrap(tx))),
+    }),
+    failNext: () => {
+      reject = true;
+    },
+  };
+}
+
+async function searchApp(device?: ReturnType<typeof deviceWrites>) {
   const harness = await harnessClientEnv({ seed: 24 });
   const { env, session } = harness;
   const server = mock(
@@ -27,6 +54,7 @@ async function searchApp() {
   const client = createClient(
     {
       ...env,
+      kv: device?.wrap(env.kv) ?? env.kv,
       server,
       createAuthClient: () => exampleAuthClient('account', env.clock.now()),
     },
@@ -130,4 +158,30 @@ test('account changes discard drafts and keep recent searches with their owner',
   await app.changeAccount(EXAMPLE_ACCOUNT_ID);
   expect(await screen.findByText('puzzles')).toBeVisible();
   expect(publicSearch()).toHaveValue('');
+}, 30_000);
+
+test('a failed clear keeps the recent search until retry and a successful clear survives remount', async () => {
+  const device = deviceWrites();
+  await using app = await searchApp(device);
+  await app.open();
+  fireEvent.input(publicSearch(), { target: { value: 'morgan' } });
+  await app.settle();
+  fireEvent.input(publicSearch(), { target: { value: '' } });
+  expect(await screen.findByText('morgan')).toBeVisible();
+  const clear = () =>
+    screen.getByRole('button', { name: 'Clear recent searches' });
+  device.failNext();
+  fireEvent.click(clear());
+  await app.settle();
+  const failure = /couldn.t clear recent searches/i;
+  expect(await screen.findByText(failure)).toBeVisible();
+  expect(screen.getByText('morgan')).toBeVisible();
+  fireEvent.click(clear());
+  await app.settle();
+  expect(screen.queryByText(failure)).toBeNull();
+  expect(screen.queryByText('morgan')).toBeNull();
+  await app.changeAccount();
+  await app.changeAccount(EXAMPLE_ACCOUNT_ID);
+  expect(publicSearch()).toHaveValue('');
+  expect(screen.queryByText('morgan')).toBeNull();
 }, 30_000);

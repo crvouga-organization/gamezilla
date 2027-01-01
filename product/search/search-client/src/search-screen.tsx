@@ -25,6 +25,7 @@ export function SearchScreen(): JSX.Element {
     <SearchScreenView
       query={query()}
       recentQueries={history.queries}
+      recentStatus={history.status}
       games={games()}
       search={state}
       denial={state.canSearch ? undefined : denial()}
