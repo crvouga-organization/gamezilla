@@ -32,6 +32,7 @@ import type { WallChange } from '@product/quoridor-shared/quoridor-wall-review';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';
+import { RoutePicker } from './quoridor-board-tools';
 import type {
   BoardViewProps,
   createBoardSelection,
@@ -129,7 +130,21 @@ export function RouteControls(props: {
       </Show>
       <Section purpose="centeredBoardControls">
         <Show when={controlsKey()} keyed>
-          {(_key) => <RouteToggle routes={props.routes} game={game()} />}
+          {(_key) => (
+            <Show
+              when={props.board.training}
+              fallback={
+                <RoutePicker game={game()} routes={props.routes}>
+                  <RouteHistory
+                    game={game()}
+                    seat={props.routes.player() ?? 0}
+                  />
+                </RoutePicker>
+              }
+            >
+              <RouteToggle routes={props.routes} game={game()} />
+            </Show>
+          )}
         </Show>
         {props.review}
         <Show when={canUndo()}>
@@ -142,7 +157,7 @@ export function RouteControls(props: {
           />
         </Show>
       </Section>
-      <Show when={props.routes.player() !== null}>
+      <Show when={props.board.training && props.routes.player() !== null}>
         <RouteHistory game={game()} seat={props.routes.player() ?? 0} />
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
