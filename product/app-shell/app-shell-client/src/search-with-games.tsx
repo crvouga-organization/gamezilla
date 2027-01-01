@@ -1,5 +1,4 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { BrowseGames } from '@product/quick-play-client/browse-games';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
@@ -14,6 +13,12 @@ import {
 } from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
+
+const BrowseGames = deferredComponent(
+  () => import('@product/quick-play-client/browse-games'),
+  'BrowseGames',
+  { fallback: () => null }
+);
 
 export function useGamesNamed(
   query: Accessor<string>,
