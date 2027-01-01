@@ -1,6 +1,9 @@
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { assert } from '@platform/assert-shared/singleton';
-import type { StorageArea } from '@platform/browser-shared/storage-area';
+import {
+  persistItem,
+  type StorageArea,
+} from '@platform/browser-shared/storage-area';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { assertNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import {
@@ -34,7 +37,7 @@ export class StorageAreaTx implements Kv {
   async put(key: Keyword, value: KvRecord): Promise<void> {
     assertKvKey(key);
     assertKvRecord(hotAssert(), value, 'kv web put');
-    this.area.set(this.prefix + key, JSON.stringify(value));
+    persistItem(this.area, this.prefix + key, JSON.stringify(value));
   }
 
   async zap(key: Keyword): Promise<void> {

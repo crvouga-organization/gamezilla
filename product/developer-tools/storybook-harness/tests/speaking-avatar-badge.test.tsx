@@ -12,7 +12,7 @@ test("the companion's sound badge covers at most half the head's edge", () => {
     height: 714,
   });
   const head = screen.getByRole('button', { name: 'Companion settings' });
-  const art = head.querySelector('img');
+  const art = head.querySelector('svg[data-art="robot"]');
   const badge = head.querySelector<HTMLElement>(
     '[data-component="SoundIndicator"]'
   );
