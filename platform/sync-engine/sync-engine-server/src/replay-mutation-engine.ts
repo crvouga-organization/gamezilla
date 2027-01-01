@@ -1,5 +1,5 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { join } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { forgetReads } from '@platform/sync-engine-shared/define-mutation';
 import {
   isMutationError,
@@ -25,12 +25,7 @@ import {
   acceptServerMutation,
   conflictsWithAcceptedOperation,
 } from './accept-server-mutation';
-import {
-  isSettledMutation,
-  knownKeyLikePattern,
-  knownRowIds,
-  receiptKeptFrom,
-} from './known-mutations';
+import { claimAppliedInTxn, startClaimInTxn } from './claim-applied-mutation';
 import { mapConstraintError } from './map-constraint-error';
 import type {
   MutationRow,
@@ -85,58 +80,6 @@ export type ReplayTxnHooks = {
   ) => Promise<void>;
 };
 
-async function claimAppliedInTxn(args: {
-  readonly txc: Pick<SqlClient, 'query' | 'run'>;
-  readonly deps: Pick<ReplayMutationDeps, 'now' | 'createId' | 'auth'>;
-  readonly m: MutationRow;
-  readonly status?: 'applied' | 'rejected';
-}): Promise<boolean> {
-  const nowMs = args.deps.now();
-  const applied = managedInsertColumns(
-    args.deps.createId,
-    args.deps.now,
-    mutationAppliedId(args.m.id)
-  );
-  const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
-  const status = args.status ?? 'applied';
-  const months = knownRowIds(args.m.clientId, nowMs);
-  const keyLike = knownKeyLikePattern(args.m.id);
-  const claimed = await args.txc.query(sql<{ id: string }>`
-    INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, queue_id, seq, status,
-      created_at, updated_at, deleted_at
-    )
-    SELECT
-      ${applied.id}, ${args.m.id}, ${args.m.clientId},
-      ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
-    WHERE NOT EXISTS (
-      SELECT 1
-        FROM sync_engine_known_mutations
-       WHERE id IN (${join(months)})
-         AND keys LIKE ${keyLike}
-    )
-    ON CONFLICT (id) DO NOTHING
-    RETURNING id
-  `);
-  if (claimed.length > 0) return true;
-  if (await isSettledMutation(args.txc, args.m, nowMs)) return false;
-  const fallback = await args.txc.query(sql<{ id: string }>`
-    INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, queue_id, seq, status,
-      created_at, updated_at, deleted_at
-    )
-    VALUES (
-      ${applied.id}, ${args.m.id}, ${args.m.clientId},
-      ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
-    )
-    ON CONFLICT (id) DO NOTHING
-    RETURNING id
-  `);
-  return fallback.length > 0;
-}
-
 export async function recordRejectedInTxn(args: {
   readonly txc: Pick<SqlClient, 'query' | 'run'>;
   readonly m: MutationRow;
@@ -151,6 +94,7 @@ export async function recordRejectedInTxn(args: {
       txc: args.txc,
       deps: args.deps,
       m: args.m,
+      clientId: args.deps.auth.deviceId,
       status: 'rejected',
     }));
   if (!ownsMarker) return;
@@ -170,7 +114,7 @@ export async function recordRejectedInTxn(args: {
       ) VALUES (
         ${rejection.id},
         ${args.m.id},
-        ${args.m.clientId},
+        ${args.deps.auth.deviceId},
         ${args.failure.code},
         ${args.failure.message},
         ${metaJson},
@@ -286,8 +230,7 @@ async function applyReplayMutationInTxn(args: {
   readonly hintAuth: ReplayAuth | undefined;
 }): Promise<ReplayOutcome> {
   const { txc, m, mutation, parsedValue, hooks, hintAuth } = args;
-  const claimP = claimAppliedInTxn({ txc, deps: args.deps, m });
-  void claimP.catch(() => undefined);
+  const settleClaim = startClaimInTxn({ txc, deps: args.deps, m, hintAuth });
   const auth = await hooks.settleAuth(args.deps.auth);
   let topicsPrefetched = args.topicsPrefetched;
   if (hintAuth !== undefined && !authMatchesHint(auth, hintAuth)) {
@@ -313,10 +256,10 @@ async function applyReplayMutationInTxn(args: {
   );
   const tx = wrappedMutationTx(deps, wrapped, auth, m.id);
   const authorizeP = startAuthorize({ deps, m, parsedValue, tx, env });
-  if (!(await claimP)) {
+  if (!(await settleClaim(auth))) {
     await authorizeP.catch(() => undefined);
     await deps.rewind(auth);
-    return readDuplicateVerdict(txc, deps, m);
+    return readDuplicateVerdict(txc, deps, m, auth.deviceId);
   }
   await authorizeP;
   return finishAppliedMutation({
@@ -369,7 +312,8 @@ async function applyOrAccept(args: {
 export async function readDuplicateVerdict(
   txc: Pick<SqlClient, 'query' | 'run'>,
   { registry, now }: Pick<ReplayMutationDeps, 'registry' | 'now'>,
-  m: MutationRow
+  m: MutationRow,
+  clientId: string = m.clientId
 ): Promise<ReplayOutcome> {
   const contract = registry[m.name];
   if (
@@ -387,7 +331,7 @@ export async function readDuplicateVerdict(
       message:
         'This request identity was already used for a different request.',
     };
-  return storedReplayVerdict(txc, m, now());
+  return storedReplayVerdict(txc, { id: m.id, clientId }, now());
 }
 
 function rejectedOutcome(failure: MutationFailure): ReplayOutcome {
@@ -470,11 +414,17 @@ async function replayPreparedInTxn(args: {
       hintAuth: prepared.hintAuth,
     });
   }
-  const claimP = claimAppliedInTxn({ txc, deps, m });
-  void claimP.catch(() => undefined);
+  const settleClaim = startClaimInTxn({
+    txc,
+    deps,
+    m,
+    hintAuth: prepared.hintAuth,
+  });
   const auth = await hooks.settleAuth(deps.auth);
   const resolved: SettledReplayDeps = { ...deps, auth };
-  if (!(await claimP)) return readDuplicateVerdict(txc, resolved, m);
+  if (!(await settleClaim(auth))) {
+    return readDuplicateVerdict(txc, resolved, m, auth.deviceId);
+  }
   return rejectInTxn({
     txc,
     deps: resolved,

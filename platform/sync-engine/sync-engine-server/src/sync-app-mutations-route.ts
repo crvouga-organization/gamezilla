@@ -300,7 +300,8 @@ async function handleSingleMutationRollback(
   const outcome = await readDuplicateVerdict(
     db,
     { registry: deps.mutations, now: deps.now },
-    error.mutation
+    error.mutation,
+    error.auth.deviceId
   );
   return singleOutcomeNotification(deps.mutations, error.mutation, outcome);
 }

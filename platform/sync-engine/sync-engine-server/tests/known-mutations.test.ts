@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
+import { MAX_KNOWN_BUCKETS_PER_MONTH } from '@platform/sync-engine-server/known-mutation-buckets';
 import {
   CHANGES_KNOWN_PER_MONTH,
   forgetSettledReceipts,
@@ -157,7 +158,7 @@ test('a change is recognised by its whole mark and on its own device only', asyn
   }
 });
 
-test('a device that saves without end is remembered up to a limit', async () => {
+test('a device that saves without end spills into overflow buckets without dropping keys', async () => {
   const server = await openServerThatForgets(START);
   try {
     const now = new Date(server.now()).toISOString();
@@ -171,9 +172,137 @@ test('a device that saves without end is remembered up to a limit', async () => 
     await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 1 });
     await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 1 });
     expect(await server.receipts()).toEqual([]);
-    expect((await server.months()).map(({ keys }) => keys)).toEqual([
-      `${nearlyFull}${keyOf('a')}`,
+    expect(await server.months()).toEqual([
+      { id: '2026-12:phone', keys: `${nearlyFull}${keyOf('a')}` },
+      { id: '2026-12:phone#1', keys: keyOf('b') },
     ]);
+    for (const id of ['a', 'b']) {
+      expect(await server.send(server.change(id))).toBe('applied');
+    }
+    expect(server.effects()).toEqual(['a', 'b']);
+  } finally {
+    await server.db.disconnect();
+  }
+});
+
+test('a batch straddling the bucket cap splits cleanly across bucket 0 and overflow bucket 1', async () => {
+  const server = await openServerThatForgets(START);
+  try {
+    const now = new Date(server.now()).toISOString();
+    const nearlyFull = keyOf('other').repeat(CHANGES_KNOWN_PER_MONTH - 1);
+    await server.db.run(sql`
+      INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at, deleted_at)
+      VALUES (${'2026-12:phone'}, ${nearlyFull}, ${now}, ${now}, ${null})
+    `);
+    for (const id of ['a', 'b', 'c']) await server.send(server.change(id));
+    server.wait(8 * DAY_MS);
+    expect(
+      await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 25 })
+    ).toBe(3);
+    expect(await server.receipts()).toEqual([]);
+    expect(await server.months()).toEqual([
+      { id: '2026-12:phone', keys: `${nearlyFull}${keyOf('a')}` },
+      { id: '2026-12:phone#1', keys: `${keyOf('b')}${keyOf('c')}` },
+    ]);
+    for (const id of ['a', 'b', 'c']) {
+      expect(await server.send(server.change(id))).toBe('applied');
+    }
+    expect(server.effects()).toEqual(['a', 'b', 'c']);
+  } finally {
+    await server.db.disconnect();
+  }
+});
+
+test('a device that fills all monthly buckets pins extra receipts without dropping them or starving others', async () => {
+  const server = await openServerThatForgets(START);
+  try {
+    const now = new Date(server.now()).toISOString();
+    const full = keyOf('other').repeat(CHANGES_KNOWN_PER_MONTH);
+    for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
+      const id = bucket === 0 ? '2026-12:phone' : `2026-12:phone#${bucket}`;
+      await server.db.run(sql`
+        INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at, deleted_at)
+        VALUES (${id}, ${full}, ${now}, ${now}, ${null})
+      `);
+    }
+    expect(await server.send(server.change('pinned-1', 'phone'))).toBe(
+      'applied'
+    );
+    server.wait(1_000);
+    expect(await server.send(server.change('honest-1', 'tablet'))).toBe(
+      'applied'
+    );
+    server.wait(RECEIPT_KEPT_MS + 1);
+    expect(
+      await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 1 })
+    ).toBe(0);
+    expect(await server.receipts()).toEqual(['honest-1', 'pinned-1']);
+    const [pinnedRow] = await server.db.query(sql<{ updated_at: string }>`
+      SELECT updated_at FROM sync_engine_mutations_applied WHERE id = ${'pinned-1'}
+    `);
+    expect(pinnedRow?.updated_at).toBe(new Date(server.now()).toISOString());
+    expect(
+      await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 1 })
+    ).toBe(1);
+    expect(await server.receipts()).toEqual(['pinned-1']);
+    expect(await server.send(server.change('pinned-1', 'phone'))).toBe(
+      'applied'
+    );
+    expect(server.effects()).toEqual(['pinned-1', 'honest-1']);
+
+    const monthLengths = await server.db.query(sql<{
+      id: string;
+      len: number;
+    }>`
+      SELECT id, LENGTH(keys) AS len FROM sync_engine_known_mutations
+       WHERE id LIKE ${'2026-12:phone%'}
+       ORDER BY id
+    `);
+    expect(monthLengths).toHaveLength(MAX_KNOWN_BUCKETS_PER_MONTH);
+    for (const row of monthLengths) {
+      expect(Number(row.len)).toBe(KEY_LENGTH * CHANGES_KNOWN_PER_MONTH);
+    }
+
+    server.at('2028-02-01T00:00:00.000Z');
+    await server.forget();
+    expect(await server.receipts()).toEqual([]);
+    expect(await server.months()).toEqual([]);
+  } finally {
+    await server.db.disconnect();
+  }
+});
+
+test('overflow buckets stay known until the end of the thirteenth month and are forgotten afterward', async () => {
+  const server = await openServerThatForgets(START);
+  try {
+    const now = new Date(server.now()).toISOString();
+    await server.db.run(sql`
+      INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at, deleted_at)
+      VALUES (${'2026-12:phone#3'}, ${keyOf('overflow-1')}, ${now}, ${now}, ${null})
+    `);
+    server.at('2028-01-31T23:59:59.999Z');
+    await server.forget();
+    expect(
+      await isSettledMutation(
+        server.db,
+        { id: 'overflow-1', clientId: 'phone' },
+        server.now()
+      )
+    ).toBe(true);
+    expect(await server.send(server.change('overflow-1', 'phone'))).toBe(
+      'applied'
+    );
+    expect(server.effects()).toEqual([]);
+    server.at('2028-02-01T00:00:00.000Z');
+    await server.forget();
+    expect(await server.months()).toEqual([]);
+    expect(
+      await isSettledMutation(
+        server.db,
+        { id: 'overflow-1', clientId: 'phone' },
+        server.now()
+      )
+    ).toBe(false);
   } finally {
     await server.db.disconnect();
   }

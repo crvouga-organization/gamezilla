@@ -4,7 +4,13 @@ import {
   REQUESTS_KEPT_MS,
 } from '@platform/matchmaking-sql-shared/earlier-searches';
 import sql from '@platform/sql-shared/sql';
-import { RECEIPT_KEPT_MS } from '@platform/sync-engine-server/known-mutations';
+import { MAX_KNOWN_BUCKETS_PER_MONTH } from '@platform/sync-engine-server/known-mutation-buckets';
+import {
+  CHANGES_KNOWN_PER_MONTH,
+  forgetSettledReceipts,
+  RECEIPT_KEPT_MS,
+} from '@platform/sync-engine-server/known-mutations';
+import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
@@ -320,4 +326,96 @@ test('offerMultiplayerRematch, declineMultiplayerRematch, and resignMultiplayer 
     `
   );
   expect(after).toEqual(before);
+});
+
+test('consumeQuota forged clientId replay cannot double-charge or write under another device id after 7d pruning', async () => {
+  const payload = {
+    id: 'q-forged-1',
+    quota: ACTION.puzzleRatedSolve,
+    idempotencyKey: 'q-forged-key-1',
+    amount: 1,
+  };
+  expect(
+    (
+      await h.send({
+        id: 'm-quota-forged-1',
+        name: 'consumeQuota',
+        payload,
+        clientId: `dev-${ALICE}`,
+      })
+    ).status
+  ).toBe('applied');
+  expect(await h.countRows('permissions_quota_ledger')).toBe(1);
+
+  await h.pruneReceipts(USED_ALLOWANCE_KEPT_MS + DAY_MS);
+  await h.state.db.run(sql`DELETE FROM permissions_quota_ledger`);
+  expect(
+    await h.state.db.query(
+      sql<{ id: string }>`SELECT id FROM sync_engine_known_mutations`
+    )
+  ).toEqual([{ id: `2026-12:dev-${ALICE}` }]);
+
+  await h.replayForged({
+    id: 'm-quota-forged-1',
+    name: 'consumeQuota',
+    payload,
+    clientId: 'forged-other-device',
+  });
+  expect(await h.countRows('permissions_quota_ledger')).toBe(0);
+});
+
+test('consumeQuota pins its receipt on Postgres when all monthly buckets are saturated', async () => {
+  const now = new Date(h.state.nowMs).toISOString();
+  const full = sha256Hex('filler').slice(0, 12).repeat(CHANGES_KNOWN_PER_MONTH);
+  for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
+    const id =
+      bucket === 0 ? `2026-12:dev-${ALICE}` : `2026-12:dev-${ALICE}#${bucket}`;
+    await h.state.db.run(sql`
+      INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at, deleted_at)
+      VALUES (${id}, ${full}, ${now}, ${now}, ${null})
+    `);
+  }
+  const payload = {
+    id: 'q-pinned-1',
+    quota: ACTION.puzzleRatedSolve,
+    idempotencyKey: 'q-pinned-key-1',
+    amount: 1,
+  };
+  expect(
+    (
+      await h.send({
+        id: 'm-quota-pinned-1',
+        name: 'consumeQuota',
+        payload,
+        clientId: `dev-${ALICE}`,
+      })
+    ).status
+  ).toBe('applied');
+  expect(await h.countRows('permissions_quota_ledger')).toBe(1);
+
+  h.state.nowMs += USED_ALLOWANCE_KEPT_MS + DAY_MS;
+  await h.state.db.run(sql`DELETE FROM permissions_quota_ledger`);
+  expect(
+    await forgetSettledReceipts(h.state.db, {
+      nowMs: h.state.nowMs,
+      limit: 25,
+    })
+  ).toBe(0);
+  const [pinned] = await h.state.db.query(
+    sql<{ id: string; client_id: string }>`
+      SELECT id, client_id FROM sync_engine_mutations_applied WHERE id = ${'m-quota-pinned-1'}
+    `
+  );
+  expect(pinned).toEqual({
+    id: 'm-quota-pinned-1',
+    client_id: `dev-${ALICE}`,
+  });
+
+  await h.replayForged({
+    id: 'm-quota-pinned-1',
+    name: 'consumeQuota',
+    payload,
+    clientId: 'forged-other-device',
+  });
+  expect(await h.countRows('permissions_quota_ledger')).toBe(0);
 });
