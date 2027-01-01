@@ -18,12 +18,14 @@ import {
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
-import {
-  FEATURE_FLAGS,
-  isFeatureFlagEnabled,
-  parseFeatureFlagOverrides,
-} from '@product/app-config-shared/feature-flags';
+import { FEATURE_FLAGS } from '@product/app-config-shared/feature-flags';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import {
+  type FeatureFlagRegistry,
+  isMuxEnabledForSubject,
+  isMuxFlagKilled,
+  readFeatureFlagOverrides,
+} from '@product/app-root-shared/feature-flags';
 import {
   createRoomAuthorityStore,
   isRoomAuthorityPath,
@@ -44,19 +46,9 @@ type MuxStorage = HubDurableObjectState & {
   readonly waitUntil?: (promise: Promise<unknown>) => void;
 };
 
-function isMuxKilled(env: ApiWorkerEnv): boolean {
-  const overrides = parseFeatureFlagOverrides(env.FEATURE_FLAG_OVERRIDES);
-  return (
-    FEATURE_FLAGS.mux_session_ws.killed || overrides['mux_session_ws'] === false
-  );
-}
-
-function isMuxEnabledFor(env: ApiWorkerEnv, identity: HubMuxIdentity): boolean {
-  return isFeatureFlagEnabled('mux_session_ws', {
-    subjectId: identity.accountId ?? identity.actorId,
-    overrides: parseFeatureFlagOverrides(env.FEATURE_FLAG_OVERRIDES),
-  });
-}
+export type PubSubHubOptions = {
+  readonly flags?: FeatureFlagRegistry;
+};
 
 function readUpgradeToken(request: Request): string | undefined {
   const header = request.headers.get('Authorization');
@@ -74,7 +66,8 @@ function readUpgradeToken(request: Request): string | undefined {
 
 export function sanitizeMuxUpgradeRequest(
   request: Request,
-  env: ApiWorkerEnv
+  env: ApiWorkerEnv,
+  flags: FeatureFlagRegistry = FEATURE_FLAGS
 ): Request {
   const hasMuxHeader =
     request.headers.has(HUB_MUX_HEADER) ||
@@ -83,7 +76,9 @@ export function sanitizeMuxUpgradeRequest(
   const identity = decodeHubMuxIdentity(
     request.headers.get(HUB_MUX_IDENTITY_HEADER)
   );
-  if (identity !== null && isMuxEnabledFor(env, identity)) return request;
+  if (isMuxEnabledForSubject(identity, readFeatureFlagOverrides(env), flags)) {
+    return request;
+  }
   const headers = new Headers(request.headers);
   headers.delete(HUB_MUX_HEADER);
   headers.delete(HUB_MUX_IDENTITY_HEADER);
@@ -93,6 +88,7 @@ export function sanitizeMuxUpgradeRequest(
 export class PubSubHub {
   private readonly ctx: MuxStorage;
   private readonly env: ApiWorkerEnv;
+  private readonly flags: FeatureFlagRegistry;
   private readonly muxTokens = new Map<string, string>();
   private hubHostPromise: Promise<HubHost> | undefined;
   private muxExecutorPromise: Promise<HubMuxHandler> | undefined;
@@ -100,11 +96,25 @@ export class PubSubHub {
   private telemetryBatcherPromise: Promise<HubTelemetryBatcher> | undefined;
   private roomAuthority: RoomAuthorityStore | undefined;
 
-  constructor(ctx: MuxStorage, env: ApiWorkerEnv = {}) {
+  constructor(
+    ctx: MuxStorage,
+    env: ApiWorkerEnv = {},
+    options: PubSubHubOptions = {}
+  ) {
     crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
     crash(env !== null && env !== undefined, 'pubsub hub env');
+    crash(options !== null && options !== undefined, 'pubsub hub options');
     this.ctx = ctx;
     this.env = env;
+    this.flags = options.flags ?? FEATURE_FLAGS;
+  }
+
+  private isMuxEnabledFor(identity: HubMuxIdentity): boolean {
+    return isMuxEnabledForSubject(
+      identity,
+      readFeatureFlagOverrides(this.env),
+      this.flags
+    );
   }
 
   private getHubHost(): Promise<HubHost> {
@@ -155,7 +165,7 @@ export class PubSubHub {
       passThroughOnException: () => undefined,
     });
     return createAppMuxHandler({
-      isEnabledFor: (identity) => isMuxEnabledFor(this.env, identity),
+      isEnabledFor: (identity) => this.isMuxEnabledFor(identity),
       tokenFor: (connId) => this.muxTokens.get(connId),
       setToken: (connId, token) => this.storeMuxToken(connId, token),
       deleteToken: (connId) => this.clearMuxToken(connId),
@@ -221,26 +231,28 @@ export class PubSubHub {
   }
 
   private muxHandler(): HubMuxHandler | undefined {
-    if (isMuxKilled(this.env)) return undefined;
+    if (isMuxFlagKilled(readFeatureFlagOverrides(this.env), this.flags)) {
+      return undefined;
+    }
     return {
       syncQuery: async (identity, request, connId) =>
-        isMuxEnabledFor(this.env, identity)
+        this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).syncQuery(identity, request, connId)
           : { kind: 'http', reason: 'busy' },
       syncMutate: async (identity, request, connId) =>
-        isMuxEnabledFor(this.env, identity)
+        this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).syncMutate(identity, request, connId)
           : { kind: 'http', reason: 'busy' },
       obsBeat: async (identity, request, connId) =>
-        isMuxEnabledFor(this.env, identity)
+        this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).obsBeat(identity, request, connId)
           : { kind: 'ok' },
       obsEnd: async (identity, connId) =>
-        isMuxEnabledFor(this.env, identity)
+        this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).obsEnd(identity, connId)
           : { kind: 'ok' },
       obsTelemetry: async (identity, request, connId) =>
-        isMuxEnabledFor(this.env, identity)
+        this.isMuxEnabledFor(identity)
           ? (await this.getMuxExecutor()).obsTelemetry(
               identity,
               request,
@@ -354,7 +366,7 @@ export class PubSubHub {
       return (await this.getTelemetryBatcher()).fetch(request);
     }
     return (await this.getHubHost()).fetch(
-      sanitizeMuxUpgradeRequest(request, this.env)
+      sanitizeMuxUpgradeRequest(request, this.env, this.flags)
     );
   }
 

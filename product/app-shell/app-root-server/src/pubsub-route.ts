@@ -3,12 +3,14 @@ import { connectAtHome } from '@platform/pubsub-websocket-server/hub-upgrade';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
 import { isOutdatedLink } from '@platform/sync-engine-server/sync-protocol-gate';
-import { isFeatureFlagEnabled } from '@product/app-config-shared/feature-flags';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
 import { liveHubs } from '@product/app-pubsub-server/hub-routes';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
-import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
+import {
+  isMuxEnabledForSubject,
+  readFeatureFlagOverrides,
+} from '@product/app-root-shared/feature-flags';
 import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
 import {
   apiRequestAsyncLocalStorage,
@@ -64,10 +66,10 @@ async function handlePubSubUpgrade(
     db,
     nowMs: store.clock.now(),
   });
-  const muxEnabled = isFeatureFlagEnabled('mux_session_ws', {
-    subjectId: accountId ?? auth.actorId,
-    overrides: readFeatureFlagOverrides(c.env ?? {}),
-  });
+  const muxEnabled = isMuxEnabledForSubject(
+    { accountId, actorId: auth.actorId },
+    readFeatureFlagOverrides(c.env ?? {})
+  );
   return connectAtHome(
     { hubs: hub, ring: liveHubs },
     c.req.raw,
