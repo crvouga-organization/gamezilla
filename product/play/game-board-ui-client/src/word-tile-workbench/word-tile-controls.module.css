@@ -67,7 +67,11 @@
   ) {
     scrollbar-width: thin;
   }
-  [data-word-tile-workspace][data-task="puzzle"]:not([data-fill]) .tray .rack {
+  [data-word-tile-workspace][data-task="puzzle"][data-layout="stacked"]:not(
+      [data-fill]
+    )
+    .tray
+    .rack {
     margin-inline: 0;
   }
   @media (height < 40rem) {
