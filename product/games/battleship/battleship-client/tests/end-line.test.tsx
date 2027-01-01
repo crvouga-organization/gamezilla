@@ -40,10 +40,14 @@ function blueWins(): string {
   return encodeBattleshipPosition(actions);
 }
 
-function finished(orientation: 'white' | 'black', setup: string | null) {
+function finished(
+  orientation: 'white' | 'black',
+  setup: string | null,
+  position = blueWins()
+) {
   return renderBoard(() => (
     <BattleshipBoard
-      position={blueWins()}
+      position={position}
       orientation={orientation}
       interactive={false}
       sound={false}
@@ -97,6 +101,70 @@ test('the finished board compares both fleets from the public record alone', () 
   expect(review).toContain(
     'Round 33 · Blue fleet · Single · G10 sank the Destroyer'
   );
+});
+
+function compareAt(view: ReturnType<typeof finished>, ...steps: string[]) {
+  const click = (name: string) =>
+    fireEvent.click(view.getByRole('button', { name }));
+  for (const step of steps) click(step);
+  click('Review shots');
+  const text = view.getByRole('dialog').textContent;
+  fireEvent.click(view.getByTestId('end-review-close'));
+  return text;
+}
+
+test('the comparison cannot show a future shot when rewinding a completed game', () => {
+  const view = finished('white', BLUE);
+  const first = compareAt(view, 'First shot');
+  expect(first).toContain('Round 1 · Blue fleet · Single · F2 hit');
+  expect(first).toContain('1 hit · 0 misses · 0 sunk');
+  expect(first).toContain('No shots fired');
+  expect(first).not.toMatch(/Destroyer|G10|F4|Round 33/);
+  const start = compareAt(view, 'Previous shot');
+  expect(start).toContain('Before the first shot');
+  expect(start?.match(/No shots fired/g)).toHaveLength(2);
+  expect(start).not.toMatch(/Round |hit rate|F2|G10/);
+  const final = compareAt(view, 'Final position');
+  expect(final).toContain(
+    'Round 33 · Blue fleet · Single · G10 sank the Destroyer'
+  );
+  expect(final).toContain('17 hits · 0 misses · 5 sunk');
+});
+
+function salvoVictory() {
+  const actions: string[] = [];
+  for (const targets of [
+    'f2+g2+h2+i2+j2',
+    'a2+b2+c2+d2',
+    'f4+g4+h4+i4+f6',
+    'a4+b4+c4',
+    'g6+h6+f8+g8+h8',
+    'a6',
+    'f10+g10+a1+a2+a3',
+  ]) {
+    const action = resolveBattleshipShot(
+      encodeBattleshipPosition(actions, 'salvo'),
+      'salvo/' + targets,
+      FLEETS
+    );
+    if (!action) throw new Error('Refused salvo ' + targets);
+    actions.push(action);
+  }
+  return encodeBattleshipPosition(actions, 'salvo');
+}
+
+test('a partial salvo compares just the resolved cells of the selected round', () => {
+  const view = finished('black', null, salvoVictory());
+  const early = compareAt(view, 'First shot', 'Next shot');
+  expect(early).toContain('Round 1 · Blue fleet · Salvo · F2 hit · G2 hit');
+  expect(early).toContain('2 hits · 0 misses · 0 sunk');
+  expect(early).not.toMatch(/H2|J2|Carrier|Destroyer|A2|G10/);
+  const sinking = compareAt(view, 'Next sinking');
+  expect(sinking).toContain('J2 sank the Carrier');
+  expect(sinking).toContain('5 hits · 0 misses · 1 sunk');
+  const next = compareAt(view, 'Next shot');
+  expect(next).toContain('Round 2 · Red fleet · Salvo · A2 miss');
+  expect(next).not.toMatch(/B2|Destroyer/);
 });
 
 test('a finished game keeps replay steps ready and the comparison available', () => {
