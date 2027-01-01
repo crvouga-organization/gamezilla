@@ -156,6 +156,7 @@ test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatCont
       createId,
       registry,
     });
+    expect(sent).toHaveLength(1);
     expectInitialControl(sent, tokenHash);
     sent.length = 0;
     const nextHash = await hashControlToken('tok-alice-2');
@@ -341,53 +342,59 @@ async function openAtomicRoomPassOn(topic: string) {
   return { recorded, server, sent, passOn };
 }
 
-test('tellMatchRoom commits game and both seat controls atomically after tell(false) and deduplicates replay', async () => {
-  const db = await openRoomDb();
-  try {
-    const aliceHash = await hashControlToken('tok-alice');
-    const bobHash = await hashControlToken('tok-bob');
-    await seedStandaloneOpening(db, aliceHash);
-    await db.run(sql`INSERT INTO chess_multiplayer_device_control
+test.each([true, false])(
+  'opening commits both controls once even after replay with initialPublication %s',
+  async (initial) => {
+    const db = await openRoomDb();
+    try {
+      const aliceHash = await hashControlToken('tok-alice');
+      const bobHash = await hashControlToken('tok-bob');
+      await seedStandaloneOpening(db, aliceHash);
+      await db.run(sql`INSERT INTO chess_multiplayer_device_control
       (id, owner_id, client_id, token_hash, epoch)
       VALUES ('bob', 'bob', 'bob-phone', ${bobHash}, 4)`);
-    const { recorded, server, sent, passOn } = await openAtomicRoomPassOn(
-      matchRoomTopic('standalone-game')
-    );
-    const opening = {
-      id: 'standalone-game',
-      white_id: 'alice',
-      black_id: 'bob',
-      fen: 'stub:0',
-      pgn: '',
-      revision: 0,
-      turn: 'alice',
-      outcome: 'ongoing' as const,
-      reason: null,
-      paused_at_ms: null,
-    };
-    const ctx = {
-      db,
-      clock: { now: () => NOW_MS },
-      createId: () => 'gen-seed',
-      eventId: 'opening-evt-1',
-    };
-    await passOn(ctx, opening);
-    expect(sent.map((call) => [call.type, call.options])).toEqual([
-      ['chess-match/game-changed', { isLast: false, mayBegin: false }],
-      [SeedMatchRoom.type, { isLast: false, mayBegin: true }],
-    ]);
-    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
-    expect(recorded.entries).toHaveLength(3);
-    const state = await server.readCommittedState();
-    expect(matchRoomGame(state)?.id).toBe('standalone-game');
-    expect(readMatchSeatControls(state)).toEqual({
-      alice: { clientId: 'alice-tab', tokenHash: aliceHash, epoch: 2 },
-      bob: { clientId: 'bob-phone', tokenHash: bobHash, epoch: 4 },
-    });
-    await passOn(ctx, opening);
-    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
-    expect(recorded.entries).toHaveLength(3);
-  } finally {
-    await db.disconnect();
+      const { recorded, server, sent, passOn } = await openAtomicRoomPassOn(
+        matchRoomTopic('standalone-game')
+      );
+      const opening = {
+        ...(initial ? { initialPublication: true } : {}),
+        id: 'standalone-game',
+        white_id: 'alice',
+        black_id: 'bob',
+        fen: 'stub:0',
+        pgn: '',
+        revision: 0,
+        turn: 'alice',
+        outcome: 'ongoing' as const,
+        reason: null,
+        paused_at_ms: null,
+      };
+      const ctx = {
+        db,
+        clock: { now: () => NOW_MS },
+        createId: () => 'gen-seed',
+        eventId: 'opening-evt-1',
+      };
+      await passOn(ctx, opening);
+      expect(sent.map((call) => [call.type, call.options])).toEqual([
+        ...(initial
+          ? []
+          : [['chess-match/game-changed', { isLast: false, mayBegin: false }]]),
+        [SeedMatchRoom.type, { isLast: false, mayBegin: true }],
+      ]);
+      expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+      expect(recorded.entries).toHaveLength(3);
+      const state = await server.readCommittedState();
+      expect(matchRoomGame(state)?.id).toBe('standalone-game');
+      expect(readMatchSeatControls(state)).toEqual({
+        alice: { clientId: 'alice-tab', tokenHash: aliceHash, epoch: 2 },
+        bob: { clientId: 'bob-phone', tokenHash: bobHash, epoch: 4 },
+      });
+      await passOn(ctx, opening);
+      expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+      expect(recorded.entries).toHaveLength(3);
+    } finally {
+      await db.disconnect();
+    }
   }
-});
+);

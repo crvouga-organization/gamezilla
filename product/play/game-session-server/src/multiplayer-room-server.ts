@@ -20,6 +20,7 @@ import {
 } from '@product/game-matchmaking-shared/match-room';
 import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
+import type { MatchPublication } from '@product/game-matchmaking-shared/publish-match-game';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
 import {
   readMatchSeatControls,
@@ -176,14 +177,16 @@ async function seedRoomSeatControls(
   );
 }
 
+function isOpening(game: MatchRoomGame): boolean {
+  return game.outcome === 'ongoing' && game.revision === 0;
+}
+
 function needsSeatControlSeed(
-  isLast: boolean,
   game: MatchRoomGame,
   state: Parameters<typeof matchRoomGame>[0]
 ): boolean {
   return (
-    !isLast &&
-    game.revision === 0 &&
+    isOpening(game) &&
     matchRoomGame(state) !== null &&
     Object.keys(readMatchSeatControls(state)).length === 0
   );
@@ -192,7 +195,7 @@ function needsSeatControlSeed(
 async function tellMatchRoom(
   rooms: RoomServicePort,
   { db, eventId }: OutboxPrepareCtx,
-  game: MatchRoomGame
+  { initialPublication, ...game }: MatchPublication
 ): Promise<void> {
   if (!eventId) throw new Error('Missing match publication identity');
   const isLast = game.outcome !== 'ongoing';
@@ -211,11 +214,14 @@ async function tellMatchRoom(
     if (!receipt.ok) throw new Error('matched room refused its SQL projection');
     return receipt;
   };
-  const told = await send(MultiplayerGameChanged(game), false);
-  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null) {
-    if (needsSeatControlSeed(isLast, game, told.state))
-      await seedRoomSeatControls(rooms, db, game);
-    return;
+  const opening = isOpening(game);
+  if (!opening || initialPublication !== true) {
+    const told = await send(MultiplayerGameChanged(game), false);
+    if (!opening || matchRoomGame(told.state) !== null) {
+      if (needsSeatControlSeed(game, told.state))
+        await seedRoomSeatControls(rooms, db, game);
+      return;
+    }
   }
   const games = new MultiplayerGameRepository(db);
   if (!(await isStillTheOpening(games, game.id))) return;

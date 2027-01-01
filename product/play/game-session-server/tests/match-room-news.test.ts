@@ -102,7 +102,10 @@ function rowsOf<T>(...rows: readonly unknown[]): T[] {
   return rows;
 }
 
-async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
+async function tellEmptyRoom(
+  saved: readonly Record<string, unknown>[],
+  initial = false
+) {
   const told: unknown[] = [];
   const reads = [...saved];
   let room: RoomState = {};
@@ -136,7 +139,7 @@ async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
       createId: () => 'unused',
       eventId: 'late',
     },
-    OPENING
+    initial ? { ...OPENING, initialPublication: true } : OPENING
   );
   return { told, room };
 }
@@ -169,4 +172,22 @@ test('a room begun just as its match ended is emptied again', async () => {
     { topic, outcome: 'white', isLast: true },
   ]);
   expect(room).toEqual({});
+});
+
+test('only a current creation can seed directly and a concurrent finish still empties the room', async () => {
+  const topic = matchRoomTopic(OPENING.id);
+  const begins = { topic, outcome: 'ongoing', isLast: false, mayBegin: true };
+  const ended = { ...OPENING, revision: 2, outcome: 'white' };
+  const opened = await tellEmptyRoom([OPENING, OPENING], true);
+  expect(opened.told).toEqual([begins]);
+  expect(opened.room).toEqual({ [MATCH_GAME_KEY]: OPENING });
+  for (const late of [ended, { ...OPENING, revision: 1 }]) {
+    expect(await tellEmptyRoom([late], true)).toEqual({ told: [], room: {} });
+  }
+  const race = await tellEmptyRoom([OPENING, ended, ended], true);
+  expect(race.told).toEqual([
+    begins,
+    { topic, outcome: 'white', isLast: true },
+  ]);
+  expect(race.room).toEqual({});
 });
