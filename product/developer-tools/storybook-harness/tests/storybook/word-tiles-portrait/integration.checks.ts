@@ -25,6 +25,19 @@ async function checkTurn(page: Page) {
   await expect(page.getByTestId('game-session-seat-near')).toBeInViewport({
     ratio: 0.99,
   });
+  const rack = await page.getByTestId('game-session-board-rack').boundingBox();
+  const moves = await page
+    .locator('[data-panel-id="word-moves"]')
+    .boundingBox();
+  const actions = await page
+    .locator('[data-game-slot="controls"]')
+    .boundingBox();
+  if (!rack || !moves || !actions) throw new Error('Missing turn controls');
+  expect(rack.y + rack.height).toBeLessThanOrEqual(moves.y + 1);
+  expect(
+    moves.y + moves.height <= actions.y + 1 ||
+      moves.x + moves.width <= actions.x + 1
+  ).toBe(true);
 }
 
 test('storybook integration: Word Tiles keeps the turn, board, rack and match controls together while placing a word', async ({
