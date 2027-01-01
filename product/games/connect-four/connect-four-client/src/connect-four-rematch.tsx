@@ -353,7 +353,8 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
     () => props.position ?? encodeConnectFour(newConnectFour())
   );
 
-  const startMove = () => model.start().moves.length + 1;
+  const startMove = () =>
+    props.position === undefined ? undefined : model.start().moves.length + 1;
   return (
     <GameActivity
       activity="practice"

@@ -108,7 +108,12 @@ type Play =
       stakes?: 'casual' | 'rated' | undefined;
     }
   | { activity: 'study'; name: JSX.Element; finish: () => void }
-  | { activity: 'practice'; startMove: number; review: () => void };
+  | {
+      activity: 'practice';
+      /** One-based retry move when practice was opened from a replay. */
+      startMove?: number | undefined;
+      review: () => void;
+    };
 
 const STATIC_ROUTES = {
   result: 'game-session-result',
@@ -159,7 +164,13 @@ function nextTask(request: Play): JSX.Element {
       <Action
         scope="item"
         purpose="alternative"
-        label={<Trans>Replay</Trans>}
+        label={
+          request.startMove === undefined ? (
+            <Trans>Done</Trans>
+          ) : (
+            <Trans>Replay</Trans>
+          )
+        }
         run={request.review}
         dataSet={{ testid: 'rematch-exit' }}
       />
@@ -225,7 +236,7 @@ function ActivityScreen(props: ActivityProps): JSX.Element {
       keepTitle={plan().retain}
       headingRoom={plan().headingRoom}
       subtitle={
-        props.activity === 'practice' ? (
+        props.activity === 'practice' && props.startMove !== undefined ? (
           <Trans>From move {props.startMove} · Game unchanged</Trans>
         ) : undefined
       }
