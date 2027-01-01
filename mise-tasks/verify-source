@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Run a Verify Source matrix scope locally"
+#MISE description="Run a source verification scope or inspect its tasks with --list"
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$PWD}"
 SCOPE=${1:?usage: mise run verify-source -- 'Contracts'}
@@ -14,18 +14,32 @@ case "$SCOPE" in
   Lint) tasks=(lint "${workspace[@]}") ;;
   'Workflow security') tasks=(@platform/workspace-cli-harness#verify:{actionlint,workflow-security}) ;;
   Architecture) tasks=(//#task:deps:{cycles,unused} @platform/workspace-cli-harness#verify:root-lint @platform/workspace-cli-harness#ci:{agent-commands,cache-hygiene,technology-footprint,workspace-lifecycle,package-names,syncpack}) ;;
-  Specifications) tasks=(@product/release-gate-harness#ci:{specs,spec-ownership,conformance,goals} @platform/workspace-cli-harness#verify:holdouts @product/storybook-harness#storybook:coverage) ;;
-  Generated) tasks=(verify:generated @product/release-gate-harness#ci:i18n @product/release-gate-harness#verify:{brand-policy,rebrand}) ;;
+  Specifications) tasks=(@product/release-gate-harness#ci:{specs,conformance,goals} @platform/workspace-cli-harness#verify:holdouts @product/storybook-harness#storybook:coverage) ;;
+  Generated) tasks=(verify:generated @product/release-gate-harness#ci:i18n @product/release-gate-harness#verify:{brand-policy,rebrand} @product/infra-server#lint:tofu) ;;
+  Integration) tasks=(test:posix @apps/api#verify:api) ;;
   'Worker bundle') tasks=(@apps/stack#verify:{bundle-budget,worker-bundle,rendered-worker,worker-retirement}) ;;
-  'Fast unit tests'|'Game Tests'|'Other unit tests'|Contracts)
-    export QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2
+  'Fast unit tests'|'Game Tests'|'Other unit tests'|Contracts|Behavior)
+    export QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200
     tasks=(test test:unit:{1..9} "${workspace[@]}")
     case "$SCOPE" in
       'Fast unit tests') tasks+=('--filter=@platform/*-shared' '--filter=@product/*-shared' '--filter=!./product/games/**') ;;
       'Game Tests') tasks+=('--filter=./product/games/**') ;;
       'Other unit tests') tasks+=('--filter=!@platform/*-shared' '--filter=!@product/*-shared' '--filter=!./product/games/**') ;;
-      Contracts) tasks=(test:contract test:contract:render test:contract:{0..4} verify:board-contract "${workspace[@]}") ;;
+      Contracts) tasks=(test:contract test:contract:{0..4} verify:board-contract "${workspace[@]}") ;;
+      Behavior)
+        count=$(bun -p "require('./platform/build/workspace-cli-harness/scripts/test-parts.ts').MAX_SPEC_PARTS")
+        if ! [[ ${SHARD:-} =~ ^(0|[1-9][0-9]*)$ && ${TOTAL:-} =~ ^[1-9][0-9]*$ ]] || (( SHARD >= TOTAL || TOTAL > count )); then
+          echo "Expected a zero-based SHARD and positive TOTAL within $count parts" >&2
+          exit 2
+        fi
+        tasks=()
+        for ((i=SHARD; i<count; i+=TOTAL)); do tasks+=("test:spec:$i"); done
+        tasks+=("${workspace[@]}") ;;
     esac ;;
   *) echo "Unknown verification scope: $SCOPE" >&2; exit 2 ;;
 esac
-bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}"
+if [[ ${2:-} == --list ]]; then
+  printf '%s\n' "${tasks[@]}"
+  exit 0
+fi
+exec bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}"

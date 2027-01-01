@@ -34,17 +34,16 @@ function page(...results: (string | null)[]) {
 }
 
 test('missing or interrupted pushes get one dispatch per workflow and SHA', () => {
-  for (const pushes of [page(), page('cancelled'), page('timed_out')]) {
+  for (const pushes of [
+    page(),
+    page('cancelled'),
+    page('timed_out'),
+    page('skipped'),
+  ]) {
     expect(pending([file], pushes, page())).toEqual([file]);
     expect(pending([file], pushes, page('cancelled'))).toEqual([]);
   }
-  for (const result of [
-    null,
-    'success',
-    'failure',
-    'skipped',
-    'action_required',
-  ]) {
+  for (const result of [null, 'success', 'failure', 'action_required']) {
     expect(pending([file], page(result, 'cancelled'), page())).toEqual([]);
     expect(pending([file], page(), page(result))).toEqual([]);
   }

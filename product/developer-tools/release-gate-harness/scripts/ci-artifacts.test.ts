@@ -209,23 +209,17 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
     return;
   }
   const random = file === 'verify-randomized-tests.yml';
-  const transfer =
-    /^(verify-(plan|results|evidence)|release-verdict|release-version)/.test(
-      name
-    );
   expect({ file, name, uses: step.uses, with: step.with }).toEqual({
     file,
     name,
     uses: UPLOAD,
     with: {
       ...step.with,
-      'retention-days': random ? 14 : transfer ? 1 : 3,
+      'retention-days': random ? 14 : 3,
       overwrite: true,
       'include-hidden-files': true,
       // regression: throughput-diagnostic-artifact-contract
       'if-no-files-found': [
-        'pr-load-${{ matrix.revision }}',
-        'release-version',
         'verify-nightly-random-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}',
         'ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
@@ -238,7 +232,6 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
         'signed-android-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-ios-${{ github.sha }}-${{ github.run_attempt }}',
         'android-${{ github.sha }}-${{ github.run_attempt }}',
-        'critical-coverage-${{ github.run_id }}-${{ github.run_attempt }}',
       ].includes(name)
         ? 'error'
         : 'ignore',
@@ -249,9 +242,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
     bestEffort: step['continue-on-error'] === true,
   }).toEqual({
     name,
-    bestEffort: /^(observability-traces|turbo-summary|health-alerts)-/.test(
-      name
-    ),
+    bestEffort: name.startsWith('health-alerts-'),
   });
 }
 

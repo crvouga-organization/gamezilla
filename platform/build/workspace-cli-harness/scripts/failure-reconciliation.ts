@@ -26,7 +26,6 @@ import {
   sourceAttempt,
   sourceJob,
   workflowFiles,
-  workflowSource,
 } from './failure-workflow-history';
 import { isJsonRecord, jsonRecordField } from './json-fields';
 import { nullable } from './json-narrow';
@@ -105,7 +104,7 @@ async function pages<T>(
   throw new Error('Pagination limit exceeded for ' + path);
 }
 
-const overlap = 6 * 3600000;
+const overlap = 9 * 3600000;
 
 async function freshIssue(prior: Issue) {
   const path = 'issues/' + prior.number;
@@ -230,7 +229,7 @@ function localRun(run: Run) {
 
 function completion(run: Run, from: number, now: number) {
   if (!run.conclusion)
-    return stalled(run, workflowSource(run.path), now) ? 'stalled' : undefined;
+    return stalled(run, definition(run.path), now) ? 'stalled' : undefined;
   return run.conclusion === 'success' &&
     Date.parse(run.updated_at) >= from - 60000
     ? 'success'
@@ -312,16 +311,15 @@ async function results(
         (v) => v.jobs
       )
     ).flatMap((v) => v.jobs);
-    const result =
+    const result = randomizedEvidence(run, raw);
+    if (
       run.conclusion === 'success' &&
       new Set(raw.map((j) => j.name)).size < expectedJobs(run)
-        ? [
-            {
-              name: 'workflow execution',
-              conclusion: 'incomplete job coverage',
-            },
-          ]
-        : randomizedEvidence(run, raw);
+    )
+      result.push({
+        name: 'workflow execution',
+        conclusion: 'incomplete job coverage',
+      });
     evidence.set(run.id, result);
     return result;
   }

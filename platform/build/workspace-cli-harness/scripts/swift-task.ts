@@ -63,7 +63,7 @@ function requireHost(dir: string): void {
   const hosts = hostsOf({ platforms });
   if (host === undefined || !hosts.includes(host))
     throw new ToolchainError(
-      `${String(name)} builds for ${JSON.stringify(platforms)}, verified on ${hosts.join(' and ')}; this host is ${process.platform}. Its verdict comes from CI (.github/workflows/verify-pr.yml).`
+      `${String(name)} builds for ${JSON.stringify(platforms)}, verified on ${hosts.join(' and ')}. Run verification on a supported host. This host is ${process.platform}.`
     );
 }
 

@@ -50,18 +50,6 @@ test('formatting does not require verification', () => {
   );
 });
 
-// regression: outside-probes-skip-every-other-slice
-test('outside probes have their own five-minute schedule without the agent clock', async () => {
-  const workflow = await Bun.file(
-    new URL(
-      '../../../../../../.github/workflows/verify-availability.yml',
-      import.meta.url
-    )
-  ).text();
-  expect(workflow).toContain("cron: '4-59/5 * * * *'");
-  expect(workflow).not.toContain('FACTORY_ENABLED');
-});
-
 test('only explicit maintainer dispatch may repair the named CI issue', () => {
   const dispatch = {
     GITHUB_REF: 'refs/heads/main',

@@ -151,7 +151,7 @@
       "@product/release-gate-harness#ci:i18n",
       "@platform/workspace-cli-harness#ci:agent-commands",
       "@platform/workspace-cli-harness#ci:workspace-lifecycle",
-      "@product/infra-server#verify:repository-policy",
+      "@product/infra-server#lint:tofu",
       "@platform/workspace-cli-harness#ci:cache-hygiene",
       "@platform/workspace-cli-harness#ci:package-names",
       "@platform/workspace-cli-harness#ci:technology-footprint",
@@ -184,7 +184,7 @@
     ],
     "deploymentPrefix": "@apps/stack#verify:",
     "deploymentChecks": [
-      "@product/infra-server#verify:repository-policy",
+      "@product/infra-server#lint:tofu",
       "@product/app-shell-server#verify:schema-evolution",
       "@platform/workspace-cli-harness#ci:audit",
       "@platform/workspace-cli-harness#verify:workflow-security",
@@ -210,10 +210,7 @@
       "@platform/workspace-cli-harness#verify:actionlint": ["actionlint"],
       "@platform/workspace-cli-harness#verify:secrets": ["gitleaks"],
       "@platform/workspace-cli-harness#verify:workflow-security": ["zizmor"],
-      "@product/infra-server#verify:repository-policy": [
-        "opentofu",
-        "conftest"
-      ],
+      "@product/infra-server#lint:tofu": ["opentofu", "conftest", "tflint"],
       "@product/infra-server#test": ["opentofu", "conftest"],
       "@product/release-gate-harness#verify:rebrand": ["opentofu", "conftest"],
       "@platform/sign-in-harness#test": ["java", "http:alloy", "http:apalache"],

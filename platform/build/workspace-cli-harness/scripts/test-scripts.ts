@@ -6,7 +6,6 @@ import { UNIT_PART_TASKS } from './test-parts';
 export const GATE_TEST_SCRIPTS = [
   'test',
   'test:contract',
-  'test:contract:render',
   'test:spec',
   'test:integration',
 ] as const;
@@ -59,7 +58,7 @@ function hasExploratoryToken(stem: string): boolean {
   return false;
 }
 
-function isPullRequestSuite(file: string): boolean {
+function isUnitSuite(file: string): boolean {
   if (!file.startsWith(SUITE_PREFIX) || !file.endsWith(SUITE_SUFFIX)) {
     return false;
   }
@@ -228,9 +227,15 @@ function scriptViolations(
   return out;
 }
 
-function gateScriptNames(scripts: Readonly<Record<string, string>>): string[] {
+function gateScriptNames(
+  scripts: Readonly<Record<string, string>>,
+  dir?: string
+): string[] {
   return [
     ...GATE_TEST_SCRIPTS,
+    ...(dir === 'platform/build/workspace-cli-harness'
+      ? ['verify:holdouts']
+      : []),
     ...Object.keys(scripts).filter((name) => CONTRACT_PART_SCRIPT.test(name)),
     POSIX_TEST_SCRIPT,
   ];
@@ -276,7 +281,7 @@ function shardProblems(scripts: Readonly<Record<string, string>>): string[] {
   ];
 }
 
-function suitesMissingFromPullRequests(
+function suitesMissingFromUnitTests(
   scripts: Readonly<Record<string, string>>,
   testFiles: readonly string[]
 ): string[] {
@@ -286,10 +291,10 @@ function suitesMissingFromPullRequests(
     )
   );
   return testFiles
-    .filter((file) => isPullRequestSuite(file) && !reached.has(file))
+    .filter((file) => isUnitSuite(file) && !reached.has(file))
     .map(
       (file) =>
-        `${file} explores or guards the product but no pull request runs it — name it in "test"; contract parts only run at night`
+        `${file} explores or guards the product but no unit shard runs it — include it in "test"`
     );
 }
 
@@ -303,7 +308,7 @@ function gateViolations(
 ): { readonly problems: string[]; readonly reached: ReadonlySet<string> } {
   const problems = shardProblems(input.scripts);
   const reached = new Set<string>();
-  for (const name of gateScriptNames(input.scripts)) {
+  for (const name of gateScriptNames(input.scripts, input.dir)) {
     const script = input.scripts[name];
     if (script === undefined) continue;
     const runner = input.dir ? rootRelativeRunner(script, input.dir) : script;
@@ -345,7 +350,7 @@ export function testScriptViolations(input: {
       )
     ),
     ...gate.problems,
-    ...suitesMissingFromPullRequests(input.scripts, testFiles),
+    ...suitesMissingFromUnitTests(input.scripts, testFiles),
     ...(orphans.length > 0
       ? [
           `test files no gate script runs (${[...GATE_TEST_SCRIPTS, POSIX_TEST_SCRIPT].join(', ')}) — they never execute:\n    ${orphans.join('\n    ')}`,

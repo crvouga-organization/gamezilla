@@ -13,10 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  code-scanning-javascript:
-    name: code-scanning:javascript
+  code-scanning:
+    name: code-scanning:${{ matrix.scope }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { scope: javascript, language: javascript-typescript, minutes: 30 }
+          - { scope: actions, language: actions, minutes: 10 }
     permissions:
       contents: read
       security-events: write # upload CodeQL results
@@ -26,27 +33,8 @@ jobs:
           persist-credentials: false
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
           build-mode: none
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          category: /language:javascript-typescript
-
-  code-scanning-actions:
-    name: code-scanning:actions
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      security-events: write # upload CodeQL results
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: actions
-          build-mode: none
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          category: /language:actions
+          category: /language:${{ matrix.language }}

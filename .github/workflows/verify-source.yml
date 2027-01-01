@@ -26,18 +26,20 @@ jobs:
           - { scope: Workflow security, minutes: 45, tools: bun node actionlint zizmor }
           - { scope: Architecture, minutes: 45, tools: bun node ast-grep }
           - { scope: Specifications, minutes: 45, tools: bun node ast-grep }
-          - { scope: Generated, minutes: 45, tools: bun node opentofu conftest }
+          - { scope: Generated, minutes: 45, tools: bun node opentofu conftest tflint }
+          - { scope: Integration, minutes: 15, tools: bun node }
           - { scope: Worker bundle, minutes: 45, tools: bun node, renderer: true }
-          - { scope: Game Tests, minutes: 30, renderer: true }
+          - { scope: Game Tests, minutes: 30, tools: bun node, renderer: true }
           - { scope: Other unit tests, minutes: 120, renderer: true }
-          - { scope: Contracts, minutes: 150, renderer: true }
+          - { scope: Contracts, minutes: 150, tools: bun node java http:apalache, renderer: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: ${{ matrix.scope == 'Other unit tests' && '0' || '1' }}
       - uses: ./.github/actions/setup
         with:
+          tofu-providers: ${{ matrix.scope == 'Generated' }}
           tools: ${{ matrix.tools || 'bun node gh java http:alloy http:apalache http:lean opentofu conftest ast-grep actionlint zizmor gitleaks' }}
       - uses: ./.github/actions/visual-renderer
         if: matrix.renderer

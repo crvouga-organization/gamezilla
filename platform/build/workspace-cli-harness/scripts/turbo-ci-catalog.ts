@@ -22,7 +22,6 @@ export const MAIN_VERIFY_TASKS = [
   'lint',
   'test',
   'test:contract',
-  'test:contract:render',
   ...Array.from(
     { length: MAX_CONTRACT_PARTS },
     (_, index) => `test:contract:${String(index)}`

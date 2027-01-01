@@ -2,9 +2,6 @@
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "test:posix": {
-      "cache": false
-    },
     "lint": {
       "inputs": ["$TURBO_EXTENDS$"]
     },

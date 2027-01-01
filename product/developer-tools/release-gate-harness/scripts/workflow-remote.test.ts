@@ -264,6 +264,7 @@ test('outside probes run on their own five-minute schedule', () => {
   expect(valueAt(availability, 'on', 'schedule')).toEqual([
     { cron: '4-59/5 * * * *' },
   ]);
+  expect(JSON.stringify(availability)).not.toContain('FACTORY_ENABLED');
   const job = 'monitors-outside-probes';
   expect(valueAt(availability, 'jobs', job, 'needs')).toBeUndefined();
   expect(valueAt(availability, 'jobs', job, 'if')).toBe(

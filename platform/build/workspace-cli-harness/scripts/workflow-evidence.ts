@@ -12,6 +12,7 @@ import {
   workflowFiles,
   workflowSource,
 } from './failure-workflow-history';
+import { jsonArrayField, jsonField, jsonRecordField } from './json-fields';
 import { nullable } from './json-narrow';
 export const runShape = objectOf({
   id: isSafeInteger,
@@ -41,16 +42,33 @@ export function observedRun(run: Run): Run {
 }
 
 export const grace = 45 * 60000;
-export function stalled(run: Run, source: string, now: number) {
-  const budgets = [
-    ...source.matchAll(/(?:timeout-minutes|minutes):\s*(\d+)/g),
-  ].map((match) => Number(match[1]));
-  const minutes = budgets.reduce((sum, value) => sum + value, 0);
+
+function jobMinutes(job: unknown): number {
+  const strategy = jsonRecordField(job, 'strategy');
+  const matrix = jsonRecordField(strategy, 'matrix');
+  const limit = jsonField(strategy, 'max-parallel');
+  const timeout = jsonField(job, 'timeout-minutes');
+  const shards = jsonArrayField(matrix, 'shard');
+  if (isSafeInteger(timeout)) {
+    const rounds =
+      shards && isSafeInteger(limit) && limit > 0
+        ? Math.ceil(shards.length / limit)
+        : 1;
+    return rounds * timeout;
+  }
+  const budgets = (jsonArrayField(matrix, 'include') ?? [])
+    .map((row) => jsonField(row, 'minutes'))
+    .filter(isSafeInteger);
   const longest = Math.max(0, ...budgets);
-  const parallel = Number(source.match(/max-parallel:\s*(\d+)/)?.[1] ?? 1);
-  const budget = /matrix\.minutes/.test(source)
-    ? longest + Math.ceil((minutes - longest) / parallel)
-    : minutes;
+  if (!isSafeInteger(limit) || limit <= 0 || limit >= budgets.length)
+    return longest;
+  const total = budgets.reduce((sum, value) => sum + value, 0);
+  return longest + Math.ceil((total - longest) / limit);
+}
+
+export function stalled(run: Run, workflow: unknown, now: number) {
+  const jobs = Object.values(jsonRecordField(workflow, 'jobs') ?? {});
+  const budget = jobs.reduce<number>((sum, job) => sum + jobMinutes(job), 0);
   return (
     !run.conclusion &&
     now - Date.parse(run.created_at) > grace + (budget || 60) * 60000

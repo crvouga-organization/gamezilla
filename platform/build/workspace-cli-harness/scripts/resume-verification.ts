@@ -61,7 +61,8 @@ export function pending(
           (run) =>
             run.path !== path ||
             (run.run_attempt === 1 &&
-              (run.conclusion === 'cancelled' ||
+              (run.conclusion === 'skipped' ||
+                run.conclusion === 'cancelled' ||
                 run.conclusion === 'timed_out'))
         )
       );

@@ -21,7 +21,14 @@
       "cache": false
     },
     "lint:tofu": {
-      "cache": false
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/mise.toml",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/**",
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**"
+      ],
+      "outputs": []
     },
     "test": {
       "dependsOn": ["^src"],
@@ -80,16 +87,6 @@
     "drift:repository-policy": {
       "cache": false,
       "passThroughEnv": ["*"]
-    },
-    "verify:repository-policy": {
-      "inputs": [
-        "scripts/verify-repository-policy.ts",
-        "src/tofu-layout.ts",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/policy/**",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/**",
-        "$TURBO_ROOT$/mise.toml"
-      ],
-      "outputs": []
     },
     "apply:bootstrap": {
       "cache": false,

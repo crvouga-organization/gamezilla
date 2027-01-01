@@ -99,12 +99,13 @@ test('test and formal model runners limit concurrency independently', () => {
     join(ROOT, '.github/workflows/verify-behavioral-tests.yml')
   );
   const source = readFileSync(join(ROOT, 'mise-tasks/verify-source'), 'utf8');
+  const steps = JSON.stringify(valueAt(behavior, 'jobs', 'behavior', 'steps'));
+  expect(steps).toContain('./mise-tasks/verify-source Behavior');
   for (const key of [
     'VERIFY_TEST_CONCURRENCY',
     'MODEL_VERIFY_CONCURRENCY',
     'VERIFY_SOLVER_SLOTS',
   ]) {
-    expect(valueAt(behavior, 'jobs', 'behavior', 'env', key), key).toBe('1');
     expect(source).toContain(key + '=1');
   }
 });

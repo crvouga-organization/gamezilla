@@ -66,6 +66,9 @@ jobs:
     name: Propose (${{ matrix.issue }})
     needs: assign
     if: needs.assign.outputs.issues != '[]'
+    concurrency:
+      group: factory-propose-${{ matrix.issue }}
+      cancel-in-progress: false
     strategy: &repairs
       fail-fast: false
       matrix:
@@ -112,6 +115,9 @@ jobs:
   publish:
     name: Publish (${{ matrix.issue }})
     needs: [assign, propose]
+    concurrency:
+      group: factory-publish-${{ matrix.issue }}
+      cancel-in-progress: false
     # A failed sibling must not discard successful proposals.
     if: "!cancelled() && needs.assign.result == 'success' && needs.assign.outputs.issues != '[]'"
     strategy: *repairs

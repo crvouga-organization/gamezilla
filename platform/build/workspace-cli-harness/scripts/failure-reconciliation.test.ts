@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { due, reconcile } from './failure-reconciliation';
+import { definition } from './failure-workflow-history';
 import {
   missingObservers,
   observedRun,
@@ -102,12 +103,43 @@ test('a delayed deployment observer identifies the actual source and clears only
 test('a scheduled skip and an execution past its deadline are observable', () => {
   const pending = { ...run, conclusion: '' };
   const now = Date.parse(run.created_at) + 60 * 60000;
-  expect(stalled(pending, 'timeout-minutes: 10', now)).toBe(true);
-  expect(stalled(pending, 'timeout-minutes: 30', now)).toBe(false);
-  expect(stalled(run, 'timeout-minutes: 10', now)).toBe(false);
+  const config = (minutes: number) => ({
+    jobs: { test: { 'timeout-minutes': minutes } },
+  });
+  expect(stalled(pending, config(10), now)).toBe(true);
+  expect(stalled(pending, config(30), now)).toBe(false);
+  expect(stalled(run, config(10), now)).toBe(false);
   expect(
     report({ ...run, event: 'schedule', conclusion: 'skipped' }, [])
   ).toHaveLength(1);
+});
+
+test('the last behavioral shard has its full timeout after two queued rounds', () => {
+  const pending = {
+    ...run,
+    conclusion: '',
+    path: '.github/workflows/verify-behavioral-tests.yml',
+  };
+  const deadline = Date.parse(run.created_at) + (3 * 150 + 45) * 60000;
+  expect(stalled(pending, definition(pending.path), deadline)).toBe(false);
+  expect(stalled(pending, definition(pending.path), deadline + 1)).toBe(true);
+});
+
+test('a skipped push job cannot resolve a workflow failure alongside a passing sibling', () => {
+  const source = { ...run, path: '.github/workflows/verify-source.yml' };
+  const known = new Map(
+    report(source, []).map(({ key, body }) => [key, { number: 1, body }])
+  );
+  const green = { ...source, id: 12, conclusion: 'success' };
+  const passed = { name: 'Typecheck', conclusion: 'success' };
+  const skipped = { name: 'Lint', conclusion: 'skipped' };
+  const changes = report(green, [passed, skipped], known);
+  expect(changes.map((c) => c.state)).toEqual(['open']);
+  expect(changes[0]?.title).toContain('Lint');
+  expect(
+    report(green, [passed, { ...skipped, conclusion: 'success' }], known)[0]
+      ?.state
+  ).toBe('closed');
 });
 
 // regression: failure-issue-waits-for-a-shard-name-that-no-longer-exists
@@ -257,7 +289,7 @@ test('a displaced pending sweep leaves the active sweep responsible for its chec
 test('unconditional green jobs need no detail reads, matrix and recovery still do', () => {
   fixture(`
 const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
-const names=['source','behavioral-tests','version-skew','schema-evolution','secret-scanning'];
+const names=['source','behavioral-tests','schema-evolution','secret-scanning'];
 const runs=names.map((name,id)=>({...${JSON.stringify(run)},id:id+1,conclusion:'success',updated_at:new Date().toISOString(),path:'.github/workflows/verify-'+name+'.yml'}));
 const details=[], reports=[];
 globalThis.fetch=async (url,options)=>{
@@ -274,7 +306,9 @@ globalThis.fetch=async (url,options)=>{
  if(pathname.endsWith('/jobs')){
   const id=pathname.split('/').at(-4);
   details.push(id);
-  return Response.json({jobs:Array.from({length:id==='1'?11:12},(_,i)=>({name:'task'+i,conclusion:'success'}))});
+  const source = Bun.YAML.parse(await Bun.file(runs[Number(id)-1].path).text());
+  const matrix = Object.values(source.jobs)[0].strategy.matrix;
+  return Response.json({jobs:(matrix.include ?? matrix.shard).map(row=>({name:row.scope ?? 'Behavior ('+row+')',conclusion:'success'}))});
  }
  throw Error(pathname);
 };
@@ -484,44 +518,18 @@ test('newly created workflows are not overdue before their first post-creation t
   const createdAt = Date.parse('2026-12-31T21:36:52Z');
   const crons = [{ cron: '2-57/5 * * * *' }];
   const shortlyAfterCreation = Date.parse('2026-12-31T21:44:25Z');
-  expect(
-    scheduleDue(crons, { start: 0, now: shortlyAfterCreation, createdAt })
-  ).toBe(false);
-  expect(
-    scheduleDue(crons, {
-      start: Date.parse('2026-12-31T19:01:58Z'),
-      now: shortlyAfterCreation,
-      createdAt,
-    })
-  ).toBe(false);
-  expect(
-    scheduleDue(crons, {
-      start: shortlyAfterCreation - 3600000 - 45 * 60000,
-      now: shortlyAfterCreation,
-      createdAt,
-    })
-  ).toBe(false);
-  expect(
-    scheduleDue(crons, {
-      start: 0,
-      now: Date.parse('2026-12-31T22:21:00Z'),
-      createdAt,
-    })
-  ).toBe(false);
-  expect(
-    scheduleDue(crons, {
-      start: 0,
-      now: Date.parse('2026-12-31T22:25:00Z'),
-      createdAt,
-    })
-  ).toBe(true);
-  expect(
-    scheduleDue(crons, {
-      start: Date.parse('2026-12-31T21:45:00Z'),
-      now: Date.parse('2026-12-31T22:25:00Z'),
-      createdAt,
-    })
-  ).toBe(false);
+  const missed = (start: number, now: number) =>
+    scheduleDue(crons, { start, now, createdAt });
+  for (const start of [
+    0,
+    Date.parse('2026-12-31T19:01:58Z'),
+    shortlyAfterCreation - 3600000 - 45 * 60000,
+  ])
+    expect(missed(start, shortlyAfterCreation)).toBe(false);
+  expect(missed(0, Date.parse('2026-12-31T22:21:00Z'))).toBe(false);
+  const late = Date.parse('2026-12-31T22:25:00Z');
+  expect(missed(0, late)).toBe(true);
+  expect(missed(Date.parse('2026-12-31T21:45:00Z'), late)).toBe(false);
 });
 
 test('sweep ignores newly created workflows before grace and flags them once a post-creation tick is missed', () => {

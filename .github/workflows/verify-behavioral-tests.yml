@@ -13,7 +13,7 @@ defaults:
     shell: bash
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -27,12 +27,6 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
-      VERIFY_TEST_CONCURRENCY: '1'
-      RAYON_NUM_THREADS: '1'
-      MODEL_VERIFY_CONCURRENCY: '1'
-      VERIFY_SOLVER_SLOTS: '1'
-      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
-      SECRETS_ENV: dev
       SHARD: ${{ matrix.shard }}
       TOTAL: ${{ strategy.job-total }}
     steps:
@@ -48,10 +42,5 @@ jobs:
         if: github.event_name == 'push' && github.run_attempt == 1
         with:
           scope: behavior-${{ matrix.shard }}
-      - run: |
-          export VERIFICATION_IMAGE="${ImageOS:-linux}-${ImageVersion:-$GITHUB_RUN_ID}-$RUNNER_ARCH"
-          export QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2
-          parts=()
-          count=$(bun -e "console.log(require('./platform/build/workspace-cli-harness/scripts/test-parts.ts').MAX_SPEC_PARTS)")
-          for ((i=SHARD; i<count; i+=TOTAL)); do parts+=("test:spec:$i"); done
-          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${parts[@]}" '--filter=!*-swift' '--filter=!//'
+      - name: Run the task graph
+        run: ./mise-tasks/verify-source Behavior

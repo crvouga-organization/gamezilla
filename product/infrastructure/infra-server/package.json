@@ -39,7 +39,6 @@
     "test": "bun test tests",
     "unlock:foundation": "bun run scripts/unlock-foundation.ts",
     "unlock:repository-policy": "bun run scripts/unlock-repository-policy.ts",
-    "verify:repository-policy": "bun run scripts/verify-repository-policy.ts",
     "verify:restore-drill": "bun run scripts/restore-drill.ts"
   },
   "dependencies": {

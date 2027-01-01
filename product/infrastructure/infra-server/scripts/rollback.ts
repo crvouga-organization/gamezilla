@@ -386,8 +386,6 @@ const resolveProbeIo = (io: ProbeIo): Required<ProbeIo> => ({
   confirmations: io.confirmations ?? 1,
 });
 
-// Readiness bypasses product boot. Reach the guest handler without binding a
-// device or creating an account. An unrelated 401 must not pass this probe.
 async function checkGuestStartup(
   ctx: ProbeContext,
   io: AttemptIo

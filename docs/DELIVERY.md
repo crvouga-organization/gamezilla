@@ -55,10 +55,30 @@ commit and let matching verification close the issue.
 ## Verification
 
 [Verify Source](../.github/workflows/verify-source.yml) runs independent
-Turbo tasks on main. Run a scope locally with `mise run verify-source -- 'Contracts'`.
-[Resume Verification](../.github/workflows/ops-resume-verification.yml) recovers
-missed source runs. Secret scanning covers intervening commits. Live probes
-and randomized discovery keep sampling even when source is unchanged.
+Turbo tasks on main. Run a scope locally with `mise run verify-source -- Contracts`.
+Append `--list` to inspect its tasks and filters.
+
+* `Integration` starts the local API and runs the POSIX suites.
+* `Generated` includes repository policy, formatting, TFLint and OpenTofu
+  stack validation with the backend disabled. [Infrastructure drift](../.github/workflows/verify-infrastructure-drift.yml)
+  checks live state on its own schedule and queue.
+* Unit tests replay version compatibility cases in their owning packages.
+  [Behavioral tests](../.github/workflows/verify-behavioral-tests.yml) include
+  the cross-version features. Reproduce the first partition with
+  `SHARD=0 TOTAL=12 mise run verify-source -- Behavior`.
+
+Run `bun run spec:ownership` on a local branch to check the commits since
+`origin/main`. On main, the Specifications scope validates the resulting tree.
+
+[Resume Verification](../.github/workflows/ops-resume-verification.yml) checks
+the current main revision after ten minutes. It dispatches missing runs and
+retries a skipped, cancelled or timed-out first attempt once. Dispatch it
+manually on main to recover a missed sweep. Secret scanning and schema
+evolution each cover intervening commits from their own last success.
+Without a usable checkpoint, secrets scan the full history and schema checks
+start just before the schema workflow was introduced.
+
+Live probes and randomized discovery keep sampling even when source is unchanged.
 Each [Verify Availability](../.github/workflows/verify-availability.yml) run
 starts the next one after the five-minute `factory-clock` wait, because GitHub
 drops scheduled runs. Dispatch it once if the chain ever breaks.
@@ -88,7 +108,9 @@ it adds `triage`. Remove that label to retry after investigating.
 
 [Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
 runners. Only model requests go to the homelab chat completions endpoint.
-The `factory` environment holds `INFERENCE_TOKEN` and `FACTORY_GITHUB_TOKEN`.
+The `factory` environment holds `INFERENCE_TOKEN`. When `AGENT_APP_ID` is
+configured, only the publish job uses `AGENT_APP_PRIVATE_KEY` to mint a
+token for contents and pull requests. Otherwise it uses `FACTORY_GITHUB_TOKEN`.
 The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no
 external fallback. Commands run in a network-isolated container. A separate
 job validates the proposal and uses the publication token to open and

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 defaults:
   run:
     shell: bash
@@ -21,9 +25,6 @@ jobs:
     environment: production
     permissions:
       contents: read
-    concurrency:
-      group: repository-policy
-      cancel-in-progress: false
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -47,6 +48,7 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Assert administration credential was injected from GitHub Secrets
+        id: credentials
         run: |
           if [ -z "${GITHUB_ADMIN_TOKEN:-}" ]; then
             echo "::error::Add GH_ADMIN_TOKEN to the production GitHub environment. CI needs repository administration access; the built-in workflow token cannot configure repository protections."
@@ -55,12 +57,16 @@ jobs:
       - name: Detect repository configuration drift through OpenTofu
         run: bunx turbo run @product/infra-server#drift:repository-policy
       - name: Detect GitHub security settings drift
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         run: bunx turbo run @product/infra-server#drift:github-security
       - name: Detect shared services drift through OpenTofu
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:fleet
       - name: Detect production foundation drift through OpenTofu
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:foundation
       - name: Detect production edge drift through OpenTofu
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:edge
 
   infra-audit-probe:

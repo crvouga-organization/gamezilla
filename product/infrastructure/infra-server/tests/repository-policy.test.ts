@@ -227,14 +227,46 @@ test('the repository is public only by its own declared edit, and is then scanne
 });
 
 // regression: actions-pull-request-approval-refused-by-owner
-test('Actions cannot approve pull requests or grant pull request write access', () => {
+test('Actions cannot approve PRs and only the protected repair publisher mints PR write access', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
   const directory = join(TOFU, '../../../../.github/workflows');
   for (const file of readdirSync(directory)) {
     const source = readFileSync(join(directory, file), 'utf8');
-    expect(JSON.stringify(Bun.YAML.parse(source)), file).not.toMatch(
-      /"(?:permission-)?pull-requests":"write"|"permissions":"write-all"/
+    const workflow: unknown = Bun.YAML.parse(source);
+    const serialized = JSON.stringify(workflow);
+    expect(serialized, file).not.toMatch(
+      /"pull-requests":"write"|"permissions":"write-all"/
     );
+    const grants =
+      serialized.match(/"permission-pull-requests":"write"/g) ?? [];
+    if (file !== 'ops-agent-assignment.yml') {
+      expect(grants, file).toHaveLength(0);
+      continue;
+    }
+    expect(grants).toHaveLength(1);
+    expect(workflow).toMatchObject({
+      jobs: {
+        publish: {
+          environment: 'factory',
+          needs: ['assign', 'propose'],
+          permissions: { 'pull-requests': 'read' },
+          steps: expect.arrayContaining([
+            expect.objectContaining({
+              id: 'app',
+              uses: expect.stringMatching(
+                /^actions\/create-github-app-token@[a-f0-9]{40}$/
+              ),
+              with: {
+                'app-id': '${{ vars.AGENT_APP_ID }}',
+                'private-key': '${{ secrets.AGENT_APP_PRIVATE_KEY }}',
+                'permission-contents': 'write',
+                'permission-pull-requests': 'write',
+              },
+            }),
+          ]),
+        },
+      },
+    });
   }
 });
 
@@ -287,8 +319,9 @@ test('CI applies policy independently of production and checks drift without app
   for (const job of [apply, drift]) {
     expect(job?.environment).toBe('production');
     expect(job?.if).toContain("github.ref == 'refs/heads/main'");
-    expect(job?.concurrency?.group).toBe('repository-policy');
   }
+  expect(apply?.concurrency?.group).toBe('repository-policy');
+  expect(drift?.concurrency?.group).toBeUndefined();
   expect(
     apply?.steps?.some((step) => step.run?.includes('#apply:repository-policy'))
   ).toBe(true);
@@ -298,6 +331,13 @@ test('CI applies policy independently of production and checks drift without app
   expect(drift?.steps?.some((step) => step.run?.includes('#apply:'))).toBe(
     false
   );
+  const checks = drift?.steps?.filter((step) => step.run?.includes('#drift:'));
+  expect(checks).toHaveLength(5);
+  for (const step of checks?.slice(1) ?? []) {
+    expect(step.if).toBe(
+      "${{ !cancelled() && steps.credentials.outcome == 'success' }}"
+    );
+  }
 });
 
 test('abandoned bootstrap lock recovery shares the policy lock and requires an explicit input', () => {

@@ -70,7 +70,7 @@ Local checks, fixes and batch types share a queue across checkouts. Direct Biome
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
 
-Run `bun run debt:check` to check every workspace for responsibility violations, unused code and runtime import cycles. Package lint reports each responsibility violation with a suggested repair. GitHub Actions checks the graph independently on a schedule. Review `.cache/architecture/unused.json` for Knip findings. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
+Run `bun run debt:check` to check every workspace for responsibility violations, unused code and runtime import cycles. Package lint reports each responsibility violation with a suggested repair. The Architecture scope checks the graph independently on main. Review `.cache/architecture/unused.json` for Knip findings. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
 
 `run -- executable args...` passes argv directly. Use trusted commands without credentials. Masking covers common labeled secrets only. Never paste raw private output.
 

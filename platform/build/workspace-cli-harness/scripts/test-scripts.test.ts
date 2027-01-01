@@ -201,7 +201,7 @@ describe('testScriptViolations: env prefixes and render contracts', () => {
     expect(unreached).toEqual([MAX_CONTRACT_PARTS]);
   });
 
-  test('the render contract script reaches its own test file', () => {
+  test('an unscheduled contract script cannot claim coverage', () => {
     expect(
       testScriptViolations({
         scripts: {
@@ -215,12 +215,28 @@ describe('testScriptViolations: env prefixes and render contracts', () => {
           'tests/render.contract.test.ts',
         ],
       })
-    ).toEqual([]);
+    ).toContainEqual(expect.stringContaining('tests/render.contract.test.ts'));
   });
 });
 
 describe('testScriptViolations: disabled files and orphans', () => {
-  test('a POSIX-only file is disabled, not orphaned', () => {
+  test('only the workspace harness has a dedicated holdout task', () => {
+    const input = {
+      scripts: { 'verify:holdouts': 'bun test holdouts/*.test.ts' },
+      files: ['holdouts/governance.test.ts'],
+    };
+    expect(
+      testScriptViolations({
+        ...input,
+        dir: 'platform/build/workspace-cli-harness',
+      })
+    ).toEqual([]);
+    expect(testScriptViolations(input)).toContainEqual(
+      expect.stringContaining('holdouts/governance.test.ts')
+    );
+  });
+
+  test('a POSIX-only file runs in the integration scope', () => {
     expect(
       testScriptViolations({
         scripts: {
@@ -292,7 +308,7 @@ test('each scheduled shard runs a different part of exactly the same suite', () 
   }
 });
 
-test('a pull request runs every exploratory and regression suite', () => {
+test('unit shards run every exploratory and regression suite', () => {
   const suites = [
     'tests/exploratory.test.ts',
     'tests/exploratory-1.test.ts',
@@ -402,7 +418,7 @@ test('a five-shard suite passes while mismatched shard totals fail', () => {
   }
 });
 
-test('recorded cases and explorations block a pull request however long they take', () => {
+test('local PR selection retains recorded cases and explorations however long they take', () => {
   const slow = PR_TASK_SECONDS + 1;
   const isLeftToTheNight = (taskId: string): boolean =>
     tooSlowForPullRequests(taskId, slow);

@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read # find the last successful check on main
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,11 +32,15 @@ jobs:
           tools: bun
           generate: runtime
       - name: Check schema evolution
+        shell: bash
         env:
           BEFORE: ${{ steps.previous.outputs.sha }}
         run: |
           base="$BEFORE"
-          if [[ ! "$base" =~ ^[0-9a-f]{40}$ || "$base" == "$GITHUB_SHA" ]] || ! git merge-base --is-ancestor "$base" HEAD; then
+          if [[ ! "$base" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$base" HEAD; then
+            introduced=$(git log --first-parent --diff-filter=A --format=%H -- .github/workflows/verify-schema-evolution.yml | tail -n 1)
+            base=$(git rev-parse --verify "${introduced:?missing schema verification history}^")
+          elif [[ "$base" == "$GITHUB_SHA" ]]; then
             changed=$(git log -1 --format=%H -- product/app-shell/app-shell-server/schema-snapshot.json)
             base=$(git rev-parse "${changed:-HEAD}^")
           fi

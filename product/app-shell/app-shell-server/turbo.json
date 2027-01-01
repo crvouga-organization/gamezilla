@@ -47,6 +47,7 @@
         "@product/auth-shared#src",
         "@product/billing-server#src",
         "@product/billing-shared#src",
+        "@product/feedback-shared#src",
         "@product/friends-server#src",
         "@product/friends-shared#src",
         "@product/game-catalog-shared#src",

@@ -13,6 +13,7 @@
         "@product/app-module-shared#src",
         "@product/auth-shared#src",
         "@product/billing-shared#src",
+        "@product/feedback-shared#src",
         "@product/friends-shared#src",
         "@product/game-catalog-shared#src",
         "@product/game-matchmaking-shared#src",

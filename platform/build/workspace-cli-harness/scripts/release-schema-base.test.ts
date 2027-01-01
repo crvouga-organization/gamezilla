@@ -43,7 +43,7 @@ const command = checked(
   'the Release step that checks schema evolution'
 );
 
-function release(commits: number, useFirst = false) {
+function release(commits: number, checkpoint = '') {
   const dir = mkdtempSync(join(tmpdir(), 'release-schema-base-'));
   try {
     const bin = join(dir, 'bin');
@@ -60,15 +60,25 @@ function release(commits: number, useFirst = false) {
         encoding: 'utf8',
       }).stdout.trim();
     git('init', '-q');
-    for (let index = 0; index < commits; index += 1)
+    const workflow = '.github/workflows/verify-schema-evolution.yml';
+    const snapshot = 'product/app-shell/app-shell-server/schema-snapshot.json';
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    mkdirSync(join(dir, 'product/app-shell/app-shell-server'), {
+      recursive: true,
+    });
+    for (let index = 0; index < commits; index += 1) {
+      if (index === 1) writeFileSync(join(dir, workflow), 'name: Check');
+      writeFileSync(join(dir, snapshot), String(index));
+      git('add', '.');
       git('commit', '-q', '--allow-empty', '-m', `commit ${index}`);
+    }
     const run = spawnSync('bash', ['-ec', command], {
       cwd: dir,
       encoding: 'utf8',
       env: {
         ...process.env,
         PATH: `${bin}:${process.env['PATH'] ?? ''}`,
-        BEFORE: useFirst ? git('rev-list', '--max-parents=0', 'HEAD') : '',
+        BEFORE: checkpoint ? git('rev-parse', checkpoint) : '',
         GITHUB_SHA: git('rev-parse', 'HEAD'),
       },
     });
@@ -77,6 +87,7 @@ function release(commits: number, useFirst = false) {
       status: run.status,
       first: git('rev-list', '--max-parents=0', 'HEAD'),
       parent: commits > 1 ? git('rev-parse', 'HEAD^') : '',
+      previous: commits > 2 ? git('rev-parse', 'HEAD~2') : '',
       calls: calls.trim().split('\n').sort(),
     };
   } finally {
@@ -96,7 +107,19 @@ test('The asynchronous check stops instead of comparing the schema with itself w
   expect(release(1).status).not.toBe(0);
 });
 
-test('the scheduled schema comparison spans every change since its last successful run', () => {
-  const { calls, first } = release(4, true);
-  expect(calls).toEqual([`${SCHEMA} ${first}`]);
+test('schema verification spans every change since its last successful run', () => {
+  const { calls, previous } = release(4, 'HEAD~2');
+  expect(calls).toEqual([`${SCHEMA} ${previous}`]);
+});
+
+test('a missing or unreachable checkpoint replays every change since the workflow was introduced', () => {
+  for (const checkpoint of ['', 'a'.repeat(40)]) {
+    const { calls, first } = release(4, checkpoint);
+    expect(calls).toEqual([`${SCHEMA} ${first}`]);
+  }
+});
+
+test('a repeat verification on the same revision still compares against a prior schema', () => {
+  const { calls, parent } = release(4, 'HEAD');
+  expect(calls).toEqual([`${SCHEMA} ${parent}`]);
 });

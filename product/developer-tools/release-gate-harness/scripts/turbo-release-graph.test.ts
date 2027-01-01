@@ -14,7 +14,6 @@ describe('turbo verify/deploy graph invariants', () => {
       'lint',
       'test',
       'test:contract',
-      'test:contract:render',
       ...Array.from(
         { length: MAX_CONTRACT_PARTS },
         (_, index) => `test:contract:${String(index)}`

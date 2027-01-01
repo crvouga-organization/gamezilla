@@ -54,7 +54,7 @@ export const VERIFY_LEAVES = [
   '@product/release-gate-harness#ci:i18n',
   '@platform/workspace-cli-harness#ci:agent-commands',
   '@platform/workspace-cli-harness#ci:workspace-lifecycle',
-  '@product/infra-server#verify:repository-policy',
+  '@product/infra-server#lint:tofu',
   '@platform/workspace-cli-harness#ci:cache-hygiene',
   '@platform/workspace-cli-harness#ci:package-names',
   '@platform/workspace-cli-harness#ci:technology-footprint',
@@ -80,7 +80,6 @@ export const VERIFY_LEAVES = [
   'lint',
   'test',
   'test:contract',
-  'test:contract:render',
   ...Array.from(
     { length: MAX_CONTRACT_PARTS },
     (_, index) => `test:contract:${String(index)}`

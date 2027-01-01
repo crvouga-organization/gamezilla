@@ -2,9 +2,6 @@
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "test:posix": {
-      "cache": false
-    },
     "lint": {
       "inputs": ["$TURBO_EXTENDS$"]
     },
@@ -22,6 +19,7 @@
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/.github/workflows/**",
         "$TURBO_ROOT$/.github/**",
+        "$TURBO_ROOT$/mise-tasks/**",
         "$TURBO_ROOT$/apps/*/turbo.json",
         "$TURBO_ROOT$/{product/*/*,product/games/*/*}/turbo.json",
         "$TURBO_ROOT$/platform/*/*/turbo.json",
@@ -397,6 +395,9 @@
         "holdouts/**",
         "scripts/p10-config-policy.ts",
         "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/apps/stack/scripts/split-worker.ts",
+        "$TURBO_ROOT$/product/infrastructure/infra-server/scripts/{rollback,recover}.ts",
+        "$TURBO_ROOT$/product/app-shell/app-config-shared/src/feature-flags.ts",
         "$TURBO_ROOT$/product/*/specs/**/*.openslo.yaml",
         "$TURBO_ROOT$/product/games/*/specs/**/*.openslo.yaml",
         "$TURBO_ROOT$/platform/*/specs/**/*.openslo.yaml",

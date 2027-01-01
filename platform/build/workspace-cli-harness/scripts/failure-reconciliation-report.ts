@@ -107,12 +107,16 @@ function addResult(
   });
 }
 
+function pushVerification(run: Run) {
+  return (
+    run.event === 'push' && run.path.startsWith('.github/workflows/verify-')
+  );
+}
+
 export function scheduledSkip(run: Run) {
   return (
     run.conclusion === 'skipped' &&
-    (run.event === 'schedule' ||
-      (run.event === 'push' &&
-        run.path.startsWith('.github/workflows/verify-')))
+    (run.event === 'schedule' || pushVerification(run))
   );
 }
 export function reconcile(
@@ -180,7 +184,8 @@ function results(
     record('workflow execution', false, run.conclusion);
   if (
     run.conclusion === 'success' &&
-    jobs.some((j) => j.conclusion === 'success')
+    jobs.some((j) => j.conclusion === 'success') &&
+    (!pushVerification(run) || jobs.every((j) => j.conclusion === 'success'))
   )
     record('workflow execution', true, 'passed');
   return [...changes.values()];
@@ -206,11 +211,10 @@ function recordJobs(run: Run, attempted: readonly Job[], record: RecordResult) {
     const attributed = recordSteps(job, record);
     if (job.conclusion === 'success') record(job.name, true, 'passed');
     else if (
-      job.conclusion === 'skipped' &&
-      run.event === 'push' &&
-      run.path.startsWith('.github/workflows/verify-')
+      (job.conclusion === 'skipped' || job.conclusion === 'neutral') &&
+      pushVerification(run)
     )
-      record(job.name, false, 'verification job skipped');
+      record(job.name, false, 'verification job ' + job.conclusion);
     else if (!attributed && red(job.conclusion))
       record(job.name, false, job.conclusion);
   }

@@ -218,7 +218,6 @@
   "@product/hearts-harness#test:spec:3": 569,
   "@product/infra-report-shared#test": 1,
   "@product/infra-server#test": 43,
-  "@product/infra-server#verify:repository-policy": 1,
   "@product/infra-shared#test": 2,
   "@product/light-cycles-client#test": 4,
   "@product/light-cycles-harness#test": 420,

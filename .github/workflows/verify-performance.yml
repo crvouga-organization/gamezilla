@@ -33,6 +33,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           tools: bun node
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
       - name: verify-nightly:performance
         timeout-minutes: 40
         env:
@@ -50,6 +52,7 @@ jobs:
             .cache/verify-nightly/performance.log
             .turbo/runs/*.json
             apps/stack/dist/lighthouse*.json
+            product/games/light-cycles/light-cycles-harness/.cache/performance/light-cycles-profile.json
           retention-days: 3
           overwrite: true
           include-hidden-files: true
