@@ -45,7 +45,7 @@ function useModeOptions(games: Accessor<readonly QuickPlayGame[]>) {
     const modes = [
       { key: 'computer', label: t`Bots` },
       { key: 'person', label: t`Online` },
-      { key: 'puzzle', label: t`Puzzles` },
+      { key: 'puzzle', label: t`Puzzles`, testid: 'browse-mode-puzzle' },
     ] as const;
     return [
       { key: 'all' as const, label: t`All games` },
@@ -72,6 +72,7 @@ function GameDetails(props: { game: QuickPlayGame; kind: QuickPlayKind }) {
 /** A game opens in the named mode. Browsing never creates or joins a space. */
 export function BrowseGames(props: {
   readonly games: readonly QuickPlayGame[];
+  readonly onDaily?: (() => void) | undefined;
   readonly selection?: Signal<GameFilter>;
   readonly named?: readonly GameFound[];
   readonly onPlay: (game: string, kind: QuickPlayKind) => void;
@@ -109,6 +110,18 @@ export function BrowseGames(props: {
         }
       >
         <Collection scope="topic" title={<Trans>Games</Trans>}>
+          <Show when={filter() === 'puzzle' && props.onDaily}>
+            {(openDaily) => (
+              <Entry
+                behavior="open"
+                topic="gameChoices"
+                title={t`Daily Puzzles`}
+                description={t`Today’s puzzles and past days`}
+                pressDataSet={{ testid: 'daily-puzzles-entry' }}
+                run={() => openDaily()()}
+              />
+            )}
+          </Show>
           <For each={visible()} keyed={(each) => each.game.id}>
             {(entry) => (
               <Entry
