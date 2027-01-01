@@ -116,6 +116,14 @@ function betterMove(better: unknown) {
   );
 }
 
+function reviewText(value: Record<string, unknown>) {
+  return (
+    (value['mateLine'] === undefined ||
+      typeof value['mateLine'] === 'string') &&
+    (value['opening'] === null || typeof value['opening'] === 'string')
+  );
+}
+
 function event(value: unknown): value is ChessVerdict {
   if (!record(value)) return false;
   return (
@@ -123,7 +131,7 @@ function event(value: unknown): value is ChessVerdict {
     MOVE_GRADES.some((grade) => grade === value['grade']) &&
     scores(value) &&
     typeof value['retakes'] === 'boolean' &&
-    (value['opening'] === null || typeof value['opening'] === 'string') &&
+    reviewText(value) &&
     Array.isArray(value['merits']) &&
     Array.isArray(value['faults']) &&
     betterMove(value['better'])

@@ -31,6 +31,8 @@ test('local actor streams the engine verdicts in move order', async () => {
     );
     expect(result).toEqual({ kind: 'review', count: raw.length });
     expect(raw.map(() => reference.next())).toEqual(events);
+    expect(events[2]?.mateLine).toBe('2... Qh4#');
+    expect(chessComputation.event?.({ ...events[2], mateLine: 1 })).toBe(false);
     expect(
       chessComputation.input({
         kind: 'review',

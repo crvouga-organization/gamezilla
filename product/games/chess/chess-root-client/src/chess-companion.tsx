@@ -89,7 +89,7 @@ function describeReview(
       phase: verdict.phase,
       centipawnLoss: verdict.centipawnLoss,
       better: betterThan(verdict),
-      message: words.comment(verdict),
+      message: words.comment(verdict, request.quick !== true),
       mood: words.mood(verdict),
       remarks:
         verdict.side === request.viewer

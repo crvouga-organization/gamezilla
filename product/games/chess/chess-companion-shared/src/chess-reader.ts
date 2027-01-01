@@ -15,13 +15,21 @@ import { finished, type Slices } from './slices';
 export type Reading = {
   readonly score: number;
   readonly mate: number | null;
+  readonly mateMoves?: readonly string[] | undefined;
   readonly best: string;
   readonly raw: number;
 };
 
 const REVIEW_NODES = 24_000;
 const REVIEW_DEPTH = 14;
+const MAX_MATE_EXAMPLE = 3;
 const SLOPE = 0.003_682_08;
+
+function examplePlies(mate: number | null): number {
+  return mate !== null && mate > 0 && mate <= MAX_MATE_EXAMPLE
+    ? 2 * mate - 1
+    : 0;
+}
 
 function winningShare(score: number): number {
   return 1 / (1 + Math.exp(-SLOPE * score));
@@ -59,9 +67,13 @@ export class ChessReader {
     });
     if (run === null) return null;
     const mated = run.move === 0 && run.score < 0;
+    const mate = mated ? null : mateDistance(run.score);
+    const plies = examplePlies(mate);
     return {
       score: run.score,
-      mate: mated ? null : mateDistance(run.score),
+      mate,
+      mateMoves:
+        without === 0 && plies ? this.search.line(run.move, plies) : undefined,
       best: run.move === 0 ? '' : moveUci(run.move),
       raw: run.move,
     };

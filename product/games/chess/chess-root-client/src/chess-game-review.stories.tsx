@@ -44,7 +44,14 @@ export const BookMove: Story = {
 };
 
 /** A slip, with what was better. */
-export const Slip: Story = { args: { ply: 10 } };
+export const Slip: Story = {
+  args: { ply: 10 },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(/6\. Bxf7\+ Ke7 7\. Nd5#/)
+    ).toBeVisible();
+  },
+};
 
 /** A brilliant move. */
 export const Brilliant: Story = {

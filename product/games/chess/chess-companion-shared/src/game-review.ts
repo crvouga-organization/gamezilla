@@ -3,8 +3,13 @@ import type {
   MoveGrade,
   ReviewPhase,
 } from '@platform/turn-game-shared/game-companion';
-import { isChess960 } from '@product/chess-rules-shared/chess960-position';
+import { line960 } from '@product/chess-rules-shared/chess960';
+import {
+  chess960Fen,
+  isChess960,
+} from '@product/chess-rules-shared/chess960-position';
 import { sideToMoveOf } from '@product/chess-rules-shared/fen';
+import { playUci } from '@product/chess-rules-shared/moves';
 import {
   boardAt,
   chess960Castle,
@@ -41,6 +46,7 @@ export type ChessVerdict = {
   readonly eco?: string | undefined;
   readonly opening: string | null;
   readonly score: string;
+  readonly mateLine?: string | undefined;
   readonly accuracy: number;
   readonly better: {
     readonly uci: string;
@@ -201,11 +207,58 @@ function centipawnLoss({ before, after, move }: Weighed) {
   return before.best === move.uci ? 0 : Math.max(0, before.score + after.score);
 }
 
+function standardLine(fen: string, actions: readonly string[]) {
+  const chess = boardAt(fen);
+  const labels = [];
+  for (const action of actions) {
+    if (chess.isGameOver()) return;
+    const san = playUci(chess, action);
+    if (!san) return;
+    labels.push(san);
+  }
+  return labels;
+}
+
+export function verifiedMateLine(
+  fen: string,
+  actions: readonly string[],
+  moves: number
+) {
+  assert.positiveInteger(moves, 'a mating example needs a positive move count');
+  if (actions.length !== 2 * moves - 1) return;
+  const labels = isChess960(fen)
+    ? line960(chess960Fen(fen), actions)?.moves.map((move) => move.san)
+    : standardLine(fen, actions);
+  if (!labels?.at(-1)?.endsWith('#')) return;
+  const start = boardAt(fen);
+  const first = start.moveNumber();
+  const black = start.turn() === 'b';
+  return labels
+    .map((label, i) => {
+      if (black && i === 0) return `${first}... ${label}`;
+      const ply = black ? i + 1 : i;
+      return ply % 2 ? label : `${first + ply / 2}. ${label}`;
+    })
+    .join(' ');
+}
+
+function matingExample(
+  { before, after, move }: Weighed,
+  fault: MoveFact | undefined
+) {
+  if (fault?.kind === 'missed mate' && before.mateMoves)
+    return verifiedMateLine(move.before, before.mateMoves, fault.moves);
+  if (fault?.kind === 'allowed mate' && after.mateMoves)
+    return verifiedMateLine(move.after, after.mateMoves, fault.moves);
+  return undefined;
+}
+
 function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   const { move, after } = weighed;
   const white = sideToMoveOf(move.before) === 'w';
   const whiteShare = white ? judgement.shareAfter : 1 - judgement.shareAfter;
   const facts = judged(weighed);
+  const faults = judgement.lost < 0.05 ? [] : faultsOf(facts);
   return {
     side: white ? 'white' : 'black',
     grade: gradeOf(judgement),
@@ -224,7 +277,8 @@ function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
       weighed.before.best,
       judgement.playedBest || judgement.book
     ),
-    faults: judgement.lost < 0.05 ? [] : faultsOf(facts),
+    faults,
+    mateLine: matingExample(weighed, faults[0]),
     merits: meritsOf(facts),
   };
 }
