@@ -52,7 +52,7 @@ Given(
     await w.s.apply(openGameChoice, actor, 'study');
     const ui = await w.s.read(actorUi, actor);
     await ui.get('chess-study-board').wait('visible');
-    await ui.get('study-lines').tap();
+    await ui.get('study-tools').tap();
     await ui.get('study-analyze-root').tap();
     for (const square of ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4'])
       await ui.get('chess-study-board-square-' + square).key('enter');
@@ -65,7 +65,7 @@ When(
   '{actor} inspects the king squares in Chess Study',
   async (w, actor: Actor) => {
     const ui = await w.s.read(actorUi, actor);
-    await ui.get('study-lines').tap();
+    await ui.get('study-tools').tap();
     await ui.get('study-engine').tap();
     await ui.get('study-inspect-king').tap();
   }

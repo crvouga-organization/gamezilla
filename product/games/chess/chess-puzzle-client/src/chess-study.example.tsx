@@ -137,6 +137,10 @@ export function studyPage(canvasElement: HTMLElement) {
     press,
     choose: async (name: string) =>
       userEvent.click(await page.findByRole('radio', { name })),
+    openTools: async (name: 'Analysis' | 'Import/export' | 'Train') => {
+      await press('Study tools');
+      await userEvent.click(await page.findByRole('tab', { name }));
+    },
     openLines: async () =>
       userEvent.click(await page.findByTestId('study-lines')),
     move: async (from: string, to: string) => {

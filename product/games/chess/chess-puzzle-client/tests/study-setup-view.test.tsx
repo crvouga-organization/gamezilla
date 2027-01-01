@@ -20,7 +20,9 @@ async function workspace(kv = chessSavedKv({})) {
     flush();
   };
   const currentFen = () => {
-    view.getByTestId('study-lines').click();
+    view.getByTestId('study-tools').click();
+    flush();
+    view.tab('Import/export');
     flush();
     click('Share or import FEN');
     return view.getByRole('textbox', { name: 'Position FEN' });
@@ -97,11 +99,10 @@ test('closing the editor discards the draft and preserves the current move and s
   seed.close();
   const { view, click, square, currentFen } = await workspace(kv);
   try {
-    view.getByTestId('study-lines').click();
-    flush();
+    await view.openTools('Analysis');
+
     click('1. Nf3');
-    view.getByTestId('study-lines-close').click();
-    flush();
+    view.closeTools();
     click('Edit position');
     expect(square('f3, White knight')).toBeVisible();
     expect(square('d7, Black pawn')).toBeVisible();
@@ -112,6 +113,7 @@ test('closing the editor discards the draft and preserves the current move and s
     expect(currentFen()).toHaveValue(
       'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1'
     );
+    view.tab('Analysis');
     expect(view.getByText('1... d5')).toBeVisible();
   } finally {
     view.unmount();

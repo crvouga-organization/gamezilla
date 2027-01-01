@@ -10,14 +10,14 @@ const source = '1. e4! {Centre} e5 (1... c5 2. d4) 2. Nf3 (2. Bc4) *';
 async function rehearsal(side: 'White' | 'Black', pgn = source) {
   const current = controls();
   const { click, view, details } = current;
-  await details();
+  await details('Import/export');
   click('Import or export PGN');
   fireEvent.input(view.getByRole('textbox', { name: 'Study PGN' }), {
     target: { value: pgn },
   });
   flush();
   click('Import and analyze');
-  await details();
+  await details('Train');
   click('Play as ' + side);
   return current;
 }
@@ -52,7 +52,7 @@ test('rehearse every variation, count clean lines only and preserve the annotate
     expect(view.getByText('All variations complete!')).toBeTruthy();
     expect(view.queryByText('Next tactic')).toBeNull();
     click('Analyze');
-    await details();
+    await details('Analysis');
     click('1. e4! · Note');
     expect(view.getByRole('textbox', { name: 'Comment on 1. e4' })).toHaveValue(
       'Centre'
@@ -88,7 +88,7 @@ test('practice replies from the original starting position and return to the sel
     move('e7e5');
     reply();
     click('Analyze');
-    await details();
+    await details('Analysis');
     expect(view.getByText('1. e4! · Note')).toBeTruthy();
     expect(view.getByText('2. Nf3')).toBeTruthy();
   } finally {
@@ -185,7 +185,7 @@ test('a hint on a shared prefix marks only the played branch and review clears i
   }
   const review = controls(run.kv);
   try {
-    await review.details();
+    await review.details('Train');
     expect(
       review.view.getByText('White · 0 mastered · 1 to review')
     ).toBeTruthy();
@@ -207,12 +207,13 @@ test('a hint on a shared prefix marks only the played branch and review clears i
   }
   const after = controls(run.kv);
   try {
-    await after.details();
+    await after.details('Train');
     expect(
       after.view.getByText('White · 1 mastered · 0 to review')
     ).toBeTruthy();
     expect(after.view.queryByText('Review as White')).toBeNull();
-    after.click('Saved lines (3)');
+    after.view.closeTools();
+    await after.details();
     expect(after.view.getAllByText('Mastered as White')).toHaveLength(1);
   } finally {
     after.view.unmount();
@@ -239,7 +240,7 @@ test('misses persist immediately and the same moves have separate results by sid
   }
   const restored = controls(run.kv);
   try {
-    await restored.details();
+    await restored.details('Train');
     expect(
       restored.view.getByText('Black · 0 mastered · 1 to review')
     ).toBeTruthy();
@@ -247,7 +248,7 @@ test('misses persist immediately and the same moves have separate results by sid
     restored.move('e2e4');
     restored.reply();
     restored.click('Analyze');
-    await restored.details();
+    await restored.details('Train');
     expect(
       restored.view.getByText('White · 1 mastered · 0 to review')
     ).toBeTruthy();
@@ -332,7 +333,7 @@ test('only a completed line returns when due, including after reload and early p
     run.move('e2e4');
     expect(run.view.getByText(/^Next review ·/)).toBeTruthy();
     run.click('Analyze');
-    await run.details();
+    await run.details('Train');
     run.view.clock.advance(day / 2);
     run.click('Play as White');
     run.move('e2e4');
@@ -341,7 +342,7 @@ test('only a completed line returns when due, including after reload and early p
   }
   const repeat = controls(run.kv);
   try {
-    await repeat.details();
+    await repeat.details('Train');
     repeat.view.clock.advance(day - 1);
     flush();
     expect(repeat.view.queryByText('Review as White')).toBeNull();
@@ -356,7 +357,7 @@ test('only a completed line returns when due, including after reload and early p
     repeat.move('e2e4');
     expect(repeat.view.getByText('All variations complete!')).toBeTruthy();
     repeat.click('Analyze');
-    await repeat.details();
+    await repeat.details('Train');
     repeat.view.clock.advance(3 * day - 1);
     flush();
     expect(repeat.view.queryByText('Review as White')).toBeNull();
