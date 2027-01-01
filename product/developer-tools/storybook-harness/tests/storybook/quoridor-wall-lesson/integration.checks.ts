@@ -238,6 +238,8 @@ test.describe('touch wall release', () => {
       touchPoints: [{ x, y, id: 1 }],
     });
     await expect(page.getByTestId('route-2')).toContainText('2→6');
+    expect(await get('e5')).toEqual(bottom);
+    expect(await get('e6')).toEqual(top);
     await cdp.send('Input.dispatchTouchEvent', {
       type: 'touchEnd',
       touchPoints: [],
