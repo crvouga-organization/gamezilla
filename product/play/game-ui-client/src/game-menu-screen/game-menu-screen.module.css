@@ -59,6 +59,10 @@
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: 2px;
 }
+.tile,
+.preset {
+  scroll-margin-block: var(--ui-space-1);
+}
 .tile:active {
   box-shadow: var(--ui-elev-button-pressed);
 }
