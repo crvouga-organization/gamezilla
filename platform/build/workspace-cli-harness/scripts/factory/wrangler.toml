@@ -1,0 +1,28 @@
+name = "gamezilla-factory-console"
+main = "entry/console-worker.ts"
+compatibility_date = "2026-09-21"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+FACTORY_REPO = "crvouga-organization/gamezilla"
+
+# Deploys entry/console-worker.ts with the built apps/factory-console screens as assets.
+# From this folder: `wrangler deploy` (`wrangler deploy --dry-run` checks the bundle only).
+# Secrets (set with `wrangler secret put`, never committed):
+#   GITHUB_TOKEN   fine-grained PAT: Contents, Issues, Pull requests, Workflows (write)
+#   CONSOLE_TOKEN  optional gate for /api/*; put the Worker behind Cloudflare Access too
+
+[build]
+command = "bun --filter @apps/factory-console build"
+
+[assets]
+directory = "../../../../../apps/factory-console/.cache/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*"]
+
+[observability.logs]
+enabled = true
+invocation_logs = true
