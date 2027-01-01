@@ -98,6 +98,7 @@ type RouteControlProps = {
   board: BoardViewProps;
   routes: ReturnType<typeof createRoutes>;
   selected: boolean;
+  precise: boolean;
 };
 
 function canUndoRound(board: BoardViewProps, selected: boolean) {
@@ -112,6 +113,7 @@ function canUndoRound(board: BoardViewProps, selected: boolean) {
 export function RouteControls(props: RouteControlProps) {
   const game = () => props.board.state.game();
   const [details, setDetails] = createSignal(false);
+  const inline = () => props.board.training && !props.precise;
   const canUndo = () => canUndoRound(props.board, props.selected);
   const controlsKey = () =>
     `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
@@ -128,7 +130,7 @@ export function RouteControls(props: RouteControlProps) {
         <Show when={controlsKey()} keyed>
           {(_key) => (
             <Show
-              when={props.board.training}
+              when={inline()}
               fallback={
                 <RoutePicker game={game()} routes={props.routes}>
                   <RouteHistory game={game()} routes={props.routes} />
@@ -155,7 +157,7 @@ export function RouteControls(props: RouteControlProps) {
           />
         </Show>
       </Section>
-      <Show when={props.board.training && props.routes.player() !== null}>
+      <Show when={inline() && props.routes.player() !== null}>
         <LessonHistory
           routes={props.routes}
           visible={details()}

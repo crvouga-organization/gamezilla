@@ -145,8 +145,10 @@ function PreciseControls(props: { readonly game: BoardControls }): JSX.Element {
         selected={props.game.selection.selected()?.slice(0, 2) ?? null}
         onActivate={props.game.selection.activate}
         onClose={() => {
-          props.game.selection.cancel();
-          props.game.board.state.setTool('move');
+          if (!props.game.board.training || !props.game.selection.selected()) {
+            props.game.selection.cancel();
+            props.game.board.state.setTool('move');
+          }
           props.game.setPrecise(false);
           props.game.continuation.resume();
         }}
@@ -311,6 +313,7 @@ function QuoridorBoardView(props: QuoridorBoardViewProps): JSX.Element {
           board={props}
           routes={routes}
           selected={selection.selected() !== null}
+          precise={precise() && playable(props)}
         />
       }
       board={

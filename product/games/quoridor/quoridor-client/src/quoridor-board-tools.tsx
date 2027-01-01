@@ -423,6 +423,7 @@ export function WallDecision(props: {
           purpose="support"
           label={t`Rotate`}
           name={t`Rotate wall`}
+          continuation={props.game.continuation}
           dataSet={{ testid: `${testId()}-wall-rotate` }}
           run={props.game.selection.rotate}
         />

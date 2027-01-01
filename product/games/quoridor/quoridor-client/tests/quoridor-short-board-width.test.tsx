@@ -25,9 +25,12 @@ test('a height-fitted board is not capped narrower than the width its padding as
   expect(rule?.[1]).toMatch(/padding-inline:/);
 });
 
-test('comparing either route keeps the pawn, legal moves and lesson actions available', async () => {
-  const step = routeTrial('classic', 'race');
-  const position = present(step.play(step.initial(), 'e2', 0), 'first round');
+function mountTrial(
+  step: ReturnType<typeof routeTrial>,
+  position: string,
+  moveCount: number,
+  showGuide: boolean
+) {
   const { clock, timers } = createHarnessClock();
   const actions: string[] = [];
   const view = renderWithI18n(() => (
@@ -35,11 +38,11 @@ test('comparing either route keeps the pawn, legal moves and lesson actions avai
       <TaskContext>
         <step.Board
           position={position}
-          moveCount={1}
+          moveCount={moveCount}
           syncKey={0}
           complete={false}
           readOnly={false}
-          showGuide
+          showGuide={showGuide}
           onAction={(action) => actions.push(action)}
           onGuide={() => {}}
           onLeave={() => {}}
@@ -47,6 +50,53 @@ test('comparing either route keeps the pawn, legal moves and lesson actions avai
       </TaskContext>
     </ClockProvider>
   ));
+  return { view, actions };
+}
+
+test('a coordinate wall keeps the selected lesson route and waits for explicit placement after Done', async () => {
+  const step = routeTrial('hill', 'detour');
+  const { view, actions } = mountTrial(step, step.initial(), 0, false);
+  const control = (id: string) => view.getByTestId('practice-board-' + id);
+  const press = (id: string) => fireEvent.click(control(id));
+  try {
+    fireEvent.click(await view.findByTestId('compare-routes'));
+    fireEvent.click(view.getByTestId('route-2'));
+    press('coordinates');
+    expect(view.queryByTestId('route-details')).toBeNull();
+    expect(view.queryByTestId('route-chart')).toBeNull();
+    press('mode-h');
+    press('action-e5h');
+    const compare = view.getByTestId('compare-routes');
+    expect(compare).toHaveAccessibleName(
+      'Compare routes. North green triangle distance 2 now, 6 with this wall'
+    );
+    fireEvent.click(compare);
+    expect(view.getByTestId('route-2')).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      view.getByRole('dialog', { name: 'Compare routes' })
+    ).toContainElement(view.getByTestId('route-chart'));
+    fireEvent.click(view.getByTestId('show-route'));
+    fireEvent.click(view.getByRole('button', { name: 'Done' }));
+    expect(control('wall-rotate')).toHaveFocus();
+    expect(control('action-e5h')).toHaveAttribute(
+      'data-preview-edge-top',
+      'true'
+    );
+    const north = view.getByTestId('route-2');
+    expect(north).toHaveAttribute('aria-pressed', 'true');
+    expect(north).toHaveTextContent('2→6');
+    expect(actions).toEqual([]);
+    press('wall-commit');
+    expect(actions).toEqual(['e5h']);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('comparing either route keeps the pawn, legal moves and lesson actions available', async () => {
+  const step = routeTrial('classic', 'race');
+  const position = present(step.play(step.initial(), 'e2', 0), 'first round');
+  const { view, actions } = mountTrial(step, position, 1, true);
   fireEvent.click(await view.findByTestId('compare-routes'));
   for (const route of ['route-1', 'route-0']) {
     fireEvent.click(view.getByTestId(route));
