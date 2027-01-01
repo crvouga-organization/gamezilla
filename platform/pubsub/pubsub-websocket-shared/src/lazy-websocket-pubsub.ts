@@ -132,6 +132,9 @@ export function createLazyWebSocketPubSub(
     get mux() {
       return state.loaded?.mux;
     },
+    get liveRequest() {
+      return state.closed ? undefined : state.loaded?.liveRequest;
+    },
     publish: async (topic, data) => {
       assertOpen();
       await (await load()).publish(topic, data);
