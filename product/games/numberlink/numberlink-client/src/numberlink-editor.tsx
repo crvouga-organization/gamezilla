@@ -342,7 +342,7 @@ function UnreadableDraft(props: {
       <Show when={props.onChooseCopy}>
         {(choose) => (
           <Action
-            purpose="alternative"
+            purpose="primary"
             label={t`Choose a saved copy`}
             run={() => choose()()}
             dataSet={{ testid: 'numberlink-editor-choose-copy' }}
