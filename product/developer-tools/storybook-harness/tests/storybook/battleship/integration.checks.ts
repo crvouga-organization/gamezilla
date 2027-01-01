@@ -9,6 +9,56 @@ test.use({
   hasTouch: true,
 });
 
+test('storybook integration: Battleship compares both hit rates above the result controls throughout replay', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openBattleStory(
+    page,
+    'screens-games-battleship-board--won-against-a-bot'
+  );
+  const rates = page.getByText(/^Hit rate · Blue/);
+  const shot = page.getByText(/^Shot \d+ of 33/);
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await expect(shot).toContainText('Shot 33 of 33');
+  await expect(rates).toHaveText('Hit rate · Blue 100% · Red 0%');
+  await expect(shot).toBeInViewport({ ratio: 1 });
+  await expect(rates).toBeInViewport({ ratio: 1 });
+  await expect(button('Play again')).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() =>
+      rates.evaluate((line) => {
+        const { x, bottom, width } = line.getBoundingClientRect();
+        return line.contains(
+          document.elementFromPoint(x + width / 2, bottom - 1)
+        );
+      })
+    )
+    .toBe(true);
+  await button('First shot').tap();
+  await expect(rates).toHaveText('Hit rate · Blue 100% · Red no shots');
+  await expect(shot).toContainText('Shot 1 of 33');
+  await button('Analyze shot').tap();
+  await expect(page.getByText('Red fleet · No shots fired')).toBeVisible();
+  await button('Final position').press('Enter');
+  const red = page.getByText(/^Red fleet · 0% accuracy/);
+  await red.scrollIntoViewIfNeeded();
+  await expect(red).toBeInViewport({ ratio: 1 });
+  await expect(red).toContainText('Shots 16 · Hits 0 · Misses 16');
+  await button('Hide analysis').tap();
+  await expect(rates).toHaveText('Hit rate · Blue 100% · Red 0%');
+  for (const size of [
+    { width: 320, height: 454 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await rates.scrollIntoViewIfNeeded();
+    await expect(shot).toBeInViewport({ ratio: 1 });
+    await expect(rates).toBeInViewport({ ratio: 1 });
+  }
+});
+
 const screens = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
