@@ -175,11 +175,89 @@ function smallPractice(position: string) {
 
 const ending = '4387558804063727850638638287055446627372664322371052501014';
 
+for (const [position, focus] of [
+  ['c4:1:6105515324463254', 'Which stack'],
+  ['c4:1:6105515324463255', 'Trace the diagonals'],
+  ['c4:2:c81:0,7,1,7,2,6', 'Look across row 1'],
+  ['c4:2:c72:0,1,0,1,0,1', 'win this round'],
+  ['c4:2:c91:2,8,3,8,4,8', 'setup that wins'],
+] as const) {
+  test(
+    'a hint can be dismissed without revealing the move in ' + position,
+    async () => {
+      const { view } = smallPractice(position);
+      try {
+        await settled();
+        const clue = view.getByRole('button', { name: 'Hint' });
+        clue.click();
+        await settled();
+        expect(view.container.textContent).toContain(focus);
+        expect(
+          view.queryByRole('button', { name: /Suggested move/ })
+        ).toBeNull();
+        clue.click();
+        await settled();
+        expect(view.container.textContent).not.toContain(focus);
+        expect(view.container.textContent).toContain('Your turn');
+      } finally {
+        view.unmount();
+      }
+    }
+  );
+}
+
+test('a Pop Out hint teaches the row without choosing a column or switching the tool', async () => {
+  const { view } = smallPractice('c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6');
+  try {
+    await settled();
+    const board = view.getByTestId('rematch-board');
+    const clue = view.getByRole('button', { name: 'Hint' });
+    clue.click();
+    await settled();
+    expect(view.container.textContent).toContain('Look across row 2');
+    expect(view.container.textContent).not.toContain('column 4 to win');
+    expect(view.queryByRole('group', { name: 'Move estimates' })).toBeNull();
+    expect(view.queryByRole('button', { name: /Suggested move/ })).toBeNull();
+    expect(board).not.toHaveAttribute('data-pop-mode');
+    expect(clue).toHaveAttribute('aria-pressed', 'true');
+    view.getByRole('button', { name: 'Show move' }).click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Pop the bottom disc in column 4 to win.'
+    );
+    expect(board).toHaveAttribute('data-pop-mode', 'true');
+    expect(clue).toHaveAttribute('aria-pressed', 'false');
+    clue.click();
+    await settled();
+    expect(board).not.toHaveAttribute('data-pop-mode');
+    expect(view.queryByRole('button', { name: /Suggested move/ })).toBeNull();
+    view.getByTestId('rematch-pop').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('Look across row 2');
+    expect(board).toHaveAttribute('data-pop-mode', 'true');
+    clue.click();
+    await settled();
+    expect(board).toHaveAttribute('data-pop-mode', 'true');
+    view.getByTestId('rematch-board-column-4').click();
+    await settled();
+    expect(view.container.textContent).toContain('You won this line');
+    expect(view.container.textContent).not.toContain('Look across row 2');
+    expect(clue).toHaveAttribute('aria-pressed', 'false');
+  } finally {
+    view.unmount();
+  }
+});
+
 test('the only drawing move in Connect Five replaces an estimate when requested', async () => {
   const { view } = smallPractice('c4:2:c91:' + Array.from(ending).join(','));
   try {
     await settled();
     expect(view.container.textContent).not.toContain('With best play');
+    view.getByRole('button', { name: 'Hint' }).click();
+    await settled();
+    expect(view.container.textContent).toContain('You can hold a draw');
+    expect(view.container.textContent).not.toContain('With best play');
+    expect(view.queryByRole('button', { name: /Suggested move/ })).toBeNull();
     view.getByTestId('rematch-hint').click();
     await settled();
     expect(view.container.textContent).toContain(
@@ -270,6 +348,10 @@ test('a missed Pop Out defense teaches both safe pops on request and lets the pl
     await settled();
     expect(view.container.textContent).toContain('From move 12');
     expect(view.container.textContent).not.toContain('popping column 4');
+    view.getByRole('button', { name: 'Hint' }).click();
+    await settled();
+    expect(view.container.textContent).toContain('Which discs would fall?');
+    expect(view.container.textContent).not.toContain('Pop column 2 to defend');
     view.getByTestId('rematch-hint').click();
     await settled();
     expect(view.container.textContent).toContain(
