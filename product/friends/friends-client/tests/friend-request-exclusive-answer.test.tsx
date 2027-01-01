@@ -9,11 +9,16 @@ import { FriendRequestNotificationCard } from '@product/friends-client/friend-re
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { moderationAlias } from '@product/moderation-shared/alias';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
-import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
+import {
+  InboxChoiceRefused,
+  inboxConnectionLost,
+} from '@product/notifications-client/inbox-choice-failure';
 import type { Notification } from '@product/notifications-shared/notification';
+import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 const REQUEST: Notification = {
@@ -80,12 +85,18 @@ test('inbox answers identify the sender using the same moderated name as the car
 });
 
 function renderAnswers(
-  kind: 'pills' | 'modal',
-  perform: (answer: string) => Promise<void>,
+  kind: 'pills' | 'modal' | 'card',
+  perform: (answer: string, id: string) => Promise<void>,
   interaction: Notification = REQUEST
 ) {
   let closes = 0;
   let navigations = 0;
+  const [request, setRequest] = createSignal(interaction);
+  const actions: NotificationCardActions = {
+    performAction: (id, action) => perform(action, id),
+    markRead: async () => {},
+    archive: async () => {},
+  };
   const trackedRouter = {
     ...router,
     push: () => {
@@ -104,18 +115,19 @@ function renderAnswers(
           <TaskSession scope="conversation">
             {kind === 'pills' ? (
               <AcceptDeclinePills
-                onAccept={() => perform('accept')}
-                onDecline={() => perform('decline')}
+                onAccept={() => perform('accept', interaction.id)}
+                onDecline={() => perform('decline', interaction.id)}
+              />
+            ) : kind === 'card' ? (
+              <FriendRequestNotificationCard
+                interaction={request()}
+                actions={actions}
               />
             ) : (
               <FriendRequestDecisionModal
                 visible
-                interaction={interaction}
-                actions={{
-                  performAction: (_id, action) => perform(action),
-                  markRead: async () => {},
-                  archive: async () => {},
-                }}
+                interaction={request()}
+                actions={actions}
                 onClose={() => {
                   closes += 1;
                 }}
@@ -126,7 +138,11 @@ function renderAnswers(
       </TaskContext>
     </ClockProvider>
   ));
-  return { closes: () => closes, navigations: () => navigations };
+  return {
+    closes: () => closes,
+    navigations: () => navigations,
+    setRequest,
+  };
 }
 
 for (const kind of ['pills', 'modal'] as const) {
@@ -146,7 +162,6 @@ for (const kind of ['pills', 'modal'] as const) {
       fireEvent.click(other);
       expect(calls).toEqual([first.toLowerCase()]);
       pending.reject(new Error('Connection unavailable'));
-      await waitFor(() => expect(other.hasAttribute('disabled')).toBe(false));
       const told = (
         kind === 'pills'
           ? await screen.findByTestId('toast')
@@ -154,7 +169,14 @@ for (const kind of ['pills', 'modal'] as const) {
       ).textContent;
       expect(told).toContain(`Couldn't ${first.toLowerCase()}`);
       expect(told).not.toContain('Connection unavailable');
-      fireEvent.click(other);
+      if (kind === 'modal') {
+        expect(screen.queryByRole('button', { name: opposite })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
+        expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+        expect(screen.getByRole('button', { name: first })).toHaveFocus();
+        expect(calls).toEqual([first.toLowerCase()]);
+      }
+      fireEvent.click(screen.getByRole('button', { name: opposite }));
       expect(calls).toEqual([first.toLowerCase(), opposite.toLowerCase()]);
     });
   }
@@ -174,10 +196,10 @@ for (const answer of ['Accept', 'Decline']) {
     expect(probe.closes()).toBe(0);
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     pending.reject(new Error('Connection unavailable'));
-    await waitFor(() =>
-      expect(viewProfile.hasAttribute('disabled')).toBe(false)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Change answer' })
     );
-    fireEvent.click(viewProfile);
+    fireEvent.click(screen.getByRole('button', { name: 'View profile' }));
     expect(probe.navigations()).toBe(1);
     expect(probe.closes()).toBe(1);
   });
@@ -203,7 +225,7 @@ test('the modal respects a disabled published answer', () => {
   expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
 });
 
-test('a failed decline offers retry inside the dialog without covering the choices', async () => {
+test('a failed decline offers only that answer for retry until the player changes it', async () => {
   const calls: string[] = [];
   const retry = Promise.withResolvers<void>();
   const probe = renderAnswers('modal', async (answer) => {
@@ -212,18 +234,92 @@ test('a failed decline offers retry inside the dialog without covering the choic
     await retry.promise;
   });
   fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
-  const again = await screen.findByRole('button', { name: 'Try again' });
+  await screen.findByText("Couldn't decline");
+  const again = screen.getByRole('button', { name: 'Try declining again' });
+  expect(again).toHaveFocus();
   expect(screen.queryByTestId('toast')).toBeNull();
   expect(screen.getByRole('dialog').contains(again)).toBe(true);
-  for (const name of ['Accept', 'Decline', 'View profile']) {
-    expect(screen.getByRole('button', { name })).toBeEnabled();
+  for (const name of ['Accept', 'Decline', 'View profile', 'Try again']) {
+    expect(screen.queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(again);
+  fireEvent.click(again);
   expect(calls).toEqual(['decline', 'decline']);
-  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'View profile' })).toBeDisabled();
+  expect(again).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Change answer' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
   retry.resolve();
   await waitFor(() => expect(probe.closes()).toBe(1));
+});
+
+test('offline acceptance retries in place and Cancel returns focus to a request that reopens fresh', async () => {
+  const calls: string[] = [];
+  renderAnswers(
+    'card',
+    async (answer) => {
+      calls.push(answer);
+      throw inboxConnectionLost(new Error('offline'));
+    },
+    { ...REQUEST, payload: { fromUsername: 'alex' } }
+  );
+  const card = screen.getByTestId(
+    Handles.notificationsFriendRequestCard('alex')
+  );
+  card.focus();
+  fireEvent.click(card);
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  const again = await screen.findByRole('button', {
+    name: 'Try accepting again',
+  });
+  expect(
+    screen.getByTestId(Handles.notificationsFriendRequestAccept('alex'))
+  ).toBe(again);
+  expect(again).toHaveFocus();
+  fireEvent.click(again);
+  expect(
+    await screen.findByTestId(Handles.friendRequestRefusal)
+  ).toHaveTextContent('needs a connection');
+  expect(again).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(card).toHaveFocus();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(card);
+  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(calls).toEqual(['accept', 'accept']);
+});
+
+test('a late retry cannot close or change a different request', async () => {
+  const pending = Promise.withResolvers<void>();
+  const calls: string[] = [];
+  const probe = renderAnswers('modal', async (answer, id) => {
+    calls.push(`${id} ${answer}`);
+    if (calls.length !== 2) throw new Error('offline');
+    await pending.promise;
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Try declining again' })
+  );
+  probe.setRequest({
+    ...REQUEST,
+    id: 'request-sam',
+    title: 'Sam sent a friend request',
+  });
+  flush();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
+  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+  pending.resolve();
+  await pending.promise;
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  expect(await screen.findByText("Couldn't accept")).toBeVisible();
+  expect(probe.closes()).toBe(0);
+  expect(calls).toEqual([
+    'request-alex decline',
+    'request-alex decline',
+    'request-sam accept',
+  ]);
 });
 
 // regression: gone-friend-request-offers-retry
@@ -239,7 +335,9 @@ test('a request from a deleted account says so and offers no answer that cannot 
     'This request is no longer available because the account was deleted.'
   );
   expect(screen.getByRole('dialog').contains(told)).toBe(true);
-  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Try .*again|Change answer/ })
+  ).toBeNull();
   expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();
   expect(calls).toEqual(['accept']);

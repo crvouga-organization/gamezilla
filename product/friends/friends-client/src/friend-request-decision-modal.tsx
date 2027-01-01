@@ -1,8 +1,11 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
+  type Continuation,
   type Operation,
   useConfirmNavigation,
+  useContinuation,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -18,14 +21,7 @@ import { displayNotification } from '@product/notifications-shared/notification-
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import {
-  createMemo,
-  createSignal,
-  For,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
 import { requestIsGone, useAnswerFromInbox } from './use-accept-friend-request';
@@ -35,44 +31,58 @@ const ANSWERS = ['accept', 'decline'] as const;
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
 type RequestProfile = ReturnType<typeof profileFromFriendRequestNotification>;
+type Answer = (typeof ANSWERS)[number];
 
-type AnswerAttempt = {
+type FailedAnswer = {
+  choice: Answer;
   operation: Operation;
-  disabled: () => boolean;
+  focus: Continuation;
 };
 
-function AnswerButton(props: {
-  onAttempt: (attempt: AnswerAttempt | undefined) => void;
-  choice: (typeof ANSWERS)[number];
+type AnswerButtonProps = {
+  onFailure: (failed: FailedAnswer) => void;
+  retry: Answer | undefined;
+  choice: Answer;
   interaction: Notification;
   actions: NotificationCardActions;
   username: string;
   onDone: () => void;
   decision: FriendRequestDecision;
   gone: boolean;
-}): JSX.Element {
+};
+
+function useAnswerButton(props: AnswerButtonProps) {
   const { t } = useLingui();
+  const focus = useContinuation();
   const accepting = () => props.choice === 'accept';
+  const retrying = () => props.retry === props.choice;
   const action = createMemo(() =>
     props.interaction.actions.find((item) => item.id === props.choice)
   );
   const answer = useAnswerFromInbox();
-  const disabled = () =>
-    props.gone || props.decision.pending() || action()?.disabled === true;
-  const onAnswer = async (): Promise<void> => {
-    props.onAttempt({ operation: mutation, disabled });
-    await answer(props.actions, props.interaction.id, props.choice);
-    props.onDone();
-  };
+  const submit = () =>
+    answer(props.actions, props.interaction.id, props.choice);
   const mutation: Operation = useOperation({
     inlineError: true,
-    operation: () => props.decision.run(onAnswer),
+    operation: () => props.decision.run(submit),
+    onSuccess: () => props.onDone(),
+    onError: (error) => {
+      if (props.decision.pending()) return;
+      props.onFailure({ choice: props.choice, operation: mutation, focus });
+      if (!requestIsGone(error)) focus.resume();
+    },
     get disabled() {
-      return disabled();
+      return (
+        props.gone || props.decision.pending() || action()?.disabled === true
+      );
     },
     get labels() {
       return {
-        idle: action()?.label ?? (accepting() ? t`Accept` : t`Decline`),
+        idle: retrying()
+          ? accepting()
+            ? t`Try accepting again`
+            : t`Try declining again`
+          : (action()?.label ?? (accepting() ? t`Accept` : t`Decline`)),
         loading: accepting() ? t`Accepting…` : t`Declining…`,
         error: accepting() ? t`Couldn't accept` : t`Couldn't decline`,
       };
@@ -84,17 +94,24 @@ function AnswerButton(props: {
       );
     },
   });
-  onCleanup(() => props.onAttempt(undefined));
+  return { accepting, retrying, mutation, focus };
+}
+
+function AnswerButton(props: AnswerButtonProps): JSX.Element {
+  const { accepting, retrying, mutation, focus } = useAnswerButton(props);
   const testId = () =>
     accepting()
       ? Handles.notificationsFriendRequestAccept(props.username)
       : Handles.notificationsFriendRequestDecline(props.username);
   return (
-    <Action
-      purpose={accepting() ? 'primary' : 'support'}
-      operation={mutation}
-      dataSet={props.username.length > 0 ? { testid: testId() } : undefined}
-    />
+    <Show when={props.retry === undefined || retrying()}>
+      <Action
+        purpose={accepting() || retrying() ? 'primary' : 'support'}
+        operation={mutation}
+        continuation={focus}
+        dataSet={props.username.length > 0 ? { testid: testId() } : undefined}
+      />
+    </Show>
   );
 }
 
@@ -141,8 +158,7 @@ function ViewProfileButton(props: {
 }
 
 function RequestSummary(props: {
-  attempt: AnswerAttempt | undefined;
-  gone: boolean;
+  failure: string | undefined;
   profile: RequestProfile;
   interaction: Notification;
 }): JSX.Element {
@@ -152,40 +168,20 @@ function RequestSummary(props: {
   );
   return (
     <Section purpose="setup">
-      <Show
-        when={
-          !props.attempt?.operation.failureMessage() &&
-          props.profile.userId.length > 0
-        }
-      >
+      <Show when={!props.failure && props.profile.userId.length > 0}>
         <FriendProfileAvatar profile={props.profile} purpose="invitation" />
       </Show>
       <Narrative purpose="conclusion">{title()}</Narrative>
-      <Show when={props.attempt?.operation.failureMessage()}>
+      <Show when={props.failure}>
         {(message) => (
-          <>
-            <Narrative
-              purpose="annotation"
-              meaning="failure"
-              update="urgent"
-              testId={Handles.friendRequestRefusal}
-            >
-              {message()}
-            </Narrative>
-            <Show when={!props.gone}>
-              <Action
-                scope="item"
-                purpose="alternative"
-                label={<Trans>Try again</Trans>}
-                disabled={props.attempt?.disabled()}
-                run={() => {
-                  const attempt = props.attempt;
-                  if (attempt && !attempt.disabled())
-                    void attempt.operation.run();
-                }}
-              />
-            </Show>
-          </>
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
+            testId={Handles.friendRequestRefusal}
+          >
+            {message()}
+          </Narrative>
         )}
       </Show>
     </Section>
@@ -202,9 +198,29 @@ export type FriendRequestDecisionModalProps = {
 export function FriendRequestDecisionModal(
   props: FriendRequestDecisionModalProps
 ): JSX.Element {
+  return (
+    <Show when={props.interaction.id} keyed>
+      {(_id) => (
+        <RequestDialog
+          visible={props.visible}
+          interaction={props.interaction}
+          actions={props.actions}
+          onClose={props.onClose}
+        />
+      )}
+    </Show>
+  );
+}
+
+function RequestDialog(props: FriendRequestDecisionModalProps): JSX.Element {
   const decision = useFriendRequestDecision();
-  const [attempt, setAttempt] = createSignal<AnswerAttempt>();
-  const gone = () => requestIsGone(attempt()?.operation.error());
+  const [failed, setFailed] = createSteadySignal<
+    boolean,
+    FailedAnswer | undefined
+  >(
+    () => props.visible,
+    () => undefined
+  );
   const profile = createMemo(() =>
     profileFromFriendRequestNotification(props.interaction)
   );
@@ -222,39 +238,80 @@ export function FriendRequestDecisionModal(
       <Prompt
         outcome="choose"
         choices={
-          <>
-            <For each={ANSWERS}>
-              {(choice) => (
-                <AnswerButton
-                  onAttempt={setAttempt}
-                  choice={choice}
-                  username={storedText(profile().username)}
-                  interaction={props.interaction}
-                  actions={props.actions}
-                  onDone={props.onClose}
-                  decision={decision}
-                  gone={gone()}
-                />
-              )}
-            </For>
-            <Show when={props.interaction.deepLink}>
-              <ViewProfileButton
-                interaction={props.interaction}
-                username={storedText(profile().username)}
-                decision={decision}
-                onClose={props.onClose}
-              />
-            </Show>
-          </>
+          <RequestChoices
+            request={props}
+            username={storedText(profile().username)}
+            decision={decision}
+            failed={failed()}
+            onFailure={setFailed}
+          />
         }
       >
         <RequestSummary
-          attempt={attempt()}
-          gone={gone()}
+          failure={failed()?.operation.failureMessage()}
           profile={profile()}
           interaction={props.interaction}
         />
       </Prompt>
     </Surface>
+  );
+}
+
+function RequestChoices(props: {
+  request: FriendRequestDecisionModalProps;
+  username: string;
+  decision: FriendRequestDecision;
+  failed: FailedAnswer | undefined;
+  onFailure: (failure: FailedAnswer | undefined) => void;
+}): JSX.Element {
+  const gone = () => requestIsGone(props.failed?.operation.error());
+  const retry = () => (gone() ? undefined : props.failed);
+  const changeAnswer = () => {
+    const previous = retry();
+    if (!previous || props.decision.pending()) return;
+    previous.operation.reset();
+    props.onFailure(undefined);
+    previous.focus.resume();
+  };
+  return (
+    <>
+      <For each={ANSWERS}>
+        {(choice) => (
+          <AnswerButton
+            onFailure={props.onFailure}
+            retry={retry()?.choice}
+            choice={choice}
+            username={props.username}
+            interaction={props.request.interaction}
+            actions={props.request.actions}
+            onDone={props.request.onClose}
+            decision={props.decision}
+            gone={gone()}
+          />
+        )}
+      </For>
+      <Show when={retry()}>
+        <Action
+          purpose="alternative"
+          label={<Trans>Change answer</Trans>}
+          disabled={props.decision.pending()}
+          run={changeAnswer}
+        />
+        <Action
+          purpose="support"
+          label={<Trans>Cancel</Trans>}
+          disabled={props.decision.pending()}
+          run={props.request.onClose}
+        />
+      </Show>
+      <Show when={!retry() && props.request.interaction.deepLink}>
+        <ViewProfileButton
+          interaction={props.request.interaction}
+          username={props.username}
+          decision={props.decision}
+          onClose={props.request.onClose}
+        />
+      </Show>
+    </>
   );
 }
