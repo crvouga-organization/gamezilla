@@ -23,14 +23,14 @@ export const MONTHLY_LIMITS_USD: Readonly<Record<ForecastPeople, number>> = {
   1: 10.01,
   10: 10.01,
   100: 10.01,
-  1_000: 10.11,
-  10_000: 15.2,
-  100_000: 101.5,
-  1_000_000: 1_050,
-  4_000_000: 4_370,
-  10_000_000: 11_300,
-  100_000_000: 107_300,
-  1_000_000_000: 1_028_000,
+  1_000: 10.09,
+  10_000: 14.18,
+  100_000: 89.3,
+  1_000_000: 926,
+  4_000_000: 3_860,
+  10_000_000: 9_640,
+  100_000_000: 94_600,
+  1_000_000_000: 900_000,
 };
 
 export const ACTION_LIMITS_USD: Readonly<Record<ActionId, number>> = {
@@ -48,8 +48,8 @@ export const ACTION_LIMITS_USD: Readonly<Record<ActionId, number>> = {
   botGame: 0,
   puzzleFeed: 6.63,
   puzzle: 4.11,
-  onlineMatch: 13.18,
-  joinFriend: 19.59,
+  onlineMatch: 11.18,
+  joinFriend: 21.25,
   friendGame: 22.38,
 };
 
