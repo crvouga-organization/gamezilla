@@ -439,6 +439,7 @@ async function offlineBot(d: Director) {
     'The host can start a local table',
     async () => {
       await prepareGameSession(a.ui);
+      await a.see('game-session-start');
     }
   );
   await d.step(
