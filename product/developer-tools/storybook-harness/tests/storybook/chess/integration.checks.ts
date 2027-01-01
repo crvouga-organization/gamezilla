@@ -193,6 +193,34 @@ test('chess keeps a playable surface inside the 320px phone frame', async ({
   expect(width).toBeGreaterThanOrEqual(196);
 });
 
+test('storybook integration: at 200% text a short phone can select and cancel by keyboard, then move by touch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  });
+  await openChessStory(page, 'screens-games-chess-board--your-turn');
+  const pawn = page.getByRole('button', { name: 'a2, White pawn' });
+  await pawn.press('Enter');
+  await expect(pawn).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'a4, empty, Legal destination' })
+  ).toBeVisible();
+  await pawn.press('Escape');
+  await expect(pawn).toHaveAttribute('aria-pressed', 'false');
+  await expect(pawn).toBeFocused();
+  for (const square of ['a2', 'a4']) {
+    const point = await squareCenter(page, square);
+    await page.touchscreen.tap(point.x, point.y);
+  }
+  await expect(
+    page.getByRole('button', { name: 'a4, White pawn' })
+  ).toBeVisible();
+});
+
 for (const { width, height } of sizes) {
   test.describe(`chess ${width} dark`, () => {
     test.use({ viewport: { width, height } });
