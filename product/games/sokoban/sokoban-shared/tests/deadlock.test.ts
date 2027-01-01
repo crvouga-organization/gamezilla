@@ -142,7 +142,7 @@ test('does not flag free adjacent crates or settled corner crates as deadlocked'
   ).toBe(false);
 });
 
-test('detects goal-conflict deadlock when two crates can only reach the same goal', () => {
+test('an adjacent pair against a wall freezes before checking for a goal conflict', () => {
   const board = mustBoard([
     '########',
     '#  @  .#',
@@ -154,10 +154,43 @@ test('detects goal-conflict deadlock when two crates can only reach the same goa
   if (!start.valid) throw new Error('Invalid start');
   const report = analyzeSokobanDeadlock(board, start.value);
   expect(report.deadlocked).toBe(true);
-  expect(['freeze', 'goal-conflict']).toContain(report.kind ?? '');
+  expect(report.kind).toBe('freeze');
 
   const deadSquares = computeDeadSquares(board);
   expect(deadSquares[1 * board.width + 1]).toBe(true);
+});
+
+test('a push onto the only goal on an edge strands just the other crate on that edge', () => {
+  const board = mustBoard([' +$.~', ' $   ', ' . $ ']);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  const initial = reviewSokobanDeadlock(board, start.value);
+  expect(initial.report.deadlocked).toBe(false);
+
+  const pushed = applySokobanMove(board, start.value, 'down');
+  if (!pushed.valid) throw new Error('Invalid push');
+  const stuck = reviewSokobanDeadlock(board, pushed.value, initial);
+  expect(stuck.push).toEqual({ move: 1, from: 'B2', to: 'B3' });
+  expect(stuck.report).toEqual({
+    deadlocked: true,
+    kind: 'goal-conflict',
+    crates: [{ crateIndex: 2, cell: { x: 3, y: 2 }, kind: 'goal-conflict' }],
+  });
+});
+
+test('both edges can run short of goals while a middle crate still has other choices', () => {
+  const board = mustBoard([' $ $ .', '      ', '...@$ ', '      ', ' $ $ .']);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  const { worker, crates } = start.value;
+  for (const index of crates.keys()) {
+    const order = [...crates.slice(index), ...crates.slice(0, index)];
+    const report = analyzeSokobanDeadlock(board, { worker, crates: order });
+    expect(report.kind).toBe('goal-conflict');
+    expect(report.crates.map((entry) => entry.cell)).toEqual(
+      order.filter((crate) => crate.y !== 2)
+    );
+  }
 });
 
 test('zero false positives along winning solution paths of starter and first warehouse packs', () => {

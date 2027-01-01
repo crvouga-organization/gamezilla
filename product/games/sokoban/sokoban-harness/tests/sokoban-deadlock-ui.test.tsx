@@ -66,7 +66,10 @@ function practice(
     </ClockProvider>
   ));
 
-  return view;
+  return {
+    ...view,
+    hint: () => sokobanPuzzlePacks.hint?.(definition, current()),
+  };
 }
 
 test('shows deadlock warning with visual badge and one-tap Step back recovery', () => {
@@ -159,6 +162,80 @@ test('a corner and a wall trap are explained separately without an invented undo
   expect(screen.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
 });
 
+test('only the two crates competing for the same goal are marked, and one Step back restores the solution', () => {
+  const view = practice(
+    JSON.stringify({ format: 1, rows: [' +$.~', ' $   ', '   $.'] })
+  );
+  const board = view.getByTestId('sokoban-board');
+  board.focus();
+  const move = (direction: string) =>
+    fireEvent.keyDown(board, { key: 'Arrow' + direction });
+  const marked = () =>
+    view.container.querySelectorAll('[data-deadlocked="true"]');
+  move('Down');
+  expect(view.hint()).toBeNull();
+  expect(marked()).toHaveLength(2);
+  expect(
+    view.container.querySelector('[data-piece="crate-0"] [data-deadlocked]')
+  ).toBeNull();
+  const alert = screen.getByTestId('sokoban-deadlock');
+  expect(alert.textContent).toContain('B3, D3');
+  expect(alert.textContent).toContain('at most one open goal');
+  expect(alert.textContent).not.toContain('C1');
+  fireEvent.click(screen.getByRole('button', { name: 'Why am I stuck?' }));
+  expect(alert.textContent).toContain('save that goal');
+  expect(alert.textContent).toContain('B2 to B3');
+  fireEvent.click(screen.getByRole('button', { name: 'Step back' }));
+  expect(view.hint()).toBe('r');
+  expect(marked()).toHaveLength(0);
+  expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
+  for (const step of [
+    'Right',
+    'Down',
+    'Down',
+    'Left',
+    'Up',
+    'Down',
+    'Right',
+    'Right',
+  ]) {
+    move(step);
+    expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
+  }
+  expect(view.getByTestId('sokoban-counts').dataset['solved']).toBe('true');
+});
+
+test('three crates competing for two goals are all named even after reassigning the first two', () => {
+  const view = practice(
+    JSON.stringify({ format: 1, rows: [' +$.    ', ' $      ', '.  $ $ .'] }),
+    { savedMove: 'd' }
+  );
+  expect(screen.getByTestId('sokoban-deadlock').textContent).toContain(
+    'Too few open goals within reach of B3, D3, F3.'
+  );
+  expect(
+    view.container.querySelectorAll('[data-deadlocked="true"]')
+  ).toHaveLength(3);
+});
+
+test('a crate that took the only reachable goal stays settled while the stranded crate is named', () => {
+  const view = practice(
+    JSON.stringify({ format: 1, rows: [' +$.~', ' $   ', ' . $ '] }),
+    { savedMove: 'd' }
+  );
+  expect(screen.getByTestId('sokoban-deadlock').textContent).toContain(
+    'Every goal within reach of D3 already has a crate.'
+  );
+  expect(
+    view.container
+      .querySelector('[data-piece="crate-1"]')
+      ?.getAttribute('data-tone')
+  ).toBe('settled');
+  expect(
+    view.container.querySelectorAll('[data-deadlocked="true"]')
+  ).toHaveLength(1);
+});
+
 test('resuming a goal conflict gives general advice until a push is observed', () => {
   const view = practice(
     JSON.stringify({
@@ -210,4 +287,15 @@ test('editor reports live solvability and unsolvable deadlock feedback', async (
   const unsolvable = view.getByTestId('sokoban-ready');
   expect(unsolvable.dataset['state']).toBe('unsolvable');
   expect(unsolvable.textContent).toContain('B2');
+
+  setDefinition(
+    JSON.stringify({ format: 1, rows: [' .$.~', ' @   ', ' $ $.'] })
+  );
+  await Promise.resolve();
+  expect(unsolvable.textContent).toContain(
+    'Too few open goals within reach of B3, D3'
+  );
+  expect(unsolvable.textContent).toContain('Move a crate or a goal');
+  expect(unsolvable.textContent).not.toContain('C1');
+  expect(unsolvable.textContent).not.toContain('add a goal');
 });

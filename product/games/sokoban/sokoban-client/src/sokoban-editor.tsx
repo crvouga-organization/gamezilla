@@ -44,6 +44,11 @@ function SolvabilityNotice(props: {
     if (result.status === 'unsolvable') {
       const trapped =
         result.deadlock?.crates.map((c) => squareName(c.cell)).join(', ') ?? '';
+      if (result.deadlock?.kind === 'goal-conflict')
+        return {
+          severity: 'warning',
+          text: t`Unsolvable. Too few open goals within reach of ${trapped}. Move a crate or a goal to open another route.`,
+        };
       return {
         severity: 'warning',
         text:
