@@ -19,6 +19,25 @@
           width: auto;
         }
       }
+      &:has([data-component="GameSeatStat"]) > :has([data-chip-name]) {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        min-height: calc(var(--ui-leading-sm) + var(--ui-space-6));
+        & > :has(> [data-chip-name]) {
+          flex: none;
+          min-height: 0;
+          width: 100%;
+          & [data-chip-name],
+          & [data-chip-name] * {
+            line-height: var(--ui-leading-sm);
+          }
+          & + span {
+            margin-inline-start: var(--ui-space-6);
+            min-height: var(--ui-space-5);
+          }
+        }
+      }
     }
     & > [data-game-slot="controls"] {
       padding-block: var(--ui-space-1);
@@ -39,7 +58,15 @@
             var(--ui-space-12)
           );
         }
-        @container replay-figures (height < 8.25rem) or (
+        @container replay-figures (7.25rem <= height < 8.25rem) and (
+          width >= 20rem
+        ) {
+          & [data-component="EvaluationGraph"] {
+            margin-block-start: var(--ui-space-1);
+            height: var(--ui-control-size-sm);
+          }
+        }
+        @container replay-figures (height < 7.25rem) or (
           (width < 20rem) and (height < 9rem)
         ) {
           & [data-component="ReviewReport"] {

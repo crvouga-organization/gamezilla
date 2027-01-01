@@ -2,6 +2,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   type Operation,
+  useContinuation,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -11,11 +12,14 @@ import type {
 } from '@product/notifications-shared/notification-action';
 
 import type { JSX } from '@solidjs/web';
-import { useContext } from 'solid-js';
+import { createSignal, useContext } from 'solid-js';
 import { InboxCards } from './inbox-card-display';
-import { inboxChoiceFailure } from './inbox-choice-failure';
-import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
+import {
+  type InboxChoiceFailure,
+  inboxChoiceFailure,
+} from './inbox-choice-failure';
 import { notificationOutcome } from './notification-outcome';
+import { InboxAnswerUnconfirmed } from './use-notifications-actions';
 
 type NotificationActionEmphasis = 'primary' | 'secondary';
 
@@ -31,50 +35,82 @@ export type NotificationActionButtonProps = {
   readonly actions: NotificationCardActions;
   readonly emphasis: NotificationActionEmphasis;
   readonly testID?: string | undefined;
+  readonly report: (failure: FailedAnswer | null) => void;
 };
 
-/**
- * One published answer on an inbox card: a small pill that shows its own
- * progress and tells a failure in a toast it can be retried from. The
- * card updates in place on success, so nothing repeats it. The main answer
- * is the solid primary pill; every other choice is a neutral outline beside
- * it.
- */
-export function NotificationActionButton(
-  props: NotificationActionButtonProps
-): JSX.Element {
+export type FailedAnswer = {
+  readonly action: NotificationAction;
+  readonly reason: InboxChoiceFailure | 'unconfirmed';
+};
+
+function useAnswerOperation(props: NotificationActionButtonProps) {
   const { t } = useLingui();
-  const inbox = useContext(InboxCards);
-  const failureText = useInboxChoiceFailureText();
+  const focus = useContinuation();
+  const [receipt, setReceipt] = createSignal<InboxAnswerUnconfirmed>();
+  const failure = () =>
+    mutation.phase() === 'error' ? inboxChoiceFailure(mutation.error()) : null;
+  const label = () => {
+    const answer = props.action.label;
+    if (receipt()) return t`Check ${answer}`;
+    return failure() && failure() !== 'refused' ? t`Retry ${answer}` : answer;
+  };
   const mutation: Operation = useOperation({
-    operation: () =>
-      props.actions.performAction(props.interaction.id, props.action.id),
+    inlineError: true,
+    operation: (_allowDeparture, whilePersonDecides) => {
+      props.report(null);
+      const submitted = receipt();
+      return whilePersonDecides(
+        submitted
+          ? submitted.check()
+          : props.actions.performAction(props.interaction.id, props.action.id)
+      );
+    },
+    onSuccess: () => setReceipt(undefined),
+    onError: (error) => {
+      const submitted =
+        error instanceof InboxAnswerUnconfirmed ? error : undefined;
+      setReceipt(submitted);
+      const reason = submitted ? 'unconfirmed' : inboxChoiceFailure(error);
+      props.report({ action: props.action, reason });
+      if (reason !== 'refused') focus.resume();
+    },
     labels: {
       get idle() {
-        return props.action.label;
+        return label();
       },
       get loading() {
         return t`Working…`;
       },
-      get error() {
-        return failureText(inboxChoiceFailure(mutation.error()));
-      },
     },
     get disabled() {
-      return props.action.disabled === true;
+      return (
+        props.action.disabled === true ||
+        props.interaction.isDismissed ||
+        !props.interaction.isActive ||
+        failure() === 'refused'
+      );
     },
     get outcome() {
       return notificationOutcome(props.action);
     },
   });
 
+  return { focus, mutation, label };
+}
+
+export function NotificationActionButton(
+  props: NotificationActionButtonProps
+): JSX.Element {
+  const { t } = useLingui();
+  const inbox = useContext(InboxCards);
+  const { focus, mutation, label } = useAnswerOperation(props);
   const name = () => {
-    const label = props.action.label;
     const display = inbox?.();
     if (!display || mutation.phase() === 'loading') return undefined;
-    if ((display.answers.get(label)?.length ?? 0) < 2) return undefined;
+    if ((display.answers.get(props.action.label)?.length ?? 0) < 2)
+      return undefined;
     const target = display.cards.get(props.interaction.id)?.target;
-    return target && t`${label} — ${target}`;
+    return target && t`${label()} — ${target}`;
   };
   return (
     <Action
@@ -82,6 +118,7 @@ export function NotificationActionButton(
       name={name()}
       purpose={props.emphasis === 'primary' ? 'primary' : 'alternative'}
       operation={mutation}
+      continuation={focus}
       dataSet={
         props.testID !== undefined ? { testid: props.testID } : undefined
       }

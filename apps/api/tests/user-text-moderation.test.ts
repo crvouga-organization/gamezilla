@@ -50,6 +50,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'createPuzzleContent body.definition',
     'createPuzzleFromPack body.definition',
     'findChessOpponent timeControl',
+    'preparedOpponentSearch@v1 timeControl',
     'playMultiplayerMove uci',
     'ratePuzzleAttempt earlier.*.followedLine',
     'ratePuzzleAttempt followedLine',
@@ -62,6 +63,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'request key checked against the actor’s pending search, never displayed': [
     'stopFindingChessOpponent pendingFind',
+    'withdrawPreparedOpponentSearch@v1 pendingFind',
   ],
   'a device control token compared by its hash, never displayed': [
     'takeMultiplayerDeviceControl expectedToken',

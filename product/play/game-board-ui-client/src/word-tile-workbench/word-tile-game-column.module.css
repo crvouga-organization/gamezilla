@@ -58,6 +58,25 @@
   }
 }
 
+@media (320px <= width < 640px) and (45rem < height < 49rem) {
+  [data-game-fixed]:has(
+    .layout[data-task="match"][data-layout="stacked"][data-has-rack="true"]:not(
+        [data-letters]
+      )
+      [data-adjustable]
+  ):not([data-component="PlayBotsContent"], [data-bot-result]) {
+    --controls-room: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    & [data-player-rail],
+    & :where([data-drag-enabled])[data-component="TileRack"],
+    & [data-panel-id="word-moves"] {
+      padding-block: 0;
+    }
+    & > [data-game-slot="controls"] {
+      padding-block: 0 env(safe-area-inset-bottom, 0px);
+    }
+  }
+}
+
 @media (320px <= width < 550px) and (max-height: 45rem) {
   [data-game-column]:has(
       .layout[data-task="match"][data-has-rack="true"][data-finished="false"]

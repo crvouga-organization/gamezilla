@@ -1,5 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -12,7 +13,8 @@ import type { AccountPrivacyRow } from './use-account-privacy';
 export function useExportDownload(
   row: Accessor<AccountPrivacyRow | null>,
   ownerId: Accessor<string>,
-  phase: Accessor<ExportPhase>
+  phase: Accessor<ExportPhase>,
+  requestDenial: Accessor<DenialView | undefined>
 ): Accessor<ExportDownloadState> {
   const myId = useMyId();
   const engine = useSyncEngine();
@@ -26,7 +28,7 @@ export function useExportDownload(
   });
   const fresh = () => phase() === 'readyToReplace';
   const downloadAccount = createMemo(() =>
-    decision().allowed && fresh() ? ownerId() : null
+    decision().allowed && fresh() && !requestDenial() ? ownerId() : null
   );
   createSteadyEffect(
     () => downloadAccount(),
@@ -45,6 +47,8 @@ export function useExportDownload(
     if (status !== 'Ready' && status !== 'Expired') return { kind: 'none' };
     if (!fresh()) return { kind: 'expired' };
     if (!decision().allowed) return { kind: 'denied', denial: denial() };
+    const refused = requestDenial();
+    if (refused) return { kind: 'denied', denial: refused };
     const summary = current?.export_summary;
     const detail = current?.export_detail;
     return summary && detail

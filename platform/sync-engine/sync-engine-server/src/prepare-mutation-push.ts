@@ -20,6 +20,7 @@ import type {
   TopicMapCtx,
 } from '@platform/sync-engine-shared/topic-map';
 import {
+  NOTIFY_ONLY,
   resolveTopicsByRow,
   skipRowCapture,
   topicMapCtxFromEnv,
@@ -78,9 +79,10 @@ function scopeCaptureToTopicMap(
   topicMap: TopicMap | undefined
 ): WriteCaptureSnapshot {
   if (topicMap === undefined) return capture;
-  const tables = capture.tables.filter(
-    (table) => !skipRowCapture(topicMap[table])
-  );
+  const tables = capture.tables.filter((table) => {
+    const entry = topicMap[table];
+    return !skipRowCapture(entry) && entry?.rowImage !== NOTIFY_ONLY;
+  });
   const ids: Record<string, readonly string[]> = {};
   const images: Record<string, readonly QueryRow[]> = {};
   for (const table of tables) {

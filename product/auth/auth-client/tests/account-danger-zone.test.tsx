@@ -18,7 +18,11 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mountAccount(syncFailed = false, signedIn = true) {
+function mountAccount(
+  syncFailed = false,
+  signedIn = true,
+  permissions = { canExportData: true, canDeleteAccount: true }
+) {
   const harness = createHarnessClock();
   const navigate = mock((_href: string) => undefined);
   renderWithI18n(() => (
@@ -26,8 +30,8 @@ function mountAccount(syncFailed = false, signedIn = true) {
       <TaskContext viewport={{ width: 1440, height: 900 }} destination={router}>
         <AccountScreenView
           signedIn={signedIn}
-          canExportData
-          canDeleteAccount
+          canExportData={permissions.canExportData}
+          canDeleteAccount={permissions.canDeleteAccount}
           methods={{
             status: 'ready',
             syncFailed,
@@ -50,6 +54,7 @@ function mountAccount(syncFailed = false, signedIn = true) {
           onOpenDeletion={navigate}
           onSignIn={() => undefined}
           onSignOut={() => undefined}
+          onRefreshMethods={() => Promise.resolve()}
           onConnectMethod={() => Promise.resolve()}
           onRemoveMethod={() => undefined}
           onConnectPasskey={() => Promise.resolve()}
@@ -95,7 +100,28 @@ test('a guest opens a sign-in dialog from Devices and sees no private links', ()
   expect(screen.getByTestId(Handles.accountDevices).tagName).toBe('BUTTON');
   expect(screen.queryByTestId('account-privacy')).toBeNull();
   expect(screen.queryByTestId('account-delete')).toBeNull();
+  expect(screen.queryByTestId(Handles.accountSignInMethods)).toBeNull();
 });
+
+test.each([
+  { canExportData: false, canDeleteAccount: false },
+  { canExportData: true, canDeleteAccount: false },
+  { canExportData: false, canDeleteAccount: true },
+])(
+  'method recovery keeps the independent data permissions %p',
+  (permissions) => {
+    mountAccount(true, true, permissions);
+    expect(
+      screen.getByRole('button', { name: 'Refresh sign-in methods' })
+    ).toBeEnabled();
+    expect(!!screen.queryByTestId('account-privacy')).toBe(
+      permissions.canExportData
+    );
+    expect(!!screen.queryByTestId('account-delete')).toBe(
+      permissions.canDeleteAccount
+    );
+  }
+);
 
 // regression: account-danger-zone-outweighs-routine
 test('each danger zone choice is one line, with no caption under it', () => {
@@ -140,17 +166,24 @@ test('signing out everywhere sits with Security in neutral ink; only deletion is
   ).not.toBe(devices.closest('[data-component="MenuSection"]'));
 });
 
-test('a late sync warning follows the account controls so their targets stay put', () => {
+test('the cache warning stays below Security and before the affected methods and account data links', () => {
   mountAccount(true);
-  const warning = screen.getByText(/your sign-in methods may be missing/);
+  const warning = screen.getByText(/methods may be out of date/);
+  const methods = screen.getByTestId(Handles.accountSignInMethods);
+  expect(methods.contains(warning)).toBe(true);
+  expect(
+    screen
+      .getByTestId(Handles.accountSignOut)
+      .compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
   for (const id of [
-    Handles.accountSignInMethods,
-    Handles.accountSignOut,
+    Handles.accountSignInMethod('google'),
+    'account-privacy',
     'account-delete',
   ]) {
     const control = screen.getByTestId(id);
     expect(
-      control.compareDocumentPosition(warning) &
+      warning.compareDocumentPosition(control) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   }

@@ -139,6 +139,7 @@ function mountMethods(offered: boolean, linked: boolean): string[] {
         passkeysOffered: offered,
       }}
       removing={null}
+      onRefresh={() => Promise.resolve()}
       onConnect={ask('google')}
       onRemove={(method) => asked.push(`remove ${method}`)}
       onConnectPasskey={ask('connect')}

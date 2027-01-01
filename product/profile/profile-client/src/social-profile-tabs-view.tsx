@@ -1,10 +1,11 @@
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import {
   Section,
@@ -21,12 +22,10 @@ import type {
   UserProfileViewResult,
 } from '@product/profile-shared/social-result-queries';
 import { Entries } from '@product/ui-records-client/listing';
-import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { ProfileAchievements } from './profile-achievements';
-import { NO_MATCHES_YET, profileWinRate } from './profile-bio-meta-view';
 import { useProfileScreenSlots } from './profile-screen-slots';
 import { SocialActivityFeedView } from './social-activity-feed-view';
 import { useUserActivityFeed, useUserFriendsList } from './use-social-profile';
@@ -48,7 +47,7 @@ function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
   return (
     <Entry
       behavior="visit"
-      title={name() || props.friend.userId}
+      title={name() || t`Player`}
       description={props.friend.isMutual ? t`Mutual friend` : undefined}
       identity={
         <DeviceAvatar
@@ -110,7 +109,9 @@ function NoFriendsShown(props: {
       scope="section"
       besideMainAction={props.tab.isOwnProfile}
       read={{
-        pending: props.tab.reading,
+        pending:
+          props.tab.reading ||
+          (props.tab.data === null && !props.tab.notDownloaded),
         failure:
           props.tab.notDownloaded === undefined
             ? undefined
@@ -122,12 +123,18 @@ function NoFriendsShown(props: {
               },
       }}
       subject="friends"
-      title={<Trans>No friends yet</Trans>}
+      title={
+        props.tab.isOwnProfile && props.tab.data?.total === 0 ? (
+          <Trans>No friends yet</Trans>
+        ) : (
+          <Trans>No visible friends</Trans>
+        )
+      }
       body={
         props.tab.isOwnProfile ? (
           <Trans>Add friends from search or suggestions below.</Trans>
         ) : (
-          <Trans>No visible friends to show.</Trans>
+          <Trans>Privacy settings can limit this list.</Trans>
         )
       }
       action={
@@ -142,6 +149,16 @@ function NoFriendsShown(props: {
   );
 }
 
+function PrivateFriends(): JSX.Element {
+  return (
+    <Empty
+      scope="section"
+      subject="private"
+      title={<Trans>Friends list is private</Trans>}
+    />
+  );
+}
+
 /**
  * The profile's Friends tab, presentational: the rooms friends are playing
  * in, then the friends list (or its loading, private and empty states), and
@@ -151,25 +168,19 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
   const friends = () => props.data?.friends ?? [];
   return (
     <Section purpose="chapter">
-      {props.friendsPlaying}
       <Show
         when={props.restricted !== true && props.data?.restricted !== true}
-        fallback={
-          <Empty
-            scope="section"
-            subject="private"
-            title={<Trans>Friends list is private</Trans>}
-          />
-        }
+        fallback={<PrivateFriends />}
       >
+        {props.friendsPlaying}
         <Show
           when={friends().length > 0}
           fallback={<NoFriendsShown tab={props} />}
         >
           <FriendsRowsSection friends={friends()} />
         </Show>
+        <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
       </Show>
-      <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
     </Section>
   );
 }
@@ -226,32 +237,6 @@ function FriendsTabContent(props: {
   );
 }
 
-function StatsSummary(props: {
-  readonly view: UserProfileViewResult | null;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Summary
-      state="ready"
-      label={t`Match stats`}
-      figures={[
-        {
-          label: <Trans>Matches</Trans>,
-          value: String(props.view?.matchesCount ?? NO_MATCHES_YET),
-        },
-        {
-          label: <Trans>Wins</Trans>,
-          value: String(props.view?.winsCount ?? NO_MATCHES_YET),
-        },
-        {
-          label: <Trans>Win rate</Trans>,
-          value: profileWinRate(props.view) ?? NO_MATCHES_YET,
-        },
-      ]}
-    />
-  );
-}
-
 function MatchesTabContent(props: {
   readonly canView: boolean;
   readonly matchActivity?: JSX.Element | undefined;
@@ -281,7 +266,7 @@ function MatchesTabContent(props: {
 
 function StatsTabContent(props: {
   readonly canView: boolean;
-  readonly view: UserProfileViewResult | null;
+  readonly winsOutsideSummary: number | null;
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
   return (
@@ -295,7 +280,22 @@ function StatsTabContent(props: {
         />
       }
     >
-      {props.leaderboard ?? <StatsSummary view={props.view} />}
+      {props.leaderboard ?? (
+        <Section purpose="progress">
+          <Show when={props.winsOutsideSummary !== null}>
+            <Narrative purpose="label">
+              <Plural
+                value={props.winsOutsideSummary ?? 0}
+                one="# win"
+                other="# wins"
+              />
+            </Narrative>
+          </Show>
+          <Narrative purpose="explanation">
+            <Trans>Standings are unavailable for this profile.</Trans>
+          </Narrative>
+        </Section>
+      )}
     </Show>
   );
 }
@@ -361,6 +361,7 @@ function ActivityTabContent(props: {
 
 function ProfileTabPanel(props: {
   readonly tab: ProfileTabKey;
+  readonly isOwnProfile: boolean;
   readonly profileView: UserProfileViewResult | null;
   readonly activity: JSX.Element;
   readonly friends: JSX.Element;
@@ -371,7 +372,14 @@ function ProfileTabPanel(props: {
   return (
     <Switch>
       <Match when={props.tab === 'activity'}>{props.activity}</Match>
-      <Match when={props.tab === 'friends'}>{props.friends}</Match>
+      <Match when={props.tab === 'friends'}>
+        <Show
+          when={props.profileView?.canViewFriends !== false}
+          fallback={<PrivateFriends />}
+        >
+          {props.friends}
+        </Show>
+      </Match>
       <Match when={props.tab === 'matches'}>
         <MatchesTabContent
           canView={props.profileView?.canViewMatches !== false}
@@ -382,7 +390,9 @@ function ProfileTabPanel(props: {
       <Match when={props.tab === 'stats'}>
         <StatsTabContent
           canView={props.profileView?.canViewStats !== false}
-          view={props.profileView}
+          winsOutsideSummary={
+            props.isOwnProfile ? null : (props.profileView?.winsCount ?? null)
+          }
           leaderboard={props.leaderboard}
         />
       </Match>
@@ -391,6 +401,7 @@ function ProfileTabPanel(props: {
 }
 
 export type SocialProfileTabsViewProps = {
+  readonly isOwnProfile: boolean;
   readonly showBadges?: boolean | undefined;
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
@@ -408,8 +419,8 @@ export type SocialProfileTabsViewProps = {
  * A profile's Activity / Badges / Friends / Matches / Stats tabs, presentational:
  * the Activity and Friends panels arrive as elements, Matches and Stats are
  * drawn here from the profile view (or locked when it is private). Stats is
- * the standings; the totals already head the profile, so they are repeated
- * only where no standings are composed.
+ * the standings. Without a board only a visitor needs the win count here,
+ * since the owner's summary already includes it.
  * `SocialProfileTabs` wires the panels to the person's feed and friends.
  */
 export function SocialProfileTabsView(
@@ -442,6 +453,7 @@ export function SocialProfileTabsView(
       {(tab) => (
         <ProfileTabPanel
           tab={tab}
+          isOwnProfile={props.isOwnProfile}
           profileView={props.profileView}
           activity={props.activity}
           friends={props.friends}
@@ -471,8 +483,7 @@ function offersBadges(profile: {
   );
 }
 
-/** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
-export function SocialProfileTabs(props: {
+type SocialProfileTabsProps = {
   readonly isFriend?: boolean;
   readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
@@ -486,10 +497,14 @@ export function SocialProfileTabs(props: {
   readonly recommendedFriends?: JSX.Element | undefined;
   readonly matchActivity?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
-}): JSX.Element {
+};
+
+/** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
+export function SocialProfileTabs(props: SocialProfileTabsProps): JSX.Element {
   const showBadges = () => offersBadges(props);
   return (
     <SocialProfileTabsView
+      isOwnProfile={props.isOwnProfile}
       showBadges={showBadges()}
       activeTab={props.activeTab}
       onTabChange={props.onTabChange}
@@ -503,14 +518,26 @@ export function SocialProfileTabs(props: {
         />
       }
       friends={
-        <FriendsTabContent
-          userId={props.userId}
-          isOwnProfile={props.isOwnProfile}
-          onRetry={props.onRetry}
-          onFindFriends={props.onFindFriends}
-          friendsPlaying={props.friendsPlaying}
-          recommendedFriends={props.recommendedFriends}
-        />
+        <Show
+          keyed
+          when={
+            (props.isOwnProfile ||
+              props.profileView?.userId === props.userId) &&
+            props.userId
+          }
+          fallback={<FriendsTabView reading isOwnProfile={false} data={null} />}
+        >
+          {(userId) => (
+            <FriendsTabContent
+              userId={userId}
+              isOwnProfile={props.isOwnProfile}
+              onRetry={props.onRetry}
+              onFindFriends={props.onFindFriends}
+              friendsPlaying={props.friendsPlaying}
+              recommendedFriends={props.recommendedFriends}
+            />
+          )}
+        </Show>
       }
       matchActivity={props.matchActivity}
       achievements={

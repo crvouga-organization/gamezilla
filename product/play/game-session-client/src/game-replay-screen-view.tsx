@@ -17,6 +17,7 @@ import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
 import type { RecordedMove } from '@product/game-ui-client/game-command';
 import { Replay, type ReplayPace } from '@product/game-ui-client/game-subject';
 import {
+  type GameSeatStat,
   type Participant,
   Player,
   Players,
@@ -88,7 +89,9 @@ export type GameReplayScreenViewProps = {
   readonly onExplore?: (() => void) | undefined;
   readonly notation?: string | null | undefined;
   readonly copyNotation?: ((text: string) => Promise<void>) | undefined;
-  readonly scored?: boolean | undefined;
+  readonly seatStat?:
+    | ((position: string, side: Participant['side']) => GameSeatStat | null)
+    | undefined;
   readonly boardTip?: GameCompanionTip | null | undefined;
   readonly onStudy?: (() => void) | undefined;
   /** Everyone who played, in seat order. */
@@ -284,6 +287,7 @@ type ReplaySeatProps = {
     'ply' | 'moves' | 'players' | 'people'
   >;
   readonly player: GameReplayPlayer;
+  readonly score: GameSeatStat | null | undefined;
 };
 function ReplaySeat(props: ReplaySeatProps): JSX.Element {
   const final = () => props.replay.ply === props.replay.moves.length;
@@ -305,6 +309,7 @@ function ReplaySeat(props: ReplaySeatProps): JSX.Element {
         <ReplayAvatar player={props.player} people={props.replay.people} />
       }
       identity={props.player.participant}
+      score={props.score}
       sideName={props.player.sideLabel}
       relationship={
         <Show when={props.player.you}>
@@ -346,10 +351,18 @@ function ReplayPlayers(props: {
     ...props.replay.players.filter((player) => player.you),
     ...props.replay.players.filter((player) => !player.you),
   ]);
+  const scores = createMemo(() =>
+    shown().map(({ participant }) =>
+      participant
+        ? (props.replay.seatStat?.(props.replay.position, participant.side) ??
+          null)
+        : null
+    )
+  );
   return (
     <Show
       when={
-        props.replay.scored ||
+        scores().some((score) => score !== null) ||
         shown().length !== 2 ||
         !shown()[0]?.you ||
         !shown()[1]?.bot ||
@@ -358,7 +371,13 @@ function ReplayPlayers(props: {
     >
       <Players scope="history">
         <For each={shown()}>
-          {(player) => <ReplaySeat replay={props.replay} player={player} />}
+          {(player, index) => (
+            <ReplaySeat
+              replay={props.replay}
+              player={player}
+              score={scores()[index()]}
+            />
+          )}
         </For>
       </Players>
     </Show>
@@ -368,9 +387,16 @@ function ReplayPlayers(props: {
 function ReplaySubtitle(props: {
   readonly replay: Pick<
     GameReplayScreenViewProps,
-    'endedAt' | 'outcome' | 'moves'
+    'endedAt' | 'outcome' | 'moves' | 'ply' | 'players'
   >;
 }): JSX.Element {
+  const watched = () =>
+    props.replay.outcome === null &&
+    !props.replay.players.some((player) => player.you);
+  const result = () =>
+    props.replay.ply === props.replay.moves.length
+      ? props.replay.outcome
+      : null;
   const ago = createMemo(() => {
     const endedAt = props.replay.endedAt;
     return endedAt === null ? undefined : useEventTime(() => endedAt);
@@ -378,9 +404,17 @@ function ReplaySubtitle(props: {
   return (
     <>
       {props.replay.moves.length > 0 ? t`Replay` : t`Result`}
-      {' · '}
-      <Show when={props.replay.outcome} fallback={<Trans>Watched</Trans>}>
-        {(outcome) => <ReplayOutcome outcome={outcome()} />}
+      <Show when={watched()}>
+        {' · '}
+        <Trans>Watched</Trans>
+      </Show>
+      <Show when={result()}>
+        {(outcome) => (
+          <>
+            {' '}
+            · <ReplayOutcome outcome={outcome()} />
+          </>
+        )}
       </Show>
       <Show when={ago()} keyed>
         {(label) => <> · {label()}</>}

@@ -40,6 +40,7 @@ import { type CheckoutReturn, useCheckoutReturn } from './checkout-return';
 import { confirmCheckoutReturn } from './confirm-checkout-return';
 import {
   buyInStore,
+  confirmForRestore,
   manageSubscription,
   restoreFromStore,
 } from './manage-subscription';
@@ -217,9 +218,29 @@ function runSubscribeAction(args: {
   });
 }
 
-function useCheckoutActions(
+function useCheckAgain(
   checkWithProvider: ReturnType<typeof useProviderSubscriptionCheck>
+): BillingActions['checkAgain'] {
+  const engine = useSyncEngine();
+  return async () => {
+    if (!engine.status().online) return false;
+    const [provider, sync] = await Promise.allSettled([
+      checkWithProvider(),
+      engine.refreshQueries(),
+    ]);
+    return (
+      provider.status === 'fulfilled' &&
+      provider.value &&
+      sync.status === 'fulfilled'
+    );
+  };
+}
+
+function useCheckoutActions(
+  checkWithProvider: ReturnType<typeof useProviderSubscriptionCheck>,
+  checkoutReturn: CheckoutReturn
 ): CheckoutActions {
+  const clock = useClock();
   const { t } = useLingui();
   const env = useOptionalClientEnv();
   const storeBilling = env?.storeBilling;
@@ -256,21 +277,20 @@ function useCheckoutActions(
       subscriptionProvider: subscription.row()?.provider ?? null,
       openPortal: () => hostedManage(allowDeparture),
     });
-  const checkAgain = async (): Promise<boolean> => {
-    if (!engine.status().online) return false;
-    const [provider, sync] = await Promise.allSettled([
-      checkWithProvider(),
-      engine.refreshQueries(),
-    ]);
-    return (
-      provider.status === 'fulfilled' &&
-      provider.value &&
-      sync.status === 'fulfilled'
-    );
-  };
+  const checkAgain = useCheckAgain(checkWithProvider);
   if (storeBilling === undefined) return { startCheckout, manage, checkAgain };
   const restore: BillingActions['restore'] = (whilePersonDecides) =>
-    restoreFromStore({ storeBilling, confirm, refresh, whilePersonDecides });
+    restoreFromStore({
+      storeBilling,
+      confirm: confirmForRestore({
+        confirm,
+        accountId: () => currentUser.id,
+        checkoutReturn,
+        now: () => clock.now(),
+      }),
+      refresh,
+      whilePersonDecides,
+    });
   return { startCheckout, manage, checkAgain, restore };
 }
 
@@ -286,14 +306,18 @@ export function BillingScreen(): JSX.Element {
   const { i18n } = useLinguiRuntime();
   const unlock = useUnlock();
   const welcome = useOfferWelcome();
-  const { startCheckout, manage, checkAgain, restore } =
-    useCheckoutActions(checkWithProvider);
+  const { startCheckout, manage, checkAgain, restore } = useCheckoutActions(
+    checkWithProvider,
+    checkoutReturn
+  );
   useClearShownCheckoutReturn(view, checkoutReturn);
 
   return (
     <BillingScreenView
       benefits={benefits()}
-      cancellationFeedback={<CancellationFeedbackSection />}
+      cancellationFeedback={(done) => (
+        <CancellationFeedbackSection onDone={done} />
+      )}
       view={view()}
       offer={SUBSCRIPTION_OFFER}
       locale={i18n().locale}

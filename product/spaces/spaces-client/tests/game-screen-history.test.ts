@@ -93,3 +93,17 @@ test('a link opens the current game once, even if the game is over', () => {
   history.visit('friday', 'other', 'matchmaking');
   expect(history.shows('friday', 'game-1', true)).toBe(false);
 });
+
+test('asking for setup again leaves a finished board without losing an ongoing game', () => {
+  const history = new GameScreenHistory();
+  history.visit('friday', 'game', 'matchmaking');
+  expect(history.shows('friday', 'round-one', false)).toBe(true);
+  expect(history.shows('friday', 'round-one', true)).toBe(true);
+  history.visit('friday', 'game', 'matchmaking');
+  expect(history.shows('friday', 'round-one', true)).toBe(true);
+  history.startSetup('friday', 'game', 'matchmaking');
+  expect(history.shows('friday', 'round-one', true)).toBe(false);
+  expect(history.shows('friday', 'round-two', false)).toBe(true);
+  history.startSetup('friday', 'game', 'matchmaking');
+  expect(history.shows('friday', 'round-two', true)).toBe(true);
+});

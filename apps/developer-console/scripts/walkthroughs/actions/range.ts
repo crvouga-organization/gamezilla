@@ -3,6 +3,7 @@ import { tapFindOpponent } from '@product/app-shell-harness/multiplayer-journey'
 import { rangeFixture } from '@product/app-shell-harness/range-journey';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { seeSearchRange } from './match-board';
 import { accounts } from './people';
 import { queue } from './play';
 import { hosting } from './variants';
@@ -33,7 +34,7 @@ async function changing(d: Director) {
           return '1000 rating, fixed ±5 in the service';
         }
       );
-      await a.see('multiplayer-waiting-range');
+      await seeSearchRange(a);
     }
   );
   await incompatible(d, fixture);
@@ -73,6 +74,7 @@ async function incompatible(
         await expect.poll(ratings).toEqual([1000, 1050]);
         return '1000 and 1050';
       });
+      await seeSearchRange(b);
       const range = b.loc('multiplayer-waiting-range');
       await expect(range).toBeVisible();
       const initial = await range.innerText();

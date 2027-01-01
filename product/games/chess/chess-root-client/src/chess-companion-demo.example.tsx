@@ -43,6 +43,7 @@ const REVIEWED_MOVES = chessStoryMoves([
 
 const GAME = {
   title: 'Chess',
+  outcome: 'won' as const,
   presentation: { ...chessPresentation, id: chessTurnGame.rules.id },
   companion: chessCompanion,
   moves: REVIEWED_MOVES,

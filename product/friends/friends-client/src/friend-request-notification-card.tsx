@@ -1,3 +1,6 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';
 import { storedText } from '@product/moderation-shared/user-written';
@@ -7,7 +10,7 @@ import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show, useContext } from 'solid-js';
+import { createMemo, Match, Show, Switch, useContext } from 'solid-js';
 import { AcceptDeclinePills } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import {
@@ -35,15 +38,38 @@ function InPlaceAnswers(props: {
   const testID = (id: 'accept' | 'decline'): string | undefined =>
     props.cardTestID === undefined ? undefined : `${props.cardTestID}-${id}`;
   return (
-    <AcceptDeclinePills
-      compact
-      inboxAnswerAvailable={props.request.available}
-      requester={props.requester}
-      onAccept={() => props.request.answer('accept')}
-      onDecline={() => props.request.answer('decline')}
-      acceptTestID={testID('accept')}
-      declineTestID={testID('decline')}
-    />
+    <Switch
+      fallback={
+        <AcceptDeclinePills
+          compact
+          inboxAnswerAvailable={props.request.available}
+          requester={props.requester}
+          onAccept={() => props.request.answer('accept')}
+          onDecline={() => props.request.answer('decline')}
+          acceptTestID={testID('accept')}
+          declineTestID={testID('decline')}
+        />
+      }
+    >
+      <Match when={props.request.saved() === 'waiting'}>
+        <Narrative purpose="annotation" update="event">
+          <Trans>Waiting for confirmation…</Trans>
+        </Narrative>
+      </Match>
+      <Match when={props.request.saved() === 'confirmed'}>
+        <Narrative purpose="annotation" update="event">
+          <Trans>Answer confirmed.</Trans>
+        </Narrative>
+      </Match>
+      <Match when={props.request.saved()}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={<Trans>Review answer</Trans>}
+          run={props.request.open}
+        />
+      </Match>
+    </Switch>
   );
 }
 
@@ -67,14 +93,15 @@ function useRequestLook(props: FriendRequestNotificationCardProps) {
   return {
     shared: shared !== null,
     local: decision.shown,
+    keep: decision.keep,
+    saved: () => decision.saved(props.interaction),
     available: (choice: FailedAnswer['choice']) =>
       !decision.busy(props.interaction) &&
       canAnswerRequest(props.interaction, choice),
     answer: (choice: FailedAnswer['choice']) =>
       decision.answer(subject(), choice, perform),
     open: (): void => {
-      if (decision.busy(props.interaction)) return;
-      decision.open(subject());
+      if (!decision.open(subject())) return;
       void props.actions.markRead(props.interaction.id);
     },
     close: decision.close,
@@ -141,6 +168,7 @@ function RequestCard(props: FriendRequestNotificationCardProps): JSX.Element {
           initialFailure={request.local()?.failure}
           interaction={props.interaction}
           actions={props.actions}
+          onLeaveAnswer={request.keep}
           onClose={request.close}
         />
       </Show>

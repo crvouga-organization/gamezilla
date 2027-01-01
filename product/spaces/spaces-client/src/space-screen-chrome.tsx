@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
@@ -21,6 +22,7 @@ import {
   Show,
   useContext,
 } from 'solid-js';
+import { useQuickMatchVisit } from './quick-match-visit';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
 import { SpaceGameInvites } from './space-management-context';
@@ -175,6 +177,23 @@ export type SpaceScreenChromeProviderProps = {
   readonly children: JSX.Element;
 };
 
+function useInterruptQuickMatch(
+  spaceId: Accessor<string>,
+  overlays: SpaceOverlays
+) {
+  const visit = useQuickMatchVisit();
+  if (!visit) return;
+  createSteadyEffect(
+    () =>
+      overlays.page() || overlays.activityOpen() || overlays.removing()
+        ? visit.target(spaceId())
+        : null,
+    (pending) => {
+      if (pending) visit.drop(pending);
+    }
+  );
+}
+
 function useSpaceChromeSources() {
   const sessionUi = useSpaceSessionUi();
   const spaceId = (): string => sessionUi.spaceId;
@@ -190,6 +209,7 @@ function useSpaceChromeSources() {
   const screenTitle = useSpacesNavTitle();
   const place = useSpacesNavPlace();
   const overlays = useSpaceOverlays();
+  useInterruptQuickMatch(spaceId, overlays);
   const canLeave = can(PERMISSION.spacesLeave);
   const runsRoom = can(PERMISSION.spacesRunRoom);
   const items = useSpaceFeed();

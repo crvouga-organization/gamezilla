@@ -26,6 +26,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { noMatchMove, seeMatchMove } from './board-moves';
 import { expectStarterPacks, openPackSection } from './content';
 import { findWin } from './history';
 import { queue } from './play';
@@ -435,11 +436,11 @@ games.push({
       async () => {
         await PLAY_E4(white.ui);
         await d.together(players.map((p) => p.id).join(''), (p) =>
-          p.see('multiplayer-move-1', 'e4')
+          seeMatchMove(p, 1, 'e4')
         );
         await d.together(others.map((p) => p.id).join(''), async (p) => {
           await p.see('multiplayer-game');
-          await p.absent('multiplayer-move-1');
+          await noMatchMove(p, 1);
         });
       }
     );

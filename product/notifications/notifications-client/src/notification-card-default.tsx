@@ -1,6 +1,8 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { InboxMessage } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
@@ -16,11 +18,14 @@ import { notificationTimeCritical } from '@product/notifications-shared/notifica
 import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import { useInboxCard } from './inbox-card-display';
 import { InboxCardMenu } from './inbox-card-menu';
+import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
+import { InboxMessageReader } from './inbox-message-reader';
 import {
+  type FailedAnswer,
   NotificationActionButton,
   primaryNotificationActionId,
 } from './notification-action-button';
@@ -71,6 +76,7 @@ function CardAnswers(props: {
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
   readonly inline: readonly NotificationAction[];
+  readonly report: (failure: FailedAnswer | null) => void;
   readonly actionTestID?:
     | ((action: NotificationAction) => string | undefined)
     | undefined;
@@ -88,6 +94,7 @@ function CardAnswers(props: {
           keyed
           fallback={
             <NotificationActionButton
+              report={props.report}
               interaction={props.interaction}
               action={action}
               actions={props.actions}
@@ -129,21 +136,32 @@ function CardOpenAnswer(props: {
 }
 
 function CardResponse(props: {
-  readonly own: JSX.Element | undefined;
-  readonly published: JSX.Element;
-  readonly next: JSX.Element;
+  readonly card: NotificationCardDefaultProps;
+  readonly response: ReturnType<typeof cardResponse>;
+  readonly target: string | undefined;
+  readonly report: (current: FailedAnswer | null) => void;
 }): JSX.Element {
   return (
     <Show
-      when={props.own}
+      when={props.card.answers}
       fallback={
         <>
-          {props.published}
-          {props.next}
+          <CardAnswers
+            report={props.report}
+            interaction={props.card.interaction}
+            actions={props.card.actions}
+            inline={props.response.choices()}
+            actionTestID={props.card.actionTestID}
+          />
+          <CardOpenAnswer
+            label={props.response.nextStep()}
+            target={props.target}
+            onOpen={props.response.destination.open()}
+          />
         </>
       }
     >
-      {props.own}
+      {props.card.answers}
     </Show>
   );
 }
@@ -178,26 +196,60 @@ export type NotificationCardDefaultProps = {
   readonly answers?: JSX.Element | undefined;
 };
 
+function useMessageDestination(props: NotificationCardDefaultProps) {
+  const router = useOptionalRouter();
+  const [reading, setReading] = createSteadySignal(
+    () => props.interaction.id,
+    () => false
+  );
+  const visit = () => {
+    const link = props.interaction.deepLink;
+    if (!router || !link?.path) return;
+    props.actions.markRead(props.interaction.id).catch(() => undefined);
+    router.push({
+      pathname: link.path,
+      ...(link.params ? { params: { ...link.params } } : {}),
+    });
+  };
+  const destination = () =>
+    props.onPress ??
+    props.onOpen ??
+    (router && props.interaction.deepLink?.path ? visit : undefined);
+  const read = () => setReading(true);
+  return {
+    open: () => destination() ?? read,
+    preview: () => !destination(),
+    reading,
+    close: () => setReading(false),
+  };
+}
+
 function cardResponse(props: NotificationCardDefaultProps) {
   const { t } = useLingui();
   const choices = createMemo((): readonly NotificationAction[] =>
     (props.showInlineActions ?? true) ? props.interaction.actions : []
   );
-  const open = () => props.onPress ?? props.onOpen;
-  const isTurn = () => props.interaction.sourceType === TURN_NOTICE;
-  const nextStep = () =>
-    choices().length === 0 && props.interaction.category === 'action_required'
-      ? isTurn()
-        ? t`Open board`
-        : t`Open`
-      : undefined;
+  const destination = useMessageDestination(props);
+  const nextStep = () => {
+    if (choices().length) return undefined;
+    if (destination.preview()) return t`Read full message`;
+    if (props.interaction.category !== 'action_required') return undefined;
+    return props.interaction.sourceType === TURN_NOTICE
+      ? t`Open board`
+      : t`Open`;
+  };
   const response = () => {
     if (props.answers !== undefined) return 'open';
     if (choices().length > 0) return 'choices';
-    if (open() !== undefined && nextStep() !== undefined) return 'open';
+    if (nextStep() !== undefined) return 'open';
     return 'none';
   };
-  return { choices, open, nextStep, response };
+  const [failure, setFailure] = createSignal<FailedAnswer | null>(null);
+  const failed = () => {
+    const current = failure();
+    return current && choices().includes(current.action) ? current : null;
+  };
+  return { choices, nextStep, response, destination, setFailure, failed };
 }
 
 export function NotificationCardDefault(
@@ -206,47 +258,56 @@ export function NotificationCardDefault(
   const { t } = useLingui();
   const { shown, target } = useInboxCard(() => props.interaction);
   const reminder = useTurnReminder(shown, () => props.turnClock);
-  const { choices, open, nextStep, response } = cardResponse(props);
+  const answers = cardResponse(props);
+  const { choices, destination, response, failed, setFailure } = answers;
+  const message = () => reminder()?.message ?? shown();
   return (
-    <InboxMessage
-      message={reminder()?.message ?? shown()}
-      expired={everyAnswerUnavailable(choices())}
-      timeCritical={
-        notificationTimeCritical(shown()) && (reminder()?.urgent ?? true)
-      }
-      unreadLabel={t`Unread`}
-      author={props.leading ?? <DefaultLeading interaction={shown()} />}
-      open={open()}
-      testId={props.testID}
-      response={response()}
-      answers={
-        <CardResponse
-          own={props.answers}
-          published={
-            <CardAnswers
-              interaction={props.interaction}
-              actions={props.actions}
-              inline={choices()}
-              actionTestID={props.actionTestID}
-            />
-          }
-          next={
-            <CardOpenAnswer
-              label={nextStep()}
-              target={target()}
-              onOpen={open()}
-            />
-          }
+    <>
+      <InboxMessage
+        message={message()}
+        expired={everyAnswerUnavailable(choices())}
+        timeCritical={
+          notificationTimeCritical(shown()) && (reminder()?.urgent ?? true)
+        }
+        unreadLabel={t`Unread`}
+        author={props.leading ?? <DefaultLeading interaction={shown()} />}
+        open={destination.open()}
+        testId={props.testID}
+        response={response()}
+        answers={
+          <CardResponse
+            card={props}
+            response={answers}
+            target={target()}
+            report={setFailure}
+          />
+        }
+        history={
+          <InboxCardMenu
+            interaction={props.interaction}
+            target={target()}
+            actions={props.actions}
+            cardTestId={props.testID}
+          />
+        }
+      />
+      <Show when={failed()}>
+        {(answer) => (
+          <InboxChoiceFailureNotice
+            failure={answer().reason}
+            choice={answer().action.label}
+            subject={target() ?? shown().title}
+          />
+        )}
+      </Show>
+      <Show when={destination.preview()}>
+        <InboxMessageReader
+          visible={destination.reading()}
+          close={destination.close}
+          message={message()}
+          markRead={() => props.actions.markRead(props.interaction.id)}
         />
-      }
-      history={
-        <InboxCardMenu
-          interaction={props.interaction}
-          target={target()}
-          actions={props.actions}
-          cardTestId={props.testID}
-        />
-      }
-    />
+      </Show>
+    </>
   );
 }

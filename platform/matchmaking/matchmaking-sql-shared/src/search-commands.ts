@@ -24,7 +24,7 @@ import {
   primaryRating,
 } from './matching';
 import { lockOwner, lockOwnerWithWaiting } from './owner-repository';
-import { lockPartition } from './partition-lock';
+import { lockPartitionForBegin } from './partition-lock';
 import {
   isJoinResult,
   isLeaveResult,
@@ -56,7 +56,7 @@ export class SearchCommands {
       input.data,
       this.ports.schema.partitionKeys ?? []
     );
-    const partitionP = lockPartition(this.tx, {
+    const partitionP = lockPartitionForBegin(this.tx, {
       signature,
       groupSize: attrs.groupSize,
       nowMs,

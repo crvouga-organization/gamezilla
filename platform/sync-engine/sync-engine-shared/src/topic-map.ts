@@ -60,6 +60,11 @@ export const SERVER_PRIVATE: TopicMapEntry = Object.freeze({
   rowImage: { publish: () => false },
 });
 
+/** Announce this table without withholding other tables' row images on the same topic. */
+export const NOTIFY_ONLY: TopicMapRowImageGuard = Object.freeze({
+  publish: () => false,
+});
+
 export function skipRowCapture(entry: TopicMapEntry | undefined): boolean {
   return entry === undefined || entry === SERVER_PRIVATE;
 }

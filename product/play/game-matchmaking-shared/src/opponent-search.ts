@@ -117,9 +117,13 @@ function readProjectedWait(
 
 export async function readAlreadyLooking(
   tx: SqlTx,
-  ownerId: string
+  ownerId: string,
+  liveAtMs?: number
 ): Promise<boolean> {
-  return (await readProjectedWait(tx, ownerId)).length > 0;
+  const [wait] = await readProjectedWait(tx, ownerId);
+  return wait !== undefined && (
+    liveAtMs === undefined || wait.lease_until_ms === null || wait.lease_until_ms > liveAtMs
+  );
 }
 
 export function readSearchRatingAhead(

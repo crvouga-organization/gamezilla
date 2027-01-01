@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import {
   MAX_MUTATIONS_BATCH,
   MAX_QUERY_BATCH,
@@ -324,4 +325,26 @@ export function parseMutationsBatchBody(
     items.push(item);
   }
   return { mutations: items };
+}
+
+export function isWithdrawal(
+  batch: MutationsBatchBody,
+  registry: MutationRegistry
+) {
+  const [row] = batch.mutations;
+  if (
+    !row ||
+    batch.mutations.length !== 1 ||
+    row.queueId !== row.id ||
+    row.seq !== 1
+  )
+    return false;
+  if (!Object.hasOwn(registry, row.name)) return false;
+  const mutation = registry[row.name];
+  return (
+    mutation?.execution !== 'server' &&
+    mutation?.withdrawal === true &&
+    mutation.requiresOnline === true &&
+    mutation.pendingUx === 'pending'
+  );
 }

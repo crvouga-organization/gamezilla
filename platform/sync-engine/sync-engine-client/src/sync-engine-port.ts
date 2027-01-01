@@ -42,6 +42,7 @@ import type {
   LocalMigratePhase,
 } from './local-schema-migrate';
 import type { PostMutations } from './mutation-upload-queue';
+import type { WithdrawalUpload } from './post-withdrawal';
 import type {
   QuerySubscription,
   QuerySubscriptionSpec,
@@ -77,6 +78,7 @@ export type ClearLocalDataReason =
 type RefreshedLists = 'all' | 'changed';
 
 export type SyncEngine = {
+  readonly postWithdrawal?: WithdrawalUpload | undefined;
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
     query: Sql<T>
@@ -130,6 +132,7 @@ export type SyncEngine = {
 };
 
 export type CreateLocalSyncEngineOptions = {
+  readonly postWithdrawal?: WithdrawalUpload | undefined;
   readonly db: SqlClient;
   readonly localSchema: LocalDomainSchema;
   readonly mutationRegistry?: MutationRegistry | undefined;

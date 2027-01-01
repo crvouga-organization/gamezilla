@@ -40,6 +40,19 @@ import { isDailyTimeControl } from './time-control';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
 
+function ownedGameWhere(gameId: string, ownerId: string) {
+  return sql`id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`;
+}
+
+function requireOwnedGame<T>(game: T | null | undefined): T {
+  if (game == null)
+    throw new MutationError(
+      'CHESS_GAME_UNAVAILABLE',
+      'No multiplayer game is available to you.'
+    );
+  return game;
+}
+
 export type MultiplayerOwnerFacts = {
   readonly unfinished: number;
   readonly colourBalance: number;
@@ -228,6 +241,21 @@ export class MultiplayerGameRepository {
     };
   }
 
+  // The guard and prepare share counts only. Activation still loads live games
+  // and a reconciliation can require a fresh count in the same transaction.
+  preparedSearchLimits(ownerId: string, sinceMs: number) {
+    type Limits = Awaited<ReturnType<MultiplayerGameRepository['searchLimits']>>;
+    return rememberRead(
+      this.tx,
+      `prepared-search-limits:${JSON.stringify([ownerId, sinceMs])}`,
+      () => this.searchLimits(ownerId, sinceMs),
+      (value): value is Limits =>
+        typeof value === 'object' && value !== null &&
+        'unfinished' in value && typeof value.unfinished === 'number' &&
+        'startedAt' in value && Array.isArray(value.startedAt)
+    );
+  }
+
   async begunAt(ownerId: string, sinceMs: number): Promise<readonly unknown[]> {
     const rows = await this.tx.query(
       begunGamesSql(ownerId, sqlWindowStartIso(sinceMs))
@@ -268,6 +296,19 @@ export class MultiplayerGameRepository {
         counted;
     }
     return facts;
+  }
+
+  ownedTimeControl(gameId: string, ownerId: string): Promise<string> {
+    return rememberRead(
+      this.tx,
+      `owned-game-clock:${JSON.stringify([ownerId, gameId])}`,
+      async () => {
+        const [game] = await this.tx.query(sql<Pick<MultiplayerGame, 'time_control'>>`
+          SELECT time_control FROM chess_multiplayer_games WHERE ${ownedGameWhere(gameId, ownerId)}`);
+        return requireOwnedGame(game).time_control ?? '';
+      },
+      (value): value is string => typeof value === 'string'
+    );
   }
 
   async owned(gameId: string, ownerId: string, lockAt?: number) {
@@ -315,15 +356,7 @@ export class MultiplayerGameRepository {
   }
 
   private async readOwned(gameId: string, ownerId: string) {
-    const game = await this.readGame(
-      sql`id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`
-    );
-    if (game === null)
-      throw new MutationError(
-        'CHESS_GAME_UNAVAILABLE',
-        'No multiplayer game is available to you.'
-      );
-    return game;
+    return requireOwnedGame(await this.readGame(ownedGameWhere(gameId, ownerId)));
   }
 
   private async persistUpdate(

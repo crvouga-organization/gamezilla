@@ -6,7 +6,7 @@ import type { NotificationCardActions } from '@product/notifications-shared/noti
 import { notificationCardTestId } from '@product/notifications-shared/notification-id';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { NotificationCardDefault } from './notification-card-default';
 
 export function storyNotification(
@@ -50,7 +50,6 @@ export function storyDefaultCard(
       <NotificationCardDefault
         interaction={interaction}
         actions={actions}
-        onOpen={() => undefined}
         testID={testID}
         actionTestID={(action) => `${testID}-${action.id}`}
       />
@@ -156,4 +155,81 @@ export function storyAccepted(
       params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
     },
   });
+}
+
+export async function checkArchiveFailure(
+  canvasElement: HTMLElement,
+  retry?: () => Promise<void>
+) {
+  const canvas = within(canvasElement);
+  const notice = await canvas.findByRole('alert');
+  if (!retry) {
+    await expect(notice).toHaveTextContent(
+      'Archive is no longer available for “Daily game against @sam”'
+    );
+    await expect(canvas.queryByRole('button', { name: /Retry/ })).toBeNull();
+    return;
+  }
+  await expect(notice).toHaveTextContent(
+    'Archive failed for “Daily game against @sam”'
+  );
+  await userEvent.click(
+    within(notice).getByRole('button', { name: 'Retry Archive' })
+  );
+  await expect(retry).toHaveBeenCalledTimes(1);
+}
+
+async function openFullMessage(
+  canvasElement: HTMLElement,
+  trigger: HTMLElement
+) {
+  await userEvent.click(trigger);
+  const dialog = within(
+    await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+      name: 'Full message',
+    })
+  );
+  await expect(
+    dialog.getByText(/Tournament Of Champions And Friends/)
+  ).toBeVisible();
+  await expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: 'Mark as read' })
+  ).toBeEnabled();
+  return dialog;
+}
+
+async function fromTitle(canvasElement: HTMLElement) {
+  const title = await within(canvasElement).findByText(
+    /Tournament Of Champions And Friends/
+  );
+  await openFullMessage(canvasElement, title);
+}
+
+async function returnToInbox(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const read = await canvas.findByRole('button', { name: 'Read full message' });
+  const dialog = await openFullMessage(canvasElement, read);
+  await userEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+  await expect(read).toHaveFocus();
+  await expect(canvas.getByRole('img', { name: 'Unread' })).toBeVisible();
+}
+
+export const checkFullMessage = { fromTitle, returnToInbox };
+
+export async function checkAnswerFailed(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Dismiss' }));
+  const retry = await canvas.findByRole('button', { name: 'Retry Dismiss' });
+  await expect(retry).toHaveFocus();
+  await expect(canvas.getByRole('alert')).toHaveTextContent(
+    'Dismiss failed for “You won your daily game against @jordan_plays”'
+  );
+  await expect(
+    within(canvasElement.ownerDocument.body).queryByTestId('toast')
+  ).toBeNull();
+  await userEvent.click(retry);
+  await expect(
+    await canvas.findByRole('button', { name: 'Retry Dismiss' })
+  ).toHaveFocus();
 }

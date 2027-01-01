@@ -160,3 +160,31 @@ test('storybook integration: Word Tiles phone overview locates opposite corners 
   await expect(edge).toHaveAttribute('data-state', 'tentative');
   await checkTurn(page);
 });
+
+test('storybook integration: the Word Tiles overview stays clear of the rack when the phone heading returns', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 721 });
+  await openStory(page, 'opening');
+  const board = page.getByRole('region', { name: 'Scrollable word board' });
+  const zoom = page.getByRole('button', { name: 'Show whole board' });
+  const rack = page.getByTestId('game-session-board-rack');
+  for (const [width, height] of [
+    [375, 721],
+    [390, 844],
+    [320, 740],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkTurn(page);
+    await expect(zoom).toBeInViewport({ ratio: 1 });
+    await zoom.tap({ trial: true });
+    const view = await board.boundingBox();
+    const control = await zoom.boundingBox();
+    const tiles = await rack.boundingBox();
+    if (!view || !control || !tiles) throw new Error('Missing board geometry');
+    expect(view.height).toBeGreaterThanOrEqual(308);
+    expect(control.y).toBeGreaterThanOrEqual(view.y + view.height);
+    expect(control.y + control.height).toBeLessThanOrEqual(tiles.y);
+  }
+});

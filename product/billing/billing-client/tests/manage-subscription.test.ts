@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, mock, test } from 'bun:test';
 import type {
   StoreBillingPort,
   StoreBillingProvider,
@@ -7,6 +7,7 @@ import type {
 import {
   billingReturnOrigin,
   buyInStore,
+  confirmForRestore,
   manageSubscription,
   restoreFromStore,
 } from '@product/billing-client/manage-subscription';
@@ -236,3 +237,68 @@ test.each(['refusal', 'confirmation error', 'finish error'])(
     ]);
   }
 );
+
+test('a confirmed receipt keeps checkout closed on return, even when the store fails to finish it', async () => {
+  const { visit, steps } = visitStore(PROOF);
+  const mark = mock((atMs: number) => void steps.push(`recorded at ${atMs}`));
+  const confirm = confirmForRestore({
+    confirm: visit.confirm,
+    accountId: () => 'ada',
+    checkoutReturn: { returnedAtMs: () => null, mark },
+    now: () => 123,
+  });
+  const finishTransaction = mock(async () => {
+    steps.push('finishing with the store');
+    throw new Error('Store unavailable');
+  });
+  await expect(
+    restoreFromStore({
+      ...visit,
+      confirm,
+      storeBilling: { ...visit.storeBilling, finishTransaction },
+    })
+  ).rejects.toMatchObject({ partial: false });
+  expect(finishTransaction).toHaveBeenCalledTimes(1);
+  expect(mark).toHaveBeenCalledTimes(1);
+  expect(steps).toEqual([
+    'the store asks',
+    'the person has decided',
+    'the server checks receipt-1',
+    'recorded at 123',
+    'finishing with the store',
+    'asks again',
+  ]);
+});
+
+test('restoring never extends an unresolved payment or records an unconfirmed receipt', async () => {
+  const mark = mock((_atMs: number) => undefined);
+  const track = (confirmed: boolean, at: number | null) =>
+    confirmForRestore({
+      confirm: async () => confirmed,
+      accountId: () => 'ada',
+      checkoutReturn: { returnedAtMs: () => at, mark },
+      now: () => 321,
+    });
+  expect(await track(true, 123)(PROOF.token, PROOF.provider)).toBe(true);
+  expect(await track(false, null)(PROOF.token, PROOF.provider)).toBe(false);
+  expect(mark).not.toHaveBeenCalled();
+});
+
+test('an account change during restore cannot finish or mark the purchase for another person', async () => {
+  let accountId = 'ada';
+  const mark = mock((_atMs: number) => undefined);
+  const verify = mock(async () => {
+    accountId = 'grace';
+    return true;
+  });
+  const confirm = confirmForRestore({
+    confirm: verify,
+    accountId: () => accountId,
+    checkoutReturn: { returnedAtMs: () => null, mark },
+    now: () => 123,
+  });
+  expect(await confirm(PROOF.token, PROOF.provider)).toBe(false);
+  expect(await confirm(PROOF.token, PROOF.provider)).toBe(false);
+  expect(verify).toHaveBeenCalledTimes(1);
+  expect(mark).not.toHaveBeenCalled();
+});

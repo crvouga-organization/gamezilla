@@ -318,12 +318,25 @@ function createQueryAndOperationForwarders(bridge: Bridge) {
   return { openQuery, openOperation };
 }
 
+function forwardWithdrawal(
+  bridge: Bridge
+): NonNullable<SyncEngine['postWithdrawal']> {
+  return async (request, signal) => {
+    signal.throwIfAborted();
+    const engine = bridge.getCurrent();
+    if (!engine?.postWithdrawal)
+      throw new Error('Cancellation is not available on this device.');
+    return engine.postWithdrawal(request, signal);
+  };
+}
+
 function createEngineMethods(
   bridge: ReturnType<typeof createBridge>,
   status: SyncStatusSubscription
 ): SyncEngine {
   return {
     db: createDeferredSqlClient(bridge),
+    postWithdrawal: forwardWithdrawal(bridge),
     watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
       deferredWatch<readonly T[]>(bridge, [], (real) => real.watch(query)),
     ...createQueryAndOperationForwarders(bridge),

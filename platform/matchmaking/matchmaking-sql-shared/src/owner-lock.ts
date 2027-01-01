@@ -59,3 +59,33 @@ export async function lockPartitionRowForUpdate(
     WHERE id = ${partitionId}
     FOR UPDATE`);
 }
+
+// Keep the hot path read-only. Insertion owns a new partition until commit.
+// A concurrent creator can win ON CONFLICT outside this statement's snapshot.
+export async function lockOrCreatePartitionForUpdate(
+  tx: SqlTx,
+  id: string,
+  args: {
+    readonly signature: string;
+    readonly groupSize: number;
+    readonly nowMs: number;
+  }
+) {
+  const iso = new Date(args.nowMs).toISOString();
+  const [partition] = await tx.query(sql<{
+    readonly accepted_count: string | null;
+  }>`
+    WITH existing AS MATERIALIZED (
+      SELECT accepted_count FROM matchmaking_active_partitions
+      WHERE id = ${id} FOR UPDATE
+    ), created AS (
+      INSERT INTO matchmaking_active_partitions
+        (id, partition_signature, group_size, first_seen_at, accepted_count, created_at, updated_at, deleted_at)
+      SELECT ${id}, ${args.signature}, ${args.groupSize}, ${args.nowMs}, ${0}, ${iso}, ${iso}, ${null}
+      WHERE NOT EXISTS (SELECT 1 FROM existing)
+      ON CONFLICT (id) DO NOTHING RETURNING accepted_count
+    )
+    SELECT CAST(accepted_count AS text) AS accepted_count FROM existing
+    UNION ALL SELECT CAST(accepted_count AS text) AS accepted_count FROM created`);
+  return partition;
+}

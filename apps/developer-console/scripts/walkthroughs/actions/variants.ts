@@ -446,14 +446,19 @@ async function refuse(d: Director, a: Player, b: Player) {
     'A recent decline prevents another invitation',
     async () => {
       await a.hit(H.friendAdd(b.handle));
-      await a.verify(
-        'Recent decline explained',
-        async () =>
-          await a.page
-            .getByText(/recently declined/)
-            .first()
-            .innerText()
-      );
+      await a.verify('The cooldown keeps the decision private', async () => {
+        const title = a.page.getByText('Friend request not sent', {
+          exact: true,
+        });
+        const message = a.page.getByText(
+          'Please wait before sending another friend request.',
+          { exact: true }
+        );
+        await expect(title).toBeVisible({ timeout: 15_000 });
+        await expect(message).toBeVisible();
+        await expect(a.page.getByText(/recently declined/i)).toHaveCount(0);
+        return message.innerText();
+      });
       await b.absent(H.notificationsFriendRequestCard(a.handle));
     }
   );

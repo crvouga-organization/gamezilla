@@ -99,10 +99,14 @@ function renderOwnMatches(
   );
 }
 
+export function profileEntryTab(tab: string | undefined): ProfileTabKey {
+  return tab === 'matches' || tab === 'stats' ? tab : 'activity';
+}
+
 function useProfileTab() {
   const start = useNavigationState('tab');
   return createSteadySignal<ProfileTabKey>(() =>
-    start.value() === 'matches' ? 'matches' : 'activity'
+    profileEntryTab(start.value())
   );
 }
 

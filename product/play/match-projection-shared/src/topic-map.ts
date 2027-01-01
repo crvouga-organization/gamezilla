@@ -1,5 +1,6 @@
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import {
+  NOTIFY_ONLY,
   SERVER_PRIVATE,
   type TopicMap,
   type TopicMapEntry,
@@ -93,7 +94,11 @@ export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_thinking_times: SERVER_PRIVATE,
   chess_multiplayer_reports: SERVER_PRIVATE,
   chess_multiplayer_commands: SERVER_PRIVATE,
-  chess_multiplayer_device_control: ownerPrivate,
+  chess_multiplayer_device_control: {
+    topics: ownerTopic,
+    fallbackTopics: (ctx) => ownerTopic({}, ctx),
+    rowImage: NOTIFY_ONLY,
+  },
 } satisfies TopicMap;
 
 export const MULTIPLAYER_FOREIGN_TOPICS = {
