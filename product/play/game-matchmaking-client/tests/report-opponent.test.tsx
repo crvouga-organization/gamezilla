@@ -52,6 +52,37 @@ test('nothing is sent until the person confirms the report', async () => {
   expect(report).toHaveBeenCalledWith('bob');
 });
 
+test('a report temporarily replaces the result without removing the status row from the final board', async () => {
+  const view = finished();
+  const report = await reportButton();
+  const row = view.container.querySelector('[data-stage-status]');
+  report.click();
+  flush();
+  expect(screen.queryByRole('dialog', { name: 'Game over' })).toBeNull();
+  expect(row).toHaveAttribute('data-has-result', 'true');
+  await press('multiplayer-report-cancel');
+  await press('game-result-close');
+  expect(row).toContainElement(await screen.findByTestId('game-show-result'));
+  expect(view.props().commands.report).not.toHaveBeenCalled();
+});
+
+test('cancelling a report from the board leaves the offer there to answer', async () => {
+  const view = finished({ game: { ...FINISHED, rematch: 'answer' } });
+  await press('game-result-close');
+  const show = await screen.findByTestId('game-show-result');
+  const controls = view.container.querySelector('[data-game-slot="controls"]');
+  await press('multiplayer-report');
+  expect(controls).toHaveAttribute('inert');
+  await press('multiplayer-report-cancel');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(controls).not.toHaveAttribute('inert');
+  expect(screen.getByTestId('game-show-result')).toBe(show);
+  expect(screen.getByTestId('multiplayer-accept-rematch')).toBeEnabled();
+  expect(screen.getByTestId('multiplayer-decline-rematch')).toBeEnabled();
+  expect(screen.queryByTestId('multiplayer-new-opponent')).toBeNull();
+  expect(view.props().commands.report).not.toHaveBeenCalled();
+});
+
 test('at a bigger table the person says who the report is about', async () => {
   const view = finished({
     game: {
