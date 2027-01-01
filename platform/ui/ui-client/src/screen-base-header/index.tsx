@@ -13,7 +13,7 @@ import type { ScreenBaseHeaderProps } from '../screen-base-types';
 import { useScreenTitleContext } from '../screen-title-context/index';
 import { TopBar } from '../top-bar/index';
 import { TopBarTitle } from '../top-bar-title/index';
-import { useBreadcrumbClick } from '../use-breadcrumb-click';
+import { useBreadcrumbClick } from '../use-breadcrumb-nav';
 
 const MIN_BACK_BUTTON_SIZE = 44;
 

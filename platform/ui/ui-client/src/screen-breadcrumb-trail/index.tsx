@@ -8,7 +8,7 @@ import { ChevronRightIcon } from '../create-icon/index';
 import { splitBreadcrumbTrail } from '../screen-base-logic';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { useUiCue } from '../theme-context/index';
-import { useBreadcrumbClick } from '../use-breadcrumb-click';
+import { useBreadcrumbClick } from '../use-breadcrumb-nav';
 import { BreadcrumbPills } from './pills';
 
 export type ScreenBreadcrumbTrailProps = {

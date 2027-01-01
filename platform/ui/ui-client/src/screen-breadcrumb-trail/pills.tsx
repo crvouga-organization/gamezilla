@@ -5,7 +5,7 @@ import { SdkButton } from '../button-parts/index';
 import { ChevronRightIcon } from '../create-icon/index';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { useUiCue } from '../theme-context/index';
-import { useBreadcrumbClick } from '../use-breadcrumb-click';
+import { useBreadcrumbClick } from '../use-breadcrumb-nav';
 
 function StaticCrumb(props: {
   name: JSX.Element;
