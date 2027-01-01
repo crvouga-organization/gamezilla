@@ -1,0 +1,57 @@
+@container game-column (width >= 880px) and (34rem <= height < 55rem) {
+  [data-game-fixed][data-game-replay]:has([data-companion-figures]):has(
+    [data-player-rail][data-paired="true"]
+  ) {
+    & [data-player-rail],
+    & [data-game-players] {
+      padding-block: 0;
+      gap: 0;
+    }
+    & [data-chip-frame] {
+      display: flex;
+      align-items: center;
+      min-height: var(--ui-control-size-sm);
+      padding-block: 0;
+      & :has(> [data-chip-name]) {
+        transform: none;
+        flex: 1;
+        & + span {
+          width: auto;
+        }
+      }
+    }
+    & > [data-game-slot="controls"] {
+      padding-block: var(--ui-space-1);
+    }
+    & > [data-game-slot="companion"]:has([data-companion-figures]) {
+      block-size: 22rem;
+      padding-block: var(--ui-space-1);
+      gap: var(--ui-space-hairline);
+      & [data-companion-figures] {
+        flex: 0 1 9rem;
+        min-block-size: 0;
+        container: replay-figures / size;
+        & [data-component="EvaluationGraph"] {
+          height: clamp(
+            var(--ui-space-8),
+            100cqb -
+            var(--ui-space-8),
+            var(--ui-space-12)
+          );
+        }
+        @container replay-figures (height < 8.25rem) or (
+          (width < 20rem) and (height < 9rem)
+        ) {
+          & [data-component="ReviewReport"] {
+            display: none;
+          }
+        }
+        @container replay-figures (height < 4rem) {
+          & > * {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}

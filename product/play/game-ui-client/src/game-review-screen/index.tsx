@@ -26,6 +26,7 @@ import {
   GameSessionLayout,
 } from '../game-session-layout/index';
 import './compact-replay.css';
+import './desktop-replay.css';
 
 export type GameReviewScreenProps = Pick<
   EmbeddedScreenProps,
