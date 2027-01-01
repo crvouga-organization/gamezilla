@@ -51,7 +51,7 @@ export const seekGameOpponent = scenarioAction({
   act: async (s, actor: string, gameId: string, clockChoice?: string) => {
     await Promise.resolve(signInWithGoogle.act(s, actor));
     await Promise.resolve(backToTabs.act(s, actor));
-    await Promise.resolve(startSpace.act(s, actor));
+    await Promise.resolve(givenGameSpace.act(s, actor));
     const ui = await actorUi(s, actor);
     await ui.get(gameTile(s, gameId)).tap();
     await ui.get(Handles.gameChoices).expect.visible();
