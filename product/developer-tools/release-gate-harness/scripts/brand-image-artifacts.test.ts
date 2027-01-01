@@ -228,14 +228,14 @@ test('the launch tile matches the launcher and crops the dinosaur at the tile ed
     const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
     return '#' + tile.subarray(start, start + 3).toString('hex');
   }
-  expect(colorAt(0.5, 0.42)).toBe(ART.ink);
-  expect(colorAt(0.33, 0.28)).toBe(ART.brand);
-  expect(colorAt(0.18, 0.51)).toBe(ART.brand);
-  expect(colorAt(0.1, 0.73)).toBe(ART.brand);
-  expect(colorAt(0.76, 0.35)).toBe(ART.paper);
-  expect(colorAt(0.42, 0.7)).toBe(ART.paper);
-  expect(colorAt(0.35, 0.99)).toBe(ART.paper);
-  expect(colorAt(0.72, 0.78)).toBe(ART.brandDeep);
+  expect(colorAt(0.62, 0.43)).toBe(ART.ink);
+  expect(colorAt(0.3, 0.29)).toBe(ART.brand);
+  expect(colorAt(0.18, 0.45)).toBe(ART.brand);
+  expect(colorAt(0.12, 0.64)).toBe(ART.brand);
+  expect(colorAt(0.76, 0.5)).toBe(ART.paper);
+  expect(colorAt(0.4, 0.7)).toBe(ART.paper);
+  expect(colorAt(0.35, 0.98)).toBe(ART.paper);
+  expect(colorAt(0.72, 0.82)).toBe(ART.brandDeep);
   expect(colorAt(0.02, 0.98)).toBe(COLOR_PALETTE.background);
 });
 

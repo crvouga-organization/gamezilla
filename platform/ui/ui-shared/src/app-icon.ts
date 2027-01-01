@@ -7,13 +7,13 @@ type IconSurface = 'rounded' | 'launcher' | 'background' | 'foreground';
 export const DINOSAUR = [
   {
     fill: ART.brand,
-    d: 'M13 88C-1 73 5 63 21 66C6 52 11 40 29 44C19 26 30 18 47 28L44 70Z',
+    d: 'M27.5 31a6.5 6.5 0 1 1 13 0a6.5 6.5 0 1 1 -13 0ZM14.5 46a7.5 7.5 0 1 1 15 0a7.5 7.5 0 1 1 -15 0ZM8.5 64a8.5 8.5 0 1 1 17 0a8.5 8.5 0 1 1 -17 0ZM4.5 84a9.5 9.5 0 1 1 19 0a9.5 9.5 0 1 1 -19 0Z',
   },
   {
     fill: ART.paper,
-    d: 'M-9 104C11 90 16 74 21 53C26 34 42 27 58 20C74 13 88 20 89 34C90 50 74 61 56 64C51 75 58 91 65 104Z',
+    d: 'M10 110C19 92 19 74 23 56C28 35 43 25 60 26C78 27 89 37 88 49C87 62 73 68 56 67C54 82 59 97 66 110Z',
   },
-  { fill: ART.ink, d: 'M54.8 42a4.8 4.8 0 1 1-9.6 0a4.8 4.8 0 1 1 9.6 0Z' },
+  { fill: ART.ink, d: 'M58.2 43a3.8 3.8 0 1 1 7.6 0a3.8 3.8 0 1 1 -7.6 0Z' },
 ] as const;
 
 export function dinosaurFrame(shape: 'round' | 'rounded') {
