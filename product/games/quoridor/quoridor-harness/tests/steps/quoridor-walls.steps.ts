@@ -46,6 +46,25 @@ When(
     })
 );
 
+When(
+  '{actor} previews a {word} Quoridor wall at {word} using the keyboard',
+  (w, actor: string, orientation: string, cell: string) =>
+    w.s.apply(placeQuoridorWall, actor, {
+      orientation,
+      cell,
+      keyboard: true,
+      previewOnly: true,
+    })
+);
+Then(
+  'the Quoridor preview names the crossings {string} and {string}',
+  async (w, first: string, second: string) => {
+    const { wallStatus } = await viewQuoridor(w);
+    expect(wallStatus).toContain(`Blocks ${first} and ${second}.`);
+    expect(wallStatus).toContain('Preview only');
+  }
+);
+
 Then('the Quoridor wall blocks d4 to d5 and e4 to e5', async (w) => {
   expect((await w.s.read(quoridorWallEdges, 'd4')).top).toBe('true');
   expect((await w.s.read(quoridorWallEdges, 'e4')).top).toBe('true');

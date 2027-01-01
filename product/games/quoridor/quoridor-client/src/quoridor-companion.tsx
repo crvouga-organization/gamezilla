@@ -27,6 +27,10 @@ import {
 } from '@product/quoridor-shared/quoridor-geometry';
 import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
+import {
+  quoridorWallCorners,
+  quoridorWallSquares,
+} from './quoridor-board-cells';
 
 function stepsText(steps: number): string {
   return steps === 1 ? t`1 step` : t`${steps} steps`;
@@ -147,8 +151,7 @@ function touched(game: Quoridor, action: string): readonly number[] {
     const target = quoridorCell(action, game.size);
     return target === null ? [ownPawn(game)] : [ownPawn(game), target];
   }
-  const corner = wall.y * game.size + wall.x;
-  return [corner, corner + 1, corner + game.size, corner + game.size + 1];
+  return quoridorWallCorners(wall, game.size);
 }
 
 function squareAt(cell: number, size: number): HintSquare {
@@ -197,13 +200,15 @@ function raceIdea(game: Quoridor, best: QuoridorEvaluation): string {
 }
 
 function pieceStep(game: Quoridor, action: string): HintStep {
-  if (quoridorWall(action, game.size) !== null)
+  const wall = quoridorWall(action, game.size);
+  if (wall !== null) {
+    const cells = quoridorWallSquares(wall, game.size);
+    const [sw, se, nw, ne] = cells;
     return {
-      message: t`A wall belongs between the marked squares. Horizontal or vertical?`,
-      cells: touched(game, action).map((cell) =>
-        quoridorCellName(cell, game.size)
-      ),
+      message: t`Center a wall where ${sw}, ${se}, ${nw} and ${ne} meet. Horizontal or vertical?`,
+      cells,
     };
+  }
   const pawn = quoridorCellName(ownPawn(game), game.size);
   return {
     message: t`Move your pawn from ${pawn}. Which way should it go?`,
@@ -214,9 +219,8 @@ function pieceStep(game: Quoridor, action: string): HintStep {
 function moveCells(game: Quoridor, action: string): readonly string[] {
   const wall = quoridorWall(action, game.size);
   if (wall === null) return [action];
-  const corner = wall.y * game.size + wall.x;
-  const beside = wall.direction === 'h' ? corner + 1 : corner + game.size;
-  return [corner, beside].map((cell) => quoridorCellName(cell, game.size));
+  const [sw, se, nw] = quoridorWallSquares(wall, game.size);
+  return [sw, wall.direction === 'h' ? se : nw];
 }
 
 export function quoridorHint(

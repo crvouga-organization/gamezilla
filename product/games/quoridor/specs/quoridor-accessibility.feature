@@ -11,7 +11,18 @@ Feature: Follow and control the Quoridor board
       Then the Quoridor board identifies South's circle, West's diamond, North's triangle and East's square
       And West has the Quoridor turn
 
-  Rule: A wall preview explains an invalid placement without spending a wall
+  Rule: A wall preview names the blocked crossings or explains a refusal without spending a wall
+
+    Scenario Outline: The keyboard preview identifies both crossings before confirmation
+      Given Alice has a new Classic Quoridor game
+      When Alice previews a <direction> Quoridor wall at d4 using the keyboard
+      Then the Quoridor preview names the crossings "<first>" and "<second>"
+      And the Quoridor board, remaining walls and turn are unchanged
+
+      Examples:
+        | direction  | first    | second   |
+        | horizontal | d4 to d5 | e4 to e5 |
+        | vertical   | d4 to e4 | d5 to e5 |
 
     Scenario: A legal wall can be placed with the keyboard
       Given Alice has a new Classic Quoridor game
