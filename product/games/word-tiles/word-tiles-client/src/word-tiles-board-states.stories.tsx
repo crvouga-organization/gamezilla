@@ -18,6 +18,7 @@ import {
   STORY_LEXICON,
   STORY_LEXICON_KEY,
 } from './word-tiles-board-view.example';
+import { matchJourney } from './word-tiles-match-journey.example';
 import { renderWordTilesTable } from './word-tiles-table.example';
 
 function table(changes: Partial<WordTilesPosition> = {}): string {
@@ -48,6 +49,12 @@ const meta = {
 } satisfies Meta<typeof WordTilesBoardView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const PlayingThroughADrawOffer: Story = {
+  args: { drawToAnswer: true },
+  parameters: { table: { drawOfferedBy: 'black' } satisfies GameTableStory },
+  render: (args, context) => renderWordTilesTable(matchJourney(args), context),
+};
 
 /**
  * The other player's last word, ALOE, lies along the top edge. On a phone the

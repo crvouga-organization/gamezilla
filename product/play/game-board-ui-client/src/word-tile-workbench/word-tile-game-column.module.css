@@ -20,10 +20,29 @@
         --offer-room,
         var(--ui-space-10)
       ) var(--controls-room);
-    @media (height < 35rem) {
-      & .board {
-        min-block-size: calc(2 * var(--ui-control-size-md) + var(--ui-space-5));
+    --controls-room: calc(
+      var(--ui-control-size-md) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    & [data-player-rail] {
+      padding-block: 0;
+    }
+    & .board {
+      min-block-size: calc(2 * var(--ui-control-size-md) + var(--ui-space-5));
+      & > * {
         --board-span: calc(100cqb - var(--ui-space-5));
+      }
+    }
+    & [data-panel-id="word-moves"] button {
+      scroll-margin-block-end: 0;
+    }
+    & > [data-game-slot="controls"] {
+      align-self: stretch;
+      padding-block: 0 env(safe-area-inset-bottom, 0px);
+      border-block-start: 0;
+      & [data-command-part="row"] [data-slot="button"] {
+        min-height: var(--ui-control-size-md);
+        padding-inline: 0;
       }
     }
   }
