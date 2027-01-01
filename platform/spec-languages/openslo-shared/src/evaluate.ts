@@ -263,7 +263,11 @@ function missingCheckDays(
   bounds: WindowBounds,
   outcomes: readonly Outcome[]
 ) {
-  const days = (bounds.endMs - bounds.startMs) / DAY_MS;
+  const nominal = parseDuration(slo.timeWindow.duration);
+  const days =
+    nominal === null
+      ? Math.ceil((bounds.endMs - bounds.startMs) / DAY_MS)
+      : nominal / DAY_MS;
   const schedule = checkSchedule(slo, days);
   if (schedule === null) return null;
   const required = schedule === 'daily' ? days : 2;
