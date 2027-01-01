@@ -1,5 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { createFrameResizeObserver } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { SwapText } from '@platform/ui-client/text';
@@ -92,10 +93,10 @@ function DeskRefusal(props: {
  * `BoardRefusal` -- the one way a board says why a move was refused
  * (`That wall would block every path.`). Render it anywhere inside the board
  * while the refusal stands and remove it when the next move is made. On a
- * stage it is drawn in the board's feedback line, over the playing surface
- * and away from the press it answers, which every viewport shows and a screen
- * reader hears; outside a stage it floats over the playing surface that holds
- * it, or stands where it was written.
+ * stage the screen reader announces it in the board's feedback line. The
+ * line uses the space above or below the surface when it fits. Otherwise
+ * it stays away from the press it answers. Outside a stage it floats over
+ * the playing surface that holds it, or stands where it was written.
  *
  * @example
  * ```tsx
@@ -271,22 +272,44 @@ function playingSurface(region: HTMLElement): HTMLElement | undefined {
   return Array.from(surfaces).find((surface) => surface.offsetHeight > 0);
 }
 
-function placeOverSurface(line: HTMLElement, pressed: number | null): void {
-  const region = line.parentElement;
-  const surface = region === null ? undefined : playingSurface(region);
-  if (region === null || surface === undefined) return;
+function placeFeedback(
+  region: HTMLElement,
+  line: HTMLElement,
+  pressed: number | null
+): void {
+  const surface = playingSurface(region);
+  if (!surface) return;
   const frame = region.getBoundingClientRect();
   const board = surface.getBoundingClientRect();
+  const above = board.top - frame.top;
+  const below = frame.bottom - board.bottom;
+  const height = line.getBoundingClientRect().height;
   const low =
     pressed !== null &&
     pressed > board.top + board.height / 2 &&
     pressed <= board.bottom;
-  const inset = low ? board.top - frame.top : frame.bottom - board.bottom;
-  line.dataset['edge'] = low ? 'top' : 'bottom';
+  const fitsAbove = height > 0 && above >= height;
+  const fitsBelow = height > 0 && below >= height;
+  const top = fitsAbove === fitsBelow ? low : fitsAbove;
+  const inset = (top ? above : below) - height;
+  line.dataset['edge'] = top ? 'top' : 'bottom';
   line.style.setProperty(
     '--feedback-inset',
-    `${Math.max(0, Math.round(inset))}px`
+    `${Math.max(0, Math.floor(inset))}px`
   );
+}
+
+function followFeedback(line: HTMLElement, pressed: number | null) {
+  const region = line.parentElement;
+  const view = line.ownerDocument.defaultView;
+  if (!region || !view) return undefined;
+  const place = () => placeFeedback(region, line, pressed);
+  place();
+  const observer = createFrameResizeObserver(view, place);
+  observer?.observe(region);
+  observer?.observe(line);
+  if (region.firstElementChild) observer?.observe(region.firstElementChild);
+  return () => observer?.disconnect();
 }
 
 function FeedbackLine(props: {
@@ -297,9 +320,8 @@ function FeedbackLine(props: {
   const [line, setLine] = createSignal<HTMLDivElement>();
   createSteadyEffect(
     () => [line(), props.refusal, props.pressed()] as const,
-    ([element, , pressed]) => {
-      if (element !== undefined) placeOverSurface(element, pressed);
-    }
+    ([element, , pressed]) =>
+      element === undefined ? undefined : followFeedback(element, pressed)
   );
   return (
     <div

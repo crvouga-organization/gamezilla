@@ -122,6 +122,36 @@ test('the line leaves the half of the board the person pressed', () => {
   expect(edgeAfterPress(450, 'Low.')).toBe('top');
 });
 
+test('a refusal uses the clear margin even if it is next to the press', () => {
+  const mounted = render(() => (
+    <GameBoardStage>
+      <div data-game-surface="grid">
+        <BoardRefusal reason="Choose another column." />
+      </div>
+    </GameBoardStage>
+  ));
+  const board = mounted.container.querySelector<HTMLElement>(
+    '[data-game-surface]'
+  );
+  const line = screen.getByRole('status');
+  const room = line.parentElement;
+  if (!board || !room) throw new Error('Missing board or refusal');
+  Object.defineProperty(board, 'offsetHeight', { value: 400 });
+  room.getBoundingClientRect = () => new DOMRect(0, 0, 400, 480);
+  line.getBoundingClientRect = () => new DOMRect(0, 0, 240, 30);
+  board.getBoundingClientRect = () => new DOMRect(0, 80, 400, 400);
+  fireEvent.pointerDown(board, { clientY: 100 });
+  flush();
+  expect(line.dataset['edge']).toBe('top');
+  expect(line.style.getPropertyValue('--feedback-inset')).toBe('50px');
+
+  board.getBoundingClientRect = () => new DOMRect(0, 0, 400, 400);
+  fireEvent.pointerDown(board, { clientY: 350 });
+  flush();
+  expect(line.dataset['edge']).toBe('bottom');
+  expect(line.style.getPropertyValue('--feedback-inset')).toBe('50px');
+});
+
 const ROOT = findWorkspaceRoot(import.meta.dirname);
 const SHARED_LINE = 'product/play/game-ui-client/src/game-board-stage/';
 
