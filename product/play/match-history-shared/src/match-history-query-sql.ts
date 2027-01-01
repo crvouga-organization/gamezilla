@@ -202,7 +202,7 @@ WITH pl AS (
 ),
 os AS (
   SELECT id, created_at, updated_at, deleted_at, owner_id,
-    space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes
+    space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, lease_until_ms, formulas, time_control, stakes
   FROM chess_opponent_searches WHERE owner_id = ${actor}
 ),
 rt AS (
@@ -241,7 +241,7 @@ SELECT
   COALESCE(pl.owner_id, os.owner_id, rt.owner_id, st.owner_id, hn.owner_id) AS owner_id,
   COALESCE(pl.game_id, st.game_id, hn.game_id) AS game_id,
   COALESCE(st.side, hn.side) AS side,
-  os.space_id, os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control, os.stakes,
+  os.space_id, os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.lease_until_ms, os.formulas, os.time_control, os.stakes,
   rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games, rt.casual_games,
   st.setup,
   hn.hand
@@ -261,7 +261,7 @@ function ownedSessionTableSqls(actor: string, bookmark?: Bookmark) {
       FROM chess_multiplayer_players WHERE owner_id = ${actor}
       ORDER BY id`,
     searches: sql`SELECT id, created_at, updated_at, deleted_at, owner_id,
-        space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes
+        space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, lease_until_ms, formulas, time_control, stakes
       FROM chess_opponent_searches WHERE owner_id = ${actor}
       ORDER BY id`,
     ratings: sql`SELECT id, created_at, updated_at, deleted_at, owner_id,
@@ -312,6 +312,7 @@ function pushOwnedSessionRow(
       match_id: row['match_id'],
       joined_at_ms: row['joined_at_ms'],
       observed_at_ms: row['observed_at_ms'],
+      lease_until_ms: row['lease_until_ms'],
       formulas: parseJson(row['formulas']),
       time_control: row['time_control'],
       stakes: row['stakes'],
