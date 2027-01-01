@@ -4,6 +4,7 @@ import {
   noMatchMove,
   noSessionMove,
   seeMatchMove,
+  seePausedOpening,
   seeSessionMove,
   selectMatchMove,
 } from '../../scripts/walkthroughs/actions/board-moves';
@@ -105,4 +106,40 @@ test('selecting a match move leaves the resulting review screen open', async () 
   const p = board();
   await selectMatchMove(p, 1);
   expect(p.events).toEqual(['board-moves', 'multiplayer-move-1']);
+});
+
+function pausedGuest(ply: number) {
+  const events: string[] = [];
+  const see: Player['see'] = async (id, text) => {
+    expect(id).toBe('space-device-notice');
+    expect(text).toBe('Play paused until you reconnect.');
+    events.push('paused');
+  };
+  const attribute: Player['attribute'] = async (id, key, expected) => {
+    expect(id).toBe('game-session-public');
+    const value = key === 'data-ply' ? String(ply) : 'false';
+    if (value !== expected) throw Error('Unexpected ' + key);
+    events.push(key);
+  };
+  const absent: Player['absent'] = async (id) => {
+    events.push('absent ' + id);
+  };
+  return { see, attribute, absent, events };
+}
+
+test('the offline guest has a paused opening without using the move menu', async () => {
+  const guest = pausedGuest(0);
+  await seePausedOpening(guest);
+  expect(guest.events).toEqual([
+    'paused',
+    'data-ply',
+    'data-canmove',
+    'absent game-session-review-move-1',
+  ]);
+});
+
+test('a hidden move list cannot hide a move from the offline check', async () => {
+  await expect(seePausedOpening(pausedGuest(1))).rejects.toThrow(
+    'Unexpected data-ply'
+  );
 });

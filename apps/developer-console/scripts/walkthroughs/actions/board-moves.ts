@@ -29,6 +29,15 @@ export function noSessionMove(p: Observer, ply: number) {
   );
 }
 
+export async function seePausedOpening(
+  p: Pick<Player, 'see' | 'attribute' | 'absent'>
+) {
+  await p.see('space-device-notice', 'Play paused until you reconnect.');
+  await p.attribute('game-session-public', 'data-ply', '0');
+  await p.attribute('game-session-public', 'data-canmove', 'false');
+  await p.absent('game-session-review-move-1');
+}
+
 export function sessionMoveText(p: Pick<Player, 'ui' | 'loc'>, ply: number) {
   return withBoardMoves(p.ui, () =>
     p
