@@ -26,8 +26,7 @@
   & :global([data-component="GameActions"]),
   & :global([data-component="GameActionBar"]) {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: stretch;
     justify-content: safe center;
     gap: var(--ui-space-1);
@@ -64,9 +63,7 @@
   flex: 0 0 auto !important;
   width: max-content !important;
 }
-[data-command-part="row"][data-measuring="true"] > [data-more-commands] {
-  display: none;
-}
+[data-command-part="row"][data-measuring="true"] > [data-more-commands],
 [data-command-part="row"]:not([data-expanded="true"]):not(
     [data-measuring="true"]
   )
@@ -341,7 +338,7 @@
   }
 }
 
-@container game-column (width >= 37.5rem) and (height < 19rem) {
+@container game-column (width >= 550px) and (height < 19rem) {
   [data-game-column]
     > [data-game-fixed]:has([data-player-rail])
     > [data-game-slot="controls"][data-component="GameControls"]
@@ -351,6 +348,9 @@
     & [data-command-part="primary"] {
       flex: 0 0 clamp(6rem, 100% - 11.25rem, 7.25rem);
       width: auto;
+      &:has([data-companion-target="opponent"]) {
+        flex-basis: 7.25rem;
+      }
       & :global(.btn) {
         min-width: 0;
         padding-block: 0;
