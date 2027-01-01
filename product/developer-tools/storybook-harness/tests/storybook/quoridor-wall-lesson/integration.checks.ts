@@ -160,12 +160,13 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await expect(explanation).toBeInViewport({ ratio: 1 });
 });
 
-async function compareNorth(page: Page) {
+async function compareNorth(page: Page, hint?: 'show-hint') {
   await page.goto(
     '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
   );
   await page.getByTestId('practice-syllabus').tap();
   await page.getByTestId('practice-lesson-7').tap();
+  if (hint) await page.getByTestId('practice-hint').tap();
   await page.getByTestId('compare-routes').tap();
   await page.getByTestId('route-2').tap();
 }
@@ -313,6 +314,45 @@ test.describe('lesson coordinates and routes', () => {
     await expect(page.getByTestId('practice-next')).toHaveCount(0);
     await placePreviewedWall(page, true);
     await expect(page.getByTestId('practice-next')).toBeEnabled();
+  });
+});
+
+test.describe('guided lesson coordinates', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('closing the guide keeps the planned wall and cancelling it keeps the clue', async ({
+    page,
+  }) => {
+    await compareNorth(page, 'show-hint');
+    const board = (id: string) => page.getByTestId('practice-board-' + id);
+    await board('coordinates').tap();
+    await board('mode-h').tap();
+    await expect(board('precise-target')).toBeInViewport({ ratio: 1 });
+    await board('action-e5h').tap();
+    const routes = page.getByTestId('compare-routes');
+    const dialog = page.getByRole('dialog', { name: 'Compare routes' });
+    await routes.tap();
+    await expect(dialog).toContainText('Use the upright wall beside d6');
+    await expect(dialog.getByTestId('trial-example')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(routes).toBeFocused();
+    await expect(routes).toContainText('2→6');
+    await expect(board('wall-commit')).toBeEnabled();
+    await board('wall-cancel').tap();
+    await expect(board('wall-commit')).toHaveCount(0);
+    await routes.tap();
+    await expect(dialog).toContainText('Use the upright wall beside d6');
+    await expect(dialog.getByTestId('route-2')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await page.getByTestId('show-route').tap();
+    await page.getByRole('button', { name: 'Done', exact: true }).tap();
+    await expect(board('coordinates')).toBeFocused();
+    await expect(page.getByTestId('route-2')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
   });
 });
 
