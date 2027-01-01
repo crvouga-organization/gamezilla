@@ -284,7 +284,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--ui-control-size-md);
+  height: var(--word-tile-readout-height, var(--ui-control-size-md));
 }
 @media (320px <= width < 640px) and (height < 49rem) {
   :global(
