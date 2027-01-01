@@ -187,15 +187,17 @@ async function newOpponent(d: Director) {
   const { white, black } = await agreement(d, true);
   await offer(d, white, black, 'rematch');
   await d.step(
-    ['replace', 'Next game', black.id],
-    'Search for someone else',
-    'The rematch ends. The opponent remains on the result screen.',
+    ['replace', 'Next game', white.id],
+    'White searches for someone else',
+    'The rematch ends and Black stays on the drawn game.',
     async () => {
-      await black.hit('multiplayer-new-opponent');
-      await seeSearchClock(black, '5+0');
+      await white.hit('multiplayer-new-opponent');
+      await seeSearchClock(white, '5+0');
       await white.absent('multiplayer-rematch-offered');
-      await white.absent('multiplayer-waiting');
-      await white.attribute(gameBoard, 'data-outcome', 'draw');
+      await black.absent('multiplayer-accept-rematch');
+      await black.absent('multiplayer-decline-rematch');
+      await black.absent('multiplayer-waiting');
+      await black.attribute(gameBoard, 'data-outcome', 'draw');
     }
   );
 }
