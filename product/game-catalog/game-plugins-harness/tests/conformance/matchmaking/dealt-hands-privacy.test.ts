@@ -1,13 +1,9 @@
 import { expect, test } from 'bun:test';
 import {
-  parseServerToClientWire,
-  ROOM_WIRE_KIND,
-  WIRE_VERSION,
-} from '@platform/room-shared/wire';
-import {
   joinMultiplayerSpace,
   multiplayerBoardShown,
 } from '@product/game-matchmaking-harness/multiplayer-board';
+import { multiplayerSpaceId } from '@product/game-matchmaking-harness/multiplayer-spaces';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   MATCH_ROOM_MODULE,
@@ -16,7 +12,6 @@ import {
 import { readGameSessionIdentity } from '@product/game-session-harness/game-session-identity';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { deviceRowsOf } from '@product/game-session-harness/private-setup-observation';
-import { pollUntil } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
@@ -27,10 +22,11 @@ import { agreed, command, matched } from '../match-authority-world';
 
 const watcher = 'carol';
 
-async function watchedMatchHistory(world: ProductHarness, id: string) {
+async function watchedPositionResponse(world: ProductHarness, id: string) {
   const env = await world.harness.client(watcher);
   const actor = present(world.actors.get(watcher), 'watching device');
-  const token = await actor.sessionToken();
+  const token = present(await actor.sessionToken(), 'watcher session');
+  const device = present(await actor.deviceId(), 'watcher installation');
   const transport = present(
     env.room,
     'room transport'
@@ -38,7 +34,7 @@ async function watchedMatchHistory(world: ProductHarness, id: string) {
     topic: matchRoomTopic(id),
     module: MATCH_ROOM_MODULE,
     identity: await readGameSessionIdentity(world, watcher),
-    installId: present(await actor.deviceId(), 'watcher installation'),
+    installId: device,
     clientId: env.createId(),
     apiUrl: '',
     clock: env.clock,
@@ -46,38 +42,26 @@ async function watchedMatchHistory(world: ProductHarness, id: string) {
     random: env.random,
     getSessionToken: () => token,
   });
-  const frames: string[] = [];
-  let welcomed = false;
-  const unsubscribe = transport.subscribe((raw) => {
-    frames.push(JSON.stringify(raw));
-    if (parseServerToClientWire(raw)?.kind === ROOM_WIRE_KIND.welcome)
-      welcomed = true;
-  });
   try {
-    await transport.connect();
-    transport.sendJson({
-      v: WIRE_VERSION,
-      kind: ROOM_WIRE_KIND.sync,
-      fromSeq: 0,
-    });
-    await pollUntil(
-      world,
-      async () => {
-        await world.harness.drainServerFetch();
-        return welcomed ? true : null;
-      },
-      {
-        maxMs: 3000,
-        stepMs: 10,
-        actor: watcher,
-        description: 'watcher receives the matched game history',
-      }
-    );
-    return frames.join('\n');
+    await expect(transport.connect()).rejects.toThrow('not in a match space');
   } finally {
-    unsubscribe();
     transport.destroy();
   }
+  const space = present(
+    await multiplayerSpaceId(world, watcher),
+    'joined space'
+  );
+  const query = new URLSearchParams({ space, game: id });
+  const send = world.harness.loadBalancer.fetchFrom(watcher);
+  const response = await send(`${env.serverUrl}/api/watch-match?${query}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'x-anon-id': device,
+      'Content-Type': 'application/json',
+    },
+  });
+  expect(response.status).toBe(200);
+  return response.text();
 }
 
 async function checkWatcher(
@@ -98,8 +82,8 @@ async function checkWatcher(
   const rows = await s.until((world) => deviceRowsOf(world, watcher), {
     pred: (text) => text.includes(match.fen),
   });
-  const frames = await s.read(watchedMatchHistory, match.id);
-  for (const text of [rows, frames]) {
+  const response = await s.read(watchedPositionResponse, match.id);
+  for (const text of [rows, response]) {
     expect(text.includes(match.id)).toBe(true);
     expect(text.includes(match.fen)).toBe(true);
     for (const secret of secrets) expect(text.includes(secret)).toBe(false);
