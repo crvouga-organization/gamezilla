@@ -40,6 +40,7 @@ function sessions(
   return {
     current: {
       ...newGameSession({ id, creator: 'creator', position: 'start' }),
+      status: 'active',
       moves: moves(played),
     },
     history: Array.from({ length: history }, (_, index) =>
@@ -84,11 +85,15 @@ function rowOf(value: unknown): LeanRow {
 
 function typescriptRow(row: LeanRow) {
   const previous = sessions('game-1', row.before, 0);
-  const next = sessions(
+  const candidate = sessions(
     row.sameId ? 'game-1' : 'game-2',
     row.after,
     row.history
   );
+  const next =
+    !row.sameId && row.history === 1 && previous.current
+      ? { ...candidate, history: [previous.current] }
+      : candidate;
   const state: RoomState = { ...GameSessionsAttr(previous) };
   const [event] = compactGameSessionEvents(state, [
     GameSessionsChanged({ games: next, commandId: 'command', reason: '' }),

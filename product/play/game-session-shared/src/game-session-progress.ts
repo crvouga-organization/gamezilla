@@ -12,6 +12,14 @@ import {
 import type { GameSession, GameSessions } from './game-session-state';
 import { GameSessionsAttr } from './game-session-state';
 
+function canProgress(before: GameSession, after: GameSession): boolean {
+  return (
+    before.id === after.id &&
+    before.status === 'active' &&
+    positionEdition(before.fen) === positionEdition(after.fen)
+  );
+}
+
 function appendedMoves(
   previous: GameSessions,
   next: GameSessions
@@ -21,7 +29,7 @@ function appendedMoves(
   if (
     before === null ||
     after === null ||
-    before.id !== after.id ||
+    !canProgress(before, after) ||
     previous.history.length !== next.history.length ||
     after.moves.length <= before.moves.length
   )
@@ -73,9 +81,7 @@ export function progressedGameSessions(
   const before = games.current;
   if (
     before === null ||
-    before.id !== progress.game.id ||
-    before.status !== 'active' ||
-    positionEdition(before.fen) !== positionEdition(progress.game.fen) ||
+    !canProgress(before, progress.game) ||
     before.moves.length !== progress.base
   )
     return games;

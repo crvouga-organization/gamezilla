@@ -7,6 +7,7 @@ import { serverDatabases } from '@product/command-server-harness/server-database
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
 import type { MultiplayerRatingPool } from '@product/game-matchmaking-shared/time-control';
+import { hydrateSettledGamePgn } from '@product/match-history-shared/match-history-archive';
 import { CHOICES } from './choices';
 import { PEOPLE, spaceOf } from './people';
 import type { Secrets } from './rulings';
@@ -183,8 +184,11 @@ function noticeOf(row: NoticeRow): Notice {
 }
 
 export async function readFacts(tx: MutationCtx['tx']): Promise<Facts> {
-  const games = await tx.query(sql<MultiplayerGame>`
+  const rows = await tx.query(sql<MultiplayerGame>`
     SELECT * FROM chess_multiplayer_games WHERE deleted_at IS NULL`);
+  const games = await Promise.all(
+    rows.map((game) => hydrateSettledGamePgn(tx, game))
+  );
   const secrets = await tx.query(
     sql<{ game: string; side: string; secret: string }>`
     SELECT game_id AS game, side, setup AS secret

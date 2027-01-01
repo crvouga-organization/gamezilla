@@ -43,10 +43,11 @@ function registerIdentity16Part1(): void {
     expect(bot).toHaveAttribute('data-kind', 'bot');
     expect(bot).not.toHaveAttribute('data-placeholder');
     // regression: bot-art-inherited-brand-mark
-    expect(inside(bot, 'img').getAttribute('src')).toBe(
-      screen.getByTestId('robot-reference').getAttribute('src')
+    const robot = inside(bot, 'svg[data-art="robot"]');
+    expect(robot.innerHTML).toBe(
+      screen.getByTestId('robot-reference').innerHTML
     );
-    expect(inside(bot, 'img')).toHaveAttribute('alt', '');
+    expect(robot).toHaveAttribute('aria-hidden', 'true');
     expect(bot.querySelector('svg[viewBox="0 0 40 40"]')).toBeNull();
     expect(screen.getByRole('img', { name: 'Stockfish, bot' })).toBe(
       avatar('Named')
