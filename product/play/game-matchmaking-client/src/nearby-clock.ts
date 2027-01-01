@@ -7,6 +7,10 @@ export type ClockQueue = NonNullable<
 
 const MOVES_COUNTED = 40;
 
+function gameAndPreset(control: string): string {
+  return control.slice(0, control.lastIndexOf('/') + 1);
+}
+
 function lengthOf(control: string): number | null {
   const clock = timeControlOf(control);
   return clock === null || clock.daysPerMove > 0
@@ -18,8 +22,10 @@ export function nearbyClock(
   asked: string | null | undefined,
   queues: readonly ClockQueue[]
 ): ClockQueue | null {
-  const length = asked ? lengthOf(asked) : null;
+  if (!asked) return null;
+  const length = lengthOf(asked);
   if (length === null) return null;
+  const setup = gameAndPreset(asked);
   const apart = (queue: ClockQueue): number =>
     Math.abs(
       Math.log(
@@ -32,6 +38,7 @@ export function nearbyClock(
         (queue) =>
           queue.searching > 0 &&
           queue.timeControl !== asked &&
+          gameAndPreset(queue.timeControl) === setup &&
           lengthOf(queue.timeControl) !== null
       )
       .toSorted(
