@@ -7,7 +7,7 @@ import {
   partKeys,
   shuffleLook,
 } from './catalog';
-import { DinosaurOptions, DinosaurPet } from './pet';
+import { DinosaurOptions, DinosaurPet, type PetProps } from './pet';
 import styles from './pet.module.css';
 import { usePetSettings } from './settings';
 
@@ -26,6 +26,7 @@ export type DesignerProps = {
   random?: (() => number) | undefined;
   actions?: (controls: DesignerActions) => JSX.Element;
   parts?: (selection: PartSelection) => JSX.Element;
+  studioDetails?: PetProps['studioDetails'];
 };
 
 function Actions(p: { designer: DesignerProps }): JSX.Element {
@@ -120,7 +121,10 @@ export function DinosaurDesigner(props: DesignerProps): JSX.Element {
   const options = () =>
     categories.map((key) => ({
       key,
-      label: label(key),
+      label:
+        props.studioDetails && key !== 'features'
+          ? [label(key), label(props.look[key])].join(' · ')
+          : label(key),
       testid: 'pet-part-' + key,
     }));
   const samples = () =>
@@ -141,6 +145,7 @@ export function DinosaurDesigner(props: DesignerProps): JSX.Element {
         label(props.look.expression),
       ].join(', ')}
       testId="pet-preview"
+      studioDetails={props.studioDetails}
       tune={part() === 'features' ? props.change : undefined}
       controls={<Actions designer={props} />}
     >
