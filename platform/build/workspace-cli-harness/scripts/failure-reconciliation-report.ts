@@ -60,7 +60,7 @@ export type Change = {
   state: 'open' | 'closed';
 };
 
-export function sourceOrder(body: string) {
+function sourceOrder(body: string) {
   const order = body.match(metadata)?.[5];
   if (order) return order;
   const legacy = body.match(/^Source run (\d+) attempt (\d+)$/m);
@@ -275,7 +275,7 @@ export function identity(body: string) {
   return marker;
 }
 
-export function newFailureRevision(change: Change, old: string) {
+function newFailureRevision(change: Change, old: string) {
   const sha = old.match(metadata)?.[4];
   return (
     sha !== undefined &&
@@ -283,5 +283,22 @@ export function newFailureRevision(change: Change, old: string) {
     change.run.event === 'push' &&
     change.run.path.startsWith('.github/workflows/verify-') &&
     sha !== change.run.head_sha
+  );
+}
+
+export function unchangedFailure(change: Change, old: string) {
+  return (
+    change.state === 'open' &&
+    !newFailureRevision(change, old) &&
+    sourceOrder(change.body) === sourceOrder(old)
+  );
+}
+
+export function independentFailure(change: Change, previous?: Issue) {
+  return (
+    change.state === 'open' &&
+    (previous?.state === 'closed' ||
+      (change.run.event !== 'workflow_run' &&
+        !newFailureRevision(change, previous?.body ?? '')))
   );
 }

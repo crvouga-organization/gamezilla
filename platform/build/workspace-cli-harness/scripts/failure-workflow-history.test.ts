@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcile } from './failure-reconciliation-report';
-import {
-  currentIssueKey,
-  resultKey,
-  scheduleObserved,
-} from './failure-workflow-history';
+import { currentIssueKey, resultKey } from './failure-workflow-history';
+import { scheduleObserved } from './workflow-schedule';
 
 test('only equivalent verification triggers share active issues', () => {
   for (const [file, trigger, same] of [

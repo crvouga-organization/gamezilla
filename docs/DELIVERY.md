@@ -75,7 +75,9 @@ the current main revision after ten minutes. It dispatches missing runs and
 retries a skipped, cancelled or timed-out first attempt once. Dispatch it
 manually on main to recover a missed sweep. Each sweep also starts up to
 two overdue scheduled checks from an explicit list, oldest first. These
-checks must have a completed prior run and accept a dispatch without inputs.
+checks must accept a dispatch without inputs. For active workflows with no
+runs, the first deadline is measured from workflow creation. A pending or
+running check is left alone.
 The availability clock restarts idle assignment, reporting and verification
 sweeps after 15 minutes. Secret scanning and schema
 evolution each cover intervening commits from their own last success.

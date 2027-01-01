@@ -1,5 +1,6 @@
 import { arrayOf, type GuardedType, isString, objectOf } from './checked-shape';
-import { grace } from './workflow-evidence';
+import { resultScope } from './failure-workflow-history';
+import { grace, type Run } from './workflow-evidence';
 
 export const workflowsShape = objectOf({
   workflows: arrayOf(objectOf({ path: isString, created_at: isString })),
@@ -32,4 +33,13 @@ export function scheduleDue(
 ): boolean {
   const baseline = Math.max(start, createdAt);
   return crons.some((s) => due(s.cron, baseline, now - grace));
+}
+
+export function scheduleObserved(run: Run) {
+  return (
+    run.event === 'schedule' ||
+    (run.event === 'workflow_dispatch' &&
+      run.conclusion === 'success' &&
+      resultScope(run.path, run.event) === resultScope(run.path, 'schedule'))
+  );
 }

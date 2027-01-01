@@ -121,10 +121,14 @@ const latest = objectOf({
 export function overdue(
   file: string,
   source: string,
-  last: GuardedType<typeof latest>,
+  last: GuardedType<typeof latest> | { created_at: string },
   now: number
 ) {
-  if (!scheduledChecks.includes(file) || !last.conclusion) return false;
+  if (
+    !scheduledChecks.includes(file) ||
+    ('conclusion' in last && !last.conclusion)
+  )
+    return false;
   const workflow = Bun.YAML.parse(source);
   const start = Date.parse(last.created_at);
   return (
@@ -133,6 +137,16 @@ export function overdue(
     Number.isFinite(start) &&
     scheduleDue(workflow.on.schedule, { start, now, createdAt: start })
   );
+}
+
+async function firstSchedule(file: string) {
+  const response = await api('actions/workflows/' + file);
+  const workflow = checked(
+    objectOf({ created_at: isString, state: isString }),
+    await response.json(),
+    file
+  );
+  return workflow.state === 'active' ? workflow : undefined;
 }
 
 async function resumeSchedules() {
@@ -144,11 +158,15 @@ async function resumeSchedules() {
     const response = await api(
       'actions/workflows/' + file + '/runs?branch=main&per_page=1'
     );
-    const last = checked(
-      objectOf({ workflow_runs: arrayOf(latest) }),
+    const history = checked(
+      objectOf({ total_count: isSafeInteger, workflow_runs: arrayOf(latest) }),
       await response.json(),
       file
-    ).workflow_runs[0];
+    );
+    const last =
+      history.total_count === 0
+        ? await firstSchedule(file)
+        : history.workflow_runs[0];
     if (last && overdue(file, source, last, scriptClock.now()))
       candidates.push({ file, at: Date.parse(last.created_at) });
   }
