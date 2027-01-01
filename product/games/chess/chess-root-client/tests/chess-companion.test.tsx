@@ -63,6 +63,7 @@ describe('the chess companion on a game', () => {
     expect(slip?.grade).toBe('blunder');
     expect(slip?.mood).toBe('alarmed');
     expect(slip?.message).toContain('This walks into checkmate next move.');
+    expect(slip?.message).toContain('4. Qxf7#');
     expect(slip?.better).not.toBeNull();
     expect(slip?.message).toContain(String(slip?.better?.label));
   });
@@ -72,11 +73,32 @@ describe('the chess companion on a game', () => {
     expect(slip?.ply).toBe(SLIP_PLY + 1);
     expect(slip?.mood).toBe('surprised');
     expect(slip?.message).toBe(
-      "This walks into checkmate next move. That's your chance."
+      'This walks into checkmate next move. One finish is 4. Qxf7#.'
     );
     const [watched] = reviewed(SCHOLARS_MATE, null, SLIP_PLY);
     expect(watched?.message).toContain('checkmate');
     expect(watched?.message).not.toContain('your');
+  });
+
+  test('a missed mate shows the winning line once and keeps quick live comments free of the answer', () => {
+    const actions = ['f2f3', 'e7e5', 'g2g4', 'b8c6'];
+    const [miss] = reviewed(actions, 'black', 3);
+    expect(miss?.message).toContain('2... Qh4#');
+    expect(miss?.message.split('Qh4#')).toHaveLength(2);
+    const live = chessCompanion
+      .review({
+        moves: chessStoryMoves(SCHOLARS_MATE),
+        viewer: 'white',
+        from: SLIP_PLY,
+        quick: true,
+      })
+      .next();
+    expect(live?.grade).toBe('blunder');
+    expect(live?.message).not.toContain('Qxf7#');
+    for (const word of live?.remarks ?? []) {
+      expect(word.lines.join(' ')).not.toContain('Qxf7#');
+      expect(word.repeatLines?.join(' ') ?? '').not.toContain('Qxf7#');
+    }
   });
 
   test('speaks of every move, never twice the same, and of the mate as a mate', () => {

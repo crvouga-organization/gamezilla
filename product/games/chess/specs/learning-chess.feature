@@ -17,6 +17,13 @@ Feature: Learn on a practice board and try a game against the computer
       When Alice moves the practice queen to d8
       Then Alice can continue to the lesson on promoting a pawn
 
+  Rule: After a game the review can show a missed checkmate from the position where it was possible
+
+    Scenario: Black developed a knight instead of giving checkmate
+      Given Alice has recorded f3 e5 g4 and Black played Nc6
+      When Alice reviews Black’s missed checkmate
+      Then the explanation shows 2... Qh4# from before the knight move
+
   Rule: Chess Study explains how checkmate closes the king's escape squares
 
     Scenario: The queen's diagonal and White's own pieces close the first rank

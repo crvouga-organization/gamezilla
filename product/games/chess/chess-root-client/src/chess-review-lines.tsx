@@ -110,8 +110,8 @@ export class ChessReviewer {
     return MOOD[verdict.grade];
   }
 
-  comment(verdict: ChessVerdict): string {
-    if (isRegretted(verdict.grade)) return this.slip(verdict);
+  comment(verdict: ChessVerdict, showLine = true): string {
+    if (isRegretted(verdict.grade)) return this.slip(verdict, showLine);
     return verdict.grade === 'brilliant'
       ? this.brilliant(verdict)
       : this.praise(verdict, verdict.grade);
@@ -134,7 +134,19 @@ export class ChessReviewer {
       : this.phrases.say(grade, plainLines(grade));
   }
 
-  private slip(verdict: ChessVerdict): string {
+  private finish(verdict: ChessVerdict, line: string): string {
+    const cost = this.cost(verdict);
+    if (verdict.faults[0]?.kind === 'missed mate')
+      return t`${cost} One finish was ${line}.`;
+    const example = t`${cost} One finish is ${line}.`;
+    if (this.theirs(verdict) || !verdict.better) return example;
+    const defense = t`${example} ${verdict.better.san} was stronger.`;
+    return defense.length <= 130 ? defense : example;
+  }
+
+  private slip(verdict: ChessVerdict, showLine: boolean): string {
+    if (showLine && verdict.mateLine)
+      return this.finish(verdict, verdict.mateLine);
     const cost = this.cost(verdict);
     if (this.theirs(verdict)) {
       const chance = this.phrases.say('chance', [

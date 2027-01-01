@@ -4,6 +4,7 @@ import {
   ChessGameReviewer,
   type ChessVerdict,
   moveAccuracy,
+  verifiedMateLine,
 } from '@product/chess-companion-shared/game-review';
 import {
   faultsOf,
@@ -52,10 +53,49 @@ test("walking into Scholar's mate is the blunder, and the mate is the best move"
   expect(blunder?.grade).toBe('blunder');
   expect(blunder?.faults[0]).toEqual({ kind: 'allowed mate', moves: 1 });
   expect(blunder?.score).toBe('M1');
+  expect(blunder?.mateLine).toBe('4. Qxf7#');
   const mate = verdicts.get('white Qxf7#');
   expect(mate?.grade).toBe('best');
   expect(mate?.merits[0]).toEqual({ kind: 'mates' });
   expect(mate?.better).toBeNull();
+  expect(mate?.mateLine).toBeUndefined();
+});
+
+test('an allowed mate can be replayed even if the actual game stops at the blunder', () => {
+  const reviewMoves = review(
+    '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1'
+  );
+  const blunder = reviewMoves.get('black Bxd1');
+  expect(blunder?.faults[0]).toEqual({ kind: 'allowed mate', moves: 2 });
+  expect(blunder?.mateLine).toBe('6. Bxf7+ Ke7 7. Nd5#');
+  expect(reviewMoves.get('white Nxe5')?.mateLine).toBeUndefined();
+});
+
+test('a missed mating line starts before the move, with Black to play', () => {
+  const slipped = review('1. f3 e5 2. g4 Nc6');
+  expect(slipped.get('black Nc6')?.faults[0]).toEqual({
+    kind: 'missed mate',
+    moves: 1,
+  });
+  expect(slipped.get('black Nc6')?.mateLine).toBe('2... Qh4#');
+});
+
+test('a sample requires the full legal continuation and checkmate at the advertised distance', () => {
+  const board = new Chess();
+  board.loadPgn('1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1');
+  const fen = board.fen();
+  expect(verifiedMateLine(fen, ['c4f7'], 2)).toBeUndefined();
+  expect(verifiedMateLine(fen, ['c4f7', 'e8e7', 'c3a4'], 2)).toBeUndefined();
+  expect(verifiedMateLine(fen, ['c4f7', 'e8e6', 'c3d5'], 2)).toBeUndefined();
+  expect(verifiedMateLine(fen, ['c4f7', 'e8e7', 'c3d5'], 2)).toBe(
+    '6. Bxf7+ Ke7 7. Nd5#'
+  );
+});
+
+test('a Chess960 mating example validates castling using the rook square', () => {
+  const fen = '4rkr1/4p1p1/8/8/8/8/8/4K2R w H - 0 40 960:518';
+  expect(verifiedMateLine(fen, ['e1h1'], 1)).toBe('40. O-O#');
+  expect(verifiedMateLine(fen, ['e1g1'], 1)).toBeUndefined();
 });
 
 test('a queen thrown away is named before the pawn that was free', () => {

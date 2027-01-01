@@ -1,4 +1,6 @@
 import { expect } from 'bun:test';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
+import { chessCompanion } from '@product/chess-root-client/chess-companion';
 import {
   movePracticePawn,
   movePracticeQueen,
@@ -21,6 +23,26 @@ import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
+
+Given('Alice has recorded f3 e5 g4 and Black played Nc6', (w) => {
+  w.memo.set('mate-review-actions', 'f2f3 e7e5 g2g4 b8c6');
+});
+When('Alice reviews Black’s missed checkmate', (w) => {
+  const recorded = w.memo.get('mate-review-actions');
+  if (typeof recorded !== 'string') throw new Error('Missing recorded moves');
+  const actions = recorded.split(' ');
+  const { rules } = chessTurnGame;
+  const position = rules.replay(actions, actions.length);
+  const review = chessCompanion.review({
+    moves: rules.moves(position, '', actions),
+    viewer: 'black',
+    from: 3,
+  });
+  w.memo.set('mate-review-message', review.next()?.message);
+});
+Then('the explanation shows 2... Qh4# from before the knight move', (w) => {
+  expect(w.memo.get('mate-review-message')).toContain('2... Qh4#');
+});
 
 Given(
   '{actor} reaches checkmate after f3 e5 g4 Qh4 in Chess Study',
