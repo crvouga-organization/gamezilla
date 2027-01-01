@@ -21,7 +21,7 @@ type Scenario = {
   readonly request: 'deletion' | 'export';
   readonly rounds: readonly number[];
   readonly erasing?: 'works' | 'fails';
-  readonly storage?: 'works' | 'missing';
+  readonly exporting?: 'works' | 'fails';
   readonly preparation?: 'automatic' | 'on-demand';
 };
 
@@ -40,7 +40,10 @@ async function judged(scenario: Scenario): Promise<boolean[]> {
     };
     const contribution: AccountPrivacyContribution = {
       name: 'notes',
-      snapshot: async () => ({}),
+      snapshot: async () => {
+        if (scenario.exporting === 'fails') throw new Error('notes offline');
+        return {};
+      },
       tables: ['notes'],
       withdrawalStatus: 'immediate',
       withdraw: async () => undefined,
@@ -64,9 +67,7 @@ async function judged(scenario: Scenario): Promise<boolean[]> {
         clock: { now: () => at },
         createId,
         registry,
-        ...(scenario.storage === 'missing'
-          ? {}
-          : { objectStore: new ObjectStoreImplInMemory() }),
+        objectStore: new ObjectStoreImplInMemory(),
       });
     return outcomes;
   } finally {
@@ -90,7 +91,7 @@ test('an export that fails before its deadline is counted as broken then, once',
   expect(
     await judged({
       request: 'export',
-      storage: 'missing',
+      exporting: 'fails',
       rounds: [ASKED + MINUTE, EXPORT_DUE + MINUTE],
     })
   ).toEqual([false]);
@@ -126,7 +127,7 @@ test('an export that fails after its deadline is broken, and counted once', asyn
   expect(
     await judged({
       request: 'export',
-      storage: 'missing',
+      exporting: 'fails',
       rounds: [EXPORT_DUE + MINUTE, EXPORT_DUE + 2 * MINUTE],
     })
   ).toEqual([false]);
