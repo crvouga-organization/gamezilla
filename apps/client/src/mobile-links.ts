@@ -1,4 +1,4 @@
-import type { LinkPolicy } from '@platform/device-capacitor-client/wall-capacitor-navigation';
+import type { LinkPolicy } from '@platform/device-capacitor-client/wall-capacitor';
 import { isMobileLinkPath } from '@product/app-shell-client/mobile-link-path';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 

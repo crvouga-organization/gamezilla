@@ -7,11 +7,7 @@ import type {
   OpenAuthSession,
   OpenAuthSessionResult,
 } from '@platform/sign-in-shared/auth-client-port';
-
-export type LinkPolicy = {
-  readonly callbackUrl: string;
-  readonly route: (href: string) => string | null;
-};
+import type { LinkPolicy } from './wall-capacitor';
 
 async function openExternalUrl(href: string): Promise<void> {
   const url = new URL(href);
@@ -55,15 +51,14 @@ export type ShareLinkPayload = {
   readonly text?: string | undefined;
 };
 
-type NativeShare = Pick<typeof Share, 'share'>;
+export type NativeShare = Pick<typeof Share, 'share'>;
 
-export function createShareLink(
-  policy: LinkPolicy,
+export function createNativeShare(
+  resolveUrl: (path: string) => string,
   nativeShare: NativeShare = Share
 ) {
   return async (path: string, details?: ShareLinkPayload): Promise<void> => {
-    const url = new URL(path, policy.callbackUrl).href;
-    if (policy.route(url) === null) throw new Error('Invalid shared route');
+    const url = resolveUrl(path);
     try {
       await nativeShare.share({
         url,
@@ -139,12 +134,13 @@ function wallScheduleTimeout(fn: () => void, ms: number): () => void {
   return () => globalThis.clearTimeout(id);
 }
 
-export function createAuthNavigationHandlers(
-  policy: LinkPolicy,
-  state: {
-    pending: ((result: OpenAuthSessionResult) => void) | undefined;
-    received?: boolean;
-  },
+export type AuthNavigationState = {
+  pending: ((result: OpenAuthSessionResult) => void) | undefined;
+  received?: boolean;
+};
+
+export function createAuthNavigationCoordinator(
+  state: AuthNavigationState,
   ports: AuthNavigationCoordinatorPorts = {
     presentRoute,
     closeBrowser: () => Browser.close(),
@@ -173,34 +169,18 @@ export function createAuthNavigationHandlers(
     }, OAUTH_CANCEL_GRACE_MS);
   };
 
-  const onLink = ({ url }: { url: string }) => {
-    const route = policy.route(url);
-    if (route === null) return;
-    state.received = true;
-    const parsed = new URL(url);
-    if (
-      state.pending &&
-      parsed.origin + parsed.pathname === policy.callbackUrl
-    ) {
-      finish({ type: 'success', url });
-      void ports.closeBrowser?.().catch(() => undefined);
-    } else {
-      ports.presentRoute(route);
-    }
-  };
-
-  return { finish, onBrowserFinished, onLink };
+  return { finish, onBrowserFinished, ports };
 }
 
-export async function capacitorNavigation(policy: LinkPolicy) {
-  const state: {
-    pending: ((result: OpenAuthSessionResult) => void) | undefined;
-    received: boolean;
-  } = { pending: undefined, received: false };
-  const { onBrowserFinished, onLink } = createAuthNavigationHandlers(
-    policy,
-    state
-  );
+export async function capacitorNavigation(
+  policy: LinkPolicy,
+  state: AuthNavigationState,
+  handlers: {
+    readonly onLink: (event: { url: string }) => void;
+    readonly onBrowserFinished: () => void;
+  }
+) {
+  const { onBrowserFinished, onLink } = handlers;
   const [, , , launch] = await Promise.all([
     App.addListener('appUrlOpen', onLink),
     App.addListener('backButton', handleBackButton),
@@ -216,6 +196,5 @@ export async function capacitorNavigation(policy: LinkPolicy) {
       Capacitor.isPluginAvailable('AuthSession') ? authSession : undefined
     ),
     openExternalUrl,
-    shareLink: createShareLink(policy),
   };
 }
