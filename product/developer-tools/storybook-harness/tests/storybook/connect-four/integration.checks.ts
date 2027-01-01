@@ -108,25 +108,46 @@ async function openPopOutDefense(page: Page) {
   ).toBeVisible();
 }
 
-test('storybook integration: Pop Out shows the full defense alongside usable move tools in landscape', async ({
-  page,
-}) => {
+async function useLargeText(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  });
+}
+
+for (const size of ['100%', '200%'] as const) {
+  test.describe(`Connect Four at ${size} text`, () => {
+    test.beforeEach(async ({ page }) => {
+      if (size === '200%') await useLargeText(page);
+    });
+    test('storybook integration: Pop Out shows the full defense alongside usable move tools in landscape', async ({
+      page,
+    }) => {
+      await checkDefenseTools(page);
+    });
+    test('storybook integration: Connect Four practice keeps each endgame option and undo in view', async ({
+      page,
+    }) => {
+      await checkEndgameOptions(page, size);
+    });
+    test('storybook integration: Pop Out practice distinguishes all nine estimates before a winning pop', async ({
+      page,
+    }) => {
+      await checkWinningPop(page);
+    });
+  });
+}
+
+async function checkDefenseTools(page: Page) {
   await page.setViewportSize({ width: 568, height: 320 });
   await openPopOutDefense(page);
   const advice = page.getByText(/If they pop column 4 now, you win the round/);
   const pop = page.getByRole('button', { name: 'Pop bottom', exact: true });
   const drop = page.getByRole('button', { name: 'Drop disc', exact: true });
   const column = page.getByTestId('game-session-board-column-2');
-  for (const [width, size] of [
-    [568, '100%'],
-    [568, '200%'],
-    [480, '200%'],
-    [480, '100%'],
-  ] as const) {
+  for (const width of [568, 480]) {
     await page.setViewportSize({ width, height: 320 });
-    await page.evaluate((scale) => {
-      document.documentElement.style.fontSize = scale;
-    }, size);
     await expect(advice).toBeInViewport({ ratio: 1 });
     await expect(drop).toBeInViewport({ ratio: 1 });
     await expect(pop).toBeInViewport({ ratio: 1 });
@@ -137,7 +158,7 @@ test('storybook integration: Pop Out shows the full defense alongside usable mov
       /Suggested move.*Pop bottom disc from column 2/
     );
   }
-});
+}
 
 test('storybook integration: Pop Out keeps both move tools clear of the rack through rotation', async ({
   page,
@@ -264,9 +285,7 @@ test('storybook integration: connect-four Moves keeps the latest rack read-only 
   );
 });
 
-test('storybook integration: Connect Four practice keeps each endgame option and undo in view', async ({
-  page,
-}) => {
+async function checkEndgameOptions(page: Page, size: '100%' | '200%') {
   await page.goto(
     '/iframe.html?id=screens-games-connect-four-variants--save-the-draw&viewMode=story&globals=motion:reduced'
   );
@@ -284,16 +303,14 @@ test('storybook integration: Connect Four practice keeps each endgame option and
   const undo = page.getByTestId('rematch-undo');
   const show = page.getByTestId('rematch-hint');
   const restart = page.getByTestId('rematch-restart');
-  for (const [width, height, size, column, landing] of [
+  for (const [width, height, scale, column, landing] of [
     [320, 454, '100%', 2, 28],
     [320, 454, '200%', 5, 58],
     [480, 320, '200%', 2, 28],
     [390, 844, '100%', 5, 58],
   ] as const) {
+    if (scale !== size) continue;
     await page.setViewportSize({ width, height });
-    await page.evaluate((scale) => {
-      document.documentElement.style.fontSize = scale;
-    }, size);
     for (const item of [advice, outcomes, show, undo, restart, rack]) {
       await expect(item).toBeInViewport({ ratio: 1 });
     }
@@ -314,7 +331,7 @@ test('storybook integration: Connect Four practice keeps each endgame option and
     await show.tap();
     await expect(outcomes).toBeInViewport({ ratio: 1 });
   }
-});
+}
 
 async function showPracticeEstimates(
   page: Page,
@@ -342,11 +359,7 @@ for (const [story, exit, hint] of [
     page,
   }) => {
     await page.setViewportSize({ width: 568, height: 320 });
-    await page.addInitScript(() => {
-      document.addEventListener('DOMContentLoaded', () => {
-        document.documentElement.style.fontSize = '200%';
-      });
-    });
+    await useLargeText(page);
     await showPracticeEstimates(page, story);
     const intro = page.locator('[data-screen-intro]');
     const advice = page.getByText(hint);
@@ -381,22 +394,17 @@ for (const [story, exit, hint] of [
   });
 }
 
-test('storybook integration: Pop Out practice distinguishes all nine estimates before a winning pop', async ({
-  page,
-}) => {
+async function checkWinningPop(page: Page) {
   await showPracticeEstimates(page, 'retry-pop');
   const estimates = page.getByRole('group', { name: 'Move estimates' });
   const board = page.getByTestId('rematch-board');
   await expect(estimates.getByRole('meter')).toHaveCount(9);
-  for (const [width, height, size] of [
-    [320, 454, '200%'],
-    [480, 320, '200%'],
-    [320, 454, '100%'],
+  for (const [width, height] of [
+    [320, 454],
+    [480, 320],
+    [320, 454],
   ] as const) {
     await page.setViewportSize({ width, height });
-    await page.evaluate((scale) => {
-      document.documentElement.style.fontSize = scale;
-    }, size);
     await expect(estimates).toBeInViewport({ ratio: 1 });
     await expect(board).toBeInViewport({ ratio: 1 });
     await expect(estimates.getByText('Drop 4')).toBeInViewport({ ratio: 1 });
@@ -413,7 +421,7 @@ test('storybook integration: Pop Out practice distinguishes all nine estimates b
   await expect(page.getByText(/You win because you popped/)).toBeInViewport({
     ratio: 1,
   });
-});
+}
 
 test('storybook integration: connect-four confirming a different column requires a second selection', async ({
   page,
