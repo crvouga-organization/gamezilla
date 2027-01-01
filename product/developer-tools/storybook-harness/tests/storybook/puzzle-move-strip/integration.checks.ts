@@ -29,6 +29,14 @@ async function openLine(page: Page, story: string, boardId: string) {
   const strip = page.getByTestId('puzzle-feed-move-history');
   const moves = strip.getByRole('button');
   await expect(moves).toHaveCount(6);
+  const stage = page
+    .locator('[data-component="GameStageStrip"]')
+    .filter({ has: strip });
+  await expect(stage).toBeVisible();
+  const height = (await stage.boundingBox())?.height;
+  await strip.evaluate((node) => node.removeAttribute('data-component'));
+  expect((await stage.boundingBox())?.height).toBe(height);
+  expect(height).toBeGreaterThanOrEqual(44);
   for (const move of await moves.all()) {
     const box = await move.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);

@@ -46,19 +46,16 @@
     max-width: min(100%, var(--game-board-room, 100%));
     --board-fit-block-size: 100cqb;
   }
-  & [data-board-workspace] [data-game-board-content] {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: safe center;
-    height: 100%;
-    margin: 0;
-  }
+  & [data-board-workspace] [data-game-board-content],
   & [data-game-board-content]:has([data-component="PadPlayfield"]) {
     display: flex;
     flex-direction: column;
     height: 100%;
     margin: 0;
+  }
+  & [data-board-workspace] [data-game-board-content] {
+    align-items: stretch;
+    justify-content: safe center;
   }
   & [data-game-players],
   & [data-game-tools] {
@@ -207,6 +204,7 @@
     border-block-start: var(--ui-space-hairline) solid var(--ui-color-border);
     &:has([data-move-strip]) {
       height: auto;
+      border-block-start: 0;
     }
     & [data-component="GameMoveList"] {
       width: 100%;
