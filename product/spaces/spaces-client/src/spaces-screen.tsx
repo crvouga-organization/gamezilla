@@ -130,13 +130,9 @@ function useLobbyView() {
     showingSpaces() && hasAccount() ? accountId() : null
   );
   const lobby = useSpacesLobby();
-  // A guest can return to the lobby without leaving the host's space.
-  useLiveSocket(
-    'shared-space',
-    () =>
-      showingSpaces() &&
-      lobby.spaces().some((space) => space.active && !space.hostedByViewer)
-  );
+  const visitingAnotherHost = () =>
+    lobby.spaces().some((space) => space.active && !space.hostedByViewer);
+  useLiveSocket('shared-space', () => showingSpaces() && visitingAnotherHost());
   return { active, filter, setFilter, lobby };
 }
 
