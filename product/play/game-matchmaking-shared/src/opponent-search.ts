@@ -90,30 +90,36 @@ function alreadyLooking(): MutationError {
   );
 }
 
-function isBoolean(value: unknown): value is boolean {
-  return typeof value === 'boolean';
-}
+type ProjectedWait = {
+  readonly search_id: string;
+  readonly lease_until_ms: number | null;
+};
 
 function isWholeRating(value: unknown): value is number {
   return typeof value === 'number';
 }
 
-export function readAlreadyLooking(
+function readProjectedWait(
   tx: SqlTx,
   ownerId: string
-): Promise<boolean> {
+): Promise<readonly ProjectedWait[]> {
   return rememberRead(
     tx,
     `opponent-search-looking:${ownerId}`,
-    async () => {
-      const projected = await tx.query(sql<{ id: string }>`
-        SELECT id FROM chess_opponent_searches
+    () =>
+      tx.query(sql<ProjectedWait>`
+        SELECT search_id, lease_until_ms FROM chess_opponent_searches
         WHERE owner_id = ${ownerId} AND standing = ${'waiting'} AND deleted_at IS NULL
-        LIMIT 1`);
-      return projected.length > 0;
-    },
-    isBoolean
+        LIMIT 1`),
+    (value): value is ProjectedWait[] => Array.isArray(value)
   );
+}
+
+export async function readAlreadyLooking(
+  tx: SqlTx,
+  ownerId: string
+): Promise<boolean> {
+  return (await readProjectedWait(tx, ownerId)).length > 0;
 }
 
 export function readSearchRatingAhead(
@@ -129,8 +135,21 @@ export function readSearchRatingAhead(
   );
 }
 
-async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
-  return readAlreadyLooking(ctx.tx, ctx.env.actorId);
+async function retireExpiredWait({ tx, env }: MutationCtx): Promise<void> {
+  const [wait] = await readProjectedWait(tx, env.actorId);
+  if (wait === undefined) return;
+  if (wait.lease_until_ms === null) throw alreadyLooking();
+  const now = env.serverNow?.();
+  if (now === undefined) return;
+  const nowMs = now.getTime();
+  if (wait.lease_until_ms > nowMs) throw alreadyLooking();
+  const iso = now.toISOString();
+  await tx.run(sql`UPDATE matchmaking_waiting
+    SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${nowMs}
+    WHERE owner_id = ${env.actorId} AND id = ${wait.search_id} AND deleted_at IS NULL
+      AND EXISTS (SELECT 1 FROM chess_opponent_searches
+        WHERE owner_id = ${env.actorId} AND search_id = ${wait.search_id}
+          AND standing = 'waiting' AND deleted_at IS NULL AND lease_until_ms <= ${nowMs})`);
 }
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
@@ -321,7 +340,7 @@ export function readSearchGates(
   const gates = {
     permissions: readMutationPermissionSnapshot(ctx),
     replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
-    looking: isAlreadyLooking(ctx),
+    looking: readAlreadyLooking(ctx.tx, ctx.env.actorId),
     space:
       input.spaceId === undefined
         ? undefined
@@ -397,7 +416,7 @@ async function resolveReadyControl(
   const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return null;
-  if (await gates.looking) throw alreadyLooking();
+  if (await gates.looking) await retireExpiredWait(ctx);
   if (input.spaceId === undefined) {
     if (input.spaceControl === undefined) {
       throw new MutationError(
