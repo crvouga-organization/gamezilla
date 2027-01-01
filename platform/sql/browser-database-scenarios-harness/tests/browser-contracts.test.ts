@@ -9,6 +9,7 @@ import {
 import { openTab } from '@platform/browser-model-harness/tab-moves';
 import sql from '@platform/sql-shared/sql';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { loseFirstTransactionReply } from '../src/begun-work';
 import { DATABASE, loadPage, type Page } from '../src/browser-page';
 import type { World } from '../src/browser-world';
 import { DATA_STARTS_AT, type Kept, keptRowsReader } from '../src/kept-rows';
@@ -18,7 +19,6 @@ import {
 } from '../src/product-scripts';
 import { LETTERS_OF_A_REQUEST } from '../src/strikes';
 import { startWorld } from '../src/targets';
-import { loseFirstTransactionReply } from './lost-transaction-reply';
 import { partOf, whenever } from './tampered-messages';
 import { watchWrites } from './watch-writes';
 

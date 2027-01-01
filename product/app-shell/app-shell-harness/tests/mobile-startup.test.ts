@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
+import { loseFirstTransactionReply } from '@platform/browser-database-scenarios-harness/begun-work';
 import { loadPage } from '@platform/browser-database-scenarios-harness/browser-page';
 import { databasePrograms } from '@platform/browser-database-scenarios-harness/database-programs';
-import { loseFirstTransactionReply } from '@platform/browser-database-scenarios-harness/lost-transaction-reply';
 import { bundleProductScripts } from '@platform/browser-database-scenarios-harness/product-scripts';
 import { openBrowser } from '@platform/browser-model-harness/browser';
 import { timersOf } from '@platform/browser-model-harness/browser-globals';
