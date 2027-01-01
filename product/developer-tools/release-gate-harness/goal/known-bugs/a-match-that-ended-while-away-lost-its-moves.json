@@ -1,0 +1,4 @@
+{
+  "summary": "An online match that ended while a player was away came back twice, the second time without its moves.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/archived-match-in-session.test.ts"
+}

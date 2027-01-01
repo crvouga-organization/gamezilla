@@ -126,7 +126,7 @@ async function verifyOnlineRoundtrip(db: SqlClient): Promise<void> {
   await repo.save(before, after, NOW_MS, { server: true });
   const [stub] = await db.query(sql<{ pgn: string; turn_times: string | null }>`
     SELECT pgn, turn_times FROM chess_multiplayer_games WHERE id = 'ch-online'`);
-  expect(stub).toEqual({ pgn: '', turn_times: null });
+  expect(stub).toEqual({ pgn: SCHOLARS_PGN, turn_times: null });
   const [mh] = await db.query(sql<Record<string, unknown>>`
     SELECT id, payload FROM match_history WHERE id = 'ch-online'`);
   expect(String(mh?.['payload']).length).toBeLessThan(40);
@@ -142,7 +142,7 @@ async function verifyOnlineRoundtrip(db: SqlClient): Promise<void> {
   if (!('tables' in onlineRead)) throw new Error(onlineRead.status);
   const wire = onlineRead.tables['chess_multiplayer_games']?.[0];
   expect(wire?.['fen']).toBe(FINAL_FEN);
-  expect(String(wire?.['pgn'])).toContain('4. Qxf7# 1-0');
+  expect(wire?.['pgn']).toBe(SCHOLARS_PGN);
 }
 
 async function verifyFriendAndPrivacy(db: SqlClient): Promise<void> {

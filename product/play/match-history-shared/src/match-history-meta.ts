@@ -93,6 +93,17 @@ const MATCH_HISTORY_REASONS = [
   'left',
   'completed',
   'forfeit',
+  'resignation',
+  'first move missed',
+  'setup missed',
+  'participant withdrew',
+  'account deletion',
+  'everyone else left',
+  'opponent stayed away',
+  'drawn while a player stayed away',
+  'timeout vs insufficient material',
+  'insufficient material',
+  'fifty moves',
 ] as const;
 
 export type MatchHistoryReason = (typeof MATCH_HISTORY_REASONS)[number];
@@ -214,6 +225,10 @@ function reasonCodeOf(reason: string | null | undefined): number {
   if (!reason) return 0;
   const index = MATCH_HISTORY_REASONS.findIndex((entry) => entry === reason);
   return index >= 0 ? index : REASON_OTHER;
+}
+
+function unlistedReasonOf(reason: string | null | undefined): string | null {
+  return reason && reasonCodeOf(reason) === REASON_OTHER ? reason : null;
 }
 
 function reasonLabelOf(code: number): string {
@@ -352,6 +367,7 @@ export const META_CODES = {
   gameKind: gameKindCodeOf,
   reason: reasonCodeOf,
   reasonLabel: reasonLabelOf,
+  unlistedReason: unlistedReasonOf,
   timeControl: timeControlCodeOf,
   timeControlLabel: timeControlFromCode,
 } as const;

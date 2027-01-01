@@ -1,0 +1,4 @@
+{
+  "summary": "The moment an online match ended, the move list vanished from the devices of its players.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/archived-match-in-session.test.ts"
+}

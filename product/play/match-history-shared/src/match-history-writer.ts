@@ -12,9 +12,10 @@ import {
   registerChessHistoryCodecLoader,
   resetRegisteredChessHistoryCodecForTests,
 } from './match-history-codec-registry';
-import type {
-  GenericHistoryExtras,
-  MatchHistorySeatKindCode,
+import {
+  type GenericHistoryExtras,
+  type MatchHistorySeatKindCode,
+  onlineHistoryExtras,
 } from './match-history-extras';
 import {
   EXTRA_SEAT_NUMBER,
@@ -214,7 +215,10 @@ function encodeOnlinePayload(
       ...(input.remainingClocksMs === undefined
         ? {}
         : { c: input.remainingClocksMs }),
-      ...(input.pgn.length > 0 ? { x: { pg: input.pgn } } : {}),
+      ...onlineHistoryExtras(
+        input.pgn,
+        META_CODES.unlistedReason(input.reason)
+      ),
     }),
     payloadFlags: 0,
   };

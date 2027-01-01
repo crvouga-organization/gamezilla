@@ -21,16 +21,22 @@ function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+function sessionColumnsOf(
+  row: Record<string, unknown>
+): Record<string, unknown> {
+  const { mh_m: _m, mh_r: _r, mh_p: _p, mh_begun: _begun, ...columns } = row;
+  return columns;
+}
+
 export function decodeUnionSessionGameRow(
   row: Record<string, unknown>,
   chessCodec?: ChessHistoryCodecPort
 ): Record<string, unknown> {
   if (row['mh_m'] === null || row['mh_m'] === undefined) {
     if (!('mh_m' in row)) return row;
-    const { mh_m: _m, mh_r: _r, mh_p: _p, ...legacy } = row;
-    return legacy;
+    return sessionColumnsOf(row);
   }
-  return formatOnlineWireRow(
+  const archived = formatOnlineWireRow(
     {
       id: row['id'],
       created_at: row['created_at'],
@@ -47,6 +53,15 @@ export function decodeUnionSessionGameRow(
     },
     chessCodec
   );
+  if (Number(row['mh_begun']) !== 1) return archived;
+  return {
+    ...sessionColumnsOf(row),
+    white_id: archived['white_id'],
+    black_id: archived['black_id'],
+    red_id: archived['red_id'],
+    blue_id: archived['blue_id'],
+    pgn: row['pgn'] || archived['pgn'],
+  };
 }
 
 function hydrateReplayFields(

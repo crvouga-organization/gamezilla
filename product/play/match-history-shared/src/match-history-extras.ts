@@ -13,6 +13,19 @@ export type GenericHistoryExtras = {
   readonly pg?: string;
 };
 
+export function onlineHistoryExtras(
+  pgn: string,
+  unlistedReason: string | null
+): { readonly x?: GenericHistoryExtras } {
+  if (pgn.length === 0 && unlistedReason === null) return {};
+  return {
+    x: {
+      ...(pgn.length > 0 ? { pg: pgn } : {}),
+      ...(unlistedReason === null ? {} : { or: unlistedReason }),
+    },
+  };
+}
+
 const SEAT_KIND_CODES = new Set<string>(['p', 'b', 'l', 'o', 'c', 'i']);
 const DIFFICULTIES = new Set<string>(['easy', 'medium', 'hard']);
 
