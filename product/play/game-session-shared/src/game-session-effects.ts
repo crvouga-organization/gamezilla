@@ -85,28 +85,33 @@ function botDelayMs(gameId: string, rules: TurnGames): number {
   );
 }
 
+const CANCEL_ALL_SCHEDULES: readonly RoomEffect[] = [
+  CancelScheduleEffect({ id: BOT_SCHEDULE }),
+  CancelScheduleEffect({ id: CLOCK_SCHEDULE }),
+];
+
 function schedules(
   game: GameSession | null,
   rules: TurnGames,
   local: boolean
 ): readonly RoomEffect[] {
-  const effects: RoomEffect[] = [
-    CancelScheduleEffect({ id: BOT_SCHEDULE }),
-    CancelScheduleEffect({ id: CLOCK_SCHEDULE }),
-  ];
-  if (game?.status !== 'active' || game.turnStartedAt === null) return effects;
+  if (game?.status !== 'active' || game.turnStartedAt === null)
+    return CANCEL_ALL_SCHEDULES;
   const turns = rules.turnsForPosition(game.fen);
-  if (turns === undefined) return effects;
+  if (turns === undefined) return CANCEL_ALL_SCHEDULES;
   const solo = soloGameSession(game, rules);
-  effects.push(...clockEffects(game, game.turnStartedAt, local, solo));
+  const clock = clockEffects(game, game.turnStartedAt, local, solo);
   const bot = botToDecide(game);
-  if ((local || !solo) && bot !== null)
-    effects.push(
-      ScheduleEffect({
-        id: BOT_SCHEDULE,
-        at: game.turnStartedAt + botDelayMs(turns.id, rules),
-        payload: PlayGameSessionBot({ ...wakeOf(game), side: bot }),
-      })
-    );
-  return effects;
+  return [
+    ...(clock.length > 0
+      ? clock
+      : [CancelScheduleEffect({ id: CLOCK_SCHEDULE })]),
+    (local || !solo) && bot !== null
+      ? ScheduleEffect({
+          id: BOT_SCHEDULE,
+          at: game.turnStartedAt + botDelayMs(turns.id, rules),
+          payload: PlayGameSessionBot({ ...wakeOf(game), side: bot }),
+        })
+      : CancelScheduleEffect({ id: BOT_SCHEDULE }),
+  ];
 }

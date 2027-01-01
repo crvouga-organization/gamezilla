@@ -1,11 +1,26 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  createMessageNamespace,
+  isPlainRecord,
+} from '@platform/message-shared/message';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   ALARM_RETRY_AT_LEAST_MS,
   ALARM_RETRY_AT_MOST_MS,
   DoAlarmHub,
 } from '@platform/room-adapter-durable-object-shared/do-schedule';
+import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-storage';
+import { RoomServer } from '@platform/room-server/room-server';
+import {
+  ROOM_SCHEDULER_IDENTITY,
+  ScheduleEffect,
+} from '@platform/room-shared/builtin';
+import { defineRoom } from '@platform/room-shared/module';
+import {
+  createScheduleEffectHandler,
+  ScheduleRuntime,
+} from '@platform/room-shared/schedule-runtime';
 import fc from 'fast-check';
 import { AlarmKv } from './alarm-kv';
 
@@ -195,4 +210,68 @@ test('a ring that fails before any wake is known is tried again after a minute',
     throw new Error('the room could not be read');
   });
   expect(kv.alarm).toBe(160_000);
+});
+
+async function openScheduleOnlyRoom(kv: AlarmKv) {
+  const ns = createMessageNamespace('lazy-wake');
+  const Rearm = ns('rearm', isPlainRecord);
+  const { clock } = hubOn(kv, 1_000);
+  const hub = new DoAlarmHub(kv, clock);
+  const runtime = new ScheduleRuntime({ arm: (at) => hub.need('clocks', at) });
+  const storage = new InMemoryRoomStorage();
+  const module = defineRoom({
+    name: 'clocks',
+    initial: () => ({}),
+    decide: (_state, command) =>
+      Rearm.is(command.payload)
+        ? {
+            ok: true,
+            events: [],
+            effects: [
+              ScheduleEffect({
+                id: 'clocks:deadline',
+                at: Number(command.payload.payload['at']),
+                payload: Rearm({ at: 0 }),
+              }),
+            ],
+          }
+        : { ok: true, events: [] },
+    reduce: (state) => state,
+  });
+  const server = new RoomServer({
+    topic: 'clocks:test',
+    module,
+    storage,
+    clock,
+    effectHandlers: [
+      createScheduleEffectHandler({ runtime, createId: () => 'id-1' }),
+    ],
+  });
+  await server.ready;
+  return { server, storage, Rearm };
+}
+
+test('a schedule-only injected command re-arms the DO alarm with zero log writes', async () => {
+  const kv = new AlarmKv();
+  const { server, storage, Rearm } = await openScheduleOnlyRoom(kv);
+  try {
+    await server.injectCommand({
+      id: 'rearm-1',
+      identity: ROOM_SCHEDULER_IDENTITY,
+      payload: Rearm({ at: 9_000 }),
+    });
+    expect(await storage.getLastSeq('clocks:test')).toBe(0);
+    expect(kv.alarm).toBe(9_000);
+    expect(kv.rowsWritten).toBe(1);
+    await server.injectCommand({
+      id: 'rearm-2',
+      identity: ROOM_SCHEDULER_IDENTITY,
+      payload: Rearm({ at: 15_000 }),
+    });
+    expect(await storage.getLastSeq('clocks:test')).toBe(0);
+    expect(kv.alarm).toBe(9_000);
+    expect(kv.rowsWritten).toBe(1);
+  } finally {
+    server.dispose();
+  }
 });
