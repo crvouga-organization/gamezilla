@@ -276,8 +276,17 @@ test('analyzing a line pauses playback and keeps replay keys out of the dialog',
   click('companion-analysis-open');
   expect(screen.getByText('fixture:1')).toBeDefined();
   expect(screen.getByText('white perspective')).toBeDefined();
+  const flip = screen.getByTestId('companion-analysis-flip');
+  expect(flip).toHaveAccessibleName('Flip board · white facing you');
+  flip.focus();
   click('companion-analysis-flip');
   expect(screen.getByText('black perspective')).toBeDefined();
+  expect(flip).toHaveAccessibleName('Restore view · black facing you');
+  expect(flip).not.toHaveAttribute('aria-pressed');
+  expect(flip).toHaveFocus();
+  click('companion-analysis-flip');
+  expect(screen.getByText('white perspective')).toBeDefined();
+  expect(flip).toHaveAccessibleName('Flip board · white facing you');
   tick();
   expect(ply()).toBe(1);
   fireEvent.keyDown(document, { key: 'ArrowRight' });

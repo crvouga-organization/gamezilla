@@ -103,8 +103,11 @@ async function revisitComputerLine(
   await step.key('enter');
   await path.expect.text(first);
   expect(await step.attribute('aria-current')).toBe('step');
-  const reply = ui.get('companion-analysis-reply');
-  expect(await reply.attribute('aria-pressed')).toBe('true');
+  await ui.get('companion-analysis-reply').expect.hidden();
+  const reply = present(line.split(' · ')[1], 'first computer reply');
+  await ui
+    .get('companion-analysis-next')
+    .expect.text('Next in line · ' + reply);
   await ui.get('companion-analysis-suggest').tap();
   await ui.get('companion-analysis-reason').expect.visible();
   await tip.tap();

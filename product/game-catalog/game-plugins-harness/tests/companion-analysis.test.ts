@@ -48,7 +48,8 @@ async function reopenLine(ui: Ui, id: string) {
     expect(await board.attribute('aria-label')).toContain('black facing you');
   }
   await ui.get('companion-analysis-undo').tap();
-  await ui.get('companion-analysis-reply').tap();
+  await ui.get('companion-analysis-reply').expect.hidden();
+  await ui.get('companion-analysis-next').tap();
   await path.expect.text(variation);
   await ui.key('escape');
   return variation;
@@ -176,7 +177,8 @@ for (const id of [
     await path.expect.text(first + ' · ', { exact: false });
     await ui.get('companion-analysis-undo').tap();
     await path.expect.text(first);
-    await ui.get('companion-analysis-reply').tap();
+    await ui.get('companion-analysis-reply').expect.hidden();
+    await ui.get('companion-analysis-next').tap();
     await path.expect.text(first + ' · ', { exact: false });
     const variation = await reopenLine(ui, id);
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(original);

@@ -150,6 +150,32 @@ test('closing practice returns to the selected reply and rehearsing hides the li
   expect(screen.getByText('startaa')).toBeVisible();
 });
 
+test('a single continuation has one control and stays reachable after shortening the line', () => {
+  const line = mount();
+  expect(line.play('a')).toBe(true);
+  flush();
+  expect(line.play('b')).toBe(true);
+  flush();
+  click('analysis-undo');
+  expect(screen.queryByTestId('companion-analysis-reply')).toBeNull();
+  expect(screen.getByText('Recorded move 1 · A')).toBeVisible();
+  expect(screen.getByTestId('companion-analysis-turn')).toHaveTextContent(
+    'black to move'
+  );
+  const next = screen.getByTestId('companion-analysis-next');
+  expect(next).toHaveAccessibleName('Next in line · B');
+  click('analysis-next');
+  expect(screen.getByText('startab')).toBeVisible();
+  expect(line.restore(['a'])).toBe(true);
+  flush();
+  expect(next).toBeDisabled();
+  expect(screen.getByTestId('companion-analysis-reply')).toHaveAccessibleName(
+    'B'
+  );
+  click('analysis-reply');
+  expect(screen.getByText('startab')).toBeVisible();
+});
+
 test('a long line keeps every move available without repeating its whole path above the record', () => {
   const line = mount();
   for (const move of ['a', 'b', 'a', 'b', 'a', 'b', 'a']) {
