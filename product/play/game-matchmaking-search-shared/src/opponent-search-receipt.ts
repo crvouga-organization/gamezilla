@@ -22,10 +22,10 @@ export async function replayOpponentSearchReceipt(
   requestId: string,
   kind: 'begin' | 'stop'
 ): Promise<boolean> {
-  if (ctx.env.serverNow === undefined || ctx.env.rooms === undefined)
-    return false;
+  if (ctx.env.serverNow === undefined) return false;
   const input = { ownerId: ctx.env.actorId, requestId };
   if (kind === 'begin') {
+    if (ctx.env.rooms === undefined) return false;
     const receipt = await readReceipt(ctx.tx, input, kind, isJoinResult).catch(
       refuseReusedId
     );
@@ -34,5 +34,5 @@ export async function replayOpponentSearchReceipt(
   const receipt = await readReceipt(ctx.tx, input, kind, isLeaveResult).catch(
     refuseReusedId
   );
-  return receipt?.removed === true;
+  return receipt !== undefined;
 }

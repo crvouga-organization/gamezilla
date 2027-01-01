@@ -58,12 +58,13 @@ async function searches(controlled = false) {
 }
 
 test.each([false, true])(
-  'Stop before Find blocks only the delayed ticket with device control %s',
+  'a Stop request ID blocks only its original pending Find with device control %s',
   async (controlled) => {
     const { db, find, stop, ticket, expectWaiting } =
       await searches(controlled);
     try {
       await stop('stop1', ticket('find1'), 'find1');
+      await stop('stop1', ticket('find2'), 'find2');
       await expect(find('find1')).rejects.toMatchObject({
         code: 'CHESS_UNAVAILABLE',
       });
