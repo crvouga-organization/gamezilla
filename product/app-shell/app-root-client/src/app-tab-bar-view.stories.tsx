@@ -44,7 +44,12 @@ export const SpacesCurrent: Story = {
       await expect(art.naturalWidth).toBeGreaterThan(0);
       await expect(art).toHaveAttribute('alt', '');
       await expect(art).toHaveAttribute('aria-hidden', 'true');
-      await expect(art.getBoundingClientRect().width).toBe(32);
+      const picture = art.getBoundingClientRect();
+      const target = tab.getBoundingClientRect();
+      await expect(picture.width).toBe(28);
+      await expect(picture.height).toBe(28);
+      await expect(target.width).toBeGreaterThanOrEqual(44);
+      await expect(target.height).toBeGreaterThanOrEqual(44);
       await expect(tab).toHaveTextContent(name);
     }
     await expect(navigation.scrollWidth).toBeLessThanOrEqual(
