@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -134,7 +134,8 @@ function usePeopleSeen() {
 
 async function hostedSpace(
   first: Parameters<typeof roomOf>[0],
-  viewer: RoomActor = HOST_HERE
+  viewer: RoomActor = HOST_HERE,
+  device = deviceData()
 ) {
   const time = createHarnessClock();
   const store = await storageOf(viewer.id);
@@ -161,7 +162,7 @@ async function hostedSpace(
     <ClockProvider clock={time.clock} timers={time.timers}>
       <IdProvider createId={() => viewer.id} random={() => 0.5}>
         <SecureStorageStoreProvider value={store}>
-          <SyncEngineProvider value={deviceData()}>
+          <SyncEngineProvider value={device}>
             <ModerationProvider rules={shippedModerationRules()}>
               <SpaceOpenRoomsStoreProvider>
                 <Held />
@@ -190,6 +191,21 @@ async function hostedSpace(
 const ALONE = { counted: 1, listed: 1, disconnected: '' };
 const TOGETHER = { counted: 2, listed: 2, disconnected: '' };
 const GUEST_MISSED = { counted: 1, listed: 1, disconnected: 'robin_42' };
+
+test('a guest sees both players while the roster requests only the host profile', async () => {
+  const device = deviceData();
+  const requests = spyOn(device, 'subscribeQuery');
+  const space = await hostedSpace(
+    { here: [HOST_HERE, GUEST_HERE], joined: [HOST, GUEST] },
+    GUEST_HERE,
+    device
+  );
+  expect(space.seen()).toEqual(TOGETHER);
+  const profiles = requests.mock.calls
+    .filter(([name]) => name === 'profilesByIds')
+    .map(([, params]) => params);
+  expect(profiles).toEqual([{ ids: [HOST] }]);
+});
 
 // regression: guest-called-disconnected-while-joining
 test('a guest who has just joined is not called disconnected while their connection opens', async () => {
