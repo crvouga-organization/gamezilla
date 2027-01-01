@@ -59,9 +59,8 @@ describe('webStorageArea quota handling', () => {
     storage.setItem = () => {
       throw new Error('blocked');
     };
-    expect(() => webStorageArea(() => storage).set('key', 'value')).toThrow(
-      'blocked'
-    );
+    const area = webStorageArea(() => storage);
+    expect(() => area.set('key', 'value')).toThrow('blocked');
   });
 
   test('does not throw when the value alone exceeds the quota', () => {
