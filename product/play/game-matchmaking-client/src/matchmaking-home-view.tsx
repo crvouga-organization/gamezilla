@@ -35,12 +35,14 @@ import {
   MultiplayerTimeControlView,
 } from './multiplayer-time-control-view';
 import { ReturnOffer } from './return-to-game-offer';
+import { turnLimitText } from './time-control-name';
 import type { UnfinishedGame } from './use-unfinished-game';
 
 export type MultiplayerFindChoice = {
   readonly modeName?: string | undefined;
   readonly players: number;
   readonly timed: boolean;
+  readonly turnSeconds?: number | undefined;
   readonly customIncrement?: boolean | undefined;
   readonly presets?: readonly GamePreset[] | undefined;
   readonly timeControl: string;
@@ -354,6 +356,7 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
         choosingStakes
         stakes={stakesOf(props.find)}
         timed={props.find.timed}
+        target={turnLimitText(props.find.turnSeconds)}
         name={gameName ?? props.title}
         help={<MatchGuide match={props} />}
       />
