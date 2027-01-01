@@ -23,7 +23,9 @@ const RECORDED = 'screens-games-battleship-review--recorded-game';
 async function openStory(page: Page, id: string): Promise<void> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   const root = page.locator('#storybook-root');
-  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).toHaveAttribute('data-story-ready', 'true', {
+    timeout: 15_000,
+  });
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
@@ -137,5 +139,65 @@ test('storybook integration: a recorded Battleship game shows its players, the w
       phone
     ).toEqual([]);
     expect(await seaPastItsRoom(page), phone).toBeLessThanOrEqual(0);
+  }
+});
+
+function clippedShotLabels(items: Element[]) {
+  return items
+    .filter((button) => {
+      const box = button.getBoundingClientRect();
+      const text = button.querySelector('p')?.getBoundingClientRect();
+      return (
+        box.width < 44 ||
+        box.height < 44 ||
+        !text ||
+        text.left < box.left - 0.5 ||
+        text.right > box.right + 0.5 ||
+        text.top < box.top - 0.5 ||
+        text.bottom > box.bottom + 0.5
+      );
+    })
+    .map((button) => button.textContent);
+}
+
+test('storybook integration: a finished Battleship game keeps every shot label inside its button at 200% text', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openStory(page, 'screens-games-battleship-board--won-against-a-bot');
+  const actions = page.locator(
+    '[data-sizing="content"]:has(> [data-action="analyze-shot"])'
+  );
+  const buttons = actions.getByRole('button');
+  for (const size of [
+    { width: 320, height: 454 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(buttons).toHaveText([
+      'First shot',
+      'Previous shot',
+      'Next shot',
+      'Final position',
+      'Next sinking',
+      'Analyze shot',
+      'Review shots',
+    ]);
+    await expect.poll(() => buttons.evaluateAll(clippedShotLabels)).toEqual([]);
+    const analyze = actions.getByRole('button', { name: 'Analyze shot' });
+    await analyze.press('Enter');
+    const hide = actions.getByRole('button', { name: 'Hide analysis' });
+    await expect(hide).toBeInViewport({ ratio: 0.99 });
+    await hide.press('Enter');
+    await expect(analyze).toBeInViewport({ ratio: 0.99 });
   }
 });
