@@ -14,15 +14,19 @@ export type QuotaLedgerRow = {
   readonly consumed_at: unknown;
 };
 
+type LedgerWindow = {
+  readonly ownerId: string;
+  readonly quota: string;
+  readonly windowStartIso?: string;
+};
+
+type UsageRow = Pick<QuotaLedgerRow, 'amount' | 'consumed_at'>;
+
 function isQuotaLedgerRows(value: unknown): value is readonly QuotaLedgerRow[] {
   return Array.isArray(value);
 }
 
-function quotaLedgerQuery(args: {
-  readonly ownerId: string;
-  readonly quota: string;
-  readonly windowStartIso?: string;
-}) {
+function quotaLedgerQuery(args: LedgerWindow) {
   if (args.windowStartIso !== undefined) {
     return sql<Record<string, unknown>>`
       SELECT idempotency_key, amount, consumed_at
@@ -44,11 +48,7 @@ function quotaLedgerQuery(args: {
 
 export function readQuotaLedgerRows(
   db: AccessReader,
-  args: {
-    readonly ownerId: string;
-    readonly quota: string;
-    readonly windowStartIso?: string;
-  }
+  args: LedgerWindow
 ): Promise<readonly QuotaLedgerRow[]> {
   return rememberRead(
     db,
@@ -65,28 +65,66 @@ export function readQuotaLedgerRows(
   );
 }
 
+function usageQuery(args: LedgerWindow) {
+  if (args.windowStartIso !== undefined) {
+    return sql<Record<string, unknown>>`
+      SELECT amount, consumed_at
+      FROM permissions_quota_ledger
+      WHERE owner_id = ${args.ownerId}
+        AND quota = ${args.quota}
+        AND deleted_at IS NULL
+        AND consumed_at >= ${args.windowStartIso}
+    `;
+  }
+  return sql<Record<string, unknown>>`
+    SELECT amount, consumed_at
+    FROM permissions_quota_ledger
+    WHERE owner_id = ${args.ownerId}
+      AND quota = ${args.quota}
+      AND deleted_at IS NULL
+  `;
+}
+
+export function readQuotaUsage(
+  db: AccessReader,
+  args: LedgerWindow
+): Promise<readonly UsageRow[]> {
+  return rememberRead(
+    db,
+    `permissions-quota-usage:${JSON.stringify([args.ownerId, args.quota, args.windowStartIso])}`,
+    async () => {
+      const rows = await db.query(usageQuery(args));
+      return rows.map((row) => ({
+        amount: row['amount'],
+        consumed_at: row['consumed_at'],
+      }));
+    },
+    (value): value is readonly UsageRow[] => Array.isArray(value)
+  );
+}
+
 const DAY_MS = 86_400_000;
 
-export async function evaluateQuotaWithLedger(
+type Evaluation = {
+  readonly identity: AccessIdentity;
+  readonly quota: string;
+  readonly nowMs: number;
+  readonly clientAtMs: number;
+  readonly chargedAtMs?: number;
+  readonly amount: number;
+  readonly confirmedAtMs?: number | null;
+};
+
+async function evaluate<Row extends UsageRow>(
   db: AccessReader,
-  args: {
-    readonly identity: AccessIdentity;
-    readonly quota: string;
-    readonly nowMs: number;
-    readonly clientAtMs: number;
-    readonly chargedAtMs?: number;
-    readonly amount: number;
-    readonly confirmedAtMs?: number | null;
-  }
-): Promise<{
-  readonly decision: Decision;
-  readonly ledger: readonly QuotaLedgerRow[];
-}> {
+  args: Evaluation,
+  readRows: (db: AccessReader, window: LedgerWindow) => Promise<readonly Row[]>
+): Promise<{ readonly decision: Decision; readonly ledger: readonly Row[] }> {
   const countedAtMs = args.chargedAtMs ?? args.nowMs;
   const dayStartMs = Math.floor(countedAtMs / DAY_MS) * DAY_MS;
   const [access, dayLedger] = await Promise.all([
     readAccess(db, args.identity, args.nowMs, args.confirmedAtMs),
-    readQuotaLedgerRows(db, {
+    readRows(db, {
       ownerId: args.identity.actorId,
       quota: args.quota,
       windowStartIso: sqlWindowStartIso(dayStartMs),
@@ -99,7 +137,7 @@ export async function evaluateQuotaWithLedger(
   });
   const ledger =
     window !== undefined && window.startMs < dayStartMs
-      ? await readQuotaLedgerRows(db, {
+      ? await readRows(db, {
           ownerId: args.identity.actorId,
           quota: args.quota,
           ...(window.startMs > 0
@@ -118,17 +156,13 @@ export async function evaluateQuotaWithLedger(
   };
 }
 
+export function evaluateQuotaWithLedger(db: AccessReader, args: Evaluation) {
+  return evaluate(db, args, readQuotaLedgerRows);
+}
+
 export async function evaluateQuota(
   db: AccessReader,
-  args: {
-    readonly identity: AccessIdentity;
-    readonly quota: string;
-    readonly nowMs: number;
-    readonly clientAtMs: number;
-    readonly chargedAtMs?: number;
-    readonly amount: number;
-    readonly confirmedAtMs?: number | null;
-  }
+  args: Evaluation
 ): Promise<Decision> {
-  return (await evaluateQuotaWithLedger(db, args)).decision;
+  return (await evaluate(db, args, readQuotaUsage)).decision;
 }
