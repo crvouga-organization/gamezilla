@@ -48,7 +48,6 @@ function CurrentUsername(
             profileId={person().profileId}
             username={person().username}
             isBot={person().isBot}
-            purpose="account"
           />
         )}
       </Match>
@@ -92,8 +91,7 @@ function AppearanceChoices(props: {
         behavior="visit"
         title={t`Username`}
         identity={<Subject subject="profile" />}
-        valueKind="pending"
-        value={
+        description={
           <CurrentUsername
             status={props.profile.status}
             identity={props.profile.identity}

@@ -245,6 +245,34 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
   expect(navigate).toHaveBeenCalledTimes(5);
 });
 
+test.each([12, USERNAME_MAX_LENGTH])(
+  'Edit profile gives a %i-character handle its own wrapping line under Username',
+  (length) => {
+    const username = 'w'.repeat(length);
+    renderWithI18n(() => (
+      <TaskContext viewport={{ width: 320, height: 700 }} destination={router}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <ProfileEditScreenView
+            status="ready"
+            identity={{
+              ...STORY_IDENTITY,
+              username: markWritten('username', username),
+            }}
+            onRetry={() => Promise.resolve()}
+            onNavigate={() => undefined}
+          />
+        </ModerationProvider>
+      </TaskContext>
+    ));
+    const link = screen.getByRole('link', { name: `Username @${username}` });
+    const handle = screen.getByText(`@${username}`);
+    const title = screen.getByText('Username');
+    expect(link).toHaveAttribute('href', '/profile/handle');
+    expect(title.nextElementSibling).toContainElement(handle);
+    expect(handle.closest('.truncate')).toBeNull();
+  }
+);
+
 test('a failed profile preview keeps retry in the menu after all five destinations', () => {
   const retry = mock(() => Promise.resolve());
   renderWithI18n(() => (
