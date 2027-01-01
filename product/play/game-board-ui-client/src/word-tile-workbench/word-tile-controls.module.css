@@ -61,6 +61,62 @@
   inset: 0;
 }
 
+@media (width < 360px) {
+  :global(.scroll):has(
+    [data-word-tile-workspace][data-task="puzzle"]:not([data-fill])
+  ) {
+    scrollbar-width: thin;
+  }
+  [data-word-tile-workspace][data-task="puzzle"]:not([data-fill]) .tray .rack {
+    margin-inline: 0;
+  }
+  @media (height < 40rem) {
+    [data-component="ScrollViewContent"]
+      > div:has(
+        > [data-word-tile-workspace][data-task="puzzle"]:not([data-fill])
+      ) {
+      & > :first-child,
+      & :is(.words, .actions) > * {
+        padding-inline: var(--ui-space-1);
+      }
+      & > :first-child > * {
+        padding-block: var(--ui-space-1);
+      }
+      & > :first-child p {
+        font-size: var(--ui-font-size-sm);
+      }
+      & > :first-child p,
+      & .words p {
+        line-height: var(--ui-leading-sm);
+      }
+      & [data-word-tile-workspace][data-layout="stacked"] {
+        row-gap: var(--ui-space-1);
+        & .tray {
+          min-height: 0;
+          row-gap: var(--ui-space-1);
+        }
+      }
+      & [data-return-rack] {
+        padding-block: 0;
+      }
+      & .actions {
+        padding-block-end: var(--ui-space-1);
+      }
+      & .actions button {
+        padding-inline: var(--ui-space-1);
+        min-height: var(--ui-control-size-md);
+      }
+      & .actions [data-button-label] {
+        font-size: var(--ui-font-size-base);
+      }
+      & .board [role="region"][data-enlarged="true"] {
+        min-height: calc(7 * var(--ui-control-size-md));
+        height: calc(7 * var(--ui-control-size-md));
+      }
+    }
+  }
+}
+
 @media (max-height: 30rem) {
   :global(.scroll):has(.letters) {
     scrollbar-gutter: auto;

@@ -48,6 +48,37 @@ const SHORTER_PHONES = [
   { width: 320, height: 454, rows: 3 },
 ];
 
+test('storybook integration: Word Tiles puzzle keeps seven touch targets on one rack after assigning a blank', async ({
+  page,
+}) => {
+  for (const height of [568, 454]) {
+    await page.setViewportSize({ width: 320, height });
+    await openStory(page, 'puzzle--enlarged-blank');
+    const part = (id: string) => page.getByTestId(`word-tiles-puzzle-${id}`);
+    const board = page.getByRole('region', { name: 'Scrollable word board' });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    const viewport = await boxOf(board);
+    expect(viewport.width).toBeGreaterThanOrEqual(7 * 44);
+    expect(viewport.height).toBeGreaterThanOrEqual(7 * 44);
+    await expect(part('cell-j8')).toHaveText(/S/);
+    if (height === 454) await part('submit').scrollIntoViewIfNeeded();
+    for (const id of ['rack', 'submit', 'recall']) {
+      await expect(part(id)).toBeInViewport({ ratio: 1 });
+    }
+    await expect(part('submit')).toBeEnabled();
+    await part('recall').click();
+    await expect(part('submit')).toBeDisabled();
+    const tiles = part('rack').getByRole('button');
+    await expect(tiles).toHaveCount(7);
+    const first = await boxOf(tiles.first());
+    for (const tile of await tiles.all()) {
+      const box = await boxOf(tile);
+      expect(box.y).toBe(first.y);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 // regression: word-tiles-against-a-bot-without-a-board
 test('storybook integration: word-tiles against a bot shows the board, the letters and Play word on a short phone', async ({
   page,
