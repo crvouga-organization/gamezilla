@@ -68,7 +68,14 @@ test('private setup shows a single fleet and allows the final ship to be turned,
     'aria-disabled',
     'true'
   );
-  expect(screen.getByTestId('multiplayer-setup-choose')).toBeDisabled();
+  const ready = screen.getByTestId('multiplayer-setup-choose');
+  expect(ready).toBeDisabled();
+  expect(ready).toHaveAccessibleDescription(
+    'Finish your setup or choose Shuffle first.'
+  );
+  expect(screen.getByTestId('multiplayer-setup-random')).not.toHaveAttribute(
+    'aria-describedby'
+  );
   const corner = screen.getByLabelText('J1: open water');
   expect(corner).toHaveAttribute('aria-disabled', 'true');
   fireEvent.click(screen.getByTestId('multiplayer-setup-ship-destroyer'));
@@ -77,8 +84,9 @@ test('private setup shows a single fleet and allows the final ship to be turned,
   fireEvent.click(corner);
   flush();
   expect(screen.getByLabelText('J2: Destroyer')).toBeVisible();
-  expect(screen.getByTestId('multiplayer-setup-choose')).toBeEnabled();
-  fireEvent.click(screen.getByTestId('multiplayer-setup-choose'));
+  expect(ready).toBeEnabled();
+  expect(ready).not.toHaveAttribute('aria-describedby');
+  fireEvent.click(ready);
   flush();
   expect(
     screen.getByTestId('multiplayer-setup-readiness-white')
@@ -93,8 +101,13 @@ test('an offline draft stays visible and cannot be changed', () => {
     'aria-disabled',
     'true'
   );
-  expect(screen.getByTestId('multiplayer-setup-random')).toBeDisabled();
-  expect(screen.getByTestId('multiplayer-setup-choose')).toBeDisabled();
+  for (const id of ['multiplayer-setup-random', 'multiplayer-setup-choose']) {
+    const control = screen.getByTestId(id);
+    expect(control).toBeDisabled();
+    expect(control).toHaveAccessibleDescription(
+      'Reconnect to change or confirm your setup.'
+    );
+  }
 });
 
 test('spectators see only public readiness and empty water, with no private controls', () => {
