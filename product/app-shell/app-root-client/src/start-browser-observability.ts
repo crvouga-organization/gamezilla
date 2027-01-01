@@ -98,8 +98,6 @@ function attachRuntimeListeners(args: {
 }
 
 const TELEMETRY_MUX_MAX_BYTES = 3_500;
-// A queued mux frame can be shed without acknowledgement. Keep traces in
-// the durable outbox until the HTTP ingestion endpoint accepts them.
 const TELEMETRY_PATH_RE = /\/api\/observability\/v1\/(logs|metrics)$/;
 
 function readTelemetryBodyText(body: RequestInit['body']): string | null {

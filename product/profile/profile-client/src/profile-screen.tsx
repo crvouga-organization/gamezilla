@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
@@ -13,7 +14,7 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { AvatarRefusedChangeNotice } from './profile-refusal';
 import { useProfileScreenSlots } from './profile-screen-slots';
 import { ProfileScreenView } from './profile-screen-view';
@@ -85,6 +86,26 @@ function OwnMatches(props: {
   );
 }
 
+function renderOwnMatches(
+  slots: ReturnType<typeof useProfileScreenSlots>,
+  id: string
+) {
+  const href = slots.personalGamesHref;
+  const matchActivity = () => slots.matchActivity?.(id);
+  return href ? (
+    <OwnMatches href={href}>{matchActivity()}</OwnMatches>
+  ) : (
+    matchActivity()
+  );
+}
+
+function useProfileTab() {
+  const start = useNavigationState('tab');
+  return createSteadySignal<ProfileTabKey>(() =>
+    start.value() === 'matches' ? 'matches' : 'activity'
+  );
+}
+
 /** `/profile`: wires `ProfileScreenView` to profile data and Instagram-style tabs. */
 export function ProfileScreen(): JSX.Element {
   const slots = useProfileScreenSlots();
@@ -93,12 +114,8 @@ export function ProfileScreen(): JSX.Element {
   const { profileId, status, identity, standInName } = useOwnProfile();
   const appearance = useOwnProfileAppearance();
   const usernameChange = useUsernameChange();
-  const start = useNavigationState('tab');
-  const [activeTab, setActiveTab] = createSignal<ProfileTabKey>(() =>
-    start.value() === 'matches' ? 'matches' : 'activity'
-  );
+  const [activeTab, setActiveTab] = useProfileTab();
   const myId = () => identity()?.profileId ?? '';
-  const matchActivity = () => slots.matchActivity?.(myId());
   const share = useProfileShare(myId);
   const socialEnabled = slots.socialEnabled === true;
   const userId = () => profileId() ?? '';
@@ -135,15 +152,7 @@ export function ProfileScreen(): JSX.Element {
             onFindFriends={() => router.push('/search')}
             friendsPlaying={slots.playing?.()}
             recommendedFriends={slots.recommendedFriends?.()}
-            matchActivity={
-              slots.personalGamesHref ? (
-                <OwnMatches href={slots.personalGamesHref}>
-                  {matchActivity()}
-                </OwnMatches>
-              ) : (
-                matchActivity()
-              )
-            }
+            matchActivity={renderOwnMatches(slots, myId())}
             leaderboard={slots.leaderboard?.(myId())}
           />
         ) : undefined

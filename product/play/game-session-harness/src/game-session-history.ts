@@ -14,17 +14,44 @@ import {
   type RoomCommandProbe,
 } from '@product/spaces-harness/room-command-probe';
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
-import { scenarioAction } from '@product/test-world-harness/actor-ui';
+import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import {
   type ProductHarness,
   productExtra,
 } from '@product/test-world-harness/harness';
-import { partitioned } from '@product/test-world-harness/observations';
+import {
+  bringToFront,
+  partitioned,
+} from '@product/test-world-harness/observations';
 import { openGameHistory } from './game-history-actions';
-import { openGameHistoryRecord } from './game-history-review';
 import { readGameSessionProbe } from './game-session-probe';
 import { splitCommittedProposal } from './played-rules';
 import { awaitDeviceDroppedByProbe } from './probe-dropped-device';
+
+const SHOWN = 'game-history-review-move';
+
+export const openGameHistoryRecord = scenarioAction({
+  name: 'openGameHistoryRecord',
+  act: async (s, actor: string) => {
+    const ui = await actorUi(s, actor);
+    await bringToFront(s, actor);
+    if (await ui.get(SHOWN).isVisible()) return;
+    await ui.get('game-history-record').tap();
+    await s.session.waitForIdle();
+  },
+});
+
+export async function gameHistoryReviewPosition(
+  s: ProductHarness,
+  actor: string
+): Promise<string | null> {
+  const ui = await actorUi(s, actor);
+  await bringToFront(s, actor);
+  const shown = ui.get(SHOWN);
+  return (await shown.isVisible())
+    ? await shown.attribute('data-shown-position')
+    : null;
+}
 
 function historyChoices(
   game: GameSession,

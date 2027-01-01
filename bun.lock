@@ -385,7 +385,6 @@
         "@product/auth-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
         "@product/billing-shared": "workspace:*",
-        "@product/collab-ui-client": "workspace:*",
         "@product/companion-audio-server": "workspace:*",
         "@product/feedback-server": "workspace:*",
         "@product/game-puzzle-shared": "workspace:*",

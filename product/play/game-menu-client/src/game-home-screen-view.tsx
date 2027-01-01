@@ -135,7 +135,6 @@ function ownChoices(
   return rows;
 }
 
-/** Keep the feed and packs one tap away, and puzzle-only menus flat. */
 function usePuzzleAlternatives(game: () => GameHomeScreenViewProps) {
   const { t } = useLingui();
   const [choosing, setChoosing] = createSteadySignal(

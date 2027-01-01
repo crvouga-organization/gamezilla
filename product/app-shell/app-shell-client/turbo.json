@@ -32,8 +32,7 @@
         "@product/puzzle-import-shared#src",
         "@product/quick-play-client#src",
         "@product/search-client#src",
-        "@product/spaces-client#src",
-        "@product/ui-shell-client#src"
+        "@product/spaces-client#src"
       ]
     }
   }

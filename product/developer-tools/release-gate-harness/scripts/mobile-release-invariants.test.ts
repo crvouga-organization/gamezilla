@@ -450,6 +450,10 @@ test('mobile:play can sign independently and rejects incomplete credential group
       "steps.play_config.outputs.configured == 'true'"
     );
   }
+  verifyPlayCredentials(checkScript);
+});
+
+function verifyPlayCredentials(checkScript: string) {
   const signing = {
     ANDROID_UPLOAD_STORE_B64: 'fixture',
     ANDROID_STORE_PASSWORD: 'fixture',
@@ -482,7 +486,7 @@ test('mobile:play can sign independently and rejects incomplete credential group
   expect(ready.exitCode).toBe(0);
   expect(ready.stdout.toString()).toContain('signing=true');
   expect(ready.stdout.toString()).toContain('configured=true');
-});
+}
 
 test('Numberlink Android runs on schedule and on demand, never on a PR', () => {
   const workflow = readYamlFixture(

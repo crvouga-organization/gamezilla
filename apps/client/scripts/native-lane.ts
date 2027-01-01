@@ -12,8 +12,6 @@ export function nativeLane(tree: string, platform?: NativePlatform): string {
   )
     throw new Error('Incomplete native runtime identity');
   const other = platform === 'ios' ? 'android' : 'ios';
-  // These two resources only paint the launcher. They still trigger a
-  // store build, but don't change which JS a native bridge can run.
   const runtime = tree
     .split('\n')
     .filter((line) => !platform || !line.includes('apps/client/' + other + '/'))
@@ -35,8 +33,6 @@ export function nativeLane(tree: string, platform?: NativePlatform): string {
     .update(runtime)
     .update(JSON.stringify(plugins))
     .digest('hex');
-  // Splitting Android delivery only changed the updater configuration.
-  // Keep the exact previously shipped iOS runtime reachable.
   if (
     identity ===
     '6390e1fb677b839016aa57db8bab177267917288c9314ee44334a3c3d9dc94f6'

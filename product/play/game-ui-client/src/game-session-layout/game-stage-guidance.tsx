@@ -38,6 +38,7 @@ export function useGuidanceTarget(vacant: Accessor<boolean>) {
   };
 }
 
+/** Places puzzle instructions in the active stage slot and renders the fallback when no slot is mounted. */
 export function PuzzleGuidance(props: {
   children: JSX.Element;
   fallback: JSX.Element;

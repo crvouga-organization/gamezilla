@@ -53,6 +53,10 @@ function checkScript(path, response) {
   }
 }
 
+async function readCompleteModule(path, response) {
+  if (response.ok && path.endsWith('.js')) await response.clone().arrayBuffer();
+}
+
 async function fetchAssetWithRetry(request, path, onDemand = false) {
   let lastError;
   let lastResponse;
@@ -62,11 +66,7 @@ async function fetchAssetWithRetry(request, path, onDemand = false) {
         attempt === 0 ? request : new Request(request, { cache: 'reload' })
       );
       checkScript(path, response);
-      // Fetch resolves at headers. Keep an interrupted module inside the
-      // retry loop before the browser records a failed import for this URL.
-      if (onDemand && response.ok && path.endsWith('.js')) {
-        await response.clone().arrayBuffer();
-      }
+      if (onDemand) await readCompleteModule(path, response);
       if (response.status < 500 || attempt === ASSET_FETCH_ATTEMPTS - 1) {
         return response;
       }

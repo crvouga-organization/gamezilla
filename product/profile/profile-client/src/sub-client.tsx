@@ -59,7 +59,6 @@ export const PROFILE_CLIENT = defineSubClient({
     ]),
 });
 
-/** Offer the history link only where the host supplies the games catalogue. */
 export function profileWithGames(component: SubRoute['component']) {
   const path = '/profile/games';
   return defineSubClient({

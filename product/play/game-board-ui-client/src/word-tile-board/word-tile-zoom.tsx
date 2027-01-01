@@ -112,6 +112,7 @@ export function createWordTileZoom(
   return { enlarged, adjustable, overview, toggle, zoomHere, restore };
 }
 
+/** Shows square details or an overview hint and offers a zoom control when the board supports it. */
 export function WordTileReadout(props: {
   zoom: ReturnType<typeof createWordTileZoom>;
   label: string;

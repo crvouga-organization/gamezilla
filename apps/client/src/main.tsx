@@ -29,8 +29,7 @@ import {
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import { onCleanup } from 'solid-js';
-import { loadPlatformPorts } from './load-platform-ports';
-import { watchMobileUpdates } from './mobile-updates';
+import { loadPlatformPorts, watchMobileUpdates } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
@@ -196,7 +195,8 @@ function AppBoot(props: {
     onCleanup(
       watchMobileUpdates(
         wallTimers,
-        () => document.visibilityState === 'visible' && navigator.onLine,
+        () =>
+          platform.lifecycle.isForeground() && platform.lifecycle.isOnline(),
         platform.checkForUpdates
       )
     );

@@ -20,8 +20,6 @@ import {
 
 const version = installedLane();
 
-// The last shared builds differ only in Android links, launcher colors and
-// updater settings. Stop updating those URLs on any further runtime change.
 export function previousLanes(runtime: string): readonly string[] {
   return runtime ===
     '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5'
@@ -77,8 +75,6 @@ export async function publishMobileUpdate(
       )
     : [];
   await store.put(archivePath(update), update.bytes, 'application/zip');
-  // Reconciliation watches the shared descriptor. Write it last so an
-  // interrupted publication is retried even after the iOS pointer advances.
   if (!shared) return 'overtaken';
   await Promise.all(additional.map((write) => write?.()));
   await shared();
