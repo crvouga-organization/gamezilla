@@ -1,14 +1,16 @@
 import {
-  frameBytesAtMost,
   type HubMuxHandler,
   type HubMuxIdentity,
   type HubMuxObsOutcome,
   type HubMuxRebindOutcome,
   type HubMuxSyncOutcome,
+} from '@platform/pubsub-websocket-server/hub-listen-only';
+import {
+  frameBytesAtMost,
   MAX_MUX_REBIND_BYTES,
   MAX_MUX_SYNC_BYTES,
   MAX_MUX_TELEMETRY_BYTES,
-} from '@platform/pubsub-websocket-server/hub-listen-only';
+} from '@platform/pubsub-websocket-server/mux-gate';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,

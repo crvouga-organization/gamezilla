@@ -13,14 +13,16 @@ import {
   PubSubHub,
 } from '@platform/pubsub-websocket-server/hub';
 import {
+  HUB_LISTEN_ONLY_HEADER,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
   encodeHubGrants,
   HUB_GRANTS_HEADER,
 } from '@platform/pubsub-websocket-server/hub-http';
 import {
   encodeHubMuxIdentity,
-  HUB_LISTEN_ONLY_HEADER,
-  HUB_MUX_HEADER,
-  HUB_MUX_IDENTITY_HEADER,
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
@@ -279,41 +281,52 @@ function withFakeWebSocketPair<T>(
   });
 }
 
+function hibernationState() {
+  const sockets: { ws: WebSocket; tags: string[] }[] = [];
+  const state: HubDurableObjectState = {
+    storage: {
+      get: async () => undefined,
+      put: async () => undefined,
+      delete: async () => 0,
+      list: async () => new Map(),
+    },
+    acceptWebSocket: (ws, tags = []) => void sockets.push({ ws, tags }),
+    getWebSockets: (tag) =>
+      tag === undefined
+        ? sockets.map((s) => s.ws)
+        : sockets.filter((s) => s.tags.includes(tag)).map((s) => s.ws),
+  };
+  return { state, sockets };
+}
+
+async function checkDisabledHub(
+  state: HubDurableObjectState,
+  created: AttachmentWs[]
+) {
+  const OffHub = createHubDurableObjectClass({
+    createId: () => 'off-1',
+    logger: createNoopLogger(),
+  });
+  await new OffHub(state).fetch(
+    new Request('https://hub.internal/connect', {
+      headers: {
+        Upgrade: 'websocket',
+        [HUB_GRANTS_HEADER]: encodeHubGrants(['user:alice']),
+        [HUB_MUX_HEADER]: '1',
+        [HUB_MUX_IDENTITY_HEADER]: encodeHubMuxIdentity(ALICE),
+      },
+    })
+  );
+  expect(parseHubFrame(created[0]?.sent[0] ?? '')).toEqual({
+    op: 'grants',
+    topics: ['user:alice'],
+  });
+}
+
 test('DO hub ignores spoofed mux headers when unset and preserves mux identity across hibernation', async () => {
   await withFakeWebSocketPair(async (created) => {
-    const sockets: { ws: WebSocket; tags: string[] }[] = [];
-    const state: HubDurableObjectState = {
-      storage: {
-        get: async () => undefined,
-        put: async () => undefined,
-        delete: async () => 0,
-        list: async () => new Map(),
-      },
-      acceptWebSocket: (ws, tags = []) => void sockets.push({ ws, tags }),
-      getWebSockets: (tag) =>
-        tag === undefined
-          ? sockets.map((s) => s.ws)
-          : sockets.filter((s) => s.tags.includes(tag)).map((s) => s.ws),
-    };
-    const OffHub = createHubDurableObjectClass({
-      createId: () => 'off-1',
-      logger: createNoopLogger(),
-    });
-    await new OffHub(state).fetch(
-      new Request('https://hub.internal/connect', {
-        headers: {
-          Upgrade: 'websocket',
-          [HUB_GRANTS_HEADER]: encodeHubGrants(['user:alice']),
-          [HUB_MUX_HEADER]: '1',
-          [HUB_MUX_IDENTITY_HEADER]: encodeHubMuxIdentity(ALICE),
-        },
-      })
-    );
-    expect(parseHubFrame(created[0]?.sent[0] ?? '')).toEqual({
-      op: 'grants',
-      topics: ['user:alice'],
-    });
-
+    const { state, sockets } = hibernationState();
+    await checkDisabledHub(state, created);
     sockets.length = 0;
     const seen: HubMuxIdentity[] = [];
     const { clock } = createHarnessClock({ startMs: 1_000 });

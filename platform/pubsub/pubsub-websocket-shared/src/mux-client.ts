@@ -10,12 +10,12 @@ import type {
   PubSubMuxSyncResult,
 } from '@platform/pubsub-shared/interface';
 import {
-  encodeFrame,
   frameBytesAtMost,
   MAX_MUX_REBIND_BYTES,
   MAX_MUX_SYNC_BYTES,
   MAX_MUX_TELEMETRY_BYTES,
-} from './wire';
+} from './frame-limits';
+import { encodeFrame } from './wire';
 
 const DEFAULT_MUX_REQUEST_TIMEOUT_MS = 10_000;
 const REVOCATION_REASONS = new Set<string>([

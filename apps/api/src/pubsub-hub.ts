@@ -12,9 +12,11 @@ import type {
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import type { HubMuxHandler } from '@platform/pubsub-websocket-server/hub';
 import {
-  decodeHubMuxIdentity,
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-headers';
+import {
+  decodeHubMuxIdentity,
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
