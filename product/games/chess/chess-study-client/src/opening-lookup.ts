@@ -16,6 +16,17 @@ export type Reply = {
 };
 export type Lookup = (fen: string) => Promise<Reply[] | null>;
 
+export const SCORE_MINIMUM = 100;
+
+export function openingScores(moves: readonly Reply[]): Reply[] {
+  const points = (move: Reply) => move.wins + move.draws / 2;
+  return moves
+    .filter((move) => move.games >= SCORE_MINIMUM)
+    .sort(
+      (a, b) => points(b) * a.games - points(a) * b.games || b.games - a.games
+    );
+}
+
 function count(n: unknown): n is number {
   return typeof n === 'number' && n >= 0 && Number.isSafeInteger(n);
 }

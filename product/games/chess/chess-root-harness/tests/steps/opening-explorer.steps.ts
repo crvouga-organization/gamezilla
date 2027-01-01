@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import {
   openingLookup,
+  openingScores,
   type Reply,
 } from '@product/chess-study-client/opening-lookup';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -50,6 +51,23 @@ Given(
     );
   }
 );
+Given(
+  '{actor} has a public sample after {string} where Black scored 52 percent in 250 games with e5, 65 percent in 100 games with e6 and won all 99 games with c6',
+  (w, actor: Actor, san: string) => {
+    const key = after(san).fen().split(' ').slice(0, 4).join(' ');
+    remember(
+      w,
+      'sample:' + actor,
+      new PublicSample({
+        [key]: [
+          ['c7c6', 0, 0, 99],
+          ['e7e6', 30, 10, 60],
+          ['e7e5', 110, 20, 120],
+        ],
+      })
+    );
+  }
+);
 When(
   '{actor} explores replies to {string}',
   async (w, actor: Actor, san: string) => {
@@ -78,6 +96,22 @@ Then(
 Then('{actor} finds no public moves for this position', (w, actor: Actor) => {
   expect(sample(w, actor).moves).toEqual([]);
 });
+Then(
+  '{actor} finds the most played replies in order {string}',
+  (w, actor: Actor, order: string) => {
+    expect(sample(w, actor).moves?.map((move) => move.san)).toEqual(
+      order.split(' ')
+    );
+  }
+);
+Then(
+  '{actor} finds the replies ranked by score in order {string}',
+  (w, actor: Actor, order: string) => {
+    expect(
+      openingScores(sample(w, actor).moves ?? []).map((move) => move.san)
+    ).toEqual(order.split(' '));
+  }
+);
 Then(
   '{actor} cannot load the public games for this position',
   (w, actor: Actor) => {
