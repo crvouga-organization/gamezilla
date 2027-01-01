@@ -294,9 +294,11 @@ function theLobbyPart9(): void {
       screen.getByTestId('game-session-black-invitation').textContent
     ).toContain('avery invites you to play Second side.');
     const roster = screen.getByTestId('game-session-setup-seats');
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Accept to play Second side, or decline.'
-    );
+    for (const name of ['Accept', 'Decline']) {
+      expect(screen.getByRole('button', { name })).toHaveAccessibleDescription(
+        'avery invites you to play Second side.'
+      );
+    }
     const invitation = screen.getByTestId('game-session-black-invitation');
     expect(
       roster.compareDocumentPosition(invitation) &

@@ -14,6 +14,7 @@ import {
   JORDAN,
   MORGAN,
 } from '@product/spaces-client/spaces-story.example';
+import { createSpaceLink } from '@product/spaces-client/use-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -21,32 +22,125 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-async function triggerShare(
+function mountShare(
   onShare: () => Promise<void>,
-  shareMode: SpaceShareMode = 'copy'
-): Promise<(ms: number) => Promise<void>> {
+  shareMode: SpaceShareMode,
+  prepare?: () => (() => Promise<void>) | undefined
+) {
   const time = createHarnessClock();
-  renderWithI18n(() => (
+  const { unmount } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
         <SpaceSharingPanel
+          onPrepare={prepare?.()}
           onShare={onShare}
           shareMode={shareMode}
-          canManage={false}
-          youHost={false}
+          canManage={prepare !== undefined}
+          youHost={prepare !== undefined}
         />
       </TaskContext>
     </ClockProvider>
   ));
-  fireEvent.click(screen.getByTestId(Handles.spaceCopyLink));
+  const press = () =>
+    fireEvent.click(screen.getByTestId(Handles.spaceCopyLink));
   const pass = async (ms: number) => {
     time.clock.advance(ms);
-    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    for (let turn = 0; turn < 10; turn++) await Promise.resolve();
     flush();
   };
+  return { press, pass, unmount };
+}
+
+async function triggerShare(
+  onShare: () => Promise<void>,
+  shareMode: SpaceShareMode = 'copy'
+): Promise<(ms: number) => Promise<void>> {
+  const { press, pass } = mountShare(onShare, shareMode);
+  press();
   await pass(0);
   return pass;
 }
+
+function localInvitation(shareMode: SpaceShareMode) {
+  const [local, setLocal] = createSignal(true);
+  const first = Promise.withResolvers<void>();
+  const promote = mock(async () => {
+    if (promote.mock.calls.length === 1) await first.promise;
+    setLocal(false);
+  });
+  const hand = mock(async (_url: string) => undefined);
+  const link = createSpaceLink(
+    {
+      origin: () => 'https://example.test',
+      clipboard: { writeText: hand },
+      ...(shareMode === 'native' ? { shareLink: hand } : {}),
+    },
+    promote,
+    { ready: () => true, whenReady: async () => undefined, isLocal: local }
+  );
+  const panel = mountShare(
+    () => link.share('space-a', 'share-link', { text: 'Join my space' }),
+    shareMode,
+    () => link.prepare('space-a', 'share-link')
+  );
+  return { ...panel, first, promote, hand };
+}
+
+test.each(['copy', 'native'] as const)(
+  'People waits for a deliberate %s press after preparing a local space',
+  async (mode) => {
+    const { press, pass, promote, hand, first } = localInvitation(mode);
+    await pass(0);
+    expect(promote).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Prepare link' })).toBeTruthy();
+    press();
+    press();
+    expect(promote).toHaveBeenCalledTimes(1);
+    expect(hand).not.toHaveBeenCalled();
+    first.resolve();
+    await pass(0);
+    expect(screen.getByText('Link ready')).toBeTruthy();
+    expect(screen.queryByTestId('toast')).toBeNull();
+    expect(hand).not.toHaveBeenCalled();
+    const native = mode === 'native';
+    const label = native ? 'Share link' : 'Copy link';
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(hand).toHaveBeenCalledTimes(1);
+    await pass(0);
+    expect(hand).toHaveBeenCalledTimes(1);
+    if (native) expect(screen.queryByTestId('toast')).toBeNull();
+    else
+      expect(screen.getByTestId('toast').textContent).toContain('Link copied');
+  }
+);
+
+test('retrying a refused invitation only prepares the link and leaves the final press to the host', async () => {
+  const { press, pass, promote, hand, first } = localInvitation('native');
+  press();
+  first.reject(new Error('Hosting limit'));
+  await pass(0);
+  expect(hand).not.toHaveBeenCalled();
+  expect(screen.getByTestId('toast').textContent).toContain("Couldn't prepare");
+  fireEvent.click(screen.getByTestId('toast-retry'));
+  await pass(0);
+  expect(promote).toHaveBeenCalledTimes(2);
+  expect(hand).not.toHaveBeenCalled();
+  expect(screen.getByText('Link ready')).toBeTruthy();
+  press();
+  expect(hand).toHaveBeenCalledTimes(1);
+  await pass(0);
+  expect(screen.queryByTestId('toast')).toBeNull();
+});
+
+test('closing People while preparing a link leaves no late handoff or retry', async () => {
+  const { press, pass, first, hand, unmount } = localInvitation('native');
+  press();
+  unmount();
+  first.resolve();
+  await pass(0);
+  expect(hand).not.toHaveBeenCalled();
+  expect(screen.queryByTestId('toast')).toBeNull();
+});
 
 test('Copy link copies the link with a toast when no built-in share API is available', async () => {
   await triggerShare(() => Promise.resolve(), 'copy');

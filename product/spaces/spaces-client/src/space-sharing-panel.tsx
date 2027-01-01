@@ -9,12 +9,13 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import type { SpaceDiscovery } from './use-space-discovery';
 
 export type SpaceShareMode = 'native' | 'copy';
 
 export type SpaceSharingPanelProps = {
+  readonly onPrepare?: (() => Promise<void>) | undefined;
   /** Shares the space via the built-in share API or copies the link to the clipboard. */
   readonly onShare: () => Promise<void>;
   /** `'native'` invokes the OS/browser share sheet; `'copy'` copies the link with a toast. */
@@ -49,17 +50,34 @@ function AnyoneCanFind(props: {
   );
 }
 
-/** The action bar (Add person + the space link) above the space's live people list. */
-export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
+function useShareButton(props: SpaceSharingPanelProps) {
   const { t } = useLingui();
   const nativeShare = () => props.shareMode === 'native';
+  const [prepared, setPrepared] = createSignal(false);
   const shareButton = useOperation({
-    operation: (_allowDeparture, whilePersonDecides) =>
-      whilePersonDecides(props.onShare()),
+    operation: async (allowDeparture, whilePersonDecides) => {
+      const prepare = props.onPrepare;
+      if (prepare) {
+        allowDeparture();
+        await prepare();
+        setPrepared(true);
+        return 'handled';
+      }
+      setPrepared(false);
+      if (nativeShare()) await whilePersonDecides(props.onShare());
+      else await props.onShare();
+      return undefined;
+    },
     get outcome() {
       return nativeShare() ? undefined : 'copy';
     },
     get labels() {
+      if (props.onPrepare)
+        return {
+          idle: t`Prepare link`,
+          loading: t`Preparing link…`,
+          error: t`Couldn't prepare the link`,
+        };
       return nativeShare()
         ? {
             idle: t`Share link`,
@@ -74,6 +92,13 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
           };
     },
   });
+  return { shareButton, nativeShare, prepared };
+}
+
+/** The action bar (Add person + the space link) above the space's live people list. */
+export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
+  const { t } = useLingui();
+  const { shareButton, nativeShare, prepared } = useShareButton(props);
   return (
     <Section purpose="actions">
       <Section purpose="moreActions" name={t`Share this space`}>
@@ -86,6 +111,11 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
           dataSet={{ testid: Handles.spaceCopyLink }}
         />
       </Section>
+      <Show when={prepared() && !props.onPrepare}>
+        <Narrative purpose="annotation" meaning="success" update="event">
+          <Trans>Link ready</Trans>
+        </Narrative>
+      </Show>
       <Show when={props.canManage}>{props.addPeopleFeedback}</Show>
       <Narrative purpose="annotation">
         <Show

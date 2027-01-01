@@ -1,3 +1,4 @@
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
@@ -12,8 +13,17 @@ export type NotificationCardProps = {
   readonly actions: NotificationCardActions;
 };
 
+function sourceTestId(item: Notification): string {
+  return notificationCardTestId({
+    namespace: item.sourceNamespace,
+    type: item.sourceType,
+    id: item.sourceId,
+  });
+}
+
 export function NotificationCard(props: NotificationCardProps): JSX.Element {
   const router = useRouter();
+  const sync = useSyncEngine();
   const provider = useNotificationRenderProvider(
     () => props.interaction.sourceNamespace
   );
@@ -39,13 +49,6 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
     provider()?.onCardPress?.(props.interaction, props.actions);
   };
 
-  const sourceTestId = (): string =>
-    notificationCardTestId({
-      namespace: props.interaction.sourceNamespace,
-      type: props.interaction.sourceType,
-      id: props.interaction.sourceId,
-    });
-
   const customCard = createMemo<JSX.Element | null>(() => {
     const rendered = provider()?.renderCard?.(props.interaction, props.actions);
     return rendered === undefined || rendered === null ? null : rendered;
@@ -58,20 +61,24 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
       </Match>
       <Match when={provider()?.onCardPress !== undefined}>
         <NotificationCardDefault
+          turnClock={sync.status()}
           interaction={props.interaction}
           actions={props.actions}
           showInlineActions={false}
-          testID={sourceTestId()}
+          testID={sourceTestId(props.interaction)}
           onPress={onCardPress}
         />
       </Match>
       <Match when={true}>
         <NotificationCardDefault
+          turnClock={sync.status()}
           interaction={props.interaction}
           actions={props.actions}
           onOpen={onOpen}
-          testID={sourceTestId()}
-          actionTestID={(action) => `${sourceTestId()}-${action.id}`}
+          testID={sourceTestId(props.interaction)}
+          actionTestID={(action) =>
+            `${sourceTestId(props.interaction)}-${action.id}`
+          }
         />
       </Match>
     </Switch>

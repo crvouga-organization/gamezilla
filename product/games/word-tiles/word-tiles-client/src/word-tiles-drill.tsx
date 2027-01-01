@@ -82,7 +82,10 @@ export function WordTilesDrill(props: {
   }
   return (
     <>
-      <Section purpose="boardControls">
+      <Section
+        purpose="boardControls"
+        dataSet={{ 'panel-id': 'word-review-drill' }}
+      >
         <Action
           purpose="alternative"
           label={t`Back to review`}

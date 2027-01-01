@@ -1,78 +1,177 @@
 import { expect, test } from 'bun:test';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { createLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
-import { createSpaceLink } from '@product/spaces-client/use-space-link';
+import {
+  createSpaceLink,
+  useResumeInterruptedShare,
+} from '@product/spaces-client/use-space-link';
+import { createSignal, flush } from 'solid-js';
 import {
   type FakeMutationOptions,
   fakeMutationClient,
   withRoot,
 } from './solo-space-doubles';
 
+const SPACE = 'space-a';
+const URL = 'https://example.test/space/space-a';
+const DETAILS = { title: 'Friday', text: 'Join Friday' };
 const REFUSED: FakeMutationOptions = {
   failWith: { message: 'You host as many spaces as you may.' },
 };
 
-async function handOut(
-  how: 'copy' | 'share',
-  isNative: boolean,
-  options?: FakeMutationOptions
-) {
-  const handedOut: string[] = [];
-  const outcome = { failed: false, inThePress: 0, isStillLocal: false };
-  await withRoot(async () => {
-    const spaces = createLocalSoloSpaces(new KvImplInMemory(), () => 'alice');
-    await spaces.register('space-a', 'alice');
-    const { client } = fakeMutationClient(options);
-    const hand = async (link: string): Promise<void> => {
-      handedOut.push(link);
-    };
-    const link = createSpaceLink(
-      {
-        origin: () => 'https://example.test',
-        clipboard: { writeText: hand },
-        ...(isNative ? { shareLink: hand } : {}),
-      },
-      (spaceId) =>
-        spaces.promote(spaceId, { mutationClient: client, admissions: null })
-    );
-    const done =
-      how === 'copy'
-        ? link.copy('space-a', 'copy-link')
-        : link.share('space-a', 'share-link', { text: 'Join my space' });
-    outcome.inThePress = handedOut.length;
-    outcome.failed = await done.then(
-      () => false,
-      () => true
-    );
-    outcome.isStillLocal = spaces.isLocal('space-a');
-  });
-  return { ...outcome, handedOut };
-}
-
 const WAYS = [
-  ['copy', false, 'https://example.test/space/space-a'],
-  ['share', false, 'https://example.test/space/space-a'],
+  ['copy', false, URL],
+  ['copy', true, URL],
+  ['share', false, URL],
   ['share', true, '/space/space-a'],
 ] as const;
 
+function invitation(
+  how: 'copy' | 'share',
+  native: boolean,
+  options?: FakeMutationOptions
+) {
+  const spaces = createLocalSoloSpaces(new KvImplInMemory(), () => 'alice');
+  const { client, calls } = fakeMutationClient(options);
+  const handedOut: string[] = [];
+  const details: unknown[] = [];
+  const reasons: string[] = [];
+  const nativeShare = async (path: string, message?: unknown) => {
+    handedOut.push(path);
+    details.push(message);
+  };
+  const link = createSpaceLink(
+    {
+      origin: () => 'https://example.test',
+      clipboard: {
+        writeText: async (text) => {
+          handedOut.push(text);
+        },
+      },
+      ...(native ? { shareLink: nativeShare } : {}),
+    },
+    (spaceId, reason) => {
+      reasons.push(reason);
+      return spaces.promote(spaceId, {
+        mutationClient: client,
+        admissions: null,
+      });
+    },
+    spaces
+  );
+  return {
+    spaces,
+    calls,
+    reasons,
+    handedOut,
+    details,
+    prepare: () => link.prepare(SPACE, `${how}-link`),
+    press: () =>
+      how === 'copy'
+        ? link.copy(SPACE, 'copy-link')
+        : link.share(SPACE, 'share-link', DETAILS),
+  };
+}
+
 // regression: a-refused-share-still-said-link-copied
 test.each(WAYS)(
-  'a %s fails when the space could not be shared (built-in sheet: %p)',
-  async (how, isNative) => {
-    const outcome = await handOut(how, isNative, REFUSED);
-    expect(outcome.failed).toBe(true);
-    expect(outcome.isStillLocal).toBe(true);
-  }
+  'refusing %s hands out nothing (built-in sheet: %p)',
+  (how, native) =>
+    withRoot(async () => {
+      const invite = invitation(how, native, REFUSED);
+      await invite.spaces.register(SPACE, 'alice');
+      const done = invite.press();
+      expect(invite.handedOut).toEqual([]);
+      await expect(done).rejects.toThrow('You host as many spaces as you may.');
+      expect(invite.spaces.isLocal(SPACE)).toBe(true);
+      expect(invite.handedOut).toEqual([]);
+      expect(invite.prepare()).toBeDefined();
+    })
 );
 
 test.each(WAYS)(
-  'a %s hands out the link within the press (built-in sheet: %p)',
-  async (how, isNative, link) => {
-    expect(await handOut(how, isNative)).toEqual({
-      failed: false,
-      inThePress: 1,
-      isStillLocal: false,
-      handedOut: [link],
-    });
-  }
+  '%s prepares once and hands out exactly one link on the final press (built-in sheet: %p)',
+  (how, native, url) =>
+    withRoot(async () => {
+      const invite = invitation(how, native);
+      await invite.spaces.register(SPACE, 'alice');
+      const prepare = invite.prepare();
+      expect(invite.reasons).toEqual([]);
+      expect(prepare).toBeDefined();
+      await prepare?.();
+      expect(invite.handedOut).toEqual([]);
+      expect(invite.spaces.isLocal(SPACE)).toBe(false);
+      expect(invite.prepare()).toBeUndefined();
+      const done = invite.press();
+      expect(invite.handedOut).toEqual([url]);
+      await done;
+      expect(invite.handedOut).toEqual([url]);
+      expect(invite.reasons).toEqual([`${how}-link`]);
+      expect(invite.calls).toEqual([
+        { name: 'startSpace', args: { spaceId: SPACE } },
+      ]);
+      expect(invite.details).toEqual(
+        native && how === 'share' ? [DETAILS] : []
+      );
+    })
 );
+
+test.each(WAYS)(
+  '%s for an already shared space runs in the original press (built-in sheet: %p)',
+  (how, native, url) =>
+    withRoot(async () => {
+      const invite = invitation(how, native, REFUSED);
+      await invite.spaces.whenReady();
+      expect(invite.prepare()).toBeUndefined();
+      const done = invite.press();
+      expect(invite.handedOut).toEqual([url]);
+      await done;
+      expect(invite.handedOut).toEqual([url]);
+      expect(invite.reasons).toEqual([]);
+    })
+);
+
+test('a stopped local space cannot produce a link even when promotion resolves', () =>
+  withRoot(async () => {
+    const invite = invitation('share', true);
+    await invite.spaces.register(SPACE, 'alice');
+    await invite.spaces.markStopped(SPACE);
+    await expect(invite.press()).rejects.toThrow('still local');
+    expect(invite.calls).toEqual([]);
+    expect(invite.handedOut).toEqual([]);
+  }));
+
+test('a space is not known to be shared while the device list is loading', () =>
+  withRoot(async () => {
+    const invite = invitation('copy', false);
+    const prepare = invite.prepare();
+    expect(prepare).toBeDefined();
+    await prepare?.();
+    expect(invite.prepare()).toBeUndefined();
+    expect(invite.reasons).toEqual([]);
+    expect(invite.handedOut).toEqual([]);
+  }));
+
+test('only a share interrupted before opening the space is resumed automatically', () =>
+  withRoot(async () => {
+    const [ready, loaded] = createSignal(false);
+    const [sharing, markSharing] = createSignal(false);
+    const [id, open] = createSignal(SPACE);
+    const resumed: string[] = [];
+    useResumeInterruptedShare(id, { ready, isSharing: sharing }, async (id) => {
+      resumed.push(id);
+    });
+    await Promise.resolve();
+    flush();
+    loaded(true);
+    flush();
+    markSharing(true);
+    flush();
+    markSharing(false);
+    flush();
+    expect(resumed).toEqual([]);
+    open('space-b');
+    markSharing(true);
+    flush();
+    expect(resumed).toEqual(['space-b']);
+  }));

@@ -12,7 +12,6 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-notices';
 import { Notifications } from '@product/notifications-server/notifications-service';
 import { ProfileReadRepository } from '@product/profile-shared/read-profile';
-import { timeLeftText } from './multiplayer-notice-text';
 import { noticeOpponent, sendTurnNotice } from './multiplayer-turn-notice';
 
 export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
@@ -31,7 +30,7 @@ export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
       if (person === undefined) return;
       const profiles = new ProfileReadRepository(tx);
       if ((await profiles.readCardById(person.userId)) === null) return;
-      await sendTurnNotice(
+      const changed = await sendTurnNotice(
         {
           tx,
           notifications: new Notifications({ tx, clock, createId }),
@@ -40,9 +39,9 @@ export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
           person,
           opponent: await noticeOpponent(profiles, person),
         },
-        timeLeftText(leftMs)
+        'reminder'
       );
-      return { notifyUserIds: [person.userId] };
+      return changed ? { notifyUserIds: [person.userId] } : undefined;
     },
   });
 }

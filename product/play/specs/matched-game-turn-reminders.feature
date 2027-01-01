@@ -82,3 +82,9 @@ Feature: Turn reminders in a daily game
       Given Alice's phone was offline when her turn notice became a turn reminder with 1 day left in her daily game at 3 days per move with Bob
       When the connection comes back
       Then Alice's inbox shows one unread turn reminder with 1 day left for their daily game with Bob within 15 seconds
+
+    Scenario: A person coming back later sees how much time is left when they return
+      Given Alice's phone was offline when her turn notice became a turn reminder with 1 day left in her daily game at 3 days per move with Bob
+      When 12 hours pass
+      And the connection comes back
+      Then Alice's inbox shows one unread turn reminder with 12 hours left for their daily game with Bob within 15 seconds

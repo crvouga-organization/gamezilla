@@ -1,13 +1,14 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useOperation } from '@platform/ui-semantic-client/semantic-action';
 import {
   type Option,
   Options,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   type SpaceCardDetailsData,
   type SpaceCardQuickActions,
@@ -86,18 +87,47 @@ function buildSpaceCardMenuActions(args: {
   return options;
 }
 
-function useCopySpaceLink(
-  actions: () => SpaceCardQuickActions | undefined
-): (spaceId: string) => void {
+type SpaceCardActionsProps = {
+  readonly space: SpaceCardDetailsData;
+  readonly actions?: SpaceCardQuickActions | undefined;
+};
+
+function useCopySpaceLink(props: SpaceCardActionsProps) {
   const { t } = useLingui();
-  const report = useOutcome();
-  return (spaceId) => {
-    void Promise.resolve()
-      .then(() => actions()?.onCopyLink?.(spaceId))
-      .then(
-        () => report({ result: 'completed', message: t`Link copied` }),
-        () => report({ result: 'failed', message: t`Couldn't copy the link` })
-      );
+  const [ready, setReady] = createSignal(false);
+  const prepare = () => props.actions?.prepareCopyLink?.(props.space.spaceId);
+  const label = () => (prepare() ? t`Prepare link` : t`Copy link`);
+  const copy = useOperation({
+    operation: async (allowDeparture) => {
+      allowDeparture();
+      const prepareLink = prepare();
+      if (prepareLink) {
+        await prepareLink();
+        setReady(true);
+        return 'handled';
+      }
+      setReady(false);
+      const copyLink = props.actions?.onCopyLink;
+      if (!copyLink) return 'declined';
+      await copyLink(props.space.spaceId);
+      return undefined;
+    },
+    get labels() {
+      return {
+        idle: label(),
+        error: prepare()
+          ? t`Couldn't prepare the link`
+          : t`Couldn't copy the link`,
+        success: t`Link copied`,
+      };
+    },
+    outcome: 'copy',
+  });
+  return {
+    ready,
+    close: () => setReady(false),
+    run: () => void copy.run(),
+    label,
   };
 }
 
@@ -109,24 +139,23 @@ function useCopySpaceLink(
  * confirmed before they act. Copying has nothing to show for itself, so it
  * always says how it went.
  */
-export function SpaceCardActionsMenu(props: {
-  readonly space: SpaceCardDetailsData;
-  readonly actions?: SpaceCardQuickActions | undefined;
-}): JSX.Element {
+export function SpaceCardActionsMenu(
+  props: SpaceCardActionsProps
+): JSX.Element {
   const { t } = useLingui();
-  const copyLink = useCopySpaceLink(() => props.actions);
+  const copy = useCopySpaceLink(props);
   const menuActions = createMemo(() =>
     buildSpaceCardMenuActions({
       spaceId: props.space.spaceId,
       flags: cardActionFlags(props.space, props.actions),
       actions: props.actions,
       words: {
-        copyLink: t`Copy link`,
+        copyLink: copy.label(),
         renameSpace: t`Rename`,
         leaveSpace: t`Leave space`,
         stopSpace: t`Stop space`,
       },
-      copyLink: () => copyLink(props.space.spaceId),
+      copyLink: copy.run,
     })
   );
   return (
@@ -139,6 +168,17 @@ export function SpaceCardActionsMenu(props: {
           dataSet={{ testid: SpaceCardTestIds.menu(props.space.spaceId) }}
         />
       </Section>
+      <Show when={copy.ready()}>
+        <Confirmation
+          visible
+          consequence="change"
+          title={t`Link ready`}
+          message={t`Anyone with the link can join ${props.space.title} while you're online.`}
+          confirmLabel={t`Copy link`}
+          onConfirm={copy.run}
+          onCancel={copy.close}
+        />
+      </Show>
     </Show>
   );
 }

@@ -69,28 +69,5 @@ export function turnNoticeTitle(opponent: string): string {
 }
 
 export function turnReminderTitle(opponent: string): string {
-  return `You're low on time in your daily game against ${opponent}`;
-}
-
-export function turnReminderBody(left: string): string {
-  return `${left} left to move.`;
-}
-
-const MINUTE_MS = 60_000;
-const DAY_MINUTES = 24 * 60;
-
-const count = (n: number, unit: string): string =>
-  n === 1 ? `1 ${unit}` : `${String(n)} ${unit}s`;
-
-export function timeLeftText(ms: number): string {
-  const minutes = Math.ceil(Math.max(0, ms) / MINUTE_MS);
-  if (minutes < 60) return count(minutes, 'minute');
-  if (minutes < DAY_MINUTES) {
-    const rest = minutes % 60;
-    const hours = count(Math.floor(minutes / 60), 'hour');
-    return rest === 0 ? hours : `${hours} ${count(rest, 'minute')}`;
-  }
-  const hours = Math.ceil(minutes / 60);
-  const days = count(Math.floor(hours / 24), 'day');
-  return hours % 24 === 0 ? days : `${days} ${count(hours % 24, 'hour')}`;
+  return `Turn reminder for your daily game against ${opponent}`;
 }

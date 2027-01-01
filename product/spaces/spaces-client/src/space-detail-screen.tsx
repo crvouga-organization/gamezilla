@@ -1,5 +1,4 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { ServerNeedSinkProvider } from '@product/app-env-client/server-need';
 import { SpaceDoorbellProvider } from '@product/space-doorbell-client/space-doorbell-context';
@@ -19,6 +18,7 @@ import { useSpaceRouteId } from './space-routes';
 import { SpaceStoppedScreen } from './space-stopped-screen';
 import { SpacesNavProvider } from './spaces-nav-context';
 import { useSpaceByLink } from './use-space-by-link';
+import { useResumeInterruptedShare } from './use-space-link';
 
 const SpaceJoinPrompt = deferredComponent(
   () => import('./space-join-prompt'),
@@ -36,13 +36,7 @@ function SpaceDetailWithSoloPromotion(props: {
   const isActiveLocal = createMemo(
     () => localSoloSpaces?.isActiveLocal(props.spaceId) ?? false
   );
-  createSteadyEffect(
-    () => localSoloSpaces?.isSharing(props.spaceId) ?? false,
-    (wasInterrupted) => {
-      if (wasInterrupted)
-        void promote(props.spaceId, 'share-again').catch(() => undefined);
-    }
-  );
+  useResumeInterruptedShare(() => props.spaceId, localSoloSpaces, promote);
   const visitorDemand = createMemo(() => {
     if (!isActiveLocal()) return undefined;
     const demand = createServerDemand();

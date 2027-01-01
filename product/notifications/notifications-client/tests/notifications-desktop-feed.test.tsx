@@ -248,6 +248,44 @@ test('Open board keeps its visible label in the accessible name alongside the tu
   expect(opened.mock.calls).toEqual([['turn']]);
 });
 
+test('a cached reminder names only the moderated opponent in its text and controls', () => {
+  const title = `Daily game against ${moderationAlias('sender')}`;
+  const { opened } = mountFeed(
+    {
+      ...REQUEST,
+      id: 'reminder',
+      sourceType: TURN_NOTICE,
+      sourceNamespace: 'game-session',
+      sourceId: 'private-match',
+      title: "You're low on time in your daily game against @support_staff",
+      body: '3 hours left to move.',
+      avatar: { fallbackLabel: '@support_staff' },
+      createdAt: '2023-11-14T13:00:00.000Z',
+      expiresAt: '2023-11-14T16:00:00.000Z',
+      payload: {
+        reminder: true,
+        gameId: 'private-match',
+        opponentUsername: 'support_staff',
+        opponentUserId: 'sender',
+      },
+      actions: [],
+    },
+    REQUEST
+  );
+  expect(
+    screen.getByText('The move deadline passed 6 hours ago.')
+  ).toBeTruthy();
+  expect(screen.getByText(title)).toBeTruthy();
+  expect(
+    screen.queryByText(/support_staff|private-match|low on time|left to move/)
+  ).toBeNull();
+  expect(
+    screen.getByRole('button', { name: `More for ${title}` })
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: `Open board ${title}` }));
+  expect(opened.mock.calls).toEqual([['reminder']]);
+});
+
 test('Open and More identify the right inbox item when moderated titles repeat', () => {
   const title = `Your turn against ${moderationAlias('sender')}`;
   const { opened, archive } = mountFeed(
