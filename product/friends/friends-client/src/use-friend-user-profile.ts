@@ -52,18 +52,19 @@ function useStoredProfile(
         id: string;
       }>`SELECT id FROM profile WHERE id = ${answered() ? userId() : ''}`
   );
-  const row = createMemo(() => {
+  const current = createMemo(() => {
     const stored = query.rows()[0];
-    return stored?.deleted_at == null ? (stored ?? null) : null;
+    return stored?.id === userId() ? stored : null;
   });
+  const row = () => (current()?.deleted_at == null ? current() : null);
   const deleted = () =>
-    answered() && !query.isLoading() && query.rows()[0]?.deleted_at != null;
+    answered() && !query.isLoading() && current()?.deleted_at != null;
   const missing = () =>
     answered() &&
     !query.isLoading() &&
     row() === null &&
     !readAfterAnswer.isLoading() &&
-    readAfterAnswer.rows().length === 0;
+    readAfterAnswer.rows()[0]?.id !== userId();
   return { row, deleted, missing };
 }
 
@@ -74,6 +75,7 @@ export function useFriendUserProfile(userId: Accessor<string>): {
   readonly deleted: Accessor<boolean>;
   readonly loading: Accessor<boolean>;
   readonly unreachable: Accessor<boolean>;
+  readonly syncFailed: Accessor<boolean>;
 } {
   const router = useRouter();
   const myProfileId = useMyProfileId();
@@ -93,10 +95,9 @@ export function useFriendUserProfile(userId: Accessor<string>): {
   }));
   useRedirectFromOwnProfile(userId, router, myProfileId);
 
-  const unreachable = () =>
-    !answered() &&
-    local.row() === null &&
-    (!engine.status().online || engine.status().lastError !== null);
+  const syncFailed = () =>
+    !engine.status().online || engine.status().lastError !== null;
+  const unreachable = () => !answered() && local.row() === null && syncFailed();
 
   return {
     profile,
@@ -108,6 +109,7 @@ export function useFriendUserProfile(userId: Accessor<string>): {
       !local.deleted() &&
       !local.missing(),
     unreachable,
+    syncFailed,
     refreshProfile: () => engine.refreshQueries(),
   };
 }

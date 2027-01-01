@@ -2,6 +2,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
@@ -44,14 +45,16 @@ import { useFriendshipRelation } from './use-friendship-status';
 import { usePersonLabel } from './use-person-label';
 
 function useFriendUserPresence(
-  userProfile: ReturnType<typeof useFriendUserProfile>
+  userProfile: ReturnType<typeof useFriendUserProfile>,
+  denied: () => boolean,
+  relation: ReturnType<typeof useFriendshipRelation>
 ): () => FriendUserPresence {
   return () => {
-    if (userProfile.unreachable()) return 'unreachable';
-    if (userProfile.loading()) return 'loading';
     if (userProfile.deleted()) return 'deleted';
-    if (!userProfile.unavailable()) return 'shown';
-    return 'unavailable';
+    if (denied() || userProfile.unavailable()) return 'unavailable';
+    if (userProfile.unreachable()) return 'unreachable';
+    if (userProfile.loading() || relation.status() === null) return 'loading';
+    return 'shown';
   };
 }
 
@@ -90,52 +93,61 @@ function useShareUserLink(userId: () => string) {
   };
 }
 
-function useReadyProfileView(userId: () => string) {
+function useFriendUserHolds(userId: () => string, syncFailed: () => boolean) {
   const viewQuery = useUserProfileView(userId);
   const viewRegion = createMemo(() => queryRegion(viewQuery(), (val) => val));
-  const view = () => {
-    const r = viewRegion();
-    return r.kind === 'ready' ? r.values : null;
-  };
-  const landed = () => {
-    const kind = viewRegion().kind;
-    return kind !== 'reading' && kind !== 'not_downloaded';
-  };
-  return { view, landed };
-}
-
-function useFriendUserHolds(userId: () => string) {
-  const profileRead = useReadyProfileView(userId);
   const liveSpace = useFriendLiveSpace(userId);
+  const profileView = () => {
+    const r = viewRegion();
+    return r.kind === 'ready' && r.values.userId === userId() ? r.values : null;
+  };
+  const outdated = () => {
+    const r = viewRegion();
+    if (r.kind === 'denied') return false;
+    if (r.kind === 'ready') return r.notice !== null || profileView() === null;
+    return (
+      syncFailed() || (r.kind === 'not_downloaded' && r.sync !== 'downloading')
+    );
+  };
+  const identityReady = createMemo<boolean>((shown) => {
+    if (shown || outdated()) return true;
+    const view = profileView();
+    return view !== null && (!view.canViewPresence || !liveSpace.isLoading());
+  });
   return {
-    profileView: profileRead.view,
-    identityHeld: () => !profileRead.landed() || liveSpace.isLoading(),
-    sectionsHeld: () => !profileRead.landed(),
+    profileView,
+    outdated,
+    denied: () => viewRegion().kind === 'denied',
+    identityHeld: () => !identityReady(),
+    sectionsHeld: () => profileView() === null,
   };
 }
 
 function FriendUserPlay(props: {
   readonly profile: FriendProfile;
-  readonly mayInvite: boolean | undefined;
+  readonly view: UserProfileViewResult | null;
 }): JSX.Element {
   const label = usePersonLabel();
   const name = () => label(props.profile);
   const held = () => (
-    <Show when={props.mayInvite !== false}>
+    <Show when={props.view?.canInviteToSpace !== false}>
       <PlayWithFriendView name={name()} play={null} />
     </Show>
   );
+  const invite = () => (
+    <Show when={props.view?.canInviteToSpace} fallback={held()}>
+      <PlayWithFriend userId={props.profile.userId} name={name()} />
+    </Show>
+  );
   return (
-    <FriendLiveSpaceJoin
-      hostAccountId={props.profile.userId}
-      prominent
-      pending={held()}
-      fallback={
-        <Show when={props.mayInvite} fallback={held()}>
-          <PlayWithFriend userId={props.profile.userId} name={name()} />
-        </Show>
-      }
-    />
+    <Show when={props.view?.canViewPresence} fallback={invite()}>
+      <FriendLiveSpaceJoin
+        hostAccountId={props.profile.userId}
+        prominent
+        pending={held()}
+        fallback={invite()}
+      />
+    </Show>
   );
 }
 
@@ -177,38 +189,76 @@ function useFriendUserRequests(
   return { actions, requestOutcome };
 }
 
+function useFriendProfileContent(
+  userId: () => string,
+  userProfile: ReturnType<typeof useFriendUserProfile>,
+  relation: ReturnType<typeof useFriendshipRelation>
+) {
+  const holds = useFriendUserHolds(userId, userProfile.syncFailed);
+  const showRetry = () => {
+    const status = relation.status();
+    return (
+      holds.outdated() &&
+      status !== 'blocked_by_me' &&
+      status !== 'blocked_by_them'
+    );
+  };
+  return {
+    ...holds,
+    presence: useFriendUserPresence(userProfile, holds.denied, relation),
+    notice: () => (
+      <>
+        <Show when={showRetry()}>
+          <Failure
+            read="outdated"
+            scope="section"
+            retry={userProfile.refreshProfile}
+          />
+        </Show>
+        <FriendsRefusedChangeNotice />
+      </>
+    ),
+    liveStatus: () => (
+      <Show when={!holds.outdated() && holds.profileView()?.canViewPresence}>
+        <FriendLiveSpaceStatus hostAccountId={userId()} />
+      </Show>
+    ),
+    liveAction: () => (
+      <Show when={!holds.outdated()}>
+        <FriendUserPlay
+          profile={userProfile.profile()}
+          view={holds.profileView()}
+        />
+      </Show>
+    ),
+  };
+}
+
 function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const userId = () => props.userId;
   const slots = useProfileScreenSlots();
   const relation = useFriendshipRelation(userId);
   const userProfile = useFriendUserProfile(userId);
-  const presence = useFriendUserPresence(userProfile);
+  const content = useFriendProfileContent(userId, userProfile, relation);
   const danger = useFriendUserDanger(userId);
   const safety = usePlayerSafety();
   const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
   const shareProfile = useShareUserLink(userId);
-  const holds = useFriendUserHolds(userId);
-  const profileView = holds.profileView;
   const { actions, requestOutcome } = useFriendUserRequests(userId, relation);
   return (
     <FriendUserScreenView
-      presence={relation.status() === null ? 'loading' : presence()}
+      presence={content.presence()}
       profile={userProfile.profile()}
       status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
       actions={actions}
       confirming={danger.confirming()}
-      notice={<FriendsRefusedChangeNotice />}
-      profileView={profileView()}
-      liveStatus={<FriendLiveSpaceStatus hostAccountId={userId()} />}
-      identityHeld={holds.identityHeld()}
-      sectionsHeld={holds.sectionsHeld()}
-      liveAction={
-        <FriendUserPlay
-          profile={userProfile.profile()}
-          mayInvite={profileView()?.canInviteToSpace}
-        />
-      }
+      notice={content.notice()}
+      profileView={content.profileView()}
+      liveStatus={content.liveStatus()}
+      identityHeld={content.identityHeld()}
+      sectionsHeld={content.sectionsHeld()}
+      liveAction={content.liveAction()}
       tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={shareProfile}
       headToHead={(name) => slots.headToHead?.(userId(), name)}
@@ -218,7 +268,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
           userId={userId()}
           activeTab={activeTab()}
           onTabChange={setActiveTab}
-          profileView={profileView()}
+          profileView={content.profileView()}
         />
       }
       onRetry={userProfile.refreshProfile}
@@ -246,7 +296,12 @@ const NO_MUTATIONS: FriendActionMutations = {
 /** `/profile/user/:userId`: wires `FriendUserScreenView` to permissions, sync and mutations. */
 export function FriendUserScreen(): JSX.Element {
   const params = useLocalSearchParams<{ userId: string }>();
-  const userId = () => readRouteParam(params().userId);
+  return <FriendUserById userId={readRouteParam(params().userId)} />;
+}
+
+export function FriendUserById(props: {
+  readonly userId: string;
+}): JSX.Element {
   const decision = useDecision(PERMISSION.friendsUse);
   return (
     <DecisionGate
@@ -256,7 +311,7 @@ export function FriendUserScreen(): JSX.Element {
         <FriendUserScreenView
           presence="loading"
           profile={{
-            userId: userId(),
+            userId: props.userId,
             username: markWritten('username', ''),
             avatarConfig: null,
           }}
@@ -277,7 +332,7 @@ export function FriendUserScreen(): JSX.Element {
         />
       )}
     >
-      <Show when={userId()} keyed>
+      <Show when={props.userId} keyed>
         {(id) => <FriendUserScreenBody userId={id} />}
       </Show>
     </DecisionGate>
