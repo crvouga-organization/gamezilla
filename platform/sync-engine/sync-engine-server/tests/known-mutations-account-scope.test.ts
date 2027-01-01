@@ -425,3 +425,27 @@ test('a fresh change after a year of play returns no unrelated monthly keys', as
     await h.raw.disconnect();
   }
 });
+
+test('cold authentication claims a fresh change once under the verified identity', async () => {
+  const h = await openDb();
+  try {
+    const settle = startClaimInTxn({
+      txc: h.db,
+      deps: makeDeps(h.db, Promise.resolve(AUTH_ALICE)),
+      m: { ...makeMutation('cold-change'), clientId: 'forged' },
+      hintAuth: undefined,
+    });
+    expect(h.statements).toHaveLength(0);
+    expect(await settle(AUTH_ALICE)).toBe(true);
+    expect(h.statements).toHaveLength(1);
+    expect(
+      await h.raw.query(sql<{ client_id: string; account_id: string | null }>`
+      SELECT client_id, account_id FROM sync_engine_mutations_applied
+    `)
+    ).toEqual([
+      { client_id: AUTH_ALICE.deviceId, account_id: AUTH_ALICE.accountId },
+    ]);
+  } finally {
+    await h.raw.disconnect();
+  }
+});

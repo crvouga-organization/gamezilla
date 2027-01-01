@@ -242,6 +242,27 @@ test('Attack A4: stale resolveAuthHint deviceId cannot misattribute client_id or
   }
 });
 
+test('Attack A5: stale device hint cannot bypass a legacy device-only mark', async () => {
+  const h = await openClientIdHarness('stale-dev');
+  try {
+    const now = new Date(h.state.nowMs).toISOString();
+    const id = 'legacy-change';
+    await h.db.run(sql`
+      INSERT INTO sync_engine_known_mutations (id, keys, created_at, updated_at, deleted_at)
+      VALUES (${'2026-12:dev-a'}, ${keyOf(id)}, ${now}, ${now}, ${null})
+    `);
+    expect(await h.send({ id, clientId: 'stale-dev' })).toBe('applied');
+    expect(h.effects).toEqual([]);
+    expect(
+      await h.db.query(sql<{ id: string }>`
+      SELECT id FROM sync_engine_mutations_applied
+    `)
+    ).toEqual([]);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
 test('Attack C: filling a device monthly bucket to CHANGES_KNOWN_PER_MONTH cannot drop settled receipts or allow replay', async () => {
   const server = await openServerThatForgets(START);
   try {
