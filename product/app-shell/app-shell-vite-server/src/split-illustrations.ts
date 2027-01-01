@@ -7,7 +7,7 @@ const FACTORY_QUERY = '?illustration-factory';
 const ITEM_QUERY_PREFIX = '?illustration-item=';
 
 const IMAGE_IMPORT_RE =
-  /^import\s+(\w+)\s+from\s+['"]([^'"]+\.webp\?inline)['"];$/gm;
+  /^import\s+(\w+)\s+from\s+['"]([^'"]+\.webp\?(?:no-)?inline)['"];$/gm;
 const CONST_EXPORT_RE =
   /export\s+const\s+(\w+)\s*=\s*\/\*\s*@__PURE__\s*\*\/\s*illustration\(\s*(\w+)\s*\);/g;
 

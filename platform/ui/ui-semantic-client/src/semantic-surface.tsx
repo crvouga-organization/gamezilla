@@ -1,5 +1,3 @@
-import { createArrival } from '@platform/async-client/live-read';
-import { deferredModule } from '@platform/async-shared/deferred';
 import {
   type ClockContextValue,
   ClockProvider,
@@ -10,7 +8,6 @@ import {
   ConfirmationModal,
   type ConfirmationModalProps,
 } from '@platform/ui-client/confirmation-modal';
-import type { IconProps } from '@platform/ui-client/create-icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import { EllipsisIcon } from '@platform/ui-client/icons';
 import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
@@ -34,13 +31,8 @@ import {
 } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
-import {
-  type Component,
-  createMemo,
-  createSignal,
-  dynamicComponent,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
+import { art } from './illustration';
 import {
   type Consequence,
   changeSuccessFeedback,
@@ -49,7 +41,6 @@ import {
   type SurfacePurpose,
   surfacePolicy,
 } from './interaction-policy';
-import { ArtPlaceholder } from './semantic-identity';
 import { InteractionHost } from './semantic-page';
 import { Region, Section } from './semantic-section';
 import type { DenialView } from './semantic-state';
@@ -271,23 +262,8 @@ export function Prompt(
   );
 }
 
-type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
-
-const ILLUSTRATION_MODULE = deferredModule(
-  () => import('@platform/ui-client/illustration')
-);
-
-function DeferredIllustration(
-  props: IllustrationProps & { readonly kind: 'victory' | 'rewards' }
-): JSX.Element {
-  const illustrations = createArrival(ILLUSTRATION_MODULE);
-  const Mark = dynamicComponent((): Component<IllustrationProps> => {
-    const arrived = illustrations();
-    if (arrived === undefined) return ArtPlaceholder;
-    return props.kind === 'victory' ? arrived.VictoryArt : arrived.RewardsArt;
-  });
-  return <Mark size={props.size} dataSet={props.dataSet} />;
-}
+const VictoryArt = art('VictoryArt');
+const RewardsArt = art('RewardsArt');
 
 export function Milestone(props: {
   visible: boolean;
@@ -316,7 +292,7 @@ export function Milestone(props: {
           >
             <Section purpose="description">
               <Section purpose="celebration">
-                <DeferredIllustration kind="victory" size="2xl" />
+                <VictoryArt size="2xl" />
               </Section>
               {props.children}
             </Section>
@@ -350,7 +326,7 @@ export function Refusal(props: {
       dataSet={{ component: 'DenialModal', ...props.denial.dataSet }}
     >
       <div class="box flex-col items-center text-center gap-3 pt-1">
-        <DeferredIllustration kind="rewards" size="2xl" />
+        <RewardsArt size="2xl" />
         <h2 class="text textHeading text-text">{props.denial.title}</h2>
         <Show when={props.denial.body}>
           {(body) => <p class="text textBody text-text-secondary">{body()}</p>}

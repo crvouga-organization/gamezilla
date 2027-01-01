@@ -91,8 +91,7 @@ function useGlobalMenuActions(
     ...(offered()
       ? [
           {
-            task: 'open' as const,
-            panel: 'billing',
+            task: 'billing' as const,
             label: copy.name,
             run: go('/more/billing'),
             dataSet: { testid: Handles.globalMenuOffer },
@@ -100,8 +99,7 @@ function useGlobalMenuActions(
         ]
       : []),
     {
-      task: 'open' as const,
-      panel: 'usage',
+      task: 'usage',
       label: t`Usage`,
       run: go('/more/usage'),
     },

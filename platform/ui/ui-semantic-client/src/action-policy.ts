@@ -7,6 +7,7 @@ import type { IconGlyphProps } from '@platform/ui-client/icon';
 import type { IconButtonProps } from '@platform/ui-client/icon-button';
 import type { LayoutMode } from '@platform/ui-client/layout-props';
 import type { PressableProps } from '@platform/ui-client/pressable';
+import { art } from './illustration';
 
 type CommandTreatment = Pick<
   IconButtonProps,
@@ -216,7 +217,6 @@ export function activationPolicy(
 }
 
 import {
-  ArchiveIcon,
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -226,30 +226,16 @@ import {
   Columns2Icon,
   CopyIcon,
   EllipsisIcon,
-  FlagIcon,
-  LockIcon,
-  LogInIcon,
-  LogOutIcon,
   Maximize2Icon,
   MenuIcon,
   Minimize2Icon,
-  MoonIcon,
   PanelBottomIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PanelTopIcon,
   PlusIcon,
-  PowerIcon,
   RotateCcwIcon,
-  SettingsIcon,
-  ShareIcon,
-  SmartphoneIcon,
-  SquarePenIcon,
-  SunIcon,
   Trash2Icon,
-  UserIcon,
-  Volume2Icon,
-  VolumeXIcon,
   XIcon,
 } from '@platform/ui-client/icons';
 import type { OverflowMenuAction } from '@platform/ui-client/overflow-menu-button';
@@ -267,28 +253,28 @@ const triggers = {
 } as const;
 
 const tasks = {
-  archive: [ArchiveIcon, 'record'],
-  'copy-link': [CopyIcon, 'record'],
-  rename: [SquarePenIcon, 'record'],
-  leave: [LogOutIcon, 'exit'],
-  stop: [PowerIcon, 'exit'],
+  archive: [art('ArchiveArt'), 'record'],
+  'copy-link': [art('ChainArt'), 'record'],
+  rename: [art('PencilArt'), 'record'],
+  leave: [art('LeaveArt'), 'exit'],
+  stop: [art('PowerArt'), 'exit'],
   up: [ChevronUpIcon, 'ordering'],
   down: [ChevronDownIcon, 'ordering'],
-  remove: [Trash2Icon, 'exit'],
-  share: [ShareIcon, 'relationship'],
-  unfriend: [XIcon, 'relationship'],
-  block: [LockIcon, 'exit'],
-  report: [FlagIcon, 'exit'],
-  account: [UserIcon, 'navigation'],
-  'sign-in': [LogInIcon, 'navigation'],
-  settings: [SettingsIcon, 'navigation'],
+  remove: [art('RemoveArt'), 'exit'],
+  share: [art('SendArt'), 'relationship'],
+  unfriend: [art('CrossArt'), 'relationship'],
+  block: [art('LockArt'), 'exit'],
+  report: [art('FlagArt'), 'exit'],
+  account: [art('ProfileArt'), 'navigation'],
+  'sign-in': [art('EnterArt'), 'navigation'],
+  settings: [art('SettingsArt'), 'navigation'],
   connectivity: [EllipsisIcon, 'device'],
-  dark: [MoonIcon, 'device'],
-  light: [SunIcon, 'device'],
-  mute: [Volume2Icon, 'device'],
-  unmute: [VolumeXIcon, 'device'],
-  'haptics-on': [SmartphoneIcon, 'device'],
-  'haptics-off': [SmartphoneIcon, 'device'],
+  dark: [art('MoonArt'), 'device'],
+  light: [art('SunArt'), 'device'],
+  mute: [art('SoundArt'), 'device'],
+  unmute: [art('MutedArt'), 'device'],
+  'haptics-on': [art('HapticsArt'), 'device'],
+  'haptics-off': [art('HapticsArt'), 'device'],
   toggle: [EllipsisIcon, 'results'],
   json: [CopyIcon, 'transfer'],
   csv: [CopyIcon, 'transfer'],
@@ -308,6 +294,8 @@ const tasks = {
   equalize: [Columns2Icon, 'window'],
   close: [XIcon, 'window'],
   reset: [RotateCcwIcon, 'settings'],
+  usage: [art('StatsArt'), 'panels'],
+  billing: [art('PaymentArt'), 'panels'],
   open: [PlusIcon, 'panels'],
 } as const;
 

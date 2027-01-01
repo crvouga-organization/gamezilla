@@ -1,57 +1,68 @@
 export const LAUNCH_ICON_PERCENT = 28;
 
-type IconSurface = 'rounded' | 'launcher' | 'background' | 'foreground';
+type IconSurface =
+  | 'rounded'
+  | 'launcher'
+  | 'background'
+  | 'rounded-background'
+  | 'foreground';
 
-function tile(radius: number): string {
+function tile(rounded: boolean): string {
   return `<defs>
-    <linearGradient id="canopy" x1="25%" y1="0%" x2="70%" y2="100%">
-      <stop stop-color="#159586"/>
-      <stop offset="1" stop-color="#07463e"/>
-    </linearGradient>
+    <radialGradient id="canopy" cx=".52" cy=".28" r=".82">
+      <stop stop-color="#338d7d"/>
+      <stop offset="1" stop-color="#073832"/>
+    </radialGradient>
   </defs>
-  <rect width="100" height="100" rx="${radius}" fill="url(#canopy)"/>`;
+  <rect width="100" height="100" rx="${rounded ? 24 : 0}" fill="url(#canopy)"/>`;
 }
 
 const dinosaurProfile = `<defs>
-  <linearGradient id="leaf" x1=".3" y1="0" x2=".6" y2="1">
-    <stop stop-color="#d5f97b"/>
-    <stop offset=".33" stop-color="#a8e555"/>
-    <stop offset=".8" stop-color="#73cd4c"/>
-    <stop offset="1" stop-color="#49ad54"/>
+  <linearGradient id="jade" x1=".5" y1="0" x2=".3" y2="1">
+    <stop stop-color="#bdde80"/>
+    <stop offset=".36" stop-color="#71a63e"/>
+    <stop offset="1" stop-color="#214e29"/>
   </linearGradient>
-  <linearGradient id="jaw" x2="0" y2="1">
-    <stop stop-color="#fff9d9"/>
-    <stop offset=".65" stop-color="#ffedb4"/>
-    <stop offset="1" stop-color="#ffc97b"/>
+  <linearGradient id="brass" x1="0" x2=".3" y2="1">
+    <stop stop-color="#fff1a6"/>
+    <stop offset=".5" stop-color="#ffc85d"/>
+    <stop offset="1" stop-color="#ab6012"/>
   </linearGradient>
-  <linearGradient id="gold" x2="0" y2="1">
-    <stop stop-color="#ffe584"/>
-    <stop offset="1" stop-color="#ff992f"/>
+  <linearGradient id="base">
+    <stop stop-color="#b97421"/>
+    <stop offset=".26" stop-color="#ffe282"/>
+    <stop offset=".42" stop-color="#ce8e31"/>
+    <stop offset=".72" stop-color="#ffd36e"/>
+    <stop offset="1" stop-color="#994c0b"/>
   </linearGradient>
 </defs>
-<path fill="url(#gold)" d="M29 27Q27 7 34 9Q46 12 49 22L47 32ZM18 45Q2 26 12 25Q25 24 32 31L28 49ZM19 64Q1 60 7 51Q13 45 23 46L31 59Z"/>
-<path fill="url(#leaf)" d="M17 54C17 32 28 19 48 19C60 19 67 25 72 35C87 35 94 43 92 56C90 70 77 77 60 77L57 88H19Q24 77 20 68Q17 62 17 54Z"/>
-<path fill="url(#jaw)" d="M34 88Q34 76 44 68Q51 61 51 56Q65 68 89 60Q83 77 61 78L58 88Z"/>
-<path fill="#123d36" d="M46 53Q48 51 51 54Q61 63 89 58Q81 71 66 71Q54 71 46 57Q45 55 46 53"/>
-<path fill="#ff8877" d="M55 68Q61 61 74 70Q63 75 55 68"/>
-<path fill="#fffdf0" d="M70 60H81L77 66Q75 68 73 66Z"/>
-<ellipse fill="#123d36" cx="46" cy="42" rx="7.6" ry="9.6"/>
-<circle fill="#ffffff" cx="48" cy="39" r="2.8"/>
-<ellipse fill="#326631" cx="81" cy="48" rx="2.6" ry="3.2"/>
+<path fill="url(#brass)" d="M28 28 21 17Q18 14 25 11Q36 6 46 9ZM23 49 12 38Q9 33 28 26ZM25 70 12 60Q9 57 23 47Z"/>
+<path fill="url(#jade)" d="M19 82C28 64 19 52 23 36C27 16 40 5 54 7C63 8 67 14 76 15Q89 16 89 27Q89 36 79 35C59 34 46 38 47 48C48 60 66 63 68 82Q46 87 19 82Z"/>
+<path fill="#ffebad" d="M58 84C57 66 34 63 34 46Q34 37 42 29L60 36C52 38 46 42 47 49C49 61 65 65 66 83Z"/>
+<path fill="url(#jade)" d="M41 21Q50 8 62 12L76 15Q89 16 89 27Q89 36 79 35L57 36Q37 36 41 21"/>
+<path fill="#193b20" d="M55 27Q69 29 89 28L88.6 30Q64 30 55 27"/>
+<circle cx="57" cy="19" r="3.7" fill="#142616"/>
+<ellipse cx="83" cy="22" rx="1.8" ry="1.15" fill="#315420"/>
+<path fill="url(#base)" d="M18 81Q43 85 69 81L71 85Q73 86 73 91Q44 96 14 91Q14 86 16 85Z"/>
 <g class="fine-detail">
-  <path d="M72 38Q82 38 86 43" fill="none" stroke="#dcfb84" stroke-width="2.3" stroke-linecap="round"/>
-  <path d="M19 65Q22 73 19 88H58L61 78Q73 78 80 72Q71 76 58 75L55 84H23Q24 74 19 65" fill="#16533c" opacity=".14"/>
-  <path d="M32 17Q32 9 37 13M12 34Q7 26 17 28" fill="none" stroke="#fff3b0" stroke-width="2.5" stroke-linecap="round"/>
-  <ellipse fill="#ffa666" cx="35" cy="56" rx="6" ry="3.5"/>
-  <path d="M27 39Q33 24 49 24" fill="none" stroke="#e9ff9e" stroke-width="3.5" stroke-linecap="round"/>
-  <circle fill="#419848" cx="26" cy="63" r="2.6"/>
-  <circle fill="#419848" cx="31" cy="68" r="1.8"/>
+  <circle cx="56" cy="18" r="1" fill="#fff9dc"/>
+  <path d="M33 23Q45 5 62 13M17 85Q44 89 70 85" stroke="#fff6bf" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  <path d="M25 56Q27 43 32 35Q30 54 47 64Q27 58 25 56" fill="#b7da76" opacity=".28"/>
 </g>`;
 
+/**
+ * Standalone vector for the wordmark and favicon. The launch renderer uses
+ * the same silhouette as a painted piece above this tile at larger sizes.
+ */
 export function appIcon(surface: IconSurface = 'rounded'): string {
   const background =
-    surface === 'foreground' ? '' : tile(surface === 'rounded' ? 24 : 0);
-  const foreground = surface === 'background' ? '' : dinosaurProfile;
+    surface === 'foreground'
+      ? ''
+      : tile(surface === 'rounded' || surface === 'rounded-background');
+  const foreground =
+    surface === 'background' || surface === 'rounded-background'
+      ? ''
+      : dinosaurProfile;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${background}${foreground}</svg>`;
 }
 

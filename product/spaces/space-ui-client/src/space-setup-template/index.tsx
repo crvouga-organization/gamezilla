@@ -3,7 +3,7 @@ import { Button } from '@platform/ui-client/button';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameOptionField } from '@product/game-ui-client/game-option-field';
-import { GameTile, gameMotif } from '@product/game-ui-client/game-tile';
+import { GameEmblem, gameMotif } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { type SpaceScreenChrome, SpaceShell } from '../space-shell/index';
@@ -55,7 +55,7 @@ function GameCard(props: {
   return (
     <section class={styles['card']} aria-label={t`Game settings`}>
       <div class={styles['game']}>
-        <GameTile motif={gameMotif(props.game.key)} size="lg" />
+        <GameEmblem motif={gameMotif(props.game.key)} size="lg" />
         <div class={styles['gameWords']}>
           <span class="text textHeading">{props.game.name}</span>
           <span class={`text textCaption ${styles['muted']}`}>

@@ -5,7 +5,7 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { Gamepad2Icon } from '@platform/ui-client/icons';
+import { LayoutGridIcon } from '@platform/ui-client/icons';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import type { ColorScheme } from '@platform/ui-shared/colors-types';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
@@ -35,6 +35,17 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+
+import cardsImage from './emblems/cards.webp';
+import chessImage from './emblems/chess.webp';
+import courtImage from './emblems/court.webp';
+import cratesImage from './emblems/crates.webp';
+import discsImage from './emblems/discs.webp';
+import fleetImage from './emblems/fleet.webp';
+import lettersImage from './emblems/letters.webp';
+import pathsImage from './emblems/paths.webp';
+import trailsImage from './emblems/trails.webp';
+import wallsImage from './emblems/walls.webp';
 
 export type GameTileMotif =
   | 'checkered'
@@ -84,6 +95,19 @@ const artByGame = new Map<string, GameTileMotif>([
 export function gameMotif(gameId: string) {
   return artByGame.get(gameId);
 }
+
+const emblems = {
+  cards: cardsImage,
+  checkered: chessImage,
+  court: courtImage,
+  crates: cratesImage,
+  discs: discsImage,
+  fleet: fleetImage,
+  letters: lettersImage,
+  paths: pathsImage,
+  trails: trailsImage,
+  walls: wallsImage,
+} satisfies Record<GameTileMotif, string>;
 
 const artwork = {
   checkered: Checkered,
@@ -418,6 +442,17 @@ function TileArtwork(props: {
  * ```
  */
 export function GameTile(props: GameTileProps): JSX.Element {
+  return <GamePicture {...props} presentation="board" />;
+}
+
+/** A game’s painted piece for menu headings, search results and invitations. */
+export function GameEmblem(props: GameTileProps): JSX.Element {
+  return <GamePicture {...props} presentation="piece" />;
+}
+
+function GamePicture(
+  props: GameTileProps & { presentation: 'board' | 'piece' }
+): JSX.Element {
   const size = (): GameTileSize => props.size ?? 'md';
   let miniature: HTMLElement | undefined;
   return (
@@ -439,16 +474,30 @@ export function GameTile(props: GameTileProps): JSX.Element {
           keyed
           fallback={
             <span class={styles['fallback']}>
-              <Gamepad2Icon size="lg" color="icon" />
+              <LayoutGridIcon size="lg" color="icon" />
             </span>
           }
         >
           {(motif) => (
-            <TileArtwork
-              motif={motif}
-              sizeVaries={size() === 'cover'}
-              box={() => miniature}
-            />
+            <Show
+              when={props.presentation === 'piece'}
+              fallback={
+                <TileArtwork
+                  motif={motif}
+                  sizeVaries={size() === 'cover'}
+                  box={() => miniature}
+                />
+              }
+            >
+              <img
+                class={styles['emblem']}
+                src={emblems[motif]}
+                alt=""
+                decoding="sync"
+                width={192}
+                height={192}
+              />
+            </Show>
           )}
         </Show>
       </span>

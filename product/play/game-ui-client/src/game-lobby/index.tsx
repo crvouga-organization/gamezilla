@@ -12,7 +12,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { GameTile, gameMotif, useGameMotif } from '../game-tile/index';
+import { GameEmblem, gameMotif, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
 type GameModeFact = {
@@ -63,7 +63,7 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
     >
       <div class={styles['modeHead']} data-layout="hero">
         <span class={styles['modeArt']}>
-          <GameTile
+          <GameEmblem
             motif={props.gameId ? gameMotif(props.gameId) : motif()}
             size="cover"
           />

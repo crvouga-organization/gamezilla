@@ -13,10 +13,15 @@ describe('splitIllustrations', () => {
     const source = readFileSync(ILLUSTRATION_PATH, 'utf8');
     const split = splitIllustrationSource(source, ILLUSTRATION_PATH);
 
-    expect(split.items.size).toBe(23);
+    expect(split.items.size).toBe(77);
+    for (const code of split.items.values()) {
+      expect(code.match(/\.webp\?(?:no-)?inline/g)).toHaveLength(1);
+    }
     expect(split.items.has('GamesArt')).toBe(true);
     expect(split.items.has('FriendsArt')).toBe(true);
     expect(split.items.has('VictoryArt')).toBe(true);
+
+    expect(split.items.get('PawnsArt')).toContain('pawns.webp?no-inline');
 
     const gamesCode = split.items.get('GamesArt') ?? '';
     expect(gamesCode).toContain('mascot.webp?inline');

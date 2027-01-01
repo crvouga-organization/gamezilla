@@ -89,7 +89,7 @@ function AccountSection(props: {
         behavior="visit"
         title={t`Usage`}
         description={t`Games, puzzles and spaces`}
-        topic="ratedPlay"
+        topic="usage"
         href="/more/usage"
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-usage' }}
@@ -127,6 +127,7 @@ function PreferencesSection(props: {
         {(progress) => (
           <Entry
             behavior="perform"
+            topic="audio"
             title={t`Offline companion audio`}
             description={
               progress().busy
@@ -158,7 +159,7 @@ function SavedGames(
     <Show when={props.offlinePlay}>
       <Entry
         behavior="read"
-        topic="connectivity"
+        topic="devices"
         title={t`Games on this device`}
         description={
           props.offlinePlay === 'ready'
@@ -206,7 +207,7 @@ function InstallInvitation(
           fallback={
             <Entry
               behavior="open"
-              topic="connectivity"
+              topic="install"
               title={t`Install app`}
               description={t`Open your saved games in their own window, even offline.`}
               run={() => {
@@ -218,7 +219,7 @@ function InstallInvitation(
         >
           <Entry
             behavior="read"
-            topic="connectivity"
+            topic="install"
             title={t`Add to Home Screen`}
             description={t`In Safari, tap Share, then Add to Home Screen to open your games offline.`}
           />
