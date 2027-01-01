@@ -176,7 +176,7 @@ export const AnswerPending: Story = {
   },
 };
 
-/** A failed answer keeps the decision open with Try again inside the dialog. */
+/** Retrying a failed decline cannot accept the request. */
 export const AnswerFailed: Story = {
   args: {
     actions: {
@@ -195,7 +195,21 @@ export const AnswerFailed: Story = {
         Handles.notificationsFriendRequestDecline('avery')
       )
     );
-    await expect(await body.findByText("Couldn't decline")).toBeVisible();
-    await expect(await body.findByText('Friend request')).toBeVisible();
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Friend request' })
+    );
+    await expect(await dialog.findByText("Couldn't decline")).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Try declining again' })
+    ).toHaveFocus();
+    await expect(
+      dialog.getByRole('button', { name: 'Change answer' })
+    ).toBeEnabled();
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    await expect(
+      dialog.queryByRole('button', {
+        name: /^(Accept|Decline|View profile|Try again)$/,
+      })
+    ).toBeNull();
   },
 };
