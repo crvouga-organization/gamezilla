@@ -123,6 +123,7 @@ export function checkNumberlinkGaps(
   return {
     kind: 'gap' as const,
     cell: formatNotationCell(gap.cell),
+    cellIndex: gap.cell.y * board.width + gap.cell.x,
     bridge: gap.bridge,
     remaining: slots(board) - drawn,
     redraw: verifiedRedraw(board, state, gap.cell),

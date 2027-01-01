@@ -309,6 +309,12 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
   const [result, setResult] = createSignal<NumberlinkPathCheckResult | null>(
     null
   );
+  const selectedCell = () => {
+    const feedback = result();
+    if (feedback?.kind === 'gap' || feedback?.kind === 'space')
+      return feedback.cellIndex;
+    return undefined;
+  };
   createSteadyEffect(
     () => [props.review.definition, props.review.state, attempt()] as const,
     ([definition, state]) => {
@@ -329,6 +335,7 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
       <PathPuzzle
         task="inspect"
         definition={props.review.definition}
+        selectedCell={selectedCell()}
         state={props.review.state}
         joined={connectedPairs(props.review.definition, props.review.state)}
       />
