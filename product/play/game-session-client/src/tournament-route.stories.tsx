@@ -449,6 +449,19 @@ export const InviteFriends: Story = {
   },
 };
 
+/** The host can fill the roster by invitation without taking a seat. */
+export const OrganizingWithoutPlaying: Story = {
+  args: { entries: [tournament({ players: [] })] },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('tournament-join')).toBeEnabled();
+    await expect(canvas.getByTestId('tournament-start')).toBeDisabled();
+    await press(canvasElement, 'tournament-share');
+    await expect(args.onShare).toHaveBeenCalledOnce();
+    await expect(args.onSend).not.toHaveBeenCalled();
+  },
+};
+
 const odd = tournament({ first: 0, players: [AVERY.id, JORDAN.id, MORGAN.id] });
 /** Three friends take turns sitting out, with no points for a round-robin bye. */
 export const RoundRobinWithBye: Story = {
