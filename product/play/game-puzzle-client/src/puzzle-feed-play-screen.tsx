@@ -353,7 +353,13 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={daily ? t`Daily Puzzle` : label('puzzle-feed')}
+        playBackLabel={
+          state.fromArchive()
+            ? undefined
+            : daily
+              ? t`Daily Puzzle`
+              : label('puzzle-feed')
+        }
         setup={() =>
           daily ? (
             <PuzzleFeedDailyView

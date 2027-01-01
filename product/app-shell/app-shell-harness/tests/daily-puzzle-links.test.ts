@@ -1,6 +1,7 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   dailyDayOf,
@@ -99,6 +100,85 @@ async function expectBoard(
     `bundled:${game}:`
   );
 }
+
+const historyBack = scenarioAction({
+  name: 'backFromArchivedPuzzle',
+  act: (world) => present(world.actors.get(actor), 'puzzle player').goBack(),
+});
+
+test.each([
+  { game: 'numberlink', number: 21, exit: 'toolbar' },
+  { game: 'numberlink', number: 21, exit: 'history' },
+  { game: 'numberlink', number: 21, exit: 'minimize' },
+  { game: 'sokoban', number: 21, exit: 'toolbar' },
+  { game: 'word-tiles', number: 21, exit: 'history' },
+  { game: 'chess', number: 810, exit: 'toolbar' },
+])(
+  '$exit from $game No. $number returns to its selected archive entry',
+  async ({ game, number, exit }) => {
+    await using s = await openHarness({ seed: 2112 });
+    await s.apply(prepare, Math.max(32, number + 1));
+    const ui = await s.read(actorUi, actor);
+    await ui.get(Handles.spacesGamesTab).tap();
+    await ui.get('browse-mode-puzzle').tap();
+    await ui.get('daily-puzzles-entry').tap();
+    await ui.get('daily-puzzles-archive').tap();
+    const archive = ui.get(`daily-puzzle-archive-${game}`);
+    await archive.tap();
+    const more = ui.get('daily-puzzle-archive-more');
+    await more.tap();
+    if (number === 21) await more.expect.hidden();
+    const selected = ui.get(`daily-puzzle-day-${number}`);
+    expect(await selected.attribute('href')).toBe(`/daily/${game}/${number}`);
+    await selected.tap();
+    if (game === 'chess') {
+      await ui.get(Handles.puzzleFeedBoard).expect.visible(wait);
+      expect(await s.read(readPuzzleOnBoard, actor)).toBe(
+        scheduledId(game, number)
+      );
+      expect(await ui.get(Handles.navBack).attribute('aria-label')).toBe(
+        'Back to Chess'
+      );
+    } else {
+      const { board } = present(
+        games.find((g) => g.game === game),
+        'puzzle game'
+      );
+      await expectBoard(s, game, board, number);
+    }
+    if (game === 'numberlink' && exit === 'toolbar') {
+      await ui.get('content-open-progress').tap();
+      await ui.get('content-attempt-progress').expect.visible();
+      await ui.get(Handles.navBack).tap();
+      await expectBoard(s, game, 'numberlink-board', number);
+    }
+    if (exit === 'history') await s.apply(historyBack);
+    else
+      await ui
+        .get(exit === 'toolbar' ? Handles.navBack : Handles.spaceClose)
+        .tap();
+    await selected.expect.visible(wait);
+    expect(await selected.attribute('aria-current')).toBe('page');
+    if (number === 21) await more.expect.hidden();
+    await ui.get(Handles.navBack).tap();
+    await archive.expect.visible();
+    await archive.tap();
+    await more.expect.visible();
+    expect(await selected.attribute('aria-current')).toBeNull();
+  },
+  120_000
+);
+
+test('a direct link to a prior day still goes back to the in-room daily puzzle', async () => {
+  await using s = await openHarness({ seed: 2112 });
+  await s.apply(prepare, 32);
+  await s.apply(openAddress, actor, '/daily/numberlink/21');
+  await expectBoard(s, 'numberlink', 'numberlink-board', 21);
+  const ui = await s.read(actorUi, actor);
+  await ui.get(Handles.navBack).tap();
+  await ui.get('puzzle-pack-daily').expect.visible(wait);
+  await ui.get('daily-puzzle-archive-screen').expect.hidden();
+}, 120_000);
 
 test.each(games)(
   'a guest opens the published $game daily beyond the starter packs without sending personal data',

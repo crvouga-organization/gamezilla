@@ -9,6 +9,7 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
+import { commitNavigation } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -18,7 +19,7 @@ import {
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { RecordList } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, onSettled, Show, untrack } from 'solid-js';
 
 export type DailyDayEntry = {
   readonly number: number;
@@ -32,6 +33,9 @@ export type DailyPuzzleArchiveScreenViewProps = {
   readonly game: { readonly id: string; readonly title: string } | null;
   /** Newest first. */
   readonly days: readonly DailyDayEntry[];
+  /** Previously opened day when returning from its board. */
+  readonly selected?: number | undefined;
+  readonly onChoose?: ((number: number) => void) | undefined;
   /** Absent when every day is listed. */
   readonly onMore?: (() => void) | undefined;
   readonly navigate: (href: string) => void;
@@ -48,10 +52,25 @@ function DayRows(
     readonly gameId: string;
   }
 ): JSX.Element {
+  const id = createUniqueId();
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    const link = document.querySelector<HTMLElement>(
+      `[data-view-id="${id}"] a[aria-current="page"]`
+    );
+    if (!link || link.closest('[hidden], [inert]')) return;
+    restored = true;
+    commitNavigation('within-page', () => undefined, {
+      replacement: link,
+      restoreTo: link,
+    });
+  };
   return (
     <>
       <Collection
         scope="directory"
+        dataSet={{ 'view-id': id }}
         title={<Trans>Daily Puzzle Archive</Trans>}
         help={
           <Details
@@ -68,21 +87,30 @@ function DayRows(
         }
       >
         <RecordList items={props.days} identify={(day) => String(day.number)}>
-          {(day) => (
-            <Entry
-              behavior="visit"
-              topic={TOPIC[day().state]}
-              title={
-                <Trans>
-                  No. {day().number} · {day().date}
-                </Trans>
-              }
-              description={day().result}
-              href={dailyPuzzlePath(props.gameId, day().number)}
-              navigate={props.navigate}
-              dataSet={{ testid: `daily-puzzle-day-${day().number}` }}
-            />
-          )}
+          {(day) => {
+            const chosen = () => day().number === props.selected;
+            // A virtual row can mount after the list restores its scroll position.
+            if (untrack(chosen)) onSettled(restore);
+            return (
+              <Entry
+                behavior="visit"
+                topic={TOPIC[day().state]}
+                title={
+                  <Trans>
+                    No. {day().number} · {day().date}
+                  </Trans>
+                }
+                description={day().result}
+                href={dailyPuzzlePath(props.gameId, day().number)}
+                selected={chosen()}
+                navigate={(href) => {
+                  props.onChoose?.(day().number);
+                  props.navigate(href);
+                }}
+                dataSet={{ testid: `daily-puzzle-day-${day().number}` }}
+              />
+            );
+          }}
         </RecordList>
       </Collection>
       <Show when={props.onMore} keyed>
@@ -135,6 +163,8 @@ export function DailyPuzzleArchiveScreenView(
           <DayRows
             gameId={game().id}
             days={props.days}
+            selected={props.selected}
+            onChoose={props.onChoose}
             onMore={props.onMore}
             navigate={props.navigate}
           />

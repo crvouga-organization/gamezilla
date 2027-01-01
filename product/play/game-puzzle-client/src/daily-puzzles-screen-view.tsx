@@ -23,7 +23,8 @@ import type { DailyStreak } from '@product/game-puzzle-daily-shared/daily-result
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
+import { useDailyPeriod } from './daily-archive-visit';
 import { dailyStreakText, dayRun } from './daily-result-text';
 
 export type DailyPuzzleGameToday = {
@@ -159,7 +160,7 @@ export function DailyPuzzlesScreenView(
 ): JSX.Element {
   const modeLabel = usePuzzleModeLabel();
   const { t } = useLingui();
-  const [period, setPeriod] = createSignal<'today' | 'archive'>('today');
+  const [period, setPeriod] = useDailyPeriod();
   return (
     <Page
       purpose="settings"

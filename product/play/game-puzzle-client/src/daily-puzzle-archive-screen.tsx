@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
@@ -16,7 +17,8 @@ import {
   dailyScore,
 } from '@product/game-puzzle-daily-shared/daily-results';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
+import { useDailyArchive } from './daily-archive-visit';
 import {
   type DailyDayEntry,
   DailyPuzzleArchiveScreenView,
@@ -84,7 +86,14 @@ export function DailyPuzzleArchiveScreen(props: {
   const title = useGameTitle();
   const results = useDailyResults();
   const today = useUtcToday();
-  const [shown, setShown] = createSignal(PAGE);
+  const archive = useDailyArchive();
+  const returned = untrack(() => archive?.selected());
+  const selected = () =>
+    returned && returned.gameId === params().gameId ? returned : undefined;
+  const [oldest, setOldest] = createSteadySignal(
+    () => params().gameId,
+    () => selected()?.oldest
+  );
   const game = createMemo(() => {
     const found = props.games.find((entry) => entry.id === params().gameId);
     return found === undefined
@@ -95,24 +104,36 @@ export function DailyPuzzleArchiveScreen(props: {
     const current = game();
     const day = today();
     if (current === null || day === null) return [];
+    const first = oldest();
     return dailyDayEntries({
       rows: results.rows(),
       gameId: current.id,
       today: day,
-      shown: shown(),
+      shown: first === undefined ? PAGE : dailyNumberOf(day) - first + 1,
       locale: i18n().locale,
     });
   });
   const more = () => {
-    const day = today();
-    return day !== null && dailyNumberOf(day) > shown()
-      ? () => setShown((count) => count + PAGE)
+    const first = days().at(-1)?.number;
+    return first !== undefined && first > 1
+      ? () => setOldest(Math.max(1, first - PAGE))
       : undefined;
+  };
+  const choose = (number: number) => {
+    const current = game();
+    if (current)
+      archive?.select({
+        gameId: current.id,
+        number,
+        oldest: days().at(-1)?.number ?? number,
+      });
   };
   return (
     <DailyPuzzleArchiveScreenView
       game={game()}
       days={days()}
+      selected={selected()?.number}
+      onChoose={choose}
       onMore={more()}
       navigate={router.push}
     />
