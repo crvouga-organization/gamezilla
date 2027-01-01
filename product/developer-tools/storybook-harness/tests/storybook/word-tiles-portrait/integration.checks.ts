@@ -105,3 +105,58 @@ test('storybook integration: Word Tiles keeps a draw open during a draft and cle
   await expect(page.getByRole('button', { name: 'Accept draw' })).toBeHidden();
   await checkTurn(page);
 });
+
+async function findSquare(page: Page, square: string) {
+  const action = (id: string) => page.getByTestId('game-session-board-' + id);
+  const region = page.getByRole('region', { name: 'Scrollable word board' });
+  const zoom = page.getByRole('button', { name: 'Show whole board' });
+  const previous = await region.boundingBox();
+  const target = action('cell-' + square);
+  await expect(zoom).toBeInViewport({ ratio: 1 });
+  await zoom.tap();
+  await expect(region).toHaveAttribute('data-enlarged', 'false');
+  await expect(action('square-details')).toContainText('Tap to zoom');
+  await expect(action('cell-a1')).toBeInViewport({ ratio: 1 });
+  await expect(action('cell-o15')).toBeInViewport({ ratio: 1 });
+  await expect(target).toHaveAccessibleName(/Zoom/);
+  await target.tap();
+  await expect(region).toHaveAttribute('data-enlarged', 'true');
+  await expect(target).toBeInViewport({ ratio: 1 });
+  await expect(target).toHaveAttribute('data-state', 'empty');
+  await expect(action('square-details')).toContainText(square);
+  expect(await region.boundingBox()).toEqual(previous);
+  const box = await target.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await target.tap({ trial: true });
+  return target;
+}
+
+test('storybook integration: Word Tiles phone overview locates opposite corners without spending a tile or a blank', async ({
+  page,
+}) => {
+  await openStory(page, 'two-player-match');
+  const action = (id: string) => page.getByTestId('game-session-board-' + id);
+  await action('rack-11').tap();
+  const top = await findSquare(page, 'a1');
+  await expect(action('rack-11')).toHaveAttribute('aria-pressed', 'true');
+  await top.tap();
+  await expect(top).toHaveAttribute('data-state', 'tentative');
+  await expect(action('status')).toContainText('Cover the centre star.');
+  const tile = await top.boundingBox();
+  await action('zoom').tap();
+  await page.getByRole('button', { name: 'Enlarge board' }).press('Enter');
+  await expect.poll(() => top.boundingBox()).toEqual(tile);
+  await action('rack-98').tap();
+  const edge = await findSquare(page, 'o15');
+  await expect(action('rack-98')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await edge.tap();
+  await action('blank-A').tap();
+  await expect(edge).toHaveAccessibleName(
+    /A 0, o15, your tentative blank as A/
+  );
+  await expect(top).toHaveAttribute('data-state', 'tentative');
+  await expect(edge).toHaveAttribute('data-state', 'tentative');
+  await checkTurn(page);
+});

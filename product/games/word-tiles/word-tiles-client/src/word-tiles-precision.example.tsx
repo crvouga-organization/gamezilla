@@ -9,12 +9,7 @@ import {
 function needsTouchZoom(board: HTMLElement): boolean {
   const slot = board.closest<HTMLElement>('[data-task="match"] > *');
   const view = board.ownerDocument.defaultView;
-  if (
-    !slot ||
-    !view?.matchMedia('(any-pointer: coarse) and (orientation: landscape)')
-      .matches
-  )
-    return false;
+  if (!slot || !view?.matchMedia('(any-pointer: coarse)').matches) return false;
   const columns = Number(board.dataset['columns']);
   const fitted =
     (Math.min(slot.clientWidth, slot.clientHeight - 20) - 20 - (columns - 1)) /

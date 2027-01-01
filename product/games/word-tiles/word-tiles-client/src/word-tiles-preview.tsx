@@ -39,7 +39,7 @@ function refusalText(refusal: PlacementRefusal): string {
     'not in one line': t`Place every tile in one row or one column.`,
     'gap in the word': t`Leave no gap between your tiles.`,
     'not connected': t`Join your word to the tiles on the board.`,
-    'must cover the centre': t`The first word must cover the centre star.`,
+    'must cover the centre': t`Cover the centre star.`,
     'too short': t`Words have at least two letters.`,
   }[refusal];
 }
