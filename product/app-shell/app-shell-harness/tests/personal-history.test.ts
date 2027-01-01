@@ -27,8 +27,8 @@ async function finishChessGame(
   const h = await s.read((world) => world.harness);
   const date = new Date(h.clock.now()).toISOString();
   await local.run(sql`INSERT INTO chess_multiplayer_games
-    (id,white_id,black_id,outcome,reason,time_control,pgn,updated_at,created_at)
-    VALUES (${h.server.createId()},${member},${h.server.createId()},'white','resignation','5+0','1. e4 e5',${date},${date})`);
+    (id,white_id,black_id,outcome,reason,time_control,pgn,fen,updated_at,created_at)
+    VALUES (${h.server.createId()},${member},${h.server.createId()},'white','resignation','5+0','1. e4 e5','rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',${date},${date})`);
 }
 
 for (const player of ['guest', 'signed-in player']) {
@@ -53,14 +53,23 @@ for (const player of ['guest', 'signed-in player']) {
     await result.expect.visible({ timeoutMs: 4000 });
     await matches.expect.hidden();
     const stats = ui.get('personal-group');
+    await stats.expect.hidden();
+    await ui.get('personal-compare').tap();
     await stats.expect.text('1 win', { exact: false });
     await stats.tap();
+    await ui.get('personal-show-games').tap();
+    await ui.get('personal-clear-group').expect.visible();
     const search = ui.get('personal-search');
     await search.input('chess lost');
     await result.expect.hidden({ timeoutMs: 4000 });
     await search.clear();
     await search.input('chess won');
     await result.expect.visible({ timeoutMs: 4000 });
+    await result.tap();
+    await ui.get('personal-result-close').tap();
+    await result.expect.visible();
+    await ui.get('personal-clear-group').expect.visible();
+    expect(await s.read(profileAddress, actor)).toBe('/profile/games');
     await ui.get(Handles.navBack).tap();
     await history.expect.visible();
     await search.expect.hidden();
