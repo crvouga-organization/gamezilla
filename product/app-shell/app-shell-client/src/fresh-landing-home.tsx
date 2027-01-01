@@ -22,6 +22,7 @@ export function FreshLandingHome(props: {
           hostedCount={0}
           spaces={[]}
           filter="active"
+          renderGames={() => null}
           showDiscover
           onStartSpace={NOOP_START}
           onOpenSpace={NOOP_PRESS}

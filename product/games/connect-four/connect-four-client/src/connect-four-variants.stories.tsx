@@ -218,6 +218,30 @@ export const RetryPop: Story = {
   ),
 };
 
+/** Five spaces remain. Only the second column keeps the draw against best play. */
+export const SaveTheDraw: Story = {
+  args: {
+    position:
+      'c4:2:c91:' +
+      [...'4387558804063727850638638287055446627372664322371052501014'].join(
+        ','
+      ),
+  },
+  render: (args) => (
+    <ConnectFourRematch position={args.position} onExit={() => undefined} />
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(await page.findByTestId('rematch-hint'));
+    await expect(
+      await page.findByText('With best play · Draw 2 · Loss 5')
+    ).toBeVisible();
+    await expect(
+      page.getByTestId('rematch-board-column-2')
+    ).toHaveAccessibleName(/Suggested move/);
+  },
+};
+
 export const ParityPractice: Story = {
   parameters: { liveAudio: true },
   render: () => (

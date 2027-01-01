@@ -164,6 +164,10 @@ test('a completed table keeps its dismissed result and returns focus to the dril
   const drill = await screen.findByRole('button', {
     name: 'Practice angled returns',
   });
+  expect(screen.queryByTestId('game-session-board-scoreline')).toBeNull();
+  expect(drill.closest('[data-board-fits="itself"]')).toContainElement(
+    screen.getByTestId('game-session-board-status')
+  );
   drill.click();
   (await screen.findByRole('button', { name: 'Back to results' })).click();
   const resumed = await screen.findByRole('button', {

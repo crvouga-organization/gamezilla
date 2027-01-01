@@ -86,12 +86,7 @@
   );
   margin-inline: auto;
 }
-.frame[data-scoreboard="false"] {
-  --paddle-court-score-block: calc(
-    2 *
-    (var(--ui-space-12) + var(--ui-space-1) + var(--ui-space-3))
-  );
-}
+.frame[data-scoreboard="false"],
 .frame[data-scoreboard="short-landscape"] {
   --paddle-court-score-block: calc(
     2 *
@@ -114,19 +109,27 @@
 }
 @container arena-room (min-height: 0) {
   .frame {
-    max-width: calc(
-      (100cqh - var(--activity-space) - var(--ui-space-1)) *
-      (var(--paddle-court-aspect, 3 / 2))
-    );
+    --court-room: calc(100cqh - var(--activity-space) - var(--ui-space-1));
+    max-width: calc(var(--court-room) * (var(--paddle-court-aspect, 3 / 2)));
   }
   @media (orientation: landscape) and (max-height: 560px) {
     .frame[data-scoreboard="short-landscape"] {
-      max-width: calc(
-        (100cqh - var(--activity-space) - var(--ui-space-12)) *
-        (var(--paddle-court-aspect, 3 / 2))
-      );
+      --court-room: calc(100cqh - var(--activity-space) - var(--ui-space-12));
     }
   }
+  .frame:has(> .followUp) .drawing {
+    max-height: calc(
+      var(--court-room) -
+      var(--ui-control-size-md) -
+      var(--ui-space-4)
+    );
+  }
+}
+.followUp {
+  display: flex;
+  justify-content: center;
+  grid-column: 1 / -1;
+  margin-block-end: var(--ui-space-2);
 }
 .court,
 .half * {

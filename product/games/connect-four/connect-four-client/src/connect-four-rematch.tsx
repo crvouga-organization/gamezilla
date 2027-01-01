@@ -21,6 +21,7 @@ import {
   isDefaultConfig,
 } from '@product/connect-four-shared/connect-four-config';
 import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
+import { exactEndgame } from '@product/connect-four-shared/connect-four-endgame';
 import { analyzeThreats } from '@product/connect-four-shared/connect-four-parity';
 import {
   directDefense,
@@ -46,9 +47,13 @@ import { TurnActions } from '@product/game-ui-client/game-command';
 import { Side } from '@product/game-ui-client/participants';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
-import { alternateWin, columnRatings } from './connect-four-review';
+import {
+  alternateWin,
+  columnRatings,
+  practiceEndgame,
+} from './connect-four-review';
 
 function useBotReply(
   pending: () => ConnectFour | null,
@@ -58,8 +63,11 @@ function useBotReply(
   createSteadyEffect(pending, (current) => {
     if (!current) return;
     const timer = timers.setTimeout(() => {
-      const column = chooseConnectFourStep(current, 'medium', () => 0);
-      if (column !== null) place(current, column);
+      const best = exactEndgame(current)?.[0];
+      const step = best
+        ? { kind: best.kind, column: best.column }
+        : chooseConnectFourStep(current, 'medium', () => 0);
+      if (step !== null) place(current, step);
     }, 420);
     return () => timers.clearTimeout(timer);
   });
@@ -248,7 +256,13 @@ function defenseHint(
   return { step, text: [explainBlock(first, step), detail].join(' ') };
 }
 
-function practiceHint(game: ConnectFour) {
+function practiceHint(game: ConnectFour): {
+  step: ConnectFourStep | null;
+  text: string | null;
+  summary?: string;
+} {
+  const solved = practiceEndgame(game);
+  if (solved) return solved;
   const wins = winningSteps(game);
   const [attack, other] = wins.length ? [] : winningSetups(game);
   if (attack) return { step: attack, text: setupHint(attack, other) };
@@ -349,9 +363,14 @@ function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
 }
 
 function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
+  const summary = () => props.model.hint()?.summary;
   return (
     <ColumnRatings
-      choices={props.model.hint() ? columnRatings(props.model.game()) : []}
+      choices={
+        props.model.hint() && !summary()
+          ? columnRatings(props.model.game())
+          : []
+      }
     >
       <Section purpose="turn">
         <Side
@@ -361,6 +380,11 @@ function PracticeStatus(props: { model: ReturnType<typeof usePractice> }) {
           }}
         />
         <Narrative purpose="instruction">{status(props.model)}</Narrative>
+        <Show when={summary()}>
+          <Narrative purpose="metadata" update="event">
+            {summary()}
+          </Narrative>
+        </Show>
       </Section>
     </ColumnRatings>
   );

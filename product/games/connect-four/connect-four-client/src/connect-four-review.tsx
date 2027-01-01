@@ -24,7 +24,10 @@ import {
   connectFourSearch,
 } from '@product/connect-four-shared/connect-four-analysis';
 import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
-import type { EndgameChoice } from '@product/connect-four-shared/connect-four-endgame';
+import {
+  type EndgameChoice,
+  exactEndgame,
+} from '@product/connect-four-shared/connect-four-endgame';
 import {
   type ConnectFourStep,
   formatRulesAction,
@@ -223,6 +226,30 @@ function exactChoices(choices: readonly EndgameChoice[]) {
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+function endgameAdvice(best: EndgameChoice) {
+  const column = best.column + 1;
+  if (best.forced === 'loss') return t`Every move loses with best play.`;
+  if (best.forced === 'draw')
+    return best.kind === 'pop'
+      ? t`Pop column ${column} to secure a draw.`
+      : t`Drop in column ${column} to secure a draw.`;
+  return best.kind === 'pop'
+    ? t`Pop column ${column} to force a win.`
+    : t`Drop in column ${column} to force a win.`;
+}
+
+export function practiceEndgame(game: ConnectFour) {
+  const choices = exactEndgame(game);
+  const best = choices?.[0];
+  if (!choices || !best) return null;
+  return {
+    step:
+      best.forced === 'loss' ? null : { kind: best.kind, column: best.column },
+    text: endgameAdvice(best),
+    summary: exactChoices(choices),
+  };
 }
 
 function reviewScore(played: ReviewedChoice) {

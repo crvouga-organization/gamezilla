@@ -1,8 +1,7 @@
 @domain:app-shell
 Feature: Play from the lobby
-  The lobby is about spaces. Somebody who has none yet may have come only to
-  play, so an empty lobby also starts a game for them. It names no game, and
-  every other game is picked inside a space or found by its name.
+  Active shows the player's spaces and offers Play now when there are none.
+  The Games tab lets them browse and choose a game with or without a space.
 
   Rule: An empty lobby is one press away from a board that is ready to play
 
@@ -16,13 +15,13 @@ Feature: Play from the lobby
       When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn
 
-  Rule: The lobby offers spaces, never a list of games
+  Rule: Games stays available while Active keeps the focus on spaces
 
     Scenario: A guest's empty lobby offers a new space and names no game
       Given Alice has opened the app as a guest
       Then Alice's lobby offers a new space and names no game
 
-    Scenario: A lobby with a space offers only spaces
+    Scenario: A guest with a space can still browse games
       Given Alice has opened the app as a guest
       When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn

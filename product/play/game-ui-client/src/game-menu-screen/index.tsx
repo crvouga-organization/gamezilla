@@ -17,6 +17,7 @@ import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.mo
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
+import { useMenuReturnSpace } from './return-space';
 
 export { FinalPosition, ResultAction } from '../game-result/index';
 
@@ -185,6 +186,7 @@ function GameMenuChoices(props: {
   choices: readonly GameMenuChoice[];
   opening?: string | undefined;
 }): JSX.Element {
+  const menuList = useMenuReturnSpace();
   const choiceByKey = createMemo(
     () => new Map(props.choices.map((choice) => [choice.key, choice]))
   );
@@ -206,7 +208,7 @@ function GameMenuChoices(props: {
     }
   );
   return (
-    <ul class={styles['grid']}>
+    <ul ref={menuList} class={styles['grid']}>
       <For each={choiceKeys()}>
         {(key) => {
           const choice = () => choiceByKey().get(key);

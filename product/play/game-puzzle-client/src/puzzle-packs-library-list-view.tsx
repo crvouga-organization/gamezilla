@@ -122,6 +122,10 @@ export function ContentCreationsView(props: { view: View }): JSX.Element {
   );
 }
 
+function loadedAttemptCount(view: View): number {
+  return view.attempts.length + view.playtests.length;
+}
+
 function AttemptPage(props: {
   view: View;
   list: PuzzlePackAttemptList;
@@ -152,7 +156,7 @@ function AttemptPage(props: {
           hasMore: () => props.view.more.attempts,
           more: () => props.view.onMoreAttempts(),
         }}
-        loadedCount={props.attempts.length}
+        loadedCount={loadedAttemptCount(props.view)}
         syncing={props.view.syncing}
         label={t`Loading earlier attempts`}
       />
@@ -408,7 +412,7 @@ export function ContentHistoryView(props: { view: View }): JSX.Element {
           hasMore: () => props.view.more.attempts,
           more: () => props.view.onMoreAttempts(),
         }}
-        loadedCount={props.view.attempts.length}
+        loadedCount={loadedAttemptCount(props.view)}
         syncing={props.view.syncing}
         label={t`Loading earlier attempts`}
       />

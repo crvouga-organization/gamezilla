@@ -1,10 +1,14 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { connectFourCompanion } from '@product/connect-four-client/connect-four-review';
+import {
+  connectFourCompanion,
+  practiceEndgame,
+} from '@product/connect-four-client/connect-four-review';
 import {
   connectFourBotTactics,
   establishConnectFourBotPosition,
 } from '@product/connect-four-harness/connect-four-bots';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { four } from './connect-four-world';
@@ -29,6 +33,34 @@ Then('the opponent has no immediate Connect Four victory', async (w) => {
     false
   );
 });
+
+Given(
+  'Alice is practicing Connect Five with only columns 2 and 5 open',
+  (w) => {
+    const ending = '4387558804063727850638638287055446627372664322371052501014';
+    w.memo.set('endgame', 'c4:2:c91:' + [...ending].join(','));
+  }
+);
+When('Alice asks for a hint in this Connect Five ending', (w) => {
+  const record = w.memo.get('endgame');
+  if (typeof record !== 'string')
+    throw new Error('Missing Connect Five ending');
+  const hint = present(
+    practiceEndgame(decodeConnectFour(record)),
+    'exact hint'
+  );
+  w.memo.set('endgame-step', hint.step);
+  w.memo.set('endgame-summary', hint.summary);
+});
+Then(
+  'the hint recommends the only draw in column 2 and marks column 5 as losing',
+  (w) => {
+    expect(w.memo.get('endgame-step')).toEqual({ kind: 'drop', column: 1 });
+    expect(w.memo.get('endgame-summary')).toBe(
+      'With best play · Draw 2 · Loss 5'
+    );
+  }
+);
 
 const popThreat = 'c4:2:p71:6,2,0,0,1,1,4,3,3,3,5,2';
 Given(

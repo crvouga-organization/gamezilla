@@ -49,7 +49,7 @@ function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
 
-export type SpacesFilter = 'active' | 'discover';
+export type SpacesFilter = 'active' | 'games' | 'discover';
 
 export type SpacesLobbyViewProps = {
   /** `ready` only once the hosted count and the list have both answered. */
@@ -58,9 +58,11 @@ export type SpacesLobbyViewProps = {
   readonly hostedCount: number;
   /** Spaces to show, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected filter chip (`Active`, `Discover`). */
+  /** Selected lobby tab. */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
+  /** Mount the catalogue only while the Games tab is selected. */
+  readonly renderGames?: (() => JSX.Element) | undefined;
   readonly showDiscover?: boolean | undefined;
   /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
@@ -263,6 +265,13 @@ function useSpacesFilterTopics(
         badge: activeCount(),
       },
     ];
+    if (props.renderGames !== undefined) {
+      items.push({
+        value: 'games',
+        label: t`Games`,
+        testId: Handles.spacesGamesTab,
+      });
+    }
     if (hasDiscover()) {
       items.push({
         value: 'discover',
@@ -298,9 +307,8 @@ function ActiveSpaces(props: {
 }
 
 /**
- * The lobby body: native filter tabs (`Active`, `Discover`) over
- * hosted, shared and recommended spaces so secondary sections never
- * stack as accordions or load eagerly on launch.
+ * Each lobby tab owns its scroll area. Only the selected tab mounts its
+ * content, so browsing games and discovering spaces stay off the startup path.
  */
 export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const { t } = useLingui();
@@ -314,6 +322,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const menusComplete = useSpaceCardsComplete(() => true);
   const topics = useSpacesFilterTopics(props);
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
+    if (tab === 'games') return props.renderGames?.();
     if (tab === 'discover') return props.recommended;
     return <ActiveSpaces lobby={props} />;
   };

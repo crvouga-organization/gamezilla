@@ -171,6 +171,19 @@
   }
 }
 
+[data-word-tile-workspace][data-score-below="true"] {
+  overflow-y: auto;
+  & > .board {
+    --word-tile-board-least: min(
+      calc(100cqi + var(--ui-space-6)),
+      max(15rem, 100cqb - var(--ui-space-10))
+    );
+  }
+  & [role="region"][data-enlarged="false"] {
+    overscroll-behavior-y: auto;
+  }
+}
+
 @container game-column (width >= 550px) and (height < 440px) {
   [data-word-tile-workspace][data-fill="true"][data-layout="stacked"]:is(
     [data-letters="beside"],

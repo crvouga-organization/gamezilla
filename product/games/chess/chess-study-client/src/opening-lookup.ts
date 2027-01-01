@@ -1,5 +1,6 @@
+import { ecoAt } from '@product/chess-companion-shared/openings';
 import { positionPartOf } from '@product/chess-rules-shared/fen';
-import { legalMoves } from '@product/chess-rules-shared/moves';
+import { legalMoves, loadChess } from '@product/chess-rules-shared/moves';
 import {
   OPENING_EDITION,
   openingBucket,
@@ -17,6 +18,21 @@ export type Reply = {
 export type Lookup = (fen: string) => Promise<Reply[] | null>;
 
 export const SCORE_MINIMUM = 100;
+
+export function namedOpeningMoves(position: string) {
+  const board = loadChess(position);
+  if (!board || board.isGameOver()) return [];
+  return board
+    .moves({ verbose: true })
+    .flatMap(({ san, lan, after }) => {
+      const opening = ecoAt(after);
+      return opening ? [{ san, uci: lan, ...opening }] : [];
+    })
+    .sort(
+      (a, b) =>
+        a.name.localeCompare(b.name, 'en') || a.san.localeCompare(b.san, 'en')
+    );
+}
 
 export function openingScores(moves: readonly Reply[]): Reply[] {
   const points = (move: Reply) => move.wins + move.draws / 2;

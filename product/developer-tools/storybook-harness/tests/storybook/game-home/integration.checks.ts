@@ -130,3 +130,82 @@ test('storybook integration: direct Connect Four menu at 1280px', async ({
 }, info) => {
   await verifyMenu(page, info, 1280);
 });
+
+async function expectChoiceInReach(choice: Locator) {
+  await expect(choice).toBeFocused();
+  await expect(choice).toBeInViewport({ ratio: 1 });
+  const clearance = await choice.evaluate((button) => {
+    const scroll = button.closest('[data-component="ScrollView"]');
+    if (!scroll) throw new Error('Missing menu scroller');
+    const viewport = scroll.getBoundingClientRect();
+    const card = document
+      .querySelector('[data-component="ReturnToGame"]')
+      ?.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    const ring =
+      Number.parseFloat(style.outlineWidth) +
+      Number.parseFloat(style.outlineOffset);
+    const hit = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2
+    );
+    return {
+      above: box.top - ring - viewport.top,
+      below:
+        Math.min(viewport.bottom, card?.top ?? viewport.bottom) -
+        box.bottom -
+        ring,
+      reachable: button.contains(hit),
+    };
+  });
+  expect(clearance.above).toBeGreaterThanOrEqual(0);
+  expect(clearance.below).toBeGreaterThanOrEqual(0);
+  expect(clearance.reachable).toBe(true);
+}
+
+async function tabToLastChoices(page: Page) {
+  await page.getByTestId('game-choice-history').focus();
+  for (const id of ['game-choice-how-to-play', 'game-choice-settings']) {
+    await page.keyboard.press('Tab');
+    await expectChoiceInReach(page.getByTestId(id));
+  }
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [568, 320],
+  [667, 375],
+] as const) {
+  test(`storybook integration: game home keeps focus clear of Return to game at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await verifyStoryScenario(page, 'screens-game-home--game-under-way', {
+      width,
+      height,
+      suffix: '',
+      globals: { spaceViewpoint: 'host' },
+    });
+    const menu = page.getByTestId('game-choices');
+    const scroll = menu.locator('[data-component="ScrollView"]');
+    const card = page.locator('[data-component="ReturnToGame"]');
+    await expect(
+      card.getByRole('button', { name: 'Return to your game' })
+    ).toBeVisible();
+    await tabToLastChoices(page);
+    expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await scroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    const settings = page.getByTestId('game-choice-settings');
+    await expectChoiceInReach(settings);
+    await settings.click({ trial: true });
+    await expect(card).toBeVisible();
+    await page.getByTestId('toast-dismiss').click();
+    await expect(card).toHaveCount(0);
+    await expect
+      .poll(() => scroll.evaluate((el) => el.clientHeight))
+      .toBe(await menu.evaluate((el) => el.clientHeight));
+    await tabToLastChoices(page);
+  });
+}

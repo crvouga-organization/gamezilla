@@ -10,6 +10,7 @@ import {
   useHoverCapable,
 } from '@platform/ui-client/media-query';
 import { RangeControl } from '@platform/ui-client/range-control';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -78,6 +79,7 @@ type Round = {
     | { readonly label: () => string; readonly detail: () => string }
     | undefined;
   readonly effects?: JSX.Element;
+  readonly followUp?: JSX.Element;
   readonly dimBall?: boolean | undefined;
   readonly obstacles?: CourtObstacles | undefined;
 };
@@ -427,6 +429,7 @@ function useCourtFeedback(props: Round) {
 /** Run the paddle round with the supplied controller and input capabilities. */
 export function PaddlePlay(props: Round): JSX.Element {
   const instructionsId = createUniqueId();
+  const followUp = createScreenSlot(() => props.followUp);
   const mode = useLayoutMode();
   const { controlled, labels } = useCourtSides(props);
   const enabled = () => props.enabled;
@@ -448,12 +451,13 @@ export function PaddlePlay(props: Round): JSX.Element {
         testId={props.board.testId}
         controls={props.board.simulation}
       />
-      <Show when={plan().scoreline}>
+      <Show when={plan().scoreline && !followUp.present()}>
         <Scoreline score={score} testId={props.board.testId} />
       </Show>
       <PaddleCourt
         onServe={props.serve}
         activity={props.stakes}
+        followUp={followUp.present() ? followUp.content() : undefined}
         status={status()}
         statusData={statusData()}
         touchHint={plan().hint ? t`Drag` : undefined}

@@ -136,6 +136,7 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
       aria-live="polite"
       data-testid={props.testId}
       data-kind={props.kind}
+      data-scope={props.scope}
       data-placement={inline() ? 'inline' : 'dock'}
       data-layout={mode()}
       data-component={componentId('ReturnToGame')}

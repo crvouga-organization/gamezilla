@@ -27,6 +27,7 @@ const WIDE_REM = 38;
 
 const SIDEWAYS_LEAST_WIDTH = 550;
 const SIDEWAYS_HEIGHT_BELOW = 440;
+const SHORT_REVIEW_HEIGHT = 512;
 const BESIDE_REM_BELOW = 33;
 const PUZZLE_BESIDE_QUERY = '(min-width: 33rem) and (max-height: 30rem)';
 
@@ -176,6 +177,7 @@ type WorkspaceShape = {
   readonly wide: boolean;
   readonly room: number | undefined;
   readonly lettersBeside: boolean;
+  readonly sideways: boolean;
 };
 
 function observeWorkspaceLayout(
@@ -204,6 +206,7 @@ function observeWorkspaceLayout(
     onMeasure({
       wide: width >= WIDE_REM * rem && !sideways,
       room: held,
+      sideways,
       lettersBeside:
         sideways && (region?.clientWidth ?? 0) < BESIDE_REM_BELOW * rem,
     });
@@ -238,10 +241,12 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   wide: Accessor<boolean>;
   room: Accessor<number | undefined>;
   lettersBeside: Accessor<boolean>;
+  sideways: Accessor<boolean>;
 } {
   const [wide, setWide] = createSignal(false);
   const [room, setRoom] = createSignal<number>();
   const [lettersBeside, setLettersBeside] = createSignal(false);
+  const [sideways, setSideways] = createSignal(false);
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
@@ -249,13 +254,15 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
       setWide(shape.wide);
       setRoom(shape.room);
       setLettersBeside(shape.lettersBeside);
+      setSideways(shape.sideways);
     });
   });
-  return { wide, room, lettersBeside };
+  return { wide, room, lettersBeside, sideways };
 }
 
 function WordTileRegions(props: {
   readonly wide: boolean;
+  readonly scoreBelow: boolean;
   readonly notice: () => JSX.Element;
   readonly board: () => JSX.Element;
   readonly feedback: () => JSX.Element;
@@ -267,8 +274,9 @@ function WordTileRegions(props: {
       when={props.wide}
       fallback={
         <>
-          {props.notice()}
-          {props.board()}
+          {props.scoreBelow
+            ? [props.board(), props.notice()]
+            : [props.notice(), props.board()]}
           <div class={`${styles['tray']} ${controls['tray']}`}>
             {props.feedback()}
             {props.rack()}
@@ -314,7 +322,7 @@ type WorkspaceProps = {
   actions?: JSX.Element;
   feedback?: JSX.Element;
   board: JSX.Element;
-  /** A finished game: the board is for review, so it takes less room. */
+  /** A finished match keeps the last board and its scoring breakdown available. */
   finished?: boolean;
 };
 
@@ -368,8 +376,8 @@ function createWorkspaceRegions(
  * One seat's word workspace, in reading order for its layout: the notice,
  * the board, then under it the feedback, the rack and the actions (when
  * wide, the rack beside the actions, right above the player's own seat).
- * The board comes first so it stands at the same place for a player and a
- * watcher, and the game's actions sit under it. Source order always follows
+ * Short finished matches show the board first and let players scroll to
+ * the scoring breakdown below it. Source order always follows
  * what is on screen, so Tab and screen readers move the way the eye does.
  * In a board box its host holds still, the workspace fills the box and
  * sizes its board to the room the rack, actions and feedback leave
@@ -380,7 +388,9 @@ function createWorkspaceRegions(
  */
 export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
   let root: HTMLDivElement | undefined;
-  const { wide, room, lettersBeside } = createWorkspaceMeasure(() => root);
+  const { wide, room, lettersBeside, sideways } = createWorkspaceMeasure(
+    () => root
+  );
   const boardReady = useBoardStageReady(() => root);
   const shortAndWide = createMediaQuery(PUZZLE_BESIDE_QUERY);
   const boardBeside = (): boolean =>
@@ -390,6 +400,14 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
     boardReady,
     lettersBeside: boardBeside,
   });
+  const scoreBelow = () =>
+    props.task === 'match' &&
+    props.finished === true &&
+    !wide() &&
+    !sideways() &&
+    (room() ?? Infinity) < SHORT_REVIEW_HEIGHT &&
+    regions.hasNotice() &&
+    !regions.hasRack();
   return (
     <div
       ref={root}
@@ -400,6 +418,7 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
       data-layout={wide() ? 'wide' : 'stacked'}
       data-letters={lettersBeside() ? 'beside' : undefined}
       data-finished={String(props.finished === true)}
+      data-score-below={scoreBelow() ? 'true' : undefined}
       data-fill={room() === undefined ? undefined : 'true'}
       data-has-notice={regions.hasNotice() ? 'true' : undefined}
       data-has-rack={regions.hasRack() ? 'true' : undefined}
@@ -410,6 +429,7 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
     >
       <WordTileRegions
         wide={wide()}
+        scoreBelow={scoreBelow()}
         notice={regions.notice}
         board={regions.board}
         feedback={regions.feedback}
