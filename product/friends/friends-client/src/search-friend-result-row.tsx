@@ -1,5 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { FriendshipStatus } from '@product/friends-shared/friends-types';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { placeText } from '@product/moderation-shared/display';
@@ -46,11 +47,11 @@ export function SearchFriendResultRow(props: {
   /** What was typed: the matched part of the name is emphasised. */
   readonly query: string;
 }): JSX.Element {
+  useLiveSocket('friend-search-result');
   const router = useRouter();
   const moderation = useModeration();
   const playStyleLabel = usePlayStyleLabel();
-  const userId = () => props.user.userId;
-  const relation = useFriendshipRelation(userId);
+  const relation = useFriendshipRelation(() => props.user.userId);
   const publicSummary = createMemo((): string | undefined => {
     const parts: string[] = [];
     const place = placeText(

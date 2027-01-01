@@ -2,16 +2,17 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { Observation } from '@platform/ui-evidence-client/testing';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
-import { FriendRequestsAsideView } from '@product/friends-client/friend-requests-aside';
+import {
+  FriendRequestRow,
+  FriendRequestsAsideView,
+} from '@product/friends-client/friend-requests-aside';
 import { FriendRequestsEntryView } from '@product/friends-client/friend-requests-entry';
 import { FriendsListScreenView } from '@product/friends-client/friends-list-screen-view';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { markWritten } from '@product/moderation-shared/user-written';
-
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -27,80 +28,38 @@ const router: AppRouter = {
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const ASKERS = ['quinn', 'dana_r'];
+const CASEY = {
+  userId: 'casey',
+  username: markWritten('username', 'casey'),
+  avatarConfig: null,
+  friendsSince: '2024-01-01T00:00:00.000Z',
+};
 
-function renderRequests(
-  viewport: typeof PHONE,
-  askers: () => readonly string[],
+function renderFriends(
+  size: typeof PHONE,
+  incoming: readonly string[] = ASKERS,
   outgoing: () => number = () => 0
 ) {
   const harness = createHarnessClock();
+  const [askers, setAskers] = createSignal(incoming);
+  const answers: string[] = [];
+  const opened: string[] = [];
+  const answer = async (id: string, action: 'accept' | 'decline') => {
+    answers.push(`${action} ${id}`);
+    setAskers((ids) => ids.filter((asker) => asker !== id));
+  };
   const request = (id: string) => (
-    <Observation testId={`asker-${id}`}>{id}</Observation>
+    <FriendRequestRow
+      profile={{
+        userId: id,
+        username: markWritten('username', id),
+        avatarConfig: null,
+      }}
+      onOpen={() => opened.push(id)}
+      onAccept={() => answer(id, 'accept')}
+      onDecline={() => answer(id, 'decline')}
+    />
   );
-  renderWithI18n(() => (
-    <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <TaskContext scope="content" viewport={viewport} destination={router}>
-        <TaskSession collection={viewport}>
-          {viewport === PHONE ? (
-            <FriendRequestsEntryView incomingIds={askers()} request={request} />
-          ) : (
-            <FriendRequestsAsideView
-              incomingIds={askers()}
-              outgoingCount={outgoing()}
-              request={request}
-            />
-          )}
-        </TaskSession>
-      </TaskContext>
-    </ClockProvider>
-  ));
-  if (viewport === PHONE)
-    fireEvent.click(screen.getByRole('button', { name: /Friend requests/ }));
-}
-
-test('the desktop count includes pending outgoing requests without claiming delivery', () => {
-  const [count, setCount] = createSignal(1);
-  renderRequests(DESKTOP, () => [], count);
-  expect(screen.getByText('1 outgoing request is pending.')).toBeVisible();
-  expect(screen.getByText('Nobody is waiting on you')).toBeVisible();
-  setCount(2);
-  flush();
-  expect(screen.getByText('2 outgoing requests are pending.')).toBeVisible();
-  setCount(0);
-  flush();
-  expect(screen.queryByText(/outgoing requests?/)).toBeNull();
-});
-
-test.each([PHONE, DESKTOP])('older requests remain reachable at %p', (size) => {
-  const ids = Array.from({ length: 9 }, (_, i) => String(i + 1));
-  renderRequests(size, () => ids);
-  expect(screen.getAllByTestId(/^asker-/)).toHaveLength(4);
-  fireEvent.click(screen.getByRole('button', { name: /Show more requests/ }));
-  expect(screen.getAllByTestId(/^asker-/)).toHaveLength(8);
-  fireEvent.click(screen.getByRole('button', { name: /Show more requests/ }));
-  expect(
-    screen.getAllByTestId(/^asker-/).map((row) => row.textContent)
-  ).toEqual(ids);
-  expect(
-    screen.queryByRole('button', { name: /Show more requests/ })
-  ).toBeNull();
-});
-
-test('a new request does not reopen the sheet after the last one was answered', () => {
-  const [ids, setIds] = createSignal(['quinn']);
-  renderRequests(PHONE, ids);
-  expect(screen.getByTestId('asker-quinn')).toBeTruthy();
-  setIds([]);
-  flush();
-  setIds(['dana_r']);
-  flush();
-  expect(screen.queryByTestId('asker-dana_r')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: /Friend requests/ }));
-  expect(screen.getByTestId('asker-dana_r')).toBeTruthy();
-});
-
-function renderFriends(size: { width: number; height: number }): HTMLElement {
-  const harness = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext scope="content" viewport={size} destination={router}>
@@ -108,21 +67,18 @@ function renderFriends(size: { width: number; height: number }): HTMLElement {
           <TaskSession collection={size}>
             <FriendsListScreenView
               status="ready"
-              friends={[
-                {
-                  userId: 'casey',
-                  username: markWritten('username', 'casey'),
-                  avatarConfig: null,
-                  friendsSince: '2024-01-01T00:00:00.000Z',
-                },
-              ]}
-              aside={<Observation testId="requests-column">column</Observation>}
+              friends={[CASEY]}
+              aside={
+                <FriendRequestsAsideView
+                  incomingIds={askers()}
+                  outgoingCount={outgoing()}
+                  request={request}
+                />
+              }
               requests={
                 <FriendRequestsEntryView
-                  incomingIds={ASKERS}
-                  request={(id) => (
-                    <Observation testId={`asker-${id}`}>{id}</Observation>
-                  )}
+                  incomingIds={askers()}
+                  request={request}
                 />
               }
               onOpenFriend={() => undefined}
@@ -134,27 +90,132 @@ function renderFriends(size: { width: number; height: number }): HTMLElement {
       </TaskContext>
     </ClockProvider>
   ));
-  return container;
+  return { container, answers, opened, setAskers };
 }
 
-// regression: friends-phone-hides-friend-requests
-test('a phone tops the friends list with a Friend requests entry and count', () => {
-  const container = renderFriends(PHONE);
-  const controls = container.querySelector(
-    '[data-component="CollectionControls"]'
-  );
-  const entry = screen.getByRole('button', { name: /Friend requests/ });
-  expect(controls?.contains(entry)).toBe(true);
-  expect(entry.textContent).toContain(String(ASKERS.length));
-  expect(screen.queryByTestId('requests-column')).toBe(null);
-  expect(screen.queryByTestId('asker-quinn')).toBe(null);
-  fireEvent.click(entry);
-  expect(screen.getByTestId('asker-quinn')).toBeTruthy();
-  expect(screen.getByTestId('asker-dana_r')).toBeTruthy();
+function phoneEntry() {
+  return screen.getByRole('button', { name: /Friend requests/ });
+}
+
+test('the desktop count includes pending outgoing requests without claiming delivery', () => {
+  const [count, setCount] = createSignal(1);
+  renderFriends(DESKTOP, [], count);
+  expect(screen.getByText('1 outgoing request is pending.')).toBeVisible();
+  expect(screen.getByText('Nobody is waiting on you')).toBeVisible();
+  setCount(2);
+  flush();
+  expect(screen.getByText('2 outgoing requests are pending.')).toBeVisible();
+  setCount(0);
+  flush();
+  expect(screen.queryByText(/outgoing requests?/)).toBeNull();
 });
 
-test('a desktop lists them in the column instead, never twice', () => {
-  renderFriends(DESKTOP);
-  expect(screen.getByTestId('requests-column')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /Friend requests/ })).toBe(null);
+test.each([PHONE, DESKTOP])('older requests remain reachable at %p', (size) => {
+  const ids = Array.from({ length: 9 }, (_, i) => `player_${i + 1}`);
+  renderFriends(size, ids);
+  expect(screen.getByText('9')).toBeVisible();
+  if (size === PHONE) fireEvent.click(phoneEntry());
+  expect(screen.getAllByText('Asked you')).toHaveLength(4);
+  fireEvent.click(screen.getByRole('button', { name: /Show more requests/ }));
+  expect(screen.getAllByText('Asked you')).toHaveLength(8);
+  fireEvent.click(screen.getByRole('button', { name: /Show more requests/ }));
+  expect(
+    screen.getAllByText(/^@player_/).map((row) => row.textContent)
+  ).toEqual(ids.map((id) => `@${id}`));
+  expect(
+    screen.queryByRole('button', { name: /Show more requests/ })
+  ).toBeNull();
+  expect(
+    screen.getByRole('button', {
+      name: 'Decline friend request from @player_9',
+    })
+  ).toBeVisible();
+});
+
+test('a new request does not reopen the sheet after the last one was answered', () => {
+  const { setAskers } = renderFriends(PHONE, ['quinn']);
+  fireEvent.click(phoneEntry());
+  expect(screen.getByText('@quinn')).toBeVisible();
+  setAskers([]);
+  flush();
+  setAskers(['dana_r']);
+  flush();
+  expect(screen.queryByText('@dana_r')).toBeNull();
+  fireEvent.click(phoneEntry());
+  expect(screen.getByText('@dana_r')).toBeVisible();
+});
+
+// regression: friends-phone-hides-friend-requests
+test.each([PHONE, DESKTOP])(
+  'Friends counts every incoming request and offers both answers once at %p',
+  (size) => {
+    const { container, answers, opened } = renderFriends(size, ASKERS, () => 3);
+    if (size === PHONE) {
+      const controls = container.querySelector(
+        '[data-component="CollectionControls"]'
+      );
+      const entry = phoneEntry();
+      expect(controls?.contains(entry)).toBe(true);
+      expect(entry).toHaveTextContent('2');
+      expect(screen.queryByRole('complementary')).toBeNull();
+      expect(screen.queryByText('@quinn')).toBeNull();
+      fireEvent.click(entry);
+    } else {
+      expect(
+        screen.queryByRole('button', { name: /Friend requests/ })
+      ).toBeNull();
+      expect(
+        screen.getByRole('heading', { name: /Friend requests/ })
+      ).toHaveTextContent('2');
+      expect(screen.getByRole('complementary')).toHaveTextContent('@quinn');
+    }
+    for (const id of ASKERS) {
+      expect(screen.getByText(`@${id}`)).toBeVisible();
+      for (const label of ['Accept', 'Decline']) {
+        expect(
+          screen.getByRole('button', {
+            name: `${label} friend request from @${id}`,
+          })
+        ).toBeEnabled();
+      }
+    }
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Accept friend request from @quinn' })
+    );
+    expect(screen.queryByText('@quinn')).toBeNull();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Decline friend request from @dana_r',
+      })
+    );
+    expect(answers).toEqual(['accept quinn', 'decline dana_r']);
+    expect(opened).toEqual([]);
+    expect(screen.queryByText('@dana_r')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  }
+);
+
+test('resizing Friends switches between the request sheet and the desktop column without duplicating rows', () => {
+  const [width, setWidth] = createSignal(PHONE.width);
+  const { opened } = renderFriends({
+    get width() {
+      return width();
+    },
+    height: PHONE.height,
+  });
+  fireEvent.click(phoneEntry());
+  expect(screen.getByRole('dialog')).toHaveTextContent('@quinn');
+  setWidth(DESKTOP.width);
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('complementary')).toHaveTextContent('@quinn');
+  expect(screen.getAllByText('@quinn')).toHaveLength(1);
+  setWidth(PHONE.width);
+  flush();
+  expect(screen.queryByRole('complementary')).toBeNull();
+  expect(screen.queryByText('@quinn')).toBeNull();
+  fireEvent.click(phoneEntry());
+  fireEvent.click(screen.getByText('@quinn'));
+  expect(opened).toEqual(['quinn']);
 });
