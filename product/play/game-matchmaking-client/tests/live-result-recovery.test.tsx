@@ -287,26 +287,28 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
   expect(requests).toHaveLength(2);
 });
 
+test('seats stagger result recovery behind the first human player', () => {
+  expect(settleLeadDelayMs(MATCH, MATCH.white_id)).toBe(0);
+  expect(
+    settleLeadDelayMs(
+      { ...MATCH, outcome: 'black', reason: 'checkmate' },
+      MATCH.white_id
+    )
+  ).toBe(0);
+  expect(settleLeadDelayMs(MATCH, MATCH.black_id)).toBe(
+    SECONDARY_SETTLE_DELAY_MS
+  );
+  expect(
+    settleLeadDelayMs({ ...MATCH, red_id: 'carol', blue_id: 'dave' }, 'carol')
+  ).toBe(SECONDARY_SETTLE_DELAY_MS * 2);
+  expect(
+    settleLeadDelayMs({ ...MATCH, stand_ins: 'white' }, MATCH.black_id)
+  ).toBe(0);
+});
+
 test.each([true, false])(
   'resignation recovery gives the saved result time to arrive, delivery = %s',
   async (delivered) => {
-    expect(settleLeadDelayMs(MATCH, MATCH.white_id)).toBe(0);
-    expect(
-      settleLeadDelayMs(
-        { ...MATCH, outcome: 'black', reason: 'checkmate' },
-        MATCH.white_id
-      )
-    ).toBe(0);
-    expect(settleLeadDelayMs(MATCH, MATCH.black_id)).toBe(
-      SECONDARY_SETTLE_DELAY_MS
-    );
-    expect(
-      settleLeadDelayMs({ ...MATCH, red_id: 'carol', blue_id: 'dave' }, 'carol')
-    ).toBe(SECONDARY_SETTLE_DELAY_MS * 2);
-    expect(
-      settleLeadDelayMs({ ...MATCH, stand_ins: 'white' }, MATCH.black_id)
-    ).toBe(0);
-
     const time = createHarnessClock();
     const initial = { ...MATCH, turn: '' };
     const result = {
