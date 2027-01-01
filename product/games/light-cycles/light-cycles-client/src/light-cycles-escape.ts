@@ -57,8 +57,6 @@ function advance(state: LightCyclesState, commands: readonly Move[] = []) {
   });
 }
 
-// A crash can erase the attempted heading. A rider that actually moved
-// retains it, including on the second cell of a boost.
 function possibleHeadings(rider: LightCyclesRider, end: LightCyclesRider) {
   const locked = rider.turns[0];
   const headings = locked ? [locked] : legalHeadings(rider.heading);
@@ -79,8 +77,6 @@ function possibleMoves(
       moves.push({ seat, heading });
       continue;
     }
-    // Only drive preparation spends or recharges energy. Consider both
-    // overrides and the previously queued command, even for a bot.
     const prior = rider.drive ?? initialDrive;
     const applied = new Set<typeof prior.command>();
     for (const command of [prior.command, 'boost', 'brake'] as const) {
@@ -126,7 +122,6 @@ function movement(
     if (move.drive) commands.push(move);
     if (!rider.turns.length && heading !== rider.heading)
       commands.push({ seat, heading });
-    // The second queued turn can remain visible after a turn is consumed.
     if (atStep && heading !== rider.heading && !rider.turns[1]) {
       const queued = lightCyclesRider(atStep, seat)?.turns[0];
       if (queued) commands.push({ seat, heading: queued });
@@ -157,8 +152,6 @@ function elapsedAfterMove(
   assert.positiveInteger(cadence, 'ticks per movement');
   const extra = ticks - (cadence - (before.phaseTick % cadence));
   if (!Number.isSafeInteger(ticks) || extra < 0) return null;
-  // The result clock starts at zero. It can establish the exact step even
-  // when the first received round result is several ticks late.
   if (after.phase === 'round-over')
     return extra === after.phaseTick ? extra : null;
   return extra < cadence ? extra : null;
@@ -230,10 +223,6 @@ function otherDirections(
   return alternatives;
 }
 
-/**
- * Compare two confirmed positions from the same rider and session. Only a
- * unique replay of the complete public position can justify trying a turn.
- */
 export function lightCyclesEscape(
   seat: LightCyclesSeat,
   from: string,
