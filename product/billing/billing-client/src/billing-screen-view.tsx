@@ -1,18 +1,25 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { currencyForLocale } from '@platform/payments-shared/regional-pricing';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { useDeviceBack } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import {
   Related,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { children, createMemo, createSignal, Show } from 'solid-js';
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
+import { NotRenewingLine } from './billing-status-line';
 import type {
   BillingView,
   OfferedPrice,
@@ -131,6 +138,68 @@ function PaymentsNote(): JSX.Element {
   );
 }
 
+function OptionalFeedback(props: {
+  readonly billing: BillingScreenViewProps;
+}): JSX.Element {
+  const feedback = children(() => props.billing.cancellationFeedback);
+  const showsCancellation = () => {
+    const view = props.billing.view;
+    return (
+      (view.state === 'canceling' || view.state === 'ended') &&
+      view.notice !== 'confirming' &&
+      view.notice !== 'unconfirmed' &&
+      view.notice !== 'unavailable'
+    );
+  };
+  return (
+    <Show when={showsCancellation() && feedback()} keyed>
+      {(form) => (
+        <FeedbackAction billing={props.billing}>{form}</FeedbackAction>
+      )}
+    </Show>
+  );
+}
+
+function FeedbackAction(props: {
+  readonly billing: BillingScreenViewProps;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const launcher = useContinuation();
+  const close = () => {
+    setOpen(false);
+    launcher.resume();
+  };
+  useDeviceBack(() => (open() ? close : undefined), '/more');
+  return (
+    <>
+      <Action
+        purpose="support"
+        task="reveal"
+        opens="dialog"
+        expanded={open()}
+        label={<Trans>Give feedback</Trans>}
+        run={() => setOpen(true)}
+        continuation={launcher}
+        dataSet={{ testid: 'billing-feedback-open' }}
+      />
+      <Surface
+        purpose="form"
+        visible={open()}
+        onClose={close}
+        title={
+          <NotRenewingLine
+            view={props.billing.view}
+            formatDate={props.billing.formatDate}
+          />
+        }
+      >
+        <Show when={open()}>{props.children}</Show>
+      </Surface>
+    </>
+  );
+}
+
 function SubscriptionPanel(props: {
   readonly billing: BillingScreenViewProps;
   readonly offer: BillingOffer;
@@ -152,6 +221,7 @@ function SubscriptionPanel(props: {
         selectedCurrency={props.offer.selectedCurrency()}
         storePricesError={props.billing.storePricesError}
       />
+      <OptionalFeedback billing={props.billing} />
       <Show when={props.billing.view.showPricing}>
         <Show
           when={!props.billing.storePricesLoading}
@@ -219,7 +289,6 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
               />
               <PaymentsNote />
             </Show>
-            {props.cancellationFeedback}
           </Section>
         </Related>
         <BillingManagement view={props.view} actions={props.actions} />

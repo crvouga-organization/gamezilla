@@ -46,10 +46,12 @@ function view(patch: Partial<BillingViewInput>): BillingView {
 
 function subscriptionView(
   status: string,
-  patch: Partial<SubscriptionRow> = {}
+  patch: Partial<SubscriptionRow> = {},
+  graceMs = 0
 ): BillingView {
   return view({
     hasCustomer: true,
+    graceMs,
     row: {
       status,
       price_key: 'subscription_monthly',
@@ -254,23 +256,20 @@ export const Canceling: Story = {
     </FeedbackStory>
   ),
   args: {
-    view: buildBillingView({
-      ...ACCOUNT,
-      hasCustomer: true,
-      graceMs: 3 * DAY,
-      row: {
-        status: 'active',
-        price_key: 'subscription_monthly',
-        current_period_end: PERIOD_END,
-        cancel_at_period_end: 1,
-        confirmed_at: null,
-      },
-    }),
+    view: subscriptionView('active', { cancel_at_period_end: 1 }, 3 * DAY),
   },
+};
+
+const openFeedback: NonNullable<Story['play']> = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  await userEvent.click(await canvas.findByTestId('billing-feedback-open'));
+  const page = within(canvasElement.ownerDocument.body);
+  await page.findByRole('dialog', { name: /Canceled.*Nov 15, 2026/ });
 };
 
 /** The answer is saved here and waits to be shared with the team. */
 export const CancellationFeedbackWaiting: Story = {
+  play: openFeedback,
   args: { ...Canceling.args },
   render: (args) => (
     <FeedbackStory args={args}>
@@ -284,6 +283,7 @@ export const CancellationFeedbackWaiting: Story = {
 
 /** The answer reached the team: a thank-you replaces the waiting note. */
 export const CancellationFeedbackShared: Story = {
+  play: openFeedback,
   args: { ...Canceling.args },
   render: (args) => (
     <FeedbackStory args={args}>
@@ -297,11 +297,13 @@ export const CancellationFeedbackShared: Story = {
 
 /** The optional answer is saved on this device while its connection is away. */
 export const CancellationFeedbackOffline: Story = {
+  play: openFeedback,
   args: { ...Canceling.args },
   render: (args) => (
     <FeedbackStory args={args}>
       <CancellationFeedbackExample
         online={false}
+        delivery="pending"
         saved={{ reason: 'low usage', comment: 'Less time to play.' }}
       />
     </FeedbackStory>
@@ -316,19 +318,16 @@ export const CancellationFeedbackFailure: Story = {
       <CancellationFeedbackExample fail />
     </FeedbackStory>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(
-      await canvas.findByTestId('billing-feedback-comment'),
-      'Taking a break from games.'
-    );
+  play: async (context) => {
+    await openFeedback(context);
+    const canvas = within(context.canvasElement.ownerDocument.body);
+    const comment = await canvas.findByTestId('billing-feedback-comment');
+    await userEvent.type(comment, 'Taking a break from games.');
     await userEvent.click(await canvas.findByTestId('billing-feedback-save'));
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByRole('alert')
-    ).toHaveTextContent('Your answer is still here');
-    await expect(
-      await canvas.findByTestId('billing-feedback-comment')
-    ).toHaveValue('Taking a break from games.');
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Your answer is still here'
+    );
+    await expect(comment).toHaveValue('Taking a break from games.');
   },
 };
 
