@@ -134,7 +134,7 @@ test('a lobby longer than a wide window keeps its main command in view', async (
   expect(place.belowSlot).toBeGreaterThanOrEqual(0);
 });
 
-test('a small phone shows both ready players and the command to start', async ({
+test('storybook integration: a small phone shows both ready players and the command to start', async ({
   page,
 }) => {
   await page.setViewportSize(SMALL_PHONE);
@@ -154,7 +154,7 @@ test('a small phone shows both ready players and the command to start', async ({
   });
 });
 
-test('a small phone keeps the reason for a blocked start in view', async ({
+test('storybook integration: a small phone keeps the reason for a blocked start in view', async ({
   page,
 }) => {
   await page.setViewportSize(SMALL_PHONE);

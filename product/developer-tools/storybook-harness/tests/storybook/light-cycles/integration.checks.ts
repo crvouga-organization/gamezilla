@@ -208,7 +208,7 @@ test('storybook integration: light-cycles evidence shared native pointer', async
   await accessibility(page, info);
 });
 
-test('light-cycles returns from practice with the focused review action in view', async ({
+test('storybook integration: light-cycles returns from practice with the focused review action in view', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
