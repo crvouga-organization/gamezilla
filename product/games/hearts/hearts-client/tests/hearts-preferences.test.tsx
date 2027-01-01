@@ -164,6 +164,9 @@ test('with confirmation on, a card is picked first and played at its table posit
   expect(played).toEqual([]);
   expect(byTestId('hearts-card-2C').getAttribute('aria-pressed')).toBe('true');
   expect(play().disabled).toBe(false);
+  expect(play().textContent).toBe('Play 2♣');
+  expect(play().getAttribute('aria-label')).toBe('Play 2♣');
+  expect(play().getAttribute('aria-description')).toBe('Two of clubs chosen.');
   expect(play().closest('[data-position]')?.getAttribute('data-position')).toBe(
     'bottom'
   );
