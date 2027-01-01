@@ -163,6 +163,7 @@ function useAttemptStanding(props: ActiveAttempt) {
     read: () => shown().read,
     figures,
     moveTarget,
+    bookmarks: useOwnedAttemptBookmarks(() => attempt().owner_id),
     pack: useAttemptPack(attempt, () => game.section !== 'daily' && complete()),
   };
 }
@@ -259,7 +260,7 @@ function AttemptPlayer(props: {
           disabled={props.disabled}
           onAction={props.onAction}
           onUndo={props.onUndo}
-          context={puzzlePackPlayContext(props.attempt)}
+          context={puzzlePackPlayContext(props.attempt, game)}
           pathPreview={pathPreview}
         />
       )}
@@ -357,7 +358,6 @@ function attemptControlSlots(input: AttemptSlotInput) {
 }
 
 function AttemptBody(props: ActiveAttempt): JSX.Element {
-  const bookmarks = useOwnedAttemptBookmarks(() => props.attempt.owner_id);
   const game = useContentGame();
   const nav = useContentPlace();
   const restart = usePuzzlePackAttemptRestart(() => props.attempt);
@@ -382,7 +382,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       moveTarget={standing.moveTarget()}
       figuresPlacement={game.client.frame.figuresPlacement}
       attempt={summaryOf(props.attempt, props.source, text)}
-      bookmarks={bookmarks()}
+      bookmarks={standing.bookmarks()}
       pack={standing.pack().heading}
       playtest={props.attempt.mode === 'playtest'}
       saving={standing.writer.pending()}
@@ -412,6 +412,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       confirms={decisions.confirms}
       onRetryChange={standing.writer.retry}
       onNextPack={game.openPacks}
+      onOpenPack={puzzlePackPlayContext(props.attempt, game).onOpenPack}
       onReturnToLibrary={() => game.open({ kind: 'library' })}
     />
   );

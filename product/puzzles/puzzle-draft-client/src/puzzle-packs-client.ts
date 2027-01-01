@@ -14,6 +14,7 @@ export function usePuzzleLibraryNavigation(): () => void {
 export type PuzzlePackPlayContext = {
   readonly kind: 'pack' | 'playtest' | 'standalone';
   readonly shellOffersWayOn: boolean;
+  readonly onOpenPack?: (() => void) | undefined;
 };
 
 export type PuzzlePackPlayerProps = {

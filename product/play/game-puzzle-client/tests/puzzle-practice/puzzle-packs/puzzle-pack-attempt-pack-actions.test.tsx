@@ -10,7 +10,8 @@ afterEach(cleanup);
 function view(
   place: 'attempt' | 'progress',
   packComplete = false,
-  onReturnToLibrary = () => undefined
+  onReturnToLibrary = () => undefined,
+  unavailable?: { unreadable: boolean; onOpenPack: () => void }
 ) {
   return renderWithI18n(() => (
     <StageProviders viewport={{ width: 390, height: 844 }}>
@@ -30,10 +31,12 @@ function view(
         playtest={false}
         saving={false}
         changeError={null}
-        complete
+        complete={!unavailable}
         packComplete={packComplete}
         rulesChanged={false}
-        unopenable={false}
+        unopenable={unavailable !== undefined}
+        unreadable={unavailable?.unreadable}
+        onOpenPack={unavailable?.onOpenPack}
         player={<Observation>board</Observation>}
         controls={
           <Observation testId="controls">Undo Redo Restart</Observation>
@@ -45,6 +48,22 @@ function view(
     </StageProviders>
   ));
 }
+
+test('an unreadable puzzle goes straight to its pack, while an unreadable save keeps recovery', () => {
+  const onOpenPack = mock(() => undefined);
+  const library = mock(() => undefined);
+  view('attempt', false, library, { unreadable: false, onOpenPack });
+  expect(screen.queryByRole('button', { name: 'Pack overview' })).toBeNull();
+  expect(
+    screen.getByText(/Open Progress to choose another saved position/)
+  ).toBeDefined();
+  cleanup();
+  view('attempt', false, library, { unreadable: true, onOpenPack });
+  expect(screen.getByText(/Your progress stays saved/)).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: 'Pack overview' }));
+  expect(onOpenPack).toHaveBeenCalledTimes(1);
+  expect(library).not.toHaveBeenCalled();
+});
 
 test("a solved pack puzzle's way on sits in its pack card, not the command row", () => {
   view('progress');
