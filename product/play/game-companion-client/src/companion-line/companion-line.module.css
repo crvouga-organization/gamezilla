@@ -69,3 +69,26 @@
     line-height: var(--speech-leading, var(--ui-line-height-tight));
   }
 }
+
+@container stage-companion (height < 7.75rem) {
+  .line .header:has(.score) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(47%);
+  }
+  .line .header .score {
+    padding-inline: var(--ui-space-1);
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+@container stage-companion (4.25rem <= height < 7.75rem) {
+  .line [data-speech-card]:has(.score) > [data-speech-room] {
+    --speech-lines: 2;
+  }
+}
+@container stage-companion (height < 5.625rem) {
+  .line [data-speech-card] .header:has(.score) > p {
+    font-size: var(--ui-font-size-xs);
+    line-height: var(--ui-line-height-compact);
+  }
+}

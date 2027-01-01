@@ -74,3 +74,36 @@ test('storybook integration: the companion keeps its words beside the clock of a
     ).toBeInViewport({ ratio: 0.99 });
   }
 });
+
+for (const story of [
+  'word-tiles-review--review-bingo-turn',
+  'chess-review--slip',
+]) {
+  test(`storybook integration: ${story} keeps the score and explanation clear of move history`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await page.goto(`/iframe.html?id=screens-games-${story}&viewMode=story`);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true',
+      { timeout: 15_000 }
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const line = page.getByTestId('companion-review-line');
+    const heading = line.locator('[data-speech-heading]');
+    const card = line.locator('[data-speech-card]');
+    const explanation = line.locator('[data-speech-room] p');
+    for (const [width, height] of [
+      [320, 454],
+      [390, 844],
+      [568, 320],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(heading).not.toBeEmpty();
+      await expect(explanation).not.toBeEmpty();
+      await expect(card).toBeInViewport({ ratio: 0.99 });
+      await expect(explanation).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+}
