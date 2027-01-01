@@ -22,6 +22,35 @@ test('storybook integration: quoridor overhaul regression, the tablet board is c
   );
 });
 
+test.describe('Quoridor coordinate entry storybook integration', () => {
+  test.use({ hasTouch: true });
+  test('the lower edge of Coordinates opens the picker above the command bar', async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 390, height: 704 },
+      { width: 768, height: 1024 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expectQuoridorStoryPasses(
+        page,
+        'screens-games-quoridor-hill--opening'
+      );
+      const coordinates = page.getByRole('button', { name: 'Coordinates' });
+      const button = await coordinates.boundingBox();
+      if (!button) throw new Error('Expected a visible coordinate button');
+      const bottom = button.y + button.height;
+      await page.touchscreen.tap(button.x + button.width / 2, bottom - 1);
+      await expect(
+        page.getByTestId('game-session-board-precise-target')
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Done' }).tap();
+      await expect(coordinates).toBeFocused();
+      expect(await coordinates.boundingBox()).toEqual(button);
+    }
+  });
+});
+
 // regression: quoridor-fixed-stage-clips-wall-commit
 test('storybook integration: quoridor overhaul regression, a proposed wall can be placed on the phone', async ({
   page,
