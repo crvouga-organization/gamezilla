@@ -1,5 +1,5 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql from '@platform/sql-shared/sql';
+import sql, { join } from '@platform/sql-shared/sql';
 import { forgetReads } from '@platform/sync-engine-shared/define-mutation';
 import {
   isMutationError,
@@ -27,7 +27,8 @@ import {
 } from './accept-server-mutation';
 import {
   isSettledMutation,
-  mayOutliveItsReceipt,
+  knownKeyLikePattern,
+  knownRowIds,
   receiptKeptFrom,
 } from './known-mutations';
 import { mapConstraintError } from './map-constraint-error';
@@ -91,11 +92,6 @@ async function claimAppliedInTxn(args: {
   readonly status?: 'applied' | 'rejected';
 }): Promise<boolean> {
   const nowMs = args.deps.now();
-  if (
-    mayOutliveItsReceipt(args.m.createdAt, nowMs) &&
-    (await isSettledMutation(args.txc, args.m, nowMs))
-  )
-    return false;
   const applied = managedInsertColumns(
     args.deps.createId,
     args.deps.now,
@@ -103,7 +99,29 @@ async function claimAppliedInTxn(args: {
   );
   const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
   const status = args.status ?? 'applied';
+  const months = knownRowIds(args.m.clientId, nowMs);
+  const keyLike = knownKeyLikePattern(args.m.id);
   const claimed = await args.txc.query(sql<{ id: string }>`
+    INSERT INTO sync_engine_mutations_applied (
+      id, mutation_id, client_id, queue_id, seq, status,
+      created_at, updated_at, deleted_at
+    )
+    SELECT
+      ${applied.id}, ${args.m.id}, ${args.m.clientId},
+      ${args.m.queueId ?? null}, ${args.m.seq},
+      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
+    WHERE NOT EXISTS (
+      SELECT 1
+        FROM sync_engine_known_mutations
+       WHERE id IN (${join(months)})
+         AND keys LIKE ${keyLike}
+    )
+    ON CONFLICT (id) DO NOTHING
+    RETURNING id
+  `);
+  if (claimed.length > 0) return true;
+  if (await isSettledMutation(args.txc, args.m, nowMs)) return false;
+  const fallback = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
       id, mutation_id, client_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
@@ -116,7 +134,7 @@ async function claimAppliedInTxn(args: {
     ON CONFLICT (id) DO NOTHING
     RETURNING id
   `);
-  return claimed.length > 0;
+  return fallback.length > 0;
 }
 
 export async function recordRejectedInTxn(args: {

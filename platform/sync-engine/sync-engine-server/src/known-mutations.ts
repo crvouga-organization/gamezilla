@@ -55,12 +55,21 @@ function knownRowId(month: string, clientId: string): string {
   return `${month}:${clientId}`;
 }
 
-function knownRowIds(clientId: string, nowMs: number): readonly string[] {
+export function knownRowIds(
+  clientId: string,
+  nowMs: number
+): readonly string[] {
   const looked = MONTHS_KNOWN + 1;
   assert.inRange(looked, 2, 24, 'only a few months are looked up');
   return Array.from({ length: looked }, (_, months) =>
     knownRowId(monthsBefore(nowMs, months), clientId)
   );
+}
+
+export function knownKeyLikePattern(mutationId: string): string {
+  const key = keyOf(mutationId);
+  assert.ok(/^[0-9a-f]{12}$/.test(key), 'known key must be lowercase hex');
+  return `%${key}%`;
 }
 
 export function mayOutliveItsReceipt(

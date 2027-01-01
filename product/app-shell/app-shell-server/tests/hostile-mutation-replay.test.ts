@@ -1,0 +1,323 @@
+import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
+import {
+  forgetEarlierSearches,
+  REQUESTS_KEPT_MS,
+} from '@platform/matchmaking-sql-shared/earlier-searches';
+import sql from '@platform/sql-shared/sql';
+import { RECEIPT_KEPT_MS } from '@platform/sync-engine-server/known-mutations';
+import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
+import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import {
+  ALICE,
+  BOB,
+  CLIENT_ID,
+  DAY_MS,
+  openReplayHarness,
+  PUZZLE_FEN,
+  PUZZLE_ID,
+  PUZZLE_MOVES,
+} from './hostile-mutation-replay-fixture';
+
+let h: Awaited<ReturnType<typeof openReplayHarness>>;
+
+beforeAll(async () => {
+  h = await openReplayHarness();
+});
+
+afterAll(async () => {
+  await h.state.db.disconnect();
+});
+
+beforeEach(async () => {
+  await h.reset();
+});
+
+test('consumeQuota forged createdAt replay cannot double-charge after 100d ledger pruning', async () => {
+  const payload = {
+    id: 'q-1',
+    quota: ACTION.puzzleRatedSolve,
+    idempotencyKey: 'q-key-1',
+    amount: 1,
+  };
+  expect(
+    (await h.send({ id: 'm-quota-1', name: 'consumeQuota', payload })).status
+  ).toBe('applied');
+  expect(await h.countRows('permissions_quota_ledger')).toBe(1);
+
+  await h.pruneReceipts(USED_ALLOWANCE_KEPT_MS + DAY_MS);
+  await h.state.db.run(sql`DELETE FROM permissions_quota_ledger`);
+  expect(await h.countRows('permissions_quota_ledger')).toBe(0);
+
+  await h.replayForged({ id: 'm-quota-1', name: 'consumeQuota', payload });
+  expect(await h.countRows('permissions_quota_ledger')).toBe(0);
+});
+
+test('appendPuzzleInteraction used-hint forged createdAt replay cannot double-charge after 100d ledger pruning', async () => {
+  const payload = {
+    interactionId: 'hint-1',
+    ownerId: ALICE,
+    puzzleId: PUZZLE_ID,
+    puzzleRating: 1200,
+    kind: 'used-hint',
+    solveIdx: 0,
+  };
+  expect(
+    (
+      await h.send({
+        id: 'm-hint-1',
+        name: 'appendPuzzleInteraction',
+        payload,
+      })
+    ).status
+  ).toBe('applied');
+  expect(await h.countRows('permissions_quota_ledger')).toBe(1);
+
+  await h.pruneReceipts(USED_ALLOWANCE_KEPT_MS + DAY_MS);
+  await h.state.db.run(sql`DELETE FROM permissions_quota_ledger`);
+  await h.state.db.run(sql`DELETE FROM chess_puzzle_interactions`);
+
+  await h.replayForged({
+    id: 'm-hint-1',
+    name: 'appendPuzzleInteraction',
+    payload,
+  });
+  expect(await h.countRows('permissions_quota_ledger')).toBe(0);
+});
+
+test('ratePuzzleAttempt forged createdAt replay cannot double-rate even if rating event row is absent', async () => {
+  const now = new Date(h.state.nowMs).toISOString();
+  await h.state.db.run(sql`
+    INSERT INTO chess_puzzles (id, fen, moves, rating, rating_deviation, popularity, nb_plays, themes, game_url, opening_tags, position_key, created_at, updated_at, deleted_at)
+    VALUES (${PUZZLE_ID}, ${PUZZLE_FEN}, ${PUZZLE_MOVES}, ${1200}, ${100}, ${100}, ${10}, ${'[]'}, ${''}, ${'[]'}, ${PUZZLE_ID}, ${now}, ${now}, ${null})
+  `);
+  await h.state.db.run(sql`
+    INSERT INTO permissions_quota_ledger (id, owner_id, quota, idempotency_key, amount, consumed_at, policy_version, created_at, updated_at, deleted_at)
+    VALUES (${'rated:chess/p1:1'}, ${ALICE}, ${ACTION.puzzleRatedSolve}, ${'rated:chess/p1:1'}, ${1}, ${now}, ${'v1'}, ${now}, ${now}, ${null})
+  `);
+  await h.state.db.run(sql`
+    INSERT INTO chess_puzzle_interactions (id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct, "at", activity_order, created_at, updated_at, deleted_at)
+    VALUES (${'int-start'}, ${ALICE}, ${PUZZLE_ID}, ${1200}, ${'started'}, ${0}, ${null}, ${null}, ${now}, ${1}, ${now}, ${now}, ${null}),
+           (${'int-move'}, ${ALICE}, ${PUZZLE_ID}, ${1200}, ${'moved'}, ${0}, ${'e1e8'}, ${1}, ${now}, ${2}, ${now}, ${now}, ${null})
+  `);
+  const payload = {
+    attemptKey: 'att-1',
+    solveIdx: 0,
+    ownerId: ALICE,
+    puzzleId: PUZZLE_ID,
+    puzzleRating: 1200,
+    puzzleRatingDeviation: 100,
+    outcome: 'solved',
+    scorePermille: 1000,
+    followedLine: 'e1e8',
+  };
+  expect(
+    (await h.send({ id: 'm-rate-1', name: 'ratePuzzleAttempt', payload }))
+      .status
+  ).toBe('applied');
+  expect(await h.countRows('chess_puzzle_rating_events')).toBe(1);
+
+  await h.pruneReceipts();
+  await h.state.db.run(sql`DELETE FROM chess_puzzle_rating_events`);
+
+  await h.replayForged({
+    id: 'm-rate-1',
+    name: 'ratePuzzleAttempt',
+    payload,
+  });
+  expect(await h.countRows('chess_puzzle_rating_events')).toBe(0);
+});
+
+test('findChessOpponent forged createdAt replay cannot reopen a search after matchmaking_requests pruning', async () => {
+  const payload = {
+    requestId: 'search-1',
+    timeControl: '5+0',
+    stakes: 'rated',
+    spaceControl: { clientId: CLIENT_ID, token: 'tok-1' },
+  };
+  expect(
+    (await h.send({ id: 'm-find-1', name: 'findChessOpponent', payload }))
+      .status
+  ).toBe('applied');
+  expect(await h.countRows('matchmaking_waiting')).toBe(1);
+  expect(await h.countRows('outbox_events')).toBe(1);
+
+  h.state.nowMs += RECEIPT_KEPT_MS + REQUESTS_KEPT_MS;
+  const closedAt = new Date(
+    h.state.nowMs - REQUESTS_KEPT_MS - 1_000
+  ).toISOString();
+  await h.state.db.run(
+    sql`UPDATE matchmaking_waiting SET deleted_at = ${closedAt}`
+  );
+  await h.state.db.run(
+    sql`UPDATE chess_opponent_searches SET standing = ${'cancelled'}, deleted_at = ${closedAt}`
+  );
+  await h.state.db.run(sql`UPDATE matchmaking_owners SET current_id = ${null}`);
+  await h.state.db.run(
+    sql`UPDATE matchmaking_requests SET created_at = ${closedAt}`
+  );
+  await forgetEarlierSearches(h.state.db, {
+    ownerId: ALICE,
+    nowMs: h.state.nowMs,
+  });
+  await h.pruneReceipts(0);
+
+  expect(await h.countRows('matchmaking_waiting')).toBe(0);
+  expect(await h.countRows('outbox_events')).toBe(1);
+
+  await h.replayForged({
+    id: 'm-find-1',
+    name: 'findChessOpponent',
+    payload,
+  });
+  expect(await h.countRows('matchmaking_waiting')).toBe(0);
+  expect(await h.countRows('outbox_events')).toBe(1);
+});
+
+test('takeMultiplayerDeviceControl forged createdAt replay cannot hijack control or bump epoch', async () => {
+  const first = { clientId: 'c-1', token: 'tok-1' };
+  expect(
+    (
+      await h.send({
+        id: 'm-ctrl-1',
+        name: 'takeMultiplayerDeviceControl',
+        payload: first,
+      })
+    ).status
+  ).toBe('applied');
+  const second = { clientId: 'c-2', token: 'tok-2', expectedToken: 'tok-1' };
+  expect(
+    (
+      await h.send({
+        id: 'm-ctrl-2',
+        name: 'takeMultiplayerDeviceControl',
+        payload: second,
+        seq: 2,
+      })
+    ).status
+  ).toBe('applied');
+
+  await h.pruneReceipts();
+  await h.replayForged({
+    id: 'm-ctrl-1',
+    name: 'takeMultiplayerDeviceControl',
+    payload: first,
+  });
+
+  const [row] = await h.state.db.query(
+    sql<{ client_id: string; epoch: number }>`
+      SELECT client_id, epoch FROM chess_multiplayer_device_control WHERE owner_id = ${ALICE}
+    `
+  );
+  expect(row).toEqual({ client_id: 'c-2', epoch: 2 });
+});
+
+async function seedAndFinishMatchForRematch() {
+  await createMultiplayerGame(
+    h.state.db,
+    {
+      id: 'g-1',
+      whiteId: ALICE,
+      blackId: BOB,
+      timeControl: '5+0',
+      stakes: 'casual',
+      rematchOf: null,
+      nowMs: h.state.nowMs,
+      serverNow: () => new Date(h.state.nowMs),
+      createId: () => `gen-${++h.state.ids}`,
+    },
+    h.state.turnGames
+  );
+  const control = { clientId: CLIENT_ID, token: 'resign-tok' };
+  expect(
+    (
+      await h.send({
+        id: 'm-resign-ctrl',
+        name: 'takeMultiplayerDeviceControl',
+        payload: control,
+      })
+    ).status
+  ).toBe('applied');
+  await h.state.db.run(
+    sql`UPDATE chess_multiplayer_games SET revision = 2, fen = ${'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'} WHERE id = ${'g-1'}`
+  );
+  const resign = {
+    gameId: 'g-1',
+    requestId: 'req-resign-1',
+    spaceControl: control,
+  };
+  const offer = {
+    gameId: 'g-1',
+    requestId: 'req-offer-1',
+    spaceControl: control,
+  };
+  const decline = { gameId: 'g-1', requestId: 'req-decline-1' };
+  expect(
+    (
+      await h.send({
+        id: 'm-resign-1',
+        name: 'resignMultiplayer',
+        payload: resign,
+        seq: 2,
+      })
+    ).status
+  ).toBe('applied');
+  expect(
+    (
+      await h.send({
+        id: 'm-rematch-offer-1',
+        name: 'offerMultiplayerRematch',
+        payload: offer,
+        seq: 3,
+      })
+    ).status
+  ).toBe('applied');
+  expect(
+    (
+      await h.send({
+        id: 'm-rematch-decline-1',
+        name: 'declineMultiplayerRematch',
+        payload: decline,
+        actorId: BOB,
+        clientId: 'phone-bob',
+      })
+    ).status
+  ).toBe('applied');
+  return { resign, offer, decline };
+}
+
+test('offerMultiplayerRematch, declineMultiplayerRematch, and resignMultiplayer forged replays leave match state untouched', async () => {
+  const { resign, offer, decline } = await seedAndFinishMatchForRematch();
+  const [before] = await h.state.db.query(
+    sql<{ outcome: string; rematch_offer_by: string; revision: number }>`
+      SELECT outcome, rematch_offer_by, revision FROM chess_multiplayer_games WHERE id = ${'g-1'}
+    `
+  );
+  await h.pruneReceipts();
+  await h.state.db.run(sql`DELETE FROM chess_multiplayer_commands`);
+
+  await h.replayForged({
+    id: 'm-resign-1',
+    name: 'resignMultiplayer',
+    payload: resign,
+  });
+  await h.replayForged({
+    id: 'm-rematch-offer-1',
+    name: 'offerMultiplayerRematch',
+    payload: offer,
+  });
+  await h.replayForged({
+    id: 'm-rematch-decline-1',
+    name: 'declineMultiplayerRematch',
+    payload: decline,
+    actorId: BOB,
+    clientId: 'phone-bob',
+  });
+
+  const [after] = await h.state.db.query(
+    sql<{ outcome: string; rematch_offer_by: string; revision: number }>`
+      SELECT outcome, rematch_offer_by, revision FROM chess_multiplayer_games WHERE id = ${'g-1'}
+    `
+  );
+  expect(after).toEqual(before);
+});
