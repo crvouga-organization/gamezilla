@@ -6,7 +6,6 @@ export type PrivacyRoute = {
   readonly accountId?: string;
 };
 
-/** A linked export stays scoped to that owner, regardless of search options. */
 export function privacyRoute(
   params: Record<string, string | undefined>
 ): PrivacyRoute {

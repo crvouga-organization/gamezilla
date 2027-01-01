@@ -98,7 +98,7 @@ function slowLocalDatabase() {
 }
 
 function Probe() {
-  const deletion = useAccountDeletion();
+  const deletion = useAccountDeletion(unusedMember);
   return (
     <>
       <Observation testId="loading">{String(deletion.isLoading())}</Observation>

@@ -3,6 +3,7 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import {
+  confirmDeletion,
   openPrivacy,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
@@ -24,6 +25,24 @@ async function seedDeviceReceipt(s: Awaited<ReturnType<typeof openHarness>>) {
     (id, owner_id, confirmed_at, erase_by, cancellation_status, created_at, updated_at)
     VALUES ('prior', 'prior', ${stamp}, '2026-12-02T12:00:00.000Z', 'pending', ${stamp}, ${stamp})`);
 }
+
+test('confirming deletion opens the receipt across the automatic sign-out', async () => {
+  await using s = await openHarness({ mode: 'fast' });
+  await s.apply(proveAccount, 'alice');
+  await s.apply(confirmDeletion, 'alice');
+  expect(await s.read(profileAddress, 'alice')).toBe(
+    '/profile/privacy?task=receipt'
+  );
+  expect(
+    await s.read(privacyText, 'alice', 'privacy-deletion-outcome')
+  ).toContain('complete by');
+  expect(
+    await s.read(privacyText, 'alice', 'privacy-delete-review')
+  ).toBeNull();
+  expect(
+    await s.read(privacyText, 'alice', 'privacy-export-request')
+  ).toBeNull();
+}, 240_000);
 
 test('a signed-out device can read its receipt without being asked to sign in again', async () => {
   await using s = await openHarness({ mode: 'fast' });

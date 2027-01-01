@@ -5,7 +5,7 @@ import {
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, onCleanup, Show } from 'solid-js';
 import { usePrivacyActionAccess } from './privacy-action-access';
 import { type PrivacyRoute, privacyRoute } from './privacy-route';
 import { PrivacyScreenView } from './privacy-screen-view';
@@ -26,6 +26,16 @@ export function PrivacyScreen(): JSX.Element {
   );
 }
 
+function useDeletionWithReceipt(router: ReturnType<typeof useRouter>) {
+  let mounted = true;
+  onCleanup(() => {
+    mounted = false;
+  });
+  return useAccountDeletion(() => {
+    if (mounted) router.replace('/profile/privacy?task=receipt');
+  });
+}
+
 function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
   const router = useRouter();
   const myId = useMyId();
@@ -44,7 +54,7 @@ function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
     () => props.route.accountId ?? myId(),
     () => (props.route.task === 'export' ? exportChoice.phase() : 'none')
   );
-  const deletion = useAccountDeletion();
+  const deletion = useDeletionWithReceipt(router);
   const deletionDenial = useOptionalDenialView(
     deletion.denial,
     'privacy-delete-denial'
