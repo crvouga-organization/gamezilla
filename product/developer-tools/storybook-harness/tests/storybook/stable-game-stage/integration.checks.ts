@@ -17,6 +17,10 @@ async function rect(node: Locator) {
   return box;
 }
 
+type Box = Awaited<ReturnType<typeof rect>>;
+const right = (box: Box) => box.x + box.width;
+const bottom = (box: Box) => box.y + box.height;
+
 async function visibleBoxes(nodes: Locator) {
   const boxes = await Promise.all(
     (await nodes.all()).map((node) => node.boundingBox())
@@ -31,6 +35,17 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   const box = await rect(drawing);
   expect(box.x).toBeCloseTo(0, 0);
   expect(box.width).toBeCloseTo(viewport.width, 0);
+}
+
+async function expectFittedDrawing(surface: Locator, board: Box) {
+  const drawing = await rect(surface.locator('[data-game-board-content]'));
+  const spareWidth = board.width - drawing.width;
+  const spareHeight = board.height - drawing.height;
+  expect(drawing.x).toBeCloseTo(board.x + spareWidth / 2, 0);
+  expect(drawing.y).toBeGreaterThanOrEqual(board.y - 1);
+  expect(bottom(drawing)).toBeLessThanOrEqual(bottom(board) + 1);
+  expect(spareWidth).toBeGreaterThanOrEqual(-1);
+  expect(Math.min(spareWidth, spareHeight)).toBeLessThanOrEqual(1);
 }
 
 async function showLessonHint(page: Page) {
@@ -80,17 +95,15 @@ async function frame(page: Page) {
     )
     .toEqual([0, 0]);
   await expectFullWidth(page, surface);
-  await expectFullWidth(page, surface.locator('[data-game-board-content]'));
+  await expectFittedDrawing(surface, board);
   const host = await rect(page.locator('[data-game-column]'));
   const actions = await rect(page.locator('[data-game-slot="controls"]'));
-  const besideBoard = (box: { x: number }) =>
-    box.x >= board.x + board.width - 1;
-  const aboveBoard = (box: { y: number; height: number }) =>
-    box.y + box.height <= board.y + 1;
-  const aboveActions = (box: { y: number; height: number }) =>
-    besideBoard(actions) || box.y + box.height <= actions.y + 1;
+  const besideBoard = (box: Box) => box.x >= right(board) - 1;
+  const aboveBoard = (box: Box) => bottom(box) <= board.y + 1;
+  const aboveActions = (box: Box) =>
+    besideBoard(actions) || bottom(box) <= actions.y + 1;
   expect(aboveActions(board)).toBe(true);
-  expect(actions.y + actions.height).toBeLessThanOrEqual(
+  expect(bottom(actions)).toBeLessThanOrEqual(
     await page.evaluate(() => innerHeight + 1)
   );
   const information = await visibleBoxes(
@@ -98,7 +111,8 @@ async function frame(page: Page) {
       '[data-component="GameStageStatus"], [data-game-slot="history"]'
     )
   );
-  const railed = information.some(besideBoard);
+  const railed = besideBoard(actions) || information.some(besideBoard);
+  expect(right(actions)).toBeLessThanOrEqual(right(host) + 1);
   if (!railed) {
     expect(board.width).toBeCloseTo(host.width, 0);
     expect(board.x).toBeCloseTo(host.x, 0);
@@ -109,17 +123,17 @@ async function frame(page: Page) {
     expect(
       besideBoard(box) ||
         aboveBoard(box) ||
-        (box.y >= board.y + board.height - 1 && aboveActions(box)),
+        (box.y >= bottom(board) - 1 && aboveActions(box)),
       JSON.stringify(box)
     ).toBe(true);
   return { board, actions };
 }
 
 type StageGeometry = Awaited<ReturnType<typeof frame>> & {
-  grid: Awaited<ReturnType<typeof rect>>;
-  history: Awaited<ReturnType<typeof rect>>;
-  status: Awaited<ReturnType<typeof rect>>;
-  space: Awaited<ReturnType<typeof rect>>;
+  grid: Box;
+  history: Box;
+  status: Box;
+  space: Box;
 };
 
 // regression: quoridor-history-pushes-board
@@ -294,9 +308,7 @@ for (const viewport of [
       expect(board.x).toBeGreaterThanOrEqual(-1);
       expect(board.x + board.width).toBeLessThanOrEqual(viewport.width + 1);
       expect(actions.y).toBeGreaterThanOrEqual(board.y + board.height - 1);
-      expect(actions.y + actions.height).toBeLessThanOrEqual(
-        viewport.height + 1
-      );
+      expect(bottom(actions)).toBeLessThanOrEqual(viewport.height + 1);
     });
   });
 }
