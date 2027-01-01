@@ -74,3 +74,20 @@ test('optional commands and formatting use the drafted changes', async () => {
   expect(await checked('none').tidy([])).toEqual([]);
   expect(events).toEqual(['reset']);
 });
+
+test('a failed formatter or regression check blocks publication', async () => {
+  const files = { reset() {}, write() {}, read: () => 'formatted' };
+  for (const failure of ['format', 'validate']) {
+    const desk = workspace(
+      files,
+      (command) => ({ ok: command !== failure, text: 'failed ' + command }),
+      {
+        format: () => 'format',
+        validate: () => 'validate',
+      }
+    );
+    await expect(desk.tidy([{ path, content: 'draft' }])).rejects.toThrow(
+      'failed ' + failure
+    );
+  }
+});

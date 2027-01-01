@@ -16,7 +16,11 @@ const issue: WorkItem = {
 };
 const edit = { path, before: 'hello', after: 'world' };
 
-function talk(answers: readonly string[], content = 'hello!') {
+function talk(
+  answers: readonly string[],
+  content = 'hello!',
+  failFirstCheck = false
+) {
   const notes: string[] = [];
   const heard: string[] = [];
   const left = [...answers];
@@ -28,7 +32,13 @@ function talk(answers: readonly string[], content = 'hello!') {
       search: (text) => [`${path}:1:${text}`, 'platform/build/b.ts:1:no'],
       note: (message) => notes.push(message),
       run: (changes, command) => `ran ${command} on ${changes.length}`,
-      tidy: (changes) => changes,
+      tidy: (changes) => {
+        if (failFirstCheck) {
+          failFirstCheck = false;
+          throw new InvalidProposal('test failed on line 8');
+        }
+        return changes;
+      },
       notes: [],
       expired: () => false,
     },
@@ -256,4 +266,21 @@ test('an exhausted repair tells the next worker about rejected read-only edits',
   await expect(result).rejects.toThrow(
     'Earlier edits required read-only files'
   );
+});
+
+test('a failed validation returns feedback and only the corrected draft can publish', async () => {
+  const { result, heard, notes } = talk(
+    [
+      JSON.stringify({ read: path }),
+      JSON.stringify({ edits: [edit] }),
+      JSON.stringify({
+        edits: [{ path, before: 'world', after: 'corrected' }],
+      }),
+    ],
+    'hello!',
+    true
+  );
+  expect(await result).toEqual([{ path, content: 'corrected!' }]);
+  expect(heard[2]).toContain('test failed on line 8');
+  expect(notes.join(' ')).not.toContain('test failed on line 8');
 });

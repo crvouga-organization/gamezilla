@@ -47,6 +47,26 @@ export const factoryConfig: FactoryConfig = {
   sandbox: {
     image: 'factory-box',
     dockerfile: SANDBOX_DOCKERFILE,
+    validate(paths) {
+      const sources = paths.filter((path) => /\.tsx?$/.test(path));
+      if (!sources.length) return;
+      const tests = sources.filter(isTest);
+      if (!tests.length) return 'echo "Missing regression test" >&2; exit 1';
+      return [
+        'set -euo pipefail',
+        'declare -A checked=()',
+        'for file in ' + quoted(sources) + '; do',
+        '  dir=$(dirname "$file")',
+        '  while [[ "$dir" != . && ! -f "$dir/package.json" ]]; do dir=$(dirname "$dir"); done',
+        '  [[ "$dir" != . ]] || { echo "No package for $file" >&2; exit 1; }',
+        '  if [[ -z "${checked[$dir]:-}" ]]; then',
+        '    (cd "$dir" && bun run tc)',
+        '    checked[$dir]=1',
+        '  fi',
+        'done',
+        'bun test ' + quoted(tests.map((path) => './' + path)),
+      ].join('\n');
+    },
     format(paths) {
       const styled = paths.filter((path) => /\.(tsx?|css)$/.test(path));
       return styled.length > 0

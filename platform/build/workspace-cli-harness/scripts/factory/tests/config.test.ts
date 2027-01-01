@@ -96,3 +96,15 @@ test('repair credentials are checked before the first lease', async () => {
   expect(workflow).toContain('needs: [assign, propose]');
   expect(workflow.match(/environment: factory/g)).toHaveLength(3);
 });
+
+test('TypeScript proposals require package typechecks and their actual regression files', () => {
+  const validate = factoryConfig.sandbox.validate;
+  expect(validate?.(['docs/A.md'])).toBeUndefined();
+  expect(validate?.(['product/a/src/a.ts'])).toContain('exit 1');
+  const script = validate?.([
+    'product/a/src/a.ts',
+    'product/a/tests/a.test.ts',
+  ]);
+  expect(script).toContain('bun run tc');
+  expect(script).toContain("bun test './product/a/tests/a.test.ts'");
+});
