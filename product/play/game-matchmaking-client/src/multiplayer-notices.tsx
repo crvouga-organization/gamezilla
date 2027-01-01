@@ -10,29 +10,6 @@ import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { MatchAbsence } from './multiplayer-game-view';
 
-function RefusalNotice(props: {
-  readonly error: string;
-  readonly searching: boolean | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.searching === true}
-      fallback={
-        <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
-          <Trans>That didn't go through.</Trans> {props.error}
-        </Alert>
-      }
-    >
-      <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
-        <Trans>
-          Couldn't stop the search. You're still looking for an opponent. Press
-          Back to try again.
-        </Trans>
-      </Alert>
-    </Show>
-  );
-}
-
 function OfflineNotice(): JSX.Element {
   return (
     <Alert cause="offline" dataSet={{ testid: 'multiplayer-offline' }}>
@@ -50,7 +27,7 @@ function OfflineNotice(): JSX.Element {
 export function MultiplayerNotices(props: {
   readonly error: string | null;
   readonly online: boolean;
-  /** A search is running: a refusal then is about stopping it. */
+  /** A running search reports which command failed and what is still active. */
   readonly searching?: boolean | undefined;
   /**
    * Players have a turn status that reports lost connections. Spectators
@@ -73,7 +50,12 @@ export function MultiplayerNotices(props: {
     <>
       <Show when={props.error}>
         {(error) => (
-          <RefusalNotice error={error()} searching={props.searching} />
+          <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
+            <Show when={!props.searching}>
+              <Trans>That didn't go through.</Trans>{' '}
+            </Show>
+            {error()}
+          </Alert>
         )}
       </Show>
       <Show

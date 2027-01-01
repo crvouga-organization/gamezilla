@@ -5,8 +5,16 @@ import type {
   MutateResult,
   MutationFailure,
 } from '@platform/sync-engine-shared/mutations-types';
+import {
+  type PlayStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
 import { createSignal } from 'solid-js';
-import type { MultiplayerData } from './use-multiplayer-data';
+import { timeControlText } from './time-control-name';
+import type {
+  MultiplayerData,
+  MultiplayerSearchRow,
+} from './use-multiplayer-data';
 
 const REFUSED = 'Multiplayer game could not accept that command.';
 type Context = Pick<
@@ -23,13 +31,23 @@ function decisionOf(
 
 type SearchAction = 'begin' | 'stop';
 
-function reachedGoal(data: Context, action: SearchAction, clock?: string) {
-  if (data.game()?.outcome === 'ongoing') return true;
-  const row = data.search();
-  if (row?.standing !== 'waiting') return action === 'stop';
-  return (
-    action === 'begin' && (clock === undefined || row.time_control === clock)
-  );
+function waitingFailure(
+  row: MultiplayerSearchRow,
+  action: SearchAction,
+  clock?: string,
+  stakes?: PlayStakes
+): string | null {
+  if (action === 'stop')
+    return t`Couldn't stop the search. You're still looking for an opponent. Check your connection. Press Back to try again.`;
+  if (stakes !== undefined && stakesOf(row) !== stakes)
+    return stakes === 'casual'
+      ? t`Couldn’t switch to Casual. You’re still looking for a rated game. Check your connection and try again.`
+      : t`Couldn’t switch to Rated. You’re still looking for a casual game. Check your connection and try again.`;
+  if (clock === undefined || row.time_control === clock) return null;
+  const current = timeControlText(row.time_control);
+  return current
+    ? t`Couldn’t change the clock. You’re still searching at ${current}. Check your connection and try again.`
+    : t`You’re still looking for an untimed game. Check your connection and try again.`;
 }
 
 function createAcceptRefusal(
@@ -83,16 +101,21 @@ export function createMultiplayerRefusals(
   async function search(
     action: SearchAction,
     run: () => Promise<void>,
-    clock?: string
+    clock?: string,
+    stakes?: PlayStakes
   ) {
     const gameId = data.gameId();
     clearError();
     try {
       await run();
     } catch (cause) {
-      if (gameId !== data.gameId()) throw cause;
-      if (reachedGoal(data, action, clock)) clearError();
-      else if (!denial() && !error())
+      if (gameId !== data.gameId() || denial()) throw cause;
+      const row = data.search();
+      if (data.game()?.outcome === 'ongoing') clearError();
+      else if (row?.standing === 'waiting')
+        setError(waitingFailure(row, action, clock, stakes));
+      else if (action === 'stop') clearError();
+      else if (!error())
         setError(
           t`Couldn’t confirm the search. Check your connection and try again.`
         );
