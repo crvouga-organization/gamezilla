@@ -119,9 +119,7 @@ function explainWin(game: ConnectFour, drop: Choice) {
   return [win, alternateWin(game, drop)].filter(Boolean).join(' ');
 }
 
-function explainLoss(next: ConnectFour, drop: Choice) {
-  if (drop.mateInPlies === 1)
-    return t`The shift completes the opponent’s line.`;
+function explainLoss(next: ConnectFour) {
   const reply = winningSteps(next)[0];
   if (!reply) return t`The opponent can win on the next turn.`;
   const column = reply.column + 1;
@@ -134,7 +132,7 @@ function explainVariant(game: ConnectFour, drop: Choice): string {
   if (drop.forced === 'win') return explainWin(game, drop);
   const next = playStep(game, drop);
   if (!next) return '';
-  if (drop.forced === 'loss') return explainLoss(next, drop);
+  if (drop.forced === 'loss') return explainLoss(next);
   if (next.result === 3 && game.config.targetWins > 1)
     return t`The series ends in a draw at the round limit.`;
   if (next.result === 3 || next.round !== game.round)
@@ -159,13 +157,33 @@ function explainContinuation(
     : t`This drop leaves no immediate winning reply.`;
 }
 
+function popReason(game: ConnectFour, step: ConnectFourStep) {
+  if (step.kind !== 'pop') return '';
+  const next = playStep(game, step);
+  if (!next || next.result === 3) return '';
+  const finish =
+    next.round === game.round
+      ? next
+      : playStep({ ...game, config: { ...game.config, targetWins: 1 } }, step);
+  const alignment = finish?.lastPopAlignment;
+  if (alignment === 'both')
+    return t`Both players make a line. The player who popped wins the round.`;
+  if (alignment === 'opponent')
+    return t`The pop completes only the opponent’s line. They win the round.`;
+  if (alignment === 'mover')
+    return game.connect === 5
+      ? t`The shift connects five of your discs.`
+      : t`The shift connects four of your discs.`;
+  return '';
+}
+
 function explain(game: ConnectFour, drop: ReviewedChoice): string {
-  if (!('mateInPlies' in drop)) {
-    if (drop.forced === 'win') return t`This move forces a win.`;
-    if (drop.forced === 'draw')
-      return t`This move secures a draw with best play.`;
-    return t`The opponent can force a win from here.`;
-  }
+  const pop = popReason(game, drop);
+  if (pop)
+    return drop.forced === 'win'
+      ? [pop, alternateWin(game, drop)].filter(Boolean).join(' ')
+      : pop;
+  if (!('mateInPlies' in drop)) return explainExact(drop);
   if (!isDefaultConfig(game.config)) return explainVariant(game, drop);
   const next = dropDisc(game, drop.column);
   if (!next) return '';
@@ -182,6 +200,13 @@ function explain(game: ConnectFour, drop: ReviewedChoice): string {
       : t`That leaves a winning drop in column ${target}.`;
   }
   return explainThreats(game, drop, next);
+}
+
+function explainExact(drop: EndgameChoice) {
+  if (drop.forced === 'win') return t`This move forces a win.`;
+  if (drop.forced === 'draw')
+    return t`This move secures a draw with best play.`;
+  return t`The opponent can force a win from here.`;
 }
 
 function explainThreats(
@@ -290,7 +315,9 @@ function verdictFor(
   const regret = isRegretted(grade);
 
   const message = analysis.exact
-    ? exactChoices(analysis.choices)
+    ? [popReason(game, played), exactChoices(analysis.choices)]
+        .filter(Boolean)
+        .join(' ')
     : explain(game, played);
   const alternative = best.column + 1;
   return {

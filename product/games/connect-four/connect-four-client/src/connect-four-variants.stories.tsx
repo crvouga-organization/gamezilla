@@ -217,14 +217,16 @@ async function expectPracticeText(message: HTMLElement) {
   await expect(text.bottom).toBeLessThanOrEqual(edge.bottom + 1);
 }
 
+const POP_OUT_GAME = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
+
+const renderPopPractice = (args: { position: string }) => (
+  <ConnectFourRematch position={args.position} onExit={() => undefined} />
+);
+
 export const RetryPop: Story = {
   parameters: { liveAudio: true },
-  render: () => (
-    <ConnectFourRematch
-      position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
-      onExit={() => undefined}
-    />
-  ),
+  args: { position: POP_OUT_GAME },
+  render: renderPopPractice,
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     const hint = await page.findByRole('button', { name: 'Hint' });
@@ -246,6 +248,38 @@ export const RetryPop: Story = {
       'data-pop-mode'
     );
   },
+};
+
+async function finishPop(
+  canvasElement: HTMLElement,
+  message: RegExp,
+  winning: readonly number[]
+) {
+  const page = within(canvasElement);
+  await userEvent.click(await page.findByTestId('rematch-pop'));
+  await userEvent.click(page.getByTestId('rematch-board-column-4'));
+  await expectPracticeText(await page.findByText(message));
+  for (const cell of winning) {
+    await expect(
+      page.getByTestId(`rematch-board-cell-${cell}`)
+    ).toHaveAttribute('data-winning', 'true');
+  }
+}
+
+export const PopTieBreak: Story = {
+  parameters: { liveAudio: true },
+  args: { position: POP_OUT_GAME },
+  render: renderPopPractice,
+  play: ({ canvasElement }) =>
+    finishPop(canvasElement, /You win because you popped/, [7, 8, 9, 10]),
+};
+
+export const PopSelfDefeat: Story = {
+  parameters: { liveAudio: true },
+  args: { position: 'c4:2:p71:3,0,4,1,6,2,4,3' },
+  render: renderPopPractice,
+  play: ({ canvasElement }) =>
+    finishPop(canvasElement, /Your pop completed its line/, [0, 1, 2, 3]),
 };
 
 /** Five spaces remain. Only the second column keeps the draw against best play. */
@@ -284,8 +318,6 @@ export const ParityPractice: Story = {
     />
   ),
 };
-
-const POP_OUT_GAME = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
 
 /** Trying other moves in a finished Pop Out game: the practice board asks whether to drop a disc or pop one. */
 export const AnalyzePopOut: Story = {

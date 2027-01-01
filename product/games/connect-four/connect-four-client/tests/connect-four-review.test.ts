@@ -96,6 +96,65 @@ test('review and staged hints preserve the winning pop and five-disc rules', () 
   }
 });
 
+function reviewPop(record: string, quick = false) {
+  const moves = connectFourRules.moves('c4:2:' + record, '', []);
+  return connectFourCompanion
+    .review({ moves, viewer: null, from: moves.length - 1, quick })
+    .next();
+}
+
+const bothLines = '2,0,0,1,1,4,3,3,3,5,2,6';
+const tieBreak =
+  'Both players make a line. The player who popped wins the round.';
+
+test('review explains simultaneous lines, including a point that clears the series rack', () => {
+  for (const quick of [false, true]) {
+    for (const config of ['p71:', 'p72:']) {
+      expect(reviewPop(config + bothLines + ',p3', quick)).toMatchObject({
+        firstSeatShare: 1,
+        message: tieBreak,
+      });
+    }
+  }
+  const hint = connectFourCompanion.suggest('c4:2:p71:' + bothLines);
+  expect(hint?.steps[0]?.message).not.toContain(tieBreak);
+  expect(hint?.steps[1]?.message).not.toContain(tieBreak);
+  expect(hint?.steps[2]?.message).toBe('Pop column 4. ' + tieBreak);
+});
+
+test('a losing pop needs no reply and the review still offers the winning drop', () => {
+  for (const config of ['p71:', 'p72:']) {
+    const loss = reviewPop(config + '3,0,4,1,6,2,4,3,p3');
+    expect(loss).toMatchObject({
+      grade: 'blunder',
+      firstSeatShare: 0,
+      message:
+        'The pop completes only the opponent’s line. They win the round.',
+      better: { action: config + '5' },
+    });
+  }
+});
+
+test('an ordinary pop credits the shift, even when the bottom disc is not part of the line', () => {
+  expect(reviewPop('p71:2,0,0,1,1,4,3,3,3,5,2,4,p3')?.message).toBe(
+    'The shift connects four of your discs.'
+  );
+  expect(reviewPop('p91:2,0,0,1,1,5,4,4,4,6,2,7,3,7,3,6,p4')?.message).toBe(
+    'The shift connects five of your discs.'
+  );
+});
+
+test('an exact line explains the pop and keeps the legal results, while the series limit still draws', () => {
+  const cycle = '0,1,p0,p1,';
+  const last = cycle.repeat(17) + bothLines + ',6,6,p3';
+  const exact = reviewPop('p71:' + last);
+  expect(exact?.message).toContain(tieBreak);
+  expect(exact?.message).toContain('Win Pop 4');
+  const drawn = reviewPop('p72:' + cycle.repeat(147) + last);
+  expect(drawn?.message).not.toContain(tieBreak);
+  expect(drawn?.score).toBe('Draw');
+});
+
 test('review identifies a winning pop and a legal defensive pop by their actual columns', () => {
   const before = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2';
   const moves = connectFourRules.moves(before + ',6,p3', '', []);
@@ -229,6 +288,7 @@ test('an exact Pop Out recommendation keeps the action distinct from the drop', 
   expect(verdict?.better).toMatchObject({
     action: 'p71:p3',
     label: 'Pop column 4',
+    reason: tieBreak,
   });
 });
 
