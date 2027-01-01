@@ -17,7 +17,6 @@ import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
 import { ResultPractice } from '@product/how-to-play-client/lesson';
 import { paddleSize } from '@product/pong-shared/pong-arcade';
-import { arenaRests, pongArenaGeometry } from '@product/pong-shared/pong-arena';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import type { PongSide, PongState } from '@product/pong-shared/pong-state';
 import {
@@ -32,8 +31,14 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
+import type { PongRetry } from './pong-return';
+import { PongReturnPractice, usePongRetry } from './pong-return-practice';
 import { pongStatus } from './pong-status';
-import { flightSummary, useVariantDisplay } from './pong-variant';
+import {
+  createObstacles,
+  flightSummary,
+  useVariantDisplay,
+} from './pong-variant';
 
 const config = pongConfig();
 
@@ -88,6 +93,7 @@ function playerName(board: PongBoardViewProps, side: PongSide): string {
 type PongSceneProps = {
   readonly state: PongState;
   readonly board: PongBoardViewProps;
+  readonly retry: PongRetry | null;
 };
 
 function hidesServeBanner(
@@ -278,7 +284,11 @@ function SharedRallyReview(props: PongSceneProps): JSX.Element {
       <Show when={flightSummary(props.state)}>
         {(summary) => <Narrative purpose="overview">{summary()}</Narrative>}
       </Show>
-      <ReturnPractice state={props.state} board={props.board} />
+      <ReturnPractice
+        board={props.board}
+        state={props.state}
+        retry={props.retry}
+      />
     </Section>
   );
 }
@@ -297,23 +307,40 @@ function ReturnPractice(props: PongSceneProps): JSX.Element {
   return (
     <Show when={drill()}>
       {(lesson) => (
-        <ResultPractice step={lesson().step} label={lesson().label} />
+        <Show
+          when={props.retry}
+          keyed
+          fallback={
+            <ResultPractice step={lesson().step} label={lesson().label} />
+          }
+        >
+          {(retry) => <PongReturnPractice retry={retry} />}
+        </Show>
       )}
     </Show>
   );
 }
 
-function createObstacles(
-  variant: () => PongState['variant'],
-  rules: () => typeof config
-) {
-  const arena = createMemo(() => variant()?.arena);
-  const tick = createMemo(() => variant()?.arenaTick ?? 0);
-  const resting = createMemo(() => arenaRests(variant()?.obstacles ?? 0));
+function usePaddleSizes(props: PongSceneProps) {
+  const sizing = createMemo(() => props.state.variant, {
+    equals: (a, b) =>
+      a?.paddle === b?.paddle &&
+      a?.pace === b?.pace &&
+      a?.acceleration === b?.acceleration &&
+      a?.scoring === b?.scoring &&
+      a?.arcade?.active === b?.arcade?.active &&
+      a?.arcade?.beneficiary === b?.arcade?.beneficiary,
+  });
   return createMemo(() => {
-    const name = arena();
-    if (name === undefined || name === 'classic') return undefined;
-    return { ...pongArenaGeometry(name, rules(), tick()), resting: resting() };
+    const rules = effectivePongConfig(config, sizing());
+    const a = sizing()?.arcade;
+    return {
+      ...rules,
+      heights: {
+        left: paddleSize(rules.paddleHeight, a, 'left'),
+        right: paddleSize(rules.paddleHeight, a, 'right'),
+      },
+    };
   });
 }
 
@@ -330,26 +357,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
   const status = useCourtStatus(props);
   const names = courtNames.use();
   const sensitivity = dragSensitivity.use();
-  const sizing = createMemo(() => props.state.variant, {
-    equals: (a, b) =>
-      a?.paddle === b?.paddle &&
-      a?.pace === b?.pace &&
-      a?.acceleration === b?.acceleration &&
-      a?.scoring === b?.scoring &&
-      a?.arcade?.active === b?.arcade?.active &&
-      a?.arcade?.beneficiary === b?.arcade?.beneficiary,
-  });
-  const rules = createMemo(() => {
-    const rules = effectivePongConfig(config, sizing());
-    const a = sizing()?.arcade;
-    return {
-      ...rules,
-      heights: {
-        left: paddleSize(rules.paddleHeight, a, 'left'),
-        right: paddleSize(rules.paddleHeight, a, 'right'),
-      },
-    };
-  });
+  const rules = usePaddleSizes(props);
   const obstacles = createObstacles(() => props.state.variant, rules);
   return (
     <PaddlePlay
@@ -359,7 +367,13 @@ function PongScene(props: PongSceneProps): JSX.Element {
       enabled={enabled()}
       serve={serve()}
       stakes={stakes}
-      followUp={<ReturnPractice state={props.state} board={props.board} />}
+      followUp={
+        <ReturnPractice
+          board={props.board}
+          state={props.state}
+          retry={props.retry}
+        />
+      }
       effects={<ArcadeEffects state={props.state} />}
       dimBall={
         props.state.variant?.arcade?.active === 'ghost' &&
@@ -381,6 +395,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
  * `PongBoard` releases the controls when the court closes.
  */
 export function PongBoardView(props: PongBoardViewProps): JSX.Element {
+  const retry = usePongRetry(props);
   const [reading, setReading] = createSignal(0);
   const state = createMemo(() => {
     reading();
@@ -397,9 +412,9 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
             game().phase === 'completed' &&
             game().variant?.scoring === 'survival'
           }
-          fallback={<PongScene state={game()} board={props} />}
+          fallback={<PongScene state={game()} board={props} retry={retry()} />}
         >
-          <SharedRallyReview state={game()} board={props} />
+          <SharedRallyReview state={game()} board={props} retry={retry()} />
         </Show>
       )}
     </Show>
