@@ -1,6 +1,7 @@
 @domain:word-tiles
 Feature: Solve one-move challenges
   When Alice tries a one-move challenge, she wants one placement from its rack to reach the target, so the challenge tests a single move.
+  Resetting a seven-tile drill in review restores the original rack and board, even before the first play is submitted. The recorded game stays unchanged.
 
   Rule: A one-move challenge is solved when one placement reaches its target
 

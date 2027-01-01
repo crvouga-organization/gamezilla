@@ -74,6 +74,7 @@ export function WordTilesDrill(props: {
     return start.accepted ? start.state : null;
   });
   const [attempt, setState] = createSignal<string | null>(null);
+  const [round, setRound] = createSignal(1);
   const state = () => attempt() ?? initial() ?? '';
   function play(action: string) {
     const next = rules.apply(props.definition, state(), action);
@@ -93,19 +94,25 @@ export function WordTilesDrill(props: {
             label={t`Reset drill`}
             run={() => {
               setState(null);
+              setRound((current) => current + 1);
             }}
           />
         </Show>
       </Section>
-      <WordTilesPuzzlePlayerView
-        definition={props.definition}
-        state={state()}
-        disabled={initial() === null}
-        onAction={play}
-        lexicon={props.lexicon.state()}
-        onRetryLexicon={props.lexicon.retry}
-        onReturnToLibrary={props.close}
-      />
+      <Show when={round()} keyed>
+        {(_round) => (
+          <WordTilesPuzzlePlayerView
+            definition={props.definition}
+            context={{ kind: 'standalone', shellOffersWayOn: true }}
+            state={state()}
+            disabled={initial() === null}
+            onAction={play}
+            lexicon={props.lexicon.state()}
+            onRetryLexicon={props.lexicon.retry}
+            onReturnToLibrary={props.close}
+          />
+        )}
+      </Show>
     </>
   );
 }

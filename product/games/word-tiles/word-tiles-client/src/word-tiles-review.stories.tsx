@@ -67,7 +67,10 @@ const REVIEW_GAME = {
       hand={null}
       committed={[]}
       commitment={null}
-      lexicon={STORY_LEXICON}
+      lexicon={{
+        status: 'ready',
+        lexicon: requireLexicon(DEFAULT_LEXICON_KEY),
+      }}
       onRetryLexicon={() => undefined}
       random={() => 0.5}
     />
@@ -275,9 +278,17 @@ export const ReplayBonusDrill: StoryObj<CompanionReviewStoryArgs> = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Replay seven-tile bonus' })
     );
-    await expect(
-      await canvas.findByRole('button', { name: 'Reset drill' })
-    ).toBeVisible();
+    const reset = await canvas.findByRole('button', { name: 'Reset drill' });
+    await expect(reset).toBeVisible();
+    await userEvent.click(
+      await canvas.findByTestId('word-tiles-puzzle-rack-0')
+    );
+    const center = () => canvas.findByTestId('word-tiles-puzzle-cell-h8');
+    await userEvent.click(await center());
+    await expect(await center()).toHaveAttribute('data-state', 'tentative');
+    await userEvent.click(reset);
+    await expect(await center()).toHaveAttribute('data-state', 'empty');
+    await expect(canvas.getByTestId('word-tiles-puzzle-recall')).toBeDisabled();
     await expect(
       canvas.getByRole('button', { name: 'Back to review' })
     ).toBeVisible();
