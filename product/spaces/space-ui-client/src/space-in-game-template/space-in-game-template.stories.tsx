@@ -104,11 +104,14 @@ export const Screen: Story = {
       await expect(notice).toHaveTextContent('Reconnecting automatically');
       await expect(actions.getByRole('status')).toHaveTextContent('Paused');
       await expect(actions.queryByRole('button')).not.toBeInTheDocument();
+    } else if (viewpoint.following) {
+      await expect(actions.getByRole('status')).toHaveTextContent(
+        'Another device is in control.'
+      );
+      await expect(actions.queryByRole('button')).not.toBeInTheDocument();
     } else {
-      for (const button of actions.getAllByRole('button')) {
-        if (viewpoint.readOnly) await expect(button).toBeDisabled();
-        else await expect(button).toBeEnabled();
-      }
+      for (const button of actions.getAllByRole('button'))
+        await expect(button).toBeEnabled();
     }
     await expect(
       canvas.queryByRole('button', { name: 'Invite' })

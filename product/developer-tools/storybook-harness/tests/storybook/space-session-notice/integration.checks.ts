@@ -1,10 +1,20 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
 const STORIES = [
   'screens-space-device-control--guest-host-offline',
   'screens-space-device-control--guest-mirror-host-offline',
 ];
+
+async function open(page: Page, story: string, globals = '') {
+  const options = globals ? `&globals=${globals}` : '';
+  await page.goto(`/iframe.html?id=${story}&viewMode=story${options}`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
 
 async function openSpace(
   page: Page,
@@ -13,17 +23,142 @@ async function openSpace(
   height = width === 390 ? 844 : 900
 ) {
   await page.setViewportSize({ width, height });
-  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-  await expect(page.locator('#storybook-root')).toHaveAttribute(
-    'data-story-ready',
-    'true'
-  );
-  await page.evaluate(() => document.fonts.ready);
+  await open(page, story);
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.locator('[data-space-row="stage"]')).toHaveRole('region');
   await expect(page.locator('[data-space-row="stage"]')).toHaveAccessibleName(
     /.+/
   );
+}
+
+async function expectWholePosition(
+  well: Locator,
+  drawing: Locator,
+  statuses: readonly Locator[]
+) {
+  await expect(drawing).toBeInViewport({ ratio: 0.998 });
+  const area = await well.boundingBox();
+  const board = await drawing.boundingBox();
+  if (!area || !board) throw new Error('Missing game board');
+  const aspect = await drawing.evaluate((element) =>
+    element instanceof SVGSVGElement
+      ? element.viewBox.baseVal.width / element.viewBox.baseVal.height
+      : 1
+  );
+  expect(board.height).toBeGreaterThan(100);
+  expect(Math.abs(board.width - board.height * aspect)).toBeLessThan(1);
+  expect(board.x).toBeGreaterThanOrEqual(area.x - 1);
+  expect(board.y).toBeGreaterThanOrEqual(area.y - 1);
+  expect(board.x + board.width).toBeLessThanOrEqual(area.x + area.width + 1);
+  expect(board.y + board.height).toBeLessThanOrEqual(area.y + area.height + 1);
+  for (const status of statuses) {
+    await expect(status).toBeInViewport({ ratio: 1 });
+    const label = await status.boundingBox();
+    if (!label) throw new Error('Missing game status');
+    expect(
+      label.y + label.height <= board.y + 1 ||
+        label.y >= board.y + board.height - 1 ||
+        label.x + label.width <= board.x + 1 ||
+        label.x >= board.x + board.width - 1,
+      'The viewing status must leave the full board visible'
+    ).toBe(true);
+  }
+}
+
+async function expectTurnClearOfPlayers(page: Page) {
+  const stage = page.locator('[data-space-row="stage"]');
+  const turn = stage.getByRole('heading', { level: 2 });
+  await expect(turn).toBeInViewport({ ratio: 1 });
+  const players = await stage
+    .locator('[data-component="SpacePeopleRow"]')
+    .boundingBox();
+  const title = await turn.boundingBox();
+  if (!players || !title) throw new Error('Missing players or turn');
+  expect(
+    title.y >= players.y + players.height - 1 ||
+      title.x >= players.x + players.width - 1,
+    'The player clocks and turn must be readable together'
+  ).toBe(true);
+}
+
+test('storybook integration: a mirror can scroll between fleets without enabling play', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(
+    page,
+    'space-in-game--screen',
+    'spaceGame:battleship;spaceViewpoint:guestMirror'
+  );
+  const well = page.getByRole('region', { name: 'Battleship' });
+  const fleet = page.getByTestId('space-battleship-own');
+  await expect(fleet).not.toBeInViewport();
+  await expect(well).toHaveAttribute('tabindex', '0');
+  await well.hover();
+  await page.mouse.wheel(0, 600);
+  await expect(fleet).toBeInViewport({ ratio: 0.998 });
+  await well.press('Home');
+  await expect(fleet).not.toBeInViewport();
+  await expect(well.locator('button:enabled')).toHaveCount(0);
+  await expect(
+    page.getByText('Another device is in control.')
+  ).toBeInViewport();
+});
+
+for (const [game, session, drawing] of [
+  [
+    'chess',
+    'screens-games-chess-board--your-turn',
+    '[data-component="ChessBoard"]',
+  ],
+  [
+    'light-cycles',
+    'screens-games-light-cycles-stage--riding',
+    '[data-component="TrailArena"] > svg[data-testid$="-drawing"]',
+  ],
+] as const) {
+  for (const story of ['space-in-game--screen', session]) {
+    for (const view of ['hostMirror', 'guestMirror', 'guestHostOffline']) {
+      test(`storybook integration: ${game} keeps the full position and status on ${story} as ${view}`, async ({
+        page,
+      }) => {
+        await open(page, story, `spaceGame:${game};spaceViewpoint:${view}`);
+        const example = story === 'space-in-game--screen';
+        const well = page.locator(
+          example ? '[data-space-board]' : '[data-game-board]'
+        );
+        const status = example
+          ? page
+              .getByRole('group', { name: 'Game actions' })
+              .getByRole('status')
+          : page.getByTestId(
+              view === 'guestHostOffline'
+                ? 'space-host-offline'
+                : 'space-device-control-status'
+            );
+        const statuses = [status];
+        const sizes: [number, number][] = [
+          [1440, 844],
+          [320, 568],
+          [390, 844],
+          [568, 320],
+          [844, 390],
+          [844, 441],
+        ];
+        if (example && view === 'guestHostOffline') {
+          statuses.push(page.getByTestId('space-host-offline'));
+          sizes.push([1024, 590], [1024, 320]);
+        }
+        for (const [width, height] of sizes) {
+          await test.step(`${width}×${height}`, async () => {
+            await page.setViewportSize({ width, height });
+            await expectWholePosition(well, well.locator(drawing), statuses);
+            if (example) await expectTurnClearOfPlayers(page);
+          });
+        }
+      });
+    }
+  }
 }
 
 async function expectUncoveredRack(page: Page) {
