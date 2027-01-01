@@ -304,7 +304,19 @@ class WebSocketPubSub implements PubSub {
       this.refused(frame.topic);
       return;
     }
-    if (live.admitted && this.grants.isGranted(frame.topic))
+    this.deliverMessage(live, frame, epoch);
+  }
+
+  private deliverMessage(
+    live: Live,
+    frame: DecodedHubFrame,
+    epoch: number
+  ): void {
+    if (
+      frame?.op === 'msg' &&
+      live.admitted &&
+      this.grants.isGranted(frame.topic)
+    )
       this.handlers.dispatch(frame.topic, frame.data, epoch);
   }
 

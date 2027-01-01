@@ -39,6 +39,29 @@ const IS_VALID: Readonly<Record<string, (frame: object) => boolean>> = {
   suback: namesTopic,
   refused: namesTopic,
   msg: (frame) => namesTopic(frame) && 'data' in frame,
+  'sync.qr': (frame) =>
+    'id' in frame &&
+    typeof frame.id === 'string' &&
+    'status' in frame &&
+    typeof frame.status === 'number' &&
+    'results' in frame,
+  'sync.mr': (frame) =>
+    'id' in frame &&
+    typeof frame.id === 'string' &&
+    'status' in frame &&
+    typeof frame.status === 'number' &&
+    'results' in frame,
+  'sync.http': (frame) =>
+    'id' in frame &&
+    typeof frame.id === 'string' &&
+    'reason' in frame &&
+    (frame.reason === 'busy' || frame.reason === 'too_large'),
+  'auth.revoked': (frame) =>
+    'reason' in frame &&
+    typeof frame.reason === 'string' &&
+    'epoch' in frame &&
+    typeof frame.epoch === 'number',
+  'obs.full': () => true,
 };
 
 export const hubDecode: ActorDefinition<string, DecodedHubFrame> = {

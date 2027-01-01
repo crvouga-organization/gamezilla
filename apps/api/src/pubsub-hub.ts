@@ -10,8 +10,11 @@ import type {
   createHubDurableObjectClass,
   HubDurableObjectState,
 } from '@platform/pubsub-websocket-server/durable-object-hub';
+import type { HubMuxHandler } from '@platform/pubsub-websocket-server/hub';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
+import { isFeatureFlagEnabled } from '@product/app-config-shared/feature-flags';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
+import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import {
   createRoomAuthorityStore,
   isRoomAuthorityPath,
@@ -55,6 +58,8 @@ export class PubSubHub {
           logger: hubLog,
           positions: this.positionsSource(),
           ring: this.env.PUBSUB_HUB && { hubs: this.env.PUBSUB_HUB },
+          now: wallClock.now,
+          mux: this.muxHandler(),
         });
         return new BasePubSubHub(ctx);
       })
@@ -63,6 +68,25 @@ export class PubSubHub {
         throw error;
       });
     return this.hubHostPromise;
+  }
+
+  private muxHandler(): HubMuxHandler | undefined {
+    const overrides = readFeatureFlagOverrides(this.env);
+    if (!isFeatureFlagEnabled('mux_session_ws', { overrides })) {
+      return undefined;
+    }
+    return {
+      syncQuery: async () => ({ kind: 'http', reason: 'busy' }),
+      syncMutate: async () => ({ kind: 'http', reason: 'busy' }),
+      obsBeat: async () => ({ kind: 'ok' }),
+      obsEnd: async () => ({ kind: 'ok' }),
+      obsTelemetry: async () => ({ kind: 'ok' }),
+      authRebind: async () => ({
+        kind: 'revoked',
+        reason: 'session_revoked',
+        epoch: 0,
+      }),
+    };
   }
 
   private positionsSource(): PositionsSource | undefined {

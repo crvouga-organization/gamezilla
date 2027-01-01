@@ -3,10 +3,12 @@ import { connectAtHome } from '@platform/pubsub-websocket-server/hub-ring';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
 import { isOutdatedLink } from '@platform/sync-engine-server/sync-protocol-gate';
+import { isFeatureFlagEnabled } from '@product/app-config-shared/feature-flags';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
 import { liveHubs } from '@product/app-pubsub-server/hub-routes';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
+import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
 import {
   apiRequestAsyncLocalStorage,
@@ -54,17 +56,32 @@ async function handlePubSubUpgrade(
     return c.json({ error: 'upgrade_required' }, 426);
   }
   if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
+  const accountId = sessionAccountId(auth);
   const featureTopics = await servers.pubsubTopics({
     actorId: auth.actorId,
     deviceId: auth.deviceId,
-    accountId: sessionAccountId(auth),
+    accountId,
     db,
     nowMs: store.clock.now(),
+  });
+  const muxEnabled = isFeatureFlagEnabled('mux_session_ws', {
+    subjectId: accountId ?? auth.actorId,
+    overrides: readFeatureFlagOverrides(c.env ?? {}),
   });
   return connectAtHome(
     { hubs: hub, ring: liveHubs },
     c.req.raw,
-    pubsubTopicsForActor(auth.actorId, featureTopics)
+    pubsubTopicsForActor(auth.actorId, featureTopics),
+    muxEnabled
+      ? {
+          mux: true,
+          identity: {
+            actorId: auth.actorId,
+            deviceId: auth.deviceId,
+            accountId,
+          },
+        }
+      : undefined
   );
 }
 

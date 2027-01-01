@@ -50,6 +50,7 @@ function createBeats(args: {
 }) {
   let beat: unknown;
   let last: LiveHeartbeat | null = null;
+  let active = false;
   let turnedAway = false;
   let generation = 0;
   const stop = (): void => {
@@ -64,6 +65,11 @@ function createBeats(args: {
     stop,
     last: () => last,
     isTurnedAway: () => turnedAway,
+    takeActive: (): boolean => {
+      if (!active) return false;
+      active = false;
+      return true;
+    },
     gather: (): void => {
       if (turnedAway) return;
       stop();
@@ -76,9 +82,11 @@ function createBeats(args: {
       turnedAway = false;
       const mine = generation;
       last = doing;
+      active = true;
       const answer = await args.report.heartbeat(doing);
       if (mine !== generation || args.isHidden()) return;
       turnedAway = answer?.full === true;
+      if (turnedAway) active = false;
       after(waitAfter(answer));
     },
   };
@@ -146,7 +154,7 @@ export function useLiveHeartbeatLoop(args: {
     if (doing !== null) void beats.send(doing);
   };
   const leave = (): void => {
-    if (beats.last() !== null && !beats.isTurnedAway()) void args.report.end();
+    if (beats.takeActive() && !beats.isTurnedAway()) void args.report.end();
   };
   createSteadyEffect(args.activity, (doing) => {
     if (doing === null) return;

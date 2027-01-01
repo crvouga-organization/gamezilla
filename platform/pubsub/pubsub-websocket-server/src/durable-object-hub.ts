@@ -12,7 +12,7 @@ import {
   noteSocket,
   readSocketNote,
 } from './attachment-store';
-import { type HubSocket, PubSubHub } from './hub';
+import { type HubMuxHandler, type HubSocket, PubSubHub } from './hub';
 import { tellingCount, wrongHub } from './hub-answers';
 import {
   decodeHubGrants,
@@ -22,7 +22,15 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
-import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
+import {
+  decodeHubListenOnly,
+  decodeHubMux,
+  decodeHubMuxIdentity,
+  encodeHubMuxIdentity,
+  HUB_LISTEN_ONLY_HEADER,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from './hub-listen-only';
 import { type HubSeat, hubIndexOf } from './hub-seat';
 import { HUB_RING_PATH, type HubRingConfig, RingSeat } from './ring-seat';
 import type { PositionsSource } from './shared-reading';
@@ -48,6 +56,9 @@ export type HubDurableObjectConfig = {
   readonly logger: Logger;
   readonly positions?: PositionsSource | undefined;
   readonly ring?: HubRingConfig | undefined;
+  readonly now?: (() => number) | undefined;
+  readonly mux?: HubMuxHandler | undefined;
+  readonly maxConcurrentMux?: number | undefined;
 };
 
 declare const WebSocketPair:
@@ -126,6 +137,26 @@ async function letGo(
   }
 }
 
+function readUpgradeMuxIdentity(
+  request: Request,
+  config: HubDurableObjectConfig,
+  listenOnly: boolean
+) {
+  if (config.mux === undefined || listenOnly) return null;
+  if (!decodeHubMux(request.headers.get(HUB_MUX_HEADER))) return null;
+  return decodeHubMuxIdentity(request.headers.get(HUB_MUX_IDENTITY_HEADER));
+}
+
+function upgradeMeta(
+  listenOnly: boolean,
+  muxIdentity: ReturnType<typeof decodeHubMuxIdentity>
+) {
+  return {
+    ...(listenOnly ? { listenOnly: true } : {}),
+    ...(muxIdentity !== null ? { mux: true, identity: muxIdentity } : {}),
+  };
+}
+
 async function acceptUpgrade(
   ctx: HubDurableObjectState,
   config: HubDurableObjectConfig,
@@ -139,25 +170,28 @@ async function acceptUpgrade(
   const listenOnly = decodeHubListenOnly(
     request.headers.get(HUB_LISTEN_ONLY_HEADER)
   );
+  const muxIdentity = readUpgradeMuxIdentity(request, config, listenOnly);
   const Pair = webSocketPairCtor();
   if (wanted === undefined || Pair === undefined) {
     return new Response(null, { status: 400 });
   }
-  const grants = grantsThatFit(wanted);
+  const reservedBytes =
+    muxIdentity === null ? 0 : encodeHubMuxIdentity(muxIdentity).length + 24;
+  const grants = grantsThatFit(wanted, reservedBytes);
   const home = grants?.[0];
-  if (seat !== null && home !== undefined) {
-    if (hubIndexOf(home, seat.count) !== seat.index) return wrongHub(seat);
+  if (
+    seat !== null &&
+    home !== undefined &&
+    hubIndexOf(home, seat.count) !== seat.index
+  ) {
+    return wrongHub(seat);
   }
   const [client, server] = new Pair();
   const connId = config.createId();
-  noteSocket(server, {
-    connId,
-    grants,
-    topics: [],
-    ...(listenOnly ? { listenOnly: true } : {}),
-  });
+  const meta = upgradeMeta(listenOnly, muxIdentity);
+  noteSocket(server, { connId, grants, topics: [], ...meta });
   ctx.acceptWebSocket(server, [connId]);
-  await hub.open(connId, grants, listenOnly ? { listenOnly: true } : undefined);
+  await hub.open(connId, grants, meta);
   const upgrade: UpgradeResponseInit = { status: 101, webSocket: client };
   return new Response(null, upgrade);
 }
@@ -169,6 +203,11 @@ function createHub(ctx: HubDurableObjectState, config: HubDurableObjectConfig) {
     socket: (connId) => socketOf(ctx, connId),
     logger: config.logger,
     positions: config.positions,
+    ...(config.now === undefined ? {} : { now: config.now }),
+    ...(config.mux === undefined ? {} : { mux: config.mux }),
+    ...(config.maxConcurrentMux === undefined
+      ? {}
+      : { maxConcurrentMux: config.maxConcurrentMux }),
   });
   const ring =
     config.ring === undefined

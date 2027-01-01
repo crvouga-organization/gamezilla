@@ -148,6 +148,20 @@ describe('performNotificationAction', () => {
       expect(mentions(w.published, 'bob')).toBe(true);
     }));
 
+  test('skips publishing a user channel notice when a handler makes no state changes', () =>
+    withWorld(async (w) => {
+      w.behaviour = async () => ({
+        notifyUserIds: ['alice'],
+        numbers: new Map(),
+      });
+      const submitted = await perform(w, {
+        notificationId: ALICE_ITEM,
+        actionId: 'accept',
+      });
+      expect(submitted.applied).toBe(true);
+      expect(w.published).toEqual([]);
+    }));
+
   test('a duplicate upload of the same operation acts once', () =>
     withWorld(async (w) => {
       const args = { notificationId: ALICE_ITEM, actionId: 'accept' };

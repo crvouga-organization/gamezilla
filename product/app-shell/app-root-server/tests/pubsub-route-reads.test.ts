@@ -1,4 +1,10 @@
 import { expect, test } from 'bun:test';
+import {
+  decodeHubMux,
+  decodeHubMuxIdentity,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   SYNC_PROTOCOL_PARAM,
@@ -63,4 +69,69 @@ test('pubsub WebSocket upgrade does not read client_config', async () => {
   expect(response.status).toBe(200);
   expect(hub.forwarded).toHaveLength(1);
   expect(statements.some((stmt) => stmt.includes('client_config'))).toBe(false);
+});
+
+test('mux_session_ws defaults off, strips spoofed client mux headers, and forwards identity when enabled', async () => {
+  const time = createHarnessAdapters({ seed: 2, startMs: 2_000 });
+  const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
+  const store = requestStore(time, recordingSql([]), auth);
+  const hub = recordingRoomHost();
+  const app = createPubSubApp(composeSubServers([]));
+  const params = new URLSearchParams({
+    anonId: INSTALL_ID,
+    token: SESSION_BEARER,
+    [SYNC_PROTOCOL_PARAM]: String(SYNC_PROTOCOL_VERSION),
+  });
+  const url = `https://api.example.test/pubsub?${params.toString()}`;
+
+  const offRes = await apiRequestAsyncLocalStorage.run(store, () =>
+    app.request(
+      url,
+      {
+        headers: {
+          upgrade: 'websocket',
+          [HUB_MUX_HEADER]: '1',
+          [HUB_MUX_IDENTITY_HEADER]: JSON.stringify({
+            a: 'spoofed',
+            d: 'spoofed',
+            u: 'victim',
+          }),
+        },
+      },
+      { PUBSUB_HUB: hub.ROOM }
+    )
+  );
+  expect(offRes.status).toBe(200);
+  expect(hub.forwarded[0]?.headers.get(HUB_MUX_HEADER)).toBeNull();
+  expect(hub.forwarded[0]?.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
+
+  const onRes = await apiRequestAsyncLocalStorage.run(store, () =>
+    app.request(
+      url,
+      {
+        headers: {
+          upgrade: 'websocket',
+          [HUB_MUX_IDENTITY_HEADER]: JSON.stringify({
+            a: 'spoofed',
+            d: 'spoofed',
+            u: 'victim',
+          }),
+        },
+      },
+      {
+        PUBSUB_HUB: hub.ROOM,
+        FEATURE_FLAG_OVERRIDES: JSON.stringify({ mux_session_ws: true }),
+      }
+    )
+  );
+  expect(onRes.status).toBe(200);
+  expect(
+    decodeHubMux(hub.forwarded[1]?.headers.get(HUB_MUX_HEADER) ?? null)
+  ).toBe(true);
+  const identity = decodeHubMuxIdentity(
+    hub.forwarded[1]?.headers.get(HUB_MUX_IDENTITY_HEADER) ?? null
+  );
+  expect(identity).not.toBeNull();
+  expect(identity?.actorId).not.toBe('spoofed');
+  expect(identity?.accountId).not.toBe('victim');
 });

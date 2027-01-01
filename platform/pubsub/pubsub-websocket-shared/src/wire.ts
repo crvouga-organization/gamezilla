@@ -1,10 +1,41 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 
+export const MUX_PROTOCOL_VERSION = 1 as const;
+
+export type SyncHttpReason = 'busy' | 'too_large';
+
+export type MuxClientFrame =
+  | {
+      readonly op: 'obs.beat';
+      readonly place: string;
+      readonly activity: string;
+      readonly game: string | null;
+      readonly ts: number;
+    }
+  | { readonly op: 'obs.end' }
+  | {
+      readonly op: 'obs.tel';
+      readonly sample: Readonly<Record<string, unknown>>;
+    }
+  | {
+      readonly op: 'sync.q';
+      readonly id: string;
+      readonly batch: Readonly<Record<string, unknown>>;
+      readonly ifSeq?: string;
+    }
+  | {
+      readonly op: 'sync.m';
+      readonly id: string;
+      readonly batch: Readonly<Record<string, unknown>>;
+    }
+  | { readonly op: 'auth.rebind'; readonly token: string };
+
 export type ClientFrame =
   | { readonly op: 'sub'; readonly topic: Topic }
   | { readonly op: 'unsub'; readonly topic: Topic }
   | { readonly op: 'pub'; readonly topic: Topic; readonly data: string }
-  | { readonly op: 'look'; readonly patiently: boolean };
+  | { readonly op: 'look'; readonly patiently: boolean }
+  | MuxClientFrame;
 
 export type PositionsByTopic = Readonly<Record<Topic, string>>;
 
@@ -14,6 +45,7 @@ type Admission = Returning & {
   readonly op: 'grants';
   readonly topics: readonly Topic[] | null;
   readonly answersLooks?: true;
+  readonly mux?: typeof MUX_PROTOCOL_VERSION;
 };
 
 type Sighting = Returning & {
@@ -21,15 +53,58 @@ type Sighting = Returning & {
   readonly positions: PositionsByTopic;
 };
 
+export type MuxHubFrame =
+  | {
+      readonly op: 'sync.qr';
+      readonly id: string;
+      readonly status: number;
+      readonly results: unknown;
+    }
+  | {
+      readonly op: 'sync.mr';
+      readonly id: string;
+      readonly status: number;
+      readonly results: unknown;
+    }
+  | {
+      readonly op: 'sync.http';
+      readonly id: string;
+      readonly reason: SyncHttpReason;
+    }
+  | {
+      readonly op: 'auth.revoked';
+      readonly reason: string;
+      readonly epoch: number;
+    }
+  | { readonly op: 'obs.full' };
+
 export type HubFrame =
   | Admission
   | { readonly op: 'suback'; readonly topic: Topic; readonly position?: string }
   | { readonly op: 'refused'; readonly topic: Topic }
   | { readonly op: 'msg'; readonly topic: Topic; readonly data: string }
-  | Sighting;
+  | Sighting
+  | MuxHubFrame;
 
 export const KEEPALIVE_PING = 'ping';
 export const KEEPALIVE_PONG = 'pong';
+
+const MAX_ID_LENGTH = 128;
+const MAX_LABEL_LENGTH = 64;
+const MAX_TOKEN_LENGTH = 4_096;
+
+const FORBIDDEN_MUX_FIELDS = [
+  'accountId',
+  'actorId',
+  'deviceId',
+  'userId',
+  'grants',
+  'mux',
+  'listenOnly',
+  '__proto__',
+  'constructor',
+  'prototype',
+] as const;
 
 export function encodeFrame(frame: ClientFrame | HubFrame): string {
   return JSON.stringify(frame);
@@ -46,6 +121,16 @@ function record(raw: string): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+function isBoundedString(value: unknown, maxLength: number): value is string {
+  return (
+    typeof value === 'string' && value.length > 0 && value.length <= maxLength
+  );
+}
+
+function hasForbiddenMuxField(frame: Record<string, unknown>): boolean {
+  return FORBIDDEN_MUX_FIELDS.some((field) => Object.hasOwn(frame, field));
 }
 
 function isTopicList(value: unknown): value is readonly Topic[] {
@@ -68,12 +153,13 @@ function returning({ returnWithinMs }: Record<string, unknown>): Returning {
 }
 
 function parseAdmission(frame: Record<string, unknown>): Admission | null {
-  const { topics, answersLooks } = frame;
+  const { topics, answersLooks, mux } = frame;
   if (topics !== null && !isTopicList(topics)) return null;
   return {
     op: 'grants',
     topics,
     ...(answersLooks === true ? { answersLooks } : {}),
+    ...(mux === MUX_PROTOCOL_VERSION ? { mux } : {}),
     ...returning(frame),
   };
 }
@@ -85,38 +171,172 @@ function parseSighting(frame: Record<string, unknown>): Sighting | null {
     : null;
 }
 
-export function parseClientFrame(raw: string): ClientFrame | null {
-  const frame = record(raw);
-  if (frame === null) return null;
-  if (frame['op'] === 'look')
-    return { op: 'look', patiently: frame['patiently'] === true };
-  if (typeof frame['topic'] !== 'string') return null;
-  const topic = frame['topic'];
-  if (frame['op'] === 'sub' || frame['op'] === 'unsub') {
-    return { op: frame['op'], topic };
+function parseObsBeat(frame: Record<string, unknown>): MuxClientFrame | null {
+  const { place, activity, game, ts } = frame;
+  if (
+    !isBoundedString(place, MAX_LABEL_LENGTH) ||
+    !isBoundedString(activity, MAX_LABEL_LENGTH) ||
+    (game !== null && !isBoundedString(game, MAX_LABEL_LENGTH)) ||
+    typeof ts !== 'number' ||
+    !Number.isFinite(ts) ||
+    ts < 0
+  ) {
+    return null;
   }
-  if (frame['op'] === 'pub' && typeof frame['data'] === 'string') {
-    return { op: 'pub', topic, data: frame['data'] };
+  return { op: 'obs.beat', place, activity, game, ts };
+}
+
+function parseSyncRequest(
+  op: 'sync.q' | 'sync.m',
+  frame: Record<string, unknown>
+): MuxClientFrame | null {
+  const { id, batch, ifSeq } = frame;
+  if (!isBoundedString(id, MAX_ID_LENGTH) || !isRecord(batch)) return null;
+  if (op === 'sync.m') return { op, id, batch };
+  if (ifSeq !== undefined && !isBoundedString(ifSeq, MAX_LABEL_LENGTH)) {
+    return null;
+  }
+  return ifSeq === undefined ? { op, id, batch } : { op, id, batch, ifSeq };
+}
+
+function parseMuxClientFrame(
+  op: string,
+  frame: Record<string, unknown>
+): MuxClientFrame | null {
+  if (hasForbiddenMuxField(frame)) return null;
+  if (op === 'obs.end') return { op: 'obs.end' };
+  if (op === 'obs.beat') return parseObsBeat(frame);
+  if (op === 'obs.tel') {
+    return isRecord(frame['sample'])
+      ? { op: 'obs.tel', sample: frame['sample'] }
+      : null;
+  }
+  if (op === 'sync.q' || op === 'sync.m') return parseSyncRequest(op, frame);
+  if (op === 'auth.rebind') {
+    return isBoundedString(frame['token'], MAX_TOKEN_LENGTH)
+      ? { op: 'auth.rebind', token: frame['token'] }
+      : null;
   }
   return null;
 }
 
-export function parseHubFrame(raw: string): HubFrame | null {
-  const frame = record(raw);
-  if (frame === null) return null;
-  if (frame['op'] === 'grants') return parseAdmission(frame);
-  if (frame['op'] === 'seen') return parseSighting(frame);
-  if (typeof frame['topic'] !== 'string') return null;
+function isSyncHttpReason(value: unknown): value is SyncHttpReason {
+  return value === 'busy' || value === 'too_large';
+}
+
+function isHttpStatus(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 100 &&
+    value <= 599
+  );
+}
+
+function isMuxOp(op: unknown): op is string {
+  return (
+    typeof op === 'string' &&
+    (op.startsWith('obs.') || op.startsWith('sync.') || op.startsWith('auth.'))
+  );
+}
+
+function parseSyncReply(
+  op: 'sync.qr' | 'sync.mr',
+  frame: Record<string, unknown>
+): MuxHubFrame | null {
+  if (
+    !isBoundedString(frame['id'], MAX_ID_LENGTH) ||
+    !isHttpStatus(frame['status']) ||
+    !Object.hasOwn(frame, 'results')
+  ) {
+    return null;
+  }
+  return {
+    op,
+    id: frame['id'],
+    status: frame['status'],
+    results: frame['results'],
+  };
+}
+
+function parseAuthRevoked(frame: Record<string, unknown>): MuxHubFrame | null {
+  const { reason, epoch } = frame;
+  if (
+    !isBoundedString(reason, MAX_LABEL_LENGTH) ||
+    typeof epoch !== 'number' ||
+    !Number.isSafeInteger(epoch) ||
+    epoch < 0
+  ) {
+    return null;
+  }
+  return { op: 'auth.revoked', reason, epoch };
+}
+
+function parseMuxHubFrame(
+  op: string,
+  frame: Record<string, unknown>
+): MuxHubFrame | null {
+  if (op === 'obs.full') return { op: 'obs.full' };
+  if (op === 'sync.qr' || op === 'sync.mr') return parseSyncReply(op, frame);
+  if (op === 'sync.http') {
+    return isBoundedString(frame['id'], MAX_ID_LENGTH) &&
+      isSyncHttpReason(frame['reason'])
+      ? { op: 'sync.http', id: frame['id'], reason: frame['reason'] }
+      : null;
+  }
+  if (op === 'auth.revoked') return parseAuthRevoked(frame);
+  return null;
+}
+
+function parseTopicClientFrame(
+  op: unknown,
+  frame: Record<string, unknown>
+): ClientFrame | null {
   const topic = frame['topic'];
-  if (frame['op'] === 'suback') {
+  if (typeof topic !== 'string') return null;
+  if (op === 'sub' || op === 'unsub') return { op, topic };
+  if (op === 'pub' && typeof frame['data'] === 'string') {
+    return { op, topic, data: frame['data'] };
+  }
+  return null;
+}
+
+function parseTopicHubFrame(
+  op: unknown,
+  frame: Record<string, unknown>
+): HubFrame | null {
+  const topic = frame['topic'];
+  if (typeof topic !== 'string') return null;
+  if (op === 'suback') {
     const position = frame['position'];
     return typeof position === 'string'
       ? { op: 'suback', topic, position }
       : { op: 'suback', topic };
   }
-  if (frame['op'] === 'refused') return { op: 'refused', topic };
-  if (frame['op'] === 'msg' && typeof frame['data'] === 'string') {
+  if (op === 'refused') return { op: 'refused', topic };
+  if (op === 'msg' && typeof frame['data'] === 'string') {
     return { op: 'msg', topic, data: frame['data'] };
   }
   return null;
+}
+
+export function parseClientFrame(raw: string): ClientFrame | null {
+  const frame = record(raw);
+  if (frame === null) return null;
+  const op = frame['op'];
+  if (op === 'look') {
+    return { op: 'look', patiently: frame['patiently'] === true };
+  }
+  if (isMuxOp(op)) return parseMuxClientFrame(op, frame);
+  return parseTopicClientFrame(op, frame);
+}
+
+export function parseHubFrame(raw: string): HubFrame | null {
+  const frame = record(raw);
+  if (frame === null) return null;
+  const op = frame['op'];
+  if (op === 'grants') return parseAdmission(frame);
+  if (op === 'seen') return parseSighting(frame);
+  if (isMuxOp(op)) return parseMuxHubFrame(op, frame);
+  return parseTopicHubFrame(op, frame);
 }
