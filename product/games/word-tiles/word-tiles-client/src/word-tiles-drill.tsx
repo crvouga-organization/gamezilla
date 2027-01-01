@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type PlacedLetter,
@@ -62,11 +65,13 @@ export function suggestedPlacement(position: WordTilesPosition, text: string) {
   };
 }
 
-export function WordTilesDrill(props: {
+type WordTilesDrillProps = {
   definition: string;
   lexicon: WordTilesDraft['lexicon'];
   close: () => void;
-}) {
+};
+
+export function WordTilesDrill(props: WordTilesDrillProps) {
   const rules = wordTilesPuzzlePacks.rules;
   const initial = createMemo(() => {
     if (props.lexicon.state().status !== 'ready') return null;
@@ -75,10 +80,13 @@ export function WordTilesDrill(props: {
   });
   const [attempt, setState] = createSignal<string | null>(null);
   const [round, setRound] = createSignal(1);
+  const back = useContinuation({ reveal: true });
   const state = () => attempt() ?? initial() ?? '';
   function play(action: string) {
     const next = rules.apply(props.definition, state(), action);
-    if (next.accepted) setState(next.state);
+    if (!next.accepted) return;
+    setState(next.state);
+    if (rules.complete(props.definition, next.state)) back.resume();
   }
   return (
     <>
@@ -89,6 +97,7 @@ export function WordTilesDrill(props: {
         <Action
           purpose="alternative"
           label={t`Back to review`}
+          continuation={back}
           run={props.close}
         />
         <Show when={initial() !== null}>
@@ -105,6 +114,7 @@ export function WordTilesDrill(props: {
       <Show when={round()} keyed>
         {(_round) => (
           <WordTilesPuzzlePlayerView
+            drill
             definition={props.definition}
             context={{ kind: 'standalone', shellOffersWayOn: true }}
             state={state()}
