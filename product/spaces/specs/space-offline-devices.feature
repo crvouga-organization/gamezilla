@@ -1,14 +1,23 @@
 @domain:spaces
 Feature: A space created with no connection meets the account's other device
-  When a person starts a space with no connection, they want their other
-  device to meet that space once the connection is back, so the account
-  hosts the spaces the hosting limit allows.
+  A signed-in host can keep a space on one device or prepare its link
+  while offline. When the connection returns, the account's other device
+  can open the spaces the host chose to share, up to the hosting limit.
 
   Rule: Another device does not see a space until the device that created it has a connection
 
     Scenario: The other device is not offered the space while the host is still offline
       Given Alice is hosting a space created offline
       And Alice is also signed in on another device
+      When Alice's other device returns to their space
+      Then Alice is not offered to return to their space on her other device
+
+    Scenario: Reconnecting leaves an unshared space on the device that created it
+      Given Alice signs in for the first time without choosing a username
+      And Alice is also signed in on another device
+      And Alice is hosting a space created offline
+      And the connection has come back
+      And Alice has waited at her space for 25 seconds
       When Alice's other device returns to their space
       Then Alice is not offered to return to their space on her other device
 
@@ -30,6 +39,7 @@ Feature: A space created with no connection meets the account's other device
 
     Scenario: An account without a subscription keeps both spaces created offline
       Given Alice is hosting a space created offline on her phone and a later space created offline on her other device
+      And Alice asks to prepare both space links while offline
       When the connection comes back
       Then Alice hosts 2 spaces
       And Alice is not shown a hosting limit
@@ -37,6 +47,7 @@ Feature: A space created with no connection meets the account's other device
     Scenario: A hosting limit of one keeps the earlier space
       Given Alice has a hosting limit of 1 space
       And Alice is hosting a space created offline on her phone and a later space created offline on her other device
+      And Alice asks to prepare both space links while offline
       When the connection comes back
       Then Alice hosts 1 space
       And Alice is told their hosting limit is reached
@@ -44,5 +55,6 @@ Feature: A space created with no connection meets the account's other device
 
     Scenario: A subscriber keeps both spaces created offline
       Given Alice is a subscriber hosting a space created offline on her phone and a later space created offline on her other device
+      And Alice asks to prepare both space links while offline
       When the connection comes back
       Then Alice hosts 2 spaces
