@@ -39,9 +39,6 @@ async function againstBot(d: Director) {
     'The human plays White and moves first',
     async () => {
       await startGameSessionAgainstBot(a.ui);
-      const start = a.loc('game-session-start');
-      await start.or(a.loc('game-session-board')).first().waitFor();
-      if (await start.isVisible()) await a.hit('game-session-start');
       await expectGameSessionReady(a.ui);
       await a.see('game-session-board');
     }
@@ -53,6 +50,7 @@ async function againstBot(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
+      await a.see('game-session-status', 'Your turn.');
     }
   );
   return a;
