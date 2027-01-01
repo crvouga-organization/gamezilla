@@ -215,7 +215,9 @@ test('mux_session_ws is at 100% rollout with defaultEnabled false and fails clos
   expect(
     isFeatureFlagEnabled(MUX_SESSION_WS_FLAG, { subjectId: ALICE.accountId })
   ).toBe(true);
+});
 
+test('socket sync respects the kill switch and subject overrides', () => {
   expect(isMuxFlagKilled({})).toBe(false);
   expect(isMuxFlagKilled({ mux_session_ws: false })).toBe(true);
   expect(isMuxFlagKilled({ mux_session_ws: true }, {})).toBe(true);

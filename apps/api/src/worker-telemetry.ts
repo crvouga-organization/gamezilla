@@ -200,15 +200,7 @@ function buildRoomTelemetry(
     logsUrl: sink.urls.logs,
     ...metricOptions(env, sink),
   });
-  return {
-    flushWith: flushesTogether(env)
-      ? createCoalescedFlush({
-          forceFlush: runtime.forceFlush,
-          now: wallClock.now,
-          timers: wallTimers,
-        })
-      : runtime.flushWith,
-  };
+  return { flushWith: runtime.flushWith };
 }
 
 function aggregateFetcher(aggregate: RoomNamespace) {
