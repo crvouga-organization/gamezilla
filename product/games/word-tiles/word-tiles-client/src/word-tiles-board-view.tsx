@@ -133,6 +133,7 @@ function SeatBoard(props: {
               <Action
                 purpose="alternative"
                 label={t`Replay seven-tile bonus`}
+                dataSet={{ action: 'practice-bonus' }}
                 run={() => setDrill(suggestion())}
               />
             </Section>
