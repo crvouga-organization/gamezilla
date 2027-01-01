@@ -221,11 +221,15 @@ function createGridCells(input: SurfaceProps) {
     const cells = input.squares.map(render);
     if (!input.hintCells?.length) return cells;
     const marked = new Set(input.hintCells);
-    return cells.map((cell) =>
-      marked.has(cell.id)
-        ? { ...cell, outlined: true, label: t`${cell.label}, hint area` }
-        : cell
-    );
+    return cells.map((cell) => {
+      const square =
+        cell.emphasis === 'recent'
+          ? { ...cell, emphasis: 'none' as const }
+          : cell;
+      return marked.has(square.id)
+        ? { ...square, outlined: true, label: t`${square.label}, hint area` }
+        : square;
+    });
   });
 }
 
