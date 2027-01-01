@@ -31,10 +31,10 @@ import {
   isRoomAuthorityPath,
 } from '@product/room-app-server/room-authority-hub';
 import {
-  hubMetricsOptions,
   createHubTelemetryBatcher,
   type HubTelemetryArgs,
   type HubTelemetryBatcher,
+  hubMetricsOptions,
 } from './hub-telemetry';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
