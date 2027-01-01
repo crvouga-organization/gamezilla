@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { PongBoardView } from '@product/pong-client/pong-board-view';
+import { PongBoard } from '@product/pong-client/pong-board';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import { pongPositionCodec } from '@product/pong-shared/pong-game';
 import { initialPongState } from '@product/pong-shared/pong-state';
@@ -19,7 +19,7 @@ test('a game that ends before a serve no longer counts down to it', () => {
   const [over, setOver] = createSignal(false);
   renderOnDevice(() => (
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <PongBoardView
+      <PongBoard
         position={BEFORE_THE_SERVE}
         orientation="white"
         interactive={false}

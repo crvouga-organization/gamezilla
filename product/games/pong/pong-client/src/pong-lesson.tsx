@@ -124,6 +124,8 @@ export const pongLesson: GameLesson = [
       t`The ball is diving sharply toward the lower half of your side. Move your paddle to intercept it.`,
     prompt: () =>
       t`Steer down with the Down arrow or drag down to catch the diving shot.`,
+    mistakePrompt: () =>
+      t`Aim below the ball. It keeps dropping on its way to your paddle.`,
     success: () =>
       t`Great read! Anticipating the ball’s angle early lets you reach fast corner shots.`,
   },
@@ -140,6 +142,8 @@ export const pongLesson: GameLesson = [
       t`This shot is banking off the top wall at a steep angle. Move your paddle to meet the rebound.`,
     prompt: () =>
       t`Steer up with the Up arrow or drag up to intercept the ball high after it bounces off the top wall.`,
+    mistakePrompt: () =>
+      t`The bounce sends it down, but it reaches your side above center. Move up to meet it.`,
     success: () =>
       t`Bank shot returned! Walls preserve horizontal speed and flip vertical direction.`,
   },
@@ -154,6 +158,8 @@ export const pongLesson: GameLesson = [
       t`Choose Spin under Returns. Moving at contact bends the flight in the direction of your paddle. A stationary paddle removes spin. Super spin doubles the bend. In Catch and aim, move high or low before release.`,
     prompt: () =>
       t`Sweep up through the ball with W, the Up arrow or a drag toward the top edge.`,
+    mistakePrompt: () =>
+      t`Keep moving up as the ball touches your paddle. A still paddle returns it without spin.`,
     success: () =>
       t`The upward sweep curved your return. A wall reverses the bend.`,
   },
