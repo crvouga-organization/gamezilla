@@ -11,6 +11,7 @@ import {
   type HeldEntriesV2,
   isHeldEntriesV2,
   readRoomSocketAttachment,
+  readRoomSocketHeader,
   writeRoomSocketAttachment,
 } from '@platform/room-adapter-durable-object-shared/socket-attachment';
 import {
@@ -288,4 +289,26 @@ test('UnsavedTail.keep flushes on entry 81', () => {
   ]);
   expect(overflow).toBe(false);
   expect(tail.entries).toHaveLength(80);
+});
+
+test('selecting holders reads socket metadata without decoding the old moves', () => {
+  const socket = makeSocketWithRawHeld({
+    v: 2,
+    get bytes() {
+      throw new Error('unexpected decode');
+    },
+  });
+  const header = readRoomSocketHeader(socket);
+  expect(header?.hasHeld).toBe(true);
+  expect(header?.note).toMatchObject({
+    identityRaw: UUID_WHITE,
+    keepsEntries: true,
+    connId: 'conn-alice',
+  });
+  expect(header?.note).not.toHaveProperty('held');
+});
+
+test('an empty holder has no history to release', () => {
+  const socket = makeSocketWithRawHeld(undefined);
+  expect(readRoomSocketHeader(socket)?.hasHeld).toBe(false);
 });
