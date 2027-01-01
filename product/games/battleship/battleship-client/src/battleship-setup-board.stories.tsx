@@ -1,3 +1,4 @@
+import { KvProvider } from '@platform/kv-client/solid';
 import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
@@ -15,7 +16,10 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { sideName } from './battleship-copy';
 import { battleshipFrame } from './battleship-frame';
 import { BattleshipSetupBoard } from './battleship-setup-board';
-import { checkSetupScreenOnPhone } from './battleship-setup-placement.example';
+import {
+  checkSetupScreenOnPhone,
+  fleetDevice,
+} from './battleship-setup-placement.example';
 
 const FULL_FLEET =
   'fleet:carrier@a1h;battleship@a3v;cruiser@c3v;submarine@e3v;destroyer@g3v';
@@ -240,6 +244,34 @@ export const MoreTools: Story = {
     ).toBeEnabled();
   },
 };
+
+/** A device save can fail without preventing confirmation of the match fleet. */
+export const FleetSaveFailed = {
+  args: { setup: FULL_FLEET },
+  render: (args: GameSetupBoardProps) => {
+    const device = fleetDevice(
+      fn(() => Promise.resolve()).mockRejectedValueOnce(
+        new Error('Storage full')
+      )
+    );
+    return <KvProvider value={device}>{setupScreen(args, false)}</KvProvider>;
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'More tools' })
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Save fleet' })
+    );
+    const retry = await canvas.findByRole('button', { name: 'Retry save' });
+    await expect(retry).toHaveFocus();
+    await expect(retry).toHaveAccessibleDescription(/on this device/);
+    await expect(canvas.getByRole('alert')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-setup-choose')).toBeEnabled();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+} satisfies Story;
 
 function setupScreen(args: GameSetupBoardProps, bot: boolean) {
   const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
