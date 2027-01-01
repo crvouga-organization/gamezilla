@@ -17,7 +17,7 @@ const puzzleFeedTable = defineTable({
     opening_tags: 'json',
     position_key: 'text',
   },
-  indexes: [['popularity', 'nb_plays']],
+  indexes: [['popularity', 'nb_plays'], ['rating']],
   uniqueIndexes: ['position_key'],
   retiredColumns: [
     { name: 'sync_pool', type: 'boolean', note: 'not needed anymore' },
