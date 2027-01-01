@@ -7,6 +7,7 @@ import {
   BOT_SEAT,
   FRAME_CONFIGURING as CONFIGURING,
   HOST_CHOICES,
+  HOST_CLOCK_ONLY,
   HOST_OPTIONS,
   HOST_SEAT,
   INVITED_SEAT,
@@ -20,6 +21,7 @@ import {
   RULE_OPTIONS,
   setup,
   setupSeat,
+  status,
 } from './game-frame-story.example';
 import { PlayFriendScreenView } from './session-screen-view';
 import { inputWithin } from './story-field.example';
@@ -196,17 +198,33 @@ export const RevokeInvitation: Story = {
   },
 };
 
-/** Sides with different times, and an open seat a friend outside the space can be sent. */
-export const UnequalTimes: Story = {
+/** The host can share an open seat before starting a timed game. */
+export const InviteToTimedGame: Story = {
   args: {
     onShare: fn(),
-    setup: setup([
-      { ...HOST_SEAT, clock: { value: '5:00', active: false } },
-      setupSeat(
-        { ...OPEN_SEAT, clock: { value: '10:00', active: false } },
-        { choices: HOST_CHOICES }
-      ),
-    ]),
+    status: status({
+      lineup: 'Red circle: avery. Yellow diamond: Open seat.',
+      description: 'Waiting for a friend to join.',
+      actor: 'none',
+      minutes: 5,
+      increment: 0,
+    }),
+    setup: setup([HOST_SEAT, setupSeat(OPEN_SEAT, { choices: HOST_CHOICES })], {
+      options: { ...HOST_CLOCK_ONLY, clock: { minutes: 5, increment: 0 } },
+      start: {
+        reason: { kind: 'open-seats', count: 1 },
+        hostStarts: false,
+        readiness: { ready: true, blocked: false },
+        canStart: true,
+      },
+    }),
+  },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.queryByTestId('game-session-start')).toBeNull();
+    const share = canvas.getByTestId('game-session-share-table');
+    await expect(share).toHaveAccessibleName('Invite a friend');
+    await userEvent.click(share);
+    await expect(args.onShare).toHaveBeenCalledTimes(1);
   },
 };
 
