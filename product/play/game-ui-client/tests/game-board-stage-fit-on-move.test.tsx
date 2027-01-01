@@ -142,6 +142,28 @@ test('a board is fitted again when its room shrinks right after it was fitted', 
   }
 });
 
+test('a zero-height frame during rotation does not become the next board size', async () => {
+  const view = document.defaultView;
+  if (!view) throw new Error('Missing test window');
+  const sizes = reportSizesAfterFrames(view);
+  let room = 420;
+  const board = mountBoardInRoom(() => room);
+  try {
+    flush();
+    await Promise.resolve();
+    expect(board.limit()).toBe(390);
+    room = 0;
+    await sizes.nextFrame();
+    expect(board.limit()).toBeUndefined();
+    room = 199;
+    await sizes.nextFrame();
+    expect(board.limit()).toBe(230);
+  } finally {
+    board.remove();
+    sizes.restore();
+  }
+});
+
 // regression: board-arrives-wider-than-its-room
 test('a board that arrives in an empty room is fitted before the next frame', async () => {
   let present = false;
