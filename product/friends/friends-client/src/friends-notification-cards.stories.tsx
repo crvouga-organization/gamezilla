@@ -1,5 +1,9 @@
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import {
+  InboxChoiceRefused,
+  inboxConnectionLost,
+} from '@product/notifications-client/inbox-choice-failure';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import {
   storyCardActions,
@@ -198,9 +202,9 @@ export const AnswerFailed: Story = {
     const dialog = within(
       await body.findByRole('dialog', { name: 'Friend request' })
     );
-    await expect(await dialog.findByText("Couldn't decline")).toBeVisible();
+    await expect(await dialog.findByText("Couldn't decline.")).toBeVisible();
     await expect(
-      dialog.getByRole('button', { name: 'Try declining again' })
+      dialog.getByRole('button', { name: 'Retry decline' })
     ).toHaveFocus();
     await expect(
       dialog.getByRole('button', { name: 'Change answer' })
@@ -209,6 +213,105 @@ export const AnswerFailed: Story = {
     await expect(
       dialog.queryByRole('button', {
         name: /^(Accept|Decline|View profile|Try again)$/,
+      })
+    ).toBeNull();
+  },
+};
+
+/** A failure on the inbox row keeps the same recovery path as the full request. */
+export const CardDeclineFailed: Story = {
+  args: {
+    actions: {
+      ...storyCardActions(),
+      performAction: fn(() =>
+        Promise.reject(inboxConnectionLost(new Error('offline')))
+      ),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(
+      await within(canvasElement).findByTestId(`${card}-decline`)
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Friend request' })
+    );
+    const retry = await dialog.findByRole('button', { name: 'Retry decline' });
+    await expect(retry).toHaveFocus();
+    await userEvent.click(retry);
+    await expect(
+      await dialog.findByTestId(Handles.friendRequestRefusal)
+    ).toHaveTextContent('needs a connection');
+    await expect(args.actions.performAction).toHaveBeenNthCalledWith(
+      2,
+      REQUEST.id,
+      'decline'
+    );
+    await expect(dialog.queryByRole('button', { name: 'Accept' })).toBeNull();
+  },
+};
+
+export const CardAcceptFailed: Story = {
+  args: {
+    actions: {
+      ...storyCardActions(),
+      performAction: fn(() => Promise.reject(new Error('offline'))),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(
+      await within(canvasElement).findByTestId(`${card}-accept`)
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Friend request' })
+    );
+    await expect(
+      await dialog.findByRole('button', { name: 'Retry accept' })
+    ).toHaveFocus();
+    await expect(
+      dialog.getByTestId(Handles.friendRequestRefusal)
+    ).toHaveTextContent("Couldn't accept.");
+    await expect(
+      dialog.queryByRole('button', { name: /^(Accept|Decline|View profile)$/ })
+    ).toBeNull();
+  },
+};
+
+export const RequestUnavailable: Story = {
+  args: {
+    actions: {
+      ...storyCardActions(),
+      performAction: fn(() =>
+        Promise.reject(
+          new InboxChoiceRefused(
+            'NOTIFICATIONS_NOT_FOUND',
+            'Request unavailable'
+          )
+        )
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(
+      await within(canvasElement).findByTestId(`${card}-accept`)
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Friend request' })
+    );
+    await expect(
+      await dialog.findByTestId(Handles.friendRequestRefusal)
+    ).toHaveTextContent('This friend request is no longer available.');
+    await expect(
+      dialog.getByRole('button', { name: 'Back to inbox' })
+    ).toHaveFocus();
+    await expect(
+      dialog.queryByRole('button', {
+        name: /Retry|Change answer|Accept|Decline|View profile/,
       })
     ).toBeNull();
   },

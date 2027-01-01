@@ -23,7 +23,7 @@ type LineProps = {
   readonly formatDate: (ms: number) => string;
 };
 
-function NotRenewingLine(props: LineProps): JSX.Element {
+export function NotRenewingLine(props: LineProps): JSX.Element {
   const date = (): string =>
     props.view.periodEndMs === null
       ? ''

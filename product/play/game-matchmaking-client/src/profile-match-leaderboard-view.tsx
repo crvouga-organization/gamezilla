@@ -15,12 +15,12 @@ import type {
   MatchSpeedFilter,
   MatchStanding,
 } from '@product/game-matchmaking-shared/profile-match-queries';
-import { GameInformation } from '@product/game-ui-client/game-activity';
 import { WinRanking } from '@product/game-ui-client/game-result/completion';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
+import { LeaderboardPanel, useLeaderboardFilters } from './profile-leaderboards-view';
 import { MatchLeaderboardPlaceholder } from './profile-match-placeholders';
 import { SavedResultsCaption } from './saved-results-caption';
 import { SpeedName } from './speed-name';
@@ -99,7 +99,7 @@ function EmptyStandings(props: {
     <Empty
       scope="section"
       subject="tournaments"
-      title={<Trans>No rankings yet</Trans>}
+      title={<Trans>No rated matches yet</Trans>}
       body={
         <Show
           when={props.own}
@@ -274,6 +274,7 @@ function GameSelection(props: {
     <Selection
       purpose="resource"
       accessibleName={t`Choose leaderboard game`}
+      labelledByHeading
       question={t`Choose a game`}
       value={props.current}
       options={[
@@ -303,6 +304,7 @@ function SpeedSelection(props: {
     <Selection
       purpose="resource"
       accessibleName={t`Choose leaderboard speed`}
+      labelledByHeading
       question={t`Choose a speed`}
       value={props.selected}
       options={options()}
@@ -330,12 +332,10 @@ type LeaderboardProps = RankingProps & {
   readonly readSpeed?: ReadSpeed;
 };
 
-/** The wins earned by the person and each opponent in the matches they played together. */
-export function ProfileMatchLeaderboardView(
-  props: LeaderboardProps
-): JSX.Element {
-  const [choice, choose] = createSignal('');
-  const [speed, selectSpeed] = createSignal('');
+function useWinFilters(props: LeaderboardProps) {
+  const filters = useLeaderboardFilters();
+  const [choice, choose] = filters?.game ?? createSignal('');
+  const [speed, selectSpeed] = filters?.speed ?? createSignal('');
   const games = () =>
     props.state.kind === 'ready' ? props.state.values.games : [];
   const current = () => games().find((game) => game.id === choice());
@@ -348,8 +348,21 @@ export function ProfileMatchLeaderboardView(
       ? { scope: { gameId: game.id, speed: selected }, read: props.readSpeed }
       : null;
   });
+  const changeGame = (id: string) => {
+    selectSpeed('');
+    choose(id);
+  };
+  return { games, current, active, speeds, filter, changeGame, selectSpeed };
+}
+
+/** The wins earned by the person and each opponent in the matches they played together. */
+export function ProfileMatchLeaderboardView(
+  props: LeaderboardProps
+): JSX.Element {
+  const { games, current, active, speeds, filter, changeGame, selectSpeed } =
+    useWinFilters(props);
   return (
-    <GameInformation topic="standings">
+    <LeaderboardPanel metric="wins">
       <BoardRegion
         state={props.state}
         onRetry={props.onRetry}
@@ -357,14 +370,14 @@ export function ProfileMatchLeaderboardView(
       >
         {(values) => (
           <>
+            <Show when={games().length === 1 && active()}>
+              {(game) => <Narrative purpose="detail">{game().name}</Narrative>}
+            </Show>
             <Show when={games().length > 1}>
               <GameSelection
                 games={games()}
                 current={current()?.id ?? ''}
-                change={(id) => {
-                  selectSpeed('');
-                  choose(id);
-                }}
+                change={changeGame}
               />
             </Show>
             <Show when={props.readSpeed && speeds().length > 1}>
@@ -386,6 +399,6 @@ export function ProfileMatchLeaderboardView(
           </>
         )}
       </BoardRegion>
-    </GameInformation>
+    </LeaderboardPanel>
   );
 }

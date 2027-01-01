@@ -41,7 +41,7 @@ export function useInboxCards(
       items.flatMap((item) => item.actions),
       (action) => action.label
     );
-    if (items.length < 2) return { cards, answers };
+    if (items.length < 2) return { cards, answers, items };
     const displayItem = display();
     const displayed = items.map((item) => heading(displayItem(item)));
     const groups = Map.groupBy(
@@ -57,7 +57,7 @@ export function useInboxCards(
         cards.set(shown.id, { shown, target });
       });
     }
-    return { cards, answers };
+    return { cards, answers, items };
   });
 }
 

@@ -34,7 +34,7 @@ import {
   createLightCyclesJourney,
   type LightCyclesJourney,
 } from './light-cycles-journey.example';
-import { sharedSwipe, sharedTouchBounds } from './light-cycles-swipe.example';
+import * as steering from './light-cycles-swipe.example';
 
 const TRIO = LIGHT_CYCLES_SEATS[3];
 const codec = lightCyclesPositionCodec(3);
@@ -97,8 +97,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Before the round: the count down, and a turn chosen now applies on the first step. */
-export const Countdown: Story = { args: { position: COUNTDOWN } };
+/** A turn chosen during the countdown applies on the first step. */
+export const Countdown: Story = {
+  args: { position: COUNTDOWN },
+  play: steering.countdown('solo'),
+};
+
+export const SharedCountdown: Story = {
+  args: { position: COUNTDOWN, simulation: riding(['white', 'black']) },
+  play: steering.countdown('shared'),
+};
 
 /** The round under way: the person steers Comet with keys, swipes or taps. */
 export const Riding: Story = {};
@@ -240,7 +248,7 @@ export const Watching: Story = {
 /** Two riders on one device: swipe either half. */
 export const TwoRidersOnOneDevice: Story = {
   args: { simulation: riding(['white', 'black']) },
-  play: async ({ canvasElement }) => sharedTouchBounds(canvasElement),
+  play: async ({ canvasElement }) => steering.sharedTouchBounds(canvasElement),
 };
 
 /** A position this app cannot read says so, with the way back. */
@@ -512,8 +520,8 @@ export const SharedSwipe: Story = {
   render: (args, context) =>
     interactiveRender(3, ['white', 'black'])(args, context),
   play: async ({ canvasElement }) => {
-    await sharedTouchBounds(canvasElement);
-    await sharedSwipe(canvasElement);
+    await steering.sharedTouchBounds(canvasElement);
+    await steering.sharedSwipe(canvasElement);
   },
 };
 

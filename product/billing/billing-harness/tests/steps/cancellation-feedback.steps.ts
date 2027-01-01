@@ -62,6 +62,7 @@ Then(
 Then(
   "{actor} cannot see Alice's cancellation feedback",
   async (w, observer: Actor) => {
+    expect(await w.s.read(feedbackOffered, observer)).toBe(false);
     expect(await w.s.read(feedbackShown, observer)).toBeNull();
   }
 );

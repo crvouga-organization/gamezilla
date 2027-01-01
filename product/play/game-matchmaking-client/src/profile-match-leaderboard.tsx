@@ -2,7 +2,6 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type MatchSpeedFilter,
@@ -19,7 +18,7 @@ import {
   ProfileMatchLeaderboardView,
 } from './profile-match-leaderboard-view';
 import { MatchLeaderboardSectionPlaceholder } from './profile-match-placeholders';
-import { RatingLeaderboard } from './rating-leaderboard';
+import { OwnerLeaderboards } from './rating-leaderboard';
 import { useProfileMatchGame } from './use-profile-match-game';
 import { useShownName } from './use-shown-name';
 
@@ -93,22 +92,22 @@ export function ProfileMatchLeaderboard(props: {
   const permission = useDecisionRead(PERMISSION.matchmakingView);
   const myId = useMyId();
   const targetId = () => props.userId ?? myId();
+  const wins = () => (
+    <SyncedMatchLeaderboard
+      userId={targetId()}
+      viewerId={myId()}
+      onFindMatch={() => router.push('/')}
+    />
+  );
   return (
     <Switch>
       <Match when={permission.isLoading()}>
         <MatchLeaderboardSectionPlaceholder />
       </Match>
       <Match when={permission.decision().allowed && targetId() !== ''}>
-        <Section purpose="orderedTasks">
-          <Show when={targetId() === myId()}>
-            <RatingLeaderboard />
-          </Show>
-          <SyncedMatchLeaderboard
-            userId={targetId()}
-            viewerId={myId()}
-            onFindMatch={() => router.push('/')}
-          />
-        </Section>
+        <Show when={targetId() === myId()} fallback={wins()}>
+          <OwnerLeaderboards wins={wins()} />
+        </Show>
       </Match>
     </Switch>
   );

@@ -288,6 +288,12 @@ export function steeringText(
   }
 }
 
+function countdownCue(name: string, sole: boolean): string {
+  return sole
+    ? t`Swipe or use arrow keys to steer ${name}.`
+    : t`Swipe your half to steer ${name}.`;
+}
+
 function steeringBrief(
   steering: LightCyclesSteering,
   name: string,
@@ -309,7 +315,7 @@ function steeringBrief(
         ? t`You're out until the next round.`
         : t`${name} is out until the next round.`;
     case 'countdown':
-      return t`Get ready to ride ${name}.`;
+      return countdownCue(name, sole);
     case 'riding':
       return t`You ride ${name}.`;
   }
@@ -331,8 +337,12 @@ function steeringPhrase(
   }
   const kinds = sides.map((side) => steeringOf(state, controls, side));
   const [kind] = kinds;
-  if (kind !== undefined && kinds.every((each) => each === kind))
+  if (kind !== undefined && kinds.every((each) => each === kind)) {
+    const [right, left] = sides;
+    if (kind === 'countdown' && right && left)
+      return t`Swipe your half · ${riderName(left)} left, ${riderName(right)} right.`;
     return steeringBrief(kind, riderList(sides));
+  }
   return sides
     .map((side, index) => {
       const name = riderName(side);
@@ -361,5 +371,5 @@ export function steeringLine(
   ]
     .filter(Boolean)
     .join(' ');
-  return `${roundLabel(state)} · ${now}`;
+  return state.phase === 'countdown' ? now : `${roundLabel(state)} · ${now}`;
 }

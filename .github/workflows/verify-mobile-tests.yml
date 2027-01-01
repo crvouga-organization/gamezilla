@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '7 */6 * * *'
   workflow_dispatch:
+    inputs:
+      guest_lessons:
+        description: Run only the offline guest journey through all ten games on iPhone 17
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -10,6 +15,7 @@ env:
 jobs:
   mobile-android-drag:
     name: mobile:android-drag
+    if: ${{ !inputs.guest_lessons }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
@@ -144,7 +150,9 @@ jobs:
   mobile-ios:
     name: mobile:ios
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: &ios_minutes ${{ inputs.guest_lessons && 45 || 25 }}
+    env:
+      GUEST_LESSONS: ${{ github.event_name == 'workflow_dispatch' && inputs.guest_lessons }}
     concurrency:
       group: mobile-ios-${{ github.event_name }}-${{ github.ref }}
       cancel-in-progress: false
@@ -175,6 +183,7 @@ jobs:
       - run: date -u '+%FT%TZ restore derived data' >> "$RUNNER_TEMP/ios-phases.log"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: ios_cache
+        if: env.GUEST_LESSONS != 'true'
         timeout-minutes: 5
         with:
           path: ~/Library/Caches/mobile-ios-derived
@@ -190,7 +199,19 @@ jobs:
         run: |
           set -euo pipefail
           date -u '+%FT%TZ build for testing' | tee -a "$RUNNER_TEMP/ios-phases.log"
-          cat > App/public/sign-in-trace.js <<'JS'
+          if [[ "$GUEST_LESSONS" == true ]]; then
+            # Only this disposable checkout adds the fixtures to the UI test target.
+            fixtures="$GITHUB_WORKSPACE/product/developer-tools/release-gate-harness/fixtures/ios-guest-lessons"
+            {
+              printf '\n'
+              cat "$fixtures/guest-lessons.swift"
+              printf '\n'
+              cat "$fixtures/guest-lesson-moves.swift"
+              printf '\n'
+            } >> tests/offline-startup.swift
+            set -- "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) IOS_GUEST_LESSONS"
+          else
+            cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
           const googleSelector = 'button[data-component="SocialSignInButton"][data-provider="google"], button[aria-label="Sign in with Google"]'
           let lastTarget
@@ -213,10 +234,11 @@ jobs:
           window.addEventListener('unhandledrejection', () => trace('rejection'))
           trace('ready')
           JS
-          sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
-          xcodebuild -quiet -project App.xcodeproj -scheme mobile -enableCodeCoverage YES -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing
+            sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
+          fi
+          xcodebuild -quiet -project App.xcodeproj -scheme mobile -enableCodeCoverage YES -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 "$@" build-for-testing
           date -u '+%FT%TZ build finished' | tee -a "$RUNNER_TEMP/ios-phases.log"
-      - if: steps.ios_cache.outputs.cache-hit != 'true'
+      - if: env.GUEST_LESSONS != 'true' && steps.ios_cache.outputs.cache-hit != 'true'
         id: ios_cache_save
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         timeout-minutes: 3
@@ -227,11 +249,12 @@ jobs:
         id: ios_budget
         env:
           STARTED: ${{ steps.ios_start.outputs.epoch }}
+          JOB_MINUTES: *ios_minutes
         run: |
           date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
-          # Leave five minutes of the 25-minute job for the runner to stop a
+          # Leave five minutes of the job for the runner to stop a
           # stuck xcodebuild, upload diagnostics and clean up.
-          seconds=$(( 20 * 60 - ($(date +%s) - STARTED) ))
+          seconds=$(( (JOB_MINUTES - 5) * 60 - ($(date +%s) - STARTED) ))
           minutes=$(( seconds / 60 ))
           if (( minutes < 1 )); then
             echo "::error::Native preparation and build exhausted the iOS test budget"
@@ -239,7 +262,7 @@ jobs:
           fi
           echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
           echo "seconds=$(( minutes * 60 ))" >> "$GITHUB_OUTPUT"
-      - name: Test offline storage and Google sign-in on iOS Simulator
+      - name: Run the selected iOS Simulator tests
         id: simulator
         timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
         working-directory: apps/client/ios/App
@@ -265,7 +288,6 @@ jobs:
             fi
             xcrun simctl shutdown all 2>/dev/null || true
           }
-          trap cleanup EXIT
           phase() {
             date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
           }
@@ -338,6 +360,33 @@ jobs:
             local cap=$1; shift
             bounded "$cap" "xcodebuild test" xcodebuild -project App.xcodeproj -scheme mobile -enableCodeCoverage YES -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
           }
+          if [[ "$GUEST_LESSONS" == true ]]; then
+            # Each attempt needs an empty keychain, no spaces and no saved progress.
+            guest="$RUNNER_TEMP/ios-guest"
+            mkdir -p "$guest"
+            runtime=$(xcrun simctl list runtimes -j | jq -er '
+              [.runtimes[] | select(.isAvailable and (.identifier | contains(".iOS-26-")))]
+              | max_by(.version | split(".") | map(tonumber)).identifier')
+            release_guest() {
+              xcrun simctl shutdown "$device" 2>/dev/null || true
+              xcrun simctl delete "$device" || true
+            }
+            for attempt in 1 2; do
+              device=$(xcrun simctl create "Guest lessons $attempt" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+              trap release_guest EXIT
+              phase "guest lessons attempt $attempt on iPhone 17, $runtime, $device"
+              if bounded 480 "boot simulator" xcrun simctl bootstatus "$device" -b &&
+                run_tests 900 -only-testing:mobile-ui-tests/GuestLessonsTests/testOfflineGuestLessons -resultBundlePath "$guest/attempt-$attempt.xcresult"; then
+                echo "guest_attempt=$attempt" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              diagnose "guest lessons attempt $attempt failed"
+              release_guest
+              trap - EXIT
+            done
+            exit 1
+          fi
+          trap cleanup EXIT
           phase "select simulator"
           device=$(pick_device || true)
           phase "offline storage tests"
@@ -360,8 +409,23 @@ jobs:
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
           cleanup
           exit "$offline_status"
+      - name: Verify the guest test and export all thirty screenshots
+        id: guest_evidence
+        if: env.GUEST_LESSONS == 'true'
+        timeout-minutes: 2
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+          ATTEMPT: ${{ steps.simulator.outputs.guest_attempt }}
+        run: |
+          set -euo pipefail
+          guest="$RUNNER_TEMP/ios-guest"
+          result="$guest/attempt-$ATTEMPT.xcresult"
+          xcrun xcresulttool get test-results summary --path "$result" > "$guest/summary.json"
+          xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/guest-export"
+          bun product/developer-tools/release-gate-harness/scripts/guest-lesson-evidence.ts "$guest" "$RUNNER_TEMP/guest-export"
       - name: Measure Swift coverage in both iOS test bundles
         id: ios_coverage
+        if: env.GUEST_LESSONS != 'true'
         working-directory: apps/client/ios/App
         timeout-minutes: 1
         env:
@@ -392,6 +456,7 @@ jobs:
           path: |
             ${{ runner.temp }}/mobile.xcresult
             ${{ runner.temp }}/oauth.xcresult
+            ${{ runner.temp }}/ios-guest
             ${{ runner.temp }}/*-swift-coverage.json
           if-no-files-found: ignore
           include-hidden-files: true

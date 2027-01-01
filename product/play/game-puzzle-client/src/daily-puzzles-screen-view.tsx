@@ -1,5 +1,9 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@platform/turn-game-shared/daily-puzzles';
+import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
@@ -8,6 +12,7 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import {
   DAILY_PUZZLES_PATH,
   dailyPuzzleArchivePath,
@@ -17,7 +22,7 @@ import type { DailyStreak } from '@product/game-puzzle-daily-shared/daily-result
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { dailyStreakText, dayRun } from './daily-result-text';
 
 export type DailyPuzzleGameToday = {
@@ -72,11 +77,19 @@ function RunFigures(
 type GameRows = Pick<DailyPuzzlesScreenViewProps, 'games' | 'navigate'>;
 
 function TodayRows(props: GameRows): JSX.Element {
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
+  const puzzleDate = () => {
+    const sharedNumber = props.games[0]?.number;
+    if (sharedNumber === undefined) return t`Today`;
+    return i18n().date(new Date(dailyDayOf(sharedNumber) * UTC_DAY_MS), {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    });
+  };
   return (
     <Collection
       scope="topic"
-      title={<Trans>Today</Trans>}
+      title={puzzleDate()}
       help={
         <Details
           purpose="help"
@@ -144,16 +157,43 @@ export function DailyPuzzlesScreenView(
   props: DailyPuzzlesScreenViewProps
 ): JSX.Element {
   const modeLabel = usePuzzleModeLabel();
+  const { t } = useLingui();
+  const [period, setPeriod] = createSignal<'today' | 'archive'>('today');
   return (
     <Page
-      purpose="settings"
+      purpose="directory"
       route="daily-puzzles"
-      trail={[{ name: modeLabel('daily-puzzles') }]}
+      trail={[
+        { name: <Trans>Spaces</Trans>, href: '/' },
+        { name: modeLabel('daily-puzzles') },
+      ]}
       dataSet={{ testid: 'daily-puzzles-screen' }}
     >
-      <RunFigures streak={props.streak} ready={props.ready} />
-      <TodayRows games={props.games} navigate={props.navigate} />
-      <DailyPuzzleArchiveRows games={props.games} navigate={props.navigate} />
+      <Topics
+        purpose="sections"
+        label={modeLabel('daily-puzzles')}
+        testId="daily-puzzles"
+        topics={[
+          { value: 'today', label: t`Today` },
+          { value: 'archive', label: t`Archive` },
+        ]}
+        current={period()}
+        choose={setPeriod}
+      >
+        {(tab) =>
+          tab === 'today' ? (
+            <Section purpose="collection">
+              <TodayRows games={props.games} navigate={props.navigate} />
+              <RunFigures streak={props.streak} ready={props.ready} />
+            </Section>
+          ) : (
+            <DailyPuzzleArchiveRows
+              games={props.games}
+              navigate={props.navigate}
+            />
+          )
+        }
+      </Topics>
     </Page>
   );
 }

@@ -33,6 +33,7 @@ type NotificationsListProps = {
    * list's first heading, beside the notifications it clears.
    */
   readonly markAllRead?: MarkAllRead | undefined;
+  readonly onSettings?: (() => void) | undefined;
 };
 
 export type ListRow =
@@ -55,7 +56,12 @@ export type ListRow =
       readonly key: string;
       readonly interaction: NotificationSection['items'][number];
     }
-  | { readonly kind: 'loading'; readonly key: 'loading' };
+  | { readonly kind: 'loading'; readonly key: 'loading' }
+  | {
+      readonly kind: 'settings';
+      readonly key: 'settings';
+      readonly open: () => void;
+    };
 
 function pushItems(
   out: ListRow[],
@@ -83,9 +89,17 @@ function sameHeading(old: ListRow, next: HeadingRow): boolean {
 export function notificationRows(
   sections: readonly NotificationSection[],
   activityTitle: JSX.Element,
-  previous?: readonly ListRow[],
-  items = new WeakMap<Notification, ListRow>()
+  options: {
+    readonly previous?: readonly ListRow[] | undefined;
+    readonly items?: WeakMap<Notification, ListRow>;
+    readonly settings?: Extract<ListRow, { kind: 'settings' }> | undefined;
+  } = {}
 ): ListRow[] {
+  const {
+    previous,
+    items = new WeakMap<Notification, ListRow>(),
+    settings,
+  } = options;
   const out: ListRow[] = [];
   function heading(next: HeadingRow) {
     const old = previous?.[out.length];
@@ -106,6 +120,7 @@ export function notificationRows(
         leading: out.length === 0,
       });
       pushItems(out, section, items);
+      if (settings) out.push(settings);
       continue;
     }
     const opensActivity = grouped && !activityOpen;
@@ -222,6 +237,17 @@ function renderListRow(
   if (row.kind === 'loading') {
     return <Loading scope="item" />;
   }
+  if (row.kind === 'settings') {
+    return (
+      <Action
+        scope="item"
+        purpose="support"
+        label={<Trans>Notification settings</Trans>}
+        opens="dialog"
+        run={row.open}
+      />
+    );
+  }
   if (row.kind === 'item') {
     return (
       <Section purpose="contained">{list.renderCard(row.interaction)}</Section>
@@ -253,13 +279,17 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
   );
 
   const items = new WeakMap<Notification, ListRow>();
+  const settings = createMemo(() =>
+    props.onSettings
+      ? ({ kind: 'settings', key: 'settings', open: props.onSettings } as const)
+      : undefined
+  );
   const rows = createMemo<ListRow[]>((previous) => {
-    const out = notificationRows(
-      props.sections,
-      <Trans>Activity</Trans>,
+    const out = notificationRows(props.sections, <Trans>Activity</Trans>, {
       previous,
-      items
-    );
+      items,
+      settings: settings(),
+    });
     if (props.isLoading) {
       out.push({ kind: 'loading', key: 'loading' });
     }

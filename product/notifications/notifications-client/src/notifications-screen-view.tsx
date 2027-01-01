@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
@@ -7,6 +8,7 @@ import {
   Alerts,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Notification,
   type NotificationFilter,
@@ -52,16 +54,15 @@ function hasTurn(sections: readonly NotificationSection[]) {
   );
 }
 
-function InboxView(props: {
-  readonly notification: NotificationsScreenViewProps;
-}): JSX.Element {
-  const { t } = useLingui();
+type InboxViewProps = { readonly notification: NotificationsScreenViewProps };
+
+function useMarkAllRead(props: InboxViewProps) {
   const hasUnread = createMemo(() =>
     props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
     )
   );
-  const markAllRead = createMemo((): MarkAllRead | undefined =>
+  return createMemo((): MarkAllRead | undefined =>
     props.notification.filter === 'all' && hasUnread()
       ? {
           pending: props.notification.markingAllRead,
@@ -69,6 +70,30 @@ function InboxView(props: {
         }
       : undefined
   );
+}
+
+function useDeviceSettings(props: InboxViewProps) {
+  const offer = createMemo(() => {
+    const { filter, pushOffer, sections } = props.notification;
+    return pushOffer &&
+      (filter === 'all' || filter === 'turns') &&
+      hasTurn(sections)
+      ? pushOffer
+      : null;
+  });
+  const [visible, setVisible] = createSteadySignal(offer, () => false);
+  return {
+    offer,
+    visible,
+    open: () => setVisible(true),
+    close: () => setVisible(false),
+  };
+}
+
+function InboxView(props: InboxViewProps): JSX.Element {
+  const { t } = useLingui();
+  const settings = useDeviceSettings(props);
+  const markAllRead = useMarkAllRead(props);
   return (
     <Directory route="notifications" trail={[{ name: t`Notifications` }]}>
       <Alerts scope="page" lifetime="event">
@@ -82,32 +107,34 @@ function InboxView(props: {
       >
         {(filter) => (
           <Section purpose="process">
-            <Show
-              when={
-                (filter === 'all' || filter === 'turns') &&
-                hasTurn(props.notification.sections) &&
-                props.notification.pushOffer
-              }
-            >
-              {(push) => (
-                <Collection scope="sequence">
-                  <PushSwitchRow
-                    push={push()}
-                    testId={Handles.notifyDeviceInInbox}
-                  />
-                </Collection>
-              )}
-            </Show>
             <NotificationsList
               sections={props.notification.sections}
               isLoading={props.notification.isLoading}
               filter={filter}
               renderCard={props.notification.renderCard}
               markAllRead={markAllRead()}
+              onSettings={settings.offer() ? settings.open : undefined}
             />
           </Section>
         )}
       </NotificationsFilterBar>
+      <Show when={settings.offer()}>
+        {(push) => (
+          <Surface
+            purpose="details"
+            title={t`Notification settings`}
+            visible={settings.visible()}
+            onClose={settings.close}
+          >
+            <Collection scope="sequence">
+              <PushSwitchRow
+                push={push()}
+                testId={Handles.notifyDeviceInInbox}
+              />
+            </Collection>
+          </Surface>
+        )}
+      </Show>
     </Directory>
   );
 }

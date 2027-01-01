@@ -1,4 +1,5 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { present } from '@platform/assert-shared/present';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PersonalGamesView } from './personal-games-view';
 import { createPersonalIndex, type PersonalGame } from './personal-history';
@@ -65,25 +66,125 @@ const meta = {
 } satisfies Meta<typeof PersonalGamesView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Overview: Story = {};
+export const Overview: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Latest games · 36')).toBeVisible();
+    await expect(canvas.getAllByTestId('personal-result')).toHaveLength(8);
+    await expect(canvas.queryByTestId('personal-by')).toBeNull();
+  },
+};
 export const Loading: Story = { parameters: { games: -1 } };
 export const Empty: Story = { parameters: { games: 0 } };
 export const Large: Story = { parameters: { games: 10000 } };
-export const HeadToHead: Story = {
+async function compare(canvas: HTMLElement) {
+  const page = within(canvas.ownerDocument.body);
+  await userEvent.click(await page.findByRole('button', { name: 'Compare' }));
+  return within(await page.findByRole('dialog', { name: 'Compare results' }));
+}
+
+export const CompareResults: Story = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Friends'));
-    await userEvent.click(await canvas.findByText('Jordan'));
-    await expect(await canvas.findByText('Connect Four')).toBeVisible();
+    const sheet = await compare(canvasElement);
+    await expect(await sheet.findByText('Compare results by')).toBeVisible();
+    await expect(sheet.getByText('Rating')).toBeVisible();
   },
 };
+
+export const HeadToHead: Story = {
+  play: async ({ canvasElement }) => {
+    const sheet = await compare(canvasElement);
+    await userEvent.click(await sheet.findByText('Friends'));
+    await userEvent.click(await sheet.findByText('Jordan'));
+    await expect(await sheet.findByText('Connect Four')).toBeVisible();
+    await expect(sheet.getByText('Show games')).toBeVisible();
+  },
+};
+
+export const RatingTrend: Story = {
+  play: async ({ canvasElement }) => {
+    const sheet = await compare(canvasElement);
+    await userEvent.click(await sheet.findByText('Rating'));
+    await userEvent.click(await sheet.findByText('Chess · blitz'));
+    await expect(await sheet.findByText(/Net change/)).toBeVisible();
+  },
+};
+
+async function findImported(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.type(
+    inputWithin(await canvas.findByTestId('personal-search')),
+    'imported italian'
+  );
+  await expect(await canvas.findByText(/Imported ·/)).toBeVisible();
+  return canvas;
+}
+
 export const FindImported: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = await findImported(canvasElement);
+    await expect(canvas.getByText('1 matching game')).toBeVisible();
+  },
+};
+
+export const ReopenImported: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = await findImported(canvasElement);
+    await userEvent.click(canvas.getByTestId('personal-result'));
+    const page = within(canvasElement.ownerDocument.body);
+    const game = within(
+      await page.findByRole('dialog', { name: 'Game result' })
+    );
+    await expect(game.getByText('Italian Game')).toBeVisible();
+    await expect(game.getByText('Jordan')).toBeVisible();
+  },
+};
+
+export const FindRival: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = inputWithin(await canvas.findByTestId('personal-search'));
+    await userEvent.type(field, '@Lena');
+    await userEvent.click(
+      within(canvas.getByTestId('personal-filter')).getByText('Won')
+    );
+    await expect(await canvas.findByText('5 matching games')).toBeVisible();
+    await expect(canvas.getAllByTestId('personal-result')).toHaveLength(5);
+  },
+};
+
+export const ReturnToResults: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = inputWithin(await canvas.findByTestId('personal-search'));
+    await userEvent.type(field, '@Jordan');
+    await userEvent.click(
+      within(canvas.getByTestId('personal-filter')).getByText('Won')
+    );
+    await userEvent.click(await canvas.findByText('Show older games'));
+    const results = canvas.getAllByTestId('personal-result');
+    await expect(results).toHaveLength(15);
+    const older = present(results.at(-1), 'oldest game against Jordan');
+    older.scrollIntoView({ block: 'center', inline: 'nearest' });
+    await userEvent.click(older);
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole('dialog', { name: 'Game result' });
+    await expect(within(dialog).getByText('Jordan')).toBeVisible();
+    await userEvent.click(within(dialog).getByTestId('personal-result-close'));
+    await waitFor(() => expect(older).toHaveFocus());
+    await expect(field).toHaveValue('@Jordan');
+    await expect(canvas.getAllByTestId('personal-result')).toHaveLength(15);
+  },
+};
+
+export const NoMatches: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
       inputWithin(await canvas.findByTestId('personal-search')),
-      'imported italian'
+      'Sam timeout'
     );
-    await expect(await canvas.findByText(/Imported ·/)).toBeVisible();
+    await expect(await canvas.findByText('0 matching games')).toBeVisible();
+    await expect(canvas.getByText('Show all games')).toBeVisible();
   },
 };

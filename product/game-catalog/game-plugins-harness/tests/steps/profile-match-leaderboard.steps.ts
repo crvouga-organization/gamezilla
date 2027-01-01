@@ -60,6 +60,7 @@ Then(
 
 async function chooseRatingBoard(w: HarnessWorld, viewer: string) {
   await profileStats(w, viewer);
+  await w.s.apply(pressProfileControl, viewer, 'leaderboard-rating');
   const pool = present(
     matchChoiceOf(timeControlFor(w)),
     'match choice'

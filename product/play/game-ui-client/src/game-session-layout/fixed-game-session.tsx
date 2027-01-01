@@ -54,6 +54,10 @@ import {
   useStageInView,
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
+import {
+  PuzzleGuidanceProvider,
+  useGuidanceTarget,
+} from './game-stage-guidance';
 import railStyles from './side-rail.module.css';
 
 type GameSessionAllMoves = {
@@ -247,16 +251,29 @@ function createStageStatus(props: StageInformationProps) {
   return { status, showResult, showStatus, reserveStatus };
 }
 
-function StageInformation(props: StageInformationProps): JSX.Element {
-  const { t } = useLingui();
-  const resultTrigger = useResultTrigger(props);
-  const { status, showResult, showStatus, reserveStatus } =
-    createStageStatus(props);
+function useStageInformation(props: StageInformationProps) {
+  const turn = createStageStatus(props);
   const history = createScreenSlot(() => props.source.history);
   const hasHistory = () =>
     history.present() || props.source.allMoves !== undefined;
+  const guidance = useGuidanceTarget(
+    () =>
+      props.source.activity === 'puzzle' &&
+      !hasHistory() &&
+      !turn.reserveStatus() &&
+      !props.outcome.present()
+  );
+  return { turn, history, hasHistory, guidance };
+}
+
+function StageInformation(props: StageInformationProps): JSX.Element {
+  const { t } = useLingui();
+  const resultTrigger = useResultTrigger(props);
+  const { turn, history, hasHistory, guidance } = useStageInformation(props);
+  const { status, showResult, showStatus, reserveStatus } = turn;
   return (
     <div
+      ref={guidance}
       class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
@@ -484,13 +501,15 @@ function SessionStage(
     >
       <Show when={props.ready} fallback={leaving}>
         <BoardReplaces leaving={leaving}>
-          {props.source.children(
-            <StageInformation
-              source={props.source}
-              outcome={props.outcome}
-              dialog={props.dialog}
-            />
-          )}
+          <PuzzleGuidanceProvider>
+            {props.source.children(
+              <StageInformation
+                source={props.source}
+                outcome={props.outcome}
+                dialog={props.dialog}
+              />
+            )}
+          </PuzzleGuidanceProvider>
         </BoardReplaces>
       </Show>
     </div>

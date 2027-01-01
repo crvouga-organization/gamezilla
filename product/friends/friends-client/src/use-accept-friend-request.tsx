@@ -3,6 +3,10 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
 import {
+  FRIENDS_FORBIDDEN,
+  FRIENDS_NOT_FOUND,
+} from '@product/friends-shared/friends-mutation-codes';
+import {
   InboxChoiceRefused,
   inboxChoiceFailure,
 } from '@product/notifications-client/inbox-choice-failure';
@@ -10,14 +14,15 @@ import { useInboxChoiceFailureText } from '@product/notifications-client/inbox-c
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 
 const ACCOUNT_DELETED = 'account_deleted';
+const REQUEST_GONE = Symbol('request unavailable');
 
 export function requestIsGone(error: unknown): boolean {
-  return error instanceof Error && error.cause === ACCOUNT_DELETED;
+  return error instanceof Error && error.cause === REQUEST_GONE;
 }
 
 function gone(reason: string): Error {
   const error = explained(reason);
-  error.cause = ACCOUNT_DELETED;
+  error.cause = REQUEST_GONE;
   return error;
 }
 
@@ -46,6 +51,7 @@ export function useAcceptFriendRequest() {
 }
 
 export function useAnswerFromInbox() {
+  const { t } = useLingui();
   const refused = useAcceptRefusal();
   const failureText = useInboxChoiceFailureText();
   return async (
@@ -58,7 +64,16 @@ export function useAnswerFromInbox() {
     } catch (error) {
       if (inboxChoiceFailure(error) === 'connection-missing')
         throw explained(failureText('connection-missing'));
-      throw error instanceof InboxChoiceRefused ? refused(error) : error;
+      if (!(error instanceof InboxChoiceRefused)) throw error;
+      switch (error.code) {
+        case FRIENDS_NOT_FOUND:
+        case FRIENDS_FORBIDDEN:
+        case 'NOTIFICATIONS_NOT_FOUND':
+        case 'NOTIFICATIONS_UNKNOWN_ACTION':
+          throw gone(t`This friend request is no longer available.`);
+        default:
+          throw refused(error);
+      }
     }
   };
 }

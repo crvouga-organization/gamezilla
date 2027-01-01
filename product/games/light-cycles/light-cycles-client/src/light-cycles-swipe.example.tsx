@@ -1,6 +1,19 @@
 import { present } from '@platform/assert-shared/present';
 import { expect, userEvent, within } from 'storybook/test';
 
+export function countdown(mode: 'solo' | 'shared') {
+  return async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    if (mode === 'shared') await sharedTouchBounds(canvasElement);
+    await expect(canvas.getByTestId('game-session-status')).toHaveTextContent(
+      mode === 'shared'
+        ? 'Swipe your half · Ember left, Comet right.'
+        : 'Swipe or use arrow keys to steer Comet.'
+    );
+    await expect(canvas.getByRole('button', { name: 'How to play' })).toBeVisible();
+  };
+}
+
 async function swipe(arena: HTMLElement, fraction: number) {
   const bounds = arena.getBoundingClientRect();
   const x = bounds.left + bounds.width * fraction;
@@ -37,6 +50,9 @@ export async function sharedTouchBounds(canvasElement: HTMLElement) {
     Math.abs(a.right - (bounds.left + bounds.width / 2))
   ).toBeLessThanOrEqual(1);
   await expect(a.right).toBeLessThanOrEqual(b.left + 1);
+  await expect(Math.max(a.bottom, b.bottom)).toBeLessThanOrEqual(
+    canvasElement.ownerDocument.documentElement.clientHeight + 1
+  );
   await expect(a.top).toBeGreaterThanOrEqual(
     wall.getBoundingClientRect().bottom - 1
   );

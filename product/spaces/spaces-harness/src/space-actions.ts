@@ -26,6 +26,7 @@ import {
 } from './space-name-rule-actions';
 import {
   closeSpaceShare,
+  openSpaceMembers,
   openSpaceShare,
   removePersonFromSpace,
 } from './space-removal-actions';
@@ -246,19 +247,7 @@ export const stopSpace = scenarioAction({
   },
 });
 
-export const openSpaceMembers = scenarioAction({
-  name: 'openSpaceMembers',
-  act: async (s, actorId: string) => {
-    const ui = await actorUi(s, actorId);
-    if (await ui.get(Handles.spaceRemoveSuccess).isVisible())
-      await ui
-        .get(Handles.spaceMutationDismiss)
-        .tap({ timeoutMs: SPACE_WAIT_MS });
-    if (await ui.get(Handles.spaceMembersClose).isVisible()) return;
-    await tapSpaceAction(s, actorId, Handles.spaceMembersButton);
-    await s.session.waitForIdle();
-  },
-});
+export { openSpaceMembers };
 
 export const leaveSpace = scenarioAction({
   name: 'leaveSpace',
@@ -338,7 +327,7 @@ export const lookForSpaces = scenarioAction({
 export const turnSpaceDiscovery = scenarioAction({
   name: 'turnSpaceDiscovery',
   act: async (s, actorId: string) => {
-    await Promise.resolve(openSpaceMembers.act(s, actorId));
+    await tapSpaceAction(s, actorId, Handles.spaceSettings);
     const ui = await actorUi(s, actorId);
     await ui.get(Handles.spaceLetAnyoneFind).tap({ timeoutMs: SPACE_WAIT_MS });
     await s.session.waitForIdle();

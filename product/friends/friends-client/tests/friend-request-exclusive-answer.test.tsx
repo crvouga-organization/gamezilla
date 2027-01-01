@@ -165,7 +165,7 @@ for (const kind of ['pills', 'modal'] as const) {
       const told = (
         kind === 'pills'
           ? await screen.findByTestId('toast')
-          : await screen.findByText(`Couldn't ${first.toLowerCase()}`)
+          : await screen.findByText(`Couldn't ${first.toLowerCase()}.`)
       ).textContent;
       expect(told).toContain(`Couldn't ${first.toLowerCase()}`);
       expect(told).not.toContain('Connection unavailable');
@@ -234,8 +234,8 @@ test('a failed decline offers only that answer for retry until the player change
     await retry.promise;
   });
   fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
-  await screen.findByText("Couldn't decline");
-  const again = screen.getByRole('button', { name: 'Try declining again' });
+  await screen.findByText("Couldn't decline.");
+  const again = screen.getByRole('button', { name: 'Retry decline' });
   expect(again).toHaveFocus();
   expect(screen.queryByTestId('toast')).toBeNull();
   expect(screen.getByRole('dialog').contains(again)).toBe(true);
@@ -269,7 +269,7 @@ test('offline acceptance retries in place and Cancel returns focus to a request 
   fireEvent.click(card);
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
   const again = await screen.findByRole('button', {
-    name: 'Try accepting again',
+    name: 'Retry accept',
   });
   expect(
     screen.getByTestId(Handles.notificationsFriendRequestAccept('alex'))
@@ -290,6 +290,34 @@ test('offline acceptance retries in place and Cancel returns focus to a request 
   expect(calls).toEqual(['accept', 'accept']);
 });
 
+test('a failed in-place acceptance keeps the same choice until Change answer', async () => {
+  const calls: string[] = [];
+  renderAnswers(
+    'card',
+    async (answer) => {
+      calls.push(answer);
+      throw new Error('private refusal');
+    },
+    { ...REQUEST, payload: { fromUsername: 'alex' } }
+  );
+  const card = Handles.notificationsFriendRequestCard('alex');
+  fireEvent.click(screen.getByTestId(`${card}-accept`));
+  expect(
+    await screen.findByRole('button', { name: 'Retry accept' })
+  ).toHaveFocus();
+  expect(screen.getByTestId(Handles.friendRequestRefusal)).toHaveTextContent(
+    "Couldn't accept."
+  );
+  expect(screen.queryByText(/private refusal/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'View profile' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Change answer' }));
+  expect(screen.getByRole('button', { name: 'Accept' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'View profile' })).toBeEnabled();
+  expect(calls).toEqual(['accept']);
+});
+
 test('a late retry cannot close or change a different request', async () => {
   const pending = Promise.withResolvers<void>();
   const calls: string[] = [];
@@ -299,9 +327,7 @@ test('a late retry cannot close or change a different request', async () => {
     await pending.promise;
   });
   fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Try declining again' })
-  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry decline' }));
   probe.setRequest({
     ...REQUEST,
     id: 'request-sam',
@@ -313,13 +339,51 @@ test('a late retry cannot close or change a different request', async () => {
   pending.resolve();
   await pending.promise;
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
-  expect(await screen.findByText("Couldn't accept")).toBeVisible();
+  expect(await screen.findByText("Couldn't accept.")).toBeVisible();
   expect(probe.closes()).toBe(0);
   expect(calls).toEqual([
     'request-alex decline',
     'request-alex decline',
     'request-sam accept',
   ]);
+});
+
+test('an in-place answer cannot open a second decision or pass a failure to the next sender', async () => {
+  const pending = Promise.withResolvers<void>();
+  const calls: string[] = [];
+  const probe = renderAnswers(
+    'card',
+    async (answer, id) => {
+      calls.push(`${id} ${answer}`);
+      await pending.promise;
+    },
+    { ...REQUEST, payload: { fromUsername: 'alex' } }
+  );
+  const card = Handles.notificationsFriendRequestCard('alex');
+  fireEvent.click(screen.getByTestId(`${card}-decline`));
+  expect(screen.getByTestId(`${card}-accept`)).toBeDisabled();
+  fireEvent.click(screen.getByTestId(card));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  probe.setRequest({
+    ...REQUEST,
+    id: 'request-sam',
+    sourceId: 'sam',
+    title: 'Sam sent a friend request',
+    payload: { fromUsername: 'sam' },
+  });
+  flush();
+  const next = Handles.notificationsFriendRequestCard('sam');
+  expect(screen.getByTestId(`${next}-accept`)).toBeEnabled();
+  pending.reject(new Error('late refusal'));
+  await pending.promise.catch(() => undefined);
+  fireEvent.click(screen.getByTestId(next));
+  expect(await screen.findByRole('dialog')).toHaveTextContent(
+    'Sam sent a friend request'
+  );
+  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(calls).toEqual(['request-alex decline']);
 });
 
 // regression: gone-friend-request-offers-retry
@@ -336,10 +400,11 @@ test('a request from a deleted account says so and offers no answer that cannot 
   );
   expect(screen.getByRole('dialog').contains(told)).toBe(true);
   expect(
-    screen.queryByRole('button', { name: /Try .*again|Change answer/ })
+    screen.queryByRole('button', { name: /Retry|Try .*again|Change answer/ })
   ).toBeNull();
-  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Back to inbox' })).toHaveFocus();
   expect(calls).toEqual(['accept']);
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(probe.closes()).toBe(1);

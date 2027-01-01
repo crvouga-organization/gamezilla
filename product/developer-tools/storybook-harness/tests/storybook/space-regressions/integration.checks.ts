@@ -86,6 +86,48 @@ test('screens-space-stopped--long-content regression space-recovery-off-center',
   });
 });
 
+test('storybook integration: Invite stays below the people list and returns focus without scrolling it', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 800],
+  ] as const) {
+    await verifyStoryScenario(page, 'screens-spaces-members--long-content', {
+      width,
+      height,
+      globals: {},
+      suffix: '',
+    });
+    const people = page.getByRole('dialog', { name: 'People in this space' });
+    const list = people.getByRole('region', { name: 'People in this space' });
+    const invite = people.getByRole('button', { name: 'Invite people' });
+    await expect(list.getByText('You', { exact: true })).toBeInViewport();
+    await expect(invite).toBeInViewport({ ratio: 1 });
+    const action = await invite.boundingBox();
+    const roster = await list.boundingBox();
+    if (!action || !roster) throw new Error('Missing people or invitation');
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    expect(roster.y + roster.height).toBeLessThanOrEqual(action.y);
+    await invite.focus();
+    await page.keyboard.press('Shift+Tab');
+    const last = list.getByRole('button').last();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    await expect(invite).toBeFocused();
+    const position = await list.evaluate((el) => el.scrollTop);
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('dialog', { name: 'Invite people' })
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(invite).toBeFocused();
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(position);
+  }
+});
+
 // regression: space-share-toast-covers-close
 test('screens-spaces-share--added regression space-share-toast-covers-close', async ({
   page,
@@ -100,7 +142,7 @@ test('screens-spaces-share--added regression space-share-toast-covers-close', as
       globals: {},
       suffix: '',
     });
-    const dialog = page.getByRole('dialog', { name: 'People in this space' });
+    const dialog = page.getByRole('dialog', { name: 'Invite people' });
     await expect(dialog.getByTestId('space-add-success')).toContainText(
       'morgan added'
     );

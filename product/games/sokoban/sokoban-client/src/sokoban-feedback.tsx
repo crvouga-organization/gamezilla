@@ -7,6 +7,8 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import { WarehouseWarning } from '@product/sokoban-board-client/warehouse';
 import type {
   SokobanDeadlockKind,
   SokobanDeadlockReport,
@@ -106,13 +108,16 @@ function DeadlockMessage(props: {
   );
 }
 
-function DeadlockAdvice(props: {
+type Advice = {
   readonly report: SokobanDeadlockReport;
   readonly push: SokobanDeadlockReview['push'];
   readonly onUndo: (() => void) | undefined;
-}) {
+};
+
+function DeadlockAdvice(props: Advice & { readonly details?: boolean }) {
   const { t } = useLingui();
-  const [expanded, setExpanded] = createSignal(false);
+  const [showMore, setExpanded] = createSignal(false);
+  const expanded = () => props.details === true || showMore();
   const groups = createMemo(() => deadlockGroups(props.report));
   return (
     <>
@@ -150,14 +155,16 @@ function DeadlockAdvice(props: {
         </Narrative>
       </Show>
       <Section purpose="commands">
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={expanded() ? t`Hide explanation` : t`Why am I stuck?`}
-          expanded={expanded()}
-          run={() => setExpanded(!expanded())}
-          dataSet={{ testid: 'sokoban-deadlock-explain' }}
-        />
+        <Show when={!props.details}>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={expanded() ? t`Hide explanation` : t`Why am I stuck?`}
+            expanded={expanded()}
+            run={() => setExpanded(!expanded())}
+            dataSet={{ testid: 'sokoban-deadlock-explain' }}
+          />
+        </Show>
         <Show when={props.onUndo}>
           {(undo) => <StepBack undo={() => undo()()} />}
         </Show>
@@ -180,6 +187,78 @@ function StepBack(props: { undo: () => void }) {
   );
 }
 
+function WarningControls(props: Advice) {
+  const { t } = useLingui();
+  const [open, setOpen] = createSignal(false);
+  const close = () => setOpen(false);
+  const recover = () => {
+    close();
+    props.onUndo?.();
+  };
+  return (
+    <>
+      <Action
+        scope="item"
+        purpose="alternative"
+        opens="dialog"
+        label={t`Why am I stuck?`}
+        run={() => setOpen(true)}
+        dataSet={{testid: 'sokoban-deadlock-explain'}}
+      />
+      <Show when={!open() && props.onUndo}>
+        {(undo) => <StepBack undo={() => undo()()} />}
+      </Show>
+      <Surface
+        purpose="details"
+        visible={open()}
+        title={t`Why am I stuck?`}
+        onClose={close}
+        closeDataSet={{testid: 'sokoban-deadlock-close'}}
+      >
+        <Show when={open()}>
+          <DeadlockAdvice
+            details
+            report={props.report}
+            push={props.push}
+            onUndo={props.onUndo && recover}
+          />
+        </Show>
+      </Surface>
+    </>
+  );
+}
+
+function shortWarning(report: SokobanDeadlockReport) {
+  const { t } = useLingui();
+  const crates = report.crates;
+  const first = crates[0];
+  if (!first) return t`No route to a goal`;
+  const squares = crates.slice(0,3).map(({cell}) => squareName(cell)).join(', ');
+  if (crates.length > 3) return t`${crates.length} crates stuck, including ${squareName(first.cell)}`;
+  if (first.kind === 'wall-trap' && crates.length === 1) return t`No route to a goal from ${squares}.`;
+  if (crates.every(({kind}) => kind === 'corner')) return t`Corner trap at ${squares}.`;
+  return t`Stuck at ${squares}.`;
+}
+
+function WarehouseNotice(props: Advice) {
+  const kind = () => props.report.kind ?? 'unknown';
+  return (
+    <WarehouseWarning
+      kind={kind()}
+      message={shortWarning(props.report)}
+      fallback={
+        <Alerts scope="turn" lifetime="condition">
+          <Alert severity="warning" dataSet={{testid: 'sokoban-deadlock', kind: kind()}}>
+            <DeadlockAdvice report={props.report} push={props.push} onUndo={props.onUndo} />
+          </Alert>
+        </Alerts>
+      }
+    >
+      <WarningControls report={props.report} push={props.push} onUndo={props.onUndo} />
+    </WarehouseWarning>
+  );
+}
+
 export function SokobanDeadlockAlert(props: {
   readonly report: SokobanDeadlockReport;
   readonly push: SokobanDeadlockReview['push'];
@@ -187,23 +266,13 @@ export function SokobanDeadlockAlert(props: {
   readonly onUndo?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <Alerts scope="turn" lifetime="condition">
-      <Show when={props.report.deadlocked}>
-        <Alert
-          severity="warning"
-          dataSet={{
-            testid: 'sokoban-deadlock',
-            kind: props.report.kind ?? 'unknown',
-          }}
-        >
-          <DeadlockAdvice
-            report={props.report}
-            push={props.push}
-            onUndo={props.disabled ? undefined : props.onUndo}
-          />
-        </Alert>
-      </Show>
-    </Alerts>
+    <Show when={props.report.deadlocked}>
+      <WarehouseNotice
+        report={props.report}
+        push={props.push}
+        onUndo={props.disabled ? undefined : props.onUndo}
+      />
+    </Show>
   );
 }
 

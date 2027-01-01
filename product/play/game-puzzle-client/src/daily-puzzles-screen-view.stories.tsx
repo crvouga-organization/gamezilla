@@ -48,10 +48,33 @@ type Story = StoryObj<typeof meta>;
 export const Today: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('tab', { name: 'Today' })
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      canvas.queryByTestId('daily-puzzle-archive-third-game')
+    ).toBeNull();
     await userEvent.click(
       await canvas.findByTestId('daily-puzzle-today-third-game')
     );
     await expect(args.navigate).toHaveBeenCalledWith('/daily/third-game/22');
+  },
+};
+
+/** Choose a game to browse its earlier puzzles. */
+export const Archive: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const archive = await canvas.findByRole('tab', { name: 'Archive' });
+    await userEvent.click(archive);
+    await expect(archive).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      canvas.queryByTestId('daily-puzzle-today-third-game')
+    ).toBeNull();
+    await userEvent.click(
+      await canvas.findByTestId('daily-puzzle-archive-third-game')
+    );
+    await expect(args.navigate).toHaveBeenCalledWith('/daily/third-game');
   },
 };
 
@@ -74,4 +97,10 @@ export const EntryRow: Story = {
   render: (args) => (
     <DailyPuzzlesEntryView streak={args.streak} navigate={args.navigate} />
   ),
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId('daily-puzzles-entry')
+    );
+    await expect(args.navigate).toHaveBeenCalledWith('/daily');
+  },
 };

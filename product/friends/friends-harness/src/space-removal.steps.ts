@@ -3,10 +3,9 @@ import {
   nameEveryoneSeesOf,
   profileIdOf,
 } from '@product/profile-harness/identity-reads';
-import { openSpaceLink } from '@product/spaces-harness/space-actions';
+import { openSpaceLink, openSpaceMembers } from '@product/spaces-harness/space-actions';
 import {
   closeSpaceShare,
-  openSpaceShare,
   removePersonFromSpace,
 } from '@product/spaces-harness/space-removal-actions';
 import {
@@ -55,7 +54,7 @@ Then(
   async (w, host: Actor) => {
     const id = await w.s.read(profileIdOf, host);
     if (id === null) throw new Error(`${host} has no profile`);
-    await w.s.apply(openSpaceShare, host);
+    await w.s.apply(openSpaceMembers, host);
     expect(await w.s.read(removePersonOffered, host, id)).toBe(false);
   }
 );
@@ -65,7 +64,7 @@ Then(
   async (w, actor: Actor, person: Actor) => {
     const id = await w.s.read(profileIdOf, person);
     if (id === null) throw new Error(`${person} has no profile`);
-    await w.s.apply(openSpaceShare, actor);
+    await w.s.apply(openSpaceMembers, actor);
     expect(await w.s.read(removePersonOffered, actor, id)).toBe(false);
   }
 );
