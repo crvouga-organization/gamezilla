@@ -1,16 +1,29 @@
 import { expect, test } from 'bun:test';
 import { drainOutbox } from '@platform/outbox-shared/drain';
 import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import { RoomServer } from '@platform/room-server/room-server';
+import type {
+  CommandDedupOutcome,
+  RoomStorage,
+} from '@platform/room-shared/server-core-storage';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import type { LogEntry } from '@platform/room-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { readyOpponentPools } from '@product/game-matchmaking-search-shared/ready-opponent-pools';
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import {
   MATCH_GAME_KEY,
+  matchRoomGame,
+  matchRoomModule,
   matchRoomTopic,
+  SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
 import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
-import { SeatControlChanged } from '@product/game-matchmaking-shared/simulation-execution';
+import {
+  readMatchSeatControls,
+  SeatControlChanged,
+} from '@product/game-matchmaking-shared/simulation-execution';
 import {
   GAMES,
   NOW_MS,
@@ -108,19 +121,27 @@ function seatControlRecorder() {
 }
 
 function expectInitialControl(sent: readonly SentRecord[], tokenHash: string) {
-  expect(sent.filter((call) => call.type === SeatControlChanged.type)).toEqual([
-    {
-      topic: matchRoomTopic('standalone-game'),
-      type: SeatControlChanged.type,
-      payload: {
-        ownerId: 'alice',
-        clientId: 'alice-tab',
-        tokenHash,
-        epoch: 2,
-      },
-      options: { mayBegin: false },
+  const seeded = sent.filter((call) => call.type === SeedMatchRoom.type);
+  expect(seeded).toHaveLength(1);
+  expect(seeded[0]).toMatchObject({
+    topic: matchRoomTopic('standalone-game'),
+    type: SeedMatchRoom.type,
+    payload: {
+      game: { id: 'standalone-game', revision: 0, outcome: 'ongoing' },
+      controls: [
+        {
+          ownerId: 'alice',
+          clientId: 'alice-tab',
+          tokenHash,
+          epoch: 2,
+        },
+      ],
     },
-  ]);
+    options: { isLast: false, mayBegin: true },
+  });
+  expect(sent.filter((call) => call.type === SeatControlChanged.type)).toEqual(
+    []
+  );
 }
 
 test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatControlChanged', async () => {
@@ -253,6 +274,119 @@ test('tellMatchRoom seeds seat controls at revision 0 for empty seatControls and
     expect(
       sent.filter((call) => call.type === SeatControlChanged.type)
     ).toHaveLength(1);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function createRecordingStorage() {
+  const entries: LogEntry[] = [];
+  const dedup = new Map<string, CommandDedupOutcome>();
+  const commitIds: string[] = [];
+  const storage: RoomStorage = {
+    loadLiveState: async () => null,
+    replaceLiveState: async () => false,
+    eraseIdentity: async () => undefined,
+    loadEventsAfter: async (_t, afterSeq, limit) => {
+      const after = entries.filter((entry) => entry.seq > afterSeq);
+      return limit === undefined ? after : after.slice(0, limit);
+    },
+    getLastSeq: async () => entries.at(-1)?.seq ?? 0,
+    commitCommand: async (_t, id, batch) => {
+      commitIds.push(id);
+      if (dedup.has(id)) return;
+      entries.push(...batch);
+      dedup.set(id, { kind: 'committed', entries: [...batch] });
+    },
+    getDedupOutcome: async (_t, id) => dedup.get(id) ?? null,
+    putDedupOutcome: async (_t, id, outcome) => {
+      if (!dedup.has(id)) dedup.set(id, outcome);
+    },
+  };
+  return { entries, dedup, commitIds, storage };
+}
+
+async function openAtomicRoomPassOn(topic: string) {
+  const recorded = createRecordingStorage();
+  const server = new RoomServer({
+    topic,
+    module: matchRoomModule,
+    storage: recorded.storage,
+    clock: { now: () => NOW_MS },
+  });
+  await server.ready;
+  const sent: SentRecord[] = [];
+  const registry = registryFor({
+    ...recordingRooms([]),
+    send: async (to, commandId, payload, options) => {
+      sent.push({
+        topic: to,
+        type: payload.type,
+        payload: payload.payload,
+        options,
+      });
+      return server.injectServiceCommand({
+        id: commandId,
+        payload,
+        identity: ROOM_SERVICE_IDENTITY,
+        ...(options?.isLast === undefined ? {} : { isLast: options.isLast }),
+        ...(options?.mayBegin === undefined
+          ? {}
+          : { mayBegin: options.mayBegin }),
+      });
+    },
+  });
+  const passOn = registry.get('chess.match-room-state')?.prepareAndBind;
+  if (!passOn) throw new Error('Missing chess.match-room-state');
+  return { recorded, server, sent, passOn };
+}
+
+test('tellMatchRoom commits game and both seat controls atomically after tell(false) and deduplicates replay', async () => {
+  const db = await openRoomDb();
+  try {
+    const aliceHash = await hashControlToken('tok-alice');
+    const bobHash = await hashControlToken('tok-bob');
+    await seedStandaloneOpening(db, aliceHash);
+    await db.run(sql`INSERT INTO chess_multiplayer_device_control
+      (id, owner_id, client_id, token_hash, epoch)
+      VALUES ('bob', 'bob', 'bob-phone', ${bobHash}, 4)`);
+    const { recorded, server, sent, passOn } = await openAtomicRoomPassOn(
+      matchRoomTopic('standalone-game')
+    );
+    const opening = {
+      id: 'standalone-game',
+      white_id: 'alice',
+      black_id: 'bob',
+      fen: 'stub:0',
+      pgn: '',
+      revision: 0,
+      turn: 'alice',
+      outcome: 'ongoing' as const,
+      reason: null,
+      paused_at_ms: null,
+    };
+    const ctx = {
+      db,
+      clock: { now: () => NOW_MS },
+      createId: () => 'gen-seed',
+      eventId: 'opening-evt-1',
+    };
+    await passOn(ctx, opening);
+    expect(sent.map((call) => [call.type, call.options])).toEqual([
+      ['chess-match/game-changed', { isLast: false, mayBegin: false }],
+      [SeedMatchRoom.type, { isLast: false, mayBegin: true }],
+    ]);
+    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+    expect(recorded.entries).toHaveLength(3);
+    const state = await server.readCommittedState();
+    expect(matchRoomGame(state)?.id).toBe('standalone-game');
+    expect(readMatchSeatControls(state)).toEqual({
+      alice: { clientId: 'alice-tab', tokenHash: aliceHash, epoch: 2 },
+      bob: { clientId: 'bob-phone', tokenHash: bobHash, epoch: 4 },
+    });
+    await passOn(ctx, opening);
+    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+    expect(recorded.entries).toHaveLength(3);
   } finally {
     await db.disconnect();
   }
