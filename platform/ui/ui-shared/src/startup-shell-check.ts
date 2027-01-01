@@ -1,23 +1,22 @@
-import {
-  ACTIVITY_PETALS,
-  ACTIVITY_REVOLUTION_MS,
-  activityIndicatorMarkup,
-} from './activity-indicator';
+import { ACTIVITY_CYCLE } from './activity-cycle';
+import { activityIndicatorMarkup } from './activity-indicator';
 import { APP_ICON_SVG, LAUNCH_ICON_PERCENT } from './app-icon';
 import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
 import { readColor } from './design-tokens';
 import { COLOR_TOKEN_NAMES, colorValue } from './document-palette';
+import { spacing } from './scale';
 
-const INDICATOR_SIZE = 40;
-
-function activityStep(): string {
-  return `${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`;
+function activityCadenceMatches(html: string): boolean {
+  return (
+    html.includes(`--ui-activity-cycle:${ACTIVITY_CYCLE}`) &&
+    html.includes('var(--ui-activity-cycle) infinite')
+  );
 }
 
 function indicatorMatches(html: string, scope: string): boolean {
   return (
-    scope.includes(activityIndicatorMarkup(INDICATOR_SIZE)) &&
-    html.includes(activityStep())
+    scope.includes(activityIndicatorMarkup(spacing[10])) &&
+    activityCadenceMatches(html)
   );
 }
 
@@ -250,7 +249,7 @@ export function openingThemeIssues(html: string): string[] {
   }
   if (!html.includes(':root[data-theme="light"]'))
     issues.push('missing light theme');
-  if (!html.includes(activityStep() + ' infinite'))
+  if (!activityCadenceMatches(html))
     issues.push('opening activity has a different cadence');
   return issues;
 }

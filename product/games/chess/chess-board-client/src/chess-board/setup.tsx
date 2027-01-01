@@ -112,7 +112,8 @@ function SetupSurface(props: {
   return (
     <div
       ref={setHost}
-      class={`box border-2 border-solid ${styles['root']} ${styles['setup']}`}
+      data-game-surface="chess"
+      class={`box border-solid ${styles['root']} ${styles['setup']}`}
       style={{
         ...theme(),
         width: '100%',

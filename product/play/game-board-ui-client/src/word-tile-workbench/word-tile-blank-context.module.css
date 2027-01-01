@@ -39,7 +39,7 @@
   font-size: var(--ui-font-size-xs);
   background: var(--ui-color-game-word-tiles-canvas);
   color: var(--ui-color-game-word-tiles-ink);
-  border: 1px solid var(--ui-color-game-word-tiles-muted);
+  border: var(--ui-ring-hairline) solid var(--ui-color-game-word-tiles-muted);
 }
 .neighbor:is(
   [data-square="DL"],
@@ -61,7 +61,7 @@
   background: var(--ui-finish-slot) var(--ui-color-game-word-tiles-one);
 }
 .neighbor[data-blank="true"] {
-  outline: 2px solid var(--ui-color-focus-ring);
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
   background: var(--ui-color-board-card-face);
   color: var(--ui-color-board-card-ink);
 }

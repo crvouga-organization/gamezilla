@@ -11,7 +11,7 @@
 .list[data-layout="table"] {
   flex-direction: column;
   gap: var(--ui-space-2);
-  max-height: 320px;
+  max-height: calc(5 * var(--ui-space-16));
 }
 .list[data-layout="table"] > .turns {
   flex: 0 1 auto;
@@ -79,7 +79,7 @@
   grid-template-columns: subgrid;
 }
 .number {
-  min-width: 16px;
+  min-width: var(--ui-space-4);
   color: var(--ui-color-text-secondary);
   font-variant-numeric: tabular-nums lining-nums;
   text-align: end;
@@ -111,8 +111,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--ui-space-8);
+  min-height: var(--ui-space-8);
   padding-inline: var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
   color: var(--ui-color-text);
@@ -143,8 +143,8 @@
   color: var(--ui-color-on-primary-soft);
 }
 .moveButton:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
 }
 @media (prefers-reduced-motion: reduce) {
   .moveButton {

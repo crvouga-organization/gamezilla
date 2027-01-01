@@ -28,7 +28,7 @@
   gap: var(--ui-space-hairline);
 }
 .item[data-sunk="true"] {
-  opacity: 0.62;
+  opacity: var(--ui-opacity-secondary);
 }
 .pips {
   display: inline-flex;
@@ -36,7 +36,7 @@
 }
 .pip {
   width: 6px;
-  height: 4px;
+  height: var(--ui-space-1);
   border-radius: var(--ui-radius-full);
   background: var(--ui-color-text-muted);
 }

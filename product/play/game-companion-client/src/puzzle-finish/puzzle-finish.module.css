@@ -18,7 +18,7 @@
   z-index: 8;
   pointer-events: none;
   background: var(--ui-color-move-on-mark);
-  opacity: 0.42;
+  opacity: var(--ui-opacity-dim);
   -webkit-mask-image: var(--puzzle-finish-mark);
   -webkit-mask-position: center;
   -webkit-mask-size: contain;
@@ -41,6 +41,6 @@
   }
   15%,
   55% {
-    opacity: 0.48;
+    opacity: var(--ui-opacity-ghost);
   }
 }

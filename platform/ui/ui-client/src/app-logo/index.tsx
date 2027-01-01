@@ -1,14 +1,17 @@
+import { ART_STYLE } from '@platform/ui-shared/artwork';
 import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   type ComponentDataSet,
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import { resolveColor } from '@platform/ui-shared/resolve-color';
+import { spacing } from '@platform/ui-shared/scale';
+import { brandMarkSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ProductMark } from '../illustration/brand';
 
-export { GamesArt, GameTableArt } from '../illustration/brand';
+export { BrandScene, GamesArt } from '../illustration/brand';
 export {
   AutomationArt,
   NotificationsArt,
@@ -18,14 +21,7 @@ export {
 
 import { useThemeTokens } from '../theme-context/index';
 
-type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
-
-const LOGO_PX: Readonly<Record<AppLogoSize, number>> = {
-  sm: 20,
-  md: 28,
-  lg: 32,
-  xl: 48,
-};
+type AppLogoSize = keyof typeof brandMarkSize;
 
 export type AppLogoProps = {
   /** Product wordmark supplied by the host. */
@@ -43,8 +39,6 @@ export type AppLogoProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-const WORDMARK_HEIGHT_RATIO = 0.68;
-
 /**
  * `AppLogo` — host-supplied artwork and a product wordmark. The intrinsic
  * brand artwork is a scoped color exception; surrounding chrome stays neutral.
@@ -60,17 +54,19 @@ const WORDMARK_HEIGHT_RATIO = 0.68;
  */
 export function AppLogo(props: AppLogoProps): JSX.Element {
   const tokens = useThemeTokens();
-  const size = () => LOGO_PX[props.size ?? 'md'];
+  const size = () => brandMarkSize[props.size ?? 'md'];
   const fill = () =>
     resolveColor(props.color, tokens.colors) ?? tokens.colors.text;
-  const fontSize = () => Math.round(size() * WORDMARK_HEIGHT_RATIO);
+  const fontSize = () => Math.round(size() * ART_STYLE.wordmarkRatio);
   return (
     <div
       class="box flex-row items-center"
       {...dataAttrs({ component: 'AppLogo', ...props.dataSet })}
       role="img"
       aria-label={props.name}
-      style={{ gap: `${Math.max(1, Math.round(size() / 16)) * 4}px` }}
+      style={{
+        gap: `${Math.max(1, Math.round(size() / spacing[4])) * spacing[1]}px`,
+      }}
     >
       <Show when={props.mark !== false}>
         <Show when={props.markSrc} fallback={<ProductMark size={size()} />}>
@@ -91,7 +87,7 @@ export function AppLogo(props: AppLogoProps): JSX.Element {
           style={{
             color: fill(),
             'font-size': `${fontSize()}px`,
-            'line-height': `${Math.round(fontSize() * 1.1)}px`,
+            'line-height': `${Math.round(fontSize() * ART_STYLE.wordmarkLeading)}px`,
           }}
         >
           {props.name}

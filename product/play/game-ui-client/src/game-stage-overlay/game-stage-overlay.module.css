@@ -42,7 +42,7 @@ button.scrim {
   min-width: 0;
   padding: var(--ui-space-4);
   overflow: hidden auto;
-  border-top: 4px solid var(--ui-color-outline);
+  border-top: var(--ui-ring-band) solid var(--ui-color-outline);
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-elevated);
   background-image: var(--ui-finish-surface);
@@ -70,11 +70,11 @@ button.scrim {
   justify-content: center;
 }
 .eyebrow {
-  min-height: 20px;
-  padding-inline-end: var(--ui-space-9);
+  min-height: var(--ui-space-5);
+  padding-inline-end: var(--ui-control-size-sm);
 }
 .cardTitle > h2:first-child {
-  padding-inline-end: var(--ui-space-9);
+  padding-inline-end: var(--ui-control-size-sm);
 }
 .cardTitle {
   display: flex;
@@ -95,7 +95,7 @@ button.scrim {
 }
 
 .cardTitle > p > :global(.badge) {
-  min-height: 28px;
+  min-height: var(--ui-leading-xl);
   margin-inline-start: var(--ui-space-1);
   padding-inline: var(--ui-space-3);
   font-size: var(--ui-font-size-base);
@@ -209,10 +209,10 @@ button.scrim {
     white-space: nowrap;
   }
   .cardTitle > h2 {
-    padding-inline-end: var(--ui-space-9);
+    padding-inline-end: var(--ui-control-size-sm);
     font-size: var(--ui-text-display-xl-size);
     line-height: var(--ui-text-display-xl-leading);
-    letter-spacing: -0.025em;
+    letter-spacing: var(--ui-tracking-title);
   }
   .cardTitle > p {
     display: -webkit-box;
@@ -238,7 +238,7 @@ button.scrim {
   }
   .cardTitle > h2 {
     font-size: var(--ui-font-size-lg);
-    line-height: var(--ui-line-height-tight, 1.25);
+    line-height: var(--ui-line-height-tight);
   }
 }
 

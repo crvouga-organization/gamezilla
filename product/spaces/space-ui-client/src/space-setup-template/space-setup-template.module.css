@@ -13,7 +13,7 @@
   flex-direction: column;
   gap: var(--ui-space-1);
   padding: var(--ui-space-4);
-  border: 1px solid transparent;
+  border: var(--ui-ring-hairline) solid transparent;
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface);
   background-image: var(--ui-finish-surface);
@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: var(--ui-space-3);
   padding-top: var(--ui-space-3);
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 .settings[data-read-only="true"] {
   gap: 0;

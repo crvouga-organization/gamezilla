@@ -50,8 +50,8 @@
   }
 }
 .board:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .board[data-tabbed="false"] {
   outline: none;
@@ -74,7 +74,7 @@
   place-items: center;
   min-width: 0;
   min-height: 0;
-  border: 1px solid transparent;
+  border: var(--ui-ring-hairline) solid transparent;
 }
 .tile[data-terrain="open"] {
   background: var(--tile-board-floor);
@@ -82,8 +82,8 @@
 }
 .tile[data-terrain="solid"] {
   background: var(--tile-board-wall);
-  border: max(1px, calc(2cqw / var(--tile-board-columns))) solid
-    var(--tile-board-wall-edge);
+  border: max(var(--ui-ring-hairline), calc(2cqw / var(--tile-board-columns)))
+    solid var(--tile-board-wall-edge);
 }
 .tile[data-terrain="none"] {
   background: transparent;
@@ -94,15 +94,15 @@
   width: 52%;
   height: 52%;
   box-sizing: border-box;
-  border: max(1px, calc(7cqw / var(--tile-board-columns))) solid
-    var(--tile-board-mark);
-  border-radius: 50%;
+  border: max(var(--ui-ring-hairline), calc(7cqw / var(--tile-board-columns)))
+    solid var(--tile-board-mark);
+  border-radius: var(--ui-radius-round);
 }
 .mark::after {
   content: "";
   width: 34%;
   height: 34%;
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--tile-board-mark);
 }
 .pieces {
@@ -126,19 +126,19 @@
   box-sizing: border-box;
   width: 80%;
   height: 80%;
-  border: max(1px, calc(4cqw / var(--tile-board-columns))) solid
-    var(--tile-board-outline);
+  border: max(var(--ui-ring-hairline), calc(4cqw / var(--tile-board-columns)))
+    solid var(--tile-board-outline);
   color: var(--tile-board-outline);
   font-size: calc(48cqw / var(--tile-board-columns));
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .piece[data-tone="actor"] .token {
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background-color: var(--tile-board-actor);
 }
 .piece[data-tone="object"] .token,
 .piece[data-tone="settled"] .token {
-  border-radius: 14%;
+  border-radius: var(--ui-radius-board-cell);
 }
 .piece[data-tone="object"] .token {
   background-color: var(--tile-board-object);

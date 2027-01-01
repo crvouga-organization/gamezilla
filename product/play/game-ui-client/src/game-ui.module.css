@@ -114,7 +114,7 @@
   min-width: 0;
 }
 .sectionFooter {
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
   padding-top: var(--ui-space-4);
 }
 .actions {
@@ -152,7 +152,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 var(--ui-space-2);
-  min-height: 20px;
+  min-height: var(--ui-space-5);
   background: var(--ui-color-tint-active);
   color: var(--ui-color-on-primary);
   white-space: nowrap;
@@ -169,7 +169,7 @@
   align-items: center;
   gap: var(--ui-space-3);
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
 }
 .playerAvatar {
   flex-shrink: 0;
@@ -177,8 +177,8 @@
   border-radius: var(--ui-radius-full);
 }
 .player[data-active="true"] .playerAvatar {
-  outline: 2px solid var(--ui-color-tint-active);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-tint-active);
+  outline-offset: var(--ui-ring-edge);
 }
 .playerPress {
   display: flex;
@@ -187,7 +187,7 @@
   gap: var(--ui-space-3);
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
   text-align: start;
 }
 .playerIdentity {
@@ -227,7 +227,7 @@
   gap: var(--ui-space-2);
 }
 .disclosure[data-rule="true"] {
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 .disclosureTrigger {
   display: flex;
@@ -235,14 +235,14 @@
   align-items: center;
   gap: var(--ui-space-2);
   width: 100%;
-  min-height: 48px;
+  min-height: var(--ui-space-12);
   color: var(--ui-color-text);
   cursor: pointer;
   border-radius: var(--ui-radius-md);
 }
 .disclosureTrigger:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .chevron {
   display: flex;
@@ -308,7 +308,7 @@
   gap: var(--ui-space-3);
   min-width: 0;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
   padding: var(--ui-space-2) var(--ui-space-4);
 }
 .turnPill > * {
@@ -329,8 +329,8 @@
 }
 .turnMark {
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
   border-radius: var(--ui-radius-full);
 }
 .turn[data-tone="success"] .turnMark {

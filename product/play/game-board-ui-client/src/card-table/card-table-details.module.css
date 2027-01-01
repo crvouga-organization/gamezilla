@@ -103,8 +103,8 @@
 }
 
 [data-won="true"] > span[data-card] {
-  outline: 3px solid var(--ui-color-game-hearts-accent);
-  outline-offset: 2px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-game-hearts-accent);
+  outline-offset: var(--ui-ring-edge);
 }
 .seat:has(> .gain) {
   position: relative;
@@ -121,7 +121,7 @@
   color: var(--ui-color-on-primary);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  line-height: 1.4;
+  line-height: var(--ui-line-height-body);
   white-space: nowrap;
 }
 .seat[data-position="bottom"] > .gain {
@@ -145,7 +145,7 @@
   color: var(--ui-color-on-primary);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  line-height: 1.4;
+  line-height: var(--ui-line-height-body);
   text-align: center;
   white-space: nowrap;
 }
@@ -204,7 +204,7 @@
 }
 
 [data-waiting="true"] > button[data-card] {
-  opacity: 0.8;
+  opacity: var(--ui-opacity-strong);
   box-shadow: none;
   cursor: not-allowed;
 }

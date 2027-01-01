@@ -401,9 +401,10 @@ export function ChessBoardView(args: {
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       class={[
-        `box border-2 border-solid ${styles['root']}`,
+        `box border-solid ${styles['root']}`,
         { [styles['lite'] ?? '']: !args.ctrl.motion().effects },
       ]}
+      data-game-surface="chess"
       style={boardHostStyle(args.props, args.ctrl, themeVars)}
       data-grab={grabColors(args.props, args.ctrl)}
       {...dataAttrs({

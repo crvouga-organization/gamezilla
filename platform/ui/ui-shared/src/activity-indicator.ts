@@ -1,13 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-export const ACTIVITY_PETALS = 8;
+import { ACTIVITY_PETALS } from './activity-cycle.ts';
+
+export { ACTIVITY_PETALS, ACTIVITY_REVOLUTION_MS } from './activity-cycle.ts';
+
 const PETAL_STEPS = ACTIVITY_PETALS - 1;
 assert.positiveInteger(
   PETAL_STEPS,
   'activity indicator requires at least two petals'
 );
-
-export const ACTIVITY_REVOLUTION_MS = 1000;
 
 const VIEWBOX = 100;
 const PETAL_WIDTH = 14;

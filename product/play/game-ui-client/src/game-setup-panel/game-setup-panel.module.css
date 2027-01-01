@@ -11,14 +11,14 @@
   min-width: 0;
 }
 .setupAside {
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
   padding-top: var(--ui-space-5);
 }
 @container game-column (min-width: 880px) {
   .setupAside {
     border-top: 0;
     padding-top: 0;
-    border-inline-start: 1px solid var(--ui-color-border);
+    border-inline-start: var(--ui-ring-hairline) solid var(--ui-color-border);
     padding-inline-start: var(--ui-space-8);
   }
   section:has(> .setupSplit) {
@@ -96,8 +96,8 @@
   color: var(--ui-color-on-primary-soft);
 }
 .choice:has(:focus-visible) {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .choices:not(:disabled) .choice:active {
   box-shadow: var(--ui-elev-button-pressed);

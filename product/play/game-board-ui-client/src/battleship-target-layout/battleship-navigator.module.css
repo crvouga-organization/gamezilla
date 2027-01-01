@@ -49,7 +49,7 @@
   display: grid;
   place-items: center;
   font-size: var(--ui-text-label-size);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   font-variant-numeric: tabular-nums;
 }
 .map .overview [data-corner="row"] {
@@ -62,7 +62,7 @@
 }
 .overview [data-cell] span {
   font-size: var(--ui-text-label-size);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .regions {
   position: absolute;
@@ -89,8 +89,8 @@
 .region[aria-pressed="true"] {
   border-color: var(--ui-color-game-battleship-accent);
   background: var(--ui-color-game-battleship-crosshair);
-  outline: 2px solid var(--ui-color-game-battleship-accent);
-  outline-offset: -3px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-game-battleship-accent);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .region:focus-visible {
   outline: var(--ui-space-1) solid var(--ui-color-tint);

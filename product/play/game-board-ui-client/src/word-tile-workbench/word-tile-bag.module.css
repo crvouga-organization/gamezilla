@@ -17,7 +17,7 @@
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-muted);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .bag-stat[data-tone="vowel"] {
@@ -33,7 +33,7 @@
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--ui-color-text);
-  line-height: 1.1;
+  line-height: var(--ui-line-height-display);
 }
 
 .bag-stat-label {
@@ -55,7 +55,7 @@
   padding: var(--ui-space-1);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-board-card-face);
-  border: 1px solid var(--ui-color-game-word-tiles-muted);
+  border: var(--ui-ring-hairline) solid var(--ui-color-game-word-tiles-muted);
   color: var(--ui-color-board-card-ink);
 }
 
@@ -68,7 +68,7 @@
 }
 
 .bag-tile[data-depleted="true"] {
-  opacity: 0.38;
+  opacity: var(--ui-opacity-dim);
   background: var(--ui-color-surface-muted);
   color: var(--ui-color-text-secondary);
 }
@@ -80,15 +80,15 @@
 }
 
 .bag-tile-letter {
-  font-size: var(--ui-font-size-md);
+  font-size: var(--ui-font-size-base);
   font-weight: var(--ui-font-weight-bold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 
 .bag-tile-points {
   font-size: var(--ui-font-size-xs);
   font-variant-numeric: tabular-nums;
-  opacity: 0.8;
+  opacity: var(--ui-opacity-strong);
 }
 
 .bag-tile-count {
@@ -142,13 +142,13 @@
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-surface-muted);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .bag-word-text {
   font-size: var(--ui-font-size-sm);
   font-weight: var(--ui-font-weight-semibold);
-  letter-spacing: 0.03em;
+  letter-spacing: var(--ui-tracking-overline);
   color: var(--ui-color-text);
 }
 

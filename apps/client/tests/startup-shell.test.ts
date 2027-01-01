@@ -50,7 +50,7 @@ test('the opening document is one fixed overlay the app replaces in one frame, a
     /\.startup-shell \{[^}]*position: fixed;/
   );
   expect(doc.head.textContent).toMatch(
-    /\.startup-shell \{[^}]*font-family: var\(--ui-font-system, system-ui, sans-serif\);/
+    /\.startup-shell \{[^}]*font-family: var\(--ui-font-system\);/
   );
 });
 
@@ -84,7 +84,8 @@ test('the opening reserves the indicator footprint before its SVG arrives', asyn
   for (const dimension of ['width', 'height']) {
     const size = indicator?.getAttribute(dimension);
     expect(size).toBeTruthy();
-    expect(socket).toContain(dimension + ': ' + size + 'px');
+    expect(socket).toContain(dimension + ': var(--ui-space-10)');
+    expect(doc.head.textContent).toContain('--ui-space-10:' + size + 'px;');
   }
 });
 

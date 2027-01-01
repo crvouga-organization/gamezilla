@@ -5,7 +5,7 @@ import { withDocumentPalette } from '@platform/ui-shared/document-palette';
 // regression: startup-metrics-shift
 test('opening typography, radius and materials resolve before the application stylesheet arrives', () => {
   const css =
-    'button{background:var(--ui-finish-action-primary);box-shadow:var(--ui-elev-button)}aside{background:var(--ui-finish-slot);box-shadow:var(--ui-elev-inset)}h1{font-weight:var(--ui-text-display-weight);font-size:var(--ui-text-display-size,26px)}main{font-family:var(--ui-font-sans);line-height:var(--ui-text-body-leading,22px);border-radius:var(--ui-radius-control,12px)}';
+    'button{letter-spacing:var(--ui-tracking-action);animation:spin var(--ui-activity-cycle);min-height:var(--ui-control-size-md);border-width:var(--ui-ring-edge);background:var(--ui-finish-action-primary);box-shadow:var(--ui-elev-button)}aside{background:var(--ui-finish-slot);box-shadow:var(--ui-elev-inset)}h1{font-weight:var(--ui-text-display-weight);font-size:var(--ui-text-display-size,26px)}main{font-family:var(--ui-font-sans);line-height:var(--ui-text-body-leading,22px);border-radius:var(--ui-radius-control,12px)}';
   const opening = withDocumentPalette(css);
   const full = renderTokensCss().split('[data-game-surface="')[0] ?? '';
   const definitions = (source: string) =>
@@ -31,6 +31,10 @@ test('opening typography, radius and materials resolve before the application st
   const initial = definitions(opening);
   const final = definitions(full);
   for (const name of [
+    '--ui-activity-cycle',
+    '--ui-control-size-md',
+    '--ui-ring-edge',
+    '--ui-tracking-action',
     '--ui-text-display-size',
     '--ui-font-sans',
     '--ui-text-display-weight',

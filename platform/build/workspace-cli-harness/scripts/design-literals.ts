@@ -11,6 +11,31 @@ const EASING = /cubic-bezier\(|\bease(?:-in|-out|-in-out)?\b/;
 
 const RULES: readonly LiteralRule[] = [
   {
+    name: 'raw keyline',
+    properties:
+      /^(?:border(?:-(?:top|right|bottom|left|inline|block|start|end|width))*|outline(?:-width|-offset)?)$/,
+    literal: /(?<![\w.])-?(?:\d*\.)?\d*[1-9]\d*(?:\.\d+)?(?:px|rem)\b/,
+    instead: '`var(--ui-ring-*)`',
+  },
+  {
+    name: 'raw opacity',
+    properties: /^(?:fill-|stroke-)?opacity$/,
+    literal: /^0?\.\d*[1-9]\d*$/,
+    instead: '`var(--ui-opacity-*)`',
+  },
+  {
+    name: 'raw leading',
+    properties: /^line-height$/,
+    literal: /^(?:[1-9]\d*(?:\.\d+)?|0?\.\d*[1-9]\d*)$/,
+    instead: '`var(--ui-line-height-*)`',
+  },
+  {
+    name: 'raw tracking',
+    properties: /^letter-spacing$/,
+    literal: /[0-9]em\b/,
+    instead: '`var(--ui-tracking-*)`',
+  },
+  {
     name: 'raw type size',
     properties: /^(?:font-size|line-height|letter-spacing)$/,
     literal: LENGTH,
@@ -61,10 +86,6 @@ const RULES: readonly LiteralRule[] = [
   },
 ];
 
-function exempt(property: string, value: string): boolean {
-  return property.startsWith('animation') && /\bsteps\(/.test(value);
-}
-
 const FONT_FACE = '@font-face';
 const JS_WHITESPACE = /\s/;
 
@@ -112,7 +133,7 @@ export function literalViolations(path: string, source: string): string[] {
   for (const match of cssDeclarations(code)) {
     const property = match.property.toLowerCase();
     const value = match.value.trim().replace(/\s+/g, ' ');
-    if (property.startsWith('--') || exempt(property, value)) continue;
+    if (property.startsWith('--')) continue;
     const rule = RULES.find(
       (r) => r.properties.test(property) && r.literal.test(value)
     );

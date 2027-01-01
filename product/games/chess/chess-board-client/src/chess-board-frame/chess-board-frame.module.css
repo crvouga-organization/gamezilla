@@ -35,7 +35,7 @@
   font-family: var(--ui-font-sans, system-ui, sans-serif);
   font-size: var(--ui-font-size-sm);
   font-weight: var(--ui-font-weight-semibold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   font-variant-numeric: tabular-nums;
 }
 @container chess-frame (min-width: 280px) {

@@ -20,5 +20,7 @@ test('overlaid paddle controls retain the focus ring and hide the slider thumb',
       'range-control/range-control.module.css',
       '.vertical[data-paddle][data-overlay="true"]:focus-visible'
     )
-  ).toMatch(/outline:\s*2px solid var\(--ui-color-focus-ring\)/);
+  ).toMatch(
+    /outline:\s*var\(--ui-ring-edge\) solid var\(--ui-color-focus-ring\)/
+  );
 });

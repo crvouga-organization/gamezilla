@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .score {
   font-size: var(--ui-space-8);

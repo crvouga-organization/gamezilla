@@ -6,7 +6,7 @@
   min-width: 0;
   min-height: var(--ui-space-12);
   padding: var(--ui-space-2);
-  border: 1px solid var(--ui-color-outline);
+  border: var(--ui-ring-hairline) solid var(--ui-color-outline);
   border-radius: var(--ui-radius-control);
   background: var(--ui-finish-slot) var(--ui-color-surface-muted);
   box-shadow: var(--ui-elev-inset);
@@ -24,7 +24,7 @@
 }
 .field:focus-visible {
   border-color: var(--ui-color-focus-ring);
-  outline: 1px solid var(--ui-color-focus-ring);
+  outline: var(--ui-ring-hairline) solid var(--ui-color-focus-ring);
 }
 .field:disabled {
   cursor: not-allowed;

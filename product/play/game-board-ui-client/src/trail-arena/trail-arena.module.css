@@ -42,11 +42,11 @@
   stroke-width: 0.5;
 }
 .arena:focus-visible .drawing[data-pannable] {
-  outline: 3px solid var(--ui-color-focus-ring);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .arena[data-dimmed="true"] .drawing {
-  opacity: 0.85;
+  opacity: var(--ui-opacity-strong);
   filter: saturate(0.5);
 }
 .drawing {
@@ -66,7 +66,7 @@
 }
 .gridDot {
   fill: var(--ui-color-game-light-cycles-muted);
-  opacity: 0.48;
+  opacity: var(--ui-opacity-ghost);
 }
 .datum {
   fill: none;
@@ -93,13 +93,13 @@
   fill: var(--ui-color-game-light-cycles-canvas);
 }
 .tailFadeCell[data-fade-stage="0"] {
-  opacity: 0.62;
+  opacity: var(--ui-opacity-secondary);
 }
 .tailFadeCell[data-fade-stage="1"] {
-  opacity: 0.38;
+  opacity: var(--ui-opacity-dim);
 }
 .tailFadeCell[data-fade-stage="2"] {
-  opacity: 0.18;
+  opacity: var(--ui-opacity-halo);
 }
 .ring {
   fill: none;
@@ -261,7 +261,7 @@
 }
 @keyframes signal-arrival {
   from {
-    opacity: 0.6;
+    opacity: var(--ui-opacity-secondary);
   }
   to {
     opacity: 1;
@@ -280,7 +280,7 @@
   stroke: var(--rider-color);
   stroke-width: 0.14;
   stroke-linecap: round;
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 .head[aria-pressed="true"] .focusBrackets,
 .head:hover .focusBrackets,
@@ -316,7 +316,7 @@
   stroke: var(--ui-color-game-light-cycles-accent);
   stroke-width: 0.22;
   stroke-dasharray: 0.7 0.6;
-  opacity: 0.85;
+  opacity: var(--ui-opacity-strong);
 }
 .portal {
   --portal-color: var(--ui-color-game-light-cycles-accent);
@@ -327,7 +327,7 @@
 }
 .portalHalo {
   fill: var(--portal-color);
-  opacity: 0.2;
+  opacity: var(--ui-opacity-halo);
 }
 .portalRing {
   fill: none;
@@ -350,10 +350,10 @@
 }
 .speedLane {
   fill: var(--ui-color-game-light-cycles-accent);
-  fill-opacity: 0.16;
+  fill-opacity: var(--ui-opacity-halo);
   stroke: var(--ui-color-game-light-cycles-accent);
   stroke-width: 0.1;
-  stroke-opacity: 0.55;
+  stroke-opacity: var(--ui-opacity-muted);
 }
 .speedChevron {
   fill: none;
@@ -361,15 +361,15 @@
   stroke-width: 0.14;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.9;
+  opacity: var(--ui-opacity-near-solid);
 }
 .stormFill {
   fill: var(--ui-color-destructive-surface);
-  opacity: 0.22;
+  opacity: var(--ui-opacity-halo);
 }
 .stormStripe {
   fill: var(--ui-color-destructive-surface);
-  opacity: 0.34;
+  opacity: var(--ui-opacity-dim);
 }
 .stormBand {
   stroke: none;
@@ -384,14 +384,14 @@
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.12;
   stroke-dasharray: 0.55 0.55;
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 .stormWarningActive {
   fill: none;
   stroke: var(--ui-color-destructive-surface);
   stroke-width: 0.2;
   stroke-dasharray: 0.65 0.4;
-  opacity: 0.95;
+  opacity: var(--ui-opacity-near-solid);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -406,15 +406,15 @@
 }
 @keyframes portal-pulse {
   from {
-    opacity: 0.14;
+    opacity: var(--ui-opacity-halo);
   }
   to {
-    opacity: 0.34;
+    opacity: var(--ui-opacity-dim);
   }
 }
 @keyframes storm-warn {
   from {
-    opacity: 0.45;
+    opacity: var(--ui-opacity-ghost);
   }
   to {
     opacity: 1;
@@ -482,13 +482,13 @@
 .drive button {
   background: var(--ui-color-game-light-cycles-canvas);
   color: var(--ui-color-text);
-  border: 1px solid var(--ui-color-game-light-cycles-accent);
+  border: var(--ui-ring-hairline) solid var(--ui-color-game-light-cycles-accent);
   border-radius: var(--ui-radius-card);
   min-height: 2.4rem;
   padding-inline: var(--ui-space-3);
 }
 .drive button:disabled {
-  opacity: 0.5;
+  opacity: var(--ui-opacity-disabled);
 }
 @media (prefers-reduced-motion: no-preference) {
   .grind {
@@ -497,7 +497,7 @@
   }
   @keyframes grinding {
     to {
-      opacity: 0.25;
+      opacity: var(--ui-opacity-subtle);
     }
   }
 }

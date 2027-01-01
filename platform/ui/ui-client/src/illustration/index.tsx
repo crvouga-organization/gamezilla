@@ -52,14 +52,14 @@ export {
   SearchArt,
 } from './navigation';
 export {
-  CheckerboardArt,
+  BoardArt,
   DiceArt,
   FriendsArt,
   HandArt,
   MagnetArt,
   MatchmakingArt,
+  MoveArt,
   PaddleArt,
-  PawnsArt,
   PuzzleArt,
   TableArt,
 } from './play';

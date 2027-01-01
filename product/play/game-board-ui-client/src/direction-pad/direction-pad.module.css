@@ -94,7 +94,7 @@
   font-family: var(--ui-font-sans);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   pointer-events: none;
 }
 .keyCap::after {
@@ -119,8 +119,8 @@
   transform: var(--ui-motion-press);
 }
 .button:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .button:disabled {
   cursor: default;

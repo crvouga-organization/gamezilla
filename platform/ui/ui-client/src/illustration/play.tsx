@@ -47,22 +47,15 @@ export const PuzzleArt = /* @__PURE__ */ illustration('puzzle-piece', () => (
     </g>
   </>
 ));
-export const CheckerboardArt = /* @__PURE__ */ illustration(
-  'checkerboard',
-  () => (
-    <>
-      <g transform="rotate(-7 24 24)">
-        <rect x="5" y="5" width="38" height="38" rx="3" fill={c.sand} />
-        <rect x="9" y="9" width="30" height="30" rx="1" fill={c.ivory} />
-        <path
-          d="M9 9h10v10H9ZM29 9h10v10H29ZM19 19h10v10H19ZM9 29h10v10H9ZM29 29h10v10H29Z"
-          fill={c.pine}
-          stroke="none"
-        />
-      </g>
-    </>
-  )
-);
+export const BoardArt = /* @__PURE__ */ illustration('game-board', () => (
+  <g transform="rotate(-7 24 24)">
+    <rect x="5" y="5" width="38" height="38" rx="5" fill={c.pine} />
+    <path d="M12 14H35V24H13V34H36" stroke={c.mist} stroke-width="3" />
+    <circle cx="13" cy="14" r="6" fill={c.gold} />
+    <circle cx="35" cy="34" r="6" fill={c.red} />
+    <circle cx="24" cy="24" r="4" fill={c.ivory} />
+  </g>
+));
 export const TableArt = /* @__PURE__ */ illustration('table', () => (
   <>
     <path d="M8 23H40L37 42H32V29H16V42H11Z" fill={c.wood} />
@@ -127,19 +120,15 @@ export const DiceArt = /* @__PURE__ */ illustration('dice', () => (
     </g>
   </>
 ));
-export const PawnsArt = /* @__PURE__ */ illustration('pawns', () => (
+export const MoveArt = /* @__PURE__ */ illustration('move', () => (
   <>
-    <g transform="translate(3 2)">
-      <path d="M3 31L7 14H15L19 31Z" fill={c.teal} />
-      <rect x="1" y="29" width="20" height="5" rx="2" fill={c.teal} />
-      <circle cx="11" cy="9" r="8" fill={c.teal} />
-      <rect x="4" y="15" width="14" height="4" rx="2" fill={c.teal} />
-    </g>
-    <g transform="translate(23 10)">
-      <path d="M3 31L7 14H15L19 31Z" fill={c.red} />
-      <rect x="1" y="29" width="20" height="5" rx="2" fill={c.red} />
-      <circle cx="11" cy="9" r="8" fill={c.red} />
-      <rect x="4" y="15" width="14" height="4" rx="2" fill={c.red} />
-    </g>
+    <circle cx="34" cy="13" r="10" fill={c.teal} />
+    <circle cx="34" cy="13" r="5" fill={c.mint} />
+    <path
+      d="M8 31V19Q8 10 18 10H19V5L28 13L19 21V16H18Q14 16 14 20V31Z"
+      fill={c.ivory}
+    />
+    <circle cx="12" cy="34" r="10" fill={c.gold} />
+    <circle cx="12" cy="34" r="5" fill={c.orange} />
   </>
 ));

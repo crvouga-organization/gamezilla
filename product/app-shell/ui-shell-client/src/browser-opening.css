@@ -39,7 +39,7 @@ html {
   align-items: center;
   display: flex;
   flex-direction: column;
-  font-family: var(--ui-font-system, system-ui, sans-serif);
+  font-family: var(--ui-font-system);
   font-size: var(--ui-text-body-size);
   gap: var(--ui-space-md);
   justify-content: center;
@@ -53,8 +53,8 @@ html {
 .startup-shell-logo {
   display: grid;
   height: var(--ui-launch-size);
-  max-height: 128px;
-  max-width: 128px;
+  max-height: calc(2 * var(--ui-space-16));
+  max-width: calc(2 * var(--ui-space-16));
   width: var(--ui-launch-size);
 }
 
@@ -77,10 +77,10 @@ html {
   border-radius: var(--ui-radius-full);
   box-shadow: var(--ui-elev-inset);
   display: grid;
-  height: 40px;
+  height: var(--ui-space-10);
   margin-top: var(--ui-space-md);
   visibility: hidden;
-  width: 40px;
+  width: var(--ui-space-10);
 }
 
 .startup-shell-slow .activity-socket {
@@ -88,7 +88,7 @@ html {
 }
 
 .startup-shell .activity-indicator {
-  animation: startup-shell-step 1000ms steps(8, end) infinite;
+  animation: startup-shell-step var(--ui-activity-cycle) infinite;
   color: var(--ui-color-tint);
 }
 
@@ -105,9 +105,9 @@ html {
   display: flex;
   font-size: var(--ui-font-size-xl);
   font-weight: var(--ui-font-weight-bold);
-  height: 48px;
+  height: var(--ui-space-12);
   justify-content: center;
-  width: 48px;
+  width: var(--ui-space-12);
 }
 
 .startup-shell-guidance {
@@ -132,7 +132,7 @@ html {
   font: inherit;
   font-weight: var(--ui-font-weight-semibold);
   margin: 0;
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
   padding: 0 var(--ui-space-lg);
 }
 

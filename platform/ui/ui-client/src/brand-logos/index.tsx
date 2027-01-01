@@ -27,8 +27,11 @@ export function DevIdpBrandLogo(props: BrandIconSvgProps): JSX.Element {
       viewBox="0 0 48 48"
       aria-hidden="true"
     >
-      <circle cx="24" cy="18" r="8" fill="#6366F1" />
-      <path fill="#6366F1" d="M8 44 C 8 33 15 28 24 28 C 33 28 40 33 40 44 Z" />
+      <circle cx="24" cy="18" r="8" fill="var(--ui-color-tint)" />
+      <path
+        fill="var(--ui-color-tint)"
+        d="M8 44 C 8 33 15 28 24 28 C 33 28 40 33 40 44 Z"
+      />
     </svg>
   );
 }

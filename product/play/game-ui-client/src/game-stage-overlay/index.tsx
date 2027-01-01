@@ -13,6 +13,7 @@ import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
+import { controlSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, onSettled, Show } from 'solid-js';
 import styles from './game-stage-overlay.module.css';
@@ -254,7 +255,7 @@ export function GameResultOverlay(props: GameResultOverlayProps): JSX.Element {
         dismiss={
           <span class={styles['dismiss']}>
             <CloseIconButton
-              size={36}
+              size={controlSize.sm}
               background="surfaceMuted"
               label={props.dismissLabel}
               onClick={dismiss}

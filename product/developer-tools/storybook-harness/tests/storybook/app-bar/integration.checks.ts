@@ -142,7 +142,7 @@ for (const width of [320, 1440]) {
     await expectUnclipped(rows.last().getByRole('button', { name: /^Leave / }));
   });
 
-  test(`storybook integration: the opening lobby reserves the same space for the game table at ${width}px`, async ({
+  test(`storybook integration: the opening lobby reserves the same space for the dinosaur at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
@@ -155,7 +155,7 @@ for (const width of [320, 1440]) {
       await page
         .locator('#storybook-root[data-story-ready="true"]')
         .waitFor({ state: 'attached' });
-      const art = page.locator('[data-game-table]');
+      const art = page.locator('[data-brand-scene]');
       await expect(art).toHaveAttribute('aria-hidden', 'true');
       await page.evaluate(() => document.fonts.ready);
       await expectUnclipped(art);

@@ -11,7 +11,7 @@
   padding: var(--ui-space-3);
   margin: var(--ui-space-2) var(--ui-space-2) 0;
   border-radius: var(--ui-radius-card);
-  border: 2px solid var(--ui-color-tint);
+  border: var(--ui-ring-edge) solid var(--ui-color-tint);
   background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text);
   text-align: center;
@@ -42,7 +42,7 @@
   min-height: 3rem;
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-radius-control);
-  border: 1px solid var(--ui-color-tint);
+  border: var(--ui-ring-hairline) solid var(--ui-color-tint);
   background: var(--ui-color-primary-deep);
   color: var(--ui-color-on-primary);
   font: inherit;

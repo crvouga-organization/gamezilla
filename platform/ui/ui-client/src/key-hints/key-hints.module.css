@@ -22,7 +22,7 @@
   place-items: center;
   min-width: var(--ui-space-5);
   padding: 0 var(--ui-space-1);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-finish-raised) var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-piece);

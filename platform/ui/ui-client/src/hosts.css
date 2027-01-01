@@ -100,7 +100,7 @@
 
   .divider {
     width: 100%;
-    border-bottom: 1px solid var(--ui-color-border);
+    border-bottom: var(--ui-ring-hairline) solid var(--ui-color-border);
   }
 
   .controlReserve {
@@ -175,7 +175,7 @@
 
   .textRowTitle {
     font-weight: var(--ui-font-weight-bold);
-    letter-spacing: -0.015em;
+    letter-spacing: var(--ui-tracking-label);
   }
 
   .text.reserveBold {
@@ -213,7 +213,7 @@
     font-family: var(--ui-font-display);
     font-size: var(--ui-font-size-base);
     line-height: var(--ui-leading-base);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ui-tracking-action);
     font-weight: var(--ui-font-weight-bold);
     color: var(--ui-color-text);
   }
@@ -229,7 +229,7 @@
     font-size: var(--ui-text-display-xl-size);
     line-height: var(--ui-text-display-xl-leading);
     font-weight: var(--ui-text-display-xl-weight);
-    letter-spacing: -0.04em;
+    letter-spacing: var(--ui-tracking-display-xl);
   }
 
   .textTitle {
@@ -237,7 +237,7 @@
     font-size: var(--ui-text-display-size);
     line-height: var(--ui-text-display-leading);
     font-weight: var(--ui-text-display-weight);
-    letter-spacing: -0.035em;
+    letter-spacing: var(--ui-tracking-display);
   }
 
   .textHeading {
@@ -245,7 +245,7 @@
     font-size: var(--ui-text-title-size);
     line-height: var(--ui-text-title-leading);
     font-weight: var(--ui-text-title-weight);
-    letter-spacing: -0.025em;
+    letter-spacing: var(--ui-tracking-title);
   }
 
   .textStat {
@@ -516,8 +516,8 @@
   }
 
   .input[list]::-webkit-calendar-picker-indicator {
-    width: 20px;
-    height: 20px;
+    width: var(--ui-space-5);
+    height: var(--ui-space-5);
     margin-left: var(--ui-space-sm);
     cursor: pointer;
     opacity: 1;
@@ -567,11 +567,11 @@
 
 @layer components {
   [data-companion-focus] {
-    outline: 3px solid var(--ui-color-primary) !important;
-    outline-offset: 2px !important;
+    outline: var(--ui-ring-focus) solid var(--ui-color-primary) !important;
+    outline-offset: var(--ui-ring-edge) !important;
   }
 
   [data-companion-cell][data-companion-focus] {
-    outline-offset: -3px !important;
+    outline-offset: calc(-1 * var(--ui-ring-focus)) !important;
   }
 }

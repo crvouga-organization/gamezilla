@@ -16,7 +16,7 @@
   flex: none;
   flex-direction: column;
   align-items: center;
-  width: 64px;
+  width: var(--ui-space-16);
   height: 88px;
   padding: 0;
   border: 0;
@@ -40,16 +40,16 @@
   background-image: var(--ui-finish-surface);
 }
 .cell:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 
 .face {
   position: relative;
   display: inline-flex;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: var(--ui-space-12);
+  height: var(--ui-space-12);
   margin-top: var(--ui-space-1);
 }
 .plus {
@@ -65,9 +65,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--ui-color-background);
+  width: var(--ui-space-5);
+  height: var(--ui-space-5);
+  border: var(--ui-ring-edge) solid var(--ui-color-background);
   border-radius: var(--ui-radius-full);
   background: var(--ui-color-surface-muted);
   background-image: var(--ui-finish-slot);
@@ -102,7 +102,7 @@
 }
 
 .name {
-  max-width: 64px;
+  max-width: var(--ui-space-16);
   height: 18px;
   margin-top: var(--ui-space-1);
   overflow: hidden;
@@ -118,8 +118,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--ui-space-1);
-  max-width: 64px;
-  height: 16px;
+  max-width: var(--ui-space-16);
+  height: var(--ui-space-4);
   overflow: hidden;
   color: var(--ui-color-text-secondary);
   white-space: nowrap;

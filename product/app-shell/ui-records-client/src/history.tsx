@@ -19,9 +19,9 @@ import {
   XIcon,
 } from '@platform/ui-client/icons';
 import {
-  CheckerboardArt,
+  BoardArt,
   DiceArt,
-  PawnsArt,
+  MoveArt,
   RefreshArt,
 } from '@platform/ui-client/illustration';
 import { InlineVirtualList } from '@platform/ui-client/inline-virtual-list';
@@ -45,7 +45,7 @@ const personal = {
   lesson: CircleCheckIcon,
   puzzle: LightbulbIcon,
   publication: SquarePenIcon,
-  match: CheckerboardArt,
+  match: BoardArt,
   friendship: UserPlusIcon,
   space: HouseIcon,
   space_joined: DoorOpenIcon,
@@ -59,7 +59,7 @@ const events = {
   back: { icon: ActivityIcon, tone: 'neutral' },
   renamed: { icon: SquarePenIcon, tone: 'info' },
   stopped: { icon: PowerIcon, tone: 'warning' },
-  cleared: { icon: CheckerboardArt, tone: 'neutral' },
+  cleared: { icon: BoardArt, tone: 'neutral' },
   chose: { icon: DiceArt, tone: 'brand' },
   'bot-game': { icon: BotIcon, tone: 'brand' },
   created: { icon: DiceArt, tone: 'brand' },
@@ -68,7 +68,7 @@ const events = {
   ready: { icon: CheckIcon, tone: 'neutral' },
   unready: { icon: XIcon, tone: 'neutral' },
   started: { icon: PlayIcon, tone: 'success' },
-  moved: { icon: PawnsArt, tone: 'neutral' },
+  moved: { icon: MoveArt, tone: 'neutral' },
   takeback: { icon: UndoIcon, tone: 'neutral' },
   'offered-draw': { icon: CheckCheckIcon, tone: 'neutral' },
   'offered-rematch': { icon: RefreshArt, tone: 'info' },

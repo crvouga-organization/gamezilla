@@ -70,7 +70,7 @@
   position: absolute;
   inset: calc(var(--ui-space-2) * -1);
   border-radius: var(--ui-radius-card);
-  border: 2px solid var(--ui-color-primary);
+  border: var(--ui-ring-edge) solid var(--ui-color-primary);
   opacity: 0;
   pointer-events: none;
   animation: game-search-pulse var(--ui-duration-breathe)
@@ -79,7 +79,7 @@
 @keyframes game-search-pulse {
   0% {
     transform: scale(0.92);
-    opacity: 0.55;
+    opacity: var(--ui-opacity-muted);
   }
   100% {
     transform: scale(1.22);
@@ -89,7 +89,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pulse {
     animation: none;
-    opacity: 0.25;
+    opacity: var(--ui-opacity-subtle);
   }
 }
 .seat {
