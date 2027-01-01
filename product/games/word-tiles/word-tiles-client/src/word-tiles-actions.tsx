@@ -14,6 +14,7 @@ import {
   toggleExchange,
   undoEdit,
 } from './word-tiles-candidate';
+import { tilesText } from './word-tiles-counts';
 import type { WordTilesDraft } from './word-tiles-draft';
 
 type RackAction = Pick<MoveChoice, 'id' | 'label'> & {
@@ -34,7 +35,8 @@ function exchangeActions(
   cues: GameCuePort
 ): readonly RackAction[] {
   const interactive = draft.props.interactive && !draft.submitting();
-  if (draft.candidate().exchange === null)
+  const chosen = draft.candidate().exchange;
+  if (chosen === null)
     return [
       {
         id: 'exchange',
@@ -46,7 +48,10 @@ function exchangeActions(
   return [
     {
       id: 'exchange-confirm',
-      label: t`Exchange chosen tiles`,
+      label:
+        chosen.length === 0
+          ? t`Exchange tiles`
+          : t`Exchange ${tilesText(chosen.length)}`,
       enabled: interactive && candidateProposal(draft.candidate()) !== null,
       run: () => propose(draft, cues),
     },

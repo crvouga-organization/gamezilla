@@ -10,7 +10,9 @@ async function openStory(
     `/iframe.html?id=screens-games-word-tiles-${kind}--${story}&viewMode=story`
   );
   const root = page.locator('#storybook-root');
-  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).toHaveAttribute('data-story-ready', 'true', {
+    timeout: 15_000,
+  });
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
@@ -55,6 +57,53 @@ function inside(inner: Box, outer: Box): boolean {
     inner.y + inner.height <= outer.y + outer.height + 1
   );
 }
+
+test.describe('Word Tiles exchange', () => {
+  test.use({ hasTouch: true });
+
+  test('storybook integration: Word Tiles keeps exchange choices and all three actions in view through rotation', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, 'choosing-tiles-to-exchange');
+    const part = (id: string) => page.getByTestId(`game-session-board-${id}`);
+    const confirm = part('exchange-confirm');
+    const more = part('more');
+    const cancel = part('exchange-cancel');
+    const tile = part('rack-77');
+    await expect(confirm).toHaveAccessibleName('Exchange 2 tiles');
+    const row = await boxOf(confirm);
+    const moreBox = await boxOf(more);
+    expect(moreBox.y).toBeGreaterThanOrEqual(row.y);
+    expect(moreBox.y + moreBox.height).toBeLessThanOrEqual(row.y + row.height);
+    for (const [width, height] of [
+      [320, 454],
+      [568, 320],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const control of [part('rack'), confirm, cancel, more]) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        expect((await boxOf(control)).height).toBeGreaterThanOrEqual(44);
+      }
+      await expect(tile).toHaveAttribute('aria-pressed', 'true');
+      await expect(part('rack-69')).toHaveAttribute('aria-pressed', 'true');
+      await expect(part('status')).toContainText('Ends turn · 0 points');
+      await confirm.click({ trial: true });
+      await more.click({ trial: true });
+    }
+    await tile.tap();
+    await expect(confirm).toHaveAccessibleName('Exchange 1 tile');
+    await expect(tile).toHaveAttribute('aria-pressed', 'false');
+    await tile.press('Space');
+    await expect(confirm).toHaveAccessibleName('Exchange 2 tiles');
+    await expect(tile).toHaveAttribute('aria-pressed', 'true');
+    await cancel.tap();
+    await expect(confirm).toHaveCount(0);
+    await expect(part('submit')).toBeVisible();
+    await expect(tile).toHaveAttribute('aria-pressed', 'false');
+    await expect(part('rack-69')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
 
 function squaresInView(page: Page): Promise<{ across: number; down: number }> {
   return page

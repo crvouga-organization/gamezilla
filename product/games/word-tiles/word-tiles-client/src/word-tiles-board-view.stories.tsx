@@ -330,6 +330,13 @@ export const ChoosingTilesToExchange: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-rack-77'));
     const confirm = canvas.getByTestId('game-session-board-exchange-confirm');
     await expect(confirm).toBeEnabled();
+    await expect(confirm).toHaveAccessibleName('Exchange 2 tiles');
+    await expect(
+      canvas.getByTestId('game-session-board-rack-69')
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      canvas.getByTestId('game-session-board-rack-77')
+    ).toHaveAttribute('aria-pressed', 'true');
     await expect(confirm.scrollWidth).toBeLessThanOrEqual(confirm.clientWidth);
   },
 };
