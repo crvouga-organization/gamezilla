@@ -84,18 +84,19 @@ export function StoryFriendsStats(props: {
   return (
     <Entry
       behavior="open"
-      value={
-        <People
-          audience="friends"
-          people={STORY_FRIENDS.slice(0, props.count)}
-          member={(friend, purpose) => (
-            <StoryFace name={friend.name} id={friend.id} purpose={purpose} />
-          )}
-        />
-      }
-      valueKind="pending"
-      identity={<Subject subject="friends" />}
       title="All friends"
+      identity={<Subject subject="friends" />}
+      description={
+        props.count > 0 && (
+          <People
+            audience="friends"
+            people={STORY_FRIENDS.slice(0, Math.min(props.count, 4))}
+            member={(friend, purpose) => (
+              <StoryFace name={friend.name} id={friend.id} purpose={purpose} />
+            )}
+          />
+        )
+      }
       run={() => undefined}
     />
   );
