@@ -35,7 +35,7 @@ function recording(db: SqlClient) {
 }
 
 // regression: live-heartbeat-held-a-transaction-open
-test('a heartbeat is one read and one write, plus one count on arriving, with no transaction around them', async () => {
+test('one read decides admission and throttling, without a transaction', async () => {
   const f = await observatoryFixture();
   try {
     const recorded = recording(f.db);
@@ -43,13 +43,19 @@ test('a heartbeat is one read and one write, plus one count on arriving, with no
     const device = { accountId: f.createId(), deviceId: f.createId() };
 
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
-    expect(recorded.take()).toEqual(['SELECT', 'SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT']);
     f.clock.advance(LIVE_HEARTBEAT_MS / 2);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     await live.heartbeat(device, { ...BROWSING, activity: 'playing' });
+    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    await live.heartbeat(device, { ...BROWSING, game: 'sample-game' });
+    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    await live.heartbeat(device, { ...BROWSING, game: 'sample-game' });
+    expect(recorded.take()).toEqual(['SELECT']);
+    await live.heartbeat(device, BROWSING);
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     await live.end(device);
     expect(recorded.take()).toEqual(['UPDATE']);
@@ -74,19 +80,24 @@ test('with the list of people online full, newcomers are turned away without a w
       VALUES ${bulk(others.map((id) => [id, id, id, 'spaces', 'browsing', at, at, at]))}`);
     recorded.take();
 
-    const newcomer = { accountId: f.createId(), deviceId: f.createId() };
+    const newcomer = { accountId: listed.accountId, deviceId: f.createId() };
     expect(await live.heartbeat(newcomer, BROWSING)).toEqual({
       watched: false,
       full: true,
     });
-    expect(recorded.take()).toEqual(['SELECT', 'SELECT']);
+    expect(recorded.take()).toEqual(['SELECT']);
     expect(
       await live.heartbeat(listed, { ...BROWSING, activity: 'playing' })
     ).toEqual({ watched: false });
 
+    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     await live.end(listed);
     expect(await live.heartbeat(newcomer, BROWSING)).toEqual({
       watched: false,
+    });
+    expect(await live.heartbeat(listed, BROWSING)).toEqual({
+      watched: false,
+      full: true,
     });
   } finally {
     await f.db.disconnect();
