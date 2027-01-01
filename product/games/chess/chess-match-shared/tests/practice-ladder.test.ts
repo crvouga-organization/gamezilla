@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { practiceGap } from '@platform/turn-game-shared/game-companion';
 import { Chess } from 'chess.js';
 import { type Level, levels, practiceMove } from '../src/practice-opponent';
@@ -46,43 +47,37 @@ function adjudicate(game: Chess) {
   return Math.abs(material) >= 3 ? Math.sign(material) : 0;
 }
 
-test('every practice level outscores its neighbour and displays the measured rating', () => {
-  let rating = 800;
-  const table = levels.map(({ key }, index) => {
-    const lower = levels[index - 1];
-    if (!lower) return { key, rating };
+const matchups = [
+  ['learner', 9, 4, 3, 130],
+  ['casual', 8, 7, 1, 150],
+  ['steady', 6, 6, 4, 40],
+  ['sharp', 7, 8, 1, 130],
+  ['skilled', 1, 15, 0, 20],
+  ['advanced', 3, 13, 0, 60],
+  ['summit', 4, 11, 1, 60],
+] as const;
+
+test('the practice ladder starts at 800 and covers every measured level', () => {
+  expect(levels[0]).toEqual({ key: 'first', rating: 800 });
+  expect(levels.slice(1).map(({ key }) => key)).toEqual(
+    matchups.map(([key]) => key)
+  );
+});
+
+for (const [index, [key, wins, draws, losses, gap]] of matchups.entries()) {
+  test(`${key} outscores its neighbour and displays the measured rating`, () => {
+    const lower = present(levels[index], 'lower practice level');
     const results = openings.flatMap((line, seed) => [
       play(line, key, lower.key, seed),
       -play(line, lower.key, key, seed),
     ]);
-    const wins = results.filter((x) => x > 0).length;
-    const losses = results.filter((x) => x < 0).length;
-    const draws = results.length - wins - losses;
-    const gap = practiceGap(wins, draws, losses);
-    rating += gap;
-    return { key, wins, draws, losses, gap, rating };
-  });
-  expect(
-    table
-      .slice(1)
-      .map(({ key, wins, draws, losses, gap }) => [
-        key,
-        wins,
-        draws,
-        losses,
-        gap,
-      ])
-  ).toEqual([
-    ['learner', 9, 4, 3, 130],
-    ['casual', 8, 7, 1, 150],
-    ['steady', 6, 6, 4, 40],
-    ['sharp', 7, 8, 1, 130],
-    ['skilled', 1, 15, 0, 20],
-    ['advanced', 3, 13, 0, 60],
-    ['summit', 4, 11, 1, 60],
-  ]);
-  for (const row of table.slice(1)) expect(row.gap).toBeGreaterThan(0);
-  expect(table.map(({ key, rating }) => ({ key, rating }))).toEqual([
-    ...levels,
-  ]);
-}, 60000);
+    const won = results.filter((x) => x > 0).length;
+    const lost = results.filter((x) => x < 0).length;
+    const drawn = results.length - won - lost;
+    expect([won, drawn, lost]).toEqual([wins, draws, losses]);
+    const measured = practiceGap(won, drawn, lost);
+    expect(measured).toBe(gap);
+    expect(measured).toBeGreaterThan(0);
+    expect(levels[index + 1]).toEqual({ key, rating: lower.rating + measured });
+  }, 60_000);
+}

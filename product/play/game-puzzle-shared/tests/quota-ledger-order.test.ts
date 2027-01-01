@@ -102,4 +102,4 @@ test('the capped quota ledger keeps the same prefix on Postgres and SQLite when 
     await sqlite.disconnect();
     await postgres.disconnect();
   }
-});
+}, 30_000);

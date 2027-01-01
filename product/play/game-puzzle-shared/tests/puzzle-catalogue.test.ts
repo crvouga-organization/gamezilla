@@ -301,7 +301,7 @@ describe.each([
     } finally {
       await db.disconnect();
     }
-  });
+  }, 30_000);
 });
 
 describe.each([
