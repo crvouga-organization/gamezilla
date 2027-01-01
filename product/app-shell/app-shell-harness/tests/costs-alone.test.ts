@@ -41,6 +41,21 @@ async function playTheComputer({ s, pass }: MeteredApp): Promise<void> {
   await pass(6 * MINUTE);
 }
 
+async function expectNoLiveSpaces({ s }: MeteredApp) {
+  expect(
+    await s.read(({ harness }) =>
+      harness.serverSql.sqlClient.query<{ readonly n: string }>(
+        sql`SELECT count(*)::text AS n FROM spaces`
+      )
+    )
+  ).toEqual([{ n: '0' }]);
+  expect(
+    await s.read(({ harness }) =>
+      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
+    )
+  ).toEqual([]);
+}
+
 test('what somebody alone does costs what the cost model plans', async () => {
   await using app = await openMeteredApp();
   const { s, pass, take } = app;
@@ -75,18 +90,7 @@ test('what somebody alone does costs what the cost model plans', async () => {
   await s.apply(stopSpace, 'bob');
   await pass(MINUTE);
   expectPlanned('stopSpace', take());
-  expect(
-    await s.read(({ harness }) =>
-      harness.serverSql.sqlClient.query<{ readonly n: string }>(
-        sql`SELECT count(*)::text AS n FROM spaces`
-      )
-    )
-  ).toEqual([{ n: '0' }]);
-  expect(
-    await s.read(({ harness }) =>
-      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
-    )
-  ).toEqual([]);
+  await expectNoLiveSpaces(app);
 
   await s.apply(startSpace, 'bob');
   await s.apply(openSpaceMembers, 'bob');
