@@ -232,8 +232,12 @@ async function review(d: Director) {
     async () => {
       await white.hit('multiplayer-return-to-current');
       await white.absent('multiplayer-reviewing');
+      await white.see('multiplayer-move-2', 'e5');
+      await white.attribute('multiplayer-move-2', 'aria-current', 'step');
+      await white.see('multiplayer-moves-close', 'Back to the game');
+      await white.hit('multiplayer-moves-close');
+      await white.absent('multiplayer-moves-close');
       await white.attribute(gameBoard, 'data-can-move', 'true');
-      await seeMatchMove(white, 2, 'e5');
     }
   );
 }
