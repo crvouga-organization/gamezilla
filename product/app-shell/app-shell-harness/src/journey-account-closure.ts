@@ -71,7 +71,7 @@ export function exportSteps(d: Device, account: string): Transition[] {
       await d.see(H.settingsBilling);
     }),
     via('Opens account privacy', 'App: Privacy', async () => {
-      await w.s.apply(openPrivacy, d.id);
+      await w.s.apply(openPrivacy, d.id, 'export');
       await d.see('privacy-export-request');
     }),
     via(
@@ -101,7 +101,7 @@ export function exportSteps(d: Device, account: string): Transition[] {
       }
     ),
     via('Returns to account privacy', 'Privacy: Account privacy', async () => {
-      await w.s.apply(openPrivacy, d.id);
+      await w.s.apply(openPrivacy, d.id, 'delete');
       await d.see('privacy-delete-review');
     }),
   ];

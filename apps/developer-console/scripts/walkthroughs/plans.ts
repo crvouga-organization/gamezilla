@@ -416,6 +416,11 @@ plans.push(
             await expect(
               p.page.getByRole('button', { name: /^Download/ })
             ).toHaveCount(0);
+            await expect(p.loc('privacy-export-summary')).toHaveCount(0);
+            await expect(p.loc('privacy-export-detail')).toHaveCount(0);
+            await expect(p.loc('privacy-export-request')).toHaveCount(0);
+            await expect(p.loc('privacy-deletion-task')).toHaveCount(0);
+            await expect(p.loc('privacy-consequences')).toHaveCount(0);
             return denial.innerText();
           });
         }

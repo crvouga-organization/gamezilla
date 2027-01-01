@@ -11,6 +11,7 @@ import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { accounts, open } from './people';
 import { join, queue } from './play';
+import { accountPrivacyChoices } from './privacy';
 import { hosting } from './variants';
 
 export const decisions: Plan[] = [
@@ -296,8 +297,10 @@ decisions.push({
       'profile',
       'social privacy',
       'export options',
+      'deletion review',
     ],
     routes: [
+      '/more/account',
       '/more/account/providers',
       '/more/account/devices',
       '/more/account/device/:deviceId',
@@ -309,6 +312,8 @@ decisions.push({
       'auth/sign-in-methods',
       'profile/sessions',
       'profile/profile-edit',
+      'profile/personal-data-export',
+      'profile/account-deletion',
       'app-shell/account-closure',
     ],
   }),
@@ -395,13 +400,16 @@ async function privacyChoices(d: Director) {
   await d.step(
     ['data', 'Profile', 'A'],
     'Inspect personal data options',
-    'Both export and deletion are presented without starting either operation',
+    'Profile offers separate destinations and starts neither operation',
     async () => {
-      await a.goto('/profile/privacy');
-      await a.see('privacy-export-task');
-      await a.see('privacy-deletion-task');
+      await a.hit('profile-privacy');
+      await a.see('privacy-open-export');
+      await a.see('privacy-open-delete');
+      await a.absent('privacy-export-request');
+      await a.absent('privacy-delete-review');
     }
   );
+  await accountPrivacyChoices(d);
 }
 
 decisions.push({
