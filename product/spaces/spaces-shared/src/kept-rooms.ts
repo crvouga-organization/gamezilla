@@ -13,7 +13,6 @@ import {
 } from '@platform/sync-engine-shared/canonical';
 
 export const KEPT_ROOM_FORMAT_VERSION = 1;
-const BASE64_CHUNK_BYTES = 0x8000;
 const SHA256_HEX_LENGTH = 64;
 const MAX_KEPT_ROOM_BYTES = 16 * 1024 * 1024;
 
@@ -36,16 +35,6 @@ export type KeptRoomRow = {
   readonly erased_at: string | null;
 };
 
-function bytesToBase64(bytes: Uint8Array): string {
-  const chunks: string[] = [];
-  for (let i = 0; i < bytes.byteLength; i += BASE64_CHUNK_BYTES) {
-    chunks.push(
-      String.fromCharCode(...bytes.subarray(i, i + BASE64_CHUNK_BYTES))
-    );
-  }
-  return btoa(chunks.join(''));
-}
-
 function base64ToBytes(encoded: string): Uint8Array<ArrayBuffer> {
   const binary = atob(encoded);
   assert.inRange(
@@ -62,7 +51,7 @@ function base64ToBytes(encoded: string): Uint8Array<ArrayBuffer> {
 }
 
 async function pipeBytes(
-  bytes: Uint8Array,
+  bytes: Uint8Array<ArrayBuffer>,
   stream: CompressionStream | DecompressionStream
 ): Promise<Uint8Array<ArrayBuffer>> {
   assert.inRange(
@@ -71,14 +60,28 @@ async function pipeBytes(
     MAX_KEPT_ROOM_BYTES,
     'kept room payload exceeds maximum size'
   );
-  const writer = stream.writable.getWriter();
-  const copy = new Uint8Array(bytes.byteLength);
-  copy.set(bytes);
-  const [, buffer] = await Promise.all([
-    writer.write(copy).then(() => writer.close()),
-    new Response(stream.readable).arrayBuffer(),
-  ]);
-  return new Uint8Array(buffer);
+  const chunks: Uint8Array[] = [];
+  let outputBytes = 0;
+  const sink = new WritableStream<Uint8Array>({
+    write(chunk) {
+      outputBytes += chunk.byteLength;
+      assert.inRange(
+        outputBytes,
+        0,
+        MAX_KEPT_ROOM_BYTES,
+        'kept room codec output exceeds maximum size'
+      );
+      chunks.push(chunk);
+    },
+  });
+  await new Blob([bytes]).stream().pipeThrough(stream).pipeTo(sink);
+  const output = new Uint8Array(outputBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return output;
 }
 
 export function spaceIdOfTopic(topic: string): string | null {
@@ -103,7 +106,7 @@ export async function compressRoomState(
   );
   return {
     formatVersion: KEPT_ROOM_FORMAT_VERSION,
-    stateCompressed: bytesToBase64(compressed),
+    stateCompressed: compressed.toBase64(),
     uncompressedBytes: rawBytes.byteLength,
     rawCompressedBytes: compressed.byteLength,
     contentSha256,
