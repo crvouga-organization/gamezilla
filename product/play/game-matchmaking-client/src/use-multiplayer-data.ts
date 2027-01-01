@@ -40,6 +40,7 @@ import {
   isOptimisticSearchSettled,
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
+import { useCurrentSearch } from './use-current-search';
 import { useMatchRoom } from './use-match-room';
 import { useWatchedMatch } from './use-watched-match';
 
@@ -367,7 +368,7 @@ export function useMultiplayerData(
       ? null
       : current;
   };
-  const rawSearch = () => searches.rows()[0] ?? null;
+  const rawSearch = useCurrentSearch(searches.rows);
   useOptimisticReconcile(rawSearch, rawGame, optimistic);
   const current = () =>
     applyOptimisticGame(rawGame(), optimistic?.game() ?? null);
