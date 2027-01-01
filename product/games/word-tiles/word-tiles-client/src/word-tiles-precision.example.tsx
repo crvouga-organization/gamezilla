@@ -15,11 +15,12 @@ export async function expectPrecisionDefault(
   const view = canvasElement.ownerDocument.defaultView;
   const puzzleBeside =
     board.closest('[data-task="puzzle"]:not([data-fill])') !== null &&
-    view?.matchMedia('(min-width: 33rem) and (max-height: 30rem)').matches;
+    view?.matchMedia('(min-width: 33rem) and (max-height: 30rem)').matches ===
+      true;
   const enlarged =
     least.lettersBeside ||
     puzzleBeside ||
-    view?.matchMedia('(max-width: 639px)').matches;
+    view?.matchMedia('(max-width: 639px)').matches === true;
   await expect(board).toHaveAttribute('data-enlarged', String(enlarged));
   if (!enlarged) return;
   const viewport = canvas.getByRole('region', {

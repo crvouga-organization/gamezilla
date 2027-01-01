@@ -208,6 +208,36 @@ export const ShortOfTarget: Story = {
   },
 };
 
+async function expectLibraryLayout(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const next = canvas.getByRole('button', { name: 'Puzzle library' });
+  await expect(next).toBeVisible();
+  const left = canvas
+    .getByTestId('word-tiles-puzzle-target')
+    .getBoundingClientRect().left;
+  await expect(next.getBoundingClientRect().left).toBe(left);
+  const board = canvas.getByTestId('word-tiles-puzzle');
+  const squares = canvas.getByRole('region', {
+    name: 'Scrollable word board',
+  });
+  await assertClear(squares, false);
+  const besideBoard = left >= squares.getBoundingClientRect().right;
+  if (besideBoard) {
+    await expect(next.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      squares.getBoundingClientRect().right
+    );
+  } else if (board.getAttribute('data-enlarged') === 'false') {
+    const a1 = canvas.getByTestId('word-tiles-puzzle-cell-a1');
+    const edge = board.getBoundingClientRect().left === 0 ? a1 : board;
+    await expect(edge.getBoundingClientRect().left).toBe(left);
+    const j8 = canvas.getByTestId('word-tiles-puzzle-cell-j8');
+    if (!j8.lastElementChild) throw new Error('Missing tile value');
+    const hidden = getComputedStyle(j8.lastElementChild).display === 'none';
+    await expect(hidden).toBe(j8.getBoundingClientRect().width <= 1.55 * 16);
+  }
+  return next;
+}
+
 /** A real placement is scored by the domain evaluator and fed back into the player. */
 export const ReachTarget: Story = {
   args: { definition: encodePuzzle({ ...PUZZLE, target: 6 }) },
@@ -278,31 +308,7 @@ export const ReachTarget: Story = {
     await expect(
       canvas.getByTestId('word-tiles-puzzle-cell-j8')
     ).toHaveAccessibleName(/committed/);
-    const next = canvas.getByRole('button', { name: 'Puzzle library' });
-    await expect(next).toBeVisible();
-    const left = canvas
-      .getByTestId('word-tiles-puzzle-target')
-      .getBoundingClientRect().left;
-    await expect(next.getBoundingClientRect().left).toBe(left);
-    const board = canvas.getByTestId('word-tiles-puzzle');
-    const squares = canvas.getByRole('region', {
-      name: 'Scrollable word board',
-    });
-    await assertClear(squares, false);
-    const besideBoard = left >= squares.getBoundingClientRect().right;
-    if (besideBoard) {
-      await expect(next.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-        squares.getBoundingClientRect().right
-      );
-    } else if (board.getAttribute('data-enlarged') === 'false') {
-      const a1 = canvas.getByTestId('word-tiles-puzzle-cell-a1');
-      const edge = board.getBoundingClientRect().left === 0 ? a1 : board;
-      await expect(edge.getBoundingClientRect().left).toBe(left);
-      const j8 = canvas.getByTestId('word-tiles-puzzle-cell-j8');
-      if (!j8.lastElementChild) throw new Error('Missing tile value');
-      const hidden = getComputedStyle(j8.lastElementChild).display === 'none';
-      await expect(hidden).toBe(j8.getBoundingClientRect().width <= 1.55 * 16);
-    }
+    const next = await expectLibraryLayout(canvasElement);
     await userEvent.click(next);
     await expect(args.onReturnToLibrary).toHaveBeenCalledOnce();
     next.blur();
