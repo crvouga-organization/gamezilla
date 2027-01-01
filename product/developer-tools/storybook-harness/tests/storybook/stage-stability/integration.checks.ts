@@ -82,6 +82,33 @@ async function switchTo(page: Page, storyId: string): Promise<void> {
   await ready(page);
 }
 
+test('the public trick keeps all four names and played cards readable at 320×454', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await page.goto(
+    '/iframe.html?id=screens-game-sessions-stage--four-seats&viewMode=story'
+  );
+  await ready(page);
+  const trick = page.getByRole('group', { name: 'Last trick' });
+  const names = trick.locator('section[data-position] > :first-child');
+  await expect(names).toHaveCount(4);
+  for (const name of await names.all()) {
+    await expect(name).toBeInViewport({ ratio: 1 });
+    const metrics = await name.evaluate((label) => ({
+      clipped: label.scrollWidth > label.clientWidth,
+      height: label.getBoundingClientRect().height,
+    }));
+    expect(metrics.clipped).toBe(false);
+    expect(metrics.height).toBeGreaterThanOrEqual(16);
+  }
+  const cards = trick.getByRole('img', { name: /of clubs/ });
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) {
+    await expect(card).toBeInViewport({ ratio: 1 });
+  }
+});
+
 async function expectFeedbackClear(page: Page) {
   const message = page.locator('[data-game-board-feedback]');
   await expect(message).toBeInViewport({ ratio: 1 });
