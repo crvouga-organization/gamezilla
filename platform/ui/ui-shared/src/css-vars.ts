@@ -85,12 +85,19 @@ function rootBlock(): string {
   return `:root {\n${lines.join('\n')}\n}`;
 }
 
-function schemeBlock(scheme: ColorScheme): string {
-  return `[data-theme="${scheme}"] {\n${paletteLines(scheme).join('\n')}\n}`;
-}
-
-function systemLightBlock(): string {
-  return `@media (prefers-color-scheme: light) {\n  :root:not([data-theme]) {\n${paletteLines('light', '    ').join('\n')}\n  }\n}`;
+function schemeBlocks(): string[] {
+  const dark = paletteLines('dark');
+  const light = paletteLines('light');
+  const common = new Set(dark.filter((line) => light.includes(line)));
+  const overrides = (lines: string[]) =>
+    lines.filter((line) => !common.has(line)).join('\n');
+  const system = overrides(light).replaceAll('\n', '\n  ');
+  return [
+    `[data-theme="light"], [data-theme="dark"] {\n${[...common].join('\n')}\n}`,
+    `[data-theme="light"] {\n${overrides(light)}\n}`,
+    `[data-theme="dark"] {\n${overrides(dark)}\n}`,
+    `@media (prefers-color-scheme: light) {\n  :root:not([data-theme]) {\n    ${system}\n  }\n}`,
+  ];
 }
 
 function percent(fraction: number): string {
@@ -488,9 +495,7 @@ export function renderThemeCss(): string {
 export function renderTokensCss(): string {
   return `${[
     rootBlock(),
-    schemeBlock('light'),
-    schemeBlock('dark'),
-    systemLightBlock(),
+    ...schemeBlocks(),
     lipBlock(),
     accentBlock(),
     gameSurfaceFinishBlock(),

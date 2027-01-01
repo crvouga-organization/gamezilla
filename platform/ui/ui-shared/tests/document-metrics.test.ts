@@ -51,3 +51,23 @@ test('opening typography, radius and materials resolve before the application st
     }
   }
 });
+
+test('nested themes recompute shared aliases and system light inherits them from the root', () => {
+  const css = renderTokensCss();
+  const block = (selector: string) =>
+    css.split('\n' + selector + ' {')[1]?.split('}')[0] ?? '';
+  const common = block('[data-theme="light"], [data-theme="dark"]');
+  const light = block('[data-theme="light"]');
+  const dark = block('[data-theme="dark"]');
+  const system = block('  :root:not([data-theme])');
+  expect(common).toContain('--ui-color-background: var(--ui-color-bg);');
+  expect(common).toContain('--ui-shadow-float: var(--ui-elev-overlay);');
+  expect(common).not.toContain('--ui-color-bg:');
+  expect(light).toContain('color-scheme: light;');
+  expect(dark).toContain('color-scheme: dark;');
+  expect(system.trim().replaceAll('\n    ', '\n  ')).toBe(light.trim());
+  for (const line of common.trim().split('\n')) {
+    expect(light).not.toContain(line.trim());
+    expect(dark).not.toContain(line.trim());
+  }
+});
