@@ -1,0 +1,34 @@
+.warning {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-warning-surface);
+  padding-block: var(--ui-space-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.message {
+  margin-inline: var(--ui-space-1);
+  color: var(--ui-color-warning);
+  text-align: center;
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+  line-height: var(--ui-line-height-compact);
+}
+.actions {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  justify-content: safe center;
+  align-items: center;
+  gap: var(--ui-space-1);
+  & > button[data-component="Button"] {
+    min-inline-size: 0;
+    padding-inline: var(--ui-space-1);
+  }
+  & [data-button-label] {
+    font-size: var(--ui-font-size-sm);
+  }
+}

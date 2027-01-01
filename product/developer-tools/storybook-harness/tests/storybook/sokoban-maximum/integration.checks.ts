@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { timingTrace } from '../../../storybook/timing-trace';
 import {
@@ -13,6 +14,90 @@ test.use({
   viewport,
   video: { mode: 'retain-on-failure', size: viewport },
   trace: timingTrace,
+});
+
+async function expectTrapBesideBoard(page: Page) {
+  const alert = page.getByTestId('sokoban-deadlock');
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  await expect(alert.getByRole('alert')).toBeVisible();
+  await expect(page.getByTestId('sokoban-board')).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() =>
+      alert.evaluate((warning) => {
+        const room = warning.closest('[data-game-information]');
+        const board = room
+          ?.closest('[data-game-board-stage]')
+          ?.querySelector('[data-game-surface="sokoban"]');
+        if (!board || !room) return false;
+        const panel = room.getBoundingClientRect();
+        const content = warning.getBoundingClientRect();
+        const game = board.getBoundingClientRect();
+        return (
+          content.top >= panel.top - 1 &&
+          content.bottom <= panel.bottom + 1 &&
+          content.left >= panel.left - 1 &&
+          content.right <= panel.right + 1 &&
+          (content.left >= game.right || content.bottom <= game.top)
+        );
+      })
+    )
+    .toBe(true);
+}
+
+test.describe('Sokoban trap advice', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+
+  test('storybook integration: inspect a stuck crate by keyboard and step back on a short phone', async ({
+    page,
+  }) => {
+    await openSokoban(page, 'puzzle--fresh');
+    const board = page.getByTestId('sokoban-board');
+    const before = await board.boundingBox();
+    for (let step = 1; step <= 3; step++) {
+      await board.press('ArrowRight');
+      await counts(page, step, step);
+    }
+    const advice = page.getByTestId('sokoban-deadlock-explain');
+    await expectTrapBesideBoard(page);
+    await expect(page.getByRole('alert')).toContainText('F4');
+    expect(await board.boundingBox()).toEqual(before);
+    await advice.press('Enter');
+    await expect(page.getByRole('dialog')).toContainText(
+      'Turn the crate earlier'
+    );
+    await expect(page.getByTestId('sokoban-deadlock-recovery')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(advice).toBeFocused();
+    await expectTrapBesideBoard(page);
+    await page.getByTestId('sokoban-deadlock-undo').tap();
+    await expect(page.getByTestId('sokoban-deadlock')).toHaveCount(0);
+    await counts(page, 2, 2);
+    await expect(board).toBeFocused();
+    expect(await board.boundingBox()).toEqual(before);
+  });
+
+  test('storybook integration: a corner warning without undo leaves the warehouse playable after rotation', async ({
+    page,
+  }) => {
+    await openSokoban(page, 'puzzle--dense-maximum-board');
+    const board = page.getByTestId('sokoban-board');
+    await expectTrapBesideBoard(page);
+    await expect(page.getByTestId('sokoban-deadlock-undo')).toHaveCount(0);
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expectTrapBesideBoard(page);
+    await page.getByRole('button', { name: 'Why am I stuck?' }).tap();
+    await expect(page.getByRole('dialog')).toContainText('S7, S11, S15');
+    await page.getByTestId('sokoban-deadlock-close').tap();
+    await page.getByRole('button', { name: 'Zoom in on worker' }).tap();
+    await expect(board.getByRole('img')).toHaveCount(36);
+    await board.press('ArrowRight');
+    await counts(page, 1, 0);
+    await expectTrapBesideBoard(page);
+    await page.getByTestId('sokoban-deadlock-undo').press('Enter');
+    await counts(page, 0, 0);
+    await expect(page.getByTestId('sokoban-deadlock-undo')).toHaveCount(0);
+    await expectTrapBesideBoard(page);
+  });
 });
 
 test('storybook integration: Sokoban maximum board input and frame evidence', async ({
