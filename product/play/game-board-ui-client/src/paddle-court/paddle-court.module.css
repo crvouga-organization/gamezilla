@@ -433,3 +433,45 @@
     display: none;
   }
 }
+
+@media (orientation: landscape) and (height <= 560px) {
+  [data-component="ResponsiveSurfaceChrome"]:has(
+    .frame[data-scoreboard="short-landscape"]
+  ) {
+    & [data-component="ResponsiveSurfaceHeaderPad"] {
+      padding: 0 var(--ui-space-3);
+    }
+    & [data-component="ResponsiveSurfaceHeader"] {
+      min-height: var(--ui-control-size-md);
+      margin-bottom: 0;
+    }
+    & [data-component="ScrollViewContent"] {
+      padding: 0 var(--ui-space-2) var(--ui-space-2);
+      & > :has(> .frame) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        gap: var(--ui-space-1) var(--ui-space-3);
+        align-items: center;
+        & > .frame {
+          grid-area: 1 / 2 / 5;
+          gap: var(--ui-space-1);
+          max-width: min(
+            100%,
+            calc(
+              (
+                100dvh -
+                var(--ui-control-size-md) -
+                var(--ui-space-12) -
+                var(--ui-space-10)
+              ) *
+              var(--paddle-court-aspect)
+            )
+          );
+        }
+        & > :not(.frame) {
+          grid-column: 1;
+        }
+      }
+    }
+  }
+}
