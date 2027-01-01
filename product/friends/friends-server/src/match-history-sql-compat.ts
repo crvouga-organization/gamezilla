@@ -58,7 +58,7 @@ export function mhGameKindSql(): Sql<unknown> {
   END`;
 }
 
-export function mhTimeControlSql(): Sql<unknown> {
+function mhTimeControlSql(): Sql<unknown> {
   return sql`CASE mh.meta / 512 % 1024
     WHEN 1 THEN '1+0'
     WHEN 2 THEN '2+1'

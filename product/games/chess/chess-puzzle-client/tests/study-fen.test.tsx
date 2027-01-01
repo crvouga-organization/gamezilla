@@ -26,8 +26,7 @@ async function workspace(
     flush();
   };
   const lines = async () => {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
   };
   const field = () => view.getByRole('textbox', { name: 'Position FEN' });
   const paste = (value: string) => {
@@ -54,13 +53,19 @@ test('FEN sharing retains only the castling rights still available after each mo
     source
   );
   try {
+    view.tab('Analysis');
     click('Start');
+    view.tab('Import/export');
     expect(field()).toHaveValue(start);
     expect(play(start, 'e1c1')).toBeNull();
+    view.tab('Analysis');
     click('17. O-O');
+    view.tab('Import/export');
     const afterWhite = 'r3k2r/8/8/8/8/8/8/R4RK1 b q - 5 17';
     expect(field()).toHaveValue(afterWhite);
+    view.tab('Analysis');
     click('17... O-O-O');
+    view.tab('Import/export');
     expect(field()).toHaveValue('2kr3r/8/8/8/8/8/8/R4RK1 w - - 6 18');
     paste(afterWhite);
     click('Analyze FEN');
@@ -104,12 +109,16 @@ test('copy the selected move and open it as a new root with Black to move and en
     }
   );
   try {
+    view.tab('Analysis');
     click('3. e4');
+    view.tab('Import/export');
     expect(field()).toHaveValue(enPassant);
     click('Copy FEN');
     await view.findByText('FEN copied.');
     expect(writes).toEqual([enPassant]);
+    view.tab('Analysis');
     click('Start');
+    view.tab('Import/export');
     expect(field()).toHaveValue(START);
     expect(view.queryByText('FEN copied.')).toBeNull();
     paste(writes[0] ?? '');
@@ -131,7 +140,9 @@ test('copy the selected move and open it as a new root with Black to move and en
 test('a rejected FEN keeps the paste, selected move, saved game and PGN draft intact', async () => {
   const { view, kv, click, field, paste } = await workspace();
   try {
+    view.tab('Analysis');
     click('3. e4');
+    view.tab('Import/export');
     click('Import or export PGN');
     const pgn = view.getByRole('textbox', { name: 'Study PGN' });
     fireEvent.input(pgn, { target: { value: '1. e4 {draft}' } });
@@ -162,9 +173,13 @@ test('a late clipboard result cannot confirm a different board position', async 
     throw new Error('Clipboard blocked');
   });
   try {
+    view.tab('Analysis');
     click('3. e4');
+    view.tab('Import/export');
     click('Copy FEN');
+    view.tab('Analysis');
     click('Start');
+    view.tab('Import/export');
     pending.resolve();
     await pending.promise;
     await Promise.resolve();

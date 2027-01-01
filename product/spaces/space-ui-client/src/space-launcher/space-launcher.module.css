@@ -137,7 +137,6 @@
   overflow: hidden;
   border-radius: var(--ui-radius-game-art);
   min-width: 0;
-  box-shadow: var(--ui-elev-button);
   transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
 }
 .words {
@@ -229,7 +228,7 @@
   }
 }
 .actionCard {
-  --icon-size: 2rem;
+  --icon-size: var(--ui-icon-size-xl);
   display: grid;
   grid-template-columns: var(--icon-size) minmax(0, 1fr);
   align-items: center;

@@ -77,13 +77,7 @@ test('mux_session_ws defaults off, strips spoofed client mux headers, and forwar
   const store = requestStore(time, recordingSql([]), auth);
   const hub = recordingRoomHost();
   const app = createPubSubApp(composeSubServers([]));
-  const params = new URLSearchParams({
-    anonId: INSTALL_ID,
-    token: SESSION_BEARER,
-    [SYNC_PROTOCOL_PARAM]: String(SYNC_PROTOCOL_VERSION),
-  });
-  const url = `https://api.example.test/pubsub?${params.toString()}`;
-
+  const url = muxUrl();
   const offRes = await apiRequestAsyncLocalStorage.run(store, () =>
     app.request(
       url,
@@ -135,3 +129,12 @@ test('mux_session_ws defaults off, strips spoofed client mux headers, and forwar
   expect(identity?.actorId).not.toBe('spoofed');
   expect(identity?.accountId).not.toBe('victim');
 });
+
+function muxUrl() {
+  const params = new URLSearchParams({
+    anonId: INSTALL_ID,
+    token: SESSION_BEARER,
+    [SYNC_PROTOCOL_PARAM]: String(SYNC_PROTOCOL_VERSION),
+  });
+  return `https://api.example.test/pubsub?${params.toString()}`;
+}

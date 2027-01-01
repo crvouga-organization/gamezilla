@@ -3,8 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { ScreenMeasure } from '../screen-base-types';
 import styles from '../screen-layouts.module.css';
-import { useLayoutMode } from '../use-layout-mode';
-import { useScreenMeasure } from '../use-screen-measure';
+import { useLayoutMode, useScreenMeasure } from '../use-layout-mode';
 
 /**
  * Shared measure and section rhythm for routed screen bodies and footers.

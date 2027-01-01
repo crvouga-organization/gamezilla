@@ -25,7 +25,7 @@ import {
   PUZZLE_CATALOGUE_PATH,
 } from '@product/observatory-shared/observatory-routes';
 import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
-import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import { profileWithGames } from '@product/profile-client/sub-client';
 import {
   PLAY_GAME_ROUTE,
   PLAY_PATH,
@@ -111,7 +111,7 @@ const PlayLinkScreen = deferredComponent(
 );
 
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
-  PROFILE_CLIENT,
+  profileWithGames(deferredComponent(() => import('./profile-my-games'))),
   ACCOUNT_PRIVACY_CLIENT,
   defineSubClient({
     name: 'quick-play',

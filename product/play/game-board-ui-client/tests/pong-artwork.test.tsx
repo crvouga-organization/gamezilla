@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { PaddleCourt } from '@product/game-board-ui-client/paddle-court';
-import { GameTile } from '@product/game-ui-client/game-tile';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 
 afterEach(cleanup);
@@ -48,8 +48,8 @@ function renderCourtArt() {
         ]}
         ball={{ x: 600, y: 400, size: 20 }}
       />
-      <GameTile motif="court" size="md" />
-      <GameTile motif="court" size="hero" />
+      <BoardSample motif="court" size="md" />
+      <BoardSample motif="court" size="hero" />
     </>
   ));
 }
@@ -57,7 +57,7 @@ function renderCourtArt() {
 test('Pong miniatures share the live rails, service mark, seat colours and ball', () => {
   const view = renderCourtArt();
   const live = view.getByTestId('live-drawing');
-  const tiles = view.container.querySelectorAll('[data-component="GameTile"]');
+  const tiles = view.container.querySelectorAll('[data-board-sample]');
   expect(tiles).toHaveLength(2);
   expect(markings(live).length).toBeGreaterThan(0);
   for (const tile of tiles) {

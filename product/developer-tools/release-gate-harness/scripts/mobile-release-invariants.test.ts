@@ -407,7 +407,7 @@ test('iOS simulator tests run on macos-26 with Xcode 26.6 and TestFlight archive
   );
 });
 
-test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {
+test('mobile:play can sign independently and rejects incomplete credential groups', () => {
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/deploy-mobile.yml')
   );
@@ -435,11 +435,53 @@ test('mobile:play skips cleanly when unconfigured and fails on partial Play cred
     (step: unknown) => valueAt(step, 'name') === 'Release to internal testers'
   );
   expect(published).toBeGreaterThan(checkIndex);
-  for (const step of steps.slice(checkIndex + 1, published + 1)) {
+  const signed = steps.findIndex(
+    (step: unknown) => valueAt(step, 'id') === 'signed'
+  );
+  expect(signed).toBeGreaterThan(checkIndex);
+  expect(signed).toBeLessThan(published);
+  for (const step of steps.slice(checkIndex + 1, signed + 1)) {
+    expect(valueAt(step, 'if')).toBe(
+      "steps.play_config.outputs.signing == 'true'"
+    );
+  }
+  for (const step of steps.slice(signed + 1, published + 1)) {
     expect(valueAt(step, 'if')).toBe(
       "steps.play_config.outputs.configured == 'true'"
     );
   }
+  const signing = {
+    ANDROID_UPLOAD_STORE_B64: 'fixture',
+    ANDROID_STORE_PASSWORD: 'fixture',
+    ANDROID_KEY_PASSWORD: 'fixture',
+    ANDROID_KEY_ALIAS: 'upload',
+  };
+  const publisher = {
+    PLAY_WORKLOAD_IDENTITY_PROVIDER: 'fixture',
+    PLAY_PUBLISHER_SERVICE_ACCOUNT: 'fixture',
+  };
+  const empty = Object.fromEntries(
+    Object.keys({ ...signing, ...publisher }).map((name) => [name, ''])
+  );
+  const run = (settings: Record<string, string>) =>
+    Bun.spawnSync(
+      ['bash', '-c', checkScript.replaceAll('>> "$GITHUB_OUTPUT"', '')],
+      { env: { ...empty, ...settings } }
+    );
+  expect(run({}).stdout.toString()).toContain('configured=false');
+  expect(run({ ANDROID_KEY_ALIAS: 'upload' }).exitCode).toBe(1);
+  expect(run(publisher).exitCode).toBe(1);
+  expect(
+    run({ ...signing, PLAY_PUBLISHER_SERVICE_ACCOUNT: 'fixture' }).exitCode
+  ).toBe(1);
+  const offline = run(signing);
+  expect(offline.exitCode).toBe(0);
+  expect(offline.stdout.toString()).toContain('signing=true');
+  expect(offline.stdout.toString()).toContain('configured=false');
+  const ready = run({ ...signing, ...publisher });
+  expect(ready.exitCode).toBe(0);
+  expect(ready.stdout.toString()).toContain('signing=true');
+  expect(ready.stdout.toString()).toContain('configured=true');
 });
 
 test('Numberlink Android runs on schedule and on demand, never on a PR', () => {

@@ -237,7 +237,7 @@ async function savedPage(page: Response) {
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
   const { listeners, stored, sandbox } = createWorkerHarness(
-    async () => page,
+    async (input) => (input === '/' ? page : scriptResponse('game')),
     [FIRST_SCRIPT, '/assets/board-aaaaaaaa.js']
   );
   runInNewContext(worker, sandbox);
@@ -265,8 +265,8 @@ test('a requested chunk reaches the page while its cache write is still pending'
   const source = await Bun.file(
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
-  const { listeners, sandbox, cacheHandle } = createWorkerHarness(
-    async () => new Response('game')
+  const { listeners, sandbox, cacheHandle } = createWorkerHarness(async () =>
+    scriptResponse('game')
   );
   const writing = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();
@@ -372,3 +372,48 @@ test.each([
     expect(await (await response.promise).text()).toBe(expected);
   }
 );
+
+function scriptResponse(body: BodyInit) {
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/javascript; charset=utf-8' },
+  });
+}
+
+test('a module download recovers from cached HTML and a connection lost after headers', async () => {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const path = '/assets/board-aaaaaaaa.js';
+  const html = () =>
+    new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
+  const attempts: string[] = [];
+  const { listeners, sandbox, stored } = createWorkerHarness(
+    async (request) => {
+      if (typeof request === 'string') throw new Error('Expected a request');
+      attempts.push(request.cache);
+      if (attempts.length === 1) return html();
+      if (attempts.length === 2)
+        return scriptResponse(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError('Load failed'));
+            },
+          })
+        );
+      return scriptResponse('export default 1');
+    }
+  );
+  stored.set(path, html());
+  runInNewContext(worker, sandbox);
+  const response = Promise.withResolvers<Response>();
+  const writes: Promise<void>[] = [];
+  listeners.get('fetch')?.({
+    request: new Request('https://example.test' + path),
+    respondWith: response.resolve,
+    waitUntil: (work: Promise<void>) => writes.push(work),
+  });
+  expect(await (await response.promise).text()).toBe('export default 1');
+  await Promise.all(writes);
+  expect(attempts).toEqual(['default', 'reload', 'reload']);
+  expect(await stored.get(path)?.text()).toBe('export default 1');
+});

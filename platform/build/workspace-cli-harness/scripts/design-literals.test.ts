@@ -56,7 +56,9 @@ describe('stylesheet literals outside the design system', () => {
       )
     ).toEqual([]);
   });
+});
 
+describe('shared board metrics and motion', () => {
   test('keylines and text spacing come from shared metrics even inside a board', () => {
     const raw = board(
       `

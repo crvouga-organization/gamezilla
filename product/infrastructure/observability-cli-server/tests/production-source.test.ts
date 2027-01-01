@@ -42,7 +42,9 @@ test('missing object store settings are named instead of failing later', () => {
       },
       () => NOW
     )
-  ).toThrow('the telemetry archive needs S3_BUCKET, S3_ENDPOINT');
+  ).toThrow(
+    /the telemetry archive needs S3_BUCKET, S3_ENDPOINT.*ops-diagnostics\.yml.*trace_ids/
+  );
   expect(() => productionTraceStore(undefined, () => NOW)).toThrow('bun obs');
 });
 

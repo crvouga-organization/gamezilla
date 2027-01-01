@@ -19,7 +19,7 @@
     "release:claim": "bun run scripts/release-claim.ts",
     "schema:snapshot": "bun run scripts/schema-snapshot.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --path-ignore-patterns='**/*.contract.test.ts' tests",
+    "test": "bun test --isolate --timeout 30000 --path-ignore-patterns='**/*.contract.test.ts' tests",
     "test:contract": "bun test --timeout 30000 tests/emulates-reconcile.contract.test.ts",
     "verify:schema-evolution": "bun run scripts/verify-schema-evolution.ts"
   },
@@ -65,7 +65,6 @@
     "@product/auth-shared": "workspace:*",
     "@product/billing-server": "workspace:*",
     "@product/billing-shared": "workspace:*",
-    "@product/feedback-server": "workspace:*",
     "@product/feedback-shared": "workspace:*",
     "@product/friends-server": "workspace:*",
     "@product/friends-shared": "workspace:*",

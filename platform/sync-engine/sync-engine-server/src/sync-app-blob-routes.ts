@@ -11,13 +11,12 @@ import {
 } from '@platform/sync-engine-shared/failures';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
-import { isAuthErrorBody } from './auth-error';
 import { blobUploadStatus, completeBlob, storeBlobChunk } from './blob-upload';
-import { syncBodyCap } from './body-cap';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import type { SyncAppAuth } from './sync-app-auth';
-import { assertSyncProtocol } from './sync-protocol-gate';
+import { isAuthErrorBody } from './sync-app-auth';
+import { assertSyncProtocol, syncBodyCap } from './sync-protocol-gate';
 
 export type MountBlobRoutesDeps = {
   readonly resolveAuth: (

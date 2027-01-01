@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
+import { afterAll, beforeEach, expect, test } from 'bun:test';
 import {
   forgetEarlierSearches,
   REQUESTS_KEPT_MS,
@@ -25,11 +25,7 @@ import {
   PUZZLE_MOVES,
 } from './hostile-mutation-replay-fixture';
 
-let h: Awaited<ReturnType<typeof openReplayHarness>>;
-
-beforeAll(async () => {
-  h = await openReplayHarness();
-});
+const h = await openReplayHarness();
 
 afterAll(async () => {
   await h.state.db.disconnect();
@@ -219,21 +215,7 @@ test('takeMultiplayerDeviceControl forged createdAt replay cannot hijack control
 });
 
 async function seedAndFinishMatchForRematch() {
-  await createMultiplayerGame(
-    h.state.db,
-    {
-      id: 'g-1',
-      whiteId: ALICE,
-      blackId: BOB,
-      timeControl: '5+0',
-      stakes: 'casual',
-      rematchOf: null,
-      nowMs: h.state.nowMs,
-      serverNow: () => new Date(h.state.nowMs),
-      createId: () => `gen-${++h.state.ids}`,
-    },
-    h.state.turnGames
-  );
+  await createRematchGame();
   const control = { clientId: CLIENT_ID, token: 'resign-tok' };
   expect(
     (
@@ -419,3 +401,21 @@ test('consumeQuota pins its receipt on Postgres when all monthly buckets are sat
   });
   expect(await h.countRows('permissions_quota_ledger')).toBe(0);
 });
+
+async function createRematchGame() {
+  await createMultiplayerGame(
+    h.state.db,
+    {
+      id: 'g-1',
+      whiteId: ALICE,
+      blackId: BOB,
+      timeControl: '5+0',
+      stakes: 'casual',
+      rematchOf: null,
+      nowMs: h.state.nowMs,
+      serverNow: () => new Date(h.state.nowMs),
+      createId: () => `gen-${++h.state.ids}`,
+    },
+    h.state.turnGames
+  );
+}

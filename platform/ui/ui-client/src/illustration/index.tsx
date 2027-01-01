@@ -1,8 +1,12 @@
 export {
+  CalendarArt,
   CrownArt,
   FireArt,
+  HistoryArt,
+  HourglassArt,
   RewardsArt,
   StarArt,
+  TimeControlArt,
   TournamentsArt,
   VictoryArt,
 } from './achievements';
@@ -92,4 +96,3 @@ export {
   RemoveArt,
   SendArt,
 } from './sharing';
-export { CalendarArt, HistoryArt, HourglassArt, TimeControlArt } from './time';

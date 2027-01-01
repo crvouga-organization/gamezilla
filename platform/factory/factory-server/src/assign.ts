@@ -19,6 +19,7 @@ const MAX_TRIES = 3;
 export function priority(issue: Issue, now: number) {
   const age = Math.max(0, now - Date.parse(issue.created_at));
   const tier =
+    labelled(issue, 'priority:p0') ||
     (labelled(issue, 'bug') && labelled(issue, 'env:prd')) ||
     /^\[?((production|release|deploy)\b|CI\] (deploy|(?:verify-)?(?:production|release)|verify-recovery|repair-(?:production|rollback))\b)/i.test(
       issue.title
@@ -70,6 +71,14 @@ export function expired(notes: History, now: number) {
       now - Date.parse(last.created_at) >= LEASE_MS)
   );
 }
+function recoveringCancellation(issue: Issue, now: number) {
+  return (
+    labelled(issue, 'ci-failure') &&
+    issue.title.endsWith(' · workflow execution') &&
+    issue.body?.startsWith('`workflow execution` · cancelled') &&
+    now - Date.parse(issue.updated_at ?? issue.created_at) < hour / 2
+  );
+}
 async function available(api: Api, issue: Issue, notes: History, now: number) {
   if (
     labelled(issue, 'ci-failure') &&
@@ -84,13 +93,7 @@ async function available(api: Api, issue: Issue, notes: History, now: number) {
     );
     return false;
   }
-  if (
-    labelled(issue, 'ci-failure') &&
-    issue.title.endsWith(' · workflow execution') &&
-    issue.body?.startsWith('`workflow execution` · cancelled') &&
-    now - Date.parse(issue.created_at) < hour / 2
-  )
-    return false;
+  if (recoveringCancellation(issue, now)) return false;
   if (await pending(api, issue, notes, now)) return false;
   const count = notes
     .slice(
@@ -106,7 +109,11 @@ async function available(api: Api, issue: Issue, notes: History, now: number) {
     return false;
   }
   const fresh = await getIssue(api, issue.number);
-  return eligible(fresh) && !labelled(fresh, 'claimed');
+  return (
+    eligible(fresh) &&
+    !labelled(fresh, 'claimed') &&
+    !recoveringCancellation(fresh, now)
+  );
 }
 async function activeCount(api: Api, now: number) {
   let active = 0;
@@ -151,7 +158,12 @@ function pendingCandidates(items: Issue[]) {
 
 async function candidatesByPriority(api: Api, now: number) {
   const candidates = new Map<number, Issue>();
-  for (const label of ['ci-failure', 'agent-ready', 'bug']) {
+  for (const label of [
+    'ci-failure',
+    'agent-ready',
+    'bug',
+    'finding:unconfirmed',
+  ]) {
     for (const issue of await issues(api, label))
       candidates.set(issue.number, issue);
   }

@@ -36,7 +36,7 @@ export const HeartsRowIcon: StoryObj<typeof meta> = {
   args: { motif: 'cards', size: 'md' },
 };
 
-/** The ivory king and walnut knight stay distinct at row and icon sizes. */
+/** The same knight identifies Chess in a row and at hero size. */
 export const ChessIcon: StoryObj = {
   parameters: { layout: 'padded' },
   tags: ['viewport-responsive'],
@@ -47,14 +47,14 @@ export const ChessRow: StoryObj = {
   render: () => <GameTile motif="checkered" size="md" />,
 };
 
-/** Full-size Connect Four app artwork uses the same cobalt and stamped discs as play. */
+/** Connect Four at hero size. */
 export const DiscsAppIcon: StoryObj = {
   parameters: { layout: 'padded' },
   args: { motif: 'discs', size: 'hero' },
   tags: ['viewport-responsive'],
 };
 
-/** Sokoban's loading-bay icon at its smallest and menu sizes. */
+/** Sokoban's crate at its smallest and menu sizes. */
 export const Sokoban: StoryObj = {
   parameters: { layout: 'padded' },
   tags: ['viewport-responsive'],
@@ -89,7 +89,7 @@ export const LightCyclesArtwork: StoryObj<typeof meta> = {
   ),
 };
 
-/** Matching slate and cable artwork at navigation and menu sizes. */
+/** Matching Numberlink artwork at navigation and menu sizes. */
 export const LinkedPaths: StoryObj = {
   parameters: { layout: 'padded' },
   render: () => (

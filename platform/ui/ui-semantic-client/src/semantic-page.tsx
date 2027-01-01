@@ -142,6 +142,7 @@ export function Page(props: PageProps): JSX.Element {
 
 export type Creation = Pick<ScreenBasePrimaryAction, 'labels'> & {
   operation: () => Promise<void | 'declined' | (() => void)>;
+  available?: boolean;
   dataSet?: Tracking;
   result: 'joined-space';
 };
@@ -172,18 +173,16 @@ function DirectoryBody(
       primaryAction={plan().localCreation ? undefined : props.bound}
       aside={props.context}
       footer={
-        plan().localCreation && props.bound ? (
-          <Show when={props.bound.lifecycle}>
-            {(lifecycle) => (
-              <Button
-                {...lifecycle().buttonProps}
-                icon={PlusIcon}
-                size="lg"
-                fullWidth
-                dataSet={props.bound?.dataSet}
-              />
-            )}
-          </Show>
+        plan().localCreation &&
+        props.bound?.lifecycle &&
+        !props.bound.disabled ? (
+          <Button
+            {...props.bound.lifecycle.buttonProps}
+            icon={PlusIcon}
+            size="lg"
+            fullWidth
+            dataSet={props.bound.dataSet}
+          />
         ) : undefined
       }
       controls={
@@ -208,6 +207,7 @@ export function Directory(props: DirectoryProps): JSX.Element {
         let visit: (() => void) | undefined;
         const config = (): ScreenBasePrimaryAction => ({
           labels: request().labels,
+          disabled: request().available === false,
           operation: async () => {
             const result = await request().operation();
             if (result === 'declined') return result;

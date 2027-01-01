@@ -2,7 +2,10 @@ import { useTimers } from '@platform/clock-client/solid';
 import { useMutationButton } from '@platform/ui-client/use-mutation-button';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { advanceStoryTime, outlastLoadingDelay } from '../story-time';
+import {
+  advanceStoryTime,
+  outlastLoadingDelay,
+} from '../../storybook/fixtures/story-time';
 import { Button } from './index';
 
 export default {

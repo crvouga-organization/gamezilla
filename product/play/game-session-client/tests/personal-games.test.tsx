@@ -56,7 +56,7 @@ const loss: PersonalGame = {
 test('the open list updates and a friend filter stays active during local search', () => {
   const clock = createHarnessClock();
   const index = createPersonalIndex();
-  const [history, update] = createSignal(index.replace([win]));
+  const [history, update] = createSignal(index.replace([]));
   const viewport = { width: 390, height: 844 };
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
@@ -75,6 +75,11 @@ test('the open list updates and a friend filter stays active during local search
       </TaskContext>
     </ClockProvider>
   ));
+  expect(screen.getByText(/No finished games here yet/)).toBeVisible();
+  expect(screen.queryByText(/Finished games on this device/)).toBeNull();
+  update(index.replace([win]));
+  flush();
+  expect(screen.getByText(/Finished games on this device/)).toBeVisible();
   expect(screen.getAllByTestId('personal-result')).toHaveLength(1);
   update(index.replace([loss, win, { ...loss, id: 'other', people: ['c'] }]));
   flush();

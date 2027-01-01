@@ -450,6 +450,9 @@
       "@platform/sync-engine-server/*": [
         "./platform/sync-engine/sync-engine-server/src/*"
       ],
+      "@platform/sync-engine-server/auth-error": [
+        "./platform/sync-engine/sync-engine-server/src/sync-app-auth.ts"
+      ],
       "@platform/sync-engine-shared/*": [
         "./platform/sync-engine/sync-engine-shared/src/*"
       ],

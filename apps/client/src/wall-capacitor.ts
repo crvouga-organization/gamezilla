@@ -6,6 +6,7 @@ import { mobileLinkPolicy } from './mobile-links';
 
 export async function createPlatformPorts(): Promise<
   PlatformPorts & {
+    readonly checkForUpdates: () => Promise<unknown>;
     readonly notifyAppReady: () => void;
     readonly revealApp: () => void;
   }
@@ -17,6 +18,7 @@ export async function createPlatformPorts(): Promise<
   return {
     ...platform,
     hostedBillingAvailable: false,
+    checkForUpdates: () => CapacitorUpdater.triggerUpdateCheck(),
     notifyAppReady: () => {
       void CapacitorUpdater.notifyAppReady();
     },

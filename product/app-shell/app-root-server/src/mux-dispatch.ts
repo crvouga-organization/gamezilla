@@ -1,9 +1,9 @@
-import {
-  type HubMuxHandler,
-  type HubMuxIdentity,
-  type HubMuxObsOutcome,
-  type HubMuxRebindOutcome,
-  type HubMuxSyncOutcome,
+import type {
+  HubMuxHandler,
+  HubMuxIdentity,
+  HubMuxObsOutcome,
+  HubMuxRebindOutcome,
+  HubMuxSyncOutcome,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import {
   frameBytesAtMost,

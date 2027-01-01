@@ -245,6 +245,7 @@ function ColdSpacesBody(
       breadcrumbLabel={t`Breadcrumb`}
       title={<Trans>Spaces</Trans>}
       actionLabel={t`New space`}
+      showAction={topic() === 'active'}
       actionTestId={Handles.spaceStart}
       onAction={() => props.onIntent({ kind: 'start-space' })}
       topicsLabel={t`Spaces filter`}

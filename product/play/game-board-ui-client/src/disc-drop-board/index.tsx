@@ -11,6 +11,8 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import {
   createColumnFocus,
+  createRequestedFocus,
+  focusColumn,
   focusVisible,
   nextColumn,
   numberedColumn,
@@ -20,6 +22,10 @@ import styles from './disc-drop-board.module.css';
 import { RackViewport } from './rack-gestures';
 import { RackGuide } from './rack-guide';
 import { WinningLine } from './winning-line';
+export type DiscFocusRequest = {
+  readonly column: number;
+  readonly sequence: number;
+};
 export type DiscDropBoardProps = {
   readonly cells: readonly number[];
   readonly columns: number;
@@ -28,6 +34,7 @@ export type DiscDropBoardProps = {
   readonly active: number;
   readonly winning: readonly number[];
   readonly interactive: boolean;
+  readonly focusRequest?: DiscFocusRequest | undefined;
   readonly popMode?: boolean | undefined;
   readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
@@ -246,10 +253,6 @@ function BoardPrompt(props: {
   );
 }
 
-function focusColumn(root: HTMLDivElement | undefined, column: number): void {
-  root?.querySelector<HTMLButtonElement>(`[data-column="${column}"]`)?.focus();
-}
-
 function createBoardPreview(props: DiscDropBoardProps) {
   const [preview, setPreview] = createSignal<number | null>(null);
   const hoverPreview = (column: number | null): void => void setPreview(column);
@@ -278,6 +281,7 @@ function createBoardInput(
   const { preview, setPreview, hoverPreview, aimPreview } =
     createBoardPreview(props);
   const keys = createColumnFocus(() => setPreview(null));
+  createRequestedFocus(props, root, thumbnail);
   const { focused, focus } = keys;
   const columns = createMemo(() => rackRange(props.columns));
   const numbered = () => props.numbered === true && !thumbnail();

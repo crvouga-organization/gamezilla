@@ -13,24 +13,27 @@ const meta = {
   title: 'Screens/App/Friend requests',
   component: FriendRequestsEntry,
   parameters: { liveAudio: true },
-  render: () => friendsApp({ path: '/search' })(),
 } satisfies Meta<typeof FriendRequestsEntry>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Searching for someone who already asked says so under their name. */
 export const SearchFindsWhoAskedYou: Story = {
+  render: () => friendsApp({ path: '/search' })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const target = await canvas.findByRole('searchbox', undefined, {
       timeout: 15_000,
     });
+    await expect(canvas.queryByText('Friend requests')).toBeNull();
+    await expect(canvas.queryByText('People you may know')).toBeNull();
     await userEvent.type(target, 'sam');
     await waitFor(
       async () => {
-        const [tag] = canvas.getAllByText('Asked you');
+        const tag = canvas.getByText('Asked you');
         await expect(tag).toBeVisible();
-        const list = tag?.closest('[role="list"]');
+        await expect(canvas.queryByText('Friend requests')).toBeNull();
+        const list = tag.closest('[role="list"]');
         await expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
       },
       { timeout: 15_000 }
@@ -38,11 +41,10 @@ export const SearchFindsWhoAskedYou: Story = {
   },
 };
 
-/** No requests either way: the entry stays in place and says None. */
+/** A phone keeps the empty entry in place, and a desktop omits the column. */
 export const NoRequests: Story = {
   render: () =>
     friendsApp({
-      path: '/search',
       synced: [seedPeople, seedFriends(JORDAN)],
     })(),
 };

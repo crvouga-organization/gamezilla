@@ -9,7 +9,7 @@ export {
   MAX_MUX_TELEMETRY_BYTES,
 } from '@platform/pubsub-websocket-shared/frame-limits';
 
-export const DEFAULT_MAX_CONCURRENT_MUX = 12;
+const DEFAULT_MAX_CONCURRENT_MUX = 12;
 export const MAX_CONCURRENT_MUX_LIMIT = 16;
 export const MAX_SOCKET_MUX_IN_FLIGHT = 4;
 

@@ -10,7 +10,7 @@ import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
-import { GameTile, gameMotif } from '@product/game-ui-client/game-tile';
+import { GamePicture } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch, untrack } from 'solid-js';
 import {
@@ -155,11 +155,10 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
-  const artwork = useStageReady('after-controls');
+  const controlsReady = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
       <SpaceLauncherActionSection
-        artwork={artwork()}
         title={copy.quickActions()}
         actions={props.quickActions ?? []}
         opening={props.opening}
@@ -178,10 +177,9 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
     >
       <LauncherStatus launcher={props} copy={copy} />
       <Actions />
-      <Show when={props.controlsPainted === true || artwork()}>
+      <Show when={props.controlsPainted === true || controlsReady()}>
         <SpaceLauncherGamesSection
           launcher={props}
-          artwork={artwork()}
           label={copy.section()}
           note={copy.note()}
         />
@@ -221,14 +219,11 @@ function LauncherStatus(props: {
 
 function LauncherArtwork(props: {
   readonly gameKey: string;
-  readonly artwork: boolean;
   readonly opening: boolean;
 }): JSX.Element {
   return (
     <>
-      <Show when={props.artwork}>
-        <GameTile motif={gameMotif(props.gameKey)} size="cover" />
-      </Show>
+      <GamePicture game={props.gameKey} size="cover" />
       <Show when={props.opening}>
         <span class={styles['opening']}>
           <Spinner size="sm" dialOnly decorative />
@@ -239,7 +234,6 @@ function LauncherArtwork(props: {
 }
 
 function ActionCard(props: {
-  readonly artwork: boolean;
   readonly action: SpaceLauncherAction;
   readonly opening: boolean;
   readonly onPrepare?: ((key: string) => void) | undefined;
@@ -264,7 +258,6 @@ function ActionCard(props: {
       <span class={styles['actionArt']}>
         <LauncherArtwork
           gameKey={props.action.gameKey}
-          artwork={props.artwork}
           opening={props.opening}
         />
       </span>
@@ -303,7 +296,6 @@ function holdPlaces<T extends { readonly key: string }>(
 }
 
 function SpaceLauncherActionSection(props: {
-  readonly artwork: boolean;
   readonly title: string;
   readonly actions: readonly SpaceLauncherAction[];
   readonly opening: string | undefined;
@@ -331,7 +323,6 @@ function SpaceLauncherActionSection(props: {
             {(action) => (
               <ActionCard
                 action={action()}
-                artwork={props.artwork}
                 opening={props.opening === action().key}
                 onPrepare={props.onPrepare}
                 onAction={props.onAction}
@@ -371,7 +362,6 @@ function GamesHead(props: {
 
 function SpaceLauncherGamesSection(props: {
   readonly launcher: SpaceLauncherProps;
-  readonly artwork: boolean;
   readonly label: string;
   readonly note: string;
 }): JSX.Element {
@@ -406,7 +396,6 @@ function SpaceLauncherGamesSection(props: {
           {(game) => (
             <SpaceLauncherTile
               game={game}
-              artwork={props.artwork}
               can={props.launcher.can}
               present={props.launcher.present}
               hostName={props.launcher.hostName}
@@ -521,7 +510,6 @@ function useCuedPress(press: () => (() => void) | undefined): () => void {
 }
 
 type SpaceLauncherTileProps = {
-  artwork?: boolean;
   game: SpaceLauncherGame;
   can: SpaceViewerCan;
   present: number;
@@ -567,11 +555,7 @@ function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
       onClick={onClick}
     >
       <span class={styles['art']}>
-        <LauncherArtwork
-          gameKey={props.game.key}
-          artwork={props.artwork !== false}
-          opening={props.opening}
-        />
+        <LauncherArtwork gameKey={props.game.key} opening={props.opening} />
       </span>
       <span class={styles['words']}>
         <span class={`text textLabel ${styles['name']}`}>

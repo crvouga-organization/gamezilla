@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { readObjectBytes } from '@platform/object-store-shared/helpers';
-import { createHarnessObjectStore } from '@product/test-world-harness/emulates-object-store';
+import {
+  createHarnessObjectStore,
+  failNextHarnessObjectWrite,
+} from '@product/test-world-harness/emulates-object-store';
 
 const clock = { now: () => Date.parse('2024-06-01T00:00:00Z') };
 
@@ -15,4 +18,15 @@ test('S3 commands preserve exact binary bytes and isolate harnesses', async () =
   expect(await first.listKeys('')).toEqual(['example.bin']);
   await first.delete('example.bin');
   expect(await first.get('example.bin')).toBeNull();
+});
+
+test('the injected storage outage rejects only the next write', async () => {
+  const store = createHarnessObjectStore(clock);
+  const write = () =>
+    store.put('probe', new Uint8Array([1]), 'application/octet-stream');
+  failNextHarnessObjectWrite(store);
+  await expect(write()).rejects.toThrow();
+  expect(await store.get('probe')).toBeNull();
+  await write();
+  expect(await readObjectBytes(store, 'probe')).toEqual(new Uint8Array([1]));
 });

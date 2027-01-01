@@ -142,7 +142,7 @@ test('each handoff from paddle edits to simulation keeps the two slider values i
   }
 });
 
-test('a spectator sees the score without either input control and a malformed position offers a way out', () => {
+test('a spectator sees the score without controls and gets an alert for an unreadable court', () => {
   // regression: pong-spectator-control-guidance
   const view = board([]);
   expect(view.getByText(/Watching the rally/)).toBeDefined();
@@ -153,8 +153,9 @@ test('a spectator sees the score without either input control and a malformed po
   view.setPosition('pong:broken');
   flush();
   expect(view.getByRole('alert').textContent).toContain(
-    'Return to your spaces'
+    'Pong could not be opened'
   );
+  expect(view.queryByRole('button')).toBeNull();
 });
 
 test('leaving the board releases held normalized paddle input', () => {
@@ -198,7 +199,7 @@ test('serve and pause remain on court with explicit cues for both touch edges', 
 });
 
 // regression: pong-unreadable-recovery-destination
-test('literal unreadable story offers the existing Spaces destination', () => {
+test('the only recovery action for unreadable Pong opens Spaces', () => {
   const pushed: unknown[] = [];
   const router: AppRouter = {
     push: (href) => pushed.push(href),
@@ -211,14 +212,39 @@ test('literal unreadable story offers the existing Spaces destination', () => {
   flush();
   const recovery = view.getByRole('button', { name: 'Back to Spaces' });
   expect(view.getByRole('alert').contains(recovery)).toBe(true);
-  expect(
-    view
-      .getByRole('alert')
-      .contains(view.getByRole('button', { name: 'Try again' }))
-  ).toBe(true);
+  expect(view.getByRole('alert').textContent).toContain(
+    'Return to your spaces'
+  );
+  expect(view.getAllByRole('button')).toHaveLength(1);
   fireEvent.click(recovery);
   expect(pushed).toEqual(['/']);
   expect(view.queryByRole('application')).toBeNull();
+});
+
+test('the next valid position restores the player’s court and working paddle without a retry', () => {
+  const view = board(['white']);
+  view.setPosition('pong:not-a-position');
+  flush();
+  expect(view.queryByRole('application')).toBeNull();
+  expect(view.queryByRole('slider')).toBeNull();
+  expect(view.queryByRole('button', { name: 'Try again' })).toBeNull();
+  const state = initialPongState(pongConfig(), () => 0);
+  view.setPosition(
+    pongPositionCodec.encode({
+      ...state,
+      paddles: { ...state.paddles, left: { ...state.paddles.left, y: 160 } },
+    })
+  );
+  flush();
+  expect(view.queryByRole('alert')).toBeNull();
+  expect(view.getByRole('application', { name: 'Pong court' })).toBeVisible();
+  const paddle = asInput(view.getByRole('slider', { name: 'Left paddle' }));
+  expect(paddle.value).toBe('200');
+  fireEvent.input(paddle, { target: { value: '750' } });
+  expect(view.inputs.at(-1)).toEqual([
+    'white',
+    { kind: 'target', target: 0.75 },
+  ]);
 });
 
 // regression: pong-playing-status-disappears

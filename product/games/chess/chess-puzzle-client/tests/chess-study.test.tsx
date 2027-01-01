@@ -212,8 +212,8 @@ test('analysis offers both exports and protects text already in the PGN field', 
     if (writes.length === 1) throw new Error('clipboard blocked');
   });
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
+
     const open = await view.findByText('Import or export PGN');
     open.click();
     flush();
@@ -230,8 +230,8 @@ test('analysis offers both exports and protects text already in the PGN field', 
     expect(writes).toEqual([exported, exported]);
     view.getByText('Import and analyze').click();
     flush();
-    view.getByTestId('study-lines').click();
-    flush();
+    await view.openTools('Import/export');
+
     view.getByText('Import or export PGN').click();
     flush();
     view.getByText('Export current line to PGN field').click();
@@ -332,8 +332,8 @@ test('move editor persists legal input and exports the selected prefix with its 
   close();
   const view = studyView(kv);
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Analysis');
+
     const click = (label: string) => {
       view.getByText(label).click();
       flush();
@@ -357,13 +357,14 @@ test('move editor persists legal input and exports the selected prefix with its 
     click('1. e4!? · Note');
     expect(field()).toHaveValue('Claim the centre');
     edit('Open the diagonal');
+    view.tab('Import/export');
     click('Import or export PGN');
     click('Export current line to PGN field');
     const pgn = view.getByRole('textbox', { name: 'Study PGN' });
     expect(pgn).toHaveValue('[Result "*"]\n\n1. e4 $5 {Open the diagonal} *');
     click('Import and analyze');
-    view.getByTestId('study-lines').click();
-    flush();
+    await view.openTools('Analysis');
+
     expect(field()).toHaveValue('Open the diagonal');
     click('Clear symbols');
     edit('');
@@ -426,8 +427,8 @@ test('deselecting an imported symbol keeps the other glyphs and multiline note',
   close();
   const view = studyView(kv);
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Analysis');
+
     view.getByText('1. e4! !? $14 · Note').click();
     flush();
     expect(view.getByRole('textbox', { name: 'Comment on 1. e4' })).toHaveValue(
@@ -435,6 +436,7 @@ test('deselecting an imported symbol keeps the other glyphs and multiline note',
     );
     view.getByText('!').click();
     flush();
+    view.tab('Import/export');
     view.getByText('Import or export PGN').click();
     flush();
     view.getByText('Export current line to PGN field').click();
@@ -451,8 +453,8 @@ test('the PGN field shares an expanded custom start without cutting off annotati
   const view = studyView(chessSavedKv({}));
   const { source } = compactGame();
   const open = async () => {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
+
     view.getByText('Import or export PGN').click();
     flush();
     return view.getByRole('textbox', { name: 'Study PGN' });
@@ -483,8 +485,8 @@ test('editing the field prevents a late clipboard result from confirming the new
     return pending.promise;
   });
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
+
     view.getByText('Import or export PGN').click();
     flush();
     const field = view.getByRole('textbox', { name: 'Study PGN' });

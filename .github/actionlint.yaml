@@ -1,3 +1,2 @@
-# GitHub hosts this image. The pinned actionlint predates its runner label.
 self-hosted-runner:
   labels: [xcode-27]

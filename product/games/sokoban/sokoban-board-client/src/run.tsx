@@ -11,7 +11,7 @@ import {
 } from '@product/game-board-ui-client/tile-board';
 import type { BoardRefusalProps } from '@product/game-ui-client/game-board-stage';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { warehouseArt } from './piece';
 import type { SokobanBoard, SokobanPosition, Words } from './tiles';
@@ -26,6 +26,7 @@ import {
 import { type Target, WarehouseChip, WarehouseTargets } from './view-tools';
 
 type Props = {
+  readonly testId?: string;
   readonly board: SokobanBoard;
   readonly pieces: SokobanPosition;
   readonly words: Words;
@@ -224,9 +225,10 @@ function useTargets(
 
 /** A full-board overview with an optional readable view around the worker. */
 export function WarehouseRun(props: Props): JSX.Element {
+  const boardTestId = untrack(() => props.testId ?? 'sokoban-board');
   useDirectionPadKeyboard({
     enabled: () => props.active,
-    boardTestId: 'sokoban-board',
+    boardTestId,
     onDirection: (d, repeat) => props.onDirection(d, repeat),
   });
   const { t } = useLingui();
@@ -257,7 +259,7 @@ export function WarehouseRun(props: Props): JSX.Element {
             ? t`Sokoban board, close view around the worker`
             : t`Sokoban board`
         }
-        testId="sokoban-board"
+        testId={boardTestId}
         size="fill"
         columns={view.frame().columns}
         rows={view.frame().rows}

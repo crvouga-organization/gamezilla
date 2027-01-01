@@ -75,7 +75,7 @@ function makeFourSeatSession(args: {
     black: { kind: 'person' as const, person: 'bob' },
     red: { kind: 'person' as const, person: args.red },
     blue: { kind: 'person' as const, person: args.blue },
-    sides: ['white', 'black', 'red', 'blue'] as (
+    sides: ['white', 'black', 'red', 'blue'] satisfies (
       | 'white'
       | 'black'
       | 'red'
@@ -138,7 +138,6 @@ async function writeCompactMatches(db: SqlClient): Promise<void> {
       history: [],
     }
   );
-  // Newer online 4p match involving carol/dan must NOT hide the earlier friend-space hearts match.
   const t2Iso = new Date(T2_MS).toISOString();
   await db.run(sql`INSERT INTO chess_multiplayer_games
     (id, match_id, created_at, updated_at, white_id, black_id, red_id, blue_id, fen, pgn, revision, turn, outcome, time_control, stakes)
@@ -157,7 +156,6 @@ async function writeCompactMatches(db: SqlClient): Promise<void> {
     T2_MS,
     { server: true }
   );
-  // Rated online chess match (alice wins, gains rating; bob loses).
   const t3Iso = new Date(T3_MS).toISOString();
   await db.run(sql`INSERT INTO chess_multiplayer_games
     (id, match_id, created_at, updated_at, white_id, black_id, fen, pgn, revision, turn, outcome, time_control, stakes, white_rating, black_rating)
@@ -197,16 +195,7 @@ async function verifyFriendActivity(db: SqlClient): Promise<void> {
 }
 
 async function verifyAchievementsAndProfile(db: SqlClient): Promise<void> {
-  const run = <R extends Parameters<typeof runResultQuery>[1]>(
-    actor: string,
-    runner: R,
-    params: unknown
-  ) =>
-    runResultQuery(
-      { db, nextCheckpoint: () => 'cp', auth: envFor(actor) },
-      runner,
-      { params }
-    );
+  const run = queriesFor(db);
   const aliceAch = await run('alice', userAchievementsRunner, {
     userId: 'alice',
   });
@@ -286,3 +275,16 @@ test('friends-server dual-reads compact match_history and match_history_spaces w
     await db.disconnect();
   }
 });
+
+function queriesFor(db: SqlClient) {
+  return <R extends Parameters<typeof runResultQuery>[1]>(
+    actor: string,
+    runner: R,
+    params: unknown
+  ) =>
+    runResultQuery(
+      { db, nextCheckpoint: () => 'cp', auth: envFor(actor) },
+      runner,
+      { params }
+    );
+}

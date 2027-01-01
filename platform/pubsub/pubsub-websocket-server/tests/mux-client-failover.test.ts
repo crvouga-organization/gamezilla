@@ -347,3 +347,26 @@ test('syncHttp rebinds once per bearer per socket, handles busy fallback, and ma
   expect(await r3?.json()).toEqual({ reason: 'revoked' });
   f.pubsub.close();
 });
+
+test('explicit rebindAuth records lastReboundToken so next syncHttp skips duplicate rebind', async () => {
+  const f = socketHarness({ mux: true });
+  const ws = await f.admit(0);
+  const paths = { queryPath: '/api/query', mutationsPath: '/api/mutations' };
+  expect(f.mux.rebindAuth('tok-explicit')).toBe(true);
+  const p = f.syncHttp({
+    method: 'POST',
+    path: '/api/query',
+    ...paths,
+    body: JSON.stringify({ queries: [] }),
+    bearer: 'tok-explicit',
+  });
+  const frames = ws.sent.map((raw) => parseClientFrame(raw));
+  expect(frames.map((frame) => frame?.op)).toEqual(['auth.rebind', 'sync.q']);
+  const q = frames[1];
+  if (q?.op !== 'sync.q') throw new Error('expected sync.q');
+  ws.handlers.onMessage(
+    encodeFrame({ op: 'sync.qr', id: q.id, status: 200, results: { ok: 1 } })
+  );
+  expect((await p)?.status).toBe(200);
+  f.pubsub.close();
+});

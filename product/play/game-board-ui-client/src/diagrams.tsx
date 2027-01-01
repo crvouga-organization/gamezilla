@@ -1,10 +1,16 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { usePreviewLabel } from '@platform/ui-client/preview-thumbnail';
+import { useParticipant } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { BattleshipShipDock } from './battleship-ship-dock';
 import type { BattleshipShipClass } from './battleship-ships';
 import { BattleshipWholeBoard } from './battleship-target-layout';
+import {
+  CardTable,
+  type CardTableCard,
+  type CardTableSeat,
+} from './card-table';
 import { CellGridBoard, type CellGridCell } from './cell-grid-board';
 import styles from './counting-track.module.css';
 
@@ -259,5 +265,63 @@ export function FleetDiagram(props: {
         )}
       </Show>
     </div>
+  );
+}
+
+const TRICK_POSITIONS = {
+  white: 'bottom',
+  black: 'left',
+  red: 'top',
+  blue: 'right',
+} as const;
+
+type PlayedCard = {
+  readonly side: keyof typeof TRICK_POSITIONS;
+  readonly name: string;
+  readonly card: CardTableCard;
+  readonly won?: string | undefined;
+};
+
+/** Show the cards already played to a trick without offering a private hand. */
+export function TrickDiagram(props: {
+  readonly testId: string;
+  readonly label: string;
+  readonly summary: string;
+  readonly plays: readonly PlayedCard[];
+}): JSX.Element {
+  const player = useParticipant();
+  const seats = createMemo(() =>
+    props.plays.map((play): CardTableSeat => {
+      const participant = player?.(play.side);
+      return {
+        position: TRICK_POSITIONS[play.side],
+        get name() {
+          return participant?.name ?? play.name;
+        },
+        player: participant?.content,
+        testId: `${props.testId}-seat-${play.side}`,
+        facts: [],
+        active: false,
+        won: play.won,
+        played: play.card,
+      };
+    })
+  );
+  return (
+    <CardTable
+      testId={props.testId}
+      label={props.label}
+      dataSet={{ 'public-trick': 'true' }}
+      center={props.summary}
+      centerSpokenOnly
+      seats={seats()}
+      trick
+      hand={[]}
+      handLabel={props.label}
+      cardTestId={(id) => `${props.testId}-card-${id}`}
+      onCard={() => {
+        throw new Error('A public trick has no private hand.');
+      }}
+    />
   );
 }

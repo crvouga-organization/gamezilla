@@ -15,13 +15,14 @@ import {
   relaySymbols,
 } from '@product/sokoban-shared/relay-rules';
 
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 
 import { SokobanSizeControls } from './sokoban-size-controls';
 
 type EditorProps = {
   initial: string[];
   cancel: () => void;
+  registerClose?: ((request: () => void) => void) | undefined;
   save: (rows: string[]) => void;
   disabled: boolean;
 };
@@ -167,6 +168,12 @@ export function RelayEditor(props: EditorProps) {
   const [leaving, setLeaving] = createSignal(false);
   const draft = createDraft(props.initial);
   const { issue, resize, feedback } = useValidation(draft);
+  const cancel = () => {
+    if (checking()) setChecking(false);
+    else if (draft.edited()) setLeaving(true);
+    else props.cancel();
+  };
+  onSettled(() => props.registerClose?.(cancel));
   return (
     <Show
       when={!checking()}
@@ -194,7 +201,7 @@ export function RelayEditor(props: EditorProps) {
             disabled={props.disabled}
             check={() => setChecking(true)}
             save={() => props.save(draft.rows())}
-            cancel={() => (draft.edited() ? setLeaving(true) : props.cancel())}
+            cancel={cancel}
           />
         </DepotBuilder>
         <DiscardConfirmation

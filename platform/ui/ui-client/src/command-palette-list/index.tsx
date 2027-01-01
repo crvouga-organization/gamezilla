@@ -4,7 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { PaletteRow } from '../command-palette-filter';
 import { CommandPaletteRow } from '../command-palette-row/index';
-import { CommandPaletteSection } from '../command-palette-section/index';
+
 import { ScrollView } from '../scroll-view/index';
 
 export function commandPaletteRowId(
@@ -120,5 +120,23 @@ export function CommandPaletteList(
         </For>
       </div>
     </ScrollView>
+  );
+}
+
+type CommandPaletteSectionProps = {
+  title: string;
+  id?: string | undefined;
+};
+
+function CommandPaletteSection(props: CommandPaletteSectionProps): JSX.Element {
+  return (
+    <div
+      class="box px-3 pt-2 pb-1"
+      data-component="CommandPaletteSection"
+      id={props.id}
+      role="presentation"
+    >
+      <label class="text textCaption">{props.title}</label>
+    </div>
   );
 }

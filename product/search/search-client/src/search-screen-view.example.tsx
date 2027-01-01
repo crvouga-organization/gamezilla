@@ -1,17 +1,11 @@
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
-import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { MatchedParticipant } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
 import { useModeration } from '@product/moderation-client/moderation-context';
-import {
-  usernameLabel,
-  usernameText,
-} from '@product/moderation-shared/display';
+import { usernameText } from '@product/moderation-shared/display';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DeviceAvatar } from '@product/profile-client/device-avatar';
 import {
@@ -20,7 +14,7 @@ import {
 } from '@product/profile-shared/avatar-config';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import { Match, Switch } from 'solid-js';
 
 export function storyResult(
   suffix: string,
@@ -127,129 +121,5 @@ export function StoryUserRow(props: {
       }
       secondaryAction={<StoryRelationPill username={handle()} />}
     />
-  );
-}
-
-const STORY_REQUESTERS = [
-  storyResult('10', 'jordan'),
-  storyResult('12', 'riley_k'),
-];
-
-function StoryRequesterRow(props: {
-  readonly person: UserSearchResult;
-}): JSX.Element {
-  const moderation = useModeration();
-  const handle = () =>
-    usernameText(moderation(), props.person.username, props.person.userId);
-  return (
-    <Entry
-      behavior="open"
-      identity={
-        <DeviceAvatar
-          avatarConfig={parseAvatarConfig(props.person.avatarConfig)}
-          seedFallback={props.person.userId}
-          name={handle()}
-          purpose="candidate"
-        />
-      }
-      title={`@${handle()}`}
-      description="Asked you"
-      run={() => undefined}
-      secondaryAction={
-        <Action
-          scope="item"
-          purpose="alternative"
-          label="Accept"
-          run={() => undefined}
-        />
-      }
-    />
-  );
-}
-
-const STORY_SUGGESTIONS = [
-  { person: storyResult('20', 'quinn'), why: '4 mutual friends' },
-  { person: storyResult('21', 'dana_r'), why: 'Played together' },
-  { person: storyResult('22', 'lee_wins'), why: 'Plays Chess' },
-];
-
-export function StorySuggestions(): JSX.Element {
-  const moderation = useModeration();
-  const handle = (person: UserSearchResult): string =>
-    usernameLabel(moderation(), person.username, person.userId);
-  return (
-    <Section purpose="description">
-      <Heading purpose="section">People you may know</Heading>
-      <Collection scope="sequence">
-        <For each={STORY_SUGGESTIONS}>
-          {(each) => (
-            <Entry
-              behavior="open"
-              identity={
-                <DeviceAvatar
-                  avatarConfig={parseAvatarConfig(each.person.avatarConfig)}
-                  seedFallback={each.person.userId}
-                  name={handle(each.person)}
-                  purpose="directory"
-                />
-              }
-              title={handle(each.person)}
-              description={each.why}
-              run={() => undefined}
-              secondaryAction={
-                <Action
-                  scope="item"
-                  purpose="alternative"
-                  task="invite"
-                  name="Add friend"
-                  label="Add"
-                  run={() => undefined}
-                />
-              }
-            />
-          )}
-        </For>
-      </Collection>
-    </Section>
-  );
-}
-
-export function StoryRequestsAside(): JSX.Element {
-  return (
-    <Collection
-      scope="topic"
-      title="Friend requests"
-      note="1 outgoing request is pending."
-    >
-      <For each={STORY_REQUESTERS}>
-        {(person) => <StoryRequesterRow person={person} />}
-      </For>
-    </Collection>
-  );
-}
-
-export function StoryRequestsEntry(): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
-  return (
-    <Collection scope="sequence">
-      <Entry
-        behavior="disclose"
-        title="Friend requests"
-        value={
-          <Status
-            label={String(STORY_REQUESTERS.length)}
-            meaning="unread"
-            subject="count"
-          />
-        }
-        expanded={expanded()}
-        run={() => setExpanded((now) => !now)}
-      />
-      <Show when={expanded()}>
-        <For each={STORY_REQUESTERS}>
-          {(person) => <StoryRequesterRow person={person} />}
-        </For>
-      </Show>
-    </Collection>
   );
 }

@@ -309,8 +309,7 @@ test('knip config skips executing review-harness vite config when HeroUI Pro is 
   });
 });
 
-test('knip config registers standalone drill, preload, fixture and step entries that exist on disk', () => {
-  const root = join(import.meta.dir, '../../../..');
+test('knip config registers standalone drill, preload, fixture and step entries', () => {
   const config = knipSettings();
   expect(config.workspaces).toMatchObject({
     'apps/api': {
@@ -348,12 +347,24 @@ test('knip config registers standalone drill, preload, fixture and step entries 
       ],
     },
     'product/app-shell/app-shell-server': {
-      entry: ['tests/native-index-deadline.ts'],
+      entry: [
+        'scripts/install-delivery.ts',
+        'tests/native-delivery.ts',
+        'tests/native-index-deadline.ts',
+      ],
+    },
+    'platform/observability/observability-shared': {
+      entry: ['tests/span-without-disposal.fixture.ts'],
     },
     'platform/db/db-schema-postgres-server': {
       entry: ['tests/native-postgres-drill.ts'],
     },
   });
+});
+
+test('every configured workspace entry matches files on disk', () => {
+  const root = join(import.meta.dir, '../../../..');
+  const config = knipSettings();
   for (const [workspace, settings] of Object.entries(config.workspaces)) {
     for (const entry of settings.entry ?? []) {
       const pattern = new Bun.Glob(`${workspace}/${entry}`);

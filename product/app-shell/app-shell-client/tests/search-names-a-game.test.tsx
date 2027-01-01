@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
 import { useGamesNamed } from '@product/app-shell-client/search-with-games';
@@ -36,7 +37,6 @@ const PHONE = { width: 390, height: 844 };
 
 function Searched(props: {
   readonly query: string;
-  readonly onHistory?: (() => void) | undefined;
   readonly onPlay: (game: string, kind: string) => void;
   readonly search?: Partial<SearchScreenViewProps['search']>;
 }): JSX.Element {
@@ -47,7 +47,6 @@ function Searched(props: {
   return (
     <SearchScreenView
       query={props.query}
-      onHistory={props.onHistory}
       recentQueries={[]}
       games={games()}
       search={{
@@ -65,42 +64,53 @@ function Searched(props: {
   );
 }
 
-function search(query: string, onHistory?: () => void): string[] {
+function search(query: string): string[] {
   const time = createHarnessClock();
   const played: string[] = [];
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="content" viewport={PHONE} collection={PHONE}>
-        <QuickPlayGamesContext value={() => GAMES}>
-          <Searched
-            query={query}
-            onHistory={onHistory}
-            onPlay={(game, kind) => played.push(`${game}:${kind}`)}
-          />
-        </QuickPlayGamesContext>
-      </TaskContext>
+      <InteractionHost scope="simulation">
+        <TaskContext scope="content" viewport={PHONE} collection={PHONE}>
+          <QuickPlayGamesContext value={() => GAMES}>
+            <Searched
+              query={query}
+              onPlay={(game, kind) => played.push(`${game}:${kind}`)}
+            />
+          </QuickPlayGamesContext>
+        </TaskContext>
+      </InteractionHost>
     </ClockProvider>
   ));
   return played;
 }
 
-test('empty search on a phone opens personal history without starting a game', () => {
-  let opened = false;
-  const played = search('', () => {
-    opened = true;
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'My games and stats' }));
-  expect(opened).toBe(true);
-  expect(played).toEqual([]);
-});
+test.each(['', '  ', 'd'])(
+  'a short query %j offers only lookup without opening the Games catalogue',
+  (query) => {
+    const played = search(query);
+    expect(screen.getByRole('searchbox')).toHaveValue(query);
+    expect(screen.queryByTestId('browse-games')).toBeNull();
+    expect(screen.queryByTestId('game-found')).toBeNull();
+    expect(screen.queryByTestId('open-personal-history')).toBeNull();
+    expect(played).toEqual([]);
+  }
+);
 
-test('a game answers its own name, one press from a bot, a person or a puzzle', () => {
+test('a game takes one row and only offers alternative modes on request', async () => {
   const played = search('draughts');
-  fireEvent.click(screen.getByTestId('game-found-draughts'));
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Find match · Draughts' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Puzzle · Draughts' }));
+  const play = screen.getByTestId('game-found-draughts');
+  const more = screen.getByRole('button', {
+    name: 'More ways to play Draughts',
+  });
+  expect(play).toHaveTextContent('Play a bot');
+  expect(screen.queryByText('Find match')).toBeNull();
+  expect(screen.queryByText('Puzzle')).toBeNull();
+  fireEvent.click(play);
+  fireEvent.click(more);
+  expect(played).toEqual(['draughts:computer']);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Find match' }));
+  fireEvent.click(more);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Puzzle' }));
   expect(played).toEqual([
     'draughts:computer',
     'draughts:person',
@@ -115,7 +125,7 @@ test('puzzles are found with their game', () => {
   fireEvent.click(screen.getByTestId('game-found-draughts'));
   expect(played).toEqual(['draughts:puzzle']);
   expect(
-    screen.queryByRole('button', { name: 'Find match · Draughts' })
+    screen.queryByRole('button', { name: 'More ways to play Draughts' })
   ).toBeNull();
 });
 

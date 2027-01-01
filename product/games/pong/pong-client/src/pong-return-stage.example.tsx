@@ -54,11 +54,14 @@ export async function playPrivateReturn({
   await userEvent.click(retry);
   const court = await page.findByTestId('pong-retry');
   court.focus();
+  const back = page.getByRole('button', { name: 'Back to results' });
+  const top = back.getBoundingClientRect().top;
   await fireEvent.keyDown(court, { key: 'ArrowUp' });
+  await expect(back.getBoundingClientRect().top).toBe(top);
   advanceStoryTime(canvasElement, 2500);
   await expect(await page.findByText(/Returned!/)).toBeVisible();
   await fireEvent.keyUp(court, { key: 'ArrowUp' });
-  const back = page.getByRole('button', { name: 'Back to results' });
+  await expect(back.getBoundingClientRect().top).toBe(top);
   const boundary = court.getBoundingClientRect();
   await expect(back.getBoundingClientRect().right).toBeLessThanOrEqual(
     Math.ceil(boundary.right)

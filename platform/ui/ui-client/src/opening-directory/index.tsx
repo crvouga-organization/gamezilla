@@ -64,6 +64,7 @@ export type OpeningDirectoryProps = {
   readonly breadcrumbLabel: string;
   readonly title: JSX.Element;
   readonly actionLabel: string;
+  readonly showAction?: boolean | undefined;
   readonly actionTestId?: string | undefined;
   readonly onAction: () => void;
   readonly topicsLabel: string;
@@ -280,23 +281,25 @@ function OpeningWideScreen(props: {
             {props.props.title}
           </h1>
         </nav>
-        <div
-          class="box flex-row items-center gap-3"
-          data-component="ScreenBaseHeaderActions"
-        >
-          <Button
-            intent="primary"
-            title={props.props.actionLabel}
-            onClick={() => props.props.onAction()}
-            startIcon={<PlusIcon size={iconPixels(PRIMARY_ICON_SIZE)} />}
-            dataSet={{
-              component: 'ScreenBasePrimaryAction',
-              ...(props.props.actionTestId === undefined
-                ? {}
-                : { testid: props.props.actionTestId }),
-            }}
-          />
-        </div>
+        <Show when={props.props.showAction !== false}>
+          <div
+            class="box flex-row items-center gap-3"
+            data-component="ScreenBaseHeaderActions"
+          >
+            <Button
+              intent="primary"
+              title={props.props.actionLabel}
+              onClick={() => props.props.onAction()}
+              startIcon={<PlusIcon size={iconPixels(PRIMARY_ICON_SIZE)} />}
+              dataSet={{
+                component: 'ScreenBasePrimaryAction',
+                ...(props.props.actionTestId === undefined
+                  ? {}
+                  : { testid: props.props.actionTestId }),
+              }}
+            />
+          </div>
+        </Show>
       </header>
       <div class="box flex-1 min-h-0 gap-2 w-full">
         <OpeningCollectionFrame body={props.body} />
@@ -365,7 +368,7 @@ function OpeningCompactScreen(props: {
             <OpeningCollectionFrame body={props.body} />
           </div>
         </div>
-        {props.footer}
+        <Show when={props.props.showAction !== false}>{props.footer}</Show>
       </div>
     </div>
   );

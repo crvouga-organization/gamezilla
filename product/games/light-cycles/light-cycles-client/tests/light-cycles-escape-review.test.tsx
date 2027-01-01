@@ -51,7 +51,21 @@ function table(
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <PracticeJourney game={game}>
         <feed.Provider>
-          <Board {...props} position={shown()} simulation={controls} />
+          <Board
+            position={shown()}
+            simulation={controls}
+            orientation={props.orientation}
+            interactive={props.interactive}
+            sound={props.sound}
+            syncKey={props.syncKey}
+            onAction={props.onAction}
+            testId={props.testId}
+            setup={props.setup}
+            hand={props.hand}
+            committed={props.committed}
+            commitment={props.commitment}
+            replay={props.replay}
+          />
         </feed.Provider>
       </PracticeJourney>
     </TaskContext>

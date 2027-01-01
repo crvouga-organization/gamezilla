@@ -1,7 +1,11 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { defineSubClient } from '@product/app-module-client/client';
+import {
+  defineSubClient,
+  type SubRoute,
+} from '@product/app-module-client/client';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
+import { ProfileScreenSlotsProvider } from './profile-screen-slots';
 import SessionProvider from './session-provider';
 import { useOwnName } from './use-own-name';
 
@@ -54,3 +58,17 @@ export const PROFILE_CLIENT = defineSubClient({
       ProfileScreen.preload().then(() => ProfileEditScreen.preload()),
     ]),
 });
+
+/** Offer the history link only where the host supplies the games catalogue. */
+export function profileWithGames(component: SubRoute['component']) {
+  const path = '/profile/games';
+  return defineSubClient({
+    ...PROFILE_CLIENT,
+    routes: [...PROFILE_CLIENT.routes, { path, component }],
+    chrome: (props) => (
+      <ProfileScreenSlotsProvider value={{ personalGamesHref: path }}>
+        {props.children}
+      </ProfileScreenSlotsProvider>
+    ),
+  });
+}

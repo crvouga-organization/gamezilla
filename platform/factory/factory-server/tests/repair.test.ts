@@ -62,6 +62,26 @@ test('a cancelled deployment gets time to recover before spending inference', as
   expect((await assign(api, run, now + 1_800_000, 4)).selected).toEqual([7]);
 });
 
+test('a new cancellation on an old CI report restarts recovery, including during claim', async () => {
+  const old = {
+    ...issue(8, 'ci-failure'),
+    created_at: new Date(now - 86_400_000).toISOString(),
+    title: '[CI] verify-source.yml · workflow execution',
+    body: '`workflow execution` · cancelled',
+  };
+  const fresh = { ...old, updated_at: new Date(now).toISOString() };
+  for (const listed of [fresh, old]) {
+    const api: Api = async (path, body) => {
+      if (body) throw new Error('no lease should be written');
+      if (path.includes('labels=ci-failure')) return [listed, issue(9, 'bug')];
+      if (path === 'issues/8') return fresh;
+      if (path === 'issues/9') return { ...issue(9, 'bug'), state: 'closed' };
+      return [];
+    };
+    expect((await assign(api, run, now, 4)).selected).toEqual([]);
+  }
+});
+
 test('assignment is bounded and accepts CI failures without triage (regression: factory-dispatches-owner-only-planetscale-issues)', async () => {
   const ci = issue(3, 'ci-failure');
   const release = {
@@ -155,7 +175,12 @@ test('publish binds the merge to the proposed SHA and leaves the issue open (reg
     if (path.endsWith('/merge')) return { merged: true, sha };
     return { sha: base, tree: { sha: base } };
   };
-  expect(await publish(api, writer, options, proposal)).toBe(
+  const released: number[] = [];
+  const onMerged = () => {
+    released.push(events.length);
+    return Promise.resolve();
+  };
+  expect(await publish(api, writer, { ...options, onMerged }, proposal)).toBe(
     'Merged PR #55. Awaiting verification.'
   );
   expect(events).toContainEqual({
@@ -164,6 +189,7 @@ test('publish binds the merge to the proposed SHA and leaves the issue open (reg
     body: { sha: base, merge_method: 'squash' },
   });
   expect(events).toHaveLength(8);
+  expect(released).toEqual([8]);
   expect(JSON.stringify(events)).toContain('Refs #2');
   expect(JSON.stringify(events)).not.toContain('closed');
   expect(JSON.stringify(events)).toContain(`<!-- agent-fix:${sha} -->`);
@@ -331,7 +357,15 @@ test('deferred work releases the lease without spending a repair attempt', async
     return {};
   };
   expect(
-    await publish(api, api, options, { skip: true, busy: true })
+    await publish(
+      api,
+      api,
+      {
+        ...options,
+        onMerged: () => Promise.reject(new Error('busy worker refilled')),
+      },
+      { skip: true, busy: true }
+    )
   ).toContain('homelab inference was busy');
   expect(writes).toEqual(['DELETE issues/2/labels/claimed']);
 });
@@ -439,4 +473,24 @@ test('behavioral repair receives the failing scenario and step locations without
     'product/play/tests/match.steps.ts:103',
     path + ':179',
   ]);
+});
+
+test('rejected proposals report a fixed category without echoing model output', async () => {
+  const notices: string[] = [];
+  const api: Api = async (path) =>
+    path === 'issues/2' ? claimed : [comment(lease(run))];
+  const request = {
+    ...options,
+    onRejected: (category: string) => void notices.push(category),
+  };
+  const refuse = async () => {
+    throw new Error('unexpected publication');
+  };
+  await publish(api, refuse, request, { reason: 'untrusted text' });
+  await publish(api, refuse, request, {
+    reason: 'private path',
+    restricted: true,
+  });
+  await publish(api, refuse, request, { skip: true, busy: true });
+  expect(notices).toEqual(['invalid', 'review']);
 });

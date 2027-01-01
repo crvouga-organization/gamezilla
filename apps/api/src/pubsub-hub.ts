@@ -96,6 +96,7 @@ export class PubSubHub {
   private readonly env: ApiWorkerEnv;
   private readonly flags: FeatureFlagRegistry;
   private readonly muxTokens = new Map<string, string>();
+  private readonly openMuxConns = new Set<string>();
   private hubHostPromise: Promise<HubHost> | undefined;
   private muxExecutorPromise: Promise<HubMuxHandler> | undefined;
   private metricsAggregator: HubMetricsAggregator | undefined;
@@ -138,10 +139,12 @@ export class PubSubHub {
           now: wallClock.now,
           mux: this.muxHandler(),
           onMuxOpen: (connId, _identity, request) => {
+            this.openMuxConns.add(connId);
             const token = readUpgradeToken(request);
             if (token !== undefined) this.muxTokens.set(connId, token);
           },
           onMuxClose: (connId) => {
+            this.openMuxConns.delete(connId);
             this.muxTokens.delete(connId);
           },
         });
@@ -215,6 +218,7 @@ export class PubSubHub {
   private storeMuxToken(connId: string, token: string): void {
     crash(connId.length > 0, 'mux token connection id');
     crash(token.length > 0, 'mux token value');
+    if (!this.openMuxConns.has(connId)) return;
     this.muxTokens.set(connId, token);
   }
 

@@ -56,25 +56,7 @@ async function openTestWorld() {
 }
 
 async function seedR2(store: ObjectStoreImplInMemory): Promise<void> {
-  await writeUtf8(
-    store,
-    'rooms/space/abc.json',
-    JSON.stringify({ z: { b: 2, a: 1 }, a: 'hello' }),
-    'application/json'
-  );
-  await writeUtf8(
-    store,
-    `reports/${REPORT_1}/report.json`,
-    JSON.stringify({
-      schema: 'bug-report/v1',
-      id: REPORT_1,
-      reporterId: ALICE,
-      description: 'First report',
-      createdAt: `${DAY}T10:00:00.000Z`,
-      debugInfo: { details: [], events: [] },
-    }),
-    'application/json'
-  );
+  await seedRoomAndReport(store);
   await writeUtf8(
     store,
     `reports/${REPORT_1}/receipt.json`,
@@ -219,3 +201,25 @@ test('delete-verified refuses on hash mismatch and preserves screenshots and att
     await world.close();
   }
 }, 30_000);
+
+async function seedRoomAndReport(store: ObjectStoreImplInMemory) {
+  await writeUtf8(
+    store,
+    'rooms/space/abc.json',
+    JSON.stringify({ z: { b: 2, a: 1 }, a: 'hello' }),
+    'application/json'
+  );
+  await writeUtf8(
+    store,
+    `reports/${REPORT_1}/report.json`,
+    JSON.stringify({
+      schema: 'bug-report/v1',
+      id: REPORT_1,
+      reporterId: ALICE,
+      description: 'First report',
+      createdAt: `${DAY}T10:00:00.000Z`,
+      debugInfo: { details: [], events: [] },
+    }),
+    'application/json'
+  );
+}

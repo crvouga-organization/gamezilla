@@ -47,7 +47,11 @@ export async function spaceScreenOf(
   if (await visible(s, actorId, [Handles.spaceMembersClose]))
     return 'viewingPresence';
   if (await visible(s, actorId, [Handles.spaceClose])) return 'space';
-  if (await visible(s, actorId, [Handles.spaceStart])) return 'lobby';
+  if (
+    (await visible(s, actorId, [Handles.spacesListReady])) ||
+    (await visible(s, actorId, [Handles.spaceStart]))
+  )
+    return 'lobby';
   if (await visible(s, actorId, [Handles.spaceJoin])) return 'left';
   return 'elsewhere';
 }

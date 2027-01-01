@@ -12,11 +12,7 @@ import type {
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import * as z from 'zod';
-import {
-  bothHaveMoved,
-  RATING_DIFF_KEYS,
-  SETTLED_IMMUTABLE_KEYS,
-} from './game-state';
+import { bothHaveMoved } from './game-state';
 import { stakesOf } from './match-choice';
 import {
   applyPgnDelta,
@@ -33,6 +29,7 @@ import {
 } from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
+import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './settled-fields';
 import {
   applySeatControlChanged,
   decideSeatControlChanged,
@@ -282,6 +279,18 @@ function playing(state: RoomState, id: string): MatchRoomGame | null {
   return game?.id === id && game.outcome === 'ongoing' ? game : null;
 }
 
+function moveClocks(delta: MatchMoveAppliedPayload) {
+  return {
+    ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
+    ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
+    ...(delta.red_ms === undefined ? {} : { red_ms: delta.red_ms }),
+    ...(delta.blue_ms === undefined ? {} : { blue_ms: delta.blue_ms }),
+    ...(delta.clock_at_ms === undefined
+      ? {}
+      : { clock_at_ms: delta.clock_at_ms }),
+  };
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
@@ -302,13 +311,7 @@ function applyMatchMoveDelta(
     outcome: delta.outcome,
     winners: delta.winners,
     reason: delta.reason,
-    ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
-    ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
-    ...(delta.red_ms === undefined ? {} : { red_ms: delta.red_ms }),
-    ...(delta.blue_ms === undefined ? {} : { blue_ms: delta.blue_ms }),
-    ...(delta.clock_at_ms === undefined
-      ? {}
-      : { clock_at_ms: delta.clock_at_ms }),
+    ...moveClocks(delta),
     ...(delta.draw_offer_by === undefined
       ? {}
       : { draw_offer_by: delta.draw_offer_by, draw_revision: 0 }),

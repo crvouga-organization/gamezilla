@@ -4,23 +4,19 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 
-import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import {
+  FriendRequestCount,
   FriendRequestRows,
   useIncomingRequestRows,
 } from './friend-requests-aside';
 import { NoFriendRequests } from './no-friend-requests';
 
 /**
- * Friend requests at the top of a phone's list of people (search, the
- * friends list), which has no column beside it, presentational: one
- * "Friend requests" row with how many are waiting, which opens to the same
- * requesters the desktop column lists (each accepted in place, and opening
- * their profile). It stands there with nobody waiting too, so a request
- * that arrives never pushes the list below it.
+ * The phone Friends list opens the same requests as the desktop column.
+ * Keep the entry in place even when nobody is waiting so the list stays put.
  */
 export function FriendRequestsEntryView(props: {
   /** Who asked to be friends, by account id, newest first. */
@@ -48,16 +44,14 @@ function WaitingRequests(props: {
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
   const [open, setOpen] = createSignal(false);
-  const count = (): number => props.incomingIds.length;
   return (
     <>
       <Collection scope="sequence">
         <Entry
           behavior="open"
           title={<Trans>Friend requests</Trans>}
-          value={
-            <Status subject="count" label={String(count())} meaning="unread" />
-          }
+          value={<FriendRequestCount count={props.incomingIds.length} />}
+          dataSet={{ testid: 'friend-requests-entry' }}
           run={() => setOpen(true)}
         />
       </Collection>

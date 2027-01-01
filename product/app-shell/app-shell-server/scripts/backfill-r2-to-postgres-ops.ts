@@ -77,11 +77,11 @@ export function isBinaryAssetKey(key: string): boolean {
   return BINARY_SEGMENT_RE.test(key);
 }
 
-export function isMigratableRoomKey(key: string): boolean {
+function isMigratableRoomKey(key: string): boolean {
   return !isBinaryAssetKey(key) && ROOM_KEY_RE.test(key);
 }
 
-export function isMigratableBugReportKey(key: string): boolean {
+function isMigratableBugReportKey(key: string): boolean {
   if (isBinaryAssetKey(key)) return false;
   return (
     REPORT_KEY_RE.test(key) ||
@@ -266,11 +266,13 @@ function flattenDailyRows(dailySets: Map<string, DailySets>) {
     readonly reporterId: string;
     readonly count: number;
   }[] = [];
-  const days = [...dailySets.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const days = [...dailySets.entries()].sort(([a], [b]) =>
+    a.localeCompare(b, 'en')
+  );
   for (const [day, sets] of days) {
     out.push({ day, scope: 'all', reporterId: '', count: sets.allIds.size });
     const reporters = [...sets.byReporter.entries()].sort(([a], [b]) =>
-      a.localeCompare(b)
+      a.localeCompare(b, 'en')
     );
     for (const [reporterId, ids] of reporters) {
       out.push({ day, scope: 'reporter', reporterId, count: ids.size });
@@ -372,12 +374,15 @@ export async function verifyRooms(args: {
   };
 }
 
-export async function copyBugReportsToPostgres(args: {
+type CopyReports = {
   readonly db: SqlClient;
   readonly store: ObjectStore;
   readonly nowIso: string;
   readonly createId: () => string;
-}): Promise<{ readonly reports: number; readonly dailyLimits: number }> {
+};
+export async function copyBugReportsToPostgres(
+  args: CopyReports
+): Promise<{ readonly reports: number; readonly dailyLimits: number }> {
   const { reports, dailySets } = await loadBugReportInputs(
     args.store,
     args.nowIso
@@ -385,35 +390,7 @@ export async function copyBugReportsToPostgres(args: {
   const dailyRows = flattenDailyRows(dailySets);
   await args.db.transaction(async (tx) => {
     await mapSqlPerTable(reports, (report) =>
-      tx.run(
-        sql`INSERT INTO bug_reports (
-            id, created_at, updated_at, deleted_at,
-            report_id, reporter_id, report_day, status,
-            schema_version, description, reported_at, report_json,
-            issue_id, issue_url, issue_location,
-            reservation_owner, reservation_expires_at, content_sha256
-          ) VALUES (
-            ${report.reportId}, ${args.nowIso}, ${args.nowIso}, NULL,
-            ${report.reportId}, ${report.reporterId}, ${report.reportDay}, ${'recorded'},
-            ${report.schemaVersion}, ${report.description}, ${report.reportedAt}, ${report.reportJson},
-            ${report.issueId}, ${report.issueUrl}, ${report.issueLocation},
-            NULL, NULL, ${report.contentSha256}
-          )
-          ON CONFLICT (report_id) DO UPDATE SET
-            reporter_id = ${report.reporterId},
-            report_day = ${report.reportDay},
-            status = ${'recorded'},
-            schema_version = ${report.schemaVersion},
-            description = ${report.description},
-            reported_at = ${report.reportedAt},
-            report_json = ${report.reportJson},
-            issue_id = COALESCE(${report.issueId}, bug_reports.issue_id),
-            issue_url = COALESCE(${report.issueUrl}, bug_reports.issue_url),
-            issue_location = COALESCE(${report.issueLocation}, bug_reports.issue_location),
-            content_sha256 = ${report.contentSha256},
-            updated_at = ${args.nowIso},
-            deleted_at = NULL`
-      )
+      tx.run(reportInsert(report, args.nowIso))
     );
     await mapSqlPerTable(dailyRows, (row) =>
       tx.run(
@@ -524,4 +501,34 @@ export async function deleteVerifiedKeys(
     store.deleteMany(chunk)
   );
   return keys.length;
+}
+
+function reportInsert(report: ParsedReport, nowIso: string) {
+  return sql`INSERT INTO bug_reports (
+            id, created_at, updated_at, deleted_at,
+            report_id, reporter_id, report_day, status,
+            schema_version, description, reported_at, report_json,
+            issue_id, issue_url, issue_location,
+            reservation_owner, reservation_expires_at, content_sha256
+          ) VALUES (
+            ${report.reportId}, ${nowIso}, ${nowIso}, NULL,
+            ${report.reportId}, ${report.reporterId}, ${report.reportDay}, ${'recorded'},
+            ${report.schemaVersion}, ${report.description}, ${report.reportedAt}, ${report.reportJson},
+            ${report.issueId}, ${report.issueUrl}, ${report.issueLocation},
+            NULL, NULL, ${report.contentSha256}
+          )
+          ON CONFLICT (report_id) DO UPDATE SET
+            reporter_id = ${report.reporterId},
+            report_day = ${report.reportDay},
+            status = ${'recorded'},
+            schema_version = ${report.schemaVersion},
+            description = ${report.description},
+            reported_at = ${report.reportedAt},
+            report_json = ${report.reportJson},
+            issue_id = COALESCE(${report.issueId}, bug_reports.issue_id),
+            issue_url = COALESCE(${report.issueUrl}, bug_reports.issue_url),
+            issue_location = COALESCE(${report.issueLocation}, bug_reports.issue_location),
+            content_sha256 = ${report.contentSha256},
+            updated_at = ${nowIso},
+            deleted_at = NULL`;
 }

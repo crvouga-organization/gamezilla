@@ -17,7 +17,7 @@ const SPEC_SIDE_FILES = [
   /(?:^|\/)STEPS_CATALOG\.md$/,
 ];
 
-export function isSpecSideFile(path: string): boolean {
+function isSpecSideFile(path: string): boolean {
   return SPEC_SIDE_FILES.some((rule) => rule.test(path));
 }
 

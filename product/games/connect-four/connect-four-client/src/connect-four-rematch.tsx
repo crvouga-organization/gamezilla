@@ -37,7 +37,10 @@ import {
   winningSetups,
   winningSteps,
 } from '@product/connect-four-shared/connect-four-variants';
-import { ColumnRatings } from '@product/game-board-ui-client/four-in-line';
+import {
+  ColumnRatings,
+  type DiscFocusRequest,
+} from '@product/game-board-ui-client/four-in-line';
 import {
   GameActivity,
   Playfield,
@@ -133,6 +136,10 @@ function usePractice(position: () => string) {
     practiceStart(decodeConnectFour(position()))
   );
   const [game, setGame] = createSteadySignal<ConnectFour>(start);
+  const [focusRequest, requestFocus] = createSteadySignal(
+    start,
+    (): DiscFocusRequest | undefined => undefined
+  );
   const canPlay = () => game().result === 0 && game().turn === start().turn;
   const changed = () => game().moves.length > start().moves.length;
   function place(before: ConnectFour, step: ConnectFourStep) {
@@ -149,14 +156,22 @@ function usePractice(position: () => string) {
       start().moves.length,
       moves.length - (game().turn === start().turn ? 2 : 1)
     );
-    setGame(
-      undo ? replaySteps(game().config, moves.slice(0, length)) : start()
-    );
+    const restored = undo
+      ? replaySteps(game().config, moves.slice(0, length))
+      : start();
+    const firstRemoved = moves[restored.steps.length];
+    setGame(restored);
+    if (firstRemoved)
+      requestFocus((previous) => ({
+        column: firstRemoved.column,
+        sequence: (previous?.sequence ?? 0) + 1,
+      }));
   }
   return {
     ...createPracticeHelp(game, canPlay),
     start,
     game,
+    focusRequest,
     canPlay,
     changed,
     reset,
@@ -354,6 +369,7 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
           <ConnectFourBoard
             position={encodeConnectFour(model.game())}
             interactive={model.canPlay()}
+            focusRequest={model.focusRequest()}
             testId="rematch-board"
             onDrop={model.drop}
             popMode={model.pop()}

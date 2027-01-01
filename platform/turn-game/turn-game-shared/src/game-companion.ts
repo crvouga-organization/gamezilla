@@ -72,7 +72,7 @@ export type CompanionRemark = {
   readonly once?: boolean;
 };
 
-export type BetterMove = {
+type BetterMove = {
   readonly action: string;
   readonly label: string;
 };

@@ -92,7 +92,7 @@ function chunkKeys(keys: readonly string[], size: number): string[][] {
   return chunks;
 }
 
-export async function putEntriesBatched(
+async function putEntriesBatched(
   kv: DurableObjectKvTransaction,
   entries: Record<string, unknown>
 ): Promise<void> {

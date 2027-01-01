@@ -11,7 +11,7 @@ import type {
   ScreenBaseActionType,
   ScreenBaseBreadcrumb,
 } from './screen-base-types';
-import type { ScreenTitleScrollProps } from './use-screen-title-scroll';
+import type { ScreenTitleScrollProps } from './screen-title-context/index';
 
 export type ScreenBaseActionIntent = 'primary' | 'danger' | 'neutral';
 

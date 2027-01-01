@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { raw } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
 import {
@@ -43,9 +43,9 @@ import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-muta
 import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
 import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
 
-export const START = Date.parse('2026-12-01T12:00:00.000Z');
+const START = Date.parse('2026-12-01T12:00:00.000Z');
 export const DAY_MS = 86_400_000;
-export const CLOCK_SLACK_MS = 5 * 60_000;
+const CLOCK_SLACK_MS = 5 * 60_000;
 export const ALICE = 'alice';
 export const BOB = 'bob';
 export const CLIENT_ID = 'phone-alice';
@@ -91,42 +91,42 @@ type ReplayHarness = {
   turnGames: Awaited<ReturnType<typeof loadBootGamePlugins>>['turnGames'];
 };
 
-const TABLES_TO_RESET = [
-  'sync_engine_mutations_applied',
-  'sync_engine_known_mutations',
-  'sync_engine_write_rejections',
-  'sync_engine_observability_events',
-  'sync_engine_operations',
-  'sync_engine_operation_steps',
-  'outbox_events',
-  'permissions_quota_ledger',
-  'chess_puzzle_rating_events',
-  'chess_puzzle_profiles',
-  'chess_puzzle_interactions',
-  'chess_puzzles',
-  'matchmaking_requests',
-  'matchmaking_matched',
-  'matchmaking_waiting',
-  'matchmaking_owners',
-  'chess_opponent_searches',
-  'chess_multiplayer_commands',
-  'chess_multiplayer_players',
-  'chess_multiplayer_games',
-  'chess_multiplayer_ratings',
-  'chess_multiplayer_device_control',
-  'friends_reports',
-  'friends_blocks',
-  'friends_friendships',
-  'friends_requests',
-  'profile',
-  'profile_deletion_receipts',
-  'profile_account_privacy',
-  'spaces_open_sessions',
-  'spaces_users',
-  'spaces',
-  'game_lesson_completions',
-  'auth_devices',
-  'auth_users',
+const RESET_STATEMENTS = [
+  sql`DELETE FROM sync_engine_mutations_applied`,
+  sql`DELETE FROM sync_engine_known_mutations`,
+  sql`DELETE FROM sync_engine_write_rejections`,
+  sql`DELETE FROM sync_engine_observability_events`,
+  sql`DELETE FROM sync_engine_operations`,
+  sql`DELETE FROM sync_engine_operation_steps`,
+  sql`DELETE FROM outbox_events`,
+  sql`DELETE FROM permissions_quota_ledger`,
+  sql`DELETE FROM chess_puzzle_rating_events`,
+  sql`DELETE FROM chess_puzzle_profiles`,
+  sql`DELETE FROM chess_puzzle_interactions`,
+  sql`DELETE FROM chess_puzzles`,
+  sql`DELETE FROM matchmaking_requests`,
+  sql`DELETE FROM matchmaking_matched`,
+  sql`DELETE FROM matchmaking_waiting`,
+  sql`DELETE FROM matchmaking_owners`,
+  sql`DELETE FROM chess_opponent_searches`,
+  sql`DELETE FROM chess_multiplayer_commands`,
+  sql`DELETE FROM chess_multiplayer_players`,
+  sql`DELETE FROM chess_multiplayer_games`,
+  sql`DELETE FROM chess_multiplayer_ratings`,
+  sql`DELETE FROM chess_multiplayer_device_control`,
+  sql`DELETE FROM friends_reports`,
+  sql`DELETE FROM friends_blocks`,
+  sql`DELETE FROM friends_friendships`,
+  sql`DELETE FROM friends_requests`,
+  sql`DELETE FROM profile`,
+  sql`DELETE FROM profile_deletion_receipts`,
+  sql`DELETE FROM profile_account_privacy`,
+  sql`DELETE FROM spaces_open_sessions`,
+  sql`DELETE FROM spaces_users`,
+  sql`DELETE FROM spaces`,
+  sql`DELETE FROM game_lesson_completions`,
+  sql`DELETE FROM auth_devices`,
+  sql`DELETE FROM auth_users`,
 ] as const;
 
 function parseVerdict(body: unknown): Verdict {
@@ -139,7 +139,10 @@ function parseVerdict(body: unknown): Verdict {
   ) {
     throw new Error(`Unexpected response body: ${JSON.stringify(body)}`);
   }
-  const entry: unknown = body.verdicts[0];
+  return parseEntry(body.verdicts[0]);
+}
+
+function parseEntry(entry: unknown): Verdict {
   if (
     typeof entry !== 'object' ||
     entry === null ||
@@ -159,7 +162,7 @@ function parseVerdict(body: unknown): Verdict {
   };
 }
 
-export async function openReplayHarness() {
+async function replayDatabase() {
   const dbScope = appPostgresDbScope();
   const { sqlClient: db } = createEmulatesPostgresSqlClient({
     seed: 11,
@@ -174,6 +177,11 @@ export async function openReplayHarness() {
     skipAdvisoryLock: true,
     skipIndexReconcile: true,
   });
+  return db;
+}
+
+export async function openReplayHarness() {
+  const db = await replayDatabase();
   const loaded = await loadBootGamePlugins();
   const state: ReplayHarness = {
     db,
@@ -300,28 +308,42 @@ async function replayWithForgedCreatedAt(
   }
 }
 
-type CountableTable =
-  | 'permissions_quota_ledger'
-  | 'outbox_events'
-  | 'chess_puzzle_rating_events'
-  | 'matchmaking_waiting'
-  | 'friends_friendships'
-  | 'friends_requests'
-  | 'sync_engine_operations';
+const rowCounts = {
+  permissions_quota_ledger: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM permissions_quota_ledger`,
+  outbox_events: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM outbox_events`,
+  chess_puzzle_rating_events: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM chess_puzzle_rating_events`,
+  matchmaking_waiting: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM matchmaking_waiting`,
+  friends_friendships: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM friends_friendships`,
+  friends_requests: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM friends_requests`,
+  sync_engine_operations: sql<{
+    n: string;
+  }>`SELECT COUNT(*)::text AS n FROM sync_engine_operations`,
+};
+type CountableTable = keyof typeof rowCounts;
 
 async function countTableRows(
   db: SqlClient,
   table: CountableTable
 ): Promise<number> {
-  const [row] = await db.query(
-    sql<{ n: string }>`SELECT COUNT(*)::text AS n FROM ${raw(table)}`
-  );
+  const [row] = await db.query(rowCounts[table]);
   return Number(row?.n ?? 0);
 }
 
 async function resetHarness(state: ReplayHarness): Promise<void> {
-  for (const table of TABLES_TO_RESET) {
-    await state.db.run(raw(`DELETE FROM ${table}`));
+  for (const statement of RESET_STATEMENTS) {
+    await state.db.run(statement);
   }
   state.nowMs = START;
   state.actorId = ALICE;

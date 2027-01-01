@@ -3,13 +3,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { due, reconcile } from './failure-reconciliation';
 import { definition } from './failure-workflow-history';
+import { superseded } from './verification-replacement';
 import {
   missingObservers,
   observedRun,
   observers,
   type Run,
   stalled,
-  superseded,
 } from './workflow-evidence';
 import { scheduleDue } from './workflow-schedule';
 

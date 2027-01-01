@@ -337,7 +337,9 @@ function useLightCyclesEscape(board: GameBoardProps) {
   };
 }
 
-function FinalScoring(props: ArenaProps): JSX.Element {
+function FinalScoring(
+  props: Pick<ArenaProps, 'state' | 'board' | 'escape'>
+): JSX.Element {
   return (
     <Show
       when={
@@ -385,7 +387,13 @@ function Arena(props: ArenaProps): JSX.Element {
     <TrailRace
       state={display()}
       replay={replay()}
-      scoring={<FinalScoring {...props} />}
+      scoring={
+        <FinalScoring
+          state={props.state}
+          board={props.board}
+          escape={props.escape}
+        />
+      }
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}

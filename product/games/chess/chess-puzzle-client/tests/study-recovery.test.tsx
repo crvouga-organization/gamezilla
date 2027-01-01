@@ -29,8 +29,8 @@ test('Done waits for the latest import and requires explicit exit if saving fail
     }
   );
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Import/export');
+
     view.getByText('Import or export PGN').click();
     flush();
     fireEvent.input(view.getByRole('textbox', { name: 'Study PGN' }), {
@@ -132,8 +132,8 @@ test('a failed load protects saved lines until the player retries', async () => 
     blocked = false;
     retry.click();
     flush();
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Analysis');
+
     expect(view.getByText('1. e4')).toBeVisible();
   } finally {
     view.unmount();
@@ -155,8 +155,8 @@ test('a failed comment save stays editable and retries the latest text before ex
         : kv.put(input, value),
   });
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Analysis');
+
     view.getByText('1. e4').click();
     flush();
     const field = view.getByRole('textbox', { name: 'Comment on 1. e4' });
@@ -288,8 +288,8 @@ test('the note about the solved daily tactic ends with its day on an open screen
   first.close();
   const view = studyView(kv);
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Train');
+
     expect(await view.findByText('Daily tactic solved')).toBeTruthy();
     view.clock.advance(86_400_000);
     flush();

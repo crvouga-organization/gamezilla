@@ -77,9 +77,16 @@ export const HEARTS_FINISHED = 'hearts:finished';
 
 const POINTS: Readonly<Record<GameSide, string>> = {
   white: '12',
-  black: '31',
+  black: '17',
   red: '8',
-  blue: '27',
+  blue: '15',
+};
+
+const FINAL_POINTS: Readonly<Record<GameSide, string>> = {
+  white: '22',
+  black: '102',
+  red: '15',
+  blue: '43',
 };
 
 const SEATS: Readonly<Record<GameSide, string>> = {
@@ -88,8 +95,6 @@ const SEATS: Readonly<Record<GameSide, string>> = {
   red: 'North',
   blue: 'East',
 };
-
-const TableCentre = (): JSX.Element => <StoryRoundTable moves={[]} />;
 
 const HEARTS_RULES: GameRules = {
   id: games.hearts,
@@ -107,8 +112,9 @@ const HEARTS_RULES: GameRules = {
 const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
   id: games.hearts,
   name: () => 'Hearts',
+  goal: () => 'Avoid hearts and the queen of spades. The lowest score wins.',
   canFlip: false,
-  Board: TableCentre,
+  Board: StoryRoundTable,
   sideLabel: (side) => SEATS[side],
   endingDescription: (reason) =>
     reason === 'target score'
@@ -117,15 +123,19 @@ const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
   endingLabel: String,
   cues: () => [],
   frame: {
+    playfield: 'card-table',
     drawOffers: true,
     players: fixedPlayers(4),
     options: [],
     seats: {
-      stat: (_position, side) => ({ label: 'Points', value: POINTS[side] }),
+      stat: (position, side) => ({
+        label: 'Points',
+        value: (position === HEARTS_FINISHED ? FINAL_POINTS : POINTS)[side],
+      }),
       facts: (position) => (position === HEARTS_FINISHED ? [] : ['3 cards']),
       out: () => false,
     },
-    createBoard: boardOnly(TableCentre),
+    createBoard: boardOnly(StoryRoundTable),
     turnStatus: (_position, _viewer, _committed, nameOf) =>
       `${nameOf('black') ?? SEATS.black} leads the next trick.`,
     result: (_position, winner) => ({

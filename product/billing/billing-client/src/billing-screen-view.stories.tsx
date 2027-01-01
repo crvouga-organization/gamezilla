@@ -104,6 +104,7 @@ export const NoSubscription: Story = {
     await expect(
       canvas.getByTestId(Handles.billingSubscribe)
     ).toHaveTextContent('7-day free trial');
+    await expect(canvas.queryByTestId('pet-preview')).toBeNull();
   },
 };
 

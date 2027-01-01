@@ -355,7 +355,7 @@ function difficultyMap(df: readonly string[] | undefined) {
   };
 }
 
-export function reconstructFriendSessionJson(
+function reconstructFriendSessionJson(
   row: Readonly<Row>,
   chessCodec?: ChessHistoryCodecPort
 ): string | null {

@@ -34,25 +34,35 @@ type Story = StoryObj<typeof meta>;
 export const GameByName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const bot = await canvas.findByRole('button', {
-      name: 'Play a bot · Chess',
+    const bot = await canvas.findByTestId('game-found-chess');
+    const more = canvas.getByRole('button', {
+      name: 'More ways to play Chess',
     });
-    const match = canvas.getByRole('button', { name: 'Find match · Chess' });
-    const puzzle = canvas.getByRole('button', { name: 'Puzzle · Chess' });
-    for (const action of [bot, match, puzzle]) {
-      await expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(
+    const overlay = within(canvasElement.ownerDocument.body);
+    await expect(bot).toHaveTextContent('Play a bot');
+    await expect(canvas.queryByText('Find match')).not.toBeInTheDocument();
+    for (const action of [bot, more]) {
+      const box = action.getBoundingClientRect();
+      await expect(box.right).toBeLessThanOrEqual(
         canvasElement.getBoundingClientRect().right
       );
-      await expect(
-        action.getBoundingClientRect().height
-      ).toBeGreaterThanOrEqual(44);
+      await expect(box.height).toBeGreaterThanOrEqual(44);
+      await expect(box.width).toBeGreaterThanOrEqual(44);
     }
     await userEvent.click(bot);
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'computer');
-    await userEvent.click(match);
+    await userEvent.click(more);
+    await expect(args.onPlay).toHaveBeenCalledTimes(1);
+    await userEvent.click(
+      await overlay.findByRole('menuitem', { name: 'Find match' })
+    );
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
-    await userEvent.click(puzzle);
+    await userEvent.click(more);
+    await userEvent.click(
+      await overlay.findByRole('menuitem', { name: 'Puzzle' })
+    );
     await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'puzzle');
+    await expect(args.onPlay).toHaveBeenCalledTimes(3);
   },
 };
 

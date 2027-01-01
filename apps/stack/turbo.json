@@ -249,7 +249,6 @@
         "@product/billing-harness#src",
         "@product/billing-shared#src",
         "@product/chess-root-harness#src",
-        "@product/collab-ui-client#src",
         "@product/companion-audio-server#src",
         "@product/connect-four-harness#src",
         "@product/feedback-client#src",

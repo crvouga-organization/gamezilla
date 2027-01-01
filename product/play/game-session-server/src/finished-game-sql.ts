@@ -130,18 +130,23 @@ const NOT_ARCHIVED_MP = sql`AND NOT EXISTS (SELECT 1 FROM match_history AS mh_ar
 
 function userFinishedGamesCte(viewer: string): Sql<unknown> {
   return sql`${matchHistoryOfPersonCte(viewer)},
+  live_rows AS (
+    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
+    FROM chess_multiplayer_games WHERE white_id = ${viewer} AND ${FINISHED}
+    UNION ALL
+    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
+    FROM chess_multiplayer_games WHERE black_id = ${viewer} AND ${FINISHED}
+    UNION ALL
+    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
+    FROM chess_multiplayer_games WHERE red_id = ${viewer} AND ${FINISHED}
+    UNION ALL
+    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
+    FROM chess_multiplayer_games WHERE blue_id = ${viewer} AND ${FINISHED}
+  ),
   user_games AS (
-    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
-    FROM chess_multiplayer_games WHERE white_id = ${viewer} AND ${FINISHED} ${NOT_ARCHIVED_MP}
-    UNION
-    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
-    FROM chess_multiplayer_games WHERE black_id = ${viewer} AND ${FINISHED} ${NOT_ARCHIVED_MP}
-    UNION
-    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
-    FROM chess_multiplayer_games WHERE red_id = ${viewer} AND ${FINISHED} ${NOT_ARCHIVED_MP}
-    UNION
-    SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
-    FROM chess_multiplayer_games WHERE blue_id = ${viewer} AND ${FINISHED} ${NOT_ARCHIVED_MP}
+    SELECT live_rows.id, live_rows.fen, live_rows.time_control, live_rows.stakes, live_rows.outcome, live_rows.winners, live_rows.created_at, live_rows.white_id, live_rows.black_id, live_rows.red_id, live_rows.blue_id, live_rows.stand_ins FROM live_rows
+    LEFT JOIN match_history AS archived ON archived.id = live_rows.id
+    WHERE archived.id IS NULL
     UNION
     SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, COALESCE(begun.created_at, mh.created_at) AS created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
     FROM mh LEFT JOIN chess_multiplayer_games AS begun ON begun.id = mh.id

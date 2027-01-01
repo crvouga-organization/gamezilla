@@ -2,12 +2,16 @@ import { context, SpanStatusCode, trace } from '@opentelemetry/api';
 import { isResizeNotice } from '@platform/browser-client/resize-notice';
 import { markAppUsable } from '@platform/observability-client/experience-launch';
 import { createScreenTiming } from '@platform/observability-client/experience-rules';
-import { installInteractionTiming } from '@platform/observability-client/interaction-timing';
+import {
+  installInteractionTiming,
+  SLOW_INTERACTION_SPAN,
+} from '@platform/observability-client/interaction-timing';
 import { ATTR } from '@platform/observability-shared/attributes';
 import { deserializeTraceContext } from '@platform/observability-shared/correlation';
 import { addEvent, EVENT } from '@platform/observability-shared/events';
 import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import { recordStructuredError } from '@platform/observability-shared/log';
+import { SPAN } from '@platform/observability-shared/person-spans';
 import {
   recordException,
   startSpan,
@@ -45,13 +49,22 @@ function asError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
+export const ALWAYS_SAMPLED_BROWSER_ROOTS = [
+  SLOW_INTERACTION_SPAN,
+  SPAN.CLIENT_ERROR,
+] as const;
+
 function reportError(error: unknown, source: string): string | undefined {
   const exception = asError(error);
-  const span = startSpan('client.error', {
-    [ATTR.CODE_FILE_PATH]:
-      'product/app-shell/app-root-shared/src/browser-boundaries.ts',
-    [ATTR.CODE_FUNCTION_NAME]: source,
-  });
+  const span = startSpan(
+    SPAN.CLIENT_ERROR,
+    {
+      [ATTR.CODE_FILE_PATH]:
+        'product/app-shell/app-env-client/src/browser-boundaries.ts',
+      [ATTR.CODE_FUNCTION_NAME]: source,
+    },
+    { root: true }
+  );
   const traceId = span.spanContext().traceId;
   if (/^0+$/.test(traceId)) {
     span.end();
@@ -196,7 +209,7 @@ function startInteraction(event: Event): void {
       [ATTR.APP_INTERACTION_TYPE]: isSubmit ? 'submit' : 'click',
       [ATTR.APP_INTERACTION_TARGET]: stableTarget(event.target),
       [ATTR.CODE_FILE_PATH]:
-        'product/app-shell/app-root-shared/src/browser-boundaries.ts',
+        'product/app-shell/app-env-client/src/browser-boundaries.ts',
       [ATTR.CODE_FUNCTION_NAME]: 'startInteraction',
     }
   );
@@ -233,7 +246,7 @@ function recordRouteChange(): void {
     [ATTR.APP_INTERACTION_TARGET]: 'window:history',
     [ATTR.APP_INTERACTION_OUTCOME]: 'navigation',
     [ATTR.CODE_FILE_PATH]:
-      'product/app-shell/app-root-shared/src/browser-boundaries.ts',
+      'product/app-shell/app-env-client/src/browser-boundaries.ts',
     [ATTR.CODE_FUNCTION_NAME]: 'recordRouteChange',
   });
   recordRecentTraceId(span.spanContext().traceId);

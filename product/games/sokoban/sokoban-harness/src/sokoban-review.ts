@@ -37,6 +37,13 @@ export const reopenSokobanSolution = defineAction({
 });
 
 type Control =
+  | 'Practice this push'
+  | 'Reset push'
+  | 'Try again'
+  | 'Back to review'
+  | 'ArrowRight'
+  | 'ArrowLeft'
+  | 'ArrowDown'
   | 'sokoban-review'
   | 'sokoban-next-push'
   | 'sokoban-previous-push'
@@ -51,6 +58,13 @@ export const reviewSokobanSolution = defineAction({
   pool: false,
   act: (s: SokobanHarness, device: string, control: Control) => {
     const view = playView(s, device);
+    if (control.startsWith('Arrow')) {
+      const board = view.getByTestId('sokoban-practice-board');
+      fireEvent.keyDown(board, { key: control });
+      fireEvent.keyUp(board, { key: control });
+      flush();
+      return;
+    }
     const button = control.startsWith('sokoban-')
       ? view.getByTestId(control)
       : view.getByRole('button', { name: control });

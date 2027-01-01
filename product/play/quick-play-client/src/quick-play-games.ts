@@ -1,7 +1,7 @@
 import { type Accessor, createContext, useContext } from 'solid-js';
 import type { QuickPlayKind } from './quick-play-kind';
 
-export type OnlineFormat = {
+type OnlineFormat = {
   readonly players: number;
   readonly pace: 'clock' | 'real-time' | { readonly turnSeconds: number };
 };

@@ -41,6 +41,7 @@ test('storybook integration: co-op workshop ignores interrupted touches and pain
   await page.getByRole('button', { name: 'D2 Floor Crate' }).tap();
   await expect(page.getByText(/2 moves/)).toBeVisible();
   await page.getByRole('button', { name: 'Restart', exact: true }).tap();
+  await page.getByRole('button', { name: 'Restart puzzle' }).tap();
   await expect(page.getByText(/0 moves/)).toBeVisible();
   await page.getByTestId('room-puzzles').tap();
   await page.getByRole('button', { name: 'Leave seat' }).tap();
@@ -50,6 +51,84 @@ test('storybook integration: co-op workshop ignores interrupted touches and pain
   await expect(page.getByRole('button', { name: 'Switch mover' })).toHaveCount(
     0
   );
+});
+
+test('storybook integration: Sokoban protects a changed room draft on every sheet exit', async ({
+  page,
+}) => {
+  await openSokoban(page, 'relay--together');
+  const edit = async () => {
+    await page.getByTestId('room-puzzles').tap();
+    await page.getByRole('button', { name: 'Edit a copy' }).tap();
+  };
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  const cell = page.getByTestId('relay-cell-12');
+  const keep = async () => {
+    await expect(page.getByText('Discard your edits?')).toBeVisible();
+    await button('Keep editing').tap();
+    await expect(cell).toHaveAccessibleName('F2 Wall');
+    await expect(button('Undo edit')).toBeEnabled();
+  };
+  await edit();
+  await expect(cell).toHaveAccessibleName('F2 Goal');
+  await cell.tap();
+  await button('Cancel').tap();
+  await keep();
+  await button('Close').tap();
+  await keep();
+  await page.touchscreen.tap(7, 7);
+  await keep();
+  await page.keyboard.press('Escape');
+  await keep();
+  await button('Close').tap();
+  await button('Discard edits').tap();
+  await expect(cell).toBeHidden();
+  await edit();
+  await expect(cell).toHaveAccessibleName('F2 Goal');
+  await button('Close').tap();
+  await expect(cell).toBeHidden();
+  await expect(button('Keep editing')).toHaveCount(0);
+});
+
+test('storybook integration: both Sokoban players keep a checkpoint until restart is confirmed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openSokoban(page, 'relay--taking-turns');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  const rooms = page.getByTestId('room-puzzles');
+  const restart = button('Restart');
+  const undo = button('Undo');
+  const one = page.getByText(/delivered · 1 move ·/);
+  const two = page.getByText(/delivered · 2 moves ·/);
+  await expect(one).toHaveCount(2);
+  await rooms.first().tap();
+  await button('Set checkpoint').tap();
+  await page.getByTestId('relay-board').nth(1).press('ArrowRight');
+  await expect(two).toHaveCount(2);
+  await restart.first().tap();
+  await expect(page.getByText('Restart for everyone?')).toBeVisible();
+  await expect(
+    page.getByText(/both movers.*history.*checkpoint/i)
+  ).toBeVisible();
+  await button('Keep playing').tap();
+  await expect(two).toHaveCount(2);
+  for (const seat of [0, 1]) await expect(undo.nth(seat)).toBeEnabled();
+  await rooms.nth(1).tap();
+  await button('Restore checkpoint').tap();
+  await expect(one).toHaveCount(2);
+  await restart.nth(1).tap();
+  await button('Restart puzzle').tap();
+  await expect(page.getByText(/delivered · 0 moves ·/)).toHaveCount(2);
+  for (const seat of [0, 1]) {
+    await expect(undo.nth(seat)).toBeDisabled();
+    await expect(restart.nth(seat)).toBeDisabled();
+    await rooms.nth(seat).tap();
+    await expect(button('Restore checkpoint')).toBeDisabled();
+    await button('Close').tap();
+  }
 });
 
 test('storybook integration: read-only co-op cannot claim robots or edit the live board', async ({

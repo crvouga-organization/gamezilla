@@ -6,7 +6,7 @@ import { dynamicComponent } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { IconButton, iconButtonPixels } from '../icon-button/index';
 import { ListChecksIcon } from '../icons';
-import { useCommandPalette } from '../use-command-palette';
+import { useCommandPalette } from '../use-command';
 
 export type CommandPaletteTriggerProps = {
   /** Icon component from the design-system registry. Defaults to ListChecksIcon. */

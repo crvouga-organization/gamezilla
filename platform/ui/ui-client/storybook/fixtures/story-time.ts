@@ -1,4 +1,4 @@
-import { LOADING_FACE_DELAY_MS } from './use-slow-loading';
+import { LOADING_FACE_DELAY_MS } from '../../src/use-slow-loading';
 
 export function advanceStoryTime(canvasElement: HTMLElement, ms: number): void {
   canvasElement.dispatchEvent(
