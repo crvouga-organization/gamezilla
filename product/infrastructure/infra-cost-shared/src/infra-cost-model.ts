@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-export const COST_MODEL_VERSION = '2026-12-v15';
+export const COST_MODEL_VERSION = '2026-12-v16';
 
 const MILLION = 1_000_000;
 

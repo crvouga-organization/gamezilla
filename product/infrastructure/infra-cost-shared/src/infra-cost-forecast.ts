@@ -42,8 +42,8 @@ const MESSAGES_PER_BILLED_CALL = 20;
 const MOVES_WHEN_MEASURED = 4;
 const ONLINE_MOVES_PER_SAVED_ROW = 80;
 const FRIEND_MOVES_PER_SAVED_ROW = 15;
-const ONLINE_EXTRA_PGN_BYTES_PER_EXTRA_MOVE = 364 / 62;
-const EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
+const ONLINE_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 116 / 62;
+const FRIEND_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
 const PUZZLES_PER_VISIT = 5;
 const PEOPLE_PER_HUB = 10_000;
 const MOST_HUBS = 1_024;
@@ -238,11 +238,11 @@ function extraMatchStoredBytes(
     known *
       values.onlineMatches *
       extraMoves *
-      ONLINE_EXTRA_PGN_BYTES_PER_EXTRA_MOVE +
+      ONLINE_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE +
     known *
-      (values.onlineMatches + values.friendGames) *
+      values.friendGames *
       extraMoves *
-      EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE
+      FRIEND_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE
   );
 }
 

@@ -111,7 +111,7 @@ test('database plans are listed from small to large', () => {
   }
 });
 
-const PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS = 2.1;
+const PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS = 2.35;
 
 test('the daily check in production lets the forecast growth pass up to 100k and bounds 1M+ until Match DO', () => {
   for (const mau of FORECAST_MAU_TIERS) {

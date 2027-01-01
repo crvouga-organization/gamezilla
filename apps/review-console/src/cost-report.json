@@ -1,26 +1,26 @@
 {
-  "version": "2026-12-v15",
+  "version": "2026-12-v16",
   "plannedPeople": 1000000,
   "targetUsdPerMillionMatches": 5.6,
   "ranges": [
     {
       "mau": 1,
-      "middleUsd": 10.010854998,
+      "middleUsd": 10.010850803,
       "likelyLowUsd": 10,
-      "likelyHighUsd": 10.093580298,
+      "likelyHighUsd": 10.093578656,
       "bestUsd": 10,
-      "worstUsd": 10.422354768,
+      "worstUsd": 10.422232316,
       "matchCost": {
         "matches": 25,
         "targetUsd": 5.6,
-        "publicUsd": 4.732215221,
-        "expectedUsdPerMillion": 189288.608829929,
-        "ratioToTarget": 33801.537291059,
-        "likelyLowUsdPerMillion": 114408.956399726,
-        "middleUsdPerMillion": 198260.013667712,
-        "likelyHighUsdPerMillion": 351462.902598107,
-        "bestUsdPerMillion": 62123.781586797,
-        "worstUsdPerMillion": 727283.953213126
+        "publicUsd": 4.732067371,
+        "expectedUsdPerMillion": 189282.694834329,
+        "ratioToTarget": 33800.481220416,
+        "likelyLowUsdPerMillion": 114402.112405664,
+        "middleUsdPerMillion": 198254.085625319,
+        "likelyHighUsdPerMillion": 351457.304956162,
+        "bestUsdPerMillion": 62118.153890219,
+        "worstUsdPerMillion": 727277.846633559
       },
       "plannedUsd": 10,
       "databaseFits": true,
@@ -40,20 +40,20 @@
       "mau": 10,
       "middleUsd": 10.011207278,
       "likelyLowUsd": 10,
-      "likelyHighUsd": 10.094397496,
+      "likelyHighUsd": 10.094381069,
       "bestUsd": 10,
-      "worstUsd": 10.436738924,
+      "worstUsd": 10.435514399,
       "matchCost": {
         "matches": 250,
         "targetUsd": 5.6,
-        "publicUsd": 4.745626873,
-        "expectedUsdPerMillion": 18982.507492786,
-        "ratioToTarget": 3389.733480855,
-        "likelyLowUsdPerMillion": 11502.44998635,
-        "middleUsdPerMillion": 19894.165403029,
-        "likelyHighUsdPerMillion": 35204.785372429,
-        "bestUsdPerMillion": 6263.423637703,
-        "worstUsdPerMillion": 72805.36992326
+        "publicUsd": 4.744148374,
+        "expectedUsdPerMillion": 18976.593497186,
+        "ratioToTarget": 3388.677410212,
+        "likelyLowUsdPerMillion": 11495.946741671,
+        "middleUsdPerMillion": 19885.452963585,
+        "likelyHighUsdPerMillion": 35199.187730484,
+        "bestUsdPerMillion": 6257.795941125,
+        "worstUsdPerMillion": 72799.263343693
       },
       "plannedUsd": 10,
       "databaseFits": true,
@@ -71,22 +71,22 @@
     },
     {
       "mau": 100,
-      "middleUsd": 10.016518918,
+      "middleUsd": 10.016504936,
       "likelyLowUsd": 10,
-      "likelyHighUsd": 10.103388569,
+      "likelyHighUsd": 10.103279795,
       "bestUsd": 10,
-      "worstUsd": 10.580580479,
+      "worstUsd": 10.568335229,
       "matchCost": {
         "matches": 2500,
         "targetUsd": 5.6,
-        "publicUsd": 4.879743398,
-        "expectedUsdPerMillion": 1951.897359072,
-        "ratioToTarget": 348.553099834,
-        "likelyLowUsdPerMillion": 1205.841519321,
-        "middleUsdPerMillion": 2055.654165923,
-        "likelyHighUsdPerMillion": 3580.717082075,
-        "bestUsdPerMillion": 677.387842793,
-        "worstUsdPerMillion": 7357.511594273
+        "publicUsd": 4.864958409,
+        "expectedUsdPerMillion": 1945.983363472,
+        "ratioToTarget": 347.497029191,
+        "likelyLowUsdPerMillion": 1199.222917121,
+        "middleUsdPerMillion": 2050.595532237,
+        "likelyHighUsdPerMillion": 3575.617922174,
+        "bestUsdPerMillion": 671.760146216,
+        "worstUsdPerMillion": 7351.405014706
       },
       "plannedUsd": 10,
       "databaseFits": true,
@@ -104,24 +104,24 @@
     },
     {
       "mau": 1000,
-      "middleUsd": 10.147573915,
-      "likelyLowUsd": 10.037667015,
-      "likelyHighUsd": 10.468661424,
+      "middleUsd": 10.122763564,
+      "likelyLowUsd": 10.034400375,
+      "likelyHighUsd": 10.425738418,
       "bestUsd": 10,
-      "worstUsd": 12.094790671,
+      "worstUsd": 11.896543529,
       "matchCost": {
         "matches": 25000,
         "targetUsd": 5.6,
-        "publicUsd": 6.220908643,
-        "expectedUsdPerMillion": 248.836345701,
-        "ratioToTarget": 44.435061732,
-        "likelyLowUsdPerMillion": 179.216573478,
-        "middleUsdPerMillion": 267.035243007,
-        "likelyHighUsdPerMillion": 426.646085608,
-        "bestUsdPerMillion": 118.784263302,
-        "worstUsdPerMillion": 812.725761374
+        "publicUsd": 6.073058753,
+        "expectedUsdPerMillion": 242.922350101,
+        "ratioToTarget": 43.378991089,
+        "likelyLowUsdPerMillion": 172.472103937,
+        "middleUsdPerMillion": 260.315459576,
+        "likelyHighUsdPerMillion": 420.146284813,
+        "bestUsdPerMillion": 113.156566725,
+        "worstUsdPerMillion": 806.619181808
       },
-      "plannedUsd": 10.101253411,
+      "plannedUsd": 10.088270329,
       "databaseFits": true,
       "threeNodesExtraUsd": 10,
       "lines": [
@@ -135,36 +135,32 @@
         },
         {
           "name": "Calls to rooms and hubs",
-          "usd": 0.090362829
-        },
-        {
-          "name": "Processor time of requests",
-          "usd": 0.010890583
+          "usd": 0.088270329
         }
       ]
     },
     {
       "mau": 10000,
-      "middleUsd": 15.698898452,
-      "likelyLowUsd": 13.705637375,
-      "likelyHighUsd": 18.938076772,
-      "bestUsd": 10.637594029,
-      "worstUsd": 61.62726276,
+      "middleUsd": 14.672334026,
+      "likelyLowUsd": 12.998975047,
+      "likelyHighUsd": 17.422918469,
+      "bestUsd": 10.539106529,
+      "worstUsd": 51.536368809,
       "matchCost": {
         "matches": 250000,
         "targetUsd": 5.6,
-        "publicUsd": 19.622541091,
-        "expectedUsdPerMillion": 78.490164364,
-        "ratioToTarget": 14.016100779,
-        "likelyLowUsdPerMillion": 71.818261026,
-        "middleUsdPerMillion": 87.880050865,
-        "likelyHighUsdPerMillion": 111.697573589,
-        "bestUsdPerMillion": 52.218198306,
-        "worstUsdPerMillion": 162.826405337
+        "publicUsd": 18.143982191,
+        "expectedUsdPerMillion": 72.575928764,
+        "ratioToTarget": 12.959987279,
+        "likelyLowUsdPerMillion": 66.152967067,
+        "middleUsdPerMillion": 81.954667241,
+        "likelyHighUsdPerMillion": 105.74151857,
+        "bestUsdPerMillion": 48.736987851,
+        "worstUsdPerMillion": 153.816861753
       },
-      "plannedUsd": 15.102395132,
+      "plannedUsd": 14.078523732,
       "databaseFits": true,
-      "threeNodesExtraUsd": 11.739715521,
+      "threeNodesExtraUsd": 10.944115521,
       "lines": [
         {
           "name": "Cloudflare plan",
@@ -176,48 +172,48 @@
         },
         {
           "name": "Processor time of requests",
-          "usd": 2.833740583
+          "usd": 2.483740583
         },
         {
           "name": "Calls to rooms and hubs",
-          "usd": 1.002314829
+          "usd": 0.981389829
         },
         {
           "name": "Database storage",
-          "usd": 0.86985776
+          "usd": 0.47205776
         }
       ]
     },
     {
       "mau": 100000,
-      "middleUsd": 108.534851437,
-      "likelyLowUsd": 84.567336474,
-      "likelyHighUsd": 139.882000529,
-      "bestUsd": 36.289919814,
-      "worstUsd": 458.400579359,
+      "middleUsd": 96.401495786,
+      "likelyLowUsd": 75.711017623,
+      "likelyHighUsd": 123.507761519,
+      "bestUsd": 32.27677862,
+      "worstUsd": 377.398852842,
       "matchCost": {
         "matches": 2500000,
         "targetUsd": 5.6,
-        "publicUsd": 128.459208575,
-        "expectedUsdPerMillion": 51.38368343,
-        "ratioToTarget": 9.175657755,
-        "likelyLowUsdPerMillion": 48.386624546,
-        "middleUsdPerMillion": 56.582645414,
-        "likelyHighUsdPerMillion": 67.413811172,
-        "bestUsdPerMillion": 38.295309505,
-        "worstUsdPerMillion": 107.371589205
+        "publicUsd": 115.857994575,
+        "expectedUsdPerMillion": 46.34319783,
+        "ratioToTarget": 8.275571041,
+        "likelyLowUsdPerMillion": 43.605127533,
+        "middleUsdPerMillion": 51.515295513,
+        "likelyHighUsdPerMillion": 62.070141015,
+        "bestUsdPerMillion": 34.81385905,
+        "worstUsdPerMillion": 98.350471547
       },
-      "plannedUsd": 100.892802473,
+      "plannedUsd": 88.554088473,
       "databaseFits": true,
-      "threeNodesExtraUsd": 59.897155208,
+      "threeNodesExtraUsd": 51.941155208,
       "lines": [
         {
           "name": "Processor time of requests",
-          "usd": 25.933240583
+          "usd": 22.433240583
         },
         {
           "name": "Database storage",
-          "usd": 19.948577604
+          "usd": 15.970577604
         },
         {
           "name": "Time rooms and hubs are awake",
@@ -225,7 +221,7 @@
         },
         {
           "name": "Requests",
-          "usd": 12.980172
+          "usd": 10.880172
         },
         {
           "name": "Database plan",
@@ -235,34 +231,34 @@
     },
     {
       "mau": 1000000,
-      "middleUsd": 1104.755591101,
-      "likelyLowUsd": 846.430622974,
-      "likelyHighUsd": 1436.233423169,
-      "bestUsd": 316.671411635,
-      "worstUsd": 4638.683800257,
+      "middleUsd": 982.391127892,
+      "likelyLowUsd": 753.04184489,
+      "likelyHighUsd": 1268.06176755,
+      "bestUsd": 276.54390595,
+      "worstUsd": 4273.328535095,
       "matchCost": {
         "matches": 25000000,
         "targetUsd": 5.6,
-        "publicUsd": 1073.593409412,
-        "expectedUsdPerMillion": 42.943736376,
-        "ratioToTarget": 7.668524353,
-        "likelyLowUsdPerMillion": 40.508932611,
-        "middleUsdPerMillion": 47.043119787,
-        "likelyHighUsdPerMillion": 55.656893439,
-        "bestUsdPerMillion": 30.056528525,
-        "worstUsdPerMillion": 97.899405962
+        "publicUsd": 947.581269412,
+        "expectedUsdPerMillion": 37.903250776,
+        "ratioToTarget": 6.768437639,
+        "likelyLowUsdPerMillion": 35.797294491,
+        "middleUsdPerMillion": 41.911369163,
+        "likelyHighUsdPerMillion": 50.307231658,
+        "bestUsdPerMillion": 26.79382807,
+        "worstUsdPerMillion": 88.878288304
       },
-      "plannedUsd": 1043.585552929,
+      "plannedUsd": 918.466187929,
       "databaseFits": true,
-      "threeNodesExtraUsd": 519.471552083,
+      "threeNodesExtraUsd": 439.911552083,
       "lines": [
         {
           "name": "Database storage",
-          "usd": 210.735776042
+          "usd": 170.955776042
         },
         {
           "name": "Processor time of requests",
-          "usd": 189.460240583
+          "usd": 154.460240583
         },
         {
           "name": "Room rows written",
@@ -273,188 +269,188 @@
           "usd": 131.719042857
         },
         {
-          "name": "Requests",
-          "usd": 111.096372
+          "name": "Calls to rooms and hubs",
+          "usd": 91.791314829
         }
       ]
     },
     {
       "mau": 4000000,
-      "middleUsd": 4570.249424003,
-      "likelyLowUsd": 3536.964401502,
-      "likelyHighUsd": 5885.665994091,
-      "bestUsd": 1402.048129418,
-      "worstUsd": 17161.94233487,
+      "middleUsd": 4066.408129506,
+      "likelyLowUsd": 3154.615437847,
+      "likelyHighUsd": 5218.57684021,
+      "bestUsd": 1240.289406676,
+      "worstUsd": 15700.521274224,
       "matchCost": {
         "matches": 100000000,
         "targetUsd": 5.6,
-        "publicUsd": 4222.550529537,
-        "expectedUsdPerMillion": 42.225505295,
-        "ratioToTarget": 7.540268803,
-        "likelyLowUsdPerMillion": 39.837760787,
-        "middleUsdPerMillion": 46.195209415,
-        "likelyHighUsdPerMillion": 54.718458837,
-        "bestUsdPerMillion": 29.070834012,
-        "worstUsdPerMillion": 97.118422692
+        "publicUsd": 3718.501969537,
+        "expectedUsdPerMillion": 37.185019695,
+        "ratioToTarget": 6.640182088,
+        "likelyLowUsdPerMillion": 35.105109654,
+        "middleUsdPerMillion": 41.043017094,
+        "likelyHighUsdPerMillion": 49.289521788,
+        "bestUsdPerMillion": 25.808133557,
+        "worstUsdPerMillion": 88.097305034
       },
-      "plannedUsd": 4332.542673054,
+      "plannedUsd": 3828.494113054,
       "databaseFits": true,
-      "threeNodesExtraUsd": 2073.386208333,
+      "threeNodesExtraUsd": 1755.146208333,
       "lines": [
-        {
-          "name": "Database storage",
-          "usd": 846.693104167
-        },
         {
           "name": "Room rows written",
           "usd": 749.462219619
         },
         {
+          "name": "Database storage",
+          "usd": 687.573104167
+        },
+        {
           "name": "Processor time of requests",
-          "usd": 732.910240583
+          "usd": 592.910240583
         },
         {
           "name": "Time rooms and hubs are awake",
           "usd": 527.662792857
         },
         {
-          "name": "Requests",
-          "usd": 437.166372
+          "name": "Calls to rooms and hubs",
+          "usd": 365.647814829
         }
       ]
     },
     {
       "mau": 10000000,
-      "middleUsd": 11527.261946678,
-      "likelyLowUsd": 8900.357966185,
-      "likelyHighUsd": 14725.564230246,
-      "bestUsd": 3625.687213482,
-      "worstUsd": 40694.393852095,
+      "middleUsd": 10279.037140722,
+      "likelyLowUsd": 7991.639397434,
+      "likelyHighUsd": 13071.944913651,
+      "bestUsd": 3171.849656627,
+      "worstUsd": 37040.841200482,
       "matchCost": {
         "matches": 250000000,
         "targetUsd": 5.6,
-        "publicUsd": 10516.399217787,
-        "expectedUsdPerMillion": 42.065596871,
-        "ratioToTarget": 7.511713727,
-        "likelyLowUsdPerMillion": 39.677059299,
-        "middleUsdPerMillion": 46.015047632,
-        "likelyHighUsdPerMillion": 54.494204407,
-        "bestUsdPerMillion": 28.873446277,
-        "worstUsdPerMillion": 96.952187638
+        "publicUsd": 9256.277817787,
+        "expectedUsdPerMillion": 37.025111271,
+        "ratioToTarget": 6.611627013,
+        "likelyLowUsdPerMillion": 34.927307908,
+        "middleUsdPerMillion": 40.897677699,
+        "likelyHighUsdPerMillion": 49.150162613,
+        "bestUsdPerMillion": 25.610745822,
+        "worstUsdPerMillion": 87.931069979
       },
-      "plannedUsd": 11191.391361304,
+      "plannedUsd": 9555.269961304,
       "databaseFits": true,
-      "threeNodesExtraUsd": 5747.215520833,
+      "threeNodesExtraUsd": 4197.615520833,
       "lines": [
-        {
-          "name": "Database storage",
-          "usd": 2118.607760417
-        },
         {
           "name": "Room rows written",
           "usd": 1947.862219619
         },
         {
+          "name": "Database storage",
+          "usd": 1720.807760417
+        },
+        {
           "name": "Processor time of requests",
-          "usd": 1819.810240583
+          "usd": 1469.810240583
         },
         {
           "name": "Time rooms and hubs are awake",
           "usd": 1315.500292857
         },
         {
-          "name": "Requests",
-          "usd": 1089.306372
+          "name": "Calls to rooms and hubs",
+          "usd": 913.360814829
         }
       ]
     },
     {
       "mau": 100000000,
-      "middleUsd": 109904.147557654,
-      "likelyLowUsd": 85683.791792704,
-      "likelyHighUsd": 139778.649321103,
-      "bestUsd": 36619.42899445,
-      "worstUsd": 383407.516706483,
+      "middleUsd": 98115.892341693,
+      "likelyLowUsd": 76490.727339694,
+      "likelyHighUsd": 123402.587987522,
+      "bestUsd": 32541.053425901,
+      "worstUsd": 346871.990190353,
       "matchCost": {
         "matches": 2500000000,
         "targetUsd": 5.6,
-        "publicUsd": 104944.457301537,
-        "expectedUsdPerMillion": 41.977782921,
-        "ratioToTarget": 7.496032664,
-        "likelyLowUsdPerMillion": 39.526954877,
-        "middleUsdPerMillion": 45.757117479,
-        "likelyHighUsdPerMillion": 54.266482068,
-        "bestUsdPerMillion": 28.755138053,
-        "worstUsdPerMillion": 94.315742925
+        "publicUsd": 92343.243301537,
+        "expectedUsdPerMillion": 36.937297321,
+        "ratioToTarget": 6.59594595,
+        "likelyLowUsdPerMillion": 34.791473193,
+        "middleUsdPerMillion": 40.639515944,
+        "likelyHighUsdPerMillion": 48.808367526,
+        "bestUsdPerMillion": 25.492437598,
+        "worstUsdPerMillion": 85.294625267
       },
-      "plannedUsd": 106374.449445054,
+      "plannedUsd": 93773.235445054,
       "databaseFits": false,
-      "threeNodesExtraUsd": 45413.655208333,
+      "threeNodesExtraUsd": 37457.655208333,
       "lines": [
-        {
-          "name": "Database storage",
-          "usd": 21197.327604167
-        },
         {
           "name": "Room rows written",
           "usd": 19923.862219619
         },
         {
+          "name": "Database storage",
+          "usd": 17219.327604167
+        },
+        {
           "name": "Processor time of requests",
-          "usd": 18123.310240583
+          "usd": 14623.310240583
         },
         {
           "name": "Time rooms and hubs are awake",
           "usd": 13153.312792857
         },
         {
-          "name": "Requests",
-          "usd": 10871.406372
+          "name": "Calls to rooms and hubs",
+          "usd": 9129.055814829
         }
       ]
     },
     {
       "mau": 1000000000,
-      "middleUsd": 1055907.202138088,
-      "likelyLowUsd": 818003.621619861,
-      "likelyHighUsd": 1354280.220959678,
-      "bestUsd": 358648.799846127,
-      "worstUsd": 3783380.857890354,
+      "middleUsd": 936269.085005339,
+      "likelyLowUsd": 728911.965592374,
+      "likelyHighUsd": 1188633.405275481,
+      "bestUsd": 317861.137910643,
+      "worstUsd": 3418025.592729063,
       "matchCost": {
         "matches": 25000000000,
         "targetUsd": 5.6,
-        "publicUsd": 1017249.471659037,
-        "expectedUsdPerMillion": 40.689978866,
-        "ratioToTarget": 7.266067655,
-        "likelyLowUsdPerMillion": 38.409128984,
-        "middleUsdPerMillion": 44.498548768,
-        "likelyHighUsdPerMillion": 52.683779364,
-        "bestUsdPerMillion": 28.577463473,
-        "worstUsdPerMillion": 93.381533334
+        "publicUsd": 891237.331659037,
+        "expectedUsdPerMillion": 35.649493266,
+        "ratioToTarget": 6.36598094,
+        "likelyLowUsdPerMillion": 33.668286049,
+        "middleUsdPerMillion": 39.355212637,
+        "likelyHighUsdPerMillion": 47.294828041,
+        "bestUsdPerMillion": 25.314450519,
+        "worstUsdPerMillion": 84.360415676
       },
-      "plannedUsd": 1018679.463802554,
+      "plannedUsd": 892667.323802554,
       "databaseFits": false,
-      "threeNodesExtraUsd": 426988.052083333,
+      "threeNodesExtraUsd": 347428.052083333,
       "lines": [
-        {
-          "name": "Database storage",
-          "usd": 211984.526041667
-        },
         {
           "name": "Room rows written",
           "usd": 199683.862219619
         },
         {
-          "name": "Processor time of requests",
-          "usd": 181158.310240583
+          "name": "Database storage",
+          "usd": 172204.526041667
         },
         {
-          "name": "Requests",
-          "usd": 108692.406372
+          "name": "Processor time of requests",
+          "usd": 146158.310240583
         },
         {
           "name": "Time rooms and hubs are awake",
           "usd": 99678.187792857
+        },
+        {
+          "name": "Calls to rooms and hubs",
+          "usd": 91286.005814829
         }
       ]
     }
@@ -462,9 +458,9 @@
   "assumptions": [
     {
       "id": "onlineMatches",
-      "lowUsd": 672.561883929,
-      "highUsd": 1505.968858679,
-      "swingUsd": 833.40697475,
+      "lowUsd": 611.748793929,
+      "highUsd": 1308.077318679,
+      "swingUsd": 696.32852475,
       "label": "Online matches per known person per month",
       "low": 24,
       "expected": 48,
@@ -474,9 +470,9 @@
     },
     {
       "id": "puzzles",
-      "lowUsd": 981.082792929,
-      "highUsd": 1297.928086263,
-      "swingUsd": 316.845293333,
+      "lowUsd": 856.773427929,
+      "highUsd": 1171.915946263,
+      "swingUsd": 315.142518333,
       "label": "Puzzles per person per month",
       "low": 8,
       "expected": 20,
@@ -486,9 +482,9 @@
     },
     {
       "id": "objectMsPerMessage",
-      "lowUsd": 997.551177929,
-      "highUsd": 1279.460552929,
-      "swingUsd": 281.909375,
+      "lowUsd": 872.439625429,
+      "highUsd": 1154.341187929,
+      "swingUsd": 281.9015625,
       "label": "Time a room is awake per move or message (ms)",
       "low": 5,
       "expected": 20,
@@ -497,22 +493,10 @@
       "source": "A move is judged in memory; high wakes the room for every move"
     },
     {
-      "id": "cpuMsPerRequest",
-      "lowUsd": 957.812676929,
-      "highUsd": 1233.348552929,
-      "swingUsd": 275.535876,
-      "label": "Processor time per request (ms)",
-      "low": 13.7,
-      "expected": 25,
-      "high": 50,
-      "basis": "measured",
-      "source": "Daily cost check, week of 2026-12-19: 13.7 on its last day, 18.7 on average; requests now carry more work each, so the plan is the alert limit"
-    },
-    {
       "id": "friendGames",
-      "lowUsd": 998.049395679,
-      "highUsd": 1228.175661929,
-      "swingUsd": 230.12626625,
+      "lowUsd": 872.574375679,
+      "highUsd": 1105.710441929,
+      "swingUsd": 233.13606625,
       "label": "Games with friends per known person per month",
       "low": 1,
       "expected": 2,
@@ -521,10 +505,22 @@
       "source": "Most people play alone or against strangers"
     },
     {
+      "id": "cpuMsPerRequest",
+      "lowUsd": 848.513311929,
+      "highUsd": 1073.229187929,
+      "swingUsd": 224.715876,
+      "label": "Processor time per request (ms)",
+      "low": 13.7,
+      "expected": 25,
+      "high": 50,
+      "basis": "measured",
+      "source": "Daily cost check, week of 2026-12-19: 13.7 on its last day, 18.7 on average; requests now carry more work each, so the plan is the alert limit"
+    },
+    {
       "id": "diskPerValueByte",
-      "lowUsd": 967.270673554,
-      "highUsd": 1170.777018554,
-      "swingUsd": 203.506345,
+      "lowUsd": 856.472108554,
+      "highUsd": 1021.789653554,
+      "swingUsd": 165.317545,
       "label": "Database disk bytes per byte of values",
       "low": 1.6,
       "expected": 2.5,
@@ -533,22 +529,10 @@
       "source": "Row headers, indexes and free space in pages"
     },
     {
-      "id": "movesPerMatch",
-      "lowUsd": 965.464854005,
-      "highUsd": 1141.236426585,
-      "swingUsd": 175.771572581,
-      "label": "Moves per person in a match with others",
-      "low": 15,
-      "expected": 35,
-      "high": 60,
-      "basis": "assumed",
-      "source": "A chess game lasts about 35 moves each; most games are shorter"
-    },
-    {
       "id": "objectMsPerCall",
-      "lowUsd": 1004.254302929,
-      "highUsd": 1153.273052929,
-      "swingUsd": 149.01875,
+      "lowUsd": 879.166187929,
+      "highUsd": 1028.153687929,
+      "swingUsd": 148.9875,
       "label": "Time a room or hub is awake per call (ms)",
       "low": 30,
       "expected": 100,
@@ -557,10 +541,22 @@
       "source": "Daily cost check, week of 2026-12-19: 475 over all objects, most of it the metric totals, which wait up to a second to save"
     },
     {
+      "id": "movesPerMatch",
+      "lowUsd": 858.171295456,
+      "highUsd": 993.834803521,
+      "swingUsd": 135.663508065,
+      "label": "Moves per person in a match with others",
+      "low": 15,
+      "expected": 35,
+      "high": 60,
+      "basis": "assumed",
+      "source": "A chess game lasts about 35 moves each; most games are shorter"
+    },
+    {
       "id": "opens",
-      "lowUsd": 1012.696554929,
-      "highUsd": 1105.363548929,
-      "swingUsd": 92.666994,
+      "lowUsd": 888.655539929,
+      "highUsd": 979.351408929,
+      "swingUsd": 90.695869,
       "label": "App opens per person per month",
       "low": 7,
       "expected": 14,
@@ -569,9 +565,21 @@
       "source": "Lichess workload: ~14 opens/user/mo (54M monthly visits / 4M active users, Semrush Sep 2025)"
     },
     {
+      "id": "peakToAverage",
+      "lowUsd": 884.269531929,
+      "highUsd": 972.818655929,
+      "swingUsd": 88.549124,
+      "label": "Busiest hour compared with the average hour",
+      "low": 2.5,
+      "expected": 4,
+      "high": 8,
+      "basis": "assumed",
+      "source": "Players spread over time zones, or mostly in one"
+    },
+    {
       "id": "statementsPerProcessor",
-      "lowUsd": 1021.585552929,
-      "highUsd": 1089.585552929,
+      "lowUsd": 896.466187929,
+      "highUsd": 964.466187929,
       "swingUsd": 68,
       "label": "Statements a second one database processor carries",
       "low": 12000,
@@ -581,33 +589,9 @@
       "source": "Two smallest plans timed on a local copy; larger ones scaled by processor"
     },
     {
-      "id": "peakToAverage",
-      "lowUsd": 1031.388896929,
-      "highUsd": 1097.906770929,
-      "swingUsd": 66.517874,
-      "label": "Busiest hour compared with the average hour",
-      "low": 2.5,
-      "expected": 4,
-      "high": 8,
-      "basis": "assumed",
-      "source": "Players spread over time zones, or mostly in one"
-    },
-    {
-      "id": "telemetryCallsPerRequest",
-      "lowUsd": 1035.046217929,
-      "highUsd": 1089.128672929,
-      "swingUsd": 54.082455,
-      "label": "Calls to the metric totals per request",
-      "low": 0.05,
-      "expected": 0.2,
-      "high": 1,
-      "basis": "code",
-      "source": "A Worker reports at most every ten seconds; high is the week measured before that"
-    },
-    {
       "id": "databaseReserve",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1089.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 964.466187929,
       "swingUsd": 46,
       "label": "Room the database plan keeps above the busiest hour",
       "low": 1.1,
@@ -617,10 +601,22 @@
       "source": "A quarter of the processor stays free"
     },
     {
+      "id": "telemetryCallsPerRequest",
+      "lowUsd": 911.501852929,
+      "highUsd": 955.609307929,
+      "swingUsd": 44.107455,
+      "label": "Calls to the metric totals per request",
+      "low": 0.05,
+      "expected": 0.2,
+      "high": 1,
+      "basis": "code",
+      "source": "A Worker reports at most every ten seconds; high is the week measured before that"
+    },
+    {
       "id": "logBytesPerRequest",
-      "lowUsd": 1041.853327929,
-      "highUsd": 1086.282227929,
-      "swingUsd": 44.4289,
+      "lowUsd": 918.466187929,
+      "highUsd": 952.395087929,
+      "swingUsd": 33.9289,
       "label": "Platform log bytes kept per request",
       "low": 75,
       "expected": 150,
@@ -630,8 +626,8 @@
     },
     {
       "id": "roomBytesPerAccount",
-      "lowUsd": 1041.185552929,
-      "highUsd": 1069.985552929,
+      "lowUsd": 916.066187929,
+      "highUsd": 944.866187929,
       "swingUsd": 28.8,
       "label": "Room storage per account (bytes)",
       "low": 12000,
@@ -642,8 +638,8 @@
     },
     {
       "id": "accountsPerActive",
-      "lowUsd": 1035.035552929,
-      "highUsd": 1060.685552929,
+      "lowUsd": 909.916187929,
+      "highUsd": 935.566187929,
       "swingUsd": 25.65,
       "label": "Accounts kept per known person active in the month",
       "low": 1.5,
@@ -654,9 +650,9 @@
     },
     {
       "id": "hours",
-      "lowUsd": 1035.331319929,
-      "highUsd": 1051.442783429,
-      "swingUsd": 16.1114635,
+      "lowUsd": 909.857579929,
+      "highUsd": 926.531855929,
+      "swingUsd": 16.674276,
       "label": "Hours in the app per person per month",
       "low": 8,
       "expected": 16,
@@ -666,8 +662,8 @@
     },
     {
       "id": "accountBytes",
-      "lowUsd": 1039.835552929,
-      "highUsd": 1054.835552929,
+      "lowUsd": 914.716187929,
+      "highUsd": 929.716187929,
       "swingUsd": 15,
       "label": "Bytes of values an account keeps",
       "low": 4000,
@@ -678,8 +674,8 @@
     },
     {
       "id": "ownTraffic",
-      "lowUsd": 1041.379205083,
-      "highUsd": 1048.880787761,
+      "lowUsd": 916.259840083,
+      "highUsd": 923.761422761,
       "swingUsd": 7.501582678,
       "label": "Our own checks and releases compared with the measured week",
       "low": 0.15,
@@ -690,9 +686,9 @@
     },
     {
       "id": "signIns",
-      "lowUsd": 1042.277539825,
-      "highUsd": 1048.817605346,
-      "swingUsd": 6.540065521,
+      "lowUsd": 917.182549825,
+      "highUsd": 923.600740346,
+      "swingUsd": 6.418190521,
       "label": "Sign-ins per known person per month",
       "low": 0.05,
       "expected": 0.1,
@@ -702,8 +698,8 @@
     },
     {
       "id": "fileBytesPerSpace",
-      "lowUsd": 1042.919552929,
-      "highUsd": 1046.915552929,
+      "lowUsd": 917.800187929,
+      "highUsd": 921.796187929,
       "swingUsd": 3.996,
       "label": "Bytes of the file a stopped space leaves",
       "low": 2000,
@@ -714,8 +710,8 @@
     },
     {
       "id": "ownFiles",
-      "lowUsd": 1043.497196929,
-      "highUsd": 1043.673908929,
+      "lowUsd": 918.377831929,
+      "highUsd": 918.554543929,
       "swingUsd": 0.176712,
       "label": "Stored files of our own compared with the measured week",
       "low": 0.4,
@@ -726,8 +722,8 @@
     },
     {
       "id": "serverFree",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1043.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 918.466187929,
       "swingUsd": 0,
       "label": "Share of people who never need the server in a month",
       "low": 0,
@@ -738,8 +734,8 @@
     },
     {
       "id": "firstVisits",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1043.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 918.466187929,
       "swingUsd": 0,
       "label": "First visits in a new browser per person per month",
       "low": 0.2,
@@ -750,8 +746,8 @@
     },
     {
       "id": "spaces",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1043.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 918.466187929,
       "swingUsd": 0,
       "label": "Spaces opened and stopped per person per month",
       "low": 2,
@@ -762,8 +758,8 @@
     },
     {
       "id": "botGames",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1043.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 918.466187929,
       "swingUsd": 0,
       "label": "Games against the computer per person per month",
       "low": 5,
@@ -774,8 +770,8 @@
     },
     {
       "id": "pageReportsPerOpen",
-      "lowUsd": 1043.585552929,
-      "highUsd": 1043.585552929,
+      "lowUsd": 918.466187929,
+      "highUsd": 918.466187929,
       "swingUsd": 0,
       "label": "Measurement reports per app open",
       "low": 2,
@@ -817,8 +813,8 @@
       "id": "month-1000",
       "name": "A month with 1,000 people",
       "unit": "USD a month",
-      "limit": 10.11,
-      "actual": 10.101253411,
+      "limit": 10.09,
+      "actual": 10.088270329,
       "passed": true,
       "tightenRecommended": false
     },
@@ -826,8 +822,8 @@
       "id": "month-10000",
       "name": "A month with 10,000 people",
       "unit": "USD a month",
-      "limit": 15.2,
-      "actual": 15.102395132,
+      "limit": 14.18,
+      "actual": 14.078523732,
       "passed": true,
       "tightenRecommended": false
     },
@@ -835,8 +831,8 @@
       "id": "month-100000",
       "name": "A month with 100,000 people",
       "unit": "USD a month",
-      "limit": 101.5,
-      "actual": 100.892802473,
+      "limit": 89.3,
+      "actual": 88.554088473,
       "passed": true,
       "tightenRecommended": false
     },
@@ -844,8 +840,8 @@
       "id": "month-1000000",
       "name": "A month with 1,000,000 people",
       "unit": "USD a month",
-      "limit": 1050,
-      "actual": 1043.585552929,
+      "limit": 926,
+      "actual": 918.466187929,
       "passed": true,
       "tightenRecommended": false
     },
@@ -853,8 +849,8 @@
       "id": "month-4000000",
       "name": "A month with 4,000,000 people",
       "unit": "USD a month",
-      "limit": 4370,
-      "actual": 4332.542673054,
+      "limit": 3860,
+      "actual": 3828.494113054,
       "passed": true,
       "tightenRecommended": false
     },
@@ -862,8 +858,8 @@
       "id": "month-10000000",
       "name": "A month with 10,000,000 people",
       "unit": "USD a month",
-      "limit": 11300,
-      "actual": 11191.391361304,
+      "limit": 9640,
+      "actual": 9555.269961304,
       "passed": true,
       "tightenRecommended": false
     },
@@ -871,8 +867,8 @@
       "id": "month-100000000",
       "name": "A month with 100,000,000 people",
       "unit": "USD a month",
-      "limit": 107300,
-      "actual": 106374.449445054,
+      "limit": 94600,
+      "actual": 93773.235445054,
       "passed": true,
       "tightenRecommended": false
     },
@@ -880,8 +876,8 @@
       "id": "month-1000000000",
       "name": "A month with 1,000,000,000 people",
       "unit": "USD a month",
-      "limit": 1028000,
-      "actual": 1018679.463802554,
+      "limit": 900000,
+      "actual": 892667.323802554,
       "passed": true,
       "tightenRecommended": false
     },
@@ -1015,8 +1011,8 @@
       "id": "action-onlineMatch",
       "name": "An online match, per person",
       "unit": "USD per million times",
-      "limit": 13.18,
-      "actual": 13.058777917,
+      "limit": 11.18,
+      "actual": 11.073452917,
       "passed": true,
       "tightenRecommended": false
     },
@@ -1024,8 +1020,8 @@
       "id": "action-joinFriend",
       "name": "Joining a friend",
       "unit": "USD per million times",
-      "limit": 19.59,
-      "actual": 19.4092225,
+      "limit": 21.25,
+      "actual": 21.0789325,
       "passed": true,
       "tightenRecommended": false
     },
@@ -1128,13 +1124,13 @@
       "id": "onlineMatch",
       "name": "An online match, per person",
       "beforeUsd": 42.60863375,
-      "nowUsd": 13.058777917
+      "nowUsd": 11.073452917
     },
     {
       "id": "joinFriend",
       "name": "Joining a friend",
       "beforeUsd": 34.3564425,
-      "nowUsd": 19.4092225
+      "nowUsd": 21.0789325
     },
     {
       "id": "friendGame",
