@@ -1,6 +1,6 @@
-import { assert } from '@platform/assert-shared/singleton';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import sql, { bulk, join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import {
@@ -20,6 +20,7 @@ import {
   gameSessionSeatedPeople,
 } from '@product/game-session-shared/game-session-state';
 import type { ChessHistoryCodecPort } from '@product/match-history-shared/match-history-codec';
+import { loadHistoryCodecForGames } from '@product/match-history-shared/match-history-codec-registry';
 import type { MatchHistorySeatKindCode } from '@product/match-history-shared/match-history-extras';
 import {
   MATCH_HISTORY_META,
@@ -28,14 +29,15 @@ import {
 import {
   buildFriendMatchHistoryRow,
   insertMatchHistoryRows,
-  loadRegisteredChessHistoryCodec,
   type MatchHistoryRowWrite,
 } from '@product/match-history-shared/match-history-writer';
 import * as z from 'zod';
 import {
   asHistoryOutcome,
+  assertCompactRetry,
+  type StoredCompactRow,
   tryInsertSingleCompact,
-} from './finished-sessions-compact';
+} from './compact-match-history';
 import { seatedIn } from './finished-sessions-query';
 
 const compactSessionRecordSchema = z.object({
@@ -234,52 +236,6 @@ function friendWriteFor(
   );
 }
 
-type StoredCompactRow = {
-  readonly id: string;
-  readonly space_id: string | null;
-  readonly white_id: string | null;
-  readonly black_id: string | null;
-  readonly red_id: string | null;
-  readonly blue_id: string | null;
-  readonly meta: unknown;
-  readonly payload: string;
-  readonly deleted_at: string | null;
-};
-
-function compactSeat(
-  incoming: MatchHistoryRowWrite,
-  seatNumber: number
-): string | null {
-  return (
-    incoming.extraSeats.find((seat) => seat.seat === seatNumber)?.ownerId ??
-    null
-  );
-}
-
-function sameCompactRow(
-  stored: StoredCompactRow,
-  incoming: MatchHistoryRowWrite
-): boolean {
-  return (
-    stored.space_id === (incoming.spaceId ?? null) &&
-    stored.white_id === incoming.whiteId &&
-    stored.black_id === incoming.blackId &&
-    stored.red_id === compactSeat(incoming, 2) &&
-    stored.blue_id === compactSeat(incoming, 3) &&
-    Number(stored.meta) === incoming.meta &&
-    stored.payload === incoming.payload
-  );
-}
-
-function assertCompactRetry(
-  stored: StoredCompactRow,
-  incoming: MatchHistoryRowWrite
-): void {
-  if (!sameCompactRow(stored, incoming)) {
-    throw new Error('Conflicting finished game session');
-  }
-}
-
 function reconcileLegacyBatch(
   foundLegacy: readonly (Omit<SessionRow, 'game'> & {
     deleted_at: string | null;
@@ -329,12 +285,7 @@ async function missingSessions(
 ) {
   const missing = new Map(rows);
   const ids = [...rows.keys()];
-  const count = Math.ceil(ids.length / KEPT_SESSIONS_AT_ONCE);
-  assert.nonNegativeInteger(count, 'session batch count must be non-negative');
-  const batches = Array.from({ length: count }, (_, idx) =>
-    ids.slice(idx * KEPT_SESSIONS_AT_ONCE, (idx + 1) * KEPT_SESSIONS_AT_ONCE)
-  );
-  for (const batch of batches) {
+  await runSqlChunks(ids, KEPT_SESSIONS_AT_ONCE, async (batch) => {
     const idSql = batch.map((id) => sql`${id}`);
     const found = await tx.query(sql<CombinedStoredRow>`
       SELECT 'legacy' AS row_kind, id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, CAST(NULL AS BIGINT) AS meta, CAST(NULL AS TEXT) AS payload, deleted_at
@@ -364,7 +315,7 @@ async function missingSessions(
       missing,
       chessCodec
     );
-  }
+  });
   return [...missing.values()];
 }
 
@@ -440,12 +391,9 @@ export async function keepFinishedSessions(
   const finished = sessionsWorthKeeping(games);
   if (finished.length === 0) return { all: true };
   const allRows = sessionRows(ctx.env, spaceId, finished);
-  const needsChess = [...allRows.values()].some(
-    (row) => row.game_id === 'chess'
+  const chessCodec = await loadHistoryCodecForGames(
+    [...allRows.values()].map((row) => row.game_id)
   );
-  const chessCodec = needsChess
-    ? await loadRegisteredChessHistoryCodec()
-    : undefined;
   const iso = ctx.env.now().toISOString();
   if (await tryKeepSingleSession(ctx.tx, allRows, chessCodec, iso))
     return { all: true };
@@ -529,17 +477,28 @@ export async function eraseFinishedSessions(ctx: MutationCtx): Promise<void> {
       seated: number;
     }>`SELECT id, record, CASE WHEN ${seatedIn(person)} THEN 1 ELSE 0 END AS seated FROM game_finished_sessions WHERE ${seatedIn(person)} OR REPLACE(record, ${JSON.stringify(person)}, ${'"deleted"'}) <> record`
   );
-  for (const row of rows) {
+  const changes = rows.flatMap((row) => {
     const redacted = redactSession(row.record, person);
-    if (!row.seated && redacted === row.record) continue;
+    if (!row.seated && redacted === row.record) return [];
+    return [{ ...row, redacted }];
+  });
+  await runSqlChunks(changes, KEPT_SESSIONS_AT_ONCE, async (batch) => {
     const result = await ctx.tx.run(sql`UPDATE game_finished_sessions
     SET white_id = CASE WHEN white_id = ${person} THEN 'deleted:' || id || ':white' ELSE white_id END,
       black_id = CASE WHEN black_id = ${person} THEN 'deleted:' || id || ':black' ELSE black_id END,
       red_id = CASE WHEN red_id = ${person} THEN 'deleted:' || id || ':red' ELSE red_id END,
       blue_id = CASE WHEN blue_id = ${person} THEN 'deleted:' || id || ':blue' ELSE blue_id END,
-      record = ${redacted}, updated_at=${iso}
-    WHERE id=${row.id} AND COALESCE(record,'')=${row.record ?? ''}`);
-    if (result.changes !== 1)
+      record = CASE id ${join(
+        batch.map((row) => sql`WHEN ${row.id} THEN ${row.redacted}`),
+        ' '
+      )} ELSE record END, updated_at=${iso}
+    WHERE ${join(
+      batch.map(
+        (row) => sql`(id=${row.id} AND COALESCE(record,'')=${row.record ?? ''})`
+      ),
+      ' OR '
+    )}`);
+    if (result.changes !== batch.length)
       throw new Error('Finished session changed during erasure');
-  }
+  });
 }

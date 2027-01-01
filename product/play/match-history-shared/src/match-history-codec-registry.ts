@@ -55,3 +55,9 @@ export type MinimalSqlWriter = {
     query: ReturnType<typeof sql<T>>
   ) => Promise<T[]>;
 };
+
+export function loadHistoryCodecForGames(gameIds: readonly string[]) {
+  return gameIds.includes('chess')
+    ? loadRegisteredChessHistoryCodec()
+    : Promise.resolve(undefined);
+}

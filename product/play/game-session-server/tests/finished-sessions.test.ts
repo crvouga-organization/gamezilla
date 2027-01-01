@@ -477,3 +477,34 @@ test('deleting an account takes the person out of kept games and leaves the othe
       outcome: 'white wins by finish',
     });
   }));
+
+test('erasure preserves each opponent record across a full batch and a partial batch', () =>
+  withDb(async (db) => {
+    const history = Array.from(
+      { length: KEPT_SESSIONS_AT_ONCE + 1 },
+      (_, index) =>
+        finished(
+          `kept-${index}`,
+          { white: 'alice', black: 'bob' },
+          { endedAt: NOW - index * 1_000 }
+        )
+    );
+    await note(db, { current: null, history });
+    await note(db, { current: null, history });
+    const alice = env('alice', null);
+    await eraseFinishedSessions({
+      tx: wrapMutationDb(db, alice).tx,
+      env: alice,
+    });
+    const rows = await db.query(
+      sql<{
+        record: string;
+        white_id: string;
+      }>`SELECT record, white_id FROM game_finished_sessions`
+    );
+    expect(rows).toHaveLength(history.length);
+    expect(JSON.stringify(rows)).not.toContain('alice');
+    expect(rows.map((row) => keptSessionOf(row)?.id).sort()).toEqual(
+      history.map((game) => game.id).sort()
+    );
+  }));
