@@ -79,7 +79,11 @@ type Solution = Trace & {
 };
 type Puzzle = { definition: PathNetwork } & (
   | Solution
-  | (Trace & { task: 'edit'; selectedCell: number | undefined })
+  | (Trace & {
+      task: 'edit';
+      selectedCell: number | undefined;
+      cancelPlacement?: () => boolean;
+    })
   | { task: 'inspect'; state: Connections; joined: readonly string[] }
 );
 type Drawing = {
@@ -108,6 +112,8 @@ function pathsOf(props: Puzzle, labels = false): Drawing {
   };
 }
 function request(props: Puzzle, key: string, index: number): boolean {
+  if (props.task === 'edit' && key === 'Escape')
+    return props.cancelPlacement?.() ?? false;
   if (props.task !== 'solve') return false;
   switch (key) {
     case 'Escape':

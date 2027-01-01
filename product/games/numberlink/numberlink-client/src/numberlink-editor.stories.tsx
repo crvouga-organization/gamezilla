@@ -117,9 +117,9 @@ export const NoPairs: Story = {
     await userEvent.click(
       canvas.getByRole('radio', { name: 'Color waypoint' })
     );
-    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
-      'No pairs yet.'
-    );
+    await expect(
+      canvas.getByTestId('numberlink-placement-target')
+    ).toHaveTextContent('No pairs yet.');
     await userEvent.click(canvas.getByRole('radio', { name: 'New pair' }));
   },
 };
@@ -223,14 +223,24 @@ export const NewPairFirstTile: Story = {
     );
     await userEvent.click(canvas.getByRole('radio', { name: 'New pair' }));
     await expect(canvas.queryByRole('alert')).toBeNull();
-    await activate(canvas.getByTestId('numberlink-board-cell-1'));
-    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
-      'Choose its partner or tap again to cancel.'
+    const first = canvas.getByTestId('numberlink-board-cell-1');
+    const prompt = canvas.getByTestId('numberlink-placement-target');
+    await activate(first);
+    await expect(prompt).toHaveTextContent(
+      'Pick a partner. B1 or Esc cancels.'
+    );
+    await userEvent.keyboard('{ArrowRight}{Escape}');
+    await expect(first).not.toHaveAttribute('aria-current');
+    await expect(prompt).toHaveTextContent('Pick the first tile');
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(prompt).toHaveTextContent(
+      'Pick a partner. B1 or Esc cancels.'
     );
   },
 };
 
-/** A placement the board refuses says why, right under the board. */
+/** A placement the board refuses says why, beside the board. */
 export const RefusedPlacement: Story = {
   ...EditEndpoints,
   play: async ({ canvasElement }) => {
@@ -238,7 +248,7 @@ export const RefusedPlacement: Story = {
     await userEvent.click(await canvas.findByRole('radio', { name: 'Cutout' }));
     await activate(canvas.getByTestId('numberlink-board-cell-0'));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'Choose an empty cell away from endpoints and other features.'
+      'Choose an empty cell without features.'
     );
   },
 };
