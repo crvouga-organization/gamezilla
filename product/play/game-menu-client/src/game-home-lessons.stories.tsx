@@ -1,6 +1,8 @@
+import { MultiplayerSearchingView } from '@product/game-matchmaking-client/multiplayer-searching-view';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
 import { LessonPlayContext } from '@product/how-to-play-client/tour';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameHomeScreenView } from './game-home-screen-view';
@@ -9,7 +11,9 @@ import {
   type StoryGame,
   savedProgress,
   storyGame,
+  storyLesson,
 } from './game-menu-catalog.example';
+import { SearchLessonProvider } from './search-lesson';
 
 const meta = {
   id: 'screens-game-home-lessons',
@@ -25,6 +29,59 @@ export default meta;
 type Story = StoryObj;
 
 type Loaded = { readonly loaded: Record<string, unknown> };
+
+/** A quiet queue offers the game's own interactive lesson without leaving the search. */
+export const WarmUpWhileSearching: Story = {
+  render: (_args, context) => {
+    const game = storyGame(context.loaded, { id: games.quoridor });
+    return (
+      <SpacesNavProvider>
+        <SearchLessonProvider
+          gameId={game.id}
+          title={game.title}
+          lesson={storyLesson(game)}
+          progress={savedProgress(game, 0)}
+        >
+          <MultiplayerSearchingView
+            stage="searching"
+            notices={null}
+            search={{
+              gameId: game.id,
+              gameName: game.title,
+              timeControl: '5+0',
+              players: 2,
+              seconds: 34,
+            }}
+            crowd={{ others: 0, here: 0 }}
+            cancel={fn()}
+            help={{
+              otherStakes: {
+                stakes: 'rated',
+                searching: 0,
+                choose: fn(() => Promise.resolve()),
+              },
+            }}
+          />
+        </SearchLessonProvider>
+      </SpacesNavProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const warmUp = () =>
+      canvas.findByRole('button', { name: 'Warm up while we search' });
+    await userEvent.click(await warmUp());
+    await userEvent.click(
+      await canvas.findByTestId('practice-board-action-e2')
+    );
+    await expect(await canvas.findByTestId('practice-next')).toBeEnabled();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Back to search' })
+    );
+    await expect(await warmUp()).toHaveFocus();
+    await expect(canvas.getByTestId('multiplayer-cancel-search')).toBeVisible();
+  },
+};
 
 function syllabus(progress: (game: StoryGame) => ClassroomProgress) {
   return (context: Loaded) => {

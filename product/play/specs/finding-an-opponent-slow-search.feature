@@ -48,6 +48,13 @@ Feature: Make use of a slow search for an opponent
 
   Rule: A search lasts as long as Alice keeps waiting for it
 
+    Scenario: An opponent arrives during a lesson
+      Given Alice is the only person seeking an opponent for the game at 5+0
+      And Alice is practising a lesson while she waits
+      When Bob seeks an opponent for the game at 5+0
+      And they are paired
+      Then Alice sees the new game in place of the lesson
+
     Scenario: Bob arrives after two minutes
       Given Alice is the only person seeking an opponent for the game at 5+0
       When 120 seconds pass
