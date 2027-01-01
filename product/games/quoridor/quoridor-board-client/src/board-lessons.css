@@ -251,6 +251,21 @@
               font-size: var(--ui-font-size-xs);
             }
           }
+          & > div.box.flex-row:has(> [data-quoridor-route-details] + button) {
+            gap: calc(var(--ui-space-1) / 2);
+            & > button[aria-pressed],
+            & > [data-quoridor-route-details] > button,
+            & > [data-quoridor-route-details] + button {
+              inline-size: 3.125rem;
+              @container game-column (width >= 27rem) and (width < 600px) {
+                inline-size: var(--ui-control-size-md);
+              }
+              padding-inline: 0;
+              & [data-button-label] {
+                font-size: var(--ui-font-size-xs);
+              }
+            }
+          }
           & [data-quoridor-route-details] {
             display: flex;
           }
@@ -327,18 +342,6 @@
           }
           & > [data-quoridor-routes] {
             grid-area: 1 / 1 / 2 / -1;
-            & > div.box.flex-row:has(> [data-quoridor-route-details] + button) {
-              gap: calc(var(--ui-space-1) / 2);
-              & > button[aria-pressed],
-              & > [data-quoridor-route-details] > button,
-              & > [data-quoridor-route-details] + button {
-                inline-size: 3.125rem;
-                padding-inline: 0;
-                & [data-button-label] {
-                  font-size: var(--ui-font-size-xs);
-                }
-              }
-            }
             & > svg {
               block-size: var(--ui-space-8);
             }
@@ -372,7 +375,12 @@
     }
     @container game-column (width >= 27rem) {
       & > :is([data-game-fixed="true"], [data-game-heading]) {
-        --route-board: clamp(15.5rem, 100cqb - var(--ui-space-12), 56cqi);
+        --route-board: clamp(
+          15.5rem,
+          100cqb -
+          var(--ui-space-12),
+          min(56cqi, 100cqi - 20rem)
+        );
       }
       @container game-column (width >= 550px) {
         &
@@ -393,6 +401,13 @@
             var(--controls-room) +
             var(--ui-space-hairline)
           );
+        }
+        @container game-column (width >= 550px) and (height < 300px) {
+          &:has([data-quoridor-routes] > p:first-child):has(
+              [data-quoridor-route-details]
+            ) {
+            --route-companion: 3.125rem;
+          }
         }
         column-gap: 0;
         grid-template-columns: var(--route-board) minmax(0, 1fr);
