@@ -60,11 +60,11 @@ async function playedGames() {
 test('the history of matched games names everybody who shared a victory and calls it won for them alone', async () => {
   const db = await playedGames();
   const { engine, settled } = readingFrom(db);
+  const catalogue = createTurnGames([raceGame.registration]);
   const spies = [
     spyOn(user, 'useMyId').mockReturnValue(() => 'alice'),
-    spyOn(turn, 'useTurnGames').mockReturnValue(
-      createTurnGames([raceGame.registration])
-    ),
+    spyOn(turn, 'useTurnGames').mockReturnValue(catalogue),
+    spyOn(turn, 'useTurnRules').mockReturnValue(() => catalogue),
     spyOn(room, 'useSpaceRoomSelector').mockImplementation(
       (read) => () => read({})
     ),
