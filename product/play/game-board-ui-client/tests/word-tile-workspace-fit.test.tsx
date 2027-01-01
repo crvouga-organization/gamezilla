@@ -152,6 +152,25 @@ test('short landscape matches reserve seven touch targets beside the rack', () =
   );
 });
 
+test('a short finished match presents the final board before its scoring breakdown', async () => {
+  const resize = stubManualResizeObserver();
+  try {
+    const { region, workspace } = renderFixedMatchWorkspace(true);
+    let height = 313;
+    Object.defineProperty(region, 'clientHeight', { get: () => height });
+    await settledPaint();
+    expect(workspace.dataset['scoreBelow']).toBe('true');
+    expect(workspace.firstElementChild?.textContent).toBe('Inspect board');
+    height = 600;
+    resize.notify([resizeEntry(region, 390, height)]);
+    await settledPaint();
+    expect(workspace.dataset['scoreBelow']).toBeUndefined();
+    expect(workspace.firstElementChild?.textContent).toBe('Final scoring');
+  } finally {
+    resize.restore();
+  }
+});
+
 function resizeEntry(
   target: Element,
   width: number,
@@ -168,7 +187,7 @@ function resizeEntry(
   };
 }
 
-function renderFixedMatchWorkspace() {
+function renderFixedMatchWorkspace(finished = false) {
   const view = render(() => (
     <div data-game-fixed="true">
       <div data-board-workspace="true">
@@ -176,8 +195,10 @@ function renderFixedMatchWorkspace() {
           <div data-game-board-content="" data-testid="board-content">
             <WordTileWorkspace
               task="match"
-              board={<div data-testid="board-slot" />}
-              rack={<div data-testid="rack-slot" />}
+              finished={finished}
+              notice={finished && <div>Final scoring</div>}
+              board={<div data-testid="board-slot">Inspect board</div>}
+              rack={!finished && <div data-testid="rack-slot" />}
               actions={<div data-testid="actions-slot" />}
               feedback={<div data-testid="feedback-slot" />}
             />
