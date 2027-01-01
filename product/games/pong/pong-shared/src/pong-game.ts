@@ -30,20 +30,24 @@ function createPongPositionCodec(codec: SimulationCodec<PongState>) {
   let latestState: PongState | null = null;
   let previousPosition: string | undefined;
   let previousState: PongState | null = null;
+  const remember = (position: string, state: PongState | null) => {
+    previousPosition = latestPosition;
+    previousState = latestState;
+    latestPosition = position;
+    latestState = state;
+    return state;
+  };
   return {
     encode: (state: PongState) => `pong:${codec.encode(state)}`,
     decode: (position: string) => {
       if (position === latestPosition) return latestState;
-      if (position === previousPosition) return previousState;
+      if (position === previousPosition)
+        return remember(position, previousState);
       const decoded = position.startsWith('pong:')
         ? codec.decode(position.slice(5))
         : null;
       if (decoded === null) return null;
-      previousPosition = latestPosition;
-      previousState = latestState;
-      latestPosition = position;
-      latestState = decoded;
-      return decoded;
+      return remember(position, decoded);
     },
   };
 }
