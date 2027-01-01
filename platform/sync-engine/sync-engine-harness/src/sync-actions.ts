@@ -318,6 +318,7 @@ const clearLocalData = definePoolAction<[string]>({
     const peers = peerClientIdsSharingRawDb(s.clients, clientId);
     await client.clearLocalData('pbt');
     for (const peer of peers) oweRestart(s, peer);
+    if (peers.length > 0) oweRestart(s, clientId);
   },
 });
 
