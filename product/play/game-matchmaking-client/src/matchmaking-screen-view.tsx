@@ -531,13 +531,12 @@ type MatchedPlaceProps = {
 function MatchedPlace(props: MatchedPlaceProps): JSX.Element {
   const [place, setPlace] = createSignal<'commands' | 'moves' | null>(null);
   const close = () => setPlace(null);
-  const menuOpen = () =>
-    place() === 'commands' && props.match.stage !== 'finished';
+  const finished = () => props.match.stage === 'finished';
+  const menuOpen = () => place() === 'commands' && !finished();
   const openMenu = () => setPlace('commands');
   const openMoves = () => setPlace('moves');
   const playing = () =>
-    props.match.stage === 'playing' ||
-    (props.match.stage === 'finished' && !props.reveal);
+    props.match.stage === 'playing' || (finished() && !props.reveal);
   return (
     <>
       <Switch>
@@ -566,7 +565,7 @@ function MatchedPlace(props: MatchedPlaceProps): JSX.Element {
             onMoves={openMoves}
           />
         </Match>
-        <Match when={props.match.stage === 'finished'}>
+        <Match when={finished() && props.game.matchId} keyed>
           <ResultPlace
             match={props.match}
             game={props.game}

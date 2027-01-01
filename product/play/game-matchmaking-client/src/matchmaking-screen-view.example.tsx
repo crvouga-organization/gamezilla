@@ -77,6 +77,7 @@ export function storyMoves(
 }
 
 export const STORY_GAME: MultiplayerGameView = {
+  matchId: 'story-match',
   timeControl: '5+0',
   players: 2,
   leave: 'resign',

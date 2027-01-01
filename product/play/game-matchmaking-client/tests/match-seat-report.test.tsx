@@ -13,6 +13,7 @@ import {
   LiveMatch,
   STORY_NOW,
 } from '@product/game-matchmaking-client/multiplayer-match.example';
+import type { MultiplayerResultShown } from '@product/game-matchmaking-client/multiplayer-result-card';
 import { MultiplayerSeat } from '@product/game-matchmaking-client/multiplayer-seat';
 import { useReportOpponent } from '@product/game-matchmaking-client/use-report-opponent';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
@@ -68,6 +69,7 @@ type Options = {
   refusal?: string;
   missingId?: boolean;
   view?: MultiplayerGameView;
+  result?: MultiplayerResultShown;
 };
 
 function mountSeat(initial: MultiplayerGame, options: Options) {
@@ -88,7 +90,11 @@ function mountSeat(initial: MultiplayerGame, options: Options) {
         match={{
           ...args,
           stage: playing ? 'playing' : 'finished',
-          game: options.view ?? (playing ? GAME : FINISHED),
+          get game() {
+            const view = options.view ?? (playing ? GAME : FINISHED);
+            return { ...view, matchId: game().id };
+          },
+          result: options.result,
           devicePending: !!options.devicePending,
           get online() {
             return online();
@@ -239,6 +245,37 @@ test('a rematch against the same player drops the previous confirmation', async 
   expect(screen.queryByTestId('player-safety-submit')).toBeNull();
   expect(sent).toEqual([]);
   expect(safety).not.toHaveBeenCalled();
+});
+
+test('Game over keeps a report through updates but asks again for the next match against the same player', async () => {
+  const { sent, setGame } = mountSeat(RESULT, {
+    result: { verdict: 'drawn', title: 'Draw' },
+  });
+  const openReport = async () => {
+    const result = await screen.findByRole('dialog', { name: 'Game over' });
+    within(result).getByTestId('multiplayer-report').click();
+    flush();
+    return screen.findByTestId('multiplayer-report-send');
+  };
+  const send = await openReport();
+  setGame({ ...RESULT, revision: RESULT.revision + 1 });
+  flush();
+  expect(screen.getByTestId('multiplayer-report-send')).toBe(send);
+  expect(send).toBeEnabled();
+  setGame({ ...RESULT, id: 'another-match' });
+  flush();
+  expect(screen.queryByTestId('multiplayer-report-send')).toBeNull();
+  send.click();
+  flush();
+  expect(sent).toEqual([]);
+  (await openReport()).click();
+  await screen.findByTestId('multiplayer-report-sent');
+  expect(sent).toEqual([
+    {
+      name: 'reportMultiplayerOpponent',
+      args: { gameId: 'another-match', userId: 'bob' },
+    },
+  ]);
 });
 
 test('reconnecting enables a report but cancelling it never submits anything', async () => {

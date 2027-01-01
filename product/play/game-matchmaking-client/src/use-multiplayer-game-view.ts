@@ -206,6 +206,7 @@ function gameViewOf(
   const { presentation, rules } = deps;
   const hasTurns = rules.turnsForPosition(game.fen) !== undefined;
   return {
+    matchId: game.id,
     watching: multiplayerSideOf(game, deps.data.myId()) === null,
     timeControl: timeControlText(game.time_control) || undefined,
     target: presentation(game.fen).frame.target?.(game.fen),
