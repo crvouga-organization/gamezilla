@@ -387,9 +387,16 @@ function ReplayPlayers(props: {
 function ReplaySubtitle(props: {
   readonly replay: Pick<
     GameReplayScreenViewProps,
-    'endedAt' | 'outcome' | 'moves'
+    'endedAt' | 'outcome' | 'moves' | 'ply' | 'players'
   >;
 }): JSX.Element {
+  const watched = () =>
+    props.replay.outcome === null &&
+    !props.replay.players.some((player) => player.you);
+  const result = () =>
+    props.replay.ply === props.replay.moves.length
+      ? props.replay.outcome
+      : null;
   const ago = createMemo(() => {
     const endedAt = props.replay.endedAt;
     return endedAt === null ? undefined : useEventTime(() => endedAt);
@@ -397,9 +404,17 @@ function ReplaySubtitle(props: {
   return (
     <>
       {props.replay.moves.length > 0 ? t`Replay` : t`Result`}
-      {' · '}
-      <Show when={props.replay.outcome} fallback={<Trans>Watched</Trans>}>
-        {(outcome) => <ReplayOutcome outcome={outcome()} />}
+      <Show when={watched()}>
+        {' · '}
+        <Trans>Watched</Trans>
+      </Show>
+      <Show when={result()}>
+        {(outcome) => (
+          <>
+            {' '}
+            · <ReplayOutcome outcome={outcome()} />
+          </>
+        )}
       </Show>
       <Show when={ago()} keyed>
         {(label) => <> · {label()}</>}
