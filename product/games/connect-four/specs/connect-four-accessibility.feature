@@ -10,12 +10,14 @@ Feature: Accessible Connect Four play
       Given Alice has a new Connect Four game
       When Alice chooses Connect Four column 4 with the keyboard
       Then the Connect Four preview marks the bottom of column 4
+      And Connect Four column 4 announces its number as a keyboard shortcut
       And the Connect Four board has no played discs
 
     Scenario: A full column offers no drop
       Given Alice has a Connect Four game with column 4 full
       When Alice follows the Connect Four board
       Then Connect Four column 4 is identified as full and unavailable
+      And Connect Four column 4 announces its number as a keyboard shortcut
 
   Rule: Disc identities and results remain understandable without color or motion
     No counter-example: reduced motion changes presentation alone.

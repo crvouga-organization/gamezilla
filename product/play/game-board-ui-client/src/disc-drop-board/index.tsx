@@ -9,8 +9,13 @@ import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/bo
 import { rackPaint } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
-import { createColumnFocus, focusVisible, nextColumn } from './column-focus';
-import { DiscCell } from './disc-cell';
+import {
+  createColumnFocus,
+  focusVisible,
+  nextColumn,
+  numberedColumn,
+} from './column-focus';
+import { DiscCell, DropMarker } from './disc-cell';
 import styles from './disc-drop-board.module.css';
 import { RackViewport } from './rack-gestures';
 import { WinningLine } from './winning-line';
@@ -27,8 +32,8 @@ export type DiscDropBoardProps = {
   readonly lastCell?: number | undefined;
   readonly chosen?: number | null | undefined;
   /**
-   * The chosen column waits for a second selection before the disc drops:
-   * the prompt that says so shows over the rack, for the eye as well.
+   * The turn requires two selections. Keep the guidance row in place
+   * throughout so choosing a column cannot move its confirmation target.
    */
   readonly confirming?: boolean | undefined;
   /**
@@ -36,6 +41,8 @@ export type DiscDropBoardProps = {
    * every column with room shows a faint arrow in its top hole.
    */
   readonly dropMarkers?: boolean | undefined;
+  /** Show one-based column numbers. A digit moves focus without playing. */
+  readonly numbered?: boolean | undefined;
   /** An explicit companion recommendation on a read-only position. */
   readonly reviewColumn?: number | undefined;
   readonly animated?: boolean | undefined;
@@ -79,11 +86,8 @@ export function discColumnCell(column: number): string {
 
 /**
  * A flat rack of columns a disc drops down. Each column is one native,
- * full-height button (also a practical touch target). The prompt (`Pick a
- * column to drop your disc`) and the column numbers
- * are for assistive technology only, so the rack stands alone; keyboard
- * help, the refusal of a full column and a drop waiting to be confirmed
- * show over it while they apply.
+ * full-height button. Numbered racks keep column references aligned with
+ * the move list and display keyboard help and confirmation above the discs.
  * While the board takes a drop the column pointed at or focused takes a
  * tint, and its landing cell shows a dashed, empty outline in the dropping
  * side's colour; with `dropMarkers`, each column with room first shows a
@@ -129,6 +133,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-won={String(props.winning.length > 0)}
       data-pop-mode={props.popMode ? 'true' : undefined}
       data-drop-markers={dropMarkers() ? 'true' : undefined}
+      data-numbered={String(input.numbered())}
       data-keyboard-help={String(input.keyboard())}
       {...dataAttrs({ component: 'DiscDropBoard', testid: props.testId })}
       style={rackStyle(props.columns, props.rows)}
@@ -219,18 +224,16 @@ function BoardPrompt(props: {
 }): JSX.Element {
   const turn = (): boolean =>
     isPrompting(props.board.prompt) && props.board.interactive;
-  const visible = (): boolean =>
-    props.input.refusing() || props.board.confirming === true;
+  const confirming = () =>
+    props.board.confirming === true &&
+    (!props.input.keyboard() || props.board.chosen != null);
+  const visible = (): boolean => props.input.refusing() || confirming();
   const text = (): string => props.input.promptText() || '\u00a0';
   return (
     <p
       id={props.id}
       data-turn={turn() ? props.board.active : undefined}
-      data-notice={
-        props.input.refusing()
-          ? 'refused'
-          : String(props.board.confirming === true)
-      }
+      data-notice={props.input.refusing() ? 'refused' : String(confirming())}
       class={`${styles['prompt']} text textCaption`}
       data-testid={`${props.board.testId}-prompt`}
     >
@@ -275,6 +278,7 @@ function createBoardInput(
   const keys = createColumnFocus(() => setPreview(null));
   const { focused, focus } = keys;
   const columns = createMemo(() => rackRange(props.columns));
+  const numbered = () => props.numbered === true && !thumbnail();
   const target = createMemo(() => {
     if (thumbnail() || props.finished) return null;
     const column = props.interactive
@@ -295,10 +299,13 @@ function createBoardInput(
       focus(column, true);
       return;
     }
-    const next = nextColumn(key, column, props.columns);
+    const next =
+      nextColumn(key, column, props.columns) ??
+      (numbered() ? numberedColumn(event, props.columns) : null);
     if (next === null) return;
     event.preventDefault();
     focusColumn(root(), next);
+    if (next === column) focus(next, true);
   };
   return {
     drop(column: number) {
@@ -310,6 +317,7 @@ function createBoardInput(
     aimPreview,
     ...keys,
     columns,
+    numbered,
     target,
     refusing,
     promptText,
@@ -396,22 +404,6 @@ function landing(board: DiscDropBoardProps, column: number): number | null {
       return row * board.columns + column;
   return null;
 }
-function DropMarker(props: {
-  board: DiscDropBoardProps;
-  column: number;
-  previewed: boolean;
-}): JSX.Element {
-  return (
-    <span
-      class={styles['drop']}
-      data-disc={props.previewed ? props.board.active : 0}
-      aria-hidden="true"
-    >
-      <span>{props.column + 1}</span>
-    </span>
-  );
-}
-
 type ColumnProps = {
   board: DiscDropBoardProps;
   column: number;
@@ -472,9 +464,10 @@ function occupiedCount(
     .length;
 }
 
-function columnShortcuts(interactive: boolean): string {
+function columnShortcuts(interactive: boolean, number: number | null): string {
   const base = 'ArrowLeft ArrowRight Home End';
-  return interactive ? `${base} Enter Space` : base;
+  const keys = interactive ? `${base} Enter Space` : base;
+  return number !== null && number <= 9 ? `${keys} ${number}` : keys;
 }
 
 type ColumnButtonProps = ColumnProps & {
@@ -503,7 +496,10 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
     <SdkButton
       aria-describedby={props.descriptionId}
       tabindex={props.tabStop ? 0 : -1}
-      aria-keyshortcuts={columnShortcuts(props.board.interactive && !full())}
+      aria-keyshortcuts={columnShortcuts(
+        props.board.interactive && !full(),
+        props.board.numbered && !props.thumbnail ? props.column + 1 : null
+      )}
       type="button"
       class={styles['column']}
       data-column={props.column}

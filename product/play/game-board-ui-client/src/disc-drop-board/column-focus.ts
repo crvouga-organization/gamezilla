@@ -1,5 +1,23 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { createSignal } from 'solid-js';
+
+export function numberedColumn(
+  event: KeyboardEvent,
+  count: number
+): number | null {
+  if (
+    !/^[1-9]$/.test(event.key) ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing
+  )
+    return null;
+  const index = Number(event.key) - 1;
+  return index < count ? index : null;
+}
+
 export function nextColumn(
   key: string,
   column: number,
