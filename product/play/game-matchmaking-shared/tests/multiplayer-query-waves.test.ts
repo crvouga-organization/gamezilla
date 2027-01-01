@@ -162,8 +162,8 @@ async function seedMultiplayerSessionDb() {
     VALUES ('player-1', 'alice', 'game-1', ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_opponent_searches (id, owner_id, space_id, search_id, standing, joined_at_ms, stakes, formulas, created_at, updated_at)
-    VALUES ('search-1', 'alice', 'first', 's-1', 'waiting', ${100}, 'rated',
+    INSERT INTO chess_opponent_searches (id, owner_id, space_id, search_id, standing, joined_at_ms, lease_until_ms, stakes, formulas, created_at, updated_at)
+    VALUES ('search-1', 'alice', 'first', 's-1', 'waiting', ${100}, ${30_100}, 'rated',
       ${'[{"numeric": [{"path": "player/rating", "weight": 1}]}]'}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
@@ -205,6 +205,9 @@ test('the Postgres session read shares visibility without mixing private hands, 
         (value) => value
       );
     const visible = await read(['game-1', 'unseen']);
+    expect(visible.searches).toMatchObject([
+      { id: 'search-1', lease_until_ms: 30_100 },
+    ]);
     expect(statements).toHaveLength(4);
     expect(
       statements.filter((q) => q.includes('WITH user_games'))
@@ -256,6 +259,7 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
         space_id: 'first',
         search_id: 's-1',
         joined_at_ms: 100,
+        lease_until_ms: 30_100,
         stakes: 'rated',
         formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
       },
