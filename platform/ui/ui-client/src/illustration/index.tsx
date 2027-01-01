@@ -5,7 +5,7 @@ export {
   StarArt,
   TournamentsArt,
   VictoryArt,
-} from './achievements';
+} from './play';
 export {
   CheckArt,
   CrossArt,
@@ -25,7 +25,7 @@ export {
   OfflineArt,
   SoundArt,
   WifiArt,
-} from './audio';
+} from './preferences';
 export { GamesArt } from './brand';
 export {
   DeviceArt,
@@ -34,7 +34,7 @@ export {
   LockArt,
   MonitorArt,
   PaymentArt,
-} from './device';
+} from './preferences';
 export {
   ArchiveArt,
   BooksArt,
@@ -79,7 +79,7 @@ export {
   IdeaArt,
   StatsArt,
   TargetArt,
-} from './progress';
+} from './library';
 export {
   ChainArt,
   ChatArt,
@@ -91,5 +91,5 @@ export {
   PointerArt,
   RemoveArt,
   SendArt,
-} from './sharing';
-export { CalendarArt, HistoryArt, HourglassArt, TimeControlArt } from './time';
+} from './actions';
+export { CalendarArt, HistoryArt, HourglassArt, TimeControlArt } from './library';

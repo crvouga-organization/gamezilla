@@ -30,7 +30,7 @@ import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-ca
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Context, Hono } from 'hono';
-import { isAuthErrorBody } from './auth-error';
+import { isAuthErrorBody } from './sync-app-auth';
 import { syncBodyCap } from './body-cap';
 import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';

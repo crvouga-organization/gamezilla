@@ -11,10 +11,10 @@ import type { JSX } from '@solidjs/web';
 import { command } from '@ui-sdk/core/command';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { createMemo, createUniqueId, Show, untrack } from 'solid-js';
-import { CommandPaletteEmpty } from '../command-palette-empty/index';
+import { EmptyState } from '../empty-state/index';
 import type { PaletteItemRow, PaletteRows } from '../command-palette-filter';
 import { buildPaletteRows, selectableRows } from '../command-palette-filter';
-import { CommandPaletteHint } from '../command-palette-hint/index';
+
 import { CommandPaletteInput } from '../command-palette-input/index';
 import {
   CommandPaletteList,
@@ -281,5 +281,47 @@ export function CommandPalette(props: CommandPaletteProps): JSX.Element {
         </div>
       </ModalDismissContext>
     </ModalRoot>
+  );
+}
+
+type CommandPaletteEmptyProps = {
+  title?: JSX.Element | undefined;
+};
+
+/**
+ * `CommandPaletteEmpty` -- shown when no command matches the query.
+ */
+function CommandPaletteEmpty(
+  props: CommandPaletteEmptyProps
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <EmptyState
+      variant="compact"
+      title={props.title ?? t`No matching commands`}
+      body={t`Try a different search.`}
+      dataSet={{ component: 'CommandPaletteEmpty' }}
+    />
+  );
+}
+
+type CommandPaletteHintProps = {
+  legend?: JSX.Element | undefined;
+};
+
+/**
+ * `CommandPaletteHint` -- footer legend under the palette list
+ * (`↑ ↓ navigate · ↵ run · Esc close`). Pass `legend` to override.
+ */
+function CommandPaletteHint(
+  props: CommandPaletteHintProps
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <div class="box px-3 pb-2 pt-1" data-component="CommandPaletteHint">
+      <p class="text textCaption text-text-secondary">
+        {props.legend ?? t`↑ ↓ navigate · ↵ run · Esc close · Tab next`}
+      </p>
+    </div>
   );
 }

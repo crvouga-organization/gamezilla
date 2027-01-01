@@ -11,7 +11,7 @@ import {
 } from '@platform/sync-engine-shared/failures';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
-import { isAuthErrorBody } from './auth-error';
+import { isAuthErrorBody } from './sync-app-auth';
 import { blobUploadStatus, completeBlob, storeBlobChunk } from './blob-upload';
 import { syncBodyCap } from './body-cap';
 import type { SyncSqlVariables } from './resolve-request-sql';

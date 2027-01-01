@@ -4,7 +4,21 @@ import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, For, Show } from 'solid-js';
-import { PATH_ART, type PathTone } from './path-art';
+export const PATH_ART = {
+  canvas: 'var(--ui-color-game-numberlink-canvas)',
+  grid: 'var(--ui-color-game-numberlink-surface)',
+  diameter: 74,
+  width: 32,
+  stitches: ['1 26', '16 16', '1 12 1 25', '24 14 1 14', 'none', '36 18'],
+} as const;
+
+export type PathTone =
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'blue'
+  | 'purple';
 export const FLEET_COLORS = {
   ink: 'var(--ui-color-game-battleship-ink)',
   steel: 'var(--ui-color-game-battleship-muted)',
@@ -382,7 +396,7 @@ export function Cards(): JSX.Element {
   );
 }
 
-export { PATH_ART, type PathTone } from './path-art';
+
 
 export function pathColor(tone: PathTone): string {
   return `var(--ui-color-path-${tone})`;

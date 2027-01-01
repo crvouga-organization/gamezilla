@@ -11,7 +11,7 @@ import {
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import { isAuthErrorBody } from './auth-error';
+import { isAuthErrorBody } from './sync-app-auth';
 import type { MutationRow, PreparedMutationInput } from './replay-mutation';
 import { buildReplayMutationEnv } from './replay-mutation-env';
 import type { SyncAppAuth } from './sync-app-auth';

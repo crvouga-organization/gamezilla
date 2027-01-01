@@ -14,7 +14,7 @@ import {
   versionedContract,
 } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
-import { isAuthErrorBody } from './auth-error';
+import { isAuthErrorBody } from './sync-app-auth';
 import { syncBodyCap } from './body-cap';
 import { type ChangesBehind, changesBehindReader } from './bookmarked-query';
 import type { QueryBatchItem } from './parse-batch-body';

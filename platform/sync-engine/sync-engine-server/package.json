@@ -4,6 +4,8 @@
   "private": true,
   "sideEffects": false,
   "exports": {
+    "./auth-error": "./src/sync-app-auth.ts",
+    "./known-mutation-buckets": "./src/known-mutations.ts",
     "./*": [
       "./src/*.ts",
       "./src/*.tsx",
