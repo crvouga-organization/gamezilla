@@ -17,11 +17,6 @@
       flex: 0 0 100%;
       order: -1;
     }
-    & > [data-quoridor-access]:focus-within {
-      inset-inline: 0;
-      inline-size: fit-content;
-      margin-inline: auto;
-    }
     &:has(> [data-board-input]) > [data-quoridor-routes] {
       order: 1;
     }
