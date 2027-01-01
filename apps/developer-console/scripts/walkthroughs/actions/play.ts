@@ -11,6 +11,7 @@ import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multipl
 import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { seeSessionMove } from './board-moves';
 import { checkmate } from './chess-line';
 import { playOpening, seeMatchResult } from './match-board';
 export async function host(p: Player) {
@@ -106,7 +107,7 @@ async function playTable(d: Director, a: Player, b: Player) {
     'Basil sees e4 in the move list',
     async () => {
       await session.playGameSessionE4(a.ui);
-      await b.see('game-session-review-move-1', 'e4');
+      await seeSessionMove(b, 1, 'e4');
     }
   );
   await d.step(
