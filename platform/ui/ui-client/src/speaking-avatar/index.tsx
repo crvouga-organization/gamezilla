@@ -2,8 +2,8 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, omit, Show, untrack } from 'solid-js';
-import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
+import { createMemo, createSignal, omit, Show, untrack } from 'solid-js';
+import visorImage from '../../assets/illustrations/robot-visor.webp?inline';
 import { AutomationArt } from '../app-logo/index';
 import { SdkButton } from '../button-parts/index';
 import {
@@ -69,17 +69,17 @@ function MouthSvg(): JSX.Element {
       />
       <path
         class={styles['mouthLine']}
-        d="M9 10.5 Q20 14.5 31 10.5"
+        d="M8 6 Q20 19 32 6"
         stroke="currentColor"
-        stroke-width="3.2"
+        stroke-width="5.2"
         stroke-linecap="round"
         fill="none"
       />
       <path
         class={styles['mouthConcernLine']}
-        d="M10 13 Q20 8.5 30 13"
+        d="M9 13 Q20 2 31 13"
         stroke="currentColor"
-        stroke-width="3"
+        stroke-width="5.2"
         stroke-linecap="round"
         fill="none"
       />
@@ -94,7 +94,7 @@ function CompanionFace(props: CompanionFaceProps): JSX.Element {
     <span
       ref={setFace}
       class={styles['face']}
-      style={{ '--companion-art': `url("${robotImage}")` }}
+      style={{ '--companion-visor': `url("${visorImage}")` }}
       data-mood={props.mood}
       data-speaking={String(props.speaking)}
       data-choreographed={String(choreographed())}
@@ -110,11 +110,6 @@ function CompanionFace(props: CompanionFaceProps): JSX.Element {
         data-companion-crown
         aria-hidden="true"
       />
-      <For each={['left', 'right', 'mouth']}>
-        {(part) => (
-          <span class={styles['patch']} data-part={part} aria-hidden="true" />
-        )}
-      </For>
       <VisorEye eye="left" />
       <VisorEye eye="right" />
       <span

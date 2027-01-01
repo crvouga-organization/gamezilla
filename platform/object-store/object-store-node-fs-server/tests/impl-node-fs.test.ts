@@ -26,11 +26,11 @@ describe('ObjectStore — ObjectStoreImplNodeFs sidecar (port suite)', () => {
 });
 
 // regression: journey-fluent-svg-content-type
-test('tree storage identifies Fluent SVG artwork in a release bundle', async () => {
+test('tree storage identifies SVG and WebP artwork in a release bundle', async () => {
   const rootDir = await mkdtemp(join(tmpdir(), 'release-artwork-'));
   try {
     await writeFile(
-      join(rootDir, 'video-game.svg'),
+      join(rootDir, 'controller.svg'),
       '<svg xmlns="http://www.w3.org/2000/svg"/>'
     );
     const store = createNodeFsObjectStore({
@@ -38,11 +38,11 @@ test('tree storage identifies Fluent SVG artwork in a release bundle', async () 
       fs: wallNodeFs(),
       layout: 'tree',
     });
-    await writeFile(join(rootDir, 'video-game.webp'), new Uint8Array());
-    expect((await store.get('video-game.webp'))?.contentType).toBe(
+    await writeFile(join(rootDir, 'controller.webp'), new Uint8Array());
+    expect((await store.get('controller.webp'))?.contentType).toBe(
       'image/webp'
     );
-    const file = await store.get('video-game.svg');
+    const file = await store.get('controller.svg');
     expect(file?.contentType).toBe('image/svg+xml');
   } finally {
     removeTree(rootDir, { whenLocked: 'leave' });

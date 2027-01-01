@@ -33,7 +33,7 @@ export const clientOpeningGroups = (
       match: (id: string) =>
         id.includes('/platform/ui/ui-client/') &&
         !id.includes('illustration-item=') &&
-        !id.includes('/assets/fluent-emoji/'),
+        !id.includes('/assets/illustrations/'),
     },
     {
       name: 'opening-recovery',

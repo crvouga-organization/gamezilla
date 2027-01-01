@@ -1,28 +1,28 @@
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import artistPaletteImage from '../../assets/fluent-emoji/artist-palette.webp?inline';
-import barChartImage from '../../assets/fluent-emoji/bar-chart.webp?inline';
-import bellImage from '../../assets/fluent-emoji/bell.webp?inline';
-import booksImage from '../../assets/fluent-emoji/books.webp?inline';
-import cardFileBoxImage from '../../assets/fluent-emoji/card-file-box.webp?inline';
-import crossedSwordsImage from '../../assets/fluent-emoji/crossed-swords.webp?inline';
-import fireImage from '../../assets/fluent-emoji/fire.webp?inline';
-import gearImage from '../../assets/fluent-emoji/gear.webp?inline';
-import handshakeImage from '../../assets/fluent-emoji/handshake.webp?inline';
-import identificationCardImage from '../../assets/fluent-emoji/identification-card.webp?inline';
-import magnifyingGlassTiltedLeftImage from '../../assets/fluent-emoji/magnifying-glass-tilted-left.webp?inline';
-import mantelpieceClockImage from '../../assets/fluent-emoji/mantelpiece-clock.webp?inline';
-import mobilePhoneImage from '../../assets/fluent-emoji/mobile-phone.webp?inline';
-import openBookImage from '../../assets/fluent-emoji/open-book.webp?inline';
-import puzzlePieceImage from '../../assets/fluent-emoji/puzzle-piece.webp?inline';
-import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
-import spiralCalendarImage from '../../assets/fluent-emoji/spiral-calendar.webp?inline';
-import sportsMedalImage from '../../assets/fluent-emoji/sports-medal.webp?inline';
-import stopwatchImage from '../../assets/fluent-emoji/stopwatch.webp?inline';
-import trophyImage from '../../assets/fluent-emoji/trophy.webp?inline';
-import videoGameImage from '../../assets/fluent-emoji/video-game.webp?inline';
-import wastebasketImage from '../../assets/fluent-emoji/wastebasket.webp?inline';
-import wrappedGiftImage from '../../assets/fluent-emoji/wrapped-gift.webp?inline';
+import barChartImage from '../../assets/illustrations/bar-chart.webp?inline';
+import bellImage from '../../assets/illustrations/bell.webp?inline';
+import booksImage from '../../assets/illustrations/books.webp?inline';
+import calendarImage from '../../assets/illustrations/calendar.webp?inline';
+import clockImage from '../../assets/illustrations/clock.webp?inline';
+import controllerImage from '../../assets/illustrations/controller.webp?inline';
+import fileBoxImage from '../../assets/illustrations/file-box.webp?inline';
+import fireImage from '../../assets/illustrations/fire.webp?inline';
+import gearImage from '../../assets/illustrations/gear.webp?inline';
+import giftImage from '../../assets/illustrations/gift.webp?inline';
+import handshakeImage from '../../assets/illustrations/handshake.webp?inline';
+import magnifierImage from '../../assets/illustrations/magnifier.webp?inline';
+import medalImage from '../../assets/illustrations/medal.webp?inline';
+import openBookImage from '../../assets/illustrations/open-book.webp?inline';
+import paletteImage from '../../assets/illustrations/palette.webp?inline';
+import phoneImage from '../../assets/illustrations/phone.webp?inline';
+import profileCardImage from '../../assets/illustrations/profile-card.webp?inline';
+import puzzlePieceImage from '../../assets/illustrations/puzzle-piece.webp?inline';
+import robotImage from '../../assets/illustrations/robot.webp?inline';
+import stopwatchImage from '../../assets/illustrations/stopwatch.webp?inline';
+import swordsImage from '../../assets/illustrations/swords.webp?inline';
+import trophyImage from '../../assets/illustrations/trophy.webp?inline';
+import wastebasketImage from '../../assets/illustrations/wastebasket.webp?inline';
 import { type IconProps, iconEdge } from '../create-icon/index';
 
 function illustration(src: string) {
@@ -55,26 +55,24 @@ export function FriendsArt(
   return <Handshake {...props} />;
 }
 export const AutomationArt = /* @__PURE__ */ illustration(robotImage);
-export const TournamentsArt = /* @__PURE__ */ illustration(sportsMedalImage);
-export const GamesArt = /* @__PURE__ */ illustration(videoGameImage);
-export const SearchArt = /* @__PURE__ */ illustration(
-  magnifyingGlassTiltedLeftImage
-);
-export const HistoryArt = /* @__PURE__ */ illustration(mantelpieceClockImage);
+export const TournamentsArt = /* @__PURE__ */ illustration(medalImage);
+export const GamesArt = /* @__PURE__ */ illustration(controllerImage);
+export const SearchArt = /* @__PURE__ */ illustration(magnifierImage);
+export const HistoryArt = /* @__PURE__ */ illustration(clockImage);
 export const BooksArt = /* @__PURE__ */ illustration(booksImage);
 export const StatsArt = /* @__PURE__ */ illustration(barChartImage);
 export const PuzzleArt = /* @__PURE__ */ illustration(puzzlePieceImage);
-export const CalendarArt = /* @__PURE__ */ illustration(spiralCalendarImage);
+export const CalendarArt = /* @__PURE__ */ illustration(calendarImage);
 export const FireArt = /* @__PURE__ */ illustration(fireImage);
-export const DeviceArt = /* @__PURE__ */ illustration(mobilePhoneImage);
-export const ThemeArt = /* @__PURE__ */ illustration(artistPaletteImage);
-export const RewardsArt = /* @__PURE__ */ illustration(wrappedGiftImage);
-export const MatchmakingArt = /* @__PURE__ */ illustration(crossedSwordsImage);
+export const DeviceArt = /* @__PURE__ */ illustration(phoneImage);
+export const ThemeArt = /* @__PURE__ */ illustration(paletteImage);
+export const RewardsArt = /* @__PURE__ */ illustration(giftImage);
+export const MatchmakingArt = /* @__PURE__ */ illustration(swordsImage);
 export const RulesArt = /* @__PURE__ */ illustration(openBookImage);
-export const ProfileArt = /* @__PURE__ */ illustration(identificationCardImage);
+export const ProfileArt = /* @__PURE__ */ illustration(profileCardImage);
 export const SettingsArt = /* @__PURE__ */ illustration(gearImage);
 export const NotificationsArt = /* @__PURE__ */ illustration(bellImage);
-export const ArchiveArt = /* @__PURE__ */ illustration(cardFileBoxImage);
+export const ArchiveArt = /* @__PURE__ */ illustration(fileBoxImage);
 
 export const RemoveArt = /* @__PURE__ */ illustration(wastebasketImage);
 

@@ -8,11 +8,11 @@ import {
 import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import bellImage from '../../assets/fluent-emoji/bell.webp?inline';
-import identificationCardImage from '../../assets/fluent-emoji/identification-card.webp?inline';
-import magnifyingGlassTiltedLeftImage from '../../assets/fluent-emoji/magnifying-glass-tilted-left.webp?inline';
-import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
-import videoGameImage from '../../assets/fluent-emoji/video-game.webp?inline';
+import bellImage from '../../assets/illustrations/bell.webp?inline';
+import controllerImage from '../../assets/illustrations/controller.webp?inline';
+import magnifierImage from '../../assets/illustrations/magnifier.webp?inline';
+import profileCardImage from '../../assets/illustrations/profile-card.webp?inline';
+import robotImage from '../../assets/illustrations/robot.webp?inline';
 import { type IconProps, iconEdge } from '../create-icon/index';
 import { useThemeTokens } from '../theme-context/index';
 
@@ -119,7 +119,7 @@ function NavArt(
 export function GamesArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
-  return <NavArt {...props} src={videoGameImage} />;
+  return <NavArt {...props} src={controllerImage} />;
 }
 
 function PlayingPiece(props: { x: number; color: string; shade: string }) {
@@ -212,12 +212,12 @@ export function NotificationsArt(
 export function ProfileArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
-  return <NavArt {...props} src={identificationCardImage} />;
+  return <NavArt {...props} src={profileCardImage} />;
 }
 
 /** Decorative magnifier illustration for search navigation and prompts. */
 export function SearchArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
-  return <NavArt {...props} src={magnifyingGlassTiltedLeftImage} />;
+  return <NavArt {...props} src={magnifierImage} />;
 }

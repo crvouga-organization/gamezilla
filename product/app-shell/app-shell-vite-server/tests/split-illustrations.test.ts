@@ -19,7 +19,7 @@ describe('splitIllustrations', () => {
     expect(split.items.has('VictoryArt')).toBe(true);
 
     const gamesCode = split.items.get('GamesArt') ?? '';
-    expect(gamesCode).toContain('video-game.webp?inline');
+    expect(gamesCode).toContain('controller.webp?inline');
     expect(gamesCode).not.toContain('trophy.webp?inline');
 
     const friendsCode = split.items.get('FriendsArt') ?? '';

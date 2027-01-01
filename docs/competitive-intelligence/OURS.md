@@ -1102,7 +1102,7 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 4/5
 
-Players in a matched game can send six fixed phrases with Fluent emoji, including Good game and Thanks. Mute hides reactions immediately and lasts on the device. The room allows three reactions during play and one brief sign-off.
+Players in a matched game can send six illustrated phrases, including Good game with a handshake and Thanks with a wrapped gift. Mute hides reactions immediately and lasts on the device. The room allows three reactions during play and one brief sign-off.
 
 **Why.** One press silences the table. Players can acknowledge each other without accepting typed abuse, interrupting an opponent on move or adding chat to the record. A short sign-off window can be missed.
 
