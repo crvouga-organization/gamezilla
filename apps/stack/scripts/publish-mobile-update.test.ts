@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { installedLane, nativeLane } from '@apps/client/native-lane';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
-import { publishMobileUpdate } from './publish-mobile-update';
+import { previousLanes, publishMobileUpdate } from './publish-mobile-update';
 
 const version = installedLane();
 
@@ -191,4 +191,53 @@ test('a newer release replaces the advertised version and one from another histo
   expect(await new Response(pointer?.body).json()).toMatchObject({
     version: version + '+' + later,
   });
+});
+
+test('Android edits keep TestFlight on its feed while iOS and bridge changes isolate it', () => {
+  const tree =
+    '1 apps/client/android/MainActivity.java\n2 apps/client/ios/AppDelegate.swift\n3 apps/client/capacitor.config.ts\n';
+  const ios = nativeLane(tree, 'ios');
+  expect(ios).not.toBe(nativeLane(tree));
+  expect(nativeLane(tree.replace('1 ', '4 '), 'ios')).toBe(ios);
+  expect(nativeLane(tree.replace('2 ', '4 '), 'ios')).not.toBe(ios);
+  expect(nativeLane(tree.replace('3 ', '4 '), 'ios')).not.toBe(ios);
+});
+
+test('one archive advances TestFlight before the reconciled feed, even after interruption', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const ios = installedLane('ios');
+  const key = 'mobile-update/' + ios + '.json';
+  const failed = async () => ({
+    get: (name: string) => store.get(name),
+    put: async () => {
+      throw new Error('offline');
+    },
+  });
+  await expect(
+    publishMobileUpdate(store, update, undefined, failed)
+  ).rejects.toThrow('offline');
+  expect(await store.head(descriptor)).toBe(false);
+  const target = async () => store;
+  await publishMobileUpdate(store, update, undefined, target);
+  const pointer = await store.get(key);
+  expect(await new Response(pointer?.body).json()).toEqual({
+    version: ios + '+' + commit,
+    url: webOrigin() + '/assets/mobile-' + checksum + '.zip',
+    checksum,
+  });
+  expect(await store.head(descriptor)).toBe(true);
+  await publishMobileUpdate(store, builtAt(later, 'new'), () => commit, target);
+  await publishMobileUpdate(store, update, () => commit, target);
+  expect(await new Response((await store.get(key))?.body).json()).toMatchObject(
+    {
+      version: ios + '+' + later,
+    }
+  );
+});
+
+test('the catch-up release only updates reviewed compatible installations', () => {
+  const compatible =
+    '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146';
+  expect(previousLanes(compatible)).toHaveLength(4);
+  expect(previousLanes('1.0.0-' + 'f'.repeat(64))).toEqual([]);
 });
