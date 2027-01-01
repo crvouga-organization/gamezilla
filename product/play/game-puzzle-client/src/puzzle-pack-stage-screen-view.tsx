@@ -154,6 +154,7 @@ export type PuzzlePackStageScreenViewProps = {
   readonly spectating?: boolean | undefined;
   readonly onRetryChange: () => void;
   readonly onNextPack?: (() => void) | undefined;
+  readonly onOpenPack?: (() => void) | undefined;
   readonly onReturnToLibrary: () => void;
 };
 
@@ -358,10 +359,18 @@ function OpenProgress(props: {
 }
 
 function Unopenable(props: {
-  readonly attempt: Pick<PuzzlePackStageScreenViewProps, 'unreadable'>;
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'unreadable' | 'onOpenPack'
+  >;
 }): JSX.Element {
+  const { t } = useLingui();
+  const action = () => {
+    const run = props.attempt.unreadable && props.attempt.onOpenPack;
+    return run ? { label: t`Pack overview`, run } : undefined;
+  };
   return (
-    <Alert severity="error">
+    <Alert severity="error" action={action()}>
       <Show
         when={props.attempt.unreadable === true}
         fallback={
@@ -372,10 +381,11 @@ function Unopenable(props: {
           </Trans>
         }
       >
-        <Trans>
-          This puzzle cannot be opened. Your progress stays saved. Go back to
-          choose another puzzle.
-        </Trans>
+        <Trans>This puzzle cannot be opened. Your progress stays saved.</Trans>
+        <Show when={!action()}>
+          {' '}
+          <Trans>Go back to choose another puzzle.</Trans>
+        </Show>
       </Show>
     </Alert>
   );
