@@ -21,6 +21,7 @@ import {
   withToolchain,
 } from './native-toolchain';
 import { currentHost } from './package-hosts';
+import { recordSwiftCoverage } from './swift-coverage';
 import { spawnInherit } from './swift-task';
 
 type Command = 'build' | 'test';
@@ -99,7 +100,7 @@ async function main(command: Command): Promise<number> {
   const pins = readPins();
   if (currentHost() !== 'macos')
     throw new ToolchainError(
-      `${requiredString(manifest['name'], 'package.json name')} is an Apple app: building it needs macOS with Xcode ${pins.xcode}, and this host is ${hostRuntime.platform}. Nothing was verified here, and CI does not check it: verify it with \`bun verify\` on a Mac (platform/build/workspace-cli-harness/scripts/xcode-task.ts).`
+      `${requiredString(manifest['name'], 'package.json name')} needs macOS with Xcode ${pins.xcode}. This host is ${hostRuntime.platform}. Run \`mise run verify-source -- Swift\` on a Mac or see Verify Source on main.`
     );
   const developerDir = resolveDeveloperDir(pins);
   resolveSwift(pins);
@@ -153,6 +154,9 @@ async function test(args: TestArgs): Promise<number> {
         `id=${udid}`,
         '-resultBundlePath',
         results,
+        ...(args.env['VERIFY_SWIFT_COVERAGE'] === '1'
+          ? ['-enableCodeCoverage', 'YES']
+          : []),
       ],
       args.env
     );
@@ -199,6 +203,21 @@ function reportTestSummary(
   if (problem !== null) {
     console.error(`xcode-task: ${problem} (${results})`);
     return 1;
+  }
+  if (args.env['VERIFY_SWIFT_COVERAGE'] === '1') {
+    const coverage = xcrun(
+      ['xccov', 'view', '--report', '--json', results],
+      args.env
+    );
+    if (coverage.status !== 0)
+      throw new ToolchainError(
+        `Cannot read coverage from ${results}:\n${coverage.stderr}`
+      );
+    recordSwiftCoverage(
+      'xcode',
+      coverage.stdout,
+      present(parsed.passedTests, 'passedTests')
+    );
   }
   process.stdout.write(
     `xcode-task: ${parsed.passedTests} test(s) passed on ${args.pins.simulatorDevice}, iOS ${args.pins.simulatorRuntime}\n`

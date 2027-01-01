@@ -27,12 +27,13 @@
         "$TURBO_ROOT$/turbo-host-key.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/native-toolchain.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-hosts.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-coverage.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/swift-task.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/xcode-task.ts"
       ],
-      "env": [],
+      "env": ["VERIFY_SWIFT_COVERAGE"],
       "passThroughEnv": ["DEVELOPER_DIR", "HOME"],
-      "outputs": []
+      "outputs": [".cache/swift-coverage.json"]
     },
     "src": {
       "dependsOn": []

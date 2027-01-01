@@ -76,6 +76,7 @@ function copyToolchainScripts(root: string): void {
   for (const script of [
     'native-toolchain.ts',
     'package-hosts.ts',
+    'swift-coverage.ts',
     'swift-task.ts',
     'xcode-task.ts',
   ])
@@ -149,7 +150,7 @@ function fixture(): string {
   return root;
 }
 
-function hashes(root: string): Map<string, string> {
+function hashes(root: string, coverage = '0'): Map<string, string> {
   // regression: native-cache-fixture-remote-lookups
   const json = execFileSync(
     join(ROOT, 'node_modules/.bin/turbo'),
@@ -166,7 +167,11 @@ function hashes(root: string): Map<string, string> {
     {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, TURBO_TELEMETRY_DISABLED: '1' },
+      env: {
+        ...process.env,
+        TURBO_TELEMETRY_DISABLED: '1',
+        VERIFY_SWIFT_COVERAGE: coverage,
+      },
     }
   );
   const plan: unknown = JSON.parse(json);
@@ -254,6 +259,27 @@ test('a native verdict never answers for another host or toolchain', () => {
       mise.replace(/xcode_version = "[^"]+"/, 'xcode_version = "0.0"')
     );
     expect(changed(host, hashes(root))).toEqual(expect.arrayContaining(native));
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
+test('Swift coverage cannot reuse an uninstrumented test or a previous report reader', () => {
+  const root = fixture();
+  try {
+    const measured = hashes(root, '1');
+    const tests = [
+      '@apps/client-swift#test',
+      '@platform/clock-shared-swift#test',
+      '@product/ui-semantic-client-swift#test',
+    ];
+    expect(changed(hashes(root), measured)).toEqual(tests);
+    writeFixtureFile(
+      root,
+      'platform/build/workspace-cli-harness/scripts/swift-coverage.ts',
+      'export const updated = true;'
+    );
+    expect(changed(measured, hashes(root, '1'))).toEqual(tests);
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }

@@ -10,6 +10,7 @@ if [[ -n "${GITHUB_RUN_ID:-}" ]]; then
 fi
 workspace=('--filter=!*-swift' '--filter=!//')
 case "$SCOPE" in
+  Swift) tasks=(lint test '--filter=*-swift') ;;
   Typecheck) tasks=(tc "${workspace[@]}") ;;
   Lint) tasks=(lint "${workspace[@]}") ;;
   'Workflow security') tasks=(@platform/workspace-cli-harness#verify:{actionlint,workflow-security}) ;;
@@ -42,4 +43,12 @@ if [[ ${2:-} == --list ]]; then
   printf '%s\n' "${tasks[@]}"
   exit 0
 fi
-exec bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}"
+graph=(bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}")
+if [[ $SCOPE == Swift ]]; then
+  export VERIFY_SWIFT_COVERAGE=1
+  report=platform/build/workspace-cli-harness/scripts/swift-coverage.ts
+  bun "$report" --prepare
+  "${graph[@]}"
+  exec bun "$report"
+fi
+exec "${graph[@]}"

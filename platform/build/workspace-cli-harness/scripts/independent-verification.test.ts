@@ -276,3 +276,34 @@ test('source scopes cover all unit and contract parts, repository policy and iso
   ]);
   expect(() => selection('Behavior', { SHARD: '12', TOTAL: '12' })).toThrow();
 });
+
+test('Swift source verification runs the native tests once and retains measured coverage', () => {
+  const job = present(workflow('verify-source.yml').jobs['swift'], 'Swift job');
+  expect(job.needs).toBeUndefined();
+  expect(job.if).toBeUndefined();
+  expect(selection('Swift')).toEqual(['lint', 'test', '--filter=*-swift']);
+  const steps = present(job.steps, 'Swift steps');
+  expect(
+    steps.some((step) => step.run === './mise-tasks/verify-source Swift')
+  ).toBe(true);
+  const upload = steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@')
+  );
+  expect(upload?.with).toMatchObject({
+    path: '.cache/swift-coverage.json',
+    'if-no-files-found': 'error',
+  });
+  const swift = repositoryWorkspace().packages.filter(
+    (pkg) => pkg.raw['language'] === 'swift'
+  );
+  expect(swift.length).toBeGreaterThan(0);
+  for (const pkg of swift) {
+    expect(pkg.name).toEndWith('-swift');
+    expect(jsonRecordField(pkg.raw, 'scripts')?.['test']).toMatch(
+      /(swift|xcode)-task\.ts test$/
+    );
+    const testTask = readRootTurbo(join(ROOT, pkg.dir)).tasks?.['test'];
+    expect(testTask?.env).toContain('VERIFY_SWIFT_COVERAGE');
+    expect(testTask?.outputs).toContain('.cache/swift-coverage.json');
+  }
+});

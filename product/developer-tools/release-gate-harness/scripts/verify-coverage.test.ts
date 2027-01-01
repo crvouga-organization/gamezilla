@@ -15,7 +15,12 @@ import {
 } from './lcov';
 import type { PackagePlan } from './packages';
 import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
-import { formatPercent, summarize, summarizePackage } from './report';
+import {
+  formatPercent,
+  renderReport,
+  summarize,
+  summarizePackage,
+} from './report';
 import { coverageWorkerEnv, parseOptions } from './verify-coverage';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
@@ -335,4 +340,24 @@ test('mutation evidence belongs to the folder a run measured, whatever its packa
     expect(() => mutationCounts(runs)).toThrow(
       'Expected distinct mutation campaigns'
     );
+});
+
+test('native coverage is separate and an unmeasured Bun workspace is still visible', () => {
+  const output = renderReport(summarize([], new Map()), {
+    secretsEnv: 'dev',
+    ranPackages: 0,
+    skipped: [
+      '@apps/client-swift',
+      '@platform/clock-shared-swift',
+      '@product/ui-semantic-client-swift',
+      '@example/other',
+    ],
+    failed: [],
+    durationMs: 0,
+    artifactDir: '.cache/coverage',
+  }).join('\n');
+  expect(output).toContain(
+    '3 Swift packages run separately in Verify Source / Swift'
+  );
+  expect(output).toContain('1 skipped');
 });

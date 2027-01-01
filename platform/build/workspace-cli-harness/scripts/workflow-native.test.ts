@@ -19,8 +19,14 @@ test('all workflow jobs run on hosted runners and no PR or merge queue triggers 
     expect(events.length, file).toBeGreaterThan(0);
     for (const trigger of events)
       expect(trigger, file).not.toMatch(/^(pull_request.*|merge_group)$/);
-    for (const job of Object.values(jsonRecordField(workflow, 'jobs') ?? {})) {
+    for (const [id, job] of Object.entries(
+      jsonRecordField(workflow, 'jobs') ?? {}
+    )) {
       if (jsonField(job, 'uses')) continue;
+      if (file === 'verify-source.yml' && id === 'swift') {
+        expect(jsonField(job, 'runs-on')).toBe('xcode-27');
+        continue;
+      }
       expect(['ubuntu-24.04', 'macos-26'], file).toContain(
         String(jsonField(job, 'runs-on'))
       );

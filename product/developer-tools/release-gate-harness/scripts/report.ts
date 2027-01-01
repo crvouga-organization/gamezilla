@@ -180,11 +180,16 @@ function scopeRows(meta: ReportMeta): string[] {
   const rows = [
     '  scope     `bun test` suites only; test:contract runs as a separate verification',
   ];
-  if (meta.skipped.length > 0) {
+  const swift = meta.skipped.filter((name) => name.endsWith('-swift')).length;
+  if (swift > 0)
     rows.push(
-      `            ${String(meta.skipped.length)} packages have no \`bun test\` segment and are not measured`
+      `            ${swift} Swift packages run separately in Verify Source / Swift`
     );
-  }
+  const other = meta.skipped.length - swift;
+  if (other > 0)
+    rows.push(
+      `            ${other} packages have no \`bun test\` segment and are not measured`
+    );
   return rows;
 }
 
@@ -193,10 +198,9 @@ export function renderReport(
   meta: ReportMeta
 ): string[] {
   const { totals } = summary;
+  const skipped = meta.skipped.filter((name) => !name.endsWith('-swift'));
   const skippedNote =
-    meta.skipped.length === 0
-      ? ''
-      : ` · ${String(meta.skipped.length)} skipped`;
+    skipped.length === 0 ? '' : ` · ${String(skipped.length)} skipped`;
   const lines: string[] = [
     `code coverage - bun test suite (SECRETS_ENV=${meta.secretsEnv})`,
     `  ${String(meta.ranPackages)} packages, ${formatDuration(meta.durationMs)}${skippedNote}`,

@@ -1,15 +1,17 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process platform
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import {
   readPins,
   resolveSwift,
+  type SwiftInvocation,
   ToolchainError,
   withToolchain,
 } from './native-toolchain';
 import { currentHost, hostsOf } from './package-hosts';
+import { recordSwiftCoverage } from './swift-coverage';
 
 type Command = 'tc' | 'test';
 
@@ -67,12 +69,40 @@ function requireHost(dir: string): void {
     );
 }
 
+function prepareCoverage(swift: SwiftInvocation, scratch: string): string {
+  const result = spawnSync(
+    swift.command,
+    [
+      ...swift.prefix,
+      'test',
+      '--show-codecov-path',
+      '--scratch-path',
+      scratch,
+      '--disable-automatic-resolution',
+    ],
+    { env: swift.env, encoding: 'utf8' }
+  );
+  if (result.status !== 0)
+    throw new ToolchainError(
+      'Cannot locate SwiftPM coverage: ' + result.stderr
+    );
+  const path = resolve(result.stdout.trim());
+  if (!path.startsWith(resolve(scratch) + sep) || !path.endsWith('.json'))
+    throw new ToolchainError('Unexpected SwiftPM coverage path: ' + path);
+  rmSync(path, { force: true });
+  return path;
+}
+
 async function main(command: Command): Promise<number> {
   const dir = process.cwd();
   requireHost(dir);
   const pins = readPins();
   const swift = resolveSwift(pins);
   const scratch = scratchPath(pins.swift);
+  const coverage =
+    command === 'test' && swift.env['VERIFY_SWIFT_COVERAGE'] === '1'
+      ? prepareCoverage(swift, scratch)
+      : undefined;
   const xunit = join(scratch, 'xunit.xml');
   const reports = [xunit, join(scratch, 'xunit-swift-testing.xml')];
   for (const file of reports) rmSync(file, { force: true });
@@ -83,6 +113,7 @@ async function main(command: Command): Promise<number> {
       ...(command === 'tc'
         ? ['build', '--build-tests']
         : ['test', '--xunit-output', xunit]),
+      ...(coverage ? ['--enable-code-coverage'] : []),
       '--scratch-path',
       scratch,
       '--disable-automatic-resolution',
@@ -93,7 +124,11 @@ async function main(command: Command): Promise<number> {
   const ran = countTestCases(
     reports.filter(existsSync).map((file) => readFileSync(file, 'utf8'))
   );
-  if (ran > 0) return 0;
+  if (ran > 0) {
+    if (coverage)
+      recordSwiftCoverage('swiftpm', readFileSync(coverage, 'utf8'), ran);
+    return 0;
+  }
   console.error(
     'swift-task: `swift test` passed without running a test — add tests, or drop the `test` script'
   );

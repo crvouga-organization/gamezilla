@@ -58,6 +58,12 @@ commit and let matching verification close the issue.
 Turbo tasks on main. Run a scope locally with `mise run verify-source -- Contracts`.
 Append `--list` to inspect its tasks and filters.
 
+* `Swift` runs the SwiftPM suites and the native app's unit and UI tests on
+  the pinned Apple toolchain. Run `mise run verify-source -- Swift` on a Mac.
+  The job uploads per-file production line counts in `.cache/swift-coverage.json`.
+  Bun coverage reports its own suites separately. On Linux, run
+  `VERIFY_SWIFT_COVERAGE=1 bun run --cwd platform/std/clock-shared-swift test`
+  to measure the portable clock package.
 * `Integration` starts the local API and runs the POSIX suites.
 * `Generated` includes repository policy, formatting, TFLint and OpenTofu
   stack validation with the backend disabled. [Infrastructure drift](../.github/workflows/verify-infrastructure-drift.yml)
