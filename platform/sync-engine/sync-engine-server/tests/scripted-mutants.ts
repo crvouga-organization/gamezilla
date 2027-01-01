@@ -15,8 +15,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'an-old-change-is-not-looked-up',
     file: replay,
-    find: 'mayOutliveItsReceipt(args.m.createdAt, nowMs) &&',
-    replace: 'false &&',
+    find: 'AND keys LIKE ${keyLike}',
+    replace: 'AND FALSE',
     test,
     evidence: /\(fail\) a change sent again 8 days later is saved only once/,
   },
@@ -34,7 +34,8 @@ const mutants: readonly Mutant[] = [
     find: 'return !(ageMs >= -CLOCK_SLACK_MS && ageMs <= DAY_MS);',
     replace: 'return !(ageMs <= DAY_MS);',
     test,
-    evidence: /\(fail\) a phone whose clock is years ahead does not keep/,
+    evidence:
+      /\(fail\) only a change that claims to be from the last day skips the lookup/,
   },
   {
     id: 'a-receipt-is-forgotten-before-the-date-of-its-change',
@@ -43,7 +44,7 @@ const mutants: readonly Mutant[] = [
     replace: '',
     test,
     evidence:
-      /\(fail\) a phone whose clock is 8 days ahead cannot save a change twice/,
+      /\(fail\) a phone whose clock is six days ahead cannot save a change twice/,
   },
   {
     id: 'receipts-are-kept-for-years',

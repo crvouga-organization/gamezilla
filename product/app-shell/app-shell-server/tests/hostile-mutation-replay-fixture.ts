@@ -1,0 +1,344 @@
+import { expect } from 'bun:test';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql, { raw } from '@platform/sql-shared/sql';
+import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
+import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
+import {
+  forgetSettledReceipts,
+  RECEIPT_KEPT_MS,
+} from '@platform/sync-engine-server/known-mutations';
+import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import {
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from '@platform/sync-engine-shared/v2';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { confirmAccountDeletionMutation } from '@product/account-privacy-shared/confirm-account-deletion-mutation';
+import { requestPersonalDataExportMutation } from '@product/account-privacy-shared/request-personal-data-export-mutation';
+import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
+import { loadBootGamePlugins } from '@product/app-shell-shared/boot-game-plugins';
+import { startCheckout } from '@product/billing-shared/billing-operations';
+import { acceptFriendRequestMutation } from '@product/friends-shared/accept-friend-request-mutation';
+import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
+import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { unblockUserMutation } from '@product/friends-shared/unblock-user-mutation';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { takeMultiplayerDeviceControlMutation } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  declineMultiplayerRematchMutation,
+  offerMultiplayerRematchMutation,
+} from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
+import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import {
+  completeGameLesson,
+  resetGameLessonProgress,
+} from '@product/game-session-app-module-shared/lesson-completions';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
+import { consumeQuotaMutation } from '@product/permissions-shared/consume-quota-mutation';
+import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
+import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
+import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
+
+export const START = Date.parse('2026-12-01T12:00:00.000Z');
+export const DAY_MS = 86_400_000;
+export const CLOCK_SLACK_MS = 5 * 60_000;
+export const ALICE = 'alice';
+export const BOB = 'bob';
+export const CLIENT_ID = 'phone-alice';
+export const PUZZLE_ID = 'chess/p1';
+export const PUZZLE_FEN = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+export const PUZZLE_MOVES = 'e1e8';
+
+const MUTATIONS = mutationRegistry([
+  consumeQuotaMutation,
+  appendPuzzleInteractionMutation,
+  ratePuzzleAttemptMutation,
+  findOpponentMutation,
+  offerMultiplayerRematchMutation,
+  declineMultiplayerRematchMutation,
+  resignMultiplayerMutation,
+  takeMultiplayerDeviceControlMutation,
+  blockUserMutation,
+  unblockUserMutation,
+  acceptFriendRequestMutation,
+  sendFriendRequestMutation,
+  confirmAccountDeletionMutation,
+  requestPersonalDataExportMutation,
+  addSpaceUserMutation,
+  joinSpaceMutation,
+  leaveSpaceMutation,
+  completeGameLesson,
+  resetGameLessonProgress,
+  startCheckout,
+]);
+
+type Verdict = {
+  readonly mutationId: string;
+  readonly status: string;
+  readonly code?: string;
+};
+
+type ReplayHarness = {
+  db: SqlClient;
+  nowMs: number;
+  actorId: string;
+  ids: number;
+  app: ReturnType<typeof createSyncApp>;
+  turnGames: Awaited<ReturnType<typeof loadBootGamePlugins>>['turnGames'];
+};
+
+const TABLES_TO_RESET = [
+  'sync_engine_mutations_applied',
+  'sync_engine_known_mutations',
+  'sync_engine_write_rejections',
+  'sync_engine_observability_events',
+  'sync_engine_operations',
+  'sync_engine_operation_steps',
+  'outbox_events',
+  'permissions_quota_ledger',
+  'chess_puzzle_rating_events',
+  'chess_puzzle_profiles',
+  'chess_puzzle_interactions',
+  'chess_puzzles',
+  'matchmaking_requests',
+  'matchmaking_matched',
+  'matchmaking_waiting',
+  'matchmaking_owners',
+  'chess_opponent_searches',
+  'chess_multiplayer_commands',
+  'chess_multiplayer_players',
+  'chess_multiplayer_games',
+  'chess_multiplayer_ratings',
+  'chess_multiplayer_device_control',
+  'friends_reports',
+  'friends_blocks',
+  'friends_friendships',
+  'friends_requests',
+  'profile',
+  'profile_deletion_receipts',
+  'profile_account_privacy',
+  'spaces_open_sessions',
+  'spaces_users',
+  'spaces',
+  'game_lesson_completions',
+  'auth_devices',
+  'auth_users',
+] as const;
+
+function parseVerdict(body: unknown): Verdict {
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    !('verdicts' in body) ||
+    !Array.isArray(body.verdicts) ||
+    body.verdicts.length !== 1
+  ) {
+    throw new Error(`Unexpected response body: ${JSON.stringify(body)}`);
+  }
+  const entry: unknown = body.verdicts[0];
+  if (
+    typeof entry !== 'object' ||
+    entry === null ||
+    !('mutationId' in entry) ||
+    !('status' in entry) ||
+    typeof entry.mutationId !== 'string' ||
+    typeof entry.status !== 'string'
+  ) {
+    throw new Error(`Unexpected verdict: ${JSON.stringify(entry)}`);
+  }
+  return {
+    mutationId: entry.mutationId,
+    status: entry.status,
+    ...('code' in entry && typeof entry.code === 'string'
+      ? { code: entry.code }
+      : {}),
+  };
+}
+
+export async function openReplayHarness() {
+  const dbScope = appPostgresDbScope();
+  const { sqlClient: db } = createEmulatesPostgresSqlClient({
+    seed: 11,
+    dbScope,
+  });
+  const ports = createHarnessAdapters({ seed: 11, startMs: START });
+  await reconcileDeclaredPostgresSchemas({
+    sqlClient: db,
+    dbScope,
+    logger: createNoopLogger(),
+    clock: ports.clock,
+    skipAdvisoryLock: true,
+    skipIndexReconcile: true,
+  });
+  const loaded = await loadBootGamePlugins();
+  const state: ReplayHarness = {
+    db,
+    nowMs: START,
+    actorId: ALICE,
+    ids: 0,
+    turnGames: loaded.turnGames,
+    app: createSyncApp({
+      resolveAuth: async () => ({
+        actorId: state.actorId,
+        deviceId: `dev-${state.actorId}`,
+        accountId: state.actorId,
+        isAnon: false,
+      }),
+      getSql: () => db,
+      queries: {},
+      mutations: MUTATIONS,
+      executors: {
+        startCheckout: implementMutation(startCheckout, {
+          execute: async () => ({ provider: 'stub' }),
+        }),
+      },
+      turnGames: loaded.turnGames,
+      now: () => state.nowMs,
+      createId: () => `gen-${++state.ids}`,
+    }),
+  };
+  return {
+    state,
+    send: (args: {
+      readonly id: string;
+      readonly name: string;
+      readonly payload: Readonly<Record<string, unknown>>;
+      readonly actorId?: string;
+      readonly createdAtMs?: number;
+      readonly clientId?: string;
+      readonly seq?: number;
+    }) => sendMutation(state, args),
+    pruneReceipts: (waitMs = RECEIPT_KEPT_MS + 1) =>
+      pruneAllReceipts(state, waitMs),
+    replayForged: (args: {
+      readonly id: string;
+      readonly name: string;
+      readonly payload: Readonly<Record<string, unknown>>;
+      readonly actorId?: string;
+      readonly clientId?: string;
+    }) => replayWithForgedCreatedAt(state, args),
+    countRows: (table: CountableTable) => countTableRows(state.db, table),
+    reset: () => resetHarness(state),
+  };
+}
+
+async function sendMutation(
+  state: ReplayHarness,
+  args: {
+    readonly id: string;
+    readonly name: string;
+    readonly payload: Readonly<Record<string, unknown>>;
+    readonly actorId?: string;
+    readonly createdAtMs?: number;
+    readonly clientId?: string;
+    readonly seq?: number;
+  }
+): Promise<Verdict> {
+  state.actorId = args.actorId ?? ALICE;
+  const response = await state.app.request('http://example.test/mutations', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+    },
+    body: JSON.stringify({
+      mutations: [
+        {
+          id: args.id,
+          name: args.name,
+          args: JSON.stringify(args.payload),
+          clientId: args.clientId ?? CLIENT_ID,
+          seq: args.seq ?? 1,
+          createdAt: new Date(args.createdAtMs ?? state.nowMs).toISOString(),
+          originTraceparent: null,
+        },
+      ],
+    }),
+  });
+  expect(response.status).toBe(200);
+  return parseVerdict(await response.json());
+}
+
+async function pruneAllReceipts(
+  state: ReplayHarness,
+  waitMs: number
+): Promise<void> {
+  state.nowMs += waitMs;
+  for (let i = 0; i < 4; i += 1) {
+    const removed = await forgetSettledReceipts(state.db, {
+      nowMs: state.nowMs,
+      limit: 50,
+    });
+    if (removed < 50) break;
+  }
+  const receipts = await state.db.query(
+    sql<{ id: string }>`SELECT id FROM sync_engine_mutations_applied`
+  );
+  expect(receipts).toEqual([]);
+}
+
+async function replayWithForgedCreatedAt(
+  state: ReplayHarness,
+  args: {
+    readonly id: string;
+    readonly name: string;
+    readonly payload: Readonly<Record<string, unknown>>;
+    readonly actorId?: string;
+    readonly clientId?: string;
+  }
+): Promise<void> {
+  for (const offsetMs of [0, CLOCK_SLACK_MS]) {
+    const verdict = await sendMutation(state, {
+      ...args,
+      createdAtMs: state.nowMs + offsetMs,
+    });
+    expect(verdict.status).toBe('applied');
+  }
+}
+
+type CountableTable =
+  | 'permissions_quota_ledger'
+  | 'outbox_events'
+  | 'chess_puzzle_rating_events'
+  | 'matchmaking_waiting'
+  | 'friends_friendships'
+  | 'friends_requests'
+  | 'sync_engine_operations';
+
+async function countTableRows(
+  db: SqlClient,
+  table: CountableTable
+): Promise<number> {
+  const [row] = await db.query(
+    sql<{ n: string }>`SELECT COUNT(*)::text AS n FROM ${raw(table)}`
+  );
+  return Number(row?.n ?? 0);
+}
+
+async function resetHarness(state: ReplayHarness): Promise<void> {
+  for (const table of TABLES_TO_RESET) {
+    await state.db.run(raw(`DELETE FROM ${table}`));
+  }
+  state.nowMs = START;
+  state.actorId = ALICE;
+  state.ids = 0;
+  const now = new Date(state.nowMs).toISOString();
+  for (const id of [ALICE, BOB]) {
+    await state.db.run(sql`
+      INSERT INTO auth_users (id, is_anon, created_at, updated_at)
+      VALUES (${id}, ${false}, ${now}, ${now})
+    `);
+    await state.db.run(sql`
+      INSERT INTO auth_devices (id, user_id, created_at, updated_at)
+      VALUES (${`dev-${id}`}, ${id}, ${now}, ${now})
+    `);
+    await state.db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${id}, ${id}, ${id}, ${now}, ${now})
+    `);
+  }
+}
