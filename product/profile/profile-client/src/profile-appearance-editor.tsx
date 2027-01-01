@@ -4,15 +4,16 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
-
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import { useAccessContent } from '@product/permissions-client/access-content';
 import type { ProfileAppearance } from '@product/profile-shared/profile-appearance';
 import type { UpdateProfileAppearanceInput } from '@product/profile-shared/update-profile-appearance-mutation';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, createUniqueId, Show } from 'solid-js';
 import { ProfileBadge } from './profile-appearance-card';
 
 export type ProfileAppearanceSettings = {
@@ -28,25 +29,67 @@ type Controls = {
   readonly apply: (change: UpdateProfileAppearanceInput) => void;
 };
 
-function BadgeSetting(props: Controls): JSX.Element {
+function HiddenBadge(props: {
+  readonly chosen: boolean;
+  readonly saving: boolean;
+  readonly clear: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
   const copy = useAccessContent();
+  const statusId = createUniqueId();
   return (
     <Show
-      when={props.settings.canShowBadge || props.settings.saved.showBadge}
+      when={props.chosen}
       fallback={
         <Entry
           behavior="read"
           title={copy.badgePreview()}
-          description={copy.badgePreviewHint()}
+          description={t`Hidden while badge access is unavailable.`}
           value={<ProfileBadge />}
+        />
+      }
+    >
+      <Entry
+        behavior="read"
+        title={t`Saved badge preference`}
+        description={
+          <Section purpose="preference">
+            <Narrative purpose="annotation" update="event" id={statusId}>
+              <Trans>
+                Your {copy.badge} badge is hidden while access is unavailable.
+              </Trans>
+            </Narrative>
+            <Action
+              purpose="support"
+              label={t`Clear saved choice`}
+              describedBy={statusId}
+              disabled={props.saving}
+              run={props.clear}
+              dataSet={{ testid: 'profile-show-badge' }}
+            />
+          </Section>
+        }
+      />
+    </Show>
+  );
+}
+
+function BadgeSetting(props: Controls): JSX.Element {
+  const copy = useAccessContent();
+  return (
+    <Show
+      when={props.settings.canShowBadge}
+      fallback={
+        <HiddenBadge
+          chosen={props.settings.saved.showBadge}
+          saving={props.saving}
+          clear={() => props.apply({ showBadge: false })}
         />
       }
     >
       <PreferenceToggle
         title={copy.badgeToggle()}
-        description={
-          props.settings.canShowBadge ? copy.badgeHint() : copy.badgeHidden()
-        }
+        description={copy.badgeHint()}
         value={props.settings.saved.showBadge}
         disabled={props.saving}
         change={(showBadge) => props.apply({ showBadge })}

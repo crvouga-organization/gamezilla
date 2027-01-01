@@ -109,9 +109,18 @@ export const SavedAppearanceHidden: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement);
-    await userEvent.click(
-      await page.findByRole('button', { name: 'Reset to the default dinosaur' })
-    );
+    const clear = await page.findByRole('button', {
+      name: 'Clear saved choice',
+    });
+    await expect(clear).toHaveAccessibleDescription(/hidden.*access/);
+    await expect(page.queryByRole('switch')).toBeNull();
+    const reset = page.getByRole('button', {
+      name: 'Reset to the default dinosaur',
+    });
+    reset.focus();
+    await userEvent.tab();
+    await expect(clear).toHaveFocus();
+    await userEvent.click(reset);
     await expect(args.preferences?.save).not.toHaveBeenCalled();
     const dialog = within(canvasElement.ownerDocument.body);
     await userEvent.click(
