@@ -50,7 +50,15 @@ export const SyncFailed: Story = {
     const [refreshed, setRefreshed] = createSignal(false);
     return (
       <AccountDevicesScreenView
-        {...args}
+        status={args.status}
+        accountId={args.accountId}
+        onSignIn={args.onSignIn}
+        onOpenDevice={args.onOpenDevice}
+        copy={args.copy}
+        signingOutEverywhere={args.signingOutEverywhere}
+        onSignOutEverywhere={args.onSignOutEverywhere}
+        onCancelSignOutEverywhere={args.onCancelSignOutEverywhere}
+        onConfirmSignOutEverywhere={args.onConfirmSignOutEverywhere}
         devices={refreshed() ? [PHONE, WEB] : args.devices}
         syncFailed={!refreshed()}
         onRefresh={() => {
