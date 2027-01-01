@@ -31,8 +31,7 @@ async function openLibrary(
     flush();
   };
   await details();
-  view.getByText(/^Saved lines/).click();
-  flush();
+
   return { view, click, edit, details };
 }
 
@@ -66,17 +65,18 @@ test('name and rename a saved variation, reopen it and export only its chess con
   } finally {
     first.view.unmount();
   }
-  const { view, click, details } = await openLibrary(kv, {
+  const { view, click } = await openLibrary(kv, {
     width: 1280,
     height: 800,
   });
   try {
     click('Resume Sicilian defence');
-    await details();
+    await view.openTools('Analysis');
     expect(view.getByText('Jump to a move in Sicilian defence')).toBeTruthy();
     expect(
       view.getByRole('textbox', { name: 'Comment on 1... c5' })
     ).toHaveValue('');
+    view.tab('Import/export');
     click('Import or export PGN');
     click('Export current line to PGN field');
     expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(
@@ -102,11 +102,16 @@ test('cancel and confirm removal of an active variation without touching its sib
     click('Cancel');
     click('Remove line e4 e5');
     click('Cancel');
-    click('1... e5');
+    click('Resume e4 e5');
+    (await view.findByTestId('study-lines')).click();
+    flush();
     click('Remove line e4 e5');
     click('Confirm removal');
     expect(view.queryByRole('button', { name: 'Resume e4 e5' })).toBeNull();
     expect(view.getByRole('button', { name: 'Resume e4 c5' })).toBeTruthy();
+    view.getByTestId('study-lines-close').click();
+    flush();
+    await view.openTools('Analysis');
     expect(view.getByText('1... c5')).toBeTruthy();
   } finally {
     view.unmount();
@@ -174,16 +179,16 @@ test('undo restores the final line, its notes, name and rehearsal progress', asy
   const before = seed.book.entries();
   seed.close();
 
-  const { view, click, details } = await openLibrary(kv);
+  const { view, click } = await openLibrary(kv);
   try {
     click('Remove line Sicilian');
     click('Confirm removal');
     expect(view.getByText('Removed line Sicilian.')).toBeTruthy();
-    expect(view.queryByText(/^Saved lines/)).toBeNull();
+    expect(view.queryByRole('searchbox')).toBeNull();
     click('Undo removal');
     expect(view.queryByText('Undo removal')).toBeNull();
     click('Resume Sicilian');
-    await details();
+    await view.openTools('Analysis');
     expect(
       view.getByRole('textbox', { name: 'Comment on 1... c5' })
     ).toHaveValue('Counterattack');

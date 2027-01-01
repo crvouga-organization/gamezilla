@@ -24,7 +24,7 @@ async function results(
   await Promise.resolve();
   played.close();
   const { view, click, details } = controls(kv);
-  await details();
+  await details('Train');
   await waitFor(() => view.getByText('Tactic results'));
   click('Tactic results');
   view.getByText('First-try solves · weakest first');

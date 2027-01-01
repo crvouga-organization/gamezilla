@@ -22,7 +22,7 @@ async function workspace(position?: string) {
   const { view, details, click } = game;
   const field = () => view.getByRole('textbox', { name: 'Position FEN' });
   if (position) {
-    await details();
+    await details('Import/export');
     click('Share or import FEN');
     fireEvent.input(field(), { target: { value: position } });
     flush();
@@ -42,19 +42,26 @@ async function workspace(position?: string) {
 
 async function navigateGame(game: Awaited<ReturnType<typeof workspace>>) {
   const { view, details, click, field, board, square } = game;
-  await details();
+  await details('Import/export');
   click('Share or import FEN');
   expect(field()).toHaveValue(reply);
+  view.tab('Analysis');
   click('17. Ra1+');
+  view.tab('Import/export');
   expect(field()).toHaveValue(check);
+  view.tab('Analysis');
   click('17... Kb8');
+  view.tab('Import/export');
   expect(field()).toHaveValue(reply);
+  view.tab('Analysis');
   click('Start');
+  view.tab('Import/export');
   expect(field()).toHaveValue(rook);
+  view.tab('Analysis');
   click('17... Kb8');
+  view.tab('Import/export');
   expect(field()).toHaveValue(reply);
-  view.getByTestId('study-lines-close').click();
-  flush();
+  view.closeTools();
   fireEvent.keyDown(board(), { key: 'Home' });
   flush();
   expect(square('b1, White rook')).toBeVisible();
@@ -133,10 +140,9 @@ test('playing Black from a saved move and leaving during the reply preserves the
   try {
     move('g1f3');
     move('d7d5');
-    await details();
+    await details('Analysis');
     click('1. Nf3');
-    view.getByTestId('study-lines-close').click();
-    flush();
+    view.closeTools();
     click('Play from here');
     view.getByTestId('level-summit').click();
     flush();
@@ -146,11 +152,12 @@ test('playing Black from a saved move and leaving during the reply preserves the
     expect(square('e5, Black pawn')).toBeVisible();
     click('Back to study');
     advance(1000);
-    await details();
+    await details('Import/export');
     click('Share or import FEN');
     expect(field()).toHaveValue(
       'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1'
     );
+    view.tab('Analysis');
     expect(view.getByText('1... d5')).toBeVisible();
   } finally {
     view.unmount();
@@ -226,13 +233,14 @@ for (const [status, position] of [
 test('study tools announce disclosure state and accept only Chess960 numbers from 0 through 959', async () => {
   const { view, details, click, button } = await workspace();
   try {
-    await details();
+    await details('Import/export');
     for (const [open, close] of [
       ['Share or import FEN', 'Hide FEN'],
       ['Import or export PGN', 'Hide PGN'],
       ['Show engine', 'Hide engine'],
       ['Set up Chess960', 'Hide Chess960 setup'],
     ] as const) {
+      if (open === 'Show engine') view.tab('Analysis');
       expect(button(open)).toHaveAttribute('aria-expanded', 'false');
       click(open);
       expect(button(close)).toHaveAttribute('aria-expanded', 'true');
@@ -261,7 +269,7 @@ test('a checkmated player can inspect blocked and attacked squares without a fic
     'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'
   );
   try {
-    await details();
+    await details('Analysis');
     expect(view.queryByText('Play both sides from this position')).toBeNull();
     expect(view.queryByRole('button', { name: 'King of the Hill' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Three-Check' })).toBeNull();
@@ -289,7 +297,7 @@ test('the engine explains a stalemate even though no piece is giving check', asy
     '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'
   );
   try {
-    await details();
+    await details('Analysis');
     expect(view.queryByText('Play both sides from this position')).toBeNull();
     click('Show engine');
     expect(
@@ -308,7 +316,7 @@ test('trying mate then undoing returns to playable engine lines', async () => {
     '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1'
   );
   try {
-    await details();
+    await details('Analysis');
     click('Show engine');
     const finish = view.getAllByRole('button', { name: /White mates in 1/ })[0];
     if (!finish) throw new Error('Expected a mating move');
@@ -334,7 +342,7 @@ test('bare kings can still race for the hill, but have no checks to give', async
     '7k/8/8/8/8/4K3/8/8 w - - 99 1'
   );
   try {
-    await details();
+    await details('Analysis');
     expect(view.queryByRole('button', { name: 'Three-Check' })).toBeNull();
     click('King of the Hill');
     move('e3e4');
@@ -353,7 +361,7 @@ test('a king already on the hill still has a playable Three-Check game', async (
     '7k/8/8/8/4K3/8/R7/8 w - - 0 1'
   );
   try {
-    await details();
+    await details('Analysis');
     expect(view.queryByRole('button', { name: 'King of the Hill' })).toBeNull();
     click('Three-Check');
     move('a2a8');
@@ -366,10 +374,10 @@ test('a king already on the hill still has a playable Three-Check game', async (
 test('a Chess960 game carries castling rights and the variant through analysis and PGN import', async () => {
   const { view, details, click, advance, field, writes } = await workspace();
   try {
-    await details();
+    await details('Analysis');
     click('Set up Chess960');
     click('Start Chess960');
-    await details();
+    await details('Import/export');
     click('Share or import FEN');
     expect(field()).toHaveValue(
       'bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1'
@@ -380,7 +388,7 @@ test('a Chess960 game carries castling rights and the variant through analysis a
     click('Castle kingside');
     advance(340);
     click('Analyze game');
-    await details();
+    await details('Import/export');
     click('Import or export PGN');
     click('Export current line to PGN field');
     expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(

@@ -18,12 +18,12 @@ function field(run: Study) {
 }
 
 async function paste(run: Study, source: string) {
-  await run.details();
+  await run.details('Import/export');
   run.click('Import or export PGN');
   fireEvent.input(field(run), { target: { value: source } });
   flush();
   run.click('Import and analyze');
-  await run.details();
+  await run.details('Analysis');
 }
 
 function layer(run: Study, name: ChessBoardLayer) {
@@ -71,13 +71,14 @@ test('imported marks follow the annotated ply and stay hidden while rehearsing t
     marked(run);
     run.click('1... e5');
     unmarked(run, 'e5');
+    run.view.tab('Train');
     run.click('Play as Black');
     expect(run.view.getByText('Black to move')).toBeTruthy();
     unmarked(run, 'e4');
     run.click('Hint');
     expect(layer(run, 'arrows')).toEqual(['arrow:primary@e7-e5']);
     run.click('Analyze');
-    await run.details();
+    await run.details('Analysis');
     marked(run);
   } finally {
     run.view.unmount();
@@ -115,6 +116,7 @@ test('a saved arrow replaces a matching continuation until the markings are clea
     click('Clear markings');
     expect(layer(run, 'arrows')).toEqual(['arrow:primary@e7-e5']);
     expect(layer(run, 'squares')).not.toContain('highlight:ring@e4');
+    view.tab('Import/export');
     click('Import or export PGN');
     click('Export current line to PGN field');
     expect(field(run).value).toContain('1. e4 {Center} *');
@@ -133,8 +135,9 @@ test('board marks and prose survive reopening and importing an exported study on
   const restored = controls(run.kv);
   let exported: string;
   try {
-    await restored.details();
+    await restored.details('Analysis');
     marked(restored);
+    restored.view.tab('Import/export');
     restored.click('Import or export PGN');
     restored.click('Export entire study');
     exported = field(restored).value;

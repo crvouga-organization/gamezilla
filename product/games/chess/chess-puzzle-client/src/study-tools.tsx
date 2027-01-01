@@ -189,11 +189,11 @@ export function StudyTools(props: Tools) {
           </Narrative>
         )}
       </Show>
-      <VariantPicker state={props.state} load={props.load} />
-      <FischerRandom state={props.state} load={props.load} />
       <Show when={engine()}>
         <Variations state={props.state} />
       </Show>
+      <VariantPicker state={props.state} load={props.load} />
+      <FischerRandom state={props.state} load={props.load} />
     </Section>
   );
 }
@@ -297,7 +297,7 @@ export function VariantStatus(props: {
         <Section purpose="actions">
           <Narrative purpose="label">{variantGoal(outcome())}</Narrative>
           <Show when={!props.practice}>
-            <Narrative purpose="metadata">{t`Local play. Export PGN in My lines to keep this game.`}</Narrative>
+            <Narrative purpose="metadata">{t`Local play. Export PGN in Study tools to keep this game.`}</Narrative>
           </Show>
         </Section>
       )}
