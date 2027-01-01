@@ -53,7 +53,6 @@ const REQUEST: Notification = {
   isActive: true,
 };
 const cardId = Handles.notificationsFriendRequestCard('alex');
-const size = { width: 390, height: 844 };
 const router = {
   push: () => {},
   replace: () => {},
@@ -66,6 +65,13 @@ function showInbox(
   harness = createHarnessClock()
 ) {
   const [items, setItems] = createSignal<readonly Notification[]>([REQUEST]);
+  const [width, setWidth] = createSignal(390);
+  const size = {
+    get width() {
+      return width();
+    },
+    height: 844,
+  };
   const calls: string[] = [];
   const actions: NotificationCardActions = {
     markRead: async () => {},
@@ -109,6 +115,10 @@ function showInbox(
   ));
   return {
     calls,
+    resize(to: number) {
+      setWidth(to);
+      flush();
+    },
     advance: (ms: number) => {
       harness.clock.advance(ms);
       flush();
@@ -124,6 +134,73 @@ async function openRequest() {
   fireEvent.click(screen.getByTestId(cardId));
   return within(await screen.findByRole('dialog', { name: 'Friend request' }));
 }
+
+test.each(['Accept', 'Decline'])(
+  'a pending %s returns to the current requester after reflow and a read update',
+  async (choice) => {
+    const pending = Promise.withResolvers<void>();
+    const inbox = showInbox(() => pending.promise);
+    inbox.resize(1023);
+    const first = screen.getByTestId(cardId);
+    first.focus();
+    const dialog = await openRequest();
+    fireEvent.click(dialog.getByRole('button', { name: choice }));
+    inbox.advance(16_000);
+    inbox.resize(1024);
+    expect(first.isConnected).toBe(false);
+    inbox.update({ ...REQUEST, isUnread: false });
+    const back = dialog.getByRole('button', { name: 'Back to inbox' });
+    expect(back).toHaveFocus();
+    fireEvent.click(back);
+    await Promise.resolve();
+    expect(screen.getByTestId(cardId)).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting');
+    inbox.resize(1023);
+    await Promise.resolve();
+    expect(screen.getByTestId(cardId)).toHaveFocus();
+    expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+    expect(screen.queryByTestId(`${cardId}-decline`)).toBeNull();
+    fireEvent.click(screen.getByTestId(cardId));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    pending.reject(new Error('offline'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review answer' })
+    );
+    expect(
+      await screen.findByRole('button', {
+        name: 'Retry ' + choice.toLowerCase(),
+      })
+    ).toHaveFocus();
+    expect(inbox.calls).toEqual(['alex-request ' + choice.toLowerCase()]);
+  }
+);
+
+test('an unconfirmed decline restores the request after Back and after Check answer removes Review', async () => {
+  const inbox = showInbox(async () => {
+    throw new InboxAnswerUnconfirmed(async () => {});
+  });
+  const decline = screen.getByTestId(`${cardId}-decline`);
+  decline.focus();
+  fireEvent.click(decline);
+  const check = await screen.findByRole('button', { name: 'Check answer' });
+  inbox.resize(1024);
+  expect(check).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to inbox' }));
+  await Promise.resolve();
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  const review = screen.getByRole('button', { name: 'Review answer' });
+  review.focus();
+  fireEvent.click(review);
+  const answer = await screen.findByRole('button', { name: 'Check answer' });
+  inbox.resize(390);
+  expect(answer).toHaveFocus();
+  fireEvent.click(answer);
+  await screen.findByText('Answer confirmed.');
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  expect(inbox.calls).toEqual(['alex-request decline']);
+});
 
 test.each(['Accept', 'Decline'])(
   'a slow %s can be left without making a second answer available',
@@ -319,7 +396,9 @@ test('a read update keeps the failed decline, but a withdrawn request cannot be 
   fireEvent.click(retry);
   expect(inbox.calls).toEqual(['alex-request decline']);
   fireEvent.click(back);
+  await Promise.resolve();
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'All' })).toHaveFocus();
   expect(inbox.calls).toEqual(['alex-request decline']);
 });
 

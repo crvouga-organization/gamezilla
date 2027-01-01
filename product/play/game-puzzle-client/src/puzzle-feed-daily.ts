@@ -33,14 +33,24 @@ export function todaysPuzzle(source: DailySource): PuzzleFeedDaily | null {
     : { id, standing: dailyStanding(rows, gameId, today, today) };
 }
 
+function dailyAppearance(
+  daily: DailyPuzzles | undefined,
+  today: number | null,
+  puzzleId: string | null
+) {
+  if (daily === undefined || today === null || puzzleId === null) return null;
+  const day = lastDailyDayOf(daily, puzzleId, today);
+  return day === null ? null : { day, today };
+}
+
 export function dailyPuzzleStanding(
   source: DailySource,
   puzzleId: string | null
 ): DailyStanding | null {
-  const { gameId, daily, today, rows } = source;
-  if (daily === undefined || today === null || puzzleId === null) return null;
-  const day = lastDailyDayOf(daily, puzzleId, today);
-  return day === null ? null : dailyStanding(rows, gameId, day, today);
+  const date = dailyAppearance(source.daily, source.today, puzzleId);
+  return (
+    date && dailyStanding(source.rows, source.gameId, date.day, date.today)
+  );
 }
 
 function useDailySource(): Accessor<DailySource> {
@@ -72,6 +82,14 @@ export function useDailyPuzzle(
 export function useDailyPuzzleStanding(
   puzzleId: Accessor<string | null>
 ): Accessor<DailyStanding | null> {
-  const source = useDailySource();
-  return createMemo(() => dailyPuzzleStanding(source(), puzzleId()));
+  const { gameId, game } = usePuzzleGame();
+  const today = useUtcToday();
+  const appearance = createMemo(() =>
+    dailyAppearance(game.puzzles.daily, today(), puzzleId())
+  );
+  const results = useDailyResults(() => appearance() !== null);
+  return createMemo(() => {
+    const date = appearance();
+    return date && dailyStanding(results.rows(), gameId, date.day, date.today);
+  });
 }

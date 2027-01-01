@@ -64,11 +64,20 @@ test('storybook integration: Sokoban keyboard practice returns to the selected p
   await button('Show push 3').press('Enter');
   await launch.press('Enter');
   const board = dialog.getByTestId('sokoban-practice-board');
+  const status = dialog.getByTestId('sokoban-practice-status');
   await expect(board).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(dialog.getByTestId('sokoban-practice-status')).toContainText(
-    'Moves 1'
-  );
+  await expect(status).toContainText('Moves 1');
+  await button('Reset push').press('Enter');
+  await expect(board).toBeFocused();
+  await expect(status).toContainText('Moves 0');
+  for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowRight'])
+    await page.keyboard.press(key);
+  await expect(status).toContainText('Shortest route!');
+  await expect(button('Try again')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(board).toBeFocused();
+  await expect(status).toContainText('Moves 0');
   await button('Back to review').press('Enter');
   await expect(launch).toBeFocused();
   await expect(launch).toBeInViewport({ ratio: 1 });
@@ -77,9 +86,7 @@ test('storybook integration: Sokoban keyboard practice returns to the selected p
   );
   await page.keyboard.press('Enter');
   await expect(board).toBeFocused();
-  await expect(dialog.getByTestId('sokoban-practice-status')).toContainText(
-    'Moves 0'
-  );
+  await expect(status).toContainText('Moves 0');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
@@ -110,10 +117,12 @@ test.describe('Sokoban saved solution', () => {
     const floor = (cell: string) =>
       board.getByRole('img', { name: `${cell}: floor`, exact: true });
     await expect(board).toBeInViewport({ ratio: 1 });
-    await swipeFrom(floor('D2'), 0, 145);
-    await expect(status).toContainText('Moves 1');
-    await button('Reset push').tap();
-    await expect(status).toContainText('Moves 0');
+    for (const distance of [145, 58, 145]) {
+      await swipeFrom(floor('D2'), 0, distance);
+      await expect(status).toContainText('Moves 1');
+      await button('Reset push').tap();
+      await expect(status).toContainText('Moves 0');
+    }
     await page.setViewportSize({ width: 568, height: 320 });
     await expect(board).toBeInViewport({ ratio: 1 });
     expect((await board.boundingBox())?.height).toBeGreaterThanOrEqual(170);

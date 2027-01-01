@@ -106,3 +106,70 @@
       );
   }
 }
+
+@container game-column (width < 550px) and (width < 19rem) {
+  [data-game-column]:has(> [data-game-fixed][data-bot-result])
+    > [data-game-heading] {
+    --game-heading-room: var(--ui-control-size-md);
+  }
+  [data-game-column]
+    > [data-game-fixed][data-component="GameSessionContent"][data-bot-result][data-phase] {
+    --controls-room: calc(
+      var(--ui-control-size-lg) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    --status-room: var(--ui-control-size-md);
+    & [data-game-information] {
+      padding-inline: var(--ui-space-1);
+    }
+    @container game-column (height >= 24rem) {
+      --controls-room: calc(
+        1.5 *
+        var(--ui-control-size-lg) +
+        env(safe-area-inset-bottom, 0px)
+      );
+    }
+  }
+}
+@container game-column (550px <= width < 32rem) and (height < 440px) {
+  [data-game-column]:has(> [data-game-fixed][data-bot-result]) {
+    & > :is([data-game-heading], [data-game-fixed]) {
+      --game-side-head: var(--ui-control-size-lg);
+    }
+    & > [data-game-fixed][data-bot-result] {
+      --game-information-room: var(--ui-control-size-md);
+      &
+        [data-game-players]
+        [data-player-rail]:not([data-seats-3plus])
+        > [data-seat-item] {
+        min-width: 0;
+        flex-basis: 0;
+      }
+    }
+  }
+}
+@container game-column ((width < 550px) and (width < 19rem)) or (
+  (550px <= width < 32rem) and (height < 440px)
+) {
+  [data-game-column] > [data-game-fixed]:has([data-has-result]) {
+    & [data-game-slot="controls"] [data-slot="button"] {
+      min-height: var(--ui-control-size-md);
+    }
+    & [data-game-players] [data-player-rail] {
+      padding: 0 var(--ui-space-1);
+      & [data-chip-avatar][aria-hidden="true"] {
+        display: none;
+      }
+      & [data-chip-frame] {
+        padding-inline: var(--ui-space-1);
+      }
+      & [data-chip-frame] [data-seat-color] {
+        width: var(--ui-space-5);
+        height: var(--ui-space-5);
+      }
+      & [data-chip-frame] :has(> [data-chip-name]) {
+        min-height: var(--ui-space-6);
+      }
+    }
+  }
+}

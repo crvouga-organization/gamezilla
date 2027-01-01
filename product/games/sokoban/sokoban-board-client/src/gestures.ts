@@ -216,6 +216,19 @@ export function useWarehouseGestures(play: Play) {
     doc.defaultView?.addEventListener('resize', active.reset, options);
     host.surface.addEventListener('pointerdown', active.down, options);
     host.surface.addEventListener('pointermove', active.move, options);
+    element.addEventListener(
+      'touchmove',
+      (event) => {
+        if (
+          event.cancelable &&
+          event.touches.length === 1 &&
+          element.dataset['interactive'] === 'true' &&
+          element.hasAttribute('data-swipe')
+        )
+          event.preventDefault();
+      },
+      { ...options, passive: false }
+    );
     host.surface.addEventListener('pointerup', active.release, options);
     host.surface.addEventListener('pointercancel', active.cancel, options);
     host.surface.addEventListener('lostpointercapture', active.cancel, options);

@@ -18,6 +18,25 @@
   inline-size: 100%;
   min-inline-size: 0;
 }
+@container game-column (width < 550px) or (height < 440px) {
+  .panel {
+    gap: var(--ui-space-1);
+  }
+  .chart {
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(var(--ui-control-size-lg), 1fr)
+      );
+    gap: var(--ui-space-1);
+  }
+  .choice {
+    font-size: var(--ui-font-size-sm);
+    line-height: var(--ui-space-4);
+    & meter {
+      block-size: var(--ui-space-2);
+    }
+  }
+}
 @container game-column (width < 550px) {
   [data-game-column] > [data-game-fixed]:has(.panel) {
     grid-template-rows:

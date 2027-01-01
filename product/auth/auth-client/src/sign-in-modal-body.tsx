@@ -3,9 +3,13 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   Action,
+  type Continuation,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { SignInMethods } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
@@ -16,7 +20,7 @@ import {
 import { NO_SIGN_IN_METHODS_REASON } from '@product/auth-shared/auth-errors';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { providerName } from './auth-flow-messages';
 import {
   useEmailSignIn,
@@ -36,11 +40,16 @@ type SignInModalBodyProps = {
   signInUnavailableReason: string | null;
   onPress: (provider: OauthProviderId) => void;
   onContinueWithEmail: () => void;
+  continuation?: Continuation | undefined;
+  retry?: Continuation | undefined;
   passkeys: PasskeyWays | null;
 };
 
 export function SignInModalBody(props: SignInModalBodyProps): JSX.Element {
-  const email = useEmailSignIn(() => props.onContinueWithEmail());
+  const email = useEmailSignIn(
+    () => props.onContinueWithEmail(),
+    () => props.continuation
+  );
   const noMethods = () =>
     props.signInUnavailableReason === NO_SIGN_IN_METHODS_REASON &&
     !props.methodsLoading &&
@@ -51,7 +60,7 @@ export function SignInModalBody(props: SignInModalBodyProps): JSX.Element {
     const ways = props.passkeys;
     return ways === null
       ? undefined
-      : () => <PasskeySignIn signIn={ways.signIn} />;
+      : () => <PasskeySignIn signIn={ways.signIn} continuation={props.retry} />;
   };
   return (
     <>
@@ -139,17 +148,39 @@ function CopyWebsiteLink(props: {
   readonly copy: () => Promise<void>;
 }): JSX.Element {
   const { t } = useLingui();
+  const [copied, setCopied] = createSignal(false);
+  const label = (
+    <Phrase purpose="citation" update="event">
+      {copied() ? t`Link copied` : t`Copy website link`}
+    </Phrase>
+  );
   const copy = useOperation({
-    operation: () => props.copy(),
+    operation: (allowDeparture) => {
+      allowDeparture();
+      setCopied(false);
+      return props.copy();
+    },
     outcome: 'copy',
+    inlineError: true,
+    onSuccess: () => setCopied(true),
     get labels() {
       return {
-        idle: t`Copy website link`,
+        idle: label,
         loading: t`Copying…`,
-        success: t`Link copied`,
         error: t`Couldn't copy the link. Open Account on the website instead.`,
       };
     },
   });
-  return <Action purpose="support" task="copy" operation={copy} />;
+  return (
+    <>
+      <Action purpose="support" task="copy" operation={copy} />
+      <Show when={copy.failureMessage()}>
+        {(failure) => (
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            {failure()}
+          </Narrative>
+        )}
+      </Show>
+    </>
+  );
 }

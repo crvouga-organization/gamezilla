@@ -11,7 +11,13 @@ import {
   type SignInMethodsView,
 } from '@product/auth-client/sign-in-methods-section';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -89,7 +95,7 @@ function expectNoChanges() {
 }
 
 test.each([true, false])(
-  'loading with providers known = %p gives no removal advice',
+  'loading with providers known = %p announces one check and gives no removal advice',
   (known) => {
     mount({
       status: 'loading',
@@ -97,7 +103,10 @@ test.each([true, false])(
       providers: known ? ['google', 'apple'] : [],
     });
     expectNoChanges();
-    expect(screen.getByText(/Checking sign-in methods/)).toBeTruthy();
+    const panel = within(screen.getByTestId(Handles.accountSignInMethods));
+    expect(panel.getByRole('status')).toHaveTextContent('Checking sign-in methods…');
+    expect(panel.getAllByText(/checking|loading/i)).toHaveLength(1);
+    expect(panel.queryByText(/Passkey|Google|Apple/)).toBeNull();
   }
 );
 
@@ -119,13 +128,14 @@ test('cached methods keep their addresses and withhold changes until refreshed',
   const { refreshed, refresh, connect } = mount({ syncFailed: true });
   expectNoChanges();
   expect(screen.getByText(GOOGLE.email)).toBeTruthy();
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Refresh sign-in methods' })
-  );
+  const check = screen.getByRole('button', { name: 'Refresh sign-in methods' });
+  check.focus();
+  fireEvent.click(check);
   flush();
   expectNoChanges();
   refreshed.resolve();
   await waitFor(() => expect(screen.getByText(APPLE.email)).toBeTruthy());
+  expect(screen.getByRole('heading', { name: 'Sign-in methods' })).toHaveFocus();
   expect(
     screen.getByTestId(Handles.accountUnlinkProvider('apple'))
   ).toBeEnabled();
@@ -149,6 +159,10 @@ test('an existing provider requires a fresh list before another connection', asy
   fireEvent.click(screen.getByTestId(Handles.accountLinkProvider('apple')));
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent('Apple is already connected to this account');
+  expect(screen.getAllByText(/Apple is already connected/)).toHaveLength(1);
+  expect(
+    screen.getByTestId(Handles.accountSignInMethod('apple')).contains(alert)
+  ).toBe(true);
   expect(alert).not.toHaveTextContent(
     /reach Apple|different account|Remove it first|Try again/
   );
@@ -156,14 +170,18 @@ test('an existing provider requires a fresh list before another connection', asy
     screen.getByTestId(Handles.accountSignInMethod('apple'))
   ).toHaveTextContent('Apple');
   expectNoChanges();
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Refresh sign-in methods' })
-  );
+  const check = screen.getByRole('button', { name: 'Refresh sign-in methods' });
+  check.focus();
+  fireEvent.click(check);
   flush();
   expect(refresh).toHaveBeenCalledTimes(1);
   expectNoChanges();
+  expect(alert).toBeInTheDocument();
   refreshed.resolve();
   await waitFor(() => expect(screen.getByText(APPLE.email)).toBeTruthy());
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByText(/already connected/)).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Sign-in methods' })).toHaveFocus();
   expect(connect).toHaveBeenCalledTimes(1);
   expect(connect).toHaveBeenCalledWith('apple');
   expect(remove).not.toHaveBeenCalled();
@@ -177,6 +195,7 @@ test('an identity on another account is not a provider duplicate or a network re
   fireEvent.click(screen.getByTestId(Handles.accountLinkProvider('apple')));
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent('already signs in to a different account');
+  expect(screen.getAllByText(/already signs in/)).toHaveLength(1);
   expect(alert).not.toHaveTextContent(
     /reach Apple|already connected to this account|Try again/
   );
@@ -192,6 +211,7 @@ test('a peer connecting Apple during consent leaves one Apple row and keeps the 
   const apple = screen.getByTestId(Handles.accountSignInMethod('apple'));
   expect(apple).toHaveTextContent(APPLE.email);
   expect(apple).toHaveTextContent('Apple is already connected to this account');
+  expect(within(apple).getByRole('alert')).toBe(screen.getByRole('alert'));
   expectNoChanges();
 });
 
@@ -220,6 +240,8 @@ test('unrelated sync and a failed check cannot replay consent or dismiss a confl
   check();
   refreshed.resolve();
   await waitFor(() => expect(screen.getByText(APPLE.email)).toBeTruthy());
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByText(/different account/)).toBeNull();
   expect(connect).toHaveBeenCalledTimes(1);
   expect(refresh).toHaveBeenCalledTimes(2);
 });

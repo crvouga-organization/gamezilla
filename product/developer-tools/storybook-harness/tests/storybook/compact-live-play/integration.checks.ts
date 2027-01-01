@@ -151,3 +151,42 @@ test('storybook integration: Pop Out keeps both names, the companion and all col
     ).toBeInViewport({ ratio: 0.99 });
   }
 });
+
+test('storybook integration: final scores and the missed return stay together when text doubles', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'pong-stage--retry-last-missed-return');
+  const players = page.locator('[data-player-rail] [role="listitem"]');
+  const retry = page.getByRole('button', {
+    name: 'Retry your last missed return',
+  });
+  const summary = page.getByTestId('game-session-board-status');
+  for (const size of [
+    upright,
+    { width: 375, height: 553 },
+    { width: 390, height: 844 },
+    sideways,
+  ]) {
+    await page.setViewportSize(size);
+    await expect(players).toHaveCount(2);
+    for (const player of await players.all()) {
+      await expect(player).toBeInViewport({ ratio: 0.99 });
+      await expect(player).toContainText('Points');
+    }
+    await expect(page.locator('[data-game-slot="companion"]')).toBeInViewport({
+      ratio: 0.99,
+    });
+    await expect(summary).toBeInViewport({ ratio: 0.99 });
+    await expect(summary).toContainText('Final score 0–1');
+    await expect(summary).toContainText('Recover toward center');
+    await expect(retry).toBeInViewport({ ratio: 0.99 });
+    await retry.click({ trial: true });
+    await expect(
+      page.getByRole('button', { name: 'Play again', exact: true })
+    ).toBeInViewport({ ratio: 0.99 });
+  }
+  await retry.click();
+  await expect(page.getByTestId('pong-retry')).toBeFocused();
+  await page.getByRole('button', { name: 'Back to results' }).click();
+  await expect(retry).toBeFocused();
+});

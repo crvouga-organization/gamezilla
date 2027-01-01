@@ -119,6 +119,8 @@ export class ListPositions {
   private readonly doubted: Numbers = new Map();
   private readonly lists = new Map<string, List>();
   private readonly unsaved = new Set<string>();
+  // null while the first read is in flight, then its applied snapshot.
+  private readonly firstReads = new Map<string, SnapshotPosition | null>();
   private placed: ReadonlySet<Topic> = NO_TOPICS;
   private savesMade = 0;
   private savesOpen = 0;
@@ -150,6 +152,16 @@ export class ListPositions {
   }
 
   follow(plan: ReadonlyMap<string, FollowedList>): void {
+    for (const scope of this.firstReads.keys()) {
+      const next = plan.get(scope);
+      const list = this.lists.get(scope);
+      if (
+        !next ||
+        next.name !== list?.name ||
+        [...(list.topics ?? NO_TOPICS)].some((topic) => !next.topics.has(topic))
+      )
+        this.firstReads.delete(scope);
+    }
     for (const list of this.lists.values()) list.topics = null;
     for (const [scope, { name, topics }] of plan) {
       const list = this.listOf({ scope, name });
@@ -159,6 +171,17 @@ export class ListPositions {
   }
 
   place(positions: TopicNumbers): readonly Topic[] {
+    // Only the first placement can corroborate a snapshot. A push or save
+    // heard in between still needs reconciliation, even at the same number.
+    for (const [scope, position] of this.firstReads) {
+      if (!position) continue;
+      const { topic, number } = position;
+      if (this.heard.has(topic) || positions.get(topic) !== number) continue;
+      const list = this.lists.get(scope);
+      if (list?.confirmed == null || !list.topics?.has(topic)) continue;
+      if (raise(list.confirmed, topic, number)) this.changed(scope);
+    }
+    this.firstReads.clear();
     const ahead: Topic[] = [];
     for (const [topic, number] of positions) {
       if (raise(this.heard, topic, number)) ahead.push(topic);
@@ -170,6 +193,7 @@ export class ListPositions {
   }
 
   seen(positions: TopicNumbers): readonly Topic[] {
+    this.firstReads.clear();
     const back = [...positions].filter(([topic, number]) =>
       this.wentBack(topic, number)
     );
@@ -178,6 +202,7 @@ export class ListPositions {
   }
 
   lose(): void {
+    this.firstReads.clear();
     this.placed = NO_TOPICS;
     assertBalanced(this.books);
   }
@@ -191,26 +216,13 @@ export class ListPositions {
   }
 
   ask(lists: Iterable<NamedList>): void {
-    for (const list of lists)
-      this.listOf(list).question = {
-        numbers: new Map(this.heard),
-        saves: this.savesMade,
-      };
-  }
-
-  private confirmFirstPlacement(
-    list: List,
-    confirmed: Numbers,
-    position?: SnapshotPosition
-  ): void {
-    if (
-      position !== undefined &&
-      !confirmed.has(position.topic) &&
-      list.topics?.has(position.topic) === true &&
-      this.placed.has(position.topic) &&
-      this.heard.get(position.topic) === position.number
-    )
-      confirmed.set(position.topic, position.number);
+    for (const { scope, name } of lists) {
+      const list = this.listOf({ scope, name });
+      if (list.confirmed === null && list.name === name)
+        this.firstReads.set(scope, null);
+      else this.firstReads.delete(scope);
+      list.question = { numbers: new Map(this.heard), saves: this.savesMade };
+    }
   }
 
   confirm(scope: string, nowMs: number, position?: SnapshotPosition): void {
@@ -218,7 +230,19 @@ export class ListPositions {
     const question = list?.question ?? null;
     if (list === undefined || question === null) return;
     const confirmed = question.numbers;
-    this.confirmFirstPlacement(list, confirmed, position);
+    const initial = this.firstReads.delete(scope);
+    if (
+      position &&
+      !confirmed.has(position.topic) &&
+      list.topics?.has(position.topic)
+    ) {
+      const { topic, number } = position;
+      if (this.placed.has(topic)) {
+        if (this.heard.get(topic) === number) confirmed.set(topic, number);
+      } else if (initial && !this.heard.has(topic)) {
+        this.firstReads.set(scope, position);
+      }
+    }
     for (const [topic, number] of list.confirmed ?? [])
       raise(confirmed, topic, number);
     list.confirmed = confirmed;
@@ -393,6 +417,7 @@ export class ListPositions {
   unanswered(scopes: 'all' | readonly string[]): void {
     for (const scope of scopes === 'all' ? this.lists.keys() : scopes) {
       const list = this.lists.get(scope);
+      if (scopes === 'all' || list?.question) this.firstReads.delete(scope);
       if (list !== undefined) list.question = null;
     }
   }
@@ -417,6 +442,7 @@ export class ListPositions {
   }
 
   forget(scope: string): void {
+    this.firstReads.delete(scope);
     this.lists.delete(scope);
     this.unsaved.delete(scope);
   }
@@ -427,8 +453,7 @@ export class ListPositions {
     this.heard.clear();
     this.spoken.clear();
     this.doubted.clear();
-    this.placed = NO_TOPICS;
-    assertBalanced(this.books);
+    this.lose();
   }
 
   private wentBack(topic: Topic, number: string): boolean {

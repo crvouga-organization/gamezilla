@@ -4,6 +4,8 @@ export const MAX_MUTATIONS_BATCH = 64;
 
 export const MAX_MUTATIONS_BODY_BYTES = MAX_MUTATIONS_BATCH * 16 * 1024;
 
+export const WITHDRAWAL_PATH = '/withdraw/mutations';
+
 export const MAX_FANOUT_ROWS = 64;
 
 export const MAX_FANOUT_BYTES = 32 * 1024;

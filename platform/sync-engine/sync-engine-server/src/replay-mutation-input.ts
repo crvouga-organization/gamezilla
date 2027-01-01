@@ -70,7 +70,7 @@ export type PreparedMutationInput =
 
 export async function preparseMutationInput(
   registry: MutationRegistry,
-  m: MutationRow
+  m: Pick<MutationRow, 'name' | 'args'>
 ): Promise<PreparedMutationInput> {
   const mutation = registry[m.name];
   if (mutation === undefined) {

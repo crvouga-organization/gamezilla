@@ -367,7 +367,9 @@
   margin: 0;
 }
 
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
+@container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
+  (width < 550px) and (width < 19rem)
+) {
   [data-game-column]
     > [data-game-fixed][data-component="GameSessionContent"][data-bot-result][data-phase] {
     & > [data-game-slot="companion"] {

@@ -47,10 +47,12 @@ function choiceLabel(choice: ConnectFourStep) {
   const column = choice.column + 1;
   return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
 }
-function shortLabel(choice: ConnectFourStep) {
-  return choice.kind === 'pop'
-    ? t`Pop ${choice.column + 1}`
-    : String(choice.column + 1);
+function ratingLabels(game: ConnectFour, choice: ConnectFourStep) {
+  const column = choice.column + 1;
+  if (choice.kind === 'drop' && game.config.mode === 'pop-out')
+    return { label: t`Drop in column ${column}`, short: t`Drop ${column}` };
+  const short = choice.kind === 'pop' ? t`Pop ${column}` : String(column);
+  return { label: choiceLabel(choice), short };
 }
 
 function advantage(drop: ReviewedChoice): number {
@@ -63,8 +65,7 @@ export function columnRatings(game: ConnectFour) {
   return choicesFor(game, 5)
     .sort((a, b) => a.column - b.column)
     .map((choice) => ({
-      label: choiceLabel(choice),
-      short: shortLabel(choice),
+      ...ratingLabels(game, choice),
       value: Math.round(100 * advantage(choice)),
       result:
         choice.forced === 'win'

@@ -21,6 +21,7 @@ const FriendRequestDecisionModal = deferredComponent(
 type RequestSubject = {
   readonly current: () => Notification;
   readonly actions: NotificationCardActions;
+  readonly restoreFocus?: (() => void) | undefined;
 };
 
 type OpenRequest = RequestSubject & { readonly failure?: FailedAnswer };
@@ -85,6 +86,7 @@ export function createRequestDecisions() {
     setPending((rows) => [...rows, item]);
     try {
       await perform(request.actions, item.id, choice);
+      request.restoreFocus?.();
     } catch (cause) {
       const current = request.current();
       if (current.isActive && !current.isDismissed) {
@@ -106,7 +108,11 @@ export function createRequestDecisions() {
     keep: left.keep,
     answer,
     open,
-    close: () => setShown(null),
+    close: () => {
+      const request = shown();
+      setShown(null);
+      request?.restoreFocus?.();
+    },
   };
 }
 

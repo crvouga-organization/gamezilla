@@ -5,6 +5,7 @@ import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';
 import { storedText } from '@product/moderation-shared/user-written';
 import { InboxCards } from '@product/notifications-client/inbox-card-display';
+import { rememberInboxItem } from '@product/notifications-client/inbox-return';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
@@ -88,7 +89,11 @@ function useRequestLook(props: FriendRequestNotificationCardProps) {
         ? item
         : { ...original, isActive: false };
     };
-    return { current, actions: props.actions };
+    return {
+      current,
+      actions: props.actions,
+      restoreFocus: rememberInboxItem(original.id),
+    };
   };
   return {
     shared: shared !== null,

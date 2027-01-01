@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
@@ -124,15 +125,15 @@ function showInvitation(size: typeof PHONE) {
     () => (
       <NotificationsScreenView
         sections={[
-          { key: 'needs_you', title: 'Needs you', items: [invitation] },
+          { key: 'needs_you', title: 'Needs you', items: [current()] },
         ]}
         filter="action_required"
         isLoading={false}
         markingAllRead={false}
         failure={null}
-        renderCard={() => (
+        renderCard={(item) => (
           <NotificationCardDefault
-            interaction={current()}
+            interaction={item}
             actions={actions}
             testID={CARD}
           />
@@ -145,6 +146,90 @@ function showInvitation(size: typeof PHONE) {
   );
   return { invitation, markRead, open, changeFilter, setCurrent };
 }
+
+function rotatingInbox() {
+  const [width, setWidth] = createSignal(1023);
+  const viewport = {
+    get width() {
+      return width();
+    },
+    height: 768,
+  };
+  return {
+    viewport,
+    resize(to: number) {
+      setWidth(to);
+      flush();
+    },
+  };
+}
+
+test.each(['headline', 'reader'] as const)(
+  'the invitation and its place survive reflow and return to the new %s',
+  async (from) => {
+    const { viewport, resize } = rotatingInbox();
+    const { markRead, changeFilter } = showInvitation(viewport);
+    const trigger = () =>
+      from === 'headline'
+        ? screen.getByTestId(CARD)
+        : screen.getByRole('button', { name: 'Read full message' });
+    const first = screen.getByTestId(CARD);
+    trigger().focus();
+    fireEvent.click(trigger());
+    const reader = screen.getByRole('dialog', { name: 'Full message' });
+    const back = within(reader).getByRole('button', { name: 'Back to inbox' });
+    back.focus();
+    const content = present(
+      reader.querySelector<HTMLElement>('[data-component="ScrollView"]'),
+      'Full message scroller'
+    );
+    content.scrollTop = 72;
+    for (const width of [1024, 1023]) {
+      resize(width);
+      expect(first.isConnected).toBe(false);
+      expect(screen.getByRole('dialog', { name: 'Full message' })).toBe(reader);
+      expect(back).toHaveFocus();
+      expect(content.isConnected).toBe(true);
+      expect(content.scrollTop).toBe(72);
+    }
+    fireEvent.keyDown(back, { key: 'Escape' });
+    await Promise.resolve();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger()).toHaveFocus();
+    expect(markRead).not.toHaveBeenCalled();
+    expect(changeFilter).not.toHaveBeenCalled();
+  }
+);
+
+test('the reader follows updated text and read state, never a replacement with the same id', async () => {
+  const { invitation, markRead, setCurrent } = showInvitation(PHONE);
+  const read = screen.getByRole('button', { name: 'Read full message' });
+  read.focus();
+  fireEvent.click(read);
+  const reader = screen.getByRole('dialog', { name: 'Full message' });
+  const mark = within(reader).getByRole('button', { name: 'Mark as read' });
+  mark.focus();
+  setCurrent({ ...invitation, isUnread: false, body: 'The date has changed.' });
+  flush();
+  await Promise.resolve();
+  expect(reader.isConnected).toBe(true);
+  expect(within(reader).getByText('The date has changed.')).toBeVisible();
+  expect(
+    within(reader).queryByRole('button', { name: 'Mark as read' })
+  ).toBeNull();
+  expect(
+    within(reader).getByRole('button', { name: 'Back to inbox' })
+  ).toHaveFocus();
+  setCurrent({ ...invitation, sourceId: 'different' });
+  flush();
+  await Promise.resolve();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(mark);
+  expect(markRead).not.toHaveBeenCalled();
+  setCurrent(invitation);
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
 
 test.each([PHONE, DESKTOP])(
   'a long invitation can be read in full without changing the filter or read state at %o',

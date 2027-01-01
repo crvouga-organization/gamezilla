@@ -125,7 +125,7 @@ function useSokobanSteeringControls(props: {
 
 function Steering(props: {
   tour: boolean;
-  practice?: boolean;
+  practice?: 'starting' | 'moving';
   board: SokobanBoard;
   position: SokobanPosition;
   disabled: boolean;
@@ -149,6 +149,7 @@ function Steering(props: {
       </Show>
       <WarehouseRun
         testId={props.practice ? 'sokoban-practice-board' : 'sokoban-board'}
+        practiceAtStart={props.practice === 'starting'}
         words={words}
         board={props.board}
         pieces={props.position}
@@ -313,6 +314,7 @@ type Practice = NonNullable<ReturnType<typeof pushPractice>>;
 function PracticePush(props: { drill: Practice; back: () => void }) {
   const { t } = useLingui();
   const words = useSokobanWords();
+  const retry = useContinuation({ reveal: true });
   const [attempt, setAttempt] =
     createSignal<ReturnType<Practice['move']>>(null);
   const position = () => attempt()?.position ?? props.drill.initial;
@@ -320,6 +322,7 @@ function PracticePush(props: { drill: Practice; back: () => void }) {
   const move = (action: string) => {
     const result = props.drill.move(position(), action);
     if (result) setAttempt(result);
+    if (result?.kind === 'complete') retry.resume();
   };
   return (
     <>
@@ -335,7 +338,7 @@ function PracticePush(props: { drill: Practice; back: () => void }) {
       >
         <Steering
           tour={false}
-          practice
+          practice={attempt() ? 'moving' : 'starting'}
           board={props.drill.board}
           position={position()}
           disabled={false}
@@ -346,6 +349,7 @@ function PracticePush(props: { drill: Practice; back: () => void }) {
         <Action
           purpose="alternative"
           label={done() ? t`Try again` : t`Reset push`}
+          continuation={retry}
           disabled={!attempt()}
           run={() => setAttempt(null)}
         />

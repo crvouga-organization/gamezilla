@@ -206,7 +206,8 @@ function useStudioSave(p: AvatarEditorScreenViewProps) {
 /**
  * Presents the dinosaur studio for a draft supplied by the caller. Everyone
  * can preview a look. The caller controls editing, save eligibility and
- * navigation away from unsaved changes.
+ * navigation away from unsaved changes. The draft owns the live preview
+ * so switching between compact and wide forms keeps its controls intact.
  */
 export function AvatarEditorScreenView(
   p: AvatarEditorScreenViewProps
@@ -214,6 +215,11 @@ export function AvatarEditorScreenView(
   const { t } = useLingui();
   const save = useStudioSave(p);
   const copy = useAccessContent();
+  const studio = (
+    <Show when={p.status === 'ready'} fallback={<Loading scope="preview" />}>
+      <Studio editor={p} saving={save.saving()} />
+    </Show>
+  );
   return (
     <>
       <DiscardPrompt editor={p} />
@@ -251,12 +257,7 @@ export function AvatarEditorScreenView(
           dataSet: { testid: Handles.profileAvatarSave },
         }}
       >
-        <Show
-          when={p.status === 'ready'}
-          fallback={<Loading scope="preview" />}
-        >
-          <Studio editor={p} saving={save.saving()} />
-        </Show>
+        {studio}
       </Edit>
     </>
   );

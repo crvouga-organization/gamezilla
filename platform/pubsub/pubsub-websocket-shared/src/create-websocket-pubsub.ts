@@ -30,7 +30,6 @@ import {
   encodeFrame,
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
-  MUX_PROTOCOL_VERSION,
   WS_CLOSE_AUTH_REVOKED,
 } from './wire';
 
@@ -88,6 +87,10 @@ class WebSocketPubSub implements PubSub {
     });
     this.mux = this.muxController.client;
     void this.openConnection();
+  }
+
+  get liveRequest() {
+    return this.muxController.liveRequest;
   }
 
   async publish(topic: Topic, data: unknown): Promise<void> {
@@ -160,7 +163,7 @@ class WebSocketPubSub implements PubSub {
     this.currentStatus = 'down';
     const live = this.live;
     this.live = null;
-    this.muxController.clear();
+    this.muxController.clear(live?.socket);
     if (live !== null) this.endLooks(live, false);
     live?.decoder.stop();
     live?.socket.close();
@@ -194,6 +197,7 @@ class WebSocketPubSub implements PubSub {
       if (this.closed) return;
       this.live = openLink(query, wantedAtConnect, this.options, {
         ...this.linkEvents,
+        mux: this.muxController,
         current: () => this.live,
         frame: (live, frame, epoch) => this.onFrame(live, frame, epoch),
       });
@@ -221,14 +225,14 @@ class WebSocketPubSub implements PubSub {
       'WebSocketPubSub: incoming frame must belong to active connection'
     );
     if (frame.op === 'grants') {
-      live.answersLooks = frame.answersLooks === true;
-      live.muxEnabled = frame.mux === MUX_PROTOCOL_VERSION;
       this.noteCrowd(live, frame.returnWithinMs);
       this.admit(live, frame.topics ?? undefined);
       return;
     }
     if (frame.op === 'suback') {
-      live.unanswered.splice(live.unanswered.indexOf(frame.topic), 1);
+      const index = live.unanswered.indexOf(frame.topic);
+      if (index < 0) return;
+      live.unanswered.splice(index, 1);
       this.placeTopic(live, frame.topic, frame.position);
       this.markReadyIfSettled();
       return;
@@ -506,9 +510,7 @@ class WebSocketPubSub implements PubSub {
 
   private activeMuxLive(): Live | null {
     if (this.closed || this.currentStatus !== 'connected') return null;
-    const live = this.live;
-    if (live === null || !live.admitted || !live.muxEnabled) return null;
-    return live;
+    return this.live?.admitted && this.live.muxEnabled ? this.live : null;
   }
 
   private markRevoked(live: Live, event: PubSubMuxAuthRevoked): void {

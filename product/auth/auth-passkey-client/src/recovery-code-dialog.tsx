@@ -64,6 +64,23 @@ export function RecoveryCodeSurface(props: {
   readonly onRecover: (code: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
+  return (
+    <Surface
+      purpose="credentials"
+      visible={props.visible}
+      onClose={props.onClose}
+      title={t`Use a recovery code`}
+      taskId="recovery-code"
+    >
+      <RecoveryCodeForm onRecover={props.onRecover} />
+    </Surface>
+  );
+}
+
+export function RecoveryCodeForm(props: {
+  readonly onRecover: (code: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
   const [code, setCode] = createSignal('');
   const present = () => code().trim().length > 0;
   const submit = () => {
@@ -73,41 +90,33 @@ export function RecoveryCodeSurface(props: {
     props.onRecover(typed);
   };
   return (
-    <Surface
-      purpose="credentials"
-      visible={props.visible}
-      onClose={props.onClose}
-      title={t`Use a recovery code`}
-      taskId="recovery-code"
-    >
-      <Section purpose="form">
-        <Narrative purpose="explanation">
-          <Trans>
-            This device gets a new passkey for your account. The old passkey
-            stops working and your other devices are signed out.
-          </Trans>
-        </Narrative>
-        <Field
-          meaning="seed"
-          label={t`Recovery code`}
-          help={t`The 25 letters and numbers you saved.`}
-          value={code()}
-          onEdit={setCode}
-          onSubmit={submit}
-          initial="step"
-          dataSet={{
-            testid: Handles.authRecoveryCodeInput,
-            sensitive: 'true',
-          }}
-        />
-        <Action
-          purpose="primary"
-          label={t`Make a new passkey`}
-          disabled={!present()}
-          run={submit}
-          dataSet={{ testid: Handles.authRecoveryCodeSubmit }}
-        />
-      </Section>
-    </Surface>
+    <Section purpose="form">
+      <Narrative purpose="explanation">
+        <Trans>
+          This device gets a new passkey for your account. The old passkey stops
+          working and your other devices are signed out.
+        </Trans>
+      </Narrative>
+      <Field
+        meaning="seed"
+        label={t`Recovery code`}
+        help={t`The 25 letters and numbers you saved.`}
+        value={code()}
+        onEdit={setCode}
+        onSubmit={submit}
+        initial="step"
+        dataSet={{
+          testid: Handles.authRecoveryCodeInput,
+          sensitive: 'true',
+        }}
+      />
+      <Action
+        purpose="primary"
+        label={t`Make a new passkey`}
+        disabled={!present()}
+        run={submit}
+        dataSet={{ testid: Handles.authRecoveryCodeSubmit }}
+      />
+    </Section>
   );
 }

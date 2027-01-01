@@ -5,10 +5,7 @@ import { LiveQueryScope } from '@platform/sync-engine-snapshots-client/screen-qu
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
-import {
-  LINKED_MULTIPLAYER_PARAM,
-  SHARED_MATCHMAKING_SCREEN,
-} from '@product/game-matchmaking-shared/multiplayer-link';
+import { SHARED_MATCHMAKING_SCREEN } from '@product/game-matchmaking-shared/multiplayer-link';
 import {
   type GameReturnScope,
   ResumeGame,
@@ -16,7 +13,6 @@ import {
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
-import { spaceGameHref } from '@product/spaces-client/space-routes';
 import {
   useGameScreen,
   useOpenSpaceGameScreen,
@@ -31,6 +27,7 @@ import {
   useMultiplayerHost,
   useMultiplayerSpaceWarming,
 } from './use-multiplayer-data';
+import { pairedGameHref } from './use-paired-game-navigation';
 import { useShownName } from './use-shown-name';
 import {
   type DailyMatchPreview,
@@ -39,7 +36,11 @@ import {
   useUnfinishedGame,
 } from './use-unfinished-game';
 
-const SEEKS: readonly string[] = ['findChessOpponent', 'findNewChessOpponent'];
+const SEEKS: readonly string[] = [
+  'findChessOpponent',
+  'findNewChessOpponent',
+  'preparedOpponentSearch@v1',
+];
 const FINISH_FIRST: readonly string[] = ['limit_reached', 'restricted'];
 
 export const RETURN_TO_GAME = 'return-to-game';
@@ -163,11 +164,7 @@ function useTabReturn(
     hear();
     const spaceId = hosted.id();
     if (target.kind === 'matched' && spaceId !== null) {
-      router.push(
-        spaceGameHref(spaceId, target.gameId, {
-          [LINKED_MULTIPLAYER_PARAM]: '1',
-        })
-      );
+      router.push(pairedGameHref(spaceId, target.gameId));
       return;
     }
     router.push(target.href);
@@ -185,18 +182,22 @@ function useSpaceReturn(
     PERMISSION.spacesShowScreen
   );
   const sync = useSyncEngine();
+  const selected = useSelectedSpaceGame();
   const openGameScreen = useOpenSpaceGameScreen();
   return () => {
     const target = game();
     if (target === null) return;
     hear();
+    const id = spaceId();
     if (
       target.kind === 'matched' &&
-      spaceId() !== null &&
+      id !== null &&
       showsScreen() &&
       sync.status().online
     ) {
-      openGameScreen(target.gameId, SHARED_MATCHMAKING_SCREEN);
+      if (selected() === target.gameId)
+        openGameScreen(target.gameId, SHARED_MATCHMAKING_SCREEN);
+      else router.replace(pairedGameHref(id, target.gameId));
       return;
     }
     router.replace(target.href);

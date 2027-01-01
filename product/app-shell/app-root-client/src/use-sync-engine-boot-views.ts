@@ -79,10 +79,7 @@ function buildSyncPoolOptions(args: {
   };
 }
 
-function useSyncBootAttempt(args: {
-  readonly userId: Accessor<string>;
-  readonly enabled: Accessor<boolean>;
-}): Accessor<SyncEngineBootAttempt | null> {
+export function useOpenSyncEngine() {
   const env = useClientEnv();
   const loadApp = useAppData();
   const releasedAnswers = useReleasedAnswers();
@@ -95,13 +92,8 @@ function useSyncBootAttempt(args: {
     getDeviceId: () => untrack(identity.deviceId),
     getSessionToken: () => untrack(identity.sessionToken),
   };
-  const databaseName = createMemo(() =>
-    env.resolveDatabaseName({ userId: args.userId() })
-  );
-
-  return createMemo<SyncEngineBootAttempt | null>(() => {
-    if (!args.enabled()) return null;
-    const engine = pool.getOrCreate(
+  return (userId: string) =>
+    pool.getOrCreate(
       buildSyncPoolOptions({
         env,
         loadApp,
@@ -109,10 +101,22 @@ function useSyncBootAttempt(args: {
         auth,
         getFreshAuthToken,
         availability,
-        databaseName: databaseName(),
-        userId: args.userId(),
+        databaseName: env.resolveDatabaseName({ userId }),
+        userId,
       })
     );
+}
+
+function useSyncBootAttempt(args: {
+  readonly userId: Accessor<string>;
+  readonly enabled: Accessor<boolean>;
+}): Accessor<SyncEngineBootAttempt | null> {
+  const open = useOpenSyncEngine();
+  const loadApp = useAppData();
+  const pool = useSyncEnginePool();
+  return createMemo<SyncEngineBootAttempt | null>(() => {
+    if (!args.enabled()) return null;
+    const engine = open(args.userId());
     const ready: Promise<ReadySyncEngine> = Promise.all([
       engine,
       loadApp(),

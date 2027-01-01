@@ -5,7 +5,12 @@ import type {
 } from '@platform/room-client/room-client';
 import type { RoomState } from '@platform/room-shared/types';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from '@product/game-matchmaking-shared/find-opponent-mutation';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import type {
   ActiveSearchSession,
   OptimisticMatchmaking,
@@ -81,6 +86,39 @@ export type CoordinatorQueue = {
   running: Promise<void> | null;
 };
 
+const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
+
+export function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
+  const existing = queues.get(optimistic);
+  if (existing !== undefined) return existing;
+  const created: CoordinatorQueue = {
+    desired: null,
+    inFlight: null,
+    running: null,
+  };
+  queues.set(optimistic, created);
+  return created;
+}
+
+export function isSuperseded(
+  queue: CoordinatorQueue,
+  goal: SearchGoal
+): boolean {
+  return queue.desired !== null && queue.desired.token !== goal.token;
+}
+
+export function displayedPendingFind(optimistic: OptimisticMatchmaking) {
+  const displayed = optimistic.search();
+  const goal = queueFor(optimistic).desired;
+  if (
+    displayed?.kind === 'searching' &&
+    goal?.kind === 'searching' &&
+    goal.token === displayed.token
+  )
+    return goal.ticket;
+  return undefined;
+}
+
 export function withdrawPendingFind(queue: CoordinatorQueue, goal: SearchGoal) {
   const find = queue.inFlight;
   if (
@@ -100,3 +138,52 @@ export function withdrawPendingFind(queue: CoordinatorQueue, goal: SearchGoal) {
     );
   }
 }
+
+export function replacedSearchIdForBegin(
+  optimistic: OptimisticMatchmaking,
+  reads: OptimisticReadPort
+): string | null {
+  const current = optimistic.search();
+  if (current?.kind === 'stopping' && current.stoppedSearchId !== null) {
+    return current.stoppedSearchId;
+  }
+  if (optimistic.searchSession.lastStoppedId !== null) {
+    return optimistic.searchSession.lastStoppedId;
+  }
+  const raw = reads.rawSearch();
+  return raw?.standing === 'waiting' && queueFor(optimistic).running !== null
+    ? raw.search_id
+    : null;
+}
+
+export async function sendStartMutation(goal: SearchingGoal): Promise<void> {
+  if (goal.mode === 'new-opponent') {
+    await goal.commands.send(
+      findNewOpponentMutation,
+      {
+        ...spaceArg(goal.commands.spaceId()),
+        gameId: goal.ticket.previousGameId ?? 'no-game',
+        requestId: goal.ticket.requestId,
+        ...stakesArg(goal.ticket.stakes),
+      },
+      goal.retries.signal
+    );
+    return;
+  }
+  await goal.commands.send(
+    findOpponentMutation,
+    {
+      ...spaceArg(goal.commands.spaceId()),
+      timeControl: goal.ticket.timeControl,
+      requestId: goal.ticket.requestId,
+      ...stakesArg(goal.ticket.stakes),
+    },
+    goal.retries.signal
+  );
+}
+
+export const stakesArg = (stakes: PlayStakes | undefined) =>
+  stakes === undefined ? {} : { stakes };
+
+export const spaceArg = (spaceId: string | undefined) =>
+  spaceId === undefined || spaceId.length === 0 ? {} : { spaceId };
