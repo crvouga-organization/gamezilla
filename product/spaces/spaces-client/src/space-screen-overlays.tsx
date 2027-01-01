@@ -44,12 +44,12 @@ export function useSpaceOverlays() {
   const dispatch = useSpaceRoomDispatch();
   const clientId = useSpaceRoomClientId();
   const [removing, setRemoving] = createSignal<SpacePerson | null>(null);
-  function openMembers(): void {
+  function openPeople(area: 'people' | 'invite'): void {
     const id = clientId();
     if (id !== null && isViewingSpaceClient(id)) {
       dispatch(NoteActivity({ clientId: id, at: clock.now() }));
     }
-    navigate({ area: 'people', tab: 'people' });
+    navigate({ area, tab: 'people' });
   }
   const [activityOpen, setActivityOpen] = createSignal(false);
   const sendWaiting = useSpaceRoomSendWaiting();
@@ -63,10 +63,10 @@ export function useSpaceOverlays() {
       setActivityOpen(true);
     },
     closeActivity: () => setActivityOpen(false),
-    openMembers,
+    openMembers: () => openPeople('people'),
     removing,
     setRemoving,
-    openSharing: openMembers,
+    openSharing: () => openPeople('invite'),
     openSettings: (canManage: boolean) =>
       navigate(SPACE_SETTINGS_HOME[canManage ? 'manager' : 'member']),
   };
