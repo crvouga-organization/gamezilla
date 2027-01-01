@@ -19,7 +19,10 @@ import {
   matchRoomTopic,
   SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
-import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  hashControlToken,
+  readOpeningSeatControls,
+} from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
   readMatchSeatControls,
   SeatControlChanged,
@@ -280,6 +283,18 @@ test('tellMatchRoom seeds seat controls at revision 0 for empty seatControls and
   }
 });
 
+function recordOpeningReads(db: SqlClient) {
+  const reads: string[] = [];
+  const trackedDb: SqlClient = {
+    ...db,
+    query: (statement) => {
+      reads.push(statement.sql);
+      return db.query(statement);
+    },
+  };
+  return { reads, trackedDb };
+}
+
 function createRecordingStorage() {
   const entries: LogEntry[] = [];
   const dedup = new Map<string, CommandDedupOutcome>();
@@ -369,13 +384,18 @@ test.each([true, false])(
         reason: null,
         paused_at_ms: null,
       };
+      const { reads, trackedDb } = recordOpeningReads(db);
       const ctx = {
-        db,
+        db: trackedDb,
         clock: { now: () => NOW_MS },
         createId: () => 'gen-seed',
         eventId: 'opening-evt-1',
       };
       await passOn(ctx, opening);
+      expect(reads).toHaveLength(2);
+      expect(reads[0]).toContain('chess_multiplayer_device_control');
+      expect(reads[0]).toContain('chess_multiplayer_games');
+      expect(reads[1]).toContain('revision, outcome');
       expect(sent.map((call) => [call.type, call.options])).toEqual([
         ...(initial
           ? []
@@ -398,3 +418,31 @@ test.each([true, false])(
     }
   }
 );
+
+test('an opening without active controls differs from a missing, advanced, ended or deleted match', async () => {
+  const db = await openRoomDb();
+  try {
+    const read = () =>
+      readOpeningSeatControls(db, 'standalone-game', ['alice', 'bob']);
+    expect(await read()).toBeNull();
+    await seedStandaloneOpening(db, await hashControlToken('alice'));
+    await db.run(
+      sql`UPDATE chess_multiplayer_device_control SET deleted_at = '2026-01-01T00:00:00Z' WHERE owner_id = 'alice'`
+    );
+    expect(await read()).toEqual([]);
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET revision = 1 WHERE id = 'standalone-game'`
+    );
+    expect(await read()).toBeNull();
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET revision = 0, outcome = 'draw' WHERE id = 'standalone-game'`
+    );
+    expect(await read()).toBeNull();
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET outcome = 'ongoing', deleted_at = '2026-01-01T00:00:00Z' WHERE id = 'standalone-game'`
+    );
+    expect(await read()).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});

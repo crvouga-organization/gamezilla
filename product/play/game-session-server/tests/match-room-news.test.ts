@@ -130,10 +130,20 @@ async function tellEmptyRoom(
     {
       db: {
         ...unreadSqlClient(),
-        query: async <T>(statement: { readonly sql: string }) =>
-          statement.sql.includes('chess_multiplayer_device_control')
-            ? rowsOf<T>()
-            : rowsOf<T>(reads.shift() ?? OPENING),
+        query: async <T>(statement: { readonly sql: string }) => {
+          const savedGame = reads.shift() ?? OPENING;
+          if (!statement.sql.includes('chess_multiplayer_device_control'))
+            return rowsOf<T>(savedGame);
+          return savedGame['revision'] === 0 &&
+            savedGame['outcome'] === 'ongoing'
+            ? rowsOf<T>({
+                owner_id: null,
+                client_id: null,
+                token_hash: null,
+                epoch: null,
+              })
+            : rowsOf<T>();
+        },
       },
       clock: { now: () => 0 },
       createId: () => 'unused',
