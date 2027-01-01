@@ -90,22 +90,31 @@ function touchPhone() {
   const match = window.matchMedia;
   const media: MediaQueryList[] = [];
   let landscape = false;
+  let touch = false;
   window.matchMedia = (query) => {
     const result = match.call(window, query);
     if (query.includes('639px') || query.includes('pointer: coarse')) {
       Object.defineProperty(result, 'matches', {
         configurable: true,
-        get: () => (query.includes('639px') ? !landscape : landscape),
+        get: () =>
+          query.includes('639px')
+            ? !landscape
+            : touch && (!query.includes('landscape') || landscape),
       });
       media.push(result);
     }
     return result;
   };
+  const enableTouch = () => {
+    touch = true;
+    for (const query of media) query.dispatchEvent(new Event('change'));
+    flush();
+  };
   return {
+    enableTouch,
     rotate() {
       landscape = !landscape;
-      for (const query of media) query.dispatchEvent(new Event('change'));
-      flush();
+      enableTouch();
     },
     restore() {
       window.matchMedia = match;
@@ -167,7 +176,33 @@ test('a sideways touch board keeps a staged tile, selection and focus while loca
     expect(staged.dataset['state']).toBe('tentative');
     phone.rotate();
     expect(board.dataset['enlarged']).toBe('true');
-    expect(view.queryByTestId('board-fixture-zoom')).toBeNull();
+    expect(view.getByTestId('board-fixture-zoom') === toggle).toBe(true);
+  } finally {
+    phone.restore();
+  }
+});
+
+test('a portrait touch board returns to the chosen corner without using a selected blank', () => {
+  const phone = touchPhone();
+  try {
+    const view = renderMatch();
+    const board = view.getByTestId('board-fixture');
+    boardSlot(board, 320, 330);
+    phone.enableTouch();
+    const blank = view.getByTestId('board-fixture-rack-98');
+    const edge = view.getByTestId('board-fixture-cell-a1');
+    fireEvent.click(blank);
+    fireEvent.click(view.getByRole('button', { name: 'Show whole board' }));
+    expect(board.dataset['enlarged']).toBe('false');
+    expect(edge.getAttribute('aria-label')).toContain('Zoom to');
+    fireEvent.click(edge);
+    expect(board.dataset['enlarged']).toBe('true');
+    expect(edge.dataset['state']).toBe('empty');
+    expect(blank.getAttribute('aria-pressed')).toBe('true');
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(
+      view.getByTestId('board-fixture-square-details').textContent
+    ).toContain('a1');
   } finally {
     phone.restore();
   }

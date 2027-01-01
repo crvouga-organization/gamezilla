@@ -24,13 +24,11 @@ function createTouchPrecision(
   board: WordTileBoardProps,
   viewport: Accessor<HTMLDivElement | undefined>
 ) {
-  const sideways = createMediaQuery(
-    '(any-pointer: coarse) and (orientation: landscape)'
-  );
+  const coarse = createMediaQuery('(any-pointer: coarse)');
   const [needed, setNeeded] = createSignal(false);
   createSteadyEffect(
     () =>
-      sideways() && !board.readOnly
+      coarse() && !board.readOnly
         ? {
             clip: viewport(),
             width: fittedEdge(board.columnLabels.length),
