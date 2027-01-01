@@ -3,6 +3,7 @@ import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { currencyForLocale } from '@platform/payments-shared/regional-pricing';
 import {
   Action,
+  type Operation,
   useContinuation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -16,7 +17,7 @@ import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
 import { Handles } from '@product/test-ids-shared/handles';
-import type { JSX } from '@solidjs/web';
+import { type JSX, mergeProps } from '@solidjs/web';
 import { children, createMemo, createSignal, Show } from 'solid-js';
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
 import { NotRenewingLine } from './billing-status-line';
@@ -37,6 +38,7 @@ import {
   BillingManagementDecision,
 } from './subscription-actions';
 import { SubscriptionCard } from './subscription-card';
+import { useStoreRestore } from './use-store-restore';
 
 export type BillingScreenViewProps = {
   readonly benefits: readonly OfferBenefit[];
@@ -203,10 +205,13 @@ function FeedbackAction(props: {
   );
 }
 
-function SubscriptionPanel(props: {
+type SubscriptionPanelProps = {
   readonly billing: BillingScreenViewProps;
   readonly offer: BillingOffer;
-}): JSX.Element {
+  readonly restore: Operation;
+};
+
+function SubscriptionPanel(props: SubscriptionPanelProps): JSX.Element {
   const hasSubscription = (): boolean =>
     HELD_SUBSCRIPTION.has(props.billing.view.state);
   const canChooseInterval = (): boolean =>
@@ -218,6 +223,7 @@ function SubscriptionPanel(props: {
         trialDays={props.offer.trialDays()}
         formatDate={props.billing.formatDate}
         actions={props.billing.actions}
+        restore={props.restore}
         creditAmount={props.offer.creditAmount()}
         price={props.offer.subscribePrice()}
         selectedPriceKey={props.offer.selectedPriceKey()}
@@ -268,7 +274,13 @@ function SubscriptionPanel(props: {
  * benefits. On a wide screen the two sit side by side. The way to the billing
  * portal comes last, below both.
  */
-export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
+export function BillingScreenBody(source: BillingScreenViewProps): JSX.Element {
+  const restore = useStoreRestore(source);
+  const props = mergeProps(source, {
+    get view() {
+      return restore.view();
+    },
+  });
   const offer = useBillingOffer(props);
   return (
     <Section purpose="document" testId={Handles.billingScreen}>
@@ -283,7 +295,11 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
         }
       >
         <Related relationship="observer">
-          <SubscriptionPanel billing={props} offer={offer} />
+          <SubscriptionPanel
+            billing={props}
+            offer={offer}
+            restore={restore.button}
+          />
           <Section purpose="document">
             <Show when={props.view.showPricing}>
               <BillingBenefits
