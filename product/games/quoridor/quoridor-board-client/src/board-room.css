@@ -16,6 +16,18 @@
     inline-size: 14rem;
   }
 }
+@container game-column (width < 880px) and (height >= 440px) and (
+  (width >= 550px) or (height >= 40rem)
+) {
+  [data-game-column]
+    > [data-game-fixed="true"]:has([data-quoridor-mode]):has(
+      [data-game-players]
+    ):not(:has([data-game-slot="companion"]))
+    > [data-game-slot="controls"] {
+    margin-block-start: 0;
+  }
+}
+
 @container game-column (width < 550px) and (height < 40rem) {
   [data-game-column]
     > [data-game-fixed="true"]:has(
