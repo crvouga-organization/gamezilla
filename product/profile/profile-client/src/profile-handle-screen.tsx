@@ -1,4 +1,5 @@
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
@@ -15,6 +16,7 @@ import { useUsernameFormChange } from './use-username-change';
 /** `/profile/handle`: wires `ProfileHandleScreenView` to the claim-username mutation. */
 export function ProfileHandleScreen(): JSX.Element {
   const leave = useLeaveProfileEditor();
+  const engine = useSyncEngine();
   const profileId = useMyProfileId();
   const { row } = useProfileRow(profileId);
   const [draft, setDraft] = createSignal<string>();
@@ -62,6 +64,7 @@ export function ProfileHandleScreen(): JSX.Element {
       standInName={standInName()}
       saveError={lastError()}
       canSave={profileId() !== null}
+      onCheckProfile={() => engine.refreshQueries()}
       usernameChange={usernameChange()}
       onValueChange={edit}
       onSave={save}
