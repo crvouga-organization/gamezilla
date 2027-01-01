@@ -35,6 +35,7 @@ export function useFeedbackDelivery(subscriptionId: Accessor<string>) {
     (feedback()?.status === 'rejected' && choiceLoading());
   return {
     status: () => feedback()?.status ?? null,
+    mutationId: () => feedback()?.mutationId,
     rejectedAnswer,
     isLoading,
   };

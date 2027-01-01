@@ -1,0 +1,19 @@
+.row {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--ui-color-text) var(--tabs-left, 0px),
+    var(--ui-color-text) calc(100% - var(--tabs-right, 0px)),
+    transparent
+  );
+}
+
+.row > [role="tab"] {
+  min-inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+.row > [role="tab"] > .label {
+  min-inline-size: calc(var(--ui-control-size-md) - 2 * var(--ui-space-xs));
+  text-align: center;
+}

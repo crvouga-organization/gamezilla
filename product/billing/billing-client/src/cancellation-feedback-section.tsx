@@ -39,13 +39,8 @@ function canceledGoverning(
     : null;
 }
 
-/** Reads only the acting person's canceled subscription and optional answer. */
-export function CancellationFeedbackSection(): JSX.Element {
-  const { t } = useLingui();
+function useCanceledSubscription() {
   const myId = useMyId();
-  const canManage = useCan(PERMISSION.billingManage);
-  const engine = useSyncEngine();
-  const mutations = useMutationClient();
   const { rows, isLoading } = createQuery(
     () => sql<FeedbackQueryRow>`
     SELECT subscription.id, subscription.status, subscription.current_period_end,
@@ -58,9 +53,18 @@ export function CancellationFeedbackSection(): JSX.Element {
     ORDER BY subscription.updated_at DESC, subscription.id ASC, feedback.id ASC LIMIT 50
   `
   );
-  const row = createMemo(() =>
-    isLoading() ? null : canceledGoverning(rows())
-  );
+  return createMemo(() => (isLoading() ? null : canceledGoverning(rows())));
+}
+
+/** Reads only the acting person's canceled subscription and optional answer. */
+export function CancellationFeedbackSection(props: {
+  readonly onDone: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const canManage = useCan(PERMISSION.billingManage);
+  const engine = useSyncEngine();
+  const mutations = useMutationClient();
+  const row = useCanceledSubscription();
   const delivery = useFeedbackDelivery(() => row()?.id ?? '');
   const saved = (): CancellationFeedback | null => {
     if (delivery.isLoading()) return null;
@@ -74,7 +78,7 @@ export function CancellationFeedbackSection(): JSX.Element {
   const save = async (
     id: string,
     answer: CancellationFeedback
-  ): Promise<void> => {
+  ): Promise<string> => {
     const result = await mutations.mutate(shareCancellationFeedbackMutation, {
       subscriptionId: id,
       ...answer,
@@ -83,6 +87,7 @@ export function CancellationFeedbackSection(): JSX.Element {
       throw explained(
         result.failures[0]?.message ?? t`Feedback could not be saved`
       );
+    return result.mutationId;
   };
   return (
     <Show when={canManage() && row()?.id} keyed>
@@ -90,7 +95,10 @@ export function CancellationFeedbackSection(): JSX.Element {
         <CancellationFeedbackForm
           saved={saved()}
           online={engine.status().online}
+          loading={delivery.isLoading()}
           delivery={delivery.status()}
+          deliveryId={delivery.mutationId()}
+          onDone={props.onDone}
           onSave={(answer) => save(id, answer)}
         />
       )}

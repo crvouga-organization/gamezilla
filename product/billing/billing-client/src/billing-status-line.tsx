@@ -109,16 +109,34 @@ function RenewalLine(props: LineProps): JSX.Element {
   );
 }
 
+function salesPaused(view: BillingView): boolean {
+  return (
+    view.state === 'none' && view.primary === 'none' && view.notice === null
+  );
+}
+
 export function BillingStatusLine(props: LineProps): JSX.Element {
   const state = (): BillingView['state'] => props.view.state;
   return (
     <Narrative
       purpose="explanation"
+      update="event"
       testId={Handles.billingStatus}
       dataSet={marksOf(props.view)}
     >
       <Switch>
         <Match when={state() === 'loading'}>
+          <Trans>Checking your subscription…</Trans>
+        </Match>
+        <Match when={props.view.restoration === 'restoring'}>
+          <Trans>Restoring…</Trans>
+        </Match>
+        <Match when={props.view.restoration && !props.view.online}>
+          <Trans>
+            Reconnect to confirm your subscription with the payment provider.
+          </Trans>
+        </Match>
+        <Match when={props.view.restoration}>
           <Trans>Checking your subscription…</Trans>
         </Match>
         <Match when={props.view.notice === 'confirming'}>
@@ -141,6 +159,9 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
         </Match>
         <Match when={state() === 'incomplete'}>
           <Trans>Checkout not finished</Trans>
+        </Match>
+        <Match when={salesPaused(props.view)}>
+          <Trans>Subscriptions aren't available right now.</Trans>
         </Match>
         <Match when={state() === 'none'}>
           <Trans>No subscription yet.</Trans>
