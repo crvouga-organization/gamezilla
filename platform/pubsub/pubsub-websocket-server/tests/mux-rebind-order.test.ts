@@ -64,7 +64,7 @@ function hubFixture(mux: HubMuxHandler, maxConcurrentMux?: number) {
   return { hub, clock: time.clock, connect };
 }
 
-test('auth.rebind serializes before subsequent mux frames per connection without blocking siblings', async () => {
+function orderedRebindFixture() {
   const rebind1 = Promise.withResolvers<void>();
   const events: string[] = [];
   const tokens = new Map<string, string>();
@@ -90,6 +90,11 @@ test('auth.rebind serializes before subsequent mux frames per connection without
       return { kind: 'ok', status: 200, results: {} };
     },
   });
+  return { f, events, rebind1 };
+}
+
+test('auth.rebind serializes before subsequent mux frames per connection without blocking siblings', async () => {
+  const { f, events, rebind1 } = orderedRebindFixture();
   const alice = await f.connect('c-alice', ALICE);
   const bob = await f.connect('c-bob', BOB);
 

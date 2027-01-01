@@ -20,6 +20,7 @@ import {
   USER_TOPIC_PREFIX,
   WS_CLOSE_AUTH_REVOKED,
 } from './hub-listen-only';
+import { HubRebindBarrier, type RebindWait } from './hub-rebind-barrier';
 import { isMuxFrame, muxByteLimitOf, runMuxHandler } from './mux-dispatch';
 import {
   frameBytesAtMost,
@@ -31,7 +32,6 @@ import {
   MAX_SOCKET_MUX_IN_FLIGHT,
   MuxGate,
 } from './mux-gate';
-import { MuxRebindBarrier, type RebindWait } from './mux-rebind-barrier';
 import { type PositionsSource, SharedReading } from './shared-reading';
 
 export {
@@ -100,7 +100,7 @@ export class PubSubHub {
   private readonly later: SharedReading | null;
   private readonly mux: HubMuxHandler | null;
   private readonly muxGate: MuxGate;
-  private readonly rebindBarrier = new MuxRebindBarrier();
+  private readonly rebindBarrier = new HubRebindBarrier();
 
   constructor(private readonly deps: HubDeps) {
     crash(typeof deps.socket === 'function', 'a hub reaches its connections');
