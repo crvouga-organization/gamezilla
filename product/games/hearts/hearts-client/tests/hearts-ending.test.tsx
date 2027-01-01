@@ -86,6 +86,7 @@ test('only the displayed history can reveal a defense, without consulting privat
   const moves = reviewed(['pass:white', ...earlyMoon, 'JH+deal']);
   const [replay, setReplay] = createSignal(false);
   const [through, setThrough] = createSignal(moves.length);
+  const [player, setPlayer] = createSignal<string | undefined>(' ');
   const sent: string[] = [];
   const view = renderBoard(() => (
     <HeartsBoard
@@ -93,6 +94,7 @@ test('only the displayed history can reveal a defense, without consulting privat
       replay={replay()}
       playedMoves={moves.slice(0, through())}
       replayMoves={moves}
+      seats={[{ side: 'black', name: player() }]}
       privateChoices={[
         { side: 'black', ply: 0, hand: 'KDJSKC', commitment: 'KDJSKC' },
       ]}
@@ -121,6 +123,17 @@ test('only the displayed history can reveal a defense, without consulting privat
   );
   expect(book()).not.toContain('You passed');
   expect(book()).not.toContain('King of diamonds');
+  const name = 'a long public name with no account identifier';
+  setPlayer(name);
+  flush();
+  expect(
+    view.getByRole('columnheader', { name, hidden: true })
+  ).toBeInTheDocument();
+  expect(book()).toContain(`stop ${name}’s moon`);
+  setPlayer(undefined);
+  flush();
+  expect(book()).not.toContain(name);
+  expect(book()).toContain('stop West’s moon');
   expect(sent).toEqual([]);
 });
 

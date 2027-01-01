@@ -231,6 +231,8 @@ function Guide(props: Pick<Deal, 'guide'>) {
 
 type Scorebook = {
   readonly label: string;
+  readonly closeLabel: string;
+  readonly totalsLabel: string;
   readonly names: readonly string[];
   readonly rows: readonly {
     readonly label: string;
@@ -243,14 +245,19 @@ function Progress(props: { readonly book: Scorebook }) {
   const low = () => Math.min(0, ...values());
   const high = () => Math.max(1, ...values());
   return (
-    <details data-hearts-guide="">
-      <summary>{props.book.label}</summary>
+    <details data-hearts-guide="scores">
+      <summary>
+        <span>{props.book.label}</span>
+        <span>{props.book.closeLabel}</span>
+      </summary>
       <ScrollView role="region" aria-label={props.book.label} flushEdge={false}>
         <table>
           <thead>
             <tr>
-              <th>{props.book.label}</th>
-              <For each={props.book.names}>{(name) => <th>{name}</th>}</For>
+              <th scope="col">{props.book.totalsLabel}</th>
+              <For each={props.book.names}>
+                {(name) => <th scope="col">{name}</th>}
+              </For>
             </tr>
           </thead>
           <tbody>

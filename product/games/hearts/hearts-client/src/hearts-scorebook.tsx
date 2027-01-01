@@ -1,5 +1,6 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import {
@@ -31,7 +32,6 @@ import {
 } from '@product/hearts-shared/hearts-tricks';
 import { legalCards } from '@product/hearts-shared/legal-play';
 import {
-  HEARTS_SIDES,
   SEATS,
   type Seat,
   seatAfter,
@@ -151,19 +151,24 @@ function defense(game: HeartsPosition, seat: Seat) {
   return null;
 }
 
+type DealReview = {
+  readonly moves: readonly RecordedMove[];
+  readonly name: (seat: Seat) => string;
+};
+
 function moonDefense(
   game: HeartsPosition,
   seat: Seat,
   shot: MoonShot,
-  moves: readonly RecordedMove[]
+  { moves, name }: DealReview
 ) {
-  const shooter = heartsSeatName(sideOfSeat(shot.shooter));
+  const shooter = name(shot.shooter);
   const option = recordedDeal(game, moves) ? defense(game, seat) : null;
   if (!option)
     return shot.kind === 'sun'
       ? t`${shooter} shot the sun.`
       : t`${shooter} shot the moon.`;
-  const player = heartsSeatName(sideOfSeat(seat));
+  const player = name(seat);
   const number = option.index + 1;
   const played = cardLabel(option.actual);
   const card = cardLabel(option.card);
@@ -176,17 +181,13 @@ function moonDefense(
     : t`Trick ${number} · ${player} played ${played} last. ${card} would take ${points} and stop ${shooter}’s moon.`;
 }
 
-function critique(
-  game: HeartsPosition,
-  seat: Seat,
-  played: readonly RecordedMove[]
-) {
+function critique(game: HeartsPosition, seat: Seat, review: DealReview) {
   if (game.plays.length !== 52) return '';
   const shot = moonShot(game);
   if (shot)
     return shot.shooter === seat
       ? t`You swept the points.`
-      : moonDefense(game, seat, shot, played);
+      : moonDefense(game, seat, shot, review);
   const rules = positionRules(game);
   const tricks = tricksOf(game);
   const missed = tricks.flatMap((trick, index) =>
@@ -249,9 +250,21 @@ export function scorebook(
   moves: GameBoardProps['replayMoves'],
   side: GameBoardProps['orientation'],
   choices?: GameBoardProps['privateChoices'],
-  played?: GameBoardProps['playedMoves']
+  view?:
+    | GameBoardProps['playedMoves']
+    | {
+        readonly played: GameBoardProps['playedMoves'];
+        readonly nameOf: GamePlayerName;
+      }
 ) {
   if (!moves) return undefined;
+  const review =
+    view && 'played' in view ? view : { played: view, nameOf: undefined };
+  const seatName = (seat: Seat) => {
+    const side = sideOfSeat(seat);
+    const name = review.nameOf?.(side)?.trim();
+    return name === undefined || name === '' ? heartsSeatName(side) : name;
+  };
   const passes = passReview(moves, side, choices);
   const rows = moves.flatMap((move, index) => {
     const complete = settledDeal(move);
@@ -263,11 +276,10 @@ export function scorebook(
         scores: complete.scores,
         note: [
           passes.get(number),
-          critique(
-            complete,
-            seatOfSide(side),
-            visibleDeal(move, index, played)
-          ),
+          critique(complete, seatOfSide(side), {
+            moves: visibleDeal(move, index, review.played),
+            name: seatName,
+          }),
         ]
           .filter(Boolean)
           .join(' '),
@@ -277,7 +289,9 @@ export function scorebook(
   if (!rows.length) return undefined;
   return {
     label: t`Score progression`,
-    names: HEARTS_SIDES.map(heartsSeatName),
+    closeLabel: t`Back to table`,
+    totalsLabel: t`Totals`,
+    names: SEATS.map(seatName),
     rows,
   };
 }

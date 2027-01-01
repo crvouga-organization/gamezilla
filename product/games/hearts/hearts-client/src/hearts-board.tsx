@@ -457,12 +457,10 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
   const { review, view, nameOf } = table;
   const book = () =>
-    scorebook(
-      props.replayMoves,
-      props.orientation,
-      props.privateChoices,
-      props.replay ? props.playedMoves : undefined
-    );
+    scorebook(props.replayMoves, props.orientation, props.privateChoices, {
+      played: props.replay ? props.playedMoves : undefined,
+      nameOf,
+    });
   const action = () =>
     review.reviewing()
       ? review.practice.action(props.testId)

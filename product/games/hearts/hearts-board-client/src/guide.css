@@ -57,6 +57,36 @@
 [data-hearts-guide] meter {
   width: clamp(1rem, 5vw, 5rem);
 }
+[data-hearts-guide="scores"] {
+  padding-block: 0;
+  & summary {
+    min-height: var(--ui-control-size-md);
+    line-height: var(--ui-control-size-md);
+  }
+  &:not([open]) summary span:last-child,
+  &[open] summary span:first-child {
+    display: none;
+  }
+  & [role="region"] {
+    max-height: clamp(9rem, 35dvh, 13rem);
+    overscroll-behavior: contain;
+  }
+  & table {
+    overflow-wrap: anywhere;
+    line-height: var(--ui-line-height-compact);
+  }
+  & th[scope="col"] {
+    font-size: var(--ui-font-size-xs);
+  }
+  & th[scope="row"],
+  & td:not([colspan]) {
+    white-space: nowrap;
+  }
+  & td[colspan] {
+    padding-block: var(--ui-space-2);
+    line-height: var(--ui-line-height-tight);
+  }
+}
 [data-diamond-deck="on"] [data-trick-pile] {
   background-color: var(--deck-rail);
   box-shadow: var(--ui-elev-inset);
