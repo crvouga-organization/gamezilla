@@ -28,7 +28,7 @@ test('a Battleship hit is a solid mark in both themes', () => {
     expect(face).not.toContain('destructive-surface');
   }
   expect(rule(css, '.cell[data-outlined="true"]')).toMatch(
-    /border-width:\s*3px;/
+    /border-width:\s*var\(--ui-ring-focus\);/
   );
 });
 
@@ -56,7 +56,7 @@ test('sunk is its own fill and the latest shot never wears the sunk ink', () => 
     '.board[data-board-theme="battleship"] .cell[data-emphasis="recent"]'
   );
   expect(latest).toMatch(
-    /outline:\s*2px solid var\(--ui-color-game-battleship-two\);/
+    /outline:\s*var\(--ui-ring-edge\) solid var\(--ui-color-game-battleship-two\);/
   );
   expect(latest).not.toContain('--ui-color-game-battleship-one');
 });

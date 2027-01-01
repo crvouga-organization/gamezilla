@@ -1,4 +1,4 @@
 [data-hinted-cell]:not(:focus-visible) {
-  outline: 3px solid var(--ui-color-primary) !important;
-  outline-offset: -3px !important;
+  outline: var(--ui-ring-focus) solid var(--ui-color-primary) !important;
+  outline-offset: calc(-1 * var(--ui-ring-focus)) !important;
 }

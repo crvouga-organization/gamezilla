@@ -48,7 +48,7 @@
 }
 
 .face[data-speaking="true"] .crown {
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 
 .eye {
@@ -122,7 +122,7 @@
     opacity: 1;
   }
   .mouthLipTop {
-    opacity: 0.85;
+    opacity: var(--ui-opacity-strong);
   }
   .mouthLine,
   .mouthConcernLine {
@@ -203,7 +203,7 @@
       opacity: 0;
     }
     .mouthConcernLine {
-      opacity: 0.9;
+      opacity: var(--ui-opacity-near-solid);
     }
   }
 }

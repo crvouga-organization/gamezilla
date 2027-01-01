@@ -18,7 +18,7 @@
 }
 .analysis {
   display: grid;
-  grid-template-columns: var(--ui-space-3, 12px) minmax(0, 1fr);
+  grid-template-columns: var(--ui-space-3) minmax(0, 1fr);
   gap: var(--ui-space-sm);
   width: 100%;
 }
@@ -27,7 +27,7 @@
   overflow: hidden;
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-review-second-seat);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 .white {
   position: absolute;
@@ -40,6 +40,6 @@
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  height: 2px;
+  height: var(--ui-ring-edge);
   background: var(--ui-color-primary);
 }

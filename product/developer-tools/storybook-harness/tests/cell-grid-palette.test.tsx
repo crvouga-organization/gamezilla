@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
+import { lineHeight } from '@platform/ui-shared/scale';
 import CellGridPaletteExample from '@product/game-board-ui-client/cell-grid-palette/cell-grid-palette.example';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
@@ -105,7 +106,8 @@ test('wrapped tool labels retain top-aligned, consistently sized swatches', () =
   const glyph = paletteRule(
     '.swatch[data-board-theme] [data-tone]:not([data-identity]) > .swatchGlyph'
   );
-  expect(glyph).toMatch(/line-height:\s*1;/);
+  expect(glyph).toMatch(/line-height:\s*var\(--ui-line-height-none\);/);
+  expect(lineHeight.none).toBe(1);
   expect(glyph).toMatch(/font-size:\s*var\(--ui-font-size-xs\)/);
 });
 

@@ -24,7 +24,7 @@
   }
   & h1 {
     font-size: var(--ui-font-size-xl);
-    line-height: 1.25;
+    line-height: var(--ui-line-height-tight);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -45,7 +45,7 @@
     }
     & h1 {
       font-size: var(--ui-font-size-lg);
-      line-height: 1.2;
+      line-height: var(--ui-line-height-compact);
     }
     gap: var(--ui-space-1) var(--ui-space-3);
     justify-content: center;
@@ -132,7 +132,7 @@
     );
     block-size: 5.25rem;
     padding: var(--ui-space-2) var(--ui-space-4);
-    border-block-end: 1px solid var(--ui-color-border);
+    border-block-end: var(--ui-ring-hairline) solid var(--ui-color-border);
     &[data-has-actions="true"] {
       flex-direction: row;
       align-items: center;
@@ -211,7 +211,7 @@
       align-self: stretch;
       overflow: auto;
       padding: var(--ui-space-1) var(--ui-space-2);
-      border-block-end: 1px solid var(--ui-color-border);
+      border-block-end: var(--ui-ring-hairline) solid var(--ui-color-border);
     }
     & [data-game-information] {
       grid-area: 4 / 2;
@@ -250,7 +250,7 @@
     grid-area: 6 / 2;
     align-items: stretch;
     padding: var(--ui-space-2) var(--ui-space-3);
-    border-block-start: 1px solid var(--ui-color-border);
+    border-block-start: var(--ui-ring-hairline) solid var(--ui-color-border);
     max-height: max(42cqb, 7rem);
     overflow: auto;
     scrollbar-width: thin;
@@ -406,7 +406,7 @@
     justify-content: start;
     align-items: center;
     & h1 {
-      font-size: var(--ui-font-size-md);
+      font-size: var(--ui-font-size-base);
     }
   }
   .railed[data-game-fixed] {

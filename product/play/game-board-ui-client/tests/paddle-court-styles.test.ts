@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { opacity as visibility } from '@platform/ui-shared/scale';
 
 const read = (file: string) =>
   readFileSync(join(import.meta.dirname, '../src', file), 'utf8');
@@ -56,5 +57,8 @@ test('only the held or keyboard-focused side lights its own drag lane', () => {
     );
   }
   expect(css).not.toContain('.stage:active .lane');
-  expect(css).toMatch(/\.lane\[data-side="second"\] \{\s*opacity: 0\.55;/);
+  expect(css).toMatch(
+    /\.lane\[data-side="second"\] \{\s*opacity: var\(--ui-opacity-muted\);/
+  );
+  expect(visibility.muted).toBe(0.55);
 });

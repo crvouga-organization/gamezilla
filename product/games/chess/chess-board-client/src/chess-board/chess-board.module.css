@@ -1,4 +1,5 @@
 .root {
+  border-width: var(--ui-ring-edge);
   position: relative;
   container-type: inline-size;
   touch-action: pinch-zoom;
@@ -76,17 +77,17 @@
 }
 
 .lifted {
-  opacity: 0.3;
+  opacity: var(--ui-opacity-trail);
   animation: chess-lift min(var(--chess-move-ms), var(--ui-duration-fast))
     var(--ui-easing-standard);
 }
 
 @keyframes chess-lift {
   from {
-    opacity: 0.72;
+    opacity: var(--ui-opacity-hint);
   }
   to {
-    opacity: 0.3;
+    opacity: var(--ui-opacity-trail);
   }
 }
 
@@ -109,12 +110,12 @@
 }
 
 .avatarTouch {
-  opacity: 0.94;
+  opacity: var(--ui-opacity-near-solid);
 }
 
 .premoveGhost {
   z-index: 1;
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 
 .captureGhost {
@@ -194,7 +195,7 @@
   content: "";
   position: absolute;
   inset: 8%;
-  border: 2px solid var(--chess-sq-light);
+  border: var(--ui-ring-edge) solid var(--chess-sq-light);
   border-radius: var(--ui-radius-sm);
 }
 
@@ -261,8 +262,8 @@
 }
 
 .square:focus-visible {
-  outline: 3px solid var(--ui-color-focus-ring);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
   border-radius: var(--ui-radius-none);
   box-shadow: inset 0 0 0 var(--ui-ring-band) var(--chess-focus-band);
 }
@@ -298,8 +299,8 @@
 .promotionPiece {
   display: block;
   flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  width: var(--ui-control-size-md);
+  height: var(--ui-control-size-md);
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
@@ -339,7 +340,7 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
-  opacity: 0.01;
+  opacity: var(--ui-opacity-visually-hidden);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -410,8 +411,8 @@
   text-underline-offset: 0.2em;
 }
 .keyboardTrigger:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .keyboardChevron {
   display: inline-flex;

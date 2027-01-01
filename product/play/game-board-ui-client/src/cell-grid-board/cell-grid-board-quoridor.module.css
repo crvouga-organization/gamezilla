@@ -28,8 +28,8 @@
   }
 }
 .board[data-board-theme="quoridor"] [data-cell]:focus-visible {
-  outline: 3px solid var(--quoridor-guide);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--quoridor-guide);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .board[data-board-theme="quoridor"] [data-cell] > span {
   font-size: calc(var(--quoridor-cell) * 0.56);
@@ -44,7 +44,7 @@
   box-shadow: var(--ui-elev-bevel);
   color: var(--quoridor-bed);
   font-size: 0;
-  outline: 2px solid var(--quoridor-bed);
+  outline: var(--ui-ring-edge) solid var(--quoridor-bed);
 }
 .board[data-board-theme="quoridor"] [data-tone="occupied"] > span::before {
   content: "";
@@ -64,7 +64,7 @@
   aspect-ratio: 2;
   background: var(--quoridor-guide);
   clip-path: polygon(0 64%, 50% 0, 100% 64%, 100% 100%, 50% 40%, 0 100%);
-  opacity: 0.65;
+  opacity: var(--ui-opacity-resting);
 }
 .board[data-board-theme="quoridor"]
   [data-goal][data-tone="open"]:is(
@@ -95,8 +95,8 @@
   block-size: 28%;
   border-radius: var(--ui-radius-full);
   background: var(--quoridor-rail);
-  outline: 1px solid var(--quoridor-guide);
-  outline-offset: 3px;
+  outline: var(--ui-ring-hairline) solid var(--quoridor-guide);
+  outline-offset: var(--ui-ring-focus);
   font-size: 0;
 }
 .board[data-board-theme="quoridor"]
@@ -109,7 +109,7 @@
   place-items: center;
   width: 78%;
   aspect-ratio: 1;
-  border: 2px solid currentColor;
+  border: var(--ui-ring-edge) solid currentColor;
   border-radius: var(--ui-radius-full);
   font-size: calc(var(--quoridor-cell) * 0.5);
   background: var(--quoridor-bed);
@@ -142,7 +142,7 @@
 .board[data-board-theme="quoridor"] [data-corner] {
   color: var(--ui-color-game-quoridor-muted);
   font-weight: var(--ui-font-weight-semibold);
-  opacity: 0.8;
+  opacity: var(--ui-opacity-strong);
 }
 
 .board[data-board-theme="quoridor"] [data-cell][data-wall] {
@@ -162,12 +162,12 @@
 }
 .board[data-board-theme="quoridor"] [data-preview-wall]::after {
   background: var(--quoridor-guide);
-  outline: 1px dashed var(--quoridor-guide);
-  outline-offset: 2px;
+  outline: var(--ui-ring-hairline) dashed var(--quoridor-guide);
+  outline-offset: var(--ui-ring-edge);
 }
 .board[data-board-theme="quoridor"]
   [data-emphasis="refused"][data-preview-wall]::after {
-  outline: 1px solid var(--ui-color-game-quoridor-one);
+  outline: var(--ui-ring-hairline) solid var(--ui-color-game-quoridor-one);
   background: var(--quoridor-bed);
   border: 0 dashed var(--ui-color-game-quoridor-one);
   border-radius: 0;
@@ -506,7 +506,7 @@
         min-block-size: 2lh;
         align-content: center;
         font-size: var(--ui-text-caption-size);
-        line-height: 1.15;
+        line-height: var(--ui-line-height-title);
       }
     }
     & :global(.btn) {
@@ -517,6 +517,6 @@
 
 .board[data-board-theme="quoridor"]
   [data-cell][data-emphasis="recent"]:not(:focus-visible) {
-  outline: 3px solid var(--quoridor-guide);
-  outline-offset: -4px;
+  outline: var(--ui-ring-focus) solid var(--quoridor-guide);
+  outline-offset: calc(-1 * var(--ui-ring-band));
 }

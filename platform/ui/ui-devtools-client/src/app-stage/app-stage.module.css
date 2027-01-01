@@ -1,6 +1,6 @@
 .handle {
   cursor: grab;
-  opacity: 0.8;
+  opacity: var(--ui-opacity-strong);
   color: var(--ui-color-text);
   box-shadow: var(--ui-shadow-float);
   transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);

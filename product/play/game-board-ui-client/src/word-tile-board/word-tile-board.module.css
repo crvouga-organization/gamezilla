@@ -52,7 +52,7 @@
   width: var(--axis-size);
   color: var(--ui-color-game-word-tiles-muted);
   font-size: var(--ui-font-size-xs);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   pointer-events: none;
 }
 .coordinate[data-axis="column"] {
@@ -96,7 +96,7 @@
   color: var(--word-ink);
   cursor: pointer;
   touch-action: manipulation;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .cell[aria-disabled="true"] {
   cursor: default;
@@ -117,11 +117,11 @@
 .cell[data-state="tentative"] {
   color: var(--word-gold);
   outline: var(--ui-space-hairline) solid var(--word-gold);
-  outline-offset: -1px;
+  outline-offset: calc(-1 * var(--ui-ring-hairline));
 }
 .cell[data-cursor] {
   outline: var(--ui-ring-band) solid var(--ui-color-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--ui-ring-edge));
   z-index: 2;
 }
 .cell[data-cursor="across"]::after,
@@ -131,7 +131,7 @@
   inset-block-start: 4%;
   font-size: calc(var(--word-tile-cell-inline) * 0.32);
   font-weight: var(--ui-font-weight-bold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   color: var(--ui-color-focus-ring);
   pointer-events: none;
 }
@@ -142,7 +142,7 @@
   content: "↓";
 }
 .cell:focus-visible {
-  outline: 2px solid var(--ui-color-board-card-face);
+  outline: var(--ui-ring-edge) solid var(--ui-color-board-card-face);
   outline-offset: 0;
   box-shadow: inset 0 0 0 var(--ui-ring-band) var(--word-ink);
   z-index: 1;
@@ -266,7 +266,7 @@
     calc(var(--word-tile-cell-inline) * 0.4),
     var(--ui-font-size-sm)
   );
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .cell[data-square="start"] .square {
   font-size: calc(var(--word-tile-cell-inline) * 0.65);
@@ -278,8 +278,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .cell[data-state="empty"][aria-disabled="false"]:hover {
-    outline: 2px solid var(--ui-color-game-word-tiles-accent);
-    outline-offset: -2px;
+    outline: var(--ui-ring-edge) solid var(--ui-color-game-word-tiles-accent);
+    outline-offset: calc(-1 * var(--ui-ring-edge));
   }
 }
 
@@ -289,8 +289,8 @@
 }
 .cell[data-state="empty"][data-drop-target="true"] {
   --word-paint: var(--word-gold);
-  outline: 2px dashed var(--ui-color-board-card-ink);
-  outline-offset: -2px;
+  outline: var(--ui-ring-edge) dashed var(--ui-color-board-card-ink);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
   box-shadow: inset 0 0 0 var(--ui-ring-band)
     var(--ui-color-game-word-tiles-accent);
 }
@@ -328,7 +328,7 @@
   touch-action: pinch-zoom;
 }
 .cell[data-lifted] {
-  opacity: 0.5;
+  opacity: var(--ui-opacity-ghost);
   cursor: grabbing;
 }
 

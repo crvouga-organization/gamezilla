@@ -59,7 +59,7 @@
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   color: var(--ui-color-game-battleship-muted);
   pointer-events: none;
   transition: color var(--ui-duration-fast) var(--ui-easing-standard);
@@ -108,7 +108,7 @@
 .board[data-board-theme="battleship"][data-battleship-surface="target"]
   .cell:is([data-emphasis="preview"], [data-emphasis="pending"]) {
   background: var(--ui-color-game-battleship-aim);
-  border: 2px solid var(--ui-color-game-battleship-accent);
+  border: var(--ui-ring-edge) solid var(--ui-color-game-battleship-accent);
   color: var(--ui-color-game-battleship-ink);
   z-index: 3;
 }
@@ -151,7 +151,7 @@
 .board[data-board-theme="battleship"][data-battleship-surface="fleet"]
   .cell[data-emphasis="preview"] {
   background: var(--ui-color-game-battleship-hover);
-  border: 2px dashed var(--ui-color-game-battleship-accent);
+  border: var(--ui-ring-edge) dashed var(--ui-color-game-battleship-accent);
   color: var(--ui-color-game-battleship-ink);
   z-index: 3;
 }
@@ -163,7 +163,7 @@
 .board[data-board-theme="battleship"][data-battleship-surface="fleet"]
   .cell[data-emphasis="refused"] {
   background: var(--ui-color-game-battleship-refusal);
-  border: 2px dashed var(--ui-color-game-battleship-one);
+  border: var(--ui-ring-edge) dashed var(--ui-color-game-battleship-one);
   color: var(--ui-color-game-battleship-ink);
   z-index: 3;
 }
@@ -176,7 +176,7 @@
   aspect-ratio: 1;
   border: max(var(--ui-space-hairline), calc(4cqw / var(--cell-grid-columns)))
     solid var(--ui-color-game-battleship-ink);
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   font-size: 0;
 }
 .board[data-board-theme="battleship"] .cell[data-tone="critical"] .glyph,
@@ -185,7 +185,7 @@
   place-items: center;
   width: 68%;
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--ui-color-game-battleship-one);
   color: var(--ui-color-game-battleship-canvas);
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.43);
@@ -194,15 +194,15 @@
 }
 .board[data-board-theme="battleship"] .cell[data-tone="critical"] .glyph {
   width: 52%;
-  border-radius: 18%;
+  border-radius: var(--ui-radius-board-piece);
   color: var(--ui-color-game-battleship-one);
   background: var(--ui-color-game-battleship-canvas);
   outline-color: var(--ui-color-game-battleship-one);
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.34);
 }
 .board[data-board-theme="battleship"] .cell[data-emphasis="recent"] {
-  outline: 2px solid var(--ui-color-game-battleship-two);
-  outline-offset: -2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-game-battleship-two);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
   border-radius: var(--ui-radius-sm);
   z-index: 4;
 }
@@ -212,7 +212,7 @@
   place-items: center;
   width: 68%;
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--ui-color-game-battleship-two);
   color: var(--ui-color-game-battleship-canvas);
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.46);

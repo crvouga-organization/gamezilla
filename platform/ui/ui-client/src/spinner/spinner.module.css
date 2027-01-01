@@ -12,7 +12,7 @@
 .petals {
   display: block;
   flex-shrink: 0;
-  animation: ui-activity-step 1000ms steps(8, end) infinite;
+  animation: ui-activity-step var(--ui-activity-cycle) infinite;
 }
 
 @keyframes ui-activity-step {

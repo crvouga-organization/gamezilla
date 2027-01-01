@@ -287,7 +287,9 @@ function boardRule(selector: string): string {
 // regression: connect-four-preview-weak
 test('the landing preview is an empty dashed outline in the side to drop', () => {
   const landing = boardRule('.cell[data-preview-disc="1"] .disc,');
-  expect(landing).toMatch(/border:\s*4px dashed var\(--disc-preview\);/);
+  expect(landing).toMatch(
+    /border:\s*var\(--ui-ring-band\) dashed var\(--disc-preview\);/
+  );
   expect(landing).not.toMatch(/background|opacity:|animation:/);
   expect(boardCss()).not.toMatch(/\[data-preview-disc="1"\] \.disc::before/);
 });

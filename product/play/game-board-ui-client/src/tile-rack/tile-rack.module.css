@@ -59,7 +59,7 @@
   cursor: default;
 }
 .tile:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
   outline-offset: 0;
 }
 .tile[data-selected="true"] {
@@ -67,27 +67,27 @@
 }
 .tile[data-selected="true"]::before {
   background: var(--word-gold);
-  outline: 2px solid var(--word-ink);
+  outline: var(--ui-ring-edge) solid var(--word-ink);
 }
 .tile[data-drop-target]::before {
   background: var(--word-gold);
-  outline: 2px dashed var(--word-ink);
-  outline-offset: -2px;
+  outline: var(--ui-ring-edge) dashed var(--word-ink);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
 }
 .tile[data-placed="true"]::before {
   background: var(--word-slot);
-  border: 1px dashed var(--ui-color-game-word-tiles-muted);
+  border: var(--ui-ring-hairline) dashed var(--ui-color-game-word-tiles-muted);
 }
 .letter {
   font-weight: var(--ui-font-weight-bold);
   font-size: var(--ui-font-size-xl);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .points {
   position: absolute;
   right: calc(var(--ui-space-1) * 1.5);
   bottom: var(--ui-space-1);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   font-size: var(--ui-font-size-xs);
   color: var(--word-ink);
   font-variant-numeric: tabular-nums;
@@ -114,7 +114,7 @@
   user-select: none;
 }
 .tile[data-lifted="true"] {
-  opacity: 0.5;
+  opacity: var(--ui-opacity-ghost);
 }
 .floating {
   position: fixed;
@@ -138,5 +138,5 @@
   background: var(--word-gold);
 }
 .rack[data-returning] .tile[data-placed="true"]::before {
-  border: 2px solid var(--word-gold);
+  border: var(--ui-ring-edge) solid var(--word-gold);
 }

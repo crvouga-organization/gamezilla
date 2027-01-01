@@ -31,6 +31,7 @@ import {
   toggleSize,
 } from './sizes';
 import { textStyleCssLines } from './typography';
+import { visualMetrics } from './visual-metrics';
 
 export { CSS_VAR_COLORS };
 
@@ -81,6 +82,11 @@ function rootBlock(): string {
     lines.push(`  --ui-easing-${key}: ${value};`);
   }
   lines.push(...semanticScaleLines());
+  lines.push(
+    ...Object.entries(visualMetrics).map(
+      ([name, value]) => `  ${name}: ${value};`
+    )
+  );
   lines.push(...textStyleCssLines());
   return `:root {\n${lines.join('\n')}\n}`;
 }
@@ -136,6 +142,7 @@ function semanticScaleLines(): string[] {
 }
 
 export const GAME_SURFACE_NAMES = [
+  'chess',
   'numberlink',
   'connect-four',
   'battleship',
@@ -229,6 +236,18 @@ function buildGameSurface(spec: GameSurfaceSpec): GameSurfaceTokens {
 }
 
 const GAME_SURFACES: Readonly<Record<GameSurfaceName, GameSurfaceTokens>> = {
+  chess: buildGameSurface({
+    canvas: 'boardBorder',
+    surface: 'boardDark',
+    ink: 'boardCoordOnDark',
+    muted: 'boardLight',
+    accent: 'boardCoordOnDark',
+    one: 'boardCardFace',
+    two: 'boardCardInk',
+    destructive: 'coral',
+    success: 'primary',
+    info: 'sky',
+  }),
   numberlink: buildGameSurface({
     canvas: 'gameNumberlinkCanvas',
     surface: 'gameNumberlinkSurface',
@@ -399,12 +418,9 @@ function themeFontLines(): readonly string[] {
     `  --text-${key}: var(--ui-font-size-${key});`,
     `  --text-${key}--line-height: var(--ui-leading-${key});`,
   ]);
-  const lineHeights = [
-    '  --leading-none: 1;',
-    ...Object.keys(lineHeight).map(
-      (key) => `  --leading-${key}: var(--ui-line-height-${key});`
-    ),
-  ];
+  const lineHeights = Object.keys(lineHeight).map(
+    (key) => `  --leading-${key}: var(--ui-line-height-${key});`
+  );
   return [
     '  --font-sans: var(--ui-font-sans);',
     '  --font-display: var(--ui-font-display);',

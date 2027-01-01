@@ -18,7 +18,7 @@
   place-items: center;
   min-width: 0;
   font-size: var(--ui-font-size-xs);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   color: var(--ui-color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -29,7 +29,7 @@
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-background);
   color: var(--ui-color-text);
@@ -43,13 +43,13 @@
   cursor: default;
 }
 .cell:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-hairline);
   z-index: 1;
 }
 .glyph {
   font-size: clamp(var(--ui-font-size-xs), 3.5vw, var(--ui-font-size-xl));
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   pointer-events: none;
 }
 .cell[data-tone="occupied"] {
@@ -70,22 +70,22 @@
   border-color: var(--ui-color-destructive);
 }
 .cell[data-outlined="true"] {
-  border-width: 3px;
+  border-width: var(--ui-ring-focus);
   border-color: var(--ui-color-text);
 }
 .cell[data-emphasis="recent"] {
-  outline: 3px solid var(--ui-color-text);
-  outline-offset: -1px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-text);
+  outline-offset: calc(-1 * var(--ui-ring-hairline));
 }
 .cell[data-emphasis="pending"],
 .cell[data-emphasis="preview"] {
-  outline: 2px dashed var(--ui-color-tint);
-  outline-offset: -3px;
+  outline: var(--ui-ring-edge) dashed var(--ui-color-tint);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .cell[data-emphasis="refused"] {
   --cell-grid-preview: var(--ui-color-destructive);
-  outline: 2px dashed var(--ui-color-destructive);
-  outline-offset: -3px;
+  outline: var(--ui-ring-edge) dashed var(--ui-color-destructive);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .cell[data-identity="one"] {
   color: var(--ui-color-destructive);
@@ -104,28 +104,28 @@
   background: var(--ui-color-surface-muted);
 }
 .cell[data-edge-top="true"] {
-  border-top: 4px solid var(--ui-color-text);
+  border-top: var(--ui-ring-band) solid var(--ui-color-text);
 }
 .cell[data-edge-right="true"] {
-  border-right: 4px solid var(--ui-color-text);
+  border-right: var(--ui-ring-band) solid var(--ui-color-text);
 }
 .cell[data-edge-bottom="true"] {
-  border-bottom: 4px solid var(--ui-color-text);
+  border-bottom: var(--ui-ring-band) solid var(--ui-color-text);
 }
 .cell[data-edge-left="true"] {
-  border-left: 4px solid var(--ui-color-text);
+  border-left: var(--ui-ring-band) solid var(--ui-color-text);
 }
 .cell[data-preview-edge-top="true"] {
-  border-top: 4px dashed var(--cell-grid-preview);
+  border-top: var(--ui-ring-band) dashed var(--cell-grid-preview);
 }
 .cell[data-preview-edge-right="true"] {
-  border-right: 4px dashed var(--cell-grid-preview);
+  border-right: var(--ui-ring-band) dashed var(--cell-grid-preview);
 }
 .cell[data-preview-edge-bottom="true"] {
-  border-bottom: 4px dashed var(--cell-grid-preview);
+  border-bottom: var(--ui-ring-band) dashed var(--cell-grid-preview);
 }
 .cell[data-preview-edge-left="true"] {
-  border-left: 4px dashed var(--cell-grid-preview);
+  border-left: var(--ui-ring-band) dashed var(--cell-grid-preview);
 }
 @media (prefers-reduced-motion: reduce) {
   .cell {
@@ -155,7 +155,7 @@
 }
 .board[data-board-theme="checkered"] .glyph {
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.82);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 .tile {
   position: relative;
@@ -169,7 +169,7 @@
   -webkit-text-stroke: 0;
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.2);
   font-weight: var(--ui-font-weight-bold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   pointer-events: none;
   color: var(--ui-color-board-dark);
 }
@@ -204,8 +204,8 @@
   background: var(--ui-color-destructive);
 }
 .board[data-board-theme="checkered"] .cell[data-emphasis="refused"] {
-  outline: 3px solid var(--ui-color-board-card-face);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-board-card-face);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .board[data-board-theme="sokoban"] {
   container-type: inline-size;
@@ -226,8 +226,8 @@
 }
 .board[data-board-theme="sokoban"] .cell[data-tone="occupied"] {
   background: var(--ui-color-game-sokoban-wall);
-  border: max(1px, calc(2cqw / var(--cell-grid-columns))) solid
-    var(--ui-color-game-sokoban-canvas);
+  border: max(var(--ui-ring-hairline), calc(2cqw / var(--cell-grid-columns)))
+    solid var(--ui-color-game-sokoban-canvas);
 }
 .board[data-board-theme="sokoban"] .cell[data-tone="quiet"] {
   background: transparent;
@@ -248,21 +248,21 @@
   box-sizing: border-box;
   width: 80%;
   height: 80%;
-  border: max(1px, calc(4cqw / var(--cell-grid-columns))) solid
-    var(--ui-color-game-sokoban-canvas);
+  border: max(var(--ui-ring-hairline), calc(4cqw / var(--cell-grid-columns)))
+    solid var(--ui-color-game-sokoban-canvas);
   color: var(--ui-color-game-sokoban-canvas);
   font-size: calc(42cqw / var(--cell-grid-columns));
 }
 .board[data-board-theme="sokoban"] .cell[data-identity="one"] .glyph {
-  border-radius: 18%;
+  border-radius: var(--ui-radius-board-piece);
   background: var(--ui-finish-piece) var(--ui-color-game-sokoban-one);
 }
 .board[data-board-theme="sokoban"] .cell[data-identity="two"] .glyph {
-  border-radius: 18%;
+  border-radius: var(--ui-radius-board-piece);
   background: var(--ui-finish-piece) var(--ui-color-game-sokoban-two);
 }
 .board[data-board-theme="sokoban"] .cell[data-identity="three"] .glyph {
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--ui-finish-piece) var(--ui-color-game-sokoban-accent);
 }
 .board[data-board-theme="sokoban"] .cell[data-identity="four"] .glyph {
@@ -270,7 +270,7 @@
   height: 64%;
   border-style: dashed;
   border-color: var(--ui-color-game-sokoban-two);
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   box-shadow: none;
   background: radial-gradient(
     circle,

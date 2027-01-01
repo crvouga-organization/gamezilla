@@ -156,7 +156,7 @@ describe('Sokoban walls', () => {
       expect(wall).not.toContain('repeating-');
       expect(wall).not.toMatch(/border-(?:top|right|bottom|left|block|inline)/);
       expect(declared(wall, 'border')).toMatch(
-        /^max\(1px, calc\(2cqw \/ var\(--[a-z-]+-columns\)\)\) solid\s+var\(--[a-z-]+\)$/
+        /^max\(var\(--ui-ring-hairline\), calc\(2cqw \/ var\(--[a-z-]+-columns\)\)\)\s+solid\s+var\(--[a-z-]+\)$/
       );
       expect(declared(wall, 'border')).not.toContain('transparent');
     }

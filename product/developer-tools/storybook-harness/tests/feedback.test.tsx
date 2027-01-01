@@ -20,6 +20,7 @@ import {
   ACTIVITY_PETALS,
   ACTIVITY_REVOLUTION_MS,
 } from '@platform/ui-shared/activity-indicator';
+import { renderTokensCss } from '@platform/ui-shared/css-vars';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, Show } from 'solid-js';
@@ -101,8 +102,9 @@ describe('Spinner ring and provider', () => {
         import.meta.url
       )
     ).text();
-    expect(css).toContain(
-      `${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`
+    expect(css).toContain('var(--ui-activity-cycle)');
+    expect(renderTokensCss()).toContain(
+      `--ui-activity-cycle: ${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`
     );
   });
 

@@ -157,7 +157,7 @@
         grid-area: 1 / 2 / -1;
         overflow: auto;
         & > p {
-          line-height: 1.25;
+          line-height: var(--ui-line-height-tight);
         }
       }
       & > [data-quoridor-turn] {

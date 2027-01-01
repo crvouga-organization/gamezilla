@@ -18,7 +18,7 @@
   --tile-board-settled: transparent;
 }
 [data-board-theme="warehouse"][data-size] [data-terrain="open"] {
-  border-width: 0 1px 1px 0;
+  border-width: 0 var(--ui-ring-hairline) var(--ui-ring-hairline) 0;
 }
 [data-board-theme="warehouse"][data-size] [data-terrain="solid"] {
   background: var(--tile-board-wall-edge);
@@ -27,7 +27,7 @@
   content: "";
   width: 100%;
   height: 100%;
-  border-radius: 10%;
+  border-radius: var(--ui-radius-board-cell);
   background: var(--tile-board-wall);
   box-shadow: var(--ui-elev-bevel);
 }
@@ -82,9 +82,9 @@
 [data-board-theme="warehouse"][data-refused="true"]
   [data-tone="actor"]
   > [data-piece-token] {
-  outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
-    var(--ui-color-game-sokoban-one);
-  border-radius: 25%;
+  outline: max(var(--ui-ring-edge), calc(3cqw / var(--tile-board-columns)))
+    solid var(--ui-color-game-sokoban-one);
+  border-radius: var(--ui-radius-game-art);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -157,7 +157,7 @@
   );
   display: grid;
   place-items: center;
-  border-radius: 15%;
+  border-radius: var(--ui-radius-board-cell);
   background: transparent;
   color: var(--ui-color-game-sokoban-two);
   cursor: pointer;
@@ -180,13 +180,13 @@
 }
 .target:focus-visible,
 .target:active {
-  outline: 3px solid currentColor;
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid currentColor;
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 @media (hover: hover) {
   .target:hover {
-    outline: 2px solid currentColor;
-    outline-offset: -2px;
+    outline: var(--ui-ring-edge) solid currentColor;
+    outline-offset: calc(-1 * var(--ui-ring-edge));
   }
 }
 .target[data-target="walk"]::before {
@@ -194,22 +194,22 @@
   height: calc(var(--cell-height) * 0.16);
   aspect-ratio: 1;
   background: currentColor;
-  border-radius: 50%;
-  opacity: 0.72;
+  border-radius: var(--ui-radius-round);
+  opacity: var(--ui-opacity-hint);
 }
 .target[data-target="push"]::before {
   width: calc(var(--cell-width) * 0.94);
   height: calc(var(--cell-height) * 0.94);
   aspect-ratio: 1;
-  border-radius: 19%;
-  outline: 2px solid var(--ui-color-game-sokoban-one);
+  border-radius: var(--ui-radius-board-piece);
+  outline: var(--ui-ring-edge) solid var(--ui-color-game-sokoban-one);
 }
 .target[data-target="join"]::before {
   width: calc(var(--cell-width) * 0.9);
   height: calc(var(--cell-height) * 0.9);
   aspect-ratio: 1;
-  outline: 2px dashed currentColor;
-  border-radius: 24%;
+  outline: var(--ui-ring-edge) dashed currentColor;
+  border-radius: var(--ui-radius-game-art);
 }
 .target[data-target="actor"] {
   cursor: zoom-in;
@@ -243,16 +243,16 @@
   overflow: clip;
 }
 .workshop[data-workshop] [data-board-theme="sokoban"] [data-tone] {
-  border: max(1px, calc(1cqw / var(--cell-grid-columns))) solid
-    var(--ui-color-game-sokoban-surface);
+  border: max(var(--ui-ring-hairline), calc(1cqw / var(--cell-grid-columns)))
+    solid var(--ui-color-game-sokoban-surface);
   background: var(--ui-color-game-sokoban-floor-deep);
   color: var(--ui-color-game-sokoban-canvas);
 }
 .workshop[data-workshop]
   [data-board-theme="sokoban"]
   [data-tone]:focus-visible {
-  outline: 3px solid var(--ui-color-game-sokoban-accent);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-game-sokoban-accent);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .workshop[data-workshop] [data-board-theme="sokoban"] [data-tone="occupied"] {
   border-color: var(--ui-color-game-sokoban-canvas);
@@ -315,8 +315,8 @@
 [data-board-theme="warehouse"]
   [data-tone="actor"]
   > span:has([data-pilot="true"]) {
-  border-radius: 20%;
-  outline: 2px solid var(--ui-color-game-sokoban-ink);
+  border-radius: var(--ui-radius-board-piece);
+  outline: var(--ui-ring-edge) solid var(--ui-color-game-sokoban-ink);
 }
 [data-board-theme="warehouse"][data-swipe]
   [data-tone="actor"]
@@ -327,9 +327,9 @@
 [data-board-theme="warehouse"]
   [data-tone="object"]
   > span:has([data-deadlocked="true"]) {
-  outline: max(2px, calc(3cqw / var(--tile-board-columns))) solid
-    var(--ui-color-destructive);
-  border-radius: 18%;
+  outline: max(var(--ui-ring-edge), calc(3cqw / var(--tile-board-columns)))
+    solid var(--ui-color-destructive);
+  border-radius: var(--ui-radius-board-piece);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -375,7 +375,7 @@
   @keyframes focusRoom {
     from {
       transform: scale(0.6);
-      opacity: 0.3;
+      opacity: var(--ui-opacity-trail);
     }
   }
 }
@@ -391,7 +391,7 @@
 @keyframes warehouse-warp {
   from {
     transform: scale(0.4) rotate(-90deg);
-    opacity: 0.3;
+    opacity: var(--ui-opacity-trail);
   }
   65% {
     transform: scale(1.1) rotate(12deg);

@@ -1,4 +1,6 @@
 [data-dinosaur-root] {
+  --dino-ring-edge: var(--ui-ring-edge);
+  --dino-ring-band: var(--ui-ring-band);
   --dino-shade: var(--ui-lighting-shade);
   --dino-crown: var(--ui-lighting-crown);
   --dino-berry: var(--ui-color-path-red);
@@ -16,13 +18,15 @@
   --dino-forest: var(--ui-color-monogram6);
   --dino-honey: var(--ui-color-path-yellow);
   --dino-ink: var(--ui-color-review-second-seat);
-  --dino-leading-normal: var(--ui-leading-normal);
+  --dino-leading-normal: var(--ui-line-height-normal);
   --dino-lilac: var(--ui-color-path-purple);
   --dino-mint: var(--ui-color-path-green);
   --dino-ocean: var(--ui-color-monogram5);
   --dino-outline: var(--ui-color-board-card-ink);
   --dino-peach: var(--ui-color-path-orange);
   --dino-pearl: var(--ui-color-board-card-face);
+  --dino-opacity-resting: var(--ui-opacity-resting);
+  --dino-radius-round: var(--ui-radius-round);
   --dino-radius-lg: var(--ui-radius-lg);
   --dino-radius-md: var(--ui-radius-md);
   --dino-sky: var(--ui-color-path-blue);

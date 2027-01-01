@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ui-space-3);
-  height: 44px;
+  height: var(--ui-control-size-md);
   padding: 0 var(--ui-space-4);
 }
 .headline {

@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { ART_STYLE } from '@platform/ui-shared/artwork';
 import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import type { JSX } from '@solidjs/web';
@@ -118,7 +119,7 @@ export function IconRim(): JSX.Element {
 export const figurePaper = COLOR_PALETTES.dark.boardCardFace;
 export const figureInk = COLOR_PALETTES.dark.boardCardInk;
 export const figureViewBox = '0 0 48 48';
-export const figureStroke = 2;
+export const figureStroke = ART_STYLE.weight;
 
 export type Figure = { readonly body: string; readonly cuts: string };
 

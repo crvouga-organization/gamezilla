@@ -2,27 +2,27 @@
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 22.5%;
+  width: var(--ui-game-art-md);
+  height: var(--ui-game-art-md);
+  border-radius: var(--ui-radius-game-art);
   contain: layout style;
 }
 .tile[data-size="lg"] {
-  width: 56px;
-  height: 56px;
+  width: var(--ui-game-art-lg);
+  height: var(--ui-game-art-lg);
 }
 .tile[data-size="xl"] {
-  width: 96px;
-  height: 96px;
+  width: var(--ui-game-art-xl);
+  height: var(--ui-game-art-xl);
 }
 .tile[data-size="hero"] {
-  width: 112px;
+  width: var(--ui-game-art-hero);
   height: auto;
   aspect-ratio: 1;
 }
 @media (min-width: 1024px) {
   .tile[data-size="hero"] {
-    width: 128px;
+    width: var(--ui-game-art-wide);
   }
 }
 .tile[data-size="cover"] {
@@ -78,7 +78,7 @@
   --word-face: var(--ui-color-game-word-tiles-tile);
   --word-ink: var(--ui-color-board-card-ink);
   --word-gold: var(--ui-color-game-word-tiles-accent);
-  --word-radius: 14%;
+  --word-radius: var(--ui-radius-board-cell);
 }
 .wordSquare {
   --word-paint: var(--word-slot);

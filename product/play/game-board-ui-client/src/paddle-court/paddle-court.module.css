@@ -40,8 +40,8 @@
   }
 }
 .court:focus-visible {
-  outline: 3px solid var(--ui-color-focus-ring);
-  outline-offset: -3px;
+  outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-focus));
 }
 .drawing {
   display: block;
@@ -173,7 +173,7 @@
 .court[data-held-second="true"] .lane[data-side="second"],
 .stage:has(.half[data-side="first"] :focus-visible) .lane[data-side="first"],
 .stage:has(.half[data-side="second"] :focus-visible) .lane[data-side="second"] {
-  opacity: 0.55;
+  opacity: var(--ui-opacity-muted);
 }
 @media (prefers-reduced-motion: reduce) {
   .lane {
@@ -186,7 +186,7 @@
   font-size: var(--ui-font-size-2xl);
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 
 .feedback {
@@ -246,7 +246,7 @@
 }
 .court:has(.status:is([data-stage="paused"], [data-stage="reconnecting"]))
   .drawing {
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 .gesture {
   max-width: 38%;
@@ -281,12 +281,12 @@
   height: 100%;
   border-radius: var(--ui-radius-full);
   cursor: pointer;
-  border: 2px dashed var(--ui-color-game-pong-accent);
+  border: var(--ui-ring-edge) dashed var(--ui-color-game-pong-accent);
 }
 .serve > button:active,
 .court[data-serving="true"] .serve > button {
   border-style: solid;
-  outline: 3px solid var(--ui-color-game-pong-ink);
+  outline: var(--ui-ring-focus) solid var(--ui-color-game-pong-ink);
 }
 .serve span {
   position: absolute;
@@ -377,7 +377,7 @@
 .wake {
   stroke: var(--ui-color-game-pong-ink);
   stroke-linecap: round;
-  opacity: 0.25;
+  opacity: var(--ui-opacity-subtle);
   pointer-events: none;
 }
 :global([data-reduced-motion="true"]) .wake {
@@ -402,22 +402,22 @@
 .vortexOuter {
   stroke-width: 3;
   stroke-dasharray: 22 18;
-  opacity: 0.38;
+  opacity: var(--ui-opacity-dim);
 }
 .vortexMid {
   stroke-width: 3;
   stroke-dasharray: 16 14;
   stroke: var(--ui-color-sky);
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 .vortexInner {
   stroke-width: 4;
   stroke-dasharray: 10 12;
-  opacity: 0.55;
+  opacity: var(--ui-opacity-muted);
 }
 
 .obstacles[data-resting] {
-  opacity: 0.3;
+  opacity: var(--ui-opacity-trail);
 }
 
 .bumper {
@@ -425,7 +425,7 @@
 }
 .bumperHalo {
   fill: var(--ui-color-amber);
-  opacity: 0.16;
+  opacity: var(--ui-opacity-halo);
 }
 .bumperBody {
   fill: var(--ui-color-game-pong-surface);
@@ -453,7 +453,7 @@
 }
 .portalHalo {
   fill: var(--portal-color);
-  opacity: 0.18;
+  opacity: var(--ui-opacity-halo);
 }
 .portalSwirl {
   fill: var(--ui-color-game-pong-canvas);
@@ -465,7 +465,7 @@
 }
 .portalWell {
   fill: var(--portal-color);
-  opacity: 0.28;
+  opacity: var(--ui-opacity-trail);
 }
 .portalCore {
   fill: var(--ui-color-game-pong-ink);
@@ -478,7 +478,7 @@
   stroke: var(--ui-color-game-pong-muted);
   stroke-width: 2;
   stroke-dasharray: 8 10;
-  opacity: 0.25;
+  opacity: var(--ui-opacity-subtle);
 }
 .barrierBody {
   fill: var(--ui-color-game-pong-surface);
@@ -489,7 +489,7 @@
   stroke: var(--ui-color-game-pong-ink);
   stroke-width: 3;
   stroke-linecap: round;
-  opacity: 0.72;
+  opacity: var(--ui-opacity-hint);
 }
 
 @keyframes portal-spin {

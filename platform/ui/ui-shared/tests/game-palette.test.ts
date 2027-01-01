@@ -62,6 +62,27 @@ test(`game canvases are distinct and their labels remain readable in both scheme
   }
 });
 
+test('Chess coordinates, focus and labels remain legible on the board frame in either theme', () => {
+  const css = renderTokensCss()
+    .split('[data-game-surface="chess"] {')[1]
+    ?.split('}')[0];
+  expect(css).toContain(
+    '--ui-color-focus-ring: var(--ui-color-board-coord-on-dark);'
+  );
+  for (const scheme of SCHEMES) {
+    const palette = COLOR_PALETTES[scheme];
+    const frame = parseColor(palette.boardBorder);
+    for (const name of ['boardCoordOnDark', 'boardLight'] as const) {
+      const ink = parseColor(palette[name]);
+      if (!frame || !ink) throw new Error('Invalid Chess palette');
+      expect(
+        contrastRatio(ink, frame),
+        `${scheme} Chess: ${name}`
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 test('Hearts focus ring and card markings hold contrast in both schemes', () => {
   for (const scheme of SCHEMES) {
     const palette = COLOR_PALETTES[scheme];
@@ -179,7 +200,7 @@ test('game board palettes stay unified across dark and light schemes and stand o
   expect(contrastRatio(lightInk, lightSurface)).toBeGreaterThanOrEqual(7);
 });
 
-test('Pong court pins player paddle colors readable against its dark violet canvas', () => {
+test('Pong court pins player paddle colors readable against its dark court', () => {
   const pongBlock =
     renderTokensCss().split('[data-game-surface="pong"] {')[1]?.split('}')[0] ??
     '';

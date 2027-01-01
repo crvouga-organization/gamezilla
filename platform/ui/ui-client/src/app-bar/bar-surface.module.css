@@ -111,7 +111,7 @@
   color: var(--ui-color-text-secondary);
   font-family: var(--ui-font-sans);
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: -0.015em;
+  letter-spacing: var(--ui-tracking-label);
   font-size: var(--ui-font-size-base);
   line-height: var(--ui-leading-base);
   white-space: nowrap;
@@ -131,8 +131,8 @@
 }
 
 .appBarItem:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -290,8 +290,8 @@
 }
 
 .livePill:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -450,7 +450,7 @@
 .tabBarItems [data-slot="label"] {
   font-size: var(--ui-font-size-xs);
   line-height: var(--ui-leading-xs);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ui-tracking-caption);
   width: 100%;
   white-space: nowrap;
   overflow: hidden;

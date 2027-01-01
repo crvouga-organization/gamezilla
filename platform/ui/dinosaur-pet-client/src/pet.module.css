@@ -18,12 +18,12 @@
   border-radius: var(--dino-radius-md);
   cursor: pointer;
   &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline: var(--dino-ring-edge) solid currentColor;
+    outline-offset: var(--dino-ring-edge);
   }
   &:disabled {
     cursor: default;
-    opacity: 0.65;
+    opacity: var(--dino-opacity-resting);
   }
   &:enabled:hover .move {
     text-decoration: underline;
@@ -98,7 +98,7 @@
   color: var(--dino-color-text);
   border-radius: var(--dino-radius-lg);
   background: var(--dino-color-surface);
-  border: 2px solid transparent;
+  border: var(--dino-ring-edge) solid transparent;
   cursor: pointer;
   overflow-wrap: anywhere;
   &:hover,
@@ -106,12 +106,12 @@
     border-color: var(--dino-color-primary);
   }
   &:has(input:focus-visible) {
-    outline: 2px solid var(--dino-color-text);
-    outline-offset: 2px;
+    outline: var(--dino-ring-edge) solid var(--dino-color-text);
+    outline-offset: var(--dino-ring-edge);
   }
   &:has(input:disabled) {
     cursor: default;
-    opacity: 0.65;
+    opacity: var(--dino-opacity-resting);
   }
 }
 .sample {
@@ -126,7 +126,7 @@
   aspect-ratio: 1;
   position: relative;
   isolation: isolate;
-  border-radius: 50%;
+  border-radius: var(--dino-radius-round);
   overflow: hidden;
   & canvas,
   & > svg {
@@ -315,8 +315,8 @@
 @media (forced-colors: active) {
   .tile:has(input:checked),
   .actions [aria-pressed="true"] .move {
-    outline: 2px solid Highlight;
-    outline-offset: -4px;
+    outline: var(--dino-ring-edge) solid Highlight;
+    outline-offset: calc(-1 * var(--dino-ring-band));
   }
 }
 

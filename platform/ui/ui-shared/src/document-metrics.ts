@@ -6,6 +6,7 @@ import {
   readPx,
   resolveTokenValue,
 } from './design-tokens.ts';
+import { visualMetrics } from './visual-metrics.ts';
 
 type DeclarationFrame = {
   readonly source: string;
@@ -46,6 +47,18 @@ function selectDeclarations(
 
 export function documentMetrics(css: string): string {
   const groups = [
+    [
+      'space',
+      readGroup(tokens, tokens.space.scale, (value) => `${readPx(value)}px`),
+    ],
+    [
+      'control-size',
+      readGroup(tokens, tokens.size.control, (value) => `${readPx(value)}px`),
+    ],
+    [
+      'ring',
+      readGroup(tokens, tokens.size.ring, (value) => `${readPx(value)}px`),
+    ],
     ['font', readGroup(tokens, tokens.font.family, readFontStack)],
     ['font-weight', readGroup(tokens, tokens.font.weight, readNumber)],
     [
@@ -74,6 +87,9 @@ export function documentMetrics(css: string): string {
       ([key, value]) => `--ui-${prefix}-${key}:${value}`
     )
   );
+  for (const [name, value] of Object.entries(visualMetrics)) {
+    declarations.push(`${name}:${value}`);
+  }
   for (const [name, style] of Object.entries(tokens.typography)) {
     if (typeof style !== 'object' || !('$value' in style)) continue;
     const value = style.$value;

@@ -23,7 +23,7 @@
   width: 100%;
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-sheet);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-finish-slot) var(--ui-color-surface);
   box-shadow: var(--ui-elev-inset);
   color: var(--ui-color-text);
@@ -51,7 +51,7 @@
   max-width: 100%;
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-radius-control);
-  border: 2px solid transparent;
+  border: var(--ui-ring-edge) solid transparent;
   background: var(--ui-finish-slot) var(--ui-color-background);
   box-shadow: var(--ui-elev-inset);
 }
@@ -142,7 +142,7 @@
   gap: var(--ui-space-1);
 }
 .pass .slot[data-filled="false"] {
-  border: 1px dashed var(--ui-color-outline);
+  border: var(--ui-ring-hairline) dashed var(--ui-color-outline);
 }
 .trick {
   grid-area: center;
@@ -178,7 +178,7 @@
   position: relative;
 }
 .trick[data-trick="true"] .slot[data-filled="false"] {
-  border: 1px dashed var(--ui-color-outline);
+  border: var(--ui-ring-hairline) dashed var(--ui-color-outline);
 }
 .trick[data-trick="false"] {
   display: none;
@@ -234,12 +234,12 @@
   padding: 0;
   overflow: hidden;
   border-radius: var(--ui-radius-sm);
-  border: 1px solid var(--ui-color-outline);
+  border: var(--ui-ring-hairline) solid var(--ui-color-outline);
   background: var(--deck-paper);
   color: var(--deck-black);
   box-shadow: var(--ui-elev-piece);
   font: inherit;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   text-align: start;
   touch-action: manipulation;
   transition:
@@ -264,7 +264,7 @@
     var(--ui-font-size-2xl)
   );
   font-weight: var(--ui-font-weight-bold);
-  letter-spacing: -0.04em;
+  letter-spacing: var(--ui-tracking-display-xl);
 }
 
 .suit {
@@ -365,7 +365,7 @@ button.card[aria-disabled="true"] {
   cursor: default;
 }
 button.card[data-refused="true"]:not([aria-pressed="true"]) {
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
   box-shadow: none;
 }
 .hand:has(> [data-refused="true"])
@@ -385,8 +385,8 @@ button.card[aria-pressed="true"] {
 }
 button.card:focus-visible {
   z-index: 2;
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .action {
   display: flex;
@@ -409,7 +409,7 @@ button.card:focus-visible {
 
 .guidance {
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--ui-line-height-normal);
   color: var(--ui-color-text);
   font-size: var(--ui-font-size-sm);
   text-align: center;
