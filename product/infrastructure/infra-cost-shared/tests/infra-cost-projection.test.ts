@@ -271,9 +271,9 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.publicUsd).toBeCloseTo(9752.76, 2);
+  expect(lichess?.matchCost.publicUsd).toBeCloseTo(9738.66, 2);
   expect(extraRatedWritesUsd(4_000_000)).toBeCloseTo(6549.6, 2);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(97.5276, 4);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(97.3866, 4);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
   );
@@ -329,7 +329,7 @@ test('online publication and both replay scopes are charged at the measured work
   const match = actionUsage('onlineMatch', 'now');
   expect(match.roomRows * 2).toBe(11);
   expect(match.roomCalls * 2).toBe(3);
-  expect(match.keptForGoodBytes * 2).toBe(332 + 198);
+  expect(match.keptForGoodBytes * 2).toBe(294 + 198);
 
   const values = scenarioValues('expected');
   const counts = knownCounts(values);

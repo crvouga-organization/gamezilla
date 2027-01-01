@@ -19,9 +19,11 @@ test('reading two histories together preserves unfinished counts and completed c
     for (const [index, row] of rows.entries())
       await seedMultiplayerGame(db, { id: `game-${index}`, ...row });
     let reads = 0;
+    let colourSql = '';
     const tx: SqlTx = {
       query: (query) => {
         reads++;
+        if (query.sql.includes('SUM(')) colourSql = query.sql;
         return db.query(query);
       },
       run: async () => {
@@ -39,6 +41,8 @@ test('reading two histories together preserves unfinished counts and completed c
       ['carol', { unfinished: 0, colourBalance: 1 }],
     ]);
     expect(reads).toBe(2);
+    expect(colourSql).not.toContain('ROW_NUMBER');
+    expect(colourSql.match(/ORDER BY created_at DESC LIMIT/g)).toHaveLength(6);
   } finally {
     await db.disconnect();
   }

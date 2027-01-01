@@ -23,6 +23,7 @@ import {
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { commandReceiptId } from './durable-names';
+import { coloursQuery } from './game-colours';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stakesOf } from './match-choice';
@@ -199,30 +200,6 @@ function pinGameFacts(
     stakes: before.stakes ?? null,
     time_control: before.time_control,
   };
-}
-
-const COLOUR_BALANCE_WINDOW = 20;
-
-function coloursQuery(owners: readonly string[]) {
-  return sql<{
-    readonly owner_id: string;
-    readonly balance: unknown;
-  }>`WITH white_recent AS (
-    SELECT white_id AS owner_id, 1 AS step, ROW_NUMBER() OVER (PARTITION BY white_id ORDER BY created_at DESC) AS rn
-    FROM chess_multiplayer_games
-    WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-  ),
-  black_recent AS (
-    SELECT black_id AS owner_id, -1 AS step, ROW_NUMBER() OVER (PARTITION BY black_id ORDER BY created_at DESC) AS rn
-    FROM chess_multiplayer_games
-    WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-  ),
-  played AS (
-    SELECT owner_id, step FROM white_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
-    UNION ALL
-    SELECT owner_id, step FROM black_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
-  )
-  SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`;
 }
 
 export class MultiplayerGameRepository {
