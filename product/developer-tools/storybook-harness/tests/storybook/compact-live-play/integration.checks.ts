@@ -124,3 +124,30 @@ test('storybook integration: at 200% text the Battleship toolbar leaves every co
   await page.getByTestId('game-session-board-view-target').click();
   await edge.click({ trial: true });
 });
+
+test('storybook integration: Pop Out keeps both names, the companion and all columns on a phone at 200% text', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'connect-four-variants--pop-out-defense');
+  const board = page.getByTestId('game-session-board');
+  const guide = page.locator('[data-game-slot="companion"]');
+  const names = page.locator('[data-player-rail] [data-chip-name]');
+  for (const screen of [upright, { width: 375, height: 553 }]) {
+    await page.setViewportSize(screen);
+    await expect(guide).toBeInViewport({ ratio: 0.99 });
+    await expect(guide).toContainText('Pop column 2');
+    await expect(board).toBeInViewport({ ratio: 0.99 });
+    const first = page.getByTestId('game-session-board-column-1');
+    await expect
+      .poll(async () => (await first.boundingBox())?.width)
+      .toBeGreaterThanOrEqual(24);
+    await expect(names).toHaveCount(2);
+    for (const name of await names.all()) {
+      await expect(name).toBeInViewport({ ratio: 0.99 });
+      expect((await name.boundingBox())?.width).toBeGreaterThan(24);
+    }
+    await expect(
+      page.getByTestId('game-session-board-column-7')
+    ).toBeInViewport({ ratio: 0.99 });
+  }
+});
