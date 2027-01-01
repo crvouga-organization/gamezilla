@@ -2,12 +2,49 @@ import { afterEach, expect, test } from 'bun:test';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { boardArgs } from '@product/game-session-client/game-frame-table.example';
 import { PongBoardView } from '@product/pong-client/pong-board-view';
+import { pongGameClient } from '@product/pong-client/pong-game-client';
 import { PongJourney } from '@product/pong-client/pong-journey.example';
-
+import { pongGameShared } from '@product/pong-shared/pong-game';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { Loading } from 'solid-js';
 import { renderOnDevice } from './render';
 
 afterEach(cleanup);
+
+test('preparing Pong before going offline leaves the first local court ready to play immediately', async () => {
+  await pongGameClient.preloadMenu();
+  const inputs: unknown[] = [];
+  const props = boardArgs(pongGameShared.registration.rules.initial(), {
+    interactive: true,
+    simulation: {
+      paused: false,
+      stale: false,
+      sides: ['white'],
+      onInput: (side, input) => inputs.push([side, input]),
+      onRelease: () => {},
+    },
+  });
+  function LocalBoard() {
+    const { Board } = pongGameClient.presentation.frame.createBoard({
+      ...props,
+      viewer: 'white',
+      seats: [],
+    });
+    return <Board />;
+  }
+  const view = renderOnDevice(() => (
+    <TaskContext scope="content" viewport={{ width: 1280, height: 720 }}>
+      <Loading fallback="Downloading court">
+        <LocalBoard />
+      </Loading>
+    </TaskContext>
+  ));
+  expect(view.queryByText('Downloading court')).toBeNull();
+  const court = view.getByRole('application', { name: 'Pong court' });
+  expect(view.queryByRole('slider', { name: 'Right paddle' })).toBeNull();
+  fireEvent.keyDown(court, { key: 'ArrowUp' });
+  expect(inputs).toEqual([['white', { kind: 'direction', direction: -1 }]]);
+});
 
 test('Pong returns the ball, preserves the court offline, restores input and scores', () => {
   const initialBoard = boardArgs('');

@@ -1,17 +1,14 @@
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import { pongCues } from '@product/pong-shared/pong-cues';
 import { pongGameShared } from '@product/pong-shared/pong-game';
 import { pongCompanionTip } from './pong-companion';
-import { pongFrame, readPosition } from './pong-frame';
+import { DeferredPongBoard, pongFrame, readPosition } from './pong-frame';
 import { pongLesson } from './pong-lesson';
 import { pongSettings } from './pong-settings';
 import { pongStatus } from './pong-status';
-
-const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
 
 function choiceLabel(
   group: Extract<GameOptionGroup<unknown>, { kind: 'choice' }>,
@@ -46,6 +43,7 @@ export const pongGameClient = defineGameClient({
   subtitle: () => <Trans>Two paddles. One ball. Every return counts.</Trans>,
   lesson: pongLesson,
   settings: pongSettings,
+  loadBoardAssets: DeferredPongBoard.preload,
   presentation: {
     name: () => t`Pong`,
     ruleReminder: () => t`Move your paddle up or down to return the ball.`,
@@ -53,7 +51,7 @@ export const pongGameClient = defineGameClient({
     canFlip: false,
     companionTip: pongCompanionTip,
     cues: pongCues,
-    Board: PongBoard,
+    Board: DeferredPongBoard,
     sideLabel: (side) => (side === 'white' ? t`Left` : t`Right`),
     frame: pongFrame,
     historyVariant,

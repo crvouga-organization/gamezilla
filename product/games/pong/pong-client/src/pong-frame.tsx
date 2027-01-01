@@ -30,7 +30,10 @@ import { matchGoal } from './pong-variant';
 
 export { readPosition };
 
-const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
+export const DeferredPongBoard = deferredComponent(
+  () => import('./pong-board'),
+  'PongBoard'
+);
 
 const paddle = (side: GameSide) => (side === 'white' ? 'left' : 'right');
 
@@ -252,7 +255,7 @@ export const pongFrame: GameFrame<JSX.Element> = {
     facts: () => [],
     out: () => false,
   },
-  createBoard: pongBoardOf(PongBoard),
+  createBoard: pongBoardOf(DeferredPongBoard),
   turnStatus: (position, viewer) => {
     const state = readPosition(position);
     if (state === null) return t`This game can't be shown on this device.`;
