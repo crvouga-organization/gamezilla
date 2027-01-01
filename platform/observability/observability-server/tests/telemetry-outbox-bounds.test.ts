@@ -100,6 +100,20 @@ test('the outbox keeps at most its bound, dropping the oldest batches', async ()
   s.outbox.stop();
 });
 
+test('overflow evicts ordinary telemetry before a recorded crash', async () => {
+  const s = setup(503);
+  await s.outbox.http.fetch('https://app.test/traces', {
+    method: 'POST',
+    body: '{"name":"client.error"}',
+  });
+  await s.record(OUTBOX_MAX_BATCHES);
+  const keys = await s.store.listKeys();
+  expect(keys).toHaveLength(OUTBOX_MAX_BATCHES);
+  expect(keys.filter((key) => key.endsWith('.crash.json'))).toHaveLength(1);
+  expect(s.outbox.queuedCount()).toBe(OUTBOX_MAX_BATCHES);
+  s.outbox.stop();
+});
+
 test('a malformed stored batch is discarded instead of blocking the queue', async () => {
   const s = setup();
   await s.store.put(

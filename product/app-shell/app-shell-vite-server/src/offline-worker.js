@@ -83,7 +83,7 @@ async function fetchAssetWithRetry(request, path, onDemand = false) {
 }
 
 async function cacheAsset(cache, path) {
-  const response = await fetchAssetWithRetry(assetRequest(path), path);
+  const response = await fetchAssetWithRetry(assetRequest(path), path, true);
   if (!response.ok) throw new Error('Unavailable offline asset');
   await cache.put(path, response);
 }
@@ -100,19 +100,33 @@ function isPageOfRelease(html) {
   );
 }
 
-async function cacheDeferred(cache, files) {
+async function downloadBounded(cache, files, onFailure) {
   const queue = files.values();
-  let incomplete = false;
   async function download() {
     for (const path of queue) {
       try {
         await cacheAsset(cache, path);
-      } catch {
-        if (path.endsWith('.js') || path.endsWith('.wasm')) incomplete = true;
+      } catch (error) {
+        onFailure(path, error);
       }
     }
   }
   await Promise.all(Array.from({ length: INSTALL_CONCURRENCY }, download));
+}
+
+async function cacheCore(cache, files) {
+  let failure;
+  await downloadBounded(cache, files, (_path, error) => {
+    failure ??= error;
+  });
+  if (failure) throw failure;
+}
+
+async function cacheDeferred(cache, files) {
+  let incomplete = false;
+  await downloadBounded(cache, files, (path) => {
+    if (path.endsWith('.js') || path.endsWith('.wasm')) incomplete = true;
+  });
   if (incomplete) throw new Error('Incomplete offline games');
 }
 
@@ -130,13 +144,7 @@ async function prepare() {
     else deferredPaths.push(path);
   }
   try {
-    const count = Math.ceil(corePaths.length / INSTALL_CONCURRENCY);
-    for (let batch = 0; batch < count; batch++) {
-      const start = batch * INSTALL_CONCURRENCY;
-      await cache.addAll(
-        corePaths.slice(start, start + INSTALL_CONCURRENCY).map(assetRequest)
-      );
-    }
+    await cacheCore(cache, corePaths);
     await cacheDeferred(cache, deferredPaths);
     await cache.put('/', page);
   } catch (error) {

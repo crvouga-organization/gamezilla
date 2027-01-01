@@ -125,18 +125,20 @@ test('offline installation bounds background work and continues past an unavaila
   const games = Array.from({ length: 24 }, (_, i) => `/assets/sound-${i}.mp3`);
   let active = 0;
   let peak = 0;
-  const { listeners, stored, sandbox, batches } = createWorkerHarness(
-    async (input) => {
-      if (input === '/') return new Response(entry);
-      active++;
-      peak = Math.max(active, peak);
-      await Promise.resolve();
-      active--;
-      if (input instanceof Request && new URL(input.url).pathname === games[0])
-        throw new TypeError('unreachable');
-      return new Response('game');
-    }
-  );
+  const { listeners, stored, sandbox } = createWorkerHarness(async (input) => {
+    if (input === '/') return new Response(entry);
+    active++;
+    peak = Math.max(active, peak);
+    await Promise.resolve();
+    active--;
+    const path =
+      input instanceof Request ? new URL(input.url).pathname : String(input);
+    if (path === games[0]) throw new TypeError('unreachable');
+    if (path.endsWith('.js')) return scriptResponse('game');
+    if (path.endsWith('.css'))
+      return new Response('game', { headers: { 'Content-Type': 'text/css' } });
+    return new Response('game');
+  });
   sandbox.release.paths.push(
     ...styles,
     ...games,
@@ -153,28 +155,27 @@ test('offline installation bounds background work and continues past an unavaila
   await installing;
   expect(peak).toBeGreaterThan(0);
   expect(peak).toBeLessThanOrEqual(4);
-  expect(Math.max(...batches.map((batch) => batch.length))).toBeLessThanOrEqual(
-    4
+  expect([...stored.keys()].sort()).toEqual(
+    ['/', entry, ...styles, ...games.slice(1)].sort()
   );
-  expect(batches.flat()).toEqual([entry, ...styles]);
-  expect([...stored.keys()].sort()).toEqual(['/', ...games.slice(1)].sort());
 });
 
-test('a failed later batch of required files discards the incomplete release', async () => {
+test('a failed required file discards the incomplete release', async () => {
   const source = await Bun.file(
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
-  const { listeners, stored, sandbox, cacheHandle } = createWorkerHarness(
-    async () => new Response('/assets/index-12345678.js')
-  );
+  const { listeners, stored, sandbox } = createWorkerHarness(async (input) => {
+    if (input === '/') return new Response('/assets/index-12345678.js');
+    const path =
+      input instanceof Request ? new URL(input.url).pathname : String(input);
+    if (path.endsWith('.css')) throw new TypeError('offline');
+    return scriptResponse('game');
+  });
   sandbox.release.paths.push('/1.css', '/2.css', '/3.css', '/4.css');
-  let batches = 0;
-  cacheHandle.addAll = async () => {
-    if (++batches === 2) throw new TypeError('offline');
-  };
   let deleted = false;
   sandbox.caches.delete = async () => {
     deleted = true;
+    stored.clear();
     return true;
   };
   runInNewContext(source, sandbox);
@@ -183,6 +184,65 @@ test('a failed later batch of required files discards the incomplete release', a
   await expect(installing.promise).rejects.toThrow('offline');
   expect(deleted).toBe(true);
   expect(stored.size).toBe(0);
+});
+
+function releasePage(entry: string): Response {
+  return new Response(
+    `<script type="importmap">{"imports":{}}</script><script type="module" src="${entry}"></script>`
+  );
+}
+
+test('installation rejects a core module served as HTML instead of caching it', async () => {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, stored, sandbox } = createWorkerHarness(async (input) =>
+    input === '/'
+      ? releasePage(FIRST_SCRIPT)
+      : new Response('<html>', { headers: { 'Content-Type': 'text/html' } })
+  );
+  let deleted = false;
+  sandbox.caches.delete = async () => {
+    deleted = true;
+    stored.clear();
+    return true;
+  };
+  runInNewContext(worker, sandbox);
+  const installing = Promise.withResolvers<void>();
+  listeners.get('install')?.({ waitUntil: installing.resolve });
+  await expect(installing.promise).rejects.toThrow(
+    'Expected a JavaScript module'
+  );
+  expect(deleted).toBe(true);
+  expect(stored.size).toBe(0);
+});
+
+test('a deferred module cut short after its headers is not cached', async () => {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const chunk = '/assets/board-aaaaaaaa.js';
+  const { listeners, sandbox } = createWorkerHarness(
+    async (input) => {
+      if (input === '/') return releasePage(FIRST_SCRIPT);
+      const path =
+        input instanceof Request ? new URL(input.url).pathname : String(input);
+      if (path === chunk)
+        return scriptResponse(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError('Load failed'));
+            },
+          })
+        );
+      return scriptResponse('game');
+    },
+    [FIRST_SCRIPT, chunk]
+  );
+  runInNewContext(worker, sandbox);
+  const installing = Promise.withResolvers<void>();
+  listeners.get('install')?.({ waitUntil: installing.resolve });
+  await expect(installing.promise).rejects.toThrow('Incomplete offline games');
 });
 
 test('offline worker retries transient 503 asset fetches and caches the recovered chunk', async () => {

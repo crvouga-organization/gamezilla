@@ -140,7 +140,7 @@ export class TelemetryOutbox {
       body: await request.text(),
       recordedAtMs: this.options.clock.now(),
     };
-    const key = `${this.options.clock.now()}-${this.options.createId()}.json`;
+    const key = `${this.options.clock.now()}-${this.options.createId()}${isCrashBatch(batch) ? '.crash' : ''}.json`;
     try {
       await this.options.store.put(
         key,
@@ -178,7 +178,15 @@ export class TelemetryOutbox {
   private async dropOverflow(): Promise<void> {
     const excess = this.queue.length - OUTBOX_MAX_BATCHES;
     if (excess <= 0) return;
-    const dropped = this.queue.slice(0, excess);
+    const dropped: string[] = [];
+    for (const key of this.queue) {
+      if (dropped.length >= excess) break;
+      if (!isCrashKey(key)) dropped.push(key);
+    }
+    for (const key of this.queue) {
+      if (dropped.length >= excess) break;
+      if (isCrashKey(key)) dropped.push(key);
+    }
     for (const key of dropped) this.forget(key);
     await this.options.store.deleteMany(dropped);
   }
@@ -266,6 +274,14 @@ function parseBatch(text: string): Batch | undefined {
   } catch {
     return undefined;
   }
+}
+
+function isCrashBatch(batch: Batch): boolean {
+  return batch.signal === 'traces' && batch.body.includes('client.error');
+}
+
+function isCrashKey(key: string): boolean {
+  return key.endsWith('.crash.json');
 }
 
 function isBatch(value: unknown): value is Batch {
