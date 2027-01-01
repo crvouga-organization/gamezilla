@@ -75,7 +75,7 @@ test('Play waits for the first pack list and keeps it visible during later updat
   );
   const packs = () => screen.queryByTestId('content-starter-packs');
   expect(packs()).toBeNull();
-  expect(screen.getByRole('status').getAttribute('aria-label')).toBe(
+  expect(screen.getByTestId('content-more-packs').textContent).toContain(
     'Loading more puzzles and packs'
   );
   setSyncing(false);
@@ -88,6 +88,13 @@ test('Play waits for the first pack list and keeps it visible during later updat
   expect(packs()?.textContent).toContain('Starter pack');
   expect(screen.getByTestId('content-bundled-bundled-1')).toBe(card);
   expect(card.textContent).toContain('3 of 5 solved');
+});
+
+// regression: stored-packs-wait-for-the-server
+test('Play shows packs already on the device while the server is still answering', () => {
+  renderPlace('packs', { syncing: true, packsStored: true });
+  expect(screen.queryByTestId('content-starter-packs')).not.toBeNull();
+  expect(screen.queryByTestId('content-more-packs')).toBeNull();
 });
 
 test('Play lists the named packs first, each with how far along it is', () => {

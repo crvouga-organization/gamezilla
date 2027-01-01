@@ -26,6 +26,28 @@ function includeMissing<T extends { readonly id: string }>(
   return [...rows, ...bundled.filter((row) => !known.has(row.id))];
 }
 
+/** Every published pack of the game's own that is stored is here in full. */
+export function packsComplete(
+  publications: readonly Pick<
+    ContentPublication,
+    'owner_id' | 'kind' | 'status' | 'published_revision_id' | 'deleted_at'
+  >[],
+  revisions: readonly Pick<ContentRevision, 'id'>[]
+): boolean {
+  const packs = publications.filter(
+    (row) =>
+      row.owner_id === BUNDLED_OWNER_ID &&
+      row.kind === 'pack' &&
+      row.status === 'published' &&
+      row.deleted_at === null
+  );
+  const present = new Set(revisions.map((row) => row.id));
+  return (
+    packs.length > 0 &&
+    packs.every(({ published_revision_id: id }) => present.has(id))
+  );
+}
+
 export function usePuzzlePacksLibrary(
   gameId: Accessor<string>,
   game: Accessor<PuzzlePacks>
@@ -69,7 +91,17 @@ export function usePuzzlePacksLibrary(
       drafts.isLoading() ||
       revisions.isLoading()
   );
-  return { library, isLoading };
+  const packsStored = createMemo<boolean | undefined>((was) => {
+    if (was !== undefined) return was;
+    if (isLoading()) return undefined;
+    return packsComplete(publications.rows(), revisions.rows());
+  });
+  return {
+    library,
+    isLoading,
+    /** The device had the game's packs when the screen opened. */
+    packsStored: () => packsStored() === true,
+  };
 }
 
 export function useBuiltInPacksReady(

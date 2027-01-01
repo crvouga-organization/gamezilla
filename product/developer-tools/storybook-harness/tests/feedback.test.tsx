@@ -19,11 +19,12 @@ import { Tooltip } from '@platform/ui-client/tooltip';
 import {
   ACTIVITY_PETALS,
   ACTIVITY_REVOLUTION_MS,
+  LOADING_REVEAL_MS,
 } from '@platform/ui-shared/activity-indicator';
 import { renderTokensCss } from '@platform/ui-shared/css-vars';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';
 
 function wrappingErrorMessage(): string {
@@ -227,19 +228,47 @@ describe('State blocks', () => {
 });
 
 describe('State blocks: loading and empty', () => {
-  test('content replacements show progress from the first frame', async () => {
+  // regression: loading-spinners-flash-one-after-another
+  test('a wait shows only once it lasts, and the next wait carries on from it', async () => {
     const motion = await readSibling(
       '../../../../platform/ui/ui-client/src/motion.css'
     );
-    const { container } = renderUi(() => <LoadingState />);
-    const content = within(container)
-      .getByRole('status')
-      .closest('.loadingContent');
-    expect(content).not.toBeNull();
-    expect(content?.closest('.loadingReveal')).toBeNull();
     expect(motion).toMatch(
-      /\.loadingContent \.loadingReveal\s*\{\s*animation: none/
+      /\.loadingContent \[data-component="Spinner"\]\s*\{\s*animation: none/
     );
+    const [step, setStep] = createSignal<'code' | 'data' | 'ready'>('code');
+    const { clock } = renderUi(() => (
+      <SpinnerProvider>
+        <Show when={step() === 'code'}>
+          <LoadingState dataSet={{ testid: 'code' }} />
+        </Show>
+        <Show when={step() === 'data'}>
+          <LoadingState
+            dataSet={{ testid: 'data' }}
+            caption="Loading profile…"
+          />
+        </Show>
+      </SpinnerProvider>
+    ));
+    const revealAt = (testid: string) =>
+      /animation-delay:\s*(-?\d+ms)/.exec(
+        cssOf(mustQuery(`[data-testid="${testid}"] .loadingContent`))
+      )?.[1];
+    expect(revealAt('code')).toBe(`${LOADING_REVEAL_MS}ms`);
+    clock.advance(300);
+    setStep('data');
+    flush();
+    expect(revealAt('data')).toBe(`${LOADING_REVEAL_MS - 300}ms`);
+    clock.advance(300);
+    setStep('code');
+    flush();
+    expect(revealAt('code')).toBe(`${LOADING_REVEAL_MS - 600}ms`);
+    setStep('ready');
+    flush();
+    clock.advance(LOADING_REVEAL_MS + 1);
+    setStep('data');
+    flush();
+    expect(revealAt('data')).toBe(`${LOADING_REVEAL_MS}ms`);
   });
 
   test('LoadingState renders spinner + caption', () => {

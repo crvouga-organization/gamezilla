@@ -242,16 +242,26 @@
 
 .loadingReveal {
   animation: ui-loading-reveal var(--ui-duration-fast) var(--ui-easing-standard)
-    var(--ui-duration-normal) both;
+    both;
 }
 
-.loadingContent .loadingReveal {
+.loadingContent [data-component="Spinner"] {
   animation: none;
+}
+
+.loadingCaptionBelow {
+  position: absolute;
+  inset-block-start: 100%;
+  margin-block-start: var(--ui-space-2);
+}
+
+[data-reduced-motion="true"] .loadingReveal {
+  animation-duration: 1ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .loadingReveal {
-    animation: none;
+    animation-duration: 1ms;
   }
 }
 

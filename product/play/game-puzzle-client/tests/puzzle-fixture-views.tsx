@@ -143,6 +143,7 @@ export function libraryView(state: PuzzlePacksHomeScreenViewProps) {
       published={state.published}
       more={state.more}
       syncing={state.syncing}
+      packsStored={state.packsStored}
       renderPreview={state.renderPreview}
       onOpenEdition={state.onOpenEdition}
       onPlay={state.onPlay}

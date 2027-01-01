@@ -460,25 +460,24 @@ function BrowsePacks(props: { view: View }): JSX.Element {
 /**
  * Play: the pack to go on with, the named packs, the game's own first, then
  * what other people published. A pack opens its grid; a puzzle on its own opens its board.
- * Until the game's own packs are known the list waits whole, so they never
- * push down what other people published.
+ * Packs already on the device show at once. Until the game's own packs are
+ * known the list waits whole, so they never push down what other people published.
  */
 export function ContentPlayPacksView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const known = createMemo<boolean>(
-    (was) => was === true || !props.view.syncing
+    (was) =>
+      was === true || props.view.packsStored === true || !props.view.syncing
   );
   return (
     <Section purpose="chapter" dataSet={{ testid: 'content-play-packs' }}>
       <Show
         when={known()}
         fallback={
-          <Continuation
-            testId="content-more-packs"
-            page={{ hasMore: () => false, more: () => undefined }}
-            loadedCount={0}
-            syncing
-            label={t`Loading more puzzles and packs`}
+          <Loading
+            scope="page"
+            caption={t`Loading more puzzles and packs`}
+            dataSet={{ testid: 'content-more-packs' }}
           />
         }
       >

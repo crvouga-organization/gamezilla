@@ -1,12 +1,19 @@
 // @io-wall-ok build
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  LOADING_CAPTION_MS,
+  LOADING_REVEAL_MS,
+} from '@platform/ui-shared/activity-indicator';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { onSettled, Show } from 'solid-js';
 import type { SpinnerProps } from '../spinner/index';
 import { Spinner } from '../spinner/index';
-import { quietActivityAtMount } from '../spinner-context/index';
+import {
+  quietActivityAtMount,
+  useContinuousWait,
+} from '../spinner-context/index';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock } from '../state-block/index';
 import { SwapText } from '../text/index';
@@ -112,6 +119,10 @@ function loadingStateSpinnerSize(
  *   - `'compact'` -- 24px Spinner, intrinsic height, padded. Use inline
  *                    inside a `Card` or section.
  *
+ * Nothing shows until the wait has outlasted the reveal delay, and a wait that
+ * follows another carries on from it, so a chain of loads is one still spinner.
+ * The caption explains only a long wait, and in `fill` never moves the spinner.
+ *
  * @example
  * ```tsx
  * <Loading fallback={<LoadingState />}>{children}</Loading>
@@ -123,10 +134,12 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
   const { t } = useLingui();
   const quiet = quietActivityAtMount();
   const caption = () => props.caption ?? (quiet ? t`Loading…` : undefined);
+  const wait = useContinuousWait();
+  const fills = () => (props.variant ?? 'fill') === 'fill';
   let content: HTMLDivElement | undefined;
   onSettled(() => {
-    const wait = content?.parentElement?.parentElement;
-    if (wait) assertNothingBelow(wait);
+    const block = content?.parentElement?.parentElement;
+    if (block) assertNothingBelow(block);
   });
   return (
     <StateBlock
@@ -136,8 +149,10 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
       <div
         ref={(element) => {
           content = element;
+          wait.ref(element);
         }}
-        class="box w-full items-center gap-2 loadingContent"
+        class="box w-full items-center gap-2 relative loadingContent loadingReveal"
+        style={{ 'animation-delay': wait.delay(LOADING_REVEAL_MS) }}
       >
         <Show when={!quiet}>
           <Spinner
@@ -147,12 +162,48 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
         <Show when={caption() != null}>
           <p
             role={quiet ? 'status' : undefined}
-            class="text w-full textCaption text-center"
+            class={[
+              'text w-full textCaption text-center',
+              { loadingReveal: !quiet, loadingCaptionBelow: !quiet && fills() },
+            ]}
+            style={
+              quiet
+                ? undefined
+                : { 'animation-delay': wait.delay(LOADING_CAPTION_MS) }
+            }
           >
             <SwapText>{caption()}</SwapText>
           </p>
         </Show>
       </div>
     </StateBlock>
+  );
+}
+
+/** Placeholder rows, or other content in the shape of what is coming, as one wait. */
+export function LoadingShape(props: { children: JSX.Element }): JSX.Element {
+  const wait = useContinuousWait();
+  return (
+    <div
+      ref={wait.ref}
+      class="box w-full loadingReveal"
+      style={{ 'animation-delay': wait.delay(LOADING_REVEAL_MS) }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+/** The name of something still on its way, shown only once the wait is. */
+export function LoadingName(props: { children: JSX.Element }): JSX.Element {
+  const wait = useContinuousWait();
+  return (
+    <span
+      ref={wait.ref}
+      class="loadingReveal"
+      style={{ 'animation-delay': wait.delay(LOADING_REVEAL_MS) }}
+    >
+      {props.children}
+    </span>
   );
 }
