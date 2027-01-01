@@ -2,6 +2,7 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
 import {
   confirmDeletion,
   proveAccount,
@@ -55,7 +56,7 @@ test('only a foreground, online session with another device keeps listening on H
   const demand = await demandOf(s, 'alice');
   expect(demand.needsLiveSocket()).toBe(false);
   await s.apply(proveAccount, 'alice');
-  expect(demand.needsLiveSocket()).toBe(false);
+  expect(demand.needsLiveSocket()).toBe(true);
   await s.apply(returnToTabs, 'alice');
   expect(demand.needsLiveSocket()).toBe(false);
   await s.apply(proveAccount, 'phone', 'alice');
@@ -70,6 +71,42 @@ test('only a foreground, online session with another device keeps listening on H
   expect(other.needsLiveSocket()).toBe(false);
   await s.apply(restoreActorConnection, 'phone');
   expect(other.needsLiveSocket()).toBe(true);
+}, 120_000);
+
+test('an open Account receives the next device sign-in without reopening or refreshing', async () => {
+  await using s = await openHarness({ mode: 'fast', seed: 1 });
+  await s.apply(proveAccount, 'alice');
+  await s.apply(returnToTabs, 'alice');
+  const demand = await demandOf(s, 'alice');
+  expect(demand.needsLiveSocket()).toBe(false);
+  await s.apply(openAccount, 'alice');
+  const alice = await device(s, 'alice');
+  const path = await alice.currentPath();
+  const account = present(await s.read(signedInAccountOf, 'alice'), 'account');
+  const local = present(alice.localSql(), 'account database');
+  const devices = async () => {
+    const rows = await local.query(sql<{ device_id: string }>`
+      SELECT device_id FROM auth_account_devices
+      WHERE user_id = ${account} AND deleted_at IS NULL
+      ORDER BY device_id
+    `);
+    return rows.map((row) => row.device_id);
+  };
+  await s.read(({ session }) => session.waitForIdle());
+  expect(await devices()).toEqual([
+    present(await alice.deviceId(), 'first device'),
+  ]);
+  await s.apply(proveAccount, 'phone', 'alice');
+  const phone = await device(s, 'phone');
+  expect(await s.read(signedInAccountOf, 'phone')).toBe(account);
+  const phoneId = present(await phone.deviceId(), 'second device');
+  await s.until(devices, {
+    pred: (ids) => ids.length === 2 && ids.includes(phoneId),
+    maxMs: 30_000,
+  });
+  expect(await alice.currentPath()).toBe(path);
+  await s.apply(returnToTabs, 'alice');
+  expect(demand.needsLiveSocket()).toBe(true);
 }, 120_000);
 
 test.each(['online', 'offline'])(
