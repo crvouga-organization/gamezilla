@@ -287,9 +287,6 @@ type CommandPaletteEmptyProps = {
   title?: JSX.Element | undefined;
 };
 
-/**
- * `CommandPaletteEmpty` -- shown when no command matches the query.
- */
 function CommandPaletteEmpty(props: CommandPaletteEmptyProps): JSX.Element {
   const { t } = useLingui();
   return (
@@ -306,10 +303,6 @@ type CommandPaletteHintProps = {
   legend?: JSX.Element | undefined;
 };
 
-/**
- * `CommandPaletteHint` -- footer legend under the palette list
- * (`↑ ↓ navigate · ↵ run · Esc close`). Pass `legend` to override.
- */
 function CommandPaletteHint(props: CommandPaletteHintProps): JSX.Element {
   const { t } = useLingui();
   return (

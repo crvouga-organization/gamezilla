@@ -1,0 +1,3 @@
+export const ACTIVITY_PETALS = 8;
+export const ACTIVITY_REVOLUTION_MS = 1000;
+export const ACTIVITY_CYCLE = `${ACTIVITY_REVOLUTION_MS}ms steps(${ACTIVITY_PETALS}, end)`;

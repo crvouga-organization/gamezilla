@@ -19,10 +19,13 @@ import {
   untrack,
 } from 'solid-js';
 import { EditorLinkForm } from '../editor-link-form/index';
-import { suggestionKeyHandler } from '../editor-suggestion-key';
 import { EditorSuggestionMenu } from '../editor-suggestion-menu/index';
 import type { EditorSuggestion } from '../editor-suggestions';
-import { applyEditorSuggestion, editorSuggestion } from '../editor-suggestions';
+import {
+  applyEditorSuggestion,
+  editorSuggestion,
+  suggestionKeyHandler,
+} from '../editor-suggestions';
 import { EditorToolbar } from '../editor-toolbar/index';
 import { createMarkdownView, DocumentField } from '../editor-view';
 import { cleanMarkdownNode } from '../safe-markdown';

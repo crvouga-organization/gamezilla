@@ -1,4 +1,5 @@
-import { ACTIVITY_CYCLE, activityIndicatorMarkup } from './activity-indicator';
+import { ACTIVITY_CYCLE } from './activity-cycle';
+import { activityIndicatorMarkup } from './activity-indicator';
 import { APP_ICON_SVG, LAUNCH_ICON_PERCENT } from './app-icon';
 import { COLOR_PALETTE, COLOR_PALETTES } from './color-palette';
 import { readColor } from './design-tokens';

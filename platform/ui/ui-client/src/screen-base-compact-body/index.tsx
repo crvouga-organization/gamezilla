@@ -25,8 +25,8 @@ import type { ScreenBaseProps } from '../screen-base-types';
 import { ScreenFooter } from '../screen-column/index';
 import { ScreenLargeTitle } from '../screen-large-title/index';
 import { createScreenSlot } from '../screen-slot';
+import type { ScreenTitleScrollProps } from '../screen-title-context/index';
 import { ScrollView } from '../scroll-view/index';
-import type { ScreenTitleScrollProps } from '../use-screen-title-scroll';
 
 export type ScreenBaseCompactBodyProps = {
   scroll: boolean;

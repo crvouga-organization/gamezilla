@@ -53,7 +53,7 @@
     "./roving-focus": "./src/roving-focus.ts",
     "./scale": "./src/scale.ts",
     "./select-logic": "./src/select-logic.ts",
-    "./select-types": "./src/select-types.ts",
+    "./select-types": "./src/select-logic.ts",
     "./shadows": "./src/shadows.ts",
     "./sizes": "./src/sizes.ts",
     "./testing": "./src/startup-shell-check.ts",

@@ -1,4 +1,4 @@
-import { ACTIVITY_CYCLE } from './activity-indicator.ts';
+import { ACTIVITY_CYCLE } from './activity-cycle.ts';
 import tokens from './design-tokens.json' with { type: 'json' };
 import {
   readGroup,

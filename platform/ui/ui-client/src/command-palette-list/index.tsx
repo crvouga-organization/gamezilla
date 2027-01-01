@@ -128,11 +128,6 @@ type CommandPaletteSectionProps = {
   id?: string | undefined;
 };
 
-/**
- * `CommandPaletteSection` -- sticky-looking group header inside the palette
- * list (`Recent`, category names). Rendered as `role="presentation"` so the
- * listbox option count stays clean for assistive tech.
- */
 function CommandPaletteSection(props: CommandPaletteSectionProps): JSX.Element {
   return (
     <div
