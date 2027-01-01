@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { i18n } from '@lingui/core';
 import { present } from '@platform/assert-shared/present';
 import type { CompanionSuggestion } from '@platform/turn-game-shared/game-companion';
+import { boardWith } from '@product/word-tiles-client/word-tiles-board-view.example';
 import { formatAction } from '@product/word-tiles-shared/word-tiles-action';
 import { CENTER_CELL } from '@product/word-tiles-shared/word-tiles-board';
 import {
@@ -13,6 +14,7 @@ import {
   newPosition,
   type WordTilesPosition,
 } from '@product/word-tiles-shared/word-tiles-position';
+import { rackTileIds } from '@product/word-tiles-shared/word-tiles-rack-ids';
 import { rackCell, searchWordTilesHint } from '../src/word-tiles-hints';
 
 i18n.loadAndActivate({ locale: 'en', messages: {} });
@@ -102,5 +104,42 @@ describe('a Word Tiles hint', () => {
 
   test('has nothing to say without the player’s own tiles', () => {
     expect(hintFor(OPENING, null)).toBeNull();
+  });
+});
+
+describe('Word Tiles hints that build on existing letters', () => {
+  test.each([
+    ['across', 'g8', 'i8', 'j8'],
+    ['down', 'h7', 'h9', 'h10'],
+  ])(
+    'locates the whole word %s when extending DOG',
+    (direction, from, join, added) => {
+      const board = boardWith([
+        { from, letters: 'DOG', down: direction === 'down' },
+      ]);
+      const [area, tiles, answer] = steps(
+        hintFor({ ...OPENING, board, bag: 0, racks: [1, 7] }, rackTileIds('S'))
+      );
+      expect(area?.message).not.toContain('DOGS');
+      expect(answer?.message).toContain(`DOGS ${direction} from ${from}`);
+      expect(tiles?.message).toContain(join);
+      expect(tiles?.message).not.toContain('DOGS');
+      expect(answer?.cells).toEqual([added]);
+    }
+  );
+
+  test('names the blank assignment and both words of a crossing', () => {
+    const board = boardWith([
+      { from: 'g8', letters: 'DOG' },
+      { from: 'i7', letters: 'AI' },
+    ]);
+    const [, tiles, answer] = steps(
+      hintFor({ ...OPENING, board, bag: 0, racks: [1, 7] }, rackTileIds('?'))
+    );
+    expect(tiles?.message).toContain('blank');
+    expect(tiles?.message).not.toContain('DOGS');
+    expect(answer?.message).toContain('blank as S on j8');
+    expect(answer?.message).toContain('DOGS + IS score 6 points');
+    expect(answer?.cells).toEqual(['j8']);
   });
 });

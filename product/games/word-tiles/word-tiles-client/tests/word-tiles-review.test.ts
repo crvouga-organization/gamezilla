@@ -53,7 +53,8 @@ describe('wordTilesCompanion post-game review', () => {
     expect(verdicts).toHaveLength(3);
     const first = present(verdicts[0], 'verdicts[0]');
     expect(first.better).not.toBeNull();
-    expect(first.better?.label).toContain('f8');
+    expect(first.better?.label).toContain('ZOO across from f8');
+    expect(first.better?.reason).toContain('64 points');
     expect(['mistake', 'blunder']).toContain(first.grade);
 
     const third = present(verdicts[2], 'verdicts[2]');
