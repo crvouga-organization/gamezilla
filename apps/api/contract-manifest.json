@@ -259,7 +259,7 @@
     "mutations:turnOffPush": "772fd6cffb987f43379ad4b317ea4a3d7f3931b18381deb59ef3d6a52f62268c",
     "mutations:turnOnPush": "284fd9c4085602f622d76098f2e49dbbe25b4aaab18b7aa373ddd8c9e5322786",
     "mutations:unblockUser": "49bbe248a4d6ea2f622d45b63d216626aba15ca0229a175fb128f2e2fe9c3ea6",
-    "mutations:updatePrivacySettings": "89d7dcaaf74dcbe4ddc2b984b07ddd22701088fa3034876743bd4884bcd3ae39",
+    "mutations:updatePrivacySettings": "96d7e51e0aea9e9a537295a920620db936e3abff947e7701cfc1f6b06d2f7de8",
     "mutations:updateProfileAppearance": "425517b4fbce3d020d0d3b4e6e2c576426c3a4e03784072e3f00d1385f42d8fc",
     "mutations:updateProfileDetails": "1ac69081c7970850bce3aa02fe7f80320da7c6a63d647fe78d28f82a8e98dbeb",
     "mutations:uploadCatalogueSource": "fe32cb9592ae390abb563935378f8390b142558130d3851d24fa2a5e9aeaf148",
