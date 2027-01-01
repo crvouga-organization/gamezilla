@@ -185,9 +185,12 @@ export const QuickActions: Story = {
     await expect(
       page.queryByRole('button', { name: 'Browse spaces' })
     ).not.toBeInTheDocument();
-    await userEvent.click(
-      page.getByRole('button', { name: 'Customize your dinosaur' })
-    );
+    const portrait = page.getByRole('button', {
+      name: 'Customize your dinosaur',
+    });
+    portrait.focus();
+    await expect(portrait).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     await expect(args.onChangeAvatar).toHaveBeenCalledOnce();
   },
 };
@@ -400,6 +403,17 @@ export const SocialFriendsTab: Story = {
   render: (args) => (
     <SocialProfile args={args} view={STORY_PROFILE_VIEW} tab="friends" />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = (name: string) => canvas.getByRole('button', { name });
+    await expect(button('Matches 48')).toBeVisible();
+    await expect(button('Join Friday chess')).toBeEnabled();
+    await canvasElement.ownerDocument.fonts.ready;
+    if (canvasElement.ownerDocument.documentElement.clientWidth >= 390)
+      await expect(button('Edit profile').offsetTop).toBe(
+        button('Share profile').offsetTop
+      );
+  },
 };
 
 /** The Friends tab with no friends yet points at search and suggestions. */
