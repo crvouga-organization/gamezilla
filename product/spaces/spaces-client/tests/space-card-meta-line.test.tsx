@@ -12,7 +12,7 @@ import {
 } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -110,6 +110,40 @@ test('a card that cannot say who is in its space says nothing about it', async (
     words('Hosted by robin_42'),
   ]);
 });
+
+test.each([PHONE, DESKTOP])(
+  'a solo space names its device limit without adding another line at width %i',
+  async (width) => {
+    const solo = {
+      ...HOSTED_SPACE,
+      localOnly: true,
+      hostHere: false,
+      guests: [],
+      gameTitle: 'Hearts',
+      startedAt: TWELVE_MINUTES_AGO,
+    };
+    expect(await linesUnderTitle(solo, width)).toEqual([
+      words('Hearts'),
+      width === PHONE
+        ? words('On this device only')
+        : words('On this device only', 'Started 12m ago'),
+    ]);
+    expect(
+      screen.getByRole('button', {
+        name: /^Open space Friday game night.*On this device only/,
+      })
+    ).toBeTruthy();
+    cleanup();
+    await linesUnderTitle({ ...solo, localOnly: false, hostHere: true }, width);
+    expect(screen.queryByText('On this device only')).toBeNull();
+    expect(screen.getByText('No one else here')).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: /^Open space Friday game night.*No one else here/,
+      })
+    ).toBeTruthy();
+  }
+);
 
 // regression: space-lobby-guest-line-breaks-mid-list
 // regression: space-lobby-host-and-guests-truncate-together

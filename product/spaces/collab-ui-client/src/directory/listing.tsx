@@ -111,7 +111,9 @@ function SpaceCardContext(props: {
 
 function spaceCardHasPresence(space: SpaceCardData): boolean {
   return (
-    spaceCardKnowsWhoIsHere(space) || nonEmptyCardFact(space.startedAt) !== null
+    space.localOnly === true ||
+    spaceCardKnowsWhoIsHere(space) ||
+    nonEmptyCardFact(space.startedAt) !== null
   );
 }
 
@@ -170,16 +172,25 @@ function SpaceCardGuests(props: Card): JSX.Element {
 function SpaceCardPresenceLine(props: Card): JSX.Element {
   const wordsFillTheLine = (): boolean =>
     props.roomy !== true &&
-    props.space.hostHere &&
-    spaceCardOthers(props.space).length === 0;
+    (props.space.localOnly === true ||
+      (props.space.hostHere && spaceCardOthers(props.space).length === 0));
   return (
     <Show when={spaceCardHasPresence(props.space)}>
       <Section purpose="guests">
-        <SpaceCardGuests
-          directory={props.directory}
-          space={props.space}
-          roomy={props.roomy}
-        />
+        <Show
+          when={props.space.localOnly}
+          fallback={
+            <SpaceCardGuests
+              directory={props.directory}
+              space={props.space}
+              roomy={props.roomy}
+            />
+          }
+        >
+          <Narrative purpose="byline">
+            <Trans>On this device only</Trans>
+          </Narrative>
+        </Show>
         <Show when={!wordsFillTheLine()}>
           <SpaceCardStarted space={props.space} />
         </Show>

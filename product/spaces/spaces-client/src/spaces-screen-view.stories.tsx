@@ -91,6 +91,33 @@ type Story = StoryObj<typeof meta>;
  */
 export const Populated: Story = {};
 
+export const OnThisDevice: Story = {
+  args: {
+    hostedCount: 1,
+    spaces: withLobbyActions([
+      {
+        ...HOSTED_SPACE,
+        guests: [],
+        localOnly: true,
+        startedAt: minutesAgo(12),
+        gameTitle: 'Hearts',
+        gameId: games.hearts,
+      },
+    ]),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('On this device only')).toBeVisible();
+    await expect(canvas.queryByText('No one else here')).toBeNull();
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: /^Open space Friday game night.*On this device only/,
+      })
+    );
+    await expect(args.onOpenSpace).toHaveBeenCalledWith(HOSTED_SPACE.spaceId);
+  },
+};
+
 /** Local data has not answered yet: one activity indicator, never "No spaces yet". */
 export const Loading: Story = {
   args: { status: 'loading', hostedCount: 0, spaces: [] },
