@@ -33,6 +33,10 @@ import {
   StoryRefusedAvatar,
   StoryStandings,
 } from './profile-story.example';
+import {
+  checkProfileTabScroll,
+  expectProfileTab,
+} from './profile-tabs.example';
 import type { ProfileTabKey } from './social-profile-tabs-view';
 
 const meta = {
@@ -303,26 +307,7 @@ export const Social: Story = {
 /** Short panels and newly mounted lists keep the profile at the same offset. */
 export const SocialTabScroll: Story = {
   ...Social,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tabs = await canvas.findByRole('tablist', {
-      name: 'Profile sections',
-    });
-    const page = tabs.closest('[data-component="ScreenBodyScroll"]');
-    if (!page) throw new Error('Missing profile scroller');
-    await document.fonts.ready;
-    page.scrollTop +=
-      tabs.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
-    const offset = page.scrollTop;
-    const top = tabs.getBoundingClientRect().top;
-    await expect(offset).toBeGreaterThan(0);
-    for (const name of ['Stats', 'Friends', 'Matches', 'Activity']) {
-      await userEvent.click(canvas.getByRole('tab', { name }));
-      await canvas.findByRole('tab', { name, selected: true });
-      await expect(page.scrollTop).toBe(offset);
-      await expect(tabs.getBoundingClientRect().top).toBe(top);
-    }
-  },
+  play: checkProfileTabScroll,
 };
 
 export const SocialFirstRun: Story = {
@@ -512,6 +497,7 @@ export const SocialStatsTab: Story = {
   ),
   play: async ({ canvasElement }) => {
     const tabs = within(within(canvasElement).getByTestId('profile-tabs'));
+    await expectProfileTab(canvasElement, 'Stats');
     await expect(await tabs.findByText('Standings')).toBeVisible();
     await expect(tabs.queryByText('Win rate')).toBeNull();
   },
@@ -535,6 +521,9 @@ export const SocialStatsTabTotalsOnly: Story = {
       standings={false}
     />
   ),
+  play: async ({ canvasElement }) => {
+    await expectProfileTab(canvasElement, 'Stats');
+  },
 };
 
 /** Pressing the Win rate count in the identity band opens the Stats tab. */
@@ -543,10 +532,10 @@ export const SocialOpenStatsFromCounts: Story = {
   render: (args) => <SocialProfile args={args} view={STORY_PROFILE_VIEW} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Win rate'));
-    await expect(
-      await canvas.findByRole('tab', { name: 'Stats', selected: true })
-    ).toBeVisible();
+    const count = await canvas.findByRole('button', { name: /Win rate/ });
+    await userEvent.click(count);
+    await expectProfileTab(canvasElement, 'Stats');
+    await expect(count).toHaveFocus();
   },
 };
 
