@@ -127,7 +127,7 @@ export const WallDetours: Story = {
   },
 };
 
-function practiceLine(trial: 'finish' | 'defense', title: string) {
+function practiceLine(trial: 'finish' | 'defense' | 'jump', title: string) {
   const position = encodeQuoridor(trialStart('classic', trial));
   const best = quoridorCompanion.suggest(position);
   if (!best) throw new Error(`No suggested move for ${trial}`);
@@ -138,6 +138,22 @@ function practiceLine(trial: 'finish' | 'defense', title: string) {
     explanation: best.steps.at(-1)?.message ?? '',
   };
 }
+
+/** A straight jump and a diagonal jump both win in two turns against the runners. */
+export const RetryJump: Story = {
+  render: (args) => (
+    <QuoridorStudy
+      exercises={[practiceLine('jump', 'Set up a jump')]}
+      onExit={() => args.onAction('exit')}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(await page.findByTestId('study-board-action-e7'));
+    await expect(await page.findByText(/e7 also works/)).toBeVisible();
+    await expect(page.queryByRole('button', { name: 'Show hint' })).toBeNull();
+  },
+};
 
 /** Several missed turns to practise: Next position moves on while this one is still open. */
 export const RetrySeveralPositions: Story = {

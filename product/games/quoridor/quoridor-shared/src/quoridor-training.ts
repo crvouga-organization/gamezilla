@@ -7,7 +7,7 @@ import {
   playQuoridor,
   replayQuoridor,
 } from './quoridor';
-import { chooseQuoridorAction } from './quoridor-bot';
+import { chooseQuoridorAction, type QuoridorEvaluation } from './quoridor-bot';
 import {
   QUORIDOR_DIRECTIONS,
   type Quoridor,
@@ -63,6 +63,22 @@ const STARTS = {
 export function trialStart(mode: QuoridorMode, trial: RouteTrial): Quoridor {
   const line = STARTS[mode][trial];
   return replayQuoridor(mode, line ? line.split(' ') : []);
+}
+
+export function solvesQuoridorRetry(
+  ranked: readonly QuoridorEvaluation[],
+  expected: string | undefined,
+  action: string
+): boolean {
+  const played = ranked.find((move) => move.action === action);
+  if (!played) return false;
+  if (action === expected) return true;
+  const target = ranked.find((move) => move.action === expected);
+  return (
+    !played.winningReply &&
+    played.score === ranked[0]?.score &&
+    target?.score === played.score
+  );
 }
 
 export function routeSquares(

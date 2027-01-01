@@ -20,3 +20,15 @@ Feature: Learn Quoridor on a practice board
       Given Alice is practising South's first move
       When Alice moves the practice pawn to e2
       Then Alice can continue to the lesson on placing a wall
+
+  Rule: Retry accepts a move tied for the best route evaluation
+
+    Scenario: Two jumps can be prepared from the same Classic position
+      Given Alice is retrying a Classic Quoridor jump with d8 suggested
+      When Alice moves to e7 instead in her Quoridor retry
+      Then the retry accepts her equally strong setup
+
+    Scenario: A slower route remains open for another try
+      Given Alice is retrying a Classic Quoridor jump with d8 suggested
+      When Alice moves to c7 instead in her Quoridor retry
+      Then the retry leaves the slower setup unsolved

@@ -7,17 +7,32 @@ import {
   newQuoridor,
   playQuoridor,
 } from '../src/quoridor';
+import { evaluateQuoridor } from '../src/quoridor-bot';
 import { quoridorCellName, quoridorDistance } from '../src/quoridor-geometry';
 import { pawnMoves } from '../src/quoridor-movement';
 import {
   routeMargins,
   routePreview,
   routeSquares,
+  solvesQuoridorRetry,
   trialAction,
   trialExample,
   trialRounds,
   trialStart,
 } from '../src/quoridor-training';
+
+test('retry accepts both best wall defenses, but no weaker tie, missing action or illegal wall', () => {
+  const ranked = evaluateQuoridor(trialStart('hill', 'defense'));
+  expect(solvesQuoridorRetry(ranked, 'd4v', 'd5v')).toBe(true);
+  expect(solvesQuoridorRetry(ranked, 'd5v', 'd4v')).toBe(true);
+  expect(solvesQuoridorRetry(ranked, 'd5v', 'e4')).toBe(false);
+  expect(solvesQuoridorRetry(ranked, 'e4', 'd3')).toBe(false);
+  const losses = ranked.filter((choice) => choice.winningReply);
+  expect(solvesQuoridorRetry(losses, 'e4', 'd3')).toBe(false);
+  expect(solvesQuoridorRetry(ranked, undefined, 'd4v')).toBe(false);
+  expect(solvesQuoridorRetry(ranked, 'z9h', 'z9h')).toBe(false);
+  expect(solvesQuoridorRetry([], 'd4v', 'd4v')).toBe(false);
+});
 
 test('route overlays include equal alternatives, reject crossings and leave saves unchanged', () => {
   const start = newQuoridor('classic');

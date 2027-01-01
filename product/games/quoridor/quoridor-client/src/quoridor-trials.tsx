@@ -16,6 +16,7 @@ import {
   encodeQuoridor,
   playQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import { evaluateQuoridor } from '@product/quoridor-shared/quoridor-bot';
 import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import {
   type Quoridor,
@@ -27,13 +28,14 @@ import {
   evaluateTrial,
   type RouteTrial,
   raceLimit,
+  solvesQuoridorRetry,
   trialAction,
   trialExample,
   trialRounds,
   trialStart,
 } from '@product/quoridor-shared/quoridor-training';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { quoridorCompanion, quoridorVerdict } from './quoridor-review';
+import { quoridorVerdict } from './quoridor-review';
 
 const Board = deferredComponent(
   () => import('./quoridor-board'),
@@ -297,9 +299,11 @@ function createPractice(props: StudyProps) {
     () => line()?.position ?? practicePosition(props.position, props.mode)
   );
   const game = createMemo(() => decodeQuoridor(start()));
-  const suggestion = createMemo(() => quoridorCompanion.suggest(start()));
-  const answer = () => line()?.actions[0] ?? suggestion()?.action;
-  const solved = () => attempt() !== '' && attempt() === answer();
+  const ranked = createMemo(() => evaluateQuoridor(game()));
+  const answer = () => line()?.actions[0] ?? ranked()[0]?.action;
+  const accepts = (action: string) =>
+    solvesQuoridorRetry(ranked(), answer(), action);
+  const solved = () => attempt() !== '' && accepts(attempt());
   const position = createMemo(() => {
     const next = solved() ? playQuoridor(game(), attempt()) : null;
     return next ? encodeQuoridor(next) : start();
@@ -311,14 +315,20 @@ function createPractice(props: StudyProps) {
   };
   const feedback = createMemo(() =>
     attempt()
-      ? quoridorVerdict(game(), attempt(), game().actions.length + 1)
+      ? quoridorVerdict(game(), attempt(), game().actions.length + 1, ranked())
       : null
   );
   const status = () => {
-    if (solved())
-      return line()?.explanation ?? t`You found the suggested move.`;
-    if (hint()) return t`Try ${answer()}.`;
     const result = feedback();
+    if (solved()) {
+      if (result && attempt() !== answer())
+        return t`${result.label} also works. ${result.message}`;
+      const explanation = line()?.explanation.trim() ?? '';
+      return explanation.length > 0
+        ? explanation
+        : t`You found the suggested move.`;
+    }
+    if (hint()) return t`Try ${answer()}.`;
     if (result) return t`${result.score}. ${result.message} Try again.`;
     return t`Find the recommended move from this position.`;
   };
@@ -328,7 +338,12 @@ function createPractice(props: StudyProps) {
     game,
     position,
     solved,
-    setAttempt,
+    setAttempt: (action: string) => {
+      if (solved()) return;
+      const clean = !attempt() && !hint();
+      setAttempt(action);
+      if (clean && accepts(action)) line()?.onSolved?.();
+    },
     status,
     setHint,
     reset,
@@ -351,7 +366,9 @@ export function QuoridorStudy(props: StudyProps) {
       <Narrative purpose="distance">
         {model.line()?.title ?? t`Practice a position`}
       </Narrative>
-      <Narrative purpose="distance">{model.status()}</Narrative>
+      <Narrative purpose="distance" update="event">
+        {model.status()}
+      </Narrative>
       <Board
         syncKey={model.index()}
         position={model.position()}
