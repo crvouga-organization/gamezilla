@@ -117,15 +117,14 @@ export function useMultiplayerControlCapture(data: {
       data.myId(),
       createId
     );
-    const clean: Record<string, unknown> = isPlainRecord(args)
-      ? { ...args }
-      : {};
-    delete clean['spaceId'];
-    clean['spaceControl'] = {
-      clientId: control.clientId,
-      token: control.token,
+    const clean = {
+      ...args,
+      spaceControl: { clientId: control.clientId, token: control.token },
     };
-    return clean as A;
+    const omit = isPlainRecord(args) ? ['spaceId'] : Reflect.ownKeys(clean);
+    for (const key of omit)
+      if (key !== 'spaceControl') Reflect.deleteProperty(clean, key);
+    return clean;
   };
 }
 
@@ -275,7 +274,7 @@ function openMatchRoom(
   };
 }
 
-export function useMatchRoom(gameId: Accessor<string | undefined>) {
+function useMatchConnection(gameId: Accessor<string | undefined>) {
   const config = useConfigService();
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
@@ -298,7 +297,6 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
     );
   };
   const standaloneControl = useStandaloneRoomControl(myId, standalone);
-  const [room, setRoom] = createSignal<MatchRoomClient | null>(null);
   const connectionKey = createRoomConnectionKey(() => {
     const id = gameId();
     const identity = myId();
@@ -325,8 +323,18 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
       matchRoomRegistry(currentRules),
     ] as const;
   });
-  const ports: MatchRoomPorts = {
+  return {
+    connectionKey,
+    rules,
     prepareSignal: useMatchSignal(standalone, standaloneControl),
+  };
+}
+
+export function useMatchRoom(gameId: Accessor<string | undefined>) {
+  const { connectionKey, rules, prepareSignal } = useMatchConnection(gameId);
+  const [room, setRoom] = createSignal<MatchRoomClient | null>(null);
+  const ports: MatchRoomPorts = {
+    prepareSignal,
     createTransport: useCreateRoomTransport(),
     getToken: useGetFreshAuthToken(),
     clock: useClock(),
@@ -358,29 +366,20 @@ function useMatchSignal(
   const sourceSpaceId = useSpaceRoomSessionId();
   const sourceClientId = useSpaceRoomClientId();
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
-  return (payload: Message) => {
-    if (RequestSimulationSnapshot.is(payload)) return payload;
-    if (ReactToMatch.is(payload)) return session?.readOnly ? null : payload;
-    if (session?.readOnly || !SubmitSimulationInput.is(payload)) return null;
-    if (standalone()) {
-      const control = standaloneControl();
-      if (control === null) return null;
-      return SubmitMatchSimulationInput({
-        clientId: control.clientId,
-        token: control.token,
-        input: payload,
-      });
-    }
+  const spaceControl = () => {
     const spaceId = sourceSpaceId();
     const clientId = sourceClientId();
     const control = controls()[myId()];
     if (spaceId === null || clientId === null || control?.clientId !== clientId)
       return null;
-    return SubmitMatchSimulationInput({
-      spaceId,
-      clientId,
-      token: control.token,
-      input: payload,
-    });
+    return { spaceId, clientId, token: control.token };
+  };
+  return (payload: Message) => {
+    if (RequestSimulationSnapshot.is(payload)) return payload;
+    if (ReactToMatch.is(payload)) return session?.readOnly ? null : payload;
+    if (session?.readOnly || !SubmitSimulationInput.is(payload)) return null;
+    const control = standalone() ? standaloneControl() : spaceControl();
+    if (control === null) return null;
+    return SubmitMatchSimulationInput({ ...control, input: payload });
   };
 }
