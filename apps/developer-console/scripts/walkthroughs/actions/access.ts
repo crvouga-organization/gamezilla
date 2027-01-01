@@ -239,11 +239,11 @@ async function transfer(d: Director) {
   const a = d.actor('A'),
     b = d.actor('B');
   await d.step(
-    ['host', 'Space', 'A'],
-    'Create a space on the first device',
-    'Only one space is created for the shared account',
+    ['host', 'Space', 'AB'],
+    'Create a space and prepare its link on the first device',
+    'The second device lists the shared space just once',
     async () => {
-      await host(a);
+      await host(a, 'second-device');
       await openTab(b.ui, H.tabSpaces);
       await b.verify('One shared lobby entry', async () => {
         const card = b.page.locator('[data-testid^=space-lobby-card-]:visible');
