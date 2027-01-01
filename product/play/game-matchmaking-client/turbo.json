@@ -6,6 +6,8 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/browser-client#src",
+        "@platform/browser-shared#src",
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
         "@platform/device-client#src",
@@ -30,6 +32,7 @@
         "@platform/uuid-client#src",
         "@product/app-env-client#src",
         "@product/app-module-client#src",
+        "@product/app-root-shared#src",
         "@product/auth-client#src",
         "@product/auth-shared#src",
         "@product/collab-ui-client#src",

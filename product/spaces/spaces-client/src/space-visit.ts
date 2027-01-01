@@ -22,14 +22,14 @@ export class SpaceVisit {
     this.changed();
   }
 
-  enter(game: string, screen: string): void {
+  enter(game: string, screen: string, freshSetup = false): void {
     assert.string(game, 'space visit game must be a string');
     assert.string(screen, 'space visit screen must be a string');
-    if (this.game === game && this.screen === screen) return;
+    if (!freshSetup && this.game === game && this.screen === screen) return;
     const entering = this.screen === '';
     this.game = game;
     this.screen = screen;
-    if (this.link?.game !== game || this.link.screen !== screen)
+    if (freshSetup || this.link?.game !== game || this.link.screen !== screen)
       this.link = null;
     for (const [id, standing] of this.standings)
       if (!entering && standing === 'over') this.standings.delete(id);

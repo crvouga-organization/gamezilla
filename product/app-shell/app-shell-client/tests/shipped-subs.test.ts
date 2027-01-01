@@ -235,6 +235,7 @@ const MUTATION_NAMES = [
   'patchAvatar',
   'performNotificationAction',
   'playMultiplayerMove',
+  'preparedOpponentSearch@v1',
   'publishAccessRules',
   'publishPuzzleContent',
   'ratePuzzleAttempt',
@@ -266,6 +267,7 @@ const MUTATION_NAMES = [
   'stopPuzzleImport',
   'stopSpace',
   'synchronizeLiveMatch',
+  'takeControlAndStopOpponentSearch@v1',
   'takeMultiplayerDeviceControl',
   'takeMultiplayerSeatBack',
   'toggleActivityReaction',
@@ -277,6 +279,7 @@ const MUTATION_NAMES = [
   'updateProfileDetails',
   'uploadCatalogueSource',
   'validatePuzzleContentDraft',
+  'withdrawPreparedOpponentSearch@v1',
   'withdrawPuzzleContent',
 ] as const;
 

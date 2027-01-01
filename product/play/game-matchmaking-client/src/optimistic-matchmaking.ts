@@ -41,6 +41,7 @@ export type OptimisticSearch =
       readonly kind: 'stopping';
       readonly token: number;
       readonly stoppedSearchId: string | null;
+      readonly unconfirmedFind?: string | undefined;
       readonly reconciling?: boolean | undefined;
     };
 
@@ -114,6 +115,24 @@ function hasNewMatch(
   );
 }
 
+function isStopSettled(
+  rawSearch: OptimisticSearchRow | null,
+  rawGame: MultiplayerGame | null,
+  stop: Extract<OptimisticSearch, { kind: 'stopping' }>
+) {
+  if (rawSearch?.standing === 'waiting')
+    return (
+      stop.stoppedSearchId !== null &&
+      rawSearch.search_id !== stop.stoppedSearchId
+    );
+  return (
+    !stop.unconfirmedFind ||
+    rawGame?.outcome === 'ongoing' ||
+    (rawSearch?.standing === 'matched' &&
+      rawSearch.search_id === stop.stoppedSearchId)
+  );
+}
+
 export function isOptimisticSearchSettled(
   rawSearch: OptimisticSearchRow | null,
   rawGame: MultiplayerGame | null,
@@ -134,11 +153,7 @@ export function isOptimisticSearchSettled(
     }
     return hasNewMatch(rawSearch, rawGame, optimistic.previousGameId);
   }
-  if (rawSearch?.standing !== 'waiting') return true;
-  return (
-    optimistic.stoppedSearchId !== null &&
-    rawSearch.search_id !== optimistic.stoppedSearchId
-  );
+  return isStopSettled(rawSearch, rawGame, optimistic);
 }
 
 export function applyOptimisticSearch(
@@ -342,7 +357,10 @@ export type OptimisticMatchmaking = {
   }) => number;
   readonly stopSearch: (
     stoppedSearchId: string | null,
-    options?: { readonly reconciling?: boolean }
+    options?: {
+      readonly reconciling?: boolean;
+      readonly unconfirmedFind?: string;
+    }
   ) => number;
   readonly finishSearchReconcile: (
     token: number,
@@ -425,6 +443,7 @@ export function createOptimisticMatchmaking(): OptimisticMatchmaking {
         token,
         stoppedSearchId,
         reconciling: options?.reconciling,
+        unconfirmedFind: options?.unconfirmedFind,
       });
       return token;
     },
