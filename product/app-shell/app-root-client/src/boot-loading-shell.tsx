@@ -7,7 +7,10 @@ import {
   type Ancestor,
   Page,
 } from '@platform/ui-semantic-client/semantic-page';
-import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import {
+  Loading,
+  LoadingName,
+} from '@platform/ui-semantic-client/semantic-state';
 import { isAppTabActive } from '@product/app-root-shared/is-app-tab-active';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 
@@ -16,7 +19,7 @@ import { createMemo } from 'solid-js';
 import { useAppTabs } from './app-tabs';
 
 /** Session progress for embedded apps, account changes and screens whose code
- * has not arrived. It shows progress immediately. Browser openings keep
+ * has not arrived. It shows progress once the wait is long enough to notice. Browser openings keep
  * their interactive document until the selected route or recovery mounts. */
 export function BootLoadingShell(): JSX.Element {
   return (
@@ -43,7 +46,13 @@ export function ScreenOnItsWay(): JSX.Element {
       tabs().find((entry) =>
         isAppTabActive(entry.href, path, entry.alsoActiveUnder)
       ) ?? tabs().find((entry) => entry.href === '/');
-    const here = { name: <Trans>Loading…</Trans> };
+    const here = {
+      name: (
+        <LoadingName>
+          <Trans>Loading…</Trans>
+        </LoadingName>
+      ),
+    };
     if (tab === undefined) return [here];
     return tab.href === path
       ? [{ name: tab.label }]

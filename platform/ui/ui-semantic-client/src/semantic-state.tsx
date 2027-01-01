@@ -23,12 +23,10 @@ import {
 import { ClockIcon, WifiOffIcon, XIcon } from '@platform/ui-client/icons';
 import { BrandScene, GamesArt } from '@platform/ui-client/illustration-nav';
 import { Main } from '@platform/ui-client/landmarks';
-import { LoadingState } from '@platform/ui-client/loading-state';
-import { MenuRow } from '@platform/ui-client/menu-row';
-import { MenuSection } from '@platform/ui-client/menu-section';
+import { LoadingName, LoadingState } from '@platform/ui-client/loading-state';
 import { Notice, type NoticeProps } from '@platform/ui-client/notice';
 import { PendingActivity } from '@platform/ui-client/spinner';
-import { StackVertical } from '@platform/ui-client/stack';
+import { waitAlreadyShown } from '@platform/ui-client/spinner-context';
 import {
   StateBlock,
   StateBlockActions,
@@ -37,16 +35,9 @@ import {
 import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { changeDestination } from '@platform/ui-client/use-breadcrumb-nav';
-import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  dynamicComponent,
-  For,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { type Accessor, dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { ArrivingRows } from './arriving-rows';
 import {
   type AlertLifetime,
   type AlertScope,
@@ -154,43 +145,14 @@ function isActivity(state: Wait | Activity): state is Activity {
   );
 }
 
-const ARRIVING_ROWS = [0, 1, 2, 3] as const;
-
-function ArrivingRows(props: {
-  caption: JSX.Element | undefined;
-  dataSet: Tracking | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <StackVertical
-      role="status"
-      aria-busy
-      dataSet={{ component: 'LoadingState', ...props.dataSet }}
-    >
-      <VisuallyHidden>{props.caption ?? t`Loading…`}</VisuallyHidden>
-      <StackVertical aria-hidden>
-        <MenuSection title={<span data-placeholder="short" />}>
-          <For each={ARRIVING_ROWS}>
-            {() => (
-              <MenuRow
-                title={<span data-placeholder="long" />}
-                caption={<span data-placeholder="medium" />}
-              />
-            )}
-          </For>
-        </MenuSection>
-      </StackVertical>
-    </StackVertical>
-  );
-}
-
 const PAGE_WAIT: Wait = { scope: 'page' };
 
 function Waiting(props: { wait: Wait }): JSX.Element {
   const plan = () => statePolicy(props.wait.scope);
+  const spinning = waitAlreadyShown();
   return (
     <Show
-      when={props.wait.awaiting === 'list'}
+      when={props.wait.awaiting === 'list' && !spinning}
       fallback={
         <LoadingState
           caption={props.wait.caption}
@@ -205,7 +167,12 @@ function Waiting(props: { wait: Wait }): JSX.Element {
   );
 }
 
-/** A wait in the shape of what is coming when that is known, otherwise a spinner. */
+export { LoadingName };
+
+/**
+ * A wait in the shape of what is coming when that is known, otherwise a
+ * spinner. A spinner already on screen stays one until the content is there.
+ */
 export function Loading(props: Wait | Activity): JSX.Element {
   const activity = () => (isActivity(props) ? props : undefined);
   const wait = () => (isActivity(props) ? PAGE_WAIT : props);

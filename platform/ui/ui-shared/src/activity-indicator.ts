@@ -4,6 +4,11 @@ import { ACTIVITY_PETALS } from './activity-cycle.ts';
 
 export { ACTIVITY_PETALS, ACTIVITY_REVOLUTION_MS } from './activity-cycle.ts';
 
+/** How long a wait runs before it shows, so a quick answer never flashes. */
+export const LOADING_REVEAL_MS = 400;
+/** How long a wait runs before its caption explains it. */
+export const LOADING_CAPTION_MS = 1500;
+
 const PETAL_STEPS = ACTIVITY_PETALS - 1;
 assert.positiveInteger(
   PETAL_STEPS,

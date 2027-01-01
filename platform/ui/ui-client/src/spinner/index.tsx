@@ -3,6 +3,7 @@ import {
   ACTIVITY_PETAL_SHAPES,
   ACTIVITY_PETALS,
   ACTIVITY_VIEWBOX,
+  LOADING_REVEAL_MS,
   petalTransform,
 } from '@platform/ui-shared/activity-indicator';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
@@ -132,6 +133,11 @@ export function Spinner(props: SpinnerProps): JSX.Element {
           size: props.size ?? 'md',
           ...props.dataSet,
         })}
+        style={
+          props.decorative === true
+            ? undefined
+            : { 'animation-delay': `${LOADING_REVEAL_MS}ms` }
+        }
         data-activity-indicator=""
         {...spinnerAccessibility(props.decorative === true, label())}
       >

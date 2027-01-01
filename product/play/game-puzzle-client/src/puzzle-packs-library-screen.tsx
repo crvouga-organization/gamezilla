@@ -321,6 +321,7 @@ export function PuzzlePacksLibraryScreen(
         playtests={model.lists.playtests()}
         published={model.lists.published()}
         syncing={model.data.isFetching()}
+        packsStored={model.data.packsStored?.()}
         more={{
           owned: model.pages.owned.hasMore(),
           attempts: model.pages.attempts.hasMore(),

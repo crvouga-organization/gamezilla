@@ -116,6 +116,8 @@ export type PuzzlePacksHomeScreenViewProps = {
   readonly more: PuzzlePacksLibraryMore;
   /** The library is still receiving rows from the server. */
   readonly syncing: boolean;
+  /** The game's own packs are on the device, so they show while syncing. */
+  readonly packsStored?: boolean | undefined;
   /**
    * The game's board preview for a puzzle definition, drawn small at the
    * start of each row; without it a row shows what kind of thing it is.

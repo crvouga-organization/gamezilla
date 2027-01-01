@@ -261,6 +261,7 @@ function EditablePuzzlePacksExperience(
           play: play.library,
           isLoading: () => content.isLoading() || play.isLoading(),
           isFetching: fetching,
+          packsStored: content.packsStored,
           pages,
         }}
       >
