@@ -3,6 +3,7 @@ import type {
   StorePurchaseProof,
 } from '@platform/payments-shared/offer';
 import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';
+import type { CheckoutReturn } from './checkout-return';
 
 export type ManageSubscriptionDeps = {
   readonly storeBilling: StoreBillingPort | undefined;
@@ -47,6 +48,24 @@ export async function buyInStore(
   const confirmed = await visit.confirm(proof.token, storeBilling.provider);
   if (confirmed) await storeBilling.finishTransaction(proof);
   visit.refresh();
+}
+
+export function confirmForRestore(args: {
+  readonly confirm: StoreVisit['confirm'];
+  readonly accountId: () => string;
+  readonly checkoutReturn: Pick<CheckoutReturn, 'returnedAtMs' | 'mark'>;
+  readonly now: () => number;
+}): StoreVisit['confirm'] {
+  const owner = args.accountId();
+  return async (token, provider) => {
+    if (!owner || args.accountId() !== owner) return false;
+    const confirmed = await args.confirm(token, provider);
+    if (!confirmed || args.accountId() !== owner) return false;
+    if (args.checkoutReturn.returnedAtMs() === null) {
+      args.checkoutReturn.mark(args.now());
+    }
+    return true;
+  };
 }
 
 export type StoreRestoreResult = 'empty' | 'restored';

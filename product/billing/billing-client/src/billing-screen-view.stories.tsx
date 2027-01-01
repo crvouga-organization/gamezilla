@@ -115,7 +115,10 @@ export const SalesPaused: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId(Handles.billingManage)
-    ).toHaveTextContent('Manage subscription');
+    ).toHaveTextContent('Billing options');
+    await expect(canvas.getByTestId(Handles.billingStatus)).toHaveTextContent(
+      "Subscriptions aren't available right now."
+    );
     await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
     await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
   },
@@ -203,7 +206,9 @@ export const PaymentUnconfirmedOffline: Story = {
 export const Trialing: Story = { args: { view: subscriptionView('trialing') } };
 
 /** A paying subscriber: renewal date, the selected billing interval in words, and the portal to manage or cancel it at the page's foot. */
-export const Active: Story = { args: { view: subscriptionView('active') } };
+export const Active = {
+  args: { view: subscriptionView('active') },
+} satisfies Story;
 
 /** The payment provider could not confirm the subscription past its period end: subscription entitlement lasts through grace while the app keeps checking. */
 export const SubscriptionUnconfirmed: Story = {

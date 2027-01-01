@@ -1,4 +1,5 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
+import type { Operation } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -30,6 +31,7 @@ type SubscriptionCardProps = {
   readonly trialDays: number;
   readonly formatDate: (ms: number) => string;
   readonly actions: BillingActions;
+  readonly restore: Operation;
   /** Formatted subscription credit, or `null` when there is none to show. */
   readonly creditAmount: string | null;
   /** The price subscribing starts at, or `null` when the offer has none. */
@@ -81,6 +83,7 @@ function SubscriptionTitle(props: { readonly view: BillingView }): JSX.Element {
     <Switch>
       <Match
         when={
+          props.view.restoration !== undefined ||
           props.view.notice === 'confirming' ||
           props.view.notice === 'unconfirmed'
         }
@@ -264,6 +267,7 @@ export function SubscriptionCard(props: SubscriptionCardProps): JSX.Element {
         view={props.view}
         trialDays={props.trialDays}
         actions={props.actions}
+        restore={props.restore}
         price={props.price}
         selectedPriceKey={props.selectedPriceKey}
         selectedCurrency={props.selectedCurrency}
