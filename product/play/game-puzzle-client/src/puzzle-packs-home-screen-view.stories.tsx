@@ -38,7 +38,12 @@ export const FindPack: Story = {
     const field = await canvas.findByRole('searchbox', {
       name: 'Search packs and puzzles',
     });
+    const top = field.getBoundingClientRect().top;
+    await expect(canvas.getByTestId('content-pack-continue')).toBeVisible();
     await userEvent.type(field, '14x14 grid');
+    await expect(canvas.queryByTestId('content-pack-continue-card')).toBeNull();
+    await expect(field).toHaveFocus();
+    await expect(field.getBoundingClientRect().top).toBeCloseTo(top, 0);
     await expect(canvas.queryByText('From other players')).toBeNull();
     await userEvent.click(await canvas.findByText('Grid 14×14'));
     await expect(args.onOpenEdition).toHaveBeenCalledWith('bundled-grid-10');
@@ -53,8 +58,11 @@ export const NoMatches: Story = {
     await expect(
       await canvas.findByText('No matching packs or puzzles')
     ).toBeVisible();
+    await expect(canvas.queryByTestId('content-pack-continue-card')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }));
+    await expect(canvas.getByRole('searchbox')).toHaveValue('');
     await expect(
-      canvas.getByRole('button', { name: 'Clear search' })
+      await canvas.findByTestId('content-pack-continue')
     ).toBeVisible();
   },
 };
