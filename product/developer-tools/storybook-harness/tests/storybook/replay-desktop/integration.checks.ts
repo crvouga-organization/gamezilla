@@ -33,6 +33,18 @@ async function expectReplayControls(page: Page) {
   });
 }
 
+async function expectShips(page: Page, blue: string, red: string) {
+  const counts = page
+    .getByTestId('game-history-review-players')
+    .locator('[data-component="GameSeatStat"]');
+  await expect(counts).toHaveCount(2);
+  await expect(counts.first()).toHaveAttribute('data-value', blue);
+  await expect(counts.last()).toHaveAttribute('data-value', red);
+  for (const count of await counts.all()) {
+    await expect(count).toBeInViewport({ ratio: 0.99 });
+  }
+}
+
 test('storybook integration: a desktop replay keeps both accuracy scores, players and seek controls in view', async ({
   page,
 }) => {
@@ -41,14 +53,21 @@ test('storybook integration: a desktop replay keeps both accuracy scores, player
   await expect(report).toContainText('Estimated accuracy');
   await expect(report).toBeInViewport({ ratio: 0.99 });
   await expectReplayControls(page);
+  await expectShips(page, '5', '4');
   await page.getByTestId('game-history-review-first').press('Enter');
   const selected = page.getByTestId('game-history-review-move');
   await expect(selected).toContainText('Start');
+  await expectShips(page, '5', '5');
   await page.getByTestId('game-history-review-forward').press('Enter');
   await expect(selected).toContainText('Move 1 of');
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(report).toBeInViewport({ ratio: 0.99 });
   await expectReplayControls(page);
+  await page.getByTestId('game-history-review-last').press('Enter');
+  await expectShips(page, '5', '0');
+  await expectReplayControls(page);
+  await page.getByTestId('game-history-review-back').press('Enter');
+  await expectShips(page, '5', '1');
 });
 
 test('storybook integration: on a shorter desktop the full report opens without losing the selected move', async ({

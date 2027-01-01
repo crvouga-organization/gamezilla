@@ -101,7 +101,6 @@ const RECORDED_GAME: CompanionReviewStoryGame = {
   opponent: { person: 'admiral', plainName: 'admiral_of_the_north_sea' },
   companion: battleshipCompanion,
   moves: battleshipRules.moves(after(BLUE_VICTORY), '', []),
-  scored: true,
   board: (shown) => (
     <BattleshipBoard
       testId="game-history-board"

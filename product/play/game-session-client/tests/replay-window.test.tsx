@@ -7,6 +7,8 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { GameReplayScreenView } from '@product/game-session-client/game-replay-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import * as clocks from './replay-clock-fixture';
+import { mountScreen } from './replay-review-fixture';
 
 beforeAll(prefetchDeferred);
 afterEach(cleanup);
@@ -63,6 +65,46 @@ test('a replay names the column for a drop and keeps the action for a pop', () =
   expect(screen.getByTestId('game-history-review-move-4')).toHaveAccessibleName(
     'Move 4 · column 6, Yellow diamond'
   );
+});
+
+test('scores follow the selected position and each player, with clocks and winner only at the end', () => {
+  const points = new Map([
+    ['fixture:0', { white: '0', black: '0' }],
+    ['fixture:1', { white: '24', black: '0' }],
+    ['fixture:2', { white: '24', black: '4' }],
+    ['fixture:3', { white: '24', black: '44' }],
+  ]);
+  const reads = new Set<string>();
+  const { click } = mountScreen({
+    players: clocks.timed.slice(0, 2).map((player) => ({
+      ...player,
+      participant: { gameId: 'fixture', side: player.you ? 'black' : 'white' },
+    })),
+    seatStat: (position, side) => {
+      reads.add(position);
+      const turn = points.get(position);
+      if (!turn || (side !== 'white' && side !== 'black')) return null;
+      return { label: 'Score', value: turn[side] };
+    },
+  });
+  const scores = () =>
+    Array.from(
+      screen
+        .getByTestId('game-history-review-players')
+        .querySelectorAll('[data-component="GameSeatStat"]'),
+      (score) => score.textContent?.trim()
+    );
+  expect(scores()).toEqual(['Score 0', 'Score 0']);
+  click('game-history-review-forward');
+  expect(scores()).toEqual(['Score 0', 'Score 24']);
+  expect([...reads]).toEqual(['fixture:0', 'fixture:1']);
+  clocks.expectHidden();
+  click('game-history-review-last');
+  expect(scores()).toEqual(['Score 44', 'Score 24']);
+  clocks.expectFinal(2);
+  click('game-history-review-back');
+  expect(scores()).toEqual(['Score 4', 'Score 24']);
+  clocks.expectHidden();
 });
 
 test('a long replay formats only a window and keeps the full keyboard range', () => {

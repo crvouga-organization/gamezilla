@@ -97,13 +97,12 @@ export type CompanionReviewStoryArgs = {
 export type CompanionReviewStoryGame = {
   readonly outcome: ReviewedOutcome | null;
   readonly presentation: Pick<
-    GamePresentation,
-    'id' | 'sideLabel' | 'moveHeading'
+    GamePresentation<JSX.Element>,
+    'id' | 'sideLabel' | 'moveHeading' | 'frame'
   >;
   readonly opponent?: Pick<GameReplayPlayer, 'person' | 'plainName'>;
   readonly companion: GameCompanion;
   readonly moves: readonly RecordedMove[];
-  readonly scored?: boolean | undefined;
   readonly board: (shown: {
     readonly position: string;
     readonly lastAction: string | null;
@@ -192,7 +191,7 @@ export function renderCompanionReview(
       ply={ply()}
       moves={replayMoves(game, verdicts)}
       moveHeading={game.presentation.moveHeading?.() ?? ''}
-      scored={game.scored}
+      seatStat={game.presentation.frame.seats.stat}
       position={position()}
       review={review()}
       reportOpen={args.report}
