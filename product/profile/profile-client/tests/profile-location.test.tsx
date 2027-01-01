@@ -1,182 +1,158 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
-import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { blank, mountDetailsScreen } from './mount-profile-details';
-import { STILL_CLOCK } from './still-clock';
 
 afterEach(cleanup);
 
-test('location feedback stays with the field and clears after retry and removal', async () => {
-  let allowed = false;
-  await mountDetailsScreen(blank, true, {
-    getCurrentPosition: async () => {
-      if (!allowed) throw new Error('denied');
-      return { latitude: 1, longitude: 2 };
+const saved = {
+  ...blank,
+  city: 'Portland',
+  region: 'Oregon',
+  country: 'United States',
+  timezone: 'America/Los_Angeles',
+  play_style: 'social',
+  latitude_micros: 45_517_000,
+  longitude_micros: -122_650_000,
+};
+
+function expectNoLocationRequest() {
+  expect(screen.queryAllByText(/players near you/i)).toHaveLength(0);
+  expect(screen.queryByText(/how far away/i)).toBeNull();
+  expect(screen.queryByTestId('profile-use-geolocation')).toBeNull();
+  expect(
+    screen.queryByRole('button', {
+      name: /use current location|update location/i,
+    })
+  ).toBeNull();
+}
+
+test('a player who never shared a location can save a city without a device location', async () => {
+  const { calls } = await mountDetailsScreen(blank);
+  expectNoLocationRequest();
+  expect(screen.queryByTestId('profile-stop-geolocation')).toBeNull();
+  fireEvent.input(screen.getByRole('textbox', { name: 'City' }), {
+    target: { value: 'Portland' },
+  });
+  flush();
+  screen.getByRole('button', { name: 'Save details' }).click();
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]).toEqual({
+    name: 'updateProfileDetails',
+    args: {
+      city: 'Portland',
+      region: null,
+      country: null,
+      timezone: null,
+      playStyle: null,
     },
   });
-  const capture = screen.getByTestId('profile-use-geolocation');
-  capture.click();
-  const feedback = await screen.findByTestId('profile-location-feedback');
-  expect(feedback).toHaveAttribute('role', 'alert');
-  expect(feedback.textContent).toContain('Check location permissions');
-  expect(feedback.closest('form')).toBe(capture.closest('form'));
-  allowed = true;
-  capture.click();
-  await waitFor(() =>
-    expect(screen.getByTestId('profile-location-feedback')).toHaveAttribute(
-      'role',
-      'status'
-    )
-  );
-  expect(screen.getByTestId('profile-location-feedback').textContent).toContain(
-    'Save details to keep it'
-  );
-  screen.getByTestId('profile-stop-geolocation').click();
-  flush();
-  expect(screen.queryByTestId('profile-location-feedback')).toBeNull();
 });
 
-test('location and save requests cannot race each other', async () => {
-  const position = Promise.withResolvers<{
-    latitude: number;
-    longitude: number;
-  }>();
-  const timeouts = new Map<number, () => void>();
-  const { client } = await mountDetailsScreen(
-    blank,
-    true,
-    {
-      getCurrentPosition: () => position.promise,
-    },
-    {
-      ...STILL_CLOCK.timers,
-      setTimeout: (fn, ms) => timeouts.set(ms, fn),
-    }
-  );
-  const pending = Promise.withResolvers<void>();
-  spyOn(client, 'mutate').mockImplementationOnce(async () => {
-    await pending.promise;
-    return { ok: true, mutationId: '00000000-0000-0000-0000-000000000001' };
+test('editing a place never sends previously saved coordinates back', async () => {
+  const { calls } = await mountDetailsScreen(saved);
+  expectNoLocationRequest();
+  expect(
+    screen.getByRole('button', { name: 'Remove saved device location' })
+  ).toBeEnabled();
+  fireEvent.input(screen.getByRole('textbox', { name: 'City' }), {
+    target: { value: 'Eugene' },
   });
-  const capture = screen.getByTestId('profile-use-geolocation');
-  const save = screen.getByTestId('profile-details-save');
-  capture.click();
   flush();
-  expect(save).toBeDisabled();
-  timeouts.get(15_000)?.();
-  flush();
-  expect(screen.getByTestId('profile-location-feedback')).toHaveAttribute(
-    'role',
-    'alert'
-  );
-  expect(save).toBeDisabled();
-  save.click();
-  expect(client.mutate).not.toHaveBeenCalled();
-  position.resolve({ latitude: 1, longitude: 2 });
-  await waitFor(() =>
-    expect(screen.getByTestId('profile-location-feedback')).toHaveAttribute(
-      'role',
-      'status'
-    )
-  );
-  save.click();
-  flush();
-  expect(capture).toBeDisabled();
-  expect(screen.getByTestId('profile-stop-geolocation')).toBeDisabled();
-  pending.resolve();
-  await waitFor(() => expect(capture).toBeEnabled());
-  expect(screen.queryByTestId('profile-location-feedback')).toBeNull();
+  screen.getByRole('button', { name: 'Save details' }).click();
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]?.args).toEqual({
+    city: 'Eugene',
+    region: 'Oregon',
+    country: 'United States',
+    timezone: 'America/Los_Angeles',
+    playStyle: 'social',
+  });
 });
 
-test.each([true, false])(
-  'location completion respects a late timezone and clear=%s',
-  async (clear) => {
-    const position = Promise.withResolvers<{
-      latitude: number;
-      longitude: number;
-    }>();
-    const geo = { getCurrentPosition: () => position.promise };
-    const initial = {
-      ...blank,
-      latitude_micros: 4000000,
-      longitude_micros: 6000000,
-    };
-    const { calls, publish } = await mountDetailsScreen(initial, true, geo);
-    screen.getByTestId('profile-use-geolocation').click();
-    flush();
-    publish({ ...initial, timezone: 'Pacific/Auckland' });
-    if (clear)
-      screen.getByRole('button', { name: 'Stop using my location' }).click();
-    position.resolve({ latitude: 1, longitude: 2 });
-    await position.promise;
-    flush();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', {
-          name: clear ? 'Use current location' : 'Update location',
-        })
-      ).toBeTruthy()
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId('profile-details-save')).toBeEnabled()
-    );
-    screen.getByTestId('profile-details-save').click();
-    await waitFor(() =>
-      expect(calls[0]?.args).toMatchObject({
-        timezone: 'Pacific/Auckland',
-        latitudeMicros: clear ? null : 1000000,
-        longitudeMicros: clear ? null : 2000000,
-      })
-    );
-  }
-);
+function removeLocation() {
+  screen.getByRole('button', { name: 'Remove saved device location' }).click();
+  flush();
+}
 
-test.each([false, true])(
-  'stopping a stalled update permits immediate save or retry, retry=%s',
-  async (retry) => {
-    const stale = Promise.withResolvers<{
-      latitude: number;
-      longitude: number;
-    }>();
-    const timeouts = new Map<number, () => void>();
-    let reads = 0;
-    const { calls } = await mountDetailsScreen(
-      { ...blank, latitude_micros: 4000000, longitude_micros: 6000000 },
-      true,
-      {
-        getCurrentPosition: async () =>
-          ++reads === 1 ? stale.promise : { latitude: 3, longitude: 4 },
-      },
-      { ...STILL_CLOCK.timers, setTimeout: (fn, ms) => timeouts.set(ms, fn) }
-    );
-    const save = screen.getByTestId('profile-details-save');
-    const capture = screen.getByTestId('profile-use-geolocation');
-    capture.click();
-    flush();
-    timeouts.get(15_000)?.();
-    flush();
-    screen.getByTestId('profile-stop-geolocation').click();
-    flush();
-    expect(save).toBeEnabled();
-    await waitFor(() =>
-      expect(screen.queryByTestId('profile-location-feedback')).toBeNull()
-    );
-    if (retry) {
-      capture.click();
-      await waitFor(() => expect(reads).toBe(2));
-      await waitFor(() => expect(save).toBeEnabled());
-    }
-    save.click();
+test('removing a saved location needs no device access and keeps other details, including late changes', async () => {
+  const { calls, publish } = await mountDetailsScreen(saved);
+  removeLocation();
+  expect(calls).toHaveLength(0);
+  expect(screen.getByTestId('profile-location-feedback')).toHaveTextContent(
+    'Save details to remove your saved device location.'
+  );
+  publish({ ...saved, timezone: 'Pacific/Auckland' });
+  screen.getByRole('button', { name: 'Save details' }).click();
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]).toEqual({
+    name: 'updateProfileDetails',
+    args: {
+      city: 'Portland',
+      region: 'Oregon',
+      country: 'United States',
+      timezone: 'Pacific/Auckland',
+      playStyle: 'social',
+      latitudeMicros: null,
+      longitudeMicros: null,
+    },
+  });
+  publish({ ...saved, latitude_micros: null, longitude_micros: null });
+  expect(screen.queryByTestId('profile-stop-geolocation')).toBeNull();
+  expect(screen.queryByTestId('profile-location-feedback')).toBeNull();
+  expectNoLocationRequest();
+});
+
+test.each(['latitude_micros', 'longitude_micros'])(
+  'a lone %s of zero can still be removed without adding a timezone',
+  async (field) => {
+    const { calls } = await mountDetailsScreen({ ...blank, [field]: 0 });
+    removeLocation();
+    screen.getByRole('button', { name: 'Save details' }).click();
     await waitFor(() => expect(calls).toHaveLength(1));
-    stale.resolve({ latitude: 1, longitude: 2 });
-    await stale.promise;
-    flush();
     expect(calls[0]?.args).toMatchObject({
-      latitudeMicros: retry ? 3000000 : null,
-      longitudeMicros: retry ? 4000000 : null,
+      latitudeMicros: null,
+      longitudeMicros: null,
+      timezone: null,
     });
-    expect(screen.getByTestId('profile-nearby-status').textContent).toContain(
-      retry ? 'On.' : 'Off.'
-    );
   }
 );
+
+test('undo keeps the saved location without transmitting it or losing a city edit', async () => {
+  const { calls } = await mountDetailsScreen(saved);
+  fireEvent.input(screen.getByRole('textbox', { name: 'City' }), {
+    target: { value: 'Eugene' },
+  });
+  flush();
+  removeLocation();
+  screen.getByRole('button', { name: 'Undo removal' }).click();
+  flush();
+  expect(screen.queryByTestId('profile-location-feedback')).toBeNull();
+  screen.getByRole('button', { name: 'Save details' }).click();
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]?.args).toMatchObject({ city: 'Eugene' });
+  expect(calls[0]?.args).not.toHaveProperty('latitudeMicros');
+  expect(calls[0]?.args).not.toHaveProperty('longitudeMicros');
+});
+
+test('a failed save keeps removal ready to retry and cannot change it mid-save', async () => {
+  const { client, calls } = await mountDetailsScreen(saved);
+  const pending = Promise.withResolvers<never>();
+  spyOn(client, 'mutate').mockImplementationOnce(() => pending.promise);
+  removeLocation();
+  const save = screen.getByRole('button', { name: 'Save details' });
+  save.click();
+  flush();
+  expect(screen.getByRole('button', { name: 'Undo removal' })).toBeDisabled();
+  pending.reject(new Error('offline'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Couldn't save your details"
+  );
+  expect(screen.getByRole('button', { name: 'Undo removal' })).toBeEnabled();
+  save.click();
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]?.args).toMatchObject({
+    latitudeMicros: null,
+    longitudeMicros: null,
+  });
+});
