@@ -86,6 +86,7 @@ type ReplayHarness = {
   db: SqlClient;
   nowMs: number;
   actorId: string;
+  secondDevice: boolean;
   ids: number;
   app: ReturnType<typeof createSyncApp>;
   turnGames: Awaited<ReturnType<typeof loadBootGamePlugins>>['turnGames'];
@@ -187,12 +188,15 @@ export async function openReplayHarness() {
     db,
     nowMs: START,
     actorId: ALICE,
+    secondDevice: false,
     ids: 0,
     turnGames: loaded.turnGames,
     app: createSyncApp({
       resolveAuth: async () => ({
         actorId: state.actorId,
-        deviceId: `dev-${state.actorId}`,
+        deviceId: state.secondDevice
+          ? `other-${state.actorId}`
+          : `dev-${state.actorId}`,
         accountId: state.actorId,
         isAnon: false,
       }),
@@ -299,12 +303,19 @@ async function replayWithForgedCreatedAt(
     readonly clientId?: string;
   }
 ): Promise<void> {
-  for (const offsetMs of [0, CLOCK_SLACK_MS]) {
-    const verdict = await sendMutation(state, {
-      ...args,
-      createdAtMs: state.nowMs + offsetMs,
-    });
-    expect(verdict.status).toBe('applied');
+  try {
+    for (const secondDevice of [true, false]) {
+      state.secondDevice = secondDevice;
+      for (const offsetMs of [0, CLOCK_SLACK_MS]) {
+        const verdict = await sendMutation(state, {
+          ...args,
+          createdAtMs: state.nowMs + offsetMs,
+        });
+        expect(verdict.status).toBe('applied');
+      }
+    }
+  } finally {
+    state.secondDevice = false;
   }
 }
 

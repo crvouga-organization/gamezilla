@@ -259,7 +259,7 @@ async function applyReplayMutationInTxn(args: {
   if (!(await settleClaim(auth))) {
     await authorizeP.catch(() => undefined);
     await deps.rewind(auth);
-    return readDuplicateVerdict(txc, deps, m, auth.deviceId);
+    return readDuplicateVerdict(txc, deps, m, auth);
   }
   await authorizeP;
   return finishAppliedMutation({
@@ -313,7 +313,7 @@ export async function readDuplicateVerdict(
   txc: Pick<SqlClient, 'query' | 'run'>,
   { registry, now }: Pick<ReplayMutationDeps, 'registry' | 'now'>,
   m: MutationRow,
-  clientId: string = m.clientId
+  auth: { readonly deviceId: string; readonly accountId: string | null }
 ): Promise<ReplayOutcome> {
   const contract = registry[m.name];
   if (
@@ -331,7 +331,11 @@ export async function readDuplicateVerdict(
       message:
         'This request identity was already used for a different request.',
     };
-  return storedReplayVerdict(txc, { id: m.id, clientId }, now());
+  return storedReplayVerdict(
+    txc,
+    { id: m.id, clientId: auth.deviceId, accountId: auth.accountId },
+    now()
+  );
 }
 
 function rejectedOutcome(failure: MutationFailure): ReplayOutcome {
@@ -423,7 +427,7 @@ async function replayPreparedInTxn(args: {
   const auth = await hooks.settleAuth(deps.auth);
   const resolved: SettledReplayDeps = { ...deps, auth };
   if (!(await settleClaim(auth))) {
-    return readDuplicateVerdict(txc, resolved, m, auth.deviceId);
+    return readDuplicateVerdict(txc, resolved, m, auth);
   }
   return rejectInTxn({
     txc,

@@ -14,7 +14,9 @@ export type StoredVerdictRow = {
 
 export async function storedReplayVerdict(
   tx: SqlTx,
-  mutation: Pick<MutationRow, 'id' | 'clientId'>,
+  mutation: Pick<MutationRow, 'id' | 'clientId'> & {
+    readonly accountId: string | null;
+  },
   nowMs: number
 ): Promise<ReplayOutcome> {
   const rows = await tx.query<StoredVerdictRow>(sql`

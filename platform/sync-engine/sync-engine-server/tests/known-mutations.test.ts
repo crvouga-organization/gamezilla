@@ -49,6 +49,7 @@ test('a receipt shrinks to a mark after seven days and not before', async () => 
     await server.forget();
     expect(await server.receipts()).toEqual([]);
     expect(await server.months()).toEqual([
+      { id: '2026-12:acct:alice', keys: keyOf('first') },
       { id: '2026-12:phone', keys: keyOf('first') },
     ]);
   } finally {
@@ -67,8 +68,10 @@ test('changes are marked in the month they were saved, one row per device', asyn
     server.wait(8 * DAY_MS);
     await server.forget(1);
     expect(await server.months()).toEqual([
+      { id: '2026-12:acct:alice', keys: `${keyOf('a')}${keyOf('b')}` },
       { id: '2026-12:phone', keys: keyOf('a') },
       { id: '2026-12:tablet', keys: keyOf('b') },
+      { id: '2027-01:acct:alice', keys: `${keyOf('c')}${keyOf('d')}` },
       { id: '2027-01:phone', keys: `${keyOf('c')}${keyOf('d')}` },
     ]);
     for (const change of changes)
@@ -130,6 +133,7 @@ test('a refused change keeps no saved change from being marked', async () => {
     server.wait(8 * DAY_MS);
     await server.forget();
     expect(await server.months()).toEqual([
+      { id: '2026-12:acct:alice', keys: keyOf('saved') },
       { id: '2026-12:phone', keys: keyOf('saved') },
     ]);
   } finally {
@@ -173,6 +177,7 @@ test('a device that saves without end spills into overflow buckets without dropp
     await forgetSettledReceipts(server.db, { nowMs: server.now(), limit: 1 });
     expect(await server.receipts()).toEqual([]);
     expect(await server.months()).toEqual([
+      { id: '2026-12:acct:alice', keys: `${keyOf('a')}${keyOf('b')}` },
       { id: '2026-12:phone', keys: `${nearlyFull}${keyOf('a')}` },
       { id: '2026-12:phone#1', keys: keyOf('b') },
     ]);
@@ -201,6 +206,10 @@ test('a batch straddling the bucket cap splits cleanly across bucket 0 and overf
     ).toBe(3);
     expect(await server.receipts()).toEqual([]);
     expect(await server.months()).toEqual([
+      {
+        id: '2026-12:acct:alice',
+        keys: `${keyOf('a')}${keyOf('b')}${keyOf('c')}`,
+      },
       { id: '2026-12:phone', keys: `${nearlyFull}${keyOf('a')}` },
       { id: '2026-12:phone#1', keys: `${keyOf('b')}${keyOf('c')}` },
     ]);
