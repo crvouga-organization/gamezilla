@@ -256,7 +256,14 @@ export function trialExample(
   return frames;
 }
 
-export function routeMargins(game: Quoridor): number[] {
+export function routeMargins(game: Quoridor, player = 0): number[] {
+  assert.nonNegativeInteger(player, 'the route belongs to a player');
+  assert.inRange(
+    player,
+    0,
+    game.pawns.length - 1,
+    'the selected pawn must be on the board'
+  );
   let current = newQuoridor(game.mode, {
     size: game.size,
     walls: game.startingWalls,
@@ -264,10 +271,10 @@ export function routeMargins(game: Quoridor): number[] {
   const margins = [0];
   for (const action of game.actions) {
     current = present(playQuoridor(current, action), 'recorded move');
-    const rivals = current.pawns
-      .slice(1)
-      .map((_, i) => quoridorDistance(current, i + 1));
-    margins.push(Math.min(...rivals) - quoridorDistance(current, 0));
+    const rivals = current.pawns.map((_, seat) =>
+      seat === player ? Infinity : quoridorDistance(current, seat)
+    );
+    margins.push(Math.min(...rivals) - quoridorDistance(current, player));
   }
   return margins;
 }

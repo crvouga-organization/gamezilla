@@ -16,6 +16,50 @@ import {
   newQuoridor,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import { fireEvent } from '@solidjs/testing-library';
+
+test('route comparison opens on the viewer and follows a different selected pawn without playing', () => {
+  const position = encodeQuoridor(replayQuoridor('four', ['e2']));
+  const actions: string[] = [];
+  const view = render(() => (
+    <TaskContext>
+      <GamePreferencesDevice>
+        <QuoridorBoard
+          position={position}
+          viewer="black"
+          orientation="black"
+          interactive
+          syncKey={0}
+          onAction={(action) => actions.push(action)}
+          testId="west"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          sound={false}
+        />
+      </GamePreferencesDevice>
+    </TaskContext>
+  ));
+  try {
+    fireEvent.click(view.getByTestId('compare-routes'));
+    expect(view.getByTestId('route-1')).toHaveAttribute('aria-pressed', 'true');
+    expect(view.getByTestId('route-chart')).toHaveAccessibleName(
+      /West gold diamond.*0, -1/
+    );
+    expect(view.getByText('West gold diamond trails by 1 step.')).toBeDefined();
+    fireEvent.click(view.getByTestId('route-0'));
+    expect(view.getByTestId('route-chart')).toHaveAccessibleName(
+      /South red circle.*0, 1/
+    );
+    expect(view.getByText('South red circle leads by 1 step.')).toBeDefined();
+    fireEvent.click(view.getByTestId('route-0'));
+    expect(view.queryByTestId('route-chart')).toBeNull();
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
 
 test('Four-Player frame names each seat’s opposite edge and marks goalDirection', () => {
   const frame = quoridorFrame('four');

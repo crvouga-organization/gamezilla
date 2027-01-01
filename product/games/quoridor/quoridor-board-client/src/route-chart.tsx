@@ -2,25 +2,27 @@ import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { createMemo } from 'solid-js';
 
-/** Plots South’s signed lead in steps, in move order, against a tied-race baseline. */
-export function RouteChart(props: { leads: readonly number[] }) {
-  const points = createMemo(() => {
+/** Plots the selected pawn’s lead over its nearest rival, from start to current position. */
+export function RouteChart(props: { name: string; leads: readonly number[] }) {
+  const plot = createMemo(() => {
     const scale = Math.max(1, ...props.leads.map(Math.abs));
     const last = Math.max(1, props.leads.length - 1);
     assert.positive(scale, 'route chart vertical scale must be positive');
     assert.positive(last, 'route chart horizontal span must be positive');
     const coords: string[] = [];
+    let current = 20;
     for (const [i, value] of props.leads.entries()) {
-      coords.push(`${(i * 300) / last},${20 - (value * 18) / scale}`);
+      current = 20 - (value * 18) / scale;
+      coords.push(`${(i * 300) / last},${current}`);
     }
-    return coords.join(' ');
+    return { points: coords.join(' '), current };
   });
   const values = () => props.leads.join(', ');
   return (
     <svg
       role="img"
-      aria-label={t`South’s lead in steps from the start after each move: ${values()}`}
-      viewBox="0 0 300 40"
+      aria-label={t`Lead in steps for ${props.name}, from the start through each move. ${values()}`}
+      viewBox="-3 -3 306 46"
       width="100%"
       height="40"
       data-testid="route-chart"
@@ -32,12 +34,13 @@ export function RouteChart(props: { leads: readonly number[] }) {
         opacity="0.5"
       />
       <polyline
-        points={points()}
+        points={plot().points}
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         stroke-linejoin="round"
       />
+      <circle cx="300" cy={plot().current} r="3" fill="currentColor" />
     </svg>
   );
 }

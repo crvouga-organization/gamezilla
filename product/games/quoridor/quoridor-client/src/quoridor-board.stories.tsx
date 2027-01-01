@@ -537,4 +537,12 @@ export const CorridorTrap: Story = {
 export const RouteHistory: Story = {
   args: { position: classic(MID_GAME) },
   render: renderClassicJourney,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('compare-routes'));
+    const chart = canvas.getByTestId('route-chart');
+    await expect(chart).toHaveAccessibleName(/South red circle/);
+    await userEvent.click(canvas.getByTestId('route-1'));
+    await expect(chart).toHaveAccessibleName(/North gold diamond/);
+  },
 };

@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { createSteadySignal } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -20,6 +20,7 @@ import {
   quoridorCellName,
   quoridorDistance,
 } from '@product/quoridor-shared/quoridor-geometry';
+import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   type RouteTrial,
   routeMargins,
@@ -53,6 +54,10 @@ export function createRoutes(
 ) {
   const [player, setPlayer] = createSignal<number | null>(null);
   const game = board.state.game;
+  const compare = () => {
+    const seat = board.viewer ? QUORIDOR_SIDES.indexOf(board.viewer) : 0;
+    setPlayer(game().pawns[seat] === undefined ? 0 : seat);
+  };
   const preview = createMemo(() =>
     player() === null ? game() : routePreview(game(), selection.previewAction())
   );
@@ -68,7 +73,7 @@ export function createRoutes(
     const to = quoridorDistance(preview(), seat);
     return routeChange(from, to);
   };
-  return { player, setPlayer, cells, distance };
+  return { player, setPlayer, compare, cells, distance };
 }
 
 function RouteToggle(props: {
@@ -85,7 +90,7 @@ function RouteToggle(props: {
           label={t`Routes`}
           name={t`Compare routes`}
           dataSet={{ testid: 'compare-routes' }}
-          run={() => props.routes.setPlayer(0)}
+          run={props.routes.compare}
         />
       }
     >
@@ -138,20 +143,30 @@ export function RouteControls(props: {
         </Show>
       </Section>
       <Show when={props.routes.player() !== null}>
-        <RouteHistory game={game()} />
+        <RouteHistory game={game()} seat={props.routes.player() ?? 0} />
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>
   );
 }
 
-function RouteHistory(props: { game: Quoridor }) {
-  const history = createMemo(() => routeMargins(props.game));
-  const lead = () => history().at(-1) ?? 0;
+function raceStanding(name: string, lead: number): string {
+  if (lead === 0) return t`${name} is tied for the shortest route.`;
+  const steps = plural(Math.abs(lead), { one: '# step', other: '# steps' });
+  return lead > 0
+    ? t`${name} leads by ${steps}.`
+    : t`${name} trails by ${steps}.`;
+}
+
+function RouteHistory(props: { game: Quoridor; seat: number }) {
+  const history = createMemo(() => routeMargins(props.game, props.seat));
+  const name = () => quoridorPlayerName(props.game, props.seat);
   return (
     <Show when={history().length > 1}>
-      <Narrative purpose="distance">{t`South’s lead over the nearest rival (steps): ${lead()}`}</Narrative>
-      <RouteChart leads={history()} />
+      <Narrative purpose="distance" update="event">
+        {raceStanding(name(), history().at(-1) ?? 0)}
+      </Narrative>
+      <RouteChart name={name()} leads={history()} />
     </Show>
   );
 }
