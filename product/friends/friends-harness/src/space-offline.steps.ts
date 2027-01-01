@@ -8,13 +8,20 @@ import {
   startSpace,
 } from '@product/spaces-harness/space-actions';
 import {
+  closeSpaceShare,
+  openSpaceShare,
+} from '@product/spaces-harness/space-removal-actions';
+import {
   joinRetryOffered,
+  lobbySpaceCardVisible,
   otherDeviceInSameSpace,
   readSpaceLink,
   returnToSpaceOffered,
   spaceHostOfflineShown,
 } from '@product/spaces-harness/spaces-ui-reads';
 import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
+import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import {
   returnToTabs,
   signInWithGoogle,
@@ -68,9 +75,10 @@ When(
 Then(
   '{actor} is not offered to return to their space on her other device',
   async (w, actor: Actor) => {
-    expect(await w.s.read(returnToSpaceOffered, otherDevice(actor))).toBe(
-      false
-    );
+    const device = otherDevice(actor);
+    const link = recalledText(w, OFFLINE_SPACE_LINK);
+    expect(await w.s.read(lobbySpaceCardVisible, device, link)).toBe(false);
+    expect(await w.s.read(returnToSpaceOffered, device)).toBe(false);
   }
 );
 
@@ -124,6 +132,21 @@ Given(
   '{actor} is a subscriber hosting a space created offline on her phone and a later space created offline on her other device',
   async (w, actor: Actor) => {
     await hostOfflineOnBothDevices(w, actor, true);
+  }
+);
+
+Given(
+  '{actor} asks to prepare both space links while offline',
+  async (w, actor: Actor) => {
+    for (const device of [actor, otherDevice(actor)]) {
+      await w.s.apply(focusActor, device);
+      await w.s.apply(openSpaceShare, device);
+      const ui = await w.s.read(actorUi, device);
+      const prepare = ui.get(Handles.spaceCopyLink);
+      await prepare.expect.text('Prepare link');
+      await prepare.tap();
+      await w.s.apply(closeSpaceShare, device);
+    }
   }
 );
 
