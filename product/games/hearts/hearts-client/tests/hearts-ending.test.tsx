@@ -72,9 +72,16 @@ for (const spot of [false, true]) {
     card('8H');
     expect(caption()).toContain('West shoots the moon and scores 0');
     expect(caption()).toContain(spot ? '8♥ +129 · J♥ +34' : '8♥ +26 · J♥ +4');
+    expect(byTestId('review-seat-black').textContent).toContain('This deal +0');
+    expect(byTestId('review-seat-white').textContent).toContain(
+      spot ? 'This deal +129' : 'This deal +26'
+    );
     card('JH');
     expect(caption()).toContain('Lower deal score');
     expect(caption()).toContain(spot ? 'South 34 points' : 'South 4 points');
+    expect(byTestId('review-seat-white').textContent).toContain(
+      spot ? 'This deal +34' : 'This deal +4'
+    );
     expect(caption()).toContain('Played in the deal — 8♥');
     expect(byTestId('review-seat-white-played').getAttribute('data-card')).toBe(
       '8H'
@@ -125,6 +132,7 @@ test('a moon choice settles a complete deal for review from the displayed moves'
   press('Practice ending');
   card('8H');
   expect(caption()).toContain('West shoots the moon and scores -36');
+  expect(byTestId('review-seat-black').textContent).toContain('This deal -36');
   expect(caption()).toContain('8♥ +0 · J♥ +4');
   press('Back to table');
   expect(sent).toEqual([]);

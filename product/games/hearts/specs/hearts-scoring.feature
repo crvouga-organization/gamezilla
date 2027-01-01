@@ -4,6 +4,7 @@ Feature: Score deals and decide who wins Hearts
   These examples use classic scoring. The diamond jack bonus applies after any moon or sun adjustment, and a pending scoring choice belongs only to the shooter.
   Private tables can set a target from 1 to 999 or finish after a single deal. Selecting a preset restores its usual target.
   In review, when one scoring trick escaped a sweep, the last player can see which legal card would have won it.
+  The table shows points taken during play. A finished deal or practice ending shows each player's actual score change after bonuses and sweeps, when available.
   During an unfinished trick, the table guide uses the cards played to name the player ahead, the winning card and the net points so far.
   Against bots, a player acting last can see when a legal card wins a bonus after penalties. A diamond jack under a higher diamond gives the bonus to someone else.
 
