@@ -20,7 +20,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The product answers: what you do is shared with everyone else. */
+/** The service is reachable. Delivery of individual changes is separate. */
 export const Connected: Story = {};
 
 /** Reachability is being probed; the dot is pending. */

@@ -2,7 +2,6 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
   type Operation,
-  useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -31,6 +30,7 @@ import {
   DiagnosticsSection,
   type DiagnosticsSectionProps,
 } from './diagnostics-section';
+import { useStatusCheck } from './use-status-check';
 
 function useConnectionStatusLabel(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
@@ -48,8 +48,7 @@ export function useConnectionExplanation(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
   const productName = isolateName(PRODUCT_NAME);
   return (cause) => {
-    if (cause === 'connected')
-      return t`${productName} can be reached. What you do is shared with everyone else.`;
+    if (cause === 'connected') return t`${productName} can be reached.`;
     if (cause === 'checking')
       return t`Checking whether ${productName} can be reached.`;
     if (cause === 'workingOffline')
@@ -98,7 +97,8 @@ function topicOf(
 }
 
 function StatusSection(props: {
-  readonly connection: ConnectionScreenViewProps;
+  readonly cause: ConnectionCause;
+  readonly lastSyncedAtMs: number | null;
 }): JSX.Element {
   const { t } = useLingui();
   const statusLabel = useConnectionStatusLabel();
@@ -107,65 +107,59 @@ function StatusSection(props: {
     <Collection scope="topic" title={t`Status`}>
       <Entry
         behavior="read"
-        topic={topicOf(props.connection.cause)}
+        topic={topicOf(props.cause)}
         title={
           <Phrase purpose="name" update="event">
-            {statusLabel(props.connection.cause)}
+            {statusLabel(props.cause)}
           </Phrase>
         }
-        description={<ConnectionExplanation cause={props.connection.cause} />}
+        description={<ConnectionExplanation cause={props.cause} />}
         control={
           <Indicator
             subject="connection"
-            state={connectionAvailability[props.connection.cause]}
+            state={connectionAvailability[props.cause]}
           />
         }
         dataSet={{
-          testid: Handles.connectionState(
-            connectionStateOf(props.connection.cause)
-          ),
+          testid: Handles.connectionState(connectionStateOf(props.cause)),
         }}
       />
       <Entry
         behavior="read"
         title={t`Last connected`}
-        value={lastConnected(props.connection.lastSyncedAtMs)}
+        value={lastConnected(props.lastSyncedAtMs)}
         valueKind="timestamp"
       />
     </Collection>
   );
 }
 
-function useConnectionCheck(connection: ConnectionScreenViewProps): Operation {
+function useConnectionCheck(connection: ConnectionScreenViewProps) {
   const { t } = useLingui();
   const statusLabel = useConnectionStatusLabel();
-  let found: ConnectionCause = 'connected';
-  return useOperation({
-    operation: async (allowDeparture) => {
-      allowDeparture();
-      found = await connection.onCheckAgain();
-      if (found !== 'connected') throw new Error(`The check found ${found}`);
-    },
+  return useStatusCheck({
+    current: () => ({ state: connection.cause }),
+    check: async () => ({ state: await connection.onCheckAgain() }),
+    failure: 'unreachable',
+    describe: statusLabel,
     get labels() {
       return {
         idle: t`Check again`,
         loading: t`Checking…`,
         success: statusLabel('connected'),
-        error: statusLabel(found),
       };
     },
   });
 }
 
 function NextStep(props: {
-  readonly connection: ConnectionScreenViewProps;
+  readonly cause: ConnectionCause;
+  readonly check: Operation;
+  readonly onWorkOnline?: (() => void) | undefined;
 }): JSX.Element {
   const { t } = useLingui();
-  const check = useConnectionCheck(props.connection);
   const workOnline = () =>
-    props.connection.cause === 'workingOffline'
-      ? props.connection.onWorkOnline
-      : undefined;
+    props.cause === 'workingOffline' ? props.onWorkOnline : undefined;
   return (
     <CollectionContext>
       <Section purpose="commands">
@@ -174,15 +168,11 @@ function NextStep(props: {
           fallback={
             <Action
               scope="workflow"
-              purpose={
-                props.connection.cause === 'connected'
-                  ? 'alternative'
-                  : 'primary'
-              }
+              purpose={props.cause === 'connected' ? 'alternative' : 'primary'}
               task="refresh"
-              operation={check}
-              pending={props.connection.cause === 'checking'}
-              disabled={props.connection.cause === 'workingOffline'}
+              operation={props.check}
+              pending={props.cause === 'checking'}
+              disabled={props.cause === 'workingOffline'}
               dataSet={{ testid: 'connection-check-again' }}
             />
           }
@@ -228,6 +218,7 @@ function OfflineSection(): JSX.Element {
 export function ConnectionScreenView(
   props: ConnectionScreenViewProps
 ): JSX.Element {
+  const check = useConnectionCheck(props);
   return (
     <Page
       purpose="settings"
@@ -238,8 +229,15 @@ export function ConnectionScreenView(
         { name: <Trans>Connection status</Trans> },
       ]}
     >
-      <StatusSection connection={props} />
-      <NextStep connection={props} />
+      <StatusSection
+        cause={check.status().state}
+        lastSyncedAtMs={props.lastSyncedAtMs}
+      />
+      <NextStep
+        cause={check.status().state}
+        check={check.operation}
+        onWorkOnline={props.onWorkOnline}
+      />
       <OfflineSection />
       <DiagnosticsSection
         perfEnabled={props.perfEnabled}

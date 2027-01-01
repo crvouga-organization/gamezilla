@@ -71,7 +71,6 @@ test('the cause separates the work-offline choice, the device and the product', 
     workingOffline: false,
     deviceOnline: true,
     origin: 'available',
-    syncLive: false,
   } as const;
   expect(resolveConnectionCause(base)).toBe('connected');
   expect(resolveConnectionCause({ ...base, workingOffline: true })).toBe(
@@ -90,7 +89,4 @@ test('the cause separates the work-offline choice, the device and the product', 
   expect(resolveConnectionCause({ ...base, origin: 'probing' })).toBe(
     'checking'
   );
-  expect(
-    resolveConnectionCause({ ...base, origin: 'unavailable', syncLive: true })
-  ).toBe('connected');
 });

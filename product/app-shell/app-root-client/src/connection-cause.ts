@@ -14,11 +14,10 @@ export function resolveConnectionCause(args: {
   readonly workingOffline: boolean;
   readonly deviceOnline: boolean;
   readonly origin: OriginAvailabilityPhase;
-  readonly syncLive: boolean;
 }): ConnectionCause {
   if (args.workingOffline) return 'workingOffline';
   if (!args.deviceOnline) return 'deviceOffline';
-  if (args.origin === 'available' || args.syncLive) return 'connected';
+  if (args.origin === 'available') return 'connected';
   if (args.origin === 'probing') return 'checking';
   return 'unreachable';
 }
