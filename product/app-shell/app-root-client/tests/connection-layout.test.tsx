@@ -2,6 +2,8 @@ import { afterEach, expect, test } from 'bun:test';
 import { CurrentValue } from '@platform/ui-semantic-client/semantic-status';
 import type { ConnectionCause } from '@product/app-root-client/connection-cause';
 import { ConnectionScreenView } from '@product/app-root-client/connection-screen-view';
+import { isolateName } from '@product/app-root-shared/i18n-boot';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
@@ -20,7 +22,9 @@ test('connection explanations keep their space when the check completes', () => 
     />
   ));
   const checking = screen.getByText(/Checking whether/);
-  const connected = screen.getByText(/can be reached. What you do/);
+  const connected = screen.getByText(
+    `${isolateName(PRODUCT_NAME)} can be reached.`
+  );
   expect(checking.getAttribute('aria-hidden')).toBe('false');
   expect(connected.getAttribute('aria-hidden')).toBe('true');
 

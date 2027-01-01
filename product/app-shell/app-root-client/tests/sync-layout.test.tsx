@@ -14,6 +14,7 @@ test.each([390, 1440])(
     renderChrome(
       () => (
         <SyncScreenView
+          cause="connected"
           status={status()}
           onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
         />
@@ -59,6 +60,7 @@ test.each([390, 1440])(
 test('a successful sync describes the connection without promising that every edit was saved', () => {
   renderChrome(() => (
     <SyncScreenView
+      cause="connected"
       status={{
         ...INITIAL_SYNC_STATUS,
         connection: 'connected',
@@ -81,6 +83,7 @@ test('an error arriving later does not push the retry button down', () => {
   const [status, setStatus] = createSignal(INITIAL_SYNC_STATUS);
   renderChrome(() => (
     <SyncScreenView
+      cause="connected"
       status={status()}
       onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
     />
@@ -106,6 +109,7 @@ test('recovering from a sync error leaves the refused edit visible', () => {
   const [error, setError] = createSignal<string | null>('private diagnostic');
   renderChrome(() => (
     <SyncScreenView
+      cause="connected"
       status={{
         ...INITIAL_SYNC_STATUS,
         connection: 'connected',
@@ -119,8 +123,8 @@ test('recovering from a sync error leaves the refused edit visible', () => {
   const summary = screen.getByTestId('sync-summary');
   const lastError = screen.getByTestId('sync-last-error');
   const connection = screen.getByTestId('sync-connection');
-  expect(connection.textContent).toContain('Sync hit a problem');
-  expect(summary.textContent).not.toContain('Sync hit a problem');
+  expect(connection.textContent).toContain('Sync couldn’t finish');
+  expect(summary.textContent).not.toContain('Sync couldn’t finish');
   expect(summary.textContent).toContain('1 change wasn’t saved');
   expect(lastError.textContent).toContain('Sync couldn’t finish');
   setError(null);
@@ -129,3 +133,40 @@ test('recovering from a sync error leaves the refused edit visible', () => {
   expect(summary.textContent).toContain('1 change wasn’t saved');
   expect(screen.queryByTestId('sync-last-error')).toBeNull();
 });
+
+test.each([true, false])(
+  'a service outage leaves the device online and preserves its sync history (engine online %s)',
+  (online) => {
+    const previous = {
+      ...INITIAL_SYNC_STATUS,
+      online,
+      connection: 'connected',
+      hasSynced: true,
+      hasEverSynced: true,
+      lastSyncedAtMs: 1_700_000_000_000,
+      lastError: online ? null : 'POST /api/query?cursor=private failed',
+    } as const;
+    renderChrome(() => (
+      <SyncScreenView
+        cause="unreachable"
+        status={previous}
+        onRetry={async () => previous}
+      />
+    ));
+    const summary = screen.getByTestId('sync-summary');
+    expect(summary.textContent).toContain('Can’t reach');
+    expect(summary.querySelector('[data-status="warning"]')).not.toBeNull();
+    expect(
+      screen
+        .getByText(/Pending changes stay on this device until the server/)
+        .getAttribute('aria-hidden')
+    ).toBe('false');
+    expect(screen.getByTestId('sync-online').textContent).toContain('Yes');
+    expect(screen.getByTestId('sync-server').textContent).toContain(
+      'Unavailable'
+    );
+    expect(screen.getByTestId('sync-has-synced').textContent).toContain('Yes');
+    expect(screen.getByText(/2023/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('cursor=private');
+  }
+);

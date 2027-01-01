@@ -11,9 +11,7 @@ import {
 import { useOfflinePreference } from './offline-preference';
 import { createNetworkOnline } from './use-connectivity';
 
-export function createConnectionCause(
-  syncLive: Accessor<boolean> = () => false
-): Accessor<ConnectionCause> {
+export function createConnectionCause(): Accessor<ConnectionCause> {
   const online = createNetworkOnline();
   const origin = createOriginAvailabilitySnapshot();
   const { offline } = useOfflinePreference();
@@ -22,7 +20,6 @@ export function createConnectionCause(
       workingOffline: offline(),
       deviceOnline: online(),
       origin: origin().phase,
-      syncLive: syncLive(),
     });
 }
 
