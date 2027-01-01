@@ -40,7 +40,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Nobody to rank yet: why, and where to play a first match. */
-export const Empty: Story = {};
+export const Empty: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Find a match' }));
+    await expect(args.onFindMatch).toHaveBeenCalledOnce();
+  },
+};
+
+export const VisitorEmpty: Story = {
+  args: { ownerId: 'juniper' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText(/This player has no completed rated games/)
+    ).toBeVisible();
+    await expect(canvas.queryByText('Find a match')).toBeNull();
+    await expect(canvas.queryByText('Rating')).toBeNull();
+  },
+};
+
+export const Visitor: Story = {
+  args: { state: POPULATED_LEADERBOARD, ownerId: 'mika', myId: 'juniper' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/#1 of 4/)).toHaveTextContent('mika');
+    await expect(
+      canvas.getByTestId('profile-standing-juniper')
+    ).toHaveTextContent('You');
+    await expect(canvas.queryByText('Rating')).toBeNull();
+  },
+};
 export const Downloading: Story = {
   args: { state: { kind: 'not_downloaded', sync: 'downloading' } },
 };
@@ -161,6 +191,7 @@ export const PerSpeed: Story = {
     }),
   },
   play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText('Chess')).toBeVisible();
     await expect(
       await within(canvasElement).findByTestId('profile-leaderboard-speed')
     ).toBeVisible();

@@ -33,7 +33,10 @@ import {
   Show,
   untrack,
 } from 'solid-js';
-import { MatchSection } from './profile-match-placeholders';
+import {
+  LeaderboardPanel,
+  useLeaderboardFilters,
+} from './profile-leaderboards-view';
 
 function Placement(props: { board: RatingBoard }) {
   const self = () => props.board.self;
@@ -44,7 +47,7 @@ function Placement(props: { board: RatingBoard }) {
     return next ? { name: next.name, points: next.rating - rating } : null;
   });
   return (
-    <Narrative purpose="byline" update="event" testId="rating-placement">
+    <Narrative purpose="detail" update="event" testId="rating-placement">
       <Show
         when={self().rating !== null}
         fallback={
@@ -52,7 +55,7 @@ function Placement(props: { board: RatingBoard }) {
             when={self().games !== null}
             fallback={
               <Trans>
-                Provisional · Keep solving rated puzzles to get a place.
+                Provisional · Solve more rated puzzles to settle your rating.
               </Trans>
             }
           >
@@ -64,7 +67,7 @@ function Placement(props: { board: RatingBoard }) {
         }
       >
         <Show
-          when={self().rank !== null}
+          when={!self().hidden && self().rank !== null}
           fallback={<Trans>Your rating is {self().rating}</Trans>}
         >
           <Trans>
@@ -122,9 +125,16 @@ function RatingRows(props: { board: RatingBoard; friends: boolean }) {
       <Show
         when={props.board.entries.length > 0}
         fallback={
-          <Phrase purpose="metadata">
-            <Trans>No settled ratings to show yet.</Trans>
-          </Phrase>
+          <Show when={!props.board.self.hidden}>
+            <Narrative purpose="metadata">
+              <Show
+                when={props.friends}
+                fallback={<Trans>No public ratings for this board yet.</Trans>}
+              >
+                <Trans>No ratings from friends to show here yet.</Trans>
+              </Show>
+            </Narrative>
+          </Show>
         }
       >
         <Collection scope="sequence">
@@ -159,7 +169,7 @@ function RatingRows(props: { board: RatingBoard; friends: boolean }) {
           />
         </Show>
       </Show>
-      <Show when={props.board.limited}>
+      <Show when={props.board.limited && props.board.entries.length > 0}>
         <BoardScopeNote friends={props.friends} />
       </Show>
     </Section>
@@ -169,14 +179,15 @@ function RatingRows(props: { board: RatingBoard; friends: boolean }) {
 function RatingResults(props: {
   state: QueryRegion<RatingBoard>;
   friends: boolean;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown> | void;
 }) {
-  const unavailable = () => (
+  const unavailable = (sync: 'offline' | 'failed') => (
     <Failure
+      read="absent"
       scope="section"
       title={<Trans>Ratings unavailable</Trans>}
-      body={<Trans>Reconnect to check the latest standings.</Trans>}
-      retry={{ onClick: props.onRetry }}
+      offline={sync === 'offline'}
+      retry={() => Promise.resolve(props.onRetry())}
     />
   );
   return (
@@ -184,7 +195,11 @@ function RatingResults(props: {
       {drawRegion(props.state, {
         reading: () => <Loading scope="section" />,
         notDownloaded: (sync) =>
-          sync === 'downloading' ? <Loading scope="section" /> : unavailable(),
+          sync === 'downloading' ? (
+            <Loading scope="section" />
+          ) : (
+            unavailable(sync)
+          ),
         denied: () => (
           <Phrase purpose="metadata">
             <Trans>This account can’t see ratings right now.</Trans>
@@ -192,7 +207,7 @@ function RatingResults(props: {
         ),
         ready: (result) =>
           result.notice ? (
-            unavailable()
+            unavailable(result.notice.kind)
           ) : (
             <RatingRows board={result.values} friends={props.friends} />
           ),
@@ -208,38 +223,43 @@ function ratingsPending(state: QueryRegion<RatingBoard>) {
   );
 }
 
-/** Compare ranked players and find your own rating and place. */
-export function RatingLeaderboardView(props: {
-  options: readonly { value: string; label: JSX.Element }[];
-  read: (filter: Accessor<RatingFilter>) => Accessor<QueryRegion<RatingBoard>>;
-  onRetry: () => void;
-  onPrivacy: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  const [pool, choose] = createSignal('');
+type RatingLeaderboardProps = {
+  readonly options: readonly { value: string; label: JSX.Element }[];
+  readonly read: (
+    filter: Accessor<RatingFilter>
+  ) => Accessor<QueryRegion<RatingBoard>>;
+  readonly onRetry: () => Promise<unknown> | void;
+  readonly onPrivacy: () => void;
+};
+
+function useRatingFilters(props: RatingLeaderboardProps) {
+  const filters = useLeaderboardFilters();
+  const [pool, choose] = filters?.pool ?? createSignal('');
   const [audience, setAudience] =
-    createSignal<RatingFilter['audience']>('friends');
+    filters?.audience ?? createSignal<RatingFilter['audience']>('friends');
   const filter = createMemo(() => ({
-    pool: pool() || props.options[0]?.value || '',
+    pool:
+      props.options.find((option) => option.value === pool())?.value ??
+      props.options[0]?.value ??
+      '',
     audience: audience(),
   }));
+  return { filter, choose, setAudience };
+}
+
+/** Compare ranked players and find your own rating and place. */
+export function RatingLeaderboardView(
+  props: RatingLeaderboardProps
+): JSX.Element {
+  const { t } = useLingui();
+  const { filter, choose, setAudience } = useRatingFilters(props);
   const state = untrack(() => props.read(filter));
   return (
-    <MatchSection title={<Trans>Rating leaderboard</Trans>}>
-      <Choice<RatingFilter['audience']>
-        purpose="sort"
-        accessibleName={t`Compare with`}
-        labelledByHeading
-        options={[
-          { key: 'friends', label: t`Friends` },
-          { key: 'everyone', testid: 'rating-everyone', label: t`Everyone` },
-        ]}
-        value={audience()}
-        change={setAudience}
-      />
+    <LeaderboardPanel metric="rating">
       <Selection
         purpose="resource"
         accessibleName={t`Choose rating board`}
+        labelledByHeading
         question={t`Game and rating`}
         inputDataSet={{ testid: 'rating-pool' }}
         options={props.options.map((option) => ({
@@ -249,9 +269,20 @@ export function RatingLeaderboardView(props: {
         value={filter().pool}
         change={choose}
       />
+      <Choice<RatingFilter['audience']>
+        purpose="mode"
+        accessibleName={t`Compare with`}
+        labelledByHeading
+        options={[
+          { key: 'friends', label: t`Friends` },
+          { key: 'everyone', testid: 'rating-everyone', label: t`Everyone` },
+        ]}
+        value={filter().audience}
+        change={setAudience}
+      />
       <RatingResults
         state={state()}
-        friends={audience() === 'friends'}
+        friends={filter().audience === 'friends'}
         onRetry={props.onRetry}
       />
       <Show when={!ratingsPending(state())}>
@@ -262,6 +293,6 @@ export function RatingLeaderboardView(props: {
           run={props.onPrivacy}
         />
       </Show>
-    </MatchSection>
+    </LeaderboardPanel>
   );
 }
