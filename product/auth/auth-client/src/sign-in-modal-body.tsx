@@ -13,6 +13,7 @@ import {
   PasskeySignIn,
   type PasskeyWays,
 } from '@product/auth-passkey-client/passkey-method-row';
+import { NO_SIGN_IN_METHODS_REASON } from '@product/auth-shared/auth-errors';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -28,7 +29,7 @@ function signInMethodTestId(provider: OauthProviderId): string {
     : Handles.authMethodGoogle;
 }
 
-export function SignInModalBody(props: {
+type SignInModalBodyProps = {
   methodsLoading?: boolean | undefined;
   /** Enabled sign-in methods, in display order. */
   providers: readonly OauthProviderId[];
@@ -36,8 +37,16 @@ export function SignInModalBody(props: {
   onPress: (provider: OauthProviderId) => void;
   onContinueWithEmail: () => void;
   passkeys: PasskeyWays | null;
-}): JSX.Element {
+};
+
+export function SignInModalBody(props: SignInModalBodyProps): JSX.Element {
   const email = useEmailSignIn(() => props.onContinueWithEmail());
+  const noMethods = () =>
+    props.signInUnavailableReason === NO_SIGN_IN_METHODS_REASON &&
+    !props.methodsLoading &&
+    props.providers.length === 0 &&
+    email() === undefined &&
+    props.passkeys === null;
   const passkey = () => {
     const ways = props.passkeys;
     return ways === null
@@ -46,22 +55,34 @@ export function SignInModalBody(props: {
   };
   return (
     <>
-      <SignInMethods
-        purpose="authenticate"
-        checking={props.methodsLoading === true}
-        providers={props.providers}
-        email={email()}
-        onSelect={props.onPress}
-        unavailableReason={props.signInUnavailableReason}
-        benefit={
-          <Trans>
-            Use your usual sign-in method. Your guest progress is kept only when
-            you create a new account.
-          </Trans>
+      <Show
+        when={!noMethods()}
+        fallback={
+          <Narrative purpose="explanation">
+            <Trans>
+              No sign-in methods are available here. You can keep playing as a
+              guest.
+            </Trans>
+          </Narrative>
         }
-        passkey={passkey()}
-        testId={signInMethodTestId}
-      />
+      >
+        <SignInMethods
+          purpose="authenticate"
+          checking={props.methodsLoading === true}
+          providers={props.providers}
+          email={email()}
+          onSelect={props.onPress}
+          unavailableReason={props.signInUnavailableReason}
+          benefit={
+            <Trans>
+              Use your usual sign-in method. Your guest progress is kept only
+              when you create a new account.
+            </Trans>
+          }
+          passkey={passkey()}
+          testId={signInMethodTestId}
+        />
+      </Show>
       <Show
         when={props.passkeys}
         fallback={
