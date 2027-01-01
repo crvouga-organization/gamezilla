@@ -1,4 +1,5 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { PubSubMux } from '@platform/pubsub-shared/interface';
 import type { MutationUploadRow } from '@platform/sync-engine-client/mutation-upload-queue';
 import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
 import type {
@@ -19,6 +20,7 @@ function httpClient(args: {
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly getMux?: (() => PubSubMux | null | undefined) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;
@@ -30,6 +32,7 @@ function httpClient(args: {
     fetchFn: args.fetchFn,
     auth: args.auth,
     getFreshAuthToken: args.getFreshAuthToken,
+    getMux: args.getMux,
     onAuthHttpStatus: args.onAuthHttpStatus,
     now: args.clock.now,
     timers: args.timers,
@@ -41,6 +44,7 @@ export async function postAppQueries(args: {
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly getMux?: (() => PubSubMux | null | undefined) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;
@@ -68,6 +72,7 @@ export async function postMutationBatch(args: {
   readonly auth: SyncClientAuth;
   readonly userId: string;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly getMux?: (() => PubSubMux | null | undefined) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;

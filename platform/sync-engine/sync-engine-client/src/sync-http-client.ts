@@ -4,6 +4,7 @@ import {
   type SyncPerformanceStage,
 } from '@platform/observability-shared/metric-contract';
 import { withSpan } from '@platform/observability-shared/span';
+import type { PubSubMux } from '@platform/pubsub-shared/interface';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 import {
   BlobRefusedError,
@@ -56,6 +57,7 @@ export type CreateSyncHttpClientOptions = {
   readonly fetchFn: SyncHttpFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly getMux?: (() => PubSubMux | null | undefined) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;
@@ -416,19 +418,41 @@ async function handleFirstUnauthorized(
   });
 }
 
+function postFirst(
+  send: AuthedSend,
+  paths: SyncHttpClientPaths,
+  bearer: string | null
+): Promise<Response> {
+  const http = () =>
+    postJson({
+      options: send.options,
+      anonIdHeader: send.anonIdHeader,
+      request: send.request,
+      bearer,
+      deviceId: send.deviceId,
+    });
+  const mux = send.options.getMux?.();
+  if (!mux?.isEnabled() || mux.syncHttp === undefined) return http();
+  return mux
+    .syncHttp({
+      ...send.request,
+      queryPath: paths.query,
+      mutationsPath: paths.mutations,
+      bearer,
+    })
+    .then((response) => response ?? http());
+}
+
 async function sendAuthed(
   options: CreateSyncHttpClientOptions,
   anonIdHeader: string,
   request: SyncRequest,
   measured?: MeasuredStage
 ): Promise<unknown> {
+  const paths = options.paths ?? DEFAULT_PATHS;
   const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
   const accountId = options.auth.getAccountId();
-  const authStatus = {
-    onAuthHttpStatus: options.onAuthHttpStatus,
-    accountId,
-  };
   const bearer = await resolveBearerToken(
     options.auth,
     options.getFreshAuthToken,
@@ -446,8 +470,7 @@ async function sendAuthed(
     measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
   let first: Response;
   try {
-    const post = () =>
-      postJson({ options, anonIdHeader, request, bearer, deviceId });
+    const post = () => postFirst(send, paths, bearer);
     first = await (measured?.stage === 'read'
       ? readPhase('read-answer', post, (answer) => answer.status !== 401)
       : post());
@@ -468,7 +491,7 @@ async function sendAuthed(
     request,
     finish: finishFirst,
     measured,
-    authStatus,
+    authStatus: { onAuthHttpStatus: options.onAuthHttpStatus, accountId },
   });
 }
 

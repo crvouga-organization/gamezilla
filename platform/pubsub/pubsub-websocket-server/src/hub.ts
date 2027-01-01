@@ -76,6 +76,7 @@ export type HubDeps = {
   readonly now?: (() => number) | undefined;
   readonly mux?: HubMuxHandler | undefined;
   readonly maxConcurrentMux?: number | undefined;
+  readonly onMuxForget?: ((connId: string) => void) | undefined;
 };
 
 type Reply = () => Promise<void>;
@@ -308,7 +309,7 @@ export class PubSubHub {
     frame: MuxClientFrame
   ): Promise<void> {
     try {
-      const result = await runMuxHandler(handler, identity, frame);
+      const result = await runMuxHandler(handler, identity, frame, connId);
       if (result.kind === 'revoked') {
         await this.revokeConnection(connId, result.reason, result.epoch);
       } else if (result.kind === 'frame') {
@@ -384,6 +385,7 @@ export class PubSubHub {
 
   private async forget(connId: string): Promise<void> {
     this.muxGate.forget(connId);
+    this.deps.onMuxForget?.(connId);
     const topics = await this.topicsOf(connId);
     await this.deps.store.delete([
       connectionKey(connId),

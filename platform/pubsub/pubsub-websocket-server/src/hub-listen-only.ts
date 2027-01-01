@@ -1,27 +1,36 @@
 import { crash } from '@platform/assert-shared/crash';
 import type { Topic } from '@platform/pubsub-shared/topic';
-import type {
-  ClientFrame,
-  HubFrame,
-  MuxClientFrame,
-  SyncHttpReason,
+import {
+  type ClientFrame,
+  frameBytesAtMost,
+  type HubFrame,
+  MAX_CLIENT_FRAME_BYTES,
+  MAX_MUX_REBIND_BYTES,
+  MAX_MUX_SYNC_BYTES,
+  MAX_MUX_TELEMETRY_BYTES,
+  type MuxClientFrame,
+  type SyncHttpReason,
+  WS_CLOSE_AUTH_REVOKED,
 } from '@platform/pubsub-websocket-shared/wire';
+
+export {
+  frameBytesAtMost,
+  MAX_CLIENT_FRAME_BYTES,
+  MAX_MUX_REBIND_BYTES,
+  MAX_MUX_SYNC_BYTES,
+  MAX_MUX_TELEMETRY_BYTES,
+  WS_CLOSE_AUTH_REVOKED,
+};
 
 export const HUB_LISTEN_ONLY_HEADER = 'x-pubsub-listen-only';
 export const HUB_MUX_HEADER = 'x-pubsub-mux';
 export const HUB_MUX_IDENTITY_HEADER = 'x-pubsub-mux-identity';
 
-export const MAX_CLIENT_FRAME_BYTES = 64 * 1024;
-export const MAX_MUX_SYNC_BYTES = 32 * 1024;
-export const MAX_MUX_TELEMETRY_BYTES = 4 * 1024;
-export const MAX_MUX_REBIND_BYTES = 8 * 1024;
-export const WS_CLOSE_AUTH_REVOKED = 4401;
 export const DEFAULT_MAX_CONCURRENT_MUX = 12;
 export const MAX_CONCURRENT_MUX_LIMIT = 16;
 export const MAX_SOCKET_MUX_IN_FLIGHT = 4;
 
 const MAX_IDENTITY_FIELD_LENGTH = 128;
-const UTF8_ENCODER = new TextEncoder();
 export const USER_TOPIC_PREFIX = 'user:';
 const AUTH_REVOCATION_EVENT = 'auth.revocation';
 
@@ -52,24 +61,32 @@ export type HubMuxRebindOutcome = { readonly kind: 'ok' } | HubMuxRevoked;
 export type HubMuxHandler = {
   readonly syncQuery: (
     identity: HubMuxIdentity,
-    request: Extract<MuxClientFrame, { readonly op: 'sync.q' }>
+    request: Extract<MuxClientFrame, { readonly op: 'sync.q' }>,
+    connId?: string
   ) => Promise<HubMuxSyncOutcome>;
   readonly syncMutate: (
     identity: HubMuxIdentity,
-    request: Extract<MuxClientFrame, { readonly op: 'sync.m' }>
+    request: Extract<MuxClientFrame, { readonly op: 'sync.m' }>,
+    connId?: string
   ) => Promise<HubMuxSyncOutcome>;
   readonly obsBeat: (
     identity: HubMuxIdentity,
-    request: Extract<MuxClientFrame, { readonly op: 'obs.beat' }>
+    request: Extract<MuxClientFrame, { readonly op: 'obs.beat' }>,
+    connId?: string
   ) => Promise<HubMuxObsOutcome>;
-  readonly obsEnd: (identity: HubMuxIdentity) => Promise<HubMuxObsOutcome>;
+  readonly obsEnd: (
+    identity: HubMuxIdentity,
+    connId?: string
+  ) => Promise<HubMuxObsOutcome>;
   readonly obsTelemetry: (
     identity: HubMuxIdentity,
-    request: Extract<MuxClientFrame, { readonly op: 'obs.tel' }>
+    request: Extract<MuxClientFrame, { readonly op: 'obs.tel' }>,
+    connId?: string
   ) => Promise<HubMuxObsOutcome>;
   readonly authRebind: (
     identity: HubMuxIdentity,
-    token: string
+    token: string,
+    connId?: string
   ) => Promise<HubMuxRebindOutcome>;
 };
 
@@ -144,12 +161,6 @@ export function parseStoredMuxIdentity(value: unknown): HubMuxIdentity | null {
     fieldOf(value, 'deviceId'),
     fieldOf(value, 'accountId')
   );
-}
-
-export function frameBytesAtMost(raw: string, limit: number): boolean {
-  if (raw.length > limit) return false;
-  if (raw.length * 3 <= limit) return true;
-  return UTF8_ENCODER.encode(raw).byteLength <= limit;
 }
 
 export function isMuxFrame(frame: ClientFrame): frame is MuxClientFrame {
@@ -368,12 +379,13 @@ export type MuxDispatchResult =
 async function runSyncMux(
   handler: HubMuxHandler,
   identity: HubMuxIdentity,
-  frame: Extract<MuxClientFrame, { readonly op: 'sync.q' | 'sync.m' }>
+  frame: Extract<MuxClientFrame, { readonly op: 'sync.q' | 'sync.m' }>,
+  connId?: string
 ): Promise<MuxDispatchResult> {
   const outcome =
     frame.op === 'sync.q'
-      ? await handler.syncQuery(identity, frame)
-      : await handler.syncMutate(identity, frame);
+      ? await handler.syncQuery(identity, frame, connId)
+      : await handler.syncMutate(identity, frame, connId);
   if (outcome.kind === 'revoked') return outcome;
   if (outcome.kind === 'http') {
     return {
@@ -398,14 +410,15 @@ async function runObsMux(
   frame: Extract<
     MuxClientFrame,
     { readonly op: 'obs.beat' | 'obs.end' | 'obs.tel' }
-  >
+  >,
+  connId?: string
 ): Promise<MuxDispatchResult> {
   const outcome =
     frame.op === 'obs.beat'
-      ? await handler.obsBeat(identity, frame)
+      ? await handler.obsBeat(identity, frame, connId)
       : frame.op === 'obs.end'
-        ? await handler.obsEnd(identity)
-        : await handler.obsTelemetry(identity, frame);
+        ? await handler.obsEnd(identity, connId)
+        : await handler.obsTelemetry(identity, frame, connId);
   if (outcome.kind === 'revoked') return outcome;
   return outcome.kind === 'full'
     ? { kind: 'frame', frame: { op: 'obs.full' } }
@@ -415,14 +428,15 @@ async function runObsMux(
 export async function runMuxHandler(
   handler: HubMuxHandler,
   identity: HubMuxIdentity,
-  frame: MuxClientFrame
+  frame: MuxClientFrame,
+  connId?: string
 ): Promise<MuxDispatchResult> {
   if (frame.op === 'sync.q' || frame.op === 'sync.m') {
-    return runSyncMux(handler, identity, frame);
+    return runSyncMux(handler, identity, frame, connId);
   }
   if (frame.op === 'auth.rebind') {
-    const outcome = await handler.authRebind(identity, frame.token);
+    const outcome = await handler.authRebind(identity, frame.token, connId);
     return outcome.kind === 'revoked' ? outcome : { kind: 'none' };
   }
-  return runObsMux(handler, identity, frame);
+  return runObsMux(handler, identity, frame, connId);
 }

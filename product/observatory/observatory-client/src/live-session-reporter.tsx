@@ -258,11 +258,28 @@ export function useLiveHeartbeatLoop(args: {
 
 function useLiveSessionReport(): void {
   const { clock, directMessages: messages, kv } = useClientEnv();
-  const report = createPatientReport({
-    report: useLiveReportClient(),
+  const baseReport = createPatientReport({
+    report: useLiveReportClient({ getMux: () => messages.mux, now: clock.now }),
     kv,
     now: clock.now,
   });
+  let boundMux: typeof messages.mux;
+  let stopObsFull: (() => void) | undefined;
+  const ensureObsFull = (): void => {
+    const mux = messages.mux;
+    if (mux === boundMux) return;
+    stopObsFull?.();
+    boundMux = mux;
+    stopObsFull = mux?.onObsFull(() => baseReport.noteFull());
+  };
+  onCleanup(() => stopObsFull?.());
+  const report: LiveReport = {
+    heartbeat: (value) => {
+      ensureObsFull();
+      return baseReport.heartbeat(value);
+    },
+    end: () => baseReport.end(),
+  };
   const serverIsNeeded = useServerIsNeeded();
   const introduced = useGuestIntroduced();
   const activity = useLiveActivity();

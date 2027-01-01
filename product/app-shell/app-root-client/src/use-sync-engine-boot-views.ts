@@ -66,6 +66,7 @@ function buildSyncPoolOptions(args: {
     lifecycle: env.lifecycle,
     moderation: env.moderation,
     getFreshAuthToken: args.getFreshAuthToken,
+    getMux: () => env.directMessages.mux,
     onAuthHttpStatus: notifyAuthHttpStatus,
     databaseName: args.databaseName,
     userId: args.userId,

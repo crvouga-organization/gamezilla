@@ -4,6 +4,7 @@ import { useHttpClient } from '@platform/http-context-client/solid';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { Kv } from '@platform/kv-shared/interface';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
+import type { DirectMessages } from '@product/app-module-shared/direct-messages';
 import { useConfigService } from '@product/auth-client/config-service-context';
 import { useClientRequestAuth } from '@product/auth-client/use-client-request-auth';
 import { clientAuthHeaders } from '@product/auth-shared/client-request-auth';
@@ -22,6 +23,9 @@ export type LiveReportOptions = {
   readonly baseUrl: string;
   readonly fetch: HttpFetch;
   readonly headers: () => Record<string, string>;
+  readonly mux?: DirectMessages['mux'] | undefined;
+  readonly getMux?: (() => DirectMessages['mux']) | undefined;
+  readonly now?: (() => number) | undefined;
 };
 
 export function createLiveReport(options: LiveReportOptions) {
@@ -29,8 +33,21 @@ export function createLiveReport(options: LiveReportOptions) {
     `${options.baseUrl.replace(/\/$/, '')}/api/observatory-live`,
     { fetch: options.fetch, headers: options.headers }
   );
+  const currentMux = () => options.getMux?.() ?? options.mux;
+  const muxBeat = (value: LiveHeartbeat): boolean => {
+    const mux = currentMux();
+    if (mux === undefined || options.now === undefined) return false;
+    return mux.sendObs({
+      op: 'obs.beat',
+      place: value.place,
+      activity: value.activity,
+      game: value.game,
+      ts: options.now(),
+    });
+  };
   return {
     async heartbeat(value: LiveHeartbeat): Promise<LiveHeartbeatAnswer | null> {
+      if (muxBeat(value)) return { watched: false };
       try {
         const response = await rpc.heartbeat.$post({ json: value });
         return response.status === 200 ? await response.json() : null;
@@ -47,6 +64,7 @@ export function createLiveReport(options: LiveReportOptions) {
       }
     },
     async end(): Promise<boolean> {
+      if (currentMux()?.sendObs({ op: 'obs.end' }) === true) return true;
       try {
         await rpc.end.$post();
         return true;
@@ -57,7 +75,9 @@ export function createLiveReport(options: LiveReportOptions) {
   };
 }
 
-export function useLiveReportClient() {
+export function useLiveReportClient(
+  muxOptions?: Pick<LiveReportOptions, 'mux' | 'getMux' | 'now'>
+) {
   const config = useConfigService();
   const auth = useClientRequestAuth();
   const http = useHttpClient();
@@ -65,6 +85,9 @@ export function useLiveReportClient() {
     baseUrl: config.getApiUrl(),
     fetch: http.fetch,
     headers: () => untrack(() => clientAuthHeaders(auth)),
+    ...(muxOptions?.mux === undefined ? {} : { mux: muxOptions.mux }),
+    ...(muxOptions?.getMux === undefined ? {} : { getMux: muxOptions.getMux }),
+    ...(muxOptions?.now === undefined ? {} : { now: muxOptions.now }),
   });
 }
 
@@ -125,14 +148,17 @@ function waitLonger(before: TurnedAway | null, nowMs: number): TurnedAway {
 
 export function createPatientReport<
   Report extends { readonly heartbeat: Heartbeat },
->({ kv, now, report }: PatientReportArgs<Report>): Report {
+>({
+  kv,
+  now,
+  report,
+}: PatientReportArgs<Report>): Report & { readonly noteFull: () => void } {
   let known: Promise<TurnedAway | null> = kv
     .get(TURNED_AWAY_ROW)
     .then((row) => (row === null ? null : (TURNED_AWAY.decode(row) ?? null)))
     .catch(() => null);
 
-  const remember = (next: TurnedAway | null): void => {
-    known = Promise.resolve(next);
+  const persist = (next: TurnedAway | null): void => {
     const saved =
       next === null
         ? kv.zap(TURNED_AWAY_ROW)
@@ -140,8 +166,20 @@ export function createPatientReport<
     void saved.catch(() => undefined);
   };
 
+  const remember = (next: TurnedAway | null): void => {
+    known = Promise.resolve(next);
+    persist(next);
+  };
+
   return {
     ...report,
+    noteFull() {
+      known = known.then((before) => {
+        const next = waitLonger(before, now());
+        persist(next);
+        return next;
+      });
+    },
     async heartbeat(value) {
       const before = await known;
       if (isWaiting(before, now())) return { watched: false, full: true };

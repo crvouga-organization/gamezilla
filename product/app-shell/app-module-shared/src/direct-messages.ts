@@ -1,4 +1,4 @@
-import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { PubSub, PubSubMux } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 
 type Handler = (data: unknown) => void;
@@ -6,6 +6,8 @@ type Handler = (data: unknown) => void;
 export type DirectMessages = {
   readonly subscribe: (topic: Topic, handler: Handler) => () => void;
   readonly heardFrom: (live: PubSub | null) => PubSub | null;
+  readonly mux?: PubSubMux | undefined;
+  onMux?: ((mux: PubSubMux) => void) | undefined;
 };
 
 function isSyncPush(data: unknown): boolean {
@@ -14,10 +16,14 @@ function isSyncPush(data: unknown): boolean {
 
 export function createDirectMessages(): DirectMessages {
   const listeners = new Map<Topic, Set<Handler>>();
+  let active: PubSub | null = null;
   const announce = (topic: Topic, data: unknown): void => {
     for (const handler of [...(listeners.get(topic) ?? [])]) handler(data);
   };
-  return {
+  const direct: DirectMessages = {
+    get mux() {
+      return active?.mux;
+    },
     subscribe(topic, handler) {
       const handlers = listeners.get(topic) ?? new Set<Handler>();
       handlers.add(handler);
@@ -27,7 +33,13 @@ export function createDirectMessages(): DirectMessages {
       };
     },
     heardFrom(live) {
+      active = live;
       if (live === null) return null;
+      const sync = () => {
+        if (live.mux !== undefined) direct.onMux?.(live.mux);
+      };
+      sync();
+      live.onStatus(sync);
       const { publishBatch } = live;
       return {
         publish: (topic, data) => live.publish(topic, data),
@@ -47,4 +59,5 @@ export function createDirectMessages(): DirectMessages {
       };
     },
   };
+  return direct;
 }

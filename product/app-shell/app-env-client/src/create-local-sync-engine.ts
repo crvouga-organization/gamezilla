@@ -76,6 +76,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly userId: string;
   readonly databaseName: string;
   readonly getFreshAuthToken: GetFreshAuthToken;
+  readonly getMux?: (() => PubSub['mux'] | null) | undefined;
   readonly onAuthHttpStatus?:
     | ((status: number, accountId?: string) => void)
     | undefined;

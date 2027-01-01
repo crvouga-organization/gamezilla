@@ -30,6 +30,7 @@ import {
   HUB_LISTEN_ONLY_HEADER,
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
+  type HubMuxIdentity,
 } from './hub-listen-only';
 import { type HubSeat, hubIndexOf } from './hub-seat';
 import { HUB_RING_PATH, type HubRingConfig, RingSeat } from './ring-seat';
@@ -59,6 +60,10 @@ export type HubDurableObjectConfig = {
   readonly now?: (() => number) | undefined;
   readonly mux?: HubMuxHandler | undefined;
   readonly maxConcurrentMux?: number | undefined;
+  readonly onMuxOpen?:
+    | ((connId: string, identity: HubMuxIdentity, request: Request) => void)
+    | undefined;
+  readonly onMuxClose?: ((connId: string) => void) | undefined;
 };
 
 declare const WebSocketPair:
@@ -191,6 +196,7 @@ async function acceptUpgrade(
   const meta = upgradeMeta(listenOnly, muxIdentity);
   noteSocket(server, { connId, grants, topics: [], ...meta });
   ctx.acceptWebSocket(server, [connId]);
+  if (muxIdentity !== null) config.onMuxOpen?.(connId, muxIdentity, request);
   await hub.open(connId, grants, meta);
   const upgrade: UpgradeResponseInit = { status: 101, webSocket: client };
   return new Response(null, upgrade);
@@ -208,6 +214,9 @@ function createHub(ctx: HubDurableObjectState, config: HubDurableObjectConfig) {
     ...(config.maxConcurrentMux === undefined
       ? {}
       : { maxConcurrentMux: config.maxConcurrentMux }),
+    ...(config.onMuxClose === undefined
+      ? {}
+      : { onMuxForget: config.onMuxClose }),
   });
   const ring =
     config.ring === undefined
