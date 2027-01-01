@@ -79,6 +79,7 @@ async function tapQuoridorSquare(canvasElement: HTMLElement, spot: Spot) {
     { target, keys: '[TouchA>]', coords },
     { target, keys: '[/TouchA]', coords },
   ]);
+  return { target, bounds };
 }
 
 async function expectTurnChoice(canvasElement: HTMLElement, wall: boolean) {
@@ -142,7 +143,11 @@ export async function playQuoridorWallChoice(canvasElement: HTMLElement) {
   );
 }
 
-async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
+async function expectBoardNotice(
+  canvasElement: HTMLElement,
+  words: string,
+  press: Awaited<ReturnType<typeof tapQuoridorSquare>>
+) {
   const notice = canvasElement.querySelector('[data-board-refusal]');
   if (!notice) throw new Error('The board shows no refusal');
   await expect(notice).toHaveTextContent(words);
@@ -152,6 +157,11 @@ async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
   await expect(bounds.height).toBeGreaterThan(0);
   await expect(bounds.top).toBeLessThan(frame.bottom);
   await expect(bounds.bottom).toBeGreaterThan(frame.top);
+  await expect(bounds.top).toBeGreaterThanOrEqual(frame.top);
+  await expect(bounds.bottom).toBeLessThanOrEqual(frame.bottom);
+  await expect(press.target.getBoundingClientRect().toJSON()).toEqual(
+    press.bounds.toJSON()
+  );
   const squares = [
     ...board.querySelectorAll(`[data-testid^="${BOARD}-action-"]`),
   ].map((square) => square.getBoundingClientRect());
@@ -168,14 +178,22 @@ async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
 export async function playQuoridorWallRefusal(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   await userEvent.click(await canvas.findByTestId(`${BOARD}-turn-wall`));
-  await tapQuoridorSquare(canvasElement, { cell: 'e5', x: 0.95, y: 0.2 });
+  const press = await tapQuoridorSquare(canvasElement, {
+    cell: 'e5',
+    x: 0.95,
+    y: 0.2,
+  });
   await expectWallDecision(canvasElement);
   await expect(canvas.getByTestId(`${BOARD}-wall-commit`)).toBeDisabled();
-  await expectBoardNotice(canvasElement, 'Crosses another wall');
+  await expectBoardNotice(canvasElement, 'Crosses another wall', press);
 }
 
 export async function playQuoridorPawnRefusal(canvasElement: HTMLElement) {
   await expectTurnChoice(canvasElement, false);
-  await tapQuoridorSquare(canvasElement, { cell: 'e5', x: 0.5, y: 0.5 });
-  await expectBoardNotice(canvasElement, 'Move to a marked square.');
+  const press = await tapQuoridorSquare(canvasElement, {
+    cell: 'e5',
+    x: 0.5,
+    y: 0.5,
+  });
+  await expectBoardNotice(canvasElement, 'Move to a marked square.', press);
 }
