@@ -1,5 +1,6 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
+import { expectGameSessionMoveVisible } from './game-session-move-record';
 import type { PublicGameSession } from './game-session-party-journey';
 import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
@@ -96,8 +97,6 @@ async function failRejectedMove(
 }
 
 const MOVE_ATTEMPTS = 3;
-const MOVE_SETTLE_MS = 5_000;
-
 export type PartyTurnProgress = {
   returnedLiveAt: number | null;
   attempted: {
@@ -137,15 +136,12 @@ async function playOnSettledBoard(
       'The active participant has no automated legal action'
     );
     const last = attempt === MOVE_ATTEMPTS;
-    const accepted = ui.get(`game-session-review-move-${view.ply + 1}`);
     progress.attempted = { chosen: view, action };
     let performed = false;
     try {
       await performObservedMove(ui, game, view, action);
       performed = true;
-      await accepted.expect.visible({
-        timeoutMs: last ? JOURNEY_WAIT_MS : MOVE_SETTLE_MS,
-      });
+      await expectGameSessionMoveVisible(ui, view.ply + 1);
       return;
     } catch (error) {
       await failRejectedMove(ui, view, action, error);
@@ -157,7 +153,7 @@ async function playOnSettledBoard(
       if (!performed) throw error;
       if (last) throw await moveFailure(ui, view, action, error);
       try {
-        await accepted.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+        await expectGameSessionMoveVisible(ui, view.ply + 1);
       } catch (cause) {
         throw await moveFailure(ui, view, action, cause);
       }
@@ -173,10 +169,7 @@ export async function playGameSessionPartyTurn(
   progress: PartyTurnProgress
 ): Promise<number> {
   progress.attempted = null;
-  if (expected.ply > 0)
-    await ui
-      .get(`game-session-review-move-${expected.ply}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  if (expected.ply > 0) await expectGameSessionMoveVisible(ui, expected.ply);
   let view = await readPublicGameSession(ui);
   if (view.status === 'completed' || view.turn !== expected.turn)
     return view.ply;

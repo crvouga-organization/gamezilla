@@ -2,6 +2,7 @@ import { stepsFor } from '@platform/gherkin-shared/registry';
 import { QUORIDOR_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import { Handles } from '@product/test-ids-shared/handles';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
+import { expectGameSessionMoveVisible } from './game-session-move-record';
 import { readPublicGameSession } from './game-session-party-turn';
 import { check, expectVisible, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
@@ -29,7 +30,7 @@ When('Alice moves to e2 and sees the bot reply', async (w) => {
       'game-session-board',
       'e2'
     );
-    await expectVisible(ui, 'game-session-review-move-2');
+    await expectGameSessionMoveVisible(ui, 2);
     const board = await readPublicGameSession(ui);
     check(
       board.status === 'active' && board.ply === 2,
@@ -62,7 +63,7 @@ When('Alice opens that space from the lobby', (w) =>
 
 Then('Alice sees the same board and turn in her Classic Quoridor game', (w) =>
   w.journey.act('observeResumedQuoridor', async (ui) => {
-    await expectVisible(ui, 'game-session-review-move-2');
+    await expectGameSessionMoveVisible(ui, 2);
     const board = await readPublicGameSession(ui);
     check(
       board.status === 'active' &&

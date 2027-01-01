@@ -2,6 +2,7 @@ import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/
 import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { appSubServers } from '@product/app-shell-server/app-sub-servers';
+import { builtInPackSets } from '@product/app-shell-server/seed-built-in-packs';
 import { APP } from '@product/app-shell-shared/app-subs';
 import { BILLING_HARNESS_ACTIONS } from '@product/billing-harness/billing-actions';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
@@ -11,10 +12,10 @@ import { nextPuzzleDifferent } from '@product/chess-puzzle-harness/chess-propert
 import { preparePuzzleModelPool } from '@product/chess-puzzle-harness/puzzle-model-pool';
 import { FRIENDS_HARNESS_ACTIONS } from '@product/friends-harness/friends-actions';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { seedHarnessPacks } from '@product/game-puzzle-harness/seed-harness-packs';
 import { PROFILE_HARNESS_ACTIONS } from '@product/profile-harness/profile-actions';
 import { SEARCH_HARNESS_ACTIONS } from '@product/search-harness/search-actions';
 import { searchDoesNotHang } from '@product/search-harness/search-properties';
-import { seedSokobanJourneyPacks } from '@product/sokoban-harness/sokoban-journey-packs';
 import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
 import { SPACES_HARNESS_ACTIONS } from '@product/spaces-harness/space-actions';
 import type { HarnessComposition } from '@product/test-world-harness/composition';
@@ -44,8 +45,7 @@ export const APP_COMPOSITION: HarnessComposition = {
     createInProcessRoomNode(env, { games: GAME_DEFINITIONS, gateway }),
   seedServer: async (sqlClient) => {
     await seedChessPuzzlesForHarness(sqlClient);
-
-    await seedSokobanJourneyPacks(sqlClient);
+    await seedHarnessPacks(sqlClient, builtInPackSets());
   },
   billingOffer: PLUS_MEMBERSHIP_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],

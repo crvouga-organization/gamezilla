@@ -25,9 +25,7 @@ export async function gameSessionReference(
 ) {
   const probe = await readGameSessionProbe(s, actor);
   if (probe === null) throw new Error(`${actor} sees no Game Session screen`);
-  const game =
-    probe.current ??
-    (operation === 'rematch' || operation === 'start' ? probe.cancelled : null);
+  const game = probe.current ?? probe.cancelled;
   return {
     gameId: game?.id ?? null,
     revision: game?.revision ?? 0,

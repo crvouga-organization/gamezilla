@@ -152,5 +152,5 @@ export async function gameSessionSeatName(
   if (await withPeople.isVisible()) return withPeople.text();
   const againstBots = ui.get(`play-bots-${side}-person`);
   if (await againstBots.isVisible()) return againstBots.text();
-  return withPeople.text();
+  return null;
 }

@@ -8,8 +8,8 @@ Feature: Finding an opponent in every game
   • Loading or denied — Once access returns, show the host’s current search, game or result. If none exists, the host sees game choices and other people see that no game is available.
   • Idle or finished — Find and New opponent start a search when online and allowed. Show the wait immediately.
   • Starting — Repeating a choice keeps one search. A different choice stops the previous search before the new one starts.
-  • A search belongs to its host and space. Leaving, stopping or ending that space ends the search. The controlling device renews it every 10 seconds. After 30 seconds without renewal it cannot match or resume. A new search is required. A formed game survives the search cleanup.
-  • Starting or waiting — Back and Cancel use the same exit from search. It hides the wait and stops only that search, returning to the game menu with the selected settings saved. If starting failed, there is nothing to stop.
+  • A search belongs to its host and space. Leaving, stopping or ending that space ends the search. The controlling device renews it every 10 seconds. After 30 seconds without renewal it cannot pair or resume. A new search is required. A formed game survives the search cleanup.
+  • Starting or waiting — Back and Cancel use the same leave from search. It hides the wait and stops only that search, returning to the game's choices with the selected settings saved. If starting failed, there is nothing to stop.
   • Waiting — With too few players the rating range grows to its limit. The search belongs to the host in this space. Leaving or stopping the space ends it. Only the controlling online device renews the search. After 30 seconds without renewal it cannot pair or restart itself. An already formed game survives departure.
   • Starting or waiting — Once enough players accept, show private setup or the opening turn. Show the result if the game has already ended.
   • Stopping — If pairing happened first, show the game. Stop never aborts or resigns. Otherwise, after the search ends, return to where the person started.

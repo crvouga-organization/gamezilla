@@ -14,6 +14,9 @@ test('creates pg_stat_statements in public when absent and available', async () 
       if (statement.sql.includes('FROM pg_extension')) {
         return Promise.resolve([{ present: false }]);
       }
+      if (statement.sql.includes('shared_preload_libraries')) {
+        return Promise.resolve([{ present: true }]);
+      }
       if (statement.sql.includes('FROM pg_available_extensions')) {
         return Promise.resolve([{ present: true }]);
       }
@@ -61,6 +64,36 @@ test('skips creating pg_stat_statements when already installed', async () => {
 
   expect(executed).toHaveLength(1);
   expect(executed[0]).toContain('FROM pg_extension');
+});
+
+test('skips creating pg_stat_statements when the library is not preloaded', async () => {
+  const executed: string[] = [];
+  const db: EnsurePgStatStatementsDb = {
+    query: (statement) => {
+      executed.push(statement.sql.trim());
+      if (statement.sql.includes('FROM pg_extension')) {
+        return Promise.resolve([{ present: false }]);
+      }
+      if (statement.sql.includes('shared_preload_libraries')) {
+        return Promise.resolve([{ present: false }]);
+      }
+      return Promise.resolve([{ present: true }]);
+    },
+    run: (statement) => {
+      executed.push(statement.sql.trim());
+      return Promise.resolve();
+    },
+  };
+
+  await ensurePgStatStatements({
+    sqlClient: db,
+    dbScope: createPostgresDbScope('public'),
+    logger: createNoopLogger(),
+  });
+
+  expect(executed.some((text) => text.includes('CREATE EXTENSION'))).toBe(
+    false
+  );
 });
 
 test('skips creating pg_stat_statements when unavailable or on non-public schema', async () => {

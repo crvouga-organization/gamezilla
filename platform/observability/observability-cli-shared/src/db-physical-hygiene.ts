@@ -290,7 +290,7 @@ function recentStatement(
   };
 }
 
-export function statementsSince(
+function statementsSince(
   previous: readonly StatementHygieneRow[],
   current: readonly StatementHygieneRow[]
 ): StatementHygieneRow[] {

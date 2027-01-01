@@ -177,7 +177,7 @@ async function tryMergeProgramBatch(
   return replies;
 }
 
-export const MERGE_BATCH_ANSWERS = 16;
+const MERGE_BATCH_ANSWERS = 16;
 
 export type SettledMerge = {
   readonly work: AnswerMerge;

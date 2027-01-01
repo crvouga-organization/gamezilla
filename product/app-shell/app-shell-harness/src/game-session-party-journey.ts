@@ -8,6 +8,7 @@ import {
   acceptPartyProgress,
   readPartyDevices,
 } from './game-session-party-acceptance';
+import { expectGameSessionMoveVisible } from './game-session-move-record';
 import {
   type PartyTurnProgress,
   playGameSessionPartyTurn,
@@ -66,9 +67,7 @@ export async function completeGameSessionParty(
     let view: PublicGameSession | undefined;
     await host.act('readPartyBoard', async (ui) => {
       if (acceptedPly > 0)
-        await ui
-          .get(`game-session-review-move-${acceptedPly}`)
-          .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+        await expectGameSessionMoveVisible(ui, acceptedPly);
       view = await readPublicGameSession(ui);
     });
     check(view !== undefined, 'The party game did not open');
@@ -80,9 +79,7 @@ export async function completeGameSessionParty(
     const before = await readPartyDevices(host);
     if (seat >= humanSeats) {
       await host.act('awaitPartyBot', (ui) =>
-        ui
-          .get(`game-session-review-move-${current.ply + 1}`)
-          .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+        expectGameSessionMoveVisible(ui, current.ply + 1)
       );
       acceptedPly = current.ply + 1;
       await acceptPartyProgress(host, acceptedPly, before, null);
@@ -122,9 +119,7 @@ export async function observeGameSessionPartyJourney(
   finished: PublicGameSession
 ): Promise<void> {
   const observe = async (ui: Driver): Promise<void> => {
-    await ui
-      .get(`game-session-review-move-${finished.ply}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await expectGameSessionMoveVisible(ui, finished.ply);
     const view = await readPublicGameSession(ui);
     check(
       view.status === 'completed' &&

@@ -165,38 +165,6 @@
   color: var(--ui-color-text);
 }
 
-.statusPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  width: 100%;
-  min-width: 0;
-  padding-block: var(--ui-space-2);
-  text-align: start;
-}
-
-.statusHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ui-space-2);
-  min-width: 0;
-}
-
-.statusTitle {
-  margin: 0;
-  color: var(--ui-color-text);
-}
-
-.statusElapsed {
-  flex: 0 0 auto;
-  min-inline-size: 11ch;
-  text-align: end;
-  color: var(--ui-color-text);
-  white-space: nowrap;
-}
-
 .detailLine {
   color: var(--ui-color-text-secondary);
 }
@@ -235,9 +203,6 @@
 }
 
 @container game-column (width < 880px) and (height >= 440px) {
-  .statusPanel {
-    padding-block: var(--ui-space-1);
-  }
   .detailsPanel {
     gap: var(--ui-space-2);
     padding-block: var(--ui-space-1);

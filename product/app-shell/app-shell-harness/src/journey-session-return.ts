@@ -14,6 +14,7 @@ import {
   resignGameSession,
   startReadyGame,
 } from '@product/app-shell-harness/game-session-journey';
+import { tapGameSessionListedMove } from '@product/app-shell-harness/game-session-move-record';
 import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { GAME_SESSION_MATERIAL } from '@product/chess-root-harness/game-session-histories';
@@ -172,7 +173,7 @@ export async function bot(w: AppWorld): Promise<Path> {
         'Game Session: Reviewing',
         async () => {
           await d.hit('game-result-close');
-          await d.hit('game-session-review-move-1');
+          await tapGameSessionListedMove(d.ui, 1);
           await d.see('game-session-back-to-live');
         }
       ),

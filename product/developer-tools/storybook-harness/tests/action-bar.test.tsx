@@ -2,6 +2,7 @@ import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { ActionBar } from '@platform/ui-client/action-bar';
 import { ActionBarLabeledControl } from '@platform/ui-client/action-bar-labeled-control';
 import { BottomActionBar } from '@platform/ui-client/bottom-action-bar';
+import type { BottomActionBarItem } from '@platform/ui-client/bottom-action-bar-types';
 import {
   PlusIcon,
   SettingsIcon,
@@ -289,29 +290,26 @@ describe('BottomActionBar', () => {
   test('mixes tab-style actions and contained buttons', () => {
     const hint = mock();
     const next = mock();
-    renderUi(() => (
-      <BottomActionBar
-        items={[
-          {
-            type: 'action',
-            id: 'hint',
-            label: 'Hint',
-            icon: ShareIcon,
-            onClick: hint,
-            selected: true,
-          },
-          {
-            type: 'action',
-            id: 'off',
-            label: 'Off',
-            icon: SettingsIcon,
-            onClick: () => {},
-            disabled: true,
-          },
-          { type: 'button', id: 'next', title: 'Next', onClick: next },
-        ]}
-      />
-    ));
+    const items: readonly BottomActionBarItem[] = [
+      {
+        type: 'action',
+        id: 'hint',
+        label: 'Hint',
+        icon: ShareIcon,
+        onClick: hint,
+        selected: true,
+      },
+      {
+        type: 'action',
+        id: 'off',
+        label: 'Off',
+        icon: SettingsIcon,
+        onClick: () => {},
+        disabled: true,
+      },
+      { type: 'button', id: 'next', title: 'Next', onClick: next },
+    ];
+    renderUi(() => <BottomActionBar items={items} />);
     const bar = mustQuery('[data-component="BottomActionBar"]');
     expect(cssOf(bar)).toContain('min-height:56px');
     expect(bar.className).not.toMatch(/border-t/);

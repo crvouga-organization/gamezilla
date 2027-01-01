@@ -10,6 +10,7 @@ import {
   resignMultiplayerJourney,
   startMultiplayerSearch,
 } from '@product/app-shell-harness/multiplayer-journey';
+import { expectMultiplayerMoveText } from '@product/app-shell-harness/multiplayer-move-record';
 import {
   gameCommand,
   ownerOf,
@@ -267,7 +268,11 @@ export async function playOn(w: AppWorld): Promise<Path> {
         'Multiplayer: Playing multiplayer',
         async () => {
           await PLAY_E5((await device(w, black)).ui);
-          await (await device(w, white)).text('multiplayer-move-2', 'e5');
+          await expectMultiplayerMoveText(
+            (await device(w, white)).ui,
+            2,
+            'e5'
+          );
         }
       ),
     ],

@@ -266,6 +266,14 @@ function ChipFaceSlot(props: {
       <div
         id={faceId}
         class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
+        data-empty-facts={
+          props.chip.stat == null &&
+          props.chip.state == null &&
+          !props.slots.tags.present() &&
+          !props.slots.trailing.present()
+            ? 'true'
+            : undefined
+        }
       >
         <ChipFace chip={props.chip} slots={props.slots} />
       </div>

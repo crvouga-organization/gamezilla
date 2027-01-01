@@ -1,10 +1,11 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
+import { expectGameSessionMoveVisible } from './game-session-move-record';
 import {
   type PartyTurnProgress,
   partyMoveContext,
   readPublicGameSession,
 } from './game-session-party-turn';
-import { check, JOURNEY_WAIT_MS } from './journey-gestures';
+import { check } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 
 type PartyHost = Pick<JourneyHost, 'act' | 'actAsGuest'>;
@@ -48,9 +49,7 @@ export async function acceptPartyProgress(
   attempted: PartyTurnProgress['attempted']
 ): Promise<void> {
   const accepted = async (ui: Driver): Promise<void> => {
-    await ui
-      .get(`game-session-review-move-${ply}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    await expectGameSessionMoveVisible(ui, ply);
     const view = await readPublicGameSession(ui);
     check(view.ply >= ply, 'The accepted party move rolled back');
     const error = ui.get('game-session-error');

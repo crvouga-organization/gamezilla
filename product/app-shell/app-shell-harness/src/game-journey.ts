@@ -15,6 +15,7 @@ import {
   expectSharedMultiplayerGame,
   tapFindOpponent,
 } from './multiplayer-journey';
+import { expectMultiplayerMoveVisible } from './multiplayer-move-record';
 import {
   retirePreviousMultiplayer,
   stopMultiplayerSpace,
@@ -110,10 +111,7 @@ async function playMove(
   action: string,
   move: { readonly ply: number; readonly accepted: string }
 ): Promise<void> {
-  if (move.ply > 1)
-    await ui
-      .get(`multiplayer-move-${move.ply - 1}`)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  if (move.ply > 1) await expectMultiplayerMoveVisible(ui, move.ply - 1);
   await ui.get('multiplayer-offline').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
   });
@@ -122,7 +120,13 @@ async function playMove(
     Handles.multiplayerBoard,
     action
   );
-  await ui.get(move.accepted).expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  if (move.accepted.startsWith('multiplayer-move-'))
+    await expectMultiplayerMoveVisible(
+      ui,
+      Number(move.accepted.slice('multiplayer-move-'.length))
+    );
+  else
+    await ui.get(move.accepted).expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
 }
 
 export async function playJourneyMove(

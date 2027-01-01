@@ -110,9 +110,25 @@ export async function botShown(
     SEATS[LIGHT_CYCLES_RIDER_NAMES.indexOf(rider)],
     'SEATS[LIGHT_CYCLES_RIDER_NAMES.indexOf(rider)]'
   );
+  const seat = await seatShown(s, actor, rider);
+  const ui = await actorUi(s, actor);
+  const difficulty = ui.get(`play-bots-${side}-difficulty`);
+  if (await difficulty.isVisible()) {
+    const selected = await difficulty.attribute('data-value');
+    if (selected === 'easy' || selected === 'medium' || selected === 'hard')
+      return { bot: seat?.kind === 'bot', level: selected };
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      const option = ui.get(`play-bots-${side}-difficulty-${level}`);
+      if (
+        (await option.isVisible()) &&
+        (await option.attribute('aria-checked')) === 'true'
+      )
+        return { bot: seat?.kind === 'bot', level };
+    }
+  }
   const text = (await gameSessionSeatName(s, actor, side)) ?? '';
   const level = text.match(/\((easy|medium|hard)\)/)?.[1] ?? null;
-  return { bot: text.startsWith('Bot'), level };
+  return { bot: seat?.kind === 'bot' || text.startsWith('Bot'), level };
 }
 
 export async function identityShown(

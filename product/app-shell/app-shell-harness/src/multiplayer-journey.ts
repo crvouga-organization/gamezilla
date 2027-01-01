@@ -11,6 +11,9 @@ import {
 } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import {
+  expectMultiplayerMoveText,
+} from './multiplayer-move-record';
+import {
   retirePreviousMultiplayer,
   stopMultiplayerSpace,
 } from './multiplayer-search-recovery';
@@ -130,14 +133,8 @@ function tapMove(
 ): (ui: Driver) => Promise<void> {
   return async (ui) => {
     if (previous !== undefined)
-      await ui
-        .get(`multiplayer-move-${String(previous.ply)}`)
-        .expect.text(previous.san, {
-          exact: false,
-          timeoutMs: JOURNEY_WAIT_MS,
-        });
+      await expectMultiplayerMoveText(ui, previous.ply, previous.san);
     const board = ui.get('multiplayer-board');
-    const moveList = ui.get(`multiplayer-move-${String(expected.ply)}`);
     const expectedMoves = expected.san;
     for (let attempt = 0; attempt < MOVE_ATTEMPTS; attempt += 1) {
       await board.layout();
@@ -145,18 +142,22 @@ function tapMove(
       await board.tapAt({ xRatio: to.x / 8, yRatio: to.y / 8 });
       if (
         await settlesWithin(() =>
-          moveList.expect.text(expectedMoves, {
-            exact: false,
-            timeoutMs: MOVE_SETTLE_MS,
-          })
+          expectMultiplayerMoveText(
+            ui,
+            expected.ply,
+            expectedMoves,
+            MOVE_SETTLE_MS
+          )
         )
       )
         return;
     }
-    await moveList.expect.text(expectedMoves, {
-      exact: false,
-      timeoutMs: MOVE_SETTLE_MS,
-    });
+    await expectMultiplayerMoveText(
+      ui,
+      expected.ply,
+      expectedMoves,
+      MOVE_SETTLE_MS
+    );
   };
 }
 
@@ -171,9 +172,7 @@ export const PLAY_E5 = tapMove(
 );
 
 async function seeE5(ui: Driver): Promise<void> {
-  await ui
-    .get('multiplayer-move-2')
-    .expect.text('e5', { exact: false, timeoutMs: JOURNEY_WAIT_MS });
+  await expectMultiplayerMoveText(ui, 2, 'e5');
 }
 
 export async function openWithE4AndE5(

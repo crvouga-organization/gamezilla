@@ -169,6 +169,7 @@ function initialize(
       `archive_command = 'test ! -f ${root}/archive/%f && cp %p ${root}/archive/%f'`,
       "statement_timeout = '10s'",
       "idle_in_transaction_session_timeout = '15s'",
+      "shared_preload_libraries = 'pg_stat_statements'",
       '',
     ].join('\n')
   );

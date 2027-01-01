@@ -71,7 +71,7 @@ export function BottomActionBar(props: BottomActionBarProps): JSX.Element {
   );
 }
 
-export type BottomActionBarActionItem = {
+type BottomActionBarActionItem = {
   type: 'action';
   id: string;
   label: JSX.Element;
@@ -83,7 +83,7 @@ export type BottomActionBarActionItem = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type BottomActionBarButtonItem = {
+type BottomActionBarButtonItem = {
   type: 'button';
   id: string;
   title: JSX.Element;
@@ -112,7 +112,7 @@ const ICON_SIZE = 'lg';
 const ICON_STROKE_WIDTH = 2.75;
 
 /** Tab-style control: icon above short label, no filled chip. */
-export function BottomActionBarAction(props: {
+function BottomActionBarAction(props: {
   item: BottomActionBarActionItem;
 }): JSX.Element {
   const cue = useUiCue();
@@ -166,7 +166,7 @@ export function BottomActionBarAction(props: {
 }
 
 /** Contained `Button` slot. */
-export function BottomActionBarButton(props: {
+function BottomActionBarButton(props: {
   item: BottomActionBarButtonItem;
 }): JSX.Element {
   return (

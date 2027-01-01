@@ -19,7 +19,7 @@ async function openMenu(s: OpenHarness, actor: string) {
   await s.read(bringToFront, actor);
   const ui = await s.read(actorUi, actor);
   await ui.get('game-session-commands').tap();
-  await ui.get('game-session-review-moves').expect.visible();
+  await ui.get('game-session-resume').expect.visible();
   await ui.get('game-session-takeback').expect.hidden();
   return ui;
 }

@@ -243,17 +243,16 @@ async function rememberNames(s: ProductHarness): Promise<void> {
   const shown = names.get(s) ?? new Map<string, string>();
   names.set(s, shown);
   for (const [index, holder] of lineup.seats.entries())
-    if ('person' in holder)
-      shown.set(
-        holder.person,
-        (
-          (await gameSessionSeatName(
-            s,
-            lineup.host,
-            present(LIGHT_CYCLES_SIDES[index], 'LIGHT_CYCLES_SIDES[index]')
-          )) ?? ''
-        ).trim()
-      );
+    if ('person' in holder) {
+      const name = (
+        (await gameSessionSeatName(
+          s,
+          lineup.host,
+          present(LIGHT_CYCLES_SIDES[index], 'LIGHT_CYCLES_SIDES[index]')
+        )) ?? ''
+      ).trim();
+      if (name !== '') shown.set(holder.person, name);
+    }
 }
 
 export function shownNameOf(
@@ -271,6 +270,7 @@ async function agree(s: ProductHarness, lineup: LightCyclesLineup) {
   await configureGameSession(s, lineup.host, { operation: 'start' });
   started.add(s);
   await awaitCountdown(s);
+  await rememberNames(s);
 }
 
 export type LightCyclesGameSetup = {

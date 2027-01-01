@@ -247,41 +247,8 @@ export function SearchSummary(props: {
   );
 }
 
-/** Search status block at the head of the sidebar's information region. */
-export function GameSearchStatusPanel(props: {
-  readonly title: JSX.Element;
-  readonly elapsed: JSX.Element;
-  readonly detail?: JSX.Element | undefined;
-  readonly active: boolean;
-  readonly dataSet?: ComponentDataSet | undefined;
-}): JSX.Element {
-  return (
-    <div
-      class={styles['statusPanel']}
-      data-searching={String(props.active)}
-      {...dataAttrs({ component: 'GameSearchStatus', ...props.dataSet })}
-    >
-      <div class={styles['statusHead']}>
-        <h2 class={`text textLabel ${styles['statusTitle']}`}>{props.title}</h2>
-        <div
-          class={`text textLabel textNumeral ${styles['statusElapsed']}`}
-          role="timer"
-          aria-live="off"
-        >
-          <SwapText>{props.elapsed}</SwapText>
-        </div>
-      </div>
-      <Show when={props.detail}>
-        <div class={`text textCaption ${styles['detailLine']}`}>
-          <SwapText>{props.detail}</SwapText>
-        </div>
-      </Show>
-    </div>
-  );
-}
-
 /** What the search is doing and why, in words, over its live numbers: a short screen cuts the numbers. */
-export function GameSearchDetailsPanel(props: {
+function GameSearchDetailsPanel(props: {
   readonly stats?: readonly GameSearchStatItem[] | undefined;
   readonly description: JSX.Element;
   readonly outlook?: JSX.Element | undefined;

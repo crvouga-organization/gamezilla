@@ -8,6 +8,7 @@ import {
 } from '@product/app-shell-harness/game-session-party-journey';
 import { harnessJourneyHost } from '@product/app-shell-harness/journey-harness-host';
 import type { JourneyHost } from '@product/app-shell-harness/journey-types';
+import { tapGameSessionListedMove } from '@product/app-shell-harness/game-session-move-record';
 import { requirePresent } from '@product/app-shell-harness/present-value';
 import { QUORIDOR_HILL_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import { openHarness } from './open-app-harness';
@@ -50,7 +51,7 @@ test('the Hill party returns a real reviewed board to the live position', async 
             expect(view.position).toBe(
               'quoridor:1:hill:e2,b5,e8,h5,e3,c5,e7,g5,e4,e4h,e6,e5h,d4,d5,d5v,f5'
             );
-            await ui.get('game-session-review-move-15').tap();
+            await tapGameSessionListedMove(ui, 15);
             reviewed = true;
           }
         }

@@ -512,7 +512,7 @@
   [data-game-fixed]:has([data-quoridor-mode])
     [data-game-players]
     [data-component="GamePlayerChip"]
-    > * {
+    > div {
     display: flex;
     flex-flow: row nowrap;
     align-items: center;

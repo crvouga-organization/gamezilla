@@ -3,12 +3,12 @@ Feature: Game sessions with the keyboard alone and by listening
   When someone uses the keyboard alone or listens to the app, they want to choose the sides and follow the game session, so game sessions stay open to them.
 
   While playing, watching, reviewing a game or learning, Alice can keep her place
-  on the board. At the same available screen size and with the same board shape,
+  on the board. At the same available size and with the same board shape,
   the drawn board keeps its position and size throughout every update, including
   the frames between states. Each edge and dimension stays within one CSS pixel.
   Changing turns, clocks, players, messages, move history or controls, opening
   and closing a result, and returning to play must preserve the board. Long
-  content remains reachable by scrolling. Resizing the screen lets the board fit
+  content remains reachable by scrolling. Resizing lets the board fit
   the new space.
 
   Rule: The keyboard alone can set up and start a ready game session

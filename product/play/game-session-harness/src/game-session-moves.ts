@@ -57,8 +57,8 @@ export const makeGameSessionMove = scenarioAction({
   act: async (s, actor: string, gameId: string, move?: string) => {
     const game = turnHarnessGameOf(s, gameId);
     const probe = await readGameSessionProbe(s, actor);
-    const current = probe?.current;
-    if (probe === null || current === null || current === undefined)
+    const current = probe?.current ?? probe?.cancelled ?? null;
+    if (probe === null || current === null)
       throw new Error(`${game.label}: ${actor} sees no game session`);
     const action = move ?? firstLegalMove(game, current.fen);
     if (probe.gates['move'] === true) {
