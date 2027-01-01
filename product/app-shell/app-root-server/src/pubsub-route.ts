@@ -1,8 +1,12 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import { connectAtHome } from '@platform/pubsub-websocket-server/hub-upgrade';
+import { skipLinkedSubscriptionPrefetch } from '@platform/sign-in-shared/linked-subscription-prefetch';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
 import { isOutdatedLink } from '@platform/sync-engine-server/sync-protocol-gate';
+import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
 import { liveHubs } from '@product/app-pubsub-server/hub-routes';
@@ -38,6 +42,31 @@ function isWebSocketUpgrade(request: Request): boolean {
   return request.headers.get('upgrade')?.toLowerCase() === 'websocket';
 }
 
+function resolveUpgradeSession(
+  request: Request,
+  db: SqlClient,
+  prefetch: ComposedSubServers['prefetchPubsubTopics']
+) {
+  const deviceId = request.headers.get(ANON_ID_HEADER)?.trim();
+  if (
+    prefetch === undefined ||
+    !isUuid(deviceId) ||
+    getRequestReadScope(db) === undefined
+  ) {
+    return resolveSessionReplayAuth(request);
+  }
+  const hasBearer =
+    request.headers.get('Authorization')?.startsWith('Bearer ') === true;
+  if (hasBearer) skipLinkedSubscriptionPrefetch(db);
+  prefetch({
+    db,
+    deviceId,
+    hasBearer,
+    nowMs: requireRequestStore().clock.now(),
+  });
+  return resolveSessionReplayAuth(request, db);
+}
+
 async function handlePubSubUpgrade(
   c: Context<ApiHonoEnv>,
   servers: ComposedSubServers
@@ -47,14 +76,19 @@ async function handlePubSubUpgrade(
   const store = requireRequestStore();
   const db = withPostgresReadBatching(store.sqlClient, { lanes: 1 });
   const hub = c.env?.PUBSUB_HUB;
+  const upgrade = isWebSocketUpgrade(c.req.raw);
+  const prefetch =
+    upgrade && hub !== undefined && db !== store.sqlClient
+      ? servers.prefetchPubsubTopics
+      : undefined;
   const auth = await apiRequestAsyncLocalStorage.run(
     { ...store, sqlClient: db },
-    () => resolveSessionReplayAuth(sessionRequest(c.req.raw))
+    () => resolveUpgradeSession(sessionRequest(c.req.raw), db, prefetch)
   );
   if (isAuthErrorBody(auth)) {
     return c.json(auth, 401);
   }
-  if (!isWebSocketUpgrade(c.req.raw)) {
+  if (!upgrade) {
     return c.json({ error: 'upgrade_required' }, 426);
   }
   if (hub === undefined) return c.json({ error: 'unavailable' }, 503);

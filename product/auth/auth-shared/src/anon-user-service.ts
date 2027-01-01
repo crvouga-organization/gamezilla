@@ -34,6 +34,26 @@ type UserAnonRow = {
   readonly synthetic_at: string | null;
 };
 
+function deviceUserSql(deviceId: string) {
+  assertDeviceId(deviceId);
+  return sql<UserAnonRow>`
+    SELECT u.id, u.is_anon, u.synthetic_at
+    FROM auth_devices d
+    INNER JOIN auth_users u ON u.id = d.user_id
+    WHERE d.id = ${deviceId}
+      AND d.deleted_at IS NULL
+      AND u.deleted_at IS NULL
+    LIMIT 1
+  `;
+}
+
+export function guestActorSql(deviceId: string) {
+  return sql<{ readonly actor_id: string }>`
+    SELECT u.id AS actor_id FROM (${deviceUserSql(deviceId)}) AS u
+    WHERE u.is_anon = ${true}
+  `;
+}
+
 type UserAnonState = {
   readonly exists: boolean;
   readonly isAnon: boolean;
@@ -157,16 +177,7 @@ export class AnonUserService {
   async findAnonStateByDeviceId(
     deviceId: string
   ): Promise<(UserAnonState & { readonly userId: string }) | null> {
-    assertDeviceId(deviceId);
-    const rows = await this.tx.query(sql<UserAnonRow>`
-      SELECT u.id, u.is_anon, u.synthetic_at
-      FROM auth_devices d
-      INNER JOIN auth_users u ON u.id = d.user_id
-      WHERE d.id = ${deviceId}
-        AND d.deleted_at IS NULL
-        AND u.deleted_at IS NULL
-      LIMIT 1
-    `);
+    const rows = await this.tx.query(deviceUserSql(deviceId));
     const row = rows[0];
     if (row === undefined) return null;
     return {

@@ -88,7 +88,7 @@ export function actorVisibleSpacesPredicateSql(
 }
 
 export function ownLiveSpaceIdsSql(
-  actorId: string
+  actorId: string | Sql
 ): Sql<{ readonly id: string }> {
   return sql<{ readonly id: string }>`
     SELECT s.id, s.updated_at AS changed_at FROM spaces AS s

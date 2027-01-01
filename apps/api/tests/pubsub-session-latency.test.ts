@@ -14,17 +14,24 @@ import {
 } from '@platform/pubsub-websocket-server/hub-http';
 import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import {
+  bumpRequestReadVersion,
+  propagateRequestMeta,
+  withScopedRequestCache,
+} from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import {
   SYNC_PROTOCOL_PARAM,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import { composeSubServers } from '@product/app-module-shared/compose-server';
+import type { PubSubTopicCtx } from '@product/app-module-shared/server';
 import type { OpenSqlClient } from '@product/app-module-shared/sync';
 import { createServer } from '@product/app-root-server/create-server';
 import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
 import type { ServerEnv } from '@product/app-root-shared/server-env';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { appSubServers } from '@product/app-shell-server/app-sub-servers';
 import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -125,11 +132,10 @@ function countingSqlClient(
 
 async function bootServer(
   metrics: RequestMetrics,
-  adminAccountIds: readonly string[] = []
+  adminAccountIds: readonly string[] = [],
+  startMs = Date.parse(NOW_ISO)
 ) {
-  const { clock, timers } = createHarnessClock({
-    startMs: Date.parse(NOW_ISO),
-  });
+  const { clock, timers } = createHarnessClock({ startMs });
   let ids = 0;
   const dbScope = appPostgresDbScope();
   const env: ServerEnv = {
@@ -213,6 +219,119 @@ async function openPubsub(
 
 await migrateAndSeed();
 
+async function withLiveRooms(run: (db: SqlClient) => Promise<void>) {
+  const { sqlClient: db } = await openRequestDb(pg.url, appPostgresDbScope(), {
+    now: () => Date.parse(NOW_ISO),
+    connections: 1,
+  });
+  try {
+    await db.run(sql`
+      INSERT INTO spaces (id, host_member_id, created_at, updated_at, visibility)
+      VALUES ('member-room', ${SIGNED_IN_ID}, ${NOW_ISO}, ${NOW_ISO}, 'private'),
+             ('guest-room', ${ANON_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, 'private')
+    `);
+    await run(db);
+  } finally {
+    await db.run(
+      sql`DELETE FROM spaces WHERE spaces.id IN ('member-room', 'guest-room')`
+    );
+    await db.disconnect();
+  }
+}
+
+test('a cold event link after six minutes reads the session and only its live rooms together', async () => {
+  await withLiveRooms(async (db) => {
+    const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+    const server = await bootServer(metrics, [], Date.parse(NOW_ISO) + 360_000);
+    const guest = `anonId=${DEVICE_ID}`;
+    const member = `${guest}&token=${SESSION_TOKEN}`;
+    const rooms = async (query: string) =>
+      (await openPubsub(server, query))?.filter((topic) =>
+        topic.startsWith('room:')
+      );
+    expect(await rooms(member)).toEqual(['room:member-room']);
+    const sessionReads = metrics.statements.filter(
+      (s) => !s.includes('client_config')
+    );
+    expect(sessionReads).toHaveLength(1);
+    expect(sessionReads[0]).toContain('idp_sessions');
+    expect(sessionReads[0]).toContain('spaces_users');
+    resetMetrics(metrics);
+    expect(await rooms(guest)).toEqual(['room:guest-room']);
+    expect(metrics.statements).toHaveLength(1);
+    expect(metrics.statements[0]).toContain('auth_devices');
+    expect(metrics.statements[0]).toContain('spaces_users');
+    await db.run(
+      sql`UPDATE spaces SET stopped_at = ${NOW_ISO} WHERE id = 'member-room'`
+    );
+    resetMetrics(metrics);
+    expect(await rooms(member)).toEqual([]);
+    expect(metrics.statements).toHaveLength(1);
+  });
+}, 30_000);
+
+test('the live link uses guest rooms when an expired member session falls back to its guest', async () => {
+  await withLiveRooms(async () => {
+    const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+    const server = await bootServer(metrics, [], Date.parse(EXPIRES_ISO) + 1);
+    const grants = await openPubsub(
+      server,
+      `anonId=${DEVICE_ID}&token=${SESSION_TOKEN}`
+    );
+    expect(grants?.filter((topic) => topic.startsWith('room:'))).toEqual([
+      'room:guest-room',
+    ]);
+    expect(grants).toContain(`user:${ANON_USER_ID}`);
+  });
+}, 30_000);
+
+test('only a matching player and current room versions can reuse the startup read once', async () => {
+  await withLiveRooms(async (inner) => {
+    const servers = composeSubServers(
+      appSubServers({ billing: null, rooms: noRooms })
+    );
+    const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+    const db = withScopedRequestCache(countingSqlClient(inner, metrics));
+    const link = { db, deviceId: DEVICE_ID, nowMs: Date.parse(NOW_ISO) };
+    const guest = { ...link, actorId: ANON_USER_ID, accountId: null };
+    const prepare = () => {
+      resetMetrics(metrics);
+      servers.prefetchPubsubTopics?.({ ...link, hasBearer: false });
+    };
+    const rooms = async (ctx: PubSubTopicCtx) =>
+      (await servers.pubsubTopics(ctx)).filter((topic) =>
+        topic.startsWith('room:')
+      );
+    prepare();
+    expect(await rooms(guest)).toEqual(['room:guest-room']);
+    expect(metrics.statements).toHaveLength(1);
+    expect(await rooms(guest)).toEqual(['room:guest-room']);
+    expect(metrics.statements).toHaveLength(2);
+    for (const key of ['spaces', 'spaces_users']) {
+      prepare();
+      bumpRequestReadVersion(db, key);
+      expect(await rooms(guest)).toEqual(['room:guest-room']);
+      expect(metrics.statements).toHaveLength(2);
+    }
+    for (const change of [{ deviceId: 'other' }, { accountId: ANON_USER_ID }]) {
+      prepare();
+      expect(await rooms({ ...guest, ...change })).toEqual(['room:guest-room']);
+      expect(metrics.statements).toHaveLength(2);
+    }
+    prepare();
+    expect(await rooms({ ...guest, actorId: SIGNED_IN_ID })).toEqual([
+      'room:member-room',
+    ]);
+    expect(metrics.statements).toHaveLength(2);
+    const query = db.query;
+    db.query = () => Promise.reject(new Error('initial room read failed'));
+    prepare();
+    db.query = query;
+    expect(await rooms(guest)).toEqual(['room:guest-room']);
+    expect(metrics.statements).toHaveLength(1);
+  });
+}, 30_000);
+
 test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overlap warm config reads', async () => {
   const warmupServer = await bootServer({
     statements: [],
@@ -246,7 +365,8 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
   ).toHaveLength(0);
   expect(metrics.openCalls).toEqual([{ connections: 1 }]);
-  expect(metrics.waves).toBe(2);
+  expect(metrics.waves).toBe(1);
+  expect(metrics.statements).toHaveLength(1);
 
   resetMetrics(metrics);
   expect(
@@ -263,7 +383,8 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
   ).toHaveLength(0);
   expect(metrics.openCalls).toEqual([{ connections: 1 }]);
-  expect(metrics.waves).toBe(2);
+  expect(metrics.waves).toBe(1);
+  expect(metrics.statements).toHaveLength(1);
   expect(
     metrics.statements.filter((stmt) => stmt.includes('client_config'))
   ).toHaveLength(0);
