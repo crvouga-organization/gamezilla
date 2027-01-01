@@ -332,6 +332,11 @@ function waitingPreview(
   draft: WordTilesDraft,
   preview: WordTilesPreview
 ): WordTilesPreview {
+  if (draft.props.drawToAnswer && preview.kind === 'none' && preview.prompt)
+    return {
+      ...preview,
+      message: t`Answer the draw offer. Taking your turn declines it.`,
+    };
   const candidate = draft.candidate();
   return !draft.props.interactive &&
     candidate.placed.length === 0 &&

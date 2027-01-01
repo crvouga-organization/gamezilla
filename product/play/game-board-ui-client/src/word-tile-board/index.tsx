@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { createMediaQuery } from '@platform/ui-client/media-query';
 import {
   createFrameResizeObserver,
   settleBeforePaint,
@@ -25,7 +24,7 @@ import styles from './word-tile-board.module.css';
 import { BoardRows } from './word-tile-cell';
 import { startTileMove } from './word-tile-drag';
 import { bindWordPointers } from './word-tile-navigation';
-import { WordTileSquareDetails } from './word-tile-square-details';
+import { createWordTileZoom, WordTileReadout } from './word-tile-zoom';
 
 export const LettersBeside = createContext<Accessor<boolean>>(() => false);
 
@@ -132,11 +131,13 @@ function focusCell(root: HTMLDivElement | undefined, index: number): void {
 
 function boardKeyboard(
   board: WordTileBoardProps,
+  overview: Accessor<boolean>,
   onFocus: (index: number) => void
 ): (event: KeyboardEvent, index: number) => void {
   return (event, index) => {
     const cellId = board.cells[index]?.id;
     if (
+      !overview() &&
       !board.readOnly &&
       cellId !== undefined &&
       board.onBoardKey?.(event, cellId) === true
@@ -267,6 +268,8 @@ function watchPrecisionViewport(
   const stopMove = listenUserViewportMove(element, () => {
     userMoved = true;
   });
+  const planScroll = (sizeChanged: boolean) =>
+    sizeChanged && !userMoved ? untrack(planCenter) : null;
   const read = (deferWrite: boolean): number | undefined => {
     if (disposed || !element.isConnected) return undefined;
     const plan = planViewportGutters(element, first, gutters);
@@ -274,7 +277,7 @@ function watchPrecisionViewport(
     const sizeChanged = plan.width !== lastWidth || plan.height !== lastHeight;
     const guttersChanged = plan.setX !== null || plan.setY !== null;
     if (!sizeChanged && !guttersChanged) return plan.height;
-    const scroll = !userMoved ? untrack(planCenter) : null;
+    const scroll = planScroll(sizeChanged);
     const update: PendingViewportUpdate = { element, plan, scroll };
     if (deferWrite) scheduleWrite(update);
     else applyViewportUpdate(update);
@@ -298,15 +301,17 @@ function watchPrecisionViewport(
 function createPrecisionCenter(
   viewport: () => HTMLDivElement | undefined,
   root: () => HTMLDivElement | undefined,
-  enlarged: () => boolean,
+  zoom: ReturnType<typeof createWordTileZoom>,
   aim: () => number
 ): (index: number) => void {
+  const { enlarged, restore } = zoom;
   const [pendingWrite, setPendingWrite] =
     createSignal<PendingViewportUpdate | null>(null);
   createSteadyEffect(
     pendingWrite,
     (update) => {
-      if (update?.element.isConnected) applyViewportUpdate(update);
+      if (update?.element.isConnected && untrack(enlarged))
+        applyViewportUpdate(update);
     },
     { equals: Object.is }
   );
@@ -343,7 +348,7 @@ function createPrecisionCenter(
       element
         ? watchPrecisionViewport(
             element,
-            () => planCenterOn(aim()),
+            () => restore() ?? planCenterOn(aim()),
             setPendingWrite
           )
         : undefined
@@ -391,22 +396,22 @@ function createBoardMoves(
 
 function createBoardView(props: WordTileBoardProps) {
   const { selectedIndex, focusIndex, setFocusIndex } = createFocusState(props);
-  const compact = createMediaQuery('(max-width: 639px)');
-  const beside = useContext(LettersBeside);
-  const enlarged = createMemo(() => (compact() || beside()) && !props.readOnly);
+  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+  const zoom = createWordTileZoom(props, viewport, useContext(LettersBeside));
   const cells = createStableCells(() => props.cells);
   let element: HTMLDivElement | undefined;
   const root = (): HTMLDivElement | undefined => element;
   const setRoot = (value: HTMLDivElement): void => {
     element = value;
   };
-  const [viewport, setViewport] = createSignal<HTMLDivElement>();
-  createBoardMoves(props, root, viewport);
+  createBoardMoves(props, root, () =>
+    zoom.overview() ? undefined : viewport()
+  );
   const lastPlay = createLastPlay(cells);
   const centerOn = createPrecisionCenter(
     viewport,
     root,
-    enlarged,
+    zoom,
     () => selectedIndex() ?? lastPlay.played() ?? centreIndex(props)
   );
   createSteadyEffect(lastPlay.arrived, (index) => {
@@ -426,17 +431,18 @@ function createBoardView(props: WordTileBoardProps) {
     }
   );
   const view = {
-    enlarged,
+    enlarged: zoom.enlarged,
     cells,
     label: () => cells()[focusIndex()]?.label ?? '',
     detail: () => cells()[focusIndex()]?.detail,
   };
-  const onKey = boardKeyboard(props, (next) => {
+  const onKey = boardKeyboard(props, zoom.overview, (next) => {
     setFocusIndex(next);
     focusCell(element, next);
   });
   return {
     view,
+    zoom,
     focusIndex,
     setFocusIndex,
     setRoot,
@@ -465,7 +471,9 @@ function BoardViewport(props: {
     >
       <div
         data-drop-board={
-          props.board.readOnly ? undefined : props.board.dropBoardId
+          props.board.readOnly || props.state.zoom.overview()
+            ? undefined
+            : props.board.dropBoardId
         }
         ref={props.state.setRoot}
         class={`${styles['board']} ${paint['wordSurface']}`}
@@ -490,6 +498,9 @@ function BoardViewport(props: {
       >
         <BoardRows
           board={props.board}
+          zoomHere={
+            props.state.zoom.overview() ? props.state.zoom.zoomHere : undefined
+          }
           enlarged={view().enlarged()}
           cells={view().cells}
           focusIndex={props.state.focusIndex}
@@ -508,21 +519,27 @@ export function WordTileBoard(props: WordTileBoardProps): JSX.Element {
     <StackVertical gap="none">
       <Show when={!props.readOnly && props.dropBoardId && props.onMoveTile}>
         <VisuallyHidden>
-          <span
-            id={props.testId + '-gestures'}
-          >{t`Drag a tentative tile to move it or tap its rack slot to return it.`}</span>
+          <span id={props.testId + '-gestures'}>
+            {state.zoom.overview()
+              ? t`Choose a square to zoom in without placing a tile.`
+              : t`Drag a tentative tile to move it or tap its rack slot to return it.`}
+          </span>
         </VisuallyHidden>
       </Show>
-      <div class={styles['precision']}>
+      <div
+        class={styles['precision']}
+        data-adjustable={state.zoom.adjustable() || undefined}
+      >
         <BoardViewport
           board={props}
           state={state}
           measure={props.measure ?? 'full'}
         />
-        <WordTileSquareDetails
-          testId={props.testId}
+        <WordTileReadout
+          zoom={state.zoom}
           label={state.view.label()}
           detail={state.view.detail()}
+          testId={props.testId}
         />
       </div>
     </StackVertical>
