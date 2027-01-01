@@ -173,6 +173,10 @@
   }
 }
 
+[data-quoridor-routes] [data-quoridor-route-details] {
+  display: none;
+}
+
 @container game-column ((width < 27rem) and (height < 540px)) or (
   (width < 600px) and (height < 440px)
 ) {
@@ -207,6 +211,17 @@
         }
         & > div.box.flex-row {
           width: auto;
+        }
+        &:has([data-quoridor-route-details]) {
+          align-content: safe center;
+          & [data-quoridor-route-details] {
+            display: flex;
+          }
+          &
+            > div.box.flex-row:has([data-quoridor-route-details])
+            ~ :is(p, svg) {
+            display: none;
+          }
         }
       }
     }

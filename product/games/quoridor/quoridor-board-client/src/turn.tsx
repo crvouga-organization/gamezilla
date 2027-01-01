@@ -28,6 +28,7 @@ export function QuoridorTurn(props: {
 type Interaction = { readonly children: JSX.Element } & (
   | { readonly task: 'access' }
   | { readonly task: 'turn' }
+  | { readonly task: 'route-details' }
   | { readonly task: 'target' }
   | { readonly task: 'choices'; readonly testId: string }
   | { readonly task: 'wall'; readonly input: 'coordinate' | 'board' }
@@ -59,6 +60,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
 function availability(props: Interaction): Record<string, string> | undefined {
   if (props.task === 'access') return { 'quoridor-access': '' };
   if (props.task === 'turn') return { 'quoridor-turn': '' };
+  if (props.task === 'route-details') return { 'quoridor-route-details': '' };
   if (props.task === 'target')
     return { 'quoridor-coordinates': 'true', 'board-input': '' };
   if (props.task === 'choices') return { 'quoridor-tools': 'true' };
