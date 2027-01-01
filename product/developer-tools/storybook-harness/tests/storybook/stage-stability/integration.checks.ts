@@ -82,6 +82,66 @@ async function switchTo(page: Page, storyId: string): Promise<void> {
   await ready(page);
 }
 
+async function expectFeedbackClear(page: Page) {
+  const message = page.locator('[data-game-board-feedback]');
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() =>
+      message.evaluate((line) => {
+        const frame = line.parentElement;
+        const area = frame?.getBoundingClientRect();
+        const board = frame
+          ?.querySelector('[data-game-surface]')
+          ?.getBoundingClientRect();
+        const text = line.getBoundingClientRect();
+        return (
+          !!area &&
+          !!board &&
+          text.top >= board.bottom &&
+          text.bottom <= area.bottom
+        );
+      })
+    )
+    .toBe(true);
+}
+
+for (const state of ['choice-refused', 'long-content']) {
+  test(`the ${state} notice uses free space without moving the rack`, async ({
+    page,
+  }) => {
+    const phone = { width: 390, height: 844 };
+    await page.setViewportSize(phone);
+    await page.goto(
+      '/iframe.html?id=screens-game-sessions-stage--choice-retried&viewMode=story'
+    );
+    await ready(page);
+    const board = page.locator('[data-game-surface]');
+    await expect(board).toBeVisible();
+    const starting = await board.boundingBox();
+    await switchTo(page, `screens-game-sessions-stage--${state}`);
+    await expectFeedbackClear(page);
+    expect(await board.boundingBox()).toEqual(starting);
+    await page.setViewportSize({ width: 320, height: 568 });
+    const message = page.locator('[data-game-board-feedback]');
+    await expect(message).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        message.evaluate((line) => {
+          const frame = line.parentElement?.getBoundingClientRect();
+          if (!frame) throw new Error('Missing feedback frame');
+          return Math.abs(frame.bottom - line.getBoundingClientRect().bottom);
+        })
+      )
+      .toBeLessThanOrEqual(1);
+    await page.setViewportSize(phone);
+    await expectFeedbackClear(page);
+    expect(await board.boundingBox()).toEqual(starting);
+    await switchTo(page, 'screens-game-sessions-stage--choice-retried');
+    await expect(message).toHaveCount(0);
+    expect(await board.boundingBox()).toEqual(starting);
+  });
+}
+
 // regression: stage-board-pushed-by-notice
 test('storybook integration: stage stability 390 keeps the board in place when a notice appears', async ({
   page,
