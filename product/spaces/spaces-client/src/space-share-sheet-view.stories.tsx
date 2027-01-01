@@ -2,6 +2,7 @@ import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { RemoveSpacePersonStep } from './remove-space-person-step';
@@ -38,10 +39,17 @@ function withSlots(
   }
 ): JSX.Element {
   const add = slots.addPeople?.();
+  const [prepared, setPrepared] = createSignal(false);
+  const prepare = async () => {
+    await args.onPrepare?.();
+    setPrepared(true);
+  };
   return (
     <SharingExample
       initialPage={args.initialPage}
       audience={args.audience}
+      onPrepare={args.onPrepare && !prepared() ? prepare : undefined}
+      localOnly={args.localOnly && !prepared()}
       onShare={args.onShare}
       shareMode={args.shareMode}
       canManage={args.canManage}
@@ -150,6 +158,34 @@ export const PrivateSpace: Story = {
     );
     await expect(invite).toHaveTextContent('This space is private.');
     await expect(invite).not.toHaveTextContent('Anyone with the link');
+  },
+};
+
+export const OnThisDevice: Story = {
+  args: {
+    people: [AVERY],
+    localOnly: true,
+    onPrepare: fn(async () => undefined),
+    audience: { visibility: 'private', anyone: false },
+  },
+};
+
+export const PrepareLink: Story = {
+  ...OnThisDevice,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const invite = within(
+      await body.findByRole('dialog', { name: 'Invite people' })
+    );
+    const guidance = /see this space on your other devices/i;
+    await expect(invite.getByText(guidance)).toBeVisible();
+    await userEvent.click(invite.getByRole('button', { name: 'Prepare link' }));
+    await expect(await invite.findByText('Link ready')).toBeVisible();
+    await expect(invite.queryByText(guidance)).toBeNull();
+    await expect(invite.getByText(/This space is private/)).toBeVisible();
+    await expect(
+      invite.getByRole('button', { name: 'Copy link' })
+    ).toBeVisible();
   },
 };
 

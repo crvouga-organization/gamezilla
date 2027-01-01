@@ -12,6 +12,10 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { ServerNeedSinkProvider } from '@product/app-env-client/server-need';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
@@ -57,6 +61,8 @@ async function hostingDevice(id: string) {
     setItem: async () => undefined,
     deleteItem: async () => undefined,
   });
+  await storage.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
+  await storage.hydrate(SESSION_TOKEN_KEY);
   return { kv, storage };
 }
 
@@ -70,10 +76,25 @@ function hostingEngine(outcome: Admission, audience?: Audience) {
   return syncEngineDouble({
     mutationOutcome: outcome,
     watch: watchRows(({ sql }) => ({
-      rows: () =>
-        audience && sql.includes('discoverable') && sql.includes('FROM spaces')
+      rows: () => {
+        if (sql.includes('AS is_member') && sql.includes('FROM spaces')) {
+          return [
+            {
+              host_member_id: AVERY.id,
+              host_account_id: AVERY.id,
+              stopped_at: null,
+              deleted_at: null,
+              is_open: 1,
+              is_member: 1,
+            },
+          ];
+        }
+        return audience &&
+          sql.includes('discoverable') &&
+          sql.includes('FROM spaces')
           ? [audience]
-          : [],
+          : [];
+      },
       hydrated: () => true,
       subscribe: () => () => undefined,
     })),
@@ -163,6 +184,8 @@ test('opening People leaves a space on the device until the host asks for a link
   expect(screen.queryByRole('button', { name: 'Prepare link' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Invite people' }));
   const prepare = screen.getByRole('button', { name: 'Prepare link' });
+  const guidance = /see this space on your other devices/i;
+  expect(screen.getByText(guidance)).toBeTruthy();
   expect(need).not.toHaveBeenCalled();
   expect(calls).toEqual([]);
   fireEvent.click(prepare);
@@ -171,6 +194,7 @@ test('opening People leaves a space on the device until the host asks for a link
   expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
   response.resolve('confirmed');
   await screen.findByText('Link ready');
+  expect(screen.queryByText(guidance)).toBeNull();
   expect(need).toHaveBeenCalledWith('space-people');
   expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   expect(screen.queryByTestId('toast')).toBeNull();
