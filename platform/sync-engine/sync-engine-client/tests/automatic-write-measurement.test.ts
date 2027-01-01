@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import {
   createNoopMeter,
   type Meter,
@@ -13,13 +13,13 @@ import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/lo
 
 afterEach(() => metrics.disable());
 
-function localWriteOutcomes(): string[] {
+function localWriteOutcomes(target = 'local-write-tail'): string[] {
   const outcomes: string[] = [];
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: () => ({
       add: (_value: number, attributes: MetricAttributes = {}) => {
-        if (attributes['app.sync.target'] === 'local-write-tail')
+        if (attributes['app.sync.target'] === target)
           outcomes.push(String(attributes['app.outcome']));
       },
     }),
@@ -36,10 +36,7 @@ const anyArgs = {
   },
 };
 
-// regression: startup-writes-timed-as-own-changes
-test('only a change the person makes is timed as their own change', async () => {
-  const outcomes = localWriteOutcomes();
-  let now = 0;
+async function openClient() {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await ensureFrameworkSchema(db);
@@ -60,6 +57,14 @@ test('only a change the person makes is timed as their own change', async () => 
       createId,
     },
   });
+  return { client, db, close: () => db.disconnect() };
+}
+
+// regression: startup-writes-timed-as-own-changes
+test('only a change the person makes is timed as their own change', async () => {
+  const outcomes = localWriteOutcomes();
+  let now = 0;
+  const { client, close } = await openClient();
   const slow = async () => {
     now += 200;
   };
@@ -88,6 +93,34 @@ test('only a change the person makes is timed as their own change', async () => 
     expect(outcomes).toEqual(['good', 'bad']);
   } finally {
     uninstall();
-    await db.disconnect();
+    await close();
+  }
+});
+
+test('a wait for the database is counted apart from the change itself', async () => {
+  const waits = localWriteOutcomes('local-write-wait-fast');
+  let now = 0;
+  const { client, db, close } = await openClient();
+  const makeMove = defineMutation({
+    name: 'makeMove',
+    args: anyArgs,
+    run: async () => {
+      now += 60;
+    },
+  });
+  const uninstall = installSyncPerformance(() => now);
+  try {
+    expect((await client.mutate(makeMove, {})).ok).toBe(true);
+    expect(waits).toEqual(['good']);
+    const transaction = db.transaction.bind(db);
+    spyOn(db, 'transaction').mockImplementationOnce((run, mode) => {
+      now += 200;
+      return transaction(run, mode);
+    });
+    expect((await client.mutate(makeMove, {})).ok).toBe(true);
+    expect(waits).toEqual(['good', 'bad']);
+  } finally {
+    uninstall();
+    await close();
   }
 });

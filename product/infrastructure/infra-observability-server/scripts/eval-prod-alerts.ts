@@ -43,6 +43,7 @@ import {
   mergeWorkItemsDocuments,
   type ObjectiveSourceText,
 } from '../src/prod-alert-evaluator';
+import { syncPhaseReport } from '../src/sync-phase-report';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 const ARCHIVE_TIMEOUT_MS = 30_000;
@@ -219,6 +220,8 @@ async function runEvaluation(): Promise<void> {
   const ruleItems = attachRuleEvidence(items, ports);
   const finalDoc = mergeWorkItemsDocuments(base, ruleItems, generatedAt);
   writeOutput({ outPath, doc: finalDoc, alertsOnly });
+  const phases = await syncPhaseReport({ source, environment, nowMs });
+  process.stdout.write(`${phases}\n`);
   const evalFailed = ruleItems.some(
     (item) => item.slo === EVALUATION_FAILED_SLO
   );

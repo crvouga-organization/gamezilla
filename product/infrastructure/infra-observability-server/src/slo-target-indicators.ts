@@ -10,6 +10,8 @@ import {
 } from '@platform/observability-shared/experience-metrics';
 import {
   type SYNC_PERFORMANCE_TARGETS,
+  SYNC_PHASE_METRIC,
+  type SYNC_PHASE_TARGETS,
   SYNC_TARGET_METRIC,
   type SyncCohort,
 } from '@platform/observability-shared/metric-contract';
@@ -120,6 +122,19 @@ function syncTarget(input: {
     sliceBy: null,
     minimumEventsPerHour: input.cohort === 'server' ? 30 : 10,
     failureCounts: BAD_OUTCOME_COUNTS,
+  });
+}
+
+export function syncPhase(
+  target: (typeof SYNC_PHASE_TARGETS)[number]['id']
+): CounterRatioIndicator {
+  return judgedTarget({
+    sli: target,
+    owner: 'runtime',
+    metric: SYNC_PHASE_METRIC.name,
+    scope: [is('app.sync.target', target), is('app.sync.cohort', 'foreground')],
+    sliceBy: null,
+    minimumEventsPerHour: 10,
   });
 }
 
