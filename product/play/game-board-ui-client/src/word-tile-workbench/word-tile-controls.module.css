@@ -319,7 +319,7 @@
         [data-word-tile-workspace][data-fill="true"][data-has-rack="true"]
     )
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
-    --game-side-width: 16rem;
+    --game-side-width: min(16rem, 48cqi);
   }
 }
 

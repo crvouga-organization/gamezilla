@@ -272,3 +272,43 @@
     }
   }
 }
+
+@container game-column (550px <= width < 32rem) and (height < 440px) {
+  [data-game-fixed]:not([data-game-replay])
+    .layout[data-task="match"][data-fill="true"][data-has-rack="true"][data-letters="beside"] {
+    --beside-width: min(9rem, 4 * var(--ui-control-size-md));
+    --readout-height: calc(var(--ui-control-size-md) + var(--ui-space-5));
+    & [data-rack-tile] {
+      max-width: var(--ui-control-size-md);
+    }
+    & [data-action="submit"] {
+      font-size: var(--ui-font-size-sm);
+    }
+    & [data-adjustable] {
+      --word-tile-view-height: calc(
+        min(100cqb, 100dvh) -
+        var(--readout-height)
+      );
+      & > :has(> [data-square-details]) {
+        height: var(--readout-height);
+      }
+    }
+    & [data-square-details] {
+      max-height: var(--readout-height);
+      line-height: var(--ui-leading-xs);
+      overflow-y: auto;
+    }
+    & .board > * {
+      --word-tile-enlarged-height: calc(100cqb - var(--readout-height));
+    }
+    & .board > *,
+    & [data-adjustable] {
+      --word-tile-cell-size: clamp(
+        var(--ui-space-6),
+        (100cqi - 8 * var(--ui-space-hairline) - var(--ui-space-6)) /
+        5,
+        var(--ui-control-size-md)
+      );
+    }
+  }
+}
