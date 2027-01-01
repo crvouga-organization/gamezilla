@@ -6,8 +6,13 @@ const STORIES = [
   'screens-space-device-control--guest-mirror-host-offline',
 ];
 
-async function openSpace(page: Page, story: string, width: number) {
-  await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+async function openSpace(
+  page: Page,
+  story: string,
+  width: number,
+  height = width === 390 ? 844 : 900
+) {
+  await page.setViewportSize({ width, height });
   await page.goto(`/iframe.html?id=${story}&viewMode=story`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -19,6 +24,60 @@ async function openSpace(page: Page, story: string, width: number) {
   await expect(page.locator('[data-space-row="stage"]')).toHaveAccessibleName(
     /.+/
   );
+}
+
+async function expectUncoveredRack(page: Page) {
+  const rack = page.getByTestId('game-session-board');
+  const actions = page.locator('[data-view-actions]');
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  await expect(actions).toBeInViewport({ ratio: 1 });
+  await expect(actions.getByRole('button')).toHaveCount(3);
+  const buttons = await actions.getByRole('button').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { top, height } = node.getBoundingClientRect();
+      return { top, height };
+    })
+  );
+  expect(new Set(buttons.map(({ top }) => top)).size).toBe(1);
+  const board = await rack.boundingBox();
+  if (!board) throw new Error('Expected to see the whole spectator rack');
+  expect(board.width).toBeGreaterThan(100);
+  for (const button of buttons) {
+    expect(button.top).toBeGreaterThanOrEqual(board.y + board.height - 1);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+  }
+}
+
+for (const [width, height] of [
+  [320, 454],
+  [568, 320],
+  [960, 864],
+] as const) {
+  test(`storybook integration: offline spectator keeps the whole rack and controls at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await openSpace(
+      page,
+      'screens-matchmaking-live-match--watching-host-offline',
+      width,
+      height
+    );
+    const notice = page.getByTestId('space-host-offline');
+    await expect(notice).toContainText('Reconnecting automatically');
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    const focus = page.getByTestId('space-focus-board');
+    await expectUncoveredRack(page);
+    await focus.click();
+    await expect(focus).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-game-heading]')).toBeHidden();
+    await expectUncoveredRack(page);
+    await focus.click();
+    await expect(focus).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-game-heading]')).toBeVisible();
+    await page.getByTestId('space-board-moves').click();
+    await page.getByTestId('multiplayer-moves-close').click();
+    await expectUncoveredRack(page);
+  });
 }
 
 for (const story of STORIES)
