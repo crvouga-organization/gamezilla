@@ -332,6 +332,7 @@ async function record(d: Director) {
     async () => {
       await d.together(d.all, async (p) => {
         await p.hit('multiplayer-open-moves');
+        await p.hit('multiplayer-open-record');
         await p.see('multiplayer-copy-game-record');
         await p.see('multiplayer-copy-final-position');
         await p.see('multiplayer-game-record', 'e4');
