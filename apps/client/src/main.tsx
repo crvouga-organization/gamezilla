@@ -30,6 +30,7 @@ import {
 } from '@product/ui-shell-client/opening';
 import { onCleanup } from 'solid-js';
 import { loadPlatformPorts } from './load-platform-ports';
+import { watchMobileUpdates } from './mobile-updates';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
@@ -192,6 +193,13 @@ function AppBoot(props: {
   );
   opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
+    onCleanup(
+      watchMobileUpdates(
+        wallTimers,
+        () => document.visibilityState === 'visible' && navigator.onLine,
+        platform.checkForUpdates
+      )
+    );
     const reveal = () => {
       platform.notifyAppReady();
       platform.revealApp();
