@@ -8,13 +8,12 @@ import {
   userAchievements,
 } from '@product/profile-shared/user-achievements-query';
 import {
-  mhBlackDiffSql,
   mhControlSql,
   mhGameKindSql,
   mhOutcomeSql,
   mhRatedPred,
+  mhRatingDiffSql,
   mhStandInsSql,
-  mhWhiteDiffSql,
   mhWinnersOrNullSql,
 } from './match-history-sql-compat';
 import { isMissingRelation } from './missing-relation';
@@ -27,11 +26,11 @@ function compactAchievementArms(userId: string) {
   return sql`
     UNION ALL
     SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()}, 'white',
-      mh.rematch_of, ${stakes}, ${mhWhiteDiffSql()}, ${mhStandInsSql()}
+      mh.rematch_of, ${stakes}, ${mhRatingDiffSql('white')}, ${mhStandInsSql()}
     FROM match_history AS mh WHERE mh.white_id = ${userId} AND (mh.meta % 16) = 1 AND mh.deleted_at IS NULL
     UNION ALL
     SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()}, 'black',
-      mh.rematch_of, ${stakes}, ${mhBlackDiffSql()}, ${mhStandInsSql()}
+      mh.rematch_of, ${stakes}, ${mhRatingDiffSql('black')}, ${mhStandInsSql()}
     FROM match_history AS mh WHERE mh.black_id = ${userId} AND (mh.meta % 16) = 1 AND mh.deleted_at IS NULL
     UNION ALL
     SELECT ${ctrl}, ${game}, ${mhOutcomeSql()}, ${mhWinnersOrNullSql()},

@@ -11,16 +11,16 @@ import {
 import { MAX_DATABASE_BYTES } from '@platform/observability-cli-shared/db-physical-hygiene';
 import { PAGE_REPORTS_PER_MINUTE } from '@platform/observability-shared/telemetry-share';
 import { readDeploymentProtection } from '@product/app-root-shared/env';
+import {
+  PRODUCTION_DATABASE_CONNECTIONS,
+  PRODUCTION_DATABASE_TIER,
+} from '@product/infra-cost-shared/infra-cost-assumptions';
 import { FORECAST_PAGE_REPORTS_PER_MINUTE } from '@product/infra-cost-shared/infra-cost-forecast';
 import {
   CLOUDFLARE_PLAN_USD,
   PLANETSCALE_TIERS,
 } from '@product/infra-cost-shared/infra-cost-model';
-import {
-  MEASURED_COST_LIMITS,
-  PRODUCTION_DATABASE_CONNECTIONS,
-  PRODUCTION_DATABASE_TIER,
-} from '@product/infra-cost-shared/infra-cost-usage';
+import { MEASURED_COST_LIMITS } from '@product/infra-cost-shared/infra-cost-usage';
 import { ENV_FILES } from '@product/infra-shared/envs';
 import { GLOBAL } from '@product/infra-shared/global';
 import type { Block } from '@product/infra-shared/hcl-ast';

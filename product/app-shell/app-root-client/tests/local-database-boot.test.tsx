@@ -334,7 +334,6 @@ describe('booting with a saved session', () => {
 });
 
 describe('booting slower than the startup limit', () => {
-  // regression: late-database-open-stays-on-the-startup-error
   test('replaces the startup error once the database opens', async () => {
     const opening = Promise.withResolvers<SqlClient>();
     let asked = false;

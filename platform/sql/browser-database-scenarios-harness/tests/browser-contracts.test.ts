@@ -12,13 +12,13 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 import { DATABASE, loadPage, type Page } from '../src/browser-page';
 import type { World } from '../src/browser-world';
 import { DATA_STARTS_AT, type Kept, keptRowsReader } from '../src/kept-rows';
-import { loseFirstTransactionReply } from '../src/lost-transaction-reply';
 import {
   bundleProductScripts,
   type ProductScripts,
 } from '../src/product-scripts';
 import { LETTERS_OF_A_REQUEST } from '../src/strikes';
 import { startWorld } from '../src/targets';
+import { loseFirstTransactionReply } from './lost-transaction-reply';
 import { partOf, whenever } from './tampered-messages';
 import { watchWrites } from './watch-writes';
 
@@ -385,7 +385,6 @@ for (const shared of [true, false]) {
 }
 
 for (const shared of [true, false]) {
-  // regression: a-suspended-tab-that-owns-the-database-blocked-startup
   test.each(['closes', 'wakes'] as const)(
     `mobile WebKit opens saved data once the suspended tab that owns it %s (shared worker ${shared})`,
     async (ending) => {

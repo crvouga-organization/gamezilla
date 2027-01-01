@@ -296,7 +296,6 @@ test('Item T opens /api/pubsub only for live-socket opens and skips solo opens',
   const base = forecastAt(100, { ...allSolo, opens: 14 });
   const doubleOpens = forecastAt(100, { ...allSolo, opens: 28 });
   const extraOpenReqs = doubleOpens.requestsPerPerson - base.requestsPerPerson;
-  // Solo opens add only onlineReports + pageReports, zero /api/pubsub connections.
   expect(extraOpenReqs).toBeCloseTo(14 * (2 + expected.pageReportsPerOpen), 1);
 });
 
@@ -314,6 +313,5 @@ test('now database storage counts compressed spaces_kept_rooms rows for stopped 
   });
   const dbOf = (row: typeof noSharedSpaces) =>
     row.bill.lines.find((line) => line.id === 'databaseStoredGb')?.used ?? 0;
-  // 1M users * ~1 stopped shared space/mo * 12 mo * 1,770 B * 2.5 disk = 53.1 GB + friendGame rows.
   expect(dbOf(withSharedSpaces) - dbOf(noSharedSpaces)).toBeGreaterThan(53);
 });

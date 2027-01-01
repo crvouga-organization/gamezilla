@@ -9,7 +9,7 @@ import {
 export function createSpacesKeptRoomStore(
   db: SqlTx,
   clock: { readonly now: () => number },
-  createId: () => string = () => crypto.randomUUID()
+  createId: () => string
 ): KeptRoomStore {
   return {
     read: (topic) => readKeptRoomFromSql(db, topic),

@@ -1,10 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
 import {
-  type MonthlyUsage,
-  monthlyBill,
-  NO_USAGE,
-  type PlanetScaleTierId,
-} from './infra-cost-model';
+  PRODUCTION_DATABASE_CONNECTIONS,
+  PRODUCTION_DATABASE_TIER,
+} from './infra-cost-assumptions';
+import { type MonthlyUsage, monthlyBill, NO_USAGE } from './infra-cost-model';
 
 const DAYS_PER_MONTH = 30;
 const BYTES_PER_GB = 1_000_000_000;
@@ -12,10 +11,6 @@ const QUIET_MONTH_REQUESTS = 3_000_000;
 
 export const HOURS_PER_MONTH = DAYS_PER_MONTH * 24;
 export const MEASURED_COST_DAYS = 7;
-export const PRODUCTION_DATABASE_TIER: PlanetScaleTierId = 'PS_DEV_AWS_ARM';
-export const PRODUCTION_DATABASE_CONNECTIONS = 10;
-// Production runs PS_DEV_AWS_ARM ($5/mo fixed). $50/mo leaves headroom for
-// temporary dev/test branches and load tests while alerting loudly on runaway spend.
 export const PLANETSCALE_MONTHLY_SPEND_LIMIT_USD = 50;
 
 export const MEASURED_COST_LIMITS = {

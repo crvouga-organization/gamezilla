@@ -1,5 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
 
+import type { PlanetScaleTierId } from './infra-cost-model';
+
+export const PRODUCTION_DATABASE_TIER: PlanetScaleTierId = 'PS_DEV_AWS_ARM';
+export const PRODUCTION_DATABASE_CONNECTIONS = 10;
+
 export type ProductionUsage = {
   readonly days: number;
   readonly workerRequests: number;
