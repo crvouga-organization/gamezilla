@@ -172,7 +172,7 @@ export function receiptProblem(found: Case): Evidence {
     return `answered ${verdict.status} with ${String(receipts.length)} receipts`;
   if (
     receipt['status'] !== verdict.status ||
-    receipt['client_id'] !== envelope.clientId ||
+    receipt['client_id'] !== found.device.id ||
     String(receipt['seq']) !== String(envelope.seq)
   )
     return 'the stored status, device or sequence differs from the answer';
@@ -220,11 +220,7 @@ function missingNotice({ moments, memory, stage, gone }: World): Breach {
     if (moment.kind !== 'saves') continue;
     const problem = firstProblem(moment, ({ envelope, device, verdict }) =>
       verdict?.status === 'rejected' && !gone.has(device.person)
-        ? issueWithNotice(
-            byCommand.get(envelope.id) ?? [],
-            envelope.clientId,
-            verdict
-          )
+        ? issueWithNotice(byCommand.get(envelope.id) ?? [], device.id, verdict)
         : null
     );
     if (problem) return problem;

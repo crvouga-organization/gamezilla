@@ -441,19 +441,19 @@ export const MissedSweep: Story = {
 
 /** Classic is ready to start. A host can change a scoring rule and restore the preset. */
 export const PrivateRules: Story = {
-  render: tableRules.host,
+  render: () => tableRules.host(),
   play: tableRules.restoreClassic,
 };
 
 /** A custom target overrides Quick’s score. The saved pass count only applies when passing is on. */
 export const CustomRules: Story = {
-  render: tableRules.host,
+  render: () => tableRules.host(),
   play: tableRules.customizeQuick,
 };
 
 /** A guest can inspect the host’s choices without getting controls to edit them. */
 export const GuestRules: Story = {
-  render: tableRules.guest,
+  render: () => tableRules.guest(),
   play: tableRules.inspectGuestRules,
 };
 
