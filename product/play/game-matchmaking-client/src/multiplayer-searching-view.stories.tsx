@@ -158,10 +158,10 @@ export const SwitchRefused: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Try Casual' })
     );
-    const sheet = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await sheet.findByTestId('multiplayer-other-stakes'));
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('multiplayer-other-stakes'));
     await expect(
-      await canvas.findByTestId('multiplayer-error')
+      await page.findByTestId('multiplayer-error')
     ).toHaveTextContent('still looking for a rated game');
     await expect(
       canvas.getByTestId('multiplayer-stakes-shown')

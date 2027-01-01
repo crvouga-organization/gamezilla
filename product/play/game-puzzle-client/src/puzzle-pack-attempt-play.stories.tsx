@@ -104,7 +104,9 @@ export const HintUnavailable: Story = {
     }
     await userEvent.click(hint);
     await expect(
-      await canvas.findByTestId('content-hint-unavailable')
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'content-hint-unavailable'
+      )
     ).toBeVisible();
     await expect(hint).toBeDisabled();
     await expect(canvas.getByTestId('content-undo')).toBeEnabled();
