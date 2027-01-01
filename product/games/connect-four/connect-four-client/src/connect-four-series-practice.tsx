@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useStepNavigation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -73,6 +76,7 @@ function SeriesDialog(props: {
   close: () => void;
 }) {
   const index = () => props.attempt?.index ?? 0;
+  const steps = useStepNavigation(() => props.total);
   return (
     <Surface
       purpose="review"
@@ -98,7 +102,8 @@ function SeriesDialog(props: {
           label={t`Previous`}
           name={t`Previous defense`}
           disabled={index() === 0}
-          run={() => props.open(index() - 1)}
+          continuation={steps.previous}
+          run={() => steps.goTo(index() - 1, props.open)}
           dataSet={{ testid: 'series-previous' }}
         />
         <Action
@@ -108,7 +113,8 @@ function SeriesDialog(props: {
           label={t`Next`}
           name={t`Next defense`}
           disabled={index() === props.total - 1}
-          run={() => props.open(index() + 1)}
+          continuation={steps.next}
+          run={() => steps.goTo(index() + 1, props.open)}
           dataSet={{ testid: 'series-next' }}
         />
       </Section>

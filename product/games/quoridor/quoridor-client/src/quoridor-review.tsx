@@ -9,7 +9,10 @@ import {
   type MoveVerdict,
 } from '@platform/turn-game-shared/game-companion';
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useStepNavigation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -420,6 +423,7 @@ function PracticeDialog(
   props: Practice & { tactics: readonly QuoridorTactic[] }
 ) {
   const [index, setIndex] = createSignal(0);
+  const steps = useStepNavigation(() => props.tactics.length);
   return (
     <Section purpose="description">
       <Show when={props.tactics.length > 1}>
@@ -430,7 +434,8 @@ function PracticeDialog(
             label={t`Previous`}
             name={t`Previous position`}
             disabled={index() === 0}
-            run={() => setIndex(index() - 1)}
+            continuation={steps.previous}
+            run={() => steps.goTo(index() - 1, setIndex)}
           />
           <Narrative purpose="metadata">{t`${index() + 1} of ${props.tactics.length}`}</Narrative>
           <Action
@@ -439,7 +444,8 @@ function PracticeDialog(
             label={t`Next`}
             name={t`Next position`}
             disabled={index() === props.tactics.length - 1}
-            run={() => setIndex(index() + 1)}
+            continuation={steps.next}
+            run={() => steps.goTo(index() + 1, setIndex)}
           />
         </Section>
       </Show>
