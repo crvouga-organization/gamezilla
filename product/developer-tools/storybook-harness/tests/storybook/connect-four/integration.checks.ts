@@ -264,6 +264,58 @@ test('storybook integration: connect-four Moves keeps the latest rack read-only 
   );
 });
 
+test('storybook integration: Connect Four practice keeps each endgame option and undo in view', async ({
+  page,
+}) => {
+  await page.goto(
+    '/iframe.html?id=screens-games-connect-four-variants--save-the-draw&viewMode=story&globals=motion:reduced'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true',
+    { timeout: 15_000 }
+  );
+  const advice = page.getByText('Drop in column 2 to secure a draw.');
+  const outcomes = page.getByText(
+    'With best play · Column 2 draws · Column 5 loses'
+  );
+  const rack = page.getByTestId('rematch-board');
+  const cells = await rack.getAttribute('data-cells');
+  const undo = page.getByTestId('rematch-undo');
+  const show = page.getByTestId('rematch-hint');
+  const restart = page.getByTestId('rematch-restart');
+  for (const [width, height, size, column, landing] of [
+    [320, 454, '100%', 2, 28],
+    [320, 454, '200%', 5, 58],
+    [480, 320, '200%', 2, 28],
+    [390, 844, '100%', 5, 58],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((scale) => {
+      document.documentElement.style.fontSize = scale;
+    }, size);
+    for (const item of [advice, outcomes, show, undo, restart, rack]) {
+      await expect(item).toBeInViewport({ ratio: 1 });
+    }
+    await expect
+      .poll(() => rack.evaluate((el) => el.clientWidth))
+      .toBeGreaterThanOrEqual(144);
+    const cell = page.getByTestId(`rematch-board-cell-${landing}`);
+    await expect(cell).toHaveAttribute('data-disc', '0');
+    await page.getByTestId(`rematch-board-column-${column}`).tap();
+    await expect(cell).toHaveAttribute('data-disc', '1');
+    await expect(undo).toBeInViewport({ ratio: 1 });
+    await undo.tap();
+    await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    await page.getByTestId('rematch-clue').tap();
+    await expect(page.getByText(/You can hold a draw/)).toBeInViewport({
+      ratio: 1,
+    });
+    await show.tap();
+    await expect(outcomes).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('storybook integration: connect-four confirming a different column requires a second selection', async ({
   page,
 }) => {
