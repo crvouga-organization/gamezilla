@@ -7,7 +7,8 @@
     background: transparent;
     color: var(--ui-color-tint);
     font-family: var(--ui-font-display);
-    font-weight: var(--ui-font-weight-semibold);
+    font-weight: var(--ui-font-weight-bold);
+    letter-spacing: -0.02em;
     --ui-on-fg: var(--ui-color-tint);
     --ui-on-fg-muted: var(--ui-color-tint);
     --ui-on-icon: var(--ui-color-tint);
@@ -158,7 +159,7 @@
 
   .btn[data-size="md"] {
     min-height: var(--ui-control-size-md);
-    padding: 0 var(--ui-space-5);
+    padding: 0 var(--ui-space-lg);
     font-size: var(--ui-font-size-base);
     line-height: var(--ui-leading-base);
   }
@@ -166,8 +167,8 @@
   .btn[data-size="lg"] {
     min-height: var(--ui-control-size-lg);
     padding: 0 var(--ui-space-xl);
-    font-size: var(--ui-font-size-lg);
-    line-height: var(--ui-leading-lg);
+    font-size: var(--ui-font-size-xl);
+    line-height: var(--ui-leading-xl);
   }
 
   @media (max-width: 380px) {

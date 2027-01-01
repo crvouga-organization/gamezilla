@@ -60,13 +60,13 @@ function headingClass(fallback: HeadingSize, heading: HeadingProps): string {
  *
  * | Level | Default `size` | Text style |
  * | --- | --- | --- |
- * | `H1` | `title` | display 28/36, Fredoka 600 |
- * | `H2`, `H3` | `heading` | title 18/24, Fredoka 600 |
- * | `H4`–`H6` | `label` | body-strong 16/24, Nunito Sans 700 |
+ * | `H1` | `title` | display 28/34, Sora 750 |
+ * | `H2`, `H3` | `heading` | title 18/24, Sora 750 |
+ * | `H4`–`H6` | `label` | body-strong 16/22, Inter 750 |
  *
- * `displayXl` (display-xl 40/44) is the one headline of an outcome ("You
- * win"); `stat` (20/28, Nunito Sans 700, tabular) is a number that heads a tile;
- * `sectionLabel` (14/20, Nunito Sans 700) labels a group of rows or cards on a
+ * `displayXl` (display-xl 40/46) is the one headline of an outcome ("You
+ * win"); `stat` (20/28, Inter 750, tabular) is a number that heads a tile;
+ * `sectionLabel` (16/22, Sora 750) labels a group of rows or cards on a
  * page, the same label a `MenuSection` draws.
  *
  * One `H1` per screen, and levels never skip. Children are text content;

@@ -80,9 +80,9 @@
     min-width: var(--ui-control-size-md);
     padding-left: var(--ui-space-md);
     padding-right: var(--ui-space-md);
-    border-radius: var(--ui-radius-control);
+    border-radius: var(--ui-radius-full);
     border: var(--ui-ring-hairline) solid var(--ui-color-outline);
-    background: var(--ui-color-surface-overlay);
+    background: var(--ui-finish-raised) var(--ui-color-surface-overlay);
     color: var(--ui-color-text);
     font-family: var(--ui-font-sans);
     font-size: var(--ui-font-size-sm);
@@ -105,9 +105,8 @@
   .clickable.chip[aria-pressed="true"],
   .clickable.chip[aria-checked="true"] {
     border-color: var(--ui-color-primary-strong);
-    box-shadow: inset 0 0 0 var(--ui-ring-hairline)
-      var(--ui-color-primary-strong);
-    background: var(--ui-color-tint-subtle);
+    box-shadow: var(--ui-elev-piece);
+    background: var(--ui-finish-piece) var(--ui-color-tint-subtle);
     color: var(--ui-color-on-primary-soft);
     --ui-on-fg: var(--ui-color-on-primary-soft);
     --ui-on-fg-muted: var(--ui-color-on-primary-soft);
@@ -319,7 +318,7 @@
   }
 
   .segmentIndicator {
-    border: var(--ui-ring-edge) solid var(--ui-color-primary-strong);
+    border: var(--ui-ring-hairline) solid var(--ui-color-primary-strong);
     transition: transform var(--ui-duration-normal) var(--ui-easing-spring);
   }
 

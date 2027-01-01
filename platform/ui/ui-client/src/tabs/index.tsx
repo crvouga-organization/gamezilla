@@ -56,7 +56,7 @@ const LIST_CLASS =
 
 function tabClass(selected: boolean, equal: boolean): string {
   return spaced([
-    'clickable flex-row items-center justify-center gap-ui-xs min-h-ui-control-lg transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
+    'clickable flex-row items-center justify-center gap-ui-xs min-h-ui-control-md transition-colors disabled:opacity-disabled disabled:cursor-not-allowed',
     equal ? 'flex-1 min-w-max px-ui-xs' : 'shrink-0 px-ui-lg',
     selected ? 'text-primary-strong' : 'text-text-secondary clickableTint',
   ]);
@@ -66,7 +66,7 @@ function SelectedRule(props: { selected: boolean }): JSX.Element {
   return (
     <span
       class={spaced([
-        'absolute inset-x-0 bottom-0 border-b-2 transition-colors',
+        'absolute inset-x-2 bottom-0 border-b-3 rounded-full transition-colors',
         props.selected ? 'border-current' : 'border-transparent',
       ])}
       aria-hidden="true"

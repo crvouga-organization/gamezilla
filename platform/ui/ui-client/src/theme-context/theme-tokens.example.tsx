@@ -216,7 +216,7 @@ function Scales(): JSX.Element {
   );
 }
 
-type Palette = 'violet' | 'mint' | 'coral';
+type Palette = 'leaf' | 'mint' | 'coral';
 
 const PRIMITIVES = [
   'primary',
@@ -228,7 +228,7 @@ const PRIMITIVES = [
 ] as const;
 
 const PALETTES: Readonly<
-  Record<Exclude<Palette, 'violet'>, Readonly<Record<string, string>>>
+  Record<Exclude<Palette, 'leaf'>, Readonly<Record<string, string>>>
 > = {
   mint: {
     primary: 'mint',
@@ -254,7 +254,7 @@ function applyPalette(palette: Palette): () => void {
     for (const name of PRIMITIVES) root.removeProperty(`--ui-color-${name}`);
   };
   clear();
-  if (palette !== 'violet') {
+  if (palette !== 'leaf') {
     for (const name of PRIMITIVES)
       root.setProperty(
         `--ui-color-${name}`,
@@ -265,18 +265,18 @@ function applyPalette(palette: Palette): () => void {
 }
 
 export function RethemeExample(): JSX.Element {
-  const [palette, setPalette] = createSignal<Palette>('violet');
+  const [palette, setPalette] = createSignal<Palette>('leaf');
   const [on, setOn] = createSignal(true);
   const [chip, setChip] = createSignal(true);
   createSteadyEffect(palette, (chosen) => applyPalette(chosen));
-  onCleanup(() => applyPalette('violet'));
+  onCleanup(() => applyPalette('leaf'));
   return (
     <ExampleRoot gap="xl">
       <ExampleSection title="Edit six primitives; every role follows">
         <SegmentedControl
           aria-label="Palette"
           segments={[
-            { key: 'violet', label: 'Violet' },
+            { key: 'leaf', label: 'Leaf' },
             { key: 'mint', label: 'Mint' },
             { key: 'coral', label: 'Coral' },
           ]}

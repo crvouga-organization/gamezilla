@@ -116,7 +116,7 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
 
 /**
  * `AppBar` -- the app's own bar when no space is open: one flat row with the product's mark, the primary destinations centered (the
- * current one a raised tile of violet plastic, `aria-current="page"`), and
+ * current one a raised green tile, `aria-current="page"`), and
  * the account. A minimized space’s `LiveSpacePill` sits inside the bar before
  * the account, so it never adds a row or moves the page. On a subscreen (a
  * screen with ancestors) the destinations give way to its breadcrumbs. An open space

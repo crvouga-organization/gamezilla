@@ -6,8 +6,8 @@ import { loadStoryFonts, type StoryFontSet } from '../storybook/story-fonts';
 function registeredFonts(load: StoryFontSet['load']): StoryFontSet {
   return {
     [Symbol.iterator]: function* () {
-      yield { family: '"Fredoka Variable"', weight: '300 700' };
-      yield { family: '"Nunito Sans Variable"', weight: '200 1000' };
+      yield { family: '"Sora Variable"', weight: '100 800' };
+      yield { family: '"Inter Variable"', weight: '100 900' };
       yield { family: 'Google Sans', weight: '500' };
     },
     load,
@@ -29,10 +29,10 @@ test('an already-resolved fonts.ready cannot bypass explicit face loads', async 
   await Promise.resolve();
   expect(finished).toBe(false);
   expect(requested).toEqual([
-    '600 16px "Fredoka Variable"',
-    '400 16px "Nunito Sans Variable"',
-    '600 16px "Nunito Sans Variable"',
-    '700 16px "Nunito Sans Variable"',
+    '750 16px "Sora Variable"',
+    '400 16px "Inter Variable"',
+    '600 16px "Inter Variable"',
+    '750 16px "Inter Variable"',
     '500 16px "Google Sans"',
   ]);
   held.resolve([{ status: 'loaded' }]);

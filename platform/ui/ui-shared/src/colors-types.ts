@@ -11,13 +11,12 @@ export const THEME_PREFERENCE_STORAGE_KEY = 'ui.prefs/color-scheme';
 export const THEME_PREFERENCE_VALUE_ATTR = 'ui.prefs/value';
 export const DOCUMENT_THEME_ATTRIBUTE = 'data-theme';
 
-export const OPENING_FONT_PRELOAD_PATTERN =
-  /(fredoka|nunito-sans)-latin-wght-normal/;
+export const OPENING_FONT_PRELOAD_PATTERN = /(sora|inter)-latin-wght-normal/;
 
 export const DOCUMENT_BACKGROUND_COLORS: Readonly<Record<ColorScheme, string>> =
   {
-    dark: '#101119',
-    light: '#f0eff3',
+    dark: '#242522',
+    light: '#f2f2eb',
   };
 
 export function kebab(name: string): string {

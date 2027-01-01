@@ -47,7 +47,7 @@ export function colorValue(
 }
 
 export const LIGHTING = {
-  '--ui-lighting-crown': '0',
+  '--ui-lighting-crown': '0.65',
   '--ui-lighting-shade': '0.5',
 } as const;
 
@@ -69,16 +69,16 @@ export function materialVariables() {
     `linear-gradient(180deg, ${v(top)}, ${v(bottom)})`;
   const flat = (name: ColorTokenName) => vertical(name, name);
   const finishes = {
-    canvas: 'none',
-    surface: 'none',
-    raised: 'none',
+    canvas: `linear-gradient(180deg, ${lit('sheen')}, transparent 22rem)`,
+    surface: `linear-gradient(180deg, ${lit('sheen')}, transparent 10rem)`,
+    raised: `linear-gradient(180deg, ${lit('interactiveHover')}, transparent)`,
     'action-primary': vertical('primaryFace', 'primaryDeep'),
     'action-amber': vertical('amber', 'amberBottom'),
-    'action-danger': flat('coral'),
-    'action-success': flat('mint'),
-    piece: 'none',
-    slot: 'none',
-    gloss: 'none',
+    'action-danger': vertical('coralTop', 'coral'),
+    'action-success': vertical('mintTop', 'mint'),
+    piece: `linear-gradient(160deg, ${lit('sheen')}, transparent 65%)`,
+    slot: `linear-gradient(180deg, ${shaded('shadowInner')}, transparent 0.5rem)`,
+    gloss: `linear-gradient(180deg, ${lit('highlight')}, transparent 65%)`,
     avatar: `linear-gradient(160deg, ${v('avatarTop')}, ${v('avatarBottom')})`,
     'pong-court': 'none',
     'hearts-felt': flat('gameHeartsCanvas'),
@@ -96,7 +96,7 @@ export function materialVariables() {
     'battleship-hit': flat('gameBattleshipOne'),
     'battleship-splash': `radial-gradient(circle at 50% 50%, color-mix(in srgb, ${v('gameBattleshipInk')} 26%, transparent) 0 34%, transparent 38% 64%, color-mix(in srgb, ${v('gameBattleshipAccent')} 55%, transparent) 66% 80%, transparent 84%)`,
     'battleship-sweep': `conic-gradient(from 0deg, transparent 0deg 292deg, color-mix(in srgb, ${v('gameBattleshipAccent')} 14%, transparent) 338deg, color-mix(in srgb, ${v('gameBattleshipAccent')} 34%, transparent) 360deg)`,
-    'bar-accent': 'none',
+    'bar-accent': `linear-gradient(180deg, ${lit('sheen')}, transparent)`,
   };
 
   return [

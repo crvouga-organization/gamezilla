@@ -1,4 +1,8 @@
-import { APP_ICON_SVG, svgToDataUri } from '@platform/ui-shared/app-icon';
+import {
+  APP_ICON_SVG,
+  appIcon,
+  svgToDataUri,
+} from '@platform/ui-shared/app-icon';
 import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   type ComponentDataSet,
@@ -9,7 +13,6 @@ import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import bellImage from '../../assets/illustrations/bell.webp?inline';
-import controllerImage from '../../assets/illustrations/controller.webp?inline';
 import magnifierImage from '../../assets/illustrations/magnifier.webp?inline';
 import profileCardImage from '../../assets/illustrations/profile-card.webp?inline';
 import robotImage from '../../assets/illustrations/robot.webp?inline';
@@ -17,6 +20,7 @@ import { type IconProps, iconEdge } from '../create-icon/index';
 import { useThemeTokens } from '../theme-context/index';
 
 const mark = svgToDataUri(APP_ICON_SVG);
+const mascot = svgToDataUri(appIcon('foreground'));
 
 type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -43,7 +47,7 @@ export type AppLogoProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-const WORDMARK_HEIGHT_RATIO = 0.7;
+const WORDMARK_HEIGHT_RATIO = 0.68;
 
 /**
  * `AppLogo` — host-supplied artwork and a product wordmark. The intrinsic
@@ -115,11 +119,11 @@ function NavArt(
   );
 }
 
-/** Decorative controller illustration for games and spaces navigation. */
+/** The fixed brand mascot marks the spaces where players meet. */
 export function GamesArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
-  return <NavArt {...props} src={controllerImage} />;
+  return <NavArt {...props} src={mascot} />;
 }
 
 function PlayingPiece(props: { x: number; color: string; shade: string }) {
@@ -159,17 +163,29 @@ export function GameTableArt(
           <path fill="var(--ui-color-primary-face)" d="M0 0h4v4H0z" />
           <path
             fill="var(--ui-color-on-primary)"
-            opacity=".45"
+            opacity=".68"
             d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3z"
           />
         </g>
-        <ellipse
-          cx="132"
-          cy="94"
-          rx="43"
-          ry="10"
-          fill="var(--ui-color-shadow-inner)"
+        <path
+          d="m12 90 120 54 120-54"
+          stroke="var(--ui-color-highlight)"
+          stroke-width="2"
+          fill="none"
         />
+        <g transform="translate(132 76)">
+          <ellipse cy="12" rx="37" ry="10" fill="var(--ui-color-shadow-soft)" />
+          <path
+            d="M-30 0v8a30 10 0 0 0 60 0V0Z"
+            fill="var(--ui-color-avatar-bottom)"
+          />
+          <path
+            d="M-30 0v5a30 10 0 0 0 60 0V0Z"
+            fill="var(--ui-color-path-orange)"
+          />
+          <ellipse rx="30" ry="10" fill="var(--ui-color-avatar-top)" />
+          <ellipse rx="23" ry="6" fill="var(--ui-color-avatar-bottom)" />
+        </g>
         <g fill="var(--ui-color-avatar-top)">
           <path d="M66 12q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12M225 29q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" />
           <circle cx="192" cy="19" r="3" />

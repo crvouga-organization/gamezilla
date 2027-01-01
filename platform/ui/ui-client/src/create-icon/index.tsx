@@ -28,8 +28,8 @@ export type IconProps = {
 export type IconComponent = Component<IconProps>;
 
 const DEFAULT_ICON_COLOR = 'var(--ui-on-icon)';
-const STROKE_DEFAULT = 2.7;
-const STROKE_BOLD = 3.4;
+const STROKE_DEFAULT = 2.5;
+const STROKE_BOLD = 3;
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
@@ -78,8 +78,10 @@ export function createIcon(
           viewBox="0 0 20 20"
           fill={color()}
           stroke={color()}
+          stroke-linejoin="round"
+          stroke-linecap="round"
           stroke-width={
-            Math.max(0, strokeOf(props.strokeWidth, props.bold === true) - 2) /
+            Math.max(0, strokeOf(props.strokeWidth, props.bold === true) - 1) /
             2
           }
           aria-hidden="true"

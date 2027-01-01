@@ -17,7 +17,9 @@ import { syntheticIdentity } from '@product/product-brand-shared/synthetic-ident
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import {
   BRAND_VISUALS,
+  MASCOT_ART_PATH,
   renderBrandImage,
+  renderMascotArt,
 } from '@product/ui-identity-harness/artwork';
 import fc from 'fast-check';
 import sharp from 'sharp';
@@ -144,6 +146,11 @@ describe('configured brand artwork', () => {
 });
 
 describe('brand artwork surfaces', () => {
+  test('the illustration catalog uses the launcher dinosaur without its tile', async () => {
+    const catalog = readFileSync(join(ROOT, MASCOT_ART_PATH));
+    expect(catalog.equals(await renderMascotArt())).toBe(true);
+  });
+
   test('browser favicons contain a transparent 16 px PNG at the declared offset', async () => {
     for (const path of ['apps/client', 'apps/stack']) {
       const ico = readFileSync(join(ROOT, path, 'public/favicon.ico'));
@@ -171,7 +178,7 @@ describe('brand artwork surfaces', () => {
   });
 });
 
-test('the launch tile matches the launcher gradient and controller inside its rounded corners', async () => {
+test('the launch tile matches the launcher gradient and dinosaur inside its rounded corners', async () => {
   const launcher = {
     ...PRODUCT,
     brand: { ...PRODUCT.brand, ...BRAND_VISUALS },
@@ -205,8 +212,16 @@ test('the launch tile matches the launcher gradient and controller inside its ro
       .subarray((size / 4) * row, ((3 * size) / 4) * row)
       .equals(full.subarray((size / 4) * row, ((3 * size) / 4) * row))
   ).toBe(true);
-  const center = (size / 2) * row + row / 2;
-  expect(tile.subarray(center, center + 3).toString('hex')).toBe('ffffff');
+  function colorAt(x: number, y: number): string {
+    const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
+    return tile.subarray(start, start + 3).toString('hex');
+  }
+  const eye = colorAt(0.44, 0.43);
+  const cheek = colorAt(0.35, 0.56);
+  const catchlight = colorAt(0.48, 0.39);
+  expect(eye).toBe('123d36');
+  expect(cheek).toBe('ffa666');
+  expect(catchlight).toBe('ffffff');
   expect(tile.subarray(row / 2, row / 2 + 3)).not.toEqual(
     tile.subarray(-row / 2, -row / 2 + 3)
   );
