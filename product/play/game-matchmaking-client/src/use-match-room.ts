@@ -28,7 +28,7 @@ import {
   STANDALONE_CONTROL_CLIENT_ID_KEY,
   STANDALONE_CONTROL_TOKEN_KEY,
   standaloneControlKey,
-} from '@product/game-matchmaking-shared/multiplayer-device-control';
+} from '@product/game-matchmaking-shared/standalone-control-keys';
 import {
   createMatchRoomModule,
   ReactToMatch,
