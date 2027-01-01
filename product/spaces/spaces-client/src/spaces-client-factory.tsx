@@ -23,7 +23,7 @@ import {
 } from './space-dock-reservation';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { SPACE_SCREEN } from './space-screen-module';
-import SpacesScreen from './spaces';
+import { SpacesScreen } from './spaces-screen';
 import { prefetchStopSpaceConfirmModal } from './stop-space-modal-provider';
 
 const SpaceMiniplayer = deferredComponent(

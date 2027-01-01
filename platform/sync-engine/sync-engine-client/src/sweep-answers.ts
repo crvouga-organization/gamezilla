@@ -1,8 +1,10 @@
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import { isHeldByNewOwner } from '@platform/sync-engine-shared/owner-changes';
 import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { localQueryDb } from '@platform/sync-engine-snapshots-client/local-scope-hash';
 import type { SyncQueryResponse } from '@platform/sync-engine-wire-client/query-wire-response';
 import { bookmarkToHold } from './held-bookmarks';
 import {
@@ -13,6 +15,7 @@ import {
 } from './merge-batch';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
 import type { Held } from './scope-progress';
+import { ensureMissingEntitySnapshots } from './subscription-cache-keys';
 import type { PendingEntry } from './subscription-pending';
 import type {
   SubscriptionSweepContext,
@@ -269,4 +272,49 @@ export function createAnswerBatch(ctx: SubscriptionSweepContext): AnswerBatch {
       if (refused.length > 0) throw refused[0];
     },
   };
+}
+
+type DeviceAnswerContext = Pick<
+  SubscriptionSweepContext,
+  | 'db'
+  | 'queryRegistry'
+  | 'getMergeDeps'
+  | 'activity'
+  | 'isRunning'
+  | 'onScopeSettled'
+>;
+
+async function judge(ctx: DeviceAnswerContext, entry: SweepEntry) {
+  const { generation } = entry;
+  const contract = ctx.queryRegistry?.[entry.spec.name];
+  const { actorId } = ctx.getMergeDeps().env;
+  const held = await isHeldByNewOwner(
+    contract,
+    { db: localQueryDb(ctx.db), env: { actorId } },
+    entry.spec.params
+  );
+  return { entry, generation, contract, held };
+}
+
+export async function answerFromDevice(
+  ctx: DeviceAnswerContext,
+  active: readonly SweepEntry[]
+): Promise<readonly SweepEntry[]> {
+  const judged = await Promise.all(active.map((entry) => judge(ctx, entry)));
+  const open = judged.filter((item) => !item.held).map((item) => item.entry);
+  await ensureMissingEntitySnapshots(
+    ctx.db,
+    judged.filter((item) => item.entry.watchers > 0 && item.held),
+    ctx.getMergeDeps().env.now().toISOString()
+  );
+  if (!ctx.isRunning()) return [];
+  for (const { entry, generation, held } of judged) {
+    if (entry.stopped || entry.generation !== generation) continue;
+    if (!held && entry.watchers > 0) continue;
+    if (held) ctx.activity.succeeded(entry.scope);
+    else entry.leftUnasked = true;
+    markSweepFirst(entry);
+    ctx.onScopeSettled?.(entry.scope);
+  }
+  return open;
 }

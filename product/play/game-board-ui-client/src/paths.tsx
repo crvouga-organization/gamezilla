@@ -22,7 +22,6 @@ import {
   createLabelTable,
   type LabelFormatter,
 } from './path-grid-board/puzzle-model';
-import { specialNotes } from './path-grid-board/special-notes';
 import { portalName } from './path-grid-board/terrain';
 
 export type { LiveStroke };
@@ -242,6 +241,29 @@ function createLayout(
   };
   return { terrain, cellLabel };
 }
+function specialNotes(index: number, shape: PathTerrain) {
+  const { t } = useLingui();
+  const notes: string[] = [];
+  const lock = shape.locks?.get(index);
+  if (lock)
+    notes.push(
+      lock.ordinal
+        ? t`Waypoint ${lock.label}${lock.ordinal}: stop ${lock.ordinal} for pair ${lock.label}`
+        : t`Waypoint for pair ${lock.label}`
+    );
+  const gate = shape.gates?.get(index);
+  if (gate) {
+    const names = {
+      n: t`north`,
+      e: t`east`,
+      s: t`south`,
+      w: t`west`,
+    };
+    notes.push(t`One-way gate pointing ${names[gate]}`);
+  }
+  return notes;
+}
+
 function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>) {
   return a.size === b.size && [...a].every((id) => b.has(id));
 }

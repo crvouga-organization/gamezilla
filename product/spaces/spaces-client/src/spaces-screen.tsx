@@ -6,6 +6,7 @@ import {
 } from '@platform/clock-client/solid';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
@@ -24,7 +25,6 @@ import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
 import { useSpaceLink } from './use-space-link';
-import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
 
@@ -117,7 +117,7 @@ function LobbyNotice(): JSX.Element {
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
   const startSpace = useOpenNewSpace();
-  const listReady = useSpacesListReady();
+  const listReady = useSyncEngine().paintReady;
   const lobby = useSpacesLobby();
   const games = useQuickPlayGames();
   const renderGames = () => <LobbyGames games={games()} />;

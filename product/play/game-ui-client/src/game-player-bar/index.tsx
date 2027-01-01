@@ -1,11 +1,12 @@
 import { Avatar } from '@platform/ui-client/avatar';
 import { SdkButton } from '@platform/ui-client/button-parts';
+import { ChevronDownIcon } from '@platform/ui-client/icons';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { type Accessor, createSignal, createUniqueId, Show } from 'solid-js';
 import {
   type GamePlayerState,
   GamePlayerStateBadge,
@@ -16,12 +17,6 @@ import {
 import { type GameSeatLook, GameSeatSwatch } from '../game-seat-swatch/index';
 import styles from '../game-ui.module.css';
 import line from './game-player-bar.module.css';
-import {
-  SeatOptions,
-  type SeatOptionsState,
-  SeatOptionsToggle,
-  useSeatOptions,
-} from './seat-options';
 
 export const GAME_PLAYER_AVATAR_SIZE = 'md';
 
@@ -412,5 +407,74 @@ export function GamePlayerBar(props: GamePlayerBarProps): JSX.Element {
       </Show>
       <SeatOptions state={options} />
     </section>
+  );
+}
+
+type SeatOptionsState = {
+  readonly id: string;
+  readonly open: Accessor<boolean>;
+  readonly toggle: () => void;
+  readonly present: Accessor<boolean>;
+  readonly content: Accessor<JSX.Element>;
+};
+
+function useSeatOptions(read: Accessor<JSX.Element>): SeatOptionsState {
+  const slot = createScreenSlot(read);
+  const [open, setOpen] = createSignal(false);
+  return {
+    id: createUniqueId(),
+    open,
+    toggle: () => setOpen(!open()),
+    present: slot.present,
+    content: slot.content,
+  };
+}
+
+/**
+ * The one trailing control of a compact seat: a short pill that says what
+ * it does (`label`, e.g. "Change") beside a chevron, opening its choices
+ * below. The same pill on every size, small enough that the seat's holder
+ * ("Bot (medium)") keeps the room to be read whole on a phone.
+ */
+function SeatOptionsToggle(props: {
+  state: SeatOptionsState;
+  label: JSX.Element;
+  dataSet?: ComponentDataSet | undefined;
+}): JSX.Element {
+  const cue = useUiCue();
+  return (
+    <SdkButton
+      type="button"
+      class={`${line['seatToggle']} clickable clickableTint rounded-full`}
+      aria-expanded={props.state.open() ? 'true' : 'false'}
+      aria-controls={props.state.open() ? props.state.id : undefined}
+      onClick={() => {
+        cue(props.state.open() ? 'collapse' : 'expand');
+        props.state.toggle();
+      }}
+      {...dataAttrs({ component: 'GamePlayerOptionsToggle', ...props.dataSet })}
+    >
+      <span class={`${line['seatToggleLabel']} text textCaption`}>
+        {props.label}
+      </span>
+      <span
+        class={styles['chevron']}
+        data-open={String(props.state.open())}
+        aria-hidden="true"
+      >
+        <ChevronDownIcon size="sm" />
+      </span>
+    </SdkButton>
+  );
+}
+
+/** The seat's choices, under its row while open. */
+function SeatOptions(props: { state: SeatOptionsState }): JSX.Element {
+  return (
+    <Show when={props.state.present() && props.state.open()}>
+      <div id={props.state.id} class={line['seatOptions']}>
+        {props.state.content()}
+      </div>
+    </Show>
   );
 }

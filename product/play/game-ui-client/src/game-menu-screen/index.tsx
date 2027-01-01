@@ -1,9 +1,13 @@
 import { present } from '@platform/assert-shared/present';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { SdkButton } from '@platform/ui-client/button-parts';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
+import { createFrameResizeObserver } from '@platform/ui-client/observe-element-resize';
+import { useContainedPortalHost } from '@platform/ui-client/overlay-portal';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
+import { useScreenActive } from '@platform/ui-client/screen-focus';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { Details } from '@platform/ui-semantic-client/semantic-content';
 import {
@@ -13,11 +17,11 @@ import {
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import { spacing } from '@platform/ui-shared/scale';
 import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.module.css';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, For, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
-import { useMenuReturnSpace } from './return-space';
 
 export { FinalPosition, ResultAction } from '../game-result/index';
 
@@ -404,4 +408,65 @@ export function SetupSeatDetails(props: {
       {props.children}
     </div>
   );
+}
+
+function watchReturnSpace(list: HTMLElement, portals: HTMLElement) {
+  const scroll = list.closest<HTMLElement>('[data-lobby-scroll]');
+  const menu = scroll?.parentElement;
+  const view = list.ownerDocument.defaultView;
+  if (!scroll || !menu || !view) return;
+
+  let stack: Element | null = null;
+  const measure = () => {
+    const card = stack?.getBoundingClientRect();
+    const room = menu.getBoundingClientRect();
+    const overlap =
+      card &&
+      card.left < room.right &&
+      card.right > room.left &&
+      card.bottom > room.top
+        ? Math.ceil(room.bottom - card.top)
+        : 0;
+    scroll.style.marginBlockEnd =
+      overlap > 0 ? `${overlap + spacing[2]}px` : '';
+    const focused = list.ownerDocument.activeElement;
+    if (overlap > 0 && focused && list.contains(focused))
+      focused.scrollIntoView({ block: 'nearest' });
+  };
+  const resize = createFrameResizeObserver(view, measure);
+  const connect = () => {
+    const host = portals.querySelector(':scope > [data-toast-host="bottom"]');
+    if (host) changes.observe(host, { childList: true, subtree: true });
+    const next = host?.querySelector('[data-kind="space-return"]') ?? null;
+    if (next === stack) return;
+    stack = next;
+    resize?.disconnect();
+    if (host && stack) {
+      resize?.observe(menu);
+      resize?.observe(host);
+      resize?.observe(stack);
+      resize?.observe(portals);
+    }
+    measure();
+  };
+  const changes = new MutationObserver(connect);
+  changes.observe(portals, { childList: true });
+  connect();
+  return () => {
+    changes.disconnect();
+    resize?.disconnect();
+    scroll.style.marginBlockEnd = '';
+  };
+}
+
+function useMenuReturnSpace() {
+  const active = useScreenActive();
+  const portal = useContainedPortalHost();
+  const [list, setList] = createSignal<HTMLUListElement>();
+  createSteadyEffect(
+    () => ({ list: active() ? list() : undefined, portal: portal() }),
+    ({ list, portal }) =>
+      list && watchReturnSpace(list, portal ?? list.ownerDocument.body)
+  );
+  return setList;
 }

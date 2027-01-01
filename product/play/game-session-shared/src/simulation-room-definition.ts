@@ -7,8 +7,8 @@ import type {
 } from '@product/spaces-shared/game';
 import { GameSessionsAttr } from './game-session-state';
 import { simulationCommandPermission } from './simulation-command-permission';
-import { checkpointLocalSimulation } from './simulation-local-checkpoint';
 import {
+  checkpointLocalSimulation,
   checkpointRoomSimulation,
   expireRoomSimulation,
   simulationCustomEffects,

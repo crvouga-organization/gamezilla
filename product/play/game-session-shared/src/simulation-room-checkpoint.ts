@@ -12,7 +12,11 @@ import type {
 } from '@platform/room-shared/types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { SimulationResult } from '@platform/turn-game-shared/game-simulation';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameCommandContext } from '@product/spaces-shared/game';
+import { spaceSeatMemberIds } from '@product/spaces-shared/space-members-messages';
+import { gameSessionCreatorCan } from './game-session-creator-permission';
+import { soloGameSession } from './game-session-local';
 import { finishGameSession } from './game-session-play';
 import { changedGameSessions, refuseGameSession } from './game-session-result';
 import {
@@ -31,6 +35,7 @@ import {
 } from './simulation-session-checkpoint';
 import {
   ExpireSimulation,
+  type LocalSimulationCheckpoint,
   SIMULATION_DISCONNECT_SCHEDULE,
   type SimulationCheckpoint,
   type SimulationExpiry,
@@ -155,6 +160,43 @@ export function checkpointRoomSimulation(
     return refuseGameSession('the game has not finished');
   const next = checkpointedGameSession(game, checkpoint, result, ctx);
   return recordSimulationGames({ ...games, current: next }, ctx, rules);
+}
+
+export function checkpointLocalSimulation(
+  state: RoomState,
+  ctx: GameCommandContext,
+  checkpoint: LocalSimulationCheckpoint,
+  rules: TurnGames
+): HandleResult {
+  const game = GameSessionsAttr.from(state).current;
+  if (
+    game === null ||
+    !gameSessionCreatorCan(
+      game,
+      ctx.identity,
+      PERMISSION.gameSessionRunLocal
+    ) ||
+    !spaceSeatMemberIds(state).includes(ctx.identity) ||
+    !soloGameSession(game, rules)
+  )
+    return refuseGameSession('only the creator records a game on this device');
+  if (
+    checkpoint.execution.missing.length !== 0 ||
+    checkpoint.execution.expiresAt !== null
+  )
+    return refuseGameSession(
+      'a game on this device cannot claim another person is away'
+    );
+  return checkpointRoomSimulation(
+    state,
+    {
+      ...ctx,
+      identity: ROOM_SERVICE_IDENTITY,
+      ts: Math.min(ctx.ts, checkpoint.at),
+    },
+    checkpoint,
+    rules
+  );
 }
 
 function awaitedRoomExpiry(

@@ -34,7 +34,6 @@ import { createSweepWaiters } from '@platform/sync-engine-snapshots-client/sweep
 import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import { isUnasked, leaveUnasked, settleAsCurrent } from './current-lists';
-import { answerFromDevice } from './device-answers';
 import { ListChecks } from './list-checks';
 import { detachScope } from './merge';
 import { createReleaseReader, type ReleaseReader } from './release-reader';
@@ -67,7 +66,7 @@ import type {
   SubscriptionSweepContext,
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
-import { waitForFirstAnswers } from './sweep-answers';
+import { answerFromDevice, waitForFirstAnswers } from './sweep-answers';
 import { createTableVersions, type TableVersions } from './table-versions';
 
 export {
