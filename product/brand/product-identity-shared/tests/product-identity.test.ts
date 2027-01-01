@@ -169,6 +169,8 @@ test('HTTPS sign-in and universal links identify the same iOS app', () => {
             { '/': '/daily/*' },
             { '/': '/*/multiplayer' },
             { '/': '/profile/user/*' },
+            { '/': '/space/*' },
+            { '/': '/result/*' },
           ],
         },
       ],

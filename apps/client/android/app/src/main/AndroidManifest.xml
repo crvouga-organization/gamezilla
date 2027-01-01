@@ -36,6 +36,8 @@
                 <data android:pathPrefix="/daily/" />
                 <data android:pathPattern="/.*/multiplayer" />
                 <data android:pathPrefix="/profile/user/" />
+                <data android:pathPrefix="/space/" />
+                <data android:pathPrefix="/result/" />
             </intent-filter>
         </activity>
 
