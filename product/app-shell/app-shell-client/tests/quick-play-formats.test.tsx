@@ -8,7 +8,12 @@ import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 test('the early catalogue describes the registered match format for each online game', () => {
   function CheckCatalogue() {
     const games = useQuickPlayGames();
-    for (const game of games()) {
+    const catalogue = games().flatMap((game) => [
+      game,
+      ...(game.variants ?? []),
+    ]);
+    expect(new Set(catalogue.map((game) => game.id)).size).toBe(16);
+    for (const game of catalogue) {
       const registered = PLAYABLE_GAME_DEFINITIONS.find(
         ({ registration }) => registration.rules.id === game.id
       )?.registration;

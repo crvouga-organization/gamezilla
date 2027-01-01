@@ -178,3 +178,27 @@ test('a bot filter cannot silently turn into a puzzle or override an explicit pu
   fireEvent.click(await screen.findByTestId('game-found-chess'));
   expect(plays).toEqual(['chess:puzzle']);
 });
+
+test('a named variant keeps its own rules and seats when starting online or against bots', async () => {
+  const { setQuery, plays } = await browse();
+  choose('Online');
+  setQuery('light cycles trio');
+  flush();
+  const trio = await screen.findByTestId('game-found-light-cycles-3');
+  expect(trio).toHaveTextContent('3 players · Real time');
+  fireEvent.click(trio);
+  setQuery('king hill');
+  flush();
+  const hill = screen.getByTestId('game-found-quoridor-hill');
+  expect(hill).toHaveTextContent('4 players · Live or daily');
+  fireEvent.click(hill);
+  choose('Bots');
+  setQuery('word tiles 4');
+  flush();
+  fireEvent.click(screen.getByTestId('game-found-word-tiles-4'));
+  expect(plays).toEqual([
+    'light-cycles-3:person',
+    'quoridor-hill:person',
+    'word-tiles-4:computer',
+  ]);
+});

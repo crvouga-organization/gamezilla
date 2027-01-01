@@ -13,6 +13,7 @@ export type QuickPlayGame = {
   readonly goal: string;
   readonly kinds: readonly QuickPlayKind[];
   readonly online?: OnlineFormat;
+  readonly variants?: readonly QuickPlayGame[];
 };
 
 const NO_GAMES: Accessor<readonly QuickPlayGame[]> = () => [];
