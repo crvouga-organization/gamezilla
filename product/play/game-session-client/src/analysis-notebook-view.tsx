@@ -2,7 +2,10 @@ import { plural, t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -30,6 +33,7 @@ type Props = {
   book: PracticeBook;
   line: AnalysisLine;
   restore: (entry: VariationEntry) => boolean;
+  launcher?: Continuation | undefined;
 };
 
 function SavedMoves(props: { line: AnalysisLine; entry: SavedVariation }) {
@@ -317,6 +321,7 @@ function SavedLines(props: Props) {
         purpose="alternative"
         label={<Trans>Saved lines ({count()})</Trans>}
         name={t`Saved lines (${count()}) · Notebook`}
+        continuation={props.launcher}
         opens="dialog"
         run={() => show(true)}
         dataSet={{ testid: 'companion-line-saved' }}
@@ -366,6 +371,7 @@ export function AnalysisNotebook(props: Props): JSX.Element {
           book={props.book}
           line={props.line}
           restore={props.restore}
+          launcher={props.launcher}
         />
       </Show>
       <VariationTransfer line={props.line} restore={props.restore} />

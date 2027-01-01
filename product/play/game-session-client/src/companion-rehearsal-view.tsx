@@ -35,11 +35,10 @@ export function RehearsalChoices(props: {
   }
   return (
     <Show when={sides().length > 0}>
-      <Section purpose="commands">
+      <Section purpose="workflow">
         <For each={sides()}>
           {(player) => (
             <Action
-              scope="command"
               purpose="alternative"
               label={<Trans>Rehearse line as {game.sideLabel(player)}</Trans>}
               disabled={props.pending ?? false}

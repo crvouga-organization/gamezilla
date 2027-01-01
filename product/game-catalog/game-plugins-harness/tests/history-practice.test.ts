@@ -24,6 +24,7 @@ async function history(s: OpenHarness) {
 }
 
 async function takeHint(ui: Ui, side: 'white' | 'black') {
+  await ui.get('companion-practice-open').tap();
   const start = 'companion-rehearse-start';
   await ui.get(side === 'white' ? start : start + '-black').tap();
   await ui.get('companion-rehearse-reveal').tap();
