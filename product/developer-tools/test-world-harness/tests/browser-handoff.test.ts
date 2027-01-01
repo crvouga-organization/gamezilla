@@ -109,3 +109,48 @@ test('the actor browser asks before it leaves unfinished work, and staying calls
   void browser.openExternalUrl(launch);
   expect(browser.tab()?.page.kind).toBe('loading');
 });
+
+test.each(['document', 'error'])(
+  'closing the sign-in window discards a late provider %s',
+  async (outcome) => {
+    const callback = 'https://app.example.invalid/sso-callback';
+    const launch = 'https://api.example.invalid/launch';
+    const response = Promise.withResolvers<Response>();
+    const browser = createHarnessBrowser({
+      appOrigin: () => 'https://app.example.invalid',
+      network: () => response.promise,
+    });
+    const result = browser.openAuthSession(launch, callback);
+    expect(browser.tab()?.page.kind).toBe('loading');
+    browser.close();
+    expect(await result).toEqual({ type: 'cancel' });
+    if (outcome === 'error') response.reject(new Error('Disconnected'));
+    else response.resolve(formRelayResponse(launch, callback));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(browser.tab()).toBeNull();
+    expect(browser.address()).toBeNull();
+  }
+);
+
+test('a cancelled provider redirect cannot complete the next sign-in', async () => {
+  const callback = 'https://app.example.invalid/sso-callback';
+  const first = Promise.withResolvers<Response>();
+  const second = Promise.withResolvers<Response>();
+  const browser = createHarnessBrowser({
+    appOrigin: () => 'https://app.example.invalid',
+    network: (url) =>
+      String(url).endsWith('/first') ? first.promise : second.promise,
+  });
+  const start = (id: string) =>
+    browser.openAuthSession(`https://api.example.invalid/${id}`, callback);
+  const cancelled = start('first');
+  browser.close();
+  expect(await cancelled).toEqual({ type: 'cancel' });
+  const retry = start('second');
+  first.resolve(Response.redirect(`${callback}?code=first`));
+  second.resolve(Response.redirect(`${callback}?code=second`));
+  expect(await retry).toEqual({
+    type: 'success',
+    url: `${callback}?code=second`,
+  });
+});

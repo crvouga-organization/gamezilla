@@ -253,6 +253,7 @@ function createLeaveGuards(): Pick<
 type NavigatorArgs = {
   readonly fetch: ServerHttp;
   readonly appOrigin: () => string | null;
+  readonly tab: ExternalSession['tab'];
   readonly show: Show;
   readonly auth: AuthFlow;
   readonly returns: ReturnType<typeof createAppReturns>;
@@ -274,11 +275,12 @@ function createNavigator(args: NavigatorArgs): {
     return await landedOn(hop, response);
   };
 
-  const load = async (start: Hop): Promise<void> => {
+  const load = async (start: Hop, loading: ExternalPage): Promise<void> => {
     let hop = start;
-    args.show({ kind: 'loading', url: hopUrl(hop).href });
+    args.show(loading);
     for (let count = 0; count < MAX_HOPS; count += 1) {
       const next = await settle(hop);
+      if (args.tab()?.page !== loading) return;
       if (next === 'app' || next === 'signed-in') {
         args.show(null);
         args.auth.finish({ type: 'cancel' });
@@ -300,7 +302,9 @@ function createNavigator(args: NavigatorArgs): {
   };
 
   const run = (start: Hop): void => {
-    void load(start).catch((err: unknown) => {
+    const loading: ExternalPage = { kind: 'loading', url: hopUrl(start).href };
+    void load(start, loading).catch((err: unknown) => {
+      if (args.tab()?.page !== loading) return;
       args.show({
         kind: 'error',
         url: hopUrl(start).href,
@@ -323,6 +327,7 @@ export function createHarnessBrowser(args: {
   const { run } = createNavigator({
     fetch,
     appOrigin: args.appOrigin,
+    tab: tab.read,
     show,
     auth,
     returns,
