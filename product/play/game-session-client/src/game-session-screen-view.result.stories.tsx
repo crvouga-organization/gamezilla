@@ -504,6 +504,7 @@ export const FourPlayerRematchToAnswer: Story = {
   ...FourPlayerResult,
   args: {
     ...FourPlayerResult.args,
+    record: { ...record([]), perTurn: 4, moveHeading: 'Card' },
     next: asked({ state: 'answer', by: 'morgan', agreed: 2, total: 4 }),
   },
 };

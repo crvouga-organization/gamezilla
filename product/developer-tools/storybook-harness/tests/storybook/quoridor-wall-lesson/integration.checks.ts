@@ -1,17 +1,19 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { expectQuoridorStoryPasses } from '../quoridor-overhaul/evidence';
 
 async function tapWallGap(
   page: Page,
   touch: boolean,
-  anchor: 'd6' | 'e5' = 'd6'
+  anchor: 'd6' | 'e5' | 'c2' = 'd6'
 ) {
   const square = (cell: string) =>
     page.getByTestId(`practice-board-action-${cell}`);
   await square(anchor).scrollIntoViewIfNeeded();
   const lower = await square(anchor).boundingBox();
-  const upper = await square(anchor === 'e5' ? 'e6' : 'd7').boundingBox();
+  const upper = await square(
+    { d6: 'd7', e5: 'e6', c2: 'c3' }[anchor]
+  ).boundingBox();
   if (!lower || !upper)
     throw new Error(`The wall gap above ${anchor} must be visible`);
   const x = lower.x + lower.width * 0.75;
@@ -92,6 +94,20 @@ for (const [mode, goal] of [
   });
 }
 
+async function routeFrame(route: Locator) {
+  const button = await route.boundingBox();
+  if (!button) throw new Error('Expected a visible route');
+  const text = await route.locator('[data-button-label]').evaluate((label) => {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const { left, right, top, height } = range.getBoundingClientRect();
+    return { left, right, top, height };
+  });
+  expect(text.left).toBeGreaterThanOrEqual(button.x);
+  expect(text.right).toBeLessThanOrEqual(button.x + button.width);
+  return { button, left: text.left, top: text.top, height: text.height };
+}
+
 test('Classic route analysis keeps the lesson explanation clear of the desktop controls', async ({
   page,
 }) => {
@@ -105,6 +121,8 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await page.getByTestId('route-1').click();
   await expect(page.getByTestId('route-details')).toBeHidden();
   await expect(page.getByTestId('route-chart')).toBeVisible();
+  const route = page.getByTestId('route-1');
+  const before = await routeFrame(route);
   const anchor = await page
     .getByTestId('practice-board-action-e5')
     .boundingBox();
@@ -117,15 +135,18 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
     (anchor.y + above.y + above.height) / 2
   );
   await page.mouse.down();
-  await expect(page.getByTestId('route-1')).toContainText('6→8');
+  await expect(route).toContainText('6→8');
   const explanation = page.getByTestId('practice-explanation');
   await expect(explanation).toHaveCount(0);
-  const comparison = await page.getByTestId('route-1').boundingBox();
+  const comparison = await routeFrame(route);
   const controls = await page
     .locator('[data-game-slot="controls"]')
     .boundingBox();
-  if (!comparison || !controls) throw new Error('Expected both lesson panels');
-  expect(comparison.x + comparison.width).toBeLessThanOrEqual(controls.x);
+  if (!controls) throw new Error('Expected the lesson panel');
+  expect(comparison).toEqual(before);
+  expect(comparison.button.x + comparison.button.width).toBeLessThanOrEqual(
+    controls.x
+  );
   await page.mouse.up();
   await placePreviewedWall(page, false);
   await expect(page.getByTestId('practice-next')).toBeEnabled();
@@ -151,6 +172,26 @@ async function compareNorth(page: Page) {
 
 test.describe('compact route details', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a rotation that removes Details returns focus to the selected route', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await compareNorth(page);
+    await tapWallGap(page, true, 'e5');
+    const details = page.getByTestId('route-details');
+    await details.tap();
+    await expect(
+      page.getByRole('dialog', { name: 'Route details' })
+    ).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(details).toBeHidden();
+    await page.keyboard.press('Escape');
+    const selected = page.getByTestId('route-2');
+    await expect(selected).toBeFocused();
+    await expect(selected).toContainText('2→6');
+    await expect(page.getByTestId('practice-board-wall-commit')).toBeEnabled();
+  });
+
   test('the standing and chart open without changing the proposed wall', async ({
     page,
   }) => {
@@ -186,6 +227,27 @@ test.describe('compact route details', () => {
 
 test.describe('compact wall controls', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a two-digit forecast stays on the same line in Four Player', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-four&viewMode=story'
+    );
+    await page.getByTestId('practice-syllabus').tap();
+    await page.getByTestId('practice-lesson-8').tap();
+    await page.getByTestId('compare-routes').tap();
+    const west = page.getByTestId('route-1');
+    await west.tap();
+    await expect(west).toHaveAccessibleName('West gold diamond distance 10');
+    const before = await routeFrame(west);
+    await tapWallGap(page, true, 'c2');
+    await expect(west).toContainText('10→12');
+    await expect(west).toHaveAccessibleName(
+      'West gold diamond distance 10 now, 12 with this wall'
+    );
+    expect(await routeFrame(west)).toEqual(before);
+  });
+
   test('a short route lesson keeps every wall action beside the board', async ({
     page,
   }) => {
@@ -228,6 +290,8 @@ test.describe('touch wall release', () => {
       page.getByTestId('practice-board-action-' + id).boundingBox();
     const bottom = await get('e5');
     const top = await get('e6');
+    const route = page.getByTestId('route-2');
+    const before = await routeFrame(route);
     if (!bottom || !top) throw new Error('Missing lesson gap');
     const cdp = await page.context().newCDPSession(page);
 
@@ -237,7 +301,8 @@ test.describe('touch wall release', () => {
       type: 'touchStart',
       touchPoints: [{ x, y, id: 1 }],
     });
-    await expect(page.getByTestId('route-2')).toContainText('2→6');
+    await expect(route).toContainText('2→6');
+    expect(await routeFrame(route)).toEqual(before);
     expect(await get('e5')).toEqual(bottom);
     expect(await get('e6')).toEqual(top);
     await cdp.send('Input.dispatchTouchEvent', {

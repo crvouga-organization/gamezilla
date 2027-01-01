@@ -275,7 +275,7 @@ describe('billing screen: what subscribing costs, beside the button', () => {
     expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
     expect(screen.queryByTestId(Handles.billingUnlock)).toBeNull();
-    expect(textOf(Handles.billingManage)).toBe('Manage subscription');
+    expect(textOf(Handles.billingManage)).toBe('Billing options');
   });
 
   test('the trial button says what is charged after the trial and how often', () => {

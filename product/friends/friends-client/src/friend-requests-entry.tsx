@@ -7,9 +7,10 @@ import {
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { FriendRequestRows } from './friend-request-rows';
 import {
   FriendRequestCount,
-  FriendRequestRows,
+  OutgoingRequestCount,
   useIncomingRequestRows,
 } from './friend-requests-aside';
 import { NoFriendRequests } from './no-friend-requests';
@@ -18,31 +19,34 @@ import { NoFriendRequests } from './no-friend-requests';
  * The phone Friends list opens the same requests as the desktop column.
  * Keep the entry in place even when nobody is waiting so the list stays put.
  */
-export function FriendRequestsEntryView(props: {
+type RequestEntryProps = {
+  readonly outgoingCount?: number | undefined;
+  readonly outgoing?: JSX.Element;
   /** Who asked to be friends, by account id, newest first. */
   readonly incomingIds: readonly string[];
   /** The requests are not read yet, so nobody waiting is not known either. */
   readonly loading?: boolean | undefined;
   /** One asker's row. */
   readonly request: (userId: string) => JSX.Element;
-}): JSX.Element {
+};
+
+export function FriendRequestsEntryView(props: RequestEntryProps): JSX.Element {
   return (
     <Show
-      when={props.incomingIds.length > 0}
+      when={props.incomingIds.length > 0 || (props.outgoingCount ?? 0) > 0}
       fallback={<NoFriendRequests loading={props.loading} />}
     >
       <WaitingRequests
         incomingIds={props.incomingIds}
         request={props.request}
+        outgoingCount={props.outgoingCount}
+        outgoing={props.outgoing}
       />
     </Show>
   );
 }
 
-function WaitingRequests(props: {
-  readonly incomingIds: readonly string[];
-  readonly request: (userId: string) => JSX.Element;
-}): JSX.Element {
+function WaitingRequests(props: RequestEntryProps): JSX.Element {
   const [open, setOpen] = createSignal(false);
   return (
     <>
@@ -50,7 +54,17 @@ function WaitingRequests(props: {
         <Entry
           behavior="open"
           title={<Trans>Friend requests</Trans>}
-          value={<FriendRequestCount count={props.incomingIds.length} />}
+          description={
+            <Show when={props.outgoingCount}>
+              {(count) => <OutgoingRequestCount count={count()} />}
+            </Show>
+          }
+          value={
+            <Show when={props.incomingIds.length > 0}>
+              <Trans>Incoming</Trans>{' '}
+              <FriendRequestCount count={props.incomingIds.length} />
+            </Show>
+          }
           dataSet={{ testid: 'friend-requests-entry' }}
           run={() => setOpen(true)}
         />
@@ -61,11 +75,17 @@ function WaitingRequests(props: {
         onClose={() => setOpen(false)}
         title={<Trans>Friend requests</Trans>}
       >
-        <Collection scope="sequence">
-          <FriendRequestRows
-            incomingIds={props.incomingIds}
-            request={props.request}
-          />
+        <Collection
+          scope="sequence"
+          dataSet={{ 'panel-id': 'friend-requests' }}
+        >
+          <Show when={props.incomingIds.length > 0}>
+            <FriendRequestRows
+              ids={props.incomingIds}
+              request={props.request}
+            />
+          </Show>
+          {props.outgoing}
         </Collection>
       </Surface>
     </>
@@ -78,6 +98,8 @@ export function FriendRequestsEntry(): JSX.Element {
   return (
     <FriendRequestsEntryView
       incomingIds={rows.incomingIds()}
+      outgoingCount={rows.outgoingCount()}
+      outgoing={rows.outgoing()}
       loading={rows.loading()}
       request={rows.request}
     />

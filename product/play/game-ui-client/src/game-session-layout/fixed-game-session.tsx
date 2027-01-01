@@ -97,7 +97,7 @@ export type FixedGameSessionProps = {
   readonly detailsOnly?: boolean | undefined;
   readonly initialResultDismissed?: boolean | undefined;
   readonly onResultDismissedChange?: ((dismissed: boolean) => void) | undefined;
-  /** Another modal (e.g. a lesson completion dialog) covers the stage's controls. */
+  /** Another modal covers the controls and temporarily hides the result dialog. */
   readonly controlsCovered?: boolean | undefined;
   /** The controls paint first: the whole stage mounts in a turn of its own. */
   readonly deferStage?: boolean | undefined;
@@ -359,7 +359,7 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
     props.dialog.open() ? props.source.sheetActions : undefined
   );
   return (
-    <Show when={props.outcome.present()}>
+    <Show when={props.outcome.present() && !props.source.controlsCovered}>
       <GameResultDialog
         state={props.dialog}
         label={props.source.dialogLabel}

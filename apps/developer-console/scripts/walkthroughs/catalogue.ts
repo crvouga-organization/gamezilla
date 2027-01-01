@@ -8,6 +8,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { grantAccess } from './actions/account-actions';
 import { open } from './actions/people';
 
 const hub = '/admin/puzzles';
@@ -23,11 +24,8 @@ async function editor(d: Director) {
       await openSignInOptions(a.ui);
       await a.hit(H.authMethodGoogle);
       await a.page.waitForURL((u) => u.origin === d.stack.idp.google);
-      await a.hit(
-        'oauth-mock-account-admin-gmail-com',
-        'oauth-mock-allow',
-        H.authSignedInDone
-      );
+      await a.hit('oauth-mock-account-admin-gmail-com');
+      await grantAccess(a, d.stack.web);
       await a.see(H.accountSignOut);
       await a.goto(hub);
       await a.see('catalogue-game-chess');

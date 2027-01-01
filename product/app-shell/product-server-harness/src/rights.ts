@@ -93,10 +93,15 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'matchmaking:use': everybody(
     'findChessOpponent',
     'findNewChessOpponent',
+    'preparedOpponentSearch@v1',
     'renewOpponentSearch',
     'takeMultiplayerDeviceControl'
   ),
-  'matchmaking:stop': everybody('stopFindingChessOpponent'),
+  'matchmaking:stop': everybody(
+    'stopFindingChessOpponent',
+    'takeControlAndStopOpponentSearch@v1',
+    'withdrawPreparedOpponentSearch@v1'
+  ),
   'chess:multiplayer-play': everybody(
     'abortMultiplayer',
     'acceptMultiplayerDraw',
@@ -410,6 +415,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
   leaveSpace: bySomebodyInIt,
   findChessOpponent: byTheHostIfForASpace,
   findNewChessOpponent: byTheHostIfForASpace,
+  'preparedOpponentSearch@v1': byTheHostIfForASpace,
   acceptFriendRequest: byTheReceiver,
   declineFriendRequest: byTheReceiver,
   cancelFriendRequest: ofTheRequest(

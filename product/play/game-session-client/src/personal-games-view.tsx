@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import type { SubscribeQueriesHandle } from '@platform/sync-engine-client/sync-engine-port';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -17,11 +18,14 @@ import {
   Records,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  Selection as GamePicker,
+} from '@platform/ui-semantic-client/semantic-selection';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { CompareGames, groupName, type Selection } from './personal-comparison';
 import {
   findGames,
@@ -30,11 +34,17 @@ import {
   type PersonalHistory,
 } from './personal-history';
 
+type SpaceHistory = {
+  readonly games: readonly { value: string; label: string }[];
+  readonly load: (gameId: string) => SubscribeQueriesHandle;
+};
+
 type Props = {
   readonly history: PersonalHistory | undefined;
   readonly names: ReadonlyMap<string, string>;
   readonly friends: ReadonlySet<string>;
   readonly onBack: () => void;
+  readonly fromSpaces?: SpaceHistory | 'offline' | undefined;
   readonly position?: ((game: PersonalGame) => JSX.Element) | undefined;
 };
 
@@ -350,13 +360,78 @@ function Browse(props: BrowseProps) {
   );
 }
 
-function EmptyHistory() {
+function LoadHistory(props: { source: SpaceHistory }) {
+  const { t } = useLingui();
+  const [feedback, setFeedback] = createSignal<string>();
+  const [pending, setPending] = createSignal(false);
+  let active: SubscribeQueriesHandle | undefined;
+  onCleanup(() => {
+    active?.unsubscribe();
+    active = undefined;
+  });
+  function choose(id: string) {
+    const game = props.source.games.find((option) => option.value === id);
+    if (!game || active) return;
+    const request = props.source.load(id);
+    active = request;
+    setPending(true);
+    setFeedback(t`Looking for ${game.label} games in spaces…`);
+    const finish = (ready: boolean) => {
+      if (active !== request) return;
+      active = undefined;
+      request.unsubscribe();
+      setPending(false);
+      setFeedback(
+        ready
+          ? t`No recent ${game.label} games were added from spaces.`
+          : t`Couldn’t load ${game.label} games. Choose a game to try again.`
+      );
+    };
+    void request.ready.then(finish, () => finish(false));
+  }
   return (
-    <Narrative purpose="metadata">
-      <Trans>
-        No finished games here yet. Open a game’s history to load older games.
-      </Trans>
-    </Narrative>
+    <>
+      <Narrative purpose="metadata" update="event">
+        {feedback() ?? t`Load recent games you played with others in spaces.`}
+      </Narrative>
+      <GamePicker
+        purpose="answer"
+        accessibleName={t`Game history`}
+        labelledByHeading
+        placeholder={t`Choose a game`}
+        question={t`Choose a game`}
+        options={props.source.games}
+        disabled={pending()}
+        value=""
+        change={choose}
+      />
+    </>
+  );
+}
+
+function EmptyHistory(props: { source: Props['fromSpaces'] }) {
+  return (
+    <Section purpose="description">
+      <Heading purpose="section">
+        <Trans>No finished games on this device</Trans>
+      </Heading>
+      <Show
+        when={props.source !== 'offline' && props.source}
+        fallback={
+          <Narrative purpose="metadata">
+            {props.source === 'offline' ? (
+              <Trans>
+                You’re offline. Reconnect to look for games in spaces.
+              </Trans>
+            ) : (
+              <Trans>Games saved on this device will appear here.</Trans>
+            )}
+          </Narrative>
+        }
+      >
+        {(source) => <LoadHistory source={source()} />}
+      </Show>
+    </Section>
   );
 }
 
@@ -397,7 +472,10 @@ export function PersonalGamesView(props: Props): JSX.Element {
           }
         >
           {(history) => (
-            <Show when={history().rows.length} fallback={<EmptyHistory />}>
+            <Show
+              when={history().rows.length}
+              fallback={<EmptyHistory source={props.fromSpaces} />}
+            >
               <Browse
                 friends={props.friends}
                 names={props.names}

@@ -59,6 +59,7 @@ export type BillingViewInput = {
 };
 
 export type BillingView = {
+  readonly restoration?: 'restoring' | 'checking' | 'partial';
   readonly entitlement: SubscriptionEntitlement;
   readonly state: SubscriptionState;
   readonly online: boolean;

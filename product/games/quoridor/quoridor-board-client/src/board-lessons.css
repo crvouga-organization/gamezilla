@@ -177,6 +177,21 @@
   display: none;
 }
 
+[data-quoridor-routes]
+  > div:has(> [data-quoridor-route-details])
+  > button[aria-pressed] {
+  inline-size: clamp(4.5rem, 21cqi, 6rem);
+  min-block-size: var(--ui-control-size-md);
+  padding-inline: var(--ui-space-1);
+  & [data-button-face] {
+    inline-size: 100%;
+  }
+  & [data-button-label] {
+    inline-size: min(3.75rem, 100%);
+    text-align: start;
+  }
+}
+
 @container game-column ((width < 27rem) and (height < 540px)) or (
   (width < 600px) and (height < 440px)
 ) {
@@ -214,6 +229,13 @@
         }
         &:has([data-quoridor-route-details]) {
           align-content: safe center;
+          & > div.box.flex-row > button[aria-pressed] {
+            inline-size: 3.5rem;
+            padding-inline: calc(var(--ui-space-1) / 2);
+            & [data-button-label] {
+              font-size: var(--ui-font-size-xs);
+            }
+          }
           & [data-quoridor-route-details] {
             display: flex;
           }

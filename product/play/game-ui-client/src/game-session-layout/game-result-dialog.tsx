@@ -18,6 +18,7 @@ import {
   useContext,
 } from 'solid-js';
 import styles from './game-result-dialog.module.css';
+import offerStyles from './game-result-offer.module.css';
 
 export type GameResultDialogState = {
   readonly open: Accessor<boolean>;
@@ -90,7 +91,7 @@ export function GameResultDialog(props: {
       closeDataSet={{ testid: 'game-result-close' }}
       dataSet={{ component: 'GameResultDialog' }}
     >
-      <div class={styles['body']}>
+      <div class={`${styles['body']} ${offerStyles['body']}`}>
         {props.outcome}
         <ToastStack placement="dialog">{props.alerts}</ToastStack>
         <div class={styles['next']}>

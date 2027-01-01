@@ -22,9 +22,9 @@ afterEach(() => {
   window.matchMedia = realMatchMedia;
 });
 
-function pointer(hover: boolean): void {
+function matchMediaFeatures(...features: string[]): void {
   window.matchMedia = (query: string): MediaQueryList => ({
-    matches: hover && query.includes('hover: hover'),
+    matches: features.some((feature) => query.includes(feature)),
     media: query,
     onchange: null,
     addListener: () => undefined,
@@ -105,7 +105,7 @@ test('keys typed into another control stay there', () => {
 
 // regression: pong-narrow-keys-undisclosed
 test('a narrow screen with a mouse names the keys beside the drag', () => {
-  pointer(true);
+  matchMediaFeatures('hover: hover');
   mount({ width: 768 });
   expect(
     screen.getByText(
@@ -114,8 +114,27 @@ test('a narrow screen with a mouse names the keys beside the drag', () => {
   ).toBeTruthy();
 });
 
+test('the portrait score stays directly above the court as points change', () => {
+  matchMediaFeatures('orientation: portrait');
+  const view = mount({ width: 320 });
+  const score = view.getByTestId('pong-scoreline');
+  const frame = view.getByRole('application').closest('[data-board-fits]');
+  expect(score.getAttribute('data-kind')).toBe('paddle-scoreline');
+  expect(score.nextElementSibling).toBe(frame);
+  view.setPosition(
+    pongPositionCodec.encode({
+      ...start,
+      score: { left: 1, right: 2 },
+      feedback: { ...start.feedback, points: 3 },
+    })
+  );
+  flush();
+  expect(score.textContent).toBe('1–2');
+  expect(score.nextElementSibling).toBe(frame);
+});
+
 test('a touch-only phone keeps the drag guidance alone', () => {
-  pointer(false);
+  matchMediaFeatures();
   mount({ width: 390 });
   expect(
     screen.getByText(/Drag up and down anywhere on the court\./)
@@ -241,7 +260,7 @@ test('match point names whose it is, or says it is yours', () => {
 
 // regression: pong-two-player-help-unnamed
 test('two players on one phone are named in the help under the court', () => {
-  pointer(false);
+  matchMediaFeatures();
   mount({ sides: ['white', 'black'] });
   expect(
     screen.getByText(

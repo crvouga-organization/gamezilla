@@ -1,7 +1,9 @@
+import { Handles } from '@product/test-ids-shared/handles';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BillingScreenView } from './billing-screen-view';
-import billing from './billing-screen-view.stories';
+import billing, { Active } from './billing-screen-view.stories';
 import { StoreRestoreError } from './manage-subscription';
 import type { BillingActions } from './subscription-actions';
 
@@ -19,19 +21,27 @@ function withRestore(restore: NonNullable<BillingActions['restore']>) {
   return { actions: { ...billing.args.actions, restore: fn(restore) } };
 }
 
+async function startRestore(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.click(
+    await canvas.findByRole('button', { name: 'Restore purchases' })
+  );
+  return canvas;
+}
+
 function checkRestore(
-  tone: 'info' | 'success' | 'error',
+  tone: 'info' | 'error',
   message: string
 ): NonNullable<Story['play']> {
   return async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Restore purchases' })
-    );
+    const canvas = await startRestore(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     const toast = await page.findByTestId('toast');
     await expect(toast).toHaveAttribute('data-tone', tone);
     await expect(toast).toHaveTextContent(message);
+    await expect(
+      canvas.getByTestId(Handles.subscriptionEntitlement)
+    ).toHaveAttribute('data-entitlement', 'none');
     if (tone === 'error')
       await expect(page.getByTestId('toast-retry')).toBeEnabled();
   };
@@ -42,11 +52,6 @@ export const NoPurchasesFound: Story = {
   play: checkRestore('info', 'No purchases found'),
 };
 
-export const PurchasesRestored: Story = {
-  args: withRestore(async () => 'restored'),
-  play: checkRestore('success', 'Purchases restored'),
-};
-
 export const RestoreFailed: Story = {
   args: withRestore(async () => {
     throw new StoreRestoreError(false);
@@ -54,9 +59,94 @@ export const RestoreFailed: Story = {
   play: checkRestore('error', "Couldn't restore purchases"),
 };
 
+export const Restoring: Story = {
+  args: withRestore((wait) =>
+    wait(Promise.withResolvers<'restored'>().promise)
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = await startRestore(canvasElement);
+    await expect(canvas.getByTestId(Handles.billingStatus)).toHaveTextContent(
+      'Restoring'
+    );
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
+  },
+};
+
+function applyReceipts(partial: boolean): NonNullable<Story['render']> {
+  return (args) => {
+    const [verified, setVerified] = createSignal(false);
+    let first = true;
+    const restore: BillingActions['restore'] = async () => {
+      if (first && partial) {
+        first = false;
+        throw new StoreRestoreError(true);
+      }
+      return 'restored';
+    };
+    return (
+      <BillingScreenView
+        view={verified() ? Active.args.view : args.view}
+        benefits={args.benefits}
+        offer={args.offer}
+        locale={args.locale}
+        formatDate={args.formatDate}
+        actions={{
+          ...args.actions,
+          restore,
+          checkAgain: async () => {
+            setVerified(true);
+            return true;
+          },
+        }}
+      />
+    );
+  };
+}
+
+function verifyAccess(partial: boolean): NonNullable<Story['play']> {
+  return async ({ args, canvasElement }) => {
+    const canvas = await startRestore(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const verify = await canvas.findByTestId(Handles.billingCheckAgain);
+    await expect(canvas.getByTestId(Handles.billingStatus)).toHaveTextContent(
+      'Checking your subscription'
+    );
+    await expect(
+      canvas.getByTestId(Handles.subscriptionEntitlement)
+    ).toHaveAttribute('data-entitlement', 'none');
+    await expect(page.queryByText('Purchases restored')).toBeNull();
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
+    await userEvent.click(verify);
+    await expect(
+      await canvas.findByTestId(Handles.billingManage)
+    ).toBeEnabled();
+    await expect(
+      canvas.getByTestId(Handles.subscriptionEntitlement)
+    ).toHaveAttribute('data-entitlement', 'active');
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    await expect(args.actions.subscribe).not.toHaveBeenCalled();
+    const toast = await page.findByTestId('toast');
+    await expect(toast).toHaveAttribute(
+      'data-tone',
+      partial ? 'error' : 'success'
+    );
+    await expect(toast).toHaveTextContent(
+      partial
+        ? 'Some purchases were restored. Try again for the rest.'
+        : 'Purchases restored'
+    );
+    if (partial) await expect(page.getByTestId('toast-retry')).toBeEnabled();
+  };
+}
+
+export const PurchasesRestored: Story = {
+  render: applyReceipts(false),
+  play: verifyAccess(false),
+};
+
 export const SomePurchasesRestored: Story = {
-  args: withRestore(async () => {
-    throw new StoreRestoreError(true);
-  }),
-  play: checkRestore('error', 'Some purchases were restored'),
+  render: applyReceipts(true),
+  play: verifyAccess(true),
 };

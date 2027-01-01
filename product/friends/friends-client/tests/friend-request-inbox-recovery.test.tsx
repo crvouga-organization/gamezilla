@@ -13,10 +13,17 @@ import {
   inboxConnectionLost,
 } from '@product/notifications-client/inbox-choice-failure';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
+import { createNotificationsActions } from '@product/notifications-client/use-notifications-actions';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 beforeAll(prefetchDeferred);
@@ -45,7 +52,10 @@ const REQUEST: Notification = {
 const cardId = Handles.notificationsFriendRequestCard('alex');
 const size = { width: 390, height: 844 };
 
-function showInbox(perform: () => Promise<void>) {
+function showInbox(
+  perform: () => Promise<void>,
+  harness = createHarnessClock()
+) {
   const [items, setItems] = createSignal<readonly Notification[]>([REQUEST]);
   const calls: string[] = [];
   const actions: NotificationCardActions = {
@@ -56,7 +66,6 @@ function showInbox(perform: () => Promise<void>) {
       return perform();
     },
   };
-  const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext
@@ -96,6 +105,10 @@ function showInbox(perform: () => Promise<void>) {
   ));
   return {
     calls,
+    advance: (ms: number) => {
+      harness.clock.advance(ms);
+      flush();
+    },
     update: (...next: Notification[]) => {
       setItems(next);
       flush();
@@ -107,6 +120,130 @@ async function openRequest() {
   fireEvent.click(screen.getByTestId(cardId));
   return within(await screen.findByRole('dialog', { name: 'Friend request' }));
 }
+
+test.each(['Accept', 'Decline'])(
+  'a slow %s can be left without making a second answer available',
+  async (choice) => {
+    const pending = Promise.withResolvers<void>();
+    const inbox = showInbox(() => pending.promise);
+    const card = screen.getByTestId(cardId);
+    card.focus();
+    const dialog = await openRequest();
+    fireEvent.click(dialog.getByRole('button', { name: choice }));
+    const status = dialog.getByRole('status');
+    expect(status).toHaveTextContent(
+      choice === 'Accept' ? 'Accepting' : 'Declining'
+    );
+    const back = dialog.getByRole('button', { name: 'Back to inbox' });
+    expect(back).toHaveFocus();
+    expect(back).toHaveAttribute('aria-describedby', status.id);
+    inbox.advance(16_000);
+    expect(dialog.getByRole('status')).toHaveTextContent('Still waiting');
+    expect(screen.queryByTestId('toast')).toBeNull();
+    fireEvent.click(back);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(card).toHaveFocus();
+    inbox.update({ ...REQUEST, isUnread: false });
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting');
+    fireEvent.click(screen.getByTestId(cardId));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(inbox.calls).toEqual(['alex-request ' + choice.toLowerCase()]);
+    pending.reject(new Error('offline'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review answer' })
+    );
+    expect(
+      await screen.findByRole('button', {
+        name: 'Retry ' + choice.toLowerCase(),
+      })
+    ).toHaveFocus();
+    expect(inbox.calls).toHaveLength(1);
+  }
+);
+
+test('after timeout, reopening checks the same decline before allowing another answer', async () => {
+  const harness = createHarnessClock();
+  let submissions = 0;
+  let rejected = false;
+  const opened: unknown[] = [];
+  const actions = createNotificationsActions({
+    mutate: async () => ({ ok: true, mutationId: 'attempt-' + ++submissions }),
+    openOperation: (_mutation, selection) => {
+      opened.push(selection);
+      return {
+        subscribe: () => () => {},
+        getSnapshot: () =>
+          rejected
+            ? { phase: 'rejected', code: 'OFFLINE', message: 'private reason' }
+            : { phase: 'accepted', executing: true },
+      };
+    },
+    timers: harness.timers,
+  });
+  const inbox = showInbox(
+    () => actions.performAction(REQUEST.id, 'decline'),
+    harness
+  );
+  const dialog = await openRequest();
+  fireEvent.click(dialog.getByRole('button', { name: 'Decline' }));
+  await waitFor(() => expect(opened).toHaveLength(1));
+  inbox.advance(30_000);
+  expect(
+    await dialog.findByRole('button', { name: 'Check answer' })
+  ).toHaveFocus();
+  expect(
+    dialog.queryByRole('button', {
+      name: /Accept|Retry|Change answer|View profile/,
+    })
+  ).toBeNull();
+  fireEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Review answer' }));
+  rejected = true;
+  fireEvent.click(await screen.findByRole('button', { name: 'Check answer' }));
+  expect(
+    await screen.findByRole('button', { name: 'Retry decline' })
+  ).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Change answer' })).toBeEnabled();
+  expect(opened).toEqual([
+    { mutationId: 'attempt-1' },
+    { mutationId: 'attempt-1' },
+  ]);
+  expect(screen.queryByText(/private reason/)).toBeNull();
+  expect(submissions).toBe(1);
+  expect(inbox.calls).toEqual(['alex-request decline']);
+});
+
+test('a late success after Escape never closes a different request or enables a second answer', async () => {
+  const pending = Promise.withResolvers<void>();
+  const inbox = showInbox(() => pending.promise);
+  const dialog = await openRequest();
+  fireEvent.click(dialog.getByRole('button', { name: 'Accept' }));
+  inbox.advance(8_000);
+  expect(dialog.getByRole('status')).toHaveTextContent('Still waiting');
+  fireEvent.keyDown(dialog.getByRole('button', { name: 'Back to inbox' }), {
+    key: 'Escape',
+  });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const other = {
+    ...REQUEST,
+    id: 'request-sam',
+    sourceId: 'request-2',
+    title: '@sam sent a friend request',
+    payload: { fromUsername: 'sam', fromUserId: 'sam', requestId: 'request-2' },
+  };
+  inbox.update(REQUEST, other);
+  fireEvent.click(
+    screen.getByTestId(Handles.notificationsFriendRequestCard('sam'))
+  );
+  const next = await screen.findByRole('dialog', { name: 'Friend request' });
+  pending.resolve();
+  await screen.findByText('Answer confirmed.');
+  expect(next).toBeVisible();
+  expect(within(next).getByRole('button', { name: 'Decline' })).toBeEnabled();
+  expect(screen.queryByTestId(`${cardId}-decline`)).toBeNull();
+  expect(inbox.calls).toEqual(['alex-request accept']);
+});
 
 test('marking a card read during a decline keeps its answer locked and its eventual retry', async () => {
   const pending = Promise.withResolvers<void>();

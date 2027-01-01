@@ -77,7 +77,7 @@ function atPly(args: GameReplayScreenViewProps) {
       onExplore={args.onExplore}
       notation={args.notation}
       copyNotation={args.copyNotation}
-      scored={args.scored}
+      seatStat={args.seatStat}
       onSeek={args.onSeek}
       onBack={args.onBack}
       position={`fixture:${String(args.ply)}`}
@@ -425,10 +425,9 @@ export const LongestTurns: Story = {
   },
 };
 
-/** A scored game against someone who played on the same device, without an account. */
+/** A game against someone who played on the same device, without an account. */
 export const PlayerOnThisDevice: Story = {
   args: {
-    scored: true,
     players: PLAYERS.map((player) =>
       player.you
         ? player

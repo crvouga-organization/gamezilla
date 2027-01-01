@@ -1,6 +1,5 @@
 import { createTimedValue } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import type { Decision } from '@platform/policy-shared/decision';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
@@ -8,33 +7,43 @@ import { requestPersonalDataExportMutation } from '@product/account-privacy-shar
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { type Accessor, createSignal } from 'solid-js';
-import { privacyDenial } from './privacy-denial';
+import { privacyDenial, usePrivacyRefusal } from './privacy-denial';
 import type { ExportPhase } from './privacy-export-state';
 import { exportPhaseAt, exportPhaseChangesAtMs } from './privacy-export-state';
 import type { AccountPrivacyRow } from './use-account-privacy';
 import { useOptionalDenialView } from './use-optional-denial-view';
 
-function useExportRequest(onDenied: (decision: Decision) => void) {
+function useExportRequest(cancelReplace: () => void) {
   const { t } = useLingui();
   const client = useMutationClient();
   const permissions = usePermissions();
-  return async () => {
-    const decision = permissions.can(PERMISSION.profileExportData);
+  const refusal = usePrivacyRefusal();
+  const request = async () => {
+    const record = refusal.begin();
+    const decision =
+      refusal.denial() ?? permissions.can(PERMISSION.profileExportData);
     if (!decision.allowed) {
-      onDenied(decision);
-      throw explained(t`The export was not requested. Use the choice shown.`);
+      record(decision);
+      cancelReplace();
+      throw explained(t`The export was not requested.`);
     }
     const result = await client.mutate(requestPersonalDataExportMutation, {});
     if (result.ok) return;
     const refused = privacyDenial(
       result.failures[0],
-      PERMISSION.profileExportData
+      PERMISSION.profileExportData,
+      decision.policyVersion
     );
     if (refused !== null) {
-      onDenied(refused);
-      throw explained(t`The export was not requested. Use the choice shown.`);
+      record(refused);
+      cancelReplace();
+      throw explained(t`The export was not requested.`);
     }
     throw explained(t`The export could not be requested. Try again.`);
+  };
+  return {
+    request,
+    denial: useOptionalDenialView(refusal.denial, 'privacy-export-denial'),
   };
 }
 
@@ -50,25 +59,19 @@ export type ExportChoiceState = {
 export function useExportChoice(
   row: Accessor<AccountPrivacyRow | null>
 ): ExportChoiceState {
-  const [denial, setDenial] = createSignal<Decision | null>(null);
   const [replacing, setReplacing] = createSignal(false);
   const phase = createTimedValue<ExportPhase>(
     (nowMs) => exportPhaseAt(row(), nowMs),
     (current) => exportPhaseChangesAtMs(row(), current)
   );
-  const requestExport = useExportRequest((decision) => {
-    setDenial(decision);
-    setReplacing(false);
-  });
+  const cancelReplace = () => setReplacing(false);
+  const { request, denial } = useExportRequest(cancelReplace);
   return {
     phase,
-    denial: useOptionalDenialView(denial, 'privacy-export-denial'),
+    denial,
     replacing,
-    request: async () => {
-      setDenial(null);
-      await requestExport();
-    },
+    request,
     reviewReplace: () => setReplacing(true),
-    cancelReplace: () => setReplacing(false),
+    cancelReplace,
   };
 }

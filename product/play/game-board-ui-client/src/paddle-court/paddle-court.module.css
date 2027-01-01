@@ -112,6 +112,40 @@
     --court-room: calc(100cqh - var(--activity-space) - var(--ui-space-1));
     max-width: calc(var(--court-room) * (var(--paddle-court-aspect, 3 / 2)));
   }
+  [data-kind="paddle-scoreline"],
+  [data-kind="paddle-scoreline"] + .frame {
+    --scoreline-block: clamp(
+      var(--ui-text-display-leading),
+      100cqh -
+      20rem,
+      var(--ui-leading-5xl) +
+      2 *
+      var(--ui-space-md)
+    );
+  }
+  [data-kind="paddle-scoreline"] {
+    --ui-text-display-xl-leading: var(--scoreline-block);
+    --ui-text-display-xl-size: min(
+      var(--ui-font-size-5xl),
+      var(--scoreline-block) -
+      var(--ui-space-1)
+    );
+    padding-block: 0;
+  }
+  [data-kind="paddle-scoreline"] + .frame {
+    --court-room: calc(
+      100cqh -
+      var(--scoreline-block) -
+      var(--activity-space) -
+      2 *
+      var(--ui-space-hairline)
+    );
+    max-width: none;
+  }
+  [data-kind="paddle-scoreline"] + .frame > .stage {
+    max-width: calc(var(--court-room) * (var(--paddle-court-aspect, 3 / 2)));
+    margin-inline: auto;
+  }
   @media (orientation: landscape) and (max-height: 560px) {
     .frame[data-scoreboard="short-landscape"] {
       --court-room: calc(100cqh - var(--activity-space) - var(--ui-space-12));
@@ -233,15 +267,26 @@
   }
 }
 @container paddle-feedback (height < 12.5rem) {
-  .status[data-stage="finished"] {
+  .status[data-stage="finished"],
+  .status[data-stage="countdown"] {
     inset-inline: 0;
     padding: var(--ui-space-1);
     font-size: var(--ui-font-size-sm);
   }
+  .status[data-stage="countdown"]:has(~ .gesture) {
+    top: var(--ui-space-1);
+    translate: none;
+  }
 }
 @container paddle-feedback (height < 9.5rem) {
-  .status[data-stage="finished"] {
+  .status[data-stage="finished"],
+  .status[data-stage="countdown"],
+  .gesture[data-side] {
     font-size: var(--ui-font-size-xs);
+  }
+  .gesture[data-side] {
+    bottom: var(--ui-space-1);
+    line-height: var(--ui-line-height-none);
   }
 }
 .court:has(.status:is([data-stage="paused"], [data-stage="reconnecting"]))
@@ -386,125 +431,5 @@
 @media (prefers-reduced-motion: reduce) {
   .wake {
     display: none;
-  }
-}
-
-.vortex {
-  pointer-events: none;
-}
-.vortexOuter,
-.vortexMid,
-.vortexInner {
-  fill: none;
-  stroke: var(--ui-color-game-pong-accent);
-  stroke-linecap: round;
-}
-.vortexOuter {
-  stroke-width: 3;
-  stroke-dasharray: 22 18;
-  opacity: var(--ui-opacity-dim);
-}
-.vortexMid {
-  stroke-width: 3;
-  stroke-dasharray: 16 14;
-  stroke: var(--ui-color-sky);
-  opacity: var(--ui-opacity-ghost);
-}
-.vortexInner {
-  stroke-width: 4;
-  stroke-dasharray: 10 12;
-  opacity: var(--ui-opacity-muted);
-}
-
-.obstacles[data-resting] {
-  opacity: var(--ui-opacity-trail);
-}
-
-.bumper {
-  pointer-events: none;
-}
-.bumperHalo {
-  fill: var(--ui-color-amber);
-  opacity: var(--ui-opacity-halo);
-}
-.bumperBody {
-  fill: var(--ui-color-game-pong-surface);
-  stroke: var(--ui-color-amber);
-  stroke-width: 5;
-}
-.bumperRing {
-  fill: none;
-  stroke: var(--ui-color-game-pong-two);
-  stroke-width: 3;
-  stroke-dasharray: 10 6;
-}
-.bumperCore {
-  fill: var(--ui-color-amber);
-}
-
-.portal {
-  pointer-events: none;
-}
-.portal[data-tone="sky"] {
-  --portal-color: var(--ui-color-sky);
-}
-.portal[data-tone="accent"] {
-  --portal-color: var(--ui-color-game-pong-accent);
-}
-.portalHalo {
-  fill: var(--portal-color);
-  opacity: var(--ui-opacity-halo);
-}
-.portalSwirl {
-  fill: var(--ui-color-game-pong-canvas);
-  stroke: var(--portal-color);
-  stroke-width: 5;
-  stroke-dasharray: 16 9;
-  animation: portal-spin var(--ui-duration-breathe) var(--ui-easing-standard)
-    infinite alternate;
-}
-.portalWell {
-  fill: var(--portal-color);
-  opacity: var(--ui-opacity-trail);
-}
-.portalCore {
-  fill: var(--ui-color-game-pong-ink);
-}
-
-.barrier {
-  pointer-events: none;
-}
-.barrierTrack {
-  stroke: var(--ui-color-game-pong-muted);
-  stroke-width: 2;
-  stroke-dasharray: 8 10;
-  opacity: var(--ui-opacity-subtle);
-}
-.barrierBody {
-  fill: var(--ui-color-game-pong-surface);
-  stroke: var(--ui-color-game-pong-one);
-  stroke-width: 3;
-}
-.barrierCore {
-  stroke: var(--ui-color-game-pong-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: var(--ui-opacity-hint);
-}
-
-@keyframes portal-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(90deg);
-  }
-}
-:global([data-reduced-motion="true"]) .portalSwirl {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .portalSwirl {
-    animation: none;
   }
 }

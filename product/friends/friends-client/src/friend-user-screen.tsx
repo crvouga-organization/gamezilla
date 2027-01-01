@@ -1,6 +1,7 @@
-import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
@@ -105,21 +106,21 @@ function useFriendUserHolds(userId: () => string, syncFailed: () => boolean) {
   const outdated = () => {
     const r = viewRegion();
     if (r.kind === 'denied') return false;
+    if (syncFailed()) return true;
     if (r.kind === 'ready') return r.notice !== null || profileView() === null;
-    return (
-      syncFailed() || (r.kind === 'not_downloaded' && r.sync !== 'downloading')
-    );
+    return r.kind === 'not_downloaded' && r.sync !== 'downloading';
   };
-  const identityReady = createMemo<boolean>((shown) => {
-    if (shown || outdated()) return true;
+  const identityHeld = () => {
+    if (outdated()) return false;
     const view = profileView();
-    return view !== null && (!view.canViewPresence || !liveSpace.isLoading());
-  });
+    return view === null || (view.canViewPresence && liveSpace.isLoading());
+  };
   return {
     profileView,
     outdated,
     denied: () => viewRegion().kind === 'denied',
-    identityHeld: () => !identityReady(),
+    identityHeld,
+    inSpace: () => profileView()?.canViewPresence && liveSpace.live() !== null,
     sectionsHeld: () => profileView() === null,
   };
 }
@@ -219,11 +220,21 @@ function useFriendProfileContent(
         <FriendsRefusedChangeNotice />
       </>
     ),
-    liveStatus: () => (
-      <Show when={!holds.outdated() && holds.profileView()?.canViewPresence}>
-        <FriendLiveSpaceStatus hostAccountId={userId()} />
-      </Show>
-    ),
+    liveStatus: () => {
+      if (holds.outdated()) return undefined;
+      if (holds.inSpace())
+        return <FriendLiveSpaceStatus hostAccountId={userId()} />;
+      if (
+        relation.status() === 'friends' &&
+        holds.profileView()?.canInviteToSpace
+      )
+        return (
+          <Narrative purpose="metadata">
+            <Trans>Play sends an invite.</Trans>
+          </Narrative>
+        );
+      return undefined;
+    },
     liveAction: () => (
       <Show when={!holds.outdated()}>
         <FriendUserPlay

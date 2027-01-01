@@ -99,8 +99,11 @@ export async function expectTerminalVisible(canvasElement: HTMLElement) {
     within(reopened).getAllByTestId('game-session-rematch')
   ).toHaveLength(1);
   await expect(
-    within(reopened).getAllByTestId('game-session-history-stats')
-  ).toHaveLength(1);
+    within(reopened).getByRole('button', { name: 'Review moves' })
+  ).toBeVisible();
+  await expect(
+    within(reopened).queryByTestId('game-session-history-stats')
+  ).toBeNull();
 }
 
 export async function expectResultFocusReturn(canvasElement: HTMLElement) {

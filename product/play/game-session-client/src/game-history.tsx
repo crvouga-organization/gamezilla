@@ -215,12 +215,6 @@ function useRecordReview(props: RecordReviewProps) {
       new Map(people().map((p) => [p.id, p.name]))
     )
   );
-  const scored = createMemo(() =>
-    props.record.participants.some(
-      ({ side }) =>
-        game().frame.seats.stat(props.record.position, side) !== null
-    )
-  );
   const replay = createMemo(() => replayMoves(props.record));
   const companion = useRecordCompanion(() => props.record, {
     game,
@@ -240,7 +234,6 @@ function useRecordReview(props: RecordReviewProps) {
     position,
     players,
     profiles: () => <ReplayProfiles players={players()} people={people()} />,
-    scored,
     replay,
     companion,
   };
@@ -285,7 +278,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             }
             copyNotation={(text) => r.clipboard.writeText(text)}
             reportOpen={false}
-            scored={r.scored()}
+            seatStat={r.game().frame.seats.stat}
             team={team()}
             outcome={team() && outcome() === 'draw' ? 'team' : outcome()}
             endedAt={props.record.endedAt}

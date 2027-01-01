@@ -1,6 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Details } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Choice,
@@ -70,48 +69,40 @@ function EdgeChoice(props: {
 }
 
 /**
- * What an author sets once or rarely: the grid's shape, its wrapping edges,
+ * What an author sets once or rarely: the grid's shape, wrapping edges,
  * a generated starting puzzle and clearing the board. Kept apart from the
  * tools used on every tap.
  */
 export function NumberlinkBoardOptions(props: BoardOptionsProps): JSX.Element {
   const { t } = useLingui();
-  const shape = () => (props.board.hex ? t`Hexagons` : t`Squares`);
   return (
-    <Details
-      purpose="configuration"
-      title={t`Board · ${shape()}`}
-      toggleTestId="numberlink-options-toggle"
-      dataSet={{ testid: 'numberlink-options' }}
-    >
-      <Section purpose="form">
-        <CellChoice
-          board={props.board}
-          disabled={props.disabled}
-          change={props.chooseCells}
-        />
-        <EdgeChoice
-          board={props.board}
-          disabled={props.disabled}
-          change={props.chooseEdges}
-        />
-        <Show when={canGenerate(props.board)}>
-          <Action
-            purpose="alternative"
-            label={t`Generate random puzzle`}
-            disabled={props.disabled}
-            run={props.generate}
-          />
-        </Show>
+    <Section purpose="form" testId="numberlink-options">
+      <CellChoice
+        board={props.board}
+        disabled={props.disabled}
+        change={props.chooseCells}
+      />
+      <EdgeChoice
+        board={props.board}
+        disabled={props.disabled}
+        change={props.chooseEdges}
+      />
+      <Show when={canGenerate(props.board)}>
         <Action
-          scope="turn"
           purpose="alternative"
-          task="clear"
-          label={t`Clear endpoints`}
-          disabled={props.disabled || props.board.pairs.length === 0}
-          run={props.clear}
+          label={t`Generate random puzzle`}
+          disabled={props.disabled}
+          run={props.generate}
         />
-      </Section>
-    </Details>
+      </Show>
+      <Action
+        scope="turn"
+        purpose="request-removal"
+        task="clear"
+        label={t`Clear endpoints`}
+        disabled={props.disabled || props.board.pairs.length === 0}
+        run={props.clear}
+      />
+    </Section>
   );
 }

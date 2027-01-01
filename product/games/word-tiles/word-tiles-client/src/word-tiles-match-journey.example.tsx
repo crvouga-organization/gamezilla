@@ -116,6 +116,9 @@ export function matchJourney(args: WordTilesBoardViewProps) {
     get interactive() {
       return state.interactive();
     },
+    get drawToAnswer() {
+      return args.drawToAnswer && state.interactive();
+    },
     get lexicon() {
       return state.lexicon();
     },

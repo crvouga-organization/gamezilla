@@ -1,5 +1,4 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { notificationCardTestId } from '@product/notifications-shared/notification-id';
@@ -22,30 +21,13 @@ function sourceTestId(item: Notification): string {
 }
 
 export function NotificationCard(props: NotificationCardProps): JSX.Element {
-  const router = useRouter();
   const sync = useSyncEngine();
   const provider = useNotificationRenderProvider(
     () => props.interaction.sourceNamespace
   );
 
-  const markRead = (): void => {
-    props.actions.markRead(props.interaction.id).catch(() => undefined);
-  };
-
-  const onOpen = (): void => {
-    markRead();
-    const deepLink = props.interaction.deepLink;
-    if (deepLink === undefined) return;
-    router.push({
-      pathname: deepLink.path,
-      ...(deepLink.params === undefined
-        ? {}
-        : { params: { ...deepLink.params } }),
-    });
-  };
-
   const onCardPress = (): void => {
-    markRead();
+    props.actions.markRead(props.interaction.id).catch(() => undefined);
     provider()?.onCardPress?.(props.interaction, props.actions);
   };
 
@@ -74,7 +56,6 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
           turnClock={sync.status()}
           interaction={props.interaction}
           actions={props.actions}
-          onOpen={onOpen}
           testID={sourceTestId(props.interaction)}
           actionTestID={(action) =>
             `${sourceTestId(props.interaction)}-${action.id}`

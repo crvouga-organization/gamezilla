@@ -44,6 +44,11 @@ export function renderWordTilesTable(
         ...context.parameters,
         table: {
           ...context.parameters.table,
+          get drawOfferedBy() {
+            return args.drawToAnswer
+              ? context.parameters.table?.drawOfferedBy
+              : undefined;
+          },
           get turn() {
             const table = decodePosition(args.position);
             return table === null

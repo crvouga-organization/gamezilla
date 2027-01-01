@@ -286,6 +286,16 @@
   justify-content: space-between;
   height: var(--ui-control-size-md);
 }
+@media (320px <= width < 550px) and (max-height: 45rem) {
+  :global([data-word-tile-workspace][data-layout="stacked"][data-fill="true"][data-task="match"][data-has-rack="true"])
+    .precision[data-adjustable] {
+    --word-tile-view-height: calc(100cqb - var(--ui-control-size-md) / 2);
+    --board-span: var(--word-tile-view-height);
+    & .readout {
+      align-items: flex-start;
+    }
+  }
+}
 :global([data-word-tile-workspace])
   .precision[data-adjustable]
   .readout

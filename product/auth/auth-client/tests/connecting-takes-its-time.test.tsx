@@ -64,6 +64,7 @@ function openSignInMethods(removing: SignInMethodId | null) {
             providers: ['google', 'apple'],
           }}
           removing={removing}
+          onRefresh={() => Promise.resolve()}
           onConnect={work}
           onConnectPasskey={work}
           onRenewRecoveryCode={work}

@@ -12,6 +12,7 @@ import {
 } from '@product/moderation-shared/moderation-rules';
 import type { TeamRule } from '@product/moderation-shared/policy';
 import { useInboxCards } from '@product/notifications-client/inbox-card-display';
+import type { InboxItemFailure } from '@product/notifications-client/inbox-choice-failure';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -71,11 +72,12 @@ const REQUEST: Notification = {
 
 function mount(
   size: { width: number; height: number },
-  ui: () => JSX.Element
+  ui: () => JSX.Element,
+  destination: AppRouter = router
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext viewport={size} destination={router} collection={size}>
+      <TaskContext viewport={size} destination={destination} collection={size}>
         <ModerationProvider rules={shippedModerationRules()}>
           {ui()}
         </ModerationProvider>
@@ -102,6 +104,80 @@ function card(): JSX.Element {
   );
 }
 
+test.each([PHONE, DESKTOP])(
+  'a long invitation can be read in full without changing the filter or read state at %o',
+  (size) => {
+    const invitation: Notification = {
+      ...REQUEST,
+      sourceNamespace: 'spaces',
+      sourceType: 'space_invite',
+      title:
+        '@avery invited you to The Very Long Named Weekly Tournament Of Champions And Friends',
+      body: 'Bring snacks. The tournament runs all evening and there will be several rounds of every game we have, so plan to stay a while.',
+      actions: [],
+    };
+    const markRead = mock(async () => {});
+    const open = mock(() => {});
+    const [current, setCurrent] = createSignal(invitation);
+    const deepLink = { path: '/space/[id]', params: { id: 'test' } };
+    const actions = {
+      markRead,
+      archive: async () => {},
+      performAction: async () => {},
+    };
+    const changeFilter = mock(() => {});
+    mount(
+      size,
+      () => (
+        <NotificationsScreenView
+          sections={[
+            { key: 'needs_you', title: 'Needs you', items: [invitation] },
+          ]}
+          filter="action_required"
+          isLoading={false}
+          markingAllRead={false}
+          failure={null}
+          renderCard={() => (
+            <NotificationCardDefault
+              interaction={current()}
+              actions={actions}
+              testID={CARD}
+            />
+          )}
+          onFilterChange={changeFilter}
+          onMarkAllRead={() => {}}
+        />
+      ),
+      { ...router, push: open }
+    );
+    const read = screen.getByRole('button', { name: 'Read full message' });
+    read.focus();
+    fireEvent.click(read);
+    const dialog = within(screen.getByRole('dialog', { name: 'Full message' }));
+    expect(dialog.getByText(invitation.title)).toBeVisible();
+    expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
+    fireEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+    expect(read).toHaveFocus();
+    expect(screen.getByRole('img', { name: 'Unread' })).toBeTruthy();
+    expect(markRead).not.toHaveBeenCalled();
+    expect(changeFilter).not.toHaveBeenCalled();
+    const selected = screen.getByRole('tab', { name: 'Action needed' });
+    expect(selected).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByTestId(CARD));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
+    expect(markRead).toHaveBeenCalledWith(invitation.id);
+    setCurrent({ ...invitation, deepLink });
+    flush();
+    fireEvent.click(screen.getByTestId(CARD));
+    expect(open).toHaveBeenCalledWith({
+      pathname: '/space/[id]',
+      params: { id: 'test' },
+    });
+    expect(markRead).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  }
+);
+
 function wordsColumn(): Element | null {
   return (
     screen
@@ -109,6 +185,47 @@ function wordsColumn(): Element | null {
       .parentElement?.closest('[data-component="StackVertical"]') ?? null
   );
 }
+
+test('one offline warning and its named retry follow the affected card through a reordered inbox', () => {
+  const second = { ...REQUEST, id: 'second', title: 'Another request' };
+  const [items, update] = createSignal([REQUEST, second]);
+  const retry = mock(async () => {});
+  const failure: InboxItemFailure = {
+    item: REQUEST,
+    choice: 'archive',
+    reason: 'connection-missing',
+    retry,
+  };
+  mount(PHONE, () => (
+    <NotificationsScreenView
+      sections={[{ key: 'today', title: 'Today', items: items() }]}
+      filter="all"
+      isLoading={false}
+      markingAllRead={false}
+      failure={failure}
+      renderCard={(item) => item.title}
+      onFilterChange={() => {}}
+      onMarkAllRead={() => {}}
+    />
+  ));
+  const notice = screen.getByTestId(Handles.notificationsConnectionMissing);
+  expect(notice).toHaveTextContent(REQUEST.title);
+  expect(notice).not.toHaveTextContent(second.title);
+  expect(notice.closest('[data-component="ToastStack"]')).toBeNull();
+  expect(screen.getAllByRole('status')).toHaveLength(1);
+  const button = within(notice).getByRole('button', { name: 'Retry Archive' });
+  button.focus();
+  update([second, REQUEST]);
+  flush();
+  expect(button).toHaveFocus();
+  fireEvent.click(button);
+  expect(retry).toHaveBeenCalledTimes(1);
+  update([{ ...REQUEST, sourceId: 'replacement' }, second]);
+  flush();
+  expect(
+    screen.queryByTestId(Handles.notificationsConnectionMissing)
+  ).toBeNull();
+});
 
 test('a nearby update reuses a moderated card until its rules change', () => {
   const item = {

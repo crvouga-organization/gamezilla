@@ -322,10 +322,16 @@ export const LongName: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    const heading = await within(canvasElement).findByTestId(
+    const canvas = within(canvasElement);
+    const handle = `@${'w'.repeat(32)}`;
+    const title = canvas.getByRole('heading', { level: 1, name: 'Player' });
+    const heading = await canvas.findByRole('heading', { name: handle });
+    await expect(heading).toHaveAttribute(
+      'data-testid',
       Handles.friendUserUsername
     );
     await canvasElement.ownerDocument.fonts.ready;
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
     await expect(heading.scrollHeight).toBeLessThanOrEqual(
       heading.clientHeight
@@ -545,18 +551,31 @@ export const SocialFriendsTabPrivate: Story = {
       friends={{ data: { restricted: true, total: 0, friends: [] } }}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Friends list is private')
+    ).toBeVisible();
+    await expect(canvas.queryByText('No visible friends')).toBeNull();
+  },
 };
 
-/** They have no friends anyone may see. */
+/** The visitor has no visible friends to browse. */
 export const SocialFriendsTabEmpty: Story = {
   render: (args) => (
     <SocialFriendUser
       args={args}
-      view={MORGAN_VIEW}
+      view={{ ...MORGAN_VIEW, friendsCount: 0, mutualFriendsCount: 0 }}
       tab="friends"
       friends={{ data: { restricted: false, total: 0, friends: [] } }}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('No visible friends')).toBeVisible();
+    await expect(canvas.queryByText('No friends yet')).toBeNull();
+    await expect(canvas.queryByText(/mutual friend/i)).toBeNull();
+  },
 };
 
 /** Their match history is private. */

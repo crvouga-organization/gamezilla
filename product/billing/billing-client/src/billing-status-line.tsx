@@ -121,6 +121,17 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
         <Match when={state() === 'loading'}>
           <Trans>Checking your subscription…</Trans>
         </Match>
+        <Match when={props.view.restoration === 'restoring'}>
+          <Trans>Restoring…</Trans>
+        </Match>
+        <Match when={props.view.restoration && !props.view.online}>
+          <Trans>
+            Reconnect to confirm your subscription with the payment provider.
+          </Trans>
+        </Match>
+        <Match when={props.view.restoration}>
+          <Trans>Checking your subscription…</Trans>
+        </Match>
         <Match when={props.view.notice === 'confirming'}>
           <Trans>Confirming your payment…</Trans>
         </Match>
@@ -141,6 +152,15 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
         </Match>
         <Match when={state() === 'incomplete'}>
           <Trans>Checkout not finished</Trans>
+        </Match>
+        <Match
+          when={
+            state() === 'none' &&
+            props.view.primary === 'none' &&
+            props.view.notice === null
+          }
+        >
+          <Trans>Subscriptions aren't available right now.</Trans>
         </Match>
         <Match when={state() === 'none'}>
           <Trans>No subscription yet.</Trans>

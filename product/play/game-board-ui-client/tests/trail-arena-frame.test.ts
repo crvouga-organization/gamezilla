@@ -17,15 +17,15 @@ test('the drawing fills the arena without an extra frame', () => {
 });
 
 test('the waiting message, countdown and steering hint keep stable horizontal bounds', () => {
-  const arena = readFileSync(
-    join(import.meta.dirname, '../src/trail-arena/trail-arena.module.css'),
+  const overlay = readFileSync(
+    join(import.meta.dirname, '../src/trail-arena/arena-overlay.module.css'),
     'utf8'
   );
   const race = readFileSync(
     join(import.meta.dirname, '../src/race/race.module.css'),
     'utf8'
   );
-  expect(arena).toMatch(/\.banner \{[^}]*width: min\(100%, 22rem\);/);
-  expect(arena).toMatch(/\.banner \{[^}]*align-items: stretch;/);
+  expect(overlay).toMatch(/\.banner \{[^}]*width: min\(100%, 22rem\);/);
+  expect(overlay).toMatch(/\.banner \{[^}]*align-items: stretch;/);
   expect(race).toMatch(/\.hint > span:only-child \{\s*flex: 1;/);
 });

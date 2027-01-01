@@ -4,6 +4,7 @@ import type {
 } from '@product/game-puzzle-harness/content-journey-device';
 import {
   contentInput,
+  contentTap,
   showContentControl,
 } from '@product/game-puzzle-harness/content-journey-device';
 
@@ -39,13 +40,16 @@ async function tapCell(
 }
 
 async function edit(device: ContentJourneyDevice): Promise<void> {
+  await contentTap(device, 'numberlink-options-toggle');
   const columns = device.ui.get('numberlink-columns-value');
+  await columns.wait('enabled', device);
   await columns.key('arrowUp');
   await columns.expect.text('4', device);
   await draftSaved(device);
   await columns.key('arrowDown');
   await columns.expect.text('3', device);
   await draftSaved(device);
+  await contentTap(device, 'numberlink-options-toggle');
   await tapCell(device, 'numberlink-board-cell-1');
   const moved = await labelBecomes(
     device.ui,

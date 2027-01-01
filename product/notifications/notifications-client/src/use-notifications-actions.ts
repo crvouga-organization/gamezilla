@@ -22,6 +22,17 @@ import { performNotificationAction } from '@product/notifications-shared/perform
 import { InboxChoiceRefused } from './inbox-choice-failure';
 import { waitForSettledOperation } from './wait-for-settled-operation';
 
+/** Submission succeeded. Only checking that same operation can settle it. */
+export class InboxAnswerUnconfirmed extends Error {
+  readonly check: () => Promise<void>;
+
+  constructor(check: () => Promise<void>, options?: ErrorOptions) {
+    super('The inbox has not confirmed this answer yet.', options);
+    this.name = 'InboxAnswerUnconfirmed';
+    this.check = check;
+  }
+}
+
 export type NotificationsActions = {
   readonly muteTurn: (interactionId: string, muted: boolean) => Promise<void>;
   readonly markRead: (interactionId: string) => Promise<void>;
@@ -67,14 +78,19 @@ export function createNotificationsActions(
     const mutationId = await accepted(
       deps.mutate(performNotificationAction, { notificationId, actionId })
     );
-    const outcome = await waitForSettledOperation(
-      deps.openOperation(performNotificationAction, { mutationId }),
-      deps.timers
-    );
-    if (outcome.phase === 'succeeded') return;
-    if (outcome.phase === 'rejected')
-      throw new InboxChoiceRefused(outcome.code, outcome.message);
-    throw new Error(`Notification action ${actionId} ended ${outcome.phase}`);
+    const check = async (): Promise<void> => {
+      const outcome = await waitForSettledOperation(
+        deps.openOperation(performNotificationAction, { mutationId }),
+        deps.timers
+      ).catch((cause: unknown) => {
+        throw new InboxAnswerUnconfirmed(check, { cause });
+      });
+      if (outcome.phase === 'succeeded') return;
+      if (outcome.phase === 'rejected')
+        throw new InboxChoiceRefused(outcome.code, outcome.message);
+      throw new InboxAnswerUnconfirmed(check);
+    };
+    await check();
   };
 
   return {

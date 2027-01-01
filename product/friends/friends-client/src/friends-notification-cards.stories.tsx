@@ -1,4 +1,7 @@
-import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import {
+  advanceStoryTime,
+  outlastLoadingDelay,
+} from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import {
   InboxChoiceRefused,
@@ -11,6 +14,7 @@ import {
   storyNotification,
   storySections,
 } from '@product/notifications-client/notifications-story.example';
+import { InboxAnswerUnconfirmed } from '@product/notifications-client/use-notifications-actions';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
@@ -151,7 +155,7 @@ export const FriendRequestDecision: Story = {
   },
 };
 
-/** A pending answer disables the other choice until the server operation settles. */
+/** A pending answer keeps an announced, focusable return path while it settles. */
 export const AnswerPending: Story = {
   args: {
     actions: {
@@ -177,6 +181,71 @@ export const AnswerPending: Story = {
     await expect(
       await body.findByRole('button', { name: 'Accepting…' })
     ).toBeDisabled();
+    const sheet = body.getByRole('dialog', { name: 'Friend request' });
+    const dialog = within(sheet);
+    const back = dialog.getByRole('button', { name: 'Back to inbox' });
+    await expect(back).toHaveFocus();
+    await expect(back).toHaveAttribute(
+      'aria-describedby',
+      dialog.getByRole('status').id
+    );
+    await userEvent.tab();
+    await expect(sheet).toContainElement(sheet.ownerDocument.activeElement);
+    await userEvent.tab({ shift: true });
+    await expect(back).toHaveFocus();
+    advanceStoryTime(canvasElement, 16_000);
+    await expect(dialog.getByRole('status')).toHaveTextContent('Still waiting');
+    await expect(body.queryByTestId('toast')).toBeNull();
+  },
+};
+
+/** A request being checked cannot be answered a second time after leaving the dialog. */
+export const WaitingInInbox: Story = {
+  args: { ...AnswerPending.args },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(await canvas.findByTestId(card));
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByTestId(Handles.notificationsFriendRequestAccept('avery'))
+    );
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Back to inbox' })
+    );
+    await expect(
+      await canvas.findByText('Waiting for confirmation…')
+    ).toBeVisible();
+    await expect(canvas.queryByTestId(`${card}-decline`)).toBeNull();
+    await expect(args.actions.performAction).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** A submitted decline is checked by receipt before offering any other choice. */
+export const AnswerUnconfirmed: Story = {
+  args: {
+    actions: {
+      ...storyCardActions(),
+      performAction: fn(() =>
+        Promise.reject(new InboxAnswerUnconfirmed(async () => {}))
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(
+      await within(canvasElement).findByTestId(`${card}-decline`)
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Friend request' })
+    );
+    await expect(
+      await dialog.findByRole('button', { name: 'Check answer' })
+    ).toHaveFocus();
+    await expect(
+      dialog.queryByRole('button', { name: /Retry|Change answer|Accept/ })
+    ).toBeNull();
   },
 };
 

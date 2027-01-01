@@ -4,7 +4,11 @@ import type {
   ActionTask,
   Continuation,
 } from '@platform/ui-semantic-client/semantic-action';
-import { Action, Activate } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  Activate,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Selection } from '@platform/ui-semantic-client/semantic-selection';
@@ -40,7 +44,7 @@ type RoutePickerProps = {
 
 type RouteList = Pick<RoutePickerProps, 'game' | 'routes'>;
 
-function RouteSeats(props: RouteList & { lesson?: boolean }) {
+function RouteSeats(props: RouteList & { lessonFocus?: Continuation }) {
   return (
     <For each={props.game.pawns.map((_, seat) => seat)}>
       {(seat) => {
@@ -49,15 +53,16 @@ function RouteSeats(props: RouteList & { lesson?: boolean }) {
         const distance = createMemo(() => props.routes.distance(seat));
         return (
           <Action
-            scope={props.lesson ? 'item' : 'choice'}
+            scope={props.lessonFocus ? 'item' : 'choice'}
             purpose={selected() ? 'alternative' : 'support'}
             label={
-              props.lesson
+              props.lessonFocus
                 ? `${participantMark(seat)} ${distance().value}`
                 : t`${player()} · ${distance().value}`
             }
             name={distance().name}
             selected={selected()}
+            continuation={selected() ? props.lessonFocus : undefined}
             dataSet={{ testid: `route-${seat}` }}
             run={() => props.routes.setPlayer(selected() ? null : seat)}
           />
@@ -67,7 +72,10 @@ function RouteSeats(props: RouteList & { lesson?: boolean }) {
   );
 }
 
-export function LessonRoutes(props: RouteList & { inspect: () => void }) {
+export function LessonRoutes(
+  props: RouteList & { open: boolean; inspect: () => void }
+) {
+  const current = useContinuation();
   return (
     <Show
       when={props.routes.player() !== null}
@@ -82,8 +90,16 @@ export function LessonRoutes(props: RouteList & { inspect: () => void }) {
         />
       }
     >
-      <RouteSeats game={props.game} routes={props.routes} lesson />
-      <QuoridorInteraction task="route-details">
+      <RouteSeats
+        game={props.game}
+        routes={props.routes}
+        lessonFocus={current}
+      />
+      <QuoridorInteraction
+        task="route-details"
+        open={props.open}
+        resumeRoute={current.resume}
+      >
         <Action
           scope="choice"
           purpose="support"

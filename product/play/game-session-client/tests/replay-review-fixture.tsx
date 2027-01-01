@@ -74,6 +74,7 @@ export function mountScreen(
     withReview?: boolean;
     onExplore?: () => void;
     players?: GameReplayScreenViewProps['players'];
+    seatStat?: GameReplayScreenViewProps['seatStat'];
   } = {}
 ) {
   const [bookmark, setBookmark] =
@@ -92,6 +93,7 @@ export function mountScreen(
             reportOpen={false}
             review={options.withReview ? companion.review() : null}
             players={options.players ?? []}
+            seatStat={options.seatStat}
             outcome={null}
             endedAt={endedAt()}
             ply={ply()}

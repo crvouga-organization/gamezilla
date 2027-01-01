@@ -182,6 +182,14 @@
 .profile[data-identity-banner="true"]
   > .profileAside
   > .identity:has([data-kind="profile-facts"]) {
+  /* Allow the heading to balance a single unbroken handle across lines. */
+  & > .identityText > h2 > [data-component="Text"] {
+    word-break: break-all;
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   & [data-kind="profile-facts"] > * {
     max-inline-size: 100%;
   }

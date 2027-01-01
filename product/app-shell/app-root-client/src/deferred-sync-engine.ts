@@ -324,6 +324,13 @@ function createEngineMethods(
 ): SyncEngine {
   return {
     db: createDeferredSqlClient(bridge),
+    postWithdrawal: async (request, signal) => {
+      signal.throwIfAborted();
+      const engine = bridge.getCurrent();
+      if (!engine?.postWithdrawal)
+        throw new Error('Cancellation is not available on this device.');
+      return engine.postWithdrawal(request, signal);
+    },
     watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
       deferredWatch<readonly T[]>(bridge, [], (real) => real.watch(query)),
     ...createQueryAndOperationForwarders(bridge),

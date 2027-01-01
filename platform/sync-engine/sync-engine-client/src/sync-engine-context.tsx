@@ -72,6 +72,7 @@ function bindEngine(
   );
   return {
     db: engine.db,
+    postWithdrawal: engine.postWithdrawal,
     watch: engine.watch.bind(engine),
     openQuery: (def, params) => engine.openQuery(def, params),
     connect: () => engine.connect(),

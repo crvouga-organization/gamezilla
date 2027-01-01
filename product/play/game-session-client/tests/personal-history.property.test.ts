@@ -84,6 +84,8 @@ function checkCounts(rows: readonly PersonalGame[], view: PersonalHistory) {
         const net = subset.reduce((sum, r) => sum + (r.rating?.delta ?? 0), 0);
         expect(ratingTrend(rows, key)).toEqual({
           net,
+          firstAt: subset[0]?.at,
+          lastAt: subset.at(-1)?.at,
           values: subset.flatMap((r) => (r.rating ? [r.rating.start] : [])),
         });
       }

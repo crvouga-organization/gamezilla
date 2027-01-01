@@ -5,7 +5,10 @@ import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, useContext } from 'solid-js';
-import type { FailedAnswer } from './friend-request-decision-modal';
+import type {
+  FailedAnswer,
+  SubmittedAnswer,
+} from './friend-request-decision-modal';
 import type { useAnswerFromInbox } from './use-accept-friend-request';
 import { canAnswerRequest, sameRequest } from './use-friend-request-decision';
 
@@ -22,18 +25,64 @@ type RequestSubject = {
 
 type OpenRequest = RequestSubject & { readonly failure?: FailedAnswer };
 
+type LeftAnswer = {
+  readonly item: Notification;
+  readonly result: 'waiting' | 'confirmed' | FailedAnswer;
+};
+
+/** A long answer can outlive its sheet. A late response belongs to that request only. */
+function createLeftAnswers() {
+  const [rows, setRows] = createSignal<readonly LeftAnswer[]>([]);
+  const find = (item: Notification) =>
+    rows().find((row) => sameRequest(row.item, item));
+  const remove = (item: Notification) =>
+    setRows((previous) => previous.filter((row) => row.item.id !== item.id));
+  const keep = (item: Notification, answer: SubmittedAnswer | FailedAnswer) => {
+    remove(item);
+    const row: LeftAnswer = {
+      item,
+      result: 'error' in answer ? answer : 'waiting',
+    };
+    setRows((previous) => [...previous, row]);
+    if ('error' in answer) return;
+    const settle = (result: LeftAnswer['result']) =>
+      setRows((previous) =>
+        previous.map((old) => (old === row ? { item, result } : old))
+      );
+    void answer.outcome.then(
+      () => settle('confirmed'),
+      (cause: unknown) =>
+        settle({
+          choice: answer.choice,
+          error: cause instanceof Error ? cause : new Error('Answer failed'),
+        })
+    );
+  };
+  return { find, keep, remove };
+}
+
 export function createRequestDecisions() {
+  const left = createLeftAnswers();
   const [shown, setShown] = createSignal<OpenRequest | null>(null);
   const [pending, setPending] = createSignal<readonly Notification[]>([]);
   const busy = (item: Notification) =>
     shown() !== null || pending().some((row) => sameRequest(row, item));
+  const open = (request: RequestSubject) => {
+    const item = request.current();
+    const saved = left.find(item)?.result;
+    if (busy(item) || typeof saved === 'string') return false;
+    if (saved) left.remove(item);
+    setShown(saved ? { ...request, failure: saved } : request);
+    return true;
+  };
   const answer = async (
     request: RequestSubject,
     choice: FailedAnswer['choice'],
     perform: ReturnType<typeof useAnswerFromInbox>
   ) => {
     const item = request.current();
-    if (busy(item) || !canAnswerRequest(item, choice)) return;
+    if (busy(item) || left.find(item) || !canAnswerRequest(item, choice))
+      return;
     setPending((rows) => [...rows, item]);
     try {
       await perform(request.actions, item.id, choice);
@@ -51,9 +100,11 @@ export function createRequestDecisions() {
   };
   return {
     shown,
-    busy,
+    busy: (item: Notification) => busy(item) || !!left.find(item),
+    saved: (item: Notification) => left.find(item)?.result,
+    keep: left.keep,
     answer,
-    open: (request: RequestSubject) => setShown(request),
+    open,
     close: () => setShown(null),
   };
 }
@@ -77,6 +128,7 @@ export function FriendRequestDecisionProvider(props: {
             interaction={snapshot.current()}
             initialFailure={snapshot.failure}
             actions={snapshot.actions}
+            onLeaveAnswer={value.keep}
             onClose={value.close}
           />
         )}

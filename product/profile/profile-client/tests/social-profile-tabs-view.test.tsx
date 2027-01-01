@@ -14,6 +14,7 @@ import {
 } from '@product/profile-client/social-profile-tabs-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 
 afterEach(cleanup);
@@ -176,6 +177,32 @@ test('shows private notice when query access is denied', () => {
   expect(screen.queryByText('No activity yet')).toBeNull();
 });
 
+test('a visitor cannot open a private list even while the separate list read is pending', () => {
+  const { opened } = mountTabs({
+    tab: 'friends',
+    audience: 'friend',
+    profile: { ...BASE_VIEW, canViewFriends: false },
+    state: { availability: 'reading' },
+  });
+  expect(screen.getByText('Friends list is private')).toBeVisible();
+  expect(opened).not.toContain('userFriendsList');
+});
+
+test('a visitor waits for the current player’s grant before reading friends', () => {
+  for (const profile of [null, { ...BASE_VIEW, userId: 'previous' }]) {
+    const { opened } = mountTabs({
+      tab: 'friends',
+      audience: 'stranger',
+      profile,
+      state: { availability: 'reading' },
+    });
+    expect(opened).not.toContain('userFriendsList');
+    expect(screen.queryByText('No visible friends')).toBeNull();
+    expect(screen.queryByText('Friends list is private')).toBeNull();
+    cleanup();
+  }
+});
+
 test('shows offline or failed Failure with Try again calling refreshQueries without empty flash', () => {
   const refreshFriends = mock(async () => undefined);
   mountTabs({
@@ -208,7 +235,43 @@ test('shows offline or failed Failure with Try again calling refreshQueries with
   expect(refreshActivity).toHaveBeenCalledTimes(1);
 });
 
-test('renders Find friends button in own empty Friends tab and drops duplicate Mutual pill', () => {
+test.each([0, 24])(
+  'an empty result with total %i never claims the visitor has seen every friend',
+  (total) => {
+    renderWithI18n(() => (
+      <TaskContext viewport={DESKTOP} destination={stubRouter()}>
+        <FriendsTabView
+          reading={false}
+          isOwnProfile={false}
+          data={{ restricted: false, total, friends: [] }}
+        />
+      </TaskContext>
+    ));
+    expect(screen.getByText('No visible friends')).toBeVisible();
+    expect(screen.queryByText('No friends yet')).toBeNull();
+    expect(screen.queryByText('Friends list is private')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Find friends' })).toBeNull();
+  }
+);
+
+test('only a known zero on the owner profile says No friends yet', () => {
+  const [total, setTotal] = createSignal(24);
+  renderWithI18n(() => (
+    <TaskContext viewport={DESKTOP} destination={stubRouter()}>
+      <FriendsTabView
+        reading={false}
+        isOwnProfile
+        data={{ restricted: false, total: total(), friends: [] }}
+      />
+    </TaskContext>
+  ));
+  expect(screen.queryByText('No friends yet')).toBeNull();
+  setTotal(0);
+  flush();
+  expect(screen.getByText('No friends yet')).toBeVisible();
+});
+
+test('Find friends opens search on the owner’s empty Friends tab', () => {
   const onFindFriends = mock(() => undefined);
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -231,43 +294,72 @@ test('renders Find friends button in own empty Friends tab and drops duplicate M
 
   screen.getByRole('button', { name: 'Find friends' }).click();
   expect(onFindFriends).toHaveBeenCalledTimes(1);
-  cleanup();
-
-  renderWithI18n(() => (
-    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext
-        viewport={DESKTOP}
-        destination={stubRouter()}
-        collection={DESKTOP}
-      >
-        <ModerationProvider rules={shippedModerationRules()}>
-          <FriendsTabView
-            reading={false}
-            isOwnProfile={false}
-            data={{
-              restricted: false,
-              total: 1,
-              friends: [
-                {
-                  userId: 'friend-1',
-                  username: markWritten('username', 'morgan'),
-                  avatarConfig: null,
-                  isMutual: true,
-                  relation: 'friend',
-                  liveSpaceId: null,
-                  liveSpaceTitle: null,
-                },
-              ],
-            }}
-          />
-        </ModerationProvider>
-      </TaskContext>
-    </ClockProvider>
-  ));
-
-  expect(screen.getByText('Mutual friend')).toBeDefined();
-  expect(screen.queryByText('Mutual')).toBeNull();
 });
+
+test.each(['profile', 'list'])(
+  'a %s restriction hides previously visible friends and activity together',
+  (source) => {
+    const [restricted, setRestricted] = createSignal(false);
+    renderWithI18n(() => (
+      <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+        <TaskContext
+          viewport={DESKTOP}
+          destination={stubRouter()}
+          collection={DESKTOP}
+        >
+          <ModerationProvider rules={shippedModerationRules()}>
+            <FriendsTabView
+              reading={false}
+              isOwnProfile={false}
+              restricted={source === 'profile' && restricted()}
+              friendsPlaying="Morgan is playing"
+              data={{
+                restricted: source === 'list' && restricted(),
+                total: 2,
+                friends: [
+                  {
+                    userId: 'friend-1',
+                    username: markWritten('username', 'morgan'),
+                    avatarConfig: null,
+                    isMutual: true,
+                    relation: 'friend',
+                    liveSpaceId: null,
+                    liveSpaceTitle: null,
+                  },
+                  {
+                    userId: 'friend-without-a-name',
+                    username: null,
+                    avatarConfig: null,
+                    isMutual: false,
+                    relation: 'none',
+                    liveSpaceId: null,
+                    liveSpaceTitle: null,
+                  },
+                ],
+              }}
+            />
+          </ModerationProvider>
+        </TaskContext>
+      </ClockProvider>
+    ));
+
+    expect(screen.getByText('Mutual friend')).toBeDefined();
+    expect(screen.queryByText('Mutual')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Player' })).toHaveAttribute(
+      'href',
+      '/profile/user/friend-without-a-name'
+    );
+    expect(document.body).not.toHaveTextContent('friend-without-a-name');
+    expect(document.body).toHaveTextContent('Morgan is playing');
+    setRestricted(true);
+    flush();
+    expect(screen.getByText('Friends list is private')).toBeVisible();
+    expect(document.body).not.toHaveTextContent(/morgan/i);
+    expect(screen.queryByText('Mutual friend')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Player' })).toBeNull();
+    expect(screen.queryByText('No visible friends')).toBeNull();
+  }
+);
 
 test('only the open Badges tab requests facts for the visible player', () => {
   const state = { availability: 'reading' } as const;
