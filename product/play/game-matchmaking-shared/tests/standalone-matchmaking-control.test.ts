@@ -4,7 +4,6 @@ import sql from '@platform/sql-shared/sql';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import {
   hashControlToken,
-  readStandaloneSeatControls,
   takeMultiplayerDeviceControlMutation,
 } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
@@ -15,6 +14,7 @@ import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/pl
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
 import { renewOpponentSearchMutation } from '@product/game-matchmaking-shared/search-projection';
 import { SeatControlChanged } from '@product/game-matchmaking-shared/simulation-execution';
+import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/standalone-seat-controls';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import {

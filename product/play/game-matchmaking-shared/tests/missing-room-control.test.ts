@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import {
   hashControlToken,
-  readStandaloneSeatControls,
   takeMultiplayerDeviceControlMutation,
 } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/standalone-seat-controls';
 import {
   CURRENT_CONTROL,
   deviceControlFixture,

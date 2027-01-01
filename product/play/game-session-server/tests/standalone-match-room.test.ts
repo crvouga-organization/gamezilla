@@ -19,14 +19,12 @@ import {
   matchRoomTopic,
   SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
-import {
-  hashControlToken,
-  readOpeningSeatControls,
-} from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
   readMatchSeatControls,
   SeatControlChanged,
 } from '@product/game-matchmaking-shared/simulation-execution';
+import { readOpeningSeatControls } from '@product/game-matchmaking-shared/standalone-seat-controls';
 import {
   GAMES,
   NOW_MS,

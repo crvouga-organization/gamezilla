@@ -26,13 +26,11 @@ import {
 import { matchRoomGame, matchRoomTopic } from './match-room';
 import { computerPlays } from './match-turn-limit';
 import { settleMultiplayerClock } from './multiplayer-clock';
-import {
-  readStandaloneSeatControls,
-  requireMultiplayerDeviceControl,
-} from './multiplayer-device-control';
+import { requireMultiplayerDeviceControl } from './multiplayer-device-control';
 import { multiplayerPeople } from './multiplayer-roster';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import { requireMultiplayerParticipantGame } from './multiplayer-space-access';
+import { readStandaloneSeatControls } from './standalone-seat-controls';
 
 export type { GameCommandInput } from './game-command-input';
 
