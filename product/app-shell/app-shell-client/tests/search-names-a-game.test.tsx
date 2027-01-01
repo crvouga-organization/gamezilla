@@ -36,7 +36,6 @@ const PHONE = { width: 390, height: 844 };
 
 function Searched(props: {
   readonly query: string;
-  readonly onHistory?: (() => void) | undefined;
   readonly onPlay: (game: string, kind: string) => void;
   readonly search?: Partial<SearchScreenViewProps['search']>;
 }): JSX.Element {
@@ -47,7 +46,6 @@ function Searched(props: {
   return (
     <SearchScreenView
       query={props.query}
-      onHistory={props.onHistory}
       recentQueries={[]}
       games={games()}
       search={{
@@ -65,7 +63,7 @@ function Searched(props: {
   );
 }
 
-function search(query: string, onHistory?: () => void): string[] {
+function search(query: string): string[] {
   const time = createHarnessClock();
   const played: string[] = [];
   renderWithI18n(() => (
@@ -74,7 +72,6 @@ function search(query: string, onHistory?: () => void): string[] {
         <QuickPlayGamesContext value={() => GAMES}>
           <Searched
             query={query}
-            onHistory={onHistory}
             onPlay={(game, kind) => played.push(`${game}:${kind}`)}
           />
         </QuickPlayGamesContext>
@@ -84,15 +81,17 @@ function search(query: string, onHistory?: () => void): string[] {
   return played;
 }
 
-test('empty search on a phone opens personal history without starting a game', () => {
-  let opened = false;
-  const played = search('', () => {
-    opened = true;
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'My games and stats' }));
-  expect(opened).toBe(true);
-  expect(played).toEqual([]);
-});
+test.each(['', '  ', 'd'])(
+  'a short query %j offers only lookup without opening the Games catalogue',
+  (query) => {
+    const played = search(query);
+    expect(screen.getByRole('searchbox')).toHaveValue(query);
+    expect(screen.queryByTestId('browse-games')).toBeNull();
+    expect(screen.queryByTestId('game-found')).toBeNull();
+    expect(screen.queryByTestId('open-personal-history')).toBeNull();
+    expect(played).toEqual([]);
+  }
+);
 
 test('a game answers its own name, one press from a bot, a person or a puzzle', () => {
   const played = search('draughts');

@@ -10,7 +10,6 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
-import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import {
   Records,
@@ -419,38 +418,23 @@ function Browse(props: Loaded & { query: string }) {
 /** Search past games, compare results and open a game for review. */
 export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
-  const fromSearch = useOptionalRouter()?.currentHref?.() === '/search';
   return (
     <Directory
       route="personal-games"
-      trail={
-        fromSearch
-          ? [{ name: t`My games and stats` }]
-          : [
-              { name: t`Matches`, onClick: props.onBack },
-              { name: t`My games and stats` },
-            ]
-      }
+      trail={[
+        { name: t`Matches`, onClick: props.onBack },
+        { name: t`My games and stats` },
+      ]}
       tools={
-        <>
-          <Field
-            meaning="search"
-            name="my-games"
-            accessibleName={t`Search my games`}
-            placeholder={t`Player, result, opening, date or game`}
-            value={query()}
-            onEdit={setQuery}
-            dataSet={{ testid: 'personal-search', sensitive: 'true' }}
-          />
-          <Show when={fromSearch}>
-            <Action
-              scope="task"
-              purpose="support"
-              label={t`Back to search`}
-              run={props.onBack}
-            />
-          </Show>
-        </>
+        <Field
+          meaning="search"
+          name="my-games"
+          accessibleName={t`Search my games`}
+          placeholder={t`Player, result, opening, date or game`}
+          value={query()}
+          onEdit={setQuery}
+          dataSet={{ testid: 'personal-search', sensitive: 'true' }}
+        />
       }
     >
       <Records purpose="search">
