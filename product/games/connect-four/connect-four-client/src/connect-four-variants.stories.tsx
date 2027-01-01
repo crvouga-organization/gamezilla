@@ -208,6 +208,15 @@ export const SeriesPractice: Story = {
   args: { position: 'c4:2:c72:0,1,0,1,0,1' },
 };
 
+async function expectPracticeText(message: HTMLElement) {
+  await expect(message).toBeVisible();
+  const status = present(message.closest('[role="region"]'), 'practice status');
+  const edge = status.getBoundingClientRect();
+  const text = message.getBoundingClientRect();
+  await expect(text.top).toBeGreaterThanOrEqual(edge.top - 1);
+  await expect(text.bottom).toBeLessThanOrEqual(edge.bottom + 1);
+}
+
 export const RetryPop: Story = {
   parameters: { liveAudio: true },
   render: () => (
@@ -220,14 +229,14 @@ export const RetryPop: Story = {
     const page = within(canvasElement);
     const hint = await page.findByRole('button', { name: 'Hint' });
     await userEvent.click(hint);
-    await expect(await page.findByText(/Look across row 2/)).toBeVisible();
+    await expectPracticeText(await page.findByText(/Look across row 2/));
     await expect(
       page.queryByRole('button', { name: /Suggested move/ })
     ).toBeNull();
     await userEvent.click(page.getByRole('button', { name: 'Show move' }));
-    await expect(
+    await expectPracticeText(
       await page.findByText(/Pop the bottom disc in column 4 to win/)
-    ).toBeVisible();
+    );
     await expect(page.getByTestId('rematch-board')).toHaveAttribute(
       'data-pop-mode',
       'true'
@@ -254,9 +263,12 @@ export const SaveTheDraw: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     await userEvent.click(await page.findByTestId('rematch-hint'));
-    await expect(
+    await expectPracticeText(
       await page.findByText('With best play · Draw 2 · Loss 5')
-    ).toBeVisible();
+    );
+    await expectPracticeText(
+      await page.findByText(/Drop in column 2 to secure a draw/)
+    );
     await expect(
       page.getByTestId('rematch-board-column-2')
     ).toHaveAccessibleName(/Suggested move/);
