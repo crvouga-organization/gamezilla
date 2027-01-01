@@ -64,3 +64,23 @@
   cursor: pointer;
   touch-action: pan-y;
 }
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.caption {
+  display: grid;
+  gap: var(--ui-space-1);
+  padding-top: var(--ui-space-1);
+  font-size: var(--ui-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.caption > [id] {
+  font-weight: var(--ui-font-weight-regular);
+  color: var(--ui-color-text-secondary);
+}
