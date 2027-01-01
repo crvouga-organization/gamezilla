@@ -59,6 +59,7 @@ import {
   useGuidanceTarget,
 } from './game-stage-guidance';
 import railStyles from './side-rail.module.css';
+import './compact-play.css';
 
 type GameSessionAllMoves = {
   readonly label: JSX.Element;
