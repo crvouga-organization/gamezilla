@@ -1,14 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
+  type UsageQuotaRow,
   UsageScreenView,
   type UsageScreenViewProps,
 } from '@product/permissions-client/usage-screen-view';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, render } from '@solidjs/testing-library';
+import { mergeProps } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -19,37 +23,130 @@ const STILL_ROUTER: AppRouter = {
   canGoBack: () => false,
 };
 
-function renderUsage(props: Partial<UsageScreenViewProps> = {}) {
-  const harness = createHarnessClock();
-  const base: UsageScreenViewProps = {
-    isLoading: false,
-    matchedGames: { remaining: 10, limit: 15 },
-    onlineGames: { remaining: 16, limit: 20 },
-    puzzlesPlayed: { remaining: 40, limit: 50 },
-    ratedPuzzles: { remaining: null, limit: null },
-    puzzleHints: { remaining: 11, limit: 15 },
-    hostedSpaces: { active: 0, limit: 1 },
-    ...props,
-  };
-  return renderWithI18n(() => (
-    <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <TaskContext
-        viewport={{ width: 1024, height: 768 }}
-        destination={STILL_ROUTER}
-      >
-        <UsageScreenView
-          isLoading={base.isLoading}
-          matchedGames={base.matchedGames}
-          onlineGames={base.onlineGames}
-          puzzlesPlayed={base.puzzlesPlayed}
-          ratedPuzzles={base.ratedPuzzles}
-          puzzleHints={base.puzzleHints}
-          hostedSpaces={base.hostedSpaces}
-        />
-      </TaskContext>
-    </ClockProvider>
+const RESET = Date.parse('2026-03-09T00:00:00.000Z');
+
+function renderUsage(
+  props: Partial<UsageScreenViewProps> = {},
+  locale = 'en',
+  harness = createHarnessClock({ startMs: RESET - 1 })
+) {
+  const i18n = setupI18n({ locale, messages: { [locale]: {} } });
+  const base: UsageScreenViewProps = mergeProps(
+    {
+      isLoading: false,
+      matchedGames: { remaining: 10, limit: 15 },
+      onlineGames: { remaining: 16, limit: 20 },
+      puzzlesPlayed: { remaining: 40, limit: 50 },
+      ratedPuzzles: { remaining: null, limit: null },
+      puzzleHints: { remaining: 11, limit: 15 },
+      hostedSpaces: { active: 0, limit: 1 },
+    },
+    props
+  );
+  return render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext
+          viewport={{ width: 1024, height: 768 }}
+          destination={STILL_ROUTER}
+        >
+          <UsageScreenView
+            isLoading={base.isLoading}
+            matchedGames={base.matchedGames}
+            onlineGames={base.onlineGames}
+            puzzlesPlayed={base.puzzlesPlayed}
+            ratedPuzzles={base.ratedPuzzles}
+            puzzleHints={base.puzzleHints}
+            hostedSpaces={base.hostedSpaces}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
   ));
 }
+
+function dailyQuotas(resetsAtMs: number) {
+  const row = { remaining: 0, limit: 5, resetsAtMs };
+  return {
+    matchedGames: row,
+    onlineGames: row,
+    puzzlesPlayed: row,
+    ratedPuzzles: row,
+    puzzleHints: row,
+  };
+}
+
+test.each(['en-US', 'en-GB', 'fr'])(
+  'the next policy reset uses the %s clock once for daily quotas only',
+  (locale) => {
+    const harness = createHarnessClock({ startMs: RESET - 1 });
+    const screen = renderUsage(dailyQuotas(RESET), locale, harness);
+    const local = new Date(RESET).toLocaleString(locale, {
+      weekday: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const reset = screen.getByText(/midnight UTC/);
+    expect(reset.textContent).toContain(local);
+    expect(reset.closest('section')).toBe(
+      screen.getByTestId('usage-rated-puzzles').closest('section')
+    );
+    expect(
+      screen.getByTestId('usage-hosted-spaces').closest('section')?.textContent
+    ).not.toContain(local);
+    expect(harness.clock.nextDueAt()).toBeNull();
+  }
+);
+
+test('an open screen follows the policy at midnight without polling', () => {
+  const harness = createHarnessClock({ startMs: RESET - 1 });
+  const unlimited = { remaining: null, limit: null };
+  const [row, setRow] = createSignal<UsageQuotaRow>(
+    dailyQuotas(RESET).matchedGames
+  );
+  const screen = renderUsage(
+    {
+      get matchedGames() {
+        return row();
+      },
+      onlineGames: unlimited,
+      puzzlesPlayed: unlimited,
+      ratedPuzzles: unlimited,
+      puzzleHints: unlimited,
+      hostedSpaces: { active: 1, limit: 1 },
+    },
+    'en',
+    harness
+  );
+  const before = screen.getByText(/local time/).textContent;
+  harness.clock.advance(1);
+  setRow({ remaining: 5, limit: 5, resetsAtMs: RESET + 86_400_000 });
+  flush();
+  expect(screen.getByText(/local time/).textContent).not.toBe(before);
+  setRow(unlimited);
+  flush();
+  expect(screen.queryByText(/midnight UTC/)).toBeNull();
+  expect(screen.getByTestId('usage-hosted-spaces').textContent).toContain(
+    '1 / 1 active'
+  );
+  expect(harness.clock.nextDueAt()).toBeNull();
+});
+
+test.each([Number.NaN, RESET - 86_400_000, RESET + 1, RESET + 86_400_000])(
+  'an invalid or stale reset (%s) only gives the known UTC rule',
+  (resetsAtMs) => {
+    const screen = renderUsage(dailyQuotas(resetsAtMs));
+    expect(screen.getByText('Resets at midnight UTC')).toBeDefined();
+  }
+);
+
+test('different reset times do not imply that all limits refresh together', () => {
+  const screen = renderUsage({
+    ...dailyQuotas(RESET),
+    puzzleHints: { remaining: 1, limit: 3, resetsAtMs: RESET + 86_400_000 },
+  });
+  expect(screen.getByText('Resets at midnight UTC')).toBeDefined();
+});
 
 test('usage distinguishes remaining daily allowances from active hosted spaces', () => {
   const screen = renderUsage({ hostedSpaces: { active: 1, limit: 2 } });
@@ -163,7 +260,7 @@ test('unlimited usage displays all six rows and the active hosting count for eve
     '2 active'
   );
   expect(screen.getAllByText('Unlimited')).toHaveLength(6);
-  expect(screen.queryByText('Resets at midnight UTC')).toBeNull();
+  expect(screen.queryByText(/midnight UTC/)).toBeNull();
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
   expect(screen.queryByTestId('usage-see-offer')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();

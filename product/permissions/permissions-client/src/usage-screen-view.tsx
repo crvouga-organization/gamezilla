@@ -1,3 +1,4 @@
+import { useClock } from '@platform/clock-client/solid';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
@@ -12,6 +13,7 @@ import { Show } from 'solid-js';
 export type UsageQuotaRow = {
   readonly remaining: number | null;
   readonly limit: number | null;
+  readonly resetsAtMs?: number | undefined;
 };
 
 type UsageHostedSpacesRow = {
@@ -120,6 +122,33 @@ function HostedSpacesUsageEntry(props: {
   );
 }
 
+const DAY_MS = 86_400_000;
+
+function useDailyReset() {
+  const { t, i18n } = useLingui();
+  const clock = useClock();
+  return (rows: readonly UsageQuotaRow[]) => {
+    const limited = rows.filter((row) => row.limit !== null);
+    if (limited.length === 0) return undefined;
+    const at = limited[0]?.resetsAtMs;
+    const now = clock.now();
+    if (
+      at === undefined ||
+      at % DAY_MS !== 0 ||
+      at <= now ||
+      at > now + DAY_MS ||
+      limited.some((row) => row.resetsAtMs !== at)
+    )
+      return t`Resets at midnight UTC`;
+    const local = i18n().date(new Date(at), {
+      weekday: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    return t`Resets ${local} local time (midnight UTC)`;
+  };
+}
+
 function UsageSummarySection(props: {
   readonly matchedGames: UsageQuotaRow;
   readonly onlineGames: UsageQuotaRow;
@@ -128,19 +157,18 @@ function UsageSummarySection(props: {
   readonly puzzleHints: UsageQuotaRow;
 }): JSX.Element {
   const { t } = useLingui();
-  const hasDailyLimit = () =>
-    [
-      props.matchedGames,
-      props.onlineGames,
-      props.puzzlesPlayed,
-      props.ratedPuzzles,
-      props.puzzleHints,
-    ].some((row) => row.limit !== null);
+  const dailyReset = useDailyReset();
   return (
     <Collection
       scope="topic"
       title={t`Daily usage`}
-      summary={hasDailyLimit() ? t`Resets at midnight UTC` : undefined}
+      summary={dailyReset([
+        props.matchedGames,
+        props.onlineGames,
+        props.puzzlesPlayed,
+        props.ratedPuzzles,
+        props.puzzleHints,
+      ])}
     >
       <QuotaUsageEntry
         topic="gameChoices"
