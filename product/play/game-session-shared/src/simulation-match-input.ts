@@ -63,7 +63,7 @@ function sameOptional<T>(
   return (left ?? null) === (right ?? null);
 }
 
-export function buildMoveApplied(
+function buildMoveApplied(
   before: MatchRoomGame,
   after: MultiplayerGame
 ): MatchMoveAppliedPayload {

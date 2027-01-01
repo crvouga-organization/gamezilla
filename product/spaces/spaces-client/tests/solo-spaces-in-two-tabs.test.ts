@@ -36,18 +36,14 @@ function heldMutations(): {
   };
 }
 
-async function isTurnFree(spaceId: string): Promise<boolean> {
-  const later = Promise.withResolvers<boolean>();
-  setTimeout(() => later.resolve(false), 0);
-  return Promise.race([
-    deviceTurn(`solo-space:${spaceId}`, async () => true),
-    later.promise,
-  ]);
-}
-
-// regression: a-held-share-blocked-later-shares-of-the-same-space
 afterEach(async () => {
-  expect(await isTurnFree('space-a')).toBe(true);
+  let acquired = false;
+  const next = deviceTurn('solo-space:space-a', async () => {
+    acquired = true;
+  });
+  await Promise.resolve();
+  expect(acquired).toBe(true);
+  await next;
 });
 
 const twoTabs = (
@@ -129,6 +125,7 @@ test('a name given before a share goes along and one given during it is left to 
     expect(calls.at(-1)?.args).toEqual({ spaceId: 'space-a', title: 'Before' });
   }));
 
+// regression: a-held-share-blocked-later-shares-of-the-same-space
 test('a share that was interrupted is finished before anything else', () =>
   twoTabs(async (one, two) => {
     await one.register('space-a', 'acct-1');

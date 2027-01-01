@@ -189,14 +189,7 @@ test('a room without a source reader rejects control without scheduling refreshe
   }
 });
 
-test('standalone MatchSimulationControl validates in memory with zero readRoom/timer and resets immediately on stateChanged', async () => {
-  let reads = 0;
-  const rig = controlRig(async () => {
-    reads += 1;
-    return source;
-  });
-  const tokenHash = await hashControlToken('tok-1');
-  const nextHash = await hashControlToken('tok-2');
+test('standalone input omits the space ID and rejects an empty one', () => {
   const standaloneProof = { clientId: 'alice-tab1', token: 'tok-1' };
   const sampleInput = SubmitSimulationInput({
     version: 1,
@@ -206,24 +199,34 @@ test('standalone MatchSimulationControl validates in memory with zero readRoom/t
     tick: 1,
     value: 1,
   });
+  expect(
+    SubmitMatchSimulationInput.is(
+      SubmitMatchSimulationInput({ ...standaloneProof, input: sampleInput })
+    )
+  ).toBe(true);
+  expect(
+    SubmitMatchSimulationInput.is({
+      type: SubmitMatchSimulationInput.type,
+      payload: { spaceId: '', ...standaloneProof, input: sampleInput },
+    })
+  ).toBe(false);
+});
+
+test('standalone control rejects replayed hashes and other clients, then resets on replacement without reads or timers', async () => {
+  let reads = 0;
+  const rig = controlRig(async () => {
+    reads += 1;
+    return source;
+  });
+  const tokenHash = await hashControlToken('tok-1');
+  const nextHash = await hashControlToken('tok-2');
+  const standaloneProof = { clientId: 'alice-tab1', token: 'tok-1' };
   try {
-    expect(
-      SubmitMatchSimulationInput.is(
-        SubmitMatchSimulationInput({ ...standaloneProof, input: sampleInput })
-      )
-    ).toBe(true);
-    expect(
-      SubmitMatchSimulationInput.is({
-        type: SubmitMatchSimulationInput.type,
-        payload: { spaceId: '', ...standaloneProof, input: sampleInput },
-      })
-    ).toBe(false);
     rig.control.stateChanged({
       [MATCH_SEAT_CONTROLS_KEY]: {
         alice: { clientId: 'alice-tab1', tokenHash, epoch: 1 },
       },
     });
-    // Rejects tokenHash replay and spoofed clientId.
     expect(
       await rig.control.accept('alice', {
         clientId: 'alice-tab1',
@@ -239,7 +242,6 @@ test('standalone MatchSimulationControl validates in memory with zero readRoom/t
     expect(await rig.control.accept('alice', standaloneProof)).toBe(true);
     expect(reads).toBe(0);
     expect(rig.clock.nextDueAt()).toBeNull();
-    // Superseded seat control immediately evicts and resets without waiting for any timer.
     rig.control.stateChanged({
       [MATCH_SEAT_CONTROLS_KEY]: {
         alice: { clientId: 'alice-tab2', tokenHash: nextHash, epoch: 2 },

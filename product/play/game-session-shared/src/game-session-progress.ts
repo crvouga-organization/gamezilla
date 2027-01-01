@@ -85,18 +85,24 @@ export function progressedGameSessions(
   };
 }
 
+function keepsHistoryPrefix(
+  previous: GameSessions,
+  next: GameSessions
+): boolean {
+  return (
+    previous.history.length <= next.history.length &&
+    previous.history.every((game, index) =>
+      plainDeepEqual(game, next.history[index])
+    )
+  );
+}
+
 export function preservesSessionHistory(
   previous: GameSessions,
   next: GameSessions
 ): boolean {
   const before = previous.current;
-  if (
-    previous.history.length > next.history.length ||
-    !previous.history.every((game, index) =>
-      plainDeepEqual(game, next.history[index])
-    )
-  )
-    return false;
+  if (!keepsHistoryPrefix(previous, next)) return false;
   if (
     next.current &&
     previous.history.some((game) => game.id === next.current?.id)

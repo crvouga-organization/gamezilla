@@ -157,6 +157,27 @@ async function openSeededStandaloneRoom() {
   return { server, time, hashV2, reads: () => reads };
 }
 
+function invalidDecisions(hashV2: string) {
+  return [
+    { id: 'missing', clientId: 'alice-tab2' },
+    {
+      id: 'stale-v1',
+      clientId: 'alice-phone',
+      spaceControl: { clientId: 'alice-phone', token: 'tok-alice' },
+    },
+    {
+      id: 'stolen-hash-as-token',
+      clientId: 'alice-tab2',
+      spaceControl: { clientId: 'alice-tab2', token: hashV2 },
+    },
+    {
+      id: 'spoofed-ws-client',
+      clientId: 'alice-laptop',
+      spaceControl: { clientId: 'alice-tab2', token: 'tok-alice-v2' },
+    },
+  ] as const;
+}
+
 test('standalone admitMatchDecision uses seatControl hashes with zero readRoom, ignores stale epochs, and blocks tokenHash theft or spoofed clientId', async () => {
   const { server, time, hashV2, reads } = await openSeededStandaloneRoom();
   try {
@@ -168,24 +189,7 @@ test('standalone admitMatchDecision uses seatControl hashes with zero readRoom, 
     expect(JSON.stringify(server.getCommittedState())).not.toContain(
       'tok-alice-v2'
     );
-    for (const attempt of [
-      { id: 'missing', clientId: 'alice-tab2' },
-      {
-        id: 'stale-v1',
-        clientId: 'alice-phone',
-        spaceControl: { clientId: 'alice-phone', token: 'tok-alice' },
-      },
-      {
-        id: 'stolen-hash-as-token',
-        clientId: 'alice-tab2',
-        spaceControl: { clientId: 'alice-tab2', token: hashV2 },
-      },
-      {
-        id: 'spoofed-ws-client',
-        clientId: 'alice-laptop',
-        spaceControl: { clientId: 'alice-tab2', token: 'tok-alice-v2' },
-      },
-    ]) {
+    for (const attempt of invalidDecisions(hashV2)) {
       const frames = await sendDecision({
         server,
         clientId: attempt.clientId,

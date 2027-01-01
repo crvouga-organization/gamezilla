@@ -138,6 +138,10 @@ export class MatchSimulationControl {
       changed = true;
     }
     if (changed) this.reset();
+    this.stopTimerIfIdle();
+  }
+
+  private stopTimerIfIdle(): void {
     if (!this.hasSpaceTracked()) this.stopTimer();
   }
 
@@ -199,7 +203,7 @@ export class MatchSimulationControl {
       if (sameControl(previous?.proof, proof)) {
         this.tracked.delete(identity);
         this.reset();
-        if (!this.hasSpaceTracked()) this.stopTimer();
+        this.stopTimerIfIdle();
       }
       return false;
     }
@@ -210,7 +214,7 @@ export class MatchSimulationControl {
       proof: { clientId: proof.clientId, token: proof.token },
       tokenHash,
     });
-    if (!this.hasSpaceTracked()) this.stopTimer();
+    this.stopTimerIfIdle();
     return true;
   }
 
@@ -284,7 +288,7 @@ export class MatchSimulationControl {
         changed = true;
       }
       if (changed) this.reset();
-      if (!this.hasSpaceTracked()) this.stopTimer();
+      this.stopTimerIfIdle();
     });
   }
 
