@@ -6,7 +6,7 @@ import styles from '../app-bar/bar-surface.module.css';
 import { Bar, scrollActiveTabPaneToTop } from '../app-frame-chrome/index';
 import { Badge } from '../badge/index';
 import { SdkButton } from '../button-parts/index';
-import type { IconComponent } from '../create-icon/index';
+import { type IconComponent, iconPixels } from '../create-icon/index';
 import { LinkHost } from '../link-host';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 
@@ -61,6 +61,7 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
       >
         <span class="box relative items-center justify-center">
           <Icon
+            size={iconPixels(28)}
             strokeWidth={props.item.current ? STROKE_CURRENT : STROKE_DEFAULT}
             color={props.item.current ? 'text' : 'textSecondary'}
           />
@@ -152,10 +153,9 @@ function Destination(props: { item: BottomTabBarItem }): JSX.Element {
  * over label, pinned under the content on phones. A minimized space's
  * `LiveSpacePill` docks above it (`dock`).
  *
- * - **Look.** A flat row on the page (`Bar`), clear of the bottom safe area. Each destination's picture sits in a 32px tile
- *   with its label underneath. The current tile is raised violet plastic on
- *   its lip and its label turns full ink and semibold. Each label box is held at its semibold width
- *   (`reserveBold`), so selection never reflows the labels.
+ * - **Look.** Each destination has an illustration and a caption. A green
+ *   tile and a heavier label identify the current page. Space for the bold
+ *   label is reserved on every item so selection never moves its neighbors.
  * - **Meaning.** A `navigation` landmark of links or buttons, never an ARIA
  *   `tablist`: that role needs `tab` children, panels and arrow-key roving,
  *   and a listener would hear an empty tab list (ACT bc4a75). The current

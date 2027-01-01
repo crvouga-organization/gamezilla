@@ -80,7 +80,7 @@ function AbsoluteCenterLayout(props: SlotsProps): JSX.Element {
 
 /**
  * `TopBar` -- header row with leading / center / trailing slots: one 52px
- * row on the `background` canvas, at every breakpoint, with 16px edges.
+ * row on the `background` canvas, at every breakpoint, with page gutters.
  * Titles sit left, after the 44px back control (`TopBarTitle`); icon
  * buttons in the side slots keep their own 40px+ hit areas. It sits above
  * the screen's scroller, so it stays put while the body scrolls.
@@ -120,7 +120,7 @@ export function TopBar(props: TopBarProps): JSX.Element {
         ...props.dataSet,
       })}
     >
-      <div class="box flex-row items-center gap-2 px-4 w-full h-13">
+      <div class="box flex-row items-center gap-2 pageInset w-full h-13">
         <Show when={useAbsoluteCenter()} fallback={<FlexLayout {...props} />}>
           <AbsoluteCenterLayout {...props} />
         </Show>

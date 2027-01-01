@@ -5,13 +5,13 @@ import bellImage from '../../assets/illustrations/bell.webp?inline';
 import booksImage from '../../assets/illustrations/books.webp?inline';
 import calendarImage from '../../assets/illustrations/calendar.webp?inline';
 import clockImage from '../../assets/illustrations/clock.webp?inline';
-import controllerImage from '../../assets/illustrations/controller.webp?inline';
 import fileBoxImage from '../../assets/illustrations/file-box.webp?inline';
 import fireImage from '../../assets/illustrations/fire.webp?inline';
 import gearImage from '../../assets/illustrations/gear.webp?inline';
 import giftImage from '../../assets/illustrations/gift.webp?inline';
 import handshakeImage from '../../assets/illustrations/handshake.webp?inline';
 import magnifierImage from '../../assets/illustrations/magnifier.webp?inline';
+import mascotImage from '../../assets/illustrations/mascot.webp?inline';
 import medalImage from '../../assets/illustrations/medal.webp?inline';
 import openBookImage from '../../assets/illustrations/open-book.webp?inline';
 import paletteImage from '../../assets/illustrations/palette.webp?inline';
@@ -56,7 +56,7 @@ export function FriendsArt(
 }
 export const AutomationArt = /* @__PURE__ */ illustration(robotImage);
 export const TournamentsArt = /* @__PURE__ */ illustration(medalImage);
-export const GamesArt = /* @__PURE__ */ illustration(controllerImage);
+export const GamesArt = /* @__PURE__ */ illustration(mascotImage);
 export const SearchArt = /* @__PURE__ */ illustration(magnifierImage);
 export const HistoryArt = /* @__PURE__ */ illustration(clockImage);
 export const BooksArt = /* @__PURE__ */ illustration(booksImage);

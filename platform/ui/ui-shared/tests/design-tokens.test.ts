@@ -239,7 +239,7 @@ describe('generated files', () => {
     for (const name of SPACE_TOKENS) {
       expect(css).toContain(`  --ui-space-${name}: ${spaceSize[name]}px;`);
     }
-    expect(css).toContain('  --ui-radius-control: 8px;');
+    expect(css).toContain('  --ui-radius-control: 10px;');
     for (const name of TEXT_STYLES) {
       expect(css).toContain(`  --ui-text-${name}-size: var(--ui-font-size-`);
     }
@@ -249,7 +249,7 @@ describe('generated files', () => {
     expect(css).toContain('  --ui-opacity-muted: 55%;');
     expect(css).toContain('  --ui-color-background: var(--ui-color-bg);');
     expect(css).toContain(
-      '  --ui-color-tint-subtle: color-mix(in srgb, var(--ui-color-primary) 24%, transparent);'
+      '  --ui-color-tint-subtle: color-mix(in srgb, var(--ui-color-primary) 16%, transparent);'
     );
     expect(css).toContain(
       '  --ui-elev-button: 0px 3px 0px 0px var(--ui-lip, var(--ui-color-secondary-lip)),'

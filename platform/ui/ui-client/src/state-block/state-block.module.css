@@ -55,12 +55,16 @@
 
 .icon > [data-game-table] + img {
   position: absolute;
-  top: -10%;
+  left: 35.5%;
+  top: -7.5%;
   width: 38%;
   height: auto;
 }
 
-@media (max-height: 32rem) {
+@media (max-height: 42rem) {
+  .message > .icon:has(> [data-game-table]) {
+    width: min(100%, clamp(8rem, 48dvh - 10.5rem, 12rem));
+  }
   [data-component="EmptyState"]:has([data-game-table]) {
     padding-block: var(--ui-space-3);
   }

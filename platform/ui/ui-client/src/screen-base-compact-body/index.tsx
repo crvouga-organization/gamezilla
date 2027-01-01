@@ -1,3 +1,5 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { spaceRole, spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -43,17 +45,19 @@ function BodyInner(props: {
   largeTitle: boolean;
   children: JSX.Element;
 }): JSX.Element {
+  const grid = spacing[1];
+  assert.positiveInteger(grid, 'Spacing steps must have positive width');
   return (
     <ContentEdgePaddingProvider
-      step={SCREEN_BODY_PADDING_STEP}
+      step={spaceRole.page / grid}
       bottomStep={SCREEN_BODY_PADDING_STEP}
     >
       <div
         class={[
-          'box gap-3 px-4 pb-4',
+          'box gap-3 pageInset pb-4',
           {
             'flex-1 min-h-0': !props.scroll,
-            'pt-4': !props.largeTitle,
+            'pt-3': !props.largeTitle,
           },
         ]}
         data-component="ScreenBody"

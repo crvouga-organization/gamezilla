@@ -54,7 +54,7 @@ export function ScreenFooter(props: {
           class={['box bg-transparent', { safeBottom: props.safeBottom }]}
           data-component="ScreenFooter"
         >
-          <div class="box px-4 py-3">{props.children}</div>
+          <div class="box pageInset py-3">{props.children}</div>
         </div>
       }
     >

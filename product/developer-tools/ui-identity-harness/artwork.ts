@@ -15,6 +15,16 @@ export const BRAND_VISUALS = {
   backgroundColor: COLOR_PALETTE.background,
 } as const;
 
+export const MASCOT_ART_PATH =
+  'platform/ui/ui-client/assets/illustrations/mascot.webp';
+
+export function renderMascotArt(): Promise<Buffer> {
+  return sharp(Buffer.from(appIcon('foreground')))
+    .resize(96, 96)
+    .webp({ lossless: true })
+    .toBuffer();
+}
+
 export const LAUNCH_CANVAS_COLORS = {
   light: COLOR_PALETTES.light.background,
   dark: COLOR_PALETTES.dark.background,

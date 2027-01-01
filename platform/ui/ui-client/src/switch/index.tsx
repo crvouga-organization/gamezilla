@@ -32,7 +32,7 @@ export type SwitchProps = {
  *
  * A 52x30 pill track pressed into the plastic like a well, with a raised
  * 24px white knob (`skin.css` `.switchTrack`): on, the track fills with the
- * violet `toggle-on` and the knob sits at the far end, so the knob position,
+ * green `toggle-on` and the knob sits at the far end, so the knob position,
  * not only the color, says which; the knob holds 3:1 against both tracks.
  * The knob travels 22px on the spring curve; reduced motion snaps it.
  * The button keeps at least a 52x44 hit area around the track (and includes

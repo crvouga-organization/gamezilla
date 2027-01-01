@@ -32,7 +32,7 @@ function openingFontSpecs(): readonly OpeningFontSpec[] {
     ...Object.values(fontWeight).map((weight) => ({
       font: `${weight} 16px ${body}`,
     })),
-    { font: `${fontWeight.semibold} 16px ${display}` },
+    { font: `${fontWeight.bold} 16px ${display}` },
     ...(symbols?.includes('Board Symbols') === true
       ? [{ font: `${fontWeight.regular} 16px ${symbols}`, sample: '★' }]
       : []),

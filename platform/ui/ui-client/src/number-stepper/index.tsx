@@ -204,7 +204,7 @@ function StepperControls(props: {
  * `NumberStepper` -- a labeled count with minus / plus controls (a player
  * count, a board size, a rating).
  *
- * - The value is the `stat` type style (Nunito Sans, tabular figures), in a
+ * - The value is the `stat` type style (Inter, tabular figures), in a
  *   `role="spinbutton"` cell with `aria-valuenow` / `min` / `max`. It is the
  *   one tab stop: the arrow keys step it, Home and End jump to the bounds.
  * - Minus and plus occupy 44px at each end of the field. They stay out of

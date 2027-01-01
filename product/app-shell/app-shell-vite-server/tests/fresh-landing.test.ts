@@ -42,14 +42,14 @@ test('transformFreshLandingDocument takes opening CSS out of the way of the firs
   const out = transformFreshLandingDocument(
     SAMPLE_HTML.replace(
       '</body>',
-      '  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fredoka-latin-wght-normal-1.woff2">\n</body>'
+      '  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/sora-latin-wght-normal-1.woff2">\n</body>'
     ),
     {
       compact:
         '<div class="themeHost" data-mode="compact"><button data-testid="space-start">New space</button></div>',
       wide: '<div class="themeHost" data-mode="wide"><button data-testid="space-start">New space</button></div>',
     },
-    ['/assets/nunito-sans-latin-wght-normal-2.woff2']
+    ['/assets/inter-latin-wght-normal-2.woff2']
   );
   expect(out.html).not.toContain('<link rel="preload" as="style"');
   expect(out.html).not.toContain('<link rel="modulepreload"');
@@ -67,8 +67,8 @@ test('transformFreshLandingDocument takes opening CSS out of the way of the firs
     .filter((tag) => tag.tag === 'link' && tag.injectTo === 'head')
     .map((tag) => tag.attrs?.['href']);
   expect(headFonts).toEqual([
-    '/assets/fredoka-latin-wght-normal-1.woff2',
-    '/assets/nunito-sans-latin-wght-normal-2.woff2',
+    '/assets/sora-latin-wght-normal-1.woff2',
+    '/assets/inter-latin-wght-normal-2.woff2',
   ]);
   const templateIds = out.tags
     .filter((tag) => tag.tag === 'template')
@@ -84,10 +84,10 @@ test('transformFreshLandingDocument takes opening CSS out of the way of the firs
 test('rewriteSwapFontDisplay enforces font-display:optional so webfonts never shift painted text', () => {
   expect(
     rewriteSwapFontDisplay(
-      '@font-face{font-family:Nunito Sans Variable;font-display:swap;src:url(a.woff2)}'
+      '@font-face{font-family:Inter Variable;font-display:swap;src:url(a.woff2)}'
     )
   ).toBe(
-    '@font-face{font-family:Nunito Sans Variable;font-display:optional;src:url(a.woff2)}'
+    '@font-face{font-family:Inter Variable;font-display:optional;src:url(a.woff2)}'
   );
 });
 
@@ -150,7 +150,7 @@ test('the first visit picks its screen size without forcing a layout', () => {
 });
 
 const LANDING_CSS = [
-  ':root{--display:"Fredoka Variable",sans-serif}',
+  ':root{--display:"Sora Variable",sans-serif}',
   '.title{font-family:var(--display)}.board{display:grid}',
 ].join('');
 
@@ -191,9 +191,9 @@ test('the landing carries the rules it needs and none of the rest', () => {
 });
 
 const LANDING_FACE =
-  '@font-face{font-family:"Fredoka Variable";font-display:swap;font-weight:300 700;src:url(/f.woff2)}';
+  '@font-face{font-family:"Sora Variable";font-display:swap;font-weight:100 800;src:url(/f.woff2)}';
 const OTHER_FACE =
-  '@font-face{font-family:Fredoka Variable;font-display:swap;src:url(/ext.woff2);unicode-range:U+100-2BA}';
+  '@font-face{font-family:Sora Variable;font-display:swap;src:url(/ext.woff2);unicode-range:U+100-2BA}';
 
 const readable = (css: string) =>
   css.replaceAll('{', ' {\n  /* } */ ').replaceAll(';', ';\n  ');
@@ -350,17 +350,17 @@ test('the landing makes its fonts itself, so no arriving stylesheet can reset th
   const landing = landingFonts();
   expect(landing.made).toEqual([
     {
-      family: 'Fredoka Variable',
+      family: 'Sora Variable',
       source: 'url(/f.woff2)',
       as: {
         style: 'normal',
-        weight: '300 700',
+        weight: '100 800',
         unicodeRange: 'U+0-10FFFF',
         display: 'block',
       },
     },
     {
-      family: 'Fredoka Variable',
+      family: 'Sora Variable',
       source: 'url(/ext.woff2)',
       as: {
         style: 'normal',

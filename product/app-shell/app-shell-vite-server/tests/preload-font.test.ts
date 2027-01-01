@@ -5,24 +5,24 @@ describe('fontPreloadTags', () => {
   const bundle = {
     a: {
       type: 'asset',
-      fileName: 'assets/fredoka-latin-wght-normal-AbC1.woff2',
+      fileName: 'assets/sora-latin-wght-normal-AbC1.woff2',
     },
     b: {
       type: 'asset',
-      fileName: 'assets/fredoka-latin-ext-wght-normal-x.woff2',
+      fileName: 'assets/sora-latin-ext-wght-normal-x.woff2',
     },
     c: {
       type: 'asset',
-      fileName: 'assets/nunito-sans-latin-wght-normal-y.woff2',
+      fileName: 'assets/inter-latin-wght-normal-y.woff2',
     },
-    d: { type: 'chunk', fileName: 'assets/fredoka-latin-wght-normal.js' },
+    d: { type: 'chunk', fileName: 'assets/sora-latin-wght-normal.js' },
   } as const;
 
   test('preloads the matching woff2 after the opening shell can paint', () => {
     expect(
       fontPreloadTags({
         bundle,
-        pattern: /fredoka-latin-wght-normal/,
+        pattern: /sora-latin-wght-normal/,
         base: '/',
       })
     ).toEqual([
@@ -33,7 +33,7 @@ describe('fontPreloadTags', () => {
           as: 'font',
           type: 'font/woff2',
           crossorigin: true,
-          href: '/assets/fredoka-latin-wght-normal-AbC1.woff2',
+          href: '/assets/sora-latin-wght-normal-AbC1.woff2',
         },
         injectTo: 'body',
       },

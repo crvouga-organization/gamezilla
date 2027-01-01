@@ -105,7 +105,7 @@ describe('devFastReload URL and sourcemap helpers', () => {
   test('marks only static binary assets in the Bun store immutable, never transformed JS modules', () => {
     expect(
       isImmutableNodeModulesUrl(
-        '/@fs/repo/node_modules/.bun/@fontsource-variable+nunito-sans@5.3.0/files/font.woff2'
+        '/@fs/repo/node_modules/.bun/@fontsource-variable+inter@5.3.0/files/font.woff2'
       )
     ).toBe(true);
     expect(
@@ -163,7 +163,7 @@ test('strips dev sourcemaps only from node_modules and framework workspaces', ()
 
 describe('patchDevResponse', () => {
   const fontUrl =
-    '/@fs/repo/node_modules/.bun/@fontsource-variable+nunito-sans@5.3.0/files/font.woff2';
+    '/@fs/repo/node_modules/.bun/@fontsource-variable+inter@5.3.0/files/font.woff2';
 
   test('streams static assets via writeHead and write without ERR_HTTP_HEADERS_SENT', () => {
     const res = createFakeDevResponse();

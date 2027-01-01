@@ -42,10 +42,10 @@ export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   },
   lg: {
     minHeight: controlSize.lg,
-    iconSize: 20,
-    iconStrokeWidth: 2,
+    iconSize: 24,
+    iconStrokeWidth: 2.5,
     gapClass: 'gap-2',
-    slotClass: 'h-5',
+    slotClass: 'h-6',
   },
 };
 

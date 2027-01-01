@@ -20,7 +20,7 @@ test('the route stays hidden until body and heading faces load', async () => {
       ready: Promise.resolve(document.fonts),
       load: (font) => {
         requested.push(font);
-        return font.includes('Fredoka') ? display.promise : body.promise;
+        return font.includes('Sora') ? display.promise : body.promise;
       },
     },
     timers: createHarnessClock().timers,
@@ -31,10 +31,10 @@ test('the route stays hidden until body and heading faces load', async () => {
   await flush();
   expect(revealed).toBe(false);
   expect(new Set(requested.map((font) => font.split(' ')[0]))).toEqual(
-    new Set(['400', '600', '700'])
+    new Set(['400', '600', '750'])
   );
-  expect(requested.some((font) => font.includes('Fredoka'))).toBe(true);
-  expect(requested.some((font) => font.includes('Nunito Sans'))).toBe(true);
+  expect(requested.some((font) => font.includes('Sora'))).toBe(true);
+  expect(requested.some((font) => font.includes('Inter'))).toBe(true);
   expect(requested.every((font) => !font.includes(','))).toBe(true);
   body.resolve([]);
   await flush();

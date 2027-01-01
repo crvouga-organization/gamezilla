@@ -111,7 +111,7 @@ const FRESH_LANDING_BOOT_SCRIPT = [
   '})();',
 ].join('');
 
-const BODY_FONT_PRELOAD_PATTERN = /nunito-sans-latin-wght-normal.*\.woff2$/;
+const BODY_FONT_PRELOAD_PATTERN = /inter-latin-wght-normal.*\.woff2$/;
 
 function collectConstExports(code: string): Map<string, string> {
   const locals = new Map<string, string>();
