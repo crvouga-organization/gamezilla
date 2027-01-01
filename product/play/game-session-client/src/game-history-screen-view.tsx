@@ -85,6 +85,8 @@ export type HistoryData = {
   readonly files?: (() => JSX.Element) | undefined;
   readonly practice?: JSX.Element;
   readonly bookmarks?: SavedGames | undefined;
+  readonly supportsTeamResults?: boolean;
+  readonly hasMore?: (type: GameType) => boolean;
   readonly onLoadMore?: (() => void) | undefined;
   readonly effectiveQuery?: HistoryQuery;
   readonly names?: ReadonlyMap<string, string>;
@@ -320,11 +322,9 @@ function ResultFilter(props: {
 
 function NoHistory(props: {
   readonly onPlay: GameHistoryScreenViewProps['onPlay'];
-  readonly pending: boolean;
 }): JSX.Element {
   return (
     <GameListEmpty
-      pending={props.pending}
       title={<Trans>No finished games yet</Trans>}
       body={
         <Trans>
@@ -365,6 +365,9 @@ function HistoryRecords(props: {
   readonly shown: readonly GameHistoryRow[];
   readonly searching: boolean;
 }): JSX.Element {
+  const incomplete = () => props.history.loading || !!props.history.onLoadMore;
+  const empty = () =>
+    props.history.records.length === 0 && !props.history.hasMore?.('all');
   return (
     <Switch
       fallback={
@@ -383,20 +386,18 @@ function HistoryRecords(props: {
         </RecordList>
       }
     >
-      <Match
-        when={
-          props.history.records.length === 0 &&
-          !props.history.loading &&
-          props.history.bookmarks?.active()
-        }
-      >
+      <Match when={props.shown.length === 0 && incomplete()}>
+        <GameListEmpty
+          pending={props.history.loading}
+          title={<Trans>No matches in loaded games</Trans>}
+          body={<Trans>Load older games to keep looking.</Trans>}
+        />
+      </Match>
+      <Match when={empty() && props.history.bookmarks?.active()}>
         <NoSavedGames />
       </Match>
-      <Match when={props.history.records.length === 0}>
-        <NoHistory
-          onPlay={props.history.onPlay}
-          pending={props.history.loading}
-        />
+      <Match when={empty()}>
+        <NoHistory onPlay={props.history.onPlay} />
       </Match>
       <Match when={props.shown.length === 0 && props.searching}>
         <GameListEmpty
@@ -500,6 +501,11 @@ function HistoryBrowser(props: {
         {type.control()}
       </ListFilters>
       <Show when={ready()} fallback={<SearchProgress />}>
+        <Show when={props.history.onLoadMore}>
+          <Narrative purpose="metadata">
+            <Trans>Search and totals cover loaded games only.</Trans>
+          </Narrative>
+        </Show>
         <Performance history={props.history} rows={matches()} records={records}>
           <HistoryGames
             history={props.history}
@@ -582,6 +588,7 @@ function HistoryResults(props: {
       <Show
         when={
           props.history.records.length > 0 ||
+          !!props.history.onLoadMore ||
           props.history.bookmarks?.active() ||
           props.history.controls.filter !== 'all'
         }
@@ -590,7 +597,11 @@ function HistoryResults(props: {
         <ResultFilter
           bookmarks={props.history.bookmarks}
           totals={props.totals}
-          teams={props.history.records.some((row) => row.outcome === 'team')}
+          teams={
+            (!!props.history.onLoadMore &&
+              !!props.history.supportsTeamResults) ||
+            props.history.records.some((row) => row.outcome === 'team')
+          }
           filter={props.history.controls.filter}
           onFilter={props.history.controls.onFilter}
         >

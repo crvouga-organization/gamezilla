@@ -358,6 +358,7 @@ function useHistoryList(
   weekly: (view: WeeklyView) => void
 ) {
   const choices = useGameChoicesName();
+  const games = useTurnGames();
   const { controls, rows, explore, back } = useArchiveSelection(model);
   const files = useHistoryFiles(() => props.gameId, model, open);
   const effective = useHistoryEffectiveQuery(() => controls.query);
@@ -388,9 +389,11 @@ function useHistoryList(
         loading={model.isLoading()}
         statistics={countOutcomes(rows())}
         records={rows()}
+        supportsTeamResults={!!games.byId(props.gameId).cooperative}
+        hasMore={model.hasMore}
         onLoadMore={
-          controls.gameType !== 'takeback' && model.hasMore()
-            ? model.loadMore
+          model.hasMore(controls.gameType)
+            ? () => model.loadMore(controls.gameType)
             : undefined
         }
         controls={controls}
