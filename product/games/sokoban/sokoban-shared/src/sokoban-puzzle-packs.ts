@@ -23,7 +23,10 @@ import {
   encodeSokobanPosition,
   initialSokobanPosition,
   SOKOBAN_MOVE_LIMIT,
+  type SokobanGuide,
+  type SokobanHint,
   sokobanComplete,
+  sokobanGuide,
 } from './sokoban-position';
 import { solveSokobanByPushes } from './sokoban-push-solver';
 import {
@@ -165,111 +168,38 @@ function validatePublication(
 const HINT_MAX_EXPANSIONS = 50_000;
 const HINT_WEIGHT = 5;
 
-type HintLine = {
-  readonly definition: string;
-  readonly next: ReadonlyMap<string, string>;
-};
-
-function lineOf(located: Located, moves: string): Map<string, string> {
-  const next = new Map<string, string>();
-  let position = located.position;
-  for (const move of moves) {
-    const direction = decodeSokobanAction(move);
-    if (!direction.valid) break;
-    const moved = applySokobanMove(located.board, position, direction.value);
-    if (!moved.valid) break;
-    next.set(encodeSokobanPosition(position), move);
-    position = moved.value;
-  }
-  return next;
-}
-
-function positionKey(
-  position: Pick<SokobanPosition, 'worker' | 'crates'>
-): string {
-  const crates = [...position.crates]
-    .map((crate) => `${crate.x},${crate.y}`)
-    .sort()
-    .join(';');
-  return `${position.worker.x},${position.worker.y}|${crates}`;
-}
-
-function buildPuzzleWitnessMap(
-  reader: Reader,
-  definition: string,
-  witness: readonly string[]
-): ReadonlyMap<string, string> | undefined {
-  const board = reader.board(definition);
-  if (!board.valid || !witness.length) return undefined;
-  const start = initialSokobanPosition(board.value);
-  if (!start.valid) return undefined;
-  const byPosition = new Map<string, string>();
-  let current = start.value;
-  for (const action of witness) {
-    const direction = decodeSokobanAction(action);
-    if (!direction.valid) break;
-    const key = positionKey(current);
-    if (!byPosition.has(key)) byPosition.set(key, action);
-    const next = applySokobanMove(board.value, current, direction.value);
-    if (!next.valid) break;
-    current = next.value;
-  }
-  return byPosition.size > 0 ? byPosition : undefined;
-}
-
-function buildStarterWitnesses(
-  reader: Reader
-): ReadonlyMap<string, ReadonlyMap<string, string>> {
-  const map = new Map<string, ReadonlyMap<string, string>>();
-  for (const puzzle of sokobanStarterPack.puzzles) {
-    if (!puzzle.witness?.length) continue;
-    const byPosition = buildPuzzleWitnessMap(
-      reader,
-      puzzle.definition,
-      puzzle.witness
-    );
-    if (byPosition !== undefined) map.set(puzzle.definition, byPosition);
-  }
-  return map;
-}
-
-type HintContext = {
-  readonly reader: Reader;
-  readonly starterWitnesses: () => ReadonlyMap<
-    string,
-    ReadonlyMap<string, string>
-  >;
-  readonly memo: { line: HintLine | null };
-};
-
-function hintOf(
-  context: HintContext,
-  definition: string,
-  state: string
-): string | null {
-  const { reader, starterWitnesses, memo } = context;
-  const known =
-    memo.line?.definition === definition
-      ? memo.line.next.get(state)
-      : undefined;
-  if (known !== undefined) return known;
-  const read = reader.position(definition, state);
-  if (!read.valid) return null;
-  const { board, position } = read.value;
-  if (position.moves >= SOKOBAN_MOVE_LIMIT || sokobanComplete(board, position))
-    return null;
-  const witness = starterWitnesses()
-    .get(definition)
-    ?.get(positionKey(position));
-  if (witness !== undefined) return witness;
-  const solved = solveSokobanByPushes(
-    { ...board, worker: position.worker, crates: position.crates },
-    { maxExpansions: HINT_MAX_EXPANSIONS, weight: HINT_WEIGHT }
+function starterGuide(definition: string, board: SokobanBoard) {
+  const starter = sokobanStarterPack.puzzles.find(
+    (puzzle) => puzzle.definition === definition
   );
-  if (solved.status !== 'solved') return null;
-  memo.line = { definition, next: lineOf(read.value, solved.moves) };
-  const first = solved.moves.charAt(0);
-  return first === '' ? null : first;
+  if (!starter) return null;
+  const start = initialSokobanPosition(board);
+  return start.valid ? sokobanGuide(board, start.value, starter.witness) : null;
+}
+
+function createSokobanHint(reader: Reader) {
+  let cached: { definition: string; guide: SokobanGuide | null } | undefined;
+  return (definition: string, state: string): SokobanHint | null => {
+    const read = reader.position(definition, state);
+    if (!read.valid) return null;
+    const { board, position } = read.value;
+    if (
+      position.moves >= SOKOBAN_MOVE_LIMIT ||
+      sokobanComplete(board, position)
+    )
+      return null;
+    if (cached?.definition !== definition)
+      cached = { definition, guide: starterGuide(definition, board) };
+    const known = cached.guide?.(position);
+    if (known) return known;
+    const solved = solveSokobanByPushes(
+      { ...board, worker: position.worker, crates: position.crates },
+      { maxExpansions: HINT_MAX_EXPANSIONS, weight: HINT_WEIGHT }
+    );
+    if (solved.status !== 'solved') return null;
+    cached.guide = sokobanGuide(board, position, solved.moves);
+    return cached.guide?.(position) ?? null;
+  };
 }
 
 function statisticsOf(
@@ -321,13 +251,10 @@ function moveTargetOf(
     : { moves: read.value.position.moves, optimalMoves };
 }
 
-function createSokobanPuzzlePacks(reader: Reader): PuzzlePacks {
-  let cachedWitnesses:
-    | ReadonlyMap<string, ReadonlyMap<string, string>>
-    | undefined;
-  const starterWitnesses = () =>
-    (cachedWitnesses ??= buildStarterWitnesses(reader));
-  const memo: { line: HintLine | null } = { line: null };
+function createSokobanPuzzlePacks(
+  reader: Reader,
+  guide: ReturnType<typeof createSokobanHint>
+): PuzzlePacks {
   const parCache = new Map<string, number | null>();
   return {
     rulesVersion: 1,
@@ -335,8 +262,7 @@ function createSokobanPuzzlePacks(reader: Reader): PuzzlePacks {
     starterPacks: [sokobanStarterPack],
     history: 'snapshots',
     rules: rulesFor(reader),
-    hint: (definition, state) =>
-      hintOf({ reader, starterWitnesses, memo }, definition, state),
+    hint: (definition, state) => guide(definition, state)?.action ?? null,
     validatePublication: (definition, evidence) =>
       validatePublication(reader, definition, evidence),
     statistics: (definition, state) => statisticsOf(reader, definition, state),
@@ -346,7 +272,11 @@ function createSokobanPuzzlePacks(reader: Reader): PuzzlePacks {
 }
 
 const replayReader = readersFor();
-export const sokobanPuzzlePacks = createSokobanPuzzlePacks(replayReader);
+export const sokobanHint = createSokobanHint(replayReader);
+export const sokobanPuzzlePacks = createSokobanPuzzlePacks(
+  replayReader,
+  sokobanHint
+);
 
 export type SokobanBoardSolvability =
   | {
