@@ -173,6 +173,97 @@ function smallPractice(position: string) {
   return { view, time };
 }
 
+const ending = '4387558804063727850638638287055446627372664322371052501014';
+
+test('the only drawing move in Connect Five replaces an estimate when requested', async () => {
+  const { view } = smallPractice('c4:2:c91:' + Array.from(ending).join(','));
+  try {
+    await settled();
+    expect(view.container.textContent).not.toContain('With best play');
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Drop in column 2 to secure a draw.'
+    );
+    expect(view.container.textContent).toContain(
+      'With best play · Draw 2 · Loss 5'
+    );
+    expect(view.queryByRole('group', { name: 'Move estimates' })).toBeNull();
+    expect(view.getByTestId('rematch-board-column-2')).toHaveAccessibleName(
+      /Suggested move/
+    );
+    view.getByTestId('rematch-board-column-2').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('With best play');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('the practice opponent also finds the only draw in the same ending', async () => {
+  const { view, time } = smallPractice(
+    'c4:2:c91:' + Array.from(ending.slice(0, -1)).join(',')
+  );
+  try {
+    await settled();
+    view.getByTestId('rematch-board-column-5').click();
+    await settled();
+    time.clock.advance(500);
+    await settled();
+    expect(view.getByTestId('rematch-board-cell-28')).toHaveAttribute(
+      'data-last',
+      'true'
+    );
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Drop in column 2 to secure a draw.'
+    );
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a proven loss shows the outcomes without highlighting a false escape', async () => {
+  const { view } = smallPractice('c4:1:2046026014606523501455552226443613410');
+  try {
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Every move loses with best play.'
+    );
+    expect(view.queryByRole('button', { name: /Suggested move/ })).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a proven pop wins even when dropping in the same column draws', async () => {
+  const cycle = '0,1,p0,p1,';
+  const { view } = smallPractice(
+    'c4:2:p71:' + cycle.repeat(17) + '2,0,0,1,1,4,3,3,3,5,2,6,6,6'
+  );
+  try {
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Pop column 4 to force a win.'
+    );
+    expect(view.container.textContent).toContain('Win Pop 4');
+    expect(view.getByTestId('rematch-board')).toHaveAttribute(
+      'data-pop-mode',
+      'true'
+    );
+    view.getByTestId('rematch-board-column-4').click();
+    await settled();
+    expect(view.container.textContent).toContain('You won this line');
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a missed Pop Out defense teaches both safe pops on request and lets the player try the alternative', async () => {
   const { view, time } = smallPractice('c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6,p3');
   try {
