@@ -9,6 +9,29 @@ import { createSignal, flush } from 'solid-js';
 import { quoridorLesson } from '../src/quoridor-lesson';
 import { routeTrial } from '../src/quoridor-trials';
 
+function trialText(read: () => string | undefined) {
+  const view = renderWithI18n(() => <>{read()}</>);
+  const text = view.container.textContent;
+  view.unmount();
+  return text;
+}
+
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' keeps the trial goal alongside a hint and after Undo', () => {
+    const race = routeTrial(mode, 'race');
+    const start = race.initial();
+    const first = present(race.play(start, 'e2', 0), 'first round');
+    const restored = present(race.play(first, 'undo', 1), 'undo first round');
+    const goal = trialText(() => race.challenge?.());
+    const prompt = (state: string, count: number) =>
+      trialText(() => race.nextPrompt?.(state, count, true));
+    expect(goal).toContain('Race as South');
+    expect(prompt(start, 0)).toBe(goal);
+    expect(prompt(first, 1)).toContain('Runners played');
+    expect(prompt(restored, 2)).toBe(goal);
+  });
+}
+
 for (const mode of ['classic', 'hill'] as const) {
   const hill = mode === 'hill';
   test(
