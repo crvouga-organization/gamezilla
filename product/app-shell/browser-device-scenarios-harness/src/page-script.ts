@@ -5,7 +5,7 @@ import { deviceTransaction } from '@platform/kv-client/device-transaction';
 import { KvImplWebNamespaced } from '@platform/kv-web-client/impl-kv-web-namespaced';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
-import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { createSyncLeasePort } from '@product/app-sync-shared/sync-owner-lock';
 
 const NOTES = asKeyword('device/notes');
 const LIST = asKeyword('notes/list');

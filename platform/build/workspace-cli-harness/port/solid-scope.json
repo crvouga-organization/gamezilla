@@ -185,7 +185,7 @@
     "product/app-shell/app-root-shared/src/main-sqlite-db-name.ts",
     "product/app-shell/app-root-shared/src/reload-app.ts",
     "product/app-shell/app-root-shared/src/resolve-sign-in-capabilities-ready.ts",
-    "product/app-shell/app-root-shared/src/sync-owner-lock.ts",
+    "product/app-shell/app-sync-shared/src/sync-owner-lock.ts",
     "product/app-shell/app-root-shared/src/test-local-sql.ts",
     "product/app-shell/app-root-shared/src/types.ts",
     "product/app-shell/app-root-shared/src/write-clipboard-text.ts",

@@ -29,7 +29,7 @@
     "@platform/secure-storage-web-client": "workspace:*",
     "@platform/storage-scenarios-harness": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
-    "@product/app-root-shared": "workspace:*",
+    "@product/app-sync-shared": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {

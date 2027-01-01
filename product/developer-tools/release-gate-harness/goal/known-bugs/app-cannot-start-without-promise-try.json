@@ -1,4 +1,4 @@
 {
   "summary": "The lock that every start asks for called Promise.try, which Safari before 18.2, Chrome before 128 and Firefox before 134 do not have. There the app showed its crash screen on every start (#4125). The lock now asks through a plain async function.",
-  "regressionTest": "product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts"
+  "regressionTest": "product/app-shell/app-sync-shared/tests/sync-owner-lock.test.ts"
 }

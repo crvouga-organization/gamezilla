@@ -28,7 +28,7 @@ import type {
   ServerHttp,
 } from '@product/app-module-shared/sync';
 import type { DevMenuPort } from '@product/app-root-shared/ports';
-import type { SyncLeasePort } from '@product/app-root-shared/sync-lease-port';
+import type { SyncLeasePort } from '@product/app-sync-shared/sync-lease-port';
 import type { ModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { ClientPubSubArgs } from './create-client-pubsub';
 

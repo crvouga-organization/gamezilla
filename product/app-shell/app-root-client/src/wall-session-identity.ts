@@ -9,7 +9,7 @@ import {
   createSessionIdentityPort,
   type IdentityStorage,
 } from '@platform/uuid-shared/session-identity';
-import { tryAcquireSyncOwnerLease } from '@product/app-root-shared/sync-owner-lock';
+import { tryAcquireSyncOwnerLease } from '@product/app-sync-shared/sync-owner-lock';
 
 function browserStorage(area: StorageArea): IdentityStorage {
   return {

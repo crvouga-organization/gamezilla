@@ -82,6 +82,7 @@
     "@product/app-module-client": "workspace:*",
     "@product/app-module-shared": "workspace:*",
     "@product/app-root-shared": "workspace:*",
+    "@product/app-sync-shared": "workspace:*",
     "@product/auth-client": "workspace:*",
     "@product/auth-passkey-client": "workspace:*",
     "@product/auth-shared": "workspace:*",

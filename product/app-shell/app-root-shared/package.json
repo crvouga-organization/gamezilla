@@ -19,7 +19,6 @@
     "@opentelemetry/api": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-local-shared": "workspace:*",
-    "@platform/browser-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/device-shared": "workspace:*",
     "@platform/git-shared": "workspace:*",

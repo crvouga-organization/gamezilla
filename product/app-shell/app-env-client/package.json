@@ -53,6 +53,7 @@
     "@product/app-config-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
     "@product/app-root-shared": "workspace:*",
+    "@product/app-sync-shared": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/feedback-shared": "workspace:*",
     "@product/moderation-client": "workspace:*",

@@ -6,11 +6,11 @@ import {
 import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
 import type { TabLocks } from '@platform/browser-shared/tab-locks';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { createInMemorySyncLeasePort } from '@product/app-root-shared/sync-lease-port';
+import { createInMemorySyncLeasePort } from '@product/app-sync-shared/sync-lease-port';
 import {
   createSyncLeasePort,
   tryAcquireSyncOwnerLease,
-} from '@product/app-root-shared/sync-owner-lock';
+} from '@product/app-sync-shared/sync-owner-lock';
 
 function refusingLocks(hold: () => Promise<never>): TabLocks {
   return { hold, held: () => Promise.resolve([]) };
