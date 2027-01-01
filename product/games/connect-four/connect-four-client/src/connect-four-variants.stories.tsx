@@ -353,9 +353,10 @@ export const AnalyzePopOut: Story = {
   render: () =>
     renderCompanionReview(
       {
+        outcome: 'won',
         presentation: { ...connectFourPresentation, id: connectFourRules.id },
         companion: connectFourCompanion,
-        moves: connectFourRules.moves(POP_OUT_GAME, '', []),
+        moves: connectFourRules.moves(POP_OUT_GAME + ',p3', '', []),
         board: (shown) => (
           <ConnectFourAnalysisBoard
             position={shown.position}

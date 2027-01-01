@@ -96,6 +96,7 @@ export const ShotComparison: Story = {
 };
 
 const RECORDED_GAME: CompanionReviewStoryGame = {
+  outcome: 'won',
   presentation: { ...battleshipPresentation, id: battleshipRules.id },
   opponent: { person: 'admiral', plainName: 'admiral_of_the_north_sea' },
   companion: battleshipCompanion,

@@ -46,6 +46,7 @@ const REVIEW_MOVES = WORD_TILES_RULES[2].moves(
 );
 
 const REVIEW_GAME = {
+  outcome: null,
   presentation: {
     ...wordTilesGameClient.presentation,
     id: WORD_TILES_RULES[2].id,
