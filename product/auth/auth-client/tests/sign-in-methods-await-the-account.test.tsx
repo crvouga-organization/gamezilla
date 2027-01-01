@@ -298,6 +298,20 @@ test('a list check can show the linked provider without enabling others before c
   expect(shown()).toBe('connected: none, may be missing');
 });
 
+test('viewing a signed-in Account waits for Connect before requesting a provider link', async () => {
+  const prepareLink = mock(async () => {});
+  const linkProvider = mock<AuthClientPort['linkProvider']>(async () => {});
+  const device = aliceHasJustSignedIn({ prepareLink, linkProvider });
+  await device.ready();
+  device.now({ accounts: [PRIMARY, GOOGLE] });
+  expect(shown()).toBe('connected: google');
+  expect(prepareLink).not.toHaveBeenCalled();
+  expect(linkProvider).not.toHaveBeenCalled();
+
+  await device.controller().connect('apple');
+  expect(linkProvider.mock.calls).toEqual([['apple']]);
+});
+
 test('the Account controller preserves a typed provider refusal for the selected row', async () => {
   const refusal = new AuthFlowError('provider_already_linked');
   const linkProvider = mock(async () => {
