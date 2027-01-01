@@ -3,7 +3,6 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, omit, Show, untrack } from 'solid-js';
-import visorImage from '../../assets/illustrations/robot-visor.webp?inline';
 import { AutomationArt } from '../app-logo/index';
 import { SdkButton } from '../button-parts/index';
 import {
@@ -94,7 +93,6 @@ function CompanionFace(props: CompanionFaceProps): JSX.Element {
     <span
       ref={setFace}
       class={styles['face']}
-      style={{ '--companion-visor': `url("${visorImage}")` }}
       data-mood={props.mood}
       data-speaking={String(props.speaking)}
       data-choreographed={String(choreographed())}

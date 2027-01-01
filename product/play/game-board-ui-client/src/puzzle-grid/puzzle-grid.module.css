@@ -54,7 +54,6 @@
 }
 
 .tile[data-state="solved"] {
-  --ui-lip: var(--ui-color-mint-lip);
   border-color: var(--ui-color-success);
   background: var(--ui-finish-raised) var(--ui-color-success-surface);
   box-shadow: var(--ui-elev-button);
@@ -62,7 +61,6 @@
 }
 
 .tile[data-state="current"] {
-  --ui-lip: var(--ui-color-primary-lip);
   border-color: var(--ui-color-primary-glow);
   background: var(--ui-finish-action-primary) var(--ui-color-tint-active);
   box-shadow:
@@ -101,7 +99,6 @@
 }
 
 .tile[data-capstone="true"][data-state="open"] {
-  --ui-lip: var(--ui-color-amber-lip);
   border-color: var(--ui-color-amber);
   background: var(--ui-color-warning-surface);
   color: var(--ui-color-text);

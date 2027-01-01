@@ -1,23 +1,22 @@
-import { APP_ICON_SVG, svgToDataUri } from '@platform/ui-shared/app-icon';
 import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import {
   type ComponentDataSet,
-  componentDataAttrs,
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import gameTableImage from '../../assets/game-table.webp';
-import bellImage from '../../assets/illustrations/bell.webp?inline';
-import magnifierImage from '../../assets/illustrations/magnifier.webp?inline';
-import mascot from '../../assets/illustrations/mascot.webp?inline';
-import profileCardImage from '../../assets/illustrations/profile-card.webp?inline';
-import robotImage from '../../assets/illustrations/robot.webp?inline';
-import { type IconProps, iconEdge } from '../create-icon/index';
-import { useThemeTokens } from '../theme-context/index';
+import { ProductMark } from '../illustration/brand';
 
-const mark = svgToDataUri(APP_ICON_SVG);
+export { GamesArt, GameTableArt } from '../illustration/brand';
+export {
+  AutomationArt,
+  NotificationsArt,
+  ProfileArt,
+  SearchArt,
+} from '../illustration/navigation';
+
+import { useThemeTokens } from '../theme-context/index';
 
 type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -74,13 +73,17 @@ export function AppLogo(props: AppLogoProps): JSX.Element {
       style={{ gap: `${Math.max(1, Math.round(size() / 16)) * 4}px` }}
     >
       <Show when={props.mark !== false}>
-        <img
-          src={props.markSrc ?? mark}
-          width={size()}
-          height={size()}
-          alt=""
-          aria-hidden="true"
-        />
+        <Show when={props.markSrc} fallback={<ProductMark size={size()} />}>
+          {(src) => (
+            <img
+              src={src()}
+              width={size()}
+              height={size()}
+              alt=""
+              aria-hidden="true"
+            />
+          )}
+        </Show>
       </Show>
       <Show when={props.wordmark !== false}>
         <span
@@ -96,76 +99,4 @@ export function AppLogo(props: AppLogoProps): JSX.Element {
       </Show>
     </div>
   );
-}
-
-function NavArt(
-  props: Pick<IconProps, 'size' | 'dataSet'> & { readonly src: string }
-): JSX.Element {
-  return (
-    <img
-      {...componentDataAttrs('Illustration', props.dataSet)}
-      src={props.src}
-      decoding="sync"
-      data-icon-family="artwork"
-      alt=""
-      aria-hidden="true"
-      width={iconEdge(props.size ?? 'xl')}
-      height={iconEdge(props.size ?? 'xl')}
-      class="shrink-0"
-    />
-  );
-}
-
-/** The fixed brand mascot marks the spaces where players meet. */
-export function GamesArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return <NavArt {...props} src={mascot} />;
-}
-
-/** Reserve the same artwork and dimensions during startup and after hydration. */
-export function GameTableArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return (
-    <img
-      {...componentDataAttrs('Illustration', props.dataSet)}
-      data-game-table=""
-      data-icon-family="artwork"
-      src={gameTableImage}
-      width={816}
-      height={544}
-      decoding="sync"
-      alt=""
-      aria-hidden="true"
-    />
-  );
-}
-
-/** Decorative robot illustration for bot avatars and automation states. */
-export function AutomationArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return <NavArt {...props} src={robotImage} />;
-}
-
-/** Decorative bell illustration for notifications navigation and alerts. */
-export function NotificationsArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return <NavArt {...props} src={bellImage} />;
-}
-
-/** Decorative identity-card illustration for profile navigation. */
-export function ProfileArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return <NavArt {...props} src={profileCardImage} />;
-}
-
-/** Decorative magnifier illustration for search navigation and prompts. */
-export function SearchArt(
-  props: Pick<IconProps, 'size' | 'dataSet'>
-): JSX.Element {
-  return <NavArt {...props} src={magnifierImage} />;
 }

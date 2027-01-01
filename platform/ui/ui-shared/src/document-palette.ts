@@ -15,7 +15,11 @@ import {
   THEME_PREFERENCE_VALUE_ATTR,
 } from './colors-types.ts';
 import { documentMetrics } from './document-metrics.ts';
-import { renderElevations } from './shadows.ts';
+import {
+  BOARD_MATERIAL_FINISHES,
+  renderElevations,
+  SURFACE_ROLES,
+} from './shadows.ts';
 
 export {
   colorVar,
@@ -47,67 +51,31 @@ export function colorValue(
 }
 
 export const LIGHTING = {
-  '--ui-lighting-crown': '0.65',
-  '--ui-lighting-shade': '0.5',
+  '--ui-lighting-crown': '0',
+  '--ui-lighting-shade': '0',
 } as const;
 
 const FEEDBACK_MOTION = {
   '--ui-motion-lift': 'translateY(-1px)',
-  '--ui-motion-press': 'translateY(2px)',
-  '--ui-motion-raise': 'translateY(-2px)',
+  '--ui-motion-press': 'translateY(1px)',
+  '--ui-motion-raise': 'translateY(-1px)',
   '--ui-motion-nudge': 'scale(0.97)',
 } as const;
 
 export function materialVariables() {
   const v = colorVar;
-  const weighted = (name: ColorTokenName, light: keyof typeof LIGHTING) =>
-    `color-mix(in srgb, ${v(name)} calc(var(${light}) * 100%), transparent)`;
-  const lit = (name: ColorTokenName) => weighted(name, '--ui-lighting-crown');
-  const shaded = (name: ColorTokenName) =>
-    weighted(name, '--ui-lighting-shade');
-  const vertical = (top: ColorTokenName, bottom: ColorTokenName) =>
-    `linear-gradient(180deg, ${v(top)}, ${v(bottom)})`;
-  const flat = (name: ColorTokenName) => vertical(name, name);
-  const finishes = {
-    canvas: `linear-gradient(180deg, ${lit('sheen')}, transparent 22rem)`,
-    surface: `linear-gradient(180deg, ${lit('sheen')}, transparent 10rem)`,
-    raised: `linear-gradient(180deg, ${lit('interactiveHover')}, transparent)`,
-    'action-primary': vertical('primaryFace', 'primaryDeep'),
-    'action-amber': vertical('amber', 'amberBottom'),
-    'action-danger': vertical('coralTop', 'coral'),
-    'action-success': vertical('mintTop', 'mint'),
-    piece: `linear-gradient(160deg, ${lit('sheen')}, transparent 65%)`,
-    slot: `linear-gradient(180deg, ${shaded('shadowInner')}, transparent 0.5rem)`,
-    gloss: `linear-gradient(180deg, ${lit('highlight')}, transparent 65%)`,
-    avatar: `linear-gradient(160deg, ${v('avatarTop')}, ${v('avatarBottom')})`,
-    'pong-court': 'none',
-    'hearts-felt': flat('gameHeartsCanvas'),
-    'hearts-rail': flat('gameHeartsSurface'),
-    'hearts-paper': flat('boardCardFace'),
-    'quoridor-timber': flat('gameQuoridorTimberMid'),
-    'quoridor-sand': flat('gameQuoridorSurface'),
-    'connect-four-rack': `linear-gradient(160deg, ${lit('highlight')}, transparent 42%, ${shaded('shadowInner')})`,
-    'connect-four-hole': `radial-gradient(circle at 50% 64%, transparent 50%, ${v('edgeDark')} 82%)`,
-    'connect-four-disc': `radial-gradient(ellipse at 30% 15%, ${lit('highlight')}, transparent 55%), linear-gradient(145deg, transparent 45%, ${shaded('shadowInner')})`,
-    'sokoban-floor': flat('gameSokobanFloorDeep'),
-    'battleship-water': flat('gameBattleshipWaterTop'),
-    'battleship-radar': flat('gameBattleshipWaterTop'),
-    'battleship-bezel': flat('gameBattleshipCanvas'),
-    'battleship-hit': flat('gameBattleshipOne'),
-    'battleship-splash': `radial-gradient(circle at 50% 50%, color-mix(in srgb, ${v('gameBattleshipInk')} 26%, transparent) 0 34%, transparent 38% 64%, color-mix(in srgb, ${v('gameBattleshipAccent')} 55%, transparent) 66% 80%, transparent 84%)`,
-    'battleship-sweep': `conic-gradient(from 0deg, transparent 0deg 292deg, color-mix(in srgb, ${v('gameBattleshipAccent')} 14%, transparent) 338deg, color-mix(in srgb, ${v('gameBattleshipAccent')} 34%, transparent) 360deg)`,
-    'bar-accent': `linear-gradient(180deg, ${lit('sheen')}, transparent)`,
-  };
+  const finishes = new Set([
+    ...Object.values(SURFACE_ROLES).flatMap((role) => role.finishes),
+    ...BOARD_MATERIAL_FINISHES,
+  ]);
 
   return [
-    ...Object.entries(finishes).map(
-      ([name, value]) => [`--ui-finish-${name}`, value] as const
-    ),
+    ...Array.from(finishes, (name) => [`--ui-finish-${name}`, 'none'] as const),
     ...Object.entries(renderElevations()).map(
       ([name, value]) => [`--ui-elev-${kebab(name)}`, value] as const
     ),
-    ['--ui-drop-piece', `drop-shadow(0 1px 1px ${v('shadowSoft')})`] as const,
-    ['--ui-drop-lifted', `drop-shadow(0 6px 6px ${v('shadowSoft')})`] as const,
+    ['--ui-drop-piece', 'none'] as const,
+    ['--ui-drop-lifted', `drop-shadow(0 2px 3px ${v('shadowSoft')})`] as const,
     ['--ui-drop-halo', `drop-shadow(0 0 1px ${v('boardCardInk')})`] as const,
     ...Object.entries(FEEDBACK_MOTION),
     ...Object.entries(LIGHTING),

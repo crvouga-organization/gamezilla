@@ -82,24 +82,16 @@ test('every game has its own rules chunk and is staged with its client', async (
     );
 });
 
-test('each picture on a game result has its own chunk, so no game brings every picture', async () => {
+test('result artwork is inline and never schedules its own download', async () => {
   const source = await Bun.file(
     new URL('product/play/game-ui-client/src/game-result/index.tsx', REPO)
   ).text();
-  const pictures =
-    /import \{([^}]+)\} from '@platform\/ui-client\/illustration'/
-      .exec(source)?.[1]
-      ?.split(',')
-      .map((name) => name.trim())
-      .filter((name) => name.length > 0);
-  expect(pictures?.length ?? 0).toBeGreaterThan(0);
-  const chunks: readonly (readonly string[])[] = DEFERRED_SCREEN_ENTRIES.map(
-    (entry) => (typeof entry === 'string' ? [entry] : entry.entries)
+  expect(source).toContain("from '@platform/ui-client/illustration'");
+  expect(source).not.toContain("import('@platform/ui-client/illustration')");
+  const chunks = DEFERRED_SCREEN_ENTRIES.flatMap((entry): readonly string[] =>
+    typeof entry === 'string' ? [entry] : entry.entries
   );
-  for (const picture of pictures ?? [])
-    expect(chunks).toContainEqual([
-      `/platform/ui/ui-client/src/illustration/index.tsx?illustration-item=${picture}`,
-    ]);
+  expect(chunks.filter((path) => path.includes('illustration'))).toEqual([]);
 });
 
 test('everything a new space downloads before it can open is warmed while the first screen is quiet', async () => {

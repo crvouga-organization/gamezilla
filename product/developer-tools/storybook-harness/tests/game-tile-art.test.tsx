@@ -41,11 +41,11 @@ test('game menus give each game a distinct decorative piece without a board', ()
   const images = new Set<string>();
   for (const tile of tiles) {
     expect(tile).toHaveAttribute('aria-hidden', 'true');
-    expect(tile.querySelector('svg')).toBeNull();
-    const piece = tile.querySelector('img');
-    expect(piece).toHaveAttribute('alt', '');
-    expect(piece?.src).toBeTruthy();
-    if (piece) images.add(piece.src);
+    const piece = tile.querySelector('svg[data-art]');
+    expect(piece).toHaveAttribute('aria-hidden', 'true');
+    expect(tile.querySelector('img, image')).toBeNull();
+    expect(piece?.querySelector('path, rect, circle')).toBeTruthy();
+    if (piece) images.add(piece.innerHTML);
   }
   expect(images.size).toBe(GAME_TILE_MOTIFS.length);
 });

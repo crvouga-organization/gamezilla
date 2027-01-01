@@ -1,17 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
-
-function imageSource(name: 'robot' | 'robot-visor') {
-  const file = new URL(
-    `../../../../../../platform/ui/ui-client/assets/illustrations/${name}.webp`,
-    import.meta.url
-  );
-  return `data:image/webp;base64,${readFileSync(file).toString('base64')}`;
-}
-
-const robotSource = imageSource('robot');
-const visorSource = imageSource('robot-visor');
 
 const screens = [
   'space-person-menu--add-bot',
@@ -40,7 +28,7 @@ for (const id of screens) {
         await page.screenshot({ path: info.outputPath(`${id}--${width}.png`) });
       }
       const portrait = page
-        .locator(`#storybook-root img[src="${robotSource}"]:visible`)
+        .locator('#storybook-root svg[data-art="robot"]:visible')
         .first();
       await expect(portrait).toBeVisible();
       if (id === 'screens-game-sessions-stage--against-bot') {
@@ -56,10 +44,8 @@ for (const id of screens) {
         const companion = page
           .locator('[data-component="CompanionFace"]:visible')
           .first();
-        const visor = await companion.evaluate(
-          (face) => getComputedStyle(face, '::before').backgroundImage
-        );
-        expect(visor).toContain(visorSource);
+        await expect(companion.locator('[data-robot-expression]')).toBeHidden();
+        await expect(companion.locator('[data-eye]')).toHaveCount(2);
         await companion.screenshot({
           path: info.outputPath(`companion--${width}.png`),
         });

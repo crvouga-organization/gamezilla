@@ -205,10 +205,8 @@
   .information > .strip {
     container: stage-strip / inline-size;
     border-block-start: var(--ui-space-hairline) solid var(--ui-color-border);
-    &:has([data-component="MoveStrip"]) {
+    &:has([data-move-strip]) {
       height: auto;
-      border-block-start: 0;
-      box-shadow: inset 0 var(--ui-space-hairline) var(--ui-color-border);
     }
     & [data-component="GameMoveList"] {
       width: 100%;

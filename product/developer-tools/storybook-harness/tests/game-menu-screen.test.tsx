@@ -196,10 +196,10 @@ test('every destination has equal emphasis, on every size', () => {
     );
     for (const id of ['choice-play', 'choice-find', 'choice-history']) {
       const artwork = view.getByTestId(id).firstElementChild;
-      expect(artwork?.tagName).toBe('IMG');
+      expect(artwork?.localName).toBe('svg');
       expect(artwork).toHaveAttribute('width', String(iconSize['2xl']));
       expect(artwork).toHaveAttribute('height', String(iconSize['2xl']));
-      expect(artwork).toHaveAttribute('alt', '');
+      expect(artwork).toHaveAttribute('aria-hidden', 'true');
     }
     view.unmount();
   }

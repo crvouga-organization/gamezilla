@@ -260,7 +260,7 @@ describe('brand + providers', () => {
     renderUi(() => <AppLogo name="acme" size="lg" />);
     const brand = screen.getByRole('img', { name: 'acme' });
     expect(brand).toHaveTextContent('acme');
-    expect(brand.querySelector('img')?.getAttribute('width')).toBe('32');
+    expect(brand.querySelector('svg')?.getAttribute('width')).toBe('32');
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
@@ -274,7 +274,7 @@ describe('brand + providers', () => {
     renderUi(() => <AppLogo name="acme" mark={false} />);
     const brand = screen.getByRole('img', { name: 'acme' });
     expect(brand).toHaveTextContent('acme');
-    expect(brand.querySelector('img')).toBeNull();
+    expect(brand.querySelector('img, svg')).toBeNull();
   });
 
   // regression: google-brand-desaturated

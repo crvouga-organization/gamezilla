@@ -129,6 +129,7 @@ export function MoveStrip(props: MoveStripProps): JSX.Element {
       ]}
       data-testid={props.testId}
       data-component={componentId('MoveStrip')}
+      data-move-strip=""
       data-fit={props.fit ?? 'fill'}
       data-overflow={props.overflow ?? 'scroll'}
       onPointerDown={(event) => props.pointer?.onPointerDown?.(event)}

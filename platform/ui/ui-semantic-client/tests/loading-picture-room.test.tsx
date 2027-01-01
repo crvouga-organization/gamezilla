@@ -1,38 +1,43 @@
 import { expect, test } from 'bun:test';
-import { present } from '@platform/assert-shared/present';
-import { deliverPartsThrough } from '@platform/async-shared/deferred';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { flush } from 'solid-js';
+import * as illustrations from '@platform/ui-client/illustration';
+import { ART_STYLE } from '@platform/ui-shared/artwork';
 import { Subject } from '../src/semantic-state';
 
-test('a picture that is still loading is marked and sized as the picture that replaces it', async () => {
-  const restore = deliverPartsThrough({ bring: (fetchPart) => fetchPart() });
-  try {
-    const view = renderWithI18n(() => (
-      <Subject subject="archive" use="destination" />
-    ));
-    const picture = (): Element =>
-      present(
-        view.container.querySelector('[data-icon-family="artwork"]'),
-        'a picture or its placeholder'
-      );
-    const room = (): readonly (string | null)[] => [
-      picture().getAttribute('width'),
-      picture().getAttribute('height'),
-    ];
+test('a destination includes its finished picture on the first render', () => {
+  const view = renderWithI18n(() => (
+    <Subject subject="archive" use="destination" />
+  ));
+  const picture = view.container.querySelector(
+    'svg[data-icon-family="artwork"]'
+  );
+  expect(picture).toHaveAttribute('data-art', 'file-box');
+  expect(picture?.querySelector('path')).toBeTruthy();
+  expect(picture).toHaveAttribute('aria-hidden', 'true');
+  expect(view.container.querySelector('img, image')).toBeNull();
+  view.unmount();
+});
 
-    expect(picture().tagName.toLowerCase()).toBe('svg');
-    const reserved = room();
-
-    await import('@platform/ui-client/illustration');
-    await Promise.resolve();
-    await Promise.resolve();
-    flush();
-
-    expect(picture().tagName.toLowerCase()).toBe('img');
-    expect(room()).toEqual(reserved);
+test('every catalog illustration inherits the same inline vector treatment', () => {
+  const pictures = new Set<string>();
+  for (const Art of Object.values(illustrations)) {
+    const view = renderWithI18n(() => <Art size={28} />);
+    const picture = view.container.querySelector('svg[data-art]');
+    expect(picture).toHaveAttribute('viewBox', ART_STYLE.viewBox);
+    expect(picture).toHaveAttribute('stroke', ART_STYLE.stroke);
+    expect(picture).toHaveAttribute('stroke-width', String(ART_STYLE.weight));
+    expect(picture).toHaveAttribute('width', '28');
+    expect(picture).toHaveAttribute('height', '28');
+    expect(picture).toHaveAttribute('aria-hidden', 'true');
+    expect(picture?.querySelector('path, rect, circle')).toBeTruthy();
+    expect(
+      view.container.querySelector(
+        'img, image, filter, linearGradient, radialGradient'
+      )
+    ).toBeNull();
+    if (picture) pictures.add(picture.innerHTML);
     view.unmount();
-  } finally {
-    restore();
   }
+  expect(pictures.size).toBe(Object.keys(illustrations).length);
+  expect(pictures.size).toBeGreaterThanOrEqual(78);
 });

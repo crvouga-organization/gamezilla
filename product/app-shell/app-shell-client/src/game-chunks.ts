@@ -30,10 +30,7 @@ export const clientOpeningGroups = (
     },
     {
       name: 'opening-ui-root',
-      match: (id: string) =>
-        id.includes('/platform/ui/ui-client/') &&
-        !id.includes('illustration-item=') &&
-        !id.includes('/assets/illustrations/'),
+      match: (id: string) => id.includes('/platform/ui/ui-client/'),
     },
     {
       name: 'opening-recovery',
@@ -279,15 +276,7 @@ const SHARED_SCREEN_PARTS = [
   },
 ] as const;
 
-const VICTORY_ART = {
-  name: 'victory-art',
-  entries: [
-    '/platform/ui/ui-client/src/illustration/index.tsx?illustration-item=VictoryArt',
-  ],
-} as const;
-
 export const DEFERRED_SCREEN_ENTRIES = [
-  VICTORY_ART,
   '/@ui-sdk/core/dist/foundation/platform/announce.js',
   '/platform/ui/ui-client/src/icons.ts',
   ...SHARED_SCREEN_PARTS,

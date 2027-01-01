@@ -244,8 +244,8 @@ describe('SpeakingAvatar', () => {
     const root = byComponent('SpeakingAvatar');
     expect(root).toHaveTextContent('Your move');
     expect(root.querySelector('button')).toBeNull();
-    const head = root.querySelector('img');
-    expect(head?.getAttribute('src')).toMatch(/^data:image\/webp;base64,/);
+    const head = root.querySelector('svg[data-art="robot"]');
+    expect(head).toHaveAttribute('aria-hidden', 'true');
     expect(head).toHaveAttribute('width', '64');
   });
 
@@ -258,12 +258,13 @@ describe('SpeakingAvatar', () => {
       </>
     ));
     const bot = screen.getByRole('img', { name: 'Bot' });
-    const mark = screen.getByTestId('robot-reference').getAttribute('src');
-    expect(bot.querySelector('img')).toHaveAttribute('src', mark);
-    expect(byComponent('SpeakingAvatar').querySelector('img')).toHaveAttribute(
-      'src',
-      mark
-    );
+    const mark = screen.getByTestId('robot-reference').innerHTML;
+    expect(mark).toContain('data-robot-expression');
+    for (const portrait of [bot, byComponent('SpeakingAvatar')]) {
+      expect(portrait.querySelector('svg[data-art="robot"]')?.innerHTML).toBe(
+        mark
+      );
+    }
   });
 
   test('with a speaker, the head opens companion settings where the companion is muted', () => {

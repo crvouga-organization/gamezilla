@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { LAUNCH_ICON_PERCENT } from '@platform/ui-shared/app-icon';
+import { ART } from '@platform/ui-shared/artwork';
 import {
   COLOR_PALETTE,
   COLOR_PALETTES,
@@ -17,9 +18,7 @@ import { syntheticIdentity } from '@product/product-brand-shared/synthetic-ident
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import {
   BRAND_VISUALS,
-  MASCOT_ART_PATH,
   renderBrandImage,
-  renderMascotArt,
 } from '@product/ui-identity-harness/artwork';
 import fc from 'fast-check';
 import sharp from 'sharp';
@@ -146,11 +145,6 @@ describe('configured brand artwork', () => {
 });
 
 describe('brand artwork surfaces', () => {
-  test('the illustration catalog uses the launcher dinosaur without its tile', async () => {
-    const catalog = readFileSync(join(ROOT, MASCOT_ART_PATH));
-    expect(catalog.equals(await renderMascotArt())).toBe(true);
-  });
-
   test('browser favicons contain a transparent 16 px PNG at the declared offset', async () => {
     for (const path of ['apps/client', 'apps/stack']) {
       const ico = readFileSync(join(ROOT, path, 'public/favicon.ico'));
@@ -178,7 +172,7 @@ describe('brand artwork surfaces', () => {
   });
 });
 
-test('the launch tile matches the launcher gradient and dinosaur inside its rounded corners', async () => {
+test('the launch tile matches the flat launcher and dinosaur inside its rounded corners', async () => {
   const launcher = {
     ...PRODUCT,
     brand: { ...PRODUCT.brand, ...BRAND_VISUALS },
@@ -220,16 +214,16 @@ test('the launch tile matches the launcher gradient and dinosaur inside its roun
       blue: tile.readUInt8(start + 2),
     };
   }
-  const eye = colorAt(0.57, 0.19);
-  const neck = colorAt(0.3, 0.54);
-  const brass = colorAt(0.32, 0.89);
-  expect(Math.max(eye.red, eye.green, eye.blue)).toBeLessThan(42);
+  const eye = colorAt(0.59, 0.2);
+  const neck = colorAt(0.36, 0.47);
+  const brass = colorAt(0.32, 0.9);
+  expect(Buffer.from([eye.red, eye.green, eye.blue]).toString('hex')).toBe(
+    ART.ink.slice(1)
+  );
   expect(neck.green).toBeGreaterThan(neck.red + 20);
   expect(brass.red).toBeGreaterThan(brass.green + 20);
   expect(brass.green).toBeGreaterThan(brass.blue + 40);
-  expect(tile.subarray(row / 2, row / 2 + 3)).not.toEqual(
-    tile.subarray(-row / 2, -row / 2 + 3)
-  );
+  expect(colorAt(0.15, 0.2)).toEqual(colorAt(0.85, 0.8));
 });
 
 describe('brand artwork pixels', () => {

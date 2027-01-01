@@ -45,7 +45,6 @@ import {
   runFilesInTurns,
 } from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
-import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
 import { feedbackDevPlugin } from '@product/feedback-server/vite';
@@ -186,7 +185,6 @@ function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
     openingAssets(),
-    splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),
     publicDocumentsDev(),

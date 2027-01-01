@@ -91,7 +91,7 @@ describe('the theme contract', () => {
     expect([...stray]).toEqual([]);
   });
 
-  test('the production theme keeps some depth, so the flat one proves something', () => {
+  test('production separates overlays but paints every material with a flat face', () => {
     const cast = ALL.filter(
       (use) =>
         use.property === 'box-shadow' &&
@@ -101,7 +101,20 @@ describe('the theme contract', () => {
     const gradients = ALL.filter(
       (use) => themeFinishGradients(use, production).length > 0
     );
-    expect(gradients.length).toBeGreaterThan(0);
+    expect(gradients.map(describeUse)).toEqual([]);
+  });
+
+  test('a theme can change the finish without changing a component', () => {
+    const alternate = new Map(production);
+    const finish = 'linear-gradient(transparent, currentColor)';
+    alternate.set('--ui-finish-surface', finish);
+    const painted = ALL.filter((use) =>
+      themeFinishGradients(use, alternate).includes(finish)
+    );
+    expect(painted.length).toBeGreaterThan(0);
+    for (const use of painted) {
+      expect(themeFinishGradients(use, flat), describeUse(use)).toEqual([]);
+    }
   });
 });
 
