@@ -7,6 +7,7 @@ import {
   useSyncEngine,
 } from '@platform/sync-engine-client/sync-engine-context';
 import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
 import { exposeMutationsForTests } from '@product/app-root-shared/test-mutations';
 import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
@@ -115,6 +116,7 @@ export default function ReadyEngineTree(
 ): JSX.Element {
   const ready = untrack(() => props.ready);
   const { useOwnName } = useAppSubs();
+  const env = useClientEnv();
   const dbReady = untrack(() => props.localDbReady ?? (() => true));
   return (
     <LocalDbReadyProvider value={dbReady}>
@@ -122,7 +124,7 @@ export default function ReadyEngineTree(
         <SyncEngineProvider value={ready.engine}>
           <SyncStatusBridge>
             <SqlClientProvider value={ready.engine.db}>
-              <AuthSyncBridge>
+              <AuthSyncBridge serverDemand={env.serverDemand}>
                 <MutationClientProvider
                   registry={ready.registry}
                   turnGames={ready.turnGames}

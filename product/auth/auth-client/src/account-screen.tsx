@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { useHasAuthSession } from './access-facts';
 import { AccountScreenView } from './account-screen-view';
 import { useSignInModal, useSignOutModal } from './auth-modals-context';
+import { useAccountDeviceCatchUp } from './use-account-revocation';
 import { useSignInMethods } from './use-sign-in-methods';
 import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
@@ -17,6 +18,7 @@ export type AccountScreenProps = {
 export function AccountScreen(props: AccountScreenProps): JSX.Element {
   const router = useRouter();
   const signedIn = useHasAuthSession();
+  useAccountDeviceCatchUp(signedIn);
   const signIn = useSignInModal();
   const signOut = useSignOutModal();
   const methods = useSignInMethods(signedIn);
