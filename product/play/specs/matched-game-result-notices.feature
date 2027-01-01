@@ -93,33 +93,38 @@ Feature: Result notices for daily games
       Then Alice is told the game needs a connection
       And Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
 
-  Rule: Opening a result notice takes the person to finding an opponent in their own space, starting a space when they host none
+  Rule: Opening a result notice shows the finished daily game it names without starting or changing a space
 
     Background:
       Given Alice has a result notice of a daily game won against Bob
 
-    Scenario: Opening a result notice shows the finished daily game in the space the person hosts
+    Scenario: A host can read the result without changing their space
       Given Alice is hosting a space
       When Alice opens her result notice
-      Then Alice sees she won the matched game
-      And Alice hosts 1 space
+      Then Alice sees the win from her result notice on a read-only board
+      When Alice returns to notifications from the result
+      Then Alice hosts 1 space
 
-    Scenario: Opening a result notice starts a space for a person who hosts none
+    Scenario: A person can read the result without hosting a space
       Given Alice has stopped the space
       When Alice opens her result notice
-      Then Alice hosts 1 space
-      And Alice sees she won the matched game
+      Then Alice sees the win from her result notice on a read-only board
+      When Alice returns to notifications from the result
+      Then Alice hosts 0 spaces
 
     Scenario: Opening a result notice does not dismiss it
       Given Alice is hosting a space
       When Alice opens her result notice
+      And Alice returns to notifications from the result
       Then Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
 
     Scenario: Opening a result notice while offline shows the last known board
       Given Alice's phone is offline
       When Alice opens her result notice
       Then Alice's phone keeps its last known board
-      And Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
+      And Alice sees the win from her result notice on a read-only board
+      When Alice returns to notifications from the result
+      Then Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
 
   Rule: A person who was not using the app finds their result notice when they are back
 

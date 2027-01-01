@@ -8,7 +8,7 @@ import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { createLocalSyncStatusStore } from '@platform/sync-engine-snapshots-client/local-sync-status';
 import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import * as navigation from '@platform/ui-semantic-client/semantic-navigation';
@@ -22,7 +22,7 @@ import * as denial from '@product/permissions-client/denial-surface';
 import * as permissions from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Loading } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 import {
@@ -95,24 +95,37 @@ type LinkOptions = {
 };
 
 function localEngine(db: Database, options: LinkOptions, watched: string[]) {
-  return fakeSyncEngine({
+  const listeners = new Set<() => void>();
+  const status = createLocalSyncStatusStore();
+  status.patch({
+    online: options.online ?? true,
+    hasSynced: options.synced ?? true,
+  });
+  const engine = fakeSyncEngine({
     watch: <T extends Record<string, unknown>>(q: Sql<T>) => ({
       getSnapshot: () => {
         watched.push(q.sql);
         return db.query<T, string[]>(q.sql).all(...q.values.map(String));
       },
       getHydrated: () => true,
-      subscribe: () => () => undefined,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
     }),
-    status: {
-      getSnapshot: () => ({
-        ...INITIAL_SYNC_STATUS,
-        online: options.online ?? true,
-        hasSynced: options.synced ?? true,
-      }),
-      subscribe: () => () => undefined,
-    },
+    status: status.status,
   });
+  return {
+    engine,
+    setOnline: (online: boolean) => {
+      status.patch({ online });
+      flush();
+    },
+    refresh: () => {
+      for (const listener of [...listeners]) listener();
+      flush();
+    },
+  };
 }
 
 function linkContext(options: LinkOptions) {
@@ -154,7 +167,7 @@ function openLink(db: Database, options: LinkOptions = {}) {
     },
   });
   const watched: string[] = [];
-  const engine = localEngine(db, options, watched);
+  const { engine, refresh, setOnline } = localEngine(db, options, watched);
   const router = {
     push: mock(),
     replace: mock(),
@@ -186,7 +199,7 @@ function openLink(db: Database, options: LinkOptions = {}) {
       </TaskContext>
     </ClockProvider>
   ));
-  return { boards, router, watched, ...context };
+  return { boards, router, watched, refresh, setOnline, ...context };
 }
 
 for (const next of ['fixture', 'other']) {
@@ -220,12 +233,18 @@ test('offline results follow the signed-in player and never reuse another player
   const { boards, changeUser, openSpace } = openLink(db, { online: false });
   await screen.findByTestId('multiplayer-game');
   expect(boards.at(-1)?.hand).toBe('first hand');
+  expect(
+    screen.getByRole('button', { name: 'Open current match' })
+  ).toBeVisible();
   changeUser('bob');
   flush();
   expect(boards.at(-1)).toMatchObject({
     hand: 'their hand',
     setup: 'their setup',
   });
+  expect(
+    screen.queryByRole('button', { name: 'Open current match' })
+  ).toBeNull();
   changeUser('carol');
   flush();
   expect(screen.queryByTestId('multiplayer-game')).toBeNull();
@@ -300,12 +319,83 @@ test('turn notices still open the live game without looking up history', async (
   expect(watched).toEqual([]);
 });
 
-test('the current result still opens the player’s hosted space', async () => {
+test('opening the latest result leaves the hosted match and rematch options one tap away', async () => {
   using db = history('fixture', 'black');
-  const { openSpace } = openLink(db, { id: 'b' });
-  await screen.findByTestId('multiplayer-link-opening');
-  expect(openSpace).toHaveBeenCalledWith('fixture');
+  const { openSpace, router } = openLink(db, { id: 'b' });
+  expect(await screen.findByTestId('multiplayer-game')).toHaveAttribute(
+    'data-game-id',
+    'b'
+  );
+  expect(openSpace).not.toHaveBeenCalled();
+  expect(router.push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Open latest match' }));
+  expect(router.push).toHaveBeenCalledWith('/fixture/multiplayer');
 });
+
+test.each(['fixture', 'other'])(
+  'a stale pointer at reconnect cannot send an opened result to a later %s match',
+  async (next) => {
+    using db = history(next, 'ongoing');
+    db.run("UPDATE chess_multiplayer_players SET game_id = 'a'");
+    const { openSpace, router, boards, refresh } = openLink(db, {
+      online: true,
+      synced: true,
+    });
+    await screen.findByTestId('multiplayer-game');
+    expect(openSpace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+      'data-game-id',
+      'a'
+    );
+    db.run("UPDATE chess_multiplayer_players SET game_id = 'b'");
+    refresh();
+    expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+      'data-game-id',
+      'a'
+    );
+    expect(boards.at(-1)).toMatchObject({
+      hand: 'first hand',
+      setup: 'first setup',
+    });
+    expect(openSpace).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Open current match' }));
+    expect(router.push).toHaveBeenCalledWith(`/${next}/multiplayer`);
+  }
+);
+
+test.each([false, true])(
+  'successive result IDs on one route stay exact across connection changes (starts online %s)',
+  async (online) => {
+    using db = history('fixture', 'black');
+    const { boards, openSpace, router, select, setOnline } = openLink(db, {
+      online,
+    });
+    await screen.findByTestId('multiplayer-game');
+    setOnline(!online);
+    select('b');
+    flush();
+    expect(boards.at(-1)).toMatchObject({
+      position: 'fixture:second',
+      hand: 'new hand',
+    });
+    setOnline(online);
+    expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+      'data-game-id',
+      'b'
+    );
+    select('a');
+    flush();
+    expect(boards.at(-1)).toMatchObject({
+      position: 'fixture:first',
+      hand: 'first hand',
+    });
+    expect(openSpace).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+  }
+);
 
 test.each(['waiting', 'offline', 'before sync'])(
   'a current result is read-only when %s',
@@ -325,5 +415,9 @@ test.each(['waiting', 'offline', 'before sync'])(
       'b'
     );
     expect(openSpace).not.toHaveBeenCalled();
+    if (state === 'waiting')
+      expect(
+        screen.queryByRole('button', { name: 'Open latest match' })
+      ).toBeNull();
   }
 );

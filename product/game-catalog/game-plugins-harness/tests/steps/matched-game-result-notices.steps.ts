@@ -4,8 +4,11 @@ import {
   acceptedMoves,
   command,
   gameCommand,
+  ownerOf,
   resignation,
 } from '@product/game-matchmaking-harness/matched-game-world';
+import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
+import { tapMultiplayerControl } from '@product/game-matchmaking-harness/multiplayer-places';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
@@ -143,6 +146,29 @@ When('{actor} dismisses her/his result notice', async (w, actor: string) => {
 });
 When('{actor} opens her/his result notice', (w, actor: string) =>
   openNotice(w, actor, 'result')
+);
+
+Then(
+  '{actor} sees the win from her/his result notice on a read-only board',
+  async (w, actor: string) => {
+    const game = noticeGame(w);
+    const owner = await ownerOf(w, actor);
+    expect(await w.s.read(multiplayerBoardShown, actor)).toMatchObject({
+      gameId: game.id,
+      outcome: game.white_id === owner ? 'white' : 'black',
+      canMove: false,
+      boardTakesMoves: false,
+    });
+  }
+);
+
+When(
+  '{actor} returns to notifications from the result',
+  async (w, actor: string) => {
+    await w.s.read((s) =>
+      tapMultiplayerControl(s, actor, 'multiplayer-result-notifications')
+    );
+  }
 );
 
 async function resignedWhileAway(
