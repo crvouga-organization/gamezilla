@@ -4,7 +4,7 @@ import { openGameHistory } from '@product/game-session-harness/game-history-acti
 import {
   gameHistoryReviewPosition,
   openGameHistoryRecord,
-} from '@product/game-session-harness/game-history-review';
+} from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   gameSystem,

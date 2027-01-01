@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { tournamentSize } from '@product/game-session-shared/space-tournament';
 import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { restoreNetwork } from '@product/test-world-harness/actions';

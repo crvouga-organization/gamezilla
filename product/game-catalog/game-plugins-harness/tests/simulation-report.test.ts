@@ -6,7 +6,7 @@ import {
 import {
   gameHistoryReviewPosition,
   openGameHistoryRecord,
-} from '@product/game-session-harness/game-history-review';
+} from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import {
   playedRulesOf,

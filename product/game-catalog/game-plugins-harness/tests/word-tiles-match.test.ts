@@ -16,11 +16,11 @@ import {
   multiplayerSideOf,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { chooseGameMode } from '@product/test-world-harness/game-tiles';
 import type { ProductHarness } from '@product/test-world-harness/harness';

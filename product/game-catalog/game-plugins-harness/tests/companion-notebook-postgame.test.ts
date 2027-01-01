@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reviewGameSessionMove } from '@product/game-session-harness/game-history-actions';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import {

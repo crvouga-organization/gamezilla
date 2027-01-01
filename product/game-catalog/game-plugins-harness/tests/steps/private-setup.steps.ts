@@ -4,7 +4,7 @@ import { shownBoardPosition } from '@product/game-matchmaking-harness/multiplaye
 import {
   gameHistoryReviewPosition,
   openGameHistoryRecord,
-} from '@product/game-session-harness/game-history-review';
+} from '@product/game-session-harness/game-session-history';
 import {
   anotherCompleteSetup,
   changeGameSessionPrivateSetup,

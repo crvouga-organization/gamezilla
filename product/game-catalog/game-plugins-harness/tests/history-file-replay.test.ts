@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { historyFile } from '@product/game-session-client/history-files';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { pickGame } from '@product/game-session-harness/game-navigation';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { finishingSimulationExample } from '@product/game-session-harness/simulation-fixtures';
 import {
   LIGHT_CYCLES_QUAD_HARNESS_GAME,

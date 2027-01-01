@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
 import { restartApp } from '@product/test-world-harness/actions';
