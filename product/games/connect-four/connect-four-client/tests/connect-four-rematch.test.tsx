@@ -43,20 +43,25 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   expect(view.getByTestId('rematch-hint')).toBeDisabled();
   expect(view.getByTestId('rematch-undo')).toBeEnabled();
   await click('undo');
+  expect(view.getByTestId('rematch-board-column-6')).toHaveFocus();
   clock.advance(500);
   await settled();
   expect(view.container.textContent).toContain('Your turn');
   await click('board-column-6');
+  view.getByTestId('rematch-restart').focus();
   clock.advance(500);
   await settled();
   expect(view.container.textContent).toContain('The bot won');
+  expect(view.getByTestId('rematch-restart')).toHaveFocus();
   expectFinishedControls(view);
   await click('undo');
+  expect(view.getByTestId('rematch-board-column-6')).toHaveFocus();
   await click('board-column-4');
   clock.advance(500);
   await settled();
   expect(view.container.textContent).toContain('Your turn');
   await click('restart');
+  expect(view.getByTestId('rematch-board-column-4')).toHaveFocus();
   await click('hint');
   expect(view.container.textContent).toContain('Block the threat in column 4');
   await click('exit');
@@ -280,6 +285,7 @@ test('a pop can give the bot a line immediately, and undo clears that explanatio
     view.getByTestId('rematch-undo').click();
     await settled();
     expect(view.container.textContent).not.toContain('Your pop');
+    expect(view.getByTestId('rematch-board-column-4')).toHaveFocus();
     expect(view.container.textContent).toContain('Your turn');
     expect(view.getByTestId('rematch-pop')).toBeEnabled();
     expect(view.getByTestId('rematch-clue')).toHaveAttribute(

@@ -1,5 +1,35 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createSignal } from 'solid-js';
+import type { DiscDropBoardProps } from './index';
+
+export function focusColumn(
+  root: HTMLDivElement | undefined,
+  column: number,
+  options?: FocusOptions
+): void {
+  root
+    ?.querySelector<HTMLButtonElement>(`[data-column="${column}"]`)
+    ?.focus(options);
+}
+
+export function createRequestedFocus(
+  board: DiscDropBoardProps,
+  root: () => HTMLDivElement | undefined,
+  thumbnail: () => boolean
+) {
+  createSteadyEffect(
+    () => ({
+      request: board.focusRequest,
+      active: board.interactive && !thumbnail(),
+    }),
+    ({ request, active }, previous) => {
+      if (!previous || !request || !active) return;
+      if (request.sequence === previous.request?.sequence) return;
+      focusColumn(root(), request.column, { preventScroll: true });
+    }
+  );
+}
 
 export function numberedColumn(
   event: KeyboardEvent,
