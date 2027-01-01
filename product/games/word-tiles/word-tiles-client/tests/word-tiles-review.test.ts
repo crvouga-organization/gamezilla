@@ -62,7 +62,9 @@ describe('wordTilesCompanion post-game review', () => {
 
     const third = present(verdicts[2], 'verdicts[2]');
     expect(third.grade).toBe('great');
-    expect(third.message).toContain('seven-tile bonus');
+    expect(third.message).toBe('50-point seven-tile bonus.');
+    expect(third.label).toContain('TRAINEES d10 60');
+    expect(third.score).toBe('Score 84–4');
 
     const summary = sideReview(verdicts, 'white');
     expect(summary.accuracy).toBeGreaterThan(0);
@@ -121,13 +123,16 @@ test('only the owner can see a missed bingo from their private rack', () => {
   const first = wordTilesCompanion
     .review({ ...request, viewer: 'white' })
     .next();
+  expect(first?.message).toStartWith('66 points short. Best score: 72.');
+  expect(first?.score).toBe('Score 6–0–0');
   expect(first?.message).toContain('Missed seven-tile');
   expect(first?.message).toContain('equity change');
   expect(first?.better?.action.split('.')).toHaveLength(7);
   for (const viewer of ['black', 'red', null] as const) {
-    expect(
-      wordTilesCompanion.review({ ...request, viewer }).next()?.better
-    ).toBeNull();
+    const publicMove = wordTilesCompanion.review({ ...request, viewer }).next();
+    expect(publicMove?.better).toBeNull();
+    expect(publicMove?.message).not.toContain('66 points short');
+    expect(publicMove?.score).toBe('Score 6–0–0');
   }
 });
 
