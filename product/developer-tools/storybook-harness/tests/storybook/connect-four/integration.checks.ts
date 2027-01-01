@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { openBoard, touchSpectatorColumn } from './capture';
 import { boardContext } from './matrix';
@@ -93,10 +94,7 @@ for (const [story, keys] of [
   });
 }
 
-test('storybook integration: Pop Out keeps both move tools clear of the rack through rotation', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 454 });
+async function openPopOutDefense(page: Page) {
   await page.goto(
     '/iframe.html?id=screens-games-connect-four-variants--pop-out-defense&viewMode=story&globals=motion:reduced'
   );
@@ -108,6 +106,44 @@ test('storybook integration: Pop Out keeps both move tools clear of the rack thr
   await expect(
     page.getByText(/If they pop column 4 now, you win the round/)
   ).toBeVisible();
+}
+
+test('storybook integration: Pop Out shows the full defense alongside usable move tools in landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await openPopOutDefense(page);
+  const advice = page.getByText(/If they pop column 4 now, you win the round/);
+  const pop = page.getByRole('button', { name: 'Pop bottom', exact: true });
+  const drop = page.getByRole('button', { name: 'Drop disc', exact: true });
+  const column = page.getByTestId('game-session-board-column-2');
+  for (const [width, size] of [
+    [568, '100%'],
+    [568, '200%'],
+    [480, '200%'],
+    [480, '100%'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 320 });
+    await page.evaluate((scale) => {
+      document.documentElement.style.fontSize = scale;
+    }, size);
+    await expect(advice).toBeInViewport({ ratio: 1 });
+    await expect(drop).toBeInViewport({ ratio: 1 });
+    await expect(pop).toBeInViewport({ ratio: 1 });
+    await drop.tap();
+    await expect(column).not.toHaveAccessibleName(/Suggested move/);
+    await pop.tap();
+    await expect(column).toHaveAccessibleName(
+      /Suggested move.*Pop bottom disc from column 2/
+    );
+  }
+});
+
+test('storybook integration: Pop Out keeps both move tools clear of the rack through rotation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openPopOutDefense(page);
   const rack = page.getByTestId('game-session-board');
   const cells = await rack.getAttribute('data-cells');
   for (const [width, height] of [
