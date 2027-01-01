@@ -110,8 +110,7 @@ export function otherActivityFeedWithScopeSql(
         SELECT id, 'match', 'match', created_at, NULL, NULL, NULL, NULL, NULL,
           outcome, white_id, black_id, red_id, blue_id FROM match_activity
       )
-    SELECT id, activity_source, src, created_at, related_id, related_name,
-      game_id, lesson_id, title, outcome, white_id, black_id, red_id, blue_id
+    SELECT *
     FROM feed_items
     UNION ALL
     SELECT r.target_key AS id, 'reaction' AS activity_source, r.emoji AS src, r.created_at,

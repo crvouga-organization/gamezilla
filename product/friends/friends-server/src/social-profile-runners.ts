@@ -150,20 +150,11 @@ function compactUserGamesArms(userId: string) {
       FROM match_history AS mh
       LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
       LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
-      WHERE mh.white_id = ${userId} AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)
-      UNION
-      SELECT mh.id, ${outcomeExpr} AS outcome, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
-      FROM match_history AS mh
-      LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
-      LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
-      WHERE mh.black_id = ${userId} AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)
-      UNION
-      SELECT mh.id, ${outcomeExpr} AS outcome, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
-      FROM match_history_extra_seats AS es
-      INNER JOIN match_history AS mh ON mh.id = es.match_id
-      LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 AND es_r.deleted_at IS NULL
-      LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 AND es_b.deleted_at IS NULL
-      WHERE es.owner_id = ${userId} AND es.deleted_at IS NULL AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)`;
+      WHERE mh.id IN (
+        SELECT id FROM match_history WHERE white_id = ${userId}
+        UNION ALL SELECT id FROM match_history WHERE black_id = ${userId}
+        UNION ALL SELECT match_id FROM match_history_extra_seats WHERE owner_id = ${userId} AND deleted_at IS NULL
+      ) AND ${mhFinishedPred()} AND NOT EXISTS (SELECT 1 FROM chess_multiplayer_games AS cmg WHERE cmg.id = mh.id)`;
 }
 
 function userGamesCte(userId: string, includeCompact = true) {
@@ -220,7 +211,7 @@ function selfProfileSql(userId: string, includeMatches: boolean) {
   if (!includeMatches) {
     return sql`
       WITH ${profileRowCte(userId)}, ${ownFriendTotalCte(userId)}
-      SELECT profile_row.*, friend_total.cnt
+      SELECT *
       FROM profile_row AS profile_row
       CROSS JOIN friend_total AS friend_total
     `;
@@ -228,7 +219,7 @@ function selfProfileSql(userId: string, includeMatches: boolean) {
   return sql`
     WITH ${profileRowCte(userId)}, ${ownFriendTotalCte(userId)},
       ${userGamesCte(userId)}, ${matchTotalSql(userId)}
-    SELECT profile_row.*, friend_total.cnt, match_total.total, match_total.wins
+    SELECT *
     FROM profile_row AS profile_row
     CROSS JOIN friend_total AS friend_total
     CROSS JOIN match_total AS match_total
@@ -245,8 +236,7 @@ function otherProfileSql(
       WITH ${profileRowCte(userId)},
         ${friendAndMutualTotalsCtes(viewerId, userId)},
         ${blockedAndFriendCtes(viewerId, userId)}
-      SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
-        blocked_fact.is_blocked, friend_fact.is_friend
+      SELECT *
       FROM profile_row AS profile_row
       CROSS JOIN friend_total AS friend_total
       CROSS JOIN mutual_total AS mutual_total
@@ -259,9 +249,7 @@ function otherProfileSql(
       ${friendAndMutualTotalsCtes(viewerId, userId)},
       ${blockedAndFriendCtes(viewerId, userId)},
       ${userGamesCte(userId)}, ${matchTotalSql(userId)}
-    SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
-      blocked_fact.is_blocked, friend_fact.is_friend,
-      match_total.total, match_total.wins
+    SELECT *
     FROM profile_row AS profile_row
     CROSS JOIN friend_total AS friend_total
     CROSS JOIN mutual_total AS mutual_total

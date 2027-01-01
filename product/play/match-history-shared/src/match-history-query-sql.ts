@@ -36,7 +36,7 @@ function sinceMarkSql(bookmark: Bookmark | undefined) {
 function namedGamesSql(actor: string, ids: readonly string[]) {
   if (ids.length === 0) return sql``;
   return sql`UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games
   WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
 }
 
@@ -46,11 +46,11 @@ function namedGameIdsSql(actor: string, ids: readonly string[]) {
   if (ids.length === 0) return sql``;
   return sql`UNION
   SELECT id FROM chess_multiplayer_games
-  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id) ${NOT_ARCHIVED}`;
+  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
 }
 
 const MH_EXTRA_JOINS = sql`LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
-const MH_VIEW_COLS = sql`mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id`;
+const MH_VIEW_COLS = sql`mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id`;
 const MH_ONLINE = sql`((mh.meta / 268435456) % 2) = 0`;
 const MH_ERASED = sql`((mh.meta / 1073741824) % 16) <> 0`;
 
@@ -85,28 +85,29 @@ function mhNamedIdsSql(actor: string, ids: readonly string[]) {
 
 function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
   return sql`
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
   ${namedGamesSql(actor, bookmark?.open ?? [])}
   UNION ${mhViewSql(actor, bookmark)}
   ${mhNamedViewSql(actor, bookmark?.open ?? [])}`;
 }
 
 function legacyGameIdsSql(actor: string, bookmark: Bookmark | undefined) {
-  return sql`
-  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
+  return sql`SELECT candidate.id FROM (
+  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
+  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
+  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
-  ${namedGameIdsSql(actor, bookmark?.open ?? [])}`;
+  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  ${namedGameIdsSql(actor, bookmark?.open ?? [])}
+  ) AS candidate WHERE NOT EXISTS (SELECT 1 FROM match_history AS mh WHERE mh.id = candidate.id)`;
 }
 
 function gameIdsInViewSql(actor: string, bookmark: Bookmark | undefined) {
@@ -142,11 +143,9 @@ function mhErasedIdsSql(actor: string) {
   SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND ${MH_ERASED}`;
 }
 
-const OWN_GAMES_COLUMNS = sql`id, created_at, updated_at, deleted_at, match_id, white_id, black_id, red_id, blue_id, fen, pgn, turn_times, revision, turn, outcome, winners, reason, time_control, white_ms, black_ms, red_ms, blue_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by, draw_votes, rematch_votes, rematch_of, white_rating, black_rating, red_rating, blue_rating, white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff, setup_ready, turn_due_ms, turn_due_revision, stand_ins, seat_changes, stakes, mh_m, mh_r, mh_p, mh_begun`;
-
 const OWN_GAMES_LEGACY_SELECT = sql`g.id, g.created_at, g.updated_at, g.deleted_at, g.match_id, g.white_id, g.black_id, g.red_id, g.blue_id, g.fen, g.pgn, g.turn_times, g.revision, g.turn, g.outcome, g.winners, g.reason, g.time_control, g.white_ms, g.black_ms, g.red_ms, g.blue_ms, g.clock_at_ms, g.paused_at_ms, g.draw_offer_by, g.rematch_offer_by, g.draw_votes, g.rematch_votes, g.rematch_of, g.white_rating, g.black_rating, g.red_rating, g.blue_rating, g.white_rating_diff, g.black_rating_diff, g.red_rating_diff, g.blue_rating_diff, g.setup_ready, g.turn_due_ms, g.turn_due_revision, g.stand_ins, g.seat_changes, g.stakes, CAST(NULL AS BIGINT) AS mh_m, CAST(NULL AS BIGINT) AS mh_r, CAST(NULL AS TEXT) AS mh_p, CAST(NULL AS BIGINT) AS mh_begun`;
 
-const OWN_GAMES_MH_SELECT = sql`mh.id, COALESCE(begun.created_at, mh.created_at) AS created_at, COALESCE(begun.updated_at, mh.updated_at) AS updated_at, mh.deleted_at, mh.id AS match_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, COALESCE(begun.fen, '') AS fen, COALESCE(begun.pgn, '') AS pgn, begun.turn_times, COALESCE(begun.revision, 0) AS revision, COALESCE(begun.turn, '') AS turn, ${matchHistoryOutcomeSql()} AS outcome, begun.winners, COALESCE(begun.reason, '') AS reason, begun.time_control, begun.white_ms, begun.black_ms, begun.red_ms, begun.blue_ms, begun.clock_at_ms, begun.paused_at_ms, COALESCE(begun.draw_offer_by, '') AS draw_offer_by, COALESCE(begun.rematch_offer_by, '') AS rematch_offer_by, begun.draw_votes, begun.rematch_votes, mh.rematch_of, begun.white_rating, begun.black_rating, begun.red_rating, begun.blue_rating, begun.white_rating_diff, begun.black_rating_diff, begun.red_rating_diff, begun.blue_rating_diff, begun.setup_ready, begun.turn_due_ms, begun.turn_due_revision, begun.stand_ins, begun.seat_changes, begun.stakes, mh.meta AS mh_m, mh.ratings AS mh_r, mh.payload AS mh_p, CASE WHEN begun.id IS NULL THEN 0 ELSE 1 END AS mh_begun`;
+const OWN_GAMES_MH_SELECT = sql`mh.id, COALESCE(b.created_at, mh.created_at) AS created_at, COALESCE(b.updated_at, mh.updated_at) AS updated_at, mh.deleted_at, mh.id AS match_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, COALESCE(b.fen, '') AS fen, COALESCE(b.pgn, '') AS pgn, b.turn_times, COALESCE(b.revision, 0) AS revision, COALESCE(b.turn, '') AS turn, ${matchHistoryOutcomeSql()} AS outcome, b.winners, COALESCE(b.reason, '') AS reason, b.time_control, b.white_ms, b.black_ms, b.red_ms, b.blue_ms, b.clock_at_ms, b.paused_at_ms, COALESCE(b.draw_offer_by, '') AS draw_offer_by, COALESCE(b.rematch_offer_by, '') AS rematch_offer_by, b.draw_votes, b.rematch_votes, mh.rematch_of, b.white_rating, b.black_rating, b.red_rating, b.blue_rating, b.white_rating_diff, b.black_rating_diff, b.red_rating_diff, b.blue_rating_diff, b.setup_ready, b.turn_due_ms, b.turn_due_revision, b.stand_ins, b.seat_changes, b.stakes, mh.meta AS mh_m, mh.ratings AS mh_r, mh.payload AS mh_p, CASE WHEN b.id IS NULL THEN 0 ELSE 1 END AS mh_begun`;
 
 export function ownGamesSql(actor: string, bookmark?: Bookmark) {
   return sql`
@@ -167,13 +166,13 @@ combined AS (
   SELECT ${OWN_GAMES_MH_SELECT}
   FROM user_mh
   INNER JOIN match_history AS mh ON mh.id = user_mh.id
-  LEFT JOIN chess_multiplayer_games AS begun ON begun.id = mh.id
+  LEFT JOIN chess_multiplayer_games AS b ON b.id = mh.id
   LEFT JOIN match_history_extra_seats AS es_r
     ON es_r.match_id = mh.id AND es_r.seat = 2
   LEFT JOIN match_history_extra_seats AS es_b
     ON es_b.match_id = mh.id AND es_b.seat = 3
 )
-SELECT ${OWN_GAMES_COLUMNS} FROM combined
+SELECT * FROM combined
 ORDER BY CASE WHEN outcome = 'ongoing' THEN 0 ELSE 1 END,
   created_at DESC NULLS LAST, id ASC`;
 }
@@ -269,16 +268,15 @@ function ownedSessionTableSqls(actor: string, bookmark?: Bookmark) {
         speed, rating, rating_deviation, volatility_micros, games, casual_games
       FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
       ORDER BY id`,
-    setups: sql`WITH user_games AS (${gameIdsInViewSql(actor, bookmark)})
-      SELECT s.id, s.created_at, s.updated_at, s.deleted_at, s.owner_id, s.game_id, s.side, s.setup
-      FROM user_games INNER JOIN chess_multiplayer_setups AS s ON s.game_id = user_games.id
-      WHERE ${actor} IN (s.owner_id)
-      ORDER BY s.id`,
-    hands: sql`WITH user_games AS (${gameIdsInViewSql(actor, bookmark)})
-      SELECT h.id, h.created_at, h.updated_at, h.deleted_at, h.owner_id, h.game_id, h.side, h.hand
-      FROM user_games INNER JOIN chess_multiplayer_hands AS h ON h.game_id = user_games.id
-      WHERE ${actor} IN (h.owner_id)
-      ORDER BY h.id`,
+    pieces: sql`WITH user_games AS (${gameIdsInViewSql(actor, bookmark)})
+      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, setup AS value, 'setup' AS kind
+      FROM chess_multiplayer_setups
+      WHERE owner_id = ${actor} AND game_id IN (SELECT id FROM user_games)
+      UNION ALL
+      SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, hand, 'hand'
+      FROM chess_multiplayer_hands
+      WHERE owner_id = ${actor} AND game_id IN (SELECT id FROM user_games)
+      ORDER BY id`,
   };
 }
 
@@ -360,6 +358,16 @@ function splitOwnedSessionRows(
   return tables;
 }
 
+function splitPieces(rows: readonly Row[]) {
+  const setups: Row[] = [];
+  const hands: Row[] = [];
+  for (const { kind, value, ...row } of rows) {
+    if (kind === 'setup') setups.push({ ...row, setup: value });
+    else hands.push({ ...row, hand: value });
+  }
+  return { setups, hands };
+}
+
 export function readOwnedSessionTables(
   db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
   actor: string,
@@ -372,17 +380,15 @@ export function readOwnedSessionTables(
       db.query(queries.players),
       db.query(queries.searches),
       db.query(queries.ratings),
-      db.query(queries.setups),
-      db.query(queries.hands),
-    ]).then(([players, searches, ratings, setups, hands]) => ({
+      db.query(queries.pieces),
+    ]).then(([players, searches, ratings, pieces]) => ({
       players,
       searches: searches.map((row) => ({
         ...row,
         formulas: parseJson(row['formulas']),
       })),
       ratings,
-      setups,
-      hands,
+      ...splitPieces(pieces),
     }));
   }
   return db
