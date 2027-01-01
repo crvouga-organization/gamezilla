@@ -1,6 +1,7 @@
-// @io-wall-ok filesystem process environment
+// @io-wall-ok filesystem process
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { slashPath } from '@platform/os-shared/slash-path';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
 import { writeHostKey } from './package-hosts';
 import { repositoryWorkspace } from './workspace-model';
@@ -76,7 +77,7 @@ export function swiftCoverage(dir: string, tool: Tool, text: string) {
         file,
         tool === 'swiftpm' ? 'filename' : 'path'
       );
-      const path = relative(dir, resolve(dir, source));
+      const path = slashPath(relative(dir, resolve(dir, source)));
       if (!ownedSource(path)) continue;
       if (tool === 'swiftpm') {
         const lines = jsonField(jsonField(file, 'summary'), 'lines');
@@ -121,7 +122,10 @@ function packageReport(dir: string, name: string) {
   if (!tests) throw new Error('No Swift tests ran in ' + name);
   const files = entries(data, 'files').map((file) => {
     const path = requiredString(file, 'path');
-    if (!ownedSource(path) || relative(dir, resolve(dir, path)) !== path)
+    if (
+      !ownedSource(path) ||
+      slashPath(relative(dir, resolve(dir, path))) !== path
+    )
       throw new Error('Invalid Swift coverage path: ' + path);
     return fileLines(
       path,

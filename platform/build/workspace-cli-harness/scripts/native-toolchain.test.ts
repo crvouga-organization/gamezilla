@@ -162,7 +162,7 @@ describe('verification hosts', () => {
     ]);
   });
 
-  test('the CI gate leaves out every native package, on any runner OS', () => {
+  test('the shared CI plan leaves native packages to the Swift job', () => {
     expect(ciFilters(manifests)).toEqual([
       ...everyWorkspace,
       '--filter=!@apps/client-swift',

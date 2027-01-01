@@ -1,19 +1,19 @@
-// @io-wall-ok environment process clock filesystem
+// @io-wall-ok environment process filesystem
 import { assign, assignCI } from '@platform/factory-server/assign';
 import { github, runId } from '@platform/factory-server/github';
-
+import { scriptClock } from '../../script-clock';
 import { ciRepairIssue } from '../config';
 
 const issue = ciRepairIssue(process.env);
 const { selected, summary } = issue
   ? {
-      selected: await assignCI(github(), runId(), Date.now(), issue),
+      selected: await assignCI(github(), runId(), scriptClock.now(), issue),
       summary: `Assigned targeted CI issue #${issue}.`,
     }
   : await assign(
       github(),
       runId(),
-      Date.now(),
+      scriptClock.now(),
       Number(process.env['AGENT_CONCURRENCY'] || 2)
     );
 process.stdout.write(`issues=${JSON.stringify(selected)}\n`);
