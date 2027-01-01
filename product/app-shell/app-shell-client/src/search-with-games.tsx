@@ -1,4 +1,6 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { PrimaryJourney } from '@platform/ui-semantic-client/semantic-section';
+import { useLocalIdentity } from '@product/app-root-client/identity-context';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
@@ -7,12 +9,19 @@ import {
   SearchGamesProvider,
 } from '@product/search-client/search-games';
 import { SearchScreen } from '@product/search-client/search-screen';
+import { SearchHistoryOwner } from '@product/search-client/use-search-history';
 import {
   type QuickPlay,
   useQuickPlay,
 } from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 
 const BrowseGames = deferredComponent(
   () => import('@product/quick-play-client/browse-games'),
@@ -45,13 +54,20 @@ const MyGames = deferredComponent(() => import('./search-my-games'));
 
 /** `/search` in the app: a game by that name comes before people. */
 export default function SearchWithGames(): JSX.Element {
+  const owner = untrack(useLocalIdentity().userId);
   const [personal, show] = createSignal(false);
   return (
     <SearchGamesProvider value={playableGames}>
-      <Show
-        when={personal()}
-        fallback={<SearchScreen onHistory={() => show(true)} />}
+      <PrimaryJourney
+        purpose="retained-pane"
+        paneId="search-results"
+        active={() => !personal()}
       >
+        <SearchHistoryOwner value={owner}>
+          <SearchScreen onHistory={() => show(true)} />
+        </SearchHistoryOwner>
+      </PrimaryJourney>
+      <Show when={personal()}>
         <MyGames onBack={() => show(false)} />
       </Show>
     </SearchGamesProvider>

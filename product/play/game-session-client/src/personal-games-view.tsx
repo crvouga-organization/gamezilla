@@ -445,7 +445,7 @@ export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
   return (
     <Directory
-      route="search"
+      route="personal-games"
       trail={[{ name: t`My games and stats` }]}
       onRefresh={false}
       tools={

@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
   useDebouncedUserSearchEffect,
   useUserSearchDenial,
@@ -13,8 +14,12 @@ import { useSearchHistory } from './use-search-history';
 /** `/search`: wires `SearchScreenView` to the games, debounced people search and history. */
 export function SearchScreen(props: { onHistory?: () => void }): JSX.Element {
   const history = useSearchHistory();
+  const active = useScreenActive();
   const [query, setQuery] = createSignal('');
-  const state = useDebouncedUserSearchEffect(query, history.touch);
+  const state = useDebouncedUserSearchEffect(
+    () => (active() ? query() : ''),
+    history.touch
+  );
   const denial = useUserSearchDenial();
   const slots = useSearchResultSlots();
   const games = useSearchGames(query);
