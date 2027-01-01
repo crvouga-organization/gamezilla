@@ -1,6 +1,7 @@
 import type { RoomServiceReadyContext } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import {
   readRoomSocketAttachment,
+  readRoomSocketHeader,
   writeRoomSocketAttachment,
 } from '@platform/room-adapter-durable-object-shared/socket-attachment';
 import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
@@ -49,7 +50,8 @@ function hasMatchingSocket(
 ): boolean {
   for (const socket of ctx.getWebSockets(String(moduleName))) {
     if (identity === null) return true;
-    if (readRoomSocketAttachment(socket)?.identityRaw === identity) return true;
+    if (readRoomSocketHeader(socket)?.note.identityRaw === identity)
+      return true;
   }
   return false;
 }
@@ -60,8 +62,9 @@ function hasMatchingAuthoritySocket(
   hasAuthorityGrants: (grants: readonly string[]) => boolean
 ): boolean {
   for (const socket of ctx.getWebSockets(String(moduleName))) {
-    const attached = readRoomSocketAttachment(socket);
-    if (attached !== null && hasAuthorityGrants(attached.grants)) return true;
+    const attached = readRoomSocketHeader(socket);
+    if (attached !== null && hasAuthorityGrants(attached.note.grants))
+      return true;
   }
   return false;
 }

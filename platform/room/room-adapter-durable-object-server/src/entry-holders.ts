@@ -3,6 +3,7 @@ import {
   type HeldEntriesV2,
   type RoomSocketAttachment,
   readRoomSocketAttachment,
+  readRoomSocketHeader,
   writeRoomSocketAttachment,
 } from '@platform/room-adapter-durable-object-shared/socket-attachment';
 import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
@@ -16,13 +17,14 @@ const MAX_HELD_BYTES = 12_000;
 
 type Holder = {
   readonly socket: WebSocket;
-  readonly note: RoomSocketAttachment;
+  readonly note: Omit<RoomSocketAttachment, 'held'>;
+  readonly hasHeld: boolean;
 };
 
 function notedSockets(sockets: Iterable<WebSocket>): readonly Holder[] {
   return [...sockets].flatMap((socket) => {
-    const note = readRoomSocketAttachment(socket);
-    return note === null ? [] : [{ socket, note }];
+    const header = readRoomSocketHeader(socket);
+    return header === null ? [] : [{ socket, ...header }];
   });
 }
 
@@ -38,9 +40,8 @@ function rewrite(
   { socket, note }: Holder,
   held: HeldEntriesV2 | null
 ): boolean {
-  const { held: _before, ...rest } = note;
   try {
-    writeRoomSocketAttachment(socket, held === null ? rest : { ...rest, held });
+    writeRoomSocketAttachment(socket, held === null ? note : { ...note, held });
     return true;
   } catch {
     return false;
@@ -48,8 +49,7 @@ function rewrite(
 }
 
 function release(holders: readonly Holder[]): void {
-  for (const holder of holders)
-    if (holder.note.held !== undefined) rewrite(holder, null);
+  for (const holder of holders) if (holder.hasHeld) rewrite(holder, null);
 }
 
 function holdsMore(a: HeldEntries, b: HeldEntries): number {
@@ -70,9 +70,10 @@ export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
     },
     release: () => release(notedSockets(sockets())),
     held() {
-      const notes = notedSockets(sockets()).flatMap(({ note }) =>
-        note.held === undefined ? [] : [note.held]
-      );
+      const notes = [...sockets()].flatMap((socket) => {
+        const held = readRoomSocketAttachment(socket)?.held;
+        return held === undefined ? [] : [held];
+      });
       return notes.toSorted(holdsMore).at(-1) ?? null;
     },
   };
@@ -82,7 +83,9 @@ export function noteThatItKeepsEntries(
   ctx: DurableObjectInstanceState,
   connectionId: string
 ): void {
-  for (const { socket, note } of notedSockets(ctx.getWebSockets(connectionId)))
-    if (note.connId === connectionId)
+  for (const socket of ctx.getWebSockets(connectionId)) {
+    const note = readRoomSocketAttachment(socket);
+    if (note?.connId === connectionId)
       writeRoomSocketAttachment(socket, { ...note, keepsEntries: true });
+  }
 }

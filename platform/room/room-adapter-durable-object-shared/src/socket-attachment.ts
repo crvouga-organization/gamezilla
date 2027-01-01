@@ -143,11 +143,9 @@ function readAddress(
   return { connId, identityRaw, moduleName, topic };
 }
 
-export function readRoomSocketAttachment(
-  ws: WebSocket
-): RoomSocketAttachment | null {
-  const raw = asHibernatable(ws).deserializeAttachment();
-  if (!isRecord(raw)) return null;
+function readHeader(
+  raw: Record<string, unknown>
+): Omit<RoomSocketAttachment, 'held'> | null {
   const address = readAddress(raw);
   const traceparent = raw['traceparent'];
   if (address === null) return null;
@@ -161,6 +159,21 @@ export function readRoomSocketAttachment(
     grants: readGrants(raw),
     ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
     ...readConnectedAt(raw),
-    ...readHeld(raw['held']),
   };
+}
+
+export function readRoomSocketHeader(ws: WebSocket) {
+  const raw = asHibernatable(ws).deserializeAttachment();
+  if (!isRecord(raw)) return null;
+  const note = readHeader(raw);
+  return note === null ? null : { note, hasHeld: raw['held'] !== undefined };
+}
+
+export function readRoomSocketAttachment(
+  ws: WebSocket
+): RoomSocketAttachment | null {
+  const raw = asHibernatable(ws).deserializeAttachment();
+  if (!isRecord(raw)) return null;
+  const note = readHeader(raw);
+  return note === null ? null : { ...note, ...readHeld(raw['held']) };
 }
