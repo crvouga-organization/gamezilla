@@ -12,6 +12,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { noMatchMove, seeMatchMove } from './board-moves';
 import { find } from './games';
 import { hosting } from './variants';
 
@@ -32,7 +33,7 @@ export async function mover(d: Director) {
   return d.actor((await turns()).join(''));
 }
 export async function turn(d: Director, n: number) {
-  await d.together(d.all, (p) => p.see('multiplayer-move-' + n));
+  await d.together(d.all, (p) => seeMatchMove(p, n));
 }
 async function rack(d: Director) {
   await find(d, 'word-tiles');
@@ -112,7 +113,7 @@ async function race(d: Director) {
       await second.loc(board + 'action-e2h').press('Enter');
       await second.see(board + 'wall-commit');
       await first.absent(board + 'wall-commit');
-      await first.absent('multiplayer-move-2');
+      await noMatchMove(first, 2);
     }
   );
   await d.step(
@@ -138,7 +139,7 @@ async function race(d: Director) {
     'Both players see the turn to the west',
     async () => {
       await first.hit(board + 'action-d2');
-      await d.together(d.all, (p) => p.see('multiplayer-move-3', 'd2'));
+      await d.together(d.all, (p) => seeMatchMove(p, 3, 'd2'));
     }
   );
 }

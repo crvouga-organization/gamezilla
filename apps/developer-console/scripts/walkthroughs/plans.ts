@@ -20,6 +20,7 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { access } from './actions/access';
 import { arcade } from './actions/arcade';
+import { noMatchMove, seeMatchMove } from './actions/board-moves';
 import { chess960 } from './actions/chess960';
 import { content } from './actions/content';
 import { continuity } from './actions/continuity';
@@ -249,7 +250,7 @@ plans.push(
         'Both players see the first move',
         async () => {
           await PLAY_E4(white.ui);
-          await d.together('AB', (p) => p.see('multiplayer-move-1', 'e4'));
+          await d.together('AB', (p) => seeMatchMove(p, 1, 'e4'));
         }
       );
       await d.step(
@@ -259,7 +260,7 @@ plans.push(
         async () => {
           await white.page.context().setOffline(true);
           await white.see(H.statusConnectionMissing);
-          await white.see('multiplayer-move-1', 'e4');
+          await seeMatchMove(white, 1, 'e4');
           await black.absent(H.statusConnectionMissing);
         }
       );
@@ -269,8 +270,8 @@ plans.push(
         'Only the online player sees the new move',
         async () => {
           await PLAY_E5(black.ui);
-          await black.see('multiplayer-move-2', 'e5');
-          await white.absent('multiplayer-move-2');
+          await seeMatchMove(black, 2, 'e5');
+          await noMatchMove(white, 2);
         }
       );
       await d.step(
@@ -280,7 +281,7 @@ plans.push(
         async () => {
           await white.page.context().setOffline(false);
           await white.absent(H.statusConnectionMissing);
-          await d.together('AB', (p) => p.see('multiplayer-move-2', 'e5'));
+          await d.together('AB', (p) => seeMatchMove(p, 2, 'e5'));
           await white.verify('White to move', async () => {
             await expect(white.loc('multiplayer-game')).toHaveAttribute(
               'data-can-move',
