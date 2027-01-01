@@ -79,6 +79,8 @@ import {
   MenuSection,
   MenuSectionContent,
 } from '@platform/ui-client/menu-section';
+import { P } from '@platform/ui-client/text';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { Tracking } from './structure-policy';
@@ -422,11 +424,37 @@ type OptionsProps = Common & {
     | { scope: Exclude<OptionScope, 'account' | 'notebook'> }
   );
 
+function accountMenuLine(
+  value: string | undefined,
+  variant: 'label' | 'caption'
+) {
+  if (!value?.includes('@')) return value;
+  const domainStart = value.lastIndexOf('@');
+  const isAddress = domainStart > 0;
+  const split = isAddress ? domainStart : Math.max(0, value.length - 4);
+  return (
+    <P variant={variant} tone={variant === 'caption' ? 'secondary' : undefined}>
+      <VisuallyHidden>{value}</VisuallyHidden>
+      <span
+        aria-hidden="true"
+        title={value}
+        dir="ltr"
+        class={['flex min-w-0', { 'flex-wrap': isAddress }]}
+      >
+        <span class="truncate">{value.slice(0, split)}</span>
+        <span class={['truncate', { 'shrink-0 max-w-full': !isAddress }]}>
+          {value.slice(split)}
+        </span>
+      </span>
+    </P>
+  );
+}
+
 function describeOptions(props: OptionsProps): OverflowMenuHeader | undefined {
   if (props.scope === 'account')
     return {
-      title: props.account.title,
-      subtitle: props.account.description,
+      title: accountMenuLine(props.account.title, 'label'),
+      subtitle: accountMenuLine(props.account.description, 'caption'),
       avatar: props.account.portrait,
     };
   if (props.scope === 'notebook') return { title: props.subject };

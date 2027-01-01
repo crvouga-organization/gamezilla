@@ -8,6 +8,7 @@ import { useOffered } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { AccountMenuIdentity } from './account-menu-identity';
 import { useAppSubs } from './app-subs-context';
 
 function useAccountActivity(): void {
@@ -31,7 +32,11 @@ export default function AccountRoute(): JSX.Element {
     <Show
       when={routes.some((route) => route.path === '/profile/privacy')}
       fallback={
-        <AccountScreen canExportData={false} canDeleteAccount={false} />
+        <AccountScreen
+          identity={<AccountMenuIdentity />}
+          canExportData={false}
+          canDeleteAccount={false}
+        />
       }
     >
       <AccountWithPrivacy />
@@ -44,6 +49,7 @@ function AccountWithPrivacy(): JSX.Element {
   const offersDeletion = useOffered(PERMISSION.profileDeleteAccount);
   return (
     <AccountScreen
+      identity={<AccountMenuIdentity />}
       canExportData={offersExport()}
       canDeleteAccount={offersDeletion()}
     />
