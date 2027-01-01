@@ -59,13 +59,17 @@ function decodeWireReplay(
     const sanMoves = decoded.moves.map((move) => move.san);
     return {
       fen: decoded.finalFen,
-      pgn: formatMatchHistoryPgn({
-        meta,
-        whiteLabel: labels.white,
-        blackLabel: labels.black,
-        sanMoves,
-        startFen: decoded.startFen,
-      }),
+      pgn:
+        sanMoves.length === 0
+          ? ''
+          : formatMatchHistoryPgn({
+              meta,
+              whiteLabel: labels.white,
+              blackLabel: labels.black,
+              sanMoves,
+              startFen: decoded.startFen,
+            }),
+      unlistedReason: null,
       revision: decoded.moves.length,
       whiteMs: lastClockForParity(decoded.remainingClocksMs, 0),
       blackMs: lastClockForParity(decoded.remainingClocksMs, 1),
@@ -75,12 +79,20 @@ function decodeWireReplay(
     return {
       fen: decoded.finalFen ?? '',
       pgn: decoded.extras?.pg ?? decoded.moves[0] ?? '',
+      unlistedReason: decoded.extras?.or ?? null,
       revision: decoded.moves.length,
       whiteMs: lastClockForParity(decoded.remainingClocksMs, 0),
       blackMs: lastClockForParity(decoded.remainingClocksMs, 1),
     };
   }
-  return { fen: '', pgn: '', revision: 0, whiteMs: null, blackMs: null };
+  return {
+    fen: '',
+    pgn: '',
+    unlistedReason: null,
+    revision: 0,
+    whiteMs: null,
+    blackMs: null,
+  };
 }
 
 function wireRatings(meta: MatchHistoryMeta, rawRatings: unknown) {
@@ -160,7 +172,7 @@ export function formatOnlineWireRow(
     turn: '',
     outcome: meta.outcome,
     winners: s.winners,
-    reason: META_CODES.reasonLabel(meta.reasonCode),
+    reason: replay.unlistedReason ?? META_CODES.reasonLabel(meta.reasonCode),
     time_control: META_CODES.timeControlLabel(meta.timeControlId),
     white_ms: replay.whiteMs,
     black_ms: replay.blackMs,

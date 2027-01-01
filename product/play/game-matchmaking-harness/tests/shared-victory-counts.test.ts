@@ -363,7 +363,10 @@ test('finished games are found through the index of each seat and never by readi
     );
     const games = steps
       .map(({ detail }) => detail)
-      .filter((detail) => tables.some((table) => detail.includes(table)));
+      .filter((detail) => tables.some((table) => detail.includes(table)))
+      .filter(
+        (detail) => !/^SEARCH \w+ USING .*INDEX .* \(id=\?\)$/.test(detail)
+      );
     expect(games.map((detail) => detail.replace(/ix_\w+/, 'ix'))).toEqual(
       tables.flatMap((table) =>
         GAME_SIDES.map(

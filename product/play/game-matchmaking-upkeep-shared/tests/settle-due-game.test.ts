@@ -46,7 +46,7 @@ const DUE: MultiplayerGame = {
   white_id: 'white-user',
   black_id: 'black-user',
   fen: 'stub:after-two',
-  pgn: '',
+  pgn: 'one two',
   revision: 2,
   turn: 'white-user',
   outcome: 'ongoing',

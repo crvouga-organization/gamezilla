@@ -1,0 +1,4 @@
+{
+  "summary": "A finished online match took its end time as its start time, so two devices of one player showed different dates.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/archived-match-in-session.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "After a finished online match was loaded again, its ending (such as a resignation or a missed first move) read only \"other\".",
+  "regressionTest": "product/app-shell/app-shell-server/tests/archived-match-in-session.test.ts"
+}

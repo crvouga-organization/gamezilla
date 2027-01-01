@@ -152,7 +152,7 @@ function updateGameRow(
 ) {
   const turnTime = options?.turnTime;
   const archived = options?.archived === true;
-  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${archived ? '' : game.pgn},
+  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
       turn_times = CASE WHEN ${archived} THEN NULL
         WHEN ${turnTime !== undefined} THEN COALESCE(turn_times, '') || ${turnTime ?? null}
         ELSE turn_times END,
