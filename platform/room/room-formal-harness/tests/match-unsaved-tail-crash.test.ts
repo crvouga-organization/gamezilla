@@ -88,17 +88,23 @@ test('66-ply match survives crashes and 1012 reconnect (#3398)', async () => {
   );
 });
 
-test('asymmetric DO crash recovers single-player move', async () => {
+async function recoverWithStaleKeeper() {
   const world = await createMatchCrashWorld();
   await startCasual(world);
   await playPlies(world, 0, 4);
   world.device('bob').dropIncoming = true;
   await world.send('alice', buildChessMove(4));
+  expect(world.state()?.rev).toBe(5);
   expect(world.device('alice').log).toHaveLength(6);
   expect(world.device('bob').log).toHaveLength(5);
   world.device('bob').dropIncoming = false;
   await world.crash();
   await world.connect('bob');
+  return world;
+}
+
+test('asymmetric DO crash recovers single-player move', async () => {
+  const world = await recoverWithStaleKeeper();
   await world.advance(5_000);
   expect(world.server().missesEntries).toBe(true);
   await world.connect('alice');
@@ -106,6 +112,17 @@ test('asymmetric DO crash recovers single-player move', async () => {
   expect(world.state()?.rev).toBe(5);
   expect(await world.savedLog()).toHaveLength(6);
   expect(world.device('bob').log).toHaveLength(6);
+});
+
+test('a lone honest keeper cannot restore a grouped move it never received', async () => {
+  const world = await recoverWithStaleKeeper();
+  await world.advance(10_000);
+  await world.sync('bob');
+  expect(world.server().missesEntries).toBe(false);
+  expect(world.state()?.rev).toBe(4);
+  await world.connect('alice');
+  expect(world.state()?.rev).toBe(4);
+  expect(await world.savedLog()).toHaveLength(5);
 });
 
 test('one player disconnecting mid-match flushes held entries', async () => {
