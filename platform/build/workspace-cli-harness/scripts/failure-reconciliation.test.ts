@@ -752,8 +752,10 @@ ${issueApi}
  if(writes)throw Error('same revision wrote');
  failed.id++;
  failed.head_sha='b'.repeat(40);
+ failed.html_url='https://github.com/example/repo/actions/runs/12';
  await sweep().catch(e=>{if(e.message!=='close response lost')throw e});
  await sweep();
  if(writes!==1||issues.length!==1||issues[0].state!=='open'||!issues[0].body.includes(' 12 1 '+failed.head_sha+' - -->'))throw Error('stale failure revision');
+ if(!issues[0].body.includes('[Run 12, attempt 1]('+failed.html_url+')')||!issues[0].body.includes('edited during sweep'))throw Error('stale visible evidence or lost notes');
  `);
 });

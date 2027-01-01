@@ -12,7 +12,6 @@ import {
 import {
   type Change,
   type Issue,
-  identity,
   independentFailure,
   metadata,
   reconcile,
@@ -20,6 +19,7 @@ import {
   scheduledSkip,
   scope,
   unchangedFailure,
+  updatedEvidence,
 } from './failure-reconciliation-report';
 import {
   currentIssueKey,
@@ -126,7 +126,6 @@ async function persist(change: Change, prior?: Issue) {
   if (!prior || prior.state === 'closed')
     return api('issues', issueShape, { title, body, labels: ['ci-failure'] });
   const old = prior.body ?? '';
-  const marker = identity(body);
   const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
   const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
 
@@ -134,7 +133,7 @@ async function persist(change: Change, prior?: Issue) {
   const current = await freshIssue(prior);
   return api('issues/' + prior.number, issueShape, {
     ...(state === 'closed' ? { state } : {}),
-    body: current.body?.replace(metadata, marker) + extra,
+    body: updatedEvidence(current.body ?? '', change) + extra,
   });
 }
 
