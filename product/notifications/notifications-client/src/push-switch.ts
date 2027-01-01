@@ -5,6 +5,8 @@ import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 export type PushState = 'checking' | 'needs-install' | 'blocked' | 'off' | 'on';
 
+type PushChange = 'on' | 'off' | 'everywhere';
+
 export type PushSwitch = {
   readonly otherDevices?: Accessor<boolean>;
   readonly quiet?: {
@@ -14,7 +16,9 @@ export type PushSwitch = {
   readonly state: Accessor<PushState>;
   readonly on: Accessor<boolean>;
   readonly neverAsked: Accessor<boolean>;
+  readonly pending?: Accessor<PushChange | null>;
   readonly failed: Accessor<boolean>;
+  readonly failedEverywhere?: Accessor<boolean>;
   readonly change: (on: boolean, everywhere?: boolean) => Promise<void>;
   readonly look: () => Promise<void>;
 };
@@ -76,6 +80,7 @@ function pushSteps(
   facts: ReturnType<typeof createPushFacts>
 ) {
   const { port } = deps;
+  let changes = 0;
   const giveUp = async (): Promise<void> => {
     await port.release().catch(() => undefined);
     facts.setHeld(null);
@@ -92,8 +97,19 @@ function pushSteps(
       facts.setTold({ serverKey, endpoint: address.endpoint, turnedOn: true });
   };
   return {
-    renew: () => register(true),
+    look: async (): Promise<void> => {
+      const before = changes;
+      const held = await port.held();
+      if (before !== changes) return;
+      facts.setConsent(port.consent());
+      facts.setHeld(held);
+    },
+    renew: () => {
+      changes += 1;
+      return register(true);
+    },
     turnOn: async (): Promise<void> => {
+      changes += 1;
       const answer = await port.askConsent();
       facts.setConsent(answer);
       if (answer === 'granted') await register(false);
@@ -101,6 +117,7 @@ function pushSteps(
     turnOff: async (everywhere: boolean): Promise<void> => {
       const server = untrack(facts.known);
       await deps.turnOff(everywhere);
+      changes += 1;
       if (server !== null)
         facts.setTold({ ...server, endpoint: null, turnedOn: false });
       await giveUp();
@@ -109,49 +126,52 @@ function pushSteps(
 }
 
 export function createPushSwitch(deps: PushSwitchDeps): PushSwitch {
-  const { port } = deps;
   const facts = createPushFacts(deps);
-  const { renew, turnOn, turnOff } = pushSteps(deps, facts);
-  const [wanted, setWanted] = createSignal<boolean | null>(null);
+  const { look, renew, turnOn, turnOff } = pushSteps(deps, facts);
+  const [pending, setPending] = createSignal<PushChange | null>(null);
   const [failed, setFailed] = createSignal(false);
-  let changes = 0;
+  const [failedEverywhere, setFailedEverywhere] = createSignal(false);
+  let inFlight = false;
   let renewed = false;
 
   const change = async (on: boolean, everywhere = false): Promise<void> => {
-    if (wanted() !== null) return;
-    changes += 1;
-    setFailed(false);
-    setWanted(on);
+    if (inFlight) return;
+    inFlight = true;
+    const target = on ? 'on' : everywhere ? 'everywhere' : 'off';
+    const setFailure =
+      target === 'everywhere' ? setFailedEverywhere : setFailed;
+    setFailure(false);
+    setPending(target);
     try {
       await (on ? turnOn() : turnOff(everywhere));
+      if (target === 'everywhere') setFailed(false);
     } catch {
-      setFailed(true);
+      setFailure(true);
     } finally {
-      setWanted(null);
+      inFlight = false;
+      setPending(null);
     }
   };
-  const look = async (): Promise<void> => {
-    const before = changes;
-    const held = await port.held();
-    if (before !== changes) return;
-    facts.setConsent(port.consent());
-    facts.setHeld(held);
-  };
   createSteadyEffect(
-    () => deps.upToDate() && wanted() === null && facts.lost(),
+    () => deps.upToDate() && pending() === null && facts.lost(),
     (lost) => {
       if (!lost || renewed) return;
       renewed = true;
-      changes += 1;
       void renew().catch(() => undefined);
     }
   );
   void look().catch(() => facts.setHeld(null));
   return {
     state: facts.state,
-    on: () => wanted() ?? facts.state() === 'on',
+    on: () => {
+      const target = pending();
+      if (target === 'on' || target === 'off') return target === 'on';
+      return facts.state() === 'on';
+    },
     neverAsked: () => facts.consent() === 'default',
+    pending,
     failed,
+    failedEverywhere,
     change,
     look,
   };

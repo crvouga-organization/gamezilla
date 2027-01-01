@@ -8,6 +8,7 @@ import type { PushSwitch } from './push-switch';
 
 function QuietHours(props: {
   readonly quiet: NonNullable<PushSwitch['quiet']>;
+  readonly disabled: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const [saving, setSaving] = createSignal(false);
@@ -37,7 +38,7 @@ function QuietHours(props: {
             : t`Hold notices from 10 pm to 8 am local time`
       }
       value={Boolean(props.quiet.zone())}
-      disabled={saving()}
+      disabled={saving() || props.disabled}
       change={(on) => void save(on)}
     />
   );
@@ -54,6 +55,7 @@ export function PushSwitchRow(props: {
   const { t } = useLingui();
   const title = () => t`Notify me on this device`;
   const state = () => props.push.state();
+  const changing = () => Boolean(props.push.pending?.());
   const obstacle = (): string | null => {
     if (state() === 'blocked')
       return t`Blocked. Allow notifications in your browser settings.`;
@@ -78,12 +80,12 @@ export function PushSwitchRow(props: {
             topic="notifications"
             value={props.push.on()}
             change={(on) => void props.push.change(on)}
-            disabled={state() === 'checking'}
+            disabled={state() === 'checking' || changing()}
             switchDataSet={{ testid: `${props.testId}-switch` }}
             dataSet={{ testid: props.testId, state: state() }}
           />
           <Show when={state() === 'on' && props.push.quiet} keyed>
-            {(quiet) => <QuietHours quiet={quiet} />}
+            {(quiet) => <QuietHours quiet={quiet} disabled={changing()} />}
           </Show>
         </>
       }
