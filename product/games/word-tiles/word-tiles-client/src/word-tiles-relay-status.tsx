@@ -2,6 +2,8 @@ import { t } from '@lingui/core/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { Relay } from '@product/word-tiles-shared/word-tiles-relay';
 
 import { For, Show } from 'solid-js';
@@ -65,26 +67,50 @@ function RelayDetails(props: { run: Relay }) {
   );
 }
 
+export function UnreadableRelay(props: {
+  context: PuzzlePackPlayerProps['context'];
+  onReturnToLibrary: () => void;
+}) {
+  const action = () => {
+    const pack = props.context?.kind === 'pack' && props.context.onOpenPack;
+    if (pack) return { label: t`Pack overview`, run: pack };
+    if (props.context?.shellOffersWayOn) return undefined;
+    return { label: t`Puzzle library`, run: props.onReturnToLibrary };
+  };
+  const next = () => {
+    if (props.context?.kind === 'playtest')
+      return t`Go back to the builder. Your draft is kept.`;
+    if (!action()) return t`Open Progress to choose another saved position.`;
+    return t`Choose another puzzle. This attempt is kept.`;
+  };
+  return (
+    <Section purpose="playNotice">
+      <Alert
+        severity="error"
+        dataSet={{ testid: 'word-tiles-relay-unreadable' }}
+      >
+        <Narrative purpose="instruction">{t`This relay cannot be read.`}</Narrative>
+        <Narrative purpose="body">{next()}</Narrative>
+        <Show when={action()}>
+          {(wayOn) => (
+            <Action purpose="primary" label={wayOn().label} run={wayOn().run} />
+          )}
+        </Show>
+      </Alert>
+    </Section>
+  );
+}
+
 export function RelayStatus(props: RelayProps) {
   return (
     <Show
       when={props.run}
       fallback={
-        <Show
-          when={props.lexicon.status === 'ready'}
-          fallback={
-            <PuzzleLexiconNotice
-              hidden={false}
-              lexicon={props.lexicon}
-              onRetryLexicon={props.onRetryLexicon}
-            />
-          }
-        >
-          <Narrative
-            purpose="body"
-            update="urgent"
-          >{t`This relay cannot be read. Restart the puzzle.`}</Narrative>
-        </Show>
+        <PuzzleLexiconNotice
+          hidden={false}
+          lexicon={props.lexicon}
+          onRetryLexicon={props.onRetryLexicon}
+        />
       }
     >
       {(run) => (

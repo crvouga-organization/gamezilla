@@ -1,13 +1,42 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-async function openStory(page: Page, story: string): Promise<void> {
+async function openStory(
+  page: Page,
+  story: string,
+  kind: 'board' | 'relay' = 'board'
+): Promise<void> {
   await page.goto(
-    `/iframe.html?id=screens-games-word-tiles-board--${story}&viewMode=story`
+    `/iframe.html?id=screens-games-word-tiles-${kind}--${story}&viewMode=story`
   );
   const root = page.locator('#storybook-root');
   await expect(root).toHaveAttribute('data-story-ready', 'true');
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
+}
+
+for (const [story, name] of [
+  ['relay-unreadable', 'Puzzle library'],
+  ['relay-unreadable-pack', 'Pack overview'],
+] as const) {
+  test(`storybook integration: a damaged Word Tiles relay offers ${name} after rotation`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openStory(page, story, 'relay');
+    const notice = page.getByTestId('word-tiles-relay-unreadable');
+    const exit = notice.getByRole('button', { name });
+    await expect(notice).toContainText('This attempt is kept.');
+    await expect(notice.getByRole('button')).toHaveCount(1);
+    await expect(page.getByTestId('word-tiles-puzzle-submit')).toHaveCount(0);
+    await expect(page.getByTestId('word-tiles-puzzle-recall')).toHaveCount(0);
+    await expect(exit).toBeInViewport({ ratio: 1 });
+    await exit.click({ trial: true });
+    await exit.focus();
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(exit).toBeFocused();
+    await expect(exit).toBeInViewport({ ratio: 1 });
+    await exit.press('Enter');
+  });
 }
 
 type Box = { x: number; y: number; width: number; height: number };

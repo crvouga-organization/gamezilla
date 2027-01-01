@@ -87,6 +87,7 @@ function relay(state: (witness: readonly string[]) => string, target?: number) {
       return (
         <WordTilesPuzzlePlayerView
           disabled={args.disabled}
+          context={args.context}
           onReturnToLibrary={args.onReturnToLibrary}
           definition={encodePuzzle(
             target === undefined ? read.value : { ...read.value, target }
@@ -135,14 +136,39 @@ export const RelayFellShort: Story = {
   },
 };
 
-/** Saved relay progress this app cannot read: the board stays and the line says to restart. */
 export const RelayUnreadable: Story = {
   ...relay(() => '{}'),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'This relay cannot be read.'
+    );
+    await expect(canvas.queryByTestId('word-tiles-puzzle-submit')).toBeNull();
+    await expect(canvas.queryByTestId('word-tiles-puzzle-recall')).toBeNull();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Puzzle library' })
+    );
+    await expect(args.onReturnToLibrary).toHaveBeenCalledOnce();
+    await expect(args.onAction).not.toHaveBeenCalled();
+  },
+};
+
+export const RelayUnreadablePack: Story = {
+  ...relay(() => '{}'),
+  args: { context: { kind: 'pack', shellOffersWayOn: true, onOpenPack: fn() } },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'This attempt is kept.'
+    );
     await expect(
-      await within(canvasElement).findByText(
-        'This relay cannot be read. Restart the puzzle.'
-      )
-    ).toBeVisible();
+      canvas.queryByRole('button', { name: 'Puzzle library' })
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Pack overview' })
+    );
+    await expect(args.context?.onOpenPack).toHaveBeenCalledOnce();
+    await expect(args.onReturnToLibrary).not.toHaveBeenCalled();
+    await expect(args.onAction).not.toHaveBeenCalled();
   },
 };
