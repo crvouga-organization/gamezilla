@@ -142,7 +142,6 @@ export function Page(props: PageProps): JSX.Element {
 
 export type Creation = Pick<ScreenBasePrimaryAction, 'labels'> & {
   operation: () => Promise<void | 'declined' | (() => void)>;
-  /** Hide the action on other tabs without remounting the directory or its pending operation. */
   available?: boolean;
   dataSet?: Tracking;
   result: 'joined-space';
