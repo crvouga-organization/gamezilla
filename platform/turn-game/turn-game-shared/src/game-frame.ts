@@ -15,10 +15,10 @@ type GameOptionChoice<View> = {
   readonly preview?: (position: string) => readonly View[];
   readonly art?: { readonly lines: string; readonly accent: string };
   readonly value: string;
-  readonly label: () => string;
+  readonly label: (position?: string) => string;
 };
 
-export type GameOptionGroup<View = never> =
+type GameOptionField<View> =
   | {
       readonly kind: 'choice';
       readonly id: string;
@@ -38,7 +38,16 @@ export type GameOptionGroup<View = never> =
       readonly default: number;
       readonly read: (position: string) => number;
       readonly encode: (value: number) => string;
+      readonly restorePreset?: (position: string) => string;
     };
+
+export type GameOptionGroup<View = never> = GameOptionField<View> & {
+  readonly custom?: {
+    readonly section: () => string;
+    readonly change: (position: string) => string | undefined;
+    readonly visible?: (position: string) => boolean;
+  };
+};
 
 export type GameSeatStat = { readonly label: string; readonly value: string };
 
