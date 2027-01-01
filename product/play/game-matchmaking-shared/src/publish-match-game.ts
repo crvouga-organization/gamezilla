@@ -47,10 +47,17 @@ function toPublishedGame(game: MultiplayerGame): MatchRoomGame {
   };
 }
 
+export type MatchPublication = MatchRoomGame & {
+  readonly initialPublication?: true;
+};
+
 export async function publishMatchGame(
   ctx: OutboxSendCtx,
   game: MultiplayerGame,
-  options?: { readonly hydrateSettled?: boolean }
+  options?: {
+    readonly hydrateSettled?: boolean;
+    readonly initialPublication?: true;
+  }
 ): Promise<void> {
   const shouldHydrate =
     options?.hydrateSettled !== false &&
@@ -67,8 +74,12 @@ export async function publishMatchGame(
       pgn: hydrated.pgn,
     });
   }
+  const publication: MatchPublication = {
+    ...toPublishedGame(hydrated),
+    ...(options?.initialPublication ? { initialPublication: true } : {}),
+  };
   await new Outbox(ctx).send({
     id: ctx.env.createId(),
-    message: MultiplayerGameChanged(toPublishedGame(hydrated)),
+    message: MultiplayerGameChanged(publication),
   });
 }

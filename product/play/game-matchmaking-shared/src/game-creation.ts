@@ -300,7 +300,8 @@ export async function createMultiplayerGame(
                   : { serverNow: input.serverNow }),
               },
             },
-            game
+            game,
+            { initialPublication: true }
           ),
         ]),
   ];
