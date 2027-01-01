@@ -23,6 +23,7 @@ import {
 import {
   bucketPercentage,
   FEATURE_FLAGS,
+  isFeatureFlagEnabled,
 } from '@product/app-config-shared/feature-flags';
 import {
   type FeatureFlagRegistry,
@@ -203,10 +204,17 @@ function pickSubjects(
   return matched;
 }
 
-test('mux_session_ws stays strictly off by default and fails closed without subjectId', () => {
+test('mux_session_ws is at 100% rollout with defaultEnabled false and fails closed without subjectId', () => {
   expect(FEATURE_FLAGS.mux_session_ws.defaultEnabled).toBe(false);
-  expect(FEATURE_FLAGS.mux_session_ws.rolloutPercentage).toBe(0);
+  expect(FEATURE_FLAGS.mux_session_ws.rolloutPercentage).toBe(100);
   expect(FEATURE_FLAGS.mux_session_ws.killed).toBe(false);
+  expect(isFeatureFlagEnabled(MUX_SESSION_WS_FLAG)).toBe(false);
+  expect(isFeatureFlagEnabled(MUX_SESSION_WS_FLAG, { subjectId: '   ' })).toBe(
+    false
+  );
+  expect(
+    isFeatureFlagEnabled(MUX_SESSION_WS_FLAG, { subjectId: ALICE.accountId })
+  ).toBe(true);
 
   expect(isMuxFlagKilled({})).toBe(false);
   expect(isMuxFlagKilled({ mux_session_ws: false })).toBe(true);
@@ -260,15 +268,16 @@ test('mux_session_ws stays strictly off by default and fails closed without subj
   ).toBe(false);
 });
 
-test('sanitizeMuxUpgradeRequest honors default off, kill switch, and missing identity', () => {
-  const defaultOff = sanitizeMuxUpgradeRequest(makeUpgradeRequest(ALICE), {});
-  expect(defaultOff.headers.get(HUB_MUX_HEADER)).toBeNull();
-  expect(defaultOff.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
+test('sanitizeMuxUpgradeRequest honors 100% rollout, kill switch, and missing identity', () => {
+  const defaultOn = sanitizeMuxUpgradeRequest(makeUpgradeRequest(ALICE), {});
+  expect(defaultOn.headers.get(HUB_MUX_HEADER)).toBe('1');
+  expect(defaultOn.headers.get(HUB_MUX_IDENTITY_HEADER)).not.toBeNull();
 
   const overrideOff = sanitizeMuxUpgradeRequest(makeUpgradeRequest(ALICE), {
     FEATURE_FLAG_OVERRIDES: JSON.stringify({ mux_session_ws: false }),
   });
   expect(overrideOff.headers.get(HUB_MUX_HEADER)).toBeNull();
+  expect(overrideOff.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
 
   const killedBeatsOverride = sanitizeMuxUpgradeRequest(
     makeUpgradeRequest(ALICE),
@@ -277,6 +286,15 @@ test('sanitizeMuxUpgradeRequest honors default off, kill switch, and missing ide
   );
   expect(killedBeatsOverride.headers.get(HUB_MUX_HEADER)).toBeNull();
   expect(killedBeatsOverride.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
+
+  const missingIdentityDefault = sanitizeMuxUpgradeRequest(
+    makeUpgradeRequest(null),
+    {}
+  );
+  expect(missingIdentityDefault.headers.get(HUB_MUX_HEADER)).toBeNull();
+  expect(
+    missingIdentityDefault.headers.get(HUB_MUX_IDENTITY_HEADER)
+  ).toBeNull();
 
   const missingIdentity = sanitizeMuxUpgradeRequest(
     makeUpgradeRequest(null),

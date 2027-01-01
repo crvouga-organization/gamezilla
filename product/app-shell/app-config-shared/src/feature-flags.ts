@@ -63,7 +63,7 @@ export const FEATURE_FLAGS = {
     description:
       'Enable multiplexed sync, presence, telemetry, and auth frames on the pubsub socket.',
     owner: 'platform',
-    rolloutPercentage: 0,
+    rolloutPercentage: 100,
     killed: false,
   },
 } as const satisfies Readonly<Record<string, FeatureFlagDefinition>>;
@@ -123,11 +123,11 @@ function evaluateRollout(
   if (flag.rolloutPercentage <= 0) {
     return { key, enabled: flag.defaultEnabled, reason: 'default' };
   }
-  if (flag.rolloutPercentage >= 100) {
-    return { key, enabled: true, reason: 'rollout' };
-  }
   if (subjectId.length === 0) {
     return { key, enabled: false, reason: 'rollout' };
+  }
+  if (flag.rolloutPercentage >= 100) {
+    return { key, enabled: true, reason: 'rollout' };
   }
   return {
     key,
