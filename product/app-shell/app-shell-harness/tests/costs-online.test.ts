@@ -69,7 +69,13 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
 
 async function measureRoomCalls(app: MeteredApp) {
   const { s, pass } = app;
-  const rooms = await s.read(async ({ harness }) => harness.roomNode.services);
+  let mutations = 0;
+  const rooms = await s.read(async ({ harness }) => {
+    harness.loadBalancer.onRoute(({ path }) => {
+      if (path === '/api/mutations') mutations++;
+    });
+    return harness.roomNode.services;
+  });
   const calls = [
     spyOn(rooms, 'read'),
     spyOn(rooms, 'send'),
@@ -82,6 +88,7 @@ async function measureRoomCalls(app: MeteredApp) {
       await pass(2_000);
     }
     await playAMatch(app);
+    expect(mutations).toBe(PEOPLE.length + 1);
     expect(calls.map((call) => call.mock.calls.length)).toEqual([0, 3, 0, 0]);
     expect(calls.reduce((sum, call) => sum + call.mock.calls.length, 0)).toBe(
       actionUsage('onlineMatch', 'now').roomCalls * PEOPLE.length

@@ -17,6 +17,7 @@ import { useClockResume } from './use-offline-since';
 export const SETTLE_RETRY_BASE_MS = 2000;
 export const SETTLE_RETRY_MAX_MS = 30_000;
 export const MAX_SETTLE_ROUNDS = 12;
+export const RESIGNATION_SYNC_DELAY_MS = 500;
 export const SECONDARY_SETTLE_DELAY_MS = 1_500;
 
 export function settleLeadDelayMs(
@@ -27,7 +28,10 @@ export function settleLeadDelayMs(
   const active = stayedPeople(game);
   const seats = active.length > 0 ? active : multiplayerPeople(game);
   const index = seats.indexOf(myId);
-  return index <= 0 ? 0 : SECONDARY_SETTLE_DELAY_MS * index;
+  if (index > 0) return SECONDARY_SETTLE_DELAY_MS * index;
+  return game.outcome !== 'ongoing' && game.reason === 'resignation'
+    ? RESIGNATION_SYNC_DELAY_MS
+    : 0;
 }
 
 export function settleRetryDelayMs(round: number): number {

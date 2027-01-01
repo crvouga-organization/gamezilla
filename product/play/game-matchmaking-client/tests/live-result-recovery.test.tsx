@@ -6,6 +6,7 @@ import {
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   MAX_SETTLE_ROUNDS,
+  RESIGNATION_SYNC_DELAY_MS,
   SECONDARY_SETTLE_DELAY_MS,
   SETTLE_RETRY_BASE_MS,
   SETTLE_RETRY_MAX_MS,
@@ -286,56 +287,74 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
   expect(requests).toHaveLength(2);
 });
 
-test('staggers secondary seated players so only the lead seat settles immediately and secondary cancels once stored updates', async () => {
-  expect(settleLeadDelayMs(MATCH, MATCH.white_id)).toBe(0);
-  expect(settleLeadDelayMs(MATCH, MATCH.black_id)).toBe(
-    SECONDARY_SETTLE_DELAY_MS
-  );
-  expect(
-    settleLeadDelayMs({ ...MATCH, red_id: 'carol', blue_id: 'dave' }, 'carol')
-  ).toBe(SECONDARY_SETTLE_DELAY_MS * 2);
-  expect(
-    settleLeadDelayMs({ ...MATCH, stand_ins: 'white' }, MATCH.black_id)
-  ).toBe(0);
+test.each([true, false])(
+  'resignation recovery gives the saved result time to arrive, delivery = %s',
+  async (delivered) => {
+    expect(settleLeadDelayMs(MATCH, MATCH.white_id)).toBe(0);
+    expect(
+      settleLeadDelayMs(
+        { ...MATCH, outcome: 'black', reason: 'checkmate' },
+        MATCH.white_id
+      )
+    ).toBe(0);
+    expect(settleLeadDelayMs(MATCH, MATCH.black_id)).toBe(
+      SECONDARY_SETTLE_DELAY_MS
+    );
+    expect(
+      settleLeadDelayMs({ ...MATCH, red_id: 'carol', blue_id: 'dave' }, 'carol')
+    ).toBe(SECONDARY_SETTLE_DELAY_MS * 2);
+    expect(
+      settleLeadDelayMs({ ...MATCH, stand_ins: 'white' }, MATCH.black_id)
+    ).toBe(0);
 
-  const time = createHarnessClock();
-  const initial = { ...MATCH, turn: '' };
-  const result = {
-    ...initial,
-    outcome: 'black',
-    reason: 'resignation',
-  } as const;
-  const [stored, setStored] = createSignal<MultiplayerGame>(initial);
-  const requests: string[] = [];
-  function SeatedDevice(props: { person: string }) {
-    useDeadlineSettle({
-      stored,
-      game: () => result,
-      online: () => true,
-      initialDelayMs: () => settleLeadDelayMs(result, props.person),
-      settle: async () => {
-        requests.push(props.person);
-      },
-      refresh: async () => {
-        setStored(result);
-      },
-    });
-    return null;
+    const time = createHarnessClock();
+    const initial = { ...MATCH, turn: '' };
+    const result = {
+      ...initial,
+      outcome: 'black',
+      reason: 'resignation',
+    } as const;
+    const [stored, setStored] = createSignal<MultiplayerGame>(initial);
+    const requests: string[] = [];
+    function SeatedDevice(props: { person: string }) {
+      useDeadlineSettle({
+        stored,
+        game: () => result,
+        online: () => true,
+        initialDelayMs: () => settleLeadDelayMs(result, props.person),
+        settle: async () => {
+          requests.push(props.person);
+        },
+        refresh: async () => {
+          setStored(result);
+        },
+      });
+      return null;
+    }
+    renderMatchFrame(frameFixture(), () => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <SeatedDevice person={MATCH.white_id} />
+        <SeatedDevice person={MATCH.black_id} />
+      </ClockProvider>
+    ));
+    flush();
+    time.clock.advance(RESIGNATION_SYNC_DELAY_MS - 1);
+    flush();
+    expect(requests).toEqual([]);
+    if (delivered) {
+      setStored(result);
+      flush();
+    }
+    time.clock.advance(1);
+    flush();
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    expect(requests).toEqual(delivered ? [] : [MATCH.white_id]);
+    time.clock.advance(SECONDARY_SETTLE_DELAY_MS * 2);
+    flush();
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    expect(requests).toEqual(delivered ? [] : [MATCH.white_id]);
   }
-  renderMatchFrame(frameFixture(), () => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <SeatedDevice person={MATCH.white_id} />
-      <SeatedDevice person={MATCH.black_id} />
-    </ClockProvider>
-  ));
-  flush();
-  for (let i = 0; i < 10; i++) await Promise.resolve();
-  expect(requests).toEqual([MATCH.white_id]);
-  time.clock.advance(SECONDARY_SETTLE_DELAY_MS * 2);
-  flush();
-  for (let i = 0; i < 10; i++) await Promise.resolve();
-  expect(requests).toEqual([MATCH.white_id]);
-});
+);
 
 test('secondary seated player still settles after the stagger delay when the lead seat does not update stored state', async () => {
   const time = createHarnessClock();
