@@ -148,12 +148,20 @@ test('a returning player gets a new board of their last game without a press, in
   await s.apply(startSpace, 'alice');
   await s.apply(tap, 'space-quick-action-connect-four-vs-bot');
   await boardReady(s, CONNECT_FOUR);
+  const played = await s.read((w) => readGameSessionProbe(w, 'alice'));
+  const first = present(played?.current, 'the first Connect Four game');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(openSpacesTab, 'alice');
+  const space = await s.read(ownSpaceCard);
   await s.apply(restartApp, 'alice');
 
   expect(await openBoard(s, CONNECT_FOUR, followLink(s, '/play'))).toBe(0);
+  const opened = await s.read((w) => readGameSessionProbe(w, 'alice'));
+  const next = present(opened?.current, 'the next Connect Four game');
+  expect(next.id).not.toBe(first.id);
+  expect(next.moves).toHaveLength(0);
   await s.apply(openSpacesTab, 'alice');
+  expect(await s.read(ownSpaceCard)).toBe(space);
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 240_000);
 
