@@ -4,17 +4,22 @@ import {
   type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
+const claim =
+  'platform/sync-engine/sync-engine-server/src/claim-applied-mutation.ts';
 const known = 'platform/sync-engine/sync-engine-server/src/known-mutations.ts';
 const replay =
   'platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts';
+const route =
+  'platform/sync-engine/sync-engine-server/src/sync-app-mutations-route.ts';
 const verdict =
   'platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts';
 const test = 'tests/known-mutations.test.ts';
+const hostileTest = 'tests/hostile-client-id-replay.test.ts';
 
 const mutants: readonly Mutant[] = [
   {
     id: 'an-old-change-is-not-looked-up',
-    file: replay,
+    file: claim,
     find: 'AND keys LIKE ${keyLike}',
     replace: 'AND FALSE',
     test,
@@ -65,8 +70,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'the-current-month-is-not-read',
     file: known,
-    find: 'knownRowId(monthsBefore(nowMs, months), clientId)',
-    replace: 'knownRowId(monthsBefore(nowMs, months + 1), clientId)',
+    find: 'const month = monthsBefore(nowMs, months);',
+    replace: 'const month = monthsBefore(nowMs, months + 1);',
     test,
     evidence: /\(fail\) a change is recognised by its whole mark/,
   },
@@ -82,8 +87,9 @@ const mutants: readonly Mutant[] = [
   {
     id: 'the-oldest-month-is-forgotten-too-early',
     file: known,
-    find: 'const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN);',
-    replace: 'const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN - 1);',
+    find: 'const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN);\n  const forgotten =',
+    replace:
+      'const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN - 1);\n  const forgotten =',
     test,
     evidence:
       /\(fail\) a change is known until the end of the thirteenth month/,
@@ -123,18 +129,94 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-change-is-marked-in-the-month-of-the-clean-up',
     file: known,
-    find: 'knownRowId(monthOf(Date.parse(created_at)), client_id)',
-    replace: 'knownRowId(monthOf(Date.parse(nowIso)), client_id)',
+    find: 'const month = monthOf(createdMs);',
+    replace: 'const month = monthOf(Date.parse(nowIso));',
     test,
     evidence: /\(fail\) changes are marked in the month they were saved/,
   },
   {
     id: 'a-device-is-remembered-without-limit',
     file: known,
-    find: '< ${KEY_LENGTH * CHANGES_KNOWN_PER_MONTH}',
-    replace: '< ${2 * KEY_LENGTH * CHANGES_KNOWN_PER_MONTH}',
+    find: '<= ${MAX_KEYS_LENGTH}',
+    replace: '<= ${2 * MAX_KEYS_LENGTH}',
     test,
-    evidence: /\(fail\) a device that saves without end is remembered up to/,
+    evidence:
+      /\(fail\) a device that saves without end spills into overflow buckets/,
+  },
+  {
+    id: 'batch-ignores-remaining-bucket-cap',
+    file: known,
+    find: 'LENGTH(sync_engine_known_mutations.keys) + LENGTH(excluded.keys)',
+    replace: 'LENGTH(sync_engine_known_mutations.keys)',
+    test,
+    evidence: /\(fail\) a batch straddling the bucket cap splits cleanly/,
+  },
+  {
+    id: 'overflow-bucket-is-not-read',
+    file: known,
+    find: 'for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {\n      ids.push(knownBucketRowId(month, clientId, bucket));',
+    replace:
+      'for (let bucket = 0; bucket < 1; bucket += 1) {\n      ids.push(knownBucketRowId(month, clientId, bucket));',
+    test,
+    evidence: /\(fail\) overflow buckets stay known until the end of/,
+  },
+  {
+    id: 'overflow-bucket-is-not-written',
+    file: known,
+    find: 'bucket < MAX_KNOWN_BUCKETS_PER_MONTH && offset < group.entries.length;',
+    replace: 'bucket < 1 && offset < group.entries.length;',
+    test,
+    evidence:
+      /\(fail\) a device that saves without end spills into overflow buckets/,
+  },
+  {
+    id: 'pinned-receipts-are-dropped',
+    file: known,
+    find: 'await pinUnrememberedReceipts(tx, receipts, pinnedIds, nowIso);',
+    replace: 'void pinnedIds;',
+    test,
+    evidence: /\(fail\) a device that fills all monthly buckets pins/,
+  },
+  {
+    id: 'pinned-receipts-starve-others',
+    file: known,
+    find: 'receipt.created_at,\n        nowIso,\n        receipt.deleted_at,',
+    replace:
+      'receipt.created_at,\n        receipt.created_at,\n        receipt.deleted_at,',
+    test,
+    evidence: /\(fail\) a device that fills all monthly buckets pins/,
+  },
+  {
+    id: 'forged-client-id-bypasses-claim',
+    file: claim,
+    find: 'if (claimClientId === auth.deviceId) return claimed;',
+    replace: 'return claimed;',
+    test: hostileTest,
+    evidence: /\(fail\) Attack A: forged clientId cannot replay/,
+  },
+  {
+    id: 'forged-client-id-skips-known-check',
+    file: claim,
+    find: 'if (alreadyKnown) {',
+    replace: 'if (false) {',
+    test: hostileTest,
+    evidence: /\(fail\) Attack A: forged clientId cannot replay/,
+  },
+  {
+    id: 'forged-client-id-poisoned-rejection',
+    file: replay,
+    find: '${args.deps.auth.deviceId},\n        ${args.failure.code},',
+    replace: '${args.m.clientId},\n        ${args.failure.code},',
+    test: hostileTest,
+    evidence: /\(fail\) Attack A2: forged clientId cannot poison/,
+  },
+  {
+    id: 'forged-client-id-bypasses-single-tx-rollback',
+    file: route,
+    find: 'error.mutation,\n    error.auth.deviceId',
+    replace: 'error.mutation,\n    error.mutation.clientId',
+    test: hostileTest,
+    evidence: /\(fail\) Attack A: forged clientId cannot replay/,
   },
 ];
 

@@ -4,6 +4,10 @@ import sql, { bulk, join } from '@platform/sql-shared/sql';
 import { sha256Hex } from '@platform/sync-engine-shared/canonical';
 import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
+import {
+  knownBucketRowId,
+  MAX_KNOWN_BUCKETS_PER_MONTH,
+} from './known-mutation-buckets';
 import type { MutationRow } from './replay-mutation';
 
 const DAY_MS = 86_400_000;
@@ -15,6 +19,7 @@ const MONTHS_KNOWN = 13;
 export const CHANGES_KNOWN_PER_MONTH = 20_000;
 
 const KEY_LENGTH = 12;
+const MAX_KEYS_LENGTH = KEY_LENGTH * CHANGES_KNOWN_PER_MONTH;
 const MONTH_LENGTH = 'yyyy-mm'.length;
 
 type Reads = Pick<SqlClient, 'query'>;
@@ -23,9 +28,20 @@ type SentMutation = Pick<MutationRow, 'id' | 'clientId'>;
 
 type ForgottenReceipt = {
   id: string;
+  mutation_id: string;
   client_id: string;
+  queue_id: string | null;
+  seq: number;
   status: string;
   created_at: string;
+  deleted_at: string | null;
+};
+
+type KnownGroup = {
+  readonly month: string;
+  readonly clientId: string;
+  readonly baseId: string;
+  readonly entries: { readonly receiptId: string; readonly key: string }[];
 };
 
 type Batch = { readonly nowMs: number; readonly limit: number };
@@ -51,19 +67,20 @@ function monthsBefore(nowMs: number, months: number): string {
   return monthOf(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months));
 }
 
-function knownRowId(month: string, clientId: string): string {
-  return `${month}:${clientId}`;
-}
-
 export function knownRowIds(
   clientId: string,
   nowMs: number
 ): readonly string[] {
   const looked = MONTHS_KNOWN + 1;
   assert.inRange(looked, 2, 24, 'only a few months are looked up');
-  return Array.from({ length: looked }, (_, months) =>
-    knownRowId(monthsBefore(nowMs, months), clientId)
-  );
+  const ids: string[] = [];
+  for (let months = 0; months < looked; months += 1) {
+    const month = monthsBefore(nowMs, months);
+    for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
+      ids.push(knownBucketRowId(month, clientId, bucket));
+    }
+  }
+  return ids;
 }
 
 export function knownKeyLikePattern(mutationId: string): string {
@@ -108,28 +125,163 @@ export async function isSettledMutation(
   );
 }
 
-async function rememberApplied(
-  tx: Writes,
-  receipts: readonly ForgottenReceipt[],
-  nowIso: string
-): Promise<void> {
-  const known = new Map<string, string>();
-  for (const { id, client_id, status, created_at } of receipts) {
-    if (status === 'rejected') continue;
-    const row = knownRowId(monthOf(Date.parse(created_at)), client_id);
-    known.set(row, `${known.get(row) ?? ''}${keyOf(id)}`);
-  }
-  if (known.size === 0) return;
-  await tx.run(sql`
+async function upsertKnownRows(
+  tx: Reads,
+  rows: readonly (readonly [string, string, string])[]
+): Promise<ReadonlySet<string>> {
+  if (rows.length === 0) return new Set();
+  const written = await tx.query(sql<{ id: string }>`
     INSERT INTO sync_engine_known_mutations (
       id, keys, created_at, updated_at, deleted_at
     )
-    VALUES ${bulk([...known].map(([id, keys]) => [id, keys, nowIso, nowIso, null]))}
+    VALUES ${bulk(rows.map(([id, keys, nowIso]) => [id, keys, nowIso, nowIso, null]))}
     ON CONFLICT (id) DO UPDATE
        SET keys = sync_engine_known_mutations.keys || excluded.keys,
            updated_at = excluded.updated_at
-     WHERE LENGTH(sync_engine_known_mutations.keys)
-           < ${KEY_LENGTH * CHANGES_KNOWN_PER_MONTH}
+     WHERE LENGTH(sync_engine_known_mutations.keys) + LENGTH(excluded.keys)
+           <= ${MAX_KEYS_LENGTH}
+    RETURNING sync_engine_known_mutations.id
+  `);
+  return new Set(written.map(({ id }) => id));
+}
+
+function groupBucketIds(groups: readonly KnownGroup[]): readonly string[] {
+  const bucketIds: string[] = [];
+  for (const group of groups) {
+    for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
+      bucketIds.push(knownBucketRowId(group.month, group.clientId, bucket));
+    }
+  }
+  return bucketIds;
+}
+
+async function packGroupIntoBuckets(args: {
+  readonly tx: Reads;
+  readonly group: KnownGroup;
+  readonly lengths: ReadonlyMap<string, number>;
+  readonly nowIso: string;
+  readonly pinnedIds: Set<string>;
+}): Promise<void> {
+  const { tx, group, lengths, nowIso, pinnedIds } = args;
+  let offset = 0;
+  for (
+    let bucket = 0;
+    bucket < MAX_KNOWN_BUCKETS_PER_MONTH && offset < group.entries.length;
+    bucket += 1
+  ) {
+    const bucketId = knownBucketRowId(group.month, group.clientId, bucket);
+    const fit = Math.floor(
+      Math.max(0, MAX_KEYS_LENGTH - (lengths.get(bucketId) ?? 0)) / KEY_LENGTH
+    );
+    if (fit <= 0) continue;
+    const slice = group.entries.slice(offset, offset + fit);
+    const keys = slice.map((entry) => entry.key).join('');
+    const written = await upsertKnownRows(tx, [[bucketId, keys, nowIso]]);
+    if (written.has(bucketId)) offset += slice.length;
+  }
+  for (const entry of group.entries.slice(offset)) {
+    pinnedIds.add(entry.receiptId);
+  }
+}
+
+async function fillOverflowGroups(
+  tx: Reads,
+  groups: readonly KnownGroup[],
+  nowIso: string,
+  pinnedIds: Set<string>
+): Promise<void> {
+  const bucketIds: readonly string[] = groupBucketIds(groups);
+  const existing = await tx.query(sql<{ id: string; len: number | string }>`
+    SELECT id, LENGTH(keys) AS len
+      FROM sync_engine_known_mutations
+     WHERE id IN (${join(bucketIds)})
+  `);
+  const lengths = new Map(existing.map((row) => [row.id, Number(row.len)]));
+  for (const group of groups) {
+    await packGroupIntoBuckets({ tx, group, lengths, nowIso, pinnedIds });
+  }
+}
+
+async function rememberApplied(
+  tx: Reads,
+  receipts: readonly ForgottenReceipt[],
+  nowMs: number,
+  nowIso: string
+): Promise<ReadonlySet<string>> {
+  const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN);
+  const groups = new Map<string, KnownGroup>();
+  for (const { id, client_id, status, created_at } of receipts) {
+    if (status === 'rejected') continue;
+    const createdMs = Date.parse(created_at);
+    assert.ok(
+      Number.isFinite(createdMs),
+      'forgotten receipt created_at must be valid'
+    );
+    const month = monthOf(createdMs);
+    if (month < oldestKept) continue;
+    const baseId = knownBucketRowId(month, client_id, 0);
+    const entry = { receiptId: id, key: keyOf(id) };
+    const existing = groups.get(baseId);
+    if (existing !== undefined) {
+      existing.entries.push(entry);
+    } else {
+      groups.set(baseId, {
+        month,
+        clientId: client_id,
+        baseId,
+        entries: [entry],
+      });
+    }
+  }
+  if (groups.size === 0) return new Set();
+  const fastGroups = [...groups.values()].filter(
+    (group) => group.entries.length <= CHANGES_KNOWN_PER_MONTH
+  );
+  const writtenBaseIds = await upsertKnownRows(
+    tx,
+    fastGroups.map((group) => [
+      group.baseId,
+      group.entries.map((entry) => entry.key).join(''),
+      nowIso,
+    ])
+  );
+  const overflowing = [...groups.values()].filter(
+    (group) => !writtenBaseIds.has(group.baseId)
+  );
+  const pinnedIds = new Set<string>();
+  if (overflowing.length > 0) {
+    await fillOverflowGroups(tx, overflowing, nowIso, pinnedIds);
+  }
+  return pinnedIds;
+}
+
+async function pinUnrememberedReceipts(
+  tx: Writes,
+  receipts: readonly ForgottenReceipt[],
+  pinnedIds: ReadonlySet<string>,
+  nowIso: string
+): Promise<void> {
+  if (pinnedIds.size === 0) return;
+  const pinned = receipts.filter((receipt) => pinnedIds.has(receipt.id));
+  if (pinned.length === 0) return;
+  await tx.run(sql`
+    INSERT INTO sync_engine_mutations_applied (
+      id, mutation_id, client_id, queue_id, seq, status,
+      created_at, updated_at, deleted_at
+    )
+    VALUES ${bulk(
+      pinned.map((receipt) => [
+        receipt.id,
+        receipt.mutation_id,
+        receipt.client_id,
+        receipt.queue_id,
+        receipt.seq,
+        receipt.status,
+        receipt.created_at,
+        nowIso,
+        receipt.deleted_at,
+      ])
+    )}
   `);
 }
 
@@ -154,6 +306,7 @@ export async function forgetSettledReceipts(
 ): Promise<number> {
   assert.positiveInteger(limit, 'receipt prune limit must be positive');
   const cutoff = new Date(nowMs - RECEIPT_KEPT_MS).toISOString();
+  const nowIso = new Date(nowMs).toISOString();
   return db.transaction(async (tx) => {
     const receipts = await tx.query(sql<ForgottenReceipt>`
       DELETE FROM sync_engine_mutations_applied
@@ -166,13 +319,18 @@ export async function forgetSettledReceipts(
           LIMIT ${limit}
        )
       RETURNING sync_engine_mutations_applied.id,
+                sync_engine_mutations_applied.mutation_id,
                 sync_engine_mutations_applied.client_id,
+                sync_engine_mutations_applied.queue_id,
+                sync_engine_mutations_applied.seq,
                 sync_engine_mutations_applied.status,
-                sync_engine_mutations_applied.created_at
+                sync_engine_mutations_applied.created_at,
+                sync_engine_mutations_applied.deleted_at
     `);
-    await rememberApplied(tx, receipts, new Date(nowMs).toISOString());
+    const pinnedIds = await rememberApplied(tx, receipts, nowMs, nowIso);
+    await pinUnrememberedReceipts(tx, receipts, pinnedIds, nowIso);
     await forgetRefusals(tx, receipts);
-    return receipts.length;
+    return receipts.length - pinnedIds.size;
   });
 }
 

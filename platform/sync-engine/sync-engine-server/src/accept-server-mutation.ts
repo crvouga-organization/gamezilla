@@ -86,7 +86,7 @@ export async function acceptServerMutation(args: {
   await insertOperation(txc, deps.createId, {
     mutationId: mutation.id,
     name: mutation.name,
-    identity: { ...deps.auth, clientId: mutation.clientId },
+    identity: { ...deps.auth, clientId: deps.auth.deviceId },
     args: encoded,
     argsHash: operationArgsHash(args.rawArgs),
     serialKey: key === undefined ? null : `${scope}:${key}`,
