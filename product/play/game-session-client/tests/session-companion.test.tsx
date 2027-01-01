@@ -1,7 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
+import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { frameProps, mountFrame, playSeat, record } from './frame-fixture';
+import { createSignal, flush } from 'solid-js';
+import {
+  frameProps,
+  mountFrame,
+  playSeat,
+  record,
+  status,
+} from './frame-fixture';
 
 afterEach(cleanup);
 
@@ -65,6 +73,96 @@ test('private bot guidance replaces the public reminder', () => {
   mountFrame(() => frameProps({ ...game, companion }), 390, 'vs-bot');
   expect(line()).toContain(companion.line.message);
   expect(screen.getAllByTestId('companion-line')).toHaveLength(1);
+});
+
+const waiting = 'Your choice is in. Waiting for others.';
+const accepted = playSeat('white', 'avery', { committed: true });
+const choosing = playSeat('white', 'avery', { choosing: true });
+const chosen = playSeat('black', 'Bot', { committed: true });
+const deciding = playSeat('red', 'jordan', { choosing: true });
+const fourth = playSeat('blue', 'sam', { committed: true });
+
+const table = (near: typeof accepted) =>
+  ({ shape: 'board', near, others: [chosen, deciding, fourth] }) as const;
+const tip = {
+  topic: 'pass',
+  message: 'Pass the queen of spades left.',
+  mood: 'calm',
+} as const;
+
+function mountChoiceTable() {
+  const [changes, change] = createSignal<Partial<GameSessionScreenViewProps>>(
+    {}
+  );
+  mountFrame(
+    () =>
+      frameProps({
+        sides: ['white', 'black', 'red', 'blue'],
+        table: table(choosing),
+        boardTip: tip,
+        companion,
+        ...changes(),
+      }),
+    390,
+    'vs-bot'
+  );
+  return change;
+}
+
+test('only a public acknowledgement pauses advice and hints, through reconnect and the next deal', () => {
+  const change = mountChoiceTable();
+  const hint = () => screen.getByTestId('play-bots-hint');
+  expect(line()).toContain(companion.line.message);
+  change({ status: status({ sending: true }) });
+  flush();
+  expect(line()).not.toContain(waiting);
+  change({ error: 'Timed out. Try again.' });
+  flush();
+  expect(line()).toContain(companion.line.message);
+  expect(hint()).toBeEnabled();
+  for (const connection of ['online', 'waiting', 'online'] as const) {
+    change({ table: table(accepted), connection });
+    flush();
+    expect(line()).toContain(waiting);
+    expect(line()).not.toContain(companion.line.message);
+    expect(hint()).toBeDisabled();
+  }
+  const silent = { ...companion, line: null };
+  change({
+    companion: silent,
+    table: {
+      shape: 'board',
+      near: playSeat('white', 'avery', { deciding: true }),
+      others: [chosen, deciding, fourth].map((seat) =>
+        playSeat(seat.side, seat.plainName)
+      ),
+    },
+    boardTip: { ...tip, message: 'Follow clubs.' },
+  });
+  flush();
+  expect(line()).toContain('Follow clubs.');
+  expect(hint()).toBeEnabled();
+  change({ companion: silent, boardTip: { ...tip, message: 'Pass right.' } });
+  flush();
+  expect(line()).toContain('Pass right.');
+  change({ companion: silent, table: table(accepted) });
+  flush();
+  expect(line()).toContain(waiting);
+  expect(line()).not.toContain(tip.message);
+  expect(hint()).toBeDisabled();
+});
+
+test('a rotated table checks the viewer, and private setup is a separate decision', () => {
+  for (const privateSetup of [false, true]) {
+    const table = {
+      shape: 'rail',
+      near: playSeat('black', 'Bot', { choosing: true }),
+      others: [{ ...accepted, privateSetup }],
+    } as const;
+    mountFrame(() => frameProps({ table, companion }), 1440, 'vs-bot');
+    expect(line()).toContain(privateSetup ? companion.line.message : waiting);
+    cleanup();
+  }
 });
 
 test('draw decisions keep both actions without companion dialogue', () => {
