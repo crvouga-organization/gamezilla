@@ -9,6 +9,7 @@ import { gameSessionFeedProjector } from '@product/game-session-shared/game-sess
 import { playGameSessionMove } from '@product/game-session-shared/game-session-play';
 import { gameSessionPositionAt } from '@product/game-session-shared/game-session-position';
 import {
+  compactGameSessionEvents,
   preservesSessionHistory,
   progressedGameSessions,
 } from '@product/game-session-shared/game-session-progress';
@@ -110,6 +111,28 @@ describe('a space with a long shared history', () => {
     ])
       expect(validateGameSessions(withMove(move))).toBe(false);
   });
+});
+
+test('a change that cannot replay as progress keeps its full session', () => {
+  const setup = newGameSession({
+    id: 'first',
+    creator: 'alice',
+    position: 'start',
+  });
+  const active = { ...setup, status: 'active' as const };
+  const moves = [{ uci: 'step', san: 'step' }];
+  for (const [before, after] of [
+    [setup, { ...active, moves }],
+    [active, { ...active, fen: '@rules/counter/v2:2', moves }],
+  ] as const) {
+    const state = GameSessionsAttr({ current: before, history: [] });
+    const event = GameSessionsChanged({
+      games: { current: after, history: [] },
+      commandId: 'move',
+      reason: '',
+    });
+    expect(compactGameSessionEvents(state, [event])).toEqual([event]);
+  }
 });
 
 test('replay cannot replace completed history, restore an earlier result or change editions mid-game', () => {

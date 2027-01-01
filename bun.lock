@@ -6977,6 +6977,7 @@
         "@product/game-scenarios-harness": "workspace:*",
         "@product/game-session-server": "workspace:*",
         "@product/game-session-shared": "workspace:*",
+        "@product/match-history-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/spaces-shared": "workspace:*",
       },
