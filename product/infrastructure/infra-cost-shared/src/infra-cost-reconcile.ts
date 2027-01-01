@@ -210,16 +210,26 @@ function playFromCounts(
   side: MeasuredSide
 ): Play {
   const used = usageOf(counts, side);
-  const moves =
-    ((counts.onlineMatch ?? 0) + (counts.friendGame ?? 0)) *
-    Math.max(0, values.movesPerMatch - FORECAST_INTERNALS.movesWhenMeasured);
-  const movesPerRow = FORECAST_INTERNALS.movesPerSavedRow;
-  assert.positive(movesPerRow, 'moves per saved row must be positive');
+  const extraMoves = Math.max(
+    0,
+    values.movesPerMatch - FORECAST_INTERNALS.movesWhenMeasured
+  );
+  const onlineMoves = (counts.onlineMatch ?? 0) * extraMoves;
+  const friendMoves = (counts.friendGame ?? 0) * extraMoves;
+  const moves = onlineMoves + friendMoves;
+  const onlinePerRow = FORECAST_INTERNALS.onlineMovesPerSavedRow;
+  const friendPerRow = FORECAST_INTERNALS.friendMovesPerSavedRow;
+  assert.positive(onlinePerRow, 'online moves per saved row must be positive');
+  assert.positive(friendPerRow, 'friend moves per saved row must be positive');
   return {
     ...used,
     known,
     roomMessages: used.roomMessages + moves,
-    roomRows: used.roomRows + (side === 'before' ? moves : moves / movesPerRow),
+    roomRows:
+      used.roomRows +
+      (side === 'before'
+        ? moves
+        : onlineMoves / onlinePerRow + friendMoves / friendPerRow),
   };
 }
 
