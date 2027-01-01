@@ -10,8 +10,6 @@ import { type Accessor, createMemo } from 'solid-js';
 
 const LOBBY_SETTLE_MS = 300;
 
-// Memberships can arrive before the space, both for invitations and for
-// spaces a friend hosts or has joined.
 function useMissingLobbySpace(
   viewer: Accessor<string | null>
 ): Accessor<boolean> {
@@ -19,15 +17,16 @@ function useMissingLobbySpace(
     const id = viewer();
     if (!id) return undefined;
     const query = createQuery(
-      () => sql<{ space_id: string }>`
-      SELECT u.space_id FROM spaces_users AS u
-      WHERE u.deleted_at IS NULL
-        AND (
-          (u.user_id = ${id} AND u.joined = ${false})
-          OR (u.joined = ${true} AND u.user_id IN (${friendIdsForMemberSql(id)}))
-        )
-        AND NOT EXISTS (SELECT 1 FROM spaces AS s WHERE s.id = u.space_id)
-      ORDER BY u.space_id LIMIT 1
+      () => sql<{ missing: number }>`
+      SELECT 1 AS missing WHERE EXISTS (
+        SELECT 1 FROM spaces_users AS u
+        WHERE u.deleted_at IS NULL
+          AND (
+            (u.user_id = ${id} AND u.joined = ${false})
+            OR (u.joined = ${true} AND u.user_id IN (${friendIdsForMemberSql(id)}))
+          )
+          AND NOT EXISTS (SELECT 1 FROM spaces AS s WHERE s.id = u.space_id)
+      )
     `
     );
     return () => !query.isLoading() && query.rows().length > 0;

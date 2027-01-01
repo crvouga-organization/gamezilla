@@ -30,7 +30,7 @@ function invitationReads(watch?: SyncEngine['watch']) {
     watch:
       watch ??
       watchRows(() => ({
-        rows: () => (pending() ? [{ space_id: 'space-a' }] : []),
+        rows: () => (pending() ? [{ missing: 1 }] : []),
         hydrated: () => true,
         subscribe: () => () => undefined,
       })),
