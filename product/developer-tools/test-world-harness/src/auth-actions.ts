@@ -336,12 +336,14 @@ export const abandonSignIn = scenarioAction({
     ).catch(() => false);
     if (offered) {
       await method.tap({ timeoutMs: WAIT_MS });
-      await providerWindowOpened(s, actorId, provider);
-      const actor = s.actors.get(actorId);
-      if (actor !== undefined) {
-        await actor.externalPage.close();
-      } else {
-        s.harness.browser(actorId).close();
+      if (!accountIsOffline(s, actorId)) {
+        await providerWindowOpened(s, actorId, provider);
+        const actor = s.actors.get(actorId);
+        if (actor !== undefined) {
+          await actor.externalPage.close();
+        } else {
+          s.harness.browser(actorId).close();
+        }
       }
       await ui
         .get(Handles.authSignInFailed)
