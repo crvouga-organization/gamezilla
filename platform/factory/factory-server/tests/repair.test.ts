@@ -397,7 +397,7 @@ test('behavioral repair receives the failing scenario and step locations without
     message: [
       '  feature:   product/play/specs/match.feature:51  private title',
       '  step:      private action  (product/play/specs/match.feature:54)',
-      '  definition: /home/runner/work/gamezilla/gamezilla/product/play/tests/match.steps.ts:103',
+      '  definition: /home/runner/work/example/example/product/play/tests/match.steps.ts:103',
     ].join('\n'),
   };
   const api: Api = async (url) =>
