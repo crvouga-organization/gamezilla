@@ -36,6 +36,7 @@ import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import type { ClientEnv } from '@product/app-env-client/client-env';
+import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
 import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import type { ServerHttp } from '@product/app-module-shared/sync';
@@ -70,6 +71,7 @@ import { HARNESS_WEB_ORIGIN } from './harness-auth-provider';
 import { harnessFramePort } from './harness-frame-port';
 import type { HarnessIdps } from './idp';
 import { harnessBrowserFetch } from './idp';
+import type { InProcessPubSub } from './in-process-pubsub';
 import type { HarnessLoadBalancer } from './load-balancer';
 import type { HarnessNet } from './net';
 import { partitionAwarePubSub } from './partition-aware-pubsub';
@@ -85,6 +87,7 @@ type HarnessWindow = {
 };
 
 export type HarnessClientEnvDeps = {
+  readonly inProcessPubSub?: InProcessPubSub;
   readonly session: Session;
   readonly seed: bigint;
   readonly timers: Timers;
@@ -185,15 +188,21 @@ function clientEvents(deps: HarnessClientEnvDeps, id: string) {
           ? readTopicPositions(deps.serverSql.sqlClient, topics)
           : null,
     });
-  let liveEvents = openEvents();
-  const recreate = (): PubSub => {
+  let liveEvents =
+    deps.inProcessPubSub === undefined
+      ? openEvents()
+      : createInMemoryPubSub({ logger: pubsubLogger });
+  const open = (args: ClientPubSubArgs): PubSub | null => {
+    if (args.url.length === 0) return null;
+    if (args.url.startsWith(DOORBELL_PATH)) return openDoorbell();
     liveEvents.close();
-    liveEvents = openEvents();
+    liveEvents =
+      deps.inProcessPubSub?.open(args, {
+        id,
+        reachable: isReachable,
+        fetch: clientServerFetch(deps, id),
+      }) ?? openEvents();
     return liveEvents;
-  };
-  const open = ({ url }: { readonly url: string }): PubSub | null => {
-    if (url.length === 0) return null;
-    return url.startsWith(DOORBELL_PATH) ? openDoorbell() : recreate();
   };
   return { current: () => liveEvents, open };
 }
