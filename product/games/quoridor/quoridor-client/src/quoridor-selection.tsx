@@ -188,7 +188,8 @@ function createWallProposal(props: BoardViewProps) {
     setPreview(null);
   };
   createSteadyEffect(
-    () => [props.position, props.syncKey, props.interactive] as const,
+    () =>
+      [props.position, props.syncKey, props.viewer, props.interactive] as const,
     cancel
   );
   createSteadyEffect(
