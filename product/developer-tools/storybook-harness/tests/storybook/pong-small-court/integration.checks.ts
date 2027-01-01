@@ -200,3 +200,45 @@ test('storybook integration: private Pong practice takes the first arrow on open
   await expect(retry).toBeFocused();
   await expect(result).toHaveText(original, { useInnerText: true });
 });
+
+test('storybook integration: private Pong practice fits the court, cue and both actions on a sideways phone at 200% text', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await openStory(page, 'retry-last-missed-return', {
+    width: 568,
+    height: 320,
+  });
+  await page.getByTestId('pong-retry-open').press('Enter');
+  const court = page.getByTestId('pong-retry');
+  const cue = page.getByTestId('pong-retry-feedback');
+  const reset = page.getByRole('button', { name: 'Try again', exact: true });
+  const back = page.getByRole('button', { name: 'Back to results' });
+  for (const screen of [
+    { width: 568, height: 320 },
+    { width: 667, height: 331 },
+    { width: 812, height: 375 },
+  ]) {
+    await page.setViewportSize(screen);
+    for (const part of [court, cue, reset, back]) {
+      await expect(part).toBeInViewport({ ratio: 0.99 });
+    }
+    await expect(court).toBeFocused();
+    const position = await back.boundingBox();
+    await page.keyboard.press('ArrowUp');
+    await expect(reset).toBeEnabled();
+    expect(await back.boundingBox()).toEqual(position);
+    await reset.press('Enter');
+    await expect(reset).toBeDisabled();
+  }
+  await back.click();
+  await expect(page.getByTestId('pong-retry-open')).toBeFocused();
+});
