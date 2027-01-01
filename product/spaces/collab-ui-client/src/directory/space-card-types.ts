@@ -18,6 +18,7 @@ export type SpaceCardData = {
   readonly active: boolean;
   readonly stopped?: boolean;
   readonly hostedByViewer: boolean;
+  readonly localOnly?: boolean;
   readonly viewerId?: string | undefined;
   readonly hostHere: boolean;
   readonly guests: readonly SpacePerson[];

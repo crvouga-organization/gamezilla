@@ -2,6 +2,10 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { type Accessor, createMemo, createSignal, mapArray } from 'solid-js';
+import {
+  type LocalSoloSpaces,
+  useOptionalLocalSoloSpaces,
+} from './local-solo-spaces';
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 import { useJoinableLiveSpaceIds } from './use-joinable-live-space-ids';
@@ -45,7 +49,8 @@ function unjoinedCandidateSpaceIds(
 function visibleLobbySpaces(
   cards: readonly Accessor<SpaceCardRead>[],
   hostedIds: ReadonlySet<string>,
-  onlineIds: ReadonlySet<string>
+  onlineIds: ReadonlySet<string>,
+  solo: LocalSoloSpaces | null
 ): readonly SpaceCardData[] {
   return cards
     .map((card) => card())
@@ -62,6 +67,11 @@ function visibleLobbySpaces(
       return {
         ...card,
         hostedByViewer,
+        localOnly:
+          hostedByViewer &&
+          solo?.ready() === true &&
+          solo.isActiveLocal(card.spaceId) &&
+          !solo.isSharing(card.spaceId),
         canStop: hostedByViewer || card.canStop === true,
         canRename: hostedByViewer || card.canRename === true,
         canLeave: hostedByViewer ? false : card.canLeave === true,
@@ -71,6 +81,7 @@ function visibleLobbySpaces(
 
 export function useSpacesLobby(): SpacesLobbyRead {
   const memberId = useMyId();
+  const solo = useOptionalLocalSoloSpaces();
   const hosted = useHostedSpaceCount();
   const joinable = useJoinableLiveSpaceIds();
   const open = useOpenSpaceSessionIds();
@@ -106,7 +117,12 @@ export function useSpacesLobby(): SpacesLobbyRead {
         : 'loading',
     hostedCount: hosted.count,
     spaces: createMemo(() =>
-      visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
+      visibleLobbySpaces(
+        cards(),
+        joinable.hostedIds(),
+        online.onlineIds(),
+        solo
+      )
     ),
   };
 }
