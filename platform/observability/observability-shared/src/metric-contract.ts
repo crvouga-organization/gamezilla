@@ -341,6 +341,21 @@ export const SYNC_TARGET_METRIC: MetricContract = {
   },
 };
 
+type SyncTransportOutcome = 'http' | 'fallback' | 'socket_ok' | 'socket_error';
+
+export const SYNC_TRANSPORT_METRIC: MetricContract = {
+  name: 'sync.work.transport',
+  description:
+    'First sync requests by HTTP dispatch or socket response, excluding auth retries and blobs',
+  type: 'counter',
+  unit: '{request}',
+  environmentScoped: true,
+  dimensions: {
+    'app.sync.stage': ['read', 'write'],
+    'app.outcome': ['http', 'fallback', 'socket_ok', 'socket_error'],
+  },
+};
+
 export const SYNC_PHASE_METRIC: MetricContract = {
   ...SYNC_TARGET_METRIC,
   name: 'sync.work.phase',
@@ -395,6 +410,7 @@ function syncTargetRecorder(): RecordMetric {
 
 function createRecorder(now: () => number, options: MeasurementOptions) {
   const target = syncTargetRecorder();
+  const transport = createMetric(SYNC_TRANSPORT_METRIC);
   const pending = new Set<PendingMeasurement>();
   let closed = false;
   const unknown = (
@@ -433,6 +449,7 @@ function createRecorder(now: () => number, options: MeasurementOptions) {
   };
   return {
     begin,
+    transport,
     unknown,
     capture: () => {
       const start = now();
@@ -481,4 +498,14 @@ export function recordUnknownSyncMeasurement(
 
 export function syncPerformanceEnabled(): boolean {
   return installedRecorder.read() !== undefined;
+}
+
+export function recordSyncTransport(
+  stage: 'read' | 'write',
+  outcome: SyncTransportOutcome
+): void {
+  installedRecorder.read()?.transport(1, {
+    'app.sync.stage': stage,
+    'app.outcome': outcome,
+  });
 }

@@ -11,6 +11,7 @@ import {
   type MetricContract,
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_METRIC,
 } from '@platform/observability-shared/metric-contract';
 import { allowlistedAttributes } from '@platform/observability-shared/redaction';
 import {
@@ -421,6 +422,7 @@ type Row = Record<string, unknown>;
 const contracts = [
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_METRIC,
   EXPERIENCE_TARGET_METRIC,
   RESIZE_CADENCE_METRIC,
 ];
