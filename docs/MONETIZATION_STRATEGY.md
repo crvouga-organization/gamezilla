@@ -80,7 +80,7 @@
 
 - **Status:** Illustrative US mix and budget. Replace assumptions with actual settlements and expenses.
 - **Model:** `product/infrastructure/infra-cost-shared/src/infra-cost-projection.ts`
-- **Model version:** 2026-12-v11
+- **Model version:** 2027-01-v23
 - **Monthly price:** $7
 - **Yearly price:** $60
 - **Annual share:** 0.5
@@ -91,9 +91,9 @@
 
 | Monthly players | Hosting (USD) | Subscribers for hosting only | Subscribers including work |
 |---:|---:|---:|---:|
-| 10,000 | 17.08 | 4 | 984 |
-| 100,000 | 124.89 | 25 | 1,005 |
-| 1,000,000 | 1,416.79 | 278 | 1,259 |
+| 10,000 | 13.95 | 3 | 984 |
+| 100,000 | 214.88 | 43 | 1,023 |
+| 1,000,000 | 2,476.71 | 486 | 1,467 |
 
 **Interpretation:** These are scale scenarios. Offline and guest players may be unable to subscribe. The required share of eligible accounts can be much higher. Separate cash receipts from monthly revenue and exclude trials from paying accounts.
 

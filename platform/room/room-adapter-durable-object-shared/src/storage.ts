@@ -139,8 +139,9 @@ export class DurableObjectRoomStorage
     assert.ok(this.migrated, 'room storage must migrate before writing log');
     assert.nonNegativeInteger(expectedTip, 'writeLog expectedTip');
     await this.kv.transaction(async (tx) => {
-      await requireRoomTip(this.ns, tx, expectedTip);
+      const singleRow = await requireRoomTip(this.ns, tx, expectedTip);
       await writeSingleLogRows({
+        singleRow,
         tx,
         ns: this.ns,
         added,

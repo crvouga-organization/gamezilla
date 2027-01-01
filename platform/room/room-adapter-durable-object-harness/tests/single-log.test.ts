@@ -325,8 +325,15 @@ test('writer flip: live commits and flushes overwrite singleLog, write zero e.<s
     { mayWait: true }
   );
   await storage.flush();
+  let logReads = 0;
+  const get = kv.get.bind(kv);
+  kv.get = <T>(key: string) => {
+    if (key === ns.singleLog) logReads++;
+    return get<T>(key);
+  };
   await storage.commitCommand(TOPIC, 'm3', [plainMove(3)]);
   await storage.commitCommand(TOPIC, 'm4', [plainMove(4)]);
+  expect(logReads).toBe(2);
 
   expect(
     listCalls.slice(wakeListCount).every((options) => options?.limit === 1)

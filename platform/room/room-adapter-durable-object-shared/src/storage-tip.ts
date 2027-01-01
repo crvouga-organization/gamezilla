@@ -48,10 +48,7 @@ export function validateSequentialEntries(
   }
 }
 
-export async function lastKeyedRow(
-  ns: RoomDoKeyNs,
-  tx: DurableObjectKvTransaction
-): Promise<KeyedEventRow | null> {
+async function readTipRows(ns: RoomDoKeyNs, tx: DurableObjectKvTransaction) {
   const [singleRow, listed] = await Promise.all([
     tx.get<StoredEventRow>(ns.singleLog),
     tx.list<StoredEventRow>({
@@ -60,27 +57,39 @@ export async function lastKeyedRow(
       limit: 1,
     }),
   ]);
-  return selectLastRow(ns.singleLog, singleRow, listed);
+  return { singleRow, tail: selectLastRow(ns.singleLog, singleRow, listed) };
+}
+
+export async function lastKeyedRow(
+  ns: RoomDoKeyNs,
+  tx: DurableObjectKvTransaction
+): Promise<KeyedEventRow | null> {
+  return (await readTipRows(ns, tx)).tail;
 }
 
 export async function readLastSeqFrom(
   ns: RoomDoKeyNs,
   tx: DurableObjectKvTransaction
 ): Promise<number> {
-  const tail = await lastKeyedRow(ns, tx);
-  if (tail !== null) return tail.seq;
+  return (await readTip(ns, tx)).seq;
+}
+
+async function readTip(ns: RoomDoKeyNs, tx: DurableObjectKvTransaction) {
+  const { singleRow, tail } = await readTipRows(ns, tx);
+  if (tail !== null) return { seq: tail.seq, singleRow };
   const meta = await tx.get<RoomDoMeta>(ns.meta);
-  return meta?.lastSeq ?? 0;
+  return { seq: meta?.lastSeq ?? 0, singleRow };
 }
 
 export async function requireRoomTip(
   ns: RoomDoKeyNs,
   tx: DurableObjectKvTransaction,
   expected: number
-): Promise<void> {
-  const actual = await readLastSeqFrom(ns, tx);
+): Promise<StoredEventRow | undefined> {
+  const { seq: actual, singleRow } = await readTip(ns, tx);
   if (expected !== actual)
     throw new Error(
       `room log changed: expected ${String(expected)}, found ${String(actual)}`
     );
+  return singleRow;
 }

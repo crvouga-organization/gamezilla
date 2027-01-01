@@ -113,6 +113,7 @@ function mapEntries(
 }
 
 export async function writeSingleLogRows(args: {
+  readonly singleRow: StoredEventRow | undefined;
   readonly tx: DurableObjectKvTransaction;
   readonly ns: KeyNs;
   readonly added: readonly StoredLogEntry[];
@@ -122,12 +123,10 @@ export async function writeSingleLogRows(args: {
   readonly transformExisting?: (entry: StoredLogEntry) => StoredLogEntry;
 }): Promise<void> {
   const { tx, ns, added, moreKey, compactLegacy, extraRows = {} } = args;
-  const [singleRow, listed] = await Promise.all([
-    tx.get<StoredEventRow>(ns.singleLog),
-    compactLegacy
-      ? tx.list<StoredEventRow>({ prefix: ns.eventPrefix })
-      : Promise.resolve(new Map<string, StoredEventRow>()),
-  ]);
+  const { singleRow } = args;
+  const listed = compactLegacy
+    ? await tx.list<StoredEventRow>({ prefix: ns.eventPrefix })
+    : new Map<string, StoredEventRow>();
   if (
     added.length === 0 &&
     !compactLegacy &&
@@ -163,7 +162,7 @@ export async function eraseIdentityInStorage(args: {
   const { tx, ns, erasure, invalidation, clearMissingSince } = args;
   if ((await tx.get(dedupKey(ns, invalidation.commandId))) !== undefined)
     return false;
-  await requireRoomTip(ns, tx, invalidation.entry.seq - 1);
+  const singleRow = await requireRoomTip(ns, tx, invalidation.entry.seq - 1);
   const entries = await tx.list({ prefix: ns.dedupPrefix });
   const batch: Record<string, unknown> = {};
   for (const [key, value] of entries) {
@@ -176,6 +175,7 @@ export async function eraseIdentityInStorage(args: {
   if (liveState !== undefined)
     await tx.put(ns.liveState, eraseRoomIdentity(liveState, erasure));
   await writeSingleLogRows({
+    singleRow,
     tx,
     ns,
     added: [invalidation.entry],
