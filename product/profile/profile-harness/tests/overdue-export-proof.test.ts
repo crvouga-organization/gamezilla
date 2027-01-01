@@ -16,7 +16,7 @@ test('an overdue export offers fresh proof and can be requested again after sign
   await s.apply(proveAccount, 'alice');
   await s.apply(askForExport, 'alice');
   await s.apply(privacyTimePasses, 24 * 3_600_000, false);
-  await s.apply(openPrivacy, 'alice');
+  await s.apply(openPrivacy, 'alice', 'export');
   expect(
     await s.read(privacyNotice, 'alice', 'privacy-export-overdue')
   ).toContain('ask again');

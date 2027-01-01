@@ -1,7 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
 import {
   AccountTaskTitle,
   Narrative,
@@ -15,7 +18,7 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { ExportChoice } from './export-choice';
 import { ExportDownload } from './export-download';
 import type { PrivacyActionAccess } from './privacy-action-access';
@@ -25,6 +28,7 @@ import {
   PrivacyExplanation,
 } from './privacy-explanation';
 import type { ExportDownloadState, ExportPhase } from './privacy-export-state';
+import type { PrivacyTask } from './privacy-route';
 import { PrivacyScreenLayout } from './privacy-screen-layout';
 import type { AccountPrivacyRow } from './use-account-privacy';
 
@@ -34,6 +38,9 @@ export type DeletionReceipt = {
 };
 
 export type PrivacyScreenViewProps = {
+  readonly task: PrivacyTask;
+  readonly fromAccount?: boolean | undefined;
+  readonly onNavigate: (href: string) => void;
   /** Whether the privacy row is still being read. */
   readonly status: 'loading' | 'ready';
   /** The caller's privacy row, `null` when there is none. */
@@ -61,35 +68,90 @@ export type PrivacyScreenViewProps = {
   readonly onConfirmDelete: () => Promise<void>;
 };
 
-function PrivacyExport(props: {
-  readonly privacy: PrivacyScreenViewProps;
+function PrivacyDirectory(props: {
+  readonly hasReceipt: boolean;
+  readonly onNavigate: (href: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show
-      when={props.privacy.status === 'ready'}
-      fallback={
-        <Loading scope="section" caption={t`Loading your privacy settings…`} />
-      }
-    >
-      <Section purpose="chapter">
-        <ExportChoice
-          row={props.privacy.row}
-          phase={props.privacy.exportPhase}
-          access={props.privacy.exportAccess}
-          denial={props.privacy.exportDenial}
-          replacing={props.privacy.replacingExport}
-          onRequest={props.privacy.onRequestExport}
-          onReviewReplace={props.privacy.onReviewReplaceExport}
-          onCancelReplace={props.privacy.onCancelReplaceExport}
-        >
-          <ExportDownload
-            state={props.privacy.download}
-            readyAt={props.privacy.row?.ready_at}
+    <>
+      <Collection scope="topic" title={<Trans>Your data</Trans>}>
+        <Entry
+          behavior="visit"
+          topic="exportData"
+          title={t`Export your data`}
+          description={t`Request a copy or download a ready export`}
+          href="/profile/privacy?task=export"
+          navigate={props.onNavigate}
+          dataSet={{ testid: 'privacy-open-export' }}
+        />
+        <Show when={props.hasReceipt}>
+          <Entry
+            behavior="visit"
+            topic="source"
+            title={t`Account deletion receipt`}
+            description={t`Review the last deletion confirmed on this device`}
+            href="/profile/privacy?task=receipt"
+            navigate={props.onNavigate}
+            dataSet={{ testid: 'privacy-open-receipt' }}
           />
-        </ExportChoice>
-      </Section>
-    </Show>
+        </Show>
+      </Collection>
+      <Collection
+        scope="topic"
+        title={<Trans>Danger zone</Trans>}
+        summary={<Trans>Review what will be removed before you confirm</Trans>}
+      >
+        <Entry
+          behavior="visit"
+          topic="deleteAccount"
+          consequence="destructive"
+          title={t`Delete account`}
+          href="/profile/privacy?task=delete"
+          navigate={props.onNavigate}
+          dataSet={{ testid: 'privacy-open-delete' }}
+        />
+      </Collection>
+    </>
+  );
+}
+
+function PrivacyExport(props: {
+  readonly privacy: PrivacyScreenViewProps;
+}): JSX.Element {
+  return (
+    <Collection scope="directory">
+      <Task dataSet={{ testid: 'privacy-export-task' }}>
+        <Show
+          when={props.privacy.download.kind !== 'ownerDenied'}
+          fallback={<ExportDownload state={props.privacy.download} />}
+        >
+          <Narrative purpose="explanation">
+            <Trans>
+              A copy of your profile, friends, progress and preferences. It is
+              ready within 24 hours of asking and can be downloaded for 7 days.
+            </Trans>
+          </Narrative>
+          <Section purpose="chapter">
+            <ExportChoice
+              row={props.privacy.row}
+              phase={props.privacy.exportPhase}
+              access={props.privacy.exportAccess}
+              denial={props.privacy.exportDenial}
+              replacing={props.privacy.replacingExport}
+              onRequest={props.privacy.onRequestExport}
+              onReviewReplace={props.privacy.onReviewReplaceExport}
+              onCancelReplace={props.privacy.onCancelReplaceExport}
+            >
+              <ExportDownload
+                state={props.privacy.download}
+                readyAt={props.privacy.row?.ready_at}
+              />
+            </ExportChoice>
+          </Section>
+        </Show>
+      </Task>
+    </Collection>
   );
 }
 
@@ -113,7 +175,7 @@ function DeletionOutcome(props: {
   return (
     <Task dataSet={{ testid: 'privacy-deletion-receipt' }}>
       <AccountTaskTitle task="receipt">
-        <Trans>Account deletion receipt</Trans>
+        <Trans>Deletion confirmed</Trans>
       </AccountTaskTitle>
       <Narrative purpose="body" testId="privacy-deletion-outcome">
         {t`Account deletion was confirmed. Ordinary personal-data erasure will complete by ${eraseBy()}.`}
@@ -143,7 +205,7 @@ function DeletionSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Collection scope="directory" title={<Trans>Delete your account</Trans>}>
+    <Collection scope="directory">
       <Task dataSet={{ testid: 'privacy-deletion-task' }}>
         <Narrative purpose="explanation">
           <Trans>
@@ -179,69 +241,86 @@ function DeletionSection(props: {
   );
 }
 
-function PrivacySections(props: {
+function PrivacyContent(props: {
   readonly privacy: PrivacyScreenViewProps;
+  readonly task: PrivacyTask;
 }): JSX.Element {
   return (
-    <>
-      <Collection scope="directory" title={<Trans>Export your data</Trans>}>
-        <Task dataSet={{ testid: 'privacy-export-task' }}>
-          <Narrative purpose="explanation">
-            <Trans>
-              A copy of your profile, friends, progress and preferences. It is
-              ready within 24 hours of asking and can be downloaded for 7 days.
-            </Trans>
-          </Narrative>
-          <PrivacyExport privacy={props.privacy} />
-        </Task>
-      </Collection>
-      <Show when={props.privacy.status === 'ready'}>
+    <Switch>
+      <Match when={props.task === 'privacy'}>
+        <PrivacyDirectory
+          hasReceipt={props.privacy.deletionReceipt !== null}
+          onNavigate={props.privacy.onNavigate}
+        />
+      </Match>
+      <Match when={props.task === 'export'}>
+        <PrivacyExport privacy={props.privacy} />
+      </Match>
+      <Match when={props.task === 'delete'}>
         <DeletionSection privacy={props.privacy} />
-        <PrivacyExplanation legal={legalObligationOf(props.privacy.row)} />
-      </Show>
-    </>
+        <PrivacyExplanation
+          legal={legalObligationOf(props.privacy.row)}
+          onNavigate={props.privacy.onNavigate}
+        />
+      </Match>
+      <Match when={props.task === 'receipt'}>
+        <Collection scope="directory">
+          <Show
+            when={props.privacy.deletionReceipt}
+            fallback={
+              <Narrative purpose="explanation">
+                <Trans>No deletion receipt is available on this device.</Trans>
+              </Narrative>
+            }
+          >
+            {(receipt) => <DeletionOutcome receipt={receipt()} />}
+          </Show>
+        </Collection>
+      </Match>
+    </Switch>
   );
 }
 
-/**
- * `/profile/privacy` and `/profile/privacy/export/:accountId`,
- * presentational: what deletion means, the personal-data export (request,
- * progress, download or why not) and permanent deletion with its
- * confirmation and receipt. `PrivacyScreen` wires it to sync and permissions.
- */
+/** A receipt replaces the deletion review. Keep an in-flight confirmation
+ * mounted through the transition so its success message can be dismissed. */
 export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
   const { t } = useLingui();
+  const task = (): PrivacyTask =>
+    props.task === 'delete' && props.deletionReceipt ? 'receipt' : props.task;
   return (
-    <PrivacyScreenLayout>
+    <PrivacyScreenLayout task={task()} fromAccount={props.fromAccount}>
       <Show
-        when={props.deletionReceipt}
-        fallback={<PrivacySections privacy={props} />}
+        when={
+          props.status === 'ready' ||
+          (task() === 'receipt' && props.deletionReceipt)
+        }
+        fallback={
+          <Loading
+            scope="section"
+            caption={t`Loading your privacy settings…`}
+          />
+        }
       >
-        {(receipt) => (
-          <>
-            <Collection scope="directory">
-              <DeletionOutcome receipt={receipt()} />
-            </Collection>
-            <PrivacySections privacy={props} />
-          </>
-        )}
+        <PrivacyContent privacy={props} task={task()} />
       </Show>
-      <Change
-        consequence="delete"
-        visible={props.deletionConfirming}
-        onClose={() => props.onCancelDelete()}
-        title={t`Confirm permanent deletion`}
-        message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges will end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Take an export first if you want a copy of your personal data.`}
-        operation={() => props.onConfirmDelete()}
-        submitLabel={t`Delete account`}
-        loadingLabel={t`Deleting…`}
-        errorTitle={t`Couldn't delete your account`}
-        errorBody={t`Nothing was deleted. Check your connection and try again.`}
-        successTitle={t`Account deletion confirmed`}
-        successBody={t`Ordinary personal data will be erased within 30 days.`}
-        submitDataSet={{ testid: 'privacy-delete-confirm' }}
-        dataSet={{ testid: 'privacy-delete-modal' }}
-      />
+      <Show when={props.task === 'delete'}>
+        <Change
+          consequence="delete"
+          visible={props.deletionConfirming}
+          onClose={() => props.onCancelDelete()}
+          title={t`Confirm permanent deletion`}
+          message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges will end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Take an export first if you want a copy of your personal data.`}
+          operation={() => props.onConfirmDelete()}
+          submitLabel={t`Delete account`}
+          loadingLabel={t`Deleting…`}
+          errorTitle={t`Couldn't delete your account`}
+          errorBody={t`Nothing was deleted. Check your connection and try again.`}
+          successTitle={t`Account deletion confirmed`}
+          successBody={t`Ordinary personal data will be erased within 30 days.`}
+          submitDataSet={{ testid: 'privacy-delete-confirm' }}
+          dataSet={{ testid: 'privacy-delete-modal' }}
+        />
+      </Show>
     </PrivacyScreenLayout>
   );
 }

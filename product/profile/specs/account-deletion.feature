@@ -12,6 +12,7 @@ Feature: Permanently delete an account
       When Alice confirms account deletion
       Then Alice is signed out
       And Alice's account deletion is acknowledged with its completion deadline
+      And Alice's receipt offers neither another deletion nor an export
 
     Scenario: Cancelling confirmation keeps the account
       Given Alice has reviewed the consequences of account deletion
@@ -83,6 +84,7 @@ Feature: Permanently delete an account
       When Alice reviews account deletion
       Then Alice sees that account deletion is permanent and signs out every device
       And Alice sees the personal-data export choice and the retention exceptions
+      And Alice can visit export without starting it or confirming deletion
       And Alice sees that hosted spaces and future subscription charges will end
       And Alice sees that subscription ends at once without refunding the remaining paid time or subscription credit
 

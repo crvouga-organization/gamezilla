@@ -21,6 +21,7 @@ import type {
 } from '@product/walkthrough-harness/director';
 import { accounts, authenticate, friends } from './actions/people';
 import { host, join } from './actions/play';
+import { dataReview } from './actions/privacy';
 import { finishSolution } from './puzzles';
 import { startBotChess } from './recovery';
 
@@ -80,22 +81,8 @@ async function away(d: Director) {
     }
   );
 }
-async function dataReview(d: Director) {
-  const a = d.actor('A');
-  await d.step(
-    ['data', 'Privacy', 'A'],
-    'Open personal data controls',
-    'The signed-in owner can request a copy and review deletion',
-    async () => {
-      await a.goto('/profile/privacy');
-      await a.see('privacy-export-request');
-      await a.see('privacy-delete-review');
-    }
-  );
-  return a;
-}
 export async function deletion(d: Director) {
-  const a = await dataReview(d);
+  const a = await dataReview(d, 'delete');
   await d.step(
     ['decision', 'Privacy', 'A'],
     'Review consequences for the temporary test account',
@@ -115,6 +102,9 @@ export async function deletion(d: Director) {
       await a.hit('privacy-delete-confirm');
       await a.see('privacy-deletion-outcome');
       await a.absent('privacy-delete-confirm');
+      await a.absent('privacy-deletion-task');
+      await a.absent('privacy-export-task');
+      await a.absent('privacy-consequences');
     }
   );
 }
@@ -246,7 +236,7 @@ async function deletedHost(d: Director, playing = false) {
 }
 async function exportData(d: Director) {
   await authenticate(d);
-  const a = await dataReview(d);
+  const a = await dataReview(d, 'export');
   await d.step(
     ['prepare', 'Export', 'A'],
     'Request a copy from the local data service',

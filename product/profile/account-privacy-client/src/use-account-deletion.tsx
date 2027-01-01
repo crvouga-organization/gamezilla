@@ -5,26 +5,53 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { confirmAccountDeletionMutation } from '@product/account-privacy-shared/confirm-account-deletion-mutation';
+import { useMyId } from '@product/auth-client/use-current-user';
 import { useSignOut } from '@product/auth-client/use-sign-out';
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createMemo, createSignal } from 'solid-js';
 import { privacyDenial } from './privacy-denial';
 
-export function useAccountDeletion() {
-  const { t } = useLingui();
-  const permissions = usePermissions();
-  const client = useMutationClient();
-  const signOut = useSignOut();
+function useDeviceReceipt() {
   const { rows, isLoading: receiptsLoading } = createQuery(
     () =>
       sql<{
+        owner_id: string;
         erase_by: string;
         cancellation_status: string | null;
-      }>`SELECT erase_by, cancellation_status FROM profile_deletion_receipts ORDER BY confirmed_at DESC, id ASC LIMIT 1`
+      }>`SELECT owner_id, erase_by, cancellation_status FROM profile_deletion_receipts ORDER BY confirmed_at DESC, id ASC LIMIT 1`
   );
-  const receipt = createMemo(() => rows()[0]?.erase_by ?? null);
-  const [confirming, setConfirming] = createSignal(false);
+  const receipt = createMemo(() => {
+    const latest = rows()[0];
+    if (!latest) return null;
+    return {
+      eraseBy: latest.erase_by,
+      cancellationComplete: latest.cancellation_status === 'complete',
+    };
+  });
+  return { receipt, receiptsLoading, receiptOwner: () => rows()[0]?.owner_id };
+}
+
+export function useAccountDeletion() {
+  const { t } = useLingui();
+  const permissions = usePermissions();
+  const myId = useMyId();
+  const client = useMutationClient();
+  const signOut = useSignOut();
+  const { receipt, receiptsLoading, receiptOwner } = useDeviceReceipt();
+  const [reviewedOwner, setReviewedOwner] = createSignal<string | null>(null);
+  const [confirmedOwner, setConfirmedOwner] = createSignal<string | null>(null);
+  // A device can retain a receipt from a different account. Only the owner
+  // under review can complete this flow, including after automatic sign-out.
+  const reviewReceipt = () => {
+    const owner = receiptOwner();
+    return owner === myId() || owner === confirmedOwner() ? receipt() : null;
+  };
+  const confirming = () => {
+    const owner = reviewedOwner();
+    return owner !== null && (owner === myId() || owner === confirmedOwner());
+  };
+  const cancel = () => setReviewedOwner(null);
   const [denial, setDenial] = createSignal<Decision | null>(null);
   const allowed = () => {
     const decision = permissions.can(PERMISSION.profileDeleteAccount);
@@ -33,25 +60,34 @@ export function useAccountDeletion() {
   };
   const refuse = (decision: Decision): never => {
     setDenial(decision);
-    setConfirming(false);
+    cancel();
     throw explained(
       t`Account deletion was not confirmed. Nothing was deleted.`
     );
   };
   return {
     isLoading: () => receiptsLoading() || permissions.isLoading(),
-    cancellationStatus: () => rows()[0]?.cancellation_status ?? 'pending',
+    receiptsLoading,
     receipt,
+    reviewReceipt,
     confirming,
     denial,
     review: () => {
-      if (permissions.isLoading()) return;
-      if (allowed()) setConfirming(true);
+      if (receiptsLoading() || permissions.isLoading() || reviewReceipt())
+        return;
+      if (allowed()) setReviewedOwner(myId());
     },
-    cancel: () => setConfirming(false),
+    cancel,
     confirm: async () => {
       const decision = permissions.can(PERMISSION.profileDeleteAccount);
       if (!decision.allowed) refuse(decision);
+      const owner = reviewedOwner();
+      if (!owner || owner !== myId() || reviewReceipt()) {
+        cancel();
+        throw explained(
+          t`Account deletion was not confirmed. Nothing was deleted.`
+        );
+      }
       setDenial(null);
       const result = await client.mutate(confirmAccountDeletionMutation, {
         confirmed: true,
@@ -66,6 +102,7 @@ export function useAccountDeletion() {
             : t`Account deletion did not go through. Nothing was deleted. Try again.`
         );
       }
+      setConfirmedOwner(owner);
       await signOut();
     },
   };
