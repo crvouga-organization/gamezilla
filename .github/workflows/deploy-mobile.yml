@@ -237,6 +237,9 @@ jobs:
   testflight-availability:
     name: Confirm internal TestFlight availability
     needs: mobile-testflight
+    concurrency:
+      group: mobile-testflight-availability
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     environment: mobile-internal

@@ -89,7 +89,8 @@ async function isTesting(build) {
 
 async function verifyAvailability() {
   const deadline = Date.now() + 9 * 60_000;
-  while (Date.now() < deadline) {
+  for (let attempt = 0; attempt < 18; attempt++) {
+    if (Date.now() >= deadline) break;
     const [build] = await currentBuilds();
     if (build && (await isTesting(build))) return;
     await delay(30000);
