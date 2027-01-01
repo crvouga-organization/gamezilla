@@ -44,7 +44,6 @@
   background: var(--ui-color-primary);
 }
 
-/* Leave the full width for the square board in a short, stacked game. */
 @container game-column (width < 880px) and (height >= 440px) and (
   0.58 < aspect-ratio <= 1
 ) {
@@ -72,7 +71,6 @@
   [data-game-column]:has(
     > [data-game-fixed][data-phase="active"] [data-game-surface="chess"]
   ) {
-  /* A name without a clock or material count fills both lines of its card. */
   &
     [data-chip-frame]:not([data-has-trailing], :has([data-has-facts]))
     :has(> [data-chip-name]) {
@@ -80,7 +78,6 @@
     transform: none;
   }
   @media (width < 550px) and (height <= 440px) {
-    /* The read-only shell already gives the heading a row beside the board. */
     & > [data-game-heading][data-component]:first-child:has([data-board-menu]) {
       position: absolute;
       inline-size: min(15.5rem, 56%);
@@ -96,7 +93,6 @@
   }
 }
 
-/* Use the empty part of the chess panel for the room's reconnect notice. */
 @media (width >= 1024px) {
   :global(body):has(
     [data-space-session]
@@ -117,7 +113,6 @@
         width: auto;
       }
     }
-    /* Focus removes the panel. Use the gutter or keep the measured top row. */
     &:has([data-action="focus-board"][aria-pressed="true"]) {
       @media (width >= calc(100vh + 12rem)) {
         & [data-game-surface="chess"] {

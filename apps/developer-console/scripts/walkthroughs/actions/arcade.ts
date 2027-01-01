@@ -154,7 +154,6 @@ async function privacy(d: Director) {
       '[data-testid^="multiplayer-board-own-"][aria-label*=": your "]'
     );
     await expect(own).toHaveCount(17, { timeout: 12000 });
-    // A phone defers mounting the other grid until after the first paint.
     const target = p.page.locator(
       '[data-testid^="multiplayer-board-target-"][data-cell]'
     );
