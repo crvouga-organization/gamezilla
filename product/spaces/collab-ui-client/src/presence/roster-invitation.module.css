@@ -5,13 +5,12 @@
   gap: var(--ui-space-2);
 }
 
-/* Pass the sheet's height through the People tab as well as the standalone list. */
 [data-component="ScrollViewContent"]:has(.roster),
 [data-component="ScrollViewContent"] :has(.roster) {
   min-height: 0;
   flex-shrink: 1;
 }
 
-.roster > [data-component="ScrollView"] {
+.roster > :global(.scroll) {
   scrollbar-gutter: auto;
 }
