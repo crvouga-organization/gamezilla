@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { type UiCue, UiCueProvider } from '@platform/ui-client/theme-context';
+import {
+  ThemeProvider,
+  type UiCue,
+  UiCueProvider,
+} from '@platform/ui-client/theme-context';
 import { WarehouseRun } from '@product/sokoban-board-client/warehouse';
 import {
   MAXIMUM_BOARD,
@@ -28,13 +32,17 @@ function warehouse(listen: boolean, definition = TWO_CRATES) {
       onTile={(index) => moves.push(index)}
     />
   );
-  const view = renderWithI18n(() =>
-    listen ? (
-      <UiCueProvider value={(cue) => heard.push(cue)}>{board()}</UiCueProvider>
-    ) : (
-      board()
-    )
-  );
+  const view = renderWithI18n(() => (
+    <ThemeProvider>
+      {listen ? (
+        <UiCueProvider value={(cue) => heard.push(cue)}>
+          {board()}
+        </UiCueProvider>
+      ) : (
+        board()
+      )}
+    </ThemeProvider>
+  ));
   const surface = view.getByTestId('sokoban-board');
   surface.getBoundingClientRect = () => new DOMRect(0, 0, 350, 300);
   function pointer(type: string, id: number, x: number) {
@@ -88,8 +96,13 @@ test('the close view cues the worker toggle once per change without cueing a pus
   fireEvent.click(view.getByRole('button', { name: 'Look closer' }));
   expect(heard).toEqual(['tick']);
   fireEvent.click(view.getByRole('button', { name: 'Show whole board' }));
+  expect(heard).toEqual(['tick', 'tick']);
+  fireEvent.click(view.getByRole('button', { name: 'Zoom in on worker' }));
+  fireEvent.click(
+    view.getByRole('button', { name: 'Fit warehouse to screen' })
+  );
   expect(moves).toEqual([]);
   fireEvent.click(view.getByRole('button', { name: /Push C2/ }));
   expect(moves).toEqual([22]);
-  expect(heard).toEqual(['tick', 'tick']);
+  expect(heard).toEqual(['tick', 'tick', 'tick', 'tick']);
 });

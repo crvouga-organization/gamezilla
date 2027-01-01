@@ -302,6 +302,19 @@ test('a distant floor tap walks around crates without pushing', () => {
 test('a maximum board has a close view that follows the worker and maps taps to the full board', () => {
   const { view, board, actions } = player(320, MAXIMUM_BOARD);
   expect(board.querySelectorAll('[role="img"]')).toHaveLength(400);
+  const zoom = view.getByRole('button', { name: 'Zoom in on worker' });
+  expect(zoom).toHaveAttribute('aria-pressed', 'false');
+  zoom.focus();
+  fireEvent.click(zoom);
+  expect(board.querySelectorAll('[role="img"]')).toHaveLength(36);
+  expect(view.getByRole('button', { name: 'Fit warehouse to screen' })).toBe(
+    zoom
+  );
+  expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  expect(document.activeElement).toBe(zoom);
+  fireEvent.click(zoom);
+  expect(board.querySelectorAll('[role="img"]')).toHaveLength(400);
+  expect(actions).toEqual([]);
   fireEvent.click(view.getByRole('button', { name: 'Look closer' }));
   expect(board.querySelectorAll('[role="img"]')).toHaveLength(36);
   for (let move = 0; move < 5; move++)
@@ -349,6 +362,10 @@ test('changing from a close maximum board to a small board restores every square
     'Sokoban board'
   );
   expect(view.queryByRole('button', { name: 'Show whole board' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Zoom in on worker' })).toBeNull();
+  expect(
+    view.queryByRole('button', { name: 'Fit warehouse to screen' })
+  ).toBeNull();
 });
 
 // regression: sokoban-feedback-moves-controls
