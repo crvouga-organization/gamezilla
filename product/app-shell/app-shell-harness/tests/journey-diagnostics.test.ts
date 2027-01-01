@@ -77,3 +77,28 @@ test('journey diagnostics keep the failed readiness control and public refusal',
     'game-session-black-accept',
   ]);
 });
+
+test('an unanswered invitation still needs acceptance when it already says You', async () => {
+  const { ui, taps } = journeyDiagnosticDriver({
+    html: null,
+    visible: ['game-session-black-you', 'game-session-black-invitation'],
+    captions: {},
+    texts: {},
+  });
+  const message = String(await acceptBlack(ui).catch(String));
+  expect(taps).toHaveLength(3);
+  expect(taps[0]).toBe('game-session-black-accept');
+  expect(message).toContain('game-session-black-invitation expect.hidden');
+  expect(message).toContain('"role":"invited to black"');
+});
+
+test('an accepted Black seat does not submit the invitation again', async () => {
+  const { ui, taps } = journeyDiagnosticDriver({
+    html: null,
+    visible: ['game-session-black-you'],
+    captions: {},
+    texts: {},
+  });
+  await acceptBlack(ui);
+  expect(taps).toEqual([]);
+});
