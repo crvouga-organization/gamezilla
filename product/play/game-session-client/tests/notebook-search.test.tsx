@@ -25,6 +25,7 @@ const long = {
 
 function mount(lines: readonly SavedVariation[]) {
   const [entries, update] = createSignal(lines);
+  const [query, edit] = createSignal('');
   let plays = 0;
   const line = createAnalysisLine(
     {
@@ -60,7 +61,12 @@ function mount(lines: readonly SavedVariation[]) {
   if (!line) throw new Error('Missing line');
   renderWithI18n(() => (
     <TaskContext scope="content" viewport={{ width: 320, height: 660 }}>
-      <NotebookSearch entries={entries()} line={line}>
+      <NotebookSearch
+        entries={entries()}
+        line={line}
+        query={query()}
+        edit={edit}
+      >
         {(entry) => (
           <Narrative purpose="reference" testId="row">
             {entry.actions.length}

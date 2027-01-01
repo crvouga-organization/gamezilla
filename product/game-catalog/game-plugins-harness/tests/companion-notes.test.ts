@@ -39,6 +39,7 @@ async function saveLine(s: OpenHarness, id: string) {
 }
 
 async function edit(ui: Ui, text: string, action: 'save' | 'cancel') {
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-edit').tap();
   const input = ui.get('companion-note-input');
   await input.expect.visible();
@@ -48,6 +49,7 @@ async function edit(ui: Ui, text: string, action: 'save' | 'cancel') {
   await ui.get('companion-note-' + action).tap();
   await input.expect.hidden();
   if (action === 'save') await ui.get('companion-note-done').tap();
+  await ui.get('companion-line-saved-close').tap();
 }
 
 async function checkNote(ui: Ui, ply: 1 | 2) {
@@ -69,8 +71,10 @@ async function writeNotes(ui: Ui) {
   await checkNote(ui, 1);
   await edit(ui, discarded, 'cancel');
   await checkNote(ui, 1);
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-next').tap();
   await checkNote(ui, 2);
+  await ui.get('companion-line-saved').tap();
   await ui.get('companion-note-next').tap();
   await checkNote(ui, 1);
   await ui.get('companion-analysis-next').tap();
