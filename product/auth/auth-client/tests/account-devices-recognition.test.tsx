@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -12,7 +12,7 @@ import {
 import { AccountDevicesScreenView } from '@product/auth-client/account-devices-screen-view';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
@@ -25,8 +25,12 @@ const router: AppRouter = {
 
 function mountDevices(
   devices = [PHONE, WEB, TABLET],
-  syncFailed = false
-): void {
+  syncFailed = false,
+  connected = true
+) {
+  const refresh = mock(() => {});
+  const open = mock(() => {});
+  const signOut = mock(() => {});
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -36,17 +40,19 @@ function mountDevices(
           devices={devices}
           accountId="3c9d2f10-0000-4000-8000-0000000000aa"
           syncFailed={syncFailed}
+          onRefresh={connected ? refresh : undefined}
           onSignIn={() => undefined}
-          onOpenDevice={() => undefined}
+          onOpenDevice={open}
           copy={() => Promise.resolve()}
           signingOutEverywhere={false}
-          onSignOutEverywhere={() => undefined}
+          onSignOutEverywhere={signOut}
           onCancelSignOutEverywhere={() => undefined}
           onConfirmSignOutEverywhere={() => Promise.resolve()}
         />
       </TaskContext>
     </ClockProvider>
   ));
+  return { refresh, open, signOut };
 }
 
 function rowText(deviceId: string): string {
@@ -85,6 +91,53 @@ test('the list offers the remedy for a device that is not recognised', () => {
 
 test('an empty device list after sync failure explains the missing data', () => {
   mountDevices([], true);
-  expect(screen.getByText(/couldn.t reach the server/i)).toBeTruthy();
+  expect(screen.getByText("Couldn't update the device list")).toBeTruthy();
+  expect(screen.getByText(/no saved devices to show/i)).toBeTruthy();
   expect(screen.queryByText('No devices to show yet')).toBeNull();
+});
+
+test('an incomplete list lets me recheck before the saved rows without opening or ending a session', () => {
+  const controls = mountDevices([PHONE], true);
+  const check = screen.getByRole('button', { name: 'Refresh devices' });
+  const phone = screen.getByTestId(Handles.accountDevice(PHONE.id));
+  expect(
+    check.compareDocumentPosition(phone) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(screen.getByText(/some devices may be missing/i)).toBeTruthy();
+  expect(screen.getByText('Saved on this device')).toBeTruthy();
+  expect(controls.refresh).not.toHaveBeenCalled();
+  fireEvent.click(check);
+  expect(controls.refresh).toHaveBeenCalledOnce();
+  expect(screen.getByText(/refresh requested/i)).toBeTruthy();
+  expect(screen.getByText('Saved on this device')).toBeTruthy();
+  expect(controls.open).not.toHaveBeenCalled();
+  expect(controls.signOut).not.toHaveBeenCalled();
+  fireEvent.click(phone);
+  expect(controls.open).toHaveBeenCalledWith(PHONE.id);
+  fireEvent.click(screen.getByTestId(Handles.accountSignOutEverywhere));
+  expect(controls.signOut).toHaveBeenCalledOnce();
+});
+
+test('a device that has no saved rows can request the missing list', () => {
+  const controls = mountDevices([], true);
+  expect(screen.queryByText(/when you reconnect/i)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh devices' }));
+  expect(controls.refresh).toHaveBeenCalledOnce();
+});
+
+test('while offline the list says when it will recheck and keeps the saved device accessible', () => {
+  mountDevices([PHONE], true, false);
+  expect(screen.getByText(/check again when you reconnect/i)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Refresh devices' })).toBeNull();
+  expect(screen.getByTestId(Handles.accountDevice(PHONE.id))).toHaveAttribute(
+    'href',
+    `/more/account/device/${PHONE.id}`
+  );
+});
+
+test('a current list needs no extra refresh request or offline warning', () => {
+  const controls = mountDevices([PHONE]);
+  expect(screen.queryByRole('button', { name: 'Refresh devices' })).toBeNull();
+  expect(screen.queryByText('Saved on this device')).toBeNull();
+  expect(controls.refresh).not.toHaveBeenCalled();
 });
