@@ -30,7 +30,11 @@ import {
 } from 'solid-js';
 import { nearbyClock } from './nearby-clock';
 import { timeControlText } from './time-control-name';
-import { type WaitingHelp, waitingCrowd } from './waiting-help-view';
+import {
+  SLOW_SEARCH_SECONDS,
+  type WaitingHelp,
+  waitingCrowd,
+} from './waiting-help-view';
 
 type SearchBoardField =
   | 'square-grid'
@@ -132,7 +136,7 @@ type SearchArgs = {
   readonly rawTimeControl: Accessor<string | null | undefined>;
   readonly own: Accessor<boolean>;
   readonly stakes: Accessor<PlayStakes>;
-  readonly slow: Accessor<boolean>;
+  readonly waitedSeconds: Accessor<number>;
   readonly searchAt: (timeControl: string, stakes: PlayStakes) => Promise<void>;
 };
 
@@ -170,7 +174,7 @@ function useWaitingHelp(
     const searching = stats()?.otherStakesSearching ?? 0;
     return {
       otherStakes:
-        searching > 0 || args.slow()
+        searching > 0 || args.waitedSeconds() >= SLOW_SEARCH_SECONDS
           ? {
               stakes: other,
               searching,
@@ -194,8 +198,11 @@ export function useMatchmakingSearchExtras(args: SearchArgs) {
   const board = useSearchBoardPreview(args.rawTimeControl, args.active);
   const help = useWaitingHelp(args, stats);
   const crowd = () => waitingCrowd(stats(), args.rawTimeControl() ?? null);
+  // Use the existing search clock. Instant pairings never need queue stats.
   const watcher = (): JSX.Element => (
-    <Show when={args.active() ? args.gameId() : null}>
+    <Show
+      when={args.active() && args.waitedSeconds() >= 1 ? args.gameId() : null}
+    >
       {(gameId) => (
         <StatsSubscription
           gameId={gameId()}
