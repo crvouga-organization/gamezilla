@@ -42,6 +42,43 @@ export const openInboxItem = scenarioAction({
   },
 });
 
+export const declineFromInbox = scenarioAction({
+  name: 'declineFromInbox',
+  act: async (s, actor: string, from: string, step: 'card' | 'retry') => {
+    if (step === 'card') await onInbox(s, actor);
+    const ui = await actorUi(s, actor);
+    const sender = actorUsername(s, from);
+    const id =
+      step === 'card'
+        ? `${Handles.notificationsFriendRequestCard(sender)}-decline`
+        : Handles.notificationsFriendRequestDecline(sender);
+    const button = ui.get(id);
+    if (step === 'retry')
+      await button.expect.text('Retry decline', { timeoutMs: WAIT_MS });
+    await button.tap({ timeoutMs: WAIT_MS });
+    await s.session.waitForIdle();
+  },
+});
+
+export async function declineRetryOffered(
+  s: ProductHarness,
+  actor: string,
+  from: string
+): Promise<boolean> {
+  const ui = await actorUi(s, actor);
+  const sender = actorUsername(s, from);
+  return (
+    (await ui.get(Handles.notificationsFriendRequestDecline(sender)).text()) ===
+      'Retry decline' &&
+    !(await ui
+      .get(Handles.notificationsFriendRequestAccept(sender))
+      .isVisible()) &&
+    (await ui.get(Handles.friendRequestRefusal).text())?.includes(
+      "Couldn't decline"
+    ) === true
+  );
+}
+
 export const markInboxRead = scenarioAction({
   name: 'markInboxRead',
   act: async (s, actorId: string) => {

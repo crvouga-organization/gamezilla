@@ -158,20 +158,14 @@ export const unblockFriend = scenarioAction({
 });
 
 async function closeShownRequest(
-  s: ProductHarness,
-  actorId: string
+  ui: Awaited<ReturnType<typeof actorUi>>
 ): Promise<void> {
-  const ui = await actorUi(s, actorId);
-  for (const other of s.actors.keys()) {
-    if (other === actorId) continue;
-    const decline = Handles.notificationsFriendRequestDecline(
-      actorUsername(s, other)
-    );
-    if (!(await ui.get(decline).isVisible())) continue;
-    await ui.key('escape');
-    await ui.get(decline).expect.hidden({ timeoutMs: HIDDEN_MS });
-    return;
-  }
+  const dialog = ui.get('friend-request-dialog');
+  if (!(await dialog.isVisible())) return;
+  const back = dialog.get('friend-request-back-to-inbox');
+  if (await back.isVisible()) await back.tap({ timeoutMs: WAIT_MS });
+  else await ui.key('escape');
+  await dialog.expect.hidden({ timeoutMs: HIDDEN_MS });
 }
 
 export const openFriendsList = scenarioAction({
@@ -179,7 +173,7 @@ export const openFriendsList = scenarioAction({
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     await expectShellShown(ui, WAIT_MS);
-    await closeShownRequest(s, actorId);
+    await closeShownRequest(ui);
     if (
       !(await ui.get(Handles.tabProfile).isVisible()) &&
       (await ui.get(Handles.navBack).isVisible())
