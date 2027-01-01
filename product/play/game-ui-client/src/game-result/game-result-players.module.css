@@ -55,3 +55,7 @@
   width: 100%;
   max-inline-size: var(--ui-max-width-prose);
 }
+
+.ranking [aria-current="true"] [data-tone="subtle"][data-intent="reward"] {
+  background-color: var(--ui-color-surface);
+}

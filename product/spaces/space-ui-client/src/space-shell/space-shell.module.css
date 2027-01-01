@@ -32,6 +32,12 @@
   visibility: hidden;
 }
 
+:global([data-component="SpaceSessionNotice"])
+  [data-control]
+  [data-tone="subtle"][data-intent="warning"] {
+  background-color: var(--ui-color-surface);
+}
+
 .stage {
   position: relative;
   display: flex;
