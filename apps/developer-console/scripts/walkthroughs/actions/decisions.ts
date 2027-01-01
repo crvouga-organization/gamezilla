@@ -9,6 +9,7 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { grantAccess } from './account-actions';
 import { accounts, open } from './people';
 import { join, queue } from './play';
 import { accountPrivacyChoices } from './privacy';
@@ -472,7 +473,7 @@ decisions.push({
       'Allow Apple access',
       'Both sign-in methods appear on one account',
       async () => {
-        await a.hit('oauth-mock-allow', H.authSignedInDone);
+        await grantAccess(a, d.stack.web);
         await a.see(H.accountSignInMethod('google'), a.email);
         await a.see(H.accountSignInMethod('apple'), a.email);
       }

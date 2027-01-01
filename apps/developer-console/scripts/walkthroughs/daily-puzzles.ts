@@ -28,7 +28,7 @@ async function signInAndReturn(d: Director) {
       await a.hit(H.navBack);
       await openSignInOptions(a.ui);
       await selectAccount(a, H.authMethodGoogle, a.email);
-      await grantAccess(a);
+      await grantAccess(a, d.stack.web);
       await openTab(a.ui, H.tabSpaces);
       await enterDailyPuzzles(a);
       await a.see('daily-puzzle-today-numberlink', 'Not played yet');

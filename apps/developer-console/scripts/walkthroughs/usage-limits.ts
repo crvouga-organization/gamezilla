@@ -74,7 +74,7 @@ async function publishPuzzleLimit(d: Director) {
     async () => {
       await openSignInOptions(admin.ui);
       await selectAccount(admin, H.authMethodGoogle, 'admin@gmail.com');
-      await grantAccess(admin);
+      await grantAccess(admin, d.stack.web);
       await admin.see(H.accountSignOut);
       await admin.goto('/admin');
       const button = (name: string | RegExp) =>

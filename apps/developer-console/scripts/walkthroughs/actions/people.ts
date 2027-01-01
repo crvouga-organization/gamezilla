@@ -66,7 +66,7 @@ export async function authenticate(d: Director, apple = false, shared = false) {
       : 'Each browser returns to its own account',
     () =>
       d.together(d.all, async (p) => {
-        await grantAccess(p);
+        await grantAccess(p, d.stack.web);
         await p.see(H.accountSignOut);
         await p.see(
           H.accountSignInMethod(apple ? 'apple' : 'google'),

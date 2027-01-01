@@ -12,10 +12,24 @@ export async function selectAccount(
   await p.hit('oauth-mock-account-' + harnessIdpAccountId(email));
   await p.see('oauth-mock-allow');
 }
-export async function grantAccess(p: Player) {
-  await p.hit('oauth-mock-allow');
+type SignInPlayer = Pick<Player, 'hit' | 'see'> & {
+  page: Pick<Player['page'], 'waitForURL'>;
+};
+
+export async function finishSignIn(p: SignInPlayer, web: string) {
+  // The provider and SSO callback are separate documents. Start the toast
+  // assertion on the returning app screen, after the callback has completed.
+  await p.page.waitForURL(
+    (url) => url.origin === web && url.pathname !== '/sso-callback',
+    { waitUntil: 'commit', timeout: 30_000 }
+  );
   await p.see(H.authSignedInDone);
   await p.hit(H.authSignedInDone);
+}
+
+export async function grantAccess(p: SignInPlayer, web: string) {
+  await p.hit('oauth-mock-allow');
+  await finishSignIn(p, web);
 }
 export async function saveHandle(p: Player, origin: 'spaces' | 'editor') {
   await p.ui.get(H.profileUsernameInput).input(p.handle);
@@ -57,7 +71,7 @@ export async function fromSpaces(d: Director) {
     'Each new account is invited to complete its profile',
     () =>
       d.together(d.all, async (p) => {
-        await grantAccess(p);
+        await grantAccess(p, d.stack.web);
         await openTab(p.ui, H.tabSpaces);
         await p.see('lobby-complete-profile');
       })
