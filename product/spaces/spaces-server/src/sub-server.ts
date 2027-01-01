@@ -18,6 +18,7 @@ export {
   prefetchSpaceMemberships,
   serverSpaceByLink,
 } from './prefetch-space-memberships';
+export { createSpacesKeptRoomStore } from './spaces-kept-rooms';
 
 export function createSpacesServer(
   rooms: RoomServicePort,

@@ -16,7 +16,11 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@platform/clock-shared": "workspace:*"
+    "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@product/app-module-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

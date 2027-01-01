@@ -14,6 +14,7 @@ import { AUTH_SERVER } from '@product/auth-server/sub-server';
 import { AUTH_PRIVACY } from '@product/auth-shared/account-privacy';
 import { createBillingServer } from '@product/billing-server/sub-server';
 import { BILLING_PRIVACY } from '@product/billing-shared/account-privacy';
+import { FEEDBACK_PRIVACY } from '@product/feedback-shared/account-privacy';
 import { FRIENDS_SERVER } from '@product/friends-server/sub-server';
 import { FRIENDS_PRIVACY } from '@product/friends-shared/account-privacy';
 import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
@@ -29,6 +30,7 @@ import { accessRulePreviewRunner } from '@product/permissions-server/access-rule
 import { PERMISSIONS_PRIVACY } from '@product/permissions-shared/account-privacy';
 import { PROFILE_PRIVACY } from '@product/profile-shared/profile-privacy';
 import {
+  createSpacesKeptRoomStore,
   createSpacesServer,
   prefetchSpaceMemberships,
   serverSpaceByLink,
@@ -64,6 +66,7 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   BILLING_PRIVACY,
   PERMISSIONS_PRIVACY,
   OBSERVATORY_PRIVACY,
+  FEEDBACK_PRIVACY,
 ];
 
 function withServerQueryOptimizations(queries: QueryRegistry): QueryRegistry {
@@ -112,7 +115,12 @@ export function appSubServerCore(deps: AppSubServerDeps): AppSubServerCore {
   return {
     beforeGames: [
       AUTH_SERVER,
-      createAccountPrivacyServer(APP_ACCOUNT_PRIVACY, deps.rooms),
+      createAccountPrivacyServer(
+        APP_ACCOUNT_PRIVACY,
+        deps.rooms,
+        'automatic',
+        createSpacesKeptRoomStore
+      ),
       createSpacesServer(deps.rooms, FRIENDS_BLOCK_RELATION),
     ],
     afterGames: [

@@ -17,6 +17,7 @@ import {
 import type { SpaceBlockRelation } from './space-restrictions';
 import { refreshSpaceRestrictions } from './space-restrictions';
 import { memberSeatRevision, membershipNow } from './space-seat-revision';
+import { createSpacesKeptRoomStore } from './spaces-kept-rooms';
 
 type Membership = ReturnType<typeof spaceRoomMembershipChanged>['payload'];
 
@@ -41,9 +42,10 @@ function roomCommand(payload: Membership, revision?: number) {
 
 async function close(
   rooms: RoomServicePort,
-  { objectStore: files }: OutboxPrepareCtx,
+  ctx: OutboxPrepareCtx,
   payload: Membership
 ) {
+  const { objectStore: files } = ctx;
   const [topic, ...lastCommand] = roomCommand(payload);
   const told = await rooms.sendAndDisconnect(topic, ...lastCommand, null, {
     mayBegin: false,
@@ -51,8 +53,10 @@ async function close(
   if (files === undefined || !told.ok) return;
   const { state } = told;
   if (!SpaceMembersRoomAttr.stopped.from(state)) return;
+  const kept = createSpacesKeptRoomStore(ctx.db, ctx.clock, ctx.createId);
   return {
-    afterCommit: () => putRoomAway({ rooms, files, topic, state, lastCommand }),
+    afterCommit: () =>
+      putRoomAway({ rooms, files, kept, topic, state, lastCommand }),
   };
 }
 

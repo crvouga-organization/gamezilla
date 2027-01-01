@@ -14,6 +14,7 @@ const ORDER = [
   'billing',
   'permissions',
   'observatory',
+  'feedback',
 ] as const;
 
 type AppRoster = {

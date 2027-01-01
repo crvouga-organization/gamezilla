@@ -37,6 +37,12 @@ function keep(
   );
 }
 
+export type KeptRoomStore = {
+  read(topic: string): Promise<RoomState | null>;
+  put(topic: string, state: RoomState): Promise<void>;
+  eraseIdentity?(topic: string, erasure: RoomIdentityErasure): Promise<void>;
+};
+
 async function rename(
   files: ObjectStore,
   topic: string,
@@ -47,37 +53,68 @@ async function rename(
     await keep(files, topic, eraseRoomIdentity(state, erasure));
 }
 
+async function renameKept(
+  kept: KeptRoomStore,
+  topic: string,
+  erasure: RoomIdentityErasure
+): Promise<void> {
+  if (kept.eraseIdentity !== undefined) {
+    await kept.eraseIdentity(topic, erasure);
+    return;
+  }
+  const state = await kept.read(topic);
+  if (state !== null) await kept.put(topic, eraseRoomIdentity(state, erasure));
+}
+
+async function persistKept(
+  files: ObjectStore,
+  kept: KeptRoomStore | undefined,
+  topic: string,
+  state: RoomState
+): Promise<void> {
+  await keep(files, topic, state);
+  if (kept !== undefined) await kept.put(topic, state);
+}
+
 export async function putRoomAway({
   rooms,
   files,
+  kept,
   topic,
   state,
   lastCommand: [commandId, payload],
 }: {
   readonly rooms: Pick<RoomServicePort, 'send'>;
   readonly files: ObjectStore;
+  readonly kept?: KeptRoomStore | undefined;
   readonly topic: string;
   readonly state: RoomState;
   readonly lastCommand: readonly [commandId: string, payload: Message];
 }): Promise<void> {
-  await keep(files, topic, state);
+  await persistKept(files, kept, topic, state);
   const last = await rooms.send(topic, commandId, payload, { isLast: true });
   if (last.ok && JSON.stringify(last.state) !== JSON.stringify(state))
-    await keep(files, topic, last.state);
+    await persistKept(files, kept, topic, last.state);
 }
 
 export function roomsWithKept(
   rooms: RoomServicePort,
-  files: ObjectStore | undefined
+  files: ObjectStore | undefined,
+  kept?: KeptRoomStore | undefined
 ): RoomServicePort {
-  if (files === undefined) return rooms;
+  if (files === undefined && kept === undefined) return rooms;
   return {
     ...rooms,
     read: async (topic) =>
-      (await readKept(files, topic)) ?? (await rooms.read(topic)),
+      (kept === undefined ? null : await kept.read(topic)) ??
+      (files === undefined ? null : await readKept(files, topic)) ??
+      (await rooms.read(topic)),
     eraseIdentity: async (topic, identity, replacement) => {
       await rooms.eraseIdentity(topic, identity, replacement);
-      await rename(files, topic, { identity, replacement });
+      if (kept !== undefined)
+        await renameKept(kept, topic, { identity, replacement });
+      if (files !== undefined)
+        await rename(files, topic, { identity, replacement });
     },
   };
 }

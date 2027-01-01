@@ -1,24 +1,57 @@
 import sql from '@platform/sql-shared/sql';
+import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import {
+  decompressRoomState,
+  eraseKeptRoomRowInSql,
+  readKeptRoomRowsByTopicsFromSql,
+} from './kept-rooms';
 import { changeSpaceRoomMembership } from './space-withdrawal';
 
 export const SPACES_PRIVACY: AccountPrivacyContribution = {
   name: 'spaces',
-  tables: ['spaces', 'spaces_users', 'spaces_open_sessions'],
-  snapshot: async ({ tx, env }) => ({
-    hosted: await tx.query(
+  tables: [
+    'spaces',
+    'spaces_users',
+    'spaces_open_sessions',
+    'spaces_kept_rooms',
+  ],
+  snapshot: async ({ tx, env }) => {
+    const hosted = await tx.query(
       sql<
         Record<string, unknown>
       >`SELECT id, title, created_at, COALESCE(stopped_at, ended_at) AS stopped_at, visibility,
                CASE WHEN theme_host_id = ${env.actorId} THEN theme END AS theme
         FROM spaces WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
-    ),
-    joined: await tx.query(
+    );
+    const joined = await tx.query(
       sql<
         Record<string, unknown>
       >`SELECT space_id, created_at FROM spaces_users WHERE user_id = ${env.actorId}`
-    ),
-  }),
+    );
+    const topicSet = new Set<string>();
+    for (const row of hosted) {
+      if (typeof row['id'] === 'string') topicSet.add(`space:${row['id']}`);
+    }
+    for (const row of joined) {
+      if (typeof row['space_id'] === 'string')
+        topicSet.add(`space:${row['space_id']}`);
+    }
+    const keptRows = await readKeptRoomRowsByTopicsFromSql(tx, [...topicSet]);
+    const keptRooms = await Promise.all(
+      keptRows.map(async (row) => ({
+        topic: row.topic,
+        space_id: row.space_id,
+        format_version: Number(row.format_version),
+        uncompressed_bytes: Number(row.uncompressed_bytes),
+        content_sha256: row.content_sha256,
+        archived_at: row.archived_at,
+        erased_at: row.erased_at,
+        state: await decompressRoomState(row),
+      }))
+    );
+    return { hosted, joined, keptRooms };
+  },
   withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const places = await tx.query(
@@ -73,12 +106,27 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
         SELECT s.id FROM spaces_users u INNER JOIN spaces s ON s.id = u.space_id WHERE u.user_id = ${env.actorId}
       `
     );
-    for (const place of places)
-      await rooms.eraseIdentity(
-        `space:${place.id}`,
-        env.actorId,
-        `former-person:${env.createId()}`
+    const replacements = new Map<string, string>();
+    for (const place of places) {
+      const topic = `space:${place.id}`;
+      const replacement = `former-person:${env.createId()}`;
+      replacements.set(topic, replacement);
+      await rooms.eraseIdentity(topic, env.actorId, replacement);
+    }
+    const now = (env.serverNow ?? env.now)().toISOString();
+    const keptRows = await readKeptRoomRowsByTopicsFromSql(tx, [
+      ...replacements.keys(),
+    ]);
+    await mapSqlPerTable(keptRows, (row) => {
+      const replacement =
+        replacements.get(row.topic) ?? `former-person:${env.createId()}`;
+      return eraseKeptRoomRowInSql(
+        tx,
+        row,
+        { identity: env.actorId, replacement },
+        now
       );
+    });
     await tx.run(
       sql`UPDATE spaces SET theme = ${null}, theme_host_id = ${null} WHERE theme_host_id = ${env.actorId}`
     );

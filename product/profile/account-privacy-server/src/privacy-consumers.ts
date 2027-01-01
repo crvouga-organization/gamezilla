@@ -14,7 +14,7 @@ import {
 } from '@product/account-privacy-shared/messages';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { accountWithdrawalChanged } from '@product/app-module-shared/account-privacy';
-import { accountContext } from './account-context';
+import { accountContext, type KeptRoomStoreFactory } from './account-context';
 import {
   deleteExportObject,
   EXPORT_EXPIRY_CONSUMER,
@@ -76,7 +76,11 @@ async function buildAndUploadExport(args: {
 }): Promise<boolean> {
   const { ctx, accountId, ports, exportKey } = args;
   const categories = new Map<string, unknown>();
-  const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
+  const rooms = roomsWithKept(
+    ports.rooms,
+    ctx.objectStore,
+    ports.createKeptRoomStore?.(ctx.tx, ctx.clock, ctx.createId)
+  );
   for (const contribution of ports.contributions) {
     if (categories.has(contribution.name))
       throw new Error('Duplicate personal data category');
@@ -172,6 +176,7 @@ type ExportPorts = {
   readonly contributions: readonly AccountPrivacyContribution[];
   readonly rooms: RoomServicePort;
   readonly judged: PrivacyRequestJudged;
+  readonly createKeptRoomStore?: KeptRoomStoreFactory | undefined;
 };
 
 async function eraseAccountData(
@@ -180,7 +185,11 @@ async function eraseAccountData(
   ports: ExportPorts
 ): Promise<void> {
   const before = await privacyRequestOf(ctx, accountId);
-  const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
+  const rooms = roomsWithKept(
+    ports.rooms,
+    ctx.objectStore,
+    ports.createKeptRoomStore?.(ctx.tx, ctx.clock, ctx.createId)
+  );
   for (const contribution of ports.contributions)
     await contribution.erase(accountContext(accountId, ctx.tx, ctx), rooms);
   const nowMs = ctx.clock.now();
@@ -212,10 +221,12 @@ export function registerPrivacyConsumers(
   options: {
     readonly exportPreparation?: 'automatic' | 'on-demand';
     readonly judged?: PrivacyRequestJudged;
+    readonly createKeptRoomStore?: KeptRoomStoreFactory;
   } = {}
 ): void {
   const judged = options.judged ?? recordPrivacyRequest;
   const exportPreparation = options.exportPreparation ?? 'automatic';
+  const createKeptRoomStore = options.createKeptRoomStore;
   registry.register({
     id: 'profile-withdrawal-status',
     on: accountWithdrawalChanged,
@@ -229,7 +240,14 @@ export function registerPrivacyConsumers(
     handler: (ctx, payload) => expireReadyExport(ctx, payload.accountId),
   });
   if (exportPreparation === 'automatic')
-    registry.register(exportPreparationConsumer(contributions, rooms, judged));
+    registry.register(
+      exportPreparationConsumer(
+        contributions,
+        rooms,
+        judged,
+        createKeptRoomStore
+      )
+    );
   registry.register({
     id: 'profile-erase-account',
     delivery: 'background',
@@ -239,6 +257,7 @@ export function registerPrivacyConsumers(
         contributions,
         rooms,
         judged,
+        createKeptRoomStore,
       }),
   });
   registry.register(privacyRequestDueConsumer(judged));
@@ -253,7 +272,8 @@ export function registerPrivacyConsumers(
 export function exportPreparationConsumer(
   contributions: readonly AccountPrivacyContribution[],
   rooms: RoomServicePort,
-  judged: PrivacyRequestJudged = recordPrivacyRequest
+  judged: PrivacyRequestJudged = recordPrivacyRequest,
+  createKeptRoomStore?: KeptRoomStoreFactory
 ) {
   return {
     id: 'profile-prepare-export',
@@ -267,6 +287,7 @@ export function exportPreparationConsumer(
         contributions,
         rooms,
         judged,
+        createKeptRoomStore,
       });
       return { notifyUserIds: [payload.accountId] };
     },

@@ -34,7 +34,15 @@ export class LegalPreservation {
       const data = inStableOrder(
         await contribution.snapshot(
           accountContext(input.accountId, tx, this.ports),
-          roomsWithKept(this.ports.rooms, this.ports.objectStore)
+          roomsWithKept(
+            this.ports.rooms,
+            this.ports.objectStore,
+            this.ports.createKeptRoomStore?.(
+              tx,
+              this.ports.clock,
+              this.ports.createId
+            )
+          )
         )
       );
       await tx.run(
