@@ -1,5 +1,11 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { CONNECTION_PREFIX, type HubStore } from './hub';
+import {
+  decodeHubMuxIdentity,
+  encodeHubMuxIdentity,
+  type HubMuxIdentity,
+  parseStoredMuxIdentity,
+} from './hub-listen-only';
 
 type HibernatableSocket = WebSocket & {
   serializeAttachment(value: unknown): void;
@@ -11,6 +17,8 @@ export type SocketNote = {
   readonly grants: readonly Topic[] | null;
   readonly topics: readonly Topic[];
   readonly listenOnly?: boolean | undefined;
+  readonly mux?: boolean | undefined;
+  readonly identity?: HubMuxIdentity | undefined;
 };
 
 type SocketHolder = {
@@ -34,13 +42,15 @@ function bytesOf(topic: Topic): number {
 }
 
 export function grantsThatFit(
-  grants: readonly Topic[] | null
+  grants: readonly Topic[] | null,
+  reservedBytes = 0
 ): readonly Topic[] | null {
   if (grants === null) return null;
+  const budget = Math.max(0, GRANTS_BYTES_AT_MOST - reservedBytes);
   let bytes = 0;
   const tooMany = grants.findIndex((topic) => {
     bytes += bytesOf(topic);
-    return bytes > GRANTS_BYTES_AT_MOST;
+    return bytes > budget;
   });
   return tooMany === -1 ? grants : grants.slice(0, tooMany);
 }
@@ -71,7 +81,7 @@ export function connIdOf(ws: WebSocket): string | null {
 
 export function noteSocket(
   ws: WebSocket,
-  { connId, grants, topics, listenOnly }: SocketNote
+  { connId, grants, topics, listenOnly, mux, identity }: SocketNote
 ): void {
   hibernatableOf(ws).serializeAttachment({
     connId,
@@ -81,6 +91,9 @@ export function noteSocket(
       return at === -1 ? topic : at;
     }),
     ...(listenOnly === true ? { listenOnly: true } : {}),
+    ...(mux === true && identity !== undefined
+      ? { mux: true, id: encodeHubMuxIdentity(identity) }
+      : {}),
   });
 }
 
@@ -99,6 +112,26 @@ function readListenOnlyFlag(value: object): boolean {
   return 'listenOnly' in value && value.listenOnly === true;
 }
 
+function readMuxMeta(value: object): {
+  readonly mux: boolean;
+  readonly identity?: HubMuxIdentity;
+} {
+  if (!('mux' in value) || value.mux !== true) return { mux: false };
+  const raw = 'id' in value && typeof value.id === 'string' ? value.id : null;
+  const identity = decodeHubMuxIdentity(raw);
+  return identity === null ? { mux: false } : { mux: true, identity };
+}
+
+function noteMeta(value: object): Partial<SocketNote> {
+  const meta = readMuxMeta(value);
+  return {
+    ...(readListenOnlyFlag(value) ? { listenOnly: true } : {}),
+    ...(meta.mux && meta.identity !== undefined
+      ? { mux: true, identity: meta.identity }
+      : {}),
+  };
+}
+
 export function readSocketNote(ws: WebSocket): SocketNote | null {
   const value = hibernatableOf(ws).deserializeAttachment();
   if (typeof value !== 'object' || value === null) return null;
@@ -107,15 +140,25 @@ export function readSocketNote(ws: WebSocket): SocketNote | null {
   const grants: unknown = 'grants' in value ? value.grants : undefined;
   if (grants !== null && !isStringArray(grants)) return null;
   const topics = topicsIn('topics' in value ? value.topics : [], grants);
-  return readListenOnlyFlag(value)
-    ? { connId, grants, topics, listenOnly: true }
-    : { connId, grants, topics };
+  return { connId, grants, topics, ...noteMeta(value) };
+}
+
+function readStoredIdentity(
+  value: object,
+  mux: boolean
+): HubMuxIdentity | null {
+  if (!mux) return null;
+  return parseStoredMuxIdentity(
+    'identity' in value ? value.identity : undefined
+  );
 }
 
 function readStoredConnection(value: unknown):
   | {
       readonly grants: readonly Topic[] | null;
       readonly listenOnly: boolean;
+      readonly mux: boolean;
+      readonly identity?: HubMuxIdentity;
     }
   | undefined {
   if (typeof value !== 'object' || value === null || !('grants' in value)) {
@@ -123,7 +166,16 @@ function readStoredConnection(value: unknown):
   }
   const grants: unknown = value.grants;
   if (grants !== null && !isStringArray(grants)) return undefined;
-  return { grants, listenOnly: readListenOnlyFlag(value) };
+  const identity = readStoredIdentity(
+    value,
+    'mux' in value && value.mux === true
+  );
+  return {
+    grants,
+    listenOnly: readListenOnlyFlag(value),
+    mux: identity !== null,
+    ...(identity !== null ? { identity } : {}),
+  };
 }
 
 function parseOwnedKey(key: string): { connId: string; topic: Topic } | null {
@@ -187,6 +239,7 @@ type AttachmentStoreState = {
   readonly ctx: SocketHolder;
   readonly grantsByConn: Map<string, readonly Topic[] | null>;
   readonly listenOnlyConns: Set<string>;
+  readonly muxByConn: Map<string, HubMuxIdentity>;
   readonly connsByTopic: Map<string, Set<string>>;
   readonly topicsByConn: Map<string, Set<string>>;
 };
@@ -199,6 +252,9 @@ function hydrateAttachments(state: AttachmentStoreState): void {
     if (note === null) continue;
     state.grantsByConn.set(note.connId, note.grants);
     if (note.listenOnly === true) state.listenOnlyConns.add(note.connId);
+    if (note.mux === true && note.identity !== undefined) {
+      state.muxByConn.set(note.connId, note.identity);
+    }
     for (const topic of note.topics) {
       addTopicLink(state.connsByTopic, state.topicsByConn, note.connId, topic);
     }
@@ -211,11 +267,13 @@ function persistSocketNote(state: AttachmentStoreState, connId: string): void {
   const [ws] = state.ctx.getWebSockets(connId);
   if (ws === undefined) return;
   const topics = [...(state.topicsByConn.get(connId) ?? [])];
+  const identity = state.muxByConn.get(connId);
   noteSocket(ws, {
     connId,
     grants,
     topics,
     ...(state.listenOnlyConns.has(connId) ? { listenOnly: true } : {}),
+    ...(identity !== undefined ? { mux: true, identity } : {}),
   });
 }
 
@@ -231,6 +289,11 @@ function applyPutEntry(
     state.grantsByConn.set(connId, stored.grants);
     if (stored.listenOnly) state.listenOnlyConns.add(connId);
     else state.listenOnlyConns.delete(connId);
+    if (stored.mux && stored.identity !== undefined) {
+      state.muxByConn.set(connId, stored.identity);
+    } else {
+      state.muxByConn.delete(connId);
+    }
     return connId;
   }
   const link = parseOwnedKey(key) ?? parseSubscriberKey(key);
@@ -245,6 +308,7 @@ function removeConnectionState(
 ): void {
   state.grantsByConn.delete(connId);
   state.listenOnlyConns.delete(connId);
+  state.muxByConn.delete(connId);
   const topics = state.topicsByConn.get(connId);
   if (topics === undefined) return;
   for (const topic of [...topics]) {
@@ -278,6 +342,11 @@ function listAttachmentKeys(
   state: AttachmentStoreState,
   prefix: string
 ): readonly string[] {
+  if (prefix === CONNECTION_PREFIX) {
+    return [...state.grantsByConn.keys()].map(
+      (connId) => `${CONNECTION_PREFIX}${connId}`
+    );
+  }
   if (prefix.startsWith(SUB_PREFIX) && prefix.endsWith('|')) {
     const topic = prefix.slice(SUB_PREFIX.length, -1);
     const conns = state.connsByTopic.get(topic);
@@ -301,6 +370,7 @@ export function createAttachmentHubStore(ctx: SocketHolder): HubStore {
     ctx,
     grantsByConn: new Map(),
     listenOnlyConns: new Set(),
+    muxByConn: new Map(),
     connsByTopic: new Map(),
     topicsByConn: new Map(),
   };
@@ -312,9 +382,12 @@ export function createAttachmentHubStore(ctx: SocketHolder): HubStore {
       const connId = key.slice(CONNECTION_PREFIX.length);
       if (!state.grantsByConn.has(connId)) return undefined;
       const grants = state.grantsByConn.get(connId) ?? null;
-      return state.listenOnlyConns.has(connId)
-        ? { grants, listenOnly: true }
-        : { grants };
+      const identity = state.muxByConn.get(connId);
+      return {
+        grants,
+        ...(state.listenOnlyConns.has(connId) ? { listenOnly: true } : {}),
+        ...(identity !== undefined ? { mux: true, identity } : {}),
+      };
     },
     put: async (entries) => {
       hydrateAttachments(state);

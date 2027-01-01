@@ -57,6 +57,15 @@ export const FEATURE_FLAGS = {
     rolloutPercentage: 0,
     killed: false,
   },
+  mux_session_ws: {
+    key: 'mux_session_ws',
+    defaultEnabled: false,
+    description:
+      'Enable multiplexed sync, presence, telemetry, and auth frames on /api/pubsub.',
+    owner: 'platform',
+    rolloutPercentage: 0,
+    killed: false,
+  },
 } as const satisfies Readonly<Record<string, FeatureFlagDefinition>>;
 
 export function parseFlagRecord(value: unknown): FeatureFlagOverrides {

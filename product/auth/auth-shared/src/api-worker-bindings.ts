@@ -18,6 +18,7 @@ export type ApiWorkerBindings = {
   SECRETS_ENV?: string;
   API_URL?: string;
   DATABASE_URL?: string;
+  FEATURE_FLAG_OVERRIDES?: string;
   ROOM?: RoomNamespace;
   PUBSUB_HUB?: RoomNamespace;
   DOORBELL_LIMITER?: RateLimiterBinding;

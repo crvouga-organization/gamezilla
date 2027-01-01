@@ -123,19 +123,26 @@ export function performActionExecutor() {
         result: performedSchema,
         reconcile: () => Promise.resolve({ found: false }),
       });
-      await notifyUserChannels(
-        performed.notifyUserIds,
-        `notification-action:${offered.actionId}`,
-        {
-          sql: ctx.sql,
-          now: () => ctx.env.now().getTime(),
-          numbers: new Map(Object.entries(performed.numbers)),
-          ...(performed.tables.length === 0
-            ? {}
-            : { tables: performed.tables }),
-          ...(performed.rows === undefined ? {} : { rows: performed.rows }),
-        }
-      );
+      const numbers = new Map(Object.entries(performed.numbers));
+      const hasChanges =
+        numbers.size > 0 ||
+        performed.tables.length > 0 ||
+        performed.rows !== undefined;
+      if (performed.notifyUserIds.length > 0 && hasChanges) {
+        await notifyUserChannels(
+          performed.notifyUserIds,
+          `notification-action:${offered.actionId}`,
+          {
+            sql: ctx.sql,
+            now: () => ctx.env.now().getTime(),
+            numbers,
+            ...(performed.tables.length === 0
+              ? {}
+              : { tables: performed.tables }),
+            ...(performed.rows === undefined ? {} : { rows: performed.rows }),
+          }
+        );
+      }
       return { notificationId: offered.notificationId };
     },
   });

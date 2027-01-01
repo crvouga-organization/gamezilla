@@ -56,9 +56,9 @@ export async function notifyUserChannels(
 ): Promise<void> {
   const ctx = resolveNotifyContext(options);
   if (ctx === null) return;
-  const topics = userIds
-    .filter((id) => id.length > 0)
-    .map((id) => userTopic(id));
+  const topics = [...new Set(userIds.filter((id) => id.length > 0))].map((id) =>
+    userTopic(id)
+  );
   if (topics.length === 0) return;
   await notifyChannels({
     pubsub: ctx.pubsub,

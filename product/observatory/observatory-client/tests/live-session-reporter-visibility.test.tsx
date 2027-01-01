@@ -113,6 +113,48 @@ test('useLiveHeartbeatLoop pauses heartbeats while hidden, resumes on visible, a
   expect(ends).toBe(2);
 });
 
+test('hiding past the grace window and then unmounting without returning sends /end only once', async () => {
+  const time = createHarnessClock();
+  const visibility = controllableVisibility(true);
+  let ends = 0;
+
+  function Harness() {
+    useLiveHeartbeatLoop({
+      report: {
+        heartbeat: async () => ({ watched: false }),
+        end: async () => {
+          ends += 1;
+          return true;
+        },
+      },
+      activity: () => BROWSING,
+    });
+    return null;
+  }
+
+  const view = render(() => (
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      visibility={visibility.port}
+    >
+      <Harness />
+    </ClockProvider>
+  ));
+  flush();
+  await settle();
+
+  visibility.setVisible(false);
+  time.clock.advance(LIVE_HEARTBEAT_MS);
+  flush();
+  await settle();
+  expect(ends).toBe(1);
+
+  view.unmount();
+  await settle();
+  expect(ends).toBe(1);
+});
+
 function reporting(full = false) {
   const time = createHarnessClock();
   const [doing, setDoing] = createSignal<LiveHeartbeat>(BROWSING);
