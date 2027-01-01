@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { agreeToRematch } from '@product/game-session-harness/game-session-controls';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,

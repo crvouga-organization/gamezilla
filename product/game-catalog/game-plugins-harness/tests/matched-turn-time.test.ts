@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,

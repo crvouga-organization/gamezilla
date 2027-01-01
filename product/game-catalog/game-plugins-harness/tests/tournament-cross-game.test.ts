@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   goBackInGame,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { playRemainingGameSessionMoves } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { attemptGoBackToGameChoice } from '@product/game-session-harness/space-game-choice';

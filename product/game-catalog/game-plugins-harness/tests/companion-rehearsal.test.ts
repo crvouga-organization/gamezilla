@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {

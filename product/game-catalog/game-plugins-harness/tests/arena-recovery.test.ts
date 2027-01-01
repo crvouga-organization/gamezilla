@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { reopenSpaceLink } from '@product/spaces-harness/space-actions';
 import {
   restartApp,

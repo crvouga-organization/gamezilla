@@ -1,6 +1,6 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import { openGameHistoryRecord } from '@product/game-session-harness/game-history-review';
+import { openGameHistoryRecord } from '@product/game-session-harness/game-session-history';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';

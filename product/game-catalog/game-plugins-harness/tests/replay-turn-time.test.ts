@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { openGameSessions } from '@product/game-session-harness/game-navigation';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import type { TurnTime } from '@product/game-session-shared/game-session-times';

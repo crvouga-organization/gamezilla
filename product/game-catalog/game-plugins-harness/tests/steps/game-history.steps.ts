@@ -7,12 +7,14 @@ import {
   openGameHistory,
   reviewGameSessionMove,
 } from '@product/game-session-harness/game-history-actions';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import {
   pickGame,
   switchSpaceGame,
 } from '@product/game-session-harness/game-navigation';
-import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
+import {
+  gameHistoryReviewPosition,
+  reviewLatestGameSession,
+} from '@product/game-session-harness/game-session-history';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
