@@ -292,7 +292,8 @@ function useSearchCommands(
           stakes,
           requestId: commands.requestId(),
         }),
-      qualified
+      qualified,
+      stakes
     );
   };
   const begin = async (timeControl: string | undefined, stakes: PlayStakes) => {

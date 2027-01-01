@@ -5,6 +5,8 @@ import {
   runOptimisticStop,
 } from '@product/game-matchmaking-client/optimistic-commands';
 import type { MultiplayerSearchRow } from '@product/game-matchmaking-client/use-multiplayer-data';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { mountScreen } from './matchmaking-screen-fixture';
@@ -76,31 +78,36 @@ test('a rejected Find keeps the reason through rollback and clears it on retry',
   }
 });
 
-test('a duplicate search refreshes the existing queue without reporting a failed Stop', async () => {
-  const f = feedback();
-  try {
-    flush();
-    await expect(
-      f.state.search('begin', () =>
-        f.state.accept({
-          ok: false,
-          failures: [
-            {
-              rule: 'search',
-              code: 'CHESS_ALREADY_LOOKING',
-              message: 'Already looking',
-            },
-          ],
-        })
-      )
-    ).rejects.toThrow('Already looking');
-    expect(f.refresh).toHaveBeenCalledTimes(1);
-    expect(f.rawSearch()?.standing).toBe('waiting');
-    expect(f.state.error()).toBeNull();
-  } finally {
-    f.dispose();
+test.each([undefined, 'casual', 'rated'] as const)(
+  'a duplicate search refreshes the queue and checks the requested stakes (%s)',
+  async (stakes) => {
+    const f = feedback();
+    const refused = () =>
+      f.state.accept({
+        ok: false,
+        failures: [
+          {
+            rule: 'search',
+            code: 'CHESS_ALREADY_LOOKING',
+            message: 'Already looking',
+          },
+        ],
+      });
+    try {
+      flush();
+      await expect(
+        f.state.search('begin', refused, 'fixture/5+0', stakes)
+      ).rejects.toThrow('Already looking');
+      expect(f.refresh).toHaveBeenCalledTimes(1);
+      expect(f.rawSearch()?.standing).toBe('waiting');
+      if (stakes === 'rated')
+        expect(f.state.error()).toContain('still looking for a casual game');
+      else expect(f.state.error()).toBeNull();
+    } finally {
+      f.dispose();
+    }
   }
-});
+);
 
 test('interrupted Stop retains the active search and offers another attempt', async () => {
   const row = searchRow('initial', 'waiting');
@@ -153,32 +160,35 @@ test('Retry search waits for a click and submits the selected clock once', () =>
   expect(screen.queryByTestId('multiplayer-error')).toBeNull();
 });
 
-test('server permission decisions do not become transport errors or retry prompts', async () => {
-  const f = feedback();
-  try {
+test.each([false, true])(
+  'a permission decision is never a retry prompt (already waiting=%s)',
+  async (waiting) => {
+    const f = feedback(waiting ? searchRow('previous', 'waiting') : null);
     const decision = { allowed: false, policyVersion: 'test' };
-    await expect(
-      f.state.search('begin', () =>
-        f.state.accept({
-          ok: false,
-          failures: [
-            {
-              rule: 'search',
-              code: 'DENIED',
-              message: 'Sign in',
-              meta: { decision },
-            },
-          ],
-        })
-      )
-    ).rejects.toThrow('Sign in');
-    flush();
-    expect(f.state.error()).toBeNull();
-    expect(f.state.denial()).toEqual(decision);
-  } finally {
-    f.dispose();
+    const denied = () =>
+      f.state.accept({
+        ok: false,
+        failures: [
+          {
+            rule: 'search',
+            code: 'DENIED',
+            message: 'Sign in',
+            meta: { decision },
+          },
+        ],
+      });
+    try {
+      await expect(
+        f.state.search('begin', denied, 'fixture/5+0', 'rated')
+      ).rejects.toThrow('Sign in');
+      flush();
+      expect(f.state.error()).toBeNull();
+      expect(f.state.denial()).toEqual(decision);
+    } finally {
+      f.dispose();
+    }
   }
-});
+);
 
 test('an offline retry waits for reconnection and another explicit click', () => {
   const onFind = mock(async (_clock: string | undefined) => {});
@@ -194,14 +204,12 @@ test('an offline retry waits for reconnection and another explicit click', () =>
   expect(onFind).toHaveBeenCalledWith(undefined);
 });
 
-test('a failed clock switch keeps the previous queue visible with a recovery prompt', async () => {
-  const row = searchRow('previous', 'waiting', 'fixture/5+0');
+function interruptedChange(row: MultiplayerSearchRow) {
   const h = createRaceHarness({ initialSearch: row });
   const f = feedback(row, h.search);
-  try {
-    flush();
-    const timeControl = 'fixture/3+0';
-    const attempt = f.state.search(
+  flush();
+  const attempt = (timeControl: string, stakes: PlayStakes) =>
+    f.state.search(
       'begin',
       () =>
         runOptimisticBegin(
@@ -212,14 +220,28 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
               throw new Error('Disconnected');
             },
           },
-          { timeControl, requestId: 'switch' }
+          { timeControl, requestId: 'switch', stakes }
         ),
-      timeControl
+      timeControl,
+      stakes
     );
-    await expect(attempt).rejects.toThrow('Disconnected');
+  return { h, f, attempt };
+}
+
+test('a failed clock switch keeps the previous queue visible with a recovery prompt', async () => {
+  const row = searchRow('previous', 'waiting', 'fixture/5+0');
+  const { h, f, attempt } = interruptedChange(row);
+  try {
+    await expect(attempt('fixture/3+0', 'casual')).rejects.toThrow(
+      'Disconnected'
+    );
     flush();
     expect(h.search()?.time_control).toBe('fixture/5+0');
     expect(f.state.error()).toContain('connection');
+    mountScreen({ stage: 'searching', props: { error: f.state.error() } });
+    const alert = screen.getByTestId('multiplayer-error');
+    expect(alert).toHaveTextContent('5+0');
+    expect(alert).not.toHaveTextContent('Press Back');
     await f.state.search('stop', () => runOptimisticStop(h.reads, h.commands));
     expect(f.state.error()).toBeNull();
     expect(h.search()?.standing).not.toBe('waiting');
@@ -228,6 +250,66 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
     h.dispose();
   }
 });
+
+test.each([
+  ['rated', 'fixture/5+0'],
+  ['casual', 'fixture/play'],
+] as const)(
+  'a failed switch keeps the %s search at %s until the player retries',
+  async (stakes, timeControl) => {
+    const row = { ...searchRow('previous', 'waiting', timeControl), stakes };
+    const target = stakes === 'rated' ? 'casual' : 'rated';
+    const { h, f, attempt } = interruptedChange(row);
+    try {
+      await expect(attempt(timeControl, target)).rejects.toThrow(
+        'Disconnected'
+      );
+      flush();
+      expect(h.search()).toEqual(row);
+      const choose = mock(() =>
+        f.state.search(
+          'begin',
+          () => h.begin('retry', timeControl, target),
+          timeControl,
+          target
+        )
+      );
+      const timed = timeControl === 'fixture/5+0';
+      const view = mountScreen({
+        stage: 'searching',
+        props: {
+          search: {
+            players: timed ? 2 : 4,
+            gameName: timed ? 'Connect Four' : 'Hearts',
+            gameId: timed ? games.connectFour : games.hearts,
+            timeControl: timed ? '5+0' : null,
+            stakes,
+            seconds: 31,
+          },
+          error: f.state.error(),
+          waitingHelp: {
+            otherStakes: { stakes: target, searching: 1, choose },
+          },
+        },
+      });
+      const alert = screen.getByTestId('multiplayer-error');
+      expect(alert).toHaveTextContent(`still looking for a ${stakes} game`);
+      expect(alert).not.toHaveTextContent('Press Back');
+      screen.getByTestId('multiplayer-while-waiting').click();
+      flush();
+      expect(choose).not.toHaveBeenCalled();
+      screen.getByTestId('multiplayer-other-stakes').click();
+      expect(choose).toHaveBeenCalledTimes(1);
+      await choose.mock.results[0]?.value;
+      expect(h.search()?.stakes).toBe(target);
+      view.set({ error: f.state.error() });
+      expect(screen.queryByTestId('multiplayer-error')).toBeNull();
+    } finally {
+      f.dispose();
+      h.dispose();
+    }
+  }
+);
 
 test.each([false, true])(
   'a refused withdrawal keeps Stop and its warning after losing Find acknowledgement (synced=%s)',

@@ -1,4 +1,5 @@
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -8,6 +9,7 @@ import {
   STORY_PARAMETERS,
   storyArgs,
 } from './matchmaking-screen-view.example';
+import { createMultiplayerRefusals } from './multiplayer-refusals';
 
 const meta = {
   id: 'screens-matchmaking-searching',
@@ -106,7 +108,68 @@ export const Offline: Story = { args: { online: false } };
 
 /** Stopping was refused: the reason sits above the search, still under way. */
 export const StopRefused: Story = {
-  args: { error: 'Multiplayer game could not accept that command.' },
+  args: {
+    error:
+      "Couldn't stop the search. You're still looking for an opponent. Check your connection. Press Back to try again.",
+  },
+};
+
+/** A failed change leaves the current rated search and the choice to retry. */
+export const SwitchRefused: Story = {
+  args: { search: { ...meta.args.search, stakes: 'rated' } },
+  render: (args) => {
+    const row = {
+      search_id: 'original',
+      standing: 'waiting',
+      time_control: meta.args.search.timeControl,
+      stakes: 'rated',
+      joined_at_ms: 0,
+    };
+    const feedback = createMultiplayerRefusals(
+      {
+        gameId: () => games.connectFour,
+        game: () => null,
+        search: () => row,
+        rawSearch: () => row,
+      },
+      async () => undefined,
+      () => true
+    );
+    const choose = () =>
+      feedback.search(
+        'begin',
+        () => Promise.reject(new Error('Disconnected')),
+        row.time_control,
+        'casual'
+      );
+    return renderStory()(
+      merge(args, {
+        get error() {
+          return feedback.error();
+        },
+        waitingHelp: {
+          otherStakes: { stakes: 'casual' as const, searching: 1, choose },
+        },
+      })
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try Casual' })
+    );
+    const sheet = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await sheet.findByTestId('multiplayer-other-stakes'));
+    await expect(
+      await canvas.findByTestId('multiplayer-error')
+    ).toHaveTextContent('still looking for a rated game');
+    await expect(
+      canvas.getByTestId('multiplayer-stakes-shown')
+    ).toHaveTextContent('Rated');
+    await expect(
+      canvas.getByRole('button', { name: 'Try Casual' })
+    ).toBeEnabled();
+  },
 };
 
 /** Back and Cancel both exit a pending search. */
