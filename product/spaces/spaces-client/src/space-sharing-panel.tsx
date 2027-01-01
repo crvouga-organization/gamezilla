@@ -3,14 +3,12 @@ import {
   Action,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
-import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
-import type { SpaceDiscovery } from './use-space-discovery';
+import { createSignal, Match, Show, Switch } from 'solid-js';
+import type { SpaceAudience } from './use-space-discovery';
 
 export type SpaceShareMode = 'native' | 'copy';
 
@@ -28,25 +26,60 @@ export type SpaceSharingPanelProps = {
   readonly addPeopleFeedback?: JSX.Element;
   /** Whether the viewer hosts this space. */
   readonly youHost?: boolean | undefined;
-  /** Lets the host show the space to strangers; unset where they may not. */
-  readonly discovery?: SpaceDiscovery | undefined;
+  /** Joining by link and being listed in Discover are independent. */
+  readonly audience?: SpaceAudience | undefined;
 };
 
-function AnyoneCanFind(props: {
-  readonly discovery: SpaceDiscovery;
-}): JSX.Element {
-  const { t } = useLingui();
+function InvitationAudience(
+  props: Pick<SpaceSharingPanelProps, 'audience' | 'youHost'>
+): JSX.Element {
   return (
-    <Collection scope="topic">
-      <PreferenceToggle
-        title={t`Let anyone find this space`}
-        description={t`When this is on, people you don't know see it under Discover and can join. Your friends can always see it.`}
-        value={props.discovery.anyone === true}
-        disabled={props.discovery.anyone === undefined}
-        change={(anyone) => props.discovery.change(anyone)}
-        switchDataSet={{ testid: Handles.spaceLetAnyoneFind }}
-      />
-    </Collection>
+    <Section purpose="sequence">
+      <Narrative purpose="body">
+        <Switch
+          fallback={
+            <Trans>
+              The host must be online. Sharing a link doesn’t change who can
+              join.
+            </Trans>
+          }
+        >
+          <Match when={props.audience?.visibility === 'private'}>
+            <Trans>
+              This space is private. Only the host’s friends and people with
+              access can join while the host is online.
+            </Trans>
+          </Match>
+          <Match when={props.audience?.visibility === 'public'}>
+            <Show
+              when={props.youHost === true}
+              fallback={
+                <Trans>
+                  Anyone with the link can join while the host is online.
+                </Trans>
+              }
+            >
+              <Trans>
+                Anyone with the link can join while you're online. Stopping the
+                space turns the link off.
+              </Trans>
+            </Show>
+          </Match>
+        </Switch>
+      </Narrative>
+      <Show
+        when={
+          props.audience?.visibility === 'public' &&
+          props.audience.anyone === true
+        }
+      >
+        <Narrative purpose="annotation">
+          <Trans>
+            People you don’t know can also find this space in Discover.
+          </Trans>
+        </Narrative>
+      </Show>
+    </Section>
   );
 }
 
@@ -95,12 +128,13 @@ function useShareButton(props: SpaceSharingPanelProps) {
   return { shareButton, nativeShare, prepared };
 }
 
-/** The action bar (Add person + the space link) above the space's live people list. */
+/** Invite by name or link without changing who can find the space. */
 export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   const { t } = useLingui();
   const { shareButton, nativeShare, prepared } = useShareButton(props);
   return (
-    <Section purpose="actions">
+    <Section purpose="workflow">
+      <InvitationAudience audience={props.audience} youHost={props.youHost} />
       <Section purpose="moreActions" name={t`Share this space`}>
         <Show when={props.canManage}>{props.addPeople}</Show>
         <Action
@@ -117,24 +151,6 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
         </Narrative>
       </Show>
       <Show when={props.canManage}>{props.addPeopleFeedback}</Show>
-      <Narrative purpose="annotation">
-        <Show
-          when={props.youHost === true}
-          fallback={
-            <Trans>
-              Anyone with the link can join while the host is online.
-            </Trans>
-          }
-        >
-          <Trans>
-            Anyone with the link can join while you're online. Stopping the
-            space turns the link off.
-          </Trans>
-        </Show>
-      </Narrative>
-      <Show when={props.discovery}>
-        {(discovery) => <AnyoneCanFind discovery={discovery()} />}
-      </Show>
     </Section>
   );
 }

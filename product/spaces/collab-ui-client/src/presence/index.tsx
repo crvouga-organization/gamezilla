@@ -1,4 +1,5 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { RoomActor } from '@platform/room-shared/types';
 import { avatarPixels, avatarSizePx } from '@platform/ui-client/avatar';
 import { AvatarGroup } from '@platform/ui-client/avatar-group';
@@ -9,13 +10,16 @@ import {
   SmartphoneIcon,
 } from '@platform/ui-client/icons';
 import { List, ListItem } from '@platform/ui-client/list';
+import { ScrollView } from '@platform/ui-client/scroll-view';
 import { StatusDot } from '@platform/ui-client/status-dot';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { participantInk } from '@platform/ui-shared/color-palette';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import { spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
 import { ParticipantColorRing } from '../participant-color-ring/index';
+import styles from './roster-invitation.module.css';
 
 export type PresenceEntry = {
   readonly client: RoomActor;
@@ -128,6 +132,34 @@ export function Presence(props: PresenceProps): JSX.Element {
     return <StatusDot color={colors()(props.participant)} size="sm" />;
   });
   return <>{content()}</>;
+}
+
+/** The list scrolls independently so Invite never covers a person's controls. */
+export function RosterWithInvitation(props: {
+  readonly open: () => void;
+  readonly testId: string;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <div class={styles['roster']}>
+      <ScrollView
+        role="region"
+        aria-label={t`People in this space`}
+        flushEdge={false}
+      >
+        {props.children}
+      </ScrollView>
+      <Action
+        purpose="primary"
+        task="invite"
+        label={<Trans>Invite people</Trans>}
+        opens="dialog"
+        run={props.open}
+        dataSet={{ testid: props.testId }}
+      />
+    </div>
+  );
 }
 
 /** One connected phone, tablet or browser in the expanded People list. */

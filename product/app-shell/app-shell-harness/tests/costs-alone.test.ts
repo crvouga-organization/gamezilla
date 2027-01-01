@@ -94,8 +94,10 @@ test('what somebody alone does costs what the cost model plans', async () => {
 
   await s.apply(startSpace, 'bob');
   await s.apply(openSpaceMembers, 'bob');
+  await s.apply(press, 'bob', Handles.spaceInviteFriends);
   await s.apply(press, 'bob', Handles.spaceCopyLink);
   await pass(MINUTE);
+  await s.apply(press, 'bob', Handles.spaceShareClose);
   await s.apply(closeSpaceMembers, 'bob');
   await s.apply(stopSpace, 'bob');
   await pass(MINUTE);
