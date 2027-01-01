@@ -29,9 +29,16 @@ export type QueryState<R> =
       readonly pendingWrites: number;
     };
 
+export type QueryWatchOptions = {
+  readonly asksAgain?: boolean;
+};
+
 export type QueryWatch<R> = {
   readonly getSnapshot: () => QueryState<R>;
-  readonly subscribe: (listener: () => void) => () => void;
+  readonly subscribe: (
+    listener: () => void,
+    options?: QueryWatchOptions
+  ) => () => void;
 };
 
 export type StoredSnapshot = {

@@ -27,13 +27,14 @@ import {
 import type {
   QueryState,
   QueryWatch,
+  QueryWatchOptions,
   StateInputs,
   StoredSnapshot,
 } from './query-state';
 import { deriveQueryState } from './query-state';
 import type { ScopeActivityStore } from './scope-activity';
 
-export type ScopeSubscriptionSpec = {
+export type ScopeSubscriptionSpec = QueryWatchOptions & {
   readonly name: string;
   readonly params: Readonly<Record<string, unknown>>;
   readonly version?: number;
@@ -194,10 +195,13 @@ class ObservedQuery<D extends AnyDef> {
 
   getSnapshot = (): QueryState<QueryValue<D>> => this.current;
 
-  subscribe = (listener: () => void): (() => void) => {
+  subscribe = (
+    listener: () => void,
+    options?: QueryWatchOptions
+  ): (() => void) => {
     this.listeners.add(listener);
     this.refs += 1;
-    if (this.refs === 1) this.start();
+    if (this.refs === 1) this.start(options);
     return () => {
       this.listeners.delete(listener);
       this.refs -= 1;
@@ -205,7 +209,7 @@ class ObservedQuery<D extends AnyDef> {
     };
   };
 
-  private start(): void {
+  private start(options?: QueryWatchOptions): void {
     assert.positiveInteger(
       this.refs,
       'ObservedQuery.start requires at least one subscriber'
@@ -214,7 +218,7 @@ class ObservedQuery<D extends AnyDef> {
       this.attached === null,
       'ObservedQuery.start must not attach an already attached query'
     );
-    this.attach();
+    this.attach(options);
     this.pendingWrites = this.deps.watch(PENDING_WRITES);
     const stopPending = this.pendingWrites.subscribe(() => this.recompute());
     const stopStatus = this.deps.status.subscribe(() => this.recompute());
@@ -241,7 +245,7 @@ class ObservedQuery<D extends AnyDef> {
     this.release();
   }
 
-  private attach(): void {
+  private attach(options?: QueryWatchOptions): void {
     assert.ok(
       this.attached === null,
       'ObservedQuery.attach requires detached state'
@@ -257,6 +261,7 @@ class ObservedQuery<D extends AnyDef> {
     const subscription = this.deps.subscribeScope({
       name: description.name,
       params: this.params,
+      ...(options?.asksAgain ? { asksAgain: true } : {}),
       ...(description.version === null
         ? {}
         : {

@@ -13,7 +13,10 @@ import {
   type QueryRegion,
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
-import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
+import type {
+  QueryState,
+  QueryWatchOptions,
+} from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type DenialView,
   Restriction,
@@ -41,6 +44,7 @@ import {
 } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
+import { createSearchDraft } from './search-draft';
 import {
   createProfileChoices,
   useKnownUserProfiles,
@@ -94,10 +98,16 @@ function toRemoteSnapshot(
   };
 }
 
+type PeopleSearchOptions = {
+  readonly myId: Accessor<string>;
+  readonly watch?: QueryWatchOptions;
+  readonly onCompleted?: (query: string) => void;
+};
+
 function useRemotePeopleSearch(
   debouncedQuery: Accessor<string>,
   canSearch: Accessor<boolean>,
-  onCompleted: ((query: string) => void) | undefined
+  options: PeopleSearchOptions
 ): Accessor<RemoteSnapshot | null> {
   const sync = useSyncEngineInstance();
   const [snapshot, setSnapshot] = createSignal<RemoteSnapshot | null>(null);
@@ -122,11 +132,11 @@ function useRemotePeopleSearch(
           next.region.notice === null
         ) {
           completed = true;
-          onCompleted?.(query);
+          options.onCompleted?.(query);
         }
       };
       syncSnapshot();
-      const unsubscribe = watch.subscribe(syncSnapshot);
+      const unsubscribe = watch.subscribe(syncSnapshot, options.watch);
       return () => {
         unsubscribe();
       };
@@ -303,29 +313,33 @@ function selectSearchResults(args: {
   });
 }
 
-export function useDebouncedUserSearchEffect(
-  query: Accessor<string>,
-  onCompleted?: (query: string) => void
+export function useUserSearchField(
+  active: Accessor<boolean>,
+  onCompleted: (query: string) => void
 ) {
+  const myId = useMyId();
   const canSearch = useCan(PERMISSION.peopleSearch);
-  const debouncedQuery = useDebouncedSearchQuery(query, canSearch);
-  return usePeopleSearch(query, debouncedQuery, canSearch, onCompleted);
+  const [query, setQuery] = createSearchDraft(myId, canSearch);
+  const visibleQuery = () => (active() ? query() : '');
+  const debouncedQuery = useDebouncedSearchQuery(visibleQuery, canSearch);
+  const state = usePeopleSearch(visibleQuery, debouncedQuery, canSearch, {
+    myId,
+    watch: { asksAgain: true },
+    onCompleted,
+  });
+  return { query, setQuery, state };
 }
 
 function usePeopleSearch(
   query: Accessor<string>,
   debouncedQuery: Accessor<string>,
   canSearch: Accessor<boolean>,
-  onCompleted?: (query: string) => void
+  options: PeopleSearchOptions = { myId: useMyId() }
 ) {
-  const myId = useMyId();
+  const { myId } = options;
   const engine = useSyncEngine();
   const moderation = useModeration();
-  const remoteState = useRemotePeopleSearch(
-    debouncedQuery,
-    canSearch,
-    onCompleted
-  );
+  const remoteState = useRemotePeopleSearch(debouncedQuery, canSearch, options);
   const local = createLocalFallbackResults(
     myId,
     debouncedQuery,

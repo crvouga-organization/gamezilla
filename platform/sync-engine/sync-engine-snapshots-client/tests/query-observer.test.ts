@@ -60,6 +60,26 @@ function expectOnTimeAfter(pauses: readonly number[]): void {
   }
 }
 
+test('a deliberate repeat asks once for the same versioned result and leaves normal opens alone', () => {
+  const { screen, subscriptions, wait } = openScreen(onlineNow);
+  const first = screen.subscribe(() => undefined);
+  wait(ANSWERED_IN_MS);
+  first();
+  const again = screen.subscribe(() => undefined, { asksAgain: true });
+  const shared = screen.subscribe(() => undefined);
+  shared();
+  again();
+  const ordinary = screen.subscribe(() => undefined);
+  ordinary();
+
+  const scope = {
+    name: onlineNow.name,
+    params: {},
+    version: onlineNow.version,
+  };
+  expect(subscriptions).toEqual([scope, { ...scope, asksAgain: true }, scope]);
+});
+
 describe('a question that is open on a screen', () => {
   // regression: every-open-question-was-asked-twice
   test('is asked once, as soon as its answer is out of date', () => {
