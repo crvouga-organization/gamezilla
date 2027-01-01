@@ -301,7 +301,7 @@
     "avatar-editor-pet-reset-view-answers": {
       "target": "journeys/anywhere",
       "invariant": "app.taps-are-answered",
-      "replays": "febffd93d0aab4cf",
+      "replays": "1abd31afcbd7fe11",
       "minimumSteps": 2
     },
     "billing-pet-reset-view-answers": {
@@ -331,7 +331,7 @@
     "reloaded-dinosaur-studio-reads-its-save-action": {
       "target": "journeys/anywhere",
       "invariant": "code.nothing-fails-unseen",
-      "replays": "7e18a212ce6eeb1f",
+      "replays": "b903fa8c87bbb92d",
       "minimumSteps": 3
     },
     "switching-from-badges-to-stats-during-recovery": {

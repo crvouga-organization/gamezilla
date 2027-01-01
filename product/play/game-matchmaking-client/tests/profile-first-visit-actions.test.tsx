@@ -63,12 +63,9 @@ test('a first visit keeps profile actions above the match record and adds no act
   ));
   const stats = screen.getByRole('heading', { name: 'Match stats' });
   expect(screen.queryByRole('heading', { name: 'Quick actions' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Dinosaur studio' })).toBeNull();
   const before = Node.DOCUMENT_POSITION_FOLLOWING;
-  for (const name of [
-    'Customize your dinosaur',
-    'Dinosaur studio',
-    'Edit profile',
-  ]) {
+  for (const name of ['Customize your dinosaur', 'Edit profile']) {
     const action = screen.getByRole('button', { name });
     expect(action.compareDocumentPosition(stats) & before).toBe(before);
   }

@@ -316,24 +316,13 @@ function ProfileIdentityWords(
 function ProfileIdentityActions(
   props: Pick<
     ProfileScreenViewProps,
-    | 'status'
-    | 'identity'
-    | 'onEditProfile'
-    | 'onShareProfile'
-    | 'onChangeAvatar'
+    'status' | 'identity' | 'onEditProfile' | 'onShareProfile'
   >
 ): JSX.Element {
   const { t } = useLingui();
   const shareable = () => props.status === 'ready' && props.identity !== null;
   return (
     <Section purpose="profileActions">
-      <Action
-        scope="turn"
-        purpose={props.status === 'failed' ? 'alternative' : 'primary'}
-        label={t`Dinosaur studio`}
-        run={() => props.onChangeAvatar()}
-        dataSet={{ testid: 'profile-dinosaur-studio' }}
-      />
       <Action
         scope="turn"
         purpose="alternative"
@@ -415,7 +404,7 @@ function useOwnerAppearance(props: ProfileScreenViewProps) {
 }
 
 /**
- * The player's identity card (picture, name, facts, Edit profile and Share)
+ * The player's identity card (editable portrait, name, facts, Edit and Share)
  * leads into what they shared about themselves and their numbers, then the
  * tabs. On a desktop the about-and-numbers summary heads a second column
  * beside the tabs. Without tabs the match record and friends' live rooms are
@@ -451,7 +440,6 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       }
       actions={
         <ProfileIdentityActions
-          onChangeAvatar={props.onChangeAvatar}
           status={props.status}
           identity={props.identity}
           onEditProfile={props.onEditProfile}
