@@ -48,8 +48,9 @@
     }
     &[data-warehouse-review="practice"] {
       grid-template-rows: 1fr auto;
-      & > [data-board-theme="warehouse"] {
-        grid-row-end: 3;
+      & [data-board-theme="warehouse"]:not([data-adjustable] *),
+      & > [data-adjustable] {
+        grid-area: 1 / 1 / 3;
       }
       & > div:has(> button) {
         grid-template-columns: 1fr;
