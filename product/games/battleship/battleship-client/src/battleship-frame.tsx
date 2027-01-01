@@ -34,7 +34,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { statusText } from './battleship-status';
 
-const BattleshipBoard = deferredComponent(
+export const DeferredBattleshipBoard = deferredComponent(
   () => import('./battleship-board'),
   'BattleshipBoard'
 );
@@ -187,7 +187,7 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
     facts: () => [],
     out: () => false,
   },
-  createBoard: boardOnly(BattleshipBoard),
+  createBoard: boardOnly(DeferredBattleshipBoard),
   turnStatus: (position, viewer, _committed, nameOf) =>
     statusText(battle(position), viewer, nameOf),
   result: (_position, winner) => ({
