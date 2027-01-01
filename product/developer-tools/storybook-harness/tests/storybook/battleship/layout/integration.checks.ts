@@ -157,6 +157,54 @@ test('storybook integration: battleship finished game keeps the switch and own s
   }
 });
 
+test('storybook integration: Battleship spectators can switch named fleets and review shots on a phone', async ({
+  page,
+}) => {
+  await openBattleStory(page, 'screens-games-battleship-board--watching');
+  const own = page.getByRole('radio', { name: 'avery', exact: true });
+  const target = page.getByRole('radio', { name: 'jordan_plays', exact: true });
+  const review = page.getByRole('button', { name: 'Review shots' });
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [320, 454],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settleMotion(page);
+    for (const button of [own, target, review]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    for (const player of [own, target]) {
+      expect(
+        await player.evaluate((button) => {
+          const label = button.firstElementChild;
+          return (
+            label !== null &&
+            label.scrollWidth <= label.clientWidth &&
+            label.scrollHeight <=
+              Number.parseFloat(getComputedStyle(label).lineHeight)
+          );
+        })
+      ).toBe(true);
+    }
+    await target.click();
+    await expect(target).toBeChecked();
+    await expect(
+      page.getByTestId('game-session-board-target-grid')
+    ).toBeVisible();
+    await review.click();
+    const comparison = page.getByRole('dialog', { name: 'Shot comparison' });
+    await expect(comparison).toBeVisible();
+    await page.getByTestId('game-session-board-review-close').click();
+    await expect(comparison).toBeHidden();
+    await expect(target).toBeChecked();
+    await own.click();
+    await expect(own).toBeChecked();
+  }
+});
+
 // regression: battleship-fleet-switch-overshoot-shrinks-board
 test('storybook integration: switching fleets never widens the board region past its edge', async ({
   page,
