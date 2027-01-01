@@ -1,7 +1,5 @@
 import type { OnTheWay } from '@platform/browser-model-harness/messages';
 
-// Lose the reply on its way to the caller. The owner has already run BEGIN
-// and must still release the transaction before the next request can run.
 export function loseFirstTransactionReply() {
   let replies = 0;
   const deliver: OnTheWay = (message) => {

@@ -40,17 +40,9 @@ const BYTES_PER_GB = 1_000_000_000;
 const MONTHS_OF_PLAY = 12;
 const MESSAGES_PER_BILLED_CALL = 20;
 const MOVES_WHEN_MEASURED = 4;
-// Wave 2C Release 2 (#4772): chess-match/mv (MatchMoveCompact) holds 80 entries
-// at 6,430 B (< MAX_HELD_BYTES = 12,000), hitting MAX_UNSAVED_ENTRIES = 80.
 const ONLINE_MOVES_PER_SAVED_ROW = 80;
-// friendGame uses GameSessionProgressed, which holds 14 entries at 11,581 B
-// and flushes on every 15th ply.
 const FRIEND_MOVES_PER_SAVED_ROW = 15;
-// #4952 keeps chess_multiplayer_games.pgn (135 B at 8 plies, 499 B at 70 plies;
-// delta = 364 B / 62 extra plies = 5.871 B per extra move per seat).
 const ONLINE_EXTRA_PGN_BYTES_PER_EXTRA_MOVE = 364 / 62;
-// #4780 match_history binary payload grows from 11 B (8 plies) to 70 B (70 plies;
-// delta = 59 B / 62 extra plies = 0.952 B per extra move per seat).
 const EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
 const PUZZLES_PER_VISIT = 5;
 const PEOPLE_PER_HUB = 10_000;

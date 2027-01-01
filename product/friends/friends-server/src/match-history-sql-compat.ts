@@ -98,10 +98,8 @@ export function mhFinishedPred(): Sql<unknown> {
   return sql`(mh.meta % 16) = 1 AND ((mh.meta / 524288) % 8) IN (1, 2, 3, 4, 5) AND mh.deleted_at IS NULL`;
 }
 
-export function mhWhiteDiffSql(): Sql<unknown> {
-  return sql`CASE WHEN mh.ratings IS NULL THEN 0 ELSE ((mh.ratings / 8192) % 2048) - 1024 END`;
-}
-
-export function mhBlackDiffSql(): Sql<unknown> {
-  return sql`CASE WHEN mh.ratings IS NULL THEN 0 ELSE ((mh.ratings / 137438953472) % 2048) - 1024 END`;
+export function mhRatingDiffSql(side: 'white' | 'black'): Sql<unknown> {
+  return side === 'white'
+    ? sql`CASE WHEN mh.ratings IS NULL THEN 0 ELSE ((mh.ratings / 8192) % 2048) - 1024 END`
+    : sql`CASE WHEN mh.ratings IS NULL THEN 0 ELSE ((mh.ratings / 137438953472) % 2048) - 1024 END`;
 }

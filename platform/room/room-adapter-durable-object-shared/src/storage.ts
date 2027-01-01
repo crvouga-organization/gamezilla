@@ -28,7 +28,6 @@ import {
   mergedStoredEntries,
   type StoredEventRow,
   type StoredLogEntry,
-  selectLastRow,
   stripStoredCid,
   unpackStoredRow,
 } from './event-rows';
@@ -45,6 +44,7 @@ import {
   lastKeyedRow,
   readLastSeqFrom,
   requireRoomTip,
+  selectLastRow,
   validateSequentialEntries,
 } from './storage-tip';
 import type { DurableObjectKvStorage } from './types';

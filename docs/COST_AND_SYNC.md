@@ -72,3 +72,9 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | Used daily allowances | 100 days |
 | Room of a finished match | Until its result is saved |
 | Room of a stopped space | Emptied at once. Its last state stays in one file for export and deletion. |
+
+## Inputs to the storage forecast
+
+A compact online chess match holds 80 entries in 6,430 bytes before reaching the entry cap. Friend games hold 14 entries in 11,581 bytes and flush on the fifteenth ply. From 8 to 70 plies, the PGN grows from 135 to 499 bytes and the binary archive payload grows from 11 to 70 bytes. The forecast uses those differences over 62 moves per seat.
+
+The $50 monthly PlanetScale alert leaves room above the $5 fixed production tier for temporary branches and load tests.

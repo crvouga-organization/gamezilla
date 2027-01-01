@@ -260,6 +260,31 @@ async function runBatchAndCount(
   return { responses: parseResponses(await response.json()), statements };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+const normalizeCompact = (list: readonly unknown[]) =>
+  list.map((entry) => {
+    if (!isRecord(entry) || !('result' in entry)) return entry;
+    const { hash: _h, result, ...rest } = entry;
+    if (!isRecord(result)) return { ...rest, result };
+    const rawSources = result['sources'];
+    return {
+      ...rest,
+      result: {
+        ...result,
+        sources: Array.isArray(rawSources)
+          ? rawSources.filter(
+              (source) =>
+                source !== 'match_history' &&
+                source !== 'match_history_extra_seats'
+            )
+          : rawSources,
+      },
+    };
+  });
+
 test('startup batch coalesces auth, profile, and friends reads and reuses them for self userProfileView with exact parity', async () => {
   const rawDb = await seedStartupDb();
   const registry = queryRegistry([
@@ -282,28 +307,6 @@ test('startup batch coalesces auth, profile, and friends reads and reuses them f
       registry,
       runners
     );
-    const normalizeCompact = (list: readonly unknown[]) =>
-      list.map((entry) => {
-        if (typeof entry !== 'object' || entry === null || !('result' in entry))
-          return entry;
-        const { hash: _h, result, ...rest } = entry as Record<string, unknown>;
-        if (typeof result !== 'object' || result === null)
-          return { ...rest, result };
-        const rawSources = (result as Record<string, unknown>)['sources'];
-        return {
-          ...rest,
-          result: {
-            ...(result as Record<string, unknown>),
-            sources: Array.isArray(rawSources)
-              ? rawSources.filter(
-                  (source) =>
-                    source !== 'match_history' &&
-                    source !== 'match_history_extra_seats'
-                )
-              : rawSources,
-          },
-        };
-      });
     expect(JSON.stringify(normalizeCompact(responses))).toBe(
       JSON.stringify(normalizeCompact(alone))
     );
