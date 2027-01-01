@@ -367,6 +367,40 @@ test('storybook integration: both Pop Out actions fit the phone command row', as
   await expectStable(page, observer);
 });
 
+async function expectNoCommandScroll(page: Page) {
+  const bar = page.locator('[data-game-slot="controls"]');
+  await expect
+    .poll(() =>
+      bar.evaluate((node) => [
+        node.scrollWidth - node.clientWidth,
+        node.scrollHeight - node.clientHeight,
+      ])
+    )
+    .toEqual([0, 0]);
+}
+
+for (const [width, height] of [
+  [320, 454],
+  [390, 844],
+] as const) {
+  test(`the full rematch vote fits the result bar at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const observer = await observeBoard(
+      page,
+      'screens-matchmaking-result--many-players',
+      '[data-component="CardTable"]'
+    );
+    await page.getByTestId('game-result-close').click();
+    const vote = page.getByTestId('multiplayer-rematch-offered');
+    await expect(vote).toContainText('2/4');
+    await expect(vote).toBeInViewport({ ratio: 1 });
+    await expectNoCommandScroll(page);
+    await expectStable(page, observer);
+  });
+}
+
 for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
   test(`the 320px result bar keeps Review and Report reachable in ${result}`, async ({
     page,
@@ -396,12 +430,7 @@ for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
     await expect(bar.getByTestId('multiplayer-open-moves')).toBeInViewport({
       ratio: 1,
     });
-    expect(
-      await bar.evaluate((node) => [
-        node.scrollWidth - node.clientWidth,
-        node.scrollHeight - node.clientHeight,
-      ])
-    ).toEqual([0, 0]);
+    await expectNoCommandScroll(page);
     await expectStable(page, observer);
     await report.click();
     await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
