@@ -33,3 +33,35 @@
     }
   }
 }
+
+@container arena-room (width < 550px) and (height >= 380px) {
+  [data-paired-panels]:has([data-action="analyze-shot"]) {
+    & [data-sizing="content"] > [data-action="analyze-shot"] + p {
+      min-block-size: 0;
+      & + p {
+        padding-inline: var(--ui-space-1);
+      }
+    }
+    @container arena-room (height < 33rem) {
+      & [data-board-fits="itself"][data-finished="true"] {
+        max-inline-size: min(
+          100%,
+          var(--whole-board-fit, 100%),
+          max(
+            14.25rem,
+            calc(
+              100cqb -
+              3 *
+              var(--fleet-control, var(--ui-control-size-md)) -
+              6.5rem
+            )
+          )
+        );
+        & [data-fill="true"] {
+          min-inline-size: 0;
+          max-inline-size: 100%;
+        }
+      }
+    }
+  }
+}
