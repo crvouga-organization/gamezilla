@@ -39,6 +39,17 @@ async function activate(cell: HTMLElement): Promise<void> {
   await userEvent.keyboard('{Enter}');
 }
 
+async function chooseTerrain(canvasElement: HTMLElement, name: string) {
+  const canvas = within(canvasElement);
+  const more = await canvas.findByRole('button', { name: 'More tools' });
+  await userEvent.click(more);
+  const tool = await canvas.findByRole('radio', { name });
+  await userEvent.click(tool);
+  await userEvent.click(more);
+  await expect(tool).toBeChecked();
+  await expect(tool).toBeVisible();
+}
+
 const meta = {
   id: 'screens-games-numberlink-editor',
   title: 'Screens/Space/Boards/Numberlink/Editor',
@@ -115,9 +126,7 @@ export const NoPairs: Story = {
       canvas.getByTestId('content-author-board-unplayable')
     ).toHaveTextContent('Fix the board');
     await expect(canvas.queryByRole('button', { name: 'Playtest' })).toBeNull();
-    await userEvent.click(
-      canvas.getByRole('radio', { name: 'Color waypoint' })
-    );
+    await chooseTerrain(canvasElement, 'Color waypoint');
     await expect(
       canvas.getByTestId('numberlink-placement-target')
     ).toHaveTextContent('No pairs yet.');
@@ -182,7 +191,7 @@ async function openBoardOptions(canvasElement: HTMLElement): Promise<void> {
     await userEvent.click(toggle);
   const hexagons = await canvas.findByRole('radio', { name: 'Hexagons' });
   await waitFor(() => expect(hexagons).toBeVisible());
-  canvas.getByTestId('numberlink-options').scrollIntoView({
+  canvas.getByTestId('numberlink-columns').scrollIntoView({
     block: 'nearest',
     behavior: 'instant',
   });
@@ -206,14 +215,21 @@ export const ConfirmClearEndpoints: Story = {
 };
 
 /**
- * The rarely changed settings, opened: grid shape, wrapping edges, a
+ * The rarely changed settings, opened: grid size, shape, wrapping edges, a
  * generated starting puzzle and clearing the board.
  */
 export const BoardOptions: Story = {
   ...FiveByFive,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('spinbutton')).toBeNull();
     await openBoardOptions(canvasElement);
+    await expect(
+      canvas.getByRole('spinbutton', { name: 'Columns' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('spinbutton', { name: 'Rows' })
+    ).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: 'Clear endpoints' })
     ).toBeEnabled();
@@ -225,7 +241,7 @@ export const NewPairFirstTile: Story = {
   ...EditEndpoints,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('radio', { name: 'Cutout' }));
+    await chooseTerrain(canvasElement, 'Cutout');
     await activate(canvas.getByTestId('numberlink-board-cell-0'));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
       'Choose an empty cell'
@@ -254,7 +270,7 @@ export const RefusedPlacement: Story = {
   ...EditEndpoints,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('radio', { name: 'Cutout' }));
+    await chooseTerrain(canvasElement, 'Cutout');
     await activate(canvas.getByTestId('numberlink-board-cell-0'));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
       'Choose an empty cell without features.'
