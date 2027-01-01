@@ -1,7 +1,11 @@
 import { plural } from '@lingui/core/macro';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  Command,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -52,6 +56,7 @@ function practiceMessage(pair: Practice['pair'], result: Attempt | null) {
 
 function PracticeBoard(props: {
   definition: Replay['definition'];
+  entryCell: number | undefined;
   state: Practice['start'];
   disabled: boolean;
   onAction: (action: NumberlinkAction) => void;
@@ -72,6 +77,7 @@ function PracticeBoard(props: {
   return (
     <PathPuzzle
       task="solve"
+      entryCell={props.entryCell}
       definition={props.definition}
       liveStroke={drawing.liveStroke}
       labelState={drawing.labelState()}
@@ -109,6 +115,11 @@ function PathPractice(props: {
         {practiceMessage(props.practice.pair, result())}
       </Narrative>
       <PracticeBoard
+        entryCell={
+          state() === props.practice.start
+            ? props.practice.entryCell
+            : undefined
+        }
         definition={props.definition}
         state={state()}
         disabled={complete()}
@@ -174,18 +185,24 @@ function PathControls(props: {
   );
 }
 
+function pathSummary(
+  pair: Practice['pair'] | undefined,
+  step: number,
+  total: number
+) {
+  const { t } = useLingui();
+  return pair
+    ? t`Path ${step} of ${total} · Pair ${pair.label} from ${pair.from} to ${pair.to}`
+    : t`Starting board · Step through your saved paths.`;
+}
+
 function PathReview(props: { replay: Replay }) {
   const { t } = useLingui();
+  const launcher = useContinuation();
   const [step, seek] = createSignal(0);
   const [isolated, setIsolated] = createSignal(false);
   const [practice, setPractice] = createSignal<Practice | null>(null);
   const frame = createMemo(() => props.replay.frame(step(), isolated()));
-  const summary = () => {
-    const pair = frame().pair;
-    return pair
-      ? t`Path ${step()} of ${props.replay.length} · Pair ${pair.label} from ${pair.from} to ${pair.to}`
-      : t`Starting board · Step through your saved paths.`;
-  };
   return (
     <Section purpose="sequence">
       <Show
@@ -194,7 +211,7 @@ function PathReview(props: { replay: Replay }) {
         fallback={
           <>
             <Narrative purpose="instruction" update="event">
-              {summary()}
+              {pathSummary(frame().pair, step(), props.replay.length)}
             </Narrative>
             <PathPuzzle
               task="inspect"
@@ -206,6 +223,7 @@ function PathReview(props: { replay: Replay }) {
             <Action
               purpose="primary"
               label={t`Practice this path`}
+              continuation={launcher}
               disabled={step() === 0}
               run={() => setPractice(props.replay.practice(step()))}
             />
@@ -226,7 +244,10 @@ function PathReview(props: { replay: Replay }) {
           <PathPractice
             practice={drill}
             definition={props.replay.definition}
-            back={() => setPractice(null)}
+            back={() => {
+              setPractice(null);
+              launcher.resume();
+            }}
           />
         )}
       </Show>

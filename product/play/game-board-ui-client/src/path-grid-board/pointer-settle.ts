@@ -34,6 +34,7 @@ export type PathGridRejection = {
 };
 
 export type PathGridBoardProps = {
+  readonly entryCell?: number | undefined;
   readonly onNativeBoard?: ((active: boolean) => void) | undefined;
   readonly liveStroke?: LiveStroke | undefined;
   readonly editing?: boolean | undefined;

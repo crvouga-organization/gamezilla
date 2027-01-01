@@ -50,7 +50,8 @@ test.describe('Numberlink path practice', () => {
     const board = dialog.getByTestId('numberlink-board');
     await board.scrollIntoViewIfNeeded();
     await expect(board).toBeInViewport({ ratio: 1 });
-    await dialog.getByTestId('numberlink-board-cell-0').focus();
+    const origin = dialog.getByTestId('numberlink-board-cell-0');
+    await expect(origin).toBeFocused();
     for (const key of [
       'Enter',
       'ArrowRight',
@@ -63,10 +64,13 @@ test.describe('Numberlink path practice', () => {
     await expect(status).toContainText('Pair 1 complete');
     await button('Try again').tap();
     await expect(status).toContainText('Redraw pair 1');
+    await expect(origin).toBeFocused();
     await button('Back to review').tap();
+    await expect(practice).toBeFocused();
     await expect(status).toContainText('Path 1 of 4');
     await button('Next path').tap();
     await practice.tap();
+    await expect(dialog.getByTestId('numberlink-board-cell-4')).toBeFocused();
     await page.setViewportSize({ width: 568, height: 320 });
     await board.scrollIntoViewIfNeeded();
     await expect(board).toBeInViewport({ ratio: 1 });

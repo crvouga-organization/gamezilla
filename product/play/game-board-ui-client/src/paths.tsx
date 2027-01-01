@@ -65,6 +65,7 @@ type Trace = {
   interrupt: (reason: PathInterruption) => void;
 };
 type Solution = Trace & {
+  entryCell?: number | undefined;
   liveStroke?: LiveStroke | undefined;
   labelState?: Connections | undefined;
   task: 'solve';
@@ -441,6 +442,7 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
   );
   return (
     <PathGridBoard
+      entryCell={attempt()?.entryCell}
       liveStroke={attempt()?.liveStroke}
       editing={input.task === 'edit'}
       columns={props.definition.width}
