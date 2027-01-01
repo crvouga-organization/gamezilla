@@ -16,10 +16,38 @@ Feature: Choose what the inbox shows
       Then Bob's inbox shows the friend request from Alice as marked opened
 
     Scenario: Opening a friend request with no connection keeps it waiting
-      Given Bob is offline
+      Given Bob can see the friend request from Alice in the inbox
+      And Bob is offline
       When Bob opens the friend request from Alice
       Then Bob is told the connection is missing within 15 seconds
       And Bob's inbox shows the friend request from Alice as still waiting
+
+  Rule: A failed decline keeps the person's answer until they choose to change it
+
+    Background:
+      Given Bob can see the friend request from Alice in the inbox
+      And Bob is offline
+
+    Scenario: Declining offline leaves the request waiting with only the decline offered again
+      When Bob tries to decline Alice's friend request in the inbox
+      Then Bob can retry declining Alice's friend request without an offer to accept
+      And Bob's inbox shows the friend request from Alice as still waiting
+
+    Scenario: Leaving a failed decline to look at Friends keeps the request unanswered
+      Given Bob has tried to decline Alice's friend request in the inbox
+      And the connection has come back
+      When Bob opens their friends list
+      Then Bob's inbox shows a friend request from Alice within 15 seconds
+      And Bob's inbox shows the friend request from Alice as still waiting
+      And Bob's friends list does not show Alice
+
+    Scenario: Retrying the decline after the connection returns ends the request without a friendship
+      Given Bob has tried to decline Alice's friend request in the inbox
+      And the connection has come back
+      When Bob retries declining Alice's friend request
+      Then Bob's inbox stops showing the friend request from Alice within 15 seconds
+      And Bob's friends list does not show Alice
+      And Alice's friends list does not show Bob
 
   Rule: Marking the inbox read opens every waiting item, and only with a connection
 
@@ -29,7 +57,8 @@ Feature: Choose what the inbox shows
       Then Bob's inbox shows the friend request from Alice as marked opened
 
     Scenario: Marking the inbox read with no connection changes nothing
-      Given Bob is offline
+      Given Bob can see the friend request from Alice in the inbox
+      And Bob is offline
       When Bob marks the inbox read
       Then Bob is told the connection is missing within 15 seconds
       And Bob's inbox shows the friend request from Alice as still waiting
@@ -54,7 +83,8 @@ Feature: Choose what the inbox shows
       Then Bob's inbox shows a friend request from Alice within 15 seconds
 
     Scenario: Archiving with no connection keeps the friend request in the ordinary inbox
-      Given Bob is offline
+      Given Bob can see the friend request from Alice in the inbox
+      And Bob is offline
       When Bob archives the friend request from Alice
       Then Bob is told the connection is missing within 15 seconds
       And Bob's inbox shows a friend request from Alice within 15 seconds

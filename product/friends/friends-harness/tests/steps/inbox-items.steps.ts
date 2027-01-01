@@ -1,7 +1,10 @@
 import { expect } from 'bun:test';
+import { friendRequestCardVisible } from '@product/friends-harness/friends-ui-reads';
 import {
   archiveInboxItem,
   chooseInboxList,
+  declineFromInbox,
+  declineRetryOffered,
   inboxItemState,
   markInboxRead,
   openInboxItem,
@@ -11,6 +14,15 @@ import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 
 const SECOND_MS = 1_000;
+
+Given(
+  '{actor} can see the friend request from {actor} in the inbox',
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.until((s) =>
+      friendRequestCardVisible(s, actor, rememberedUsername(w, from))
+    );
+  }
+);
 
 When(
   '{actor} opens the friend request from {actor}',
@@ -22,6 +34,48 @@ When(
 When('{actor} marks the inbox read', async (w, actor: Actor) => {
   await w.s.apply(markInboxRead, actor);
 });
+
+When(
+  "{actor} tries to decline {actor}'s friend request in the inbox",
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(
+      declineFromInbox,
+      actor,
+      rememberedUsername(w, from),
+      'card'
+    );
+  }
+);
+
+Given(
+  "{actor} has tried to decline {actor}'s friend request in the inbox",
+  async (w, actor: Actor, from: Actor) => {
+    const username = rememberedUsername(w, from);
+    await w.s.apply(declineFromInbox, actor, username, 'card');
+    await w.s.until((s) => declineRetryOffered(s, actor, username));
+  }
+);
+
+Then(
+  "{actor} can retry declining {actor}'s friend request without an offer to accept",
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.until((s) =>
+      declineRetryOffered(s, actor, rememberedUsername(w, from))
+    );
+  }
+);
+
+When(
+  "{actor} retries declining {actor}'s friend request",
+  async (w, actor: Actor, from: Actor) => {
+    await w.s.apply(
+      declineFromInbox,
+      actor,
+      rememberedUsername(w, from),
+      'retry'
+    );
+  }
+);
 
 When(
   '{actor} archives the friend request from {actor}',

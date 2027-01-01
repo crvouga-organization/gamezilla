@@ -8,6 +8,7 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type DecisionPillLabels = {
@@ -18,14 +19,20 @@ type DecisionPillLabels = {
 
 function useDecisionPill(options: {
   decision: ReturnType<typeof useFriendRequestDecision>;
+  available?: (() => boolean) | undefined;
   operation: () => Promise<void>;
   labels: () => DecisionPillLabels;
   outcome: OperationOutcome;
 }): Operation {
+  const allowed = () => options.available?.() !== false;
   return useOperation({
-    operation: () => options.decision.run(options.operation),
+    operation: () =>
+      allowed()
+        ? options.decision.run(options.operation)
+        : Promise.resolve('declined' as const),
+    inlineError: options.available !== undefined,
     get disabled() {
-      return options.decision.pending();
+      return options.decision.pending() || !allowed();
     },
     get labels() {
       return options.labels();
@@ -56,21 +63,27 @@ function RequestAnswer(props: {
   );
 }
 
-/** A request's answer, with the sender's name when several requests appear together. */
-export function AcceptDeclinePills(props: {
+type AcceptDeclineProps = {
   /** A row's trailing pair: small pills that keep to their labels. */
   compact?: boolean;
   /** The displayed, moderated name when several requests can appear together. */
   requester?: string | undefined;
+  /** The inbox keeps the attempted answer and its failure in the request dialog. */
+  inboxAnswerAvailable?: (choice: 'accept' | 'decline') => boolean;
   onAccept: () => Promise<void>;
   onDecline: () => Promise<void>;
   acceptTestID?: string | undefined;
   declineTestID?: string | undefined;
-}): JSX.Element {
+};
+
+/** A request's answer, with the sender's name when several requests appear together. */
+export function AcceptDeclinePills(props: AcceptDeclineProps): JSX.Element {
   const { t } = useLingui();
   const decision = useFriendRequestDecision();
+  const available = untrack(() => props.inboxAnswerAvailable);
   const accept = useDecisionPill({
     decision,
+    available: available && (() => available('accept')),
     operation: () => props.onAccept(),
     labels: () => ({
       idle: t`Accept`,
@@ -81,6 +94,7 @@ export function AcceptDeclinePills(props: {
   });
   const decline = useDecisionPill({
     decision,
+    available: available && (() => available('decline')),
     operation: () => props.onDecline(),
     labels: () => ({
       idle: t`Decline`,

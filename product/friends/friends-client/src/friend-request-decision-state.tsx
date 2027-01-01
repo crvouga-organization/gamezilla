@@ -4,7 +4,10 @@ import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import type { JSX } from '@solidjs/web';
-import { createContext, createMemo, createSignal, useContext } from 'solid-js';
+import { createContext, createSignal, useContext } from 'solid-js';
+import type { FailedAnswer } from './friend-request-decision-modal';
+import type { useAnswerFromInbox } from './use-accept-friend-request';
+import { canAnswerRequest, sameRequest } from './use-friend-request-decision';
 
 const FriendRequestDecisionModal = deferredComponent(
   () => import('./friend-request-decision-modal'),
@@ -12,14 +15,50 @@ const FriendRequestDecisionModal = deferredComponent(
   { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
-export type FriendRequestDecision = {
-  readonly openId: () => string | null;
-  readonly open: (
-    interaction: Notification,
-    actions: NotificationCardActions
-  ) => void;
-  readonly close: () => void;
+type RequestSubject = {
+  readonly current: () => Notification;
+  readonly actions: NotificationCardActions;
 };
+
+type OpenRequest = RequestSubject & { readonly failure?: FailedAnswer };
+
+export function createRequestDecisions() {
+  const [shown, setShown] = createSignal<OpenRequest | null>(null);
+  const [pending, setPending] = createSignal<readonly Notification[]>([]);
+  const busy = (item: Notification) =>
+    shown() !== null || pending().some((row) => sameRequest(row, item));
+  const answer = async (
+    request: RequestSubject,
+    choice: FailedAnswer['choice'],
+    perform: ReturnType<typeof useAnswerFromInbox>
+  ) => {
+    const item = request.current();
+    if (busy(item) || !canAnswerRequest(item, choice)) return;
+    setPending((rows) => [...rows, item]);
+    try {
+      await perform(request.actions, item.id, choice);
+    } catch (cause) {
+      const current = request.current();
+      if (!shown() && current.isActive && !current.isDismissed) {
+        const error =
+          cause instanceof Error ? cause : new Error('Answer failed');
+        setShown({ ...request, failure: { choice, error } });
+      }
+      throw cause;
+    } finally {
+      setPending((rows) => rows.filter((row) => row !== item));
+    }
+  };
+  return {
+    shown,
+    busy,
+    answer,
+    open: (request: RequestSubject) => setShown(request),
+    close: () => setShown(null),
+  };
+}
+
+export type FriendRequestDecision = ReturnType<typeof createRequestDecisions>;
 
 const FriendRequestDecisionContext =
   createContext<FriendRequestDecision | null>(null);
@@ -27,24 +66,16 @@ const FriendRequestDecisionContext =
 export function FriendRequestDecisionProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
-  const [shown, setShown] = createSignal<{
-    interaction: Notification;
-    actions: NotificationCardActions;
-  } | null>(null);
-  const openId = createMemo(() => shown()?.interaction.id ?? null);
-  const value: FriendRequestDecision = {
-    openId,
-    open: (interaction, actions) => setShown({ interaction, actions }),
-    close: () => setShown(null),
-  };
+  const value = createRequestDecisions();
   return (
     <FriendRequestDecisionContext value={value}>
       {props.children}
-      <DecisionSubject subject={shown()}>
+      <DecisionSubject subject={value.shown()}>
         {(snapshot, pending) => (
           <FriendRequestDecisionModal
             visible={pending()}
-            interaction={snapshot.interaction}
+            interaction={snapshot.current()}
+            initialFailure={snapshot.failure}
             actions={snapshot.actions}
             onClose={value.close}
           />
