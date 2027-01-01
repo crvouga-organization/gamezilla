@@ -1,4 +1,3 @@
-import { present } from '@platform/assert-shared/present';
 import { findNondeterministicSql } from '@platform/sql-client-shared/agnostic-sql';
 import type { RunResult } from '@platform/sql-client-shared/interface';
 import {
@@ -8,10 +7,24 @@ import {
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import {
+  bindCapturedImageStore,
+  createWriteCaptureStore,
+  type WriteCaptureBag,
+  type WriteCaptureSnapshot,
+} from './captured-image';
+import {
   type ClassifiedStatement,
   type SqlTextSource,
   scanUnquotedSql,
 } from './classify';
+
+export type { WriteCaptureBag, WriteCaptureSnapshot } from './captured-image';
+export {
+  createWriteCaptureBag,
+  hasCapturedImage,
+  patchCapturedImage,
+} from './captured-image';
+
 import {
   FRAMEWORK_READ_ONLY_TABLE_NAMES,
   FRAMEWORK_TABLE_NAMES,
@@ -25,81 +38,6 @@ import {
   settlePredictedQuery,
 } from './predicted-write';
 import type { QueryRow } from './v2';
-
-export type WriteCaptureBag = {
-  readonly touch: (table: string) => void;
-  readonly addIds: (table: string, rows: readonly QueryRow[]) => void;
-  readonly addImages: (table: string, rows: readonly QueryRow[]) => void;
-  readonly snapshot: () => WriteCaptureSnapshot;
-};
-
-export type WriteCaptureSnapshot = {
-  readonly tables: readonly string[];
-  readonly ids: Readonly<Record<string, readonly string[]>>;
-  readonly images: Readonly<Record<string, readonly QueryRow[]>>;
-};
-
-export function createWriteCaptureBag(): WriteCaptureBag {
-  const tableSet = new Set<string>();
-  const idSets = new Map<string, Set<string>>();
-  const imageMaps = new Map<string, Map<string, QueryRow>>();
-
-  return {
-    touch(table) {
-      tableSet.add(table);
-    },
-    addIds(table, rows) {
-      tableSet.add(table);
-      let ids = idSets.get(table);
-      if (ids === undefined) {
-        ids = new Set();
-        idSets.set(table, ids);
-      }
-      for (const row of rows) {
-        const id = row['id'];
-        if (typeof id === 'string' && id.length > 0) ids.add(id);
-      }
-    },
-    addImages(table, rows) {
-      tableSet.add(table);
-      let ids = idSets.get(table);
-      if (ids === undefined) {
-        ids = new Set();
-        idSets.set(table, ids);
-      }
-      let images = imageMaps.get(table);
-      if (images === undefined) {
-        images = new Map();
-        imageMaps.set(table, images);
-      }
-      for (const row of rows) {
-        const id = row['id'];
-        if (typeof id === 'string' && id.length > 0) {
-          ids.add(id);
-          images.set(id, { ...row });
-        }
-      }
-    },
-    snapshot() {
-      const tables = [...tableSet].sort();
-      const ids: Record<string, string[]> = {};
-      const images: Record<string, QueryRow[]> = {};
-      for (const table of tables) {
-        const idSet = idSets.get(table);
-        if (idSet !== undefined && idSet.size > 0) {
-          ids[table] = [...idSet].sort();
-        }
-        const img = imageMaps.get(table);
-        if (img !== undefined && img.size > 0) {
-          images[table] = [...img.keys()]
-            .sort()
-            .map((id) => ({ ...present(img.get(id), 'image row') }));
-        }
-      }
-      return { tables, ids, images };
-    },
-  };
-}
 
 type FastMutationStatement =
   | { readonly kind: 'read' }
@@ -498,7 +436,7 @@ export function wrapMutationDbWithFallback(
   loadAstFallback: () => Promise<AstMutationFallback>,
   options: WrapMutationDbOptions = {}
 ): WrappedMutationDb {
-  const capture: WriteCaptureBag = createWriteCaptureBag();
+  const { bag: capture, images } = createWriteCaptureStore();
   const hardDeletable = options.hardDeletable ?? new Set<string>();
   const deps: WrapDeps = {
     tx,
@@ -514,6 +452,7 @@ export function wrapMutationDbWithFallback(
     query: (query) => queryMutation(deps, query),
     run: (query) => runMutation(deps, query),
   });
+  bindCapturedImageStore(wrapped, images);
   return {
     tx: wrapped,
     getCapture: () => capture.snapshot(),

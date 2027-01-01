@@ -1,15 +1,28 @@
 import { expect, test } from 'bun:test';
-import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import {
+  matchmakingActivePartitions,
+  matchmakingMatched,
+  matchmakingOwners,
+  matchmakingRequests,
+  matchmakingWaiting,
+} from '@platform/matchmaking-sql-shared/tables';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import {
+  eraseMultiplayer,
+  withdrawMultiplayer,
+} from '@product/game-matchmaking-shared/account-privacy';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { pgnExtends } from '@product/game-matchmaking-shared/live-match-command';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { publishMatchGame } from '@product/game-matchmaking-shared/publish-match-game';
 import {
   base64UrlEncode,
   type ChessHistoryCodecPort,
@@ -290,6 +303,130 @@ test('settled rematch publish hydrates archived PGN when chess_multiplayer_games
       }>`SELECT pgn FROM chess_multiplayer_games WHERE id = 'archived-1'`
     );
     expect(stub?.pgn).toBe('');
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
+    await db.disconnect();
+  }
+});
+
+async function seedArchivedPairDb() {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    matchmakingActivePartitions,
+    matchmakingMatched,
+    matchmakingOwners,
+    matchmakingRequests,
+    matchmakingWaiting,
+  ]);
+  await reconcileOutbox(db);
+  await db.run(sql`
+    INSERT INTO chess_multiplayer_games
+      (id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, time_control, stakes, rematch_offer_by, created_at, updated_at)
+    VALUES
+      ('arch-affected', 'arch-affected', 'alice', 'bob', ${SCHOLARS_FINAL_FEN}, '', 7, '', 'white', 'checkmate', '5+0', 'casual', 'bob', ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('arch-clean', 'arch-clean', 'alice', 'bob', ${SCHOLARS_FINAL_FEN}, '', 7, '', 'white', 'checkmate', '5+0', 'casual', '', ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  await db.run(sql`
+    INSERT INTO match_history (id, white_id, black_id, meta, payload, created_at, updated_at)
+    VALUES
+      ('arch-affected', 'alice', 'bob', ${Number(ARCHIVED_META)}, ${ARCHIVED_PAYLOAD}, ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('arch-clean', 'alice', 'bob', ${Number(ARCHIVED_META)}, ${ARCHIVED_PAYLOAD}, ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  let evtSeq = 0;
+  const env = {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'alice-dev',
+    isAnon: false,
+    now: () => new Date(MATCH_STAMP),
+    serverNow: () => new Date(MATCH_STAMP),
+    createId: () => `evt-${String(++evtSeq)}`,
+  };
+  return { db, env };
+}
+
+test('captured row image stays hydrated on unhydrated settled save and publishMatchGame', async () => {
+  const { db, env } = await seedArchivedPairDb();
+  registerChessHistoryCodecLoader(async () => scholarsCodecPort(() => {}));
+  try {
+    const rawWrap = wrapMutationDb(db, env);
+    const rawTx = withOutboxCausation(rawWrap.tx, '["alice","raw-save"]');
+    const [raw] = await db.query(
+      sql<Parameters<MultiplayerGameRepository['save']>[0]>`
+        SELECT * FROM chess_multiplayer_games WHERE id = 'arch-clean'`
+    );
+    if (raw === undefined) throw new Error('missing arch-clean');
+    await new MultiplayerGameRepository(rawTx).save(
+      raw,
+      { ...raw, revision: 8, rematch_offer_by: 'bob' },
+      Date.parse(MATCH_STAMP),
+      { server: true }
+    );
+    const rawRow = rawWrap
+      .getCapture()
+      .images['chess_multiplayer_games']?.find((r) => r['id'] === 'arch-clean');
+    expect(String(rawRow?.['pgn'])).toContain('4. Qxf7# 1-0');
+
+    const publishWrap = wrapMutationDb(db, env);
+    const publishTx = withOutboxCausation(
+      publishWrap.tx,
+      '["alice","end-rematch"]'
+    );
+    const [updated] = await publishTx.query(
+      sql<Parameters<typeof publishMatchGame>[1]>`
+        UPDATE chess_multiplayer_games SET rematch_offer_by = '', revision = revision + 1
+        WHERE id = 'arch-clean' RETURNING *`
+    );
+    if (updated === undefined) throw new Error('missing updated row');
+    await publishMatchGame({ tx: publishTx, env }, updated);
+    const pubRow = publishWrap
+      .getCapture()
+      .images['chess_multiplayer_games']?.find((r) => r['id'] === 'arch-clean');
+    expect(String(pubRow?.['pgn'])).toContain('4. Qxf7# 1-0');
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
+    await db.disconnect();
+  }
+});
+
+test('withdrawMultiplayer and eraseMultiplayer keep captured archived PGN hydrated and skip unaffected rows on withdraw', async () => {
+  const { db, env } = await seedArchivedPairDb();
+  registerChessHistoryCodecLoader(async () => scholarsCodecPort(() => {}));
+  try {
+    const withdrawWrap = wrapMutationDb(db, env);
+    const withdrawTx = withOutboxCausation(
+      withdrawWrap.tx,
+      '["alice","withdraw"]'
+    );
+    await withdrawMultiplayer({ tx: withdrawTx, env }, () =>
+      Promise.reject(new Error('unused'))
+    );
+    const withdrawImages =
+      withdrawWrap.getCapture().images['chess_multiplayer_games'] ?? [];
+    expect(withdrawImages.map((r) => r['id'])).toEqual(['arch-affected']);
+    expect(String(withdrawImages[0]?.['pgn'])).toContain('4. Qxf7# 1-0');
+
+    const eraseWrap = wrapMutationDb(db, env);
+    const eraseTx = withOutboxCausation(eraseWrap.tx, '["alice","erase"]');
+    await eraseMultiplayer({ tx: eraseTx, env });
+    const eraseImages =
+      eraseWrap.getCapture().images['chess_multiplayer_games'] ?? [];
+    expect(eraseImages.map((r) => r['id']).sort()).toEqual([
+      'arch-affected',
+      'arch-clean',
+    ]);
+    for (const row of eraseImages) {
+      expect(String(row['pgn'])).toContain('4. Qxf7# 1-0');
+    }
+
+    const stubs = await db.query(
+      sql<{ id: string; pgn: string }>`
+        SELECT id, pgn FROM chess_multiplayer_games ORDER BY id`
+    );
+    expect(stubs).toEqual([
+      { id: 'arch-affected', pgn: '' },
+      { id: 'arch-clean', pgn: '' },
+    ]);
   } finally {
     resetRegisteredChessHistoryCodecForTests();
     await db.disconnect();
