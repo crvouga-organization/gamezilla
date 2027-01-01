@@ -23,7 +23,12 @@ const ROOMIER = encodeConnectFour(replayConnectFour([3, 3, 2, 4]));
 
 function board(
   saved: SavedPreferences,
-  options: { position?: string; interactive?: boolean; popMode?: boolean } = {}
+  options: {
+    position?: string;
+    interactive?: boolean;
+    popMode?: boolean;
+    suggested?: string;
+  } = {}
 ) {
   const drops: number[] = [];
   const [position, setPosition] = createSignal(options.position ?? MID_GAME);
@@ -32,6 +37,7 @@ function board(
       position={position()}
       interactive={options.interactive ?? true}
       popMode={options.popMode}
+      suggested={options.suggested}
       testId="board"
       onDrop={(column) => drops.push(column)}
     />
@@ -172,6 +178,39 @@ test('a finished rack names the last column only when its marker is enabled', as
     view.unmount();
   }
 });
+
+for (const popMode of [false, true]) {
+  const action = popMode ? 'pop' : 'drop';
+  test('a suggested ' + action + ' still needs two selections', async () => {
+    const view = board(
+      { confirmDrop: true },
+      { position: 'c4:2:p71:0,1', popMode, suggested: '0' }
+    );
+    try {
+      await settled();
+      const suggestion = column(view, 1);
+      const caption = view.getByTestId('board-rack-caption');
+      expect(suggestion).toHaveAccessibleName(
+        /^Suggested move\. Choose column 1/
+      );
+      expect(suggestion).toHaveAttribute('data-previewed', 'true');
+      expect(caption).toHaveTextContent('Select twice to ' + action);
+      expect(view.getByTestId('board-keyboard-help')).toHaveTextContent(
+        'Enter twice'
+      );
+      click(suggestion);
+      flush();
+      expect(view.drops).toEqual([]);
+      expect(prompt(view)).toBe('Select column 1 again to ' + action);
+      click(suggestion);
+      flush();
+      expect(view.drops).toEqual([0]);
+      expect(caption).toHaveTextContent('Select twice to ' + action);
+    } finally {
+      view.unmount();
+    }
+  });
+}
 
 test('Pop Out names the chosen action and never marks a disc that left the rack', async () => {
   const rules = { ...DEFAULT_CONFIG, mode: 'pop-out' as const };
