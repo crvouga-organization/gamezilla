@@ -181,6 +181,14 @@ test('accepting a pair reads its histories once and inserts both player pointers
       { ...ports, tieBreak: () => true },
       rules
     );
+    expect(
+      await pass.db.query(
+        sql<{
+          id: string;
+          match_id: string | null;
+        }>`SELECT id, match_id FROM chess_multiplayer_games`
+      )
+    ).toEqual([{ id: 'accepted-pair', match_id: null }]);
     const histories = pass.statements.filter(
       (query) =>
         query.includes('FROM chess_multiplayer_games') &&

@@ -206,11 +206,11 @@ async function insertGame(
 ): Promise<void> {
   const iso = new Date(nowMs).toISOString();
   await tx.run(sql`INSERT INTO chess_multiplayer_games
-    (id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, time_control,
+    (id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, time_control,
       white_ms, black_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by, rematch_of, white_rating,
       black_rating, white_rating_diff, black_rating_diff, red_id, blue_id, red_ms, blue_ms, red_rating, blue_rating, red_rating_diff, blue_rating_diff, draw_votes, rematch_votes, setup_ready,
       turn_due_ms, turn_due_revision, stakes, created_at, updated_at, deleted_at)
-    VALUES (${game.id}, ${game.id}, ${game.white_id}, ${game.black_id}, ${game.fen}, ${game.pgn},
+    VALUES (${game.id}, ${game.white_id}, ${game.black_id}, ${game.fen}, ${game.pgn},
       ${game.revision}, ${game.turn}, ${game.outcome}, ${game.reason}, ${game.time_control},
       ${game.white_ms}, ${game.black_ms}, ${game.clock_at_ms}, ${game.paused_at_ms}, ${game.draw_offer_by},
       ${game.rematch_offer_by}, ${game.rematch_of}, ${game.white_rating}, ${game.black_rating},
