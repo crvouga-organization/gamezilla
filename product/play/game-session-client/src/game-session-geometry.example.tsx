@@ -215,7 +215,8 @@ function latestTurn(list: HTMLElement): HTMLElement {
   return turn;
 }
 
-function checkMoveTarget(turn: HTMLElement) {
+export function checkMoveTarget(list: HTMLElement) {
+  const turn = latestTurn(list);
   const button = turn.querySelector('button[aria-current="step"]');
   if (!button) throw new Error('The latest move needs a selected button');
   const row = turn.getBoundingClientRect();
@@ -232,6 +233,11 @@ function checkMoveTarget(turn: HTMLElement) {
       throw new Error(
         'The number, seat and notation must select the same move'
       );
+  }
+  for (const edge of [row.top + 1, row.bottom - 1]) {
+    const middle = row.left + row.width / 2;
+    if (!button.contains(turn.ownerDocument.elementFromPoint(middle, edge)))
+      throw new Error('The current move must be visible from top to bottom');
   }
 }
 
@@ -257,7 +263,7 @@ export async function expectLatestMoveWhole(canvasElement: HTMLElement) {
       chip.bottom > frame.bottom
     )
       throw new Error('The latest move reaches past its move list');
-    checkMoveTarget(turn);
+    checkMoveTarget(list);
   });
   const chip = turn.getBoundingClientRect();
   for (const part of turn.children) {
