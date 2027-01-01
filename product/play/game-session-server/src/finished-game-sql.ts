@@ -143,8 +143,9 @@ function userFinishedGamesCte(viewer: string): Sql<unknown> {
     SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
     FROM chess_multiplayer_games WHERE blue_id = ${viewer} AND ${FINISHED} ${NOT_ARCHIVED_MP}
     UNION
-    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
-    FROM mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, COALESCE(begun.created_at, mh.created_at) AS created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
+    FROM mh LEFT JOIN chess_multiplayer_games AS begun ON begun.id = mh.id
+    LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
     WHERE ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}
   )`;
 }
