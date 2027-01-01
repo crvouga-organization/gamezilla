@@ -68,6 +68,7 @@ export async function postMutationBatch(args: {
   readonly clock: Clock;
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
+  readonly signal?: AbortSignal | null | undefined;
 }): Promise<unknown> {
   const requireOwner = () => {
     if (args.auth.getAccountId() !== args.userId)
@@ -84,7 +85,7 @@ export async function postMutationBatch(args: {
       requireOwner();
       return args.fetchFn(input, init);
     },
-  }).postMutations(args.mutations);
+  }).postMutations(args.mutations, args.signal);
 }
 
 export function appBlobTransport(args: {
