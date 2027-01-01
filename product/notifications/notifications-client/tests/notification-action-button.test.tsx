@@ -2,8 +2,11 @@ import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { InboxChoiceRefused } from '@product/notifications-client/inbox-choice-failure';
-import { NotificationActionButton } from '@product/notifications-client/notification-action-button';
+import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import { InboxAnswerUnconfirmed } from '@product/notifications-client/use-notifications-actions';
 import type { Notification } from '@product/notifications-shared/notification';
 import type {
   NotificationAction,
@@ -59,13 +62,13 @@ function mountButton(performAction: NotificationCardActions['performAction']) {
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <TaskContext scope="conversation">
-        <NotificationActionButton
-          interaction={INVITE}
-          action={ACTION}
-          actions={actions}
-          emphasis="primary"
-          testID={BUTTON}
-        />
+        <ModerationProvider rules={shippedModerationRules()}>
+          <NotificationCardDefault
+            interaction={INVITE}
+            actions={actions}
+            actionTestID={() => BUTTON}
+          />
+        </ModerationProvider>
       </TaskContext>
     </ClockProvider>
   ));
@@ -80,29 +83,57 @@ test('an answer that worked says nothing: the card updates in place', async () =
   expect(screen.getByTestId(BUTTON).textContent).toContain('Join');
 });
 
-test('a refused answer is told in a toast and the pill keeps its own words', async () => {
+test('a refused answer explains which action failed without exposing private server text', async () => {
   mountButton(() =>
     Promise.reject(new InboxChoiceRefused('GONE', 'Already handled'))
   );
   fireEvent.click(screen.getByTestId(BUTTON));
-  const toast = await screen.findByTestId('toast');
-  expect(toast.getAttribute('data-tone')).toBe('error');
-  expect(toast.textContent).toContain(
-    "That change wasn't made. The item may no longer be in your inbox."
-  );
-  expect(screen.getByTestId(BUTTON).textContent).toContain('Join');
+  const notice = await screen.findByRole('alert');
+  expect(notice).toHaveTextContent('Join');
+  expect(notice).toHaveTextContent(INVITE.title);
+  expect(notice).toHaveTextContent('no longer');
+  expect(notice).not.toHaveTextContent('Already handled');
+  expect(screen.queryByTestId('toast')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull();
 });
 
-test('a failed answer can be tried again from its toast', async () => {
+test('a failed answer keeps focus and retries the same action on the same item', async () => {
   let attempts = 0;
-  mountButton(() => {
+  const perform = mock(async (_id: string, _action: string) => {
     attempts += 1;
-    return Promise.reject(new Error('boom'));
+    if (attempts === 1) throw new Error('boom');
   });
+  mountButton(perform);
+  const button = screen.getByTestId(BUTTON);
+  button.focus();
+  fireEvent.click(button);
+  const retry = await screen.findByRole('button', { name: 'Retry Join' });
+  expect(retry).toHaveFocus();
+  expect(screen.getByRole('alert')).toHaveTextContent('Join');
+  expect(screen.getByRole('alert')).toHaveTextContent(INVITE.title);
+  expect(screen.queryByTestId('toast')).toBeNull();
+  fireEvent.click(retry);
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(perform.mock.calls).toEqual([
+    [INVITE.id, ACTION.id],
+    [INVITE.id, ACTION.id],
+  ]);
+  expect(screen.getByRole('button', { name: 'Join' })).toHaveFocus();
+});
+
+test('checking an unconfirmed join reuses the submitted answer', async () => {
+  const check = mock(async () => {});
+  const perform = mock(async () => {
+    throw new InboxAnswerUnconfirmed(check);
+  });
+  mountButton(perform);
   fireEvent.click(screen.getByTestId(BUTTON));
-  expect((await screen.findByTestId('toast')).textContent).toContain(
-    "That change wasn't made. Try again in a moment."
-  );
-  fireEvent.click(screen.getByTestId('toast-retry'));
-  await waitFor(() => expect(attempts).toBe(2));
+  const checkResult = await screen.findByRole('button', { name: 'Check Join' });
+  expect(checkResult).toHaveFocus();
+  expect(screen.getByRole('alert')).toHaveTextContent(INVITE.title);
+  expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull();
+  fireEvent.click(checkResult);
+  await waitFor(() => expect(check).toHaveBeenCalledTimes(1));
+  expect(perform).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('alert')).toBeNull();
 });

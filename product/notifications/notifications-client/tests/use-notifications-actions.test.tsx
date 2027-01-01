@@ -4,10 +4,15 @@ import type { OperationOutcome } from '@platform/sync-engine-results-shared/oper
 import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import {
   InboxChoiceRefused,
+  type InboxItemFailure,
   inboxChoiceFailure,
 } from '@product/notifications-client/inbox-choice-failure';
 import { reportingActions } from '@product/notifications-client/notifications-screen';
-import { createNotificationsActions } from '@product/notifications-client/use-notifications-actions';
+import {
+  createNotificationsActions,
+  InboxAnswerUnconfirmed,
+} from '@product/notifications-client/use-notifications-actions';
+import type { Notification } from '@product/notifications-shared/notification';
 
 type Submission = { readonly name: string; readonly args: unknown };
 
@@ -133,28 +138,50 @@ describe('performing a notification action', () => {
     expect(inboxChoiceFailure(error, () => false)).toBe('connection-missing');
     expect(opened).toEqual([]);
   });
+});
 
-  test('an outcome that cannot be known rejects as a failure', async () => {
+describe('checking a submitted notification action', () => {
+  test('an outcome that cannot be known keeps its submitted receipt', async () => {
     const { actions } = mountActions({
       mutate: () => ACCEPTED,
       outcome: () => ({ phase: 'unresolved', reason: 'unknown_outcome' }),
     });
     const error = await failureOf(actions.performAction('n1', 'accept'));
-    expect(inboxChoiceFailure(error, () => true)).toBe('failed');
+    expect(error).toBeInstanceOf(InboxAnswerUnconfirmed);
   });
 
-  test('an operation that never settles fails after its wait', async () => {
-    const { actions, time } = mountActions({
+  test('losing the observer after submission cannot offer a fresh answer', async () => {
+    const actions = createNotificationsActions({
+      mutate: async () => ACCEPTED,
+      openOperation: () => {
+        throw new Error('unavailable');
+      },
+      timers: createHarnessClock().timers,
+    });
+    const error = await failureOf(actions.performAction('n1', 'accept'));
+    expect(error).toBeInstanceOf(InboxAnswerUnconfirmed);
+  });
+
+  test('an overdue operation checks its original receipt without submitting a second answer', async () => {
+    let settled = false;
+    const { actions, time, opened, submitted } = mountActions({
       mutate: () => ACCEPTED,
-      outcome: () => ({ phase: 'accepted', executing: true }),
+      outcome: () =>
+        settled
+          ? { phase: 'succeeded', result: {} }
+          : { phase: 'accepted', executing: true },
     });
     const pending = failureOf(actions.performAction('n1', 'accept'));
     await Promise.resolve();
     await Promise.resolve();
     time.clock.advance(30_000);
     const error = await pending;
-    expect(error).toBeInstanceOf(Error);
+    expect(error).toBeInstanceOf(InboxAnswerUnconfirmed);
     expect(inboxChoiceFailure(error, () => true)).toBe('failed');
+    settled = true;
+    if (error instanceof InboxAnswerUnconfirmed) await error.check();
+    expect(opened).toEqual([{ mutationId: 'm1' }, { mutationId: 'm1' }]);
+    expect(submitted).toHaveLength(1);
   });
 });
 
@@ -249,3 +276,79 @@ test('connection changes preserve explicit refusals and online failures', async 
     expect(await failureOf(inbox.performAction('n1', 'accept'))).toBe(cause);
   }
 });
+
+const TURN: Notification = {
+  id: 'turn-1',
+  title: 'Your move',
+  sourceNamespace: 'game-session',
+  sourceId: 'game-1',
+  sourceType: 'multiplayer-turn',
+  category: 'action_required',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  priority: 1,
+  actions: [],
+  payload: {},
+  isUnread: true,
+  isActive: true,
+  isDismissed: false,
+  isArchived: false,
+};
+
+function failedTurn() {
+  const { actions, submitted } = mountActions({ mutate: () => OFFLINE });
+  let item: Notification | undefined = TURN;
+  const reports: (InboxItemFailure | undefined)[] = [];
+  const inbox = reportingActions(
+    actions,
+    (_failure, choice) => reports.push(choice),
+    () => false,
+    (id) => (item?.id === id ? item : undefined)
+  );
+  return {
+    inbox,
+    submitted,
+    reports,
+    update: (next?: Notification) => {
+      item = next;
+    },
+  };
+}
+
+test('a failed menu choice retries only the selected turn, once per attempt', async () => {
+  const { inbox, submitted, reports } = failedTurn();
+  await inbox.muteTurn?.(TURN.id, true);
+  const first = reports[0];
+  expect(first).toMatchObject({
+    item: TURN,
+    choice: 'mute',
+    reason: 'connection-missing',
+  });
+  await Promise.all([first?.retry(), first?.retry()]);
+  const mute = {
+    name: 'setTurnMuted',
+    args: { notificationId: TURN.id, muted: true },
+  };
+  expect(submitted).toEqual([mute, mute]);
+  const second = reports[1];
+  await inbox.archive(TURN.id);
+  await second?.retry();
+  expect(submitted).toHaveLength(3);
+  expect(reports[2]?.choice).toBe('archive');
+});
+
+test.each([
+  undefined,
+  { ...TURN, sourceId: 'game-2' },
+  { ...TURN, isUnread: false },
+  { ...TURN, isActive: false },
+])(
+  'a stale mark-read retry cannot change a removed, replaced or settled turn (%o)',
+  async (next) => {
+    const { inbox, submitted, reports, update } = failedTurn();
+    await inbox.markRead(TURN.id);
+    expect(reports[0]?.choice).toBe('read');
+    update(next);
+    await reports[0]?.retry();
+    expect(submitted).toHaveLength(1);
+  }
+);

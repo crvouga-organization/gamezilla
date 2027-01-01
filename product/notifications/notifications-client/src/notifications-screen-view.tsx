@@ -18,8 +18,15 @@ import {
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import type { InboxChoiceFailure } from './inbox-choice-failure';
-import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
+import {
+  type InboxChoiceFailure,
+  type InboxItemFailure,
+  stillOffered,
+} from './inbox-choice-failure';
+import {
+  InboxChoiceFailureNotice,
+  InboxItemFailureNotice,
+} from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
 
 import { type MarkAllRead, NotificationsList } from './notifications-list';
@@ -33,7 +40,7 @@ export type NotificationsScreenViewProps = {
   readonly isLoading: boolean;
   readonly filter: NotificationFilter;
   /** Why the last inbox choice did not happen, or null. */
-  readonly failure: InboxChoiceFailure | null;
+  readonly failure: InboxChoiceFailure | InboxItemFailure | null;
   /** Mark all read is in flight. */
   readonly markingAllRead: boolean;
   /** Set while this device was never asked to show these outside the app. */
@@ -90,15 +97,45 @@ function useDeviceSettings(props: InboxViewProps) {
   };
 }
 
+function inboxCard(props: InboxViewProps) {
+  const itemFailure = (item: Notification) => {
+    const failure = props.notification.failure;
+    return failure &&
+      typeof failure === 'object' &&
+      stillOffered(item, failure.item, failure.choice)
+      ? failure
+      : null;
+  };
+  return (item: Notification) => (
+    <>
+      {props.notification.renderCard(item)}
+      <Show when={itemFailure(item)}>
+        {(failure) => <InboxItemFailureNotice failure={failure()} />}
+      </Show>
+    </>
+  );
+}
+
 function InboxView(props: InboxViewProps): JSX.Element {
   const { t } = useLingui();
   const settings = useDeviceSettings(props);
   const markAllRead = useMarkAllRead(props);
+  const bulkFailure = () => {
+    const failure = props.notification.failure;
+    return typeof failure === 'string' && markAllRead() ? failure : null;
+  };
+  const renderCard = inboxCard(props);
   return (
     <Directory route="notifications" trail={[{ name: t`Notifications` }]}>
       <Alerts scope="page" lifetime="event">
-        <Show when={props.notification.failure} keyed>
-          {(current) => <InboxChoiceFailureNotice failure={current} />}
+        <Show when={bulkFailure()} keyed>
+          {(current) => (
+            <InboxChoiceFailureNotice
+              failure={current}
+              choice={t`Mark all read`}
+              retry={markAllRead()?.run}
+            />
+          )}
         </Show>
       </Alerts>
       <NotificationsFilterBar
@@ -111,7 +148,7 @@ function InboxView(props: InboxViewProps): JSX.Element {
               sections={props.notification.sections}
               isLoading={props.notification.isLoading}
               filter={filter}
-              renderCard={props.notification.renderCard}
+              renderCard={renderCard}
               markAllRead={markAllRead()}
               onSettings={settings.offer() ? settings.open : undefined}
             />
