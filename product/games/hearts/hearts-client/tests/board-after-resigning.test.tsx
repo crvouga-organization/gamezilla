@@ -57,8 +57,18 @@ test('a game that ends by a resignation no longer asks for cards to pass', () =>
   end();
   expect(words()).not.toContain('Passing to');
   expect(words()).not.toContain('Choosing');
+  expect(words()).toContain('Game ended before the pass.');
+  expect(screen.getByTestId('hearts-center')).toHaveAttribute(
+    'data-spoken-only',
+    'false'
+  );
   expect(seatsToMove()).toEqual([]);
-  expect(screen.getByTestId('hearts-hand').children).toHaveLength(13);
+  const finalHand = screen.getByRole('toolbar', { name: 'Your final hand' });
+  expect(finalHand).toBe(screen.getByTestId('hearts-hand'));
+  expect(finalHand.children).toHaveLength(13);
+  expect(
+    finalHand.querySelectorAll('button[aria-disabled="true"]')
+  ).toHaveLength(13);
 });
 
 test('a game that ends while cards are being passed waits for nobody', () => {
@@ -81,7 +91,20 @@ test('a game that ends while tricks are played names nobody to play, but shows w
   expect(seatsToMove()).toEqual(['blue']);
   end();
   expect(words()).not.toMatch(/to play|plays next/);
+  expect(words()).not.toContain('before the pass');
   expect(seatsToMove()).toEqual([]);
   stepBackTo('hearts:1:play:0,0,0,0:0:2C3C4C:-');
   expect(seatsToMove()).toEqual(['blue']);
+});
+
+test('a scored finish keeps the standings and winner without an early-ending message', () => {
+  const { end } = table({
+    position: 'hearts:9:done:100,20,30,20:-::26,0,0,0',
+    hand: '',
+  });
+  end();
+  expect(words()).toContain(
+    'Final scores: South 100, West 20, North 30, East 20'
+  );
+  expect(words()).not.toContain('before the pass');
 });

@@ -339,9 +339,21 @@ function useHeartsViews() {
   };
 }
 
-function handLabel(review: ReturnType<typeof useTrickReview>) {
+function showAnnouncement(
+  props: GameBoardProps,
+  table: ReturnType<typeof useTable>
+) {
+  return (
+    !table.review.reviewing() &&
+    (table.awaitingHand() ||
+      (props.finalPosition === props.position && isPassing(props.position)))
+  );
+}
+
+function handLabel(review: ReturnType<typeof useTrickReview>, ended: boolean) {
   if (review.practice.active()) return t`Practice choices`;
-  return review.reviewing() ? t`Winning cards by trick` : t`Your hand`;
+  if (review.reviewing()) return t`Winning cards by trick`;
+  return ended ? t`Your final hand` : t`Your hand`;
 }
 
 function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
@@ -479,12 +491,12 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
           ? t`Reviewing a completed trick`
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
-      awaitingHand={!review.reviewing() && table.awaitingHand()}
+      showAnnouncement={showAnnouncement(props, table)}
       watching={!props.interactive && props.hand === null}
       playingTricks={review.trickVisible()}
       pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}
-      handLabel={handLabel(review)}
+      handLabel={handLabel(review, props.finalPosition === props.position)}
       handInstruction={
         review.reviewing()
           ? undefined

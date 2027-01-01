@@ -74,3 +74,35 @@ test.describe(`Hearts states dark`, () => {
     });
   }
 });
+
+test('storybook integration: Hearts resignation preserves the final hand without soliciting another pass', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHearts(page, 'screens-games-hearts-variants--lost-to-bots');
+  const center = page.getByTestId('game-session-board-center');
+  await expect(center).toHaveText('Game ended before the pass.');
+  await expect(center).toBeInViewport({ ratio: 1 });
+  const hand = page.getByRole('toolbar', { name: 'Your final hand' });
+  await expect(hand.getByRole('button')).toHaveCount(13);
+  await expect(hand.locator('button[aria-disabled="true"]')).toHaveCount(13);
+  await expect(page.getByText(/Passing to|Choosing cards/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show result' }).click();
+  await page.getByTestId('game-result-close').click();
+  await expect(center).toHaveText('Game ended before the pass.');
+  await expect(hand.getByRole('button')).toHaveCount(13);
+  for (const [width, height] of [
+    [320, 454],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(center).toBeInViewport({ ratio: 1 });
+    await expect(hand).toBeInViewport({ ratio: 1 });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openHearts(page, 'screens-games-hearts-board--game-over');
+  await page.getByTestId('game-result-close').click();
+  await expect(center).toHaveText(
+    'The game is over. Final scores: avery 42, jordan_plays 104, morgan 38, robin_42 76. morgan wins.'
+  );
+});

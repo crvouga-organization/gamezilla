@@ -65,7 +65,7 @@ type Deal = Pick<
   readonly confirm: DealAction | undefined;
   readonly scoresLabel: string;
   readonly announcement: string;
-  readonly awaitingHand: boolean;
+  readonly showAnnouncement: boolean;
   readonly watching: boolean;
   readonly playingTricks: boolean;
   readonly removeLabel: (name: string) => string;
@@ -182,7 +182,7 @@ export function HeartsDeal(props: Deal) {
         testId={props.testId}
         seats={seats()}
         center={props.announcement}
-        centerSpokenOnly={!props.awaitingHand}
+        centerSpokenOnly={!props.showAnnouncement}
         trick={props.playingTricks}
         pass={props.pass}
         hand={hand()}
