@@ -2,6 +2,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { presentSnapshotScopes } from '@platform/sync-engine-snapshots-client/query-snapshots';
+import type { ListChecks } from './list-checks';
 import { withMergeSingleFlight } from './merge';
 import type {
   SubscriptionSweepContext,
@@ -33,8 +34,11 @@ async function reopenPresent(
 
 export async function settleAsCurrent(
   ctx: SubscriptionSweepContext,
-  entries: readonly SweepEntry[]
+  entries: readonly SweepEntry[],
+  checks?: ListChecks
 ): Promise<{ readonly missing: readonly string[] }> {
+  const cachedPositions =
+    checks?.expectsLink() === false ? checks.positions : undefined;
   const settled = entries.map((entry) => {
     const { generation } = entry;
     const isCurrent = (): boolean =>
@@ -42,6 +46,7 @@ export async function settleAsCurrent(
     return {
       entry,
       settlement: { isCurrent },
+      cached: cachedPositions?.isAnswered(entry.scope) ?? false,
       contract: contractOf(ctx, entry),
     };
   });

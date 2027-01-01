@@ -111,6 +111,7 @@ async function settleDenied(
 
 type DeferredNotModified = {
   readonly entry: SweepEntry;
+  readonly cached?: boolean;
   readonly settlement: Settlement;
   readonly contract: QueryContract | undefined;
   readonly stamp?: string | undefined;
@@ -156,19 +157,20 @@ export async function confirmUnchanged(
   const active = confirmed.filter((item) => item.settlement.isCurrent());
   if (active.length === 0) return;
   const deps = ctx.getMergeDeps();
-  const now = deps.env.now();
-  await stampScopesConfirmed(
-    ctx.db,
-    active.map((item) => item.entry.scope),
-    now
+  const nowIso = deps.env.now().toISOString();
+  const scopes = active.map(({ entry }) => entry.scope);
+  await stampActiveScopes(ctx.db, scopes, nowIso);
+  const confirmedScopes = active.flatMap(({ entry, cached }) =>
+    cached ? [] : [entry.scope]
   );
+  await confirmSnapshots(ctx.db, confirmedScopes, nowIso);
   await saveStamps(
     ctx.db,
     active.flatMap(({ entry, stamp }) =>
       stamp === undefined ? [] : [{ scope: entry.scope, stamp }]
     )
   );
-  await ensureMissingEntitySnapshots(ctx.db, active, now.toISOString());
+  await ensureMissingEntitySnapshots(ctx.db, active, nowIso);
   if (active.some((item) => item.contract !== undefined))
     deps.bus.emit(['sync_engine_query_snapshots']);
   for (const { entry, settlement } of active) {
@@ -475,13 +477,11 @@ async function sweepTogether(
   }
 }
 
-async function stampScopesConfirmed(
+async function stampActiveScopes(
   db: SqlTx,
   scopeHashes: readonly string[],
-  now: Date
+  nowIso: string
 ): Promise<void> {
-  if (scopeHashes.length === 0) return;
-  const nowIso = now.toISOString();
   await runSqlChunks(scopeHashes, 900, async (chunk) => {
     await db.run(sql`
       UPDATE sync_engine_scope_meta
@@ -490,7 +490,6 @@ async function stampScopesConfirmed(
         AND deleted_at IS NULL
     `);
   });
-  await confirmSnapshots(db, scopeHashes, nowIso);
 }
 
 export async function saveStamps(
