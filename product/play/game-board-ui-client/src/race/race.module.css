@@ -1,6 +1,7 @@
 .race {
   max-height: var(--board-fit-block-size, none);
   overflow-y: auto;
+  scroll-padding-block-end: var(--ui-space-2);
   scrollbar-width: none;
 }
 
