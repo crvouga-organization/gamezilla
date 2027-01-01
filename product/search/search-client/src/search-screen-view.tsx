@@ -36,6 +36,7 @@ const SearchResultsList = deferredComponent(
 
 type PeopleSearchState = {
   readonly searching: boolean;
+  readonly denied?: boolean;
   readonly needsConnection: boolean;
   readonly failed: boolean;
   readonly rateLimited?: boolean;
@@ -224,13 +225,8 @@ function SearchNobody(props: { readonly answered: boolean }): JSX.Element {
           scope="page"
           announce
           subject="search"
-          title={<Trans>No people found</Trans>}
-          body={
-            <Trans>
-              Check the spelling or try another username, location, or play
-              style.
-            </Trans>
-          }
+          title={<Trans>No games or people found</Trans>}
+          body={<Trans>Try another game title or username.</Trans>}
           dataSet={{ testid: Handles.searchEmpty }}
         />
       }
@@ -247,12 +243,14 @@ function SearchNobody(props: { readonly answered: boolean }): JSX.Element {
 export function resolveSearchPhaseState(
   input: Pick<SearchResultsProps, 'search' | 'onRetry'>
 ) {
-  const phase = searchResultPhase({
-    searching: input.search.searching,
-    needsConnection: input.search.needsConnection,
-    failed: input.search.failed,
-    resultCount: input.search.results.length,
-  });
+  const phase = input.search.denied
+    ? 'denied'
+    : searchResultPhase({
+        searching: input.search.searching,
+        needsConnection: input.search.needsConnection,
+        failed: input.search.failed,
+        resultCount: input.search.results.length,
+      });
   const onRetry = input.onRetry ?? input.search.retry;
   return { phase, onRetry };
 }
@@ -264,6 +262,11 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
   const phase = () => phaseState().phase;
   return (
     <Switch>
+      <Match when={phase() === 'denied'}>
+        <Alert severity="info" dataSet={{ testid: Handles.searchDenied }}>
+          <Trans>People search is unavailable right now.</Trans>
+        </Alert>
+      </Match>
       <Match when={phase() === 'needs-connection' && props.answered}>
         <Alert
           cause="offline"
