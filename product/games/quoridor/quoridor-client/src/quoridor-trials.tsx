@@ -3,7 +3,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { createSteadySignal } from '@platform/clock-client/steady';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type {
@@ -274,11 +277,21 @@ function createTrialExample(
 ) {
   const available = () => props.showGuide && !props.complete && !props.readOnly;
   const attempt = () => [props.position, props.syncKey, available()];
-  const [step, seek] = createSteadySignal(attempt, (): number | null => null);
+  const [step, setStep] = createSteadySignal(
+    attempt,
+    (): number | null => null
+  );
+  const entry = useContinuation();
+  const playback = useContinuation();
   let frames: readonly Quoridor[] | undefined;
   const line = () => (frames ??= trialExample(start, trial));
   const frame = () => (step() === null ? null : line()[step() ?? 0]);
-  return { trial, available, step, seek, line, frame };
+  function seek(index: number | null) {
+    setStep(index);
+    if (index === null) entry.resume();
+    else if (index === 0 || index === line().length - 1) playback.resume();
+  }
+  return { trial, available, step, seek, line, frame, entry, playback };
 }
 
 type StudyProps = GameStudyProps & { readonly mode?: QuoridorMode };

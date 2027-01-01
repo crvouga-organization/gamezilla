@@ -133,7 +133,11 @@ export function RouteControls(props: RouteControlProps) {
             <Show
               when={inline()}
               fallback={
-                <RoutePicker game={game()} routes={props.routes}>
+                <RoutePicker
+                  game={game()}
+                  routes={props.routes}
+                  entry={props.board.training?.example?.entry}
+                >
                   <RouteHistory game={game()} routes={props.routes} />
                   <Show when={props.board.training}>
                     <TrialGuide board={props.board} />
@@ -262,6 +266,7 @@ function ExampleControls(props: { example: TrialExample }) {
             scope="item"
             purpose="support"
             label={t`Show example`}
+            continuation={props.example.entry}
             dataSet={{ testid: 'trial-example' }}
             run={() => props.example.seek(0)}
           />
@@ -277,6 +282,7 @@ function ExampleControls(props: { example: TrialExample }) {
         <ExampleActions
           step={props.example.step() ?? 0}
           seek={props.example.seek}
+          playback={props.example.playback}
           last={props.example.line().length - 1}
         />
       </Show>
@@ -287,6 +293,7 @@ function ExampleControls(props: { example: TrialExample }) {
 function ExampleActions(props: {
   step: number;
   seek: (step: number | null) => void;
+  playback: TrialExample['playback'];
   last: number;
 }) {
   return (
@@ -304,6 +311,7 @@ function ExampleActions(props: {
         purpose="support"
         label={t`Next`}
         disabled={props.step === props.last}
+        continuation={props.step === props.last ? undefined : props.playback}
         dataSet={{ testid: 'trial-next' }}
         run={() => props.seek(Math.min(props.last, props.step + 1))}
       />
@@ -311,6 +319,7 @@ function ExampleActions(props: {
         scope="item"
         purpose="alternative"
         label={t`Back to trial`}
+        continuation={props.step === props.last ? props.playback : undefined}
         dataSet={{ testid: 'trial-return' }}
         run={() => props.seek(null)}
       />

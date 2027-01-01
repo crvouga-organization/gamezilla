@@ -7,6 +7,7 @@ import type {
 } from '@platform/turn-game-shared/game-frame';
 
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { Continuation } from '@platform/ui-semantic-client/semantic-action';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
@@ -42,6 +43,8 @@ type BoardState = {
 
 export type TrialExample = {
   readonly trial: RouteTrial;
+  readonly entry: Continuation;
+  readonly playback: Continuation;
   available: Accessor<boolean>;
   step: Accessor<number | null>;
   seek: (step: number | null) => void;

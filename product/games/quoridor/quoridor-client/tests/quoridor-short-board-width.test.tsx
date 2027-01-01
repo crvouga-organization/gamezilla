@@ -53,6 +53,33 @@ function mountTrial(
   return { view, actions };
 }
 
+test('the example gives each keyboard boundary a live next action', async () => {
+  const step = routeTrial('hill', 'detour');
+  const { view, actions } = mountTrial(step, step.initial(), 0, true);
+  const activate = (id: string) => {
+    const button = view.getByTestId('trial-' + id);
+    button.focus();
+    fireEvent.click(button);
+    flush();
+  };
+  try {
+    await view.findByTestId('trial-example');
+    activate('example');
+    expect(view.getByTestId('trial-next')).toHaveFocus();
+    activate('next');
+    expect(view.getByTestId('trial-next')).toBeDisabled();
+    expect(view.getByTestId('trial-return')).toHaveFocus();
+    activate('previous');
+    expect(view.getByTestId('trial-previous')).toBeDisabled();
+    expect(view.getByTestId('trial-next')).toHaveFocus();
+    activate('return');
+    expect(view.getByTestId('trial-example')).toHaveFocus();
+    expect(actions).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a coordinate wall keeps the selected lesson route and waits for explicit placement after Done', async () => {
   const step = routeTrial('hill', 'detour');
   const { view, actions } = mountTrial(step, step.initial(), 0, false);
@@ -147,8 +174,10 @@ test('coordinate entry keeps the clue, worked example and undo available inside 
     tap('trial-example');
     expect(view.queryByRole('dialog')).toBeNull();
     expect(view.getByTestId('trial-next')).toBeEnabled();
+    expect(view.getByTestId('trial-next')).toHaveFocus();
     tap('trial-return');
     expect(view.getByTestId('practice-board-precise-target')).toBeEnabled();
+    expect(view.getByTestId('compare-routes')).toHaveFocus();
     tap('compare-routes');
     tap('show-route');
     expect(view.queryByRole('dialog')).toBeNull();

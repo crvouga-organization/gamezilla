@@ -32,6 +32,31 @@ async function expectLessonButtons(page: Page, ...ids: string[]) {
 
 test.describe('short phone lessons', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('keyboard playback keeps a live action focused and returns to its origin', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 7);
+    const playExample = async () => {
+      await page.getByTestId('trial-example').press('Enter');
+      const forward = page.getByTestId('trial-next');
+      await expect(forward).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(forward).toBeDisabled();
+      await expect(page.getByTestId('trial-return')).toBeFocused();
+      await page.keyboard.press('Enter');
+    };
+    await playExample();
+    await expect(page.getByTestId('trial-example')).toBeFocused();
+    await page.getByTestId('practice-board-coordinates').press('Enter');
+    const routes = page.getByTestId('compare-routes');
+    await routes.press('Enter');
+    await playExample();
+    await expect(routes).toBeFocused();
+    await expect(
+      page.getByTestId('practice-board-precise-target')
+    ).toBeEnabled();
+  });
+
   test('the clue and worked example stay clear of the board', async ({
     page,
   }) => {
