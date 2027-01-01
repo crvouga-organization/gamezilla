@@ -370,11 +370,14 @@ function createServerRouter(args: {
     .use('*', database)
     .route(
       '/',
-      createHealthApp({
-        clock: env.clock,
-        timers: env.timers,
-        pubsub: env.events,
-      })
+      createHealthApp(
+        {
+          clock: env.clock,
+          timers: env.timers,
+          pubsub: env.events,
+        },
+        API_PATH_PREFIX
+      )
     );
   mountFeatureRouters(shell, {
     env,
