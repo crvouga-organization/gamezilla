@@ -45,6 +45,45 @@ test('cold-isolate saves skip blocking client_config materialization and seal en
   );
 });
 
+test('first device saves without an identity hint claim once and confirm in three waves', async () => {
+  for (const signedIn of [true, false]) {
+    const meter = createMeter();
+    const server = await bootSaveFastPathServer(pg.url, meter);
+    const result = signedIn
+      ? await sendSignedIn(server, meter, 'ensureDevice', DEVICE_ARGS)
+      : await sendSave(server, meter, {
+          deviceId: GUEST_DEVICE_ID,
+          mutations: [{ name: 'ensureDevice', args: DEVICE_ARGS }],
+        });
+    expect(result.verdicts).toEqual(['applied']);
+    expect(result.saveTxWaves).toBeLessThanOrEqual(3);
+    expect(
+      result.saveTxStatements.filter((statement) =>
+        statement.includes('INSERT INTO sync_engine_mutations_applied')
+      )
+    ).toHaveLength(1);
+    expect(
+      result.saveTxStatements.some((statement) =>
+        statement.includes('UPDATE sync_engine_mutations_applied')
+      )
+    ).toBe(false);
+  }
+});
+
+async function refreshIdentity(
+  server: Awaited<ReturnType<typeof bootSaveFastPathServer>>
+) {
+  await postIdentity(
+    server,
+    '/api/identity/refresh',
+    {
+      'x-anon-id': SIGNED_IN_DEVICE_ID,
+      authorization: `Bearer ${SESSION_TOKEN}`,
+    },
+    { device: {} }
+  );
+}
+
 function assertStopSpaceCoalesced(saveTxStatements: readonly string[]): void {
   expect(saveTxStatements.filter((s) => s.includes('SAVEPOINT'))).toEqual([]);
   const coalescedWrites = saveTxStatements.filter((s) =>
@@ -65,6 +104,7 @@ function assertStopSpaceCoalesced(saveTxStatements: readonly string[]): void {
 test('warm-isolate signed-in saves confirm profile, multiplayer commands, and space start/stop in 2 waves', async () => {
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
+  await refreshIdentity(server);
   for (const [name, args] of [
     ['ensureDevice', DEVICE_ARGS],
     ['ensureProfile', {}],
@@ -108,6 +148,7 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
             s.includes('FROM idp_sessions') &&
             s.includes('FROM chess_multiplayer_games') &&
             s.includes('FROM chess_multiplayer_players') &&
+            s.includes('FROM chess_multiplayer_device_control') &&
             s.includes('INSERT INTO sync_engine_mutations_applied')
         )
       ).toBe(true);
@@ -119,6 +160,12 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
 test('warm-isolate guest saves confirm space lifecycle in 2 waves, consumeQuota in 3 waves, and [startSpace, ensureProfile] in 4 waves', async () => {
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
+  await postIdentity(
+    server,
+    '/api/identity/anon/ensure',
+    { 'x-anon-id': GUEST_DEVICE_ID },
+    { forceNew: false }
+  );
   const cases: readonly (readonly [string, Record<string, unknown>, number])[] =
     [
       ['ensureDevice', DEVICE_ARGS, 2],
@@ -186,15 +233,7 @@ test('refresh identity route seeds the save auth hint cache so the first signed-
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
 
-  await postIdentity(
-    server,
-    '/api/identity/refresh',
-    {
-      'x-anon-id': SIGNED_IN_DEVICE_ID,
-      authorization: `Bearer ${SESSION_TOKEN}`,
-    },
-    { device: {} }
-  );
+  await refreshIdentity(server);
   const signedInFirstProfile = await sendSignedIn(
     server,
     meter,

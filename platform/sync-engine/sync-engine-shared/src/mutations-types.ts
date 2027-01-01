@@ -63,6 +63,7 @@ type MutationRun<A> = {
 }['bivarianceHack'];
 
 export type MutationReadAheadAuth = {
+  readonly prepared?: unknown;
   readonly actorId: string;
   readonly deviceId: string;
   readonly accountId: string | null;

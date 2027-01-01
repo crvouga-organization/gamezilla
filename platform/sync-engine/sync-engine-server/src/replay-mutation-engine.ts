@@ -13,6 +13,7 @@ import type {
   MutationDb,
   MutationEnv,
   MutationFailure,
+  MutationReadAheadAuth,
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
@@ -264,7 +265,8 @@ async function applyReplayMutationInTxn(args: {
   );
   const tx = wrappedMutationTx(deps, wrapped, auth, m.id);
   if (hintAuth === undefined && args.deps.auth instanceof Promise) {
-    mutation.readAhead?.(txc, parsedValue, auth, deps.now);
+    const actor = readAheadAuth(auth, deps.preparedValue);
+    mutation.readAhead?.(txc, parsedValue, actor, deps.now);
   }
   if (!topicsPrefetched) prefetchReplayTopics(txc, mutation, parsedValue, auth);
   const authorizeP = startAuthorize({ deps, m, parsedValue, tx, env });
@@ -381,6 +383,15 @@ type PreparedMutationReads = {
   readonly hintAuth: ReplayAuth | undefined;
 };
 
+function readAheadAuth(
+  auth: ReplayAuth | undefined,
+  prepared: unknown
+): MutationReadAheadAuth | undefined {
+  return auth === undefined || prepared === undefined
+    ? auth
+    : { ...auth, prepared };
+}
+
 function prepareMutationReads(
   txc: Pick<SqlClient, 'query' | 'run'>,
   deps: ReplayMutationDeps,
@@ -392,7 +403,12 @@ function prepareMutationReads(
   const settled = deps.auth instanceof Promise ? undefined : deps.auth;
   const hintAuth = settled === undefined ? deps.authHint : undefined;
   const prefetchAuth = settled ?? hintAuth;
-  input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth, deps.now);
+  input.mutation.readAhead?.(
+    txc,
+    input.parsedValue,
+    readAheadAuth(prefetchAuth, deps.preparedValue),
+    deps.now
+  );
   const topicsPrefetched =
     prefetchAuth !== undefined &&
     prefetchReplayTopics(txc, input.mutation, input.parsedValue, prefetchAuth);
