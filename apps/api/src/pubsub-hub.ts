@@ -11,8 +11,15 @@ import type {
   HubDurableObjectState,
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import type { HubMuxHandler } from '@platform/pubsub-websocket-server/hub';
+import {
+  decodeHubMuxIdentity,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+  type HubMuxIdentity,
+} from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
 import {
+  FEATURE_FLAGS,
   isFeatureFlagEnabled,
   parseFeatureFlagOverrides,
 } from '@product/app-config-shared/feature-flags';
@@ -22,6 +29,7 @@ import {
   isRoomAuthorityPath,
 } from '@product/room-app-server/room-authority-hub';
 import type { HubTelemetryArgs, HubTelemetryBatcher } from './hub-telemetry';
+import { toHonoExecutionContext } from './worker-execution-context';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
@@ -32,16 +40,67 @@ const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
 type HubMetricsAggregator = ReturnType<typeof createMetricsAggregator>;
 type RoomAuthorityStore = ReturnType<typeof createRoomAuthorityStore>;
 type HubHost = InstanceType<ReturnType<typeof createHubDurableObjectClass>>;
+type MuxStorage = HubDurableObjectState & {
+  readonly waitUntil?: (promise: Promise<unknown>) => void;
+};
+
+function isMuxKilled(env: ApiWorkerEnv): boolean {
+  const overrides = parseFeatureFlagOverrides(env.FEATURE_FLAG_OVERRIDES);
+  return (
+    FEATURE_FLAGS.mux_session_ws.killed || overrides['mux_session_ws'] === false
+  );
+}
+
+function isMuxEnabledFor(env: ApiWorkerEnv, identity: HubMuxIdentity): boolean {
+  return isFeatureFlagEnabled('mux_session_ws', {
+    subjectId: identity.accountId ?? identity.actorId,
+    overrides: parseFeatureFlagOverrides(env.FEATURE_FLAG_OVERRIDES),
+  });
+}
+
+function readUpgradeToken(request: Request): string | undefined {
+  const header = request.headers.get('Authorization');
+  if (header !== null && header.startsWith('Bearer ')) {
+    const trimmed = header.slice('Bearer '.length).trim();
+    if (trimmed.length > 0) return trimmed;
+  }
+  try {
+    const param = new URL(request.url).searchParams.get('token')?.trim() ?? '';
+    return param.length > 0 ? param : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function sanitizeMuxUpgradeRequest(
+  request: Request,
+  env: ApiWorkerEnv
+): Request {
+  const hasMuxHeader =
+    request.headers.has(HUB_MUX_HEADER) ||
+    request.headers.has(HUB_MUX_IDENTITY_HEADER);
+  if (!hasMuxHeader) return request;
+  const identity = decodeHubMuxIdentity(
+    request.headers.get(HUB_MUX_IDENTITY_HEADER)
+  );
+  if (identity !== null && isMuxEnabledFor(env, identity)) return request;
+  const headers = new Headers(request.headers);
+  headers.delete(HUB_MUX_HEADER);
+  headers.delete(HUB_MUX_IDENTITY_HEADER);
+  return new Request(request.url, { method: request.method, headers });
+}
 
 export class PubSubHub {
-  private readonly ctx: HubDurableObjectState;
+  private readonly ctx: MuxStorage;
   private readonly env: ApiWorkerEnv;
+  private readonly muxTokens = new Map<string, string>();
   private hubHostPromise: Promise<HubHost> | undefined;
+  private muxExecutorPromise: Promise<HubMuxHandler> | undefined;
   private metricsAggregatorPromise: Promise<HubMetricsAggregator> | undefined;
   private telemetryBatcherPromise: Promise<HubTelemetryBatcher> | undefined;
   private roomAuthority: RoomAuthorityStore | undefined;
 
-  constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
+  constructor(ctx: MuxStorage, env: ApiWorkerEnv = {}) {
     crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
     crash(env !== null && env !== undefined, 'pubsub hub env');
     this.ctx = ctx;
@@ -62,6 +121,13 @@ export class PubSubHub {
           ring: this.env.PUBSUB_HUB && { hubs: this.env.PUBSUB_HUB },
           now: wallClock.now,
           mux: this.muxHandler(),
+          onMuxOpen: (connId, _identity, request) => {
+            const token = readUpgradeToken(request);
+            if (token !== undefined) this.muxTokens.set(connId, token);
+          },
+          onMuxClose: (connId) => {
+            this.muxTokens.delete(connId);
+          },
         });
         return new BasePubSubHub(ctx);
       })
@@ -72,24 +138,117 @@ export class PubSubHub {
     return this.hubHostPromise;
   }
 
-  private muxHandler(): HubMuxHandler | undefined {
-    const overrides = parseFeatureFlagOverrides(
-      this.env.FEATURE_FLAG_OVERRIDES
-    );
-    if (!isFeatureFlagEnabled('mux_session_ws', { overrides })) {
-      return undefined;
+  private async loadMuxExecutor(): Promise<HubMuxHandler> {
+    const [
+      { ensureProductRuntime },
+      { createAppMuxHandler },
+      { verifyServerSession },
+      { ingestBrowserTelemetrySample },
+    ] = await Promise.all([
+      import('./product-server'),
+      import('@product/app-root-server/mux-dispatch'),
+      import('@product/app-root-server/create-server'),
+      import('@product/app-root-server/browser-telemetry-ingress'),
+    ]);
+    const honoCtx = toHonoExecutionContext({
+      waitUntil: (promise) => this.waitInBackground(promise),
+      passThroughOnException: () => undefined,
+    });
+    return createAppMuxHandler({
+      isEnabledFor: (identity) => isMuxEnabledFor(this.env, identity),
+      tokenFor: (connId) => this.muxTokens.get(connId),
+      setToken: (connId, token) => this.storeMuxToken(connId, token),
+      deleteToken: (connId) => this.clearMuxToken(connId),
+      onWarn: (message, details) => hubLog.warn(message, details),
+      dispatch: async (request) => {
+        const runtime = await ensureProductRuntime(this.env);
+        return runtime === null
+          ? new Response(null, { status: 503 })
+          : runtime.app.fetch(request, this.env, honoCtx);
+      },
+      verifySession: async (identity, token) => {
+        const runtime = await ensureProductRuntime(this.env);
+        return runtime === null
+          ? { kind: 'revoked', reason: 'session_revoked', epoch: 0 }
+          : verifyServerSession(runtime.app, identity, token);
+      },
+      ingestTelemetry: async (signal, payload) => {
+        const runtime = await ensureProductRuntime(this.env);
+        return runtime === null
+          ? 503
+          : ingestBrowserTelemetrySample({
+              env: runtime.telemetryEnv,
+              signal,
+              payload,
+            });
+      },
+    });
+  }
+
+  private waitInBackground(promise: Promise<unknown>): void {
+    if (typeof this.ctx.waitUntil === 'function') {
+      this.ctx.waitUntil(promise);
+      return;
     }
+    void promise.catch((error: unknown) =>
+      hubLog.warn('hub mux background work failed', { error: String(error) })
+    );
+  }
+
+  private storeMuxToken(connId: string, token: string): void {
+    crash(connId.length > 0, 'mux token connection id');
+    crash(token.length > 0, 'mux token value');
+    this.muxTokens.set(connId, token);
+  }
+
+  private clearMuxToken(connId: string): void {
+    crash(connId.length > 0, 'mux token clear connection id');
+    this.muxTokens.delete(connId);
+  }
+
+  private getMuxExecutor(): Promise<HubMuxHandler> {
+    crash(
+      this.env !== null && this.env !== undefined,
+      'pubsub hub env for mux'
+    );
+    this.muxExecutorPromise ??= this.loadMuxExecutor().catch(
+      (error: unknown) => {
+        this.muxExecutorPromise = undefined;
+        throw error;
+      }
+    );
+    return this.muxExecutorPromise;
+  }
+
+  private muxHandler(): HubMuxHandler | undefined {
+    if (isMuxKilled(this.env)) return undefined;
     return {
-      syncQuery: async () => ({ kind: 'http', reason: 'busy' }),
-      syncMutate: async () => ({ kind: 'http', reason: 'busy' }),
-      obsBeat: async () => ({ kind: 'ok' }),
-      obsEnd: async () => ({ kind: 'ok' }),
-      obsTelemetry: async () => ({ kind: 'ok' }),
-      authRebind: async () => ({
-        kind: 'revoked',
-        reason: 'session_revoked',
-        epoch: 0,
-      }),
+      syncQuery: async (identity, request, connId) =>
+        isMuxEnabledFor(this.env, identity)
+          ? (await this.getMuxExecutor()).syncQuery(identity, request, connId)
+          : { kind: 'http', reason: 'busy' },
+      syncMutate: async (identity, request, connId) =>
+        isMuxEnabledFor(this.env, identity)
+          ? (await this.getMuxExecutor()).syncMutate(identity, request, connId)
+          : { kind: 'http', reason: 'busy' },
+      obsBeat: async (identity, request, connId) =>
+        isMuxEnabledFor(this.env, identity)
+          ? (await this.getMuxExecutor()).obsBeat(identity, request, connId)
+          : { kind: 'ok' },
+      obsEnd: async (identity, connId) =>
+        isMuxEnabledFor(this.env, identity)
+          ? (await this.getMuxExecutor()).obsEnd(identity, connId)
+          : { kind: 'ok' },
+      obsTelemetry: async (identity, request, connId) =>
+        isMuxEnabledFor(this.env, identity)
+          ? (await this.getMuxExecutor()).obsTelemetry(
+              identity,
+              request,
+              connId
+            )
+          : { kind: 'ok' },
+      authRebind: async (identity, token, connId) =>
+        (await this.getMuxExecutor()).authRebind(identity, token, connId),
     };
   }
 
@@ -194,7 +353,9 @@ export class PubSubHub {
     if (path === TELEMETRY_BATCH_PATH) {
       return (await this.getTelemetryBatcher()).fetch(request);
     }
-    return (await this.getHubHost()).fetch(request);
+    return (await this.getHubHost()).fetch(
+      sanitizeMuxUpgradeRequest(request, this.env)
+    );
   }
 
   async webSocketMessage(

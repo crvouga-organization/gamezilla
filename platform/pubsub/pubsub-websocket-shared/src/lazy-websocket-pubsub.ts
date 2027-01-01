@@ -129,10 +129,12 @@ export function createLazyWebSocketPubSub(
     if (state.closed) throw new PubSubClosedError();
   };
   return {
+    get mux() {
+      return state.loaded?.mux;
+    },
     publish: async (topic, data) => {
       assertOpen();
-      const instance = await load();
-      await instance.publish(topic, data);
+      await (await load()).publish(topic, data);
     },
     subscribe: (topic, handler) => {
       assertOpen();
@@ -148,14 +150,14 @@ export function createLazyWebSocketPubSub(
       state.closed ? 'down' : (state.loaded?.status() ?? 'connecting'),
     connection: () => state.loaded?.connection?.() ?? null,
     look: async (how) => (await state.loaded?.look?.(how)) ?? false,
-    onStatus: (cb) => {
-      if (state.loaded !== null) return state.loaded.onStatus(cb);
-      return waitFor(state.watchers, (instance) => {
-        const stop = instance.onStatus(cb);
-        cb(instance.status());
-        return stop;
-      });
-    },
+    onStatus: (cb) =>
+      state.loaded !== null
+        ? state.loaded.onStatus(cb)
+        : waitFor(state.watchers, (instance) => {
+            const stop = instance.onStatus(cb);
+            cb(instance.status());
+            return stop;
+          }),
     close: () => {
       state.closed = true;
       stopRetrying(state, options);

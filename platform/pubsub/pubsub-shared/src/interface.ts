@@ -12,6 +12,81 @@ export type PubSubConnection = {
   readonly returnWithinMs?: number | undefined;
 };
 
+export type PubSubMuxSyncFallbackReason =
+  | 'busy'
+  | 'too_large'
+  | 'unavailable'
+  | 'closed'
+  | 'timeout';
+
+export type PubSubMuxSyncRequest =
+  | {
+      readonly op: 'sync.q';
+      readonly batch: Readonly<Record<string, unknown>>;
+      readonly ifSeq?: string;
+    }
+  | {
+      readonly op: 'sync.m';
+      readonly batch: Readonly<Record<string, unknown>>;
+    };
+
+export type PubSubMuxSyncResult =
+  | {
+      readonly kind: 'ok';
+      readonly status: number;
+      readonly results: unknown;
+    }
+  | {
+      readonly kind: 'http';
+      readonly reason: PubSubMuxSyncFallbackReason;
+    }
+  | {
+      readonly kind: 'revoked';
+      readonly reason: string;
+      readonly epoch: number;
+    };
+
+export type PubSubMuxObsFrame =
+  | {
+      readonly op: 'obs.beat';
+      readonly place: string;
+      readonly activity: string;
+      readonly game: string | null;
+      readonly ts: number;
+    }
+  | { readonly op: 'obs.end' }
+  | {
+      readonly op: 'obs.tel';
+      readonly sample: Readonly<Record<string, unknown>>;
+    };
+
+export type PubSubMuxAuthRevoked = {
+  readonly reason: string;
+  readonly epoch: number;
+};
+
+export type PubSubMuxSyncHttpInput = {
+  readonly method: 'GET' | 'POST' | 'PUT';
+  readonly path: string;
+  readonly queryPath: string;
+  readonly mutationsPath: string;
+  readonly body?: string | Uint8Array | undefined;
+  readonly bearer: string | null;
+};
+
+export interface PubSubMux {
+  isEnabled(): boolean;
+  syncRequest(
+    request: PubSubMuxSyncRequest,
+    options?: { readonly timeoutMs?: number }
+  ): Promise<PubSubMuxSyncResult>;
+  syncHttp?(input: PubSubMuxSyncHttpInput): Promise<Response | null>;
+  sendObs(frame: PubSubMuxObsFrame): boolean;
+  rebindAuth(token: string): boolean;
+  onObsFull(listener: () => void): () => void;
+  onAuthRevoked(listener: (event: PubSubMuxAuthRevoked) => void): () => void;
+}
+
 export interface PubSub {
   publish(topic: Topic, data: unknown): Promise<void>;
   publishBatch?(messages: readonly PubSubBatchMessage[]): Promise<void>;
@@ -20,5 +95,6 @@ export interface PubSub {
   connection?(): PubSubConnection | null;
   look?(how: 'now' | 'patiently'): Promise<boolean>;
   onStatus(cb: (s: PubSubStatus) => void): () => void;
+  readonly mux?: PubSubMux | undefined;
   close(): void;
 }

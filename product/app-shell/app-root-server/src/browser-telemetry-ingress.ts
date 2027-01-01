@@ -239,6 +239,32 @@ export function mountBrowserTelemetryIngress(
   shell.post('/observability/v1/:signal', (c) => handleTelemetryPost(c, env));
 }
 
+export async function ingestBrowserTelemetrySample(input: {
+  readonly env: BrowserTelemetryEnv;
+  readonly signal: string;
+  readonly payload: unknown;
+}): Promise<number> {
+  const { env, signal, payload } = input;
+  if (!isSignal(signal)) return 404;
+  if (signalUnavailable(signal, env)) return 503;
+  const state = getLimiterState(env);
+  const nowMs = env.now();
+  const global = reserveGlobalCount(state, nowMs);
+  if (global === null) return 429;
+  const serialized = JSON.stringify(payload);
+  if (serialized === undefined) return 422;
+  const encoded = new TextEncoder().encode(serialized);
+  if (encoded.byteLength === 0) return 422;
+  if (encoded.byteLength > MAX_BROWSER_TELEMETRY_BYTES) return 413;
+  if (global.bytes + encoded.byteLength > TELEMETRY_GLOBAL_MAX_BYTES_PER_MINUTE)
+    return 429;
+  global.bytes += encoded.byteLength;
+  const outgoingBody = diagnosticBody(encoded.buffer, signal, env);
+  if (outgoingBody === undefined) return 422;
+  const response = await forwardTelemetrySignal({ env, signal, outgoingBody });
+  return response.status;
+}
+
 async function forwardTelemetrySignal(input: {
   readonly env: BrowserTelemetryEnv;
   readonly signal: Signal;

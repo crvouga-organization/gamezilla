@@ -58,6 +58,7 @@ import {
   type ConflictBackoff,
   timerBackoff,
 } from '@platform/sql-client-shared/conflict-retry';
+import type { BrowserTelemetryEnv } from '@product/app-root-server/browser-telemetry-ingress';
 import type { createServer } from '@product/app-root-server/create-server';
 import { createApiObjectStore } from '@product/app-root-server/object-store';
 import { observeScheduledOutboxDrain } from '@product/app-root-server/outbox-health';
@@ -107,6 +108,7 @@ type App = Awaited<ReturnType<typeof createServer>>;
 type BootedApp = {
   readonly app: App;
   readonly hosts: ServerHosts;
+  readonly telemetryEnv: BrowserTelemetryEnv;
 };
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
@@ -270,7 +272,26 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     timers: wallTimers,
     observeAuthority: observeRoomAuthority,
   });
-  return bootProductServer({ serverEnv, billing, rooms });
+  const booted = await bootProductServer({ serverEnv, billing, rooms });
+  return { ...booted, telemetryEnv: buildTelemetryEnv(serverEnv) };
+}
+
+function buildTelemetryEnv(serverEnv: ServerEnv): BrowserTelemetryEnv {
+  return {
+    serverUrl: serverEnv.serverUrl,
+    protection: serverEnv.protection,
+    fetch: serverEnv.fetch,
+    ...(serverEnv.ingestBrowserMetrics === undefined
+      ? {}
+      : { ingestBrowserMetrics: serverEnv.ingestBrowserMetrics }),
+    ...(serverEnv.telemetryExport === undefined
+      ? {}
+      : { telemetryExport: serverEnv.telemetryExport }),
+    ...(serverEnv.observabilityEnvironment === undefined
+      ? {}
+      : { observabilityEnvironment: serverEnv.observabilityEnvironment }),
+    now: serverEnv.clock.now,
+  };
 }
 
 function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
@@ -290,6 +311,8 @@ function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
     }
   });
 }
+
+export const ensureProductRuntime = ensureApp;
 
 const bootAhead = createBootAfterResponse({
   isPending: () => bootStore.getState().kind === 'pending',

@@ -41,6 +41,7 @@ import {
 import { browserObservabilityIdentity } from '@product/app-env-client/browser-identity';
 import { hasEarlyCrash } from '@product/app-env-client/early-crash-capture';
 import { APP_VERSION } from '@product/app-root-shared/app-metadata';
+import { notifyAuthHttpStatus } from '@product/auth-client/session-invalidation';
 import { serviceName } from '@product/product-identity-shared/technical-names';
 import type { BrowserObservabilityArgs } from './browser-observability-args';
 import { BROWSER_TRACE_SAMPLE_RATIO } from './browser-trace-sample-ratio';
@@ -96,15 +97,101 @@ function attachRuntimeListeners(args: {
   });
 }
 
+const TELEMETRY_MUX_MAX_BYTES = 3_500;
+const TELEMETRY_PATH_RE = /\/api\/observability\/v1\/(traces|logs|metrics)$/;
+
+function readTelemetryBodyText(body: RequestInit['body']): string | null {
+  if (typeof body === 'string') return body;
+  if (body instanceof Uint8Array || body instanceof ArrayBuffer) {
+    return new TextDecoder().decode(body);
+  }
+  return null;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function decodeTelemetryPayload(
+  body: RequestInit['body']
+): Record<string, unknown> | null {
+  const raw = readTelemetryBodyText(body);
+  if (raw === null || raw.length === 0 || raw.length > TELEMETRY_MUX_MAX_BYTES)
+    return null;
+  if (new TextEncoder().encode(raw).byteLength > TELEMETRY_MUX_MAX_BYTES)
+    return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainRecord(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function telemetryRequestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.toString() : input.url;
+}
+
+function createMuxTelemetryFetch(
+  args: BrowserObservabilityArgs
+): typeof args.env.server {
+  const httpFetch = createOfflineHttp(args.offline, args.env.server);
+  return (input, init) => {
+    const mux = args.env.directMessages.mux;
+    const isPost = (init?.method ?? 'GET').toUpperCase() === 'POST';
+    const signal =
+      mux?.isEnabled() === true && isPost
+        ? TELEMETRY_PATH_RE.exec(telemetryRequestUrl(input))?.[1]
+        : undefined;
+    const body =
+      signal === undefined ? null : decodeTelemetryPayload(init?.body);
+    if (
+      mux !== undefined &&
+      signal !== undefined &&
+      body !== null &&
+      mux.sendObs({ op: 'obs.tel', sample: { signal, body } })
+    ) {
+      return Promise.resolve(new Response(null, { status: 200 }));
+    }
+    return httpFetch(input, init);
+  };
+}
+
+function bindMuxRevocation(args: BrowserObservabilityArgs): void {
+  let bound: BrowserObservabilityArgs['env']['directMessages']['mux'];
+  let stop: (() => void) | undefined;
+  const attach = (
+    mux: NonNullable<BrowserObservabilityArgs['env']['directMessages']['mux']>
+  ): void => {
+    if (mux === bound) return;
+    stop?.();
+    bound = mux;
+    stop = mux.onAuthRevoked(() => {
+      const accountId = browserObservabilityIdentity().userId;
+      notifyAuthHttpStatus(
+        401,
+        accountId !== undefined && accountId.length > 0 ? accountId : undefined
+      );
+    });
+  };
+  if (args.env.directMessages.mux !== undefined) {
+    attach(args.env.directMessages.mux);
+  }
+  args.env.directMessages.onMux = attach;
+}
+
 export function startBrowserObservability(
   args: BrowserObservabilityArgs,
   buildSha: string
 ): void {
   if (startedOn.has(window)) return;
   startedOn.add(window);
+  bindMuxRevocation(args);
+  const telemetryFetch = createMuxTelemetryFetch(args);
   const outbox = new TelemetryOutbox({
     store: args.env.objectStore.withPrefix('observability/outbox/'),
-    http: { fetch: createOfflineHttp(args.offline, args.env.server) },
+    http: { fetch: telemetryFetch },
     clock: args.env.clock,
     timers: args.env.timers,
     createId: args.env.createId,
@@ -114,7 +201,13 @@ export function startBrowserObservability(
     },
   });
   const deviceOs = personDeviceOs(window);
-  const runtime = openTelemetry(args, buildSha, outbox, deviceOs);
+  const runtime = openTelemetry({
+    args,
+    buildSha,
+    outbox,
+    deviceOs,
+    telemetryFetch,
+  });
   outbox.start();
   if (deviceOs !== undefined)
     installDeviceExperience({
@@ -136,12 +229,14 @@ export function startBrowserObservability(
   attachRuntimeListeners({ obs: args, runtime, outbox });
 }
 
-function openTelemetry(
-  args: BrowserObservabilityArgs,
-  buildSha: string,
-  outbox: TelemetryOutbox,
-  deviceOs: ExperienceOsFamily | undefined
-) {
+function openTelemetry(input: {
+  readonly args: BrowserObservabilityArgs;
+  readonly buildSha: string;
+  readonly outbox: TelemetryOutbox;
+  readonly deviceOs: ExperienceOsFamily | undefined;
+  readonly telemetryFetch: BrowserObservabilityArgs['env']['server'];
+}) {
+  const { args, buildSha, outbox, deviceOs, telemetryFetch } = input;
   const http = outbox.http;
   const tracesUrl = signalUrl(args.env.serverUrl, 'traces');
   const page = webPageLifecycle();
@@ -163,7 +258,7 @@ function openTelemetry(
       acknowledgedMetricExporter(
         signalUrl(args.env.serverUrl, 'metrics'),
         share.http({
-          fetch: createOfflineHttp(args.offline, args.env.server),
+          fetch: telemetryFetch,
           prepare: prepare.metrics,
         }),
         args.env.timers
