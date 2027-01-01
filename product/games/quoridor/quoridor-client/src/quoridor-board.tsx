@@ -108,6 +108,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       testId={props.board.testId}
       preferences={{ coordinates, replayMoves: animate }}
       squares={props.routes.cells()}
+      hintCells={props.board.hintCells}
       canRotate={props.selection.selected() !== null}
       canUndo={props.selection.canUndo()}
       onRotate={props.selection.rotate}
@@ -456,6 +457,7 @@ export function createQuoridorBoard(
         onAction={state.commitAction}
         testId={props.testId}
         training={props.training}
+        hintCells={props.hintCells}
         review={
           <Show when={review()}>
             {(current) => (

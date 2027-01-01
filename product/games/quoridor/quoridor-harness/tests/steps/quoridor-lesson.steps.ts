@@ -3,6 +3,7 @@ import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { quoridorGuide } from '@product/quoridor-client/quoridor-review';
 import {
   movePracticePawn,
   openFirstPracticeLesson,
@@ -78,3 +79,25 @@ Then('the retry accepts her equally strong setup', (w) => {
 Then('the retry leaves the slower setup unsolved', (w) => {
   expect(w.memo.get('jump-solved')).toBe(false);
 });
+
+When('Alice requests each hint for her Quoridor retry', (w) => {
+  const target = w.memo.get('jump-retry');
+  if (typeof target !== 'string') throw new Error('Missing jump retry');
+  const game = trialStart('classic', 'jump');
+  const clues = quoridorGuide(game, evaluateQuoridor(game), target);
+  if (!clues) throw new Error('Missing Quoridor hints');
+  w.memo.set(
+    'jump-marks',
+    clues.steps.map((step) => step.cells)
+  );
+});
+Then(
+  'the hints narrow from an area to her pawn on d7 and finally the suggested e7',
+  (w) => {
+    expect(w.memo.get('jump-marks')).toEqual([
+      expect.arrayContaining(['d7', 'e7']),
+      ['d7'],
+      ['e7'],
+    ]);
+  }
+);

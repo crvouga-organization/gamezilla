@@ -35,7 +35,7 @@ import {
   trialStart,
 } from '@product/quoridor-shared/quoridor-training';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { quoridorVerdict } from './quoridor-review';
+import { quoridorGuide, quoridorVerdict } from './quoridor-review';
 
 const Board = deferredComponent(
   () => import('./quoridor-board'),
@@ -290,10 +290,40 @@ function practicePosition(
   );
 }
 
+function createRetryHints(
+  game: () => Quoridor,
+  choices: () => ReturnType<typeof evaluateQuoridor>,
+  answer: () => string | undefined
+) {
+  const [count, setCount] = createSignal(0);
+  const steps = createMemo(
+    () => quoridorGuide(game(), choices(), answer())?.steps ?? []
+  );
+  return {
+    current: () => steps()[count() - 1],
+    available: () => count() < steps().length,
+    label: () => {
+      if (!count()) return t`Show hint`;
+      return count() === steps().length - 1 ? t`Show move` : t`Next hint`;
+    },
+    next: () => setCount((n) => Math.min(n + 1, steps().length)),
+    reset: () => setCount(0),
+  };
+}
+
+function solvedMessage(
+  alternative: ReturnType<typeof quoridorVerdict>,
+  explanation: string | undefined
+) {
+  if (alternative)
+    return t`${alternative.label} also works. ${alternative.message}`;
+  const message = explanation?.trim() ?? '';
+  return message.length > 0 ? message : t`You found the suggested move.`;
+}
+
 function createPractice(props: StudyProps) {
   const [index, setIndex] = createSignal(0);
   const [attempt, setAttempt] = createSignal('');
-  const [hint, setHint] = createSignal(false);
   const line = () => props.exercises?.[index()];
   const start = createMemo(
     () => line()?.position ?? practicePosition(props.position, props.mode)
@@ -301,6 +331,7 @@ function createPractice(props: StudyProps) {
   const game = createMemo(() => decodeQuoridor(start()));
   const ranked = createMemo(() => evaluateQuoridor(game()));
   const answer = () => line()?.actions[0] ?? ranked()[0]?.action;
+  const hint = createRetryHints(game, ranked, answer);
   const accepts = (action: string) =>
     solvesQuoridorRetry(ranked(), answer(), action);
   const solved = () => attempt() !== '' && accepts(attempt());
@@ -310,7 +341,7 @@ function createPractice(props: StudyProps) {
   });
   const reset = (next: number) => {
     setAttempt('');
-    setHint(false);
+    hint.reset();
     setIndex(next);
   };
   const feedback = createMemo(() =>
@@ -321,14 +352,13 @@ function createPractice(props: StudyProps) {
   const status = () => {
     const result = feedback();
     if (solved()) {
-      if (result && attempt() !== answer())
-        return t`${result.label} also works. ${result.message}`;
-      const explanation = line()?.explanation.trim() ?? '';
-      return explanation.length > 0
-        ? explanation
-        : t`You found the suggested move.`;
+      return solvedMessage(
+        attempt() === answer() ? null : result,
+        line()?.explanation
+      );
     }
-    if (hint()) return t`Try ${answer()}.`;
+    const clue = hint.current();
+    if (clue) return clue.message;
     if (result) return t`${result.score}. ${result.message} Try again.`;
     return t`Find the recommended move from this position.`;
   };
@@ -340,12 +370,13 @@ function createPractice(props: StudyProps) {
     solved,
     setAttempt: (action: string) => {
       if (solved()) return;
-      const clean = !attempt() && !hint();
+      const clean = !attempt() && !hint.current();
       setAttempt(action);
+      hint.reset();
       if (clean && accepts(action)) line()?.onSolved?.();
     },
     status,
-    setHint,
+    hint,
     reset,
   };
 }
@@ -361,6 +392,8 @@ function nextExerciseIndex(current: number, count: number | undefined): number {
 
 export function QuoridorStudy(props: StudyProps) {
   const model = createPractice(props);
+  const next = () =>
+    model.reset(nextExerciseIndex(model.index(), props.exercises?.length));
   return (
     <Section purpose="exercise">
       <Narrative purpose="distance">
@@ -371,6 +404,7 @@ export function QuoridorStudy(props: StudyProps) {
       </Narrative>
       <Board
         syncKey={model.index()}
+        hintCells={model.hint.current()?.cells}
         position={model.position()}
         interactive={!model.solved()}
         orientation={QUORIDOR_SIDES[model.game().turn] ?? 'white'}
@@ -383,12 +417,12 @@ export function QuoridorStudy(props: StudyProps) {
         onAction={model.setAttempt}
       />
       <Section purpose="responses">
-        <Show when={!model.solved()}>
+        <Show when={!model.solved() && model.hint.available()}>
           <Action
             scope="item"
             purpose="support"
-            label={t`Show hint`}
-            run={() => model.setHint(true)}
+            label={model.hint.label()}
+            run={model.hint.next}
           />
         </Show>
         <Action
@@ -402,11 +436,7 @@ export function QuoridorStudy(props: StudyProps) {
             scope="item"
             purpose="support"
             label={t`Next position`}
-            run={() =>
-              model.reset(
-                nextExerciseIndex(model.index(), props.exercises?.length)
-              )
-            }
+            run={next}
           />
         </Show>
         <Action

@@ -32,3 +32,10 @@ Feature: Learn Quoridor on a practice board
       Given Alice is retrying a Classic Quoridor jump with d8 suggested
       When Alice moves to c7 instead in her Quoridor retry
       Then the retry leaves the slower setup unsolved
+
+  Rule: Retry hints reveal the suggested move in stages
+
+    Scenario: The final clue follows the exercise when another setup is equally strong
+      Given Alice is retrying a Classic Quoridor jump with e7 suggested
+      When Alice requests each hint for her Quoridor retry
+      Then the hints narrow from an area to her pawn on d7 and finally the suggested e7

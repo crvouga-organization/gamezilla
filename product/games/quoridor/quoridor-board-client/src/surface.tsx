@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { createSteadyEffect } from '@platform/clock-client/steady';
@@ -56,6 +57,7 @@ type SurfaceProps = BoardInput & {
   readonly label: string;
   readonly testId: string;
   readonly squares: readonly Square[];
+  readonly hintCells?: readonly string[] | undefined;
   readonly canRotate: boolean;
   readonly canUndo: boolean;
   readonly onRotate: () => void;
@@ -213,12 +215,25 @@ function createGridLabels(input: SurfaceProps) {
   );
 }
 
+function createGridCells(input: SurfaceProps) {
+  const render = createSquareRenderer();
+  return createMemo(() => {
+    const cells = input.squares.map(render);
+    if (!input.hintCells?.length) return cells;
+    const marked = new Set(input.hintCells);
+    return cells.map((cell) =>
+      marked.has(cell.id)
+        ? { ...cell, outlined: true, label: t`${cell.label}, hint area` }
+        : cell
+    );
+  });
+}
+
 /** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
 export function QuoridorPosition(input: SurfaceProps): JSX.Element {
   const cue = useUiCue();
   const gameCues = useGameCuePort();
-  const render = createSquareRenderer();
-  const cells = createMemo(() => input.squares.map(render));
+  const cells = createGridCells(input);
   const props = merge(input, {
     onDrop(cell: string) {
       if (input.tool !== 'move') cue('choose');
