@@ -6,7 +6,10 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SignInCapabilitiesProvider } from './sign-in-capabilities-context';
-import { SignInModalView } from './sign-in-modal-view';
+import {
+  SignInModalView,
+  type SignInModalViewProps,
+} from './sign-in-modal-view';
 
 const LINK_REQUIRED = new AuthLinkRequiredError({
   token: 'link-7f3a9c2e',
@@ -15,10 +18,43 @@ const LINK_REQUIRED = new AuthLinkRequiredError({
   provider: 'apple',
 });
 
+function withMethods(email: boolean) {
+  return (args: SignInModalViewProps) => (
+    <SignInCapabilitiesProvider
+      value={{
+        google: args.providers.includes('google'),
+        apple: args.providers.includes('apple'),
+        email,
+        ready: !args.methodsLoading,
+        copyAccountLink: fn(async () => undefined),
+      }}
+    >
+      <SignInModalView
+        visible={args.visible}
+        phase={args.phase}
+        error={args.error}
+        methodsLoading={args.methodsLoading}
+        providers={args.providers}
+        signInUnavailableReason={args.signInUnavailableReason}
+        onClose={args.onClose}
+        onDismiss={args.onDismiss}
+        onSignIn={args.onSignIn}
+        onRetry={args.onRetry}
+        onProveLink={args.onProveLink}
+        onSeparate={args.onSeparate}
+        onContinueWithEmail={args.onContinueWithEmail}
+        passkeys={args.passkeys}
+        onUseRecoveryCode={args.onUseRecoveryCode}
+      />
+    </SignInCapabilitiesProvider>
+  );
+}
+
 const meta = {
   id: 'screens-account-sign-in',
   title: 'Screens/Account/Sign in',
   component: SignInModalView,
+  render: withMethods(false),
   tags: ['autodocs'],
   parameters: {
     appRouter: true,
@@ -69,33 +105,23 @@ export const AppleOnly: Story = {
 
 /** This device also supports signing in with an emailed link, offered above the providers so nothing moves when they load. */
 export const WithEmail: Story = {
-  render: (args) => (
-    <SignInCapabilitiesProvider
-      value={{ google: true, apple: true, email: true, ready: true }}
-    >
-      <SignInModalView
-        visible={args.visible}
-        phase={args.phase}
-        error={args.error}
-        methodsLoading={args.methodsLoading}
-        providers={args.providers}
-        signInUnavailableReason={args.signInUnavailableReason}
-        onClose={args.onClose}
-        onDismiss={args.onDismiss}
-        onSignIn={args.onSignIn}
-        onRetry={args.onRetry}
-        onProveLink={args.onProveLink}
-        onSeparate={args.onSeparate}
-        onContinueWithEmail={args.onContinueWithEmail}
-        passkeys={args.passkeys}
-        onUseRecoveryCode={args.onUseRecoveryCode}
-      />
-    </SignInCapabilitiesProvider>
-  ),
+  render: withMethods(true),
 };
 
 /** A device that cannot use passkeys says so and what to do instead. */
-export const NoPasskeysHere: Story = { args: { passkeys: null } };
+export const NoPasskeysHere: Story = {
+  args: { passkeys: null },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const help = await body.findByTestId(Handles.authPasskeyElsewhere);
+    await expect(help).toHaveTextContent('connect Google or Apple');
+    await expect(help).toHaveTextContent('Return here');
+    await expect(
+      body.getByRole('button', { name: 'Copy website link' })
+    ).toBeEnabled();
+    await expect(body.queryByTestId(Handles.authPasskeySignIn)).toBeNull();
+  },
+};
 
 /** Email remains available when no external provider is enabled. */
 export const EmailOnly: Story = {
