@@ -279,19 +279,84 @@
   }
 }
 
+@media (width < 550px) and (orientation: portrait) {
+  [data-game-column]:has(
+    > [data-game-fixed]:not([data-bot-result]) [data-action="analyze-shot"]
+  ) {
+    overflow-y: auto;
+    @container game-column (480px <= height < 650px) {
+      & > [data-game-heading]:first-child {
+        order: 1;
+      }
+    }
+  }
+}
+
 @container game-column (width < 550px) and (480px <= height < 650px) {
   [data-game-column]
     > [data-game-fixed]:where(:not([data-bot-result])):has(
       [data-game-board-stage] [data-paired-panels] .review
     ):has([data-action="analyze-shot"]) {
-    grid-template-rows: max-content max-content minmax(420px, 1fr) var(
+    flex: 0 0 100%;
+    grid-template-rows: max-content max-content minmax(0, 1fr) var(
         --ui-space-10
       ) var(--controls-room);
+    & [data-game-players] [data-chip-frame]:not([data-has-trailing]) {
+      grid-template-rows: repeat(2, var(--ui-space-5));
+      align-content: center;
+      min-height: calc(2 * (var(--ui-space-5) + var(--ui-space-hairline)));
+    }
     & [data-game-board-stage] > [data-game-board] {
       grid-row: 3;
     }
     & [data-game-board-stage] > [data-game-information] {
       grid-row: 4;
+    }
+    @container game-column (height < 580px) {
+      flex-basis: calc(100% + var(--ui-space-10));
+      grid-template-rows: max-content max-content minmax(0, 1fr) var(
+          --controls-room
+        ) var(--ui-space-10);
+      & [data-game-slot="controls"] {
+        grid-row: 4;
+      }
+      & [data-game-board-stage] > [data-game-information] {
+        grid-row: 5;
+      }
+    }
+  }
+}
+
+@container arena-room (width < 550px) and (380px <= height < 480px) {
+  [data-game-board-content]
+    div:has(
+      > [data-paired-panels]
+        [data-component="GameActions"]
+        [data-action="analyze-shot"]
+    ) {
+    --fleet-control: clamp(
+      var(--ui-space-8),
+      (100cqb - 21rem) /
+      3,
+      var(--ui-control-size-md)
+    );
+    --fleet-line: var(--ui-space-4);
+    & [data-switch-placement="below"][data-has-actions] > div {
+      gap: 0;
+    }
+    & [data-sizing="content"] {
+      row-gap: var(--ui-space-hairline);
+    }
+    @container arena-room (width < 22rem) {
+      & [data-button-label],
+      & [data-action="analyze-shot"][aria-expanded="true"] + p {
+        font-size: var(--ui-font-size-xs);
+      }
+    }
+    & button:is([data-component="Button"], [data-component="Segment"]) {
+      min-height: var(--fleet-control);
+      height: var(--fleet-control);
+      padding: 0 var(--ui-space-1);
     }
   }
 }

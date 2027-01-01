@@ -22,6 +22,7 @@ import {
   BLUE_VICTORY,
   recorded,
 } from './battleship-setup-placement.example';
+import { assertTargetViewport } from './battleship-targeting.example';
 
 const meta = {
   id: 'screens-games-battleship-review',
@@ -53,9 +54,24 @@ export const ReplayMoves: Story = {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByTestId('game-result-close'));
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'First shot' })
-    );
+    const first = await canvas.findByRole('button', { name: 'First shot' });
+    const view = canvasElement.ownerDocument.defaultView;
+    if (view && view.innerWidth < 550 && view.innerHeight >= 568) {
+      const analyze = canvas.getByRole('button', { name: 'Analyze shot' });
+      const target = canvas.getByTestId('game-session-board-view-target');
+      await assertTargetViewport(canvasElement, [
+        target,
+        first,
+        analyze,
+        canvas.getByTestId('game-session-rematch'),
+        canvas.getByTestId('game-session-new'),
+      ]);
+      for (const button of [target, first, analyze])
+        await expect(
+          button.getBoundingClientRect().height
+        ).toBeGreaterThanOrEqual(32);
+    }
+    await userEvent.click(first);
     await userEvent.click(canvas.getByRole('button', { name: 'Next sinking' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Analyze shot' }));
     await expect(canvas.getByText(/^Shot \d+ of \d+ · .*sank/)).toBeVisible();
