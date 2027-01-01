@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { BOOT_STUCK_MESSAGE } from '@product/app-root-client/boot-error-message';
 import { createDeferredSyncEngine } from '@product/app-root-client/deferred-sync-engine';
 import { syncEngineDouble } from './sync-engine-double';
 
@@ -110,4 +111,39 @@ test('a screen shown again while its database opens lets go of it once left', ()
   leaveOther();
   leaveFirst();
   expect(visit.database.openReads()).toBe(0);
+});
+
+test('a late database serves new subscriptions after the startup warning', async () => {
+  const standIn = createDeferredSyncEngine();
+  const { engine } = standIn.ready;
+  const opening = engine.waitForFirstSync();
+  const stuck = new Error(BOOT_STUCK_MESSAGE);
+  standIn.fail(stuck);
+  await expect(opening).rejects.toBe(stuck);
+  await expect(engine.waitForFirstSync()).rejects.toBe(stuck);
+
+  let subscriptions = 0;
+  const opened = syncEngineDouble({
+    subscribeQueries: () => {
+      subscriptions += 1;
+      return {
+        ready: Promise.resolve(true),
+        unsubscribe: () => {
+          subscriptions -= 1;
+        },
+      };
+    },
+  });
+  standIn.attach({ ...standIn.ready, engine: opened });
+  await engine.waitForFirstSync();
+  const config = engine.subscribeQueries([
+    { name: 'clientConfig', params: {} },
+  ]);
+  try {
+    expect(await config.ready).toBe(true);
+    expect(subscriptions).toBe(1);
+  } finally {
+    config.unsubscribe();
+  }
+  expect(subscriptions).toBe(0);
 });
