@@ -68,7 +68,7 @@ function runEnds(
   }
   return ends;
 }
-function targetCells(intel: ShotIntel): readonly string[] {
+export function targetCells(intel: ShotIntel): readonly string[] {
   const hits = new Set(intel.unresolved);
   const open = (cell: string) => intel.legal.includes(cell);
   const extensions = intel.unresolved.flatMap((cell) =>

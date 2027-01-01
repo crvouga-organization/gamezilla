@@ -25,6 +25,7 @@ import {
   battleshipSearch,
 } from '@product/battleship-shared/battleship-analysis.actor';
 import { boardFor } from '@product/battleship-shared/battleship-board';
+import { targetCells } from '@product/battleship-shared/battleship-bot';
 import { shotDensity } from '@product/battleship-shared/battleship-bot-density';
 import {
   type CellCoordinates,
@@ -32,6 +33,7 @@ import {
   cellLabel,
   ORTHOGONAL,
   offsetCell,
+  orthogonalNeighbours,
 } from '@product/battleship-shared/battleship-grid';
 import {
   type ShotIntel,
@@ -334,15 +336,14 @@ function placeOf(cell: string): CellCoordinates {
 
 function hintedArea(
   mode: string | undefined,
-  intel: ShotIntel,
-  shot: string
+  open: ReadonlyMap<string, number>,
+  focus: readonly string[]
 ): readonly string[] {
   const { size, cells } = boardFor(mode);
-  const open = new Set(intel.legal);
   const place = ({ column, row }: CellCoordinates) =>
     present(cells[row * size + column], 'a square in the hinted area');
   return hintArea({
-    around: [placeOf(shot)],
+    around: focus.map(placeOf),
     columns: size,
     rows: size,
     open: (inside) =>
@@ -351,16 +352,16 @@ function hintedArea(
   }).map(place);
 }
 
-function nearest(shot: string, open: readonly string[]): readonly string[] {
-  const from = placeOf(shot);
-  const distance = (cell: string) => {
-    const { column, row } = placeOf(cell);
-    return Math.abs(column - from.column) + Math.abs(row - from.row);
-  };
-  const kept = new Set(
-    [...open].sort((a, b) => distance(a) - distance(b)).slice(0, NARROWED)
-  );
-  return open.filter((cell) => kept.has(cell));
+function promising(
+  cells: readonly string[],
+  scores: ReadonlyMap<string, number>
+): readonly string[] {
+  const available = new Set(cells);
+  return [...scores]
+    .filter(([cell]) => available.has(cell))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, NARROWED)
+    .map(([cell]) => cell);
 }
 
 function areaStep(intel: ShotIntel, cells: readonly string[]): HintStep {
@@ -385,28 +386,55 @@ function narrowStep(cells: readonly string[], shots: number): HintStep {
   };
 }
 
+function explainShot(
+  intel: ShotIntel,
+  shot: string,
+  label: string,
+  score: number
+) {
+  const hit = orthogonalNeighbours(shot).find((cell) =>
+    intel.unresolved.includes(cell)
+  );
+  const first = cellLabel(shot);
+  if (hit) {
+    const neighbor = cellLabel(hit);
+    if (first === label)
+      return t`Try ${first} to see if the ship extends past ${neighbor}.`;
+    return t`Try ${label}. ${first} tests whether the ship extends past ${neighbor}.`;
+  }
+  if (!intel.unresolved.length && score > 1)
+    return t`Try ${label}. ${score} possible ship placements cross ${first}.`;
+  return t`Try ${label} based on the shots so far.`;
+}
+
 function battleshipHint(
   mode: string | undefined,
   intel: ShotIntel,
-  shots: readonly string[]
+  shots: readonly string[],
+  scores: ReadonlyMap<string, number>
 ): CompanionSuggestion {
   const strongest = present(shots[0], 'a hinted turn has a shot');
-  const cells = hintedArea(mode, intel, strongest);
-  const inside = new Set(cells);
+  const targets = promising(targetCells(intel), scores);
+  const tracking = targets.includes(strongest) && targets.length > 1;
+  const cells = hintedArea(mode, scores, tracking ? targets : [strongest]);
+  const choices = tracking ? targets : promising(cells, scores);
+  const few = cells.filter((cell) => choices.includes(cell));
   const label = shots.map(cellLabel).join(', ');
   return {
     action: salvoProposal(shots),
     label,
     steps: [
       areaStep(intel, cells),
-      narrowStep(
-        nearest(
+      narrowStep(few.length ? few : [strongest], shots.length),
+      {
+        message: explainShot(
+          intel,
           strongest,
-          intel.legal.filter((cell) => inside.has(cell))
+          label,
+          scores.get(strongest) ?? 0
         ),
-        shots.length
-      ),
-      { message: t`Try ${label} based on the shots so far.`, cells: shots },
+        cells: shots,
+      },
     ],
   };
 }
@@ -415,7 +443,12 @@ function suggest(position: string, analysis: ReturnType<typeof analyzeBattle>) {
   if (analysis.kind !== 'shots' || !analysis.cells.length) return null;
   const battle = readBattleshipPosition(position);
   return battle
-    ? battleshipHint(battle.mode, shotIntel(battle), analysis.cells)
+    ? battleshipHint(
+        battle.mode,
+        shotIntel(battle),
+        analysis.cells,
+        new Map(analysis.scores)
+      )
     : null;
 }
 

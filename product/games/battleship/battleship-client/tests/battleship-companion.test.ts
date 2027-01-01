@@ -76,16 +76,51 @@ test('a hint narrows from part of the waters to a few squares to the shot', () =
   expect(hint?.label).toBe('E5');
   expect(area?.message).not.toContain('E5');
   expect(area?.message).toContain('columns A to E, rows 1 to 5');
+  expect(shot?.message).toContain('34 possible ship placements');
+});
+
+test('aligned hits narrow to both open ends and explain the suggested extension', () => {
+  for (const [second, ends, hit] of [
+    ['e5', ['c5', 'f5'], 'E5'],
+    ['d6', ['d4', 'd7'], 'D5'],
+  ] as const) {
+    const position = encodeBattleshipPosition([
+      'd5:hit',
+      'j10:miss',
+      `${second}:hit`,
+      'j9:miss',
+    ]);
+    const [area, few, shot] =
+      battleshipCompanion.suggest(position)?.steps ?? [];
+    for (const end of ends) expect(area?.cells).toContain(end);
+    expect(few?.cells).toEqual(ends);
+    expect(few?.cells).toContain(shot?.cells[0] ?? '');
+    expect(shot?.message).toContain(`extends past ${hit}`);
+    expect(shot?.message).not.toContain('placements');
+  }
+});
+
+test('one hit suggests only its open neighbors, and a sinking ends that search', () => {
+  const position = 'bs:1:e5:hit,j10:miss,e4:miss,j9:miss';
+  const [area, few, shot] = battleshipCompanion.suggest(position)?.steps ?? [];
+  expect(few?.cells).toEqual(['d5', 'f5', 'e6']);
+  for (const cell of few?.cells ?? []) expect(area?.cells).toContain(cell);
+  expect(shot?.message).toContain('extends past E5');
+  const sunk = `${position},e6:sunk:destroyer:e5+e6,j8:miss`;
+  const [, next, final] = battleshipCompanion.suggest(sunk)?.steps ?? [];
+  expect(next?.cells).not.toContain('e5');
+  expect(next?.cells).not.toContain('e6');
+  expect(final?.message).toContain('possible ship placements');
 });
 
 test('actor review and hint match local results from a resumed position', async () => {
   const moves = battleshipRules.moves(
-    encodeBattleshipPosition(['a1:hit', 'd1:miss']),
+    encodeBattleshipPosition(['d5:hit', 'd1:miss', 'e5:hit', 'e1:miss']),
     '',
     []
   );
   const tasks = battleshipCompanion.tasks;
-  const position = moves.at(-2)?.before;
+  const position = moves.at(-1)?.after;
   if (!tasks || !position) throw new Error('Missing analysis fixture');
   const release = installActorHost((name) => {
     if (name !== 'battleship-analysis') return null;

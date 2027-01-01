@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { battleshipSearch } from '../src/battleship-analysis.actor';
+import {
+  analyzeBattle,
+  battleshipSearch,
+} from '../src/battleship-analysis.actor';
 import { battleshipRules } from '../src/battleship-rules';
 
 const { actor } = battleshipSearch;
@@ -26,7 +29,16 @@ test('the hint targets a legal cell at peak shot density', async () => {
   if (!cell) throw new Error('Expected a shot');
   expect(battleshipRules.legal(position)).toContain(cell);
   const scores = new Map(density.value.scores);
+  expect(hint.value.scores).toEqual(density.value.scores);
   expect(scores.get(cell)).toBe(Math.max(...scores.values()));
+});
+
+test('a salvo explains all five shots using the evidence before the volley', () => {
+  const position = 'bs:3:salvo:';
+  const hint = analyzeBattle(position, 'hint');
+  if (hint.kind !== 'shots') throw new Error('Expected a salvo');
+  expect(hint.cells).toHaveLength(5);
+  expect(hint.scores).toEqual(analyzeBattle(position, 'standard').scores);
 });
 
 test('invalid boards give no shots and malformed actor results are rejected', async () => {
@@ -37,11 +49,15 @@ test('invalid boards give no shots and malformed actor results are rejected', as
     )
   ).toEqual({
     kind: 'evaluation',
-    value: { kind: 'shots', cells: [] },
+    value: { kind: 'shots', cells: [], scores: [] },
   });
   for (const value of [
     null,
-    { kind: 'shots', cells: [1] },
+    { kind: 'shots', cells: [1], scores: [] },
+    { kind: 'shots', cells: ['a1'] },
+    { kind: 'shots', cells: ['z1'], scores: [] },
+    { kind: 'shots', cells: ['a1'], scores: [['a1', 0]] },
+    { kind: 'shots', cells: ['a1'], scores: [['a1', NaN]] },
     { kind: 'density', scores: [['a1', NaN]] },
   ])
     expect(actor.output({ kind: 'evaluation', value })).toBe(false);
