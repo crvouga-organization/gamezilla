@@ -1,3 +1,32 @@
+[data-game-replay]
+  [data-game-board-content]
+  > fieldset:has([data-action="practice-bonus"]) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  & > .layout {
+    flex: 1 1 0;
+    min-block-size: 0;
+    &[data-layout="wide"] {
+      --word-tile-board-least: 0px;
+      grid-template-rows: minmax(0, 1fr) auto auto;
+    }
+  }
+}
+
+@container game-column (width < 550px) and (height < 440px) {
+  [data-game-column]
+    > [data-game-fixed][data-game-replay]:has([data-game-players]):has(
+      [data-companion-figures]
+    ):has([data-game-board] [data-action="practice-bonus"]) {
+    --companion-room: 5rem;
+  }
+}
+
 @container game-column (max-width: 372px) {
   [data-game-column]:has(.layout[data-task="match"])
     [data-player-rail][data-paired="true"][data-has-trailing] {
