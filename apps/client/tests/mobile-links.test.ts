@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'bun:test';
+import { expect, mock, spyOn, test } from 'bun:test';
 import {
   createAuthNavigationHandlers,
   createShareLink,
@@ -43,7 +43,56 @@ test.each([
   expect(opened).toEqual([path]);
 });
 
-test('malformed and foreign links never reach the native share sheet', async () => {
+test('an unavailable game reaches the play link screen once on duplicate delivery', () => {
+  const state = { pending: undefined, received: false };
+  const { onLink } = createAuthNavigationHandlers(policy, state);
+  const previous = { href: location.href, state: history.state };
+  const push = spyOn(history, 'pushState').mockImplementation((...args) =>
+    history.replaceState(...args)
+  );
+  const dispatch = spyOn(window, 'dispatchEvent').mockReturnValue(true);
+  try {
+    const url = origin + '/play/ludo';
+    history.replaceState(null, '', '/');
+    onLink({ url });
+    onLink({ url });
+    expect(state.received).toBe(true);
+    expect(location.pathname).toBe('/play/ludo');
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'popstate' })
+    );
+  } finally {
+    dispatch.mockRestore();
+    push.mockRestore();
+    history.replaceState(previous.state, '', previous.href);
+  }
+});
+
+test('recovery ignores stale parameters and leaves a pending sign-in for its callback', () => {
+  const pending = mock(() => undefined);
+  const presentRoute = mock(() => undefined);
+  const closeBrowser = mock(async () => undefined);
+  const { onLink } = createAuthNavigationHandlers(
+    policy,
+    { pending },
+    { presentRoute, closeBrowser }
+  );
+  onLink({
+    url: origin + '/play/old-game-2?gameId=chess&next=//other.test#board',
+  });
+  expect(presentRoute).toHaveBeenCalledExactlyOnceWith('/play/old-game-2');
+  expect(pending).not.toHaveBeenCalled();
+  expect(closeBrowser).not.toHaveBeenCalled();
+
+  const url = policy.callbackUrl + '?code=once';
+  onLink({ url });
+  expect(pending).toHaveBeenCalledExactlyOnceWith({ type: 'success', url });
+  expect(closeBrowser).toHaveBeenCalledTimes(1);
+  expect(presentRoute).toHaveBeenCalledTimes(1);
+});
+
+test('unavailable games, malformed and foreign links never reach the native share sheet', async () => {
   const send = mock(async () => ({}));
   const share = createShareLink(policy, { share: send });
   for (const path of [
@@ -52,6 +101,9 @@ test('malformed and foreign links never reach the native share sheet', async () 
     `https://other@${host}${space}`,
     `http://${host}${space}`,
     `https://${host}:8443/result/4-0101010`,
+    '/play/ludo',
+    '/play/unavailable',
+    '/play/multiplayer',
     '/space/',
     '/space/not-a-uuid',
     '/space/multiplayer',
@@ -100,7 +152,13 @@ test('verified product links keep callback parameters, puzzle routes, daily puzz
     expect(localLink(origin + path, origin)).toBe(path);
   }
 });
+
 test('foreign origins, credentials and unsupported paths cannot navigate the bridge', () => {
+  const state = { pending: undefined, received: false };
+  const presentRoute = mock(() => undefined);
+  const { onLink } = createAuthNavigationHandlers(policy, state, {
+    presentRoute,
+  });
   for (const url of [
     'javascript:void(0)',
     'invalid',
@@ -113,13 +171,34 @@ test('foreign origins, credentials and unsupported paths cannot navigate the bri
     origin + '/bad%2Fgame/multiplayer',
     origin + '/playful',
     origin + '/play/',
-    origin + '/play/unavailable',
     origin + '/play/multiplayer',
     origin + '/play/chess/extra',
     origin + '/play/chess%2Fextra',
+    origin + '/play/ludo/',
+    origin + '/play//ludo',
+    origin + '/play\\ludo',
+    origin + '/play/ludo%5Cextra',
+    origin + '/play/ludo%252Fchess',
+    origin + '/play/%6cudo',
+    origin + '/play/../play/ludo',
+    origin + '/play/ludo/%2e%2e/chess',
+    origin + '/play/../sso-callback',
+    origin + '/play/Ludo',
+    origin + '/play/2ludo',
+    origin + '/play/ludo--2',
+    origin + '/play/' + 'a'.repeat(33),
+    origin + '.evil.test/play/ludo',
+    `https://other@${host}/play/ludo`,
+    `http://${host}/play/ludo`,
+    `https://${host}:8443/play/ludo`,
+    'https://other.test/play/ludo',
+    '//other.test/play/ludo',
     'https://other.test/play/chess',
     'https://other.test/chess/multiplayer',
   ]) {
     expect(localLink(url, origin)).toBeNull();
+    onLink({ url });
+    expect(state.received).toBe(false);
   }
+  expect(presentRoute).not.toHaveBeenCalled();
 });

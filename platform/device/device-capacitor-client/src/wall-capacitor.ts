@@ -133,7 +133,10 @@ async function createCapacitorDevice(
 
 export type LinkPolicy = {
   readonly callbackUrl: string;
-  readonly route: (href: string) => string | null;
+  readonly route: (
+    href: string,
+    options?: { readonly allowRecovery: boolean }
+  ) => string | null;
 };
 
 export function createShareLink(policy: LinkPolicy, nativeShare?: NativeShare) {
@@ -154,7 +157,7 @@ export function createAuthNavigationHandlers(
     options
   );
   const onLink = ({ url }: { url: string }) => {
-    const route = policy.route(url);
+    const route = policy.route(url, { allowRecovery: true });
     if (route === null) return;
     state.received = true;
     const parsed = new URL(url);
