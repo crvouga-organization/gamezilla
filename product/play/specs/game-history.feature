@@ -40,8 +40,8 @@ Feature: History and review of every game
 
   Rule: A finished game stays with the people who played it
     Alice can choose “With takebacks” even when none of her 50 most recent friend games used one.
-    History reports no matches among the loaded games and lets her load older games with the filter applied.
-    When the next game is a loss with a takeback, the loss count rises from zero to one.
+    History reports that none of the loaded games fit the filter and lets her load older games with the filter applied.
+    When Alice lost the next game after a takeback, the number of games she lost rises from zero to one.
     Clearing the filter keeps all 51 games available.
 
     Scenario: A victory and its achievement outlive the space they were earned in

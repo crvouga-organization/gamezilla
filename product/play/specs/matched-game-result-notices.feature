@@ -102,20 +102,28 @@ Feature: Result notices for daily games
       Given Alice is hosting a space
       When Alice opens her result notice
       Then Alice sees the win from her result notice on a read-only board
-      When Alice returns to notifications from the result
+
+    Scenario: Returning to the inbox keeps the hosted space
+      Given Alice is hosting a space
+      When Alice opens her result notice
+      And Alice returns to the inbox from the result
       Then Alice hosts 1 space
 
     Scenario: A person can read the result without hosting a space
       Given Alice has stopped the space
       When Alice opens her result notice
       Then Alice sees the win from her result notice on a read-only board
-      When Alice returns to notifications from the result
+
+    Scenario: Returning to the inbox starts no space
+      Given Alice has stopped the space
+      When Alice opens her result notice
+      And Alice returns to the inbox from the result
       Then Alice hosts 0 spaces
 
     Scenario: Opening a result notice does not dismiss it
       Given Alice is hosting a space
       When Alice opens her result notice
-      And Alice returns to notifications from the result
+      And Alice returns to the inbox from the result
       Then Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
 
     Scenario: Opening a result notice while offline shows the last known board
@@ -123,7 +131,11 @@ Feature: Result notices for daily games
       When Alice opens her result notice
       Then Alice's phone keeps its last known board
       And Alice sees the win from her result notice on a read-only board
-      When Alice returns to notifications from the result
+
+    Scenario: Reading a result offline leaves the notice in the inbox
+      Given Alice's phone is offline
+      When Alice opens her result notice
+      And Alice returns to the inbox from the result
       Then Alice's inbox still shows the result notice of their daily game against Bob after 15 seconds
 
   Rule: A person who was not using the app finds their result notice when they are back
