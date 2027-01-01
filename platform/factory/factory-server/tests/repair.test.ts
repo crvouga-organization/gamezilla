@@ -62,6 +62,26 @@ test('a cancelled deployment gets time to recover before spending inference', as
   expect((await assign(api, run, now + 1_800_000, 4)).selected).toEqual([7]);
 });
 
+test('a new cancellation on an old CI report restarts recovery, including during claim', async () => {
+  const old = {
+    ...issue(8, 'ci-failure'),
+    created_at: new Date(now - 86_400_000).toISOString(),
+    title: '[CI] verify-source.yml · workflow execution',
+    body: '`workflow execution` · cancelled',
+  };
+  const fresh = { ...old, updated_at: new Date(now).toISOString() };
+  for (const listed of [fresh, old]) {
+    const api: Api = async (path, body) => {
+      if (body) throw new Error('no lease should be written');
+      if (path.includes('labels=ci-failure')) return [listed, issue(9, 'bug')];
+      if (path === 'issues/8') return fresh;
+      if (path === 'issues/9') return { ...issue(9, 'bug'), state: 'closed' };
+      return [];
+    };
+    expect((await assign(api, run, now, 4)).selected).toEqual([]);
+  }
+});
+
 test('assignment is bounded and accepts CI failures without triage (regression: factory-dispatches-owner-only-planetscale-issues)', async () => {
   const ci = issue(3, 'ci-failure');
   const release = {
