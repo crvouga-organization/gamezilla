@@ -12,6 +12,7 @@ import {
 } from '@product/moderation-shared/moderation-rules';
 import type { TeamRule } from '@product/moderation-shared/policy';
 import { useInboxCards } from '@product/notifications-client/inbox-card-display';
+import type { InboxItemFailure } from '@product/notifications-client/inbox-choice-failure';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -109,6 +110,47 @@ function wordsColumn(): Element | null {
       .parentElement?.closest('[data-component="StackVertical"]') ?? null
   );
 }
+
+test('one offline warning and its named retry follow the affected card through a reordered inbox', () => {
+  const second = { ...REQUEST, id: 'second', title: 'Another request' };
+  const [items, update] = createSignal([REQUEST, second]);
+  const retry = mock(async () => {});
+  const failure: InboxItemFailure = {
+    item: REQUEST,
+    choice: 'archive',
+    reason: 'connection-missing',
+    retry,
+  };
+  mount(PHONE, () => (
+    <NotificationsScreenView
+      sections={[{ key: 'today', title: 'Today', items: items() }]}
+      filter="all"
+      isLoading={false}
+      markingAllRead={false}
+      failure={failure}
+      renderCard={(item) => item.title}
+      onFilterChange={() => {}}
+      onMarkAllRead={() => {}}
+    />
+  ));
+  const notice = screen.getByTestId(Handles.notificationsConnectionMissing);
+  expect(notice).toHaveTextContent(REQUEST.title);
+  expect(notice).not.toHaveTextContent(second.title);
+  expect(notice.closest('[data-component="ToastStack"]')).toBeNull();
+  expect(screen.getAllByRole('status')).toHaveLength(1);
+  const button = within(notice).getByRole('button', { name: 'Retry Archive' });
+  button.focus();
+  update([second, REQUEST]);
+  flush();
+  expect(button).toHaveFocus();
+  fireEvent.click(button);
+  expect(retry).toHaveBeenCalledTimes(1);
+  update([{ ...REQUEST, sourceId: 'replacement' }, second]);
+  flush();
+  expect(
+    screen.queryByTestId(Handles.notificationsConnectionMissing)
+  ).toBeNull();
+});
 
 test('a nearby update reuses a moderated card until its rules change', () => {
   const item = {

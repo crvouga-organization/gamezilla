@@ -14,6 +14,8 @@ import {
 } from './notifications-filter.example';
 import { NotificationsScreenView } from './notifications-screen-view';
 import {
+  checkAnswerFailed,
+  checkArchiveFailure,
   storyAccepted,
   storyCardActions,
   storyDailyGame,
@@ -35,19 +37,21 @@ const CASEY = ['casey', '09'] as const;
 
 const ID = 'b51c7a90-0000-4000-8000-0000000000';
 
+const SAM_TURN = storyDailyGame(
+  `${ID}03`,
+  SAM,
+  {
+    title: 'Daily game against @sam',
+    createdAt: '2023-11-14T19:13:20.000Z',
+    expiresAt: '2023-11-15T01:13:20.000Z',
+    isUnread: true,
+    priority: 20,
+  },
+  'multiplayer-turn'
+);
+
 const NEEDS_YOU = [
-  storyDailyGame(
-    `${ID}03`,
-    SAM,
-    {
-      title: 'Daily game against @sam',
-      createdAt: '2023-11-14T19:13:20.000Z',
-      expiresAt: '2023-11-15T01:13:20.000Z',
-      isUnread: true,
-      priority: 20,
-    },
-    'multiplayer-turn'
-  ),
+  SAM_TURN,
   storyDailyGame(
     `${ID}02`,
     ROBIN,
@@ -344,16 +348,52 @@ export const EmptyArchived: Story = {
 /** Mark all read is in flight: its button at the first heading's end shows it. */
 export const MarkingAllRead: Story = { args: { markingAllRead: true } };
 
-/** A choice failed because the device could not reach the inbox. */
+/** A bulk action alone reports its failure across the inbox. */
 export const ConnectionMissing: Story = {
   args: { failure: 'connection-missing' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await expect(
+      await canvas.findByText(/Mark all read needs a connection/)
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Retry Mark all read' })
+    );
+    await expect(args.onMarkAllRead).toHaveBeenCalledTimes(1);
+  },
 };
 
-/** The inbox answered and refused the choice. */
-export const ChoiceRefused: Story = { args: { failure: 'refused' } };
+/** A withdrawn item does not offer a retry that cannot succeed. */
+export const ChoiceRefused: Story = {
+  args: {
+    failure: {
+      item: SAM_TURN,
+      choice: 'archive',
+      reason: 'refused',
+      retry: fn(async () => {}),
+    },
+  },
+  play: ({ canvasElement }) => checkArchiveFailure(canvasElement),
+};
 
-/** The inbox answered without making the change or saying why. */
-export const ChoiceFailed: Story = { args: { failure: 'failed' } };
+/** A failed menu choice is retried next to the same card. */
+export const ChoiceFailed: Story = {
+  args: {
+    failure: {
+      item: SAM_TURN,
+      choice: 'archive',
+      reason: 'failed',
+      retry: fn(async () => {}),
+    },
+  },
+  play: ({ canvasElement, args }) =>
+    checkArchiveFailure(
+      canvasElement,
+      args.failure && typeof args.failure === 'object'
+        ? args.failure.retry
+        : undefined
+    ),
+};
 
 /** Long titles and bodies wrap to their line limits. */
 export const LongContent: Story = {
@@ -445,7 +485,7 @@ export const CardMenuOpen: Story = {
   },
 };
 
-/** A card's answer did not go through: a toast says so and offers Try again. */
+/** The failed answer keeps focus on a retry beside the result. */
 export const AnswerFailed: Story = {
   args: {
     sections: storySections([['Today', TODAY]]),
@@ -454,15 +494,7 @@ export const AnswerFailed: Story = {
       performAction: fn(() => Promise.reject(new Error('offline'))),
     }),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Dismiss' })
-    );
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByTestId('toast')
-    ).toBeVisible();
-  },
+  play: ({ canvasElement }) => checkAnswerFailed(canvasElement),
 };
 
 /**

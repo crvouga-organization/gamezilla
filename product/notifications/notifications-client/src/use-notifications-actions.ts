@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { useTimers } from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -21,6 +22,20 @@ import {
 import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 import { InboxChoiceRefused } from './inbox-choice-failure';
 import { waitForSettledOperation } from './wait-for-settled-operation';
+
+export class InboxAnswerUnconfirmed extends Error {
+  readonly check: () => Promise<void>;
+
+  constructor(check: () => Promise<void>, options?: ErrorOptions) {
+    super('The inbox has not confirmed this answer yet.', options);
+    assert.ok(
+      typeof check === 'function',
+      'A submitted answer needs an operation check'
+    );
+    this.name = 'InboxAnswerUnconfirmed';
+    this.check = check;
+  }
+}
 
 export type NotificationsActions = {
   readonly muteTurn: (interactionId: string, muted: boolean) => Promise<void>;
@@ -67,14 +82,23 @@ export function createNotificationsActions(
     const mutationId = await accepted(
       deps.mutate(performNotificationAction, { notificationId, actionId })
     );
-    const outcome = await waitForSettledOperation(
-      deps.openOperation(performNotificationAction, { mutationId }),
-      deps.timers
+    const observe = async () =>
+      waitForSettledOperation(
+        deps.openOperation(performNotificationAction, { mutationId }),
+        deps.timers
+      );
+    const submitted: InboxAnswerUnconfirmed = new InboxAnswerUnconfirmed(
+      async () => {
+        const outcome = await observe().catch((cause: unknown) => {
+          throw new InboxAnswerUnconfirmed(submitted.check, { cause });
+        });
+        if (outcome.phase === 'succeeded') return;
+        if (outcome.phase === 'rejected')
+          throw new InboxChoiceRefused(outcome.code, outcome.message);
+        throw submitted;
+      }
     );
-    if (outcome.phase === 'succeeded') return;
-    if (outcome.phase === 'rejected')
-      throw new InboxChoiceRefused(outcome.code, outcome.message);
-    throw new Error(`Notification action ${actionId} ended ${outcome.phase}`);
+    await submitted.check();
   };
 
   return {

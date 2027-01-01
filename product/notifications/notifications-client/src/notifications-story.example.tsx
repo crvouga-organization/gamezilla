@@ -6,7 +6,7 @@ import type { NotificationCardActions } from '@product/notifications-shared/noti
 import { notificationCardTestId } from '@product/notifications-shared/notification-id';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { NotificationCardDefault } from './notification-card-default';
 
 export function storyNotification(
@@ -156,4 +156,43 @@ export function storyAccepted(
       params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
     },
   });
+}
+
+export async function checkArchiveFailure(
+  canvasElement: HTMLElement,
+  retry?: () => Promise<void>
+) {
+  const canvas = within(canvasElement);
+  const notice = await canvas.findByRole('alert');
+  if (!retry) {
+    await expect(notice).toHaveTextContent(
+      'Archive is no longer available for “Daily game against @sam”'
+    );
+    await expect(canvas.queryByRole('button', { name: /Retry/ })).toBeNull();
+    return;
+  }
+  await expect(notice).toHaveTextContent(
+    'Archive failed for “Daily game against @sam”'
+  );
+  await userEvent.click(
+    within(notice).getByRole('button', { name: 'Retry Archive' })
+  );
+  await expect(retry).toHaveBeenCalledTimes(1);
+}
+
+export async function checkAnswerFailed(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Dismiss' }));
+  const retry = await canvas.findByRole('button', { name: 'Retry Dismiss' });
+  await expect(retry).toHaveFocus();
+  await expect(canvas.getByRole('alert')).toHaveTextContent(
+    'Dismiss failed for “You won your daily game against @jordan_plays”'
+  );
+  await expect(
+    within(canvasElement.ownerDocument.body).queryByTestId('toast')
+  ).toBeNull();
+  await userEvent.click(retry);
+  await expect(
+    await canvas.findByRole('button', { name: 'Retry Dismiss' })
+  ).toHaveFocus();
 }
