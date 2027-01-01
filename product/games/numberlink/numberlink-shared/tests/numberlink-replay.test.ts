@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import { crossroads } from '@product/numberlink-shared/numberlink-crossroads';
 import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
+  numberlinkRedraw,
   numberlinkReplay,
   numberlinkReview,
 } from '@product/numberlink-shared/numberlink-replay';
@@ -10,6 +11,43 @@ import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
 const definition = JSON.stringify(TWO_ROWS);
 const { rules } = numberlinkPuzzlePacks;
+
+test('a redraw starts at the checked endpoint, protects other paths and counts the real gaps', () => {
+  const route = (pairId: string, ...indices: number[]) => ({
+    pairId,
+    cells: indices.map((i) => ({ x: i % 3, y: Math.floor(i / 3) })),
+  });
+  const board = 'NL1:A1A/3/3/B1B';
+  const shortcut = route('A', 2, 1, 0);
+  const fixed = route('B', 11, 10, 9);
+  const saved = JSON.stringify({ paths: [shortcut, fixed] });
+  const review = numberlinkReview(board, saved);
+  if (review?.kind !== 'check') throw new Error('Missing gap check');
+  const retry = numberlinkRedraw(review.definition, review.state, 'A1');
+  if (!retry) throw new Error('Missing redraw');
+  expect(retry.entryCell).toBe(0);
+  expect(retry.pair).toEqual({ label: '1', from: 'A1', to: 'C1' });
+  expect(retry.start).toEqual({ paths: [fixed] });
+  expect(retry.attempt(fixed)).toEqual({ kind: 'other' });
+  expect(retry.attempt(route('A', 0, 3, 6, 9))).toEqual({ kind: 'blocked' });
+  expect(retry.attempt(shortcut)).toMatchObject({ kind: 'gap', remaining: 6 });
+  expect(retry.attempt(route('A', 0, 3, 4, 1, 2))).toMatchObject({
+    kind: 'gap',
+    remaining: 4,
+  });
+  const solution = route('A', 0, 3, 6, 7, 8, 5, 4, 1, 2);
+  expect(retry.attempt(solution)).toEqual({
+    kind: 'complete',
+    state: { paths: [fixed, solution] },
+  });
+  expect(numberlinkRedraw(review.definition, review.state, 'B1')).toBeNull();
+  expect(
+    numberlinkRedraw(review.definition, { paths: [fixed] }, 'A1')
+  ).toBeNull();
+  expect(JSON.stringify(review.state)).toBe(saved);
+  const result = rules.apply(board, saved, JSON.stringify(solution));
+  expect(result.accepted && rules.complete(board, result.state)).toBe(true);
+});
 
 test('review reuses the validated drawing and rejects changed input', () => {
   const saved = JSON.stringify(TWO_ROWS_SOLUTION);
