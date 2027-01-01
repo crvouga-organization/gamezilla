@@ -383,3 +383,54 @@ export function StudyTasks(props: Tasks) {
     </>
   );
 }
+
+export function useStudyExit(book: StudyBook, exit: () => void) {
+  const [failure, setFailure] = createSignal<'blocked' | 'retrying'>();
+  const close = () => setFailure(undefined);
+  const leave = () => {
+    close();
+    exit();
+  };
+  const finish = () => book.finish(leave, () => setFailure('blocked'));
+  const retry = () => {
+    setFailure('retrying');
+    book.retrySave();
+    finish();
+  };
+  const discard = () => {
+    book.discard();
+    leave();
+  };
+  const pending = () => failure() === 'retrying';
+  return {
+    finish,
+    recovery: () => (
+      <Surface
+        purpose="decision"
+        visible={!!failure()}
+        title={t`Study changes not saved`}
+        onClose={close}
+        pending={pending()}
+      >
+        <Section purpose="actions">
+          <Narrative purpose="instruction">
+            {t`Your changes are still here. Retry to save them before leaving, or close this message to keep studying.`}
+          </Narrative>
+          <Action
+            purpose="primary"
+            label={t`Retry save`}
+            pendingLabel={t`Saving…`}
+            pending={pending()}
+            run={retry}
+          />
+          <Action
+            purpose="alternative"
+            label={t`Leave without saving`}
+            disabled={pending()}
+            run={discard}
+          />
+        </Section>
+      </Surface>
+    ),
+  };
+}

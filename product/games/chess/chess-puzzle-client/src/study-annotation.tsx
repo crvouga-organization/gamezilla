@@ -295,7 +295,6 @@ export function StudyLoadFailure(props: {
 export function StudySaveWarning(props: {
   book: StudyBook;
   retry?: boolean;
-  leave?: (() => void) | undefined;
 }): JSX.Element {
   return (
     <Show when={props.book.saveFailed()}>
@@ -310,15 +309,6 @@ export function StudySaveWarning(props: {
           label={t`Retry save`}
           run={props.book.retrySave}
         />
-      </Show>
-      <Show when={props.leave} keyed>
-        {(leave) => (
-          <Action
-            purpose="alternative"
-            label={t`Leave without saving`}
-            run={leave}
-          />
-        )}
       </Show>
     </Show>
   );

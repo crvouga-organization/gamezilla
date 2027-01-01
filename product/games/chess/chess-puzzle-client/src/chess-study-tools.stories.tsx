@@ -185,10 +185,32 @@ export const SaveFailed: Story = {
     await expect(
       await page.findByRole('button', { name: 'Retry save' })
     ).toBeInTheDocument();
+    await userEvent.click(await page.findByTestId('study-tools-close'));
     await press('Done');
     await expect(
       await page.findByRole('button', { name: 'Leave without saving' })
-    ).toBeInTheDocument();
+    ).toBeVisible();
+  },
+};
+
+export const ChallengeSaveFailed: Story = {
+  render: () => <StoryStudy kv={fullStudyKv([])} fen={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, move, openTools } = studyPage(canvasElement);
+    await openTools('Train');
+    await press('Survival');
+    await move('d5', 'c7');
+    await expect(await page.findByText('Missed')).toBeVisible();
+    await press('Done');
+    await expect(
+      await page.findByRole('dialog', { name: 'Study changes not saved' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Retry save' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Leave without saving' })
+    ).toBeVisible();
   },
 };
 

@@ -2,6 +2,7 @@ import { asKeyword } from '@platform/keyword-shared/keyword';
 import { type KvStateSetter, useKvOptional } from '@platform/kv-client/solid';
 import type { Kv } from '@platform/kv-shared/interface';
 import type { KvStateCodec } from '@platform/kv-shared/kv-state-codec';
+import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
 import { createSignal, onCleanup } from 'solid-js';
 import type { Entry } from './study-book';
 
@@ -51,6 +52,19 @@ function useStudyLoader(
   };
 }
 
+async function saveStudy(
+  storage: Kv,
+  codec: KvStateCodec<Book>,
+  entries: Book
+) {
+  try {
+    await storage.put(studyKey, codec.encode(entries));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function useStudyPersistence(studyCodec: KvStateCodec<Book>) {
   const kv = useKvOptional();
   let latest: Book = [];
@@ -62,20 +76,21 @@ function useStudyPersistence(studyCodec: KvStateCodec<Book>) {
   };
   const { active, ...load } = useStudyLoader(kv, accept, studyCodec);
   let pending: Promise<boolean> | undefined;
-  async function save(storage: Kv) {
-    try {
-      await storage.put(studyKey, studyCodec.encode(latest));
-      return true;
-    } catch {
-      return false;
-    }
-  }
+  const [unsaved, setUnsaved] = createSignal(false);
+  const discard = () => {
+    pending = undefined;
+    setUnsaved(false);
+  };
+  usePendingOperation(unsaved, discard);
   const retrySave = () => {
     if (!kv || !active()) return;
-    const request = save(kv);
+    const request = saveStudy(kv, studyCodec, latest);
     pending = request;
+    setUnsaved(true);
     void request.then((ok) => {
-      if (active() && request === pending) setSaveFailed(!ok);
+      if (!active() || request !== pending) return;
+      setSaveFailed(!ok);
+      setUnsaved(!ok);
     });
   };
   const persist: KvStateSetter<Book> = (update) => {
@@ -85,10 +100,14 @@ function useStudyPersistence(studyCodec: KvStateCodec<Book>) {
     accept(next);
     retrySave();
   };
+  let finishing: Promise<boolean> | undefined;
   const finish = (exit: () => void, warn: () => void) => {
     const request = pending;
     if (!request) return exit();
+    if (request === finishing) return;
+    finishing = request;
     void request.then((ok) => {
+      if (finishing === request) finishing = undefined;
       if (!active() || request !== pending) return;
       if (ok) exit();
       else warn();
@@ -101,6 +120,7 @@ function useStudyPersistence(studyCodec: KvStateCodec<Book>) {
     latestEntries: () => latest,
     persist,
     retrySave,
+    discard,
     saveFailed,
     finish,
   };

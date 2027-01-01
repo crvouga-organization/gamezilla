@@ -42,6 +42,7 @@ import {
   type StudyProps,
   StudyTasks,
   useLibraryFilters,
+  useStudyExit,
 } from './study-library';
 import { RehearsalResult } from './study-lines';
 import {
@@ -420,7 +421,6 @@ function studyCommands(props: WorkspaceProps) {
 
 function StudyWorkspace(props: WorkspaceProps) {
   const s = props.state;
-  const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
       activity="study"
@@ -431,7 +431,7 @@ function StudyWorkspace(props: WorkspaceProps) {
           analysis={<StudyAnalysis puzzle={props} />}
         />
       }
-      finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
+      finish={props.onExit}
     >
       <GuidedPlay
         task="study"
@@ -440,11 +440,7 @@ function StudyWorkspace(props: WorkspaceProps) {
             <Show when={props.review}>
               <ReplaySummary state={s} />
             </Show>
-            <StudyStatus
-              state={s}
-              book={props.book}
-              leave={leaving() ? props.onExit : undefined}
-            />
+            <StudyStatus state={s} book={props.book} />
           </>
         }
         commands={studyCommands(props)}
@@ -461,6 +457,7 @@ export function ChessStudy(
   props: GameStudyProps & { readonly review?: PracticeLine | undefined }
 ): JSX.Element {
   const book = useStudyBook();
+  const leave = useStudyExit(book, () => props.onExit());
   const builtIn = tactics();
   const deck = createMemo(() => [
     ...(props.exercises ?? []).filter(
@@ -471,11 +468,13 @@ export function ChessStudy(
     ...builtIn,
   ]);
   const [session, setSession] = createSignal<Session>();
+  const studyRoot = () =>
+    props.review?.position ?? props.position ?? props.exercises?.[0]?.position;
   const initial = (): Session => {
     if (props.review) return reviewSession(props.review);
     const first = deck().find((line) => !builtIn.includes(line));
     if (first) return { line: first, practice: true };
-    const root = props.position ?? props.exercises?.[0]?.position;
+    const root = studyRoot();
     if (root) return gameAnalysis(root);
     const line =
       deck().find((item) => book.result(item) === 'retry') ??
@@ -491,24 +490,22 @@ export function ChessStudy(
       {(_ready) => {
         const start = untrack(initial);
         return (
-          <Show when={session() ?? start} keyed>
-            {(current) => (
-              <Workspace
-                session={current}
-                review={current.line === props.review}
-                open={setSession}
-                book={book}
-                deck={deck()}
-                root={
-                  props.review?.position ??
-                  props.position ??
-                  props.exercises?.[0]?.position ??
-                  START
-                }
-                onExit={props.onExit}
-              />
-            )}
-          </Show>
+          <>
+            <Show when={session() ?? start} keyed>
+              {(current) => (
+                <Workspace
+                  session={current}
+                  review={current.line === props.review}
+                  open={setSession}
+                  book={book}
+                  deck={deck()}
+                  root={studyRoot() ?? START}
+                  onExit={leave.finish}
+                />
+              )}
+            </Show>
+            {leave.recovery()}
+          </>
         );
       }}
     </Show>
