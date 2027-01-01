@@ -23,7 +23,8 @@ import {
 
 export type MatchRooms = {
   readonly rooms: RoomServicePort;
-  readonly games: Pick<MultiplayerGameRepository, 'byId'>;
+  readonly games: Pick<MultiplayerGameRepository, 'byId'> &
+    Partial<Pick<MultiplayerGameRepository, 'status'>>;
   readonly readSeatControls?: (
     ownerIds: readonly string[]
   ) => Promise<readonly SeatControlChangedPayload[]>;
@@ -54,6 +55,10 @@ export async function emptyMatchRoomIfOver(
   { rooms, games }: MatchRooms,
   gameId: string
 ): Promise<boolean> {
+  if (games.status !== undefined) {
+    const status = await games.status(gameId);
+    if (status === null || status.outcome === 'ongoing') return false;
+  }
   const game = await games.byId(gameId);
   if (game === null || game.outcome === 'ongoing') return false;
   await emptyMatchRoom(rooms, game);

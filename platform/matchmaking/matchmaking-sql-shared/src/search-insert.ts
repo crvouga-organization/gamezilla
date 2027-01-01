@@ -12,6 +12,7 @@ export type InsertSearch = {
   readonly nowMs: number;
   readonly rating: number;
   readonly bucket: number;
+  readonly acceptedOrder?: number | undefined;
 };
 
 export function queueInsertSearchWrites(
@@ -20,6 +21,11 @@ export function queueInsertSearchWrites(
 ): Promise<unknown>[] {
   const iso = new Date(args.nowMs).toISOString();
   const partitionId = activePartitionId(args.signature, args.attrs.groupSize);
+  const acceptedOrder =
+    args.acceptedOrder !== undefined
+      ? sql`${args.acceptedOrder}`
+      : sql`(SELECT accepted_count FROM matchmaking_active_partitions
+          WHERE partition_signature = ${args.signature} AND group_size = ${args.attrs.groupSize})`;
   return [
     tx.run(sql<void>`
       INSERT INTO matchmaking_active_partitions
@@ -33,8 +39,7 @@ export function queueInsertSearchWrites(
         (id, owner_id, accepted_order, joined_at, data, formulas, partition_signature,
           group_size, metadata, primary_rating, primary_bucket, created_at, updated_at, deleted_at)
       VALUES (${args.participantId}, ${args.input.ownerId},
-        (SELECT accepted_count FROM matchmaking_active_partitions
-          WHERE partition_signature = ${args.signature} AND group_size = ${args.attrs.groupSize}),
+        ${acceptedOrder},
         ${args.nowMs},
         ${JSON.stringify(args.input.data)}, ${JSON.stringify(args.input.formulas)}, ${args.signature},
         ${args.attrs.groupSize}, ${args.attrs.metadata === null ? null : JSON.stringify(args.attrs.metadata)},

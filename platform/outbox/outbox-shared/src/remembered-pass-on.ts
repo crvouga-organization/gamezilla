@@ -50,6 +50,19 @@ export function rememberedPassOn(
   );
 }
 
+export function rememberedPassOnPairs(): readonly (readonly [
+  string,
+  string,
+])[] {
+  const inflight = rememberedOutboxJournal()?.inflight;
+  if (inflight === undefined || inflight.size === 0) return [];
+  return [...inflight.keys()].flatMap((key) => {
+    const sep = key.indexOf('\0');
+    if (sep <= 0) return [];
+    return [[key.slice(0, sep), key.slice(sep + 1)] as const];
+  });
+}
+
 export function kickRememberedPassOns(
   deps: Pick<
     DrainOutboxDeps,
@@ -89,20 +102,28 @@ async function eligibleEvent(
   deps: Pick<DrainOutboxDeps, 'db' | 'clock'>,
   remembered: RememberedOutboxEvent,
   consumer: OutboxConsumerDef
-) {
+): Promise<PendingEventRow | undefined> {
   const now = new Date(deps.clock.now()).toISOString();
-  const [event] = await deps.db.query(sql<PendingEventRow>`
-    SELECT e.id, e.type, e.payload, e.causation_id, e.available_at
+  const [hit] = await deps.db.query(sql<{ readonly ok: number }>`
+    SELECT 1 AS ok
       FROM outbox_events e
       LEFT JOIN outbox_deliveries d
         ON d.event_id = e.id AND d.consumer_id = ${consumer.id}
      WHERE e.id = ${remembered.id} AND e.type = ${remembered.type}
+       AND e.payload = ${remembered.payloadJson}
        AND e.deleted_at IS NULL AND e.available_at <= ${now}
        AND d.processed_at IS NULL AND d.deleted_at IS NULL
        AND (d.id IS NULL OR d.available_at <= ${now})
        AND (d.claimed_until IS NULL OR d.claimed_until <= ${now})
   `);
-  return event;
+  if (hit === undefined) return undefined;
+  return {
+    id: remembered.id,
+    type: remembered.type,
+    payload: remembered.payload,
+    causation_id: remembered.causationId,
+    available_at: new Date(remembered.availableAtMs).toISOString(),
+  };
 }
 
 function startRememberedPassOn(

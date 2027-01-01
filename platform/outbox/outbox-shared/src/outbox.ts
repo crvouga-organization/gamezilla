@@ -22,6 +22,7 @@ export class Outbox {
     const local = localConsumers(this.ctx.tx, type).map(
       (id) => sql`SELECT ${id} AS consumer`
     );
+    const causationId = outboxCausation(this.ctx.tx);
     const [inserted, deliveries] = await Promise.all([
       this.ctx.tx.run(sql`
         INSERT INTO outbox_events (
@@ -35,7 +36,7 @@ export class Outbox {
           ${nowIso},
           ${null},
           ${availableIso},
-          ${outboxCausation(this.ctx.tx)}
+          ${causationId}
         )
         ON CONFLICT (id) DO NOTHING
       `),
@@ -62,6 +63,8 @@ export class Outbox {
       id: input.id,
       type: input.message.type,
       payload: input.message.payload,
+      payloadJson,
+      causationId,
       availableAtMs: stampedAt.getTime(),
     });
   }

@@ -162,7 +162,7 @@ test('news of the opening begins an empty room only while its game is still at i
 test('a room begun just as its match ended is emptied again', async () => {
   const topic = matchRoomTopic(OPENING.id);
   const ended = { ...OPENING, revision: 2, outcome: 'white' };
-  const { told, room } = await tellEmptyRoom([OPENING, ended]);
+  const { told, room } = await tellEmptyRoom([OPENING, ended, ended]);
   expect(told).toEqual([
     { topic, outcome: 'ongoing', isLast: false, mayBegin: false },
     { topic, outcome: 'ongoing', isLast: false, mayBegin: true },

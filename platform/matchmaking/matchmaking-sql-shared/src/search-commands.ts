@@ -23,7 +23,7 @@ import {
   primaryBucket,
   primaryRating,
 } from './matching';
-import { lockOwner } from './owner-repository';
+import { lockOwner, lockOwnerWithWaiting } from './owner-repository';
 import { lockPartition } from './partition-lock';
 import {
   isJoinResult,
@@ -61,14 +61,14 @@ export class SearchCommands {
       groupSize: attrs.groupSize,
       nowMs,
     });
-    const ownerP = lockOwner(this.tx, input.ownerId, iso);
+    const ownerP = lockOwnerWithWaiting(this.tx, input.ownerId, iso);
     const receiptP = readReceipt(this.tx, input, 'begin', isJoinResult);
     const authP = this.ports.authorizeBegin?.();
     void partitionP.catch(() => undefined);
     void ownerP.catch(() => undefined);
     void receiptP.catch(() => undefined);
     void authP?.catch(() => undefined);
-    await partitionP;
+    const acceptedCount = await partitionP;
     const owner = await ownerP;
     const receipt = await receiptP;
     if (receipt !== undefined) return receipt;
@@ -87,6 +87,12 @@ export class SearchCommands {
       iso,
       signature,
       currentId: owner.current_id,
+      currentWaiting:
+        owner.current_waiting === undefined
+          ? undefined
+          : Boolean(owner.current_waiting),
+      acceptedOrder:
+        acceptedCount === undefined ? undefined : acceptedCount + 1,
     });
   }
 
@@ -98,14 +104,21 @@ export class SearchCommands {
       readonly iso: string;
       readonly signature: string;
       readonly currentId: string | null;
+      readonly currentWaiting: boolean | undefined;
+      readonly acceptedOrder: number | undefined;
     }
   ): Promise<JoinResult> {
     if (args.currentId !== null) {
-      const waiting = await this.tx.query(sql<{
-        id: string;
-      }>`SELECT id FROM matchmaking_waiting
-        WHERE id = ${args.currentId} AND owner_id = ${input.ownerId} AND deleted_at IS NULL`);
-      if (waiting.length > 0) {
+      const stillWaiting =
+        args.currentWaiting !== undefined
+          ? args.currentWaiting
+          : (
+              await this.tx.query(sql<{
+                id: string;
+              }>`SELECT id FROM matchmaking_waiting
+                WHERE id = ${args.currentId} AND owner_id = ${input.ownerId} AND deleted_at IS NULL`)
+            ).length > 0;
+      if (stillWaiting) {
         const result: JoinResult = {
           participantId: args.currentId,
           outcome: 'already_waiting',
@@ -134,6 +147,7 @@ export class SearchCommands {
         signature: args.signature,
         rating,
         bucket: primaryBucket(rating, this.ports.schema.bucketWidth ?? 50),
+        acceptedOrder: args.acceptedOrder,
       }),
       writeReceipt(this.tx, { input, kind: 'begin', result, iso: args.iso }),
     ]);

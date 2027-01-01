@@ -21,7 +21,10 @@ import {
 import type { MultiplayerGame } from './game-state';
 import { matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
-import { multiplayerSpaceControl } from './multiplayer-device-control';
+import {
+  multiplayerSpaceControl,
+  readStandaloneDeviceControl,
+} from './multiplayer-device-control';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
   readParticipantGameRow,
@@ -60,6 +63,7 @@ export function readGameCommandAhead(
     if (auth === undefined) return;
     void readParticipantGameRow(tx, undefined, args.gameId, auth.actorId);
     void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
+    void readStandaloneDeviceControl(tx, auth.actorId).catch(() => undefined);
     return;
   }
   void readParticipantGameRow(tx, args.spaceId, args.gameId);

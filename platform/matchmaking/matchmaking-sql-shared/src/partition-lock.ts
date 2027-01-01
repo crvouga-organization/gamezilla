@@ -3,6 +3,11 @@ import sql from '@platform/sql-shared/sql';
 import { hasPostgresRowLocking, lockPartitionRowForUpdate } from './owner-lock';
 import { activePartitionId } from './tables';
 
+function readAcceptedCount(value: number | string | null | undefined): number {
+  const count = Number(value ?? 0);
+  return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+}
+
 export async function lockPartition(
   tx: SqlTx,
   args: {
@@ -10,11 +15,12 @@ export async function lockPartition(
     readonly groupSize: number;
     readonly nowMs: number;
   }
-): Promise<void> {
+): Promise<number | undefined> {
   const id = activePartitionId(args.signature, args.groupSize);
   if (hasPostgresRowLocking(tx)) {
     const locked = await lockPartitionRowForUpdate(tx, id);
-    if (locked.length > 0) return;
+    if (locked[0] !== undefined)
+      return readAcceptedCount(locked[0].accepted_count);
   }
   const iso = new Date(args.nowMs).toISOString();
   await tx.run(sql<void>`INSERT INTO matchmaking_active_partitions
@@ -23,6 +29,10 @@ export async function lockPartition(
       ${args.nowMs}, ${0}, ${iso}, ${iso}, ${null})
     ON CONFLICT (id) DO NOTHING`);
   if (hasPostgresRowLocking(tx)) {
-    await lockPartitionRowForUpdate(tx, id);
+    const locked = await lockPartitionRowForUpdate(tx, id);
+    return locked[0] === undefined
+      ? undefined
+      : readAcceptedCount(locked[0].accepted_count);
   }
+  return undefined;
 }

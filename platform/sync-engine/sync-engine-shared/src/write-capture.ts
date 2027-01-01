@@ -7,7 +7,11 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
-import type { ClassifiedStatement, SqlTextSource } from './classify';
+import {
+  type ClassifiedStatement,
+  type SqlTextSource,
+  scanUnquotedSql,
+} from './classify';
 import {
   FRAMEWORK_READ_ONLY_TABLE_NAMES,
   FRAMEWORK_TABLE_NAMES,
@@ -150,87 +154,6 @@ function skipLeadingWhitespaceAndComments(sqlText: string): string | null {
   return sqlText.slice(index);
 }
 
-type UnquotedScan = {
-  readonly multiStatement: boolean;
-  readonly hasComments: boolean;
-  readonly unquoted: string;
-};
-
-type ScanState = {
-  quote: "'" | '"' | null;
-  skipNext: boolean;
-  seenSemi: boolean;
-  hasComments: boolean;
-  multiStatement: boolean;
-  start: number;
-  readonly chunks: string[];
-};
-
-function stepQuoted(text: string, index: number, state: ScanState): void {
-  if (text[index] !== state.quote) return;
-  if (text[index + 1] === state.quote) {
-    state.skipNext = true;
-    return;
-  }
-  state.quote = null;
-  state.start = index + 1;
-}
-
-function isCommentStart(text: string, index: number): boolean {
-  const ch = text[index];
-  const next = text[index + 1];
-  return (ch === '-' && next === '-') || (ch === '/' && next === '*');
-}
-
-function stepUnquoted(text: string, index: number, state: ScanState): void {
-  const ch = text[index];
-  if (ch === "'" || ch === '"') {
-    state.chunks.push(text.slice(state.start, index), ' ');
-    state.quote = ch;
-    return;
-  }
-  if (isCommentStart(text, index)) state.hasComments = true;
-  if (state.seenSemi && ch !== undefined && !/\s/.test(ch)) {
-    state.multiStatement = true;
-    return;
-  }
-  if (ch === ';') state.seenSemi = true;
-}
-
-function scanUnquotedSql(text: string): UnquotedScan | null {
-  const state: ScanState = {
-    quote: null,
-    skipNext: false,
-    seenSemi: false,
-    hasComments: false,
-    multiStatement: false,
-    start: 0,
-    chunks: [],
-  };
-  for (let i = 0; i < text.length; i += 1) {
-    if (state.skipNext) {
-      state.skipNext = false;
-      continue;
-    }
-    if (state.quote !== null) stepQuoted(text, i, state);
-    else stepUnquoted(text, i, state);
-    if (state.multiStatement) {
-      return {
-        multiStatement: true,
-        hasComments: state.hasComments,
-        unquoted: '',
-      };
-    }
-  }
-  if (state.quote !== null) return null;
-  state.chunks.push(text.slice(state.start));
-  return {
-    multiStatement: false,
-    hasComments: state.hasComments,
-    unquoted: state.chunks.join(''),
-  };
-}
-
 function parseInsertColumns(rawList: string): readonly string[] | null {
   const parts = rawList.split(',');
   if (parts.length === 0) return null;
@@ -318,6 +241,10 @@ const NON_DOMAIN_WRITE_TABLES: ReadonlySet<string> = new Set([
   'outbox_deliveries',
 ]);
 
+const NON_SYNCED_RUN_TABLES: ReadonlySet<string> = new Set([
+  'outbox_deliveries',
+]);
+
 export type WrappedMutationDb = {
   readonly tx: MutationDb;
   readonly getCapture: () => WriteCaptureSnapshot;
@@ -325,6 +252,7 @@ export type WrappedMutationDb = {
 
 export type WrapMutationDbOptions = {
   readonly hardDeletable?: ReadonlySet<string>;
+  readonly skipReturningForRun?: (table: string) => boolean;
 };
 
 export type AstMutationFallback = {
@@ -341,6 +269,7 @@ type WrapDeps = {
   readonly env: MutationEnv;
   readonly capture: WriteCaptureBag;
   readonly hardDeletable: ReadonlySet<string>;
+  readonly skipReturningForRun?: (table: string) => boolean;
   readonly loadAstFallback: () => Promise<AstMutationFallback>;
 };
 
@@ -469,21 +398,43 @@ function rewriteManagedWrite<T>(
   return injectInsert(query, env, stmt.columns);
 }
 
-async function executeManagedWrite<T extends Record<string, unknown>>(
+function shouldSkipReturningForRun(
   deps: WrapDeps,
-  request: ManagedWriteRequest<T>
-): Promise<T[]> {
-  if (
-    request.table === 'client_config' ||
-    request.table === 'billing_subscriptions'
-  ) {
+  request: ManagedWriteRequest<unknown>
+): boolean {
+  if (request.table === 'outbox_events' || hasReturning(request.query))
+    return false;
+  return (
+    NON_SYNCED_RUN_TABLES.has(request.table) ||
+    deps.skipReturningForRun?.(request.table) === true
+  );
+}
+
+function noteWriteSideEffects(deps: WrapDeps, table: string): void {
+  if (table === 'client_config' || table === 'billing_subscriptions') {
     bumpRequestReadVersion(deps.tx, 'access');
   }
-  if (!NON_DOMAIN_WRITE_TABLES.has(request.table)) {
-    noteSaveWaveTable(deps.tx, request.table);
+  if (!NON_DOMAIN_WRITE_TABLES.has(table)) {
+    noteSaveWaveTable(deps.tx, table);
   }
-  const fullReturning = isFullReturning(request.query);
-  const sent = withReturning(rewriteManagedWrite(request, deps.env));
+}
+
+function isOutboxEventRun(request: ManagedWriteRequest<unknown>): boolean {
+  return request.table === 'outbox_events' && !hasReturning(request.query);
+}
+
+async function executeManagedWrite<T extends Record<string, unknown>>(
+  deps: WrapDeps,
+  request: ManagedWriteRequest<T>,
+  fromRun = false
+): Promise<T[]> {
+  noteWriteSideEffects(deps, request.table);
+  const minimalOutboxEvent = fromRun && isOutboxEventRun(request);
+  const fullReturning = minimalOutboxEvent || isFullReturning(request.query);
+  const rewritten = rewriteManagedWrite(request, deps.env);
+  const sent = minimalOutboxEvent
+    ? sql<T>`${rewritten} RETURNING id, type, available_at`
+    : withReturning(rewritten);
   return settlePredictedQuery({
     rows: await deps.tx.query(sent),
     sent,
@@ -491,6 +442,16 @@ async function executeManagedWrite<T extends Record<string, unknown>>(
     table: request.table,
     capture: deps.capture,
   });
+}
+
+async function executeManagedRunWithoutReturning(
+  deps: WrapDeps,
+  request: ManagedWriteRequest<QueryRow>
+): Promise<RunResult> {
+  noteWriteSideEffects(deps, request.table);
+  const result = await deps.tx.run(rewriteManagedWrite(request, deps.env));
+  if (result.changes > 0) deps.capture.touch(request.table);
+  return result;
 }
 
 function queryMutation<T extends Record<string, unknown>>(
@@ -512,12 +473,18 @@ function queryMutation<T extends Record<string, unknown>>(
 function runMutation(deps: WrapDeps, query: Sql<unknown>): Promise<RunResult> {
   return withAnalyzed(deps, query, (analyzed) => {
     if (analyzed.stmt.kind === 'write') {
-      return executeManagedWrite(deps, {
+      const request: ManagedWriteRequest<QueryRow> = {
         analyzed,
         query: sql<QueryRow>`${query}`,
         table: analyzed.stmt.table,
         op: analyzed.stmt.op,
-      }).then((rows) => changesOf(rows));
+      };
+      if (shouldSkipReturningForRun(deps, request)) {
+        return executeManagedRunWithoutReturning(deps, request);
+      }
+      return executeManagedWrite(deps, request, true).then((rows) =>
+        changesOf(rows)
+      );
     }
     if (analyzed.source === 'ast')
       rejectUnclassifiableWrite(analyzed.stmt, query);
@@ -533,7 +500,16 @@ export function wrapMutationDbWithFallback(
 ): WrappedMutationDb {
   const capture: WriteCaptureBag = createWriteCaptureBag();
   const hardDeletable = options.hardDeletable ?? new Set<string>();
-  const deps: WrapDeps = { tx, env, capture, hardDeletable, loadAstFallback };
+  const deps: WrapDeps = {
+    tx,
+    env,
+    capture,
+    hardDeletable,
+    ...(options.skipReturningForRun === undefined
+      ? {}
+      : { skipReturningForRun: options.skipReturningForRun }),
+    loadAstFallback,
+  };
   const wrapped: MutationDb = propagateRequestMeta(tx, {
     query: (query) => queryMutation(deps, query),
     run: (query) => runMutation(deps, query),
