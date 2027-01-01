@@ -164,24 +164,26 @@ function HistoryWayOn(props: {
 function HistoryPlayer(props: {
   readonly definition: string;
   readonly disabled: boolean;
-  readonly opened: string;
-  readonly stack: HistoryStack;
-  readonly onAction: (action: string) => void;
+  readonly run: ReturnType<typeof createHistoryRun>;
   readonly onOpenLibrary: () => void;
 }): JSX.Element {
   return (
     <>
       <Supplement purpose="description" testId="story-way-on-opened">
-        {props.opened}
+        {props.run.opened()}
       </Supplement>
       <SokobanPlayerView
         onReturnToLibrary={props.onOpenLibrary}
-        context={{ kind: 'pack', shellOffersWayOn: true }}
+        context={{
+          kind: 'pack',
+          shellOffersWayOn: true,
+          onOpenPack: () => props.run.open('Pack overview'),
+        }}
         definition={props.definition}
-        state={props.stack.state()}
+        state={props.run.stack.state()}
         disabled={props.disabled}
-        onAction={props.onAction}
-        onUndo={props.stack.canUndo() ? props.stack.undo : undefined}
+        onAction={props.run.onAction}
+        onUndo={props.run.stack.canUndo() ? props.run.stack.undo : undefined}
       />
     </>
   );
@@ -258,9 +260,7 @@ export function SokobanHistory(props: HistoryProps) {
         <HistoryPlayer
           definition={props.definition}
           disabled={props.disabled}
-          opened={run.opened()}
-          stack={run.stack}
-          onAction={run.onAction}
+          run={run}
           onOpenLibrary={props.onOpenLibrary}
         />
       }
