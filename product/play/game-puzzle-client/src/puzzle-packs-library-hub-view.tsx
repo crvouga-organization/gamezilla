@@ -553,18 +553,22 @@ export function ContentCreateRows(props: { view: View }): JSX.Element {
   );
 }
 
-/** The practice runs of the person's drafts, when there are any. */
+/** An earlier page of attempts may contain the first playtest. */
 export function ContentPlaytestsRow(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.view.playtests.length > 0}>
+    <Show when={props.view.playtests.length > 0 || props.view.more.attempts}>
       <Collection scope="topic">
         <Entry
           behavior="open"
           topic="playtests"
           title={t`Playtests`}
           description={t`Practice runs of your drafts`}
-          value={String(props.view.playtests.length)}
+          value={
+            props.view.more.attempts
+              ? undefined
+              : String(props.view.playtests.length)
+          }
           disabled={creating(props.view)}
           run={() => props.view.onOpen({ screen: 'playtests' })}
           dataSet={{ testid: 'content-library-tab-playtests' }}

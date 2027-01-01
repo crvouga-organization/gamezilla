@@ -150,8 +150,8 @@ export function savedAttempts(args: {
 }): readonly PuzzlePacksLibraryAttempt[] {
   const { positions, revisions, completed } = args.index;
   return args.play.attempts
-    .slice(0, args.limit)
     .filter((attempt) => attempt.mode === args.mode)
+    .slice(0, args.limit)
     .map((attempt) => {
       const source =
         args.mode === 'ordinary'
