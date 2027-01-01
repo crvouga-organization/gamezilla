@@ -15,6 +15,7 @@ locals {
   pg_database = "postgres"
   pg_port     = 5432
   worker_name = "${var.project}-${var.test_suffix}"
+  hostname    = "${var.test_suffix}.${var.cloudflare.zone_name}"
   installer   = "${path.module}/../../../../../app-shell/app-shell-server"
 }
 
@@ -175,6 +176,36 @@ module "object_store" {
   release_archive_prefix   = "${var.project}/release-assets/"
   sync_blobs_prefix        = "${var.project}/sync-blobs/"
   telemetry_archive_prefix = "${var.project}/telemetry/${var.test_suffix}/"
+}
+
+data "cloudflare_zone" "load_test" {
+  count = var.active ? 1 : 0
+
+  filter = {
+    name    = var.cloudflare.zone_name
+    account = { id = var.cloudflare.account_id }
+  }
+}
+
+# Attached after the test Worker is deployed (domain_active = true) and
+# removed before the test Worker is deleted; stacks/edge stays untouched.
+resource "cloudflare_workers_custom_domain" "load_test" {
+  count = var.active && var.domain_active ? 1 : 0
+
+  account_id = var.cloudflare.account_id
+  zone_id    = data.cloudflare_zone.load_test[0].zone_id
+  hostname   = local.hostname
+  service    = local.worker_name
+}
+
+output "hostname" {
+  description = "Isolated custom hostname attached to the test Worker via OpenTofu."
+  value       = local.hostname
+}
+
+output "api_origin" {
+  description = "Isolated HTTPS origin for the M3 load-test Worker (never workers.dev or production)."
+  value       = "https://${local.hostname}"
 }
 
 output "active" {

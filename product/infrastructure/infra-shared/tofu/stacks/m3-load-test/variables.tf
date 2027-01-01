@@ -4,6 +4,12 @@ variable "active" {
   description = "Whether the isolated M3 load-test resources exist. Defaults to false so accidental applies create nothing billable."
 }
 
+variable "domain_active" {
+  type        = bool
+  default     = false
+  description = "Whether the isolated custom domain (m3-load-test.<zone>) is attached. Enable only after deploying the test Worker and disable before deleting it."
+}
+
 variable "test_suffix" {
   type        = string
   default     = "m3-load-test"

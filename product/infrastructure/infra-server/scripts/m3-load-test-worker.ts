@@ -44,7 +44,6 @@ import { runWrangler } from './wrangler-cli';
 const ROOT = findWorkspaceRoot(import.meta.dir);
 const APP_DIR = join(ROOT, 'apps/stack');
 const { paths: PATHS } = tofuLayout(join(import.meta.dirname, '..'));
-const CF_API = 'https://api.cloudflare.com/client/v4';
 const TEST_SUFFIX = 'm3-load-test';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -65,6 +64,8 @@ export function renderLoadTestWranglerConfig(
 ): WranglerConfig {
   if (!input.workerName.includes(TEST_SUFFIX))
     throw new Error(`refusing non-test workerName "${input.workerName}"`);
+  if (input.apiOrigin.includes('.workers.dev'))
+    throw new Error('refusing workers.dev origin; use Tofu custom domain');
   const prd = ENV_FILES['prd'];
   if (prd !== undefined && input.workerName === prd.worker.name)
     throw new Error(
@@ -83,7 +84,7 @@ export function renderLoadTestWranglerConfig(
   return {
     ...rest,
     name: input.workerName,
-    workers_dev: true,
+    workers_dev: false,
     preview_urls: false,
     main:
       typeof base['main'] === 'string' ? reroot(base['main']) : base['main'],
@@ -126,24 +127,6 @@ async function readOutputs(): Promise<Record<string, unknown>> {
   if (shown.status !== 0)
     fail(`m3-load-test: tofu output failed: ${shown.stderr}`);
   return parseShape(isJsonRecord, JSON.parse(shown.stdout), 'tofu outputs');
-}
-
-async function lookupWorkersSubdomain(
-  accountId: string,
-  cfToken: string
-): Promise<string> {
-  const res = await fetch(
-    `${CF_API}/accounts/${encodeURIComponent(accountId)}/workers/subdomain`,
-    { headers: { Authorization: `Bearer ${cfToken}` } }
-  );
-  if (!res.ok)
-    fail(`could not read workers.dev subdomain (HTTP ${String(res.status)})`);
-  const parsed: unknown = await res.json();
-  const result = fieldOf(parsed, 'result');
-  const subdomain = fieldOf(result, 'subdomain');
-  if (typeof subdomain !== 'string' || subdomain.length === 0)
-    fail('Cloudflare account has no workers.dev subdomain configured');
-  return subdomain;
 }
 
 function writeSecretBindingsFile(
@@ -225,8 +208,7 @@ async function main(): Promise<void> {
   assertIsolatedTargets(targets);
   const outputs = await readOutputs();
   const hyperdriveId = requiredOutput(outputs, 'hyperdrive_id');
-  const subdomain = await lookupWorkersSubdomain(targets.accountId, cfToken);
-  const apiOrigin = `https://${targets.workerName}.${subdomain}.workers.dev`;
+  const apiOrigin = requiredOutput(outputs, 'api_origin');
   const base = parseShape(
     isJsonRecord,
     Bun.TOML.parse(readFileSync(join(APP_DIR, 'wrangler.toml'), 'utf8')),

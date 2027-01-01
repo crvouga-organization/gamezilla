@@ -1,12 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok clock timers network process environment
 import { join } from 'node:path';
-import {
-  DeleteObjectsCommand,
-  ListObjectsV2Command,
-  type ListObjectsV2CommandOutput,
-  S3Client,
-} from '@aws-sdk/client-s3';
 import { tofuLayout } from '@product/infra-server/tofu-layout';
 import {
   fieldOf,
@@ -31,6 +25,8 @@ import {
   tofuEnvironment,
 } from '@product/infra-shared/tofu-command';
 import { writeLine } from './cli-runtime';
+import { emptyTestBucket } from './m3-load-test-bucket';
+import { formatProbeTable, runReadOnlyScopeProbe } from './m3-load-test-probe';
 import { fail, spawnTool, tofuInit } from './tofu-process';
 import { writeResolvedVarFiles } from './tofu-var-files';
 import { runWrangler } from './wrangler-cli';
@@ -39,12 +35,13 @@ const { paths: PATHS } = tofuLayout(join(import.meta.dirname, '..'));
 const CF_API = 'https://api.cloudflare.com/client/v4';
 const PS_API = 'https://api.planetscale.com/v1';
 const TEST_SUFFIX = 'm3-load-test';
-const MAX_DELETE_PAGES = 100;
 const READY_DEADLINE_MS = 25 * 60 * 1000;
 const READY_POLL_MS = 15_000;
 
 export type TestTargets = {
   readonly accountId: string;
+  readonly zoneName: string;
+  readonly hostname: string;
   readonly organization: string;
   readonly database: string;
   readonly branch: string;
@@ -61,17 +58,17 @@ export type AbsenceCheckResult = {
   readonly detail: string;
 };
 
+export type FetchFn = (
+  input: string | URL | Request,
+  init?: RequestInit
+) => Promise<Response>;
+
 const cfEnvelope = shape({
   success: (v): v is boolean => typeof v === 'boolean',
   result: (v): v is unknown => v !== undefined,
 });
 const namedEntry = shape({ name: text });
-const subdomainShape = shape({ subdomain: text });
-
-export type FetchFn = (
-  input: string | URL | Request,
-  init?: RequestInit
-) => Promise<Response>;
+const domainEntry = shape({ hostname: text });
 
 function productionNames(): ReadonlySet<string> {
   const prd = ENV_FILES['prd'];
@@ -86,11 +83,30 @@ function productionNames(): ReadonlySet<string> {
   ]);
 }
 
+function productionHosts(): ReadonlySet<string> {
+  const prd = ENV_FILES['prd'];
+  if (prd === undefined) throw new Error('missing prd environment definition');
+  return new Set(
+    [prd.hosts.apex, prd.hosts.web, prd.hosts.api, prd.hosts.auth].filter(
+      (h): h is string => typeof h === 'string' && h.length > 0
+    )
+  );
+}
+
 export function assertIsolatedTargets(targets: TestTargets): void {
   const prod = productionNames();
+  const prodHosts = productionHosts();
   if (!targets.branch.startsWith(TEST_SUFFIX))
     throw new Error(
       `refusing non-test PlanetScale branch "${targets.branch}" (must start with ${TEST_SUFFIX})`
+    );
+  if (!targets.hostname.startsWith(`${TEST_SUFFIX}.`))
+    throw new Error(
+      `refusing non-test hostname "${targets.hostname}" (must start with ${TEST_SUFFIX}.)`
+    );
+  if (prodHosts.has(targets.hostname))
+    throw new Error(
+      `refusing hostname "${targets.hostname}": matches production`
     );
   for (const [label, value] of [
     ['workerName', targets.workerName],
@@ -115,6 +131,8 @@ export function resolveTestTargets(suffix: string = TEST_SUFFIX): TestTargets {
   const names = resourceNames(project, suffix);
   const targets: TestTargets = {
     accountId: prd.cloudflare.account_id,
+    zoneName: prd.cloudflare.zone_name,
+    hostname: `${suffix}.${prd.cloudflare.zone_name}`,
     organization: db.organization,
     database: db.database,
     branch: suffix,
@@ -149,22 +167,32 @@ function required(name: string): string {
   return value;
 }
 
-async function readCfListNames(
+async function readCfListField(
   fetchFn: FetchFn,
-  url: string,
-  cfToken: string,
-  label: string
+  input: {
+    readonly url: string;
+    readonly cfToken: string;
+    readonly label: string;
+    readonly field: 'name' | 'hostname';
+  }
 ): Promise<readonly string[]> {
-  const res = await fetchFn(url, {
+  const res = await fetchFn(input.url, {
     headers: {
-      Authorization: `Bearer ${cfToken}`,
+      Authorization: `Bearer ${input.cfToken}`,
       Accept: 'application/json',
     },
   });
-  if (!res.ok) throw new Error(`${label} returned HTTP ${String(res.status)}`);
-  const body = parseShape(cfEnvelope, await res.json(), label);
-  if (!body.success) throw new Error(`${label} returned success=false`);
-  return parseShape(list(namedEntry), body.result, `${label} result`).map(
+  if (!res.ok)
+    throw new Error(`${input.label} returned HTTP ${String(res.status)}`);
+  const body = parseShape(cfEnvelope, await res.json(), input.label);
+  if (!body.success) throw new Error(`${input.label} returned success=false`);
+  if (input.field === 'hostname')
+    return parseShape(
+      list(domainEntry),
+      body.result,
+      `${input.label} result`
+    ).map((entry) => entry.hostname);
+  return parseShape(list(namedEntry), body.result, `${input.label} result`).map(
     (entry) => entry.name
   );
 }
@@ -209,22 +237,23 @@ async function checkListAbsent(
     readonly name: string;
     readonly url: string;
     readonly cfToken: string;
+    readonly field: 'name' | 'hostname';
   }
 ): Promise<AbsenceCheckResult> {
   try {
-    const names = await readCfListNames(
-      fetchFn,
-      input.url,
-      input.cfToken,
-      input.resource
-    );
-    const matching = names.filter((n) => n === input.name);
+    const values = await readCfListField(fetchFn, {
+      url: input.url,
+      cfToken: input.cfToken,
+      label: input.resource,
+      field: input.field,
+    });
+    const matching = values.filter((n) => n === input.name);
     return matching.length === 0
       ? {
           resource: input.resource,
           name: input.name,
           absent: true,
-          detail: `0 matches across ${String(names.length)} listed`,
+          detail: `0 matches across ${String(values.length)} listed`,
         }
       : {
           resource: input.resource,
@@ -275,10 +304,18 @@ export async function verifyTestResourcesAbsent(
       headers: cfHeaders,
     }),
     checkListAbsent(fetchFn, {
+      resource: 'Cloudflare custom domain',
+      name: targets.hostname,
+      url: `${accountBase}/workers/domains`,
+      cfToken: creds.cfToken,
+      field: 'hostname',
+    }),
+    checkListAbsent(fetchFn, {
       resource: 'Cloudflare Hyperdrive config',
       name: targets.hyperdriveName,
       url: `${accountBase}/hyperdrive/configs`,
       cfToken: creds.cfToken,
+      field: 'name',
     }),
   ]);
 }
@@ -310,63 +347,21 @@ function optionalOutputString(
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
-async function emptyTestBucket(input: {
-  readonly bucket: string;
-  readonly endpoint: string;
-  readonly region: string;
-  readonly accessKeyId: string;
-  readonly secretAccessKey: string;
-}): Promise<number> {
-  if (!input.bucket.includes(TEST_SUFFIX))
-    throw new Error(`refusing to empty non-test bucket "${input.bucket}"`);
-  const client = new S3Client({
-    region: input.region,
-    endpoint: input.endpoint,
-    forcePathStyle: true,
-    credentials: {
-      accessKeyId: input.accessKeyId,
-      secretAccessKey: input.secretAccessKey,
+async function runProbeCommand(): Promise<void> {
+  const targets = resolveTestTargets(
+    process.env['M3_TEST_SUFFIX']?.trim() || TEST_SUFFIX
+  );
+  const checks = await runReadOnlyScopeProbe(fetch, targets, {
+    cfToken: required('CLOUDFLARE_API_TOKEN'),
+    cfAnalyticsToken: process.env['CLOUDFLARE_ANALYTICS_TOKEN']?.trim() ?? '',
+    psToken: {
+      id: required('PLANETSCALE_SERVICE_TOKEN_ID'),
+      token: required('PLANETSCALE_SERVICE_TOKEN'),
     },
   });
-  let deleted = 0;
-  let token: string | undefined;
-  try {
-    for (let page = 0; page < MAX_DELETE_PAGES; page += 1) {
-      let listed: ListObjectsV2CommandOutput;
-      try {
-        listed = await client.send(
-          new ListObjectsV2Command({
-            Bucket: input.bucket,
-            ContinuationToken: token,
-          })
-        );
-      } catch (error) {
-        if (error instanceof Error && error.name === 'NoSuchBucket')
-          return deleted;
-        throw error;
-      }
-      const keys = (listed.Contents ?? []).flatMap((obj) =>
-        obj.Key === undefined ? [] : [{ Key: obj.Key }]
-      );
-      if (keys.length > 0) {
-        await client.send(
-          new DeleteObjectsCommand({
-            Bucket: input.bucket,
-            Delete: { Objects: keys, Quiet: true },
-          })
-        );
-        deleted += keys.length;
-      }
-      if (!listed.IsTruncated || listed.NextContinuationToken === undefined)
-        return deleted;
-      token = listed.NextContinuationToken;
-    }
-    throw new Error(
-      `exceeded ${String(MAX_DELETE_PAGES)} pages emptying bucket`
-    );
-  } finally {
-    client.destroy();
-  }
+  writeLine(formatProbeTable(checks));
+  if (checks.some((c) => !c.ok))
+    fail('one or more read-only token-scope probes failed');
 }
 
 async function runPreflight(): Promise<void> {
@@ -378,25 +373,6 @@ async function runPreflight(): Promise<void> {
     id: required('PLANETSCALE_SERVICE_TOKEN_ID'),
     token: required('PLANETSCALE_SERVICE_TOKEN'),
   };
-  const part = encodeURIComponent;
-  const subRes = await fetch(
-    `${CF_API}/accounts/${part(targets.accountId)}/workers/subdomain`,
-    { headers: { Authorization: `Bearer ${cfToken}` } }
-  );
-  if (!subRes.ok)
-    fail(
-      `preflight: Cloudflare workers.dev subdomain check returned HTTP ${String(subRes.status)} — a workers.dev subdomain must exist before deploying ${targets.workerName}`
-    );
-  const subBody = parseShape(cfEnvelope, await subRes.json(), 'subdomain');
-  const subdomain = parseShape(
-    subdomainShape,
-    subBody.result,
-    'subdomain result'
-  );
-  if (subdomain.subdomain.length === 0)
-    fail(
-      'preflight: Cloudflare account has no workers.dev subdomain configured'
-    );
   const mainReady = await branchReady({
     fetch,
     token: psToken,
@@ -412,7 +388,7 @@ async function runPreflight(): Promise<void> {
   writeLine(formatAbsenceTable(checks));
   if (checks.some((c) => !c.absent))
     fail('preflight: existing m3-load-test resources found; aborting cleanly');
-  writeLine(`preflight: workers.dev subdomain=${subdomain.subdomain}`);
+  writeLine(`preflight: custom hostname target=${targets.hostname}`);
 }
 
 async function runWaitReady(): Promise<void> {
@@ -505,12 +481,13 @@ async function runVerifyAbsent(): Promise<void> {
 
 async function main(): Promise<void> {
   const command = process.argv[2];
+  if (command === 'probe') return runProbeCommand();
   if (command === 'preflight') return runPreflight();
   if (command === 'wait-ready') return runWaitReady();
   if (command === 'prepare-destroy') return runPrepareDestroy();
   if (command === 'verify-absent') return runVerifyAbsent();
   fail(
-    'usage: m3-load-test-cleanup.ts <preflight|wait-ready|prepare-destroy|verify-absent>'
+    'usage: m3-load-test-cleanup.ts <probe|preflight|wait-ready|prepare-destroy|verify-absent>'
   );
 }
 
