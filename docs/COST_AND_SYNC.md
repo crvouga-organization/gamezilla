@@ -75,4 +75,8 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 
 ## Storage forecast
 
-Online chess saves 80 entries (6,430 bytes). Friend games flush on ply 15 after 14 entries (11,581 bytes). From 8 to 70 plies, PGN grows from 135 to 499 bytes per seat and binary history from 11 to 70. The $50 PlanetScale alert allows temporary branches and load tests above the $5 tier.
+The benchmark treats all online games as rated. Every rated move must survive losing both sockets and the room process. The eight-ply example budgets eleven writes (eight moves plus three other writes, estimated from the prior four-write budget that already counted the first move). Each additional ply costs one row. At 96 million online games of 70 plies, this adds 6,549.6 million writes per month over the previous grouped estimate. The forecast uses [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/). The room tests count storage operations locally. Production billing and game lengths still need measurement.
+
+Only explicitly casual online games can group moves. All sockets must advertise recovery of 120 moves to hold more than 80. The 12,000-byte limit, disconnects and game endings can flush the group earlier. In `negotiated-saves.test.ts` a 100-move game costs two log writes with updated players and three with a legacy keeper. The rated forecast takes no credit for this.
+
+Friend games flush on ply 15 after 14 entries (11,581 bytes). From 8 to 70 plies, PGN grows from 135 to 499 bytes per seat and binary history from 11 to 70. The $50 PlanetScale alert allows temporary branches and load tests above the $5 tier.

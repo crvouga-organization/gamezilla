@@ -23,7 +23,7 @@ const saved = async (world: Parameters<typeof savedLog>[0]) =>
   (await savedLog(world)).length;
 
 describe('moves of two phones are saved in groups', () => {
-  test('forty moves cost two rows and eighty-two flush once at eighty', async () => {
+  test('forty moves cost two rows and the 121st held move flushes the group', async () => {
     const { world, bob, phones } = await twoPhones();
     await playInTurn(world, phones, 40);
     expect(phones.map(confirmed)).toEqual([40, 40]);
@@ -34,11 +34,11 @@ describe('moves of two phones are saved in groups', () => {
     expect(world.failures).toEqual([]);
 
     const longMatch = await twoPhones();
-    await playInTurn(longMatch.world, longMatch.phones, 81);
+    await playInTurn(longMatch.world, longMatch.phones, 121);
     expect(await saved(longMatch.world)).toBe(1);
     expect(longMatch.world.kv.rowsWritten).toBe(1);
     await play(longMatch.world, longMatch.bob);
-    expect(await saved(longMatch.world)).toBe(82);
+    expect(await saved(longMatch.world)).toBe(122);
     expect(longMatch.world.kv.rowsWritten).toBe(2);
     expect(longMatch.world.failures).toEqual([]);
   });
@@ -400,14 +400,17 @@ describe('somebody who watches', () => {
     expect(await saved(world)).toBe(4);
   });
 
-  test('is only told what is saved by an app that keeps no moves', async () => {
-    const { world, phones } = await twoPhones();
-    await playInTurn(world, phones, 4);
-    expect(await saved(world)).toBe(1);
-    const eve = await world.enter('eve', { isOldApp: true });
-    expect(confirmed(eve)).toBe(4);
-    expect(await saved(world)).toBe(4);
-  });
+  test.each([4, 121])(
+    'is only told what is saved by an app that keeps no moves after %i moves',
+    async (moves) => {
+      const { world, phones } = await twoPhones();
+      await playInTurn(world, phones, moves);
+      expect(await saved(world)).toBe(1);
+      const eve = await world.enter('eve', { isOldApp: true });
+      expect(confirmed(eve)).toBe(moves);
+      expect(await saved(world)).toBe(moves);
+    }
+  );
 });
 
 describe('a phone that dials again while its old line is still open', () => {
@@ -428,20 +431,23 @@ describe('a phone that dials again while its old line is still open', () => {
 });
 
 describe('a phone that comes back with something else', () => {
-  test('cannot add a move the room never sealed', async () => {
-    const { world, alice, bob, phones } = await twoPhones();
-    await playInTurn(world, phones, 4);
-    await world.crash();
-    alice.link.changing = (frame) =>
-      isPlainRecord(frame) && isPlainRecord(frame['returns'])
-        ? { ...frame, returns: forged(frame['returns']) }
-        : frame;
-    await world.reconnect(alice);
-    alice.link.changing = null;
-    await world.reconnect(bob);
-    expect(await saved(world)).toBe(4);
-    expect(phones.map(confirmed)).toEqual([4, 4]);
-  });
+  test.each([4, 120])(
+    'cannot add a move the room never sealed after %i moves',
+    async (moves) => {
+      const { world, alice, bob, phones } = await twoPhones();
+      await playInTurn(world, phones, moves);
+      await world.crash();
+      alice.link.changing = (frame) =>
+        isPlainRecord(frame) && isPlainRecord(frame['returns'])
+          ? { ...frame, returns: forged(frame['returns']) }
+          : frame;
+      await world.reconnect(alice);
+      alice.link.changing = null;
+      await world.reconnect(bob);
+      expect(await saved(world)).toBe(moves);
+      expect(phones.map(confirmed)).toEqual([moves, moves]);
+    }
+  );
 
   test('starts over when the room went on without it', async () => {
     const { world, alice, bob, phones } = await twoPhones();
@@ -483,4 +489,49 @@ test('somebody who is erased is gone from the moves that waited too', async () =
   expect(JSON.stringify([...world.kv.values.values()])).not.toContain('alice');
   expect(confirmed(bob)).toBe(5);
   expect(String(turns.name)).toBe(TOPIC.split(':')[0] ?? '');
+});
+
+test('a keeper without a new limit still forces a flush after 80 held moves, even across sleep', async () => {
+  const { world, phones, bob } = await twoPhones();
+  await world.leave(bob);
+  bob.link.changing = (frame) =>
+    isPlainRecord(frame) ? { ...frame, entryLimit: undefined } : frame;
+  await world.reconnect(bob);
+  await playInTurn(world, phones, 81);
+  expect(await saved(world)).toBe(1);
+  expect(await world.sleep()).toBe(true);
+  await play(world, bob);
+  expect(await saved(world)).toBe(82);
+  expect(phones.map(confirmed)).toEqual([82, 82]);
+  expect(world.failures).toEqual([]);
+});
+
+test('both phones recover all 120 held moves after sleep and a crash', async () => {
+  const { world, phones, alice, bob } = await twoPhones();
+  await playInTurn(world, phones, 80);
+  expect(await world.sleep()).toBe(true);
+  await playInTurn(world, phones, 41);
+  expect(await saved(world)).toBe(1);
+  expect(world.kv.rowsWritten).toBe(1);
+  await world.crash();
+  await world.reconnect(alice);
+  await world.reconnect(bob);
+  expect(await saved(world)).toBe(121);
+  expect(phones.map(confirmed)).toEqual([121, 121]);
+  expect(world.failures).toEqual([]);
+});
+
+test('durable moves never wait for a second player to report them', async () => {
+  const { world, phones } = await twoPhones({
+    groupedSaves: {
+      mayGroupIn: () => false,
+      mayWait: () => true,
+      keepers: () => ['alice', 'bob'],
+    },
+  });
+  await playInTurn(world, phones, 70);
+  expect(world.kv.rowsWritten).toBe(70);
+  await world.crash();
+  expect(await saved(world)).toBe(70);
+  expect(world.failures).toEqual([]);
 });

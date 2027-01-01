@@ -68,11 +68,28 @@ const mutants: readonly Mutant[] = [
   {
     id: 'an-old-app-hears-of-moves-at-risk',
     file: `${server}/room-server-session.ts`,
-    find: 'else await deps.storage.unsaved?.save(deps.topic);',
-    replace: 'else await deps.storage.unsaved?.read(deps.topic);',
+    find: 'await deps.storage.unsaved?.save(deps.topic);',
+    replace: 'await deps.storage.unsaved?.read(deps.topic);',
     test: grouped,
     evidence:
       /\(fail\).*is only told what is saved by an app that keeps no moves/,
+  },
+  {
+    id: 'room-state-cannot-require-durability',
+    file: `${server}/room-server-unsaved.ts`,
+    find: 'groupedSaves.mayGroupIn?.(room.state) === false',
+    replace: 'false',
+    test: grouped,
+    evidence:
+      /\(fail\).*durable moves never wait for a second player to report them/,
+  },
+  {
+    id: 'long-recovery-assumed-without-advertisement',
+    file: `${adapter}/entry-holders.ts`,
+    find: 'held.entries.length > LEGACY_UNSAVED_ENTRIES',
+    replace: 'held.entries.length > MAX_UNSAVED_ENTRIES',
+    test: grouped,
+    evidence: /\(fail\).*a keeper without a new limit still forces a flush/,
   },
   {
     id: 'moves-wait-for-somebody-alone',

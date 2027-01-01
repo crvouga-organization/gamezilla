@@ -1,7 +1,9 @@
 import { isPlainRecord } from '@platform/message-shared/message';
 import type { LogEntry } from './types';
 
-export const MAX_UNSAVED_ENTRIES = 80;
+export const LEGACY_UNSAVED_ENTRIES = 80;
+
+export const MAX_UNSAVED_ENTRIES = 120;
 
 export const MAX_UNSAVED_READ_ENTRIES = 120;
 

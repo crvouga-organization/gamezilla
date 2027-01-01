@@ -62,7 +62,11 @@ export function mayWaitToBeSaved<S extends RoomState>(
   commits: readonly RoomCommit[]
 ): boolean {
   const { groupedSaves } = module;
-  if (groupedSaves === undefined) return false;
+  if (
+    groupedSaves === undefined ||
+    groupedSaves.mayGroupIn?.(room.state) === false
+  )
+    return false;
   return (
     areTheyHere(keepersOf(module, room.state), room.connections) &&
     commits.every(

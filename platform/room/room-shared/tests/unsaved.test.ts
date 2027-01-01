@@ -73,8 +73,8 @@ describe('a room says which entries it has not saved yet', () => {
       ).toEqual(frame);
   });
 
-  test('readers accept up to 120 while writers remain at 80', () => {
-    expect(MAX_UNSAVED_ENTRIES).toBe(80);
+  test('negotiated writes fit the 120-entry recovery limit', () => {
+    expect(MAX_UNSAVED_ENTRIES).toBe(120);
     expect(MAX_UNSAVED_READ_ENTRIES).toBe(120);
     const most = { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES) };
     expect<unknown>(

@@ -12,6 +12,7 @@ import { TransactionalKv } from '@platform/room-formal-harness/transactional-kv'
 import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
 import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import {
+  LEGACY_UNSAVED_ENTRIES,
   MAX_UNSAVED_ENTRIES,
   MAX_UNSAVED_READ_ENTRIES,
   type ReturnedEntries,
@@ -374,17 +375,24 @@ test('tamper refusal log emits non-PII match.tamper_refused JSON', () => {
   }
 });
 
-test('full-snapshot moves flush under MAX_HELD_BYTES before 80 entries without losing moves', async () => {
+test('full-snapshot moves flush under MAX_HELD_BYTES before 120 entries without losing moves', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
   await playPlies(world, 0, 1);
   expect(await world.savedLog()).toHaveLength(2);
-  await playPlies(world, 1, MAX_UNSAVED_ENTRIES);
+  await playPlies(world, 1, LEGACY_UNSAVED_ENTRIES);
+  expect(await world.savedLog()).toHaveLength(LEGACY_UNSAVED_ENTRIES + 2);
+  await playPlies(
+    world,
+    LEGACY_UNSAVED_ENTRIES + 1,
+    MAX_UNSAVED_ENTRIES - LEGACY_UNSAVED_ENTRIES
+  );
   expect(world.metrics.rejectedHolds).toBeGreaterThanOrEqual(1);
   expect(world.metrics.maxHeldBytes).toBeLessThanOrEqual(MAX_HELD_BYTES);
   expect(world.metrics.maxAttachmentBytes).toBeLessThanOrEqual(
     MAX_ATTACHMENT_BYTES
   );
+  await world.disconnect('bob');
   const saved = await world.savedLog();
   expect(saved).toHaveLength(MAX_UNSAVED_ENTRIES + 2);
   expect(saved.map((e) => e.seq)).toEqual(
@@ -456,7 +464,7 @@ function expectCompactWithinCaps(metrics: {
   expect(metrics.maxAttachmentBytes).toBeLessThanOrEqual(MAX_ATTACHMENT_BYTES);
 }
 
-test('compact moves hold MAX_UNSAVED_ENTRIES (80) under 12k B and flush on entry 81', async () => {
+test('compact moves hold MAX_UNSAVED_ENTRIES (120) under 12k B and flush on entry 121', async () => {
   const kv = new TransactionalKv();
   const { holders, metrics } = createCompactHolders();
   const opts = { holders, createKey: () => 'seal-key-compact' };

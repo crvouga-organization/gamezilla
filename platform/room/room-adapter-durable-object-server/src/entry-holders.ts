@@ -11,6 +11,10 @@ import type {
   EntryHolders,
   HeldEntries,
 } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
+import {
+  LEGACY_UNSAVED_ENTRIES,
+  MAX_UNSAVED_ENTRIES,
+} from '@platform/room-shared/unsaved';
 
 const PEOPLE_WHO_HOLD = 4;
 const MAX_HELD_BYTES = 12_000;
@@ -62,7 +66,18 @@ export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
       const bytes = encodeHeldEntriesV2(held);
       if (bytes.byteLength > MAX_HELD_BYTES) return false;
       const encoded: HeldEntriesV2 = { v: 2, bytes };
-      const all = notedSockets(sockets());
+      const connected = [...sockets()];
+      const all = notedSockets(connected);
+      if (
+        held.entries.length > LEGACY_UNSAVED_ENTRIES &&
+        (all.length !== connected.length ||
+          all.some(
+            ({ note }) =>
+              note.keepsEntries !== true ||
+              note.entryLimit !== MAX_UNSAVED_ENTRIES
+          ))
+      )
+        return false;
       const chosen = oneForEachPerson(all);
       release(all.filter((holder) => !chosen.includes(holder)));
       const written = chosen.map((holder) => rewrite(holder, encoded));
