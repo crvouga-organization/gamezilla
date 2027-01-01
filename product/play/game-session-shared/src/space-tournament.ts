@@ -1,7 +1,6 @@
 import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import {
-  type GamePositionRules,
   gameSides,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
@@ -30,6 +29,13 @@ import {
   GameSessionsAttr,
   gameSessionTerminal,
 } from './game-session-state';
+import {
+  tournamentOptions,
+  tournamentPosition,
+  tournamentRulesAvailable,
+} from './tournament-options';
+
+export { tournamentPosition } from './tournament-options';
 
 const MAX_ENTRANTS = 6;
 export function tournamentSize(seats: number, format?: 'swiss' | 'arena') {
@@ -52,7 +58,6 @@ function validDuration(value: {
 }
 
 const id = z.string().min(1);
-const tournamentOptions = z.array(z.string().min(1).max(128)).max(32);
 const tournamentClock = z
   .object({
     minutes: z.number().int().min(0).max(180),
@@ -234,29 +239,6 @@ function fence(
   });
 }
 
-export function tournamentPosition(
-  definition: GamePositionRules,
-  initial: string,
-  options: readonly string[],
-  seed?: string
-): string | null {
-  const configuration = definition.configuration;
-  if (!configuration || !tournamentOptions.safeParse(options).success)
-    return null;
-  try {
-    if (!definition.recognizes(initial)) return null;
-    let position = initial;
-    for (const option of options) {
-      const next = configuration.apply(position, option, seed);
-      if (next === null || !definition.recognizes(next)) return null;
-      position = next;
-    }
-    return definition.cooperative?.(position) ? null : position;
-  } catch {
-    return null;
-  }
-}
-
 function eventSettings(
   choice: Extract<TournamentRequest, { operation: 'create' }>
 ) {
@@ -347,11 +329,11 @@ export function handleTournament(
       return refuseGameSession('tournament changed');
     return leaveTournament(state, active, ctx, rules);
   }
-  return updateTournament(state, active, ctx, choice);
+  return updateTournament({ state, rules }, active, ctx, choice);
 }
 
 function updateTournament(
-  state: RoomState,
+  { state, rules }: { state: RoomState; rules: TurnGames },
   active: Tournament,
   ctx: GameCommandContext,
   choice: Exclude<
@@ -359,10 +341,15 @@ function updateTournament(
     { operation: 'create' | 'pair' | 'withdraw' }
   >
 ): HandleResult {
+  if ('expected' in choice && choice.expected !== tournamentRevision(active))
+    return refuseGameSession('tournament changed');
+  if (
+    (choice.operation === 'join' || choice.operation === 'start') &&
+    !tournamentRulesAvailable(rules, active)
+  )
+    return refuseGameSession('tournament options unavailable');
   if ('expected' in choice)
-    return choice.expected === tournamentRevision(active)
-      ? fence(state, active, choice.operation === 'start', ctx.ts)
-      : refuseGameSession('tournament changed');
+    return fence(state, active, choice.operation === 'start', ctx.ts);
   if ('revision' in choice) {
     const update = changeArenaPause(state, active, ctx, choice);
     return update

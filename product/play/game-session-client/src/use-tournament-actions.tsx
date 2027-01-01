@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import type { RoomError } from '@platform/room-shared/types';
 import {
   GameSessionsAttr,
   gameSessionTerminal,
@@ -23,7 +24,9 @@ import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';
 
-function refusal(operation: TournamentRequest['operation']) {
+function refusal(operation: TournamentRequest['operation'], error: RoomError) {
+  if ('reason' in error && error.reason === 'tournament options unavailable')
+    return t`These tournament rules are unavailable.`;
   return operation === 'pause' || operation === 'resume'
     ? t`Pairings changed. Check your seat and the Arena timer before trying again.`
     : t`Could not update this tournament. Check the roster and space permissions, then try again.`;
@@ -93,7 +96,8 @@ function useTournamentChanges(props: StandingsProps) {
         .wait({ timeoutMs: 15000 });
       if (!left && result.kind === 'committed' && payload.operation === 'pair')
         props.onPlayFriends?.();
-      if (result.kind === 'refused') setError(refusal(payload.operation));
+      if (result.kind === 'refused')
+        setError(refusal(payload.operation, result.error));
       if (result.kind === 'unknown')
         setError(
           t`Update unconfirmed. Check the latest standings before retrying.`

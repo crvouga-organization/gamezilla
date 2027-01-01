@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import type { Message } from '@platform/message-shared/message';
-import type { RoomState } from '@platform/room-shared/types';
+import { ROOM_ERROR_TYPE, type RoomState } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GameRules,
@@ -14,9 +14,11 @@ import {
   ChangeTournament,
   handleTournament,
   reduceTournament,
+  type Tournament,
   TournamentChanged,
   TournamentsAttr,
   tournamentPosition,
+  tournamentRevision,
   tournamentStart,
 } from '../src/space-tournament';
 import { rules } from './reference-game';
@@ -41,6 +43,7 @@ const race: GameRules = {
 const table = createTurnGames([
   { rules: race, capabilities: { 'vs-human': {} } },
 ]);
+const plain = createTurnGames([{ rules, capabilities: { 'vs-human': {} } }]);
 const create = { operation: 'create', game: race.id } as const;
 const room = SpaceMembersRoomAttr.seats({
   alice: { joinedAt: '2026-10-23' },
@@ -109,11 +112,118 @@ test('unavailable, invalid or cooperative setups cannot become fixed events', ()
       false
     );
   }
-  const plain = createTurnGames([{ rules, capabilities: { 'vs-human': {} } }]);
   expect(
     handleTournament(room, host, { ...create, options: [] }, plain).ok
   ).toBe(false);
   expect(handleTournament(room, host, create, plain).ok).toBe(true);
+});
+
+const guest = { ...host, identity: 'bob' };
+const arena = {
+  id: host.commandId,
+  game: race.id,
+  seats: 2,
+  players: [host.identity],
+  createdAt: host.ts,
+  first: null,
+  limit: null,
+  format: 'arena',
+  durationMinutes: 5,
+  startsAt: 60_042,
+} satisfies Tournament;
+const join = { operation: 'join', id: arena.id } as const;
+const unavailable = {
+  ok: false,
+  error: {
+    type: ROOM_ERROR_TYPE.conflict,
+    reason: 'tournament options unavailable',
+  },
+} as const;
+
+test('a saved Arena with unavailable rules refuses a due start without starting the clock', () => {
+  const solo = createTurnGames([{ rules: race, capabilities: {} }]);
+  for (const [options, games] of [
+    [['retired'], table],
+    [['advance'], table],
+    [['unknown-board'], table],
+    [['broken'], table],
+    [[], plain],
+    [['advance', 'duel'], solo],
+  ] as const) {
+    const entry = {
+      ...arena,
+      options: [...options],
+      players: ['alice', 'bob'],
+    };
+    const state = { ...room, ...TournamentsAttr([entry]) };
+    const result = handleTournament(
+      state,
+      { ...host, ts: arena.startsAt },
+      { operation: 'start', id: entry.id, expected: tournamentRevision(entry) },
+      games
+    );
+    expect(result).toEqual(unavailable);
+    expect(TournamentsAttr.from(state)).toEqual([entry]);
+    expect(TournamentsAttr.from(state)[0]).not.toHaveProperty('endsAt');
+  }
+});
+
+test('unavailable fixed rules block joining but still allow leaving and cancelling', () => {
+  const entry = { ...arena, options: ['retired'] };
+  const state = { ...room, ...TournamentsAttr([entry]) };
+  expect(handleTournament(state, guest, join, table)).toEqual(unavailable);
+  const leave = { operation: 'leave', id: entry.id } as const;
+  const left = tournamentChange(handleTournament(state, host, leave, table));
+  expect(left.payload.players).toEqual([]);
+  const close = {
+    operation: 'close',
+    id: entry.id,
+    expected: tournamentRevision(left.payload),
+  } as const;
+  const empty = reduceTournament(state, left.payload);
+  const stale = {
+    operation: 'start',
+    id: entry.id,
+    expected: tournamentRevision(entry),
+  } as const;
+  expect(handleTournament(empty, host, stale, table)).toMatchObject({
+    ok: false,
+    error: { reason: 'tournament changed' },
+  });
+  const closed = tournamentChange(handleTournament(empty, host, close, table));
+  expect(TournamentsAttr.from(reduceTournament(empty, closed.payload))).toEqual(
+    []
+  );
+});
+
+test('valid fixed rules and legacy unrestricted Arenas join and start at the actual kickoff', () => {
+  for (const entry of [
+    arena,
+    { ...arena, options: [] },
+    { ...arena, options: ['advance', 'duel'] },
+  ]) {
+    const games = 'options' in entry ? table : plain;
+    const state = { ...room, ...TournamentsAttr([entry]) };
+    const joined = tournamentChange(
+      handleTournament(state, guest, join, games)
+    ).payload;
+    const started = handleTournament(
+      reduceTournament(state, joined),
+      { ...host, ts: 70_000 },
+      {
+        operation: 'start',
+        id: entry.id,
+        expected: tournamentRevision(joined),
+      },
+      games
+    );
+    expect(tournamentChange(started).payload).toEqual({
+      ...entry,
+      players: ['alice', 'bob'],
+      first: 0,
+      endsAt: 370_000,
+    });
+  }
 });
 
 test('only tables paired for this fixed tournament can score, even for the default setup', () => {
