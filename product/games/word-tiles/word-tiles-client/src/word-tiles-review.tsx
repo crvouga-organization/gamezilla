@@ -1,7 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { present } from '@platform/assert-shared/present';
 import {
-  type BetterMove,
   type CompanionRemark,
   type GameCompanion,
   isRegretted,
@@ -11,7 +9,6 @@ import {
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
 import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import {
-  formatAction,
   type PlacedLetter,
   parseAction,
 } from '@product/word-tiles-shared/word-tiles-action';
@@ -20,10 +17,7 @@ import {
   wordTilesActor,
 } from '@product/word-tiles-shared/word-tiles-analysis';
 import { analyzeTurn } from '@product/word-tiles-shared/word-tiles-analysis-worker';
-import {
-  bonusSquareAt,
-  cellName,
-} from '@product/word-tiles-shared/word-tiles-board';
+import { bonusSquareAt } from '@product/word-tiles-shared/word-tiles-board';
 import { openTripleWordRisk } from '@product/word-tiles-shared/word-tiles-equity';
 import {
   DEFAULT_LEXICON_KEY,
@@ -44,6 +38,7 @@ import { wordTilesCompanionTip } from './word-tiles-companion';
 import { pointsText } from './word-tiles-counts';
 import { searchWordTilesHint } from './word-tiles-hints';
 import { reviewRacks } from './word-tiles-rack-review';
+import { wordTilesSuggestion } from './word-tiles-suggestion';
 
 function firstSeatShare(position: WordTilesPosition): number {
   const first = position.scores[0] ?? 0;
@@ -53,36 +48,14 @@ function firstSeatShare(position: WordTilesPosition): number {
 
 function describeBetter(
   before: WordTilesPosition,
-  move: GeneratedMove
-): BetterMove & { readonly reason: string } {
-  const evalResult = evaluatePlacement(
-    before.board,
-    move.placed,
-    before.ruleset
-  );
-  const words = evalResult.ok
-    ? evalResult.score.words.map((w) => w.word).join(' + ')
-    : '';
-  const start = cellName(
-    present(move.placed[0], 'move.placed[0]').cell,
-    Math.sqrt(before.board.length)
-  );
-  const points = move.score;
-  const label =
-    words !== '' ? `${words} ${start} (${points})` : `${start} (${points})`;
-  const action = formatAction(
-    {
-      kind: 'place',
-      placed: move.placed,
-      end: null,
-    },
-    before.ruleset
-  );
-  return {
-    action,
-    label,
-    reason: t`The same tiles scored ${pointsText(points)} at ${start}.`,
-  };
+  move: GeneratedMove,
+  summary?: string
+): MoveVerdict['better'] {
+  const suggestion = wordTilesSuggestion(before, move);
+  if (!suggestion) return null;
+  const { action, line, points, crossing, blanks } = suggestion;
+  const score = summary ?? crossing ?? t`The same tiles score ${points}.`;
+  return { action, label: line, reason: [score, ...blanks].join(' ') };
 }
 
 function classifyPlacement(
@@ -253,8 +226,7 @@ function comparePrivateTurn(
   const { best } = analysis;
   const loss = Math.max(0, best.score - points);
   const message = privateSummary(analysis, points, loss);
-  const better =
-    loss > 0 ? { ...describeBetter(before, best), reason: message } : null;
+  const better = loss > 0 ? describeBetter(before, best, message) : null;
   const grade = loss > 0 ? gradeLoss(loss, 0, points) : verdict.grade;
   return {
     ...verdict,

@@ -53,7 +53,7 @@ import {
   type WordTilesPosition,
 } from '@product/word-tiles-shared/word-tiles-position';
 import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
-import { pointsText } from './word-tiles-counts';
+import { wordTilesSuggestion } from './word-tiles-suggestion';
 
 const HINT_BUDGET = 120_000;
 
@@ -120,45 +120,31 @@ function joined(board: string, move: GeneratedMove): readonly string[] {
 function tilesStep(board: string, move: GeneratedMove): HintStep {
   const tiles = move.tiles.map((tile) => tile.tile);
   const used = letters(tiles);
+  const anchors = joined(board, move);
+  const squares = anchors.join(', ');
   return {
     message: boardIsEmpty(board)
       ? t`Use these tiles: ${used}. Which word do they make?`
-      : t`Use these tiles: ${used}. Join them to the marked squares.`,
-    cells: [...joined(board, move), ...tiles.map(rackCell)],
+      : t`Use these tiles: ${used}. Join them to ${squares}.`,
+    cells: [...anchors, ...tiles.map(rackCell)],
   };
-}
-
-function wordsOf(position: WordTilesPosition, move: GeneratedMove): string {
-  const scored = evaluatePlacement(
-    position.board,
-    move.placed,
-    position.ruleset
-  );
-  return scored.ok ? scored.score.words.map((w) => w.word).join(' + ') : '';
 }
 
 function playHint(
   position: WordTilesPosition,
   move: GeneratedMove
-): CompanionSuggestion {
+): CompanionSuggestion | null {
+  const suggestion = wordTilesSuggestion(position, move);
+  if (!suggestion) return null;
   const size = Math.sqrt(position.board.length);
   const cells = move.placed.map((tile) => cellName(tile.cell, size));
-  const words = wordsOf(position, move);
-  const start = present(cells[0], 'first square of the word');
-  const points = move.score;
   return {
-    action: formatAction(
-      { kind: 'place', placed: move.placed, end: null },
-      position.ruleset
-    ),
-    label: words,
+    action: suggestion.action,
+    label: suggestion.label,
     steps: [
       areaStep(position, move),
       tilesStep(position.board, move),
-      {
-        message: t`Play ${words} from ${start} for ${pointsText(points)}.`,
-        cells,
-      },
+      { message: suggestion.message, cells },
     ],
   };
 }
