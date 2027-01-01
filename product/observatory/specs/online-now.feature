@@ -49,7 +49,13 @@ Feature: See whoever is online now
       When Bob plays alone as a guest for 5 minutes
       Then Alice sees nobody else online now
 
-    Scenario: A guest who looks for someone is listed
+    Scenario: A guest who cannot search for people stays private
       Given Bob has played alone as a guest for 5 minutes
       When Bob searches for "carol"
+      Then Bob is told search needs an account
+      And Alice still sees nobody else online after 30 seconds
+
+    Scenario: A guest whose space link is opened by another person is listed
+      Given Bob has played alone as a guest for 5 minutes
+      When Carol opens Bob's space link
       Then Alice sees Bob online now within 30 seconds
