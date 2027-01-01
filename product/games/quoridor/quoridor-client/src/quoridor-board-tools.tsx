@@ -33,6 +33,7 @@ import type {
 
 type RoutePickerProps = {
   readonly game: Quoridor;
+  readonly entry?: Continuation | undefined;
   readonly routes: {
     readonly player: () => number | null;
     readonly compare: () => void;
@@ -197,6 +198,7 @@ export function RoutePicker(props: RoutePickerProps) {
         opens="dialog"
         label={summary().label}
         name={summary().name}
+        continuation={open() ? undefined : props.entry}
         selected={player() !== null}
         dataSet={{ testid: 'compare-routes' }}
         run={() => {
