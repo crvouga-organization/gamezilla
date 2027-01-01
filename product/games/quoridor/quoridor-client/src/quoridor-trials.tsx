@@ -332,6 +332,7 @@ function createPractice(props: StudyProps) {
     () => line()?.position ?? practicePosition(props.position, props.mode)
   );
   const game = createMemo(() => decodeQuoridor(start()));
+  const ply = () => game().actions.length + 1;
   const ranked = createMemo(() => evaluateQuoridor(game()));
   const answer = () => line()?.actions[0] ?? ranked()[0]?.action;
   const hint = createRetryHints(game, ranked, answer);
@@ -348,9 +349,7 @@ function createPractice(props: StudyProps) {
     setIndex(next);
   };
   const feedback = createMemo(() =>
-    attempt()
-      ? quoridorVerdict(game(), attempt(), game().actions.length + 1, ranked())
-      : null
+    attempt() ? quoridorVerdict(game(), attempt(), ply(), ranked()) : null
   );
   const status = () => {
     const result = feedback();
@@ -368,6 +367,7 @@ function createPractice(props: StudyProps) {
   return {
     index,
     line,
+    ply,
     position,
     solved,
     setAttempt: (action: string) => {
@@ -394,14 +394,19 @@ function nextExerciseIndex(current: number, count: number | undefined): number {
 
 export function QuoridorStudy(props: StudyProps) {
   const model = createPractice(props);
+  const title = () => {
+    const exercise = model.line();
+    if (!exercise) return t`Practice a position`;
+    if (props.position === undefined) return exercise.title;
+    const number = model.ply();
+    return t`Retry move ${number}`;
+  };
   const next = () =>
     model.reset(nextExerciseIndex(model.index(), props.exercises?.length));
   return (
     <Section purpose="exercise" testId="quoridor-exercise">
       <Section purpose="responses">
-        <Narrative purpose="distance">
-          {model.line()?.title ?? t`Practice a position`}
-        </Narrative>
+        <Narrative purpose="distance">{title()}</Narrative>
         <Show when={!model.solved() && model.hint.available()}>
           <Action
             scope="item"
