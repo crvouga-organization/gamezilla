@@ -4,6 +4,27 @@ import { capture, counts, openSokoban } from '../sokoban-overhaul/evidence';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
+test('storybook integration: an unreadable Sokoban board returns directly to its pack after rotation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openSokoban(page, 'puzzle--unreadable');
+  const notice = page.getByTestId('sokoban-unreadable');
+  const overview = notice.getByRole('button', { name: 'Pack overview' });
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect(overview).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect(overview).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'More puzzles' })).toHaveCount(
+    0
+  );
+  await overview.click();
+  await expect(page.getByTestId('story-way-on-opened')).toHaveText(
+    'Pack overview'
+  );
+});
+
 async function swipeFrom(source: Locator, dx: number, dy: number) {
   const page = source.page();
   const box = await source.boundingBox();

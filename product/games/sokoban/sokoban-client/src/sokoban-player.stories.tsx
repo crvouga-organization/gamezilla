@@ -199,10 +199,6 @@ export const Stuck: Story = {
 /** While the shared player is not taking moves, the board stays still. */
 export const Disabled: Story = { args: { disabled: true } };
 
-/**
- * A pack puzzle this app cannot open has one way out: the pack card's
- * Pack overview (the board's own "More puzzles" defers to it).
- */
 export const Unreadable: Story = {
   args: { definition: '{}' },
   play: async ({ canvasElement }) => {
@@ -210,8 +206,13 @@ export const Unreadable: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'More puzzles' })
     ).toBeNull();
-    await expect(canvas.getByTestId('sokoban-unreadable')).toHaveTextContent(
-      'This puzzle cannot be opened. Choose another from Pack overview.'
+    const notice = canvas.getByTestId('sokoban-unreadable');
+    await expect(notice).toHaveTextContent('This puzzle cannot be opened.');
+    await userEvent.click(
+      within(notice).getByRole('button', { name: 'Pack overview' })
+    );
+    await expect(canvas.getByTestId('story-way-on-opened')).toHaveTextContent(
+      'Pack overview'
     );
     await userEvent.click(canvas.getByTestId('content-open-progress'));
     const button = within(
@@ -225,6 +226,8 @@ export const Unreadable: Story = {
     openLibrary.mockClear();
     await userEvent.click(button);
     await expect(openLibrary).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByTestId('content-return-board'));
+    await expect(canvas.getByTestId('sokoban-unreadable')).toBeVisible();
   },
 };
 
