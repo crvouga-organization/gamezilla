@@ -258,6 +258,38 @@ test('a watcher sees every rider and no steering control', () => {
   expect(view.queryByRole('button', { name: /Steer/ })).toBeNull();
 });
 
+test('the countdown names the local rider and shows how to steer only until the start', () => {
+  const start = lightCyclesStart(3, 3);
+  const controls = {
+    sides: ['black'] as const,
+    paused: false,
+    stale: false,
+    onInput: () => {},
+    onRelease: () => {},
+  };
+  expect(copy.steeringLine(start, controls)).toBe(
+    'Swipe or use arrow keys to steer Ember.'
+  );
+  expect(
+    copy.steeringLine(start, { ...controls, sides: ['red', 'white'] })
+  ).toBe('Swipe your half · Comet left, Nova right.');
+  expect(copy.roundReport(start)?.detail).toBe('Round 1');
+  expect(copy.steeringLine(running(start), controls)).toBe(
+    'Round 1 · You ride Ember.'
+  );
+  const crash = until(start, (state) => state.crashes.length > 0);
+  expect(copy.steeringLine(crash, { ...controls, sides: ['red'] })).toBe(
+    'Round 1 · You hit a trail. Out this round.'
+  );
+  expect(copy.steeringLine(start, undefined)).toBe("You're watching.");
+  expect(copy.steeringLine(start, { ...controls, stale: true })).toBe(
+    'Reconnecting…'
+  );
+  expect(
+    copy.steeringLine(start, { ...controls, sides: [], elsewhere: ['black'] })
+  ).toBe('Ember is on your other device.');
+});
+
 test('a finished game tells its riders it is finished, not that they watch', () => {
   // regression: light-cycles-finished-game-says-watching
   const start = lightCyclesStart(3, 1);

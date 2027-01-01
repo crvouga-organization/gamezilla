@@ -104,5 +104,5 @@ test("a person's other device says it does not steer their rider and offers to r
   expect(ride?.intent).toBe('take-control');
   expect(ride?.label).toBe('Ride from this device');
   expect(claims).toBe(1);
-  expect(line).toBe('Round 1 · You ride Comet on another device.');
+  expect(line).toBe('Round 1 · Comet is on your other device.');
 });
