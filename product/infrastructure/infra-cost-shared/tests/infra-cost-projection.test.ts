@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
 import { actionUsage } from '../src/infra-cost-actions';
 import {
+  knownCounts,
+  receiptCount,
+  replayMaintenance,
+} from '../src/infra-cost-activity';
+import {
   ASSUMPTION_IDS,
   assumptionValues,
   COST_ASSUMPTIONS,
@@ -314,4 +319,24 @@ test('now database storage counts compressed spaces_kept_rooms rows for stopped 
   const dbOf = (row: typeof noSharedSpaces) =>
     row.bill.lines.find((line) => line.id === 'databaseStoredGb')?.used ?? 0;
   expect(dbOf(withSharedSpaces) - dbOf(noSharedSpaces)).toBeGreaterThan(53);
+});
+
+test('online publication and both replay scopes are charged at the measured workload', () => {
+  const match = actionUsage('onlineMatch', 'now');
+  expect(match.roomRows * 2).toBe(4);
+  expect(match.roomCalls * 2).toBe(5);
+
+  const values = scenarioValues('expected');
+  const counts = knownCounts(values);
+  const receipts = receiptCount(counts, 'now');
+  const year = replayMaintenance(receipts, 12);
+  expect(year.receipts * 4_000_000).toBeCloseTo(669_200_000);
+  expect(year.storedBytes).toBeCloseTo(167.3 * ((36 * 7) / 30 + 24 * 12));
+  expect(year.sentBytes).toBeCloseTo(167.3 * (212 + 44 + 49));
+  expect(replayMaintenance(receipts, 15)).toEqual(
+    replayMaintenance(receipts, 14)
+  );
+  expect(receiptCount(counts, 'before')).toBe(0);
+  expect(receiptCount({ puzzleFeed: 2, joinFriend: 1 }, 'now')).toBe(5);
+  expect(receiptCount({}, 'now')).toBe(0);
 });

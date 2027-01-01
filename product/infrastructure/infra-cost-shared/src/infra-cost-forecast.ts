@@ -2,11 +2,17 @@ import { assert } from '@platform/assert-shared/singleton';
 import { LIVE_HEARTBEAT_MS } from '@product/observatory-shared/live-reporting';
 import { LIVE_SESSIONS_KEPT } from '@product/observatory-shared/live-session';
 import {
-  type ActionCounts,
   type ActionUsage,
   type MeasuredSide,
   usageOf,
 } from './infra-cost-actions';
+import {
+  allocateOpens,
+  knownCounts,
+  receiptCount,
+  replayMaintenance,
+  soloCounts,
+} from './infra-cost-activity';
 import {
   type AssumptionValues,
   MEASURED_PRODUCTION_WEEK,
@@ -44,7 +50,7 @@ const ONLINE_MOVES_PER_SAVED_ROW = 80;
 const FRIEND_MOVES_PER_SAVED_ROW = 15;
 const ONLINE_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 116 / 62;
 const FRIEND_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
-const PUZZLES_PER_VISIT = 5;
+
 const PEOPLE_PER_HUB = 10_000;
 const MOST_HUBS = 1_024;
 const POSITION_QUESTIONS_PER_HOUR = 6;
@@ -89,52 +95,6 @@ export type ForecastRow = {
   readonly threeNodesExtraUsd: number;
 };
 
-function soloCounts(values: AssumptionValues): ActionCounts {
-  const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
-  const openAfterPuzzles = Math.min(values.opens, puzzleVisits);
-  return {
-    openAfterGame: Math.max(0, values.opens - openAfterPuzzles),
-    openAfterPuzzles,
-    openSpace: values.spaces,
-    stopSpace: values.spaces,
-    botGame: values.botGames,
-    puzzleFeed: puzzleVisits,
-    puzzle: values.puzzles,
-  };
-}
-
-function allocateOpens(values: AssumptionValues) {
-  const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
-  let remaining = values.opens;
-  const take = (wanted: number): number => {
-    const taken = Math.min(remaining, wanted);
-    remaining -= taken;
-    return taken;
-  };
-  const openAfterFriend = take(values.friendGames);
-  const openAfterPlay = take(values.onlineMatches);
-  const openAfterPuzzles = take(puzzleVisits);
-  const openAfterGame = take(values.botGames);
-  return {
-    openAfterFriend,
-    openAfterPlay,
-    openAfterPuzzles,
-    openAfterGame,
-    openAgain: remaining,
-  };
-}
-
-function knownCounts(values: AssumptionValues): ActionCounts {
-  return {
-    ...soloCounts(values),
-    ...allocateOpens(values),
-    signIn: values.signIns,
-    onlineMatch: values.onlineMatches,
-    joinFriend: values.friendGames / 2,
-    friendGame: values.friendGames,
-  };
-}
-
 function scale(usage: ActionUsage, by: number): ActionUsage {
   return {
     requests: usage.requests * by,
@@ -171,7 +131,10 @@ function join(a: ActionUsage, b: ActionUsage): ActionUsage {
   };
 }
 
-export type Play = ActionUsage & { readonly known: number };
+export type Play = ActionUsage & {
+  readonly known: number;
+  readonly receipts: number;
+};
 
 function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   const known = mau * (1 - values.serverFree);
@@ -179,7 +142,8 @@ function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   const onlineMoves = known * values.onlineMatches * extraMoves;
   const friendMoves = known * values.friendGames * extraMoves;
   const moves = onlineMoves + friendMoves;
-  const played = scale(usageOf(knownCounts(values), side), known);
+  const counts = knownCounts(values);
+  const played = scale(usageOf(counts, side), known);
   const alone =
     side === 'before'
       ? scale(usageOf(soloCounts(values), side), mau - known)
@@ -189,6 +153,7 @@ function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   return {
     ...all,
     known,
+    receipts: known * receiptCount(counts, side),
     roomMessages: all.roomMessages + moves,
     roomRows:
       all.roomRows +
@@ -259,6 +224,7 @@ function databaseGb(
         KEPT_ROOM_PG_BYTES_PER_SHARED_SPACE
       : 0;
   const valueBytes =
+    replayMaintenance(kept.receipts, monthsOfPlay).storedBytes +
     known * values.accountsPerActive * values.accountBytes +
     (kept.keptForGoodBytes + extraMatchStoredBytes(known, values, side)) *
       monthsOfPlay +
@@ -411,7 +377,9 @@ function peopleLoadFromPlay(
       logGb: (requests * values.logBytesPerRequest) / BYTES_PER_GB,
       databaseStoredGb: databaseGb(played, values, monthsOfPlay, side),
       databaseSentGb:
-        (played.sentBytes + statements * WIRE_BYTES_PER_STATEMENT) /
+        (played.sentBytes +
+          replayMaintenance(played.receipts, monthsOfPlay).sentBytes +
+          statements * WIRE_BYTES_PER_STATEMENT) /
         BYTES_PER_GB,
     },
   };
