@@ -186,7 +186,6 @@
     max-inline-size: 100%;
   }
 
-  /* Allow 18rem for a generated handle beside the portrait and gutters. */
   @container (width < 31rem) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--ui-space-md);
