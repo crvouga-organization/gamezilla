@@ -34,16 +34,19 @@ const KEY_LENGTH = 12;
 const keyOf = (id: string): string => sha256Hex(id).slice(0, KEY_LENGTH);
 
 function recordSql(inner: SqlClient) {
+  const replyBytes: number[] = [];
   const statements: string[] = [];
   const paramCounts: number[] = [];
   const wrap = (client: SqlClient): SqlClient => ({
     connect: () => client.connect(),
     disconnect: () => client.disconnect(),
     prepare: (q) => client.prepare(q),
-    query: (q) => {
+    query: async (q) => {
       statements.push(q.sql);
       paramCounts.push(q.values.length);
-      return client.query(q);
+      const rows = await client.query(q);
+      replyBytes.push(JSON.stringify(rows).length);
+      return rows;
     },
     run: (q) => {
       statements.push(q.sql);
@@ -52,7 +55,7 @@ function recordSql(inner: SqlClient) {
     },
     transaction: (fn, mode) => client.transaction(fn, mode),
   });
-  return { db: wrap(inner), statements, paramCounts };
+  return { db: wrap(inner), statements, paramCounts, replyBytes };
 }
 
 async function openDb() {
@@ -63,6 +66,7 @@ async function openDb() {
   return {
     raw,
     db: recorder.db,
+    replyBytes: recorder.replyBytes,
     statements: recorder.statements,
     paramCounts: recorder.paramCounts,
   };
@@ -142,7 +146,7 @@ test('isSettledMutation recognizes acct:<accountId> buckets including overflow #
         )
       ).toBe(true);
       expect(h.statements).toHaveLength(1);
-      expect(h.paramCounts).toEqual([17]);
+      expect(h.paramCounts).toEqual([18]);
 
       h.statements.length = 0;
       h.paramCounts.length = 0;
@@ -154,7 +158,7 @@ test('isSettledMutation recognizes acct:<accountId> buckets including overflow #
         )
       ).toBe(false);
       expect(h.statements).toHaveLength(1);
-      expect(h.paramCounts).toEqual([17]);
+      expect(h.paramCounts).toEqual([18]);
 
       h.paramCounts.length = 0;
       expect(
@@ -164,7 +168,7 @@ test('isSettledMutation recognizes acct:<accountId> buckets including overflow #
           NOW_MS
         )
       ).toBe(false);
-      expect(h.paramCounts).toEqual([16]);
+      expect(h.paramCounts).toEqual([17]);
     }
   } finally {
     await h.raw.disconnect();
@@ -385,3 +389,39 @@ async function verifyFreshClaims(h: Awaited<ReturnType<typeof openDb>>) {
   expect(h.statements).toHaveLength(1);
   expect(h.paramCounts).toEqual([24]);
 }
+
+test('a fresh change after a year of play returns no unrelated monthly keys', async () => {
+  const h = await openDb();
+  try {
+    const keys = keyOf('older').repeat(167);
+    for (let month = 1; month <= 12; month += 1) {
+      const prefix = `2026-${String(month).padStart(2, '0')}`;
+      await insertKnown(h.raw, `${prefix}:device-2`, keys);
+      await insertKnown(h.raw, `${prefix}:acct:account-1`, keys);
+    }
+    const saved = await isSettledMutation(
+      h.db,
+      {
+        id: 'fresh',
+        clientId: 'device-2',
+        accountId: 'account-1',
+      },
+      NOW_MS
+    );
+    expect(saved).toBe(false);
+    const settle = startClaimInTxn({
+      txc: h.db,
+      deps: makeDeps(h.db, Promise.resolve(AUTH_ALICE)),
+      m: makeMutation('fresh'),
+      hintAuth: AUTH_BOB,
+    });
+    expect(await settle(AUTH_ALICE)).toBe(true);
+    expect(h.replyBytes).toEqual([
+      2,
+      JSON.stringify([{ id: 'fresh' }]).length,
+      2,
+    ]);
+  } finally {
+    await h.raw.disconnect();
+  }
+});

@@ -129,6 +129,7 @@ export async function isSettledMutation(
     UNION ALL
     SELECT 'month' AS source, k.keys
       FROM ${knownFrom}
+     WHERE k.keys LIKE ${knownKeyLikePattern(mutation.id)}
   `);
   const key = keyOf(mutation.id);
   return rows.some(

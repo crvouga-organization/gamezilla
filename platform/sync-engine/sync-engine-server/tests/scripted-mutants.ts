@@ -19,6 +19,22 @@ const hostileTest = 'tests/hostile-client-id-replay.test.ts';
 
 const mutants: readonly Mutant[] = [
   {
+    id: 'known-returns-unrelated-buckets',
+    file: known,
+    find: 'WHERE k.keys LIKE ${knownKeyLikePattern(mutation.id)}',
+    replace: '',
+    test: accountScopeTest,
+    evidence: /\(fail\) a fresh change after a year of play/,
+  },
+  {
+    id: 'claim-returns-unrelated-buckets',
+    file: claim,
+    find: 'WHERE k.keys LIKE ${knownKeyLikePattern(mutation.id)}',
+    replace: '',
+    test: accountScopeTest,
+    evidence: /\(fail\) a fresh change after a year of play/,
+  },
+  {
     id: 'pruning-drops-account-mark',
     file: known,
     find: '[client_id, accountScopeId(account_id)]',
