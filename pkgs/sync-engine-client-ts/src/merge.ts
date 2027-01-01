@@ -10,15 +10,12 @@ import type {
   SqlTx,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationEnv,
   MutationRegistry,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import {
-  compareCheckpoint,
-  raiseScopeCheckpoints,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
+import { compareCheckpoint } from '@pkgs/sync-engine-shared-ts/push-applied';
 import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
 import type {
   QueryRow,
@@ -32,8 +29,15 @@ import {
   resultSnapshotWrite,
   upsertSnapshot,
 } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
-import { evictRetainedResults } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+import type {
+  RetainedResult,
+  RetentionLimits,
+} from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+import {
+  chooseEvictions,
+  deleteEvictedResults,
+  readRetainedResults,
+} from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import {
   AST_MUTATION_SQL,
   LOCAL_WRITE_CAPTURE,
@@ -44,13 +48,16 @@ import {
   resolveMutationRegistry,
 } from './framework-options';
 import {
+  allTableColumnsCached,
   assertCompleteNewRowImages,
   bindTxToDb,
   isValidTableName,
   mergeTable,
+  warmTableColumns,
 } from './merge-upsert';
 import {
   clearOptimisticPeerRows,
+  hasActivePeerMarkers,
   healOptimisticPeerOrphans,
 } from './optimistic-peer-rows';
 import { replayWithSavepoints } from './replay-savepoint';
@@ -213,20 +220,30 @@ async function collectRunnablePending(
   return runnable;
 }
 
-async function rebasePending(
+function loadPendingMutations(
   tx: SqlClient,
-  deps: Pick<MergeApplierDeps, 'registry' | 'env' | 'clientId'>,
-  changed: Set<string>,
+  clientId: string,
   replay: 'all' | 'marked' = 'all'
-): Promise<boolean> {
-  const pending = await tx.query(sql<PendingMutation>`
+): Promise<PendingMutation[]> {
+  return tx.query(sql<PendingMutation>`
     SELECT id, name, args, created_at
     FROM sync_engine_mutations
-    WHERE client_id = ${deps.clientId}
+    WHERE client_id = ${clientId}
       AND deleted_at IS NULL
     ${replay === 'marked' ? sql`AND cache_replay_required = 1` : sql``}
     ORDER BY seq ASC
   `);
+}
+
+async function rebasePending(
+  tx: SqlClient,
+  deps: Pick<MergeApplierDeps, 'registry' | 'env' | 'clientId'>,
+  changed: Set<string>,
+  replay: 'all' | 'marked' = 'all',
+  preloaded?: readonly PendingMutation[]
+): Promise<boolean> {
+  const pending =
+    preloaded ?? (await loadPendingMutations(tx, deps.clientId, replay));
   activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, pending.length);
   if (pending.length === 0) return false;
   for (const row of pending) {
@@ -276,24 +293,96 @@ export async function reapplyPendingAfterWipe(
   });
 }
 
-async function mergeInputTables(
+function recordEmptyRebaseSpan(): void {
+  observeSyncNow('rebase', () => {
+    activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, 0);
+  });
+}
+
+function mergeTablesInParallel(
   tx: SqlClient,
   deps: MergeApplierDeps,
-  input: MergeFullInput,
-  changed: Set<string>
-): Promise<void> {
-  for (const [table, rows] of Object.entries(input.tables)) {
-    if (await mergeTable({ tx, table, rows, env: deps.env })) {
-      changed.add(table);
-    }
+  entries: readonly (readonly [string, readonly QueryRow[]])[],
+  changed: Set<string>,
+  skipInvalidIds?: boolean
+): Promise<unknown>[] {
+  return entries.map(([table, rows]) =>
+    mergeTable({
+      tx,
+      table,
+      rows,
+      env: deps.env,
+      ...(skipInvalidIds === true ? { skipInvalidIds: true } : {}),
+    }).then((ok) => {
+      if (ok) changed.add(table);
+    })
+  );
+}
+
+const SCOPE_RAISE_CHUNK = 200;
+
+type ScopeCheckpointRow = {
+  readonly scope_hash: string;
+  readonly last_checkpoint: string | null;
+};
+
+async function readScopeCheckpoints(
+  tx: SqlClient,
+  scopes: readonly string[]
+): Promise<readonly ScopeCheckpointRow[]> {
+  if (scopes.length === 0) return [];
+  const chunkCount = Math.ceil(scopes.length / SCOPE_RAISE_CHUNK);
+  const queries: Promise<ScopeCheckpointRow[]>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = scopes.slice(
+      index * SCOPE_RAISE_CHUNK,
+      (index + 1) * SCOPE_RAISE_CHUNK
+    );
+    queries.push(
+      tx.query(sql<ScopeCheckpointRow>`
+        SELECT scope_hash, last_checkpoint FROM sync_engine_scope_meta
+        WHERE scope_hash IN (${join(chunk)})
+          AND deleted_at IS NULL
+      `)
+    );
   }
-  for (const table of await healOptimisticPeerOrphans(
-    tx,
-    input.tables,
-    deps.env.now().toISOString()
-  )) {
-    changed.add(table);
+  return (await Promise.all(queries)).flat();
+}
+
+function writeScopeCheckpointRaises(
+  tx: SqlClient,
+  rows: readonly ScopeCheckpointRow[],
+  checkpoint: string,
+  nowIso: string
+): Promise<unknown>[] {
+  const behind = rows.filter(
+    (row) =>
+      row.last_checkpoint === null ||
+      compareCheckpoint(checkpoint, row.last_checkpoint) > 0
+  );
+  if (behind.length === 0) return [];
+  const chunkCount = Math.ceil(behind.length / SCOPE_RAISE_CHUNK);
+  const writes: Promise<unknown>[] = [];
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = behind.slice(
+      index * SCOPE_RAISE_CHUNK,
+      (index + 1) * SCOPE_RAISE_CHUNK
+    );
+    const unchanged = chunk.map((row) =>
+      row.last_checkpoint === null
+        ? sql`(scope_hash = ${row.scope_hash} AND last_checkpoint IS NULL)`
+        : sql`(scope_hash = ${row.scope_hash} AND last_checkpoint = ${row.last_checkpoint})`
+    );
+    writes.push(
+      tx.run(sql`
+        UPDATE sync_engine_scope_meta
+        SET last_checkpoint = ${checkpoint}, updated_at = ${nowIso}
+        WHERE (${join(unchanged, ' OR ')})
+          AND deleted_at IS NULL
+      `)
+    );
   }
+  return writes;
 }
 
 async function runMerge(
@@ -310,32 +399,74 @@ async function runMerge(
   );
   let applied = false;
   const changed = new Set<string>();
-  await prepareRebaseDeps(deps);
+  const nonEmptyEntries = Object.entries(input.tables).filter(
+    ([, rows]) => rows.length > 0
+  );
+  await Promise.all([
+    prepareRebaseDeps(deps),
+    warmTableColumns(
+      deps.db,
+      nonEmptyEntries.map(([table]) => table)
+    ),
+  ]);
   await deps.db.transaction(async (tx) => {
     bindTxToDb(tx, deps.db);
     if (input.isCurrent?.() === false) return;
-    if (await isStale(tx, input.scopeHash, input.checkpoint)) return;
-    if (input.isCurrent?.() === false) return;
-    await mergeInputTables(tx, deps, input, changed);
-    await touchScopeMeta(tx, input, deps.env.now);
+    const [stale, hasPeerMarkers, pending] = await Promise.all([
+      isStale(tx, input.scopeHash, input.checkpoint),
+      hasActivePeerMarkers(tx),
+      loadPendingMutations(tx, deps.clientId),
+    ]);
+    if (stale || input.isCurrent?.() === false) return;
+    const nowIso = deps.env.now().toISOString();
+    const writes: Promise<unknown>[] = [
+      ...mergeTablesInParallel(tx, deps, nonEmptyEntries, changed),
+      touchScopeMeta(tx, input, deps.env.now),
+    ];
     if (input.queryName !== undefined) {
-      await upsertSnapshot(
-        tx,
-        entitySnapshotWrite({
-          scope: input.scopeHash,
-          queryName: input.queryName,
-          checkpoint: input.checkpoint,
-          hash: input.hash,
-          validatedAt: deps.env.now().toISOString(),
-        }),
-        deps.env.now().toISOString()
+      writes.push(
+        upsertSnapshot(
+          tx,
+          entitySnapshotWrite({
+            scope: input.scopeHash,
+            queryName: input.queryName,
+            checkpoint: input.checkpoint,
+            hash: input.hash,
+            validatedAt: nowIso,
+          }),
+          nowIso
+        ).then(() => {
+          changed.add('sync_engine_query_snapshots');
+        })
       );
-      changed.add('sync_engine_query_snapshots');
     }
-    const rebased = await observeSync('rebase', () =>
-      rebasePending(tx, deps, changed)
-    );
-    if (rebased) input.onRebasedPending?.();
+    const canPipelineCommit =
+      !hasPeerMarkers &&
+      pending.length === 0 &&
+      allTableColumnsCached(
+        tx,
+        nonEmptyEntries.map(([table]) => table)
+      );
+    if (canPipelineCommit) schedulePipelinedCommit(tx);
+    await Promise.all(writes);
+    if (hasPeerMarkers) {
+      for (const table of await healOptimisticPeerOrphans(
+        tx,
+        input.tables,
+        nowIso,
+        { hasMarkers: true }
+      )) {
+        changed.add(table);
+      }
+    }
+    if (pending.length === 0) {
+      recordEmptyRebaseSpan();
+    } else {
+      const rebased = await observeSync('rebase', () =>
+        rebasePending(tx, deps, changed, 'all', pending)
+      );
+      if (rebased) input.onRebasedPending?.();
+    }
     applied = true;
   });
   if (!applied) return 'stale';
@@ -380,35 +511,63 @@ export async function applyRowImages(
     if (!isValidTableName(table)) continue;
     filtered[table] = filterDeviceOwnedRows(deps, rows);
   }
+  const nonEmptyEntries = Object.entries(filtered).filter(
+    ([, rows]) => rows.length > 0
+  );
   await withMergeSingleFlight(deps.db, async () => {
-    await prepareRebaseDeps(deps);
+    await Promise.all([
+      prepareRebaseDeps(deps),
+      warmTableColumns(
+        deps.db,
+        nonEmptyEntries.map(([table]) => table)
+      ),
+    ]);
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
-      for (const [table, rows] of Object.entries(filtered)) {
-        if (rows.length === 0) continue;
-        await observeSync(
-          'validate',
-          () => assertCompleteNewRowImages(tx, table, rows),
-          { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
-        );
-        const ok = await mergeTable({
+      const [, pending, scopeRows] = await Promise.all([
+        Promise.all(
+          nonEmptyEntries.map(([table, rows]) =>
+            observeSync(
+              'validate',
+              () => assertCompleteNewRowImages(tx, table, rows),
+              { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
+            )
+          )
+        ),
+        loadPendingMutations(tx, deps.clientId),
+        opts?.raise !== undefined
+          ? readScopeCheckpoints(tx, opts.raise.scopes)
+          : Promise.resolve<readonly ScopeCheckpointRow[]>([]),
+      ]);
+      const nowIso = deps.env.now().toISOString();
+      const writes: Promise<unknown>[] = [
+        ...mergeTablesInParallel(tx, deps, nonEmptyEntries, changed, true),
+        clearOptimisticPeerRows(tx, filtered, nowIso),
+        ...(opts?.raise !== undefined
+          ? writeScopeCheckpointRaises(
+              tx,
+              scopeRows,
+              opts.raise.checkpoint,
+              nowIso
+            )
+          : []),
+      ];
+      if (
+        pending.length === 0 &&
+        allTableColumnsCached(
           tx,
-          table,
-          rows,
-          env: deps.env,
-          skipInvalidIds: true,
-        });
-        if (ok) changed.add(table);
+          nonEmptyEntries.map(([table]) => table)
+        )
+      ) {
+        schedulePipelinedCommit(tx);
       }
-      await clearOptimisticPeerRows(tx, filtered, deps.env.now().toISOString());
-      await observeSync('rebase', () => rebasePending(tx, deps, changed));
-      if (opts?.raise !== undefined) {
-        await raiseScopeCheckpoints(
-          tx,
-          opts.raise.scopes,
-          opts.raise.checkpoint,
-          { now: () => deps.env.now().getTime() }
+      await Promise.all(writes);
+      if (pending.length === 0) {
+        recordEmptyRebaseSpan();
+      } else {
+        await observeSync('rebase', () =>
+          rebasePending(tx, deps, changed, 'all', pending)
         );
       }
     });
@@ -461,9 +620,10 @@ export async function applyResultSnapshot(
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
       if (!input.isCurrent()) return;
-      const [stale, stored] = await Promise.all([
+      const [stale, stored, retained] = await Promise.all([
         isStale(tx, input.scopeHash, input.checkpoint),
         readSnapshotRow(tx, input.scopeHash),
+        readRetainedResults(tx),
       ]);
       if (stale) return;
       if (
@@ -481,11 +641,28 @@ export async function applyResultSnapshot(
         result: input.result,
         validatedAt: nowIso,
       });
-      await Promise.all([
+      const updatedRetained: RetainedResult = {
+        scope_hash: write.scope_hash,
+        retention: write.retention,
+        bytes: write.bytes,
+        last_read_at: stored?.last_read_at ?? nowIso,
+        validated_at: write.validated_at,
+      };
+      const evicted = chooseEvictions(
+        [
+          ...retained.filter((row) => row.scope_hash !== input.scopeHash),
+          updatedRetained,
+        ],
+        input.pinned(),
+        input.limits
+      );
+      const writes = Promise.all([
         upsertSnapshot(tx, write, nowIso),
         touchScopeMeta(tx, input, deps.env.now),
+        deleteEvictedResults(tx, evicted),
       ]);
-      await evictRetainedResults(tx, input.pinned(), input.limits);
+      schedulePipelinedCommit(tx);
+      await writes;
       applied = true;
     });
     if (applied) deps.bus.emit(SNAPSHOT_TABLES);

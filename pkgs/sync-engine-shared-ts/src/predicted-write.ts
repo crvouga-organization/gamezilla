@@ -31,6 +31,7 @@ export type PredictedWriteSlot = {
 type Quote = "'" | '"' | null;
 
 type PredictedCapture = {
+  touch(table: string): void;
   addIds(table: string, rows: readonly QueryRow[]): void;
   addImages(table: string, rows: readonly QueryRow[]): void;
 };
@@ -41,6 +42,7 @@ type PredictedQuery<T extends QueryRow> = {
   readonly fullReturning: boolean;
   readonly table: string;
   readonly capture: PredictedCapture;
+  readonly allowUntrackedIds?: boolean;
 };
 
 type InsertItem =
@@ -158,10 +160,24 @@ function settleSlot<T extends QueryRow>(
     followImages(input, slot);
     return Promise.resolve(input.rows);
   }
+  if (input.allowUntrackedIds === true) {
+    input.capture.touch(input.table);
+    followCapturedRows(input, slot);
+    return Promise.resolve(input.rows);
+  }
   if (!slot.posted) return Promise.reject(new LocalWriteReplay());
   return slot.ready.then((real) => {
     recordRows(input.capture, input.table, input.fullReturning, real);
     return adoptPredictedRows<T>(real);
+  });
+}
+
+function followCapturedRows<T extends QueryRow>(
+  input: PredictedQuery<T>,
+  slot: PredictedWriteSlot
+): void {
+  slot.follows.push((realRows) => {
+    recordRows(input.capture, input.table, input.fullReturning, realRows);
   });
 }
 

@@ -236,4 +236,21 @@ describe('a foreground local-write while background sync transactions are queued
     ]);
     await db.close();
   });
+
+  test('still overtakes queued background writes after background writes exhaust a read overtake cap', async () => {
+    const db = await openRuntime();
+    const read = db.read('a');
+    const bgs = ['1', '2', '3', '4'].map((name) => db.write(`bg-${name}`));
+    const fg = db.write('fg-tap', 'foreground');
+    await Promise.all([read, ...bgs, fg]);
+    expect(statementsOf(db.log)).toEqual([
+      'fg-tap',
+      'bg-1',
+      'bg-2',
+      'bg-3',
+      'bg-4',
+      'a',
+    ]);
+    await db.close();
+  });
 });
