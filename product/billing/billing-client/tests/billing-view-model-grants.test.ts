@@ -159,21 +159,17 @@ describe('billing view: subscription states', () => {
     );
   });
 
-  test('an ended subscription may always start again', () => {
+  test('an ended subscription can restart unless a paid return is unresolved', () => {
     assertProperty(
-      'an ended subscription may always start again',
+      'an ended subscription can restart unless a paid return is unresolved',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
-        const confirmingCheckout = view.notice === 'confirming';
-        if (
-          view.state !== 'ended' ||
-          !input.canView ||
-          !input.canSubscribe ||
-          confirmingCheckout
-        ) {
+        if (view.state !== 'ended' || !input.canView || !input.canSubscribe) {
           return;
         }
-        expect(view.primary).toBe('subscribe');
+        expect(view.primary).toBe(
+          input.checkoutReturnedAtMs === null ? 'subscribe' : 'none'
+        );
       }),
       FC
     );

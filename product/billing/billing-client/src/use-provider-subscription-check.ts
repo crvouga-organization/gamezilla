@@ -13,7 +13,7 @@ export function useProviderSubscriptionCheck(
   const check = (): Promise<boolean> =>
     refreshSubscription({
       ask,
-      refresh: () => void engine.refreshQueries('changed'),
+      refresh: () => engine.refreshQueries('changed'),
     });
   createSteadyEffect(
     () => view().askProvider,

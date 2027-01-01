@@ -133,20 +133,20 @@ function creditCentsOf(row: SubscriptionRow | null): number {
 
 type CheckoutReturn = 'confirming' | 'unconfirmed' | null;
 
+const UNCONFIRMED_STATES: ReadonlySet<SubscriptionState> =
+  new Set<SubscriptionState>(['none', 'incomplete', 'ended']);
+
 function checkoutReturnOf(
   input: BillingViewInput,
   state: SubscriptionState
 ): CheckoutReturn {
   const returnedAt = input.checkoutReturnedAtMs;
   if (returnedAt === null || !input.canView || !input.canManage) return null;
-  if (state !== 'none' && state !== 'ended') return null;
+  if (!UNCONFIRMED_STATES.has(state)) return null;
   return input.nowMs < returnedAt + CHECKOUT_CONFIRMING_MS
     ? 'confirming'
     : 'unconfirmed';
 }
-
-const UNCONFIRMED_STATES: ReadonlySet<SubscriptionState> =
-  new Set<SubscriptionState>(['none', 'incomplete', 'ended']);
 
 function asksProvider(
   input: BillingViewInput,
@@ -176,7 +176,7 @@ function primaryOf(
   checkout: CheckoutReturn
 ): BillingPrimaryAction {
   if (!input.canView || state === 'loading') return 'none';
-  if (checkout === 'confirming') return 'none';
+  if (checkout !== null) return 'none';
   const open =
     state === 'ended' ||
     (entitlement === 'none' && (state === 'none' || state === 'incomplete'));
@@ -278,10 +278,7 @@ function offerFor(
 ): Pick<BillingView, 'showPricing' | 'trialOffered'> {
   return {
     showPricing:
-      input.canView &&
-      (input.canSubscribe ||
-        primary === 'unlock' ||
-        HELD_SUBSCRIPTION.has(state)),
+      input.canView && (primary !== 'none' || HELD_SUBSCRIPTION.has(state)),
     trialOffered:
       primary === 'unlock' || (primary === 'subscribe' && input.trialEligible),
   };
