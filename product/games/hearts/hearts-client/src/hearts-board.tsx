@@ -15,6 +15,7 @@ import {
   HeartsDeal,
   type Passing,
 } from '@product/hearts-board-client/deal';
+import { cardLabel } from '@product/hearts-shared/card-values';
 import {
   type Card,
   isCard,
@@ -190,16 +191,14 @@ function passButton(
   };
 }
 
-function handInstruction(
-  props: GameBoardProps,
-  confirming: boolean
-): string | undefined {
+function handInstruction(props: GameBoardProps, confirmation?: DealAction) {
   if (props.finalPosition !== undefined) return undefined;
   if (isPassing(props.position))
     return props.commitment === null ? undefined : passWaiting();
   if (!props.interactive || props.hand === null) return undefined;
   if (decodeHearts(props.position)?.phase !== 'play') return undefined;
-  return confirming
+  if (confirmation?.enabled) return t`Select the card again to cancel.`;
+  return confirmation
     ? t`Your turn. Choose a card.`
     : t`Your turn. Play any card.`;
 }
@@ -225,7 +224,7 @@ function playAction(
   )
     return undefined;
   return {
-    label: t`Play card`,
+    label: picked === null ? t`Play card` : t`Play ${cardLabel(picked)}`,
     status:
       picked === null
         ? t`Choose a card to play.`
@@ -419,10 +418,11 @@ function useTable(props: GameBoardProps) {
     pass.sending
   );
   const awaitingHand = () => props.interactive && props.hand === null;
-  const confirmAction = () =>
+  const confirmAction = createMemo(() =>
     view.confirmPlay()
       ? playAction(props, pass.picked(), pass.playPicked)
-      : undefined;
+      : undefined
+  );
   const action = () =>
     passControl(
       props,
@@ -500,7 +500,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       handInstruction={
         review.reviewing()
           ? undefined
-          : handInstruction(props, view.confirmPlay())
+          : handInstruction(props, table.confirmAction())
       }
       handWaiting={
         review.reviewing() ? undefined : heartsWaiting(props, nameOf)

@@ -1,6 +1,11 @@
+import { present } from '@platform/assert-shared/present';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { hasPostgresRowLocking, lockPartitionRowForUpdate } from './owner-lock';
+import {
+  hasPostgresRowLocking,
+  lockOrCreatePartitionForUpdate,
+  lockPartitionRowForUpdate,
+} from './owner-lock';
 import { activePartitionId } from './tables';
 
 function readAcceptedCount(value: number | string | null | undefined): number {
@@ -8,13 +13,30 @@ function readAcceptedCount(value: number | string | null | undefined): number {
   return Number.isSafeInteger(count) && count >= 0 ? count : 0;
 }
 
+type Partition = {
+  readonly signature: string;
+  readonly groupSize: number;
+  readonly nowMs: number;
+};
+
+export async function lockPartitionForBegin(
+  tx: SqlTx,
+  args: Partition
+): Promise<number | undefined> {
+  if (!hasPostgresRowLocking(tx)) return lockPartition(tx, args);
+  const id = activePartitionId(args.signature, args.groupSize);
+  const row = await lockOrCreatePartitionForUpdate(tx, id, args);
+  if (row !== undefined) return readAcceptedCount(row.accepted_count);
+  // READ COMMITTED needs a new snapshot to lock a concurrent winner.
+  const [winner] = await lockPartitionRowForUpdate(tx, id);
+  return readAcceptedCount(
+    present(winner, 'matchmaking: partition disappeared').accepted_count
+  );
+}
+
 export async function lockPartition(
   tx: SqlTx,
-  args: {
-    readonly signature: string;
-    readonly groupSize: number;
-    readonly nowMs: number;
-  }
+  args: Partition
 ): Promise<number | undefined> {
   const id = activePartitionId(args.signature, args.groupSize);
   if (hasPostgresRowLocking(tx)) {

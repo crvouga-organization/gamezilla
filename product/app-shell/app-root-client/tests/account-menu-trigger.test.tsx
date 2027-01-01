@@ -2,7 +2,11 @@ import { afterEach, expect, mock, test } from 'bun:test';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import { labelInName } from '@platform/a11y-shared/name-rules';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
-import { GlobalMenuIdentityRoot } from '@product/app-env-client/global-menu-identity-context';
+import {
+  GlobalMenuIdentityRoot,
+  useGlobalMenuIdentityPublisher,
+} from '@product/app-env-client/global-menu-identity-context';
+import { AccountMenuIdentity } from '@product/app-root-client/account-menu-identity';
 import { AppHeaderGlobalMenu } from '@product/app-root-client/app-header-global-menu';
 import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
 import { DevicePortsProvider } from '@product/app-root-client/device-ports-context';
@@ -91,6 +95,64 @@ test('a signed-in account opens Account from its menu', () => {
   expect(screen.queryByRole('menuitem', { name: 'Sign in' })).toBeNull();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
   expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+const LONG_ADDRESS =
+  'a.really.long.email.address.that.keeps.going@subdomain.example.com';
+const LONG_HANDLE = '@Grandmaster_of_midnight_blitz_7';
+
+test.each([LONG_HANDLE, null])(
+  'the compact menu retains the complete accessible identity for %s',
+  (usernameLabel) => {
+    const navigate = mock();
+    renderChrome(
+      () => (
+        <AppHeaderGlobalMenuView
+          identity={{ usernameLabel, email: LONG_ADDRESS, avatar: null }}
+          connectivity="online"
+          onNavigate={navigate}
+        />
+      ),
+      { width: 320, height: 700 }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    const identity = usernameLabel
+      ? [usernameLabel, LONG_ADDRESS]
+      : [LONG_ADDRESS];
+    expect(
+      screen.getByRole('menu', { name: identity.join(' ') })
+    ).toBeVisible();
+    for (const text of identity) {
+      expect(screen.getByTitle(text)).toBeVisible();
+    }
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
+    expect(navigate).toHaveBeenCalledWith('/more/account');
+  }
+);
+
+test('Account shows the full published identity and removes it when it changes', () => {
+  let publish: ReturnType<typeof useGlobalMenuIdentityPublisher> = mock();
+  function Identity() {
+    publish = useGlobalMenuIdentityPublisher();
+    return <AccountMenuIdentity />;
+  }
+  renderChrome(
+    () => (
+      <GlobalMenuIdentityRoot>
+        <Identity />
+      </GlobalMenuIdentityRoot>
+    ),
+    { width: 320, height: 700 }
+  );
+  publish({ usernameLabel: LONG_HANDLE, email: LONG_ADDRESS, avatar: null });
+  flush();
+  expect(screen.getByText(LONG_HANDLE)).toBeVisible();
+  expect(screen.getByText(LONG_ADDRESS)).toBeVisible();
+  publish({ usernameLabel: '@QuietOtter482', email: null, avatar: null });
+  flush();
+  expect(screen.getByText('@QuietOtter482')).toBeVisible();
+  expect(screen.queryByText(LONG_ADDRESS)).toBeNull();
+  expect(screen.queryByText(LONG_HANDLE)).toBeNull();
 });
 
 test('shows the configured offer in the menu navigating to /more/billing when canViewBilling is true', () => {

@@ -16,6 +16,41 @@ async function studio(page: Page, memory: number) {
   return preview.locator('[data-renderer]');
 }
 
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 844 },
+]) {
+  test(`storybook integration: dinosaur studio keeps the preview, style and save in view at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const model = await studio(page, 1);
+    const save = page.getByTestId('profile-avatar-save');
+    const bold = page.getByTestId('pet-style-bold');
+    const category = page.getByTestId('pet-category');
+    await expect(category).toBeInViewport({ ratio: 1 });
+    for (const style of ['soft', 'classic', 'bold']) {
+      await expect(page.getByTestId('pet-style-' + style)).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    await bold.tap();
+    await expect(bold).toBeChecked();
+    await expect(category).toHaveAccessibleName('Customize Style · Bold');
+    await expect(save).toBeEnabled();
+    await page.getByTestId('pet-tools').tap();
+    await page.getByTestId('pet-undo').tap();
+    await expect(save).toBeDisabled();
+    await page.getByTestId('pet-redo').tap();
+    await page.getByTestId('pet-tools').tap();
+    await expect(bold).toBeChecked();
+    for (const target of [model, bold, save]) {
+      await expect(target).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
 test('storybook integration: dinosaur studio keeps zoom, poses and shape controls usable on a small low-memory phone', async ({
   page,
 }) => {
@@ -40,12 +75,14 @@ test('storybook integration: dinosaur studio keeps zoom, poses and shape control
   await page.getByTestId('pet-reset-view').tap();
   await expect(model).toHaveAttribute('data-zoom', '1');
   await page.getByTestId('pet-poses').tap();
+  await page.getByTestId('pet-category').tap();
   await page.getByTestId('pet-part-features').tap();
   const spacing = page.getByTestId('pet-shape-eyeGap');
   await spacing.press('ArrowRight');
   await expect(spacing).toBeFocused();
-  await expect(page.getByTestId('pet-undo')).toBeEnabled();
   await expect(model).toBeInViewport({ ratio: 0.95 });
+  await page.getByTestId('pet-tools').tap();
+  await expect(page.getByTestId('pet-undo')).toBeEnabled();
 });
 
 test('storybook integration: dinosaur studio preserves a draft and pose on context loss and retries in 3D', async ({
@@ -59,6 +96,7 @@ test('storybook integration: dinosaur studio preserves a draft and pose on conte
   await expect(model.locator('canvas')).toHaveAttribute('width', '320');
   await expect(model).toBeInViewport({ ratio: 0.95 });
   await page.getByTestId('pet-style-bold').tap();
+  await page.getByTestId('pet-poses').tap();
   await page.getByTestId('pet-motion-dance').tap();
   await model.locator('canvas').dispatchEvent('webglcontextlost');
   await expect(pet).toHaveAccessibleDescription('3D unavailable · Tap to pet');
@@ -71,6 +109,7 @@ test('storybook integration: dinosaur studio preserves a draft and pose on conte
     'data-style',
     'bold'
   );
+  await page.getByTestId('pet-tools').tap();
   await page.getByTestId('pet-undo').tap();
   await expect(page.getByTestId('pet-preview')).toHaveAttribute(
     'data-style',
@@ -91,6 +130,7 @@ test('storybook integration: dinosaur studio on a browser without WebGL offers a
   await expect(page.getByTestId('pet-mode')).toHaveCount(0);
   await page.getByTestId('pet-style-bold').tap();
   await expect(model.locator('svg')).toHaveAttribute('data-style', 'bold');
+  await page.getByTestId('pet-tools').tap();
   await page.getByTestId('pet-undo').tap();
   await expect(model.locator('svg')).toHaveAttribute('data-style', 'soft');
   await page.getByTestId('pet-preview').press('Enter');

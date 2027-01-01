@@ -1,5 +1,6 @@
 import { dinosaurPreset } from '@platform/dinosaur-pet-client/catalog';
 import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AvatarEditorScreenView } from './avatar-editor-screen-view';
@@ -30,7 +31,8 @@ const meta = {
     onSave: fn(async () => {}),
   },
   render: (args) => {
-    const history = dinosaurHistory(() => args.draft);
+    const [saved, setSaved] = createSignal<typeof args.draft>();
+    const history = dinosaurHistory(() => saved() ?? args.draft);
     return (
       <AvatarEditorScreenView
         status={args.status}
@@ -40,7 +42,12 @@ const meta = {
         onBack={args.onBack}
         onConfirmDiscard={args.onConfirmDiscard}
         onKeepEditing={args.onKeepEditing}
-        onSave={args.onSave}
+        onSave={async () => {
+          const submitted = history.draft();
+          await args.onSave();
+          setSaved(submitted);
+          history.committed();
+        }}
         draft={history.draft()}
         canSave={history.changed()}
         canReset={history.changed()}
@@ -76,15 +83,37 @@ export const ChangeLook: Story = {
       'data-style',
       'bold'
     );
+    await userEvent.click(page.getByTestId('pet-tools'));
     await userEvent.click(page.getByTestId('pet-undo'));
     await expect(page.getByTestId('pet-preview')).toHaveAttribute(
       'data-style',
       'classic'
     );
     await userEvent.click(page.getByTestId('pet-redo'));
+    await userEvent.click(page.getByTestId('pet-tools'));
     await expect(page.getByTestId('pet-preview')).toHaveAttribute(
       'data-style',
       'bold'
     );
+    await expect(page.getByTestId('pet-style-bold')).toBeChecked();
+  },
+};
+
+export const SaveFailed: Story = {
+  render: (args) =>
+    meta.render({
+      ...args,
+      onSave: fn(args.onSave).mockRejectedValueOnce(new Error('offline')),
+    }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(await page.findByTestId('pet-style-bold'));
+    const save = page.getByRole('button', { name: 'Save privately' });
+    await userEvent.click(save);
+    await expect(await page.findByRole('alert')).toHaveTextContent(
+      'Couldn’t save your dinosaur'
+    );
+    await expect(page.getByTestId('pet-style-bold')).toBeChecked();
+    await expect(save).toBeEnabled();
   },
 };

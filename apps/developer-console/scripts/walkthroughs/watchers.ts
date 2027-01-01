@@ -9,6 +9,11 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import {
+  noMatchMove,
+  seeMatchMove,
+  selectMatchMove,
+} from './actions/board-moves';
 import { formMatch, join, queue } from './actions/play';
 import { hosting } from './actions/variants';
 
@@ -61,7 +66,7 @@ async function opening(d: Director) {
       await PLAY_E4(white.ui);
       const first = await read(white, 'data-fen');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-1', 'e4');
+        await seeMatchMove(p, 1, 'e4');
         await position(p, game, first);
         await p.attribute(board, 'data-board-takes-moves', String(p === black));
       });
@@ -94,12 +99,12 @@ async function reconnect(d: Director) {
       if (first === reply)
         throw Error('Black’s reply did not change the position');
       await d.together('ABD', async (p) => {
-        await p.see('multiplayer-move-2', 'e5');
+        await seeMatchMove(p, 2, 'e5');
         await position(p, game, reply);
       });
       await guest.see(H.statusConnectionMissing);
-      await guest.see('multiplayer-move-1', 'e4');
-      await guest.absent('multiplayer-move-2');
+      await seeMatchMove(guest, 1, 'e4');
+      await noMatchMove(guest, 2);
       await position(guest, game, first);
     }
   );
@@ -112,9 +117,9 @@ async function reconnect(d: Director) {
       await guest.page.context().setOffline(false);
       await guest.absent(H.statusConnectionMissing);
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-1', 'e4');
-        await p.see('multiplayer-move-2', 'e5');
-        await p.absent('multiplayer-move-3');
+        await seeMatchMove(p, 1, 'e4');
+        await seeMatchMove(p, 2, 'e5');
+        await noMatchMove(p, 3);
         await position(p, game, live);
         await p.attribute(board, 'data-board-takes-moves', String(p === white));
       });
@@ -130,7 +135,7 @@ async function watch(d: Director) {
     'Clara reviews the first move',
     'Only Clara sees the earlier board. Everyone keeps the same live game.',
     async () => {
-      await guest.hit('multiplayer-move-1');
+      await selectMatchMove(guest, 1);
       await guest.see('multiplayer-reviewing', 'e4');
       await position(guest, game, live, first);
       await d.together('ABD', async (p) => {

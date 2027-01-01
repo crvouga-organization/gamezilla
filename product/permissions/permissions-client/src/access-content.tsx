@@ -1,8 +1,12 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Details } from '@platform/ui-semantic-client/semantic-content';
 import { DinosaurDesigner as PetDesigner } from '@platform/ui-semantic-client/semantic-portrait';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  Selection,
+} from '@platform/ui-semantic-client/semantic-selection';
 import { useOptionalRandom } from '@platform/uuid-client/solid';
 import {
   type OfferBenefit,
@@ -12,7 +16,7 @@ import type { DinosaurLook } from '@product/permissions-shared/dinosaur';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { ACCESS_CONTENT } from '@product/product-identity-shared/product-identity';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, Show } from 'solid-js';
 import { usePermissionInputs } from './use-permission-subject';
 
 export function useOfferBenefits(): Accessor<readonly OfferBenefit[]> {
@@ -104,7 +108,49 @@ type DesignerProps = {
   change: (look: DinosaurLook) => void;
   disabled?: boolean;
   tools?: JSX.Element;
+  studioDetails?: () => JSX.Element;
 };
+
+function DesignerTools(props: {
+  designer: DesignerProps;
+  next: () => void;
+  shuffle: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const controls = () => (
+    <Section purpose="preference">
+      {props.designer.tools}
+      <Section purpose="identity">
+        <Action
+          purpose="support"
+          label={t`Next preset`}
+          disabled={props.designer.disabled}
+          run={props.next}
+          dataSet={{ testid: 'pet-next-look' }}
+        />
+        <Action
+          purpose="support"
+          task="shuffle"
+          label={t`Shuffle`}
+          disabled={props.designer.disabled}
+          run={props.shuffle}
+          dataSet={{ testid: 'pet-shuffle' }}
+        />
+      </Section>
+    </Section>
+  );
+  return (
+    <Show when={props.designer.studioDetails} fallback={controls()}>
+      <Details
+        purpose="alternatives"
+        title={t`Presets and history`}
+        toggleTestId="pet-tools"
+      >
+        {controls()}
+      </Details>
+    </Show>
+  );
+}
 
 export function DinosaurDesigner(props: DesignerProps): JSX.Element {
   const { t } = useLingui();
@@ -116,38 +162,36 @@ export function DinosaurDesigner(props: DesignerProps): JSX.Element {
       disabled={props.disabled}
       accessibleName={t`Pet ${props.name}`}
       random={random}
-      actions={({ next, shuffle }) => (
-        <Section purpose="preference">
-          <Section purpose="identity">
-            <Action
-              purpose="support"
-              label={t`Next preset`}
-              disabled={props.disabled}
-              run={next}
-              dataSet={{ testid: 'pet-next-look' }}
-            />
-            <Action
-              purpose="support"
-              task="shuffle"
-              label={t`Shuffle`}
-              disabled={props.disabled}
-              run={shuffle}
-              dataSet={{ testid: 'pet-shuffle' }}
-            />
-          </Section>
-          {props.tools}
-        </Section>
-      )}
-      parts={({ options, value, change }) => (
-        <Choice
-          purpose="preference"
-          accessibleName={t`Customize`}
-          options={options()}
-          value={value()}
-          change={change}
-          disabled={props.disabled}
-        />
-      )}
+      studioDetails={props.studioDetails}
+      actions={(actions) => <DesignerTools designer={props} {...actions} />}
+      parts={({ options, value, change }) =>
+        props.studioDetails ? (
+          <Selection
+            purpose="answer"
+            labelledByHeading
+            accessibleName={t`Customize`}
+            question={t`Customize`}
+            options={options().map(({ key, label, testid }) => ({
+              value: key,
+              label,
+              dataSet: { testid },
+            }))}
+            value={value()}
+            change={change}
+            disabled={props.disabled}
+            inputDataSet={{ testid: 'pet-category' }}
+          />
+        ) : (
+          <Choice
+            purpose="preference"
+            accessibleName={t`Customize`}
+            options={options()}
+            value={value()}
+            change={change}
+            disabled={props.disabled}
+          />
+        )
+      }
     />
   );
 }

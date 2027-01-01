@@ -6,6 +6,16 @@ import { GAME_OUTLINES } from './game-outlines';
 const SUPPORTED_LINK =
   /^\/(?:(?:chess\/puzzle|profile\/user|daily)\/[^/]+|daily\/[^/]+\/\d+|[a-z][a-z0-9-]*\/multiplayer)$/;
 
+export function isNamedPlayLinkPath(path: string): boolean {
+  if (!path.startsWith(PLAY_PATH + '/')) return false;
+  const id = path.slice(PLAY_PATH.length + 1);
+  return (
+    id !== 'multiplayer' &&
+    id.length <= 32 &&
+    /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)
+  );
+}
+
 export function isMobileLinkPath(path: string): boolean {
   if (path === PLAY_PATH) return true;
   if (path.startsWith(PLAY_PATH + '/')) {

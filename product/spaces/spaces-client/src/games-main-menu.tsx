@@ -26,6 +26,7 @@ import { createMemo, createSignal, Errored, Show, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
+import { useQuickMatchVisit } from './quick-match-visit';
 import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
@@ -351,11 +352,19 @@ function useGameMenu(browse: StoredBrowse) {
   };
 }
 
-function arenaSelection(chooseGame: (game: SelectedGameId) => void) {
+function useArenaSelection(chooseGame: (game: SelectedGameId) => void) {
+  const visit = useQuickMatchVisit();
+  const session = useSpaceSessionUi();
+  const router = useRouter();
   let pending: { game: SelectedGameId; arena: string } | undefined;
   const chooseMode = (game: SelectedGameId, arena?: string) => {
+    const match = visit?.target(session.spaceId);
     pending = arena === undefined ? undefined : { game, arena };
     chooseGame(game);
+    if (match && game !== null && game !== match.gameId) {
+      visit?.drop(match);
+      router.replace(spaceDetailHref(match.spaceId));
+    }
   };
   const takeArena = (game: string) => {
     const choice = pending;
@@ -382,7 +391,7 @@ export function GamesMainMenu(props: {
     canSelectGame,
     onBackToGames,
   } = useGameMenu(props.browse);
-  const { chooseMode, takeArena } = arenaSelection(chooseGame);
+  const { chooseMode, takeArena } = useArenaSelection(chooseGame);
   const showingHome = () => selectedMenu() === null && !early.openingGame();
   useDoorbellWhenCompanyAwaited(showingHome);
   return (

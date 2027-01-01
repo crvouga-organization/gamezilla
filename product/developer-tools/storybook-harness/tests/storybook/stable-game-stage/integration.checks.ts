@@ -37,8 +37,11 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   expect(box.width).toBeCloseTo(viewport.width, 0);
 }
 
-async function expectFittedDrawing(surface: Locator, board: Box) {
-  const drawing = await rect(surface.locator('[data-game-board-content]'));
+async function fittedBoard(page: Page, node: Locator, area?: Box) {
+  const well = page.locator('[data-game-board]');
+  await expectFullWidth(page, well);
+  const board = area ?? (await rect(well));
+  const drawing = await rect(node);
   const spareWidth = board.width - drawing.width;
   const spareHeight = board.height - drawing.height;
   expect(drawing.x).toBeCloseTo(board.x + spareWidth / 2, 0);
@@ -46,6 +49,8 @@ async function expectFittedDrawing(surface: Locator, board: Box) {
   expect(bottom(drawing)).toBeLessThanOrEqual(bottom(board) + 1);
   expect(spareWidth).toBeGreaterThanOrEqual(-1);
   expect(Math.min(spareWidth, spareHeight)).toBeLessThanOrEqual(1);
+  if (!area && spareHeight > 1) await expectFullWidth(page, node);
+  return drawing;
 }
 
 async function showLessonHint(page: Page) {
@@ -66,19 +71,33 @@ async function dialogueLayout(page: Page) {
   };
 }
 
-async function checkExpansion(
-  page: Page,
-  before: Awaited<ReturnType<typeof dialogueLayout>>
-) {
-  const expand = page.getByRole('button', {
-    name: 'Show the whole message',
-  });
+type Dialogue = Awaited<ReturnType<typeof dialogueLayout>>;
+async function checkPuzzleState(page: Page, story: string, before: Dialogue) {
+  const after = await dialogueLayout(page);
+  const solved = story.endsWith('--solved');
+  if (solved) {
+    const next = page.getByRole('button', { name: /^Next puzzle$/ });
+    await expect(next).toBeEnabled();
+    await expect(next).toBeInViewport({ ratio: 1 });
+  }
+  if (solved && before.actions.x >= right(before.board) - 1) {
+    const { actions, ...layout } = after;
+    const { actions: previous, ...original } = before;
+    expect(layout).toEqual(original);
+    expect(actions.x).toBe(previous.x);
+    expect(actions.width).toBe(previous.width);
+    expect(bottom(actions)).toBe(bottom(previous));
+    expect(actions.height).toBeGreaterThanOrEqual(previous.height);
+    const info = await rect(page.locator('[data-game-information]'));
+    expect(actions.y).toBeGreaterThanOrEqual(bottom(info) - 1);
+  } else expect(after).toEqual(before);
+  if (!story.endsWith('long-companion-line')) return;
+  const toggle = (name: string) => page.getByRole('button', { name });
+  const expand = toggle('Show the whole message');
   if (page.viewportSize()?.width === 390) await expect(expand).toBeVisible();
   if (await expand.isVisible()) {
     await expand.click();
-    await expect(
-      page.getByRole('button', { name: 'Show less of the message' })
-    ).toBeVisible();
+    await expect(toggle('Show less of the message')).toBeVisible();
     expect(await dialogueLayout(page)).toEqual(before);
   }
 }
@@ -94,8 +113,7 @@ async function frame(page: Page) {
       ])
     )
     .toEqual([0, 0]);
-  await expectFullWidth(page, surface);
-  await expectFittedDrawing(surface, board);
+  await fittedBoard(page, surface.locator('[data-game-board-content]'), board);
   const host = await rect(page.locator('[data-game-column]'));
   const actions = await rect(page.locator('[data-game-slot="controls"]'));
   const besideBoard = (box: Box) => box.x >= right(board) - 1;
@@ -129,12 +147,8 @@ async function frame(page: Page) {
   return { board, actions };
 }
 
-type StageGeometry = Awaited<ReturnType<typeof frame>> & {
-  grid: Box;
-  history: Box;
-  status: Box;
-  space: Box;
-};
+type StageGeometry = Awaited<ReturnType<typeof frame>> &
+  Record<'grid' | 'history' | 'status' | 'space', Box>;
 
 // regression: quoridor-history-pushes-board
 test('stable game stage keeps the reported Quoridor positions on phone and tablet', async ({
@@ -259,13 +273,14 @@ const consumers = [
   'screens-history-replay--long-game',
 ];
 
-for (const viewport of [
+const viewports = [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
   { width: 844, height: 390 },
   { width: 1440, height: 900 },
-]) {
+];
+for (const viewport of viewports) {
   test.describe(`stable game stage at ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
     for (const story of consumers) {
@@ -324,81 +339,69 @@ test('storybook integration: puzzle status takes keyboard focus only when it ove
   await open(page, 'screens-puzzle-challenges--survival-retry');
   const info = page.locator('[data-component="PuzzleInfo"]');
   await expect(info).not.toHaveAttribute('tabindex', '0');
-  await info
-    .locator(':scope > *')
-    .first()
-    .evaluate((status) => {
-      status.style.minInlineSize = '20rem';
-    });
-  await expect
-    .poll(() => info.evaluate((node) => node.scrollWidth - node.clientWidth))
-    .toBeGreaterThan(0);
+  await info.locator(':scope > :first-child').evaluate((status) => {
+    const lineWidth = status.getBoundingClientRect().width;
+    status.style.display = 'grid';
+    status.style.gridTemplateColumns = `${lineWidth}px`;
+    status.style.minInlineSize = '20rem';
+  });
+  const overflow = () =>
+    info.evaluate((node) => node.scrollWidth - node.clientWidth);
+  await expect.poll(overflow).toBeGreaterThan(0);
   await expect(info).toHaveAttribute('tabindex', '0');
   await info.focus();
   await page.keyboard.press('ArrowRight');
-  await expect
-    .poll(() => info.evaluate((node) => node.scrollLeft))
-    .toBeGreaterThan(0);
+  const offset = () => info.evaluate((node) => node.scrollLeft);
+  await expect.poll(offset).toBeGreaterThan(0);
   await page.keyboard.press('Tab');
   await expect(info).not.toBeFocused();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(info).toBeVisible();
-  await expect
-    .poll(() => info.evaluate((node) => node.scrollWidth - node.clientWidth))
-    .toBe(0);
+  await expect.poll(overflow).toBe(0);
   await expect(info).not.toHaveAttribute('tabindex', '0');
 });
 
 test.describe('game menu and puzzle stage evidence', () => {
   test.use({ viewport: { width: 390, height: 844 } });
+  const id = (name: string) => `[data-testid="${name}"]`;
+  const daily = 'screens-puzzle-packs-pack-practice--daily-not-started';
+  const clock = 'screens-matchmaking-home--choose-time-control';
   for (const [story, selector] of [
     ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
-    [
-      'screens-puzzle-feed-in-a-space--host-setup',
-      '[data-testid="puzzle-feed-start"]',
-    ],
-    [
-      'screens-puzzle-feed-in-a-space--daily-puzzle',
-      '[data-testid="puzzle-feed-daily"]',
-    ],
-    [
-      'screens-puzzle-challenges--first-sprint',
-      '[data-testid="puzzle-challenge-rules"]',
-    ],
-    [
-      'screens-puzzle-challenges--first-survival',
-      '[data-testid="puzzle-challenge-rules"]',
-    ],
-    [
-      'screens-puzzle-packs-pack-practice--daily-not-started',
-      '[data-testid="puzzle-pack-daily-play"]',
-    ],
-    ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
-    [
-      'screens-matchmaking-searching--searching',
-      '[data-testid="multiplayer-screen"]',
-    ],
+    ['screens-puzzle-feed-in-a-space--host-setup', id('puzzle-feed-start')],
+    ['screens-puzzle-feed-in-a-space--daily-puzzle', id('puzzle-feed-daily')],
+    ['screens-puzzle-challenges--first-sprint', id('puzzle-challenge-rules')],
+    ['screens-puzzle-challenges--first-survival', id('puzzle-challenge-rules')],
+    [daily, id('puzzle-pack-daily-play')],
+    [clock, id('multiplayer-clock-select')],
+    ['screens-matchmaking-searching--searching', id('multiplayer-screen')],
     ['screens-puzzle-feed-stage--solving', '[data-component="PuzzleBoard"]'],
     ['screens-games-sokoban-puzzle--in-progress', '[data-testid]'],
     ['screens-games-numberlink-puzzle--in-progress', '[data-testid]'],
   ] as const) {
     test(story, async ({ page }, info) => {
       await open(page, story);
-      await expect(page.locator(selector).first()).toBeVisible();
+      const target = page.locator(selector);
+      await expect(target.first()).toBeVisible();
       const path = info.outputPath(story + '.png');
       await page.screenshot({ path });
       await info.attach(story, { path, contentType: 'image/png' });
+      if (story !== clock) return;
+      await expect(target).toHaveAccessibleName('Time control Blitz · 3 + 2');
+      await target.click();
+      const selected = page.getByRole('dialog').locator('[aria-pressed=true]');
+      await expect(selected).toBeVisible();
+      await expect(selected).toHaveText('3 + 2');
     });
   }
 });
 
-for (const [width, height] of [
-  [320, 568],
-  [390, 844],
-  [768, 1024],
-  [844, 390],
-  [1440, 900],
-] as const) {
+const puzzleStates = [
+  'screens-puzzle-feed-stage--companion-thinking',
+  'screens-puzzle-feed-stage--long-companion-line',
+  'screens-puzzle-feed-result--solved',
+];
+for (const { width, height } of viewports) {
   test.describe(`shared board geometry ${width}x${height}`, () => {
     test.use({ viewport: { width, height } });
     test('the puzzle result keeps the exact solving board', async ({
@@ -406,32 +409,32 @@ for (const [width, height] of [
     }) => {
       await open(page, 'screens-puzzle-feed-stage--solving');
       const drawing = page.locator('[data-component="PuzzleBoard"]');
-      const box = await rect(drawing);
+      const box = await fittedBoard(page, drawing);
+      expect(box.height).toBeCloseTo(box.width, 0);
       const before = await dialogueLayout(page);
       await verifyPlayArea(page);
-      for (const story of [
-        'screens-puzzle-feed-stage--companion-thinking',
-        'screens-puzzle-feed-stage--long-companion-line',
-        'screens-puzzle-feed-result--solved',
-      ]) {
+      for (const story of puzzleStates) {
         await open(page, story);
-        await expectFullWidth(page, drawing);
         await verifyPlayArea(page);
-        expect(await rect(drawing)).toEqual(box);
-        expect(await dialogueLayout(page)).toEqual(before);
-        if (story.endsWith('long-companion-line')) {
-          await checkExpansion(page, before);
-        }
+        expect(await fittedBoard(page, drawing)).toEqual(box);
+        await checkPuzzleState(page, story, before);
       }
     });
     test('bot dialogue keeps the board and message in place', async ({
       page,
     }) => {
       await open(page, 'screens-game-sessions-stage--bot-game-your-turn');
+      const drawing = page.getByTestId('game-session-board');
+      const column = page.getByTestId('game-session-board-column-1');
+      await expect(column).toBeEnabled();
+      const box = await fittedBoard(page, drawing);
+      const cell = await rect(drawing.locator('[data-cell]').first());
+      expect(cell.height).toBeCloseTo(cell.width, 0);
       const before = await dialogueLayout(page);
       await open(page, 'screens-game-sessions-stage--bot-thinking');
+      await expect(column).toBeDisabled();
       expect(await dialogueLayout(page)).toEqual(before);
-      await expectFullWidth(page, page.getByTestId('game-session-board'));
+      expect(await fittedBoard(page, drawing)).toEqual(box);
     });
     test('a hint cannot resize or hide a lesson board', async ({ page }) => {
       await open(page, 'screens-game-home-how-to-play--skill-check');
@@ -449,42 +452,40 @@ for (const [width, height] of [
       await open(page, 'screens-games-sokoban-relay--together');
       const drawing = page.getByTestId('relay-board');
       const before = await rect(drawing);
-      await verifyPlayArea(page);
+      await verifyPlayArea(page, 'relay');
       await expectFullWidth(page, drawing);
       await page.getByTestId('room-puzzle-seat').click();
       await expect(page.getByText('You · Mover 2')).toBeVisible();
       expect(await rect(drawing)).toEqual(before);
-      await verifyPlayArea(page);
+      await verifyPlayArea(page, 'relay');
     });
   });
 }
-async function verifyPlayArea(page: Page) {
+async function verifyPlayArea(page: Page, mode: 'solo' | 'relay' = 'solo') {
   const stage = page.locator('[data-game-fixed]');
   const board = await rect(stage.locator('[data-game-board]'));
   const controls = await rect(stage.locator('[data-game-slot="controls"]'));
-  const companion = await rect(stage.locator('[data-game-slot="companion"]'));
+  const slot = stage.locator('[data-game-slot="companion"]');
   const screen = await rect(page.locator('[data-game-column]'));
-  const beside = controls.x >= board.x + board.width - 1;
-  expect(beside || controls.y >= board.y + board.height - 1).toBe(true);
-  expect(
-    beside
-      ? companion.x >= board.x + board.width - 1
-      : companion.y + companion.height <= board.y + 1
-  ).toBe(true);
-  expect(controls.y + controls.height).toBeLessThanOrEqual(
-    screen.y + screen.height + 1
-  );
-  expect(
-    await stage.evaluate((element) => {
-      const well = element.querySelector('[data-game-board]');
-      if (!well) throw new Error('Missing board');
-      return [
-        document.documentElement.scrollHeight - innerHeight,
-        element.scrollHeight - element.clientHeight,
-        well.scrollHeight - well.clientHeight,
-      ];
-    })
-  ).toEqual([0, 0, 0]);
+  const beside = controls.x >= right(board) - 1;
+  expect(beside || controls.y >= bottom(board) - 1).toBe(true);
+  if (mode === 'relay') await expect(slot).toHaveCount(0);
+  else {
+    const companion = await rect(slot);
+    if (beside) expect(companion.x).toBeGreaterThanOrEqual(right(board) - 1);
+    else expect(bottom(companion)).toBeLessThanOrEqual(board.y + 1);
+  }
+  expect(bottom(controls)).toBeLessThanOrEqual(bottom(screen) + 1);
+  const overflow = await stage.evaluate((element) => {
+    const well = element.querySelector('[data-game-board]');
+    if (!well) throw new Error('Missing board');
+    return [
+      document.documentElement.scrollHeight - innerHeight,
+      element.scrollHeight - element.clientHeight,
+      well.scrollHeight - well.clientHeight,
+    ];
+  });
+  expect(overflow).toEqual([0, 0, 0]);
 }
 
 test('shared board geometry keeps coordinate tools below a full width board', async ({

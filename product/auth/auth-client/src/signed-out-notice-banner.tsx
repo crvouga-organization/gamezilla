@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Interruption } from '@platform/ui-semantic-client/semantic-session';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
@@ -30,7 +31,11 @@ export function SignedOutNoticeBannerView(
       cause="sign-in-expired"
       visible={props.visible}
       onDismiss={() => props.onDismiss()}
-      title={t`You were signed out on this device`}
+      title={
+        props.unshared > 0
+          ? t`Unsent changes were lost`
+          : t`You were signed out on this device`
+      }
       message={
         <Show
           when={props.unshared > 0}
@@ -41,10 +46,12 @@ export function SignedOutNoticeBannerView(
             </Trans>
           }
         >
-          <Trans>
-            Your sign-in here ended, from another device or because it ran out.
-            Changes made here that had not been shared yet were not kept.
-          </Trans>
+          <Phrase purpose="citation" update="urgent">
+            <Trans>
+              You were signed out on this device. Signing in again won't restore
+              changes that hadn't synced.
+            </Trans>
+          </Phrase>
         </Show>
       }
       recovery={t`Sign in`}

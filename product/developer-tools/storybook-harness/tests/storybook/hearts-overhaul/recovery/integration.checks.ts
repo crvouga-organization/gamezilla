@@ -75,6 +75,34 @@ async function expectRetryAcknowledged(page: Page) {
   ).toBeVisible();
 }
 
+test('storybook integration: Hearts stops passing advice while the other seats decide', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const line = page.getByTestId('companion-line');
+  const hint = page.getByTestId('play-bots-hint');
+  await openHearts(
+    page,
+    'screens-games-hearts-variants--companion-while-passing'
+  );
+  await expect(line).toContainText('Can you pass away a whole suit?');
+  await expect(hint).toBeEnabled();
+  await openHearts(
+    page,
+    'screens-games-hearts-variants--companion-after-passing'
+  );
+  await expect(line).toContainText('Your choice is in. Waiting for others.');
+  await expect(line).not.toContainText('Can you pass away a whole suit?');
+  await expect(line).toBeInViewport({ ratio: 1 });
+  await expect(hint).toBeDisabled();
+  await openHearts(
+    page,
+    'screens-games-hearts-variants--companion-while-playing'
+  );
+  await expect(line).toContainText('You play last');
+  await expect(hint).toBeEnabled();
+});
+
 for (const width of [390, 1440]) {
   test.describe(`Hearts retry ${width} dark`, () => {
     test.use({ viewport: { width, height: 844 }, hasTouch: width === 390 });

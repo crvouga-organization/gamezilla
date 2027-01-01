@@ -9,10 +9,11 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Show, Switch } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
   addressLooksValid,
   type EmailSignInForm as EmailSignInFormState,
+  useEmailLinkRequest,
 } from './use-email-sign-in';
 
 /** The two faces of the emailed-link form: the address, then the link. */
@@ -21,33 +22,29 @@ export function EmailSignInForm(props: {
 }): JSX.Element {
   return (
     <Section purpose="form">
-      <Switch>
-        <Match when={props.form.step() === 'address'}>
-          <EmailAddressStep form={props.form} />
-        </Match>
-        <Match when={props.form.step() === 'link'}>
-          <EmailLinkStep form={props.form} />
-        </Match>
-      </Switch>
+      <Show
+        when={props.form.step() === 'address'}
+        fallback={<EmailLinkStep form={props.form} />}
+      >
+        <EmailAddressStep form={props.form} />
+      </Show>
     </Section>
   );
 }
 
 function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
+  const request = useEmailLinkRequest(() => props.form, 'request');
   const [checked, setChecked] = createSignal(false);
   const valid = () => addressLooksValid(props.form.address());
   const submit = () => {
     setChecked(true);
-    if (valid()) void props.form.request.run();
+    request.submit();
   };
   return (
     <>
       <Narrative purpose="explanation">
-        <Trans>
-          We'll email you a link that signs you in. There is no password to
-          remember.
-        </Trans>
+        <Trans>Get a one-time sign-in link by email. No password needed.</Trans>
       </Narrative>
       <Field
         meaning="email"
@@ -55,12 +52,11 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         placeholder={t`you@example.com`}
         value={props.form.address()}
         onEdit={(next) => {
-          if (props.form.request.phase() === 'error')
-            props.form.request.reset();
+          if (request.operation.phase() === 'error') request.operation.reset();
           props.form.setAddress(next);
         }}
         initial="step"
-        disabled={props.form.request.phase() === 'loading'}
+        disabled={request.operation.phase() === 'loading'}
         error={
           checked() && !valid() ? t`Enter a valid email address.` : undefined
         }
@@ -68,7 +64,7 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         onSubmit={submit}
         dataSet={{ testid: Handles.authEmailAddress, sensitive: 'true' }}
       />
-      <Show when={props.form.request.failureMessage()}>
+      <Show when={request.failure()}>
         {(failure) => (
           <Narrative purpose="annotation" meaning="failure" update="urgent">
             {failure()}
@@ -77,37 +73,57 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
       </Show>
       <Action
         purpose="primary"
-        operation={props.form.request}
+        operation={request.operation}
         dataSet={{ testid: Handles.authEmailRequestLink }}
       />
+      <Show when={props.form.pendingLink() === null}>
+        <Action
+          purpose="support"
+          label={t`I already have a link`}
+          run={props.form.useExisting}
+          disabled={request.operation.phase() === 'loading'}
+        />
+      </Show>
     </>
+  );
+}
+
+function EmailDeliveryNote(props: {
+  address: string;
+  failed: boolean;
+}): JSX.Element {
+  return (
+    <Heading purpose="section">
+      <Show when={props.failed} fallback={<Trans>Check {props.address}</Trans>}>
+        <Trans>Couldn't send a new link to {props.address}</Trans>
+      </Show>
+    </Heading>
   );
 }
 
 function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
-  const address = () => props.form.address().trim();
+  const existing = () => props.form.step() === 'existing';
+  const resend = useEmailLinkRequest(() => props.form, 'resend');
   return (
     <>
-      <Heading purpose="section">
-        <Show
-          when={props.form.resend.failureMessage()}
-          fallback={<Trans>Check your email</Trans>}
-        >
-          <Trans>Couldn't send a new link to {address()}</Trans>
-        </Show>
-      </Heading>
-      <Show when={!props.form.resend.failureMessage()}>
-        <Narrative purpose="explanation">
-          <Trans>
-            If {address()} can sign in here, a sign-in link is on its way.
-          </Trans>
-        </Narrative>
+      <Show when={!existing()}>
+        <EmailDeliveryNote
+          address={props.form.address().trim()}
+          failed={!!resend.failure()}
+        />
       </Show>
+      <Narrative purpose="explanation">
+        <Trans>
+          Open the link on this device or paste it here. It works once and
+          expires 10 minutes after you request it.
+        </Trans>
+      </Narrative>
       <Field
         meaning="link"
         label={t`Sign-in link`}
-        help={t`Copy the link from the email and paste it here. It works once and stops working 10 minutes after you asked for it.`}
+        placeholder={t`Paste link or code`}
+        help={t`On a phone, touch and hold for Paste.`}
         value={props.form.link()}
         onEdit={props.form.setLink}
         onSubmit={props.form.signIn}
@@ -121,24 +137,37 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
         run={props.form.signIn}
         dataSet={{ testid: Handles.authEmailSignIn }}
       />
-      <EmailLinkRecovery form={props.form} />
+      <Section purpose="unit">
+        <Show when={!existing()}>
+          <EmailLinkRecovery resend={resend} />
+        </Show>
+        <Action
+          purpose="support"
+          label={
+            existing() ? t`Back to email address` : t`Change email address`
+          }
+          run={props.form.changeAddress}
+          dataSet={{ testid: Handles.authEmailChangeAddress }}
+        />
+      </Section>
     </>
   );
 }
 
-function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
-  const { t } = useLingui();
+function EmailLinkRecovery(props: {
+  resend: ReturnType<typeof useEmailLinkRequest>;
+}): JSX.Element {
   return (
-    <Section purpose="unit">
+    <>
       <Show
-        when={props.form.resend.failureMessage()}
+        when={props.resend.failure()}
         fallback={
           <Narrative purpose="annotation" update="event">
             <Show
-              when={props.form.resent()}
-              fallback={<Trans>No email after a minute? Check spam, or:</Trans>}
+              when={props.resend.resent()}
+              fallback={<Trans>No email? Check spam.</Trans>}
             >
-              <Trans>New link sent</Trans>
+              <Trans>New link requested</Trans>
             </Show>
           </Narrative>
         }
@@ -151,15 +180,9 @@ function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
       </Show>
       <Action
         purpose="support"
-        operation={props.form.resend}
+        operation={props.resend.operation}
         dataSet={{ testid: Handles.authEmailResendLink }}
       />
-      <Action
-        purpose="support"
-        label={t`Use a different email address`}
-        run={props.form.changeAddress}
-        dataSet={{ testid: Handles.authEmailChangeAddress }}
-      />
-    </Section>
+    </>
   );
 }

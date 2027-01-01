@@ -57,8 +57,24 @@ export const StandInName: Story = {
   args: { value: 'support_staff', standInName: 'Advanced Landfowl 191' },
 };
 
-/** Before the session has a profile there is nothing to save to. */
-export const SaveUnavailable: Story = { args: { canSave: false } };
+/** Checking for a profile never submits or clears the draft. */
+export const SaveUnavailable: Story = {
+  args: { canSave: false, onCheckProfile: fn(async () => {}) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = await canvas.findByRole('textbox', { name: 'Username' });
+    await expect(field).toHaveAccessibleDescription(/profile isn’t ready/);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Check profile' })
+    );
+    await expect(await canvas.findByText(/still isn’t ready/)).toHaveRole(
+      'status'
+    );
+    await expect(field).toHaveValue('avery');
+    await expect(args.onCheckProfile).toHaveBeenCalledOnce();
+    await expect(args.onSave).not.toHaveBeenCalled();
+  },
+};
 
 /** A saved change is still being shared with the server. */
 export const ChangeSharing: Story = {

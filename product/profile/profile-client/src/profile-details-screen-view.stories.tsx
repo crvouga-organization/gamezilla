@@ -1,3 +1,4 @@
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -204,9 +205,15 @@ export const LocationDenied: Story = {
       await canvas.findByRole('button', { name: 'Save details' })
     );
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      "Couldn't save your details"
+      /Reconnect/
     );
-    await expect(canvas.getByTestId('profile-location-feedback')).toBeVisible();
+    await expect(
+      canvas.getByTestId('profile-location-feedback')
+    ).toHaveTextContent('Your device location is still saved.');
+    await expect(
+      canvas.getByRole('button', { name: 'Retry save' })
+    ).toBeEnabled();
+    await expect(canvas.queryByText(/Save details to remove/)).toBeNull();
     await expect(canvas.getByRole('textbox', { name: 'City' })).toHaveValue(
       'Portland'
     );
@@ -253,13 +260,34 @@ export const SaveFailed: Story = {
       await canvas.findByRole('button', { name: 'Save details' })
     );
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      "Couldn't save your details"
+      'Your profile is unchanged. Reconnect and try again.'
     );
     await expect(canvas.getByRole('textbox', { name: 'City' })).toHaveValue(
       'Portland'
     );
     await expect(
-      canvas.getByRole('button', { name: 'Save details' })
+      canvas.getByRole('button', { name: 'Retry save' })
+    ).toBeEnabled();
+  },
+};
+
+/** A permission refusal cannot be fixed by reconnecting. */
+export const EditDenied: Story = {
+  args: {
+    onSave: fn(async () => {
+      throw new MutationError('not_granted', 'Permission denied');
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Save details' })
+    );
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'You need permission to edit this profile. Check your account.'
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Retry save' })
     ).toBeEnabled();
   },
 };

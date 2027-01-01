@@ -91,6 +91,8 @@ export type PetProps = {
   compact?: boolean;
   disabled?: boolean | undefined;
   controls?: JSX.Element;
+  /** In the full studio, put choices first and keep the remaining fields outside the palette. */
+  studioDetails?: (() => JSX.Element) | undefined;
   tune?: ((look: DinosaurParts) => void) | undefined;
   children?: JSX.Element;
   testId?: string;
@@ -142,6 +144,25 @@ function usePetReaction(props: PetProps) {
   return { director, delighted, pet };
 }
 
+function PetEditor(props: {
+  pet: PetProps;
+  live: boolean;
+  children: JSX.Element;
+}): JSX.Element {
+  const panel = () => (
+    <Preview3D value={() => props.live}>
+      <FeaturePanel {...props.pet} />
+    </Preview3D>
+  );
+  return (
+    <div class={styles['editor']}>
+      <Show when={props.pet.studioDetails}>{panel()}</Show>
+      <div class={styles['tools']}>{props.children}</div>
+      <Show when={!props.pet.studioDetails}>{panel()}</Show>
+    </div>
+  );
+}
+
 function Turntable(props: PetProps): JSX.Element {
   const { director, delighted, pet } = usePetReaction(props);
   const { reducedMotion } = usePetSettings();
@@ -149,7 +170,10 @@ function Turntable(props: PetProps): JSX.Element {
   const [status, setStatus] = createSignal<Status>('loading');
   const hintId = createUniqueId();
   return (
-    <div class={styles['turntable']}>
+    <div
+      class={styles['turntable']}
+      data-studio={props.studioDetails ? 'true' : undefined}
+    >
       <div class={styles['viewfinder']}>
         <button
           type="button"
@@ -181,21 +205,19 @@ function Turntable(props: PetProps): JSX.Element {
         </button>
         <PetHint id={hintId} status={status()} />
       </div>
-      <div class={styles['editor']}>
-        <div class={styles['tools']}>
-          <Show when={!props.compact}>
-            <MotionControls
-              director={director}
-              status={status()}
-              change={setView}
-            />
-          </Show>
-          {props.controls}
-        </div>
-        <Preview3D value={() => status() === 'live'}>
-          <FeaturePanel {...props} />
-        </Preview3D>
-      </div>
+      <PetEditor pet={props} live={status() === 'live'}>
+        <Show when={!props.compact}>
+          <MotionControls
+            director={director}
+            status={status()}
+            change={setView}
+          />
+        </Show>
+        {props.controls}
+      </PetEditor>
+      <Show keyed when={props.studioDetails}>
+        {(details) => <div class={styles['details']}>{details()}</div>}
+      </Show>
     </div>
   );
 }
@@ -311,6 +333,7 @@ export function DinosaurOptions<
     <div
       data-dinosaur-root=""
       role="radiogroup"
+      data-part={props.part}
       class={styles['grid']}
       aria-label={props.name}
     >

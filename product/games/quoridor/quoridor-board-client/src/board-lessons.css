@@ -275,11 +275,70 @@
           );
           grid-template-columns: var(--route-board) minmax(0, 1fr);
           grid-template-rows: minmax(var(--ui-control-size-md), 1fr) var(
-              --route-board
+              --route-height,
+              var(--route-board)
             );
           row-gap: 0;
+          &:has(> [data-quoridor-routes] > p:first-child) {
+            --route-height: clamp(
+              calc(9 * var(--ui-space-6) + 8 * var(--ui-space-hairline)),
+              100cqb -
+              5rem,
+              var(--route-board)
+            );
+            &:has([data-quoridor-route-details]) {
+              & > [data-quoridor-routes] {
+                display: contents;
+                & > p:first-child {
+                  grid-area: 1 / 1 / 2 / -1;
+                  align-self: start;
+                  padding-inline: var(--ui-space-1);
+                  max-block-size: calc(100% - var(--ui-control-size-md));
+                  overflow-y: auto;
+                }
+                & > div:has(> [data-quoridor-route-details]) {
+                  grid-area: 1 / 1 / 2 / -1;
+                  place-self: end center;
+                }
+                & > button,
+                & > div:not(:has([data-quoridor-route-details])) {
+                  grid-area: 2 / 2;
+                  align-self: start;
+                  flex-direction: column;
+                  inline-size: 100%;
+                }
+                & > button,
+                & > div:not(:has([data-quoridor-route-details])) button {
+                  min-inline-size: 0;
+                  inline-size: 100%;
+                  padding-inline: 0;
+                  & [data-button-label] {
+                    font-size: var(--ui-font-size-xs);
+                  }
+                }
+              }
+              & > [data-quoridor-turn] {
+                margin-block-start: var(--ui-control-size-md);
+                &:not(:has(button)) {
+                  display: none;
+                }
+              }
+            }
+          }
           & > [data-quoridor-routes] {
             grid-area: 1 / 1 / 2 / -1;
+            & > div.box.flex-row:has(> [data-quoridor-route-details] + button) {
+              gap: calc(var(--ui-space-1) / 2);
+              & > button[aria-pressed],
+              & > [data-quoridor-route-details] > button,
+              & > [data-quoridor-route-details] + button {
+                inline-size: 3.125rem;
+                padding-inline: 0;
+                & [data-button-label] {
+                  font-size: var(--ui-font-size-xs);
+                }
+              }
+            }
             & > svg {
               block-size: var(--ui-space-8);
             }

@@ -1,10 +1,11 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { UnsharedChangesNote } from './unshared-changes-note';
+import { SignOutReview, UnsharedChangesNote } from './unshared-changes-note';
 
 /**
  * A destructive row in the account's danger zone at the foot of the screen,
@@ -36,33 +37,43 @@ export function SignOutEverywhereConfirm(props: {
   readonly onConfirm: () => Promise<void>;
 }): JSX.Element {
   return (
-    <Change
-      consequence="destructive"
-      visible={props.confirming}
-      onClose={() => props.onClose()}
-      title={<Trans>Sign out of all devices?</Trans>}
-      message={
-        <>
-          <Trans>
-            Every device signed in to this account, including this one, will be
-            signed out.
-          </Trans>
-          <UnsharedChangesNote />
-        </>
-      }
-      submitLabel={<Trans>Sign out everywhere</Trans>}
-      operation={() => props.onConfirm()}
-      loadingLabel={<Trans>Signing out…</Trans>}
-      successTitle={<Trans>Signed out everywhere</Trans>}
-      errorTitle={<Trans>Couldn't sign out everywhere</Trans>}
-      errorBody={
-        <Trans>
-          Other devices may still be signed in. Check your connection and try
-          again.
-        </Trans>
-      }
-      submitDataSet={{ testid: Handles.accountSignOutEverywhereConfirm }}
-      dismissDataSet={{ testid: Handles.accountSignOutEverywhereDone }}
-    />
+    <SignOutReview visible={props.confirming} onClose={props.onClose}>
+      {(check) => (
+        <Change
+          consequence="destructive"
+          visible={props.confirming}
+          onClose={() => props.onClose()}
+          title={<Trans>Sign out of all devices?</Trans>}
+          submitDescribedBy={check.loss() ? check.warningId : undefined}
+          submitLabel={
+            check.loss() ? (
+              <Trans>Discard and sign out everywhere</Trans>
+            ) : (
+              <Trans>Sign out everywhere</Trans>
+            )
+          }
+          operation={() => check.confirm(props.onConfirm)}
+          loadingLabel={<Trans>Signing out…</Trans>}
+          successTitle={<Trans>Signed out everywhere</Trans>}
+          errorTitle={<Trans>Couldn't sign out everywhere</Trans>}
+          errorBody={
+            <Trans>
+              Other devices may still be signed in. Check your connection and
+              try again.
+            </Trans>
+          }
+          submitDataSet={{ testid: Handles.accountSignOutEverywhereConfirm }}
+          dismissDataSet={{ testid: Handles.accountSignOutEverywhereDone }}
+        >
+          <UnsharedChangesNote check={check} onClose={props.onClose} />
+          <Narrative purpose="explanation">
+            <Trans>
+              Every device signed in to this account, including this one, will
+              be signed out.
+            </Trans>
+          </Narrative>
+        </Change>
+      )}
+    </SignOutReview>
   );
 }

@@ -1,3 +1,4 @@
+import { quotaWindowBounds } from '@platform/policy-shared/quota-window';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { UsageScreenView } from './usage-screen-view';
@@ -34,11 +35,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function dailyQuota(remaining: number, limit: number) {
+  const window = quotaWindowBounds({
+    grant: { limit, window: 'day', resetBoundary: 'utcMidnight' },
+    nowMs: 1_700_000_000_000,
+  });
+  return { remaining, limit, resetsAtMs: window.resetsAtMs ?? undefined };
+}
+
 export const Unlimited: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByText('Unlimited')).toHaveLength(6);
-    await expect(canvas.queryByText('Resets at midnight UTC')).toBeNull();
+    await expect(canvas.queryByText(/midnight UTC/)).toBeNull();
     await expect(canvas.getByTestId('usage-hosted-spaces')).toHaveTextContent(
       '2 active'
     );
@@ -47,14 +56,15 @@ export const Unlimited: Story = {
 
 export const ConfiguredLimits: Story = {
   args: {
-    matchedGames: { remaining: 9, limit: 15 },
-    onlineGames: { remaining: 14, limit: 20 },
-    puzzlesPlayed: { remaining: 38, limit: 50 },
-    puzzleHints: { remaining: 11, limit: 15 },
+    matchedGames: dailyQuota(9, 15),
+    onlineGames: dailyQuota(14, 20),
+    puzzlesPlayed: dailyQuota(38, 50),
+    puzzleHints: dailyQuota(11, 15),
     hostedSpaces: { active: 0, limit: 0 },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByText(/local time \(midnight UTC\)/)).toBeVisible();
     await expect(canvas.getByTestId('usage-matched-games')).toHaveTextContent(
       '9 / 15'
     );
@@ -66,16 +76,16 @@ export const ConfiguredLimits: Story = {
 
 export const Exhausted: Story = {
   args: {
-    matchedGames: { remaining: 0, limit: 15 },
-    onlineGames: { remaining: 0, limit: 20 },
-    puzzlesPlayed: { remaining: 0, limit: 50 },
-    ratedPuzzles: { remaining: 0, limit: 5 },
-    puzzleHints: { remaining: 0, limit: 15 },
+    matchedGames: dailyQuota(0, 15),
+    onlineGames: dailyQuota(0, 20),
+    puzzlesPlayed: dailyQuota(0, 50),
+    ratedPuzzles: dailyQuota(0, 5),
+    puzzleHints: dailyQuota(0, 15),
     hostedSpaces: { active: 1, limit: 1 },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Resets at midnight UTC')).toBeVisible();
+    await expect(canvas.getByText(/local time \(midnight UTC\)/)).toBeVisible();
     await expect(canvas.queryByText(/Recharge|Plus|watch an ad/i)).toBeNull();
   },
 };

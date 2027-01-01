@@ -8,6 +8,7 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { deal, fleets, hand, mover, turn } from './actions/arcade';
+import { seeMatchMove } from './actions/board-moves';
 import { find } from './actions/games';
 import { hosting } from './actions/variants';
 
@@ -60,9 +61,7 @@ async function race(d: Director) {
       async () => {
         expect(next.id === south.id).toBe(i % 2 === 0);
         await next.loc(board + 'action-' + square).press('Enter');
-        await d.together(d.all, (p) =>
-          p.see('multiplayer-move-' + (i + 1), square)
-        );
+        await d.together(d.all, (p) => seeMatchMove(p, i + 1, square));
       }
     );
   }

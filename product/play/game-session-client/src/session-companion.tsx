@@ -19,6 +19,7 @@ type PlaySession = Pick<
   | 'goal'
   | 'mode'
   | 'viewerSide'
+  | 'table'
   | 'companion'
   | 'companionFacts'
 >;
@@ -69,6 +70,27 @@ function tipPrompt(
   };
 }
 
+export function waitingForChoices(
+  session: Pick<PlaySession, 'phase' | 'viewerSide' | 'table'>
+): boolean {
+  const side = session.viewerSide;
+  if (side === null || session.phase !== 'active') return false;
+  const { near, others } = session.table;
+  const viewer =
+    near?.side === side ? near : others.find((seat) => seat.side === side);
+  return viewer?.committed === true && !viewer.privateSetup;
+}
+
+function commentary(session: PlaySession) {
+  if (session.mode !== 'vs-bot' || session.viewerSide === null) return null;
+  if (waitingForChoices(session))
+    return {
+      message: t`Your choice is in. Waiting for others.`,
+      mood: 'calm' as const,
+    };
+  return session.companion?.line;
+}
+
 export function SessionCompanion(props: {
   readonly session: PlaySession;
 }): JSX.Element {
@@ -91,11 +113,7 @@ export function SessionCompanion(props: {
   };
   return (
     <Show
-      when={
-        props.session.mode === 'vs-bot' &&
-        props.session.viewerSide !== null &&
-        props.session.companion?.line
-      }
+      when={commentary(props.session)}
       fallback={
         <Show when={guidance()}>
           {(message) => (

@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
 import type { Clock } from '@platform/clock-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
+import { REQUESTS_KEPT_MS } from '@platform/matchmaking-sql-shared/earlier-searches';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { pruneSettledOutbox } from '@platform/outbox-shared/prune-settled';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -73,6 +74,67 @@ async function pruneUsedAllowances(
     RETURNING permissions_quota_ledger.id
   `);
   return pruned.length;
+}
+
+export async function pruneExpiredSearchPreparations(
+  db: Pick<SqlClient, 'query'>,
+  nowMs: number,
+  limit: number
+): Promise<number> {
+  assert.positiveInteger(
+    limit,
+    'search preparation prune limit must be positive'
+  );
+  const cutoff = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
+  const pruned = await db.query(sql<{ ok: number }>`
+    DELETE FROM matchmaking_requests
+     WHERE matchmaking_requests.id IN (
+       SELECT r.id
+         FROM matchmaking_requests AS r
+        WHERE r.kind = 'prepare' AND r.created_at < ${cutoff}
+        ORDER BY r.created_at, r.owner_id, r.request_id
+        LIMIT ${limit}
+     )
+    RETURNING 1 AS ok
+  `);
+  return pruned.length;
+}
+
+export async function pruneExpiredSearchWithdrawals(
+  db: Pick<SqlClient, 'query'>,
+  nowMs: number,
+  withdrawalLimit: number
+): Promise<number> {
+  assert.positiveInteger(
+    withdrawalLimit,
+    'withdrawal prune limit must be positive'
+  );
+  const cutoff = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
+  const tombstone = JSON.stringify({
+    outcome: 'unavailable',
+    participantId: null,
+  });
+  const pruned = await db.query(sql<{ kind: string }>`
+    DELETE FROM matchmaking_requests
+     WHERE matchmaking_requests.id IN (
+       WITH expired AS (
+         SELECT w.id, w.owner_id, w.created_at, w.result
+           FROM matchmaking_requests AS w
+          WHERE w.kind = 'withdraw' AND w.created_at < ${cutoff}
+          ORDER BY w.created_at, w.owner_id, w.request_id
+          LIMIT ${withdrawalLimit}
+       )
+       SELECT e.id FROM expired AS e
+       UNION ALL
+       SELECT b.id FROM expired AS e
+         LEFT JOIN matchmaking_requests AS b
+           ON b.id = json_extract(CAST(e.result AS text), '$.searchId')
+          AND b.owner_id = e.owner_id AND b.created_at = e.created_at
+          AND b.kind = 'begin' AND b.result = ${tombstone}
+     )
+    RETURNING matchmaking_requests.kind
+  `);
+  return pruned.filter(({ kind }) => kind === 'withdraw').length;
 }
 
 export async function pruneExpiredExports(
@@ -196,6 +258,20 @@ function expiryHistories(
       name: 'expired personal data exports',
       atMinute: EXPIRY_AT_MINUTE,
       prune: (nowMs, limit) => pruneExpiredExports(db, nowMs, limit),
+    },
+    {
+      name: 'search preparations',
+      atMinute: EXPIRY_AT_MINUTE,
+      prune: (nowMs, limit) => pruneExpiredSearchPreparations(db, nowMs, limit),
+    },
+    {
+      name: 'search withdrawals',
+      atMinute: EXPIRY_AT_MINUTE,
+      prune: async (nowMs, limit) => {
+        const pairs = Math.floor(limit / 2);
+        const count = await pruneExpiredSearchWithdrawals(db, nowMs, pairs);
+        return count === pairs ? limit : count;
+      },
     },
   ];
 }

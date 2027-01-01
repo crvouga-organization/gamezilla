@@ -6,7 +6,10 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SignInCapabilitiesProvider } from './sign-in-capabilities-context';
-import { SignInModalView } from './sign-in-modal-view';
+import {
+  SignInModalView,
+  type SignInModalViewProps,
+} from './sign-in-modal-view';
 
 const LINK_REQUIRED = new AuthLinkRequiredError({
   token: 'link-7f3a9c2e',
@@ -15,10 +18,27 @@ const LINK_REQUIRED = new AuthLinkRequiredError({
   provider: 'apple',
 });
 
+function withMethods(email: boolean) {
+  return (args: SignInModalViewProps) => (
+    <SignInCapabilitiesProvider
+      value={{
+        google: args.providers.includes('google'),
+        apple: args.providers.includes('apple'),
+        email,
+        ready: !args.methodsLoading,
+        copyAccountLink: fn(async () => undefined),
+      }}
+    >
+      <SignInModalView {...args} />
+    </SignInCapabilitiesProvider>
+  );
+}
+
 const meta = {
   id: 'screens-account-sign-in',
   title: 'Screens/Account/Sign in',
   component: SignInModalView,
+  render: withMethods(false),
   tags: ['autodocs'],
   parameters: {
     appRouter: true,
@@ -45,59 +65,91 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What signing in keeps, then every method the server enables. */
-export const ChooseMethod: Story = {};
+/** A returning player chooses their saved passkey without creating an account. */
+export const ChooseMethod: Story = {
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const signIn = await body.findByTestId(Handles.authPasskeySignIn);
+    await expect(signIn).toHaveAttribute('data-variant', 'solid');
+    await userEvent.click(signIn);
+    await expect(args.passkeys?.signIn).toHaveBeenCalledTimes(1);
+    await expect(args.passkeys?.create).not.toHaveBeenCalled();
+  },
+};
 
 /** Only Google is enabled on the server, so it is the one choice. */
-export const GoogleOnly: Story = { args: { providers: ['google'] } };
+export const GoogleOnly: Story = {
+  args: { providers: ['google'], passkeys: null },
+};
 
 /** Only Apple is enabled on the server. */
-export const AppleOnly: Story = { args: { providers: ['apple'] } };
+export const AppleOnly: Story = {
+  args: { providers: ['apple'], passkeys: null },
+};
 
 /** This device also supports signing in with an emailed link, offered above the providers so nothing moves when they load. */
 export const WithEmail: Story = {
-  render: (args) => (
-    <SignInCapabilitiesProvider
-      value={{ google: true, apple: true, email: true, ready: true }}
-    >
-      <SignInModalView
-        visible={args.visible}
-        phase={args.phase}
-        error={args.error}
-        methodsLoading={args.methodsLoading}
-        providers={args.providers}
-        signInUnavailableReason={args.signInUnavailableReason}
-        onClose={args.onClose}
-        onDismiss={args.onDismiss}
-        onSignIn={args.onSignIn}
-        onRetry={args.onRetry}
-        onProveLink={args.onProveLink}
-        onSeparate={args.onSeparate}
-        onContinueWithEmail={args.onContinueWithEmail}
-        passkeys={args.passkeys}
-        onUseRecoveryCode={args.onUseRecoveryCode}
-      />
-    </SignInCapabilitiesProvider>
-  ),
+  render: withMethods(true),
 };
 
 /** A device that cannot use passkeys says so and what to do instead. */
-export const NoPasskeysHere: Story = { args: { passkeys: null } };
+export const NoPasskeysHere: Story = {
+  args: { passkeys: null },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const help = await body.findByTestId(Handles.authPasskeyElsewhere);
+    await expect(help).toHaveTextContent('connect Google or Apple');
+    await expect(help).toHaveTextContent('Return here');
+    await expect(
+      body.getByRole('button', { name: 'Copy website link' })
+    ).toBeEnabled();
+    await expect(body.queryByTestId(Handles.authPasskeySignIn)).toBeNull();
+  },
+};
 
 /** Email remains available when no external provider is enabled. */
 export const EmailOnly: Story = {
   ...WithEmail,
-  args: { providers: [] },
+  args: { providers: [], passkeys: null },
 };
 
 /** The synced sign-in method flags have not arrived yet. */
 export const MethodsLoading: Story = {
   args: { methodsLoading: true, providers: [] },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const create = await body.findByTestId(Handles.authPasskeyCreate);
+    await expect(create).toHaveAttribute('data-variant', 'outline');
+    await userEvent.click(create);
+    await expect(args.passkeys?.create).toHaveBeenCalledTimes(1);
+    await expect(args.passkeys?.signIn).not.toHaveBeenCalled();
+  },
 };
 
-/** The server enables no sign-in method: the dialog says why. */
+/** No provider, email or passkey is available. The guest can leave. */
 export const NoMethods: Story = {
-  args: { providers: [], signInUnavailableReason: NO_SIGN_IN_METHODS_REASON },
+  args: {
+    providers: [],
+    passkeys: null,
+    signInUnavailableReason: NO_SIGN_IN_METHODS_REASON,
+  },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByText(/No sign-in methods are available here/)
+    ).toBeVisible();
+    for (const testId of [
+      Handles.authPasskeyCreate,
+      Handles.authPasskeySignIn,
+      Handles.authMethodGoogle,
+      Handles.authMethodApple,
+      Handles.authMethodEmail,
+    ]) {
+      await expect(body.queryByTestId(testId)).toBeNull();
+    }
+    await userEvent.click(body.getByText('Close'));
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+  },
 };
 
 /** A method was chosen: the dialog waits while the provider signs in. */

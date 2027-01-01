@@ -67,6 +67,7 @@ type FindProps = MultiplayerPlaceFrame & {
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onOpenSettings?: (() => void) | undefined;
   readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
@@ -301,6 +302,7 @@ function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
         timeControl={props.match.find.timeControl}
         ratings={props.match.ratings}
         onChoose={props.match.onChooseTimeControl}
+        onOpen={props.match.onOpenSettings}
       />
     </Show>
   );
@@ -309,7 +311,7 @@ function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
 function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
   const find = () => props.match.find;
   return (
-    <MultiplayerGuideView>
+    <MultiplayerGuideView onOpen={props.match.onOpenSettings}>
       <Show when={props.match.goal}>
         {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
       </Show>
@@ -360,7 +362,7 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
         name={gameName ?? props.title}
         help={<MatchGuide match={props} />}
       />
-      <GameSetupMode activity="matchmaking" />
+      <GameSetupMode activity="matchmaking" onOpen={props.onOpenSettings} />
       <ClockChoice match={props} />
       <StakesChoice match={props} />
       <StakesLine find={props.find} />

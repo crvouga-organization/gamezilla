@@ -9,7 +9,10 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { WebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import type {
+  CreateLocalSyncEngineOptions,
+  SyncEngine,
+} from '@platform/sync-engine-client/sync-engine-port';
 import type {
   GetFreshAuthToken,
   SyncClientAuth,
@@ -64,6 +67,7 @@ import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
   postAppQueries,
+  postAppWithdrawal,
   postMutationBatch,
 } from './sync-api';
 
@@ -267,6 +271,21 @@ function schemaOptions(app: ComposedSubs, db: SqlClient) {
   };
 }
 
+function transports(
+  args: CreateAppLocalSyncEngineArgs
+): Pick<
+  CreateLocalSyncEngineOptions,
+  'postQueries' | 'postMutations' | 'postWithdrawal'
+> {
+  return {
+    postQueries: (requests) => postAppQueries({ ...args, requests }),
+    postWithdrawal: (request, signal) =>
+      postAppWithdrawal(args, request, signal),
+    postMutations: (mutations, signal) =>
+      postMutationBatch({ ...args, mutations, signal }),
+  };
+}
+
 function buildEngine(params: {
   readonly args: CreateAppLocalSyncEngineArgs;
   readonly app: ComposedSubs;
@@ -294,9 +313,7 @@ function buildEngine(params: {
     getClientId: () => args.auth.getDeviceId() ?? args.databaseName,
     queryRegistry: app.queries,
     sessionQueries: sessionQuerySpecs(args, app),
-    postQueries: (requests) => postAppQueries({ ...args, requests }),
-    postMutations: (mutations, signal) =>
-      postMutationBatch({ ...args, mutations, signal }),
+    ...transports(args),
     serverDemand: args.serverDemand,
     releasedAnswers: args.releasedAnswers,
     blobs: appBlobTransport(args),

@@ -71,7 +71,8 @@ function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
   const download = useExportDownload(
     privacy.row,
     () => props.route.accountId ?? myId(),
-    () => (props.route.task === 'export' ? exportChoice.phase() : 'none')
+    () => (props.route.task === 'export' ? exportChoice.phase() : 'none'),
+    exportChoice.denial
   );
   const deletion = useDeletionWithReceipt(router);
   usePrivacyUpdates(props.route, deletion);

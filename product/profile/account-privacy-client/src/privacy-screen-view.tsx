@@ -1,5 +1,12 @@
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useTimers,
+} from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -8,7 +15,9 @@ import {
 import {
   AccountTaskTitle,
   Narrative,
+  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
+import { commitNavigation } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -18,10 +27,11 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createUniqueId, Match, Show, Switch } from 'solid-js';
 import { ExportChoice } from './export-choice';
 import { ExportDownload } from './export-download';
 import type { PrivacyActionAccess } from './privacy-action-access';
+import { createPrivacyConfirmation } from './privacy-confirmation';
 import { formatPrivacyDay, timestampMs } from './privacy-dates';
 import {
   type LegalObligation,
@@ -119,6 +129,15 @@ function PrivacyDirectory(props: {
 function PrivacyExport(props: {
   readonly privacy: PrivacyScreenViewProps;
 }): JSX.Element {
+  const access = () => {
+    const { exportAccess, download } = props.privacy;
+    return exportAccess.kind === 'allowed' && download.kind === 'denied'
+      ? download
+      : exportAccess;
+  };
+  const showDownload = () =>
+    props.privacy.download.kind === 'expired' ||
+    (access().kind === 'allowed' && !props.privacy.exportDenial);
   return (
     <Collection scope="directory">
       <Task dataSet={{ testid: 'privacy-export-task' }}>
@@ -126,27 +145,23 @@ function PrivacyExport(props: {
           when={props.privacy.download.kind !== 'ownerDenied'}
           fallback={<ExportDownload state={props.privacy.download} />}
         >
-          <Narrative purpose="explanation">
-            <Trans>
-              A copy of your profile, friends, progress and preferences. It is
-              ready within 24 hours of asking and can be downloaded for 7 days.
-            </Trans>
-          </Narrative>
           <Section purpose="chapter">
             <ExportChoice
               row={props.privacy.row}
               phase={props.privacy.exportPhase}
-              access={props.privacy.exportAccess}
+              access={access()}
               denial={props.privacy.exportDenial}
               replacing={props.privacy.replacingExport}
               onRequest={props.privacy.onRequestExport}
               onReviewReplace={props.privacy.onReviewReplaceExport}
               onCancelReplace={props.privacy.onCancelReplaceExport}
             >
-              <ExportDownload
-                state={props.privacy.download}
-                readyAt={props.privacy.row?.ready_at}
-              />
+              <Show when={showDownload()}>
+                <ExportDownload
+                  state={props.privacy.download}
+                  readyAt={props.privacy.row?.ready_at}
+                />
+              </Show>
             </ExportChoice>
           </Section>
         </Show>
@@ -163,11 +178,42 @@ function legalObligationOf(
     : null;
 }
 
+function useReceiptHeading(ready: () => boolean) {
+  const id = `receipt-title-${createUniqueId()}`;
+  const active = useScreenActive();
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
+  const restore = () => {
+    if (!ready() || !active()) return;
+    const heading = document
+      .getElementById(id)
+      ?.closest<HTMLElement>('h2, h3, h4');
+    if (!heading) return;
+    commitNavigation(
+      'within-page',
+      () => {
+        heading.tabIndex = -1;
+      },
+      { replacement: heading, restoreTo: heading }
+    );
+  };
+  createSteadyEffect(
+    () => ready() && active(),
+    (shown) => {
+      if (!shown) return;
+      return afterPaint(frame, timers, () => queueMicrotask(restore));
+    }
+  );
+  return id;
+}
+
 function DeletionOutcome(props: {
   readonly receipt: DeletionReceipt;
+  readonly confirming: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
+  const title = useReceiptHeading(() => !props.confirming);
   const eraseBy = (): string => {
     const ms = timestampMs(props.receipt.eraseBy);
     return ms === null ? '' : formatPrivacyDay(ms, i18n().locale);
@@ -175,9 +221,15 @@ function DeletionOutcome(props: {
   return (
     <Task dataSet={{ testid: 'privacy-deletion-receipt' }}>
       <AccountTaskTitle task="receipt">
-        <Trans>Deletion confirmed</Trans>
+        <Phrase purpose="name" id={title}>
+          <Trans>Deletion confirmed</Trans>
+        </Phrase>
       </AccountTaskTitle>
-      <Narrative purpose="body" testId="privacy-deletion-outcome">
+      <Narrative
+        purpose="body"
+        update="event"
+        testId="privacy-deletion-outcome"
+      >
         {t`Account deletion was confirmed. Ordinary personal-data erasure will complete by ${eraseBy()}.`}
       </Narrative>
       <Narrative purpose="explanation" testId="privacy-cancellation-outcome">
@@ -197,44 +249,46 @@ function DeletionOutcome(props: {
   );
 }
 
+function deletionRestriction(
+  privacy: Pick<PrivacyScreenViewProps, 'deletionAccess' | 'deletionDenial'>
+) {
+  return privacy.deletionAccess.kind === 'denied'
+    ? privacy.deletionAccess.denial
+    : privacy.deletionDenial;
+}
+
 function DeletionSection(props: {
   readonly privacy: Pick<
     PrivacyScreenViewProps,
     'deletionAccess' | 'onReviewDelete' | 'deletionDenial'
   >;
+  readonly pending: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Collection scope="directory">
       <Task dataSet={{ testid: 'privacy-deletion-task' }}>
+        <Show when={deletionRestriction(props.privacy)}>
+          {(denial) => <Restriction denial={denial()} scope="task" />}
+        </Show>
         <Narrative purpose="explanation">
           <Trans>
             Account deletion is permanent. Take an export first if you want a
             copy of your personal data.
           </Trans>
         </Narrative>
-        <Show when={props.privacy.deletionAccess.kind === 'allowed'}>
+        <Show when={!deletionRestriction(props.privacy) || props.pending}>
           <Section purpose="request">
             <Action
               scope="workflow"
               purpose="request-removal"
               label={t`Delete account`}
+              pending={props.pending}
+              pendingLabel={t`Deleting…`}
               run={() => props.privacy.onReviewDelete()}
               dataSet={{ testid: 'privacy-delete-review' }}
             />
           </Section>
-        </Show>
-        <Show
-          when={
-            props.privacy.deletionAccess.kind === 'denied'
-              ? props.privacy.deletionAccess.denial
-              : undefined
-          }
-        >
-          {(denial) => <Restriction denial={denial()} scope="task" />}
-        </Show>
-        <Show when={props.privacy.deletionDenial}>
-          {(denial) => <Restriction denial={denial()} scope="task" />}
         </Show>
       </Task>
     </Collection>
@@ -244,6 +298,7 @@ function DeletionSection(props: {
 function PrivacyContent(props: {
   readonly privacy: PrivacyScreenViewProps;
   readonly task: PrivacyTask;
+  readonly deletion: ReturnType<typeof createPrivacyConfirmation>;
 }): JSX.Element {
   return (
     <Switch>
@@ -257,7 +312,10 @@ function PrivacyContent(props: {
         <PrivacyExport privacy={props.privacy} />
       </Match>
       <Match when={props.task === 'delete'}>
-        <DeletionSection privacy={props.privacy} />
+        <DeletionSection
+          privacy={props.privacy}
+          pending={props.deletion.pending()}
+        />
         <PrivacyExplanation
           legal={legalObligationOf(props.privacy.row)}
           onNavigate={props.privacy.onNavigate}
@@ -273,7 +331,12 @@ function PrivacyContent(props: {
               </Narrative>
             }
           >
-            {(receipt) => <DeletionOutcome receipt={receipt()} />}
+            {(receipt) => (
+              <DeletionOutcome
+                receipt={receipt()}
+                confirming={props.deletion.visible()}
+              />
+            )}
           </Show>
         </Collection>
       </Match>
@@ -287,6 +350,17 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const task = (): PrivacyTask =>
     props.task === 'delete' && props.deletionReceipt ? 'receipt' : props.task;
+  const deletion = createPrivacyConfirmation({
+    reviewing: () => props.task === 'delete' && props.deletionConfirming,
+    allowed: () =>
+      task() === 'delete' &&
+      props.status === 'ready' &&
+      !deletionRestriction(props),
+    cancel: () => props.onCancelDelete(),
+    submit: () => props.onConfirmDelete(),
+    unavailable: () =>
+      t`Account deletion was not confirmed. Nothing was deleted.`,
+  });
   return (
     <PrivacyScreenLayout task={task()} fromAccount={props.fromAccount}>
       <Show
@@ -301,16 +375,17 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
           />
         }
       >
-        <PrivacyContent privacy={props} task={task()} />
+        <PrivacyContent privacy={props} task={task()} deletion={deletion} />
       </Show>
       <Show when={props.task === 'delete'}>
         <Change
           consequence="delete"
-          visible={props.deletionConfirming}
-          onClose={() => props.onCancelDelete()}
+          visible={deletion.visible()}
+          onClose={deletion.close}
           title={t`Confirm permanent deletion`}
           message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Export first to keep a copy.`}
-          operation={() => props.onConfirmDelete()}
+          operation={deletion.submit}
+          submitDisabled={deletion.pending()}
           submitLabel={t`Delete account`}
           loadingLabel={t`Deleting…`}
           errorTitle={t`Couldn't delete your account`}

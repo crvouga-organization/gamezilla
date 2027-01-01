@@ -168,6 +168,7 @@ type Alternatives<K extends string, Label = string> = Named & {
 
 type GroupedChoice = {
   purpose?: 'gallery';
+  onOpen?: (() => void) | undefined;
   help?: JSX.Element | undefined;
   surfaceHelp?: JSX.Element | undefined;
   title: string;
@@ -188,7 +189,10 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
         help={props.help}
         label={props.label}
         open={open()}
-        onOpen={() => setOpen(true)}
+        onOpen={() => {
+          props.onOpen?.();
+          setOpen(true);
+        }}
         dataSet={{ ...props.dataSet, value: props.value }}
       />
       <ResponsiveSurface
@@ -209,6 +213,7 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
 
 type SetupAnswersProps<K extends string> = Alternatives<K, JSX.Element> &
   Value<K> & {
+    onOpen?: (() => void) | undefined;
     placeholder?: LocalizedString;
     /** An `assignment` hands something to someone at once, so its answers always wait in a list. */
     purpose?: 'assignment' | undefined;
@@ -258,6 +263,7 @@ export function SetupChoice<K extends string>(
           surfacePresentation={presentation()}
           surfaceTitle={props.label ?? props.accessibleName}
           triggerDataSet={{ ...props.dataSet, value: props.value }}
+          onOpen={props.onOpen}
           options={props.options.map(({ key, label, testid, art }) => ({
             value: key,
             get preview() {

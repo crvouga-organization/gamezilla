@@ -3,6 +3,18 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Player } from '@product/walkthrough-harness/director';
 
+export async function loadAppOnDevices(
+  d: Pick<Director, 'all' | 'together'>,
+  load: (p: Player) => Promise<void>
+) {
+  // Only app boot and provider returns load in pairs. Keep A and B together
+  // for shared-account races and leave all contexts live for the next step.
+  const ids = d.all;
+  const simultaneous = 2;
+  for (let i = 0; i < ids.length; i += simultaneous)
+    await d.together(ids.slice(i, i + simultaneous), load);
+}
+
 export async function selectAccount(
   p: Player,
   method: typeof H.authMethodApple | typeof H.authMethodGoogle,
@@ -12,10 +24,24 @@ export async function selectAccount(
   await p.hit('oauth-mock-account-' + harnessIdpAccountId(email));
   await p.see('oauth-mock-allow');
 }
-export async function grantAccess(p: Player) {
-  await p.hit('oauth-mock-allow');
+type SignInPlayer = Pick<Player, 'hit' | 'see'> & {
+  page: Pick<Player['page'], 'waitForURL'>;
+};
+
+export async function finishSignIn(p: SignInPlayer, web: string) {
+  // The provider and SSO callback are separate documents. Start the toast
+  // assertion on the returning app screen, after the callback has completed.
+  await p.page.waitForURL(
+    (url) => url.origin === web && url.pathname !== '/sso-callback',
+    { waitUntil: 'commit', timeout: 30_000 }
+  );
   await p.see(H.authSignedInDone);
   await p.hit(H.authSignedInDone);
+}
+
+export async function grantAccess(p: SignInPlayer, web: string) {
+  await p.hit('oauth-mock-allow');
+  await finishSignIn(p, web);
 }
 export async function saveHandle(p: Player, origin: 'spaces' | 'editor') {
   await p.ui.get(H.profileUsernameInput).input(p.handle);
@@ -56,8 +82,8 @@ export async function fromSpaces(d: Director) {
     'Return to Spaces after consent',
     'Each new account is invited to complete its profile',
     () =>
-      d.together(d.all, async (p) => {
-        await grantAccess(p);
+      loadAppOnDevices(d, async (p) => {
+        await grantAccess(p, d.stack.web);
         await openTab(p.ui, H.tabSpaces);
         await p.see('lobby-complete-profile');
       })

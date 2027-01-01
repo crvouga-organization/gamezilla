@@ -90,8 +90,12 @@ const profileSizes = [
   [1440, 900],
 ] as const;
 
-async function expectClearActions(page: Page, message: Locator) {
-  const save = page.getByRole('button', { name: 'Save details', exact: true });
+async function expectClearActions(
+  page: Page,
+  message: Locator,
+  label = 'Save details'
+) {
+  const save = page.getByRole('button', { name: label, exact: true });
   const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
   await settleMotion(page);
   await expect(message).toBeInViewport({ ratio: 0.99 });
@@ -117,16 +121,30 @@ for (const outcome of ['location-denied', 'location-captured']) {
           outcome +
           '&viewMode=story'
       );
-      const message = page
-        .locator('form')
-        .getByTestId('profile-location-feedback');
+      const form = page.locator('form');
+      const message = form.getByTestId('profile-location-feedback');
       await expect(message).toBeVisible();
       await expect(
         page
           .getByRole('region', { name: 'Alerts' })
           .filter({ hasText: /location/i })
       ).toHaveCount(0);
-      await expectClearActions(page, message);
+      const failed = outcome === 'location-denied';
+      if (failed) {
+        await expect(message).toContainText(
+          'Your device location is still saved.'
+        );
+        await expect(form.getByRole('alert')).toBeInViewport({ ratio: 0.99 });
+        if (width === 1440)
+          await expect(
+            form.getByRole('heading', { name: 'Where you are' })
+          ).toBeInViewport({ ratio: 0.99 });
+      }
+      await expectClearActions(
+        page,
+        message,
+        failed ? 'Retry save' : 'Save details'
+      );
       await page.getByTestId('profile-play-style-help').click({ trial: true });
     });
   }

@@ -10,7 +10,7 @@ import { useSignOut } from '@product/auth-client/use-sign-out';
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createMemo, createSignal } from 'solid-js';
-import { privacyDenial } from './privacy-denial';
+import { privacyDenial, usePrivacyRefusal } from './privacy-denial';
 
 function useDeviceReceipt() {
   const { rows, isLoading: receiptsLoading } = createQuery(
@@ -32,21 +32,22 @@ function useDeviceReceipt() {
   return { receipt, receiptsLoading, receiptOwner: () => rows()[0]?.owner_id };
 }
 
-function useSubmitDeletion(
-  showReceipt: () => void,
-  refuse: (decision: Decision) => never
-) {
+function useSubmitDeletion(showReceipt: () => void) {
   const { t } = useLingui();
   const client = useMutationClient();
   const signOut = useSignOut();
-  return async () => {
+  return async (policyVersion: string): Promise<Decision | null> => {
     const result = await client.mutate(confirmAccountDeletionMutation, {
       confirmed: true,
     });
     if (!result.ok) {
       const failure = result.failures[0];
-      const refused = privacyDenial(failure, PERMISSION.profileDeleteAccount);
-      if (refused !== null) refuse(refused);
+      const refused = privacyDenial(
+        failure,
+        PERMISSION.profileDeleteAccount,
+        policyVersion
+      );
+      if (refused !== null) return refused;
       throw explained(
         failure?.code === 'account_deleted'
           ? t`This account was already deleted. Sign in again to start a new account.`
@@ -58,6 +59,7 @@ function useSubmitDeletion(
     } finally {
       await signOut();
     }
+    return null;
   };
 }
 
@@ -71,45 +73,43 @@ export function useAccountDeletion(showReceipt: () => void) {
   const confirming = () =>
     reviewedOwner() !== null && reviewedOwner() === myId();
   const cancel = () => setReviewedOwner(null);
-  const [denial, setDenial] = createSignal<Decision | null>(null);
-  const allowed = () => {
-    const decision = permissions.can(PERMISSION.profileDeleteAccount);
-    setDenial(decision.allowed ? null : decision);
-    return decision.allowed;
-  };
-  const refuse = (decision: Decision): never => {
-    setDenial(decision);
+  const refusal = usePrivacyRefusal();
+  const access = () =>
+    refusal.denial() ?? permissions.can(PERMISSION.profileDeleteAccount);
+  const stop = (): never => {
     cancel();
     throw explained(
       t`Account deletion was not confirmed. Nothing was deleted.`
     );
   };
-  const submit = useSubmitDeletion(showReceipt, refuse);
+  const submit = useSubmitDeletion(showReceipt);
   return {
     isLoading: () => receiptsLoading() || permissions.isLoading(),
     receiptsLoading,
     receipt,
     reviewReceipt,
     confirming,
-    denial,
+    denial: refusal.denial,
     review: () => {
       if (receiptsLoading() || permissions.isLoading() || reviewReceipt())
         return;
-      if (allowed()) setReviewedOwner(myId());
+      const decision = access();
+      if (decision.allowed) setReviewedOwner(myId());
+      else refusal.begin()(decision);
     },
     cancel,
     confirm: async () => {
-      const decision = permissions.can(PERMISSION.profileDeleteAccount);
+      const record = refusal.begin();
+      const refuse = (decision: Decision): never => {
+        record(decision);
+        return stop();
+      };
+      const decision = access();
       if (!decision.allowed) refuse(decision);
       const owner = reviewedOwner();
-      if (!owner || owner !== myId() || reviewReceipt()) {
-        cancel();
-        throw explained(
-          t`Account deletion was not confirmed. Nothing was deleted.`
-        );
-      }
-      setDenial(null);
-      await submit();
+      if (!owner || owner !== myId() || reviewReceipt()) stop();
+      const refused = await submit(decision.policyVersion);
+      if (refused !== null) refuse(refused);
     },
   };
 }

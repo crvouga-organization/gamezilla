@@ -1,3 +1,4 @@
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { EmailLinkRefusedError } from '@platform/sign-in-client/email-link-refused-error';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
@@ -41,12 +42,16 @@ function emailRequestOf(state: unknown): AuthClientPort['requestEmailLink'] {
       throw new Error('fetch failed: 503');
     };
   }
-  if (state !== 'resend-failed') return async () => undefined;
-  const sent = { count: 0 };
+  let attempts = 0;
   return async () => {
-    sent.count += 1;
-    if (sent.count > 1)
+    attempts += 1;
+    if (
+      state === 'request-limited' ||
+      (state === 'resend-failed' && attempts > 1)
+    )
       throw new EmailLinkRefusedError('throttled', 'try_later');
+    if (state === 'resend-offline' && attempts > 1)
+      throw new HttpNetworkError('offline');
   };
 }
 
@@ -136,7 +141,23 @@ export const SendFailed: Story = {
   },
 };
 
-/** After requesting a link: where it went, how long it lasts, where to paste it, and what to do if it never arrives. */
+/** A previous request hit the limit. An unused link can still be entered. */
+export const RequestLimited: Story = {
+  parameters: { emailRequest: 'request-limited' },
+  play: async ({ canvasElement }) => {
+    await requestLink(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByRole('alert')).toHaveTextContent(
+      /unused link/
+    );
+    await expect(body.getByTestId(Handles.authEmailRequestLink)).toBeDisabled();
+    await expect(
+      body.getByRole('button', { name: 'I already have a link' })
+    ).toBeEnabled();
+  },
+};
+
+/** The link opens directly, with a paste path for another browser or device. */
 export const CheckEmail: Story = {
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
@@ -144,6 +165,26 @@ export const CheckEmail: Story = {
     const link = await body.findByRole('textbox', { name: 'Sign-in link' });
     await expect(link).toBeVisible();
     await expect(link).toHaveFocus();
+    await expect(link).toHaveAttribute('placeholder', 'Paste link or code');
+    await expect(body.getByText(/Open the link/)).toHaveTextContent(
+      /works once.*10 minutes after/
+    );
+    await expect(body.getByTestId(Handles.authEmailSignIn)).toBeDisabled();
+  },
+};
+
+/** Returning to the form with an existing code needs no delivery request. */
+export const ExistingLink: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByRole('button', { name: 'I already have a link' })
+    );
+    const link = await body.findByRole('textbox', { name: 'Sign-in link' });
+    await expect(link).toHaveFocus();
+    await expect(body.queryByTestId(Handles.authEmailResendLink)).toBeNull();
+    await userEvent.keyboard('example-code');
+    await expect(body.getByTestId(Handles.authEmailSignIn)).toBeEnabled();
   },
 };
 
@@ -157,7 +198,7 @@ export const LinkEntered: Story = {
     );
     const link = await body.findByRole('textbox', { name: 'Sign-in link' });
     await expect(link).toHaveFocus();
-    const value = 'https://example.com/auth/verify?token=storybook';
+    const value = 'https://example.com/sso-callback?email_link=storybook';
     await userEvent.keyboard(value);
     await expect(link).toHaveValue(value);
     await expect(body.getByTestId(Handles.authEmailSignIn)).toBeEnabled();
@@ -184,21 +225,40 @@ export const ResendLink: Story = {
     await requestLink(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
-    const sent = await body.findByText('New link sent');
+    const sent = await body.findByText('New link requested');
     await waitFor(() => expect(sent).toBeVisible());
   },
 };
 
-/** Sending a new link failed: the step stays put and the message says why. */
+/** A refusal limits delivery only. The link already entered can still be checked. */
 export const ResendFailed: Story = {
   parameters: { emailRequest: 'resend-failed' },
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
-    const refusal = await body.findByText(
-      'Too many attempts. Try again later.'
+    const link = await body.findByRole('textbox', { name: 'Sign-in link' });
+    await userEvent.type(link, 'example-code');
+    const resend = body.getByTestId(Handles.authEmailResendLink);
+    await userEvent.click(resend);
+    const refusal = await body.findByRole('alert');
+    await expect(refusal).toHaveTextContent(/unused link.*later/);
+    await expect(resend).toBeDisabled();
+    await expect(link).toHaveValue('example-code');
+    await expect(body.getByTestId(Handles.authEmailSignIn)).toBeEnabled();
+  },
+};
+
+/** A connection failure leaves the resend action available when back online. */
+export const ResendOffline: Story = {
+  parameters: { emailRequest: 'resend-offline' },
+  play: async ({ canvasElement }) => {
+    await requestLink(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const resend = await body.findByTestId(Handles.authEmailResendLink);
+    await userEvent.click(resend);
+    await expect(await body.findByRole('alert')).toHaveTextContent(
+      /needs a connection/
     );
-    await waitFor(() => expect(refusal).toBeVisible());
+    await expect(resend).toBeEnabled();
   },
 };

@@ -9,6 +9,8 @@ export type SignInCapabilities = {
   readonly email: boolean;
   readonly ready: boolean;
   readonly askServer?: (() => void) | undefined;
+  /** Copy the public Account page for use in a passkey-capable browser. */
+  readonly copyAccountLink?: (() => Promise<void>) | undefined;
 };
 
 const DEFAULT_SIGN_IN_CAPABILITIES: SignInCapabilities = {
@@ -41,6 +43,9 @@ export function SignInCapabilitiesProvider(props: {
     },
     get ready() {
       return props.value.ready;
+    },
+    get copyAccountLink() {
+      return props.value.copyAccountLink;
     },
     askServer: () => props.value.askServer?.(),
   };

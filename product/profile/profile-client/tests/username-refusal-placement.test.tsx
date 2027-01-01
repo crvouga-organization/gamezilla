@@ -30,7 +30,7 @@ import { ProfileHandleScreen } from '@product/profile-client/profile-handle-scre
 import { ProfileScreen } from '@product/profile-client/profile-screen';
 import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { profileRowSyncEngine } from './profile-row-sync-engine';
@@ -171,9 +171,9 @@ function createSpyMutationClient(refusal?: MutationFailure) {
 async function mountWithProviders(
   engine: SyncEngine,
   client: MutationClient,
-  renderScreen: () => JSX.Element
+  renderScreen: () => JSX.Element,
+  store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID })
 ) {
-  const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID });
   await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
   return renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -198,6 +198,41 @@ async function mountWithProviders(
     </ClockProvider>
   ));
 }
+
+test('checking a missing profile retains the username until the player explicitly saves', async () => {
+  const store = memoryStore({});
+  const { engine } = createFeedbackEngine([], true);
+  const { client, mutate } = createSpyMutationClient();
+  const refreshQueries = mock(async () => undefined);
+  await mountWithProviders(
+    { ...engine, refreshQueries },
+    client,
+    () => <ProfileHandleScreen />,
+    store
+  );
+  const field = screen.getByRole('textbox', { name: 'Username' });
+  fireEvent.input(field, { target: { value: 'alice_next' } });
+  flush();
+  expect(field).toHaveAccessibleDescription(/profile isn’t ready/i);
+  expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  const check = screen.getByRole('button', { name: 'Check profile' });
+  check.click();
+  await waitFor(() =>
+    expect(field).toHaveAccessibleDescription(/still isn’t ready/)
+  );
+  expect(refreshQueries).toHaveBeenCalledTimes(1);
+  expect(screen.getByDisplayValue('alice_next')).toBe(field);
+  expect(mutate).not.toHaveBeenCalled();
+  await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, PROFILE_ID);
+  flush();
+  expect(field).toHaveAccessibleDescription(/3 to 32/);
+  expect(field).not.toHaveAccessibleDescription(/isn’t ready/);
+  expect(screen.getByDisplayValue('alice_next')).toBe(field);
+  expect(mutate).not.toHaveBeenCalled();
+  screen.getByRole('button', { name: 'Save' }).click();
+  await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+  expect(mutate.mock.calls[0]?.[1]).toEqual({ username: 'alice_next' });
+});
 
 function createHarness(
   initialFeedback: readonly MutationFeedback[],

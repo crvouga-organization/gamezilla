@@ -18,6 +18,7 @@ import {
 } from './game-session-board-layout';
 import { GameSessionSetupActions } from './game-session-private-setup';
 import type { FramePlayProps } from './game-session-screen-view';
+import { waitingForChoices } from './session-companion';
 
 type Props = FramePlayProps;
 
@@ -45,7 +46,7 @@ function ClaimWinAction(props: {
 }
 
 function companionItems(
-  companion: Props['companion'],
+  session: Props,
   spent: boolean
 ): readonly TurnOperation[] {
   const hint = {
@@ -62,13 +63,14 @@ function companionItems(
         enabled: false,
       },
     ];
-  if (companion === null || companion === undefined) return [];
+  const companion = session.companion;
+  if (!companion || session.viewerSide === null) return [];
   return [
     {
       ...hint,
       testId: 'play-bots-hint',
       run: companion.onHint,
-      enabled: companion.canHint,
+      enabled: companion.canHint && !waitingForChoices(session),
     },
   ];
 }
@@ -111,10 +113,7 @@ function BotTurnActions(props: {
         name={t`Game actions`}
         operations={[
           ...props.session.play.sessionActions,
-          ...companionItems(
-            props.session.viewerSide === null ? null : props.session.companion,
-            props.bar.hintSpent()
-          ),
+          ...companionItems(props.session, props.bar.hintSpent()),
           ...lessonItems(props.session.onLearn),
         ]}
       >

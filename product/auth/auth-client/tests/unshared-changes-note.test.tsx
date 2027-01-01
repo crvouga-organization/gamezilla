@@ -1,89 +1,226 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
+import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { SignOutConfirmationModal } from '@product/auth-client/sign-out-confirmation-modal';
 import { SignOutEverywhereConfirm } from '@product/auth-client/sign-out-everywhere';
 import { SignOutIntentContext } from '@product/auth-client/sign-out-intent';
-import { cleanup, waitFor } from '@solidjs/testing-library';
-import type { JSX } from '@solidjs/web';
+import { Handles } from '@product/test-ids-shared/handles';
+import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-const NOT_KEPT =
-  'Changes made here that have not been shared yet will not be kept.';
 const ignore = () => undefined;
 const ignoreAsync = () => Promise.resolve();
+const SCOPES = ['this device', 'every device'] as const;
+type Scope = (typeof SCOPES)[number];
 
-async function openDialog(dialog: () => JSX.Element, unshared: number) {
+function session(countUnshared: () => Promise<number>) {
+  return {
+    expect: ignore,
+    cancel: ignore,
+    forgetUnshared: ignoreAsync,
+    becomeGuest: ignoreAsync,
+    introduceGuest: ignore,
+    countUnshared,
+  };
+}
+
+function openDialog(scope: Scope, countUnshared: () => Promise<number>) {
   const time = createHarnessClock();
-  const counted = Promise.withResolvers<void>();
+  const [visible, setVisible] = createSignal(true);
+  const close = mock(() => {
+    setVisible(false);
+  });
+  const signOut = mock(ignoreAsync);
+  const push = mock<AppRouter['push']>(ignore);
+  const router = {
+    push,
+    replace: ignore,
+    back: ignore,
+    canGoBack: () => false,
+  };
+  const here = scope === 'this device';
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <LoggerProvider value={createNoopLogger()}>
-        <SignOutIntentContext
-          value={{
-            expect: ignore,
-            cancel: ignore,
-            forgetUnshared: ignoreAsync,
-            becomeGuest: ignoreAsync,
-            introduceGuest: ignore,
-            countUnshared: async () => {
-              counted.resolve();
-              return unshared;
-            },
-          }}
-        >
-          <TaskContext viewport={{ width: 390, height: 844 }}>
-            {dialog()}
+        <SignOutIntentContext value={session(countUnshared)}>
+          <TaskContext
+            viewport={{ width: 320, height: 568 }}
+            destination={router}
+          >
+            {here ? (
+              <SignOutConfirmationModal
+                visible={visible()}
+                onClose={close}
+                signOut={signOut}
+              />
+            ) : (
+              <SignOutEverywhereConfirm
+                confirming={visible()}
+                onClose={close}
+                onConfirm={signOut}
+              />
+            )}
           </TaskContext>
         </SignOutIntentContext>
       </LoggerProvider>
     </ClockProvider>
   ));
-  await counted.promise;
-  await Promise.resolve();
+  const submit = () =>
+    screen.getByTestId(
+      here
+        ? Handles.authSignOutConfirm
+        : Handles.accountSignOutEverywhereConfirm
+    );
+  return {
+    signOut,
+    submit,
+    close,
+    push,
+    reopen: () => {
+      setVisible(true);
+      flush();
+    },
+  };
 }
 
-const DIALOGS: readonly (readonly [string, () => JSX.Element])[] = [
-  [
-    'this device',
-    () => (
-      <SignOutConfirmationModal
-        visible
-        onClose={ignore}
-        signOut={ignoreAsync}
-      />
-    ),
-  ],
-  [
-    'every device',
-    () => (
-      <SignOutEverywhereConfirm
-        confirming
-        onClose={ignore}
-        onConfirm={ignoreAsync}
-      />
-    ),
-  ],
-];
+function expectBefore(first: Element, second: Element) {
+  expect(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+}
 
-test.each(DIALOGS)(
-  'signing out of %s says when changes made here will not be kept',
-  async (_scope, dialog) => {
-    await openDialog(dialog, 2);
-    await waitFor(() => expect(document.body.textContent).toContain(NOT_KEPT));
+test.each(SCOPES)(
+  'the loss warning and a way back to Sync precede signing out of %s',
+  async (scope) => {
+    const modal = openDialog(scope, async () => 2);
+    const warning = await screen.findByRole('alert');
+    expect(modal.submit()).toHaveAttribute('aria-describedby', warning.id);
+    expect(warning).toHaveTextContent(
+      /changes that haven't synced.*will be lost/i
+    );
+    expect(warning.closest('[data-tone="warning"]')).toBeTruthy();
+    const scopeText = screen.getByText(
+      scope === 'this device'
+        ? /other devices stay signed in/i
+        : /every device signed in/i
+    );
+    expectBefore(warning, scopeText);
+    const review = screen.getByRole('button', { name: 'Review sync' });
+    expectBefore(review, modal.submit());
+    fireEvent.click(review);
+    expect(modal.close).toHaveBeenCalledOnce();
+    expect(modal.push).toHaveBeenCalledWith('/more/sync');
+    expect(modal.signOut).not.toHaveBeenCalled();
   }
 );
 
-test.each(DIALOGS)(
-  'signing out of %s says nothing of changes when all are shared',
-  async (_scope, dialog) => {
-    await openDialog(dialog, 0);
-    expect(document.body.textContent).toContain('Sign out');
-    expect(document.body.textContent).not.toContain(NOT_KEPT);
+test.each(SCOPES)(
+  'signing out of %s mentions no loss when everything has synced',
+  async (scope) => {
+    const modal = openDialog(scope, async () => 0);
+    await waitFor(() => expect(modal.submit()).toBeEnabled());
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(/will be lost|not be kept|discard/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Review sync' })).toBeNull();
+    expect(modal.submit()).toHaveTextContent(
+      scope === 'this device' ? /^Sign out$/ : /^Sign out everywhere$/
+    );
+    fireEvent.click(modal.submit());
+    await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
   }
 );
+
+test.each(SCOPES)(
+  'a pending loss check on %s allows cancellation but never grants consent on completion',
+  async (scope) => {
+    const count = Promise.withResolvers<number>();
+    const modal = openDialog(scope, () => count.promise);
+    expect(screen.queryByTestId(Handles.authSignOutConfirm)).toBeNull();
+    expect(
+      screen.queryByTestId(Handles.accountSignOutEverywhereConfirm)
+    ).toBeNull();
+    expect(screen.getByText('Checking for unsent changes…')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    count.resolve(2);
+    await count.promise;
+    flush();
+    expect(modal.close).toHaveBeenCalledOnce();
+    expect(modal.signOut).not.toHaveBeenCalled();
+    expect(modal.push).not.toHaveBeenCalled();
+  }
+);
+
+test.each(SCOPES)(
+  'only an explicit discard signs out of %s with unsent work',
+  async (scope) => {
+    const modal = openDialog(scope, async () => 1);
+    await screen.findByRole('alert');
+    expect(modal.submit()).toHaveTextContent(/discard.*sign out/i);
+    expect(modal.signOut).not.toHaveBeenCalled();
+    fireEvent.click(modal.submit());
+    await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
+    expect(modal.push).not.toHaveBeenCalled();
+  }
+);
+
+test('a late count from a cancelled confirmation cannot enable a reopened one', async () => {
+  const old = Promise.withResolvers<number>();
+  const current = Promise.withResolvers<number>();
+  const count = mock(() => current.promise).mockImplementationOnce(
+    () => old.promise
+  );
+  const modal = openDialog('every device', count);
+  await waitFor(() => expect(count).toHaveBeenCalledOnce());
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  flush();
+  modal.reopen();
+  await waitFor(() => expect(count).toHaveBeenCalledTimes(2));
+  old.resolve(0);
+  await old.promise;
+  flush();
+  expect(screen.queryByTestId(Handles.authSignOutConfirm)).toBeNull();
+  expect(
+    screen.queryByTestId(Handles.accountSignOutEverywhereConfirm)
+  ).toBeNull();
+  expect(screen.getByText('Checking for unsent changes…')).toBeTruthy();
+  current.resolve(2);
+  await screen.findByRole('alert');
+  expect(modal.submit()).toBeEnabled();
+  expect(modal.signOut).not.toHaveBeenCalled();
+});
+
+test('changes queued after the first check require a fresh decision', async () => {
+  const count = mock(async () => 1).mockResolvedValueOnce(0);
+  const modal = openDialog('this device', count);
+  await waitFor(() => expect(modal.submit()).toBeEnabled());
+  fireEvent.click(modal.submit());
+  await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+  expect(modal.signOut).not.toHaveBeenCalled();
+  fireEvent.click(modal.submit());
+  await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
+});
+
+test('a failed check keeps Cancel and a safe retry available without signing out', async () => {
+  const count = mock(async () => 1).mockRejectedValueOnce(
+    new Error('read failed')
+  );
+  const modal = openDialog('this device', count);
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Couldn't check for unsent changes"
+  );
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+  expect(screen.queryByTestId(Handles.authSignOutConfirm)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+  await waitFor(() =>
+    expect(modal.submit()).toHaveTextContent('Discard and sign out')
+  );
+  expect(count).toHaveBeenCalledTimes(2);
+  expect(modal.signOut).not.toHaveBeenCalled();
+});

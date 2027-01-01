@@ -12,7 +12,6 @@ import { AccountDevicesScreenView } from './account-devices-screen-view';
 import { useSignInModal } from './auth-modals-context';
 import { useAccountDevices } from './use-account-devices';
 import { useMyAccountId } from './use-current-user';
-import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
 const DEVICE_QUERIES = ['ownDevices', 'ownAccountDevices'] as const;
@@ -20,7 +19,7 @@ const DEVICE_QUERIES = ['ownDevices', 'ownAccountDevices'] as const;
 function useDeviceUpdates(
   accountId: Accessor<string | null>,
   demand: ServerDemand | undefined
-): void {
+) {
   const sync = useSyncEngine();
   const active = useScreenActive();
   const lifecycle = useAppLifecycle();
@@ -30,6 +29,7 @@ function useDeviceUpdates(
   });
   const viewing = () =>
     active() && available() && sync.paintReady() ? accountId() : null;
+  const canRefresh = () => viewing() !== null && !sync.status().upgradeRequired;
   createSteadyEffect(viewing, (account) => {
     if (account === null) return;
     const release = demand?.holdLiveSocket('account-devices');
@@ -41,6 +41,17 @@ function useDeviceUpdates(
       release?.();
     };
   });
+  const refresh = () => {
+    if (!canRefresh()) return;
+    for (const name of DEVICE_QUERIES)
+      sync.subscribeQuery(name, {}, { asksAgain: true }).unsubscribe();
+  };
+  return {
+    failed: () =>
+      !available() || !sync.status().online || sync.status().lastError !== null,
+    canRefresh,
+    refresh,
+  };
 }
 
 /** `/more/account/devices`: wires `AccountDevicesScreenView` to sync. */
@@ -52,10 +63,9 @@ export function AccountDevicesScreen(
   const signedIn = useIsSignedIn();
   const signIn = useSignInModal();
   const clipboard = useClipboard();
-  const syncFailed = useFirstSyncFailed();
   const everywhere = useSignOutEverywhere();
   const scopedAccountId = createMemo(() => (signedIn() ? accountId() : null));
-  useDeviceUpdates(scopedAccountId, props.serverDemand);
+  const updates = useDeviceUpdates(scopedAccountId, props.serverDemand);
   const devices = useAccountDevices(scopedAccountId);
   const status = () => {
     if (!signedIn() || accountId() === null) return 'signedOut';
@@ -66,7 +76,8 @@ export function AccountDevicesScreen(
       status={status()}
       devices={devices.devices()}
       accountId={accountId() ?? ''}
-      syncFailed={syncFailed()}
+      syncFailed={updates.failed()}
+      onRefresh={updates.canRefresh() ? updates.refresh : undefined}
       onSignIn={() => signIn.open()}
       onOpenDevice={(deviceId) =>
         router.push(`/more/account/device/${deviceId}`)
