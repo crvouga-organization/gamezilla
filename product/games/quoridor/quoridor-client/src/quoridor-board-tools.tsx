@@ -38,7 +38,9 @@ type RoutePickerProps = {
   readonly children: JSX.Element;
 };
 
-function RouteSeats(props: Pick<RoutePickerProps, 'game' | 'routes'>) {
+type RouteList = Pick<RoutePickerProps, 'game' | 'routes'>;
+
+function RouteSeats(props: RouteList & { lesson?: boolean }) {
   return (
     <For each={props.game.pawns.map((_, seat) => seat)}>
       {(seat) => {
@@ -47,9 +49,13 @@ function RouteSeats(props: Pick<RoutePickerProps, 'game' | 'routes'>) {
         const distance = createMemo(() => props.routes.distance(seat));
         return (
           <Action
-            scope="choice"
+            scope={props.lesson ? 'item' : 'choice'}
             purpose={selected() ? 'alternative' : 'support'}
-            label={t`${player()} · ${distance().value}`}
+            label={
+              props.lesson
+                ? `${participantMark(seat)} ${distance().value}`
+                : t`${player()} · ${distance().value}`
+            }
             name={distance().name}
             selected={selected()}
             dataSet={{ testid: `route-${seat}` }}
@@ -58,6 +64,74 @@ function RouteSeats(props: Pick<RoutePickerProps, 'game' | 'routes'>) {
         );
       }}
     </For>
+  );
+}
+
+export function LessonRoutes(props: RouteList & { inspect: () => void }) {
+  return (
+    <Show
+      when={props.routes.player() !== null}
+      fallback={
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Routes`}
+          name={t`Compare routes`}
+          dataSet={{ testid: 'compare-routes' }}
+          run={props.routes.compare}
+        />
+      }
+    >
+      <RouteSeats game={props.game} routes={props.routes} lesson />
+      <QuoridorInteraction task="route-details">
+        <Action
+          scope="choice"
+          purpose="support"
+          opens="dialog"
+          label={t`Details`}
+          name={t`Route details`}
+          dataSet={{ testid: 'route-details' }}
+          run={props.inspect}
+        />
+      </QuoridorInteraction>
+    </Show>
+  );
+}
+
+function routeExplanation(previewing: boolean) {
+  return previewing
+    ? t`Steps before and after this wall, ignoring pawns.`
+    : t`Steps left to the goal, ignoring pawns.`;
+}
+
+export function LessonHistory(props: {
+  routes: RoutePickerProps['routes'];
+  visible: boolean;
+  close: () => void;
+  children: JSX.Element;
+}) {
+  const selection = () => props.routes.distance(props.routes.player() ?? 0);
+  return (
+    <>
+      <Show when={!props.visible}>{props.children}</Show>
+      <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
+      <Surface
+        purpose="commands"
+        visible={props.visible}
+        title={t`Route details`}
+        onClose={props.close}
+        closeDataSet={{ testid: 'close-route-details' }}
+      >
+        <Section purpose="description">
+          <Narrative purpose="distance">{selection().name}</Narrative>
+          <Narrative purpose="distance">
+            {routeExplanation(props.routes.previewing())}
+          </Narrative>
+          <Show when={props.visible}>{props.children}</Show>
+          <Action purpose="primary" label={t`Done`} run={props.close} />
+        </Section>
+      </Surface>
+    </>
   );
 }
 
@@ -99,9 +173,7 @@ export function RoutePicker(props: RoutePickerProps) {
       >
         <Section purpose="description">
           <Narrative purpose="distance">
-            {props.routes.previewing()
-              ? t`Steps before and after this wall, ignoring pawns.`
-              : t`Steps left to the goal, ignoring pawns.`}
+            {routeExplanation(props.routes.previewing())}
           </Narrative>
           <RouteSeats game={props.game} routes={props.routes} />
           {props.children}

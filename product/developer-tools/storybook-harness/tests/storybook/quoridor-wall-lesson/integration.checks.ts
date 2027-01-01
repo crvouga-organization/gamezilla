@@ -103,6 +103,8 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await page.getByTestId('practice-lesson-7').click();
   await page.getByTestId('compare-routes').click();
   await page.getByTestId('route-1').click();
+  await expect(page.getByTestId('route-details')).toBeHidden();
+  await expect(page.getByTestId('route-chart')).toBeVisible();
   const anchor = await page
     .getByTestId('practice-board-action-e5')
     .boundingBox();
@@ -137,20 +139,59 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await expect(explanation).toBeInViewport({ ratio: 1 });
 });
 
+async function compareNorth(page: Page) {
+  await page.goto(
+    '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
+  );
+  await page.getByTestId('practice-syllabus').tap();
+  await page.getByTestId('practice-lesson-7').tap();
+  await page.getByTestId('compare-routes').tap();
+  await page.getByTestId('route-2').tap();
+}
+
+test.describe('compact route details', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('the standing and chart open without changing the proposed wall', async ({
+    page,
+  }) => {
+    await compareNorth(page);
+    await tapWallGap(page, true, 'e5');
+    const details = page.getByTestId('route-details');
+    const chart = page.getByTestId('route-chart');
+    await expect(chart).toBeHidden();
+    for (const seat of [0, 1, 2, 3]) {
+      await expect(page.getByTestId(`route-${seat}`)).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    await expect(details).toBeInViewport({ ratio: 1 });
+    await details.tap();
+    const sheet = page.getByRole('dialog', { name: 'Route details' });
+    await expect(sheet).toContainText(
+      'North green triangle distance 2 now, 6 with this wall'
+    );
+    await expect(sheet).toContainText('Before this wall, North green triangle');
+    await expect(chart).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(details).toBeFocused();
+    await expect(page.getByTestId('route-2')).toContainText('2→6');
+    await details.press('Enter');
+    await sheet.getByRole('button', { name: 'Done' }).tap();
+    await expect(details).toBeFocused();
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await placePreviewedWall(page, true);
+    await expect(page.getByTestId('practice-next')).toBeEnabled();
+  });
+});
+
 test.describe('compact wall controls', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
   test('a short route lesson keeps every wall action beside the board', async ({
     page,
   }) => {
-    await page.goto(
-      '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
-    );
+    await compareNorth(page);
     const wall = (action: string) =>
       page.getByTestId(`practice-board-wall-${action}`);
-    await page.getByTestId('practice-syllabus').tap();
-    await page.getByTestId('practice-lesson-7').tap();
-    await page.getByTestId('compare-routes').tap();
-    await page.getByTestId('route-2').tap();
     await tapWallGap(page, true, 'e5');
     await expect(page.getByTestId('route-2')).toContainText('2→6');
     const board = await page.locator('[data-quoridor-surface]').boundingBox();
@@ -182,13 +223,7 @@ test.describe('touch wall release', () => {
   test('a winning gap release cannot click through to the next lesson', async ({
     page,
   }) => {
-    await page.goto(
-      '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
-    );
-    await page.getByTestId('practice-syllabus').tap();
-    await page.getByTestId('practice-lesson-7').tap();
-    await page.getByTestId('compare-routes').tap();
-    await page.getByTestId('route-2').tap();
+    await compareNorth(page);
     const get = (id: string) =>
       page.getByTestId('practice-board-action-' + id).boundingBox();
     const bottom = await get('e5');

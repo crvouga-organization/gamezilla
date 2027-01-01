@@ -63,6 +63,18 @@ test('comparing either route keeps the pawn, legal moves and lesson actions avai
     expect(view.getByTestId('trial-example')).toBeEnabled();
     expect(view.getByTestId('undo-round')).toBeEnabled();
   }
+  const history = () =>
+    view.getByTestId('route-chart').getAttribute('aria-label');
+  const previous = history();
+  fireEvent.click(view.getByTestId('route-details'));
+  const dialog = view.getByRole('dialog', { name: 'Route details' });
+  expect(dialog).toContainElement(view.getByTestId('route-chart'));
+  expect(history()).toBe(previous);
+  fireEvent.click(view.getByTestId('close-route-details'));
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(history()).toBe(previous);
+  expect(view.getByTestId('route-0')).toHaveAttribute('aria-pressed', 'true');
+  expect(actions).toEqual([]);
   fireEvent.click(view.getByTestId('practice-board-action-e3'));
   expect(actions).toEqual(['e3']);
   view.unmount();

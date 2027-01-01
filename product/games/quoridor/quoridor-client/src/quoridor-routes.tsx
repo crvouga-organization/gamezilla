@@ -32,7 +32,11 @@ import type { WallChange } from '@product/quoridor-shared/quoridor-wall-review';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';
-import { RoutePicker } from './quoridor-board-tools';
+import {
+  LessonHistory,
+  LessonRoutes,
+  RoutePicker,
+} from './quoridor-board-tools';
 import type {
   BoardViewProps,
   createBoardSelection,
@@ -88,44 +92,27 @@ export function createRoutes(
   return { player, setPlayer, compare, cells, distance, previewing };
 }
 
-function RouteToggle(props: {
-  routes: ReturnType<typeof createRoutes>;
-  game: Quoridor;
-}) {
-  return (
-    <Show
-      when={props.routes.player() !== null}
-      fallback={
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={t`Routes`}
-          name={t`Compare routes`}
-          dataSet={{ testid: 'compare-routes' }}
-          run={props.routes.compare}
-        />
-      }
-    >
-      <For each={props.game.pawns.map((_, i) => i)}>
-        {(seat) => <RouteButton routes={props.routes} seat={seat} />}
-      </For>
-    </Show>
-  );
-}
-
-export function RouteControls(props: {
+type RouteControlProps = {
   review?: JSX.Element;
   reviewKey?: string | undefined;
   board: BoardViewProps;
   routes: ReturnType<typeof createRoutes>;
   selected: boolean;
-}) {
+};
+
+function canUndoRound(board: BoardViewProps, selected: boolean) {
+  return (
+    board.interactive &&
+    !selected &&
+    board.training &&
+    trialRounds(board.state.game(), board.training.start) > 0
+  );
+}
+
+export function RouteControls(props: RouteControlProps) {
   const game = () => props.board.state.game();
-  const canUndo = () =>
-    props.board.interactive &&
-    !props.selected &&
-    props.board.training &&
-    trialRounds(game(), props.board.training.start) > 0;
+  const [details, setDetails] = createSignal(false);
+  const canUndo = () => canUndoRound(props.board, props.selected);
   const controlsKey = () =>
     `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
 
@@ -148,7 +135,11 @@ export function RouteControls(props: {
                 </RoutePicker>
               }
             >
-              <RouteToggle routes={props.routes} game={game()} />
+              <LessonRoutes
+                routes={props.routes}
+                game={game()}
+                inspect={() => setDetails(true)}
+              />
             </Show>
           )}
         </Show>
@@ -164,8 +155,13 @@ export function RouteControls(props: {
         </Show>
       </Section>
       <Show when={props.board.training && props.routes.player() !== null}>
-        <RouteHistory game={game()} routes={props.routes} />
-        <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
+        <LessonHistory
+          routes={props.routes}
+          visible={details()}
+          close={() => setDetails(false)}
+        >
+          <RouteHistory game={game()} routes={props.routes} />
+        </LessonHistory>
       </Show>
     </>
   );
@@ -196,25 +192,6 @@ function RouteHistory(props: {
       </Narrative>
       <RouteChart name={name()} leads={history()} />
     </Show>
-  );
-}
-
-function RouteButton(props: {
-  routes: ReturnType<typeof createRoutes>;
-  seat: number;
-}) {
-  const distance = createMemo(() => props.routes.distance(props.seat));
-  const selected = () => props.routes.player() === props.seat;
-  return (
-    <Action
-      scope="item"
-      purpose={selected() ? 'alternative' : 'support'}
-      label={`${participantMark(props.seat)} ${distance().value}`}
-      name={distance().name}
-      selected={selected()}
-      dataSet={{ testid: `route-${props.seat}` }}
-      run={() => props.routes.setPlayer(selected() ? null : props.seat)}
-    />
   );
 }
 
