@@ -166,21 +166,28 @@ export const RequestingExport: Story = {
   },
 };
 
-/** The request failed: a toast says so, and asking again is one press. */
+/** The failed request keeps its explanation beside the only retry control. */
 export const ExportRequestFailed: Story = {
   args: {
     onRequestExport: fn(async () => {
       throw new Error('fetch failed: 503');
     }),
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('privacy-export-request'));
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        "Couldn't request the export"
-      )
-    ).toBeVisible();
+      await canvas.findByTestId('privacy-export-error')
+    ).toHaveTextContent(
+      "Couldn't request the export. Check your connection and try again."
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Request data export' })
+    ).toBeEnabled();
+    await expect(
+      within(canvasElement.ownerDocument.body).queryByTestId('toast-retry')
+    ).toBeNull();
+    await expect(args.onRequestExport).toHaveBeenCalledOnce();
   },
 };
 
