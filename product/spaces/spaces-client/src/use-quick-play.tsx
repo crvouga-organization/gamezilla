@@ -1,5 +1,7 @@
+import { useClock, useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
+import { useAppLifecycle } from '@platform/device-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
@@ -7,10 +9,13 @@ import {
   useOutcome,
 } from '@platform/ui-semantic-client/semantic-action';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useCreateId } from '@platform/uuid-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
+import type { OnlineFormat } from '@product/quick-play-client/quick-play-games';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { type Accessor, createMemo, onCleanup, untrack } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
+import { useQuickMatchVisit } from './quick-match-visit';
 import { quickPlayHref } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import { useHostedSpaceId } from './use-hosted-space-id';
@@ -18,6 +23,7 @@ import { useStartSpace } from './use-start-space';
 
 export type QuickPlay = {
   readonly play: (game: string, kind: QuickPlayKind) => void;
+  readonly find?: ((game: string, format: OnlineFormat) => void) | undefined;
 };
 
 function useOnceTrue(source: Accessor<boolean>): Promise<void> {
@@ -66,10 +72,33 @@ export function useOwnSpace(): () => Promise<string | null> {
   return () => prepare(() => !left);
 }
 
+function useMatchPress(currentHref: (() => string) | undefined) {
+  const visit = useQuickMatchVisit();
+  if (!visit || !currentHref) return;
+  const clock = useClock();
+  const timers = useTimers();
+  const lifecycle = useAppLifecycle();
+  const createId = useCreateId();
+  const myId = useMyId();
+  return (gameId: string, format: OnlineFormat) =>
+    visit.prepare({
+      actorId: myId(),
+      currentActor: myId,
+      gameId,
+      format,
+      clock,
+      timers,
+      lifecycle,
+      currentHref,
+      visitId: createId(),
+    });
+}
+
 export function useQuickPlay(): QuickPlay {
   const { t } = useLingui();
   const report = useOutcome();
   const router = useRouter();
+  const match = useMatchPress(router.currentHref);
   const prepare = usePrepareSpace();
   const active = useScreenActive();
   let opening: symbol | undefined;
@@ -81,16 +110,21 @@ export function useQuickPlay(): QuickPlay {
   });
   onCleanup(cancel);
 
-  const play = (game: string, kind: QuickPlayKind): void => {
+  const play = (
+    game: string,
+    kind: QuickPlayKind,
+    format?: OnlineFormat
+  ): void => {
     if (opening !== undefined || !untrack(active)) return;
     const request = Symbol();
     opening = request;
+    const destination = format && match?.(game, format);
     const current = () => opening === request && untrack(active);
     void prepare(current)
       .then((spaceId) => {
         if (spaceId === null || !current()) return;
         changeDestination(router, {
-          visit: quickPlayHref(spaceId, game, kind),
+          visit: destination?.(spaceId) ?? quickPlayHref(spaceId, game, kind),
         });
       })
       .catch(() => {
@@ -104,5 +138,8 @@ export function useQuickPlay(): QuickPlay {
         if (opening === request) cancel();
       });
   };
-  return { play };
+  return {
+    play,
+    find: match ? (game, format) => play(game, 'person', format) : undefined,
+  };
 }

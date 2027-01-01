@@ -34,6 +34,8 @@
                 <data android:scheme="https" android:host="${webHost}" android:path="/sso-callback" />
                 <data android:pathPrefix="/chess/puzzle/" />
                 <data android:pathPrefix="/daily/" />
+                <data android:path="/play" />
+                <data android:pathPrefix="/play/" />
                 <data android:pathPattern="/.*/multiplayer" />
                 <data android:pathPrefix="/profile/user/" />
                 <data android:pathPrefix="/space/" />

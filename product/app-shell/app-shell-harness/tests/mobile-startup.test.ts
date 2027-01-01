@@ -15,6 +15,17 @@ import {
   watchStartupStall,
 } from '@product/app-root-client/startup-stall';
 
+function readSavedGame(page: ReturnType<typeof loadPage>, shell: HTMLElement) {
+  return page.app.client
+    .transaction((tx) =>
+      tx.query(sql<{ revision: number }>`SELECT revision FROM games`)
+    )
+    .then((rows) => {
+      shell.remove();
+      return rows;
+    });
+}
+
 test('a returning player reads their saved game before automatic reload after the first transaction reply disappears', async () => {
   const scripts = await bundleProductScripts();
   const session = await virtualTimeRuntime().open(1);
@@ -51,14 +62,7 @@ test('a returning player reads their saved game before automatic reload after th
       markAutoReloadAttempted: () => undefined,
       clearAutoReloadAttempted: () => undefined,
     });
-    const ready = page.app.client
-      .transaction((tx) =>
-        tx.query(sql<{ revision: number }>`SELECT revision FROM games`)
-      )
-      .then((rows) => {
-        shell.remove();
-        return rows;
-      });
+    const ready = readSavedGame(page, shell);
     const outcome = Promise.allSettled([ready]);
     await session.advanceTime(STARTUP_SLOW_MS);
     expect(fault.replies()).toBe(1);

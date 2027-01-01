@@ -67,6 +67,47 @@ Then(
   }
 );
 
+Given(
+  'Alice can make a winning line for both players by popping column 4',
+  (w) => {
+    w.memo.set('pop-position', 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6');
+  }
+);
+Given(
+  'Alice can make a winning line for the bot alone by popping column 4',
+  (w) => {
+    w.memo.set('pop-position', 'c4:2:p71:3,0,4,1,6,2,4,3');
+  }
+);
+When('Alice pops column 4 and reviews the finish', (w) => {
+  const position = w.memo.get('pop-position');
+  if (typeof position !== 'string') throw new Error('Missing Pop Out position');
+  const result = present(
+    connectFourRules.play(position, 'p71:p3', '', []),
+    'legal pop'
+  );
+  const moves = connectFourRules.moves(result.position, '', []);
+  const review = connectFourCompanion.review({
+    moves,
+    viewer: 'white',
+    from: moves.length - 1,
+  });
+  w.memo.set('pop-winner', result.winner);
+  w.memo.set('pop-message', review.next()?.message);
+});
+Then('the review explains that Alice wins because she made the pop', (w) => {
+  expect(w.memo.get('pop-winner')).toBe('white');
+  expect(w.memo.get('pop-message')).toContain(
+    'Both players make a line. The player who popped wins the round.'
+  );
+});
+Then('the review explains why the bot wins without another turn', (w) => {
+  expect(w.memo.get('pop-winner')).toBe('black');
+  expect(w.memo.get('pop-message')).toContain(
+    'The pop completes only the opponent’s line. They win immediately.'
+  );
+});
+
 const popThreat = 'c4:2:p71:6,2,0,0,1,1,4,3,3,3,5,2';
 Given(
   'Alice is practicing Connect Four against a bot that can win by popping column 4',

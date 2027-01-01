@@ -33,6 +33,7 @@ import { pongGameClient } from './pong-game-client';
 import { PongJourney } from './pong-journey.example';
 import { PongLiveRally } from './pong-live-rally.example';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
+import { PongRetryTable, playPrivateReturn } from './pong-return-stage.example';
 
 function court(ticks: number): string {
   const config = pongConfig({ targetScore: 3 });
@@ -206,6 +207,11 @@ export const Finished: Story = {
       ending: { winner: 'black', reason: 'score target' },
     } satisfies GameTableStory,
   },
+};
+
+export const RetryLastMissedReturn: Story = {
+  render: () => <PongRetryTable game={presentation} />,
+  play: playPrivateReturn,
 };
 
 /** An endless rally that ran out of shared lives: nobody won, so the board gives way to the rally's figures. */

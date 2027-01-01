@@ -23,6 +23,18 @@ Feature: Play Connect Four with bots
       Then the first hint warns about a winning pop and marks more than one column
       And the final hint explains why the same pop in column 4 would now win for Alice
 
+  Rule: Pop Out review explains who won when the discs fell
+
+    Scenario: The same pop connects both players' discs
+      Given Alice can make a winning line for both players by popping column 4
+      When Alice pops column 4 and reviews the finish
+      Then the review explains that Alice wins because she made the pop
+
+    Scenario: A pop gives the opponent a winning line
+      Given Alice can make a winning line for the bot alone by popping column 4
+      When Alice pops column 4 and reviews the finish
+      Then the review explains why the bot wins without another turn
+
   Rule: Local practice uses proven results when it can evaluate every remaining continuation
 
     Scenario: Only one of the last two columns saves the draw

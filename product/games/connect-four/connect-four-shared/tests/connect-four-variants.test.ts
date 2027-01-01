@@ -103,7 +103,51 @@ describe('Pop Out variant rules', () => {
     if (popped === null) return;
     expect(popped.result).toBe(1);
     expect(popped.winning).toEqual([7, 8, 9, 10]);
+    expect(popped.board.slice(3, 7)).toEqual([2, 2, 2, 2]);
+    expect(popped.lastPopAlignment).toBe('both');
     expect(decodeConnectFour(encodeConnectFour(popped))).toEqual(popped);
+  });
+});
+
+describe('Pop Out finishes', () => {
+  test('a pop can connect either side, both or neither without changing the rack', () => {
+    for (const [record, column, alignment] of [
+      ['p71:2,0,0,1,1,4,3,3,3,5,2,4', 3, 'mover'],
+      ['p71:3,0,4,1,6,2,4,3', 3, 'opponent'],
+      ['p81:6,2,0,0,1,1,4,3,3,3,5,2,6', 3, 'both'],
+      ['p91:2,0,0,1,1,5,4,4,4,6,2,7,3,8,3,8', 4, 'both'],
+      ['p91:2,0,0,1,1,5,4,4,4,6,2,7,3,7,3,6', 4, 'mover'],
+      ['p71:0,1', 0, null],
+    ] as const) {
+      const game = decodeConnectFour('c4:2:' + record);
+      const original = structuredClone(game);
+      const next = popDisc(game, column);
+      if (next === null) throw new Error('expected legal pop');
+      expect(next.lastPopAlignment).toBe(alignment);
+      expect(decodeConnectFour(encodeConnectFour(next))).toEqual(next);
+      expect(game).toEqual(original);
+      const result = next.result;
+      if (alignment === null) expect(result).toBe(0);
+      else if (alignment === 'opponent') expect(result).toBe(2);
+      else expect(result).toBe(game.turn);
+    }
+  });
+
+  test('the next round clears both the alignment and the highlighted discs', () => {
+    const setup = '2,0,0,1,1,4,3,3,3,5,2,6';
+    const game = decodeConnectFour('c4:2:p72:' + setup);
+    expect(popDisc(game, 3)).toMatchObject({
+      round: 2,
+      scores: [1, 0],
+      winning: [],
+      lastPopAlignment: null,
+    });
+    const record = 'c4:2:p72:' + '0,1,p0,p1,'.repeat(147) + setup + ',p3';
+    expect(decodeConnectFour(record)).toMatchObject({
+      result: 3,
+      winning: [],
+      lastPopAlignment: null,
+    });
   });
 });
 

@@ -157,6 +157,11 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
   const friends = screen.getByRole('button', { name: /All friends/ });
   expect(facts.contains(friends)).toBe(true);
+  expect(friends).toHaveClass('hitTarget');
+  const padding = friends.querySelector('.py-ui-sm');
+  expect(padding).toContainElement(
+    screen.getByText('Friends', { selector: 'p' })
+  );
   expect(friends).toBeDisabled();
   friends.click();
   expect(open).not.toHaveBeenCalled();
@@ -166,9 +171,14 @@ test('the identity reserves both facts while the profile is loading', async () =
   );
   expect(screen.getByTestId(Handles.profileFriendsStats)).toBe(friends);
   expect(friends).toBeEnabled();
-  expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
-    true
+  expect(padding).toContainElement(
+    screen.getByTestId(Handles.profileFriendsCount)
   );
+  expect(friends).not.toContainElement(
+    screen.getByText('Joined November 2023')
+  );
+  friends.click();
+  expect(open).toHaveBeenCalledTimes(1);
 });
 
 // regression: profile-share-arrives-beside-edit

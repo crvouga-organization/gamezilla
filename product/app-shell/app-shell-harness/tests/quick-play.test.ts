@@ -6,6 +6,7 @@ import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { APP_COMPOSITION } from '@product/app-shell-harness/app-composition';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
+import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import {
   openGameChoice,
   pickGame,
@@ -60,6 +61,41 @@ async function underWay(s: World) {
 }
 
 const ui = (s: World) => s.read(actorUi, 'alice');
+
+async function onlineGames(s: World) {
+  await s.apply(openSpacesTab, 'alice');
+  await s.apply(searchFor, '');
+  await s.apply(tap, 'browse-mode-online');
+}
+
+test('Online starts a casual Connect Four search at the displayed clock and supports cancel', async () => {
+  await using s = await openHarness();
+  await onlineGames(s);
+  await s.apply(tap, 'browse-game-connect-four');
+  const found = await s.until((world) => multiplayerView(world, 'alice'), {
+    maxMs: OPENING_MS,
+    pred: (state) => state.search?.standing === 'waiting',
+  });
+  expect(found.search).toMatchObject({
+    standing: 'waiting',
+    stakes: 'casual',
+    time_control: 'connect-four/5+0',
+  });
+  await s.apply(tap, 'multiplayer-cancel-search');
+  const ended = await s.until((world) => multiplayerView(world, 'alice'), {
+    maxMs: OPENING_MS,
+    pred: (state) => state.search?.standing !== 'waiting',
+  });
+  expect(ended.search?.standing).not.toBe('waiting');
+}, 120_000);
+
+test('Online settings opens the ordinary match options without joining the pool', async () => {
+  await using s = await openHarness();
+  await onlineGames(s);
+  await s.apply(tap, 'match-settings-connect-four');
+  await (await ui(s)).get('multiplayer-find').expect.visible(OPENS);
+  expect((await s.read(multiplayerView, 'alice')).search).toBeNull();
+}, 120_000);
 
 test('a newcomer meets an easy bot, and everyone else their own last settings', async () => {
   await using s = await openHarness();

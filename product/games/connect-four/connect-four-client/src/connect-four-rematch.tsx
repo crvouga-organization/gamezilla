@@ -173,13 +173,25 @@ function drawReason(game: ConnectFour) {
     : t`Draw. The rack is full.`;
 }
 
+function winReason(game: ConnectFour, won: boolean) {
+  if (game.lastPopAlignment === 'both')
+    return won
+      ? t`Both made a line. You win because you popped.`
+      : t`Both made a line. The bot wins because it popped.`;
+  if (game.lastPopAlignment === 'opponent')
+    return won
+      ? t`You win. The bot’s pop completed your line.`
+      : t`The bot wins. Your pop completed its line.`;
+  return won
+    ? t`You won this line!`
+    : t`The bot won. Undo to try a different defense.`;
+}
+
 function status(model: ReturnType<typeof usePractice>): string {
   const game = model.game();
   if (game.result === 3) return drawReason(game);
   if (game.result !== 0)
-    return game.result === model.start().turn
-      ? t`You won this line!`
-      : t`The bot won. Undo to try a different defense.`;
+    return winReason(game, game.result === model.start().turn);
   if (!model.canPlay()) return t`Bot is thinking…`;
   return (
     model.clue() ??

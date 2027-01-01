@@ -13,6 +13,8 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileScreenView } from './profile-screen-view';
 import {
+  checkFriendDestinations,
+  checkFriendsTarget,
   STORY_NEW_PROFILE_VIEW,
   STORY_PROFILE_VIEW,
   StoryActivityFacesPending,
@@ -92,22 +94,7 @@ export const NoFriends: Story = {
       friendsActions={<StoryFriendsActions />}
     />
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const settings = canvas.getByRole('link', { name: /^Settings/ });
-    await expect(settings).toHaveAttribute('href', '/more');
-    for (const row of [
-      canvas.getByRole('button', { name: /All friends/ }),
-      canvas.getByRole('button', { name: /Find friends/ }),
-      settings,
-    ]) {
-      const image = row.querySelector('img');
-      if (!image) throw new Error('Missing destination artwork');
-      await image.decode();
-      await expect(image.width).toBe(32);
-      await expect(image).toHaveAttribute('alt', '');
-    }
-  },
+  play: checkFriendDestinations,
 };
 
 /**
@@ -307,6 +294,7 @@ const SOCIAL_ARGS = {
 export const Social: Story = {
   args: SOCIAL_ARGS,
   render: (args) => <SocialProfile args={args} view={STORY_PROFILE_VIEW} />,
+  play: checkFriendsTarget,
 };
 
 /** Short panels and newly mounted lists keep the profile at the same offset. */
@@ -336,6 +324,7 @@ export const SocialTabScroll: Story = {
 
 export const SocialFirstRun: Story = {
   args: { ...SOCIAL_ARGS, identity: namedIdentity('WisePuma650') },
+  play: checkFriendsTarget,
   render: (args) => (
     <SocialProfile
       args={args}

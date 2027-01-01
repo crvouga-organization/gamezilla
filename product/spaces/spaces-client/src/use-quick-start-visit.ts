@@ -14,6 +14,7 @@ import {
 } from '@product/quick-play-client/quick-play-kind';
 import type { QuickStart } from '@product/quick-play-client/quick-start-context';
 import { type Accessor, createMemo, untrack } from 'solid-js';
+import { useQuickMatchVisit } from './quick-match-visit';
 import {
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
@@ -36,6 +37,7 @@ export function useQuickStartVisit(args: {
   const router = useRouter();
   const session = useSpaceSessionUi();
   const device = useSpaceSessionStatus();
+  const visit = useQuickMatchVisit();
   const showsScreen = useSpaceCan(
     () => session.spaceId,
     PERMISSION.spacesShowScreen
@@ -52,7 +54,13 @@ export function useQuickStartVisit(args: {
     setAnswered(true);
     untrack(() => router.replace(spaceDetailHref(session.spaceId)));
   };
-  createSteadyEffect(asked, (kind) => {
+  const requested = () => {
+    const kind = asked();
+    const match =
+      kind === 'person' ? visit?.target(session.spaceId, args.gameId()) : null;
+    return { kind, match };
+  };
+  createSteadyEffect(requested, ({ kind, match }) => {
     if (kind === null) return;
     const screen = untrack(() => args.screenFor(kind));
     if (screen === undefined) {
@@ -61,7 +69,8 @@ export function useQuickStartVisit(args: {
     }
     if (untrack(args.navigation.screen) !== screen)
       untrack(() => args.navigation.show(screen));
-    if (!args.startsOnceShown(screen)) settle();
+    if (match) visit?.arrive(match);
+    else if (!args.startsOnceShown(screen)) settle();
   });
   return { wants: (kind) => asked() === kind, settle };
 }

@@ -240,9 +240,56 @@ test('a Pop Out hint teaches the row without choosing a column or switching the 
     expect(board).toHaveAttribute('data-pop-mode', 'true');
     view.getByTestId('rematch-board-column-4').click();
     await settled();
-    expect(view.container.textContent).toContain('You won this line');
+    expect(view.container.textContent).toContain(
+      'Both made a line. You win because you popped.'
+    );
     expect(view.container.textContent).not.toContain('Look across row 2');
     expect(clue).toHaveAttribute('aria-pressed', 'false');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a pop can give the bot a line immediately, and undo clears that explanation', async () => {
+  const { view, time } = smallPractice('c4:2:p71:3,0,4,1,6,2,4,3');
+  try {
+    await settled();
+    view.getByTestId('rematch-pop').click();
+    await settled();
+    view.getByTestId('rematch-board-column-4').click();
+    await settled();
+    time.clock.advance(500);
+    await settled();
+    expect(view.container.textContent).toContain(
+      'The bot wins. Your pop completed its line.'
+    );
+    view.getByTestId('rematch-undo').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('Your pop');
+    expect(view.container.textContent).toContain('Your turn');
+    view.getByTestId('rematch-board-column-6').click();
+    await settled();
+    expect(view.container.textContent).toContain('You won this line');
+    expect(view.container.textContent).not.toContain('Both made a line');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('the same tie-break credits the bot when it makes the pop', async () => {
+  const { view, time } = smallPractice('c4:2:p71:2,0,0,1,1,4,3,3,3,5,2');
+  try {
+    await settled();
+    view.getByTestId('rematch-board-column-7').click();
+    await settled();
+    time.clock.advance(500);
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Both made a line. The bot wins because it popped.'
+    );
+    view.getByTestId('rematch-restart').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('Both made a line');
   } finally {
     view.unmount();
   }
@@ -336,7 +383,7 @@ test('a proven pop wins even when dropping in the same column draws', async () =
     );
     view.getByTestId('rematch-board-column-4').click();
     await settled();
-    expect(view.container.textContent).toContain('You won this line');
+    expect(view.container.textContent).toContain('You win because you popped');
   } finally {
     view.unmount();
   }
