@@ -182,8 +182,7 @@
 .profile[data-identity-banner="true"]
   > .profileAside
   > .identity:has([data-kind="profile-facts"]) {
-  /* Allow the heading to balance a single unbroken handle across lines. */
-  & > .identityText > h2 > [data-component="Text"] {
+  & > .identityText > h2 > span {
     word-break: break-all;
     -webkit-user-select: text;
     user-select: text;
@@ -194,7 +193,6 @@
     max-inline-size: 100%;
   }
 
-  /* At large text sizes the room name can use both lines of the status. */
   @container (width < 16rem) {
     & > .identityText > [data-kind="profile-facts"] + p,
     & > .identityText > [data-kind="profile-facts"] + * > p {
