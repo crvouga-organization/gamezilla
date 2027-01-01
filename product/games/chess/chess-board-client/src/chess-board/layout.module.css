@@ -43,3 +43,75 @@
   height: var(--ui-ring-edge);
   background: var(--ui-color-primary);
 }
+
+[data-space-session]:has([data-action="focus-board"])
+  [data-game-column]:has(
+    > [data-game-fixed][data-phase="active"] [data-game-surface="chess"]
+  ) {
+  /* A name without a clock or material count fills both lines of its card. */
+  &
+    [data-chip-frame]:not([data-has-trailing], :has([data-has-facts]))
+    :has(> [data-chip-name]) {
+    grid-row: 1 / 3;
+    transform: none;
+  }
+  @media (width < 550px) and (height <= 440px) {
+    /* The read-only shell already gives the heading a row beside the board. */
+    & > [data-game-heading][data-component]:first-child:has([data-board-menu]) {
+      position: absolute;
+      inline-size: min(15.5rem, 56%);
+      block-size: 3rem;
+    }
+    @container game-column (height < 12rem) {
+      & [data-player-rail]:is([data-has-trailing], :has([data-has-facts])) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0;
+      }
+    }
+  }
+}
+
+/* Use the empty part of the chess panel for the room's reconnect notice. */
+@media (width >= 1024px) {
+  :global(body):has(
+    [data-space-session]
+      [data-game-fixed][data-phase="active"]
+      [data-game-surface="chess"]
+  ):has([data-action="focus-board"]) {
+    & [data-space-session] > [data-component="ToastStackReserve"] {
+      display: none;
+    }
+    &:has([data-action="focus-board"][aria-pressed="false"]) {
+      & [data-game-information] [data-stage-status] {
+        anchor-name: --chess-turn;
+      }
+      & [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+        position-anchor: --chess-turn;
+        inset: calc(anchor(bottom) + var(--ui-space-2)) anchor(right) auto
+          anchor(left);
+        width: auto;
+      }
+    }
+    /* Focus removes the panel. Use the gutter or keep the measured top row. */
+    &:has([data-action="focus-board"][aria-pressed="true"]) {
+      @media (width >= calc(100vh + 12rem)) {
+        & [data-game-surface="chess"] {
+          anchor-name: --chess-board;
+        }
+        & [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+          position-anchor: --chess-board;
+          inset: anchor(top) var(--ui-space-2) auto
+            calc(anchor(right) + var(--ui-space-2));
+          width: auto;
+          align-items: flex-end;
+        }
+      }
+      @media (width < calc(100vh + 12rem)) {
+        & [data-space-session] > [data-component="ToastStackReserve"] {
+          display: block;
+        }
+      }
+    }
+  }
+}
