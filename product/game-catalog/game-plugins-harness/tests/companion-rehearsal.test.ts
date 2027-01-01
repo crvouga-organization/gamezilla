@@ -68,6 +68,7 @@ async function rehearse({
   seats,
   line,
 }: Analysis) {
+  await ui.get('companion-practice-open').tap();
   await ui.get('companion-rehearse-start').tap();
   await ui.get(board).expect.visible();
   await ui.get('companion-analysis-recorded').expect.hidden();
@@ -170,11 +171,16 @@ async function rehearseLaterSide(replay: Replay, player: string) {
     'companion-rehearse-start-' + (seats === 4 ? 'blue' : 'white')
   );
   for (const [index] of labels.entries()) {
-    if (index < first) await start.expect.hidden();
+    if (index < first) {
+      if (index) await ui.get('companion-practice-open').tap();
+      await start.expect.hidden();
+      if (index) await ui.get('companion-practice-close').tap();
+    }
     await ui.get('companion-analysis-recorded').tap();
   }
   await ui.get('companion-analysis-step-1').tap();
   if (game.shared.id === 'chess') await ui.get('companion-analysis-flip').tap();
+  await ui.get('companion-practice-open').tap();
   await start.expect.text('Rehearse line as ' + player);
   await start.tap();
   const prompt = ui.get('companion-rehearse-prompt');

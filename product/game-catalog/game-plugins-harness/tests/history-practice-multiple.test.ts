@@ -46,6 +46,7 @@ async function scheduleReply(ui: Ui, opening: string, reply: string) {
   await ui.get('companion-analysis-path').expect.text(reply);
   await ui.get('companion-line-save').tap();
   await ui.get('companion-line-saved').expect.text('Saved lines (1)');
+  await ui.get('companion-practice-open').tap();
   await ui.get('companion-rehearse-start').tap();
   await ui.get('companion-rehearse-reveal').tap();
   await ui.get('companion-rehearse-exit').tap();
