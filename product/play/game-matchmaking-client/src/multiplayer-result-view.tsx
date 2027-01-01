@@ -6,8 +6,8 @@ import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
 
-import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { type JSX, mergeProps } from '@solidjs/web';
+import { createUniqueId, Show } from 'solid-js';
 import type { MultiplayerBoardSlot } from './matchmaking-screen-view';
 import type {
   MultiplayerGameCommands,
@@ -32,19 +32,49 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly result: MultiplayerResultShown | undefined;
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
-  readonly canCommand: boolean;
+  readonly commandBlock: 'device' | 'offline' | null;
   readonly onMoves: () => void;
   readonly onReport: () => void;
 };
 
+type ResultActions = ResultProps & {
+  readonly disabledReasonId: string | undefined;
+};
+
+function useResultActions(props: ResultProps): ResultActions {
+  const reasonId = createUniqueId();
+  return mergeProps(props, {
+    get disabledReasonId() {
+      return props.commandBlock === null ? undefined : reasonId;
+    },
+  });
+}
+
+function ResultRestriction(props: {
+  readonly match: ResultActions;
+}): JSX.Element {
+  return (
+    <Show when={props.match.disabledReasonId}>
+      {(id) => (
+        <Supplement purpose="description" id={id()}>
+          {props.match.commandBlock === 'device'
+            ? t`This device needs control of the space to use this action.`
+            : t`Reconnect to use this action.`}
+        </Supplement>
+      )}
+    </Show>
+  );
+}
+
 function AcceptRematchButton(props: {
-  readonly match: Pick<ResultProps, 'commands' | 'canCommand' | 'game'>;
+  readonly match: Pick<ResultActions, 'commands' | 'disabledReasonId' | 'game'>;
 }): JSX.Element {
   return (
     <GameCommand
       intent="accept-rematch"
       run={props.match.commands.acceptRematch}
-      disabled={!props.match.canCommand}
+      disabled={props.match.disabledReasonId !== undefined}
+      describedBy={props.match.disabledReasonId}
       label={
         <Show
           when={props.match.game.rematchVotes}
@@ -95,7 +125,9 @@ function RematchOfferedIndicator(props: {
   );
 }
 
-function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
+function RematchSecondary(props: {
+  readonly match: ResultActions;
+}): JSX.Element {
   return (
     <Show
       when={props.match.game.rematch === 'answer'}
@@ -107,7 +139,8 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
               <GameCommand
                 intent="request-rematch"
                 run={props.match.commands.offerRematch}
-                disabled={!props.match.canCommand}
+                disabled={props.match.disabledReasonId !== undefined}
+                describedBy={props.match.disabledReasonId}
                 label={
                   <Trans>
                     <Supplement purpose="description">
@@ -128,7 +161,8 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
       <GameCommand
         intent="decline-rematch"
         run={props.match.commands.declineRematch}
-        disabled={!props.match.canCommand}
+        disabled={props.match.disabledReasonId !== undefined}
+        describedBy={props.match.disabledReasonId}
         label={
           <Trans>
             Decline
@@ -145,7 +179,7 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
 }
 
 function NewOpponent(props: {
-  readonly match: Pick<ResultProps, 'game' | 'commands' | 'canCommand'>;
+  readonly match: Pick<ResultActions, 'game' | 'commands' | 'disabledReasonId'>;
 }): JSX.Element {
   const many = () => props.match.game.players > 2;
   const clock = () => props.match.game.timeControl;
@@ -156,7 +190,8 @@ function NewOpponent(props: {
         intent="find-opponent"
         rematchOffered={beside()}
         run={props.match.commands.newOpponent}
-        disabled={!props.match.canCommand}
+        disabled={props.match.disabledReasonId !== undefined}
+        describedBy={props.match.disabledReasonId}
         label={
           <>
             <Show
@@ -229,7 +264,7 @@ function Flip(props: {
 }
 
 function Report(props: {
-  readonly match: Pick<ResultProps, 'game' | 'onReport' | 'canCommand'>;
+  readonly match: Pick<ResultActions, 'game' | 'onReport' | 'disabledReasonId'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.reportable.length > 0}>
@@ -238,7 +273,8 @@ function Report(props: {
         label={<Trans>Report</Trans>}
         name={t`Report unfair play`}
         task="report"
-        disabled={!props.match.canCommand}
+        disabled={props.match.disabledReasonId !== undefined}
+        describedBy={props.match.disabledReasonId}
         run={() => props.match.onReport()}
         dataSet={{ testid: 'multiplayer-report', kind: 'board-tool' }}
       />
@@ -247,7 +283,7 @@ function Report(props: {
 }
 
 function ResultPrimaryAction(props: {
-  readonly match: ResultProps;
+  readonly match: ResultActions;
 }): JSX.Element {
   return (
     <Show
@@ -266,6 +302,7 @@ function ResultPrimaryAction(props: {
  * clock, a rematch, and the moves, which also sit beside a wide board.
  */
 export function MultiplayerResultView(props: ResultProps): JSX.Element {
+  const actions = useResultActions(props);
   return (
     <MultiplayerStagePlace
       stage={props.stage}
@@ -293,7 +330,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             </Show>
           </Show>
         }
-        next={<ResultPrimaryAction match={props} />}
+        next={<ResultPrimaryAction match={actions} />}
         commands={
           <TurnActions
             scope="result"
@@ -307,18 +344,19 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
                   : props.game.rematch,
             }}
           >
-            <RematchSecondary match={props} />
+            <RematchSecondary match={actions} />
             <Show when={props.game.rematch === 'answer'}>
-              <NewOpponent match={props} />
+              <NewOpponent match={actions} />
             </Show>
             <Review match={props} />
             <Flip match={props} />
-            <Report match={props} />
+            <Report match={actions} />
           </TurnActions>
         }
       >
         {props.board({})}
       </PlaySession>
+      <ResultRestriction match={actions} />
     </MultiplayerStagePlace>
   );
 }
