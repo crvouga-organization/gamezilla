@@ -1,8 +1,10 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { JSX } from '@solidjs/web';
-import type { ParentProps } from 'solid-js';
+import { type ParentProps, untrack } from 'solid-js';
+import { useOtherDeviceUpdates } from './use-account-revocation';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 /**
@@ -10,10 +12,14 @@ import { useFreshAuthToken } from './use-fresh-auth-token';
  * SQLite file or remounting the engine. Refetch its scopes with the new
  * session capability so guest snapshots cannot remain indefinitely.
  */
-export function AuthSyncBridge(props: ParentProps): JSX.Element {
+export function AuthSyncBridge(
+  props: ParentProps<{ readonly serverDemand?: ServerDemand | undefined }>
+): JSX.Element {
   const token = useFreshAuthToken();
   const engine = useSyncEngineInstance();
   const log = useLogger('auth-sync');
+  const demand = untrack(() => props.serverDemand);
+  if (demand) useOtherDeviceUpdates(token, demand);
   createSteadyEffect(
     () => token(),
     () => {
