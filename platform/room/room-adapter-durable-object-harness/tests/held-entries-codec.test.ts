@@ -172,15 +172,26 @@ test('round-trips empty entry list and rejects malformed v2 payloads', () => {
 test('readRoomSocketAttachment decodes legacy v1, v2, and drops malformed v2', () => {
   const v1 = makeCompactHeld(3);
   const stored: { value: unknown } = { value: null };
-  const v1Socket = {
+  const rawV1Socket = makeSocketWithRawHeld(v1);
+  expect(plainDeepEqual(readRoomSocketAttachment(rawV1Socket)?.held, v1)).toBe(
+    true
+  );
+
+  const writerSocket = {
     ...fakeHibernatableSocket(null),
     serializeAttachment: (value: unknown) => {
       stored.value = value;
     },
     deserializeAttachment: () => stored.value,
   };
-  writeRoomSocketAttachment(v1Socket, makeAttachment(v1));
-  expect(plainDeepEqual(readRoomSocketAttachment(v1Socket)?.held, v1)).toBe(
+  writeRoomSocketAttachment(writerSocket, makeAttachment(v1));
+  expect(
+    typeof stored.value === 'object' &&
+      stored.value !== null &&
+      'held' in stored.value &&
+      isHeldEntriesV2(stored.value.held)
+  ).toBe(true);
+  expect(plainDeepEqual(readRoomSocketAttachment(writerSocket)?.held, v1)).toBe(
     true
   );
 
@@ -239,7 +250,7 @@ test('70, 80, and 120 compact plies fit under 12k UTF-8 and 16k V8 caps', () => 
   }
 });
 
-test('UnsavedTail.keep still flushes on entry 21', () => {
+test('UnsavedTail.keep flushes on entry 81', () => {
   const heldRef: { value: HeldEntries | null } = { value: null };
   const tail = new UnsavedTail({
     holders: {
@@ -266,15 +277,15 @@ test('UnsavedTail.keep still flushes on entry 21', () => {
     ]);
     expect(ok).toBe(true);
   }
-  expect(tail.entries).toHaveLength(20);
+  expect(tail.entries).toHaveLength(80);
   const overflow = tail.keep([
     {
-      seq: 22,
-      ts: START_MS + 20_000,
-      _cid: makeUuidV4(21),
+      seq: 82,
+      ts: START_MS + 80_000,
+      _cid: makeUuidV4(81),
       event: { type: MOVE_TYPE, payload: [2, 'e7e5'] },
     },
   ]);
   expect(overflow).toBe(false);
-  expect(tail.entries).toHaveLength(20);
+  expect(tail.entries).toHaveLength(80);
 });

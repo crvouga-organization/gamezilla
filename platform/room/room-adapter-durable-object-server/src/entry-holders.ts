@@ -1,4 +1,6 @@
 import {
+  encodeHeldEntriesV2,
+  type HeldEntriesV2,
   type RoomSocketAttachment,
   readRoomSocketAttachment,
   writeRoomSocketAttachment,
@@ -11,7 +13,6 @@ import type {
 
 const PEOPLE_WHO_HOLD = 4;
 const MAX_HELD_BYTES = 12_000;
-const utf8Encoder = new TextEncoder();
 
 type Holder = {
   readonly socket: WebSocket;
@@ -33,7 +34,10 @@ function oneForEachPerson(holders: readonly Holder[]): readonly Holder[] {
   return [...people.values()].slice(0, PEOPLE_WHO_HOLD);
 }
 
-function rewrite({ socket, note }: Holder, held: HeldEntries | null): boolean {
+function rewrite(
+  { socket, note }: Holder,
+  held: HeldEntriesV2 | null
+): boolean {
   const { held: _before, ...rest } = note;
   try {
     writeRoomSocketAttachment(socket, held === null ? rest : { ...rest, held });
@@ -55,12 +59,13 @@ function holdsMore(a: HeldEntries, b: HeldEntries): number {
 export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
   return {
     hold(held) {
-      if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)
-        return false;
+      const bytes = encodeHeldEntriesV2(held);
+      if (bytes.byteLength > MAX_HELD_BYTES) return false;
+      const encoded: HeldEntriesV2 = { v: 2, bytes };
       const all = notedSockets(sockets());
       const chosen = oneForEachPerson(all);
       release(all.filter((holder) => !chosen.includes(holder)));
-      const written = chosen.map((holder) => rewrite(holder, held));
+      const written = chosen.map((holder) => rewrite(holder, encoded));
       return written.length > 0 && !written.includes(false);
     },
     release: () => release(notedSockets(sockets())),

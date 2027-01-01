@@ -31,6 +31,10 @@ export type RoomSocketAttachment = {
   readonly held?: HeldEntries;
 };
 
+type RoomSocketAttachmentWrite = Omit<RoomSocketAttachment, 'held'> & {
+  readonly held?: HeldEntries | HeldEntriesV2;
+};
+
 function isHibernatable(ws: WebSocket): ws is HibernatableWebSocket {
   return (
     'serializeAttachment' in ws &&
@@ -47,11 +51,23 @@ function asHibernatable(ws: WebSocket): HibernatableWebSocket {
   return ws;
 }
 
+function encodeHeld(held: HeldEntries | HeldEntriesV2 | undefined): {
+  readonly held?: HeldEntriesV2;
+} {
+  if (held === undefined) return {};
+  return {
+    held: isHeldEntriesV2(held)
+      ? held
+      : { v: 2, bytes: encodeHeldEntriesV2(held) },
+  };
+}
+
 export function writeRoomSocketAttachment(
   ws: WebSocket,
-  attachment: RoomSocketAttachment
+  attachment: RoomSocketAttachmentWrite
 ): void {
-  asHibernatable(ws).serializeAttachment(attachment);
+  const { held, ...rest } = attachment;
+  asHibernatable(ws).serializeAttachment({ ...rest, ...encodeHeld(held) });
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

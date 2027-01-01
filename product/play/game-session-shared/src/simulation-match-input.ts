@@ -212,7 +212,7 @@ function isEligibleOngoingMove(
   return (
     hasOngoingNextRevision(before, after, uci) &&
     hasNoUnsupportedFields(before, after) &&
-    encodePgnDelta(before.pgn, after.pgn).pgnMode === undefined
+    encodePgnDelta(before.pgn, after.pgn).pgnMode !== 'replace'
   );
 }
 
@@ -264,6 +264,18 @@ export function encodeCompactMatchMove(
   if (flags !== 0) return [COMPACT_MOVE_VERSION, uci, clocks.value, flags];
   if (clocks.value !== null) return [COMPACT_MOVE_VERSION, uci, clocks.value];
   return [COMPACT_MOVE_VERSION, uci];
+}
+
+export function buildMoveEvent(
+  current: MatchRoomGame,
+  next: MultiplayerGame,
+  uci: string,
+  rules: TurnGames
+): Message {
+  const compact = encodeCompactMatchMove(current, next, uci, rules);
+  return compact === null
+    ? MatchMoveApplied(buildMoveApplied(current, next))
+    : MatchMoveCompact(compact);
 }
 
 function buildNextMatchGame(

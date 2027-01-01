@@ -92,14 +92,14 @@ async function openStorage(options = connectionsThatHold()) {
   return { kv, storage, options, rowsSaved: () => kv.puts - before };
 }
 
-test('forty moves are saved in three rows', async () => {
+test('forty moves are saved in two rows', async () => {
   const { kv, storage, rowsSaved } = await openStorage();
   await play(storage, movesUpTo(40));
-  expect(rowsSaved()).toBe(2);
+  expect(rowsSaved()).toBe(1);
   expect(storage.hasPending()).toBe(true);
   expect(await storage.getLastSeq('match:1')).toBe(40);
   await storage.flush();
-  expect(rowsSaved()).toBe(3);
+  expect(rowsSaved()).toBe(2);
   expect(storage.hasPending()).toBe(false);
 
   const ns = roomDoKeyNs();

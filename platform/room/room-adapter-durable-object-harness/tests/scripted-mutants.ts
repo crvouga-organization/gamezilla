@@ -201,9 +201,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'notes-grow-without-end',
     file: `${adapter}/entry-holders.ts`,
-    find: 'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return false;',
-    replace:
-      'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return true;',
+    find: 'if (bytes.byteLength > MAX_HELD_BYTES) return false;',
+    replace: 'if (bytes.byteLength > MAX_HELD_BYTES) return true;',
     test: grouped,
     evidence: /\(fail\).*that is too long for the note of a connection/,
   },
