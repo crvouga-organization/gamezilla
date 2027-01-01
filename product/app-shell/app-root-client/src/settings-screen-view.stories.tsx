@@ -1,3 +1,5 @@
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { LanguageChoice } from '@product/app-module-shared/language';
 import { createSignal } from 'solid-js';
@@ -9,7 +11,10 @@ import {
 } from 'storybook-solidjs-vite';
 import { LanguageHost } from './app-shell-provider';
 import { LanguageScope } from './language';
-import { SettingsScreenView } from './settings-screen-view';
+import {
+  SettingsScreenView,
+  type SettingsScreenViewProps,
+} from './settings-screen-view';
 
 const meta = {
   id: 'screens-settings-index',
@@ -49,11 +54,17 @@ export const ConnectionHelp: Story = {
 /** Billing is offered when the person may view it. */
 export const WithBilling: Story = { args: { canViewBilling: true } };
 
-/** Every preference away from its default, as its row values say. */
+/** Device preferences give feedback immediately, even while offline. */
 export const PreferencesChanged: Story = {
   args: { offline: true, connectivity: 'offline' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const light = await canvas.findByRole('radio', { name: 'Light' });
+    await userEvent.click(light);
+    await expect(light).toHaveAttribute('aria-checked', 'true');
+    const haptics = canvas.getByRole('switch', { name: 'Haptic feedback' });
+    await userEvent.click(haptics);
+    await expect(haptics).toHaveAttribute('aria-checked', 'false');
     const target = await canvas.findByRole('switch', { name: 'Sound' });
     await userEvent.click(target);
     await expect(target).toHaveAttribute('aria-checked', 'false');
@@ -136,13 +147,65 @@ export const ReportBug: Story = {
   },
 };
 
+function interactiveSettings(
+  args: SettingsScreenViewProps,
+  withAlerts = false
+) {
+  const [offline, setOffline] = createSignal(args.offline);
+  const [enabled, setEnabled] = createSignal(false);
+  return (
+    <SettingsScreenView
+      canViewBilling={args.canViewBilling}
+      version={args.version}
+      bugReportsWaiting={args.bugReportsWaiting}
+      onReportBug={args.onReportBug}
+      onNavigate={args.onNavigate}
+      offlinePlay={args.offlinePlay}
+      install={args.install}
+      companion={args.companion}
+      repairCompanion={args.repairCompanion}
+      offline={offline()}
+      connectivity={offline() ? 'offline' : args.connectivity}
+      onOfflineChange={(next) => {
+        setOffline(next);
+        args.onOfflineChange(next);
+      }}
+      notices={
+        withAlerts && (
+          <Collection
+            scope="topic"
+            title="Notifications"
+            summary="While the app is closed"
+          >
+            <PreferenceToggle
+              topic="notifications"
+              title="Notify me on this device"
+              description="Your turn, invites and friend requests"
+              value={enabled()}
+              change={setEnabled}
+            />
+          </Collection>
+        )
+      }
+    />
+  );
+}
+
 /** The Work offline switch asks to stop every connection. */
 export const WorkOffline: Story = {
+  render: (args) => interactiveSettings(args),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const target = await canvas.findByRole('switch', { name: 'Work offline' });
     await userEvent.click(target);
     await expect(args.onOfflineChange).toHaveBeenCalledWith(true);
+    await expect(target).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      canvas.getByText('Sync and multiplayer are paused')
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: /Connection status Offline/ })
+    ).toBeVisible();
   },
 };
 
@@ -237,6 +300,32 @@ function withLanguage(initial: LanguageChoice, canSave = true) {
     );
   });
 }
+
+/** The optional device notices slot, language and downloads are all present. */
+export const AllSections: Story = {
+  decorators: [withLanguage('en')],
+  args: {
+    canViewBilling: true,
+    offlinePlay: 'ready',
+    install: 'share',
+    companion: { saved: 27, total: 80, busy: false },
+    repairCompanion: fn(),
+  },
+  render: (args) => interactiveSettings(args, true),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const alerts = await canvas.findByRole('switch', {
+      name: 'Notify me on this device',
+    });
+    await userEvent.click(alerts);
+    await expect(alerts).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      canvas.getByRole('button', { name: /Send feedback/ })
+    ).toBeVisible();
+    await expect(canvas.getByText('Add to Home Screen')).toBeVisible();
+    await expect(canvas.getByText('Offline companion audio')).toBeVisible();
+  },
+};
 
 export const Polish: Story = {
   args: { bugReportsWaiting: 22 },

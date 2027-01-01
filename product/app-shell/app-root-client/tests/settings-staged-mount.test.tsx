@@ -86,11 +86,11 @@ test('SettingsScreenView stages lower sections across paint frames when synchron
 
   paintNext();
   expect(beforePostPaintCalls()).toBe(1);
-  expect(screen.getByRole('slider', { name: 'Volume' })).toBeTruthy();
-  expect(screen.queryByTestId(Handles.settingsAbout)).toBeNull();
+  expect(screen.getByTestId(Handles.settingsConnection)).toBeTruthy();
+  expect(screen.getByTestId(Handles.settingsAbout)).toBeTruthy();
+  expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
 
   paintNext();
   expect(beforePostPaintCalls()).toBe(2);
-  expect(screen.getByTestId(Handles.settingsConnection)).toBeTruthy();
-  expect(screen.getByTestId(Handles.settingsAbout)).toBeTruthy();
+  expect(screen.getByRole('slider', { name: 'Volume' })).toBeTruthy();
 });
