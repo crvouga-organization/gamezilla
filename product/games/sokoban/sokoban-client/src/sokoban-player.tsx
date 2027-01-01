@@ -13,6 +13,7 @@ import {
 import {
   ReplayControls,
   WarehousePreview,
+  WarehouseReview,
   WarehouseRun,
 } from '@product/sokoban-board-client/warehouse';
 import {
@@ -383,31 +384,35 @@ function MoveReview(props: { replay: Replay }) {
   };
   return (
     <Section purpose="sequence">
-      <Show when={!practice()}>
-        <Narrative
-          purpose="instruction"
-          update="event"
-          dataSet={{ testid: 'sokoban-review-move' }}
-        >
-          {t`Move ${frame().moves} of ${props.replay.moves} · Pushes ${frame().pushes} of ${props.replay.pushes}`}{' '}
-          {describe()}
-        </Narrative>
-        <WarehousePreview board={frame().board} words={words} />
-        <ReplayControls index={step()} end={props.replay.moves} seek={seek} />
-        <PushControls frame={frame()} seek={seek} />
-        <Show when={frame().push}>
-          <Action
-            purpose="alternative"
-            label={t`Practice this push`}
-            run={() => setPractice(pushPractice(props.replay, step()))}
-          />
+      <WarehouseReview step={step()} practicing={practice() !== null}>
+        <Show when={!practice()}>
+          <Narrative
+            purpose="instruction"
+            update="event"
+            dataSet={{ testid: 'sokoban-review-move' }}
+          >
+            {t`Move ${frame().moves} of ${props.replay.moves} · Pushes ${frame().pushes} of ${props.replay.pushes}`}{' '}
+            {describe()}
+          </Narrative>
+          <WarehousePreview board={frame().board} words={words} />
+          <ReplayControls index={step()} end={props.replay.moves} seek={seek} />
+          <PushControls frame={frame()} seek={seek} />
+          <Show when={frame().push}>
+            <Action
+              purpose="alternative"
+              label={t`Practice this push`}
+              run={() => setPractice(pushPractice(props.replay, step()))}
+            />
+          </Show>
         </Show>
+        <Show when={practice()} keyed>
+          {(drill) => (
+            <PracticePush drill={drill} back={() => setPractice(null)} />
+          )}
+        </Show>
+      </WarehouseReview>
+      <Show when={!practice()}>
         <WalkReview replay={props.replay} step={step()} seek={seek} />
-      </Show>
-      <Show when={practice()} keyed>
-        {(drill) => (
-          <PracticePush drill={drill} back={() => setPractice(null)} />
-        )}
       </Show>
     </Section>
   );
