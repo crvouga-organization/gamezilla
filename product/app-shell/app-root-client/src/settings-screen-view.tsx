@@ -24,7 +24,7 @@ import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
 import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createSignal, onCleanup, Show } from 'solid-js';
+import { children, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 import { LanguageSetting } from './language-setting';
 
@@ -35,7 +35,7 @@ export type SettingsScreenViewProps = {
   readonly offline: boolean;
   readonly companion?: CompanionDownload | null | undefined;
   readonly repairCompanion?: (() => void) | undefined;
-  /** Notices for this device. They arrive late, so nothing stands below them. */
+  /** Optional device notices. Late arrivals must not move existing controls. */
   readonly notices?: JSX.Element;
   readonly canViewBilling: boolean;
   readonly version: string;
@@ -151,24 +151,31 @@ function PreferencesSection(props: {
   );
 }
 
-function SavedGames(
-  props: Pick<SettingsScreenViewProps, 'offlinePlay'>
+function OfflinePlaySection(
+  props: Pick<SettingsScreenViewProps, 'offlinePlay' | 'install'>
 ): JSX.Element {
   const { t } = useLingui();
   return (
     <Show when={props.offlinePlay}>
-      <Entry
-        behavior="read"
-        topic="devices"
-        title={t`Games on this device`}
-        description={
-          props.offlinePlay === 'ready'
-            ? t`Ready to play. Your bots and starter puzzles are saved here.`
-            : props.offlinePlay === 'preparing'
-              ? t`Saving games on this device. Keep the app open until ready.`
-              : t`Games haven’t been saved for reopening. Reopen online with local storage available to try again.`
-        }
-      />
+      <Collection scope="topic" title={t`Without a connection`}>
+        <Entry
+          behavior="read"
+          topic="devices"
+          title={t`Games on this device`}
+          valueKind="progress"
+          description={
+            props.offlinePlay === 'ready'
+              ? t`Ready to play. Your bots and starter puzzles are saved here.`
+              : props.offlinePlay === 'preparing'
+                ? t`Saving games on this device. Keep the app open until ready.`
+                : t`Games haven’t been saved for reopening. Reopen online with local storage available to try again.`
+          }
+        />
+        <InstallInvitation
+          offlinePlay={props.offlinePlay}
+          install={props.install}
+        />
+      </Collection>
     </Show>
   );
 }
@@ -232,12 +239,7 @@ function InstallInvitation(
 function ConnectionSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
-    | 'connectivity'
-    | 'onNavigate'
-    | 'offlinePlay'
-    | 'install'
-    | 'offline'
-    | 'onOfflineChange'
+    'connectivity' | 'onNavigate' | 'offline' | 'onOfflineChange'
   >;
 }): JSX.Element {
   const { t } = useLingui();
@@ -263,11 +265,6 @@ function ConnectionSection(props: {
         href="/more/troubleshooting"
         navigate={props.settings.onNavigate}
         dataSet={{ testid: Handles.settingsConnection }}
-      />
-      <SavedGames offlinePlay={props.settings.offlinePlay} />
-      <InstallInvitation
-        offlinePlay={props.settings.offlinePlay}
-        install={props.settings.install}
       />
       <PreferenceToggle
         title={t`Work offline`}
@@ -328,6 +325,28 @@ function HelpSection(props: {
   );
 }
 
+function DeviceSettings(props: {
+  readonly settings: Pick<
+    SettingsScreenViewProps,
+    'notices' | 'offlinePlay' | 'install' | 'companion' | 'repairCompanion'
+  >;
+}): JSX.Element {
+  const notices = children(() => props.settings.notices);
+  const alertsReadyOnMount = untrack(() => notices.toArray().some(Boolean));
+  return (
+    <>
+      {alertsReadyOnMount && notices()}
+      <LanguageSetting />
+      <OfflinePlaySection
+        offlinePlay={props.settings.offlinePlay}
+        install={props.settings.install}
+      />
+      <PreferencesSection settings={props.settings} />
+      {!alertsReadyOnMount && notices()}
+    </>
+  );
+}
+
 function useStagedSettingsMount(): () => number {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
@@ -344,7 +363,7 @@ function useStagedSettingsMount(): () => number {
   return stage;
 }
 
-/** Presentational Settings screen: account, device preferences, sound, connection, help and about, then notices for this device. */
+/** Keep destinations above device controls, even when all sound channels are expanded. */
 export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {
@@ -358,15 +377,13 @@ export function SettingsScreenView(
         { name: <Trans>Settings</Trans> },
       ]}
     >
-      <LanguageSetting />
       <AccountSection settings={props} />
       <Show when={stage() >= 1}>
-        <PreferencesSection settings={props} />
-      </Show>
-      <Show when={stage() >= 2}>
         <ConnectionSection settings={props} />
         <HelpSection settings={props} />
-        {props.notices}
+      </Show>
+      <Show when={stage() >= 2}>
+        <DeviceSettings settings={props} />
       </Show>
     </Page>
   );
