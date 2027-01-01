@@ -3,6 +3,63 @@ import { expect, test } from '../../../storybook/browser-test';
 import { expectQuoridorStoryPasses } from '../quoridor-overhaul/evidence';
 import { retainEvidence } from '../word-tiles/retained-evidence';
 
+async function lessonWithHint(page: Page, step: number) {
+  await page.goto(
+    '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
+  );
+  await page.getByTestId('practice-syllabus').tap();
+  await page.getByTestId(`practice-lesson-${step}`).tap();
+  await page.getByTestId('practice-hint').tap();
+}
+
+async function expectLessonButtons(page: Page, ...ids: string[]) {
+  const board = await page.locator('[data-quoridor-surface]').boundingBox();
+  if (!board) throw new Error('Missing trial board');
+  for (const id of ids) {
+    const button = page.getByTestId(id);
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const bounds = await button.boundingBox();
+    if (!bounds) throw new Error('Missing lesson control ' + id);
+    expect(bounds.height, id).toBeGreaterThanOrEqual(44);
+    expect(bounds.width, id).toBeGreaterThanOrEqual(44);
+    expect(
+      bounds.y + bounds.height <= board.y || bounds.x >= board.x + board.width,
+      id
+    ).toBe(true);
+  }
+  return board;
+}
+
+test.describe('short phone lessons', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('the clue and worked example stay clear of the board', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 7);
+    const board = await expectLessonButtons(
+      page,
+      'trial-example',
+      'compare-routes'
+    );
+    const corner = await page
+      .getByTestId('practice-board-action-e1')
+      .boundingBox();
+    expect(corner?.width).toBeGreaterThanOrEqual(24);
+    expect(corner?.height).toBeGreaterThanOrEqual(24);
+    await page.getByTestId('trial-example').tap();
+    const playback = () =>
+      expectLessonButtons(page, 'trial-previous', 'trial-next', 'trial-return');
+    expect(await playback()).toEqual(board);
+    await page.getByTestId('trial-next').tap();
+    await expect(page.getByTestId('trial-example-step')).toBeInViewport({
+      ratio: 1,
+    });
+    expect(await playback()).toEqual(board);
+    await page.getByTestId('trial-return').tap();
+    expect(await expectLessonButtons(page, 'trial-example')).toEqual(board);
+  });
+});
+
 // regression: quoridor-pawn-ink-vanishes-in-dark-theme
 test('storybook integration: quoridor overhaul regression, every Hill pawn is readable on sand in the dark theme', async ({
   page,
