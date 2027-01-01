@@ -206,7 +206,7 @@ export function SpaceManagementView(
         </Show>
       </Surface>
       <Surface
-        purpose="form"
+        purpose="decision"
         visible={
           props.visible !== false &&
           props.page.tab === 'people' &&
