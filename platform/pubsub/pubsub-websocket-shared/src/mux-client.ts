@@ -179,7 +179,7 @@ export class MuxClientController {
   private rebindIfRotated(live: MuxSocketTarget, bearer: string | null): void {
     if (bearer === null || bearer.length === 0) return;
     if (this.lastReboundToken.get(live) === bearer) return;
-    if (this.sendRebind(bearer)) this.lastReboundToken.set(live, bearer);
+    this.sendRebind(bearer, live);
   }
 
   private sendSync(
@@ -230,13 +230,15 @@ export class MuxClientController {
     return this.trySend(live, encoded);
   }
 
-  private sendRebind(token: string): boolean {
+  private sendRebind(token: string, target?: MuxSocketTarget): boolean {
     if (token.length === 0) return false;
-    const live = this.deps.activeLive();
+    const live = target ?? this.deps.activeLive();
     if (live === null) return false;
     const encoded = encodeFrame({ op: 'auth.rebind', token });
     if (!frameBytesAtMost(encoded, MAX_MUX_REBIND_BYTES)) return false;
-    return this.trySend(live, encoded);
+    if (!this.trySend(live, encoded)) return false;
+    this.lastReboundToken.set(live, token);
+    return true;
   }
 
   private trySend(live: MuxSocketTarget, encoded: string): boolean {

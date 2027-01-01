@@ -36,6 +36,7 @@ import {
   MAX_SOCKET_MUX_IN_FLIGHT,
   MuxGate,
 } from './mux-gate';
+import { MuxRebindBarrier, type RebindWait } from './mux-rebind-barrier';
 import { type PositionsSource, SharedReading } from './shared-reading';
 
 export {
@@ -81,6 +82,14 @@ export type HubDeps = {
 
 type Reply = () => Promise<void>;
 
+type MuxDispatchArgs = {
+  readonly connId: string;
+  readonly handler: HubMuxHandler;
+  readonly identity: HubMuxIdentity;
+  readonly frame: MuxClientFrame;
+  readonly wait?: RebindWait | undefined;
+};
+
 const GATHER_FOR_MS = 10;
 const GATHER_PATIENTLY_FOR_MS = 1_000;
 const RETURNS_PER_SECOND = 50;
@@ -101,6 +110,7 @@ export class PubSubHub {
   private readonly later: SharedReading | null;
   private readonly mux: HubMuxHandler | null;
   private readonly muxGate: MuxGate;
+  private readonly rebindBarrier = new MuxRebindBarrier();
 
   constructor(private readonly deps: HubDeps) {
     crash(typeof deps.socket === 'function', 'a hub reaches its connections');
@@ -299,18 +309,22 @@ export class PubSubHub {
     }
     const { mux: handler } = this;
     const identity = connection.identity;
-    return () => this.dispatchMux(connId, handler, identity, frame);
+    const wait = this.rebindBarrier.enqueue(connId, frame.op === 'auth.rebind');
+    return () => this.dispatchMux({ connId, handler, identity, frame, wait });
   }
 
-  private async dispatchMux(
-    connId: string,
-    handler: HubMuxHandler,
-    identity: HubMuxIdentity,
-    frame: MuxClientFrame
-  ): Promise<void> {
+  private async dispatchMux(args: MuxDispatchArgs): Promise<void> {
+    const { connId, handler, identity, frame, wait } = args;
+    let keepOpen = true;
     try {
+      if (!(await this.rebindBarrier.waitForPrior(wait))) {
+        keepOpen = false;
+        return;
+      }
       const result = await runMuxHandler(handler, identity, frame, connId);
       if (result.kind === 'revoked') {
+        keepOpen = false;
+        if (wait !== undefined) wait.chain.closed = true;
         await this.revokeConnection(connId, result.reason, result.epoch);
       } else if (result.kind === 'frame') {
         this.sendTo(connId, result.frame);
@@ -324,6 +338,11 @@ export class PubSubHub {
         this.sendTo(connId, { op: 'sync.http', id: frame.id, reason: 'busy' });
       }
     } finally {
+      this.rebindBarrier.finish(
+        connId,
+        wait,
+        keepOpen && wait?.chain.closed !== true
+      );
       this.muxGate.release(connId);
     }
   }
@@ -384,6 +403,7 @@ export class PubSubHub {
   }
 
   private async forget(connId: string): Promise<void> {
+    this.rebindBarrier.clear(connId);
     this.muxGate.forget(connId);
     this.deps.onMuxForget?.(connId);
     const topics = await this.topicsOf(connId);
