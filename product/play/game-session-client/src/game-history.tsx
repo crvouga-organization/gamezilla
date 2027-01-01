@@ -79,20 +79,20 @@ function reviewPlayers(
   myId: string,
   names: ReadonlyMap<string, string>
 ): readonly GameReplayPlayer[] {
-  return record.participants.map((participant) => ({
-    ...historyPlayer(participant),
-    remainingMs: finalBalance(record, participant.remainingMs),
-    plainName: participant.bot
-      ? t`Bot`
-      : participant.local
-        ? t`Player on this device`
-        : names.get(participant.person) || game.sideLabel(participant.side),
-    sideLabel: game.sideLabel(participant.side),
-    participant: { gameId: game.id, side: participant.side },
-    winner:
-      record.result === 'won' && record.winners.includes(participant.side),
-    you: participant.person !== '' && participant.person === myId,
-  }));
+  return record.participants.map((participant) => {
+    const player = historyPlayer(participant);
+    const sideLabel = game.sideLabel(participant.side);
+    return {
+      ...player,
+      remainingMs: finalBalance(record, participant.remainingMs),
+      plainName: player.plainName || names.get(participant.person) || sideLabel,
+      sideLabel,
+      participant: { gameId: game.id, side: participant.side },
+      winner:
+        record.result === 'won' && record.winners.includes(participant.side),
+      you: participant.person !== '' && participant.person === myId,
+    };
+  });
 }
 
 function RecordBoard(props: {
