@@ -56,6 +56,19 @@ function useModeOptions(games: Accessor<readonly QuickPlayGame[]>) {
   });
 }
 
+function GameDetails(props: { game: QuickPlayGame; kind: QuickPlayKind }) {
+  const { t } = useLingui();
+  const description = () => {
+    const format = props.game.online;
+    if (props.kind !== 'person' || !format) return props.game.goal;
+    const { players, pace } = format;
+    if (pace === 'clock') return t`${players} players · Live or daily`;
+    if (pace === 'real-time') return t`${players} players · Real time`;
+    return t`${players} players · ${pace.turnSeconds} seconds per turn`;
+  };
+  return <>{description()}</>;
+}
+
 /** A game opens in the named mode. Browsing never creates or joins a space. */
 export function BrowseGames(props: {
   readonly games: readonly QuickPlayGame[];
@@ -102,7 +115,9 @@ export function BrowseGames(props: {
                 behavior="open"
                 identity={<GamePicture game={entry().game.id} />}
                 title={title(entry().game.name, entry().kind)}
-                description={entry().game.goal}
+                description={
+                  <GameDetails game={entry().game} kind={entry().kind} />
+                }
                 pressDataSet={{
                   testid: `${props.named ? 'game-found' : 'browse-game'}-${entry().game.id}`,
                 }}
