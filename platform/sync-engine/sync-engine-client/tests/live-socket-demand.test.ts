@@ -70,12 +70,21 @@ test('serverDemand splits hasAccount from refcounted needsLiveSocket with idempo
   expect(liveEdges).toEqual([true, false]);
 });
 
-async function openDemandTestEngine() {
+const deviceQueries = {
+  notes: defineQuery({
+    hydrates: ['notes'],
+    name: 'notes',
+    changesWith: 'owner',
+    run: async () => ({ notes: [] }),
+  }),
+};
+
+async function openDemandTestEngine(owner: 'guest' | 'member') {
   const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const demand = createServerDemand();
-  demand.need('session');
+  if (owner === 'member') demand.need('session');
   const control = createControllableLifecycle({
     foreground: true,
     online: true,
@@ -98,13 +107,14 @@ async function openDemandTestEngine() {
       actorId: 'acc-1',
       deviceId: 'dev-1',
       accountId: 'acc-1',
-      isAnon: false,
+      isAnon: owner === 'guest',
       now: () => new Date(clock.now()),
       createId: () => 'id-1',
     }),
     getClientId: () => 'dev-1',
     sessionQueries: [],
-    postQueries: async () => [],
+    postQueries: async (requests) =>
+      requests.map(() => ({ status: 'not_modified' as const })),
     postMutations: async () => ({
       ok: true,
       serverTimeMs: clock.now(),
@@ -119,7 +129,7 @@ async function openDemandTestEngine() {
     timers,
     createId: () => 'id-1',
     push: {
-      queryRegistry: {},
+      queryRegistry: deviceQueries,
       createPubSub: () => fakePubSub(live),
       getChannelsCtx: () => ({ actorId: 'acc-1' }),
     },
@@ -127,9 +137,37 @@ async function openDemandTestEngine() {
   return { clock, db, demand, control, live, engine };
 }
 
+test('reopening a fresh guest list on this device keeps the connection idle', async () => {
+  const { db, demand, live, engine } = await openDemandTestEngine('guest');
+  await engine.connect();
+  const notes = engine.subscribeQuery('notes', {});
+  await notes.waitForFirstSync();
+  await engine.disconnect();
+
+  await engine.connect();
+  await engine.subscribeQuery('notes', {}).waitForFirstSync();
+  expect(demand.isNeeded()).toBe(false);
+  expect(live.open).toBe(0);
+  expect(engine.status.getSnapshot()).toMatchObject({
+    connection: 'idle',
+    hasSynced: false,
+    hasEverSynced: false,
+  });
+
+  demand.need('session');
+  await engine.refreshQueries();
+  expect(engine.status.getSnapshot()).toMatchObject({
+    connection: 'connected',
+    hasSynced: true,
+  });
+
+  await engine.disconnect();
+  await db.disconnect();
+});
+
 test('signed-in app open keeps /api/pubsub closed until a live socket hold is active, and closes on release or background grace', async () => {
   const { clock, db, demand, control, live, engine } =
-    await openDemandTestEngine();
+    await openDemandTestEngine('member');
   await engine.connect();
   await settle();
   engine.ensurePush();

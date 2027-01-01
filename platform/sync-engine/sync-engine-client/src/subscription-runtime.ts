@@ -194,6 +194,7 @@ export class SubscriptionRuntime {
     postQueries: PostQueries = this.options.postQueries
   ): SubscriptionSweepContext {
     const signal = this.requestAbort.signal;
+    const needsServer = this.demand.isNeeded();
     return {
       db: this.options.db,
       postQueries: async (requests) => {
@@ -207,7 +208,7 @@ export class SubscriptionRuntime {
         ? { queryRegistry: this.options.queryRegistry }
         : {}),
       onError: this.options.onError,
-      onSynced: this.options.onSynced,
+      onSynced: needsServer ? this.options.onSynced : () => undefined,
       onQueryNotice: (scope, notice) => this.queryOutcomes.set(scope, notice),
       activity: this.activity,
       recordSources: this.tables.recordSources,
