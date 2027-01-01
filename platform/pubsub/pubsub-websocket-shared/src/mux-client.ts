@@ -111,9 +111,10 @@ export class MuxClientController {
       this.subscribe(this.authRevokedListeners, listener),
   };
 
-  settleSync(id: string, result: PubSubMuxSyncResult): void {
+  settleSync(id: string, result: PubSubMuxSyncResult, rebind = false): void {
     const entry = this.pending.get(id);
     if (entry === undefined) return;
+    if (rebind) this.lastReboundToken.delete(entry.live);
     this.pending.delete(id);
     this.deps.timers.clearTimeout(entry.timer);
     entry.resolve(result);

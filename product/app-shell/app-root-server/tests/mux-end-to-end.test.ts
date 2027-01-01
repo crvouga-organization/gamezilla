@@ -152,7 +152,12 @@ test('Mux 401 revoked closes 4401 and revoked auth.rebind blocks queued sync.m',
 
 test('Mux sync.http busy/too_large and mid-flight disconnect fall back with zero double-apply', async () => {
   let busyOnce = true;
+  let verified = 0;
   await using w = await createMuxWorld({
+    onVerify: async (_token, check) => {
+      verified += 1;
+      return check();
+    },
     onDispatch: async (request) => {
       if (busyOnce && new URL(request.url).pathname === '/api/mutations') {
         busyOnce = false;
@@ -168,6 +173,8 @@ test('Mux sync.http busy/too_large and mid-flight disconnect fall back with zero
   await w.client.postMutations([
     makeMutation('00000000-0000-4000-8000-000000000042', 2, 'x'.repeat(34_000)),
   ]);
+  await w.client.postQueries([{ name: 'listNotes', params: {} }]);
+  expect(verified).toBe(1);
   expect(w.httpCalls).toHaveLength(2);
   expect(await w.countNotes()).toBe(2);
 
@@ -237,4 +244,37 @@ test('Mux obs.beat, obs.end, obs.tel, and obs.full shedding propagate end to end
     '/api/observatory-live/end',
   ]);
   expect(w.httpCalls).toEqual([]);
+});
+
+test('losing the hub token uses HTTP once then verifies the same token again on the next upload', async () => {
+  let verified = 0;
+  await using w = await createMuxWorld({
+    onVerify: async (_token, check) => {
+      verified += 1;
+      return check();
+    },
+  });
+  await w.waitConnected();
+  const upload = async (seq: number) => {
+    const result = mutationReply.parse(
+      await w.client.postMutations([
+        makeMutation(
+          `00000000-0000-4000-8000-00000000005${seq}`,
+          seq,
+          String(seq)
+        ),
+      ])
+    );
+    expect(result.ackSeq).toBe(seq);
+  };
+  await upload(1);
+  expect(w.httpCalls).toHaveLength(0);
+  w.hubTokens.clear();
+  await upload(2);
+  expect(w.httpCalls).toHaveLength(1);
+  await upload(3);
+  await upload(4);
+  expect(w.httpCalls).toHaveLength(1);
+  expect(verified).toBe(2);
+  expect(await w.countNotes()).toBe(4);
 });

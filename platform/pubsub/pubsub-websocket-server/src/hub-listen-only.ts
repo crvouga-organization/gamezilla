@@ -24,7 +24,11 @@ type HubMuxRevoked = {
 
 export type HubMuxSyncOutcome =
   | { readonly kind: 'ok'; readonly status: number; readonly results: unknown }
-  | { readonly kind: 'http'; readonly reason: SyncHttpReason }
+  | {
+      readonly kind: 'http';
+      readonly reason: SyncHttpReason;
+      readonly rebind?: true;
+    }
   | HubMuxRevoked;
 
 export type HubMuxObsOutcome =

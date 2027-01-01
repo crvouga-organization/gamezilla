@@ -31,6 +31,7 @@ import { Hono } from 'hono';
 
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111';
 const AT = '2026-12-13T00:00:00.000Z';
+const DEVICE_READ = 'FROM auth_devices d';
 const PERMISSION_READ = 'FROM client_config';
 const PRIVACY_READ = 'SELECT deleted_at FROM auth_users';
 const CLAIM = 'INSERT INTO sync_engine_mutations_applied';
@@ -42,18 +43,21 @@ type Statement = { readonly text: string; readonly wave: number };
 
 function recordingDatabase(db: SqlClient) {
   const statements: Statement[] = [];
-  let inFlight = 0;
   let wave = 0;
+  let dispatch: Promise<void> | undefined;
   const record = async <T>(text: string, run: () => Promise<T>) => {
-    if (inFlight === 0) wave += 1;
-    inFlight += 1;
-    statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
-    try {
-      await new Promise((resolve) => setImmediate(resolve));
-      return await run();
-    } finally {
-      inFlight -= 1;
+    if (dispatch === undefined) {
+      wave += 1;
+      dispatch = new Promise<void>((resolve) => {
+        setImmediate(() => {
+          dispatch = undefined;
+          resolve();
+        });
+      });
     }
+    statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
+    await dispatch;
+    return run();
   };
   const statementsOf = (inner: SqlClient): SqlClient => ({
     connect: () => inner.connect(),
@@ -263,13 +267,14 @@ async function save(args: {
 }
 
 // regression: save-waits-on-each-check-in-turn
-test('a save checks permission and account privacy in one round trip', async () => {
+test('a cold save fetches permissions with identity and checks privacy with authorization', async () => {
   const saved = await save({ name: 'startSpace' });
   expect(saved.ran).toEqual(['startSpace']);
   expect(saved.events).toHaveLength(1);
-  const permission = saved.waveOf(PERMISSION_READ);
-  expect(permission).toBeDefined();
-  expect(saved.waveOf(PRIVACY_READ)).toBe(permission);
+  expect(saved.waveOf(PERMISSION_READ)).toBe(1);
+  expect(saved.waveOf(DEVICE_READ)).toBe(1);
+  expect(saved.waveOf(PRIVACY_READ)).toBe(2);
+  expect(saved.waveOf(SERVER_READ)).toBe(2);
 });
 
 test('a save refused by its privacy check leaves only the refusal recorded', async () => {
@@ -297,11 +302,13 @@ test('a save without permission is refused for that reason before any other', as
 test('a save claims itself while it is checked, and logs itself while its push is numbered', async () => {
   const saved = await save({ name: 'startSpace' });
   const claim = saved.waveOf(CLAIM);
-  expect(claim).toBeDefined();
-  expect(saved.waveOf(PERMISSION_READ)).toBe(claim);
+  expect(claim).toBe(2);
+  expect(saved.waveOf(PRIVACY_READ)).toBe(claim);
+  expect(saved.waveOf('UPDATE sync_engine_mutations_applied')).toBeUndefined();
+  expect(saved.waveOf('SELECT k.keys')).toBeUndefined();
   expect(saved.waveOf(SERVER_READ)).toBe(claim);
   const numbered = saved.waveOf(TOPIC_NUMBER);
-  expect(numbered).toBeDefined();
+  expect(numbered).toBe(5);
   expect(saved.waveOf(RECORD)).toBe(numbered);
 });
 
