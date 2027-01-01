@@ -161,12 +161,11 @@
       @container quoridor-room (height < 296px) {
         row-gap: 0;
         grid-template-rows: minmax(
-            calc(9 * var(--ui-space-6) + 8 * var(--ui-space-1) / 2),
+            calc(9 * var(--ui-space-6) + 8 * var(--ui-space-hairline)),
             1fr
-          ) var(--ui-control-size-sm);
-        & > [data-quoridor-turn],
-        & > [data-quoridor-turn] [data-component="Button"] {
-          min-block-size: var(--ui-control-size-sm);
+          ) var(--ui-control-size-md);
+        & > [data-quoridor-surface] [data-board-theme="quoridor"][data-fill] {
+          row-gap: var(--ui-space-hairline);
         }
       }
     }

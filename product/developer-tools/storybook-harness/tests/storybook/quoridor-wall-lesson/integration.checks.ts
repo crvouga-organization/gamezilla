@@ -280,6 +280,40 @@ test.describe('compact wall controls', () => {
   });
 });
 
+test.describe('landscape lesson commands', () => {
+  test.use({ hasTouch: true, viewport: { width: 568, height: 320 } });
+  test('previewing a wall keeps the full command row below the last rank', async ({
+    page,
+  }) => {
+    await compareNorth(page);
+    const row = page.locator('[data-quoridor-turn]');
+    const coordinates = page.getByTestId('practice-board-coordinates');
+    const initial = await row.boundingBox();
+    const trigger = await coordinates.boundingBox();
+    const square = await page
+      .getByTestId('practice-board-action-e1')
+      .boundingBox();
+    if (!initial || !trigger || !square)
+      throw new Error('Missing lesson board');
+    expect(square.width).toBeGreaterThanOrEqual(24);
+    expect(square.height).toBeGreaterThanOrEqual(24);
+    expect(initial.y).toBeGreaterThanOrEqual(square.y + square.height);
+    expect(trigger.height).toBeGreaterThanOrEqual(44);
+    await expect(coordinates).toBeInViewport({ ratio: 1 });
+    await tapWallGap(page, true, 'e5');
+    const cancel = page.getByTestId('practice-board-wall-cancel');
+    await expect(cancel).toBeInViewport({ ratio: 1 });
+    expect(await row.boundingBox()).toEqual(initial);
+    expect((await cancel.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await cancel.tap();
+    await page.touchscreen.tap(
+      trigger.x + trigger.width / 2,
+      trigger.y + trigger.height - 1
+    );
+    await expect(page.getByTestId('practice-board-mode-h')).toBeVisible();
+  });
+});
+
 test.describe('touch wall release', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   test('a winning gap release cannot click through to the next lesson', async ({
