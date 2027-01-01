@@ -50,7 +50,7 @@ import {
 import { createRoomEffectDelivery } from './room-server-effects';
 import { eraseRoomIdentity } from './room-server-erasure';
 import { broadcastFrame, sendCommitted, viewOf } from './room-server-fanout';
-import { answerService, type RoomServiceMessage } from './room-server-farewell';
+import { openService, type RoomServiceMessage } from './room-server-farewell';
 import { loadRoomSnapshot, restoreRoomLiveState } from './room-server-hydrate';
 import { type RoomCommit, RoomLedger } from './room-server-ledger';
 import { routeRoomMessage } from './room-server-message';
@@ -91,12 +91,12 @@ export class RoomServer<
   private authorityAvailable = false;
   private readonly startup: Promise<void>;
   private initialized = false;
+  private readonly service;
   private chain: Promise<void>;
   private readonly ledger: RoomLedger<S>;
   private readonly missing: MissingEntries;
   private readonly decisions: RoomDecisions<S, Identity>;
   private readonly onKeepsEntries;
-  private readonly onForgotten;
   private readonly onTamper: RoomTamperSink | undefined;
 
   constructor(config: RoomServerConfig<S, C, E, Identity>) {
@@ -111,13 +111,21 @@ export class RoomServer<
       this.injectCommand(args)
     );
     this.onKeepsEntries = config.onKeepsEntries;
-    this.onForgotten = config.onForgotten;
     this.onTamper = config.onTamper;
     this.ledger = this.openLedger();
     this.missing = this.watchMissing(config.timers);
     this.runtime = this.openRuntime(config);
     this.decisions = this.openDecisions(config);
     this.presence = this.watchPresence();
+    this.service = openService(
+      config,
+      this.ledger,
+      this.decisions,
+      async () => {
+        await this.restore();
+        this.presence.startOver();
+      }
+    );
     this.startup = this.restore();
     this.chain = this.startup;
     this.ready = this.startup.then(() => this.chain);
@@ -495,17 +503,7 @@ export class RoomServer<
   injectServiceCommand(
     message: RoomServiceMessage<Identity>
   ): Promise<RoomServiceReceipt> {
-    const { decisions, ledger, storage, topic } = this;
-    const startOver = () => this.startOver();
-    return this.judge(() =>
-      answerService(message, { storage, topic, ledger, decisions, startOver })
-    );
-  }
-
-  private async startOver(): Promise<void> {
-    await this.onForgotten?.();
-    await this.restore();
-    this.presence.startOver();
+    return this.judge(() => this.service(message));
   }
 
   private receive(conn: Attached, identity: Identity, raw: unknown) {

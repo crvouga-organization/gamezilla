@@ -55,12 +55,15 @@ async function emptyMatchRoom(
     game.outcome !== 'ongoing',
     'only the room of a match that is over is emptied'
   );
-  await rooms.send(
-    matchRoomTopic(game.id),
-    `match:${game.id}:over`,
-    MultiplayerGameChanged(game),
-    { isLast: true }
-  );
+  const finish = () =>
+    rooms.send(
+      matchRoomTopic(game.id),
+      `match:${game.id}:over`,
+      MultiplayerGameChanged(game),
+      { isLast: true }
+    );
+  const receipt = await finish().catch(finish);
+  if (!receipt.ok) throw new Error('matched room refused its final state');
 }
 
 export async function emptyMatchRoomIfOver(

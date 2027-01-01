@@ -10,6 +10,7 @@ import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 export type RoomDispatch<S extends RoomState, Identity> = Pick<
   RoomModule<S, RoomCommandPayload, RoomEvent, Identity | string>,
+  | 'isSingleUseOpening'
   | 'initial'
   | 'authorizeCommand'
   | 'decide'
