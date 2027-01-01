@@ -372,6 +372,11 @@ function hasErasedSeat(raw: unknown): boolean {
   return packed !== null && (packed & META_ERASED_MASK) !== 0n;
 }
 
+export function hasMatchHistoryBinaryFlag(rawMeta: unknown): boolean {
+  const meta = unpackMatchHistoryMeta(rawMeta);
+  return meta !== null && (meta.flags & META_FLAG.chessBinary) !== 0;
+}
+
 export const MATCH_HISTORY_META = {
   pack: packMatchHistoryMeta,
   unpack: unpackMatchHistoryMeta,

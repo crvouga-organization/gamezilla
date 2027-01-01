@@ -14,7 +14,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 
-export { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-writer';
+export { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-codec-registry';
 
 type Row = Record<string, unknown>;
 

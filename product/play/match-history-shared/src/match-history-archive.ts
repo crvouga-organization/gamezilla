@@ -1,10 +1,17 @@
 import sql from '@platform/sql-shared/sql';
-import type { MinimalSqlWriter } from './match-history-codec-registry';
-import type { MatchHistoryOutcome } from './match-history-meta';
+import { decodeMatchHistoryPayload } from './match-history-codec';
 import {
-  archiveCompletedOnlineMatch,
-  readArchivedPgn,
-} from './match-history-writer';
+  loadRegisteredChessHistoryCodec,
+  type MinimalSqlWriter,
+} from './match-history-codec-registry';
+import { formatMatchHistoryPgn } from './match-history-export';
+import {
+  hasMatchHistoryBinaryFlag,
+  MATCH_HISTORY_META,
+  type MatchHistoryOutcome,
+  META_FLAGS,
+} from './match-history-meta';
+import { archiveCompletedOnlineMatch } from './match-history-writer';
 
 export type ArchivableMultiplayerGame = {
   readonly id: string;
@@ -140,6 +147,47 @@ export async function readAndPrepareEnd(
         nowMs: options.nowMs,
       }),
   };
+}
+
+async function readArchivedPgn(
+  tx: MinimalSqlWriter,
+  gameId: string
+): Promise<string> {
+  const rows = await tx.query(
+    sql<{
+      readonly meta: unknown;
+      readonly payload: unknown;
+      readonly white_id: unknown;
+      readonly black_id: unknown;
+    }>`SELECT meta, payload, white_id, black_id FROM match_history WHERE id = ${gameId}`
+  );
+  const row = rows[0];
+  if (row === undefined) return '';
+  const meta = MATCH_HISTORY_META.unpack(row.meta);
+  if (meta === null) return '';
+  const codec = hasMatchHistoryBinaryFlag(row.meta)
+    ? await loadRegisteredChessHistoryCodec()
+    : undefined;
+  const decoded = decodeMatchHistoryPayload(row, codec);
+  if (decoded.kind === 'chess') {
+    const erased = META_FLAGS.erasedSeats(meta.flags);
+    return formatMatchHistoryPgn({
+      meta,
+      whiteLabel: MATCH_HISTORY_META.seatLabel(
+        typeof row.white_id === 'string' ? row.white_id : null,
+        erased.includes('white')
+      ),
+      blackLabel: MATCH_HISTORY_META.seatLabel(
+        typeof row.black_id === 'string' ? row.black_id : null,
+        erased.includes('black')
+      ),
+      sanMoves: decoded.moves.map((move) => move.san),
+      startFen: decoded.startFen,
+    });
+  }
+  return decoded.kind === 'generic'
+    ? (decoded.extras?.pg ?? decoded.moves[0] ?? '')
+    : '';
 }
 
 export async function hydrateSettledGamePgn<
