@@ -435,6 +435,17 @@ export const ShareLineTooLong: Story = {
       'companion-line-restore'
     );
     await playMoves(canvasElement, ['A1']);
+    const page = pageOf(canvasElement);
+    const last = await page.findByTestId('companion-analysis-step-129');
+    await expect(last).toHaveAttribute('aria-current', 'step');
+    await expect(last).toHaveAccessibleName(/Line move 129 · A1, /);
+    await expect(last.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44
+    );
+    await expect(last.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('companion-analysis-path')).toHaveTextContent(
+      'Move 129 · A1'
+    );
     await press(canvasElement, 'companion-line-share');
     await expect(
       await pageOf(canvasElement).findByText(/Can’t share this line/)

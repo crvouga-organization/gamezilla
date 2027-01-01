@@ -149,3 +149,28 @@ test('closing practice returns to the selected reply and rehearsing hides the li
   click('analysis-next');
   expect(screen.getByText('startaa')).toBeVisible();
 });
+
+test('a long line keeps every move available without repeating its whole path above the record', () => {
+  const line = mount();
+  for (const move of ['a', 'b', 'a', 'b', 'a', 'b', 'a']) {
+    expect(line.play(move)).toBe(true);
+    flush();
+  }
+  const path = () => screen.getByTestId('companion-analysis-path').textContent;
+  expect(path()).toBe('Move 7 · A');
+  const record = screen.getByRole('list', { name: 'Moves in this line' });
+  expect(record).toContainElement(
+    screen.getByRole('button', { name: 'Line move 2 · B, black' })
+  );
+  click('analysis-step-2');
+  expect(path()).toBe('A · B');
+  expect(screen.getByTestId('companion-analysis-step-2')).toHaveAttribute(
+    'aria-current',
+    'step'
+  );
+  click('analysis-end');
+  expect(path()).toBe('Move 7 · A');
+  click('analysis-reset');
+  expect(path()).toBe('Try a move on the board.');
+  expect(screen.getByTestId('companion-analysis-step-7')).toBeVisible();
+});

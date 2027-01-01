@@ -303,16 +303,19 @@ export function MoveRecord(
     'moves' | 'current' | 'onSelect' | 'heading' | 'ended' | 'dataSet'
   > & {
     earlier?: JSX.Element;
-    source: 'session' | 'replay' | 'match';
+    source: 'session' | 'replay' | 'match' | 'analysis';
   }
 ): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
+  const analysis = () => props.source === 'analysis';
   return (
     <GameMoveList
-      locked={props.source === 'replay' && session?.readOnly === true}
+      locked={
+        (analysis() || props.source === 'replay') && session?.readOnly === true
+      }
       layout="table"
-      aria-label={t`Moves played`}
+      aria-label={analysis() ? t`Moves in this line` : t`Moves played`}
       perTurn={1}
       current={props.current}
       moves={props.moves}
@@ -322,7 +325,9 @@ export function MoveRecord(
       stripKey={t`Moves`}
       wrap={props.source === 'session'}
       ended={props.ended}
-      dataSet={props.dataSet}
+      dataSet={
+        analysis() ? { ...props.dataSet, record: 'analysis' } : props.dataSet
+      }
     />
   );
 }

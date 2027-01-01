@@ -16,7 +16,11 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { AnalysisNotebook, NotebookError } from './analysis-notebook-view';
-import type { AnalysisLine, VariationEntry } from './companion-analysis';
+import {
+  type AnalysisLine,
+  PREVIEW_MOVES,
+  type VariationEntry,
+} from './companion-analysis';
 import { LineMoves } from './companion-line-moves';
 import { ComputerReplies, usePracticeLine } from './companion-opponent';
 import { type Rehearsal, variationSide } from './companion-rehearsal';
@@ -209,7 +213,7 @@ function VariationMoves(props: HistoryProps): JSX.Element {
   return (
     <Show when={moves.length > 0}>
       <MoveRecord
-        source="replay"
+        source="analysis"
         moves={moves}
         current={props.line.path().length}
         heading={heading()}
@@ -219,6 +223,15 @@ function VariationMoves(props: HistoryProps): JSX.Element {
   );
 }
 
+function activePath(line: AnalysisLine): string {
+  const path = line.path();
+  const current = path.at(-1);
+  if (!current) return t`Try a move on the board.`;
+  if (path.length > PREVIEW_MOVES)
+    return t`Move ${path.length} · ${current.played.label}`;
+  return path.map((branch) => branch.played.label).join(' · ');
+}
+
 function LineHistory(props: HistoryProps): JSX.Element {
   const reason = () => props.line.played()?.reason;
   const replies = createMemo(() => props.line.replies());
@@ -226,15 +239,7 @@ function LineHistory(props: HistoryProps): JSX.Element {
   return (
     <Section purpose="sequence">
       <Narrative purpose="label" testId="companion-analysis-path">
-        <Show
-          when={props.line.path().length > 0}
-          fallback={<Trans>Try a move on the board.</Trans>}
-        >
-          {props.line
-            .path()
-            .map((branch) => branch.played.label)
-            .join(' · ')}
-        </Show>
+        {activePath(props.line)}
       </Narrative>
       <VariationMoves line={props.line} rootSide={props.rootSide} />
       <Show
