@@ -79,6 +79,40 @@ test('storybook integration: Word Tiles puzzle keeps seven touch targets on one 
   }
 });
 
+test('storybook integration: Word Tiles puzzle shows each next step without moving the rack', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await openStory(page, 'puzzle--enlarged-blank');
+    const part = (id: string) => page.getByTestId(`word-tiles-puzzle-${id}`);
+    const rack = part('rack');
+    const board = page.getByRole('region', { name: 'Scrollable word board' });
+    const layout = () => Promise.all([board, rack, part('submit')].map(boxOf));
+    const initial = await layout();
+    const checkStep = async (message: string) => {
+      const prompt = page.getByText(message, { exact: true });
+      await expect(prompt).toHaveCount(1);
+      await expect(prompt).toHaveAttribute('role', 'status');
+      await expect(prompt).toBeInViewport({ ratio: 1 });
+      expect(await layout()).toEqual(initial);
+    };
+    await part('recall').click();
+    await checkStep('Choose a tile, then a square.');
+    await rack.getByRole('button', { name: 'S, 1 point' }).click();
+    await checkStep('Choose an empty square.');
+    await part('cell-j8').click();
+    await checkStep('CATS 8 = 8 points');
+    await expect(part('submit')).toBeEnabled();
+    await part('cell-j8').click();
+    await checkStep('Choose a tile, then a square.');
+    await expect(part('submit')).toBeDisabled();
+  }
+});
+
 // regression: word-tiles-against-a-bot-without-a-board
 test('storybook integration: word-tiles against a bot shows the board, the letters and Play word on a short phone', async ({
   page,

@@ -101,7 +101,10 @@ export function previewCandidate(
       kind: 'none',
       playable: false,
       prompt: true,
-      message: t`Choose a tile, then a square.`,
+      message:
+        candidate.selected === null
+          ? t`Choose a tile, then a square.`
+          : t`Choose an empty square.`,
     };
   if (candidate.blankAt !== null)
     return {

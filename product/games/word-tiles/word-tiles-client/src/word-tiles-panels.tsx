@@ -29,17 +29,20 @@ export function seatName(seat: number): string {
 /**
  * What the candidate would score, or why it cannot be played, on one short
  * status line that is there before the first tile: placing tiles or playing
- * the word never moves the board or the rack. A prompt with nothing tried
- * yet is only read out.
+ * the word never moves the board or the rack. Puzzles show the first step
+ * on this line. A live match announces it to screen readers.
  */
 export function WordTilesPreviewPanel(props: {
   preview: WordTilesPreview;
   testId: string;
+  showPrompt?: boolean;
 }): JSX.Element {
   return (
     <WordProspect
       state={
-        props.preview.kind === 'none' && props.preview.prompt === true
+        !props.showPrompt &&
+        props.preview.kind === 'none' &&
+        props.preview.prompt === true
           ? 'prompt'
           : props.preview.kind === 'score' && props.preview.playable
             ? 'playable'

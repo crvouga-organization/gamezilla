@@ -42,6 +42,7 @@ export function PuzzlePlacementFeedback(props: {
           <WordTilesPreviewPanel
             preview={props.preview}
             testId="word-tiles-puzzle"
+            showPrompt
           />
           <Show
             when={
