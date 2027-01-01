@@ -227,7 +227,7 @@ test('the repository is public only by its own declared edit, and is then scanne
 });
 
 // regression: actions-pull-request-approval-refused-by-owner
-test('Actions cannot approve PRs and only the protected repair publisher mints PR write access', () => {
+test('Actions cannot approve PRs, mint PR write access or run issue repair agents', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
   const directory = join(TOFU, '../../../../.github/workflows');
   for (const file of readdirSync(directory)) {
@@ -237,36 +237,9 @@ test('Actions cannot approve PRs and only the protected repair publisher mints P
     expect(serialized, file).not.toMatch(
       /"pull-requests":"write"|"permissions":"write-all"/
     );
-    const grants =
-      serialized.match(/"permission-pull-requests":"write"/g) ?? [];
-    if (file !== 'ops-agent-assignment.yml') {
-      expect(grants, file).toHaveLength(0);
-      continue;
-    }
-    expect(grants).toHaveLength(1);
-    expect(workflow).toMatchObject({
-      jobs: {
-        publish: {
-          environment: 'factory',
-          needs: ['assign', 'propose'],
-          permissions: { 'pull-requests': 'read' },
-          steps: expect.arrayContaining([
-            expect.objectContaining({
-              id: 'app',
-              uses: expect.stringMatching(
-                /^actions\/create-github-app-token@[a-f0-9]{40}$/
-              ),
-              with: {
-                'app-id': '${{ vars.AGENT_APP_ID }}',
-                'private-key': '${{ secrets.AGENT_APP_PRIVATE_KEY }}',
-                'permission-contents': 'write',
-                'permission-pull-requests': 'write',
-              },
-            }),
-          ]),
-        },
-      },
-    });
+    expect(serialized, file).not.toMatch(
+      /"permission-pull-requests":"write"|ops-agent-assignment|factory\/entry\/|INFERENCE_TOKEN|FACTORY_GITHUB_TOKEN|AGENT_APP_PRIVATE_KEY/
+    );
   }
 });
 

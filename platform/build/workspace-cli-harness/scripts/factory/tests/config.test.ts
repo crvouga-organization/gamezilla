@@ -81,22 +81,6 @@ test('only explicit maintainer dispatch may repair the named CI issue', () => {
   }
 });
 
-test('repair credentials are checked before the first lease', async () => {
-  const workflow = await Bun.file(
-    new URL(
-      '../../../../../../.github/workflows/ops-agent-assignment.yml',
-      import.meta.url
-    )
-  ).text();
-  const guard = workflow.indexOf('secrets.INFERENCE_TOKEN');
-  expect(guard).toBeGreaterThan(0);
-  expect(guard).toBeLessThan(workflow.indexOf('id: assign'));
-  expect(workflow).toContain('secrets.FACTORY_GITHUB_TOKEN');
-  expect(workflow).toContain('INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}');
-  expect(workflow).toContain('needs: [assign, propose]');
-  expect(workflow.match(/environment: factory/g)).toHaveLength(3);
-});
-
 test('TypeScript proposals require package typechecks and their actual regression files', () => {
   const validate = factoryConfig.sandbox.validate;
   expect(validate?.(['docs/A.md'])).toBeUndefined();
