@@ -26,7 +26,7 @@ import { useDeclineFriendRequest } from './use-decline-friend-request';
 import { useFriendRequests } from './use-friend-requests';
 import { usePersonLabel } from './use-person-label';
 
-export const REQUESTS_SHOWN = 4;
+const REQUESTS_SHOWN = 4;
 
 /** The sheet and the desktop list both load requester profiles a few at a time. */
 export function FriendRequestRows(props: {

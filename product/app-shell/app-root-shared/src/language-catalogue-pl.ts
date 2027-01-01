@@ -138,7 +138,5 @@ export const machineDraft = {
   'D-NlUC': 'Systemowy',
   hlkT6N: 'Menu konta',
   iu7tUI: 'Ścieżka nawigacji',
-  zVuxvN: 'Odświeżanie…',
   U6wmNc: 'Synchronizacja wstrzymana',
-  e3qJnw: 'Nie udało się odświeżyć. Przeciągnij ponownie.',
 };
