@@ -268,7 +268,7 @@ export function Registration(
           props.entry.limit === null &&
           available() &&
           props.entry.players.length < size().max &&
-          props.entry.players.includes(props.me)
+          (props.actions.host() || props.entry.players.includes(props.me))
         }
       >
         <Section purpose="quickActions">

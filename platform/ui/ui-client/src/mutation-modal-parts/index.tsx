@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -7,6 +8,7 @@ import { Show } from 'solid-js';
 import { CircleAlertIcon, CircleCheckIcon } from '../icons';
 import { LoadingState } from '../loading-state/index';
 import { ModalBody, ModalButton, ModalFooter } from '../modal-parts/index';
+import { focusedElement, useMoveFocusAfterPaint } from '../move-focus';
 import {
   explanationOf,
   failureMark,
@@ -158,42 +160,72 @@ function MutationErrorMessage(props: {
   );
 }
 
-function useFailureReason(props: {
-  labels: MutationModalLabels;
-  error: Error | null;
-}): () => JSX.Element {
+function useFailureDetails(props: MutationErrorProps) {
   const { t } = useLingui();
-  return () => {
+  const body = (): JSX.Element => {
     const reason = explanationOf(props.error) ?? props.labels.errorBody;
     if (reason !== undefined) return reason;
     return t`This didn't go through. Check your connection and try again.`;
   };
+  return {
+    title: () => props.labels.errorTitle ?? t`Something went wrong`,
+    body,
+    dataSet: () => ({ ...failureMark(props.error), ...props.ids.errorDataSet }),
+  };
 }
 
-function MutationErrorBody(props: {
+type MutationErrorProps = {
   ids: MutationModalIds;
   labels: MutationModalLabels;
   error: Error | null;
+  /** Reuse the original decision when retrying would repeat a destructive action. */
+  confirmation?: (() => JSX.Element) | undefined;
   onRetry: () => void;
   onClose: () => void;
+};
+
+function ReconfirmationAlert(props: {
+  error: Error | null;
+  failure: ReturnType<typeof useFailureDetails>;
 }): JSX.Element {
+  let notice: HTMLDivElement | undefined;
+  const moveFocus = useMoveFocusAfterPaint();
+  createSteadyEffect(
+    () => props.error,
+    (error) => {
+      if (error === null || !notice) return;
+      const doc = notice.ownerDocument;
+      if (focusedElement(doc) === doc.body) moveFocus(notice);
+    }
+  );
+  return (
+    <div
+      ref={notice}
+      role="alert"
+      tabindex={-1}
+      class="box w-full gap-1 mb-3"
+      {...dataAttrs({ component: 'ErrorState', ...props.failure.dataSet() })}
+    >
+      <p class="text textLabel text-destructive">{props.failure.title()}</p>
+      <p class="text textCaption text-text-secondary">{props.failure.body()}</p>
+    </div>
+  );
+}
+
+export function MutationError(props: MutationErrorProps): JSX.Element {
   const { t } = useLingui();
   const unknown = (): boolean => isOutcomeUnknown(props.error);
-  const reason = useFailureReason(props);
-  return (
+  const failure = useFailureDetails(props);
+  const standalone = (): JSX.Element => (
     <>
       <StateArea>
         <MutationErrorMessage
-          dataSet={{ ...failureMark(props.error), ...props.ids.errorDataSet }}
-          title={
-            unknown()
-              ? t`Not confirmed yet`
-              : (props.labels.errorTitle ?? t`Something went wrong`)
-          }
+          dataSet={failure.dataSet()}
+          title={unknown() ? t`Not confirmed yet` : failure.title()}
           body={
             unknown()
               ? t`You can close this and keep using the app. Check again to learn the outcome of this choice.`
-              : reason()
+              : failure.body()
           }
         />
       </StateArea>
@@ -222,16 +254,15 @@ function MutationErrorBody(props: {
       </FooterSlot>
     </>
   );
-}
-
-export function MutationError(props: {
-  ids: MutationModalIds;
-  labels: MutationModalLabels;
-  error: Error | null;
-  onRetry: () => void;
-  onClose: () => void;
-}): JSX.Element {
-  return <MutationErrorBody {...props} />;
+  return (
+    <Show
+      when={!unknown() && props.confirmation !== undefined}
+      fallback={standalone()}
+    >
+      <ReconfirmationAlert error={props.error} failure={failure} />
+      {props.confirmation?.()}
+    </Show>
+  );
 }
 
 export function MutationIdle(props: {

@@ -183,6 +183,23 @@
   }
 }
 
+/* A landscape side rail must fit both replies and the game menu together. */
+@container game-column (height < 440px) {
+  [data-game-fixed]
+    [data-game-slot="controls"]
+    .commandBar[data-layout="bar"]
+    [data-command-part="row"]:has([data-answering="true"]) {
+    --action-direction: column;
+    --action-gap: 0;
+    --action-icon: var(--ui-space-4);
+    --action-label: var(--ui-text-caption-size);
+    & :global(.btn) {
+      padding-inline: var(--ui-space-1);
+      padding-block: 0;
+    }
+  }
+}
+
 @container game-column (width < 550px) {
   .commandBar
     [data-command-part="row"]

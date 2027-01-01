@@ -71,6 +71,19 @@ async function flushMicrotasks(): Promise<void> {
   flush();
 }
 
+function retryReset(view: ReturnType<typeof mountSyllabus>): void {
+  const dialog = view.getByRole('dialog', { name: 'Reset Chess progress?' });
+  expect(dialog).toHaveTextContent(
+    'completed lessons for Chess across your devices'
+  );
+  expect(dialog).toHaveTextContent('skill check review notes on this device');
+  expect(view.getByTestId('practice-reset-cancel')).toBeEnabled();
+  const retry = view.getByTestId('practice-reset-confirm');
+  expect(retry).toHaveAccessibleName('Reset progress');
+  expect(retry).toHaveAttribute('data-intent', 'danger');
+  retry.click();
+}
+
 test('course settings lets a learner reset completed progress with confirmation and handles reset errors', async () => {
   const [completed, setCompleted] = createSignal(
     new Set(['guided-opening', 'skill-check-tactic'])
@@ -112,8 +125,8 @@ test('course settings lets a learner reset completed progress with confirmation 
     await flushMicrotasks();
     expect(document.body.textContent).toContain('Couldn’t reset progress');
     expect(completed().size).toBe(2);
-
-    queryTestId('practice-reset-confirm')?.click();
+    expect(review()).toBe('assisted');
+    retryReset(view);
     await flushMicrotasks();
     expect(document.body.textContent).toContain('Course progress reset');
     queryTestId('practice-reset-dismiss')?.click();

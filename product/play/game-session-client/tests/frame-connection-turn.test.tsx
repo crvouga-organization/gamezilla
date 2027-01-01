@@ -88,6 +88,30 @@ test('a finished game withdraws the draw offer together with resigning', () => {
   expect(frame.play().heldOfferDraw).toBe(false);
 });
 
+test('draw consent includes the proposer once and follows the current vote', () => {
+  const fixture = pendingFrameModel();
+  const frame = mount(fixture);
+  const game = {
+    ...fixture.initial,
+    sides: ['white', 'black', 'red', 'blue'],
+    black: { kind: 'person', person: 'bob' },
+    red: { kind: 'person', person: 'carol' },
+    blue: { kind: 'person', person: 'dan' },
+    drawOfferedBy: 'bob',
+    drawAcceptedBy: ['bob', 'carol'],
+  } as const;
+  fixture.setCurrent(game);
+  expect(frame.play().drawOfferer?.person).toBe('bob');
+  expect(frame.play().drawVotes).toEqual({ agreed: 2, total: 4 });
+  expect(frame.play().canAnswerDraw).toBe(true);
+  fixture.setCurrent({ ...game, drawAcceptedBy: ['bob', 'carol', 'alice'] });
+  expect(frame.play().drawVotes).toEqual({ agreed: 3, total: 4 });
+  expect(frame.play().canAnswerDraw).toBe(false);
+  fixture.setCurrent(fixture.initial);
+  expect(frame.play().drawVotes).toBeUndefined();
+  expect(frame.play().drawOfferer).toBeNull();
+});
+
 test('a game a departure ended early says so in its status and history', () => {
   const fixture = pendingFrameModel();
   const reason = 'participant withdrew';

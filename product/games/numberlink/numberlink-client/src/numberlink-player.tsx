@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
-import { PathPuzzle } from '@product/game-board-ui-client/paths';
+import { PathPuzzle, PathSymbols } from '@product/game-board-ui-client/paths';
 import {
   type PuzzlePackPlayerProps,
   type PuzzlePreviewProps,
@@ -208,13 +208,18 @@ export function NumberlinkPlayer(props: PuzzlePackPlayerProps): JSX.Element {
       fallback={<UnopenableNotice context={props.context} />}
     >
       {(value) => (
-        <Drawing
-          definition={value().definition}
-          state={value().state}
-          disabled={disabled()}
-          onAction={props.onAction}
-          pathPreview={props.pathPreview}
-        />
+        <>
+          <Drawing
+            definition={value().definition}
+            state={value().state}
+            disabled={disabled()}
+            onAction={props.onAction}
+            pathPreview={props.pathPreview}
+          />
+          <Show when={!disabled()}>
+            <PathSymbols definition={value().definition} />
+          </Show>
+        </>
       )}
     </Show>
   );

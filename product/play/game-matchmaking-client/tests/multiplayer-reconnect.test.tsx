@@ -7,6 +7,35 @@ afterEach(cleanup);
 
 const answer = { ...GAME, draw: 'answer' } as const;
 
+test.each([320, 1440])('at %ipx a draw answer keeps board tools and the confirmed exit in Game menu', (width) => {
+  const view = mountScreen({ stage: 'playing', width });
+  const board = screen.getByTestId('slot-board');
+  const commands = view.props().commands;
+  for (const players of [2, 4]) {
+    view.set({ game: { ...answer, players, drawVotes: { agreed: players / 2, total: players } } });
+    const menu = screen.getByRole('button', { name: 'Game menu' });
+    expect(screen.getByRole('button', { name: 'Accept the multiplayer draw' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Decline the multiplayer draw' })).toBeEnabled();
+    expect(screen.queryByTestId('multiplayer-leave-now')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-resign')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-flip-board')).toBeNull();
+    menu.click();
+    flush();
+    expect(screen.getByTestId('multiplayer-flip-board')).toBeEnabled();
+    screen.getByTestId('multiplayer-resign').click();
+    expect(commands.ask).toHaveBeenCalledWith('resign');
+    expect(view.props().onConfirm).not.toHaveBeenCalled();
+    screen.getByTestId('multiplayer-commands-close').click();
+    flush();
+    screen.getByTestId('multiplayer-decline-draw').click();
+    view.set({ game: GAME });
+    expect(screen.queryByTestId('multiplayer-accept-draw')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Resign the multiplayer game' })).toBeEnabled();
+    expect(screen.getByTestId('slot-board')).toBe(board);
+  }
+  expect(commands.declineDraw).toHaveBeenCalledTimes(2);
+});
+
 test('review keeps its board and replaces a stale turn with the connection status', () => {
   const view = mountScreen({ stage: 'playing' });
   screen.getByTestId('multiplayer-open-commands').click();

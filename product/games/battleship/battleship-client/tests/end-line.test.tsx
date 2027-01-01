@@ -123,6 +123,31 @@ test('a finished game keeps replay steps ready and the comparison available', ()
   expect(button('Review shots')).toBeEnabled();
 });
 
+test('the replay compares both hit rates without treating an unfired fleet as a miss', () => {
+  const view = finished('white', BLUE);
+  const advance = (name: string) =>
+    fireEvent.click(view.getByRole('button', { name }));
+  const rates = () => view.queryByText(/^Hit rate ·/)?.textContent;
+  expect(rates()).toBe('Hit rate · Blue 100% · Red 0%');
+  expect(view.queryByText(/shots per sinking/)).toBeNull();
+  advance('First shot');
+  expect(rates()).toBe('Hit rate · Blue 100% · Red no shots');
+  advance('Previous shot');
+  expect(rates()).toBe('Hit rate · Blue no shots · Red no shots');
+  advance('Analyze shot');
+  expect(view.getByText('Blue fleet · No shots fired')).toBeVisible();
+  expect(view.getByText('Red fleet · No shots fired')).toBeVisible();
+  advance('Final position');
+  expect(view.getByText(/^Blue fleet · 100% accuracy/)).toHaveTextContent(
+    'Shots 17 · Hits 17 · Misses 0 · Sunk 5 · 3.4 shots per sinking'
+  );
+  expect(view.getByText(/^Red fleet · 0% accuracy/)).toHaveTextContent(
+    'Shots 16 · Hits 0 · Misses 16 · Sunk 0'
+  );
+  advance('Hide analysis');
+  expect(rates()).toBe('Hit rate · Blue 100% · Red 0%');
+});
+
 test('shot analysis is opt-in, follows the replay cursor and can be hidden', () => {
   const view = finished('white', BLUE);
   const button = (name: string) => view.getByRole('button', { name });

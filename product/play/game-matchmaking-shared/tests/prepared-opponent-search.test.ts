@@ -1,0 +1,269 @@
+import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
+import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { preparedOpponentSearchMutation as search } from '@product/game-matchmaking-shared/prepared-opponent-search';
+import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  buildPermissionPolicy,
+  DEFAULT_PERMISSION_POLICY,
+} from '@product/permissions-shared/permission-policy';
+import {
+  seedAccess,
+  uniformTestLimit,
+} from '@product/permissions-shared/world';
+import { deviceControlFixture, OLD_CONTROL } from './device-control-fixture';
+
+const intent = {
+  requestId: 'find',
+  spaceId: 'own-space',
+  spaceControl: OLD_CONTROL,
+  stakes: 'casual',
+} as const;
+const direct = { ...intent, timeControl: 'four-seat-reference/3+2' };
+const again = { ...intent, gameId: 'four-people' };
+const prepare = { ...direct, phase: 'prepare' } as const;
+const activate = { ...direct, phase: 'activate' } as const;
+const unavailable = { code: 'CHESS_UNAVAILABLE' };
+
+async function finished() {
+  const f = await deviceControlFixture();
+  await f.db.run(sql`UPDATE chess_multiplayer_games
+    SET outcome = 'draw', rematch_offer_by = 'bob', rematch_votes = '["bob"]'`);
+  const waiting = () =>
+    f.db.query(sql<{
+      search_id: string;
+      time_control: string;
+      space_id: string;
+      stakes: string;
+    }>`
+    SELECT search_id, time_control, space_id, stakes FROM chess_opponent_searches
+    WHERE standing = 'waiting' AND deleted_at IS NULL`);
+  return { ...f, waiting, [Symbol.asyncDispose]: () => f.db.disconnect() };
+}
+
+test('the online contract accepts one source of terms and requires a phase', async () => {
+  expect(MULTIPLAYER_MUTATIONS).toContain(search);
+  expect(search).toMatchObject({
+    name: 'preparedOpponentSearch@v1',
+    requiresOnline: true,
+    pendingUx: 'pending',
+  });
+  for (const args of [
+    prepare,
+    activate,
+    { ...again, phase: 'activate' },
+  ] as const)
+    expect(await parseStandardSchema(search.args, args)).toEqual({
+      ok: true,
+      value: args,
+    });
+  for (const args of [
+    direct,
+    { ...intent, phase: 'prepare' },
+    { ...activate, ...again },
+    { ...prepare, phase: 'begin' },
+    { ...prepare, stakes: 'RATED' },
+    { ...prepare, timeControl: 'X'.repeat(33) },
+    { ...again, phase: 'prepare', gameId: '' },
+    { ...prepare, requestId: '' },
+    { ...prepare, spaceControl: { clientId: 'client' } },
+  ])
+    expect((await parseStandardSchema(search.args, args)).ok).toBe(false);
+});
+
+test('a new opponent uses the owned game’s clock and ends its rematch only on activation', async () => {
+  await using f = await finished();
+  const next = { ...again, phase: 'activate' } as const;
+  await f.run(search, { ...again, phase: 'prepare' });
+  await expect(f.run(search, activate)).rejects.toMatchObject(unavailable);
+  expect(await f.game()).toMatchObject({
+    revision: 0,
+    rematch_offer_by: 'bob',
+  });
+  expect(await f.waiting()).toEqual([]);
+  expect(
+    await f.db.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+  ).toEqual([]);
+  await f.db.run(
+    sql`UPDATE chess_multiplayer_games SET time_control = 'four-seat-reference/5+0'`
+  );
+  await expect(f.run(search, next)).rejects.toMatchObject(unavailable);
+  await f.db.run(
+    sql`UPDATE chess_multiplayer_games SET time_control = ${direct.timeControl}, white_id = 'outsider'`
+  );
+  for (const phase of ['prepare', 'activate'] as const)
+    await expect(f.run(search, { ...again, phase })).rejects.toMatchObject({
+      code: 'CHESS_GAME_UNAVAILABLE',
+    });
+  await f.db.run(
+    sql`UPDATE chess_multiplayer_games SET white_id = ${f.env.actorId}`
+  );
+  await f.run(search, next);
+  await f.run(search, next);
+  expect(await f.waiting()).toEqual([
+    {
+      search_id: opponentSearchId(f.env.actorId, intent.requestId),
+      time_control: direct.timeControl,
+      space_id: intent.spaceId,
+      stakes: intent.stakes,
+    },
+  ]);
+  expect(await f.game()).toMatchObject({ revision: 1, rematch_offer_by: '' });
+  expect(
+    await f.db.query(
+      sql<{
+        rematch_votes: string | null;
+      }>`SELECT rematch_votes FROM chess_multiplayer_games`
+    )
+  ).toEqual([{ rematch_votes: null }]);
+});
+
+test('a reservation cannot be redefined or activated by another identity or with different terms', async () => {
+  await using f = await finished();
+  await f.run(search, prepare);
+  for (const phase of ['prepare', 'activate'] as const) {
+    for (const changes of [
+      { stakes: 'rated' as const },
+      { stakes: undefined },
+      { timeControl: 'four-seat-reference/5+0' },
+      { spaceId: undefined },
+      { spaceId: 'other-space' },
+      { spaceControl: undefined },
+      { spaceControl: { ...OLD_CONTROL, clientId: 'another' } },
+      { spaceControl: { ...OLD_CONTROL, token: 'another' } },
+    ])
+      await expect(
+        f.run(search, { ...direct, ...changes, phase })
+      ).rejects.toMatchObject(unavailable);
+  }
+  for (const changes of [
+    { deviceId: 'new' },
+    { accountId: 'new' },
+    { actorId: 'new' },
+  ]) {
+    await expect(
+      f.db.transaction((tx) =>
+        search.run({ tx, env: { ...f.env, ...changes } }, activate)
+      )
+    ).rejects.toMatchObject(unavailable);
+  }
+  await expect(
+    f.run(search, { ...activate, requestId: 'new' })
+  ).rejects.toMatchObject(unavailable);
+  expect(
+    await f.db.query(sql<{ id: string }>`SELECT id FROM matchmaking_requests`)
+  ).toHaveLength(1);
+  expect(await f.waiting()).toEqual([]);
+  await f.run(search, activate);
+  expect(await f.waiting()).toHaveLength(1);
+});
+
+test('both phases require a supported game, a free slot and current space control', async () => {
+  await using f = await finished();
+  await expect(
+    f.run(search, { ...prepare, timeControl: 'not-offered' })
+  ).rejects.toMatchObject({ code: 'CHESS_TIME_CONTROL_NOT_OFFERED' });
+  await expect(
+    f.run(search, { ...prepare, spaceId: 'other-space' })
+  ).rejects.toThrow();
+  await expect(
+    f.run(search, { ...prepare, spaceControl: undefined })
+  ).rejects.toMatchObject({ code: 'MULTIPLAYER_DEVICE_CONTROL_CHANGED' });
+  expect(
+    await f.db.query(sql<{ id: string }>`SELECT id FROM matchmaking_requests`)
+  ).toEqual([]);
+  await f.run(search, prepare);
+  await f.db.run(sql`UPDATE chess_multiplayer_games SET outcome = 'ongoing'`);
+  for (const args of [prepare, activate])
+    await expect(f.run(search, args)).rejects.toMatchObject({
+      code: 'limit_reached',
+    });
+  await f.db.run(sql`UPDATE chess_multiplayer_games SET outcome = 'draw'`);
+  f.transfer();
+  for (const args of [prepare, activate])
+    await expect(f.run(search, args)).rejects.toMatchObject({
+      code: 'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+    });
+  f.transfer(OLD_CONTROL);
+  await f.db.run(
+    sql`UPDATE spaces SET stopped_at = '2026-12-01T00:00:00Z' WHERE id = 'own-space'`
+  );
+  await expect(f.run(search, activate)).rejects.toMatchObject({
+    code: 'CHESS_SPACE_REQUIRED',
+  });
+  expect(await f.waiting()).toEqual([]);
+  expect(await f.game()).toMatchObject({ rematch_offer_by: 'bob' });
+});
+
+test.each(['permission', 'allowance'])(
+  'both phases enforce the current %s',
+  async (gate) => {
+    await using f = await finished();
+    await f.run(search, prepare);
+    const policy =
+      gate === 'permission'
+        ? {
+            ...DEFAULT_PERMISSION_POLICY,
+            restrictions: {
+              ...DEFAULT_PERMISSION_POLICY.restrictions,
+              noSearch: {
+                when: 'always' as const,
+                deny: [PERMISSION.matchmakingUse],
+                reason: 'restricted' as const,
+              },
+            },
+          }
+        : buildPermissionPolicy({
+            usageLimits: { matchedGames: uniformTestLimit(1) },
+          });
+    await seedAccess(f.db, {
+      input: { [DMN_INPUT.who]: 'account without a subscription' },
+      nowMs: CASE_NOW_MS,
+      policy,
+    });
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_games SET created_at = ${new Date(CASE_NOW_MS).toISOString()}`
+    );
+    for (const args of [{ ...prepare, requestId: 'next' }, activate])
+      await expect(f.run(search, args)).rejects.toMatchObject({
+        code: gate === 'permission' ? 'restricted' : 'quota_exhausted',
+      });
+    expect(await f.waiting()).toEqual([]);
+  }
+);
+
+test.each(['before', 'after'])(
+  'a Stop %s preparation wins without cancelling a different wait',
+  async (when) => {
+    await using f = await finished();
+    if (when === 'after') await f.run(search, prepare);
+    const stop = {
+      ...intent,
+      requestId: 'withdraw',
+      searchId: opponentSearchId(f.env.actorId, intent.requestId),
+      pendingFind: intent.requestId,
+    };
+    await f.run(findOpponentMutation, {
+      ...direct,
+      requestId: 'other',
+      stakes: 'rated',
+    });
+    await f.run(stopFindingOpponentMutation, stop);
+    for (const args of [prepare, activate])
+      await expect(f.run(search, args)).rejects.toMatchObject(unavailable);
+    await expect(
+      f.run(search, { ...prepare, requestId: stop.requestId })
+    ).rejects.toMatchObject({ code: 'CHESS_REQUEST_REUSED' });
+    expect(await f.waiting()).toMatchObject([
+      {
+        search_id: opponentSearchId(f.env.actorId, 'other'),
+        stakes: 'rated',
+      },
+    ]);
+  }
+);

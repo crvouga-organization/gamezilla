@@ -134,12 +134,17 @@ function assertCheckoutInvariants(
     input.canView &&
     input.canManage &&
     input.checkoutReturnedAtMs !== null &&
-    (view.state === 'none' || view.state === 'ended')
+    (view.state === 'none' ||
+      view.state === 'incomplete' ||
+      view.state === 'ended')
   ) {
     const pending =
       input.nowMs < input.checkoutReturnedAtMs + CHECKOUT_CONFIRMING_MS;
     expect(view.notice).toBe(pending ? 'confirming' : 'unconfirmed');
     expect(view.checkAgain).toBe(!pending && input.online);
+    expect(view.primary).toBe('none');
+    expect(view.showPricing).toBe(false);
+    expect(view.trialOffered).toBe(false);
   }
 }
 

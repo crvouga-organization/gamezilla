@@ -33,7 +33,7 @@ import {
   AbsenceNews,
   AbsenceWait,
 } from '@product/game-ui-client/return-to-game';
-import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
+import { useGamePresentation, useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
 import type { JSX } from '@solidjs/web';
@@ -462,18 +462,22 @@ function rematchStatusOf(props: StatusProps) {
 function DrawOfferWords(props: { readonly match: StatusProps }): JSX.Element {
   const drawName = useShownName(() => props.match.game.draw_offer_by ?? '');
   const status = () => drawStatusOf(props.match);
+  const rules = useTurnGames();
   return (
     <>
-      <Show when={status().state === 'answer' && drawName()}>
-        <Trans>
-          {drawName()} offered you a
-          <Supplement purpose="description"> multiplayer</Supplement> draw.
-        </Trans>
-        <Show when={status().total > 2}>
-          {' '}
+      <Show when={status().state === 'answer'}>
+        <Show when={drawName()} fallback={<Trans>You were offered a draw.</Trans>}>
           <Trans>
-            ({status().agreed} of {status().total} agreed)
+            {drawName()} offered you a
+            <Supplement purpose="description"> multiplayer</Supplement> draw.
           </Trans>
+        </Show>{' '}
+        <Show when={!awaitingSetups(props.match.game)}>
+          <Trans>{status().agreed}/{status().total} agreed.</Trans>
+          <Show when={rules.turnsForPosition(props.match.game.fen)}>
+            {' '}
+            <Trans>Your move declines.</Trans>
+          </Show>
         </Show>{' '}
       </Show>
       <Show when={status().state === 'offered'}>
@@ -481,9 +485,11 @@ function DrawOfferWords(props: { readonly match: StatusProps }): JSX.Element {
           when={status().total > 2}
           fallback={<Trans>You offered a draw.</Trans>}
         >
-          <Trans>
-            Draw offered ({status().agreed} of {status().total} agreed).
-          </Trans>
+          <Show when={props.match.game.draw_offer_by !== props.match.viewer.myId && drawName()}
+            fallback={<Trans>You offered a draw.</Trans>}>
+            <Trans>{drawName()} offered a draw.</Trans>
+          </Show>{' '}
+          <Trans>{status().agreed}/{status().total} agreed.</Trans>
         </Show>{' '}
       </Show>
     </>

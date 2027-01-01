@@ -74,7 +74,7 @@ function LivePrimaryAction(props: {
     <Show
       when={props.session.play.canAnswerDraw}
       fallback={
-        <Show when={props.session.play.canClaimWin}>
+        <Show when={props.session.play.canClaimWin && props.session.play.undo?.action !== 'answer'}>
           <GameCommand
             intent="claim-win"
             label={<Trans>Claim the win</Trans>}
@@ -143,11 +143,6 @@ function FriendTurnActions(props: {
       }}
     >
       <FrameUndoActions session={props.session} />
-      <FramePlayMenu
-        session={props.session}
-        offered={commandsOffered(props.session, props.bar.history())}
-        bar={props.bar}
-      />
       <LivePrimaryAction session={props.session} />
       <Show when={props.session.play.canAnswerDraw}>
         <GameCommand
@@ -161,7 +156,17 @@ function FriendTurnActions(props: {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <HeldActions session={props.session} />
+      <FramePlayMenu
+        session={props.session}
+        offered={
+          commandsOffered(props.session, props.bar.history()) ||
+          (props.bar.facts().responding && props.session.canFlip === true)
+        }
+        bar={props.bar}
+      />
+      <Show when={!props.bar.facts().responding}>
+        <HeldActions session={props.session} />
+      </Show>
       <GameResponse
         facts={props.bar.facts()}
         spent={props.bar.spent()}

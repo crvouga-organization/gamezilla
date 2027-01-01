@@ -339,3 +339,39 @@ test('the narrow deletion dialog names permanence before the short destructive a
     'Delete account'
   );
 });
+
+test('a refused deletion keeps the consequences and lets the owner cancel safely', async () => {
+  const [confirming, setConfirming] = createSignal(true);
+  const onConfirmDelete = mock(async () => {
+    throw explained('The account could not be deleted. Please reconnect.');
+  });
+  privacy('delete', {
+    get deletionConfirming() {
+      return confirming();
+    },
+    onConfirmDelete,
+    onCancelDelete: () => setConfirming(false),
+  });
+  fireEvent.click(screen.getByTestId('privacy-delete-confirm'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Please reconnect.'
+  );
+  const review = screen.getByRole('dialog', {
+    name: 'Confirm permanent deletion',
+  });
+  expect(review).toHaveTextContent('This cannot be undone.');
+  expect(review).toHaveTextContent('Every device will be signed out.');
+  expect(review).toHaveTextContent(
+    'Your hosted spaces and future subscription charges end.'
+  );
+  expect(review).toHaveTextContent('Your subscription ends at once.');
+  expect(review).toHaveTextContent('subscription credit are not refunded.');
+  expect(review).toHaveTextContent('Export first to keep a copy.');
+  const retry = screen.getByTestId('privacy-delete-confirm');
+  expect(retry).toHaveAccessibleName('Delete account');
+  expect(retry).toHaveAttribute('data-intent', 'danger');
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(onConfirmDelete).toHaveBeenCalledTimes(1);
+});

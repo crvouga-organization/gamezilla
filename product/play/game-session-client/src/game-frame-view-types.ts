@@ -185,6 +185,7 @@ export type FramePlay = {
     readonly person: string;
     readonly plainName: string;
   } | null;
+  readonly drawVotes?: { readonly agreed: number; readonly total: number } | undefined;
   readonly away: {
     readonly person: string;
     readonly plainName: string;
@@ -200,6 +201,7 @@ export type FramePlay = {
   readonly undo?:
     | {
         readonly action: 'request' | 'answer' | 'withdraw' | 'waiting';
+        readonly requester?: string | undefined;
         readonly ply: number;
         readonly accepted: number;
         readonly total: number;

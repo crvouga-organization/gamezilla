@@ -195,7 +195,18 @@ export const ResetRefused: Story = {
       'Couldn’t reset the data on this device'
     );
     await expect(failure).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    const dialog = await page.findByRole('dialog', {
+      name: 'Reset data on this device?',
+    });
+    await expect(dialog).toHaveTextContent(
+      'Changes that have not synced and progress saved only on this device will be permanently lost.'
+    );
+    await expect(
+      within(dialog).getByRole('button', { name: 'Reset and reload' })
+    ).toBeEnabled();
+    await expect(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    ).toBeEnabled();
     await expect(args.onReset).toHaveBeenCalledOnce();
   },
 };

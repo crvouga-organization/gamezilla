@@ -47,6 +47,7 @@ function refuseControl(): never {
 type StandaloneDeviceControlRow = {
   readonly client_id: string | null;
   readonly token_hash: string | null;
+  readonly epoch: number | null;
   readonly deleted_at: string | null;
 };
 
@@ -59,6 +60,7 @@ function isStandaloneDeviceControlRow(
       value !== null &&
       'client_id' in value &&
       'token_hash' in value &&
+      'epoch' in value &&
       'deleted_at' in value)
   );
 }
@@ -70,6 +72,7 @@ async function queryStandaloneDeviceControl(
   const rows = await tx.query(sql<StandaloneDeviceControlRow>`
     SELECT chess_multiplayer_device_control.client_id,
       chess_multiplayer_device_control.token_hash,
+      chess_multiplayer_device_control.epoch,
       chess_multiplayer_device_control.deleted_at
     FROM chess_multiplayer_device_control
     WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);

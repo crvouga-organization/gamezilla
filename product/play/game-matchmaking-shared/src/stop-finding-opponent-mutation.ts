@@ -23,6 +23,7 @@ import {
   requireOwnedMultiplayerDeviceControl,
   verifyStandaloneDeviceControl,
 } from './multiplayer-device-control';
+import { ownsUnclaimedSearch } from './opponent-search-reservation';
 import { projectOpponentSearch } from './search-projection';
 
 function noSearch() {
@@ -82,7 +83,9 @@ function assertValidPendingFind(
 async function requireStopAuthority(
   ctx: MutationCtx,
   args: {
+    readonly requestId: string;
     readonly searchId: string;
+    readonly pendingFind?: string | undefined;
     readonly spaceId?: string | undefined;
     readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
   }
@@ -94,6 +97,11 @@ async function requireStopAuthority(
     LIMIT 1`);
   const row = waiting[0];
   if (row === undefined) {
+    if (
+      args.pendingFind !== undefined &&
+      (await ownsUnclaimedSearch(ctx, args.pendingFind, args))
+    )
+      return;
     await requireOwnedMultiplayerDeviceControl(ctx, args);
     return;
   }

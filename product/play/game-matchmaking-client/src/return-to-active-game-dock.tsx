@@ -1,6 +1,7 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { useSearchRecovery } from './use-search-admission';
 import { useUnfinishedGame } from './use-unfinished-game';
 
 const DeferredReturnToActiveGame = deferredComponent(
@@ -10,6 +11,7 @@ const DeferredReturnToActiveGame = deferredComponent(
 );
 
 export function ReturnToActiveGameDock(): JSX.Element {
+  useSearchRecovery();
   const { game } = useUnfinishedGame();
   return (
     <Show when={game() !== null}>

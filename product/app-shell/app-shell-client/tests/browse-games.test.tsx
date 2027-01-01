@@ -11,7 +11,7 @@ import { flush } from 'solid-js';
 
 afterEach(cleanup);
 
-async function browse() {
+async function browse(find?: Parameters<typeof BrowseGames>[0]['onFind']) {
   const time = createHarnessClock();
   const phone = { width: 320, height: 568 };
   const plays: string[] = [];
@@ -21,6 +21,7 @@ async function browse() {
       <BrowseGames
         games={games()}
         onPlay={(id, kind) => plays.push(`${id}:${kind}`)}
+        onFind={find}
       />
     );
   }
@@ -104,4 +105,38 @@ test('online entries disclose seats and pace before opening match settings', asy
     );
   }
   expect(plays).toEqual([]);
+});
+
+test('all eight online entries keep search and settings distinct and disclose the casual terms', async () => {
+  const searches: unknown[] = [];
+  const { plays } = await browse((id, format) => searches.push({ id, format }));
+  expect(screen.queryByTestId(/^match-settings-/)).toBeNull();
+  choose('Online');
+  const rows = games();
+  expect(rows).toHaveLength(8);
+  for (const row of rows) {
+    const id = row.dataset['testid']?.replace('browse-game-', '');
+    const pace =
+      id === 'hearts'
+        ? { turnSeconds: 30 }
+        : ['pong', 'light-cycles'].includes(id ?? '')
+          ? 'real-time'
+          : 'clock';
+    const players = id === 'hearts' ? 4 : 2;
+    const timing =
+      pace === 'clock'
+        ? '5 min each'
+        : pace === 'real-time'
+          ? 'Real time'
+          : '30s per turn';
+    expect(row).toHaveTextContent(`Casual · ${players} players · ${timing}`);
+    fireEvent.click(screen.getByTestId(`match-settings-${id}`));
+    expect(plays.splice(0)).toEqual([`${id}:person`]);
+    expect(searches).toHaveLength(0);
+    fireEvent.click(row);
+    expect(searches.splice(0)).toEqual([{ id, format: { players, pace } }]);
+    expect(plays).toHaveLength(0);
+  }
+  choose('Bots');
+  expect(screen.queryByTestId(/^match-settings-/)).toBeNull();
 });

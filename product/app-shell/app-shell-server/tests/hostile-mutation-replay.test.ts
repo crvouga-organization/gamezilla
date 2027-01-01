@@ -130,6 +130,42 @@ test('ratePuzzleAttempt forged createdAt replay cannot double-rate even if ratin
   expect(await h.countRows('chess_puzzle_rating_events')).toBe(0);
 });
 
+test('the server binds prepared searches to the authenticated device and its own clock across retries', async () => {
+  const terms = {
+    timeControl: '5+0',
+    spaceControl: { clientId: CLIENT_ID, token: 'tok-1' },
+  };
+  const phase = (id: string, requestId: string, step: 'prepare' | 'activate') =>
+    h.send({
+      id,
+      name: 'preparedOpponentSearch@v1',
+      payload: { ...terms, requestId, phase: step },
+      createdAtMs: h.state.nowMs - 60_000,
+    });
+  expect((await phase('prepare-1', 'first', 'prepare')).status).toBe('applied');
+  h.state.secondDevice = true;
+  try {
+    expect((await phase('activate-foreign', 'first', 'activate')).code).toBe(
+      'CHESS_UNAVAILABLE'
+    );
+  } finally {
+    h.state.secondDevice = false;
+  }
+  h.state.nowMs += 15_000;
+  expect((await phase('activate-expired', 'first', 'activate')).code).toBe(
+    'CHESS_UNAVAILABLE'
+  );
+  expect((await phase('prepare-2', 'second', 'prepare')).status).toBe(
+    'applied'
+  );
+  expect(await h.countRows('matchmaking_waiting')).toBe(0);
+  expect(await h.countRows('outbox_events')).toBe(0);
+  for (const id of ['activate-2', 'activate-2', 'retry-2'])
+    expect((await phase(id, 'second', 'activate')).status).toBe('applied');
+  expect(await h.countRows('matchmaking_waiting')).toBe(1);
+  expect(await h.countRows('outbox_events')).toBe(1);
+});
+
 test('findChessOpponent forged createdAt replay cannot reopen a search after matchmaking_requests pruning', async () => {
   const payload = {
     requestId: 'search-1',

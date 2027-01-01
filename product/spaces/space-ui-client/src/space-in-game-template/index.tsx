@@ -1,6 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
+import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -66,18 +67,19 @@ function AsideOpener(props: { aside: SpaceInGameAside }): JSX.Element {
 }
 
 function StatusLine(props: {
-  play: SpaceGamePlay;
+  status: string;
+  detail: string | undefined;
   result: SpaceGameResult | undefined;
   aside: SpaceInGameAside | undefined;
 }): JSX.Element {
-  const detail = () => props.result?.detail ?? props.play.detail;
+  const detail = () => props.result?.detail ?? props.detail;
   return (
     <div
       class={styles['status']}
       data-result={props.result === undefined ? undefined : 'true'}
     >
       <h2 class={`text textHeading ${styles['headline']}`} aria-live="polite">
-        {props.result?.status ?? props.play.status}
+        {props.result?.status ?? props.status}
       </h2>
       <Show when={detail()}>
         {(text) => (
@@ -94,13 +96,25 @@ function StatusLine(props: {
 function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
+  const scroll = createScrollStop();
   const play = () => props.game.play;
-  const paused = () => session?.paused === true;
+  const watching = () => session?.readOnly === true || session?.paused === true;
+  const status = () => {
+    if (!watching()) return play().status;
+    const moving = props.people.filter((person) => play().seat?.(person)?.turn);
+    const [player] = moving;
+    return moving.length === 1 && player
+      ? t`${player.name} to move.`
+      : play().status;
+  };
+  const waiting = () => {
+    if (session?.paused) return t`Paused`;
+    if (session?.following) return t`Another device is in control.`;
+    if (watching()) return t`Spectating`;
+    return props.result === undefined ? play().waiting : t`The game is over`;
+  };
   return (
-    <div
-      class={styles['stage']}
-      data-read-only={session?.readOnly === true ? 'true' : undefined}
-    >
+    <div class={styles['stage']}>
       <div class={styles['players']}>
         <SpacePeople
           people={props.people}
@@ -112,19 +126,25 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
           capabilities={props.personCapabilities}
         />
       </div>
-      <StatusLine play={play()} result={props.result} aside={props.aside} />
-      <div class={styles['board']} data-space-board="true">
+      <StatusLine
+        status={status()}
+        detail={play().detail}
+        result={props.result}
+        aside={props.aside}
+      />
+      <div
+        class={styles['board']}
+        data-space-board="true"
+        role="region"
+        aria-label={props.game.name}
+        ref={scroll.ref}
+        tabindex={scroll.tabIndex()}
+      >
         {play().board}
       </div>
       <SpaceActionBar
-        actions={paused() ? [] : (props.result?.actions ?? play().actions)}
-        waiting={
-          paused()
-            ? t`Paused`
-            : props.result === undefined
-              ? play().waiting
-              : t`The game is over`
-        }
+        actions={watching() ? [] : (props.result?.actions ?? play().actions)}
+        waiting={waiting()}
         moreTestId={props.moreTestId}
       />
     </div>
@@ -148,7 +168,6 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
 export function SpaceInGameTemplate(
   props: SpaceInGameTemplateProps
 ): JSX.Element {
-  const session = useSpaceSessionStatus();
   return (
     <SpaceShell
       spaceName={props.spaceName}
@@ -168,7 +187,7 @@ export function SpaceInGameTemplate(
       endActionPending={props.endActionPending}
       notice={props.notice}
       testIds={props.testIds}
-      stage={session?.readOnly === true ? 'scroll' : 'fixed'}
+      stage="fixed"
       dataSet={{
         component: 'SpaceInGameTemplate',
         game: props.game.key,

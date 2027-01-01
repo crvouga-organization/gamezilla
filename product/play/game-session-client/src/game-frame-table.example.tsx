@@ -296,12 +296,13 @@ function tableShape(props: TableProps): FrameTable['shape'] {
 function tableDrawOffer(
   props: TableProps,
   seated: boolean
-): Partial<Pick<FramePlay, 'drawOffered' | 'drawOfferer' | 'canAnswerDraw'>> {
+): Partial<Pick<FramePlay, 'drawOffered' | 'drawOfferer' | 'drawVotes' | 'canAnswerDraw'>> {
   const by = props.table.drawOfferedBy;
   if (by === undefined) return {};
   return {
     drawOffered: true,
     drawOfferer: { person: HOLDERS[by].id, plainName: HOLDERS[by].name },
+    drawVotes: { agreed: 1, total: props.sides.length },
     canAnswerDraw: seated,
   };
 }

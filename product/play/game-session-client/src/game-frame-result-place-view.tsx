@@ -216,10 +216,7 @@ function SecondAction(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-function NextActions(props: {
-  readonly session: Props;
-  readonly dialog?: boolean;
-}): JSX.Element {
+function NextActions(props: { readonly session: Props }): JSX.Element {
   const phase = (): Record<string, string> => {
     const state = props.session.next.rematch?.state;
     return state === undefined ? {} : { phase: state };
@@ -238,16 +235,6 @@ function NextActions(props: {
             props.session.onOpenMoves();
           }}
           dataSet={{ testid: 'game-session-review-start' }}
-        />
-      </Show>
-      <Show when={props.dialog && props.session.record?.history}>
-        <Action
-          purpose="alternative"
-          label={<Trans>History</Trans>}
-          name={t`History and stats`}
-          task="list"
-          run={() => props.session.onOpenHistory()}
-          dataSet={{ testid: 'game-session-history-stats' }}
         />
       </Show>
     </TurnActions>
@@ -327,7 +314,6 @@ export function FrameResultPlace(
         }
         next={<ResultPrimaryAction session={props.session} />}
         commands={<NextActions session={props.session} />}
-        resultCommands={<NextActions session={props.session} dialog />}
       >
         <FrameStage session={props.session} view="result" />
       </PlaySession>

@@ -26,6 +26,39 @@ const FOUR_SEAT_MATCH: MultiplayerGame = {
   blue_id: 'dan',
 };
 
+test.each([MATCH, FOUR_SEAT_MATCH])(
+  'a draw names the proposer, tracks consent and explains what a move does',
+  (match) => {
+    const [game, setGame] = createSignal<MultiplayerGame>({
+      ...match,
+      draw_offer_by: 'bob',
+      draw_votes: match.red_id ? JSON.stringify(['bob', 'carol']) : null,
+    });
+    const view = renderMatchFrame(
+      frameFixture(),
+      () => (
+        <MultiplayerStatus game={game()} viewer={VIEWER} winnerName="" lowOnTime={null} />
+      ),
+      PEOPLE
+    );
+    const line = () => view.getByTestId('multiplayer-announcement');
+    expect(line()).toHaveTextContent('Bob offered you a multiplayer draw.');
+    expect(line()).toHaveTextContent(match.red_id ? '2/4 agreed' : '1/2 agreed');
+    expect(line()).toHaveTextContent('Your move declines.');
+    if (match.red_id) {
+      setGame({ ...game(), draw_votes: JSON.stringify(['bob', 'carol', 'alice']) });
+      flush();
+      expect(line()).toHaveTextContent('Bob offered a draw. 3/4 agreed.');
+      expect(line()).not.toHaveTextContent('Your move declines.');
+    }
+    setGame(match);
+    flush();
+    expect(line()).not.toHaveTextContent('agreed');
+    expect(line()).not.toHaveTextContent('offered');
+    view.unmount();
+  }
+);
+
 // regression: multiseat-frame-erases-turn-name
 test('frame instructions retain the active person’s name for a four-seat listener', () => {
   const frame = frameFixture({

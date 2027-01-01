@@ -98,7 +98,16 @@ export function statusText(
   return `${fired}${collected} ${next}`;
 }
 
+function fleetRates({ shots }: BattleshipPosition) {
+  const rate = (fired: readonly Shot[]) => {
+    const hitRate = shotBreakdown(fired).hitRate;
+    return hitRate === null ? t`no shots` : t`${hitRate}%`;
+  };
+  return t`Hit rate · Blue ${rate(shots.white)} · Red ${rate(shots.black)}`;
+}
+
 function recapStats(side: BattleshipSide, shots: readonly Shot[]) {
+  if (!shots.length) return t`${sideName(side)} · No shots fired`;
   const { accuracy, hits, misses, sunk, shotsPerSink } = shotStats(shots);
   const name = sideName(side);
   const count = shots.length;
@@ -141,7 +150,7 @@ function createReviewTools(
       (event, i) => i >= cursor() && event.shot.outcome === 'sunk'
     )
   );
-  return () => (
+  return (position: () => BattleshipPosition) => (
     <>
       <Action
         purpose="alternative"
@@ -156,10 +165,21 @@ function createReviewTools(
         expanded={show()}
         run={() => setShow(!show())}
       />
-      <Show when={show()}>
+      <Narrative purpose="setup" update="event" liveValue>
+        {launchText(events(), cursor())}
+      </Narrative>
+      <Show
+        when={show()}
+        fallback={
+          <Narrative purpose="setup" update="event">
+            {fleetRates(position())}
+          </Narrative>
+        }
+      >
         <Narrative purpose="setup" update="event" liveValue>
           {reviewHint(battle(), events()[cursor() - 1])}
         </Narrative>
+        {reviewStats(position)}
       </Show>
     </>
   );
@@ -195,25 +215,19 @@ export function useBattleReview(battle: () => BattleshipPosition) {
         purpose="alternative"
         label={t`First shot`}
         disabled={cursor() <= 1}
-        run={() => {
-          setCursor(1);
-        }}
+        run={() => setCursor(1)}
       />
       <Action
         purpose="alternative"
         label={t`Previous shot`}
         disabled={cursor() === 0}
-        run={() => {
-          setCursor(Math.max(0, cursor() - 1));
-        }}
+        run={() => setCursor(Math.max(0, cursor() - 1))}
       />
       <Action
         purpose="alternative"
         label={t`Next shot`}
         disabled={cursor() === events().length}
-        run={() => {
-          setCursor(Math.min(events().length, cursor() + 1));
-        }}
+        run={() => setCursor(Math.min(events().length, cursor() + 1))}
       />
       <Action
         purpose="alternative"
@@ -221,11 +235,7 @@ export function useBattleReview(battle: () => BattleshipPosition) {
         disabled={cursor() === events().length}
         run={reset}
       />
-      {tools()}
-      <Narrative purpose="setup" update="event" liveValue>
-        {launchText(events(), cursor())}
-      </Narrative>
-      {reviewStats(position)}
+      {tools(position)}
     </>
   );
   const controls = () => <Show when={battle().winner}>{steps()}</Show>;

@@ -24,7 +24,7 @@ function ResetProgressDialog(props: {
       visible={props.visible}
       onClose={props.onClose}
       title={t`Reset ${props.title} progress?`}
-      message={t`Every completed lesson in ${props.title} and its skill check review notes on this device will be cleared so you can start the course fresh.`}
+      message={t`Clears completed lessons for ${props.title} across your devices and skill check review notes on this device.`}
       submitLabel={t`Reset progress`}
       loadingLabel={t`Resetting progress…`}
       successTitle={t`Course progress reset`}

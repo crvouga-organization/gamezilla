@@ -34,6 +34,38 @@ const stories = [
   'enlarged-coordinates',
 ];
 
+test.describe('word tiles draw offer', () => {
+  test.use({ hasTouch: true });
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 667, height: 320 },
+  ]) {
+    test(`storybook integration: word-tiles draw replies stay on the board at ${size.width}×${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await openStory(page, 'draw-offered');
+      const board = page.getByRole('region', { name: 'Scrollable word board' });
+      const offer = page.getByTestId('game-session-draw-offer');
+      const menu = page.getByRole('button', { name: 'Game menu' });
+      await expect(board).toBeInViewport({ ratio: 1 });
+      await expect(offer).toBeInViewport({ ratio: 1 });
+      await expect(offer).toContainText('1/2 agreed');
+      for (const name of ['Accept draw', 'Decline draw', 'Game menu']) {
+        const action = page.getByRole('button', { name });
+        await expect(action).toBeInViewport({ ratio: 1 });
+        await action.tap({ trial: true });
+      }
+      await expect(page.getByRole('button', { name: 'Resign' })).toBeHidden();
+      await menu.press('Enter');
+      await expect(page.getByTestId('game-session-resign')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(offer).toBeInViewport({ ratio: 1 });
+    });
+  }
+});
+
 test.describe(`word tiles dark`, () => {
   for (const story of stories) {
     test(`storybook integration: word-tiles evidence ${story} dark`, async ({

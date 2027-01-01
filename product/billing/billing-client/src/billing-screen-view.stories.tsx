@@ -89,7 +89,7 @@ const meta = {
       subscribe: fn(async () => undefined),
       manage: fn(async () => undefined),
       unlock: fn(),
-      checkAgain: fn(),
+      checkAgain: fn(async () => false),
     },
   },
 } satisfies Meta<typeof BillingScreenView>;
@@ -158,9 +158,31 @@ export const ConfirmingPayment: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 30_000 }) },
 };
 
-/** Still nothing long after paying: checking again leads, and starting another checkout steps back. */
+/** A paid return stays on verification until the subscription is reconciled. */
 export const PaymentUnconfirmed: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 10 * 60_000 }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const check = await canvas.findByTestId(Handles.billingCheckAgain);
+    await expect(check).toBeEnabled();
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
+  },
+};
+
+/** An inconclusive check leaves the warning and a way to check again. */
+export const PaymentCheckFailed: Story = {
+  ...PaymentUnconfirmed,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const check = await canvas.findByTestId(Handles.billingCheckAgain);
+    await userEvent.click(check);
+    await expect(
+      await canvas.findByTestId(Handles.billingActionFailure)
+    ).toHaveTextContent('Not confirmed yet');
+    await expect(check).toBeEnabled();
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+  },
 };
 
 /** A lost connection keeps the payment warning visible until the person can check again. */
@@ -174,7 +196,7 @@ export const PaymentUnconfirmedOffline: Story = {
       await canvas.findByTestId(Handles.billingNotice)
     ).toHaveTextContent('Reconnect to check before paying again');
     await expect(canvas.queryByTestId(Handles.billingCheckAgain)).toBeNull();
-    await expect(canvas.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
   },
 };
 
@@ -362,15 +384,13 @@ export const FreeTrialUsed: Story = {
 export const CheckoutProviderUnavailable: Story = {
   args: {
     actions: {
+      ...meta.args.actions,
       subscribe: fn(async () => {
         throw new BillingRequestError(
           'provider_unavailable',
           'billing checkout failed (503)'
         );
       }),
-      manage: fn(async () => undefined),
-      unlock: fn(),
-      checkAgain: fn(),
     },
   },
   play: async ({ args, canvasElement }) => {
@@ -385,16 +405,12 @@ export const CheckoutProviderUnavailable: Story = {
 
 /** A lost connection is a plain failure toast with a way to try again. */
 export const CheckoutUnexpectedFailure: Story = {
-  ...CheckoutProviderUnavailable,
   args: {
     actions: {
-      ...CheckoutProviderUnavailable.args?.actions,
+      ...meta.args.actions,
       subscribe: fn(async () => {
         throw new Error('Connection lost');
       }),
-      manage: fn(async () => undefined),
-      unlock: fn(),
-      checkAgain: fn(),
     },
   },
   play: async ({ args, canvasElement }) => {
@@ -412,10 +428,8 @@ export const CheckoutUnexpectedFailure: Story = {
 export const OpeningCheckout: Story = {
   args: {
     actions: {
+      ...meta.args.actions,
       subscribe: fn(() => Promise.withResolvers<void>().promise),
-      manage: fn(async () => undefined),
-      unlock: fn(),
-      checkAgain: fn(),
     },
   },
   play: async ({ canvasElement }) => {
@@ -448,10 +462,7 @@ export const OfferWelcome: Story = {
 export const NoSubscriptionWithRestore: Story = {
   args: {
     actions: {
-      subscribe: fn(async () => undefined),
-      manage: fn(async () => undefined),
-      unlock: fn(),
-      checkAgain: fn(),
+      ...meta.args.actions,
       restore: fn(async () => 'empty' as const),
     },
   },
@@ -462,10 +473,8 @@ export const OpeningBillingPortal: Story = {
   args: {
     view: subscriptionView('active'),
     actions: {
-      subscribe: fn(async () => undefined),
+      ...meta.args.actions,
       manage: fn(() => Promise.withResolvers<void>().promise),
-      unlock: fn(),
-      checkAgain: fn(),
     },
   },
   play: async ({ canvasElement }) => {
@@ -480,15 +489,13 @@ export const BillingPortalUnavailable: Story = {
   args: {
     view: subscriptionView('active'),
     actions: {
-      subscribe: fn(async () => undefined),
+      ...meta.args.actions,
       manage: fn(async () => {
         throw new BillingRequestError(
           'provider_unavailable',
           'billing portal failed (503)'
         );
       }),
-      unlock: fn(),
-      checkAgain: fn(),
     },
   },
   play: async ({ args, canvasElement }) => {
@@ -524,10 +531,7 @@ export const StorePrices: Story = {
       subscription_yearly: '£50.99',
     },
     actions: {
-      subscribe: fn(async () => undefined),
-      manage: fn(async () => undefined),
-      unlock: fn(),
-      checkAgain: fn(),
+      ...meta.args.actions,
       restore: fn(async () => 'restored' as const),
     },
   },

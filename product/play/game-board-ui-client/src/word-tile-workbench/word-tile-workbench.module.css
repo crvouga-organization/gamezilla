@@ -391,6 +391,21 @@
       & .board {
         min-height: calc(var(--board-span) + var(--ui-space-5));
       }
+      /* The board and rack can scroll while the offer stays in reach. */
+      &:has([data-answering="true"]) {
+        block-size: 100%;
+        grid-template-rows: max-content max-content minmax(0, 1fr) var(
+            --ui-space-10
+          ) var(--controls-room);
+        @media (height < 35rem) {
+          & .board {
+            min-block-size: calc(
+              2 * var(--ui-control-size-md) + var(--ui-space-5)
+            );
+            --board-span: calc(100cqb - var(--ui-space-5));
+          }
+        }
+      }
       &:not([data-bot-result], :has([data-component="CompanionLine"]))
         .board
         [data-enlarged="true"][role="region"] {

@@ -456,3 +456,11 @@
   font-weight: var(--ui-font-weight-bold);
   color: var(--portal-ink, var(--ui-color-tint));
 }
+.guide {
+  display: grid;
+  justify-items: center;
+  color: var(--ui-color-text-secondary);
+  text-align: center;
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-line-height-compact);
+}

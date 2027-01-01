@@ -34,12 +34,20 @@ export async function sendFromThisDevice<A>(
   retryWhile?: AbortSignal
 ): Promise<MutateResult> {
   const result = await client.mutate(mutation, args, retryWhile);
-  if (result.ok || !isControlledElsewhere(result.failures[0])) return result;
+  if (
+    result.ok ||
+    retryWhile?.aborted ||
+    !isControlledElsewhere(result.failures[0])
+  )
+    return result;
   const control = standaloneControlOf(args);
   if (control === undefined) return result;
   const taken = await client.mutate(
     takeMultiplayerDeviceControlMutation,
-    control
+    control,
+    retryWhile
   );
-  return taken.ok ? client.mutate(mutation, args, retryWhile) : result;
+  return taken.ok && !retryWhile?.aborted
+    ? client.mutate(mutation, args, retryWhile)
+    : result;
 }

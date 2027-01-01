@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
-import { cleanup, screen, within } from '@solidjs/testing-library';
+import { present } from '@platform/assert-shared/present';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
 
 afterEach(cleanup);
@@ -86,17 +87,77 @@ test('the result explains which connection or device is needed without blocking 
   }
 });
 
-test('review stays anchored after the changing rematch choices', () => {
-  const view = mountScreen({ stage: 'finished', props: { game: FINISHED } });
-  const dialog = screen.getByRole('dialog', { name: 'Game over' });
-  const review = within(dialog).getByTestId('multiplayer-open-moves');
-  view.set({ game: { ...FINISHED, rematch: 'answer' } });
-  const opponent = within(dialog).getByTestId('multiplayer-new-opponent');
-  expect(within(dialog).getByTestId('multiplayer-open-moves')).toBe(review);
-  expect(opponent.compareDocumentPosition(review)).toBe(
-    Node.DOCUMENT_POSITION_FOLLOWING
+test.each([320, 390, 1440])(
+  'at %ipx an incoming offer leaves replies and reporting in the dialog and keeps the board tools',
+  (width) => {
+    const view = mountScreen({
+      stage: 'finished',
+      width,
+      props: { game: FINISHED },
+    });
+    const commands = view.props().commands;
+    const result = within(screen.getByRole('dialog', { name: 'Game over' }));
+    const controls = present(
+      document.querySelector<HTMLElement>('[data-game-slot="controls"]'),
+      'the final board controls'
+    );
+    const review = within(controls).getByTestId('multiplayer-open-moves');
+    expect(review).toHaveAttribute('data-kind', 'board-tool');
+    view.set({ game: { ...FINISHED, rematch: 'answer' } });
+    expect(screen.queryByTestId('multiplayer-new-opponent')).toBeNull();
+    expect(result.getByTestId('multiplayer-accept-rematch')).toBeEnabled();
+    expect(result.getByTestId('multiplayer-decline-rematch')).toBeEnabled();
+    expect(result.getByTestId('multiplayer-report')).toBeEnabled();
+    expect(result.queryByTestId('multiplayer-open-moves')).toBeNull();
+    expect(result.queryByTestId('multiplayer-flip-board')).toBeNull();
+    fireEvent.click(result.getByTestId('game-result-close'));
+    expect(screen.getByTestId('multiplayer-open-moves')).toBe(review);
+    expect(screen.getByTestId('multiplayer-flip-board')).toBeEnabled();
+    expect(screen.getByTestId('multiplayer-report')).toBeEnabled();
+    expect(screen.queryByTestId('multiplayer-new-opponent')).toBeNull();
+    expect(commands.acceptRematch).not.toHaveBeenCalled();
+    expect(commands.declineRematch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('multiplayer-decline-rematch'));
+    expect(commands.declineRematch).toHaveBeenCalledTimes(1);
+    view.set({ game: FINISHED });
+    expect(screen.getByTestId('multiplayer-new-opponent')).toBeEnabled();
+    expect(commands.newOpponent).not.toHaveBeenCalled();
+  }
+);
+
+test('a four-seat vote keeps reporting separate from answering or starting a search', () => {
+  const view = mountScreen({
+    stage: 'finished',
+    props: {
+      game: {
+        ...FINISHED,
+        players: 4,
+        rematch: 'answer',
+        rematchVotes: { agreed: 2, total: 4 },
+        reportable: [
+          { id: 'bob', side: 'black', name: 'Bob' },
+          { id: 'carol', side: 'red', name: 'Carol' },
+          { id: 'dave', side: 'blue', name: 'Dave' },
+        ],
+      },
+    },
+  });
+  const result = within(screen.getByRole('dialog', { name: 'Game over' }));
+  expect(result.getByTestId('multiplayer-accept-rematch')).toHaveAccessibleName(
+    'Accept the multiplayer rematch (2/4)'
   );
-  expect(review).toHaveAttribute('data-kind', 'board-tool');
+  expect(screen.queryByTestId('multiplayer-new-opponent')).toBeNull();
+  fireEvent.click(result.getByRole('button', { name: 'Report unfair play' }));
+  expect(screen.getByTestId('multiplayer-report-send')).toBeDisabled();
+  fireEvent.click(screen.getByTestId('multiplayer-report-cancel'));
+  const commands = view.props().commands;
+  expect(commands.report).not.toHaveBeenCalled();
+  expect(commands.acceptRematch).not.toHaveBeenCalled();
+  expect(commands.declineRematch).not.toHaveBeenCalled();
+  const resumed = within(screen.getByRole('dialog', { name: 'Game over' }));
+  fireEvent.click(resumed.getByTestId('multiplayer-accept-rematch'));
+  expect(commands.acceptRematch).toHaveBeenCalledTimes(1);
+  expect(commands.newOpponent).not.toHaveBeenCalled();
 });
 
 // regression: rematch-offer-shifts-result-command-bar

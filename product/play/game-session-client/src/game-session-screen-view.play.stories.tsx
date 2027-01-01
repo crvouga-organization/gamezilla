@@ -222,6 +222,7 @@ export const DrawOffered: Story = {
       ...FRAME_NO_PLAY,
       drawOffered: true,
       drawOfferer: { person: PEOPLE.jordan, plainName: 'jordan_plays' },
+      drawVotes: { agreed: 1, total: 2 },
       canAnswerDraw: true,
       canResign: true,
     },
@@ -427,7 +428,8 @@ export const DrawOfferSent: Story = {
     play: {
       ...FRAME_NO_PLAY,
       drawOffered: true,
-      drawOfferer: { person: PEOPLE.avery, plainName: 'avery' },
+      drawOfferer: null,
+      drawVotes: { agreed: 1, total: 2 },
       canResign: true,
     },
   },

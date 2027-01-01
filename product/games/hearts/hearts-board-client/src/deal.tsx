@@ -205,14 +205,24 @@ export function HeartsDeal(props: Deal) {
 function Guide(props: Pick<Deal, 'guide'>) {
   return (
     <Show when={props.guide?.notes.length}>
-      <details data-hearts-guide="">
-        <summary>{props.guide?.label}</summary>
+      <details data-hearts-guide="table">
+        <summary>
+          <span>{props.guide?.label}</span>
+        </summary>
         <ScrollView
           role="region"
           aria-label={props.guide?.label}
           flushEdge={false}
         >
-          <For each={props.guide?.notes}>{(note) => <p>{note}</p>}</For>
+          <For each={props.guide?.notes}>
+            {(note, index) => (
+              <p
+                data-hearts-note={`${index() + 1}/${props.guide?.notes.length}`}
+              >
+                {note}
+              </p>
+            )}
+          </For>
         </ScrollView>
       </details>
     </Show>
