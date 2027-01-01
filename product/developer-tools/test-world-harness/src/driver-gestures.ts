@@ -135,6 +135,16 @@ export async function reachAccountMenu(
 const MENU_OPEN_LIMIT = 3;
 const MENU_SETTLE_MS = 2_000;
 
+async function waitForBootRemount(
+  ui: Driver,
+  timeoutMs: number
+): Promise<boolean> {
+  const boot = ui.get(Handles.bootLoading);
+  if (!(await boot.isVisible())) return false;
+  await boot.expect.hidden({ timeoutMs });
+  return true;
+}
+
 export async function openGlobalMenu(
   ui: Driver,
   item: string,
@@ -151,11 +161,11 @@ export async function openGlobalMenu(
     try {
       await trigger.tap({ timeoutMs });
     } catch (error) {
-      if (!(await ui.get(Handles.bootLoading).isVisible())) throw error;
-      await ui.get(Handles.bootLoading).expect.hidden({ timeoutMs });
+      if (!(await waitForBootRemount(ui, timeoutMs))) throw error;
       continue;
     }
     if (await visibleWithin(goal, MENU_SETTLE_MS)) return;
+    if (!(await waitForBootRemount(ui, timeoutMs))) break;
   }
   await goal.expect.visible({ timeoutMs });
 }
