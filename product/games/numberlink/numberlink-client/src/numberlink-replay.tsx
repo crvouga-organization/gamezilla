@@ -279,6 +279,8 @@ function PathFeedback(props: { result: NumberlinkPathCheckResult | null }) {
   const message = () => {
     const result = props.result;
     if (!result) return t`Checking paths…`;
+    if (result.kind === 'unavailable')
+      return t`The path checker is unavailable. Your paths are unchanged.`;
     if (result.kind === 'gap') return gapMessage(result);
     if (result.kind === 'space')
       return t`${result.cell} needs a way in and a way out. Fewer than two sides are open. Back up or redraw a path beside it.`;
@@ -302,11 +304,13 @@ function PathFeedback(props: { result: NumberlinkPathCheckResult | null }) {
 }
 
 function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
+  const { t } = useLingui();
+  const [attempt, setAttempt] = createSignal(0);
   const [result, setResult] = createSignal<NumberlinkPathCheckResult | null>(
     null
   );
   createSteadyEffect(
-    () => [props.review.definition, props.review.state] as const,
+    () => [props.review.definition, props.review.state, attempt()] as const,
     ([definition, state]) => {
       setResult(null);
       return requestNumberlinkPathCheck(definition, state, setResult);
@@ -315,6 +319,13 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
   return (
     <Section purpose="sequence">
       <PathFeedback result={result()} />
+      <Show when={result()?.kind === 'unavailable'}>
+        <Action
+          purpose="primary"
+          label={t`Try again`}
+          run={() => setAttempt((count) => count + 1)}
+        />
+      </Show>
       <PathPuzzle
         task="inspect"
         definition={props.review.definition}
