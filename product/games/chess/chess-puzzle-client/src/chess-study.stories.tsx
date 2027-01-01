@@ -256,6 +256,20 @@ export const PuzzleSurvivalRules: Story = {
   },
 };
 
+export const BareKingsRace: Story = {
+  render: () => <StoryStudy kv={studyKv()} fen={DRAWN} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines, move } = studyPage(canvasElement);
+    await openLines();
+    await expect(
+      page.queryByRole('button', { name: 'Three-Check' })
+    ).toBeNull();
+    await press('King of the Hill');
+    await move('e3', 'e4');
+    await expect(await page.findByText('White wins')).toBeVisible();
+  },
+};
+
 /** Inspect why the king cannot leave the queen's diagonal. */
 export const EngineAtCheckmate: Story = {
   render: () => (
@@ -273,6 +287,9 @@ export const EngineAtCheckmate: Story = {
     ).toBeInTheDocument();
     await expect(page.getAllByText(/Checkmate/).length).toBeGreaterThan(1);
     await expect(page.queryByText(/Select a line to play/)).toBeNull();
+    await expect(
+      page.queryByText('Play both sides from this position')
+    ).toBeNull();
     await press('Inspect king squares');
     await expect(
       page.getByText(/f2 · Covered by the queen on h4/)

@@ -16,7 +16,7 @@ import {
 import { ecoAt } from '@product/chess-companion-shared/openings';
 import { start960 } from '@product/chess-rules-shared/chess960';
 import type { ChessLine } from '@product/chess-rules-shared/notation';
-import type { Variant } from '@product/chess-rules-shared/variant';
+import { type Variant, variantLine } from '@product/chess-rules-shared/variant';
 import { pieceName } from '@product/chess-study-client/chess-move-words';
 import {
   MAX_PLIES,
@@ -203,26 +203,38 @@ export function variantName(variant: Variant) {
   return variant === 'Three-check' ? t`Three-Check` : t`King of the Hill`;
 }
 function VariantPicker(props: Tools) {
+  const candidates = ['King of the Hill', 'Three-check'] as const;
+  const playable = createMemo(() =>
+    candidates.filter(
+      (variant) => variantLine(props.state.fen(), [], variant)?.result === null
+    )
+  );
   const begin = (variant: Variant) =>
     props.load({ position: props.state.fen(), actions: [], variant });
   return (
-    <Section purpose="actions">
-      <Narrative purpose="label">{t`Play both sides from this position`}</Narrative>
-      <Section purpose="tools">
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={variantName('King of the Hill')}
-          run={() => begin('King of the Hill')}
-        />
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={variantName('Three-check')}
-          run={() => begin('Three-check')}
-        />
+    <Show when={playable().length > 0}>
+      <Section purpose="actions">
+        <Narrative purpose="label">{t`Play both sides from this position`}</Narrative>
+        <Section purpose="tools">
+          <For each={playable()}>
+            {(variant) => (
+              <Action
+                scope="item"
+                purpose="alternative"
+                dataSet={{
+                  testid:
+                    variant === 'Three-check'
+                      ? 'study-three-check'
+                      : 'study-hill',
+                }}
+                label={variantName(variant)}
+                run={() => begin(variant)}
+              />
+            )}
+          </For>
+        </Section>
       </Section>
-    </Section>
+    </Show>
   );
 }
 function FischerRandom(props: Tools) {

@@ -262,6 +262,10 @@ test('a checkmated player can inspect blocked and attacked squares without a fic
   );
   try {
     await details();
+    expect(view.queryByText('Play both sides from this position')).toBeNull();
+    expect(view.queryByRole('button', { name: 'King of the Hill' })).toBeNull();
+    expect(view.queryByRole('button', { name: 'Three-Check' })).toBeNull();
+    expect(button('Set up Chess960')).toBeVisible();
     click('Show engine');
     expect(view.getByText('Checkmate · Black wins')).toBeVisible();
     expect(view.getByText(/queen on h4 checks the king on e1/)).toBeVisible();
@@ -286,6 +290,7 @@ test('the engine explains a stalemate even though no piece is giving check', asy
   );
   try {
     await details();
+    expect(view.queryByText('Play both sides from this position')).toBeNull();
     click('Show engine');
     expect(
       view.getByText(/king on h8 is safe, but Black has no legal move/)
@@ -310,10 +315,49 @@ test('trying mate then undoing returns to playable engine lines', async () => {
     fireEvent.click(finish);
     flush();
     expect(view.getByText('Checkmate · White wins')).toBeVisible();
+    expect(view.queryByText('Play both sides from this position')).toBeNull();
     click('Inspect king squares');
     click('Undo move');
     expect(view.queryByText(/Checkmate ·/)).toBeNull();
     expect(view.getByText(/Select a line to play/)).toBeVisible();
+    expect(
+      view.getByRole('button', { name: 'King of the Hill' })
+    ).toBeVisible();
+    expect(view.getByRole('button', { name: 'Three-Check' })).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('bare kings can still race for the hill, but have no checks to give', async () => {
+  const { view, details, click, move } = await workspace(
+    '7k/8/8/8/8/4K3/8/8 w - - 99 1'
+  );
+  try {
+    await details();
+    expect(view.queryByRole('button', { name: 'Three-Check' })).toBeNull();
+    click('King of the Hill');
+    move('e3e4');
+    expect(view.getByText('White wins')).toBeVisible();
+    click('Undo move');
+    expect(view.queryByText('White wins')).toBeNull();
+    move('e3d4');
+    expect(view.getByText('White wins')).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a king already on the hill still has a playable Three-Check game', async () => {
+  const { view, details, click, move } = await workspace(
+    '7k/8/8/8/4K3/8/R7/8 w - - 0 1'
+  );
+  try {
+    await details();
+    expect(view.queryByRole('button', { name: 'King of the Hill' })).toBeNull();
+    click('Three-Check');
+    move('a2a8');
+    expect(view.getByText('Checks · White 1/3 · Black 0/3')).toBeVisible();
   } finally {
     view.unmount();
   }

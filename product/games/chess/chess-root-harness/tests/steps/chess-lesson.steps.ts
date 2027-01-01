@@ -92,6 +92,15 @@ Then(
   }
 );
 
+Then(
+  '{actor} cannot start King of the Hill or Three-Check from checkmate',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    expect(await ui.get('study-hill').isVisible()).toBe(false);
+    expect(await ui.get('study-three-check').isVisible()).toBe(false);
+  }
+);
+
 Given(
   '{actor} is practising how to avoid a stalemate',
   async (w, actor: Actor) => {
