@@ -66,8 +66,27 @@
     scrollbar-gutter: auto;
   }
   [data-component="ScrollViewContent"]:has(.letters) {
-    padding-inline: var(--ui-space-2);
-    padding-bottom: var(--ui-space-1);
+    padding-inline: var(--ui-space-3);
+    padding-block: var(--ui-space-1);
+  }
+}
+
+@media (min-width: 550px) and (max-height: 30rem) {
+  [data-component="ScrollViewContent"] :has(> .letters) {
+    --letter-row: calc(7 * var(--ui-control-size-md) + 6 * var(--ui-space-1));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(var(--letter-row), 58%);
+    align-items: center;
+  }
+  .letters {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: center;
+  }
+  .letters + button {
+    padding-inline: var(--ui-space-1);
+    font-size: var(--ui-font-size-sm);
+    align-self: center;
   }
 }
 

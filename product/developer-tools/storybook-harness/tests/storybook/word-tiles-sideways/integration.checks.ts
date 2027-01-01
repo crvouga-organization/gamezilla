@@ -171,6 +171,34 @@ test('storybook integration: word-tiles sideways keeps a finished board readable
   }
 });
 
+test('storybook integration: word-tiles sideways keeps the blank choices, nearby squares and cancel button visible together', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [568, 320],
+    [600, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await openStory(page, 'blank-letter-picker');
+    const choices = page.getByRole('group', {
+      name: 'Choose the letter your blank plays',
+    });
+    const cancel = page.getByRole('button', { name: 'Cancel blank placement' });
+    await expect(choices.getByRole('button')).toHaveCount(26);
+    await expect(choices).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByTestId('game-session-board-blank-context')
+    ).toBeInViewport({ ratio: 1 });
+    await expect(cancel).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('game-session-board-blank-A')).toBeFocused();
+    await cancel.click();
+    await expect(choices).toHaveCount(0);
+    const center = page.getByTestId('game-session-board-cell-h8');
+    await expect(center).toHaveAttribute('data-state', 'empty');
+    await expect(center).toBeFocused();
+  }
+});
+
 // regression: word-tiles-puzzle-board-too-tall-sideways
 test('storybook integration: word-tiles sideways puzzle keeps the board and the rack on the screen', async ({
   page,
