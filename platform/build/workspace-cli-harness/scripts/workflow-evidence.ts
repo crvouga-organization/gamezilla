@@ -150,8 +150,12 @@ export const jobShape = objectOf({
 export type Job = GuardedType<typeof jobShape>;
 export function superseded(run: Run, jobs: Job[], runs: Run[]) {
   const sweep = run.path === '.github/workflows/ops-failure-reconciliation.yml';
+  const queue =
+    run.path === '.github/workflows/ops-agent-assignment.yml' &&
+    run.display_title === 'Ops Agent Assignment · queue';
   return (
     (sweep ||
+      queue ||
       run.event === 'schedule' ||
       (run.event === 'push' &&
         run.path.startsWith('.github/workflows/verify-'))) &&
@@ -160,7 +164,10 @@ export function superseded(run: Run, jobs: Job[], runs: Run[]) {
     runs.some(
       (other) =>
         other.path === run.path &&
-        (sweep || other.event === run.event) &&
+        (queue
+          ? other.display_title === run.display_title &&
+            other.conclusion !== 'cancelled'
+          : sweep || other.event === run.event) &&
         other.id > run.id
     )
   );

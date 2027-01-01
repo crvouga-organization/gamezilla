@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcile } from './failure-reconciliation-report';
 import { currentIssueKey, resultKey } from './failure-workflow-history';
+import { superseded } from './workflow-evidence';
 import { scheduleObserved } from './workflow-schedule';
 
 test('only equivalent verification triggers share active issues', () => {
@@ -112,4 +113,36 @@ test('the serialized release journeys retain the previous failure identity', () 
   const key = resultKey(path, 'schedule', 'Journeys / Run release journeys');
   expect(resultKey(path, 'workflow_dispatch', previous)).toBe(key);
   expect(resultKey(path, 'schedule', 'Journeys / Set up job')).not.toBe(key);
+});
+
+test('only a newer queue sweep replaces a displaced assignment before work starts', () => {
+  const prior = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    created_at: '',
+    updated_at: '',
+    run_attempt: 1,
+    event: 'issues',
+    path: '.github/workflows/ops-agent-assignment.yml',
+    display_title: 'Ops Agent Assignment · queue',
+    conclusion: 'cancelled',
+  };
+  const next = {
+    ...prior,
+    id: 11,
+    event: 'workflow_dispatch',
+    conclusion: 'success',
+  };
+  const targeted = {
+    ...next,
+    display_title: 'Ops Agent Assignment · targeted',
+  };
+  expect(superseded(prior, [], [next])).toBe(true);
+  expect(superseded(prior, [], [{ ...prior, id: 11 }])).toBe(false);
+  expect(superseded(prior, [], [targeted])).toBe(false);
+  expect(superseded(targeted, [], [{ ...next, id: 12 }])).toBe(false);
+  expect(superseded(prior, [], [])).toBe(false);
+  const step = { name: 'Assign', conclusion: 'cancelled' };
+  expect(superseded(prior, [{ ...step, steps: [step] }], [next])).toBe(false);
 });
