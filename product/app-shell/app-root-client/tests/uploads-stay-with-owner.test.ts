@@ -15,7 +15,10 @@ const RENAME = {
 
 type Identity = { account: string; token: string | null };
 
-function phone(answer: (sent: number) => Response) {
+function phone(
+  answer: (sent: number) => Response,
+  socket?: () => Response | null
+) {
   const { clock, timers } = createHarnessClock();
   const identity: Identity = { account: 'alice', token: 'alice-token' };
   const sent: (string | null)[] = [];
@@ -32,6 +35,20 @@ function phone(answer: (sent: number) => Response) {
         getSessionToken: () => identity.token,
       },
       getFreshAuthToken: async () => identity.token,
+      getMux: () =>
+        socket === undefined
+          ? undefined
+          : {
+              isEnabled: () => true,
+              syncHttp: async () => socket(),
+              syncRequest: async () => {
+                throw new Error('Unexpected direct request');
+              },
+              rebindAuth: () => false,
+              sendObs: () => false,
+              onAuthRevoked: () => () => {},
+              onObsFull: () => () => {},
+            },
       userId: 'alice',
       clock,
       timers,
@@ -69,4 +86,43 @@ test('a refused upload is not repeated once the phone belongs to a guest', async
   });
   await expect(upload()).rejects.toBeInstanceOf(SyncApiAuthError);
   expect(sent).toEqual(['Bearer alice-token']);
+});
+
+test('an account switch while resolving the token keeps an old upload off the new socket', async () => {
+  let frames = 0;
+  const { identity, sent, upload } = phone(accepted, () => {
+    frames += 1;
+    return accepted();
+  });
+  const pending = upload();
+  identity.account = 'bob';
+  identity.token = 'bob-token';
+  await expect(pending).rejects.toBeInstanceOf(SyncApiAuthError);
+  expect(frames).toBe(0);
+  expect(sent).toEqual([]);
+});
+
+test('the owner can upload over the socket, but fallback checks ownership again', async () => {
+  let frames = 0;
+  const { identity, sent, upload } = phone(accepted, () => {
+    frames += 1;
+    if (frames === 1) return accepted();
+    becomeGuest(identity);
+    return null;
+  });
+  await upload();
+  await expect(upload()).rejects.toBeInstanceOf(SyncApiAuthError);
+  expect(frames).toBe(2);
+  expect(sent).toEqual([]);
+});
+
+test('an upload cannot start with a different account token even if the owner returns', async () => {
+  const { identity, sent, upload } = phone(accepted);
+  identity.account = 'bob';
+  identity.token = 'bob-token';
+  const pending = upload();
+  identity.account = 'alice';
+  identity.token = 'alice-token';
+  await expect(pending).rejects.toBeInstanceOf(SyncApiAuthError);
+  expect(sent).toEqual([]);
 });

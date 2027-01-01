@@ -55,17 +55,6 @@ export async function postAppQueries(args: {
   return httpClient(args).postQueries(args.requests);
 }
 
-function sentOnlyByOwner(args: {
-  readonly fetchFn: SyncApiFetch;
-  readonly auth: SyncClientAuth;
-  readonly userId: string;
-}): SyncApiFetch {
-  return (input, init) =>
-    args.auth.getAccountId() === args.userId
-      ? args.fetchFn(input, init)
-      : Promise.reject(new SyncApiAuthError('expired'));
-}
-
 export async function postMutationBatch(args: {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
@@ -80,9 +69,22 @@ export async function postMutationBatch(args: {
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
 }): Promise<unknown> {
-  return httpClient({ ...args, fetchFn: sentOnlyByOwner(args) }).postMutations(
-    args.mutations
-  );
+  const requireOwner = () => {
+    if (args.auth.getAccountId() !== args.userId)
+      throw new SyncApiAuthError('expired');
+  };
+  requireOwner();
+  return httpClient({
+    ...args,
+    getMux: () => {
+      requireOwner();
+      return args.getMux?.();
+    },
+    fetchFn: (input, init) => {
+      requireOwner();
+      return args.fetchFn(input, init);
+    },
+  }).postMutations(args.mutations);
 }
 
 export function appBlobTransport(args: {
