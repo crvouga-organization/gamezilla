@@ -1,5 +1,7 @@
 import { present } from '@platform/assert-shared/present';
+import { formatNotationCell } from './numberlink-notation-records';
 import { endpointOwners } from './numberlink-path-validation';
+import { createSearch, searchPairs } from './numberlink-solver-search';
 import { lockOwner, waypointAllows } from './numberlink-special-tiles';
 import { connectedPairs, numberlinkComplete } from './numberlink-state';
 import {
@@ -7,6 +9,7 @@ import {
   forcedExit,
   hasCell,
   portalExit,
+  slots,
   track,
 } from './numberlink-terrain';
 import {
@@ -24,6 +27,8 @@ export type PathCheck =
   | { kind: 'clear' | 'coverage' | 'complete' | 'inconclusive' };
 
 const MAX_STEPS = 8192;
+const MAX_REPAIR_PATHS = 6;
+const MAX_REPAIR_NODES = 512;
 
 type Step = {
   key: string;
@@ -50,6 +55,78 @@ function claimed(board: NumberlinkDefinition, state: NumberlinkState) {
       occupied.set(track(board, cell, path.cells[index - 1]), path.pairId);
     });
   return occupied;
+}
+
+function visitsPerCell(state: NumberlinkState) {
+  const visits = new Map<string, number>();
+  for (const path of state.paths)
+    for (const cell of path.cells) {
+      const key = cellKey(cell);
+      visits.set(key, (visits.get(key) ?? 0) + 1);
+    }
+  return visits;
+}
+
+function firstGap(board: NumberlinkDefinition, state: NumberlinkState) {
+  const visits = visitsPerCell(state);
+  for (let y = 0; y < board.height; y++) {
+    for (let x = 0; x < board.width; x++) {
+      const cell = { x, y };
+      if (hasCell(board.holes, cell)) continue;
+      const bridge = hasCell(board.bridges, cell);
+      const lanes = bridge ? (board.hex ? 3 : 2) : 1;
+      if ((visits.get(cellKey(cell)) ?? 0) < lanes) return { cell, bridge };
+    }
+  }
+  return null;
+}
+
+function verifiedRedraw(
+  board: NumberlinkDefinition,
+  state: NumberlinkState,
+  gap: Cell
+) {
+  const nearby = new Set(neighbors(board, gap).map(cellKey));
+  const candidates = state.paths.filter((path) =>
+    path.cells.some((cell) => nearby.has(cellKey(cell)))
+  );
+  for (const path of candidates.slice(0, MAX_REPAIR_PATHS)) {
+    const pair = board.pairs.find((item) => item.id === path.pairId);
+    if (!pair) continue;
+    const kept = state.paths.filter((item) => item.pairId !== pair.id);
+    const search = {
+      ...createSearch(board, MAX_REPAIR_NODES, 1),
+      pairs: [pair],
+      occupied: new Set(claimed(board, { paths: kept }).keys()),
+    };
+    searchPairs(search, []);
+    const repair = search.solutions[0]?.paths[0];
+    if (!repair || !numberlinkComplete(board, { paths: [...kept, repair] }))
+      continue;
+    return {
+      label: pair.label,
+      from: formatNotationCell(present(repair.cells[0], 'repair start')),
+      to: formatNotationCell(present(repair.cells.at(-1), 'repair end')),
+    };
+  }
+  return null;
+}
+
+export function checkNumberlinkGaps(
+  board: NumberlinkDefinition,
+  state: NumberlinkState
+) {
+  if (connectedPairs(board, state).length !== board.pairs.length) return null;
+  const gap = firstGap(board, state);
+  if (!gap) return null;
+  const drawn = state.paths.reduce((n, path) => n + path.cells.length, 0);
+  return {
+    kind: 'gap' as const,
+    cell: formatNotationCell(gap.cell),
+    bridge: gap.bridge,
+    remaining: slots(board) - drawn,
+    redraw: verifiedRedraw(board, state, gap.cell),
+  };
 }
 
 type Edge = {

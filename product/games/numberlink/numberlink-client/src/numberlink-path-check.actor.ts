@@ -7,6 +7,7 @@ import {
 import { assert } from '@platform/assert-shared/singleton';
 import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
 import {
+  checkNumberlinkGaps,
   checkNumberlinkPaths,
   type PathCheck,
 } from '@product/numberlink-shared/numberlink-path-check';
@@ -30,6 +31,7 @@ type NumberlinkPathCheckRequest = {
 
 export type NumberlinkPathCheckResult =
   | PathCheck
+  | NonNullable<ReturnType<typeof checkNumberlinkGaps>>
   | { readonly kind: 'space'; readonly cell: string };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -82,7 +84,9 @@ function evaluateNumberlinkPaths(
   state: NumberlinkState
 ): NumberlinkPathCheckResult {
   const check = checkNumberlinkPaths(definition, state);
-  if (check.kind !== 'clear' && check.kind !== 'coverage') return check;
+  if (check.kind === 'coverage')
+    return checkNumberlinkGaps(definition, state) ?? check;
+  if (check.kind !== 'clear') return check;
   const cell = trappedSpace(definition, state);
   return cell ? { kind: 'space' as const, cell } : check;
 }

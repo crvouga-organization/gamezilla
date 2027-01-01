@@ -49,6 +49,21 @@ Feature: Complete and edit Numberlink drawings
       Then Numberlink pair "1" has no path
       And Numberlink pair "2" is connected
 
+  Rule: A path check names a single path to redraw only when the others can stay
+
+    Scenario: A drawing with two possible solutions keeps the second path intact
+      Given Alice has the Numberlink puzzle "Two bends"
+      And Alice has drawn Numberlink pair "1" through "A1 B1 C1"
+      When Alice draws Numberlink pair "2" through "C4 B4 A4"
+      Then the Numberlink check finds 6 gaps starting at A2 and suggests redrawing only pair "1"
+      And Numberlink pair "2" has the path "C4 B4 A4"
+
+    Scenario: The check identifies an empty cell even when neither path can fill the board alone
+      Given Alice has the Numberlink puzzle "Room below"
+      And Alice has drawn Numberlink pair "1" through "A1 B1 C1"
+      When Alice draws Numberlink pair "2" through "A2 B2 C2"
+      Then the Numberlink check names the gap at A3 without promising a single redraw
+
   Rule: A hint can finish an alternative drawing
     No counter-example: a finished board needs no more hints.
 

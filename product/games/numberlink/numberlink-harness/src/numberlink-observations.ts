@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
 import { encodeNumberlinkDefinition } from '@product/numberlink-shared/numberlink-definition';
+import { checkNumberlinkGaps } from '@product/numberlink-shared/numberlink-path-check';
 import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
 import {
   connectedPairs,
@@ -51,6 +52,9 @@ export const numberlinkDefinitionUnchanged = (s: NumberlinkHarness): boolean =>
   JSON.stringify(s.definition) === s.original;
 export const numberlinkEmpty = (s: NumberlinkHarness): boolean =>
   s.state.paths.length === 0;
+
+export const numberlinkGaps = (s: NumberlinkHarness) =>
+  checkNumberlinkGaps(s.definition, s.state);
 
 export function pathHint(s: NumberlinkHarness) {
   const action = numberlinkPuzzlePacks.hint?.(

@@ -156,7 +156,7 @@ export const CheckPaths: Story = {
       await canvas.findByRole('dialog', { name: 'Path check' })
     );
     await expect(
-      dialog.getByText(/Pair 1 is cut off. Try shortening path 2/)
+      await dialog.findByText(/Pair 1 is cut off. Try shortening path 2/)
     ).toBeVisible();
     await userEvent.click(dialog.getByTestId('numberlink-review-close'));
     await expect(args.onAction).not.toHaveBeenCalled();
@@ -190,13 +190,50 @@ export const CheckEmptySpace: Story = {
       await canvas.findByRole('dialog', { name: 'Path check' })
     );
     await expect(
-      dialog.getByText(/A5 needs a way in and a way out/)
+      await dialog.findByText(/A5 needs a way in and a way out/)
     ).toBeVisible();
     await userEvent.click(dialog.getByTestId('numberlink-review-close'));
     await expect(args.onAction).not.toHaveBeenCalled();
     await expect(
       canvas.getByRole('button', { name: 'C5: path 4, unfinished' })
     ).toBeVisible();
+  },
+};
+
+const bridge = catalogStory(10, 1);
+
+/** The bridge is full, but the shortcut in path 1 skips the bottom-left corner. */
+export const CheckGaps: Story = {
+  ...bridge,
+  args: {
+    ...bridge.args,
+    state: JSON.stringify({
+      paths: (
+        [
+          ['A', [0, 1, 5, 9, 13]],
+          ['B', [2, 6, 5, 4]],
+          ['C', [3, 7, 11, 15, 14, 10]],
+        ] as const
+      ).map(([pairId, cells]) => ({
+        pairId,
+        cells: cells.map((i) => ({ x: i % 4, y: Math.floor(i / 4) })),
+      })),
+    }),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const check = await canvas.findByRole('button', { name: 'Check paths' });
+    check.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Path check' })
+    );
+    const feedback = await dialog.findByText(/2 gaps left. A3 is empty/);
+    await expect(feedback).toBeVisible();
+    await expect(feedback).toHaveTextContent(
+      /Try redrawing just path 1 from A1 to B4/
+    );
+    await expect(args.onAction).not.toHaveBeenCalled();
   },
 };
 
