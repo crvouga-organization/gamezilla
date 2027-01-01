@@ -19,6 +19,7 @@ import { expectPlanned } from './held-to-model';
 import { PUZZLES_IN_A_YEAR, seedAYearOfPlay } from './year-of-play';
 
 const MINUTE = 60_000;
+const AFTER_SOLO_FALLBACK_SYNC = 16 * MINUTE;
 
 test('solving puzzles costs what the cost model plans, also after a year of them', async () => {
   await using app = await openMeteredApp();
@@ -37,9 +38,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   const player = String(await s.read(playerIdOf, 'bob'));
   await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
   await s.apply(restartApp, 'bob');
-  // Solo screens keep the live socket closed; wait past the 15-minute fallback check
-  // so rows seeded behind the device's back on the server are pulled before measuring.
-  await pass(16 * MINUTE);
+  await pass(AFTER_SOLO_FALLBACK_SYNC);
   take();
   const local = present(await s.read(actorLocalSql, 'bob'), 'device database');
   const [history] = await local.query(sql<{ puzzles: number; ratings: number }>`
