@@ -3,6 +3,7 @@ import '@product/test-world-harness/preload';
 import { expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql from '@platform/sql-shared/sql';
+import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
@@ -136,6 +137,12 @@ test('an online match costs what the cost model plans, also after a year of them
     await s.read((world) => seedAYearOfPlay(world, player, 'matches'));
   }
   take();
+  let rings = 0;
+  await s.read(async ({ harness }) => {
+    harness.loadBalancer.onRoute(({ path }) => {
+      if (path === DOORBELL_PATH) rings++;
+    });
+  });
   for (const person of PEOPLE) await s.apply(restartApp, person);
   await pass(6 * MINUTE);
   expect(take().sentBytes).toBeGreaterThan(450_000);
@@ -170,5 +177,6 @@ test('an online match costs what the cost model plans, also after a year of them
   expect(reopened.statements).toBeLessThanOrEqual(reopened.onlineReports * 3);
   expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 
+  expect(rings).toBe(0);
   await exportYearOfPlay(app);
 }, 240_000);

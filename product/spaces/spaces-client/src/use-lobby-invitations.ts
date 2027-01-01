@@ -7,7 +7,6 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { type Accessor, createMemo } from 'solid-js';
 
-// A visit can pass straight through the lobby to a game or a new local space.
 const LOBBY_SETTLE_MS = 300;
 
 function useMissingInvitedSpace(
@@ -16,19 +15,19 @@ function useMissingInvitedSpace(
   const missing = createMemo(() => {
     const id = viewer();
     if (!id) return undefined;
-    return createQuery(
+    const query = createQuery(
       () => sql<{ space_id: string }>`
       SELECT u.space_id FROM spaces_users AS u
       WHERE u.user_id = ${id} AND u.joined = ${false} AND u.deleted_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM spaces AS s WHERE s.id = u.space_id)
-      LIMIT 1
+      ORDER BY u.space_id LIMIT 1
     `
     );
+    return () => !query.isLoading() && query.rows().length > 0;
   });
-  return () => (missing()?.rows().length ?? 0) > 0;
+  return () => missing()?.() ?? false;
 }
 
-/** An invitation from a nonfriend has no inbox notice. Check once per lobby visit. */
 export function useLobbyInvitations(
   accountInLobby: Accessor<string | null>
 ): void {
@@ -43,7 +42,6 @@ export function useLobbyInvitations(
     available() && sync.paintReady() ? accountInLobby() : null
   );
   const missing = useMissingInvitedSpace(viewer);
-  // These session queries already have owners. Only request a fresh answer.
   const refresh = (name: 'mySpaceUsers' | 'mySpaces') =>
     sync.subscribeQuery(name, {}, { asksAgain: true }).unsubscribe();
   createSteadyEffect(viewer, (id) => {

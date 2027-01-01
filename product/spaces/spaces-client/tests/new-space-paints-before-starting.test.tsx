@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppLifecycleProvider } from '@platform/device-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -12,6 +13,7 @@ import { ScreenActivityContext } from '@platform/solid-context-client/screen-act
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -164,6 +166,7 @@ function createLobbyEnvironment(mutations: string[], options: LobbyOptions) {
 
 function mountSpacesScreen(options: LobbyOptions = {}) {
   const { clock, timers } = createHarnessClock();
+  const { lifecycle } = createControllableLifecycle();
   const painted = paintedFrame();
   const mutations: string[] = [];
   const env = createLobbyEnvironment(mutations, options);
@@ -187,13 +190,15 @@ function mountSpacesScreen(options: LobbyOptions = {}) {
                         <env.Router>
                           {(page) => (
                             <Journey history="local">
-                              <HostingAccount>
-                                <StopSpaceModalProvider>
-                                  <LeaveSpaceModalProvider>
-                                    {page.children}
-                                  </LeaveSpaceModalProvider>
-                                </StopSpaceModalProvider>
-                              </HostingAccount>
+                              <AppLifecycleProvider value={lifecycle}>
+                                <HostingAccount>
+                                  <StopSpaceModalProvider>
+                                    <LeaveSpaceModalProvider>
+                                      {page.children}
+                                    </LeaveSpaceModalProvider>
+                                  </StopSpaceModalProvider>
+                                </HostingAccount>
+                              </AppLifecycleProvider>
                             </Journey>
                           )}
                         </env.Router>
