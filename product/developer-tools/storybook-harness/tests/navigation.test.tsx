@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { FramePort } from '@platform/clock-client/solid';
-import { AppLogo } from '@platform/ui-client/app-logo';
+import { AppLogo, BrandScene, GamesArt } from '@platform/ui-client/app-logo';
 import type { AppRouter } from '@platform/ui-client/app-router';
 import {
   AppRouterProvider,
@@ -13,6 +13,7 @@ import {
 import { BrandIcon } from '@platform/ui-client/brand-icon';
 import { ComposeProviders } from '@platform/ui-client/compose-providers';
 import { useBreadcrumbNav } from '@platform/ui-client/use-breadcrumb-nav';
+import { DINOSAUR } from '@platform/ui-shared/app-icon';
 import { hrefToPath } from '@platform/ui-shared/href';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { fireEvent, screen } from '@solidjs/testing-library';
@@ -242,6 +243,30 @@ describe('useBreadcrumbNav', () => {
     expect(canPop.calls).toEqual(['back']);
     expect(cannot.calls).toEqual(['replace:/home']);
   });
+});
+
+test('the logo, tab and scene each crop the same portrait with their own mask', () => {
+  const { container } = renderUi(() => (
+    <>
+      <AppLogo name="acme" />
+      <GamesArt />
+      <BrandScene />
+    </>
+  ));
+  const marks = [...container.querySelectorAll('g[clip-path]')];
+  expect(marks).toHaveLength(3);
+  const masks = marks.map((mark) => mark.getAttribute('clip-path'));
+  expect(new Set(masks).size).toBe(3);
+  for (const mark of marks) {
+    const mask = mark.closest('svg')?.querySelector('clipPath');
+    expect(mask?.id).toBeTruthy();
+    expect(mark.getAttribute('clip-path')).toBe(`url(#${mask?.id})`);
+    const layers = Array.from(mark.querySelectorAll('path'), (path) => ({
+      d: path.getAttribute('d'),
+      fill: path.getAttribute('fill'),
+    }));
+    expect(layers).toEqual([...DINOSAUR]);
+  }
 });
 
 describe('brand + providers', () => {

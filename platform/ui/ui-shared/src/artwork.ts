@@ -2,11 +2,14 @@ import { ART } from './palette-values.ts';
 
 export { ART };
 
+const logoSize = 100;
+
 export const ART_STYLE = {
   viewBox: '0 0 48 48',
   stroke: ART.ink,
   weight: 2,
-  logoViewBox: '0 0 100 100',
+  logoSize,
+  logoViewBox: `0 0 ${logoSize} ${logoSize}`,
   tileRadius: 24,
   logoWeight: 3.5,
   sceneWeight: 2.5,

@@ -4,39 +4,49 @@ export const LAUNCH_ICON_PERCENT = 28;
 
 type IconSurface = 'rounded' | 'launcher' | 'background' | 'foreground';
 
-export const DINOSAUR: readonly {
-  d: string;
-  fill: string;
-  detail?: boolean;
-}[] = [
+export const DINOSAUR = [
   {
     fill: ART.brand,
-    d: 'M45 27C30 9 37 5 57 16ZM35 42C12 24 20 15 40 27ZM29 56C7 42 15 33 34 43Z',
+    d: 'M13 88C-1 73 5 63 21 66C6 52 11 40 29 44C19 26 30 18 47 28L44 70Z',
   },
   {
     fill: ART.paper,
-    d: 'M14 54C23 61 28 54 29 41C31 22 44 15 63 15C80 15 90 23 90 36C90 48 83 53 65 53Q66 59 75 59C84 59 82 72 70 68Q72 73 71 80Q71 86 65 86H59Q52 86 52 79Q45 80 39 79Q39 86 33 86H28Q22 86 22 80V74C14 70 9 63 9 56C9 52 11 51 14 54Z',
+    d: 'M-9 104C11 90 16 74 21 53C26 34 42 27 58 20C74 13 88 20 89 34C90 50 74 61 56 64C51 75 58 91 65 104Z',
   },
-  {
-    fill: ART.ink,
-    d: 'M59.5 34a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0Z',
-    detail: true,
-  },
+  { fill: ART.ink, d: 'M54.8 42a4.8 4.8 0 1 1-9.6 0a4.8 4.8 0 1 1 9.6 0Z' },
 ] as const;
+
+export function dinosaurFrame(shape: 'round' | 'rounded') {
+  const inset = shape === 'round' ? ART_STYLE.logoWeight : 0;
+  const edge = ART_STYLE.logoSize - 2 * inset;
+  return {
+    x: inset,
+    y: inset,
+    width: edge,
+    height: edge,
+    rx: shape === 'round' ? edge / 2 : ART_STYLE.tileRadius,
+  };
+}
 
 export function appIcon(surface: IconSurface = 'rounded'): string {
   const tile =
     surface === 'foreground'
       ? ''
-      : `<rect width="100%" height="100%" rx="${surface === 'rounded' ? ART_STYLE.tileRadius : 0}" fill="${ART_STYLE.tile}"/>`;
+      : `<rect width="100%" height="100%" fill="${ART_STYLE.tile}"/>`;
   const dinosaur =
     surface === 'background'
       ? ''
-      : DINOSAUR.map(
-          (layer) =>
-            `<path d="${layer.d}" fill="${layer.fill}" stroke="${layer.detail ? 'none' : ART_STYLE.stroke}"/>`
-        ).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ART_STYLE.logoViewBox}" stroke-linejoin="round" stroke-width="${ART_STYLE.logoWeight}">${tile}${dinosaur}</svg>`;
+      : DINOSAUR.map(({ d, fill }) => `<path d="${d}" fill="${fill}"/>`).join(
+          ''
+        );
+  let artwork = tile + dinosaur;
+  if (surface === 'rounded' || surface === 'foreground') {
+    const frame = dinosaurFrame(surface === 'foreground' ? 'round' : 'rounded');
+    const id = `dinosaur-${surface}`;
+    const mask = `<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" rx="${frame.rx}"/>`;
+    artwork = `<defs><clipPath id="${id}">${mask}</clipPath></defs><g clip-path="url(#${id})">${artwork}</g>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ART_STYLE.logoViewBox}">${artwork}</svg>`;
 }
 
 export const APP_ICON_SVG = appIcon();
