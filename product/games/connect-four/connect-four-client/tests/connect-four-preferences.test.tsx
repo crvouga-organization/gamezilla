@@ -400,6 +400,51 @@ describe('what the board shows the eye before a drop', () => {
   });
 });
 
+test('a simultaneous pop identifies both lines without calling an opposing disc a winner', async () => {
+  const before = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
+  const view = board({}, { position: before + ',p3', interactive: false });
+  try {
+    await settled();
+    const otherLine = () =>
+      view.container.querySelectorAll('[data-other-line]');
+    expect(otherLine()).toHaveLength(4);
+    for (const index of [3, 4, 5, 6]) {
+      const cell = view.getByTestId(`board-cell-${index}`);
+      expect(cell).toHaveAttribute('data-other-line', 'true');
+      expect(cell).toHaveAttribute('data-winning', 'false');
+    }
+    expect(view.getByTestId('board-cell-3')).toHaveAttribute(
+      'data-last',
+      'true'
+    );
+    expect(
+      view.container.querySelectorAll('[data-winning="true"]')
+    ).toHaveLength(4);
+    expect(column(view, 4)).toHaveAccessibleDescription(
+      /row 2: Red circle, winning disc/
+    );
+    expect(column(view, 4)).toHaveAccessibleDescription(
+      /row 1: Yellow diamond, other completed line/
+    );
+    expect(column(view, 7)).not.toHaveAccessibleDescription(/winning disc/);
+    view.setPosition(before);
+    flush();
+    expect(otherLine()).toHaveLength(0);
+    expect(column(view, 7)).not.toHaveAccessibleDescription(
+      /other completed line/
+    );
+    view.setPosition('c4:2:p71:3,0,4,1,6,2,4,3,p3');
+    flush();
+    expect(otherLine()).toHaveLength(0);
+    expect(view.getByTestId('board-cell-3')).toHaveAttribute(
+      'data-winning',
+      'true'
+    );
+  } finally {
+    view.unmount();
+  }
+});
+
 describe('marking the last disc played', () => {
   test('is on by default and rings the newest disc', async () => {
     const view = board({});

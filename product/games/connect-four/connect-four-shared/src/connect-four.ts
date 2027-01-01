@@ -31,6 +31,7 @@ export type ConnectFour = {
   readonly turn: Disc;
   readonly result: 0 | Disc | 3;
   readonly winning: readonly number[];
+  readonly otherLine?: readonly number[];
   readonly lastPopAlignment: PopAlignment | null;
   readonly scores: readonly [number, number];
   readonly round: number;
@@ -225,6 +226,7 @@ function updatedScores(
 type RoundOutcome = {
   readonly winner: 0 | Disc | 3;
   readonly winning: readonly number[];
+  readonly otherLine?: readonly number[];
   readonly popAlignment?: PopAlignment;
 };
 
@@ -232,6 +234,7 @@ function boardResult(outcome: RoundOutcome) {
   return {
     result: outcome.winner,
     winning: outcome.winning,
+    ...(outcome.otherLine ? { otherLine: outcome.otherLine } : {}),
     lastPopAlignment: outcome.popAlignment ?? null,
   };
 }
@@ -361,12 +364,12 @@ function popOutcome(
   const ownWin = winningCells(board, player, game);
   const opponent: Disc = player === 1 ? 2 : 1;
   const oppWin = winningCells(board, opponent, game);
-  if (ownWin.length >= game.connect)
-    return {
-      winner: player,
-      winning: ownWin,
-      popAlignment: oppWin.length >= game.connect ? 'both' : 'mover',
-    };
+  if (ownWin.length >= game.connect) {
+    const win = { winner: player, winning: ownWin };
+    return oppWin.length >= game.connect
+      ? { ...win, popAlignment: 'both', otherLine: oppWin }
+      : { ...win, popAlignment: 'mover' };
+  }
   if (oppWin.length >= game.connect)
     return { winner: opponent, winning: oppWin, popAlignment: 'opponent' };
   const drawn = game.roundMoves + 1 >= maxMovesPerRound(game);

@@ -18,6 +18,7 @@ type LinePosition = {
   readonly turn: 1 | 2;
   readonly result: 0 | 1 | 2 | 3;
   readonly winning: readonly number[];
+  readonly otherLine?: readonly number[] | undefined;
 };
 
 type TurnProps = {
@@ -104,7 +105,10 @@ function cellLabelText(
   const columns = game.columns ?? DEFAULT_COLUMNS;
   const identity =
     disc === 1 ? t`Red circle` : disc === 2 ? t`Yellow diamond` : t`Empty`;
-  return game.winning.includes(row * columns + column)
+  const cell = row * columns + column;
+  if (game.otherLine?.includes(cell))
+    return t`Column ${column + 1}, row ${row + 1}: ${identity}, other completed line`;
+  return game.winning.includes(cell)
     ? t`Column ${column + 1}, row ${row + 1}: ${identity}, winning disc`
     : t`Column ${column + 1}, row ${row + 1}: ${identity}`;
 }
@@ -253,6 +257,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
       connect={view.connect()}
       active={game().turn}
       winning={game().winning}
+      otherLine={game().otherLine}
       popMode={view.popMode()}
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
