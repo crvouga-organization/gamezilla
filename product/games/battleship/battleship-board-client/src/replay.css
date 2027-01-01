@@ -65,3 +65,16 @@
     }
   }
 }
+
+@container arena-room (width < 550px) and (width < 18rem) and (height < 430px) {
+  [data-game-fixed]:not([data-game-replay])
+    [data-paired-panels]
+    [data-sizing="content"]:has(> [data-action="analyze-shot"])
+    > button[data-component="Button"] {
+    height: auto;
+    min-height: var(--ui-control-size-md);
+    @container arena-room (width < 250px) {
+      flex-basis: 44%;
+    }
+  }
+}
