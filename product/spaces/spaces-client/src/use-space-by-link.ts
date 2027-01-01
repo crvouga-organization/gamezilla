@@ -15,7 +15,7 @@ export type SpaceLinkRead = {
 export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   const sync = useSyncEngineInstance();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
-  let active: { readonly spaceId: string } | undefined;
+  let activeLink: { readonly spaceId: string } | undefined;
   const [answered, setAnswered] = createSteadySignal(spaceId, () => false);
   createSteadyEffect(
     () => ({
@@ -33,12 +33,12 @@ export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
       const handle = sync.subscribeQueries([
         { name: spaceByLink.name, params },
       ]);
-      active = params;
+      activeLink = params;
       void handle.ready.then((ready) => {
-        if (active === params && ready) setAnswered(true);
+        if (activeLink === params && ready) setAnswered(true);
       });
       return () => {
-        active = undefined;
+        activeLink = undefined;
         handle.unsubscribe();
       };
     }
@@ -46,10 +46,9 @@ export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   return {
     answered,
     askAgain: () => {
-      if (!active) return;
-      // Before Join the visitor receives no room updates to invalidate a missing answer.
+      if (!activeLink) return;
       sync
-        .subscribeQuery(spaceByLink.name, active, { asksAgain: true })
+        .subscribeQuery(spaceByLink.name, activeLink, { asksAgain: true })
         .unsubscribe();
     },
   };
