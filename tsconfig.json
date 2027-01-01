@@ -854,6 +854,9 @@
       "@product/match-history-shared/*": [
         "./product/play/match-history-shared/src/*"
       ],
+      "@product/match-projection-shared/*": [
+        "./product/play/match-projection-shared/src/*"
+      ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"
       ],

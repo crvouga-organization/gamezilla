@@ -10,14 +10,14 @@ import {
   offerMultiplayerDrawMutation,
 } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { multiplayerTopicsForGameId } from '@product/game-matchmaking-shared/multiplayer-topics';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
 import {
   abortMultiplayerMutation,
   resignMultiplayerMutation,
 } from '@product/game-matchmaking-shared/quit-match-mutations';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
-import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
+import { multiplayerTopicsForGameId } from '@product/match-projection-shared/multiplayer-topics';
+import { MULTIPLAYER_TOPIC_MAP } from '@product/match-projection-shared/topic-map';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';

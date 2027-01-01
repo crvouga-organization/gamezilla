@@ -10,7 +10,8 @@
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",
         "@platform/ui-semantic-client#src",
-        "@platform/ui-shared#src"
+        "@platform/ui-shared#src",
+        "@product/game-stage-fit-client#src"
       ]
     }
   }

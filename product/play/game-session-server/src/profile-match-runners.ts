@@ -9,10 +9,6 @@ import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
 import {
-  MULTIPLAYER_SESSION_ROWS_LIMIT,
-  readSharedUserMultiplayerGames,
-} from '@product/game-matchmaking-shared/multiplayer-session-query';
-import {
   matchKeptActivity,
   matchKeptRecord,
 } from '@product/game-matchmaking-shared/profile-kept-games';
@@ -35,6 +31,10 @@ import {
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
 } from '@product/game-matchmaking-shared/time-control';
+import {
+  MULTIPLAYER_SESSION_ROWS_LIMIT,
+  readSharedUserMultiplayerGames,
+} from '@product/match-projection-shared/multiplayer-session-query';
 import {
   type PersonScope,
   readPersonScope,

@@ -2,7 +2,7 @@ import {
   type ComposedSubs,
   composeSubs,
 } from '@product/app-module-shared/compose';
-import { registerChessHistoryCodecLoader } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { registerChessHistoryCodecLoader } from '@product/match-projection-shared/multiplayer-session-query';
 import type { LOADED_GAME_PLUGINS } from './game-plugins-loader';
 import { loadAfterWarmup } from './game-warmup';
 

@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
+import { createCompositeFit } from '@product/game-stage-fit-client/viewport-fit';
 import { createRoot, flush } from 'solid-js';
-import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
 
 type Drawing = { followsTheWidth: number; followsTheZoom: number };
 

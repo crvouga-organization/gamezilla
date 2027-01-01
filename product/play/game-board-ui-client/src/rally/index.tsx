@@ -23,7 +23,11 @@ import {
   PaddleCourt,
   type PaddleCourtProps,
 } from '../paddle-court/index';
-import { paddlePlan, reachedTarget } from '../paddle-court/policy';
+import {
+  paddlePlan,
+  reachedTarget,
+  sharedInstruction,
+} from '../paddle-court/policy';
 
 type PongSide = 'left' | 'right';
 type Rally = {
@@ -495,4 +499,9 @@ function pongStatusStage(
   if (controls?.stale) return { stage: 'reconnecting' };
   if (controls?.paused) return { stage: 'paused' };
   return { stage: state.phase };
+}
+
+export function usePaddleGuidance(shared: () => boolean) {
+  const mode = useLayoutMode();
+  return () => sharedInstruction(shared() ? 'shared' : 'independent', mode());
 }

@@ -19,7 +19,6 @@ import {
 } from '@product/game-matchmaking-shared/account-privacy';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { pgnExtends } from '@product/game-matchmaking-shared/live-match-command';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { publishMatchGame } from '@product/game-matchmaking-shared/publish-match-game';
@@ -36,6 +35,7 @@ import {
   MATCH_HISTORY_META,
   META_FLAG,
 } from '@product/match-history-shared/match-history-meta';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';

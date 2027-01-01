@@ -13,8 +13,10 @@ import {
   type GameSide,
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
-import { CourtPreview } from '@product/game-board-ui-client/rally';
-import { usePaddleGuidance } from '@product/game-board-ui-client/rally/instructions';
+import {
+  CourtPreview,
+  usePaddleGuidance,
+} from '@product/game-board-ui-client/rally';
 import {
   type PongArena,
   pongArenaGeometry,

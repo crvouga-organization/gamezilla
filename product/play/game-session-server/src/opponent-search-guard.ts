@@ -12,7 +12,6 @@ import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game
 import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { readStandaloneDeviceControl } from '@product/game-matchmaking-shared/multiplayer-device-control';
-import { prefetchMultiplayerTopics } from '@product/game-matchmaking-shared/multiplayer-topics';
 import {
   readAlreadyLooking,
   readSearchRatingAhead,
@@ -22,6 +21,7 @@ import {
   utcDayStartMs,
 } from '@product/game-matchmaking-shared/reconcile-live-games';
 import { activeGameSessionsOf } from '@product/game-session-app-module-shared/game-session-participation';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import { requireUnfinishedGamesInMutation } from '@product/permissions-shared/unfinished-games-permission';
 
 const SEARCH_MUTATIONS: ReadonlySet<string> = new Set([

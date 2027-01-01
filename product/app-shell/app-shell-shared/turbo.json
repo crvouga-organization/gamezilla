@@ -20,6 +20,7 @@
         "@product/game-plugins-shared#src",
         "@product/game-puzzle-shared#src",
         "@product/game-session-app-module-shared#src",
+        "@product/match-projection-shared#src",
         "@product/notifications-shared#src",
         "@product/observatory-shared#src",
         "@product/permissions-shared#src",

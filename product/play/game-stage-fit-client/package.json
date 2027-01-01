@@ -1,0 +1,28 @@
+{
+  "name": "@product/game-stage-fit-client",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "devDependencies": {
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript",
+  "dependencies": {
+    "@platform/clock-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "solid-js": "catalog:"
+  }
+}

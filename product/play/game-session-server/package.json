@@ -35,6 +35,7 @@
     "@product/game-session-app-module-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",
     "@product/match-history-shared": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/notifications-server": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "@product/observatory-shared": "workspace:*",

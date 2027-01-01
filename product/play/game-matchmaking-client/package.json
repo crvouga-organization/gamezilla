@@ -52,6 +52,7 @@
     "@product/game-session-shared": "workspace:*",
     "@product/game-simulation-shared": "workspace:*",
     "@product/game-ui-client": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/moderation-client": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/permissions-client": "workspace:*",

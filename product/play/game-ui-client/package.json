@@ -78,6 +78,7 @@
     "@platform/ui-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",
+    "@product/game-stage-fit-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",

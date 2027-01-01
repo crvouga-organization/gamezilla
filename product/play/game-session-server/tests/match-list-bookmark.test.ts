@@ -15,8 +15,8 @@ import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
