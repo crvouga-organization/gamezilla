@@ -1,12 +1,10 @@
 import { createArrival } from '@platform/async-client/live-read';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { AfterFirstScreenIdle } from '@product/app-root-client/after-first-screen-idle';
 import { deferredModule } from '@product/app-root-client/cold-spaces-shell';
-import { AfterReveal } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-
-const LIVE_REPORTER_DELAY_MS = 60_000;
 
 const LIVE_REPORTER = deferredModule(
   () => import('@product/observatory-client/live-session-reporter')
@@ -26,10 +24,8 @@ export function DeferredLiveSessionReporter(props: {
   return (
     <>
       <Show when={!due() && reporter() === undefined && dbReady()}>
-        <AfterReveal
+        <AfterFirstScreenIdle
           timers={env.timers}
-          delayMs={LIVE_REPORTER_DELAY_MS}
-          immediateEvent="app:prefetch-now"
           onDue={() => void setDue(true)}
         />
       </Show>
