@@ -1,7 +1,12 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Tournament,
   tournamentRevision,
@@ -14,6 +19,7 @@ import {
 } from '@product/game-ui-client/game-menu-screen';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, Show } from 'solid-js';
 import { usePersonName } from './game-session-status';
@@ -52,6 +58,88 @@ type RegistrationProps = {
   actions: Actions;
 };
 
+export function useRegistrationCancellation(
+  entry: () => Tournament | undefined,
+  actions: Actions
+) {
+  const request = createMemo(() => {
+    const current = entry();
+    if (
+      current?.first !== null ||
+      current.limit !== null ||
+      !actions.host() ||
+      actions.disabled() ||
+      actions.playing()
+    )
+      return;
+    return { id: current.id, expected: tournamentRevision(current) };
+  });
+  const [open, setOpen] = createSteadySignal(request, () => false);
+  const dismiss = () => setOpen(false);
+  return {
+    open,
+    dismiss,
+    disabled: () => !request(),
+    ask: () => setOpen(!!request()),
+    confirm: () => {
+      const target = request();
+      if (!open() || !target) return;
+      dismiss();
+      void actions.send({ operation: 'close', ...target });
+    },
+  };
+}
+
+type Cancellation = ReturnType<typeof useRegistrationCancellation>;
+
+function ManageRegistration(props: {
+  playing: boolean;
+  cancellation: Cancellation;
+}) {
+  const { cancellation } = props;
+  return (
+    <>
+      <Show when={props.playing}>
+        <Narrative purpose="metadata">
+          {t`Finish the current game before changing the tournament.`}
+        </Narrative>
+      </Show>
+      <Details
+        purpose="alternatives"
+        title={t`Manage registration`}
+        toggleTestId="tournament-manage"
+      >
+        <Action
+          purpose="request-removal"
+          scope="task"
+          label={t`Cancel registration`}
+          opens="dialog"
+          dataSet={{ testid: 'tournament-close' }}
+          disabled={cancellation.disabled()}
+          run={cancellation.ask}
+        />
+      </Details>
+      <Show when={cancellation.open()}>
+        <DefineBackButton
+          label={t`Tournaments`}
+          onPress={cancellation.dismiss}
+        />
+        <Confirmation
+          consequence="destructive"
+          visible
+          title={t`Cancel registration for everyone?`}
+          message={t`Everyone loses their place. You can’t reopen this registration.`}
+          confirmLabel={t`Cancel for everyone`}
+          cancelLabel={t`Go back`}
+          confirmDataSet={{ testid: 'tournament-confirm' }}
+          onConfirm={cancellation.confirm}
+          onCancel={cancellation.dismiss}
+        />
+      </Show>
+    </>
+  );
+}
+
 function useRulesAvailable(props: { entry: Tournament }) {
   const rules = useTurnGames();
   return createMemo(() => tournamentRulesAvailable(rules, props.entry));
@@ -66,7 +154,12 @@ function useRegistration(props: RegistrationProps) {
   const ready = useStartReady(() => props.entry.startsAt);
   const missing = () => size().min - props.entry.players.length;
   const canJoin = () => available() && props.entry.players.length < size().max;
-  const canStart = () => available() && ready() && missing() <= 0;
+  const canStart = () =>
+    props.actions.host() &&
+    available() &&
+    ready() &&
+    missing() <= 0 &&
+    !props.actions.playing();
   const rosterStatus = () => {
     if (!joined() && !canJoin()) return t`Registration is full.`;
     if (!joined() && !props.actions.host()) return;
@@ -84,15 +177,15 @@ function useRegistration(props: RegistrationProps) {
       : props.actions.host()
         ? t`These rules are unavailable. Cancel registration and start over.`
         : t`These rules are unavailable. Ask the host to start over.`;
-  const joinFirst = () =>
-    !joined() && canJoin() && (!props.actions.host() || missing() > 0);
-  const startDisabled = () =>
-    !canStart() || props.actions.disabled() || props.actions.playing();
+  const joinFirst = () => !joined() && canJoin() && !canStart();
+  const startDisabled = () => !canStart() || props.actions.disabled();
   return { joined, canJoin, joinFirst, startDisabled, waiting };
 }
 
 /** Where registration stands, over starting the tournament and taking or giving up a place. */
-export function RegistrationStep(props: RegistrationProps) {
+export function RegistrationStep(
+  props: RegistrationProps & { cancelling: boolean }
+) {
   const { joined, canJoin, joinFirst, startDisabled, waiting } =
     useRegistration(props);
   return (
@@ -114,7 +207,11 @@ export function RegistrationStep(props: RegistrationProps) {
           dataSet={{
             testid: joined() ? 'tournament-leave' : 'tournament-join',
           }}
-          disabled={props.actions.disabled() || (!joined() && !canJoin())}
+          disabled={
+            props.cancelling ||
+            props.actions.disabled() ||
+            (!joined() && !canJoin())
+          }
           run={() =>
             void props.actions.send({
               operation: joined() ? 'leave' : 'join',
@@ -131,7 +228,7 @@ export function RegistrationStep(props: RegistrationProps) {
           task="play"
           label={t`Start tournament`}
           dataSet={{ testid: 'tournament-start' }}
-          disabled={startDisabled()}
+          disabled={props.cancelling || startDisabled()}
           run={() =>
             void props.actions.send({
               operation: 'start',
@@ -146,7 +243,7 @@ export function RegistrationStep(props: RegistrationProps) {
 }
 
 export function Registration(
-  props: Omit<RegistrationProps, 'actions'> & { share: () => void }
+  props: RegistrationProps & { cancellation: Cancellation }
 ) {
   const available = useRulesAvailable(props);
   const ready = useStartReady(() => props.entry.startsAt);
@@ -175,9 +272,16 @@ export function Registration(
             task="share"
             label={t`Invite friends by link`}
             dataSet={{ testid: 'tournament-share' }}
-            run={props.share}
+            disabled={props.cancellation.open()}
+            run={props.actions.share}
           />
         </Section>
+      </Show>
+      <Show when={props.actions.host() && props.entry.limit === null}>
+        <ManageRegistration
+          playing={props.actions.playing()}
+          cancellation={props.cancellation}
+        />
       </Show>
     </Section>
   );

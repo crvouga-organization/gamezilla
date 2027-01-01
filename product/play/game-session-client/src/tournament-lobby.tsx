@@ -15,6 +15,7 @@ import type { Actions } from './use-tournament-actions';
 
 type LobbyModel = SetupModel & {
   readonly entry: () => Tournament | undefined;
+  readonly cancellation: { readonly open: () => boolean };
   readonly name: (game: string) => string;
   readonly size: () => { readonly min: number; readonly max: number };
 };
@@ -64,6 +65,7 @@ export function TournamentLobby(props: {
                 entry={entry()}
                 actions={actions}
                 me={props.me}
+                cancelling={model.cancellation.open()}
               />
             </Show>
           )}

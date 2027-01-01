@@ -195,7 +195,7 @@ function expectFlatRegistrationLayout() {
     'tournament-registration',
     'tournament-start',
     'tournament-leave',
-    'tournament-close',
+    'tournament-manage',
   ]) {
     expect(
       screen.getByTestId(id).closest('[data-component="Surface"]')
@@ -203,6 +203,12 @@ function expectFlatRegistrationLayout() {
   }
   expectInLobbyFooter('tournament-start');
   expectInLobbyFooter('tournament-leave');
+}
+
+function manageRegistration() {
+  fireEvent.click(screen.getByTestId('tournament-manage'));
+  flush();
+  return screen.getByTestId('tournament-close');
 }
 
 test('registration, close, and live fixture controls render as solid or outlined buttons rather than ghost text', () => {
@@ -241,21 +247,16 @@ test('registration, close, and live fixture controls render as solid or outlined
     'data-face',
     'primary'
   );
-  expect(screen.getByTestId('tournament-close')).toHaveAttribute(
-    'data-face',
-    'danger-outline'
-  );
-
-  fireEvent.click(screen.getByTestId('tournament-close'));
+  const cancel = manageRegistration();
+  expect(cancel).toHaveAttribute('data-face', 'danger-outline');
+  fireEvent.click(cancel);
   flush();
-  expect(
-    screen
-      .getByTestId('tournament-confirm')
-      .closest('[data-component="Surface"]')
-  ).toBeNull();
+  expect(screen.getByRole('dialog')).toContainElement(
+    screen.getByTestId('tournament-confirm')
+  );
   expect(screen.getByTestId('tournament-confirm')).toHaveAttribute(
     'data-face',
-    'danger-outline'
+    'danger'
   );
   expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute(
     'data-face',
@@ -388,11 +389,14 @@ const waitingCup: Tournament = {
 test('Back dismisses cancellation before leaving registration', () => {
   const { back, opened, sent } = renderTournament({ entries: [waitingCup] });
   expect(screen.getByText('Waiting for one more player.')).toBeVisible();
-  fireEvent.click(screen.getByTestId('tournament-close'));
+  fireEvent.click(manageRegistration());
   flush();
+  expect(screen.getByTestId('tournament-confirm')).toBeVisible();
   back();
   flush();
   expect(screen.queryByTestId('tournament-confirm')).toBeNull();
+  expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  expect(screen.getByTestId('tournament-leave')).toBeEnabled();
   expect(opened).toEqual([]);
   expect(sent).toEqual([]);
   back();
@@ -468,6 +472,24 @@ test('a host short of players can join before starting', () => {
   expect(sent).toEqual([{ operation: 'join', id: 'cup' }]);
 });
 
+test('a host can take a place before the start time unless deciding to cancel', () => {
+  const { sent } = renderTournament({
+    entries: [{ ...waitingCup, players: ['alice', 'bob'], startsAt: 60_000 }],
+    me: 'carol',
+  });
+  const join = screen.getByTestId('tournament-join');
+  expect(join).toHaveAttribute('data-face', 'primary');
+  expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  fireEvent.click(manageRegistration());
+  flush();
+  expect(join).toBeDisabled();
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(join).toBeEnabled();
+  expect(sent).toEqual([]);
+});
+
 test('a cancelled registration offers no command the space would refuse', () => {
   renderTournament({
     entries: [{ ...waitingCup, limit: 0 }],
@@ -482,13 +504,16 @@ test('a cancelled registration offers no command the space would refuse', () => 
   expect(screen.queryByRole('contentinfo')).toBeNull();
 });
 
-test('registered guests know the host starts the game', () => {
-  renderTournament({
+test('registered guests can leave their place while waiting for the host', () => {
+  const { sent } = renderTournament({
     entries: [{ ...waitingCup, players: ['alice', 'bob'] }],
     host: false,
   });
   expect(screen.getByText(/Waiting for the host to start/)).toBeVisible();
   expect(screen.queryByTestId('tournament-start')).toBeNull();
+  expect(screen.queryByTestId('tournament-manage')).toBeNull();
+  fireEvent.click(screen.getByTestId('tournament-leave'));
+  expect(sent).toEqual([{ operation: 'leave', id: 'cup' }]);
 });
 
 test('Given registration is open, when a player invites friends, then the space link controls open without a tournament command', () => {
