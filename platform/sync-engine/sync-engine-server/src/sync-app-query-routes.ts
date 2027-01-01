@@ -14,7 +14,6 @@ import {
   versionedContract,
 } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
-import { syncBodyCap } from './body-cap';
 import { type ChangesBehind, changesBehindReader } from './bookmarked-query';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
@@ -43,7 +42,7 @@ import type { ComposedQueryEnv } from './run-result-query';
 import { startQueryPrefetches } from './start-query-prefetches';
 import type { SyncAppAuth } from './sync-app-auth';
 import { isAuthErrorBody } from './sync-app-auth';
-import { assertSyncProtocol } from './sync-protocol-gate';
+import { assertSyncProtocol, syncBodyCap } from './sync-protocol-gate';
 import {
   answerWithStamps,
   hasStamps,

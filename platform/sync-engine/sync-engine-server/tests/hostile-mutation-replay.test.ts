@@ -83,11 +83,7 @@ test('forged invalid createdAt cannot replay an applied mutation after receipt p
   }
 });
 
-test('forged createdAt cannot re-accept a server-mode operation after receipt and operation pruning', async () => {
-  const db = SqlClientImplEmulatesSqlite.open();
-  await db.connect();
-  await reconcileSqliteSchema(db, syncEngineServerSchema);
-  let nowMs = Date.parse(START);
+function operationSender(db: SqlClient, now: () => number) {
   let ids = 0;
   const serverOp = defineMutation({
     name: 'serverOp',
@@ -112,10 +108,10 @@ test('forged createdAt cannot re-accept a server-mode operation after receipt an
         execute: async () => ({ ok: true }),
       }),
     },
-    now: () => nowMs,
+    now,
     createId: () => `id-${++ids}`,
   });
-  const send = async (createdAt: string) => {
+  return async (createdAt: string) => {
     const response = await app.request('http://example.test/mutations', {
       method: 'POST',
       headers: {
@@ -139,6 +135,14 @@ test('forged createdAt cannot re-accept a server-mode operation after receipt an
     const parsed = verdictsSchema.parse(await response.json());
     return parsed.verdicts[0]?.status;
   };
+}
+
+test('forged createdAt cannot re-accept a server-mode operation after receipt and operation pruning', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
+  let nowMs = Date.parse(START);
+  const send = operationSender(db, () => nowMs);
   try {
     expect(await send(new Date(nowMs).toISOString())).toBe('applied');
     await db.run(sql`
@@ -224,12 +228,8 @@ test('an unaligned substring collision in sync_engine_known_mutations does not b
   }
 });
 
-test('a valid fresh mutation issues only one receipt-claim statement and zero extra round-trips', async () => {
-  const raw = SqlClientImplEmulatesSqlite.open();
-  await raw.connect();
-  await reconcileSqliteSchema(raw, syncEngineServerSchema);
-  const statements: string[] = [];
-  const wrap = (inner: SqlClient): SqlClient => ({
+function recordingClient(raw: SqlClient, statements: string[]): SqlClient {
+  const record = (inner: SqlClient): SqlClient => ({
     connect: () => inner.connect(),
     disconnect: () => inner.disconnect(),
     prepare: (q) => inner.prepare(q),
@@ -241,8 +241,32 @@ test('a valid fresh mutation issues only one receipt-claim statement and zero ex
       statements.push(q.sql);
       return inner.run(q);
     },
-    transaction: (fn, mode) => inner.transaction((tx) => fn(wrap(tx)), mode),
+    transaction: () => {
+      throw new Error('unexpected nested mutation transaction');
+    },
   });
+  return {
+    ...record(raw),
+    transaction: (fn, mode) => raw.transaction((tx) => fn(record(tx)), mode),
+  };
+}
+
+function expectSingleClaim(statements: readonly string[]) {
+  const knownReads = statements.filter((text) =>
+    /SELECT\s+['"]receipt['"]/i.test(text)
+  );
+  const claims = statements.filter((text) =>
+    text.includes('INSERT INTO sync_engine_mutations_applied')
+  );
+  expect(claims).toHaveLength(1);
+  expect(knownReads).toHaveLength(0);
+}
+
+test('a valid fresh mutation issues only one receipt-claim statement and zero extra round-trips', async () => {
+  const raw = SqlClientImplEmulatesSqlite.open();
+  await raw.connect();
+  await reconcileSqliteSchema(raw, syncEngineServerSchema);
+  const statements: string[] = [];
   let nowMs = Date.parse(START);
   let ids = 0;
   const save = defineMutation({
@@ -259,7 +283,7 @@ test('a valid fresh mutation issues only one receipt-claim statement and zero ex
       accountId: 'alice',
       isAnon: false,
     }),
-    getSql: () => wrap(raw),
+    getSql: () => recordingClient(raw, statements),
     queries: {},
     mutations: mutationRegistry([save]),
     now: () => nowMs,
@@ -287,14 +311,7 @@ test('a valid fresh mutation issues only one receipt-claim statement and zero ex
       }),
     });
     expect(response.status).toBe(200);
-    const knownReads = statements.filter((text) =>
-      /SELECT\s+['"]receipt['"]/i.test(text)
-    );
-    const claims = statements.filter((text) =>
-      text.includes('INSERT INTO sync_engine_mutations_applied')
-    );
-    expect(claims).toHaveLength(1);
-    expect(knownReads).toHaveLength(0);
+    expectSingleClaim(statements);
     nowMs += 1;
   } finally {
     await raw.disconnect();
