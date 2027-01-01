@@ -6,14 +6,14 @@
       [data-quoridor-mode],
       [data-playfield="board-and-reserves"]
     ) {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-columns: minmax(0, 1fr) min(14rem, 48cqi);
   }
   [data-game-column]:has(> [data-game-fixed]):has(
       [data-quoridor-mode],
       [data-playfield="board-and-reserves"]
     )
     > [data-game-heading]:first-child:not([data-game-fixed]):nth-child(n) {
-    inline-size: 14rem;
+    inline-size: min(14rem, 48cqi);
   }
 }
 @container game-column (width < 880px) and (height >= 440px) and (
