@@ -6,6 +6,7 @@ import {
 } from '@platform/clock-client/solid';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
@@ -74,6 +75,7 @@ function useSpacesCardActions() {
       setLastRenamingSpaceId(spaceId);
       setRenamingSpaceId(spaceId);
     },
+    prepareCopyLink: (spaceId) => link.prepare(spaceId, 'copy-link'),
     onCopyLink: (spaceId) => link.copy(spaceId, 'copy-link'),
   };
   return {
@@ -115,6 +117,7 @@ function LobbyNotice(): JSX.Element {
 
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
+  const active = useScreenActive();
   const router = useRouter();
   const startSpace = useOpenNewSpace();
   const listReady = useSyncEngine().paintReady;
@@ -160,7 +163,7 @@ export function SpacesScreen(): JSX.Element {
         onStartSpace={startSpace}
         onOpenSpace={openSpace}
         onPlayNow={playNow}
-        cardActions={cardActions}
+        cardActions={active() ? cardActions : undefined}
         wrapLobby={(render) => <DeferredLobby>{render}</DeferredLobby>}
       />
       <Show when={lastRenamingSpaceId() !== ''}>

@@ -38,6 +38,9 @@ export type PromoteSoloSpaceDeps = {
   readonly mutationClient: MutationClient;
   readonly admissions: SpaceAdmissionsInFlight | null;
   readonly onPromoting?: (() => void) | undefined;
+  readonly confirmStart?:
+    | ((mutationId: string) => Promise<'confirmed' | 'pending' | 'rejected'>)
+    | undefined;
   readonly onLimited?: ((decision: Decision | null) => void) | undefined;
 };
 
@@ -101,6 +104,26 @@ function createPromotionWaiters(
   };
 }
 
+async function promoteSoloEntry(
+  id: string,
+  title: string | null,
+  deps: PromoteSoloSpaceDeps
+): Promise<void> {
+  deps.onPromoting?.();
+  if (!deps.confirmStart || !deps.admissions?.get(id)) {
+    const { promoteLocalSoloEntry } = await SOLO_SPACE_ACTIONS.load();
+    await promoteLocalSoloEntry(id, title, deps);
+  }
+  const mutationId = deps.admissions?.get(id);
+  if (!mutationId || !deps.confirmStart) return;
+  const outcome = await deps.confirmStart(mutationId);
+  if (outcome === 'pending') throw new Error('Space is waiting to sync');
+  if (outcome === 'rejected') {
+    deps.admissions?.forget(id);
+    throw new Error('Sharing the space was refused');
+  }
+}
+
 export function createLocalSoloSpaces(
   kv: Kv | null,
   accountId: Accessor<string | null>
@@ -153,11 +176,7 @@ export function createLocalSoloSpaces(
       return waiters.wait(id);
     },
     promote: (id, deps) =>
-      list.share(id, async (title) => {
-        deps.onPromoting?.();
-        const { promoteLocalSoloEntry } = await SOLO_SPACE_ACTIONS.load();
-        await promoteLocalSoloEntry(id, title, deps);
-      }),
+      list.share(id, (title) => promoteSoloEntry(id, title, deps)),
   };
 }
 
@@ -180,10 +199,9 @@ export function useOptionalLocalSoloSpaces(): LocalSoloSpaces | null {
   return useContext(LocalSoloSpacesContext);
 }
 
-export function usePromoteSoloSpace(): (
-  spaceId: string,
-  reason: string
-) => Promise<void> {
+export function usePromoteSoloSpace(
+  confirmStart?: PromoteSoloSpaceDeps['confirmStart']
+): (spaceId: string, reason: string) => Promise<void> {
   const soloSpaces = useOptionalLocalSoloSpaces();
   const env = useOptionalClientEnv();
   const mutationClient = useMutationClient();
@@ -194,6 +212,7 @@ export function usePromoteSoloSpace(): (
     await soloSpaces.promote(spaceId, {
       mutationClient,
       admissions,
+      confirmStart,
       onPromoting: () => env?.serverDemand?.need(reason),
       onLimited: (decision) => {
         if (decision !== null) invite.offer(decision);
