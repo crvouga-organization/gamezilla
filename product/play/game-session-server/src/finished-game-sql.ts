@@ -128,6 +128,13 @@ function matchHistoryOfPersonCte(person: string): Sql<unknown> {
 
 const NOT_ARCHIVED_MP = sql`AND NOT EXISTS (SELECT 1 FROM match_history AS mh_arch WHERE mh_arch.id = chess_multiplayer_games.id)`;
 
+const ARCHIVED_MATCH_CHOICE = sql`COALESCE(NULLIF(begun.time_control, ''), ${exprs.matchHistoryTimeControlSql()})`;
+const ARCHIVED_ONLINE = sql`FROM mh
+  LEFT JOIN chess_multiplayer_games AS begun ON begun.id = mh.id
+  LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2
+  LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+  WHERE ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}`;
+
 function userFinishedGamesCte(viewer: string): Sql<unknown> {
   return sql`${matchHistoryOfPersonCte(viewer)},
   live_rows AS (
@@ -148,10 +155,8 @@ function userFinishedGamesCte(viewer: string): Sql<unknown> {
     LEFT JOIN match_history AS archived ON archived.id = live_rows.id
     WHERE archived.id IS NULL
     UNION
-    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, COALESCE(begun.created_at, mh.created_at) AS created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
-    FROM mh LEFT JOIN chess_multiplayer_games AS begun ON begun.id = mh.id
-    LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-    WHERE ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}
+    SELECT mh.id, '' AS fen, ${ARCHIVED_MATCH_CHOICE} AS time_control, CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, COALESCE(begun.created_at, mh.created_at) AS created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
+    ${ARCHIVED_ONLINE}
   )`;
 }
 
@@ -295,10 +300,7 @@ export function filteredBoardSql(
   matchingControls: readonly string[]
 ): Sql<unknown> {
   const controlFilter = sql`stakes = 'rated' AND time_control IN (${join(matchingControls)}) AND ${FINISHED}`;
-  const mhDone = exprs.matchHistoryFinishedPredicate();
-  const mhRated = exprs.matchHistoryRatedPredicate();
-  const mhControl = sql`(${exprs.matchHistoryTimeControlSql()}) IN (${join(matchingControls)})`;
-  return sql`WITH user_games AS (
+  return sql`WITH ${matchHistoryOfPersonCte(userId)}, user_games AS (
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${userId} AND ${controlFilter} ${NOT_ARCHIVED_MP}
       UNION
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${userId} AND ${controlFilter} ${NOT_ARCHIVED_MP}
@@ -307,11 +309,10 @@ export function filteredBoardSql(
       UNION
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${userId} AND ${controlFilter} ${NOT_ARCHIVED_MP}
       UNION
-      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
-      UNION
-      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
-      UNION
-      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
+      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners,
+        mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      ${ARCHIVED_ONLINE} AND ${exprs.matchHistoryRatedPredicate()}
+        AND ${ARCHIVED_MATCH_CHOICE} IN (${join(matchingControls)})
     ),
     all_seats AS (
       SELECT white_id AS person, CASE WHEN ${sideWonSql('white')} THEN 1 ELSE 0 END AS won FROM user_games WHERE white_id IS NOT NULL AND white_id <> '' AND white_id NOT LIKE 'deleted:%'
