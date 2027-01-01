@@ -113,8 +113,9 @@ export function useEmailLinkRequest(
     get disabled() {
       return disabled();
     },
-    operation: async () => {
+    operation: async (allowDeparture) => {
       if (disabled()) return 'declined';
+      allowDeparture();
       const current = form();
       const recipient = current.address().trim();
       const pendingLink = current.pendingLink();

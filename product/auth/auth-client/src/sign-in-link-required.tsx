@@ -2,7 +2,10 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -22,9 +25,13 @@ export function SignInLinkRequiredContent(props: {
   readonly onSeparate: () => void;
   readonly onClose: () => void;
   readonly onContinueWithEmail: () => void;
+  readonly continuation?: Continuation | undefined;
 }): JSX.Element {
   const { i18n, t } = useLingui();
-  const email = useEmailSignIn(() => props.onContinueWithEmail());
+  const email = useEmailSignIn(
+    () => props.onContinueWithEmail(),
+    () => props.continuation
+  );
   const newProvider = () => providerName(i18n(), props.link.provider);
   return (
     <Prompt outcome="cancel" leave={props.onClose} label={t`Cancel`}>

@@ -1,15 +1,26 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  useDeviceBack,
+  useOptionalRouter,
+} from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Prompt, Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { PasskeyWays } from '@product/auth-passkey-client/passkey-method-row';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch, untrack } from 'solid-js';
 import { authFlowReason } from './auth-flow-messages';
 import { SignInLinkRequiredContent } from './sign-in-link-required';
 import { SignInModalBody } from './sign-in-modal-body';
@@ -17,6 +28,11 @@ import type { SignInPhase } from './use-sign-in-modal-lifecycle';
 
 export type SignInModalViewProps = {
   readonly visible: boolean;
+  readonly form?: {
+    readonly title: string;
+    readonly back: () => void;
+    readonly content: () => JSX.Element;
+  } | null;
   /** Which face shows; `success` shows none (a toast says it instead). */
   readonly phase: SignInPhase;
   /** Why the last attempt failed, shown on the `error` face. */
@@ -43,88 +59,144 @@ export type SignInModalViewProps = {
   readonly onUseRecoveryCode: (() => void) | null;
 };
 
-type SignInFace = 'idle' | 'loading' | 'error';
+function useSignInNavigation(props: SignInModalViewProps) {
+  const launcher = useContinuation({ reveal: true });
+  const retry = useContinuation();
+  const failed = () => props.phase === 'error' && !linkRequiredOf(props.error);
+  createSteadyEffect(
+    () => {
+      if (failed()) return 'retry';
+      if (props.phase === 'idle' && props.passkeys) return 'passkey';
+      return null;
+    },
+    (step, previous) => {
+      if (step === 'retry' || (step === 'passkey' && previous === 'retry'))
+        retry.resume();
+    },
+    { defer: true }
+  );
+  const visible = () => props.visible && props.phase !== 'success';
+  const dismiss = () => {
+    const form = props.form;
+    if (!form) return props.onDismiss();
+    form.back();
+    if (retryCode(props.error, props.onUseRecoveryCode)) retry.resume();
+    else launcher.resume();
+  };
+  const router = useOptionalRouter();
+  useDeviceBack(
+    () => (visible() ? dismiss : undefined),
+    untrack(() => router?.currentHref?.() ?? '/')
+  );
+  return { visible, dismiss, failed, launcher, retry };
+}
 
-/**
- * The sign-in dialog, presentational: one surface whose content follows the
- * active phase (choose a method, signing in, failed or connect-your-accounts).
- * `SignInModal` runs the sign-in lifecycle and the email surface around it.
- */
+/** Each phase starts with focus in its dialog. Forms replace the contents of that dialog. */
 export function SignInModalView(props: SignInModalViewProps): JSX.Element {
   const { t } = useLingui();
-  const face = (): SignInFace =>
-    props.phase === 'success' ? 'idle' : props.phase;
+  const { visible, dismiss, failed, launcher, retry } =
+    useSignInNavigation(props);
   return (
-    <Surface
-      step={{ initial: face() === 'idle', active: props.visible }}
-      purpose="decision"
-      visible={props.visible && props.phase !== 'success'}
-      onClose={props.onDismiss}
-      title={t`Sign in`}
-      closeDataSet={{ testid: Handles.authModalClose }}
-      dataSet={{ phase: props.phase }}
-    >
-      <SignInPhaseContent
-        face={face()}
-        unavailable={props.signInUnavailableReason !== null}
-        error={() => props.error}
-        onClose={props.onClose}
-        onRetry={props.onRetry}
-        onProveLink={props.onProveLink}
-        onSeparate={props.onSeparate}
-        onContinueWithEmail={props.onContinueWithEmail}
-        onUseRecoveryCode={props.onUseRecoveryCode}
-        idleBody={
+    <Show keyed when={props.phase}>
+      {(phase) => (
+        <Surface
+          step={{ initial: phase === 'idle', active: props.visible }}
+          purpose="decision"
+          visible={visible()}
+          onClose={dismiss}
+          title={
+            props.form?.title ?? (failed() ? t`Sign-in failed` : t`Sign in`)
+          }
+          closeDataSet={{ testid: Handles.authModalClose }}
+          dataSet={{ phase }}
+        >
+          <Show
+            when={props.form}
+            fallback={
+              <SignInPhaseContent
+                phase={phase}
+                error={props.error}
+                methodsLoading={props.methodsLoading}
+                providers={props.providers}
+                signInUnavailableReason={props.signInUnavailableReason}
+                onClose={props.onClose}
+                onSignIn={props.onSignIn}
+                onRetry={props.onRetry}
+                onProveLink={props.onProveLink}
+                onSeparate={props.onSeparate}
+                onContinueWithEmail={props.onContinueWithEmail}
+                passkeys={props.passkeys}
+                onUseRecoveryCode={props.onUseRecoveryCode}
+                launcher={launcher}
+                retry={retry}
+              />
+            }
+          >
+            {(form) => (
+              <Prompt outcome="cancel" label={t`Back`} leave={dismiss}>
+                {form().content()}
+              </Prompt>
+            )}
+          </Show>
+        </Surface>
+      )}
+    </Show>
+  );
+}
+
+type PhaseProps = Omit<
+  SignInModalViewProps,
+  'visible' | 'onDismiss' | 'form'
+> & {
+  readonly launcher: Continuation;
+  readonly retry: Continuation;
+};
+
+function SignInPhaseContent(props: PhaseProps): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Switch>
+      <Match when={props.phase === 'idle'}>
+        <Prompt
+          outcome="cancel"
+          label={props.signInUnavailableReason !== null ? t`Close` : t`Not now`}
+          leave={props.onClose}
+        >
           <SignInModalBody
             methodsLoading={props.methodsLoading}
             providers={props.providers}
             signInUnavailableReason={props.signInUnavailableReason}
             onContinueWithEmail={props.onContinueWithEmail}
+            continuation={props.launcher}
+            retry={props.retry}
             onPress={props.onSignIn}
             passkeys={props.passkeys}
           />
-        }
-      />
-    </Surface>
-  );
-}
-
-function SignInPhaseContent(props: {
-  face: SignInFace;
-  unavailable: boolean;
-  error: () => Error | null;
-  onClose: () => void;
-  onRetry: () => void;
-  onProveLink: (provider: OauthProviderId, token: string) => void;
-  onSeparate: (token: string) => void;
-  onContinueWithEmail: () => void;
-  onUseRecoveryCode: (() => void) | null;
-  idleBody: JSX.Element;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Switch>
-      <Match when={props.face === 'idle'}>
-        <Prompt
-          outcome="cancel"
-          label={props.unavailable ? t`Close` : t`Not now`}
-          leave={props.onClose}
-        >
-          {props.idleBody}
         </Prompt>
       </Match>
-      <Match when={props.face === 'loading'}>
+      <Match when={props.phase === 'loading'}>
         <SignInLoadingContent />
       </Match>
-      <Match when={props.face === 'error'}>
-        <SignInFailureContent
+      <Match when={props.phase === 'error' && linkRequiredOf(props.error)}>
+        {(link) => (
+          <SignInLinkRequiredContent
+            link={link()}
+            continuation={props.launcher}
+            onProve={(provider) => props.onProveLink(provider, link().token)}
+            onSeparate={() => props.onSeparate(link().token)}
+            onClose={props.onClose}
+            onContinueWithEmail={props.onContinueWithEmail}
+          />
+        )}
+      </Match>
+      <Match when={props.phase === 'error'}>
+        <SignInErrorContent
           error={props.error}
           onClose={props.onClose}
           onRetry={props.onRetry}
-          onProveLink={props.onProveLink}
-          onSeparate={props.onSeparate}
-          onContinueWithEmail={props.onContinueWithEmail}
           onUseRecoveryCode={props.onUseRecoveryCode}
+          launcher={props.launcher}
+          retry={props.retry}
         />
       </Match>
     </Switch>
@@ -134,43 +206,9 @@ function SignInPhaseContent(props: {
 function SignInLoadingContent(): JSX.Element {
   const { t } = useLingui();
   return (
-    <StateArea>
+    <Section purpose="pending">
       <Loading scope="page" caption={t`Signing in…`} />
-    </StateArea>
-  );
-}
-
-function SignInFailureContent(props: {
-  error: () => Error | null;
-  onClose: () => void;
-  onRetry: () => void;
-  onProveLink: (provider: OauthProviderId, token: string) => void;
-  onSeparate: (token: string) => void;
-  onContinueWithEmail: () => void;
-  onUseRecoveryCode: (() => void) | null;
-}): JSX.Element {
-  return (
-    <Show
-      when={linkRequiredOf(props.error())}
-      fallback={
-        <SignInErrorContent
-          error={props.error}
-          onClose={props.onClose}
-          onRetry={props.onRetry}
-          onUseRecoveryCode={props.onUseRecoveryCode}
-        />
-      }
-    >
-      {(link) => (
-        <SignInLinkRequiredContent
-          link={link()}
-          onProve={(provider) => props.onProveLink(provider, link().token)}
-          onSeparate={() => props.onSeparate(link().token)}
-          onClose={props.onClose}
-          onContinueWithEmail={props.onContinueWithEmail}
-        />
-      )}
-    </Show>
+    </Section>
   );
 }
 
@@ -180,52 +218,53 @@ export function linkRequiredOf(
   return error instanceof AuthLinkRequiredError ? error : null;
 }
 
-function SignInErrorContent(props: {
-  error: () => Error | null;
-  onClose: () => void;
-  onRetry: () => void;
-  onUseRecoveryCode: (() => void) | null;
-}): JSX.Element {
+function retryCode(error: Error | null, use: (() => void) | null) {
+  return error instanceof PasskeyRefusedError && error.refusal === 'wrong_code'
+    ? use
+    : null;
+}
+
+type FailureProps = Pick<
+  PhaseProps,
+  'error' | 'onClose' | 'onRetry' | 'onUseRecoveryCode' | 'launcher' | 'retry'
+>;
+
+function SignInErrorContent(props: FailureProps): JSX.Element {
   const { i18n, t } = useLingui();
+  const recover = () => retryCode(props.error, props.onUseRecoveryCode);
+  const codeButton = { testid: Handles.authRecoveryCodeUse };
   return (
-    <Section purpose="unit" testId={Handles.authSignInFailed}>
-      <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
-        <StateArea outcome>
-          <Failure
-            scope="page"
-            title={t`Sign-in failed`}
-            body={
-              authFlowReason(i18n(), props.error()) ??
-              t`Sign-in was cancelled or didn't finish.`
-            }
-            retry={{ label: t`Try again`, onClick: props.onRetry }}
-          />
-        </StateArea>
+    <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
+      <Section purpose="signIn" testId={Handles.authSignInFailed}>
+        <Narrative
+          purpose="explanation"
+          update="urgent"
+          testId={Handles.authSignInOutcome}
+        >
+          {authFlowReason(i18n(), props.error) ??
+            t`Sign-in was cancelled or didn't finish.`}
+        </Narrative>
+        <Action
+          purpose="primary"
+          label={t`Try again`}
+          continuation={props.retry}
+          run={recover() ?? props.onRetry}
+          dataSet={recover() ? codeButton : undefined}
+        />
         <Show when={props.onUseRecoveryCode}>
           {(use) => (
             <Action
               purpose="support"
-              label={t`Use a recovery code`}
-              run={() => use()()}
-              dataSet={{ testid: Handles.authRecoveryCodeUse }}
+              label={
+                recover() ? t`Other sign-in methods` : t`Use a recovery code`
+              }
+              continuation={props.launcher}
+              run={() => (recover() ? props.onRetry() : use()())}
+              dataSet={recover() ? undefined : codeButton}
             />
           )}
         </Show>
-      </Prompt>
-    </Section>
-  );
-}
-
-function StateArea(props: {
-  children: JSX.Element;
-  outcome?: boolean;
-}): JSX.Element {
-  return (
-    <Section
-      purpose="pending"
-      testId={props.outcome ? Handles.authSignInOutcome : undefined}
-    >
-      {props.children}
-    </Section>
+      </Section>
+    </Prompt>
   );
 }
