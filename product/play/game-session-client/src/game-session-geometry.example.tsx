@@ -14,6 +14,21 @@ function ancestorElements(element: HTMLElement): HTMLElement[] {
   throw new Error('The board is nested deeper than the layout check reads');
 }
 
+async function playingArea(board: HTMLElement) {
+  const surface = board.getBoundingClientRect();
+  if (!board.hasAttribute('data-public-trick')) return surface;
+  const area = board.closest('[data-game-board]')?.getBoundingClientRect();
+  if (!area) throw new Error('The table needs a board region');
+  await expect(surface.left).toBeCloseTo(area.left, 0);
+  await expect(surface.right).toBeCloseTo(area.right, 0);
+  await expect(surface.top).toBeGreaterThanOrEqual(area.top - 1);
+  await expect(surface.bottom).toBeLessThanOrEqual(area.bottom + 1);
+  await expect(
+    Math.abs(surface.top - area.top - (area.bottom - surface.bottom))
+  ).toBeLessThanOrEqual(1);
+  return area;
+}
+
 export async function expectBoardFirst(
   canvasElement: HTMLElement,
   terminal = false
@@ -35,7 +50,7 @@ export async function expectBoardFirst(
       )
     );
   }
-  const box = board.getBoundingClientRect();
+  const box = await playingArea(board);
   if (view.innerWidth <= 320) {
     await expect(box.width).toBe(view.innerWidth);
   } else {
