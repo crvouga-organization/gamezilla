@@ -17,6 +17,7 @@ import type {
 import {
   blockContact,
   grantAccess,
+  loadAppOnDevices,
   saveHandle,
   selectAccount,
 } from './account-actions';
@@ -27,7 +28,7 @@ export async function open(d: Director) {
     'Open fresh devices',
     'The guest shell offers spaces and a profile',
     () =>
-      d.together(d.all, async (p) => {
+      loadAppOnDevices(d, async (p) => {
         await p.goto('/');
         await appBooted(p.ui);
         await p.see(H.spaceStart);
@@ -65,7 +66,7 @@ export async function authenticate(d: Director, apple = false, shared = false) {
       ? 'Devices A and B show Alice’s account'
       : 'Each browser returns to its own account',
     () =>
-      d.together(d.all, async (p) => {
+      loadAppOnDevices(d, async (p) => {
         await grantAccess(p, d.stack.web);
         await p.see(H.accountSignOut);
         await p.see(

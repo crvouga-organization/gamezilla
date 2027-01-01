@@ -1,9 +1,41 @@
 import { expect, test } from 'bun:test';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Player } from '@product/walkthrough-harness/director';
-import { grantAccess } from '../../scripts/walkthroughs/actions/account-actions';
+import {
+  grantAccess,
+  loadAppOnDevices,
+} from '../../scripts/walkthroughs/actions/account-actions';
 
 const app = 'http://127.0.0.1:18444';
+
+for (const [all, expected] of [
+  ['A', ['A']],
+  ['AB', ['AB']],
+  ['ABC', ['AB', 'C']],
+  ['ABCD', ['AB', 'CD']],
+] as const) {
+  test(`app loads for ${all} keep the shared devices together and bound simultaneous starts`, async () => {
+    const loads: string[] = [];
+    const load = async () => {};
+    let active = 0;
+    await loadAppOnDevices(
+      {
+        all,
+        async together(ids, action) {
+          expect(action).toBe(load);
+          expect(active).toBe(0);
+          active += ids.length;
+          loads.push(ids);
+          await Promise.resolve();
+          active -= ids.length;
+        },
+      },
+      load
+    );
+    expect(loads).toEqual([...expected]);
+  });
+}
+
 function consent(result: 'success' | 'failed' | 'stuck') {
   const events: string[] = [];
   let returned = false;
