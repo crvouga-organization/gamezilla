@@ -78,7 +78,6 @@ async function querySessionGames(
   return result.tables['chess_multiplayer_games'] ?? [];
 }
 
-// regression: cold-worker-missing-chess-codec-loader
 test('cold productServerApp hydrates archived binary chess rows lazily without importing app-sub-servers', async () => {
   const meta = MATCH_HISTORY_META.unpack(ARCHIVED_META);
   expect(meta).not.toBeNull();
