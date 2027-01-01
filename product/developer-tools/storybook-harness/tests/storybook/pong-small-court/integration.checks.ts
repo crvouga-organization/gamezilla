@@ -51,6 +51,32 @@ function detailCutInStrip(page: Page): Promise<number> {
     );
 }
 
+test('storybook integration: a small Pong court keeps the practice action centered and full size after a drill', async ({
+  page,
+}) => {
+  await openStory(page, 'finished');
+  const practice = page.getByTestId('result-practice');
+  await expect(practice).toBeFocused();
+  await expect(page.getByTestId('game-session-board-scoreline')).toHaveCount(0);
+  for (const size of [...SMALL_COURTS, { width: 320, height: 568 }]) {
+    await page.setViewportSize(size);
+    await expect(practice).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() =>
+        practice.evaluate((button) => button.getBoundingClientRect().height)
+      )
+      .toBeGreaterThanOrEqual(44);
+    const court = await page.getByTestId('game-session-board').boundingBox();
+    const button = await practice.boundingBox();
+    if (!court || !button) throw new Error('Expected a court and a drill');
+    expect(button.y).toBeGreaterThan(court.y + court.height);
+    expect(button.x + button.width / 2).toBeCloseTo(
+      court.x + court.width / 2,
+      0
+    );
+  }
+});
+
 // regression: pong-final-statistics-cut-on-small-courts
 test('storybook integration: every line of the final statistics stays on a small Pong court', async ({
   page,

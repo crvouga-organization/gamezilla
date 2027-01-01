@@ -278,12 +278,14 @@ function SharedRallyReview(props: PongSceneProps): JSX.Element {
       <Show when={flightSummary(props.state)}>
         {(summary) => <Narrative purpose="overview">{summary()}</Narrative>}
       </Show>
+      <ReturnPractice state={props.state} board={props.board} />
     </Section>
   );
 }
 
-function ReturnPractice(props: { readonly state: PongState }): JSX.Element {
+function ReturnPractice(props: PongSceneProps): JSX.Element {
   const drill = createMemo(() => {
+    if (props.state.phase !== 'completed' || props.board.replay) return;
     const { variant, stats, feedback } = props.state;
     if (effectiveSpinEnabled(variant))
       return { step: 'bend-a-return', label: t`Practice spin returns` };
@@ -292,7 +294,13 @@ function ReturnPractice(props: { readonly state: PongState }): JSX.Element {
       return { step: 'intercept-a-bank-shot', label: t`Practice bank shots` };
     return { step: 'read-an-angled-shot', label: t`Practice angled returns` };
   });
-  return <ResultPractice step={drill().step} label={drill().label} />;
+  return (
+    <Show when={drill()}>
+      {(lesson) => (
+        <ResultPractice step={lesson().step} label={lesson().label} />
+      )}
+    </Show>
+  );
 }
 
 function createObstacles(
@@ -351,6 +359,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
       enabled={enabled()}
       serve={serve()}
       stakes={stakes}
+      followUp={<ReturnPractice state={props.state} board={props.board} />}
       effects={<ArcadeEffects state={props.state} />}
       dimBall={
         props.state.variant?.arcade?.active === 'ghost' &&
@@ -383,20 +392,15 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
       fallback={<PongUnreadable retry={() => setReading((n) => n + 1)} />}
     >
       {(game) => (
-        <>
-          <Show
-            when={
-              game().phase === 'completed' &&
-              game().variant?.scoring === 'survival'
-            }
-            fallback={<PongScene state={game()} board={props} />}
-          >
-            <SharedRallyReview state={game()} board={props} />
-          </Show>
-          <Show when={game().phase === 'completed' && !props.replay}>
-            <ReturnPractice state={game()} />
-          </Show>
-        </>
+        <Show
+          when={
+            game().phase === 'completed' &&
+            game().variant?.scoring === 'survival'
+          }
+          fallback={<PongScene state={game()} board={props} />}
+        >
+          <SharedRallyReview state={game()} board={props} />
+        </Show>
       )}
     </Show>
   );

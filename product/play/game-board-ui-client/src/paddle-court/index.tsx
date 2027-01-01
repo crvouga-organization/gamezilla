@@ -57,6 +57,7 @@ export type PaddleCourtProps = CourtControls & {
     readonly vy?: number;
   };
   readonly effects?: JSX.Element;
+  readonly followUp?: JSX.Element;
   readonly dimBall?: boolean | undefined;
   readonly obstacles?: CourtObstacles | undefined;
   readonly label: string;
@@ -384,6 +385,9 @@ export function PaddleCourt(props: PaddleCourtProps): JSX.Element {
         </CourtSurface>
         <HalfControls {...props} />
       </div>
+      <Show when={props.followUp}>
+        {(action) => <div class={styles['followUp']}>{action()}</div>}
+      </Show>
     </div>
   );
 }
