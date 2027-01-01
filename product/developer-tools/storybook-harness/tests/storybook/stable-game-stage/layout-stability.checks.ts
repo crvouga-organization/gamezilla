@@ -395,3 +395,49 @@ for (const result of ['after-the-game', 'rematch-requested', 'many-players']) {
     await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
   });
 }
+
+for (const [width, result, primary, secondary] of [
+  [568, 'won', 'new-opponent', 'offer-rematch'],
+  [600, 'won', 'new-opponent', 'offer-rematch'],
+  [568, 'rematch-offered', 'accept-rematch', 'decline-rematch'],
+] as const) {
+  test(`the short landscape result rail fits ${result} at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 320 });
+    const observer = await observeBoard(
+      page,
+      `screens-matchmaking-live-match--${result}`,
+      '[data-board-drawing]'
+    );
+    await page.getByTestId('game-result-close').click();
+    const bar = page.locator('[data-game-slot="controls"]');
+    const more = bar.getByTestId('game-command-more');
+    for (const action of [
+      bar.getByTestId(`multiplayer-${primary}`),
+      bar.getByTestId(`multiplayer-${secondary}`),
+      more,
+    ]) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+      const size = await action.evaluate((button) => {
+        const { width, height } = button.getBoundingClientRect();
+        return {
+          width,
+          height,
+          contentWidth: button.scrollWidth,
+          contentHeight: button.scrollHeight,
+        };
+      });
+      expect(size.height).toBeGreaterThanOrEqual(44);
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.contentWidth).toBeLessThanOrEqual(size.width);
+      expect(size.contentHeight).toBeLessThanOrEqual(size.height);
+    }
+    await more.press('Enter');
+    const report = page.getByTestId('multiplayer-report');
+    await expect(report).toBeInViewport({ ratio: 1 });
+    await expectStable(page, observer);
+    await report.press('Enter');
+    await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
+  });
+}
