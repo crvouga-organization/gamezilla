@@ -1,0 +1,77 @@
+@container game-column (width < 550px) and (
+  ((height >= 440px) and (aspect-ratio > 0.58)) or (width < 17rem)
+) {
+  [data-game-fixed][data-game-replay]:has(
+    [data-player-rail][data-paired="true"]
+  ):has([data-game-information][data-has-history] [data-shown-position]):not(
+    :has([data-companion-figures])
+  ) {
+    & [data-player-rail] {
+      padding-block: 0;
+    }
+    & [data-command-part="row"] [data-slot="button"] {
+      min-height: var(--ui-control-size-md);
+    }
+    @container game-column (width >= 17rem) {
+      --status-room: var(--ui-control-size-md);
+      --controls-room: calc(
+        var(--ui-control-size-md) +
+        env(safe-area-inset-bottom, 0px)
+      );
+      & [data-game-information] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+        column-gap: var(--ui-space-2);
+        padding-inline: var(--ui-space-2);
+      }
+      & [data-stage-status] [data-shown-position] {
+        flex-direction: column;
+        & p {
+          line-height: var(--ui-space-5);
+        }
+      }
+    }
+    @container game-column (width < 17rem) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto max-content max-content minmax(55cqi, 1fr) max-content;
+      overflow: auto;
+      & > [data-game-slot="companion"] {
+        grid-area: 1 / 1;
+        block-size: auto;
+        min-block-size: var(--ui-control-size-lg);
+        padding-inline: var(--ui-space-2) var(--ui-control-size-lg);
+        & [data-component="SpeakingAvatar"] {
+          --speech-leading: var(--ui-space-5);
+          --speech-lines: 2;
+        }
+      }
+      & [data-game-players] {
+        grid-area: 2 / 1;
+        & [data-player-rail] > [data-seat-item] {
+          flex-basis: 0;
+        }
+      }
+      & [data-game-information] {
+        grid-area: 3 / 1;
+        min-block-size: calc(2 * var(--ui-control-size-md));
+        & [data-stage-status] {
+          min-block-size: var(--ui-control-size-md);
+          & [data-shown-position] {
+            flex-direction: row;
+          }
+        }
+      }
+      & [data-game-board-stage] > [data-game-board] {
+        grid-area: 4 / 1;
+      }
+      & > [data-game-slot="controls"] {
+        grid-area: 5 / 1;
+        min-block-size: max-content;
+        padding-block-end: calc(
+          var(--ui-space-1) +
+          env(safe-area-inset-bottom, 0px)
+        );
+      }
+    }
+  }
+}

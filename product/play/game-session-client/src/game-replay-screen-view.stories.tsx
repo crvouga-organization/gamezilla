@@ -4,7 +4,14 @@ import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
-import { PEOPLE, WON_LINE, WON_MOVES } from './game-frame-story.example';
+import {
+  AVERY_LONG,
+  JORDAN_LONG,
+  LONG_NAMED_PEOPLE,
+  PEOPLE,
+  WON_LINE,
+  WON_MOVES,
+} from './game-frame-story.example';
 import {
   createHistoryControls,
   GameHistoryScreenView,
@@ -251,7 +258,12 @@ export const LongGame: Story = {
     ply: 11,
     moves: LONG_MOVES,
     outcome: 'lost',
-    players: PLAYERS.map((player) => ({ ...player, winner: !player.you })),
+    people: LONG_NAMED_PEOPLE,
+    players: PLAYERS.map((player) => ({
+      ...player,
+      plainName: player.you ? AVERY_LONG.plainName : JORDAN_LONG.plainName,
+      winner: !player.you,
+    })),
   },
   render: (args) => (
     <GameReplayScreenView
