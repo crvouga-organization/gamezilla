@@ -21,6 +21,7 @@ import {
 } from 'solid-js';
 import { LettersBeside } from '../word-tile-board/index';
 import controls from './word-tile-controls.module.css';
+import column from './word-tile-game-column.module.css';
 import styles from './word-tile-workbench.module.css';
 
 const WIDE_REM = 38;
@@ -363,7 +364,7 @@ function createWorkspaceRegions(
       </div>
     )),
     board: children(() => (
-      <div class={`${styles['board']} ${controls['board']}`}>
+      <div class={`${styles['board']} ${controls['board']} ${column['board']}`}>
         <LettersBeside value={stage.lettersBeside}>
           <Show when={stage.boardReady()}>{props.board}</Show>
         </LettersBeside>
@@ -411,7 +412,7 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
   return (
     <div
       ref={root}
-      class={styles['layout']}
+      class={`${styles['layout']} ${column['layout']}`}
       data-word-tile-workspace
       data-board-fits="itself"
       data-task={props.task}
