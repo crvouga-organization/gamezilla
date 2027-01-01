@@ -365,8 +365,22 @@ export function ConnectFourRematch(props: GameStudyProps): JSX.Element {
   );
 }
 
-function helpActions(model: ReturnType<typeof usePractice>) {
+function moveActions(model: ReturnType<typeof usePractice>) {
+  const game = model.game();
+  if (game.result !== 0) return [];
   return [
+    ...(game.config.mode === 'pop-out'
+      ? [
+          {
+            id: 'pop',
+            intent: 'move' as const,
+            label: model.pop() ? t`Drop disc` : t`Pop bottom`,
+            testId: 'rematch-pop',
+            run: model.toggle,
+            enabled: model.canPlay() && poppableColumns(game).length > 0,
+          },
+        ]
+      : []),
     {
       id: 'clue',
       intent: 'companion-hint' as const,
@@ -394,21 +408,7 @@ function PracticeActions(props: { model: ReturnType<typeof usePractice> }) {
       scope="practice"
       name={t`Practice controls`}
       operations={[
-        ...(props.model.game().config.mode === 'pop-out'
-          ? [
-              {
-                id: 'pop',
-                intent: 'move' as const,
-                label: props.model.pop() ? t`Drop disc` : t`Pop bottom`,
-                testId: 'rematch-pop',
-                run: props.model.toggle,
-                enabled:
-                  props.model.canPlay() &&
-                  poppableColumns(props.model.game()).length > 0,
-              },
-            ]
-          : []),
-        ...helpActions(props.model),
+        ...moveActions(props.model),
         {
           id: 'undo',
           intent: 'undo',

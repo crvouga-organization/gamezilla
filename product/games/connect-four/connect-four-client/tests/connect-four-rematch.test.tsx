@@ -40,6 +40,8 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   ).toContain('Suggested move');
   await click('board-column-6');
   expect(view.container.textContent).toContain('Bot is thinking');
+  expect(view.getByTestId('rematch-hint')).toBeDisabled();
+  expect(view.getByTestId('rematch-undo')).toBeEnabled();
   await click('undo');
   clock.advance(500);
   await settled();
@@ -48,6 +50,7 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   clock.advance(500);
   await settled();
   expect(view.container.textContent).toContain('The bot won');
+  expectFinishedControls(view);
   await click('undo');
   await click('board-column-4');
   clock.advance(500);
@@ -154,6 +157,7 @@ test('a non-clinching line on the last round ends practice in a series draw', as
     expect(view.container.textContent).toContain(
       'Series drawn. Round limit reached.'
     );
+    expectFinishedControls(view);
   } finally {
     view.unmount();
   }
@@ -171,6 +175,15 @@ function smallPractice(position: string) {
     </OnDevice>
   ));
   return { view, time };
+}
+
+function expectFinishedControls(
+  view: ReturnType<typeof smallPractice>['view']
+) {
+  for (const id of ['clue', 'hint', 'pop'])
+    expect(view.queryByTestId('rematch-' + id)).toBeNull();
+  for (const name of ['Undo', 'Restart'])
+    expect(view.getByRole('button', { name })).toBeEnabled();
 }
 
 const ending = '4387558804063727850638638287055446627372664322371052501014';
@@ -244,7 +257,7 @@ test('a Pop Out hint teaches the row without choosing a column or switching the 
       'Both made a line. You win because you popped.'
     );
     expect(view.container.textContent).not.toContain('Look across row 2');
-    expect(clue).toHaveAttribute('aria-pressed', 'false');
+    expectFinishedControls(view);
   } finally {
     view.unmount();
   }
@@ -263,10 +276,17 @@ test('a pop can give the bot a line immediately, and undo clears that explanatio
     expect(view.container.textContent).toContain(
       'The bot wins. Your pop completed its line.'
     );
+    expectFinishedControls(view);
     view.getByTestId('rematch-undo').click();
     await settled();
     expect(view.container.textContent).not.toContain('Your pop');
     expect(view.container.textContent).toContain('Your turn');
+    expect(view.getByTestId('rematch-pop')).toBeEnabled();
+    expect(view.getByTestId('rematch-clue')).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    expect(view.getByTestId('rematch-hint')).toBeEnabled();
     view.getByTestId('rematch-board-column-6').click();
     await settled();
     expect(view.container.textContent).toContain('You won this line');
@@ -287,9 +307,12 @@ test('the same tie-break credits the bot when it makes the pop', async () => {
     expect(view.container.textContent).toContain(
       'Both made a line. The bot wins because it popped.'
     );
+    expectFinishedControls(view);
     view.getByTestId('rematch-restart').click();
     await settled();
     expect(view.container.textContent).not.toContain('Both made a line');
+    expect(view.getByTestId('rematch-clue')).toBeEnabled();
+    expect(view.getByTestId('rematch-undo')).toBeDisabled();
   } finally {
     view.unmount();
   }
