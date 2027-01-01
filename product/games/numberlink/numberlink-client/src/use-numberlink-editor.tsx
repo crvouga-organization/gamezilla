@@ -14,7 +14,7 @@ import type {
   EndpointPair,
   NumberlinkDefinition,
 } from '@product/numberlink-shared/numberlink-types';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { type Accessor, createMemo, createSignal, onSettled } from 'solid-js';
 import {
   movedNumberlinkEndpoint,
   replaceNumberlinkPair,
@@ -47,9 +47,16 @@ type DraftChange = (
 
 function createEndpointRemoval(
   board: Accessor<NumberlinkDefinition | null>,
-  change: DraftChange
+  change: DraftChange,
+  props: NumberlinkEditorInputs
 ) {
+  const [removing, setRemoving] = createSteadySignal(
+    () => [props.definition, props.disabled],
+    (): EndpointPair | 'all' | null => null
+  );
   return {
+    removing,
+    setRemoving,
     remove(id: string): void {
       const current = board();
       if (current !== null)
@@ -75,16 +82,22 @@ function createBoardSizing(
   change: DraftChange
 ) {
   const { t } = useLingui();
+  const [resizing, setResizing] = createSignal(false);
   return {
+    resizing,
     resize(axis: 'width' | 'height', size: number): void {
       const current = board();
       if (current === null) return;
+      setResizing(true);
+      onSettled(() => {
+        setResizing(false);
+      });
       change(
         resizedNumberlinkBoard(current, {
           width: axis === 'width' ? size : current.width,
           height: axis === 'height' ? size : current.height,
         }),
-        t`Move endpoints inside the smaller board before resizing it.`
+        t`Move endpoints or features inside first.`
       );
     },
   };
@@ -184,7 +197,7 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
     if (current !== null) change(replaceNumberlinkPair(current, next), '');
   };
   const placement = createEndpointPlacement(board, change, selection);
-  const [removing, setRemoving] = createSignal<string | null>(null);
+  const removal = createEndpointRemoval(board, change, props);
   const tools = createTerrainTools({
     board,
     selectedPair: selection.pair,
@@ -209,17 +222,17 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
       tools.select('pair');
     },
     ...createBoardSizing(board, change),
-    removing,
-    setRemoving,
+    ...removal,
     move: placement.place,
     tools,
     place(index: number) {
       if (props.disabled) return;
       setError(null);
       const hit = endpointAt(board(), index);
-      if (hit && tools.tool() === 'erase') setRemoving(hit.pair.id);
-      else tools.place(index);
+      if (hit && tools.tool() === 'erase') {
+        tools.closePanel();
+        removal.setRemoving(hit.pair);
+      } else tools.place(index);
     },
-    ...createEndpointRemoval(board, change),
   };
 }

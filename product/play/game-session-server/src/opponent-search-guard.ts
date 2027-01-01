@@ -16,6 +16,7 @@ import {
   readAlreadyLooking,
   readSearchRatingAhead,
 } from '@product/game-matchmaking-shared/opponent-search';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import {
   readSearchGateGames,
   utcDayStartMs,
@@ -27,6 +28,7 @@ import { requireUnfinishedGamesInMutation } from '@product/permissions-shared/un
 const SEARCH_MUTATIONS: ReadonlySet<string> = new Set([
   findOpponentMutation.name,
   findNewOpponentMutation.name,
+  preparedOpponentSearchMutation.name,
 ]);
 
 function isPlainArgs(

@@ -160,7 +160,7 @@ export function RouteControls(props: RouteControlProps) {
           visible={details()}
           close={() => setDetails(false)}
         >
-          <RouteHistory game={game()} routes={props.routes} />
+          <RouteHistory game={game()} routes={props.routes} live={!details()} />
         </LessonHistory>
       </Show>
     </>
@@ -178,17 +178,20 @@ function raceStanding(name: string, lead: number): string {
 function RouteHistory(props: {
   game: Quoridor;
   routes: ReturnType<typeof createRoutes>;
+  live?: boolean;
 }) {
   const seat = () => props.routes.player() ?? 0;
   const history = createMemo(() => routeMargins(props.game, seat()));
   const name = () => quoridorPlayerName(props.game, seat());
-  const standing = () => raceStanding(name(), history().at(-1) ?? 0);
+  const standing = () => {
+    const result = raceStanding(name(), history().at(-1) ?? 0);
+    if (props.live) return t`Now, ${result}`;
+    return props.routes.previewing() ? t`Before this wall, ${result}` : result;
+  };
   return (
     <Show when={history().length > 1}>
       <Narrative purpose="distance" update="event">
-        {props.routes.previewing()
-          ? t`Before this wall, ${standing()}`
-          : standing()}
+        {standing()}
       </Narrative>
       <RouteChart name={name()} leads={history()} />
     </Show>

@@ -12,6 +12,7 @@ import {
 import { localSchema } from '@product/app-shell-shared/local-schema';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import { noteGameSessionSeatsMutation } from '@product/game-session-app-module-shared/game-session-seats';
 import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/sub';
 import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
@@ -68,7 +69,11 @@ describe('app-subs-boot parity with app-subs', () => {
 
   test('locks the saves that must load game servers before accept', () => {
     expect([...GAME_SERVER_MUTATIONS_BEFORE_ACCEPT].sort()).toEqual(
-      [findOpponentMutation.name, performNotificationAction.name].sort()
+      [
+        findOpponentMutation.name,
+        preparedOpponentSearchMutation.name,
+        performNotificationAction.name,
+      ].sort()
     );
   });
 });

@@ -173,56 +173,45 @@
   stroke-linecap: round;
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: start center;
-  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4);
-  pointer-events: none;
-}
-.banner {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--ui-space-1);
-  width: min(100%, 22rem);
-  padding: var(--ui-space-3) var(--ui-space-6);
-  border-radius: var(--ui-radius-card);
-  background: var(--ui-color-surface-elevated);
-  color: var(--ui-color-text);
-  text-align: center;
-}
-.arena[data-dimmed="true"] .detail {
-  color: var(--ui-color-text);
-}
-.arena[data-dimmed="false"] .banner {
-  max-width: fit-content;
-  padding: var(--ui-space-1) var(--ui-space-2);
-}
-@container (width < 14rem) {
-  .arena[data-dimmed="false"] .overlay {
-    padding: 0;
+@container arena-room (width < 36rem) or (height < 24rem) {
+  .arena[data-dimmed="true"] {
+    --arena-footer: calc(var(--notice-room, 0px) + var(--drive-room, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-1);
+    width: 100%;
+    & .drawing {
+      width: var(--arena-size);
+      min-width: 0;
+    }
+    &:has(> .drive > div) {
+      flex-wrap: wrap;
+      @container arena-room (height >= 7rem) {
+        --drive-room: var(--ui-control-size-md);
+      }
+      & .drawing {
+        flex: 1;
+        max-width: var(--arena-size);
+      }
+      & .drive {
+        order: 1;
+        flex: none;
+        width: 100%;
+      }
+    }
+    @container arena-room (height >= 7rem) and (aspect-ratio < 7 / 4) {
+      --notice-room: calc(
+        max(
+          var(--ui-control-size-md),
+          var(--ui-leading-base) +
+          var(--ui-leading-sm)
+        ) +
+        var(--ui-space-4)
+      );
+      flex-direction: column;
+    }
   }
-  .arena[data-dimmed="false"] .banner {
-    flex-direction: row;
-    padding-block: 0;
-  }
-  .arena[data-dimmed="false"] .title {
-    font-size: var(--ui-font-size-sm);
-    line-height: var(--ui-leading-sm);
-  }
-}
-.title {
-  font-size: var(--ui-font-size-2xl);
-  line-height: var(--ui-leading-2xl);
-  font-weight: var(--ui-font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.detail {
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-leading-sm);
-  color: var(--ui-color-text-secondary);
 }
 
 .arena[data-follow]:not([data-follow="arena"]) .drawing {

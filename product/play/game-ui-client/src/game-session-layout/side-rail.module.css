@@ -66,6 +66,10 @@
     }
   }
   .railed[data-game-fixed] {
+    &:has([data-offer="pending"]) {
+      --offer-room: minmax(var(--ui-space-10), max-content);
+      --offer-basis: auto;
+    }
     & > [data-game-slot="companion"] {
       grid-area: 1 / 1;
       max-block-size: 100%;
@@ -448,6 +452,15 @@
         display: flex;
         flex-flow: row nowrap;
         overflow: auto hidden;
+      }
+      & [data-command-part="row"]:has([data-answering="true"]) {
+        --action-direction: column;
+        --action-gap: 0;
+        --action-icon: var(--ui-space-4);
+        --action-label: var(--ui-text-caption-size);
+        & :global(.btn) {
+          padding-block: 0;
+        }
       }
       & [data-command-part="row"] :global(.btn) {
         justify-content: center;

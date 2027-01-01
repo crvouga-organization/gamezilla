@@ -446,14 +446,11 @@ async function refuse(d: Director, a: Player, b: Player) {
     'A recent decline prevents another invitation',
     async () => {
       await a.hit(H.friendAdd(b.handle));
-      await a.verify(
-        'Recent decline explained',
-        async () =>
-          await a.page
-            .getByText(/recently declined/)
-            .first()
-            .innerText()
+      await a.see(
+        H.friendRequestRefusal,
+        'Please wait before sending another friend request.'
       );
+      await expect(a.loc(H.friendRequestRefusal)).not.toContainText(/declin/i);
       await b.absent(H.notificationsFriendRequestCard(a.handle));
     }
   );

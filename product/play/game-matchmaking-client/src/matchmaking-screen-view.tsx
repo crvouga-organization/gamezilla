@@ -1,7 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   explained,
-  Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
@@ -9,7 +8,6 @@ import { Change, Refusal } from '@platform/ui-semantic-client/semantic-surface';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
 import { KeepBoardInView } from '@product/game-ui-client/game-result/completion';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { handOverText } from './hand-over-text';
@@ -29,6 +27,7 @@ import {
 } from './multiplayer-game-view';
 import { MultiplayerMovesView } from './multiplayer-moves-view';
 import {
+  MoveFeedback,
   MultiplayerNotices,
   MultiplayerOfflineLine,
 } from './multiplayer-notices';
@@ -48,6 +47,7 @@ import {
   type MultiplayerStage,
   multiplayerPlaying,
 } from './use-multiplayer-stage';
+import type { SearchSettlement } from './use-search-settlement';
 import type { UnfinishedGame } from './use-unfinished-game';
 import type { WaitingCrowd, WaitingHelp } from './waiting-help-view';
 
@@ -63,6 +63,7 @@ export type MatchmakingScreenViewProps = {
   readonly goal?: string | undefined;
   /** Where the search and the game stand; see `multiplayerStageOf`. */
   readonly stage: MultiplayerStage;
+  readonly withdrawal?: SearchSettlement;
   /** Leaves finding an opponent for the game's choices. */
   readonly onLeave: () => void;
   readonly onCancelSearch?: (() => void) | undefined;
@@ -74,10 +75,12 @@ export type MatchmakingScreenViewProps = {
   /** A refused command, in words. */
   readonly error: string | null;
   readonly online: boolean;
+  readonly quickSearch?: boolean;
   readonly devicePending?: boolean;
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onOpenSettings?: (() => void) | undefined;
   readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
@@ -316,6 +319,7 @@ function StatusPlace(props: { readonly match: Props }): JSX.Element {
   return (
     <MultiplayerStatusView
       stage={props.match.stage}
+      withdrawal={props.match.withdrawal}
       clock={props.match.game?.timeControl}
       target={props.match.game?.target}
       stakes={props.match.game?.stakes}
@@ -339,12 +343,15 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       goal={props.match.goal}
       find={props.match.find}
       retry={
-        Boolean(props.match.error) && props.match.commandDenial === undefined
+        !!props.match.error &&
+        !props.match.quickSearch &&
+        !props.match.commandDenial
       }
       findRefused={!canCommand(props.match)}
       offline={!props.match.online}
       ratings={props.match.ratings}
       onChooseTimeControl={props.match.onChooseTimeControl}
+      onOpenSettings={props.match.onOpenSettings}
       onChooseStakes={props.match.onChooseStakes}
       onFind={props.match.onFind}
       returnTo={props.match.returnTo}
@@ -409,18 +416,6 @@ function PrivateSetupPlace(
   );
 }
 
-function MoveFeedback(props: { readonly error: string | null }): JSX.Element {
-  return (
-    <Show when={props.error}>
-      {(reason) => (
-        <Narrative purpose="metadata" update="event" testId="multiplayer-error">
-          <Trans>That didn't go through.</Trans> {reason()}
-        </Narrative>
-      )}
-    </Show>
-  );
-}
-
 function BoardStatus(props: Pick<BoardPlace, 'match' | 'game'>): JSX.Element {
   return (
     <Show
@@ -482,9 +477,7 @@ function ResultPlace(
     () => asked() && props.game.reportable.length > 0
   );
   const result = () =>
-    props.match.confirming === null && !reporting()
-      ? props.match.result
-      : undefined;
+    props.match.confirming === null ? props.match.result : undefined;
   return (
     <>
       <MultiplayerResultView
@@ -498,6 +491,7 @@ function ResultPlace(
         board={props.match.board}
         reactions={props.match.reactions}
         result={result()}
+        reporting={reporting()}
         game={props.game}
         commands={props.match.commands}
         commandBlock={

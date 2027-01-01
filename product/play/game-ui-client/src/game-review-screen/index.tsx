@@ -25,6 +25,7 @@ import {
   GameBoardTemplate,
   GameSessionLayout,
 } from '../game-session-layout/index';
+import './compact-replay.css';
 
 export type GameReviewScreenProps = Pick<
   EmbeddedScreenProps,

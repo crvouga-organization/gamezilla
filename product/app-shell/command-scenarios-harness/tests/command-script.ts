@@ -2,7 +2,11 @@ import { present } from '@platform/assert-shared/present';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
 import type { Action } from '@platform/test-runtime-shared/effect';
+import type { Rng } from '@platform/test-runtime-shared/rng';
 import { MEMBERS } from '@product/command-contents-harness/people';
+import { recipeFor } from '@product/product-server-harness/arguments';
+import type { Command } from '@product/product-server-harness/commands';
+import { nowOn } from '@product/product-server-harness/stage';
 import { COMMAND_STEPS } from '../src/actions';
 import type { Asked } from '../src/envelopes';
 import type { Reaction } from '../src/moments';
@@ -43,12 +47,40 @@ async function isLeftAloneInAMatch(
   await script.advanceTime(A_WHILE_MS);
 }
 
+const PHONE_SEARCH = {
+  timeControl: '5+0',
+  spaceControl: { clientId: 'phone', token: 'proof' },
+};
+
+export async function acceptanceRecipe(
+  script: Commands,
+  command: Command,
+  rng: Rng
+) {
+  if (command.name !== 'preparedOpponentSearch@v1')
+    return recipeFor(command, rng);
+  const now = await script.read(({ stage }) => nowOn(stage));
+  return {
+    ...PHONE_SEARCH,
+    phase: 'prepare',
+    requestId: `${now}:prepare`,
+  };
+}
+
 const FIRST: ReadonlyMap<
   string,
   (script: Commands, device: string) => Promise<unknown>
 > = new Map([
   ['claimMultiplayerDraw', isLeftAloneInAMatch],
   ['claimMultiplayerWin', isLeftAloneInAMatch],
+  [
+    'takeControlAndStopOpponentSearch@v1',
+    (script, device) =>
+      ask(script, device, {
+        name: 'findChessOpponent',
+        recipe: { ...PHONE_SEARCH, requestId: { '#fresh': 0 } },
+      }),
+  ],
 ]);
 
 export async function prepareFor(

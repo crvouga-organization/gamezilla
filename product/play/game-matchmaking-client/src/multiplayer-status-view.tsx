@@ -6,13 +6,13 @@ import {
   type EmptyStateAction,
   Loading,
 } from '@platform/ui-semantic-client/semantic-state';
-
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import {
   MultiplayerMenuPlace,
   type MultiplayerPlaceFrame,
 } from './multiplayer-place-frame';
+import type { SearchSettlement } from './use-search-settlement';
 
 function DeniedWithWayBack(props: {
   readonly denial: DenialView;
@@ -47,6 +47,32 @@ function DeniedWithWayBack(props: {
   );
 }
 
+function UnconfirmedSearch(props: {
+  readonly title: string;
+  readonly retry: () => void;
+  readonly onLeave: () => void;
+}): JSX.Element {
+  return (
+    <Empty
+      announce
+      scope="page"
+      subject="matchmaking"
+      title={<Trans>Couldn’t confirm cancellation</Trans>}
+      body={
+        <Trans>
+          Check your connection and try again before starting another search.
+        </Trans>
+      }
+      action={{ label: <Trans>Try again</Trans>, onClick: props.retry }}
+      secondaryAction={{
+        label: <Trans>Back to {props.title}</Trans>,
+        onClick: props.onLeave,
+      }}
+      dataSet={{ testid: 'multiplayer-stop-failed' }}
+    />
+  );
+}
+
 /**
  * Why there is nothing to do here, and what to do about it: the game and
  * the search are still being read, the person may not see them (with the
@@ -57,6 +83,7 @@ export function MultiplayerStatusView(
   props: MultiplayerPlaceFrame & {
     readonly title: string;
     /** Set in the `denied` stage. */
+    readonly withdrawal?: SearchSettlement | undefined;
     readonly denial: DenialView | undefined;
     /** Leaves finding an opponent for the game's choices. */
     readonly onLeave: () => void;
@@ -98,6 +125,22 @@ export function MultiplayerStatusView(
                 onClick: () => props.onLeave(),
               }}
               dataSet={{ testid: 'multiplayer-unavailable' }}
+            />
+          </Match>
+          <Match when={props.withdrawal?.retry}>
+            {(retry) => (
+              <UnconfirmedSearch
+                title={props.title}
+                retry={retry()}
+                onLeave={props.onLeave}
+              />
+            )}
+          </Match>
+          <Match when={props.withdrawal?.stopping}>
+            <Loading
+              scope="page"
+              caption={<Trans>Stopping your previous search…</Trans>}
+              dataSet={{ testid: 'multiplayer-stopping' }}
             />
           </Match>
           <Match when={props.stage === 'loading'}>

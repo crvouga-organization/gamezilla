@@ -44,12 +44,14 @@ export const LongName: Story = {
     })(args),
 };
 
-/** A draw offered to the person waits for their answer under the board. */
+const DRAW_TO_ANSWER = {
+  title: 'Bob offered you a draw. 1/2 agreed. Your move declines.',
+  answer: true,
+};
+
+/** An offer leaves both answers and the game menu under the live board. */
 export const DrawOffered: Story = {
-  render: (args) =>
-    renderStory({
-      announcement: { title: 'Bob offered you a draw.', answer: true },
-    })(args),
+  render: (args) => renderStory({ announcement: DRAW_TO_ANSWER })(args),
   args: { game: { ...STORY_GAME, draw: 'answer' } },
 };
 
@@ -172,7 +174,7 @@ export const DrawOfferSent: Story = {
     renderStory({
       announcement: {
         title: "Your opponent's turn.",
-        detail: 'You offered a draw.',
+        detail: 'You offered a draw. 1/2 agreed.',
         actor: 'opponent',
       },
     })(args),
@@ -185,7 +187,7 @@ export const DrawVotes: Story = {
     renderStory({
       announcement: {
         title: "Bob's turn.",
-        detail: 'Draw offered (2 of 4 agreed).',
+        detail: 'You offered a draw. 2/4 agreed.',
         actor: 'opponent',
       },
     })(args),
@@ -346,9 +348,7 @@ export const HandOver: Story = {
 export const NarrowPhoneMenu: Story = {
   render: (args) => (
     <>
-      {renderStory({
-        announcement: { title: 'Bob offered you a draw.', answer: true },
-      })(args)}
+      {renderStory({ announcement: DRAW_TO_ANSWER })(args)}
       <MultiplayerCommandsView
         stage="playing"
         game={{ ...STORY_GAME, draw: 'answer', flip: { flipped: false } }}

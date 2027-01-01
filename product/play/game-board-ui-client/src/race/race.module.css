@@ -37,6 +37,12 @@
   flex: 1;
 }
 
+@container arena-room (width < 36rem) or (height < 24rem) {
+  [data-dimmed="true"] + .hint:has(> span:only-child) {
+    display: contents;
+  }
+}
+
 @container arena-room (width < 360px) {
   .race {
     --race-hint-room: max(

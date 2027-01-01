@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { REQUESTS_KEPT_MS } from '@platform/matchmaking-sql-shared/earlier-searches';
+import { matchmakingRequests } from '@platform/matchmaking-sql-shared/tables';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -334,6 +336,53 @@ test('receipts of saved changes shrink to a mark each after a week', async () =>
     expect(await known('two', 'phone')).toBe(true);
     expect(await known('three', 'tablet')).toBe(true);
     expect(await known('four', 'phone')).toBe(false);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('the expiry round forgets spent and abandoned preparations without a later search', async () => {
+  const h = await openHistory();
+  try {
+    await reconcilePostgresSchema(
+      h.db,
+      registerTables([matchmakingRequests]),
+      h.db.dbScope
+    );
+    const now = START + REQUESTS_KEPT_MS + 7 * 60_000;
+    const old = new Date(START).toISOString();
+    const live = new Date(now - 1).toISOString();
+    const receipts = [
+      ...Array.from(
+        { length: 25 },
+        (_, i) => [`abandoned-${String(i)}`, 'alice', 'prepare', old] as const
+      ),
+      ['spent', 'bob', 'prepare', old],
+      ['started', 'bob', 'begin', old],
+      ['cancelled', 'bob', 'cancel', old],
+      ['stopped', 'bob', 'stop', old],
+      ['live', 'cara', 'prepare', live],
+    ] as const;
+    await h.db.run(sql`
+      INSERT INTO matchmaking_requests (id, owner_id, request_id, kind, result, created_at, updated_at, deleted_at)
+      VALUES ${bulk(receipts.map(([id, owner, kind, at]) => [id, owner, id, kind, '{}', at, at, null]))}
+    `);
+    const kept = () =>
+      h.db.query(sql<{ id: string }>`
+        SELECT id FROM matchmaking_requests ORDER BY id
+      `);
+    h.at(now - START - 1);
+    await h.round();
+    expect(await kept()).toHaveLength(receipts.length);
+    h.at(now - START);
+    await h.round();
+    expect(await kept()).toEqual([
+      { id: 'cancelled' },
+      { id: 'live' },
+      { id: 'started' },
+      { id: 'stopped' },
+    ]);
+    expect(h.deletedPerStatement.filter((n) => n > 0)).toEqual([25, 1]);
   } finally {
     await h.db.disconnect();
   }

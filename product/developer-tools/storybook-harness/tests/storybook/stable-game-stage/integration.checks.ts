@@ -37,8 +37,7 @@ async function expectFullWidth(page: Page, drawing: Locator) {
   expect(box.width).toBeCloseTo(viewport.width, 0);
 }
 
-async function expectFittedDrawing(surface: Locator, board: Box) {
-  const drawing = await rect(surface.locator('[data-game-board-content]'));
+function expectFittedDrawing(drawing: Box, board: Box) {
   const spareWidth = board.width - drawing.width;
   const spareHeight = board.height - drawing.height;
   expect(drawing.x).toBeCloseTo(board.x + spareWidth / 2, 0);
@@ -46,6 +45,14 @@ async function expectFittedDrawing(surface: Locator, board: Box) {
   expect(bottom(drawing)).toBeLessThanOrEqual(bottom(board) + 1);
   expect(spareWidth).toBeGreaterThanOrEqual(-1);
   expect(Math.min(spareWidth, spareHeight)).toBeLessThanOrEqual(1);
+}
+
+async function fittedBoard(page: Page, drawing: Locator) {
+  const well = page.locator('[data-game-board]');
+  await expectFullWidth(page, well);
+  const box = await rect(drawing);
+  expectFittedDrawing(box, await rect(well));
+  return box;
 }
 
 async function showLessonHint(page: Page) {
@@ -95,7 +102,10 @@ async function frame(page: Page) {
     )
     .toEqual([0, 0]);
   await expectFullWidth(page, surface);
-  await expectFittedDrawing(surface, board);
+  expectFittedDrawing(
+    await rect(surface.locator('[data-game-board-content]')),
+    board
+  );
   const host = await rect(page.locator('[data-game-column]'));
   const actions = await rect(page.locator('[data-game-slot="controls"]'));
   const besideBoard = (box: Box) => box.x >= right(board) - 1;
@@ -328,6 +338,8 @@ test('storybook integration: puzzle status takes keyboard focus only when it ove
     .locator(':scope > *')
     .first()
     .evaluate((status) => {
+      // Keep the wrapped line's height while forcing only horizontal overflow.
+      status.style.minBlockSize = `${status.getBoundingClientRect().height}px`;
       status.style.minInlineSize = '20rem';
     });
   await expect
@@ -373,7 +385,10 @@ test.describe('game menu and puzzle stage evidence', () => {
       'screens-puzzle-packs-pack-practice--daily-not-started',
       '[data-testid="puzzle-pack-daily-play"]',
     ],
-    ['screens-matchmaking-home--choose-time-control', '[aria-pressed="true"]'],
+    [
+      'screens-matchmaking-home--choose-time-control',
+      '[data-testid="multiplayer-clock-select"]',
+    ],
     [
       'screens-matchmaking-searching--searching',
       '[data-testid="multiplayer-screen"]',
@@ -388,6 +403,19 @@ test.describe('game menu and puzzle stage evidence', () => {
       const path = info.outputPath(story + '.png');
       await page.screenshot({ path });
       await info.attach(story, { path, contentType: 'image/png' });
+      if (story === 'screens-matchmaking-home--choose-time-control') {
+        const clock = page.locator(selector);
+        await expect(clock).toHaveAccessibleName('Time control Blitz · 3 + 2');
+        await clock.click();
+        const selected = page
+          .getByRole('dialog')
+          .locator('[aria-pressed="true"]');
+        await expect(selected).toBeVisible();
+        await expect(selected).toHaveAttribute(
+          'data-testid',
+          'multiplayer-time-control-3-2'
+        );
+      }
     });
   }
 });
@@ -406,7 +434,8 @@ for (const [width, height] of [
     }) => {
       await open(page, 'screens-puzzle-feed-stage--solving');
       const drawing = page.locator('[data-component="PuzzleBoard"]');
-      const box = await rect(drawing);
+      const box = await fittedBoard(page, drawing);
+      expect(box.height).toBeCloseTo(box.width, 0);
       const before = await dialogueLayout(page);
       await verifyPlayArea(page);
       for (const story of [
@@ -415,10 +444,30 @@ for (const [width, height] of [
         'screens-puzzle-feed-result--solved',
       ]) {
         await open(page, story);
-        await expectFullWidth(page, drawing);
         await verifyPlayArea(page);
-        expect(await rect(drawing)).toEqual(box);
-        expect(await dialogueLayout(page)).toEqual(before);
+        expect(await fittedBoard(page, drawing)).toEqual(box);
+        const after = await dialogueLayout(page);
+        const solved = story.endsWith('--solved');
+        if (solved) {
+          const next = page.getByRole('button', {
+            name: 'Next puzzle',
+            exact: true,
+          });
+          await expect(next).toBeEnabled();
+          await expect(next).toBeInViewport({ ratio: 1 });
+        }
+        if (solved && before.actions.x >= right(before.board) - 1) {
+          // A second command row may grow upward in the result's side rail.
+          const { actions, ...layout } = after;
+          const { actions: previous, ...original } = before;
+          expect(layout).toEqual(original);
+          expect(actions.x).toBe(previous.x);
+          expect(actions.width).toBe(previous.width);
+          expect(bottom(actions)).toBe(bottom(previous));
+          expect(actions.height).toBeGreaterThanOrEqual(previous.height);
+          const info = await rect(page.locator('[data-game-information]'));
+          expect(actions.y).toBeGreaterThanOrEqual(bottom(info) - 1);
+        } else expect(after).toEqual(before);
         if (story.endsWith('long-companion-line')) {
           await checkExpansion(page, before);
         }
@@ -428,10 +477,17 @@ for (const [width, height] of [
       page,
     }) => {
       await open(page, 'screens-game-sessions-stage--bot-game-your-turn');
+      const drawing = page.getByTestId('game-session-board');
+      const column = page.getByTestId('game-session-board-column-1');
+      await expect(column).toBeEnabled();
+      const box = await fittedBoard(page, drawing);
+      const cell = await rect(drawing.locator('[data-cell]').first());
+      expect(cell.height).toBeCloseTo(cell.width, 0);
       const before = await dialogueLayout(page);
       await open(page, 'screens-game-sessions-stage--bot-thinking');
+      await expect(column).toBeDisabled();
       expect(await dialogueLayout(page)).toEqual(before);
-      await expectFullWidth(page, page.getByTestId('game-session-board'));
+      expect(await fittedBoard(page, drawing)).toEqual(box);
     });
     test('a hint cannot resize or hide a lesson board', async ({ page }) => {
       await open(page, 'screens-game-home-how-to-play--skill-check');
@@ -449,28 +505,35 @@ for (const [width, height] of [
       await open(page, 'screens-games-sokoban-relay--together');
       const drawing = page.getByTestId('relay-board');
       const before = await rect(drawing);
-      await verifyPlayArea(page);
+      await verifyPlayArea(page, 'no companion');
       await expectFullWidth(page, drawing);
       await page.getByTestId('room-puzzle-seat').click();
       await expect(page.getByText('You · Mover 2')).toBeVisible();
       expect(await rect(drawing)).toEqual(before);
-      await verifyPlayArea(page);
+      await verifyPlayArea(page, 'no companion');
     });
   });
 }
-async function verifyPlayArea(page: Page) {
+async function verifyPlayArea(
+  page: Page,
+  mode: 'companion' | 'no companion' = 'companion'
+) {
   const stage = page.locator('[data-game-fixed]');
   const board = await rect(stage.locator('[data-game-board]'));
   const controls = await rect(stage.locator('[data-game-slot="controls"]'));
-  const companion = await rect(stage.locator('[data-game-slot="companion"]'));
+  const slot = stage.locator('[data-game-slot="companion"]');
   const screen = await rect(page.locator('[data-game-column]'));
   const beside = controls.x >= board.x + board.width - 1;
   expect(beside || controls.y >= board.y + board.height - 1).toBe(true);
-  expect(
-    beside
-      ? companion.x >= board.x + board.width - 1
-      : companion.y + companion.height <= board.y + 1
-  ).toBe(true);
+  if (mode === 'no companion') await expect(slot).toHaveCount(0);
+  else {
+    const companion = await rect(slot);
+    expect(
+      beside
+        ? companion.x >= right(board) - 1
+        : bottom(companion) <= board.y + 1
+    ).toBe(true);
+  }
   expect(controls.y + controls.height).toBeLessThanOrEqual(
     screen.y + screen.height + 1
   );

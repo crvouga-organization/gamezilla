@@ -100,8 +100,18 @@ export const ResultsWithoutFriends: Story = {
   },
 };
 
-/** Nobody matched: a short heading and a next step, with the query still editable. */
-export const NoResults: Story = { args: { query: 'zzz' } };
+/** A completed search with no game or person offers one way to try again. */
+export const NoResults: Story = {
+  args: { query: 'zz_nobody' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = await canvas.findByTestId('search-empty');
+    await expect(status).toHaveAttribute('role', 'status');
+    await expect(status).toHaveTextContent('No games or people found');
+    await expect(status).toHaveTextContent('Try another game title or username.');
+    await expect(canvas.getByRole('searchbox')).toBeEnabled();
+  },
+};
 
 /**
  * Offline with nobody on this device: search needs a connection, and says
@@ -180,12 +190,9 @@ export const LongQuery: Story = {
     await expect(
       canvas.getByRole('searchbox', { name: 'Search games and people' })
     ).toHaveValue(args.query);
-    await expect(
-      canvas.getByText('No people found', { exact: true })
-    ).toBeVisible();
-    await expect(
-      canvas.queryByText(`No people found for “${args.query}”`)
-    ).not.toBeInTheDocument();
+    const status = await canvas.findByTestId('search-empty');
+    await expect(status).toHaveTextContent('No games or people found');
+    await expect(status).not.toHaveTextContent(args.query);
   },
 };
 
@@ -219,7 +226,7 @@ export const RateLimited: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('search-rate-limited')).toBeVisible();
-    await expect(canvas.queryByText(/No people found/)).not.toBeInTheDocument();
+    await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
     await expect(
       canvas.queryByText(/Connect to search for people/)
     ).not.toBeInTheDocument();

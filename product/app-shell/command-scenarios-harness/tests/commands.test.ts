@@ -43,6 +43,7 @@ import { OTHERS_DECIDE } from '../src/rights-invariants';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
 import {
+  acceptanceRecipe,
   ask,
   type Commands,
   openCommands,
@@ -148,7 +149,7 @@ async function askOnce(
       name: earlier,
       recipe: recipeFor(commandNamed(earlier), rng),
     });
-  const recipe = recipeFor(commandNamed(name), rng);
+  const recipe = await acceptanceRecipe(script, commandNamed(name), rng);
   return await answerTo(script, device, { name, recipe });
 }
 

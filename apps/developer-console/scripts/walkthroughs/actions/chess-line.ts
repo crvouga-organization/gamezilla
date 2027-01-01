@@ -1,6 +1,7 @@
 import { type Line, square } from '@product/experience-harness/chess';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { noMatchMove, seeMatchMove } from './board-moves';
 
 const confirm = H.multiplayerBoard + '-confirm';
 
@@ -33,7 +34,7 @@ export async function dailyOpening(d: Director, white: Player, black: Player) {
       await previewPawn(white, 'd4');
       await white.see(H.multiplayerBoard + '-cancel');
       await black.absent(confirm);
-      await black.absent('multiplayer-move-1');
+      await noMatchMove(black, 1);
       await black.attribute('multiplayer-game', 'data-fen', start);
       await black.attribute('multiplayer-game', 'data-can-move', 'false');
     }
@@ -46,11 +47,11 @@ export async function dailyOpening(d: Director, white: Player, black: Player) {
       await white.hit(H.multiplayerBoard + '-cancel');
       await white.absent(confirm);
       await confirmDailyPawn(white, 'e4');
-      await black.see('multiplayer-move-1', 'e4');
+      await seeMatchMove(black, 1, 'e4');
       await confirmDailyPawn(black, 'e5');
       await d.together(d.all, async (player) => {
-        await player.see('multiplayer-move-1', 'e4');
-        await player.see('multiplayer-move-2', 'e5');
+        await seeMatchMove(player, 1, 'e4');
+        await seeMatchMove(player, 2, 'e5');
       });
     }
   );
@@ -65,7 +66,6 @@ export async function playLine(
   for (const [n, [from, to, san]] of script.moves.entries()) {
     const [actor, opponent] = n % 2 === 0 ? [white, black] : [black, white];
     const ply = n + 1;
-    const moveId = 'multiplayer-move-' + ply;
     const side = actor === black ? 'black' : 'white';
     const board = actor.ui.get('multiplayer-board');
     const move = async () => {
@@ -83,7 +83,7 @@ export async function playLine(
           for (const piece of ['q', 'r', 'b', 'n'])
             await actor.see('multiplayer-board-promotion-' + piece);
           await opponent.absent('multiplayer-board-promotion-q');
-          await d.together(d.all, (p) => p.absent(moveId));
+          await d.together(d.all, (p) => noMatchMove(p, ply));
         }
       );
     await d.step(
@@ -94,7 +94,7 @@ export async function playLine(
         if (choice) await actor.hit('multiplayer-board-promotion-' + choice);
         else await move();
         await d.together(d.all, async (p) => {
-          await p.see(moveId, san);
+          await seeMatchMove(p, ply, san);
           if (n + 1 < script.moves.length || script.ends === 'ongoing') {
             await p.attribute(gameBoard, 'data-outcome', 'ongoing');
             await p.attribute(gameBoard, 'data-can-move', String(actor !== p));
@@ -141,7 +141,7 @@ export async function checkmate(
         const board = p.ui.get('multiplayer-board');
         await board.tapAt(square(from, side));
         await board.tapAt(square(to, side));
-        await d.together(ids, (q) => q.see('multiplayer-move-' + (i + 1), san));
+        await d.together(ids, (q) => seeMatchMove(q, i + 1, san));
       }
     );
   }

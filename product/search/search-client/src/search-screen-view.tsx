@@ -224,13 +224,8 @@ function SearchNobody(props: { readonly answered: boolean }): JSX.Element {
           scope="page"
           announce
           subject="search"
-          title={<Trans>No people found</Trans>}
-          body={
-            <Trans>
-              Check the spelling or try another username, location, or play
-              style.
-            </Trans>
-          }
+          title={<Trans>No games or people found</Trans>}
+          body={<Trans>Try another game title or username.</Trans>}
           dataSet={{ testid: Handles.searchEmpty }}
         />
       }

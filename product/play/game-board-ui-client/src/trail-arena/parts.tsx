@@ -8,6 +8,7 @@ import {
 } from '@product/game-ui-client/game-tile/puzzle-art';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import overlayStyles from './arena-overlay.module.css';
 import {
   glideTip,
   headingRotation,
@@ -291,7 +292,7 @@ export function ArenaOverlay(props: {
 }): JSX.Element {
   return (
     <div
-      class={styles['overlay']}
+      class={overlayStyles['overlay']}
       role="status"
       aria-live="polite"
       data-testid={`${props.testId}-overlay`}
@@ -299,13 +300,13 @@ export function ArenaOverlay(props: {
     >
       <Show when={props.overlay}>
         {(overlay) => (
-          <div class={styles['banner']}>
-            <span class={styles['title']}>
+          <div class={overlayStyles['banner']}>
+            <span class={overlayStyles['title']}>
               <SwapText>{overlay().title}</SwapText>
             </span>
             <Show when={overlay().detail}>
               {(detail) => (
-                <span class={styles['detail']}>
+                <span class={overlayStyles['detail']}>
                   <SwapText>{detail()}</SwapText>
                 </span>
               )}

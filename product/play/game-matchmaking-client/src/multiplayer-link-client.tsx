@@ -7,6 +7,7 @@ import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import { defineSubClient } from '@product/app-module-client/client';
 import { GamePicture } from '@product/collab-ui-client/game-picture';
 import { MULTIPLAYER_LINK_ROUTE } from '@product/game-matchmaking-shared/multiplayer-link';
@@ -39,8 +40,14 @@ const ReturnToGameInSpace = deferredComponent(
   'ReturnToGameInSpace',
   { fallback: () => null }
 );
+const ACTIVE_GAME = deferredModule(
+  () => import('./return-to-active-game-dock')
+);
+const SearchRecovery = deferredComponent(ACTIVE_GAME.load, 'SearchRecovery', {
+  fallback: () => null,
+});
 const ReturnToActiveGame = deferredComponent(
-  () => import('./return-to-active-game-dock'),
+  ACTIVE_GAME.load,
   'ReturnToActiveGameDock',
   { fallback: () => null }
 );
@@ -166,6 +173,18 @@ export function createMultiplayerLinkClient(rules: MultiplayerRulesSource) {
         </ProfileScreenSlotsProvider>
       </SpaceOfferProvider>
     ),
+    // An offline restart can restore a screen with neither a tab dock nor a space.
+    session: (props) => {
+      const ready = useLocalDbReady();
+      return (
+        <>
+          <Show when={ready()}>
+            <SearchRecovery />
+          </Show>
+          {props.children}
+        </>
+      );
+    },
     tabsDock: ReturnToActiveGame,
   });
 }
