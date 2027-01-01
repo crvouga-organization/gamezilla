@@ -328,6 +328,10 @@ type ManagedRoomOutcome =
     }
   | { readonly kind: 'pending'; readonly pending: PendingRoomSearch };
 
+function settledRoom(limit: number | undefined, width: number) {
+  return { kind: 'settled' as const, value: limit ?? 0, limit, width };
+}
+
 function fastManagedRoom(
   proportional: ProportionalState,
   sample: ProportionalSample,
@@ -340,13 +344,7 @@ function fastManagedRoom(
   if (isUnshrinkableOverflow(proportional, sample))
     return { kind: 'settled', value: 0, limit: undefined };
   const fast = predictProportionalLimit(proportional, sample);
-  if (!fast.hit) return undefined;
-  return {
-    kind: 'settled',
-    value: fast.limit ?? 0,
-    limit: fast.limit,
-    width: sample.width,
-  };
+  return fast.hit ? settledRoom(fast.limit, sample.width) : undefined;
 }
 
 function measureManagedRoom(
@@ -373,14 +371,7 @@ function measureManagedRoom(
     maxTries,
     commitUnsettled: false,
   });
-  if (fitted.settled) {
-    return {
-      kind: 'settled',
-      value: fitted.limit ?? 0,
-      limit: fitted.limit,
-      width: sample.width,
-    };
-  }
+  if (fitted.settled) return settledRoom(fitted.limit, sample.width);
   return { kind: 'pending', pending: { ...search, step: fitted.state } };
 }
 
@@ -392,6 +383,21 @@ function roomBoxMatches(
   const height = room.fixedCell ? parts.box.clientHeight : cellHeight(cell);
   return (
     parts.box.clientWidth === room.sample.width && height === room.sample.height
+  );
+}
+
+function roomChanged(ctx: RoomFitContext, limit: number | undefined): boolean {
+  const { measured, parts } = ctx;
+  const cell = parts.stage.parentElement;
+  if (!measured || !cell) return false;
+  if (!roomBoxMatches(parts, cell, measured)) return true;
+  const { boardWidth, width } = measured.sample;
+  return (
+    measured.fixedCell &&
+    limit !== undefined &&
+    limit > boardWidth &&
+    limit < width &&
+    drawnBoardWidth(parts.surface) > boardWidth
   );
 }
 
@@ -512,11 +518,7 @@ function createRoomFitRead(
       const waiting = session.ctx.measured?.sample.boardHeight === 0;
       return waiting && boardContentHeight(parts.surface) > 0;
     },
-    roomChanged: (): boolean => {
-      const { measured } = session.ctx;
-      const cell = parts.stage.parentElement;
-      return !!measured && !!cell && !roomBoxMatches(parts, cell, measured);
-    },
+    roomChanged: () => roomChanged(session.ctx, lastReported),
     measure: () => {
       clearDeferred();
       session.remainingTries = Math.max(0, FIT_TRIES - PRE_PAINT_FIT_TRIES);
