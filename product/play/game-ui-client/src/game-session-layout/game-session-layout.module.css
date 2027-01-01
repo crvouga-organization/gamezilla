@@ -455,9 +455,10 @@
     }
     &[data-puzzle-attempt]:has([data-game-players]),
     &:not(:has([data-game-slot="companion"])):has([data-game-players]) {
-      grid-template-rows: 0 minmax(0, auto) var(--status-room) minmax(0, 1fr) var(
-          --controls-room
-        );
+      grid-template-rows: 0 minmax(0, auto) var(
+          --offer-room,
+          var(--status-room)
+        ) minmax(0, 1fr) var(--controls-room);
       &:has([data-has-status], [data-has-history]) {
         --status-room: var(--ui-space-10);
         @container game-column (height < 440px) {
@@ -474,7 +475,7 @@
       & [data-game-information] {
         align-self: stretch;
         & > [data-stage-status] {
-          flex: 1 1 0;
+          flex: 1 1 var(--offer-basis, 0px);
           min-block-size: 0;
           max-block-size: 100%;
           padding-block: calc(var(--ui-space-1) / 2);

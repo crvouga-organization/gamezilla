@@ -9,6 +9,7 @@ import { useCreateId, useRandom } from '@platform/uuid-client/solid';
 import { ComposePosition } from '@product/game-board-ui-client/composition';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
+import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
 import type {
   EndpointPair,
   NumberlinkDefinition,
@@ -41,67 +42,73 @@ function PairTools(props: {
     purple: t`Purple`,
   });
   return (
-    <Section purpose="form">
-      <Field
-        meaning="digits"
-        label={t`Pair label`}
-        value={props.pair.label}
-        limit={3}
-        disabled={props.disabled}
-        onEdit={(label) =>
-          props.editor.editPair({
-            ...props.pair,
-            label: label.replace(/\D/g, ''),
-          })
-        }
-        dataSet={{ testid: 'numberlink-pair-label' }}
-      />
-      <Selection
-        purpose="answer"
-        label={t`Pair color`}
-        options={PAIR_COLORS.map((color) => ({
-          value: color,
-          label: names()[color],
-        }))}
-        value={props.pair.color}
-        disabled={props.disabled}
-        change={(color) => props.editor.editPair({ ...props.pair, color })}
-      />
+    <Section purpose="bar">
+      <Section purpose="field">
+        <Field
+          meaning="digits"
+          label={t`Pair label`}
+          value={props.pair.label}
+          limit={3}
+          disabled={props.disabled}
+          onEdit={(label) =>
+            props.editor.editPair({
+              ...props.pair,
+              label: label.replace(/\D/g, ''),
+            })
+          }
+          dataSet={{ testid: 'numberlink-pair-label' }}
+        />
+      </Section>
+      <Section purpose="field">
+        <Selection
+          purpose="answer"
+          label={t`Pair color`}
+          options={PAIR_COLORS.map((color) => ({
+            value: color,
+            label: names()[color],
+          }))}
+          value={props.pair.color}
+          disabled={props.disabled}
+          change={(color) => props.editor.editPair({ ...props.pair, color })}
+        />
+      </Section>
     </Section>
   );
 }
 
-function RemovalConfirmation(props: {
-  editor: Editor;
-  all: boolean;
-  close: () => void;
-}): JSX.Element {
+function RemovalConfirmation(props: { editor: Editor }): JSX.Element {
+  const { t } = useLingui();
+  const all = () => props.editor.removing() === 'all';
+  const message = () => {
+    const pair = props.editor.removing();
+    if (pair === null) return '';
+    if (pair === 'all')
+      return t`This removes every pair and all waypoints from your draft. Published editions stay the same.`;
+    const first = formatNotationCell(pair.endpoints[0]);
+    const second = formatNotationCell(pair.endpoints[1]);
+    return t`This removes both endpoints (${first} and ${second}) and any waypoints for this pair. Published editions stay the same.`;
+  };
   return (
     <Confirmation
       consequence="destructive"
-      visible={props.all || props.editor.removing() !== null}
-      onCancel={props.close}
+      visible={props.editor.removing() !== null}
+      onCancel={() => props.editor.setRemoving(null)}
       title={
-        props.all ? (
+        all() ? (
           <Trans>Clear every endpoint?</Trans>
         ) : (
           <Trans>Remove this pair?</Trans>
         )
       }
-      message={
-        <Trans>
-          This changes your working draft. Published editions keep their
-          endpoints.
-        </Trans>
-      }
+      message={message()}
       confirmLabel={
-        props.all ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
+        all() ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
       }
       onConfirm={() => {
-        const id = props.editor.removing();
-        if (props.all) props.editor.clear();
-        else if (id !== null) props.editor.remove(id);
-        props.close();
+        const target = props.editor.removing();
+        if (target === 'all') props.editor.clear();
+        else if (target) props.editor.remove(target.id);
+        props.editor.setRemoving(null);
       }}
     />
   );
@@ -114,28 +121,32 @@ function BoardSize(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <>
-      <Quantity
-        meaning="count"
-        label={t`Columns`}
-        testId="numberlink-columns"
-        value={props.board.width}
-        min={2}
-        max={20}
-        disabled={props.disabled}
-        onChange={(n) => props.editor.resize('width', n)}
-      />
-      <Quantity
-        meaning="count"
-        label={t`Rows`}
-        testId="numberlink-rows"
-        value={props.board.height}
-        min={2}
-        max={20}
-        disabled={props.disabled}
-        onChange={(n) => props.editor.resize('height', n)}
-      />
-    </>
+    <Section purpose="bar">
+      <Section purpose="field">
+        <Quantity
+          meaning="count"
+          label={t`Columns`}
+          testId="numberlink-columns"
+          value={props.board.width}
+          min={2}
+          max={20}
+          disabled={props.disabled}
+          onChange={(n) => props.editor.resize('width', n)}
+        />
+      </Section>
+      <Section purpose="field">
+        <Quantity
+          meaning="count"
+          label={t`Rows`}
+          testId="numberlink-rows"
+          value={props.board.height}
+          min={2}
+          max={20}
+          disabled={props.disabled}
+          onChange={(n) => props.editor.resize('height', n)}
+        />
+      </Section>
+    </Section>
   );
 }
 
@@ -252,7 +263,6 @@ function EditorTools(props: {
   disabled: boolean;
 }): JSX.Element {
   const random = useRandom();
-  const [clearing, setClearing] = createSignal(false);
   return (
     <>
       <TerrainTools
@@ -262,27 +272,22 @@ function EditorTools(props: {
         disabled={props.disabled}
       />
       <SelectedPair editor={props.editor} disabled={props.disabled} />
-      <BoardSize
-        editor={props.editor}
-        board={props.board}
-        disabled={props.disabled}
-      />
       <NumberlinkBoardOptions
         board={props.board}
         disabled={props.disabled}
+        dimensions={
+          <BoardSize
+            editor={props.editor}
+            board={props.board}
+            disabled={props.disabled}
+          />
+        }
         chooseCells={props.editor.tools.shape}
         chooseEdges={props.editor.tools.wrap}
         generate={() => props.editor.generate(random)}
-        clear={() => setClearing(true)}
+        clear={() => props.editor.setRemoving('all')}
       />
-      <RemovalConfirmation
-        editor={props.editor}
-        all={clearing()}
-        close={() => {
-          setClearing(false);
-          props.editor.setRemoving(null);
-        }}
-      />
+      <RemovalConfirmation editor={props.editor} />
     </>
   );
 }

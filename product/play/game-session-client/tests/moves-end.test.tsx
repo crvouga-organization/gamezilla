@@ -1,11 +1,36 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame, record } from './frame-fixture';
 
 afterEach(cleanup);
 
 for (const mode of ['vs-human', 'vs-bot'] as const) {
+  test(`${mode} announces a column when a disc lands and keeps the move record compact`, () => {
+    const [moves, advance] = createSignal(['1']);
+    const view = mountFrame(
+      () =>
+        frameProps({
+          record: record(moves(), { moveHeading: 'Column' }),
+        }),
+      390,
+      mode
+    );
+    expect(screen.queryByText('Column 1')).toBeNull();
+    advance(['1', '2']);
+    flush();
+    expect(
+      screen.getByText('Column 2').closest('[role="status"]')
+    ).toBeTruthy();
+    view.clock.advance(2000);
+    flush();
+    expect(screen.queryByText('Column 2')).toBeNull();
+    fireEvent.click(screen.getByTestId('board-moves'));
+    const second = screen.getByTestId('game-session-review-move-2');
+    expect(second.textContent).toBe('2');
+    expect(second.getAttribute('aria-label')).toContain('column 2');
+  });
+
   test(`${mode} keeps Moves open and read-only at End`, () => {
     const [ply, seek] = createSignal(2);
     const [reviewing, setReviewing] = createSignal(false);
@@ -30,6 +55,21 @@ for (const mode of ['vs-human', 'vs-bot'] as const) {
     expect(reviewing()).toBe(false);
   });
 }
+
+test.each([
+  ['Column', 'Pop 2'],
+  ['', 'Nf3'],
+  ['', '3'],
+] as const)('the %p move notice preserves %p', (moveHeading, label) => {
+  const [moves, advance] = createSignal<string[]>([]);
+  mountFrame(
+    () => frameProps({ record: record(moves(), { moveHeading }) }),
+    1440
+  );
+  advance([label]);
+  flush();
+  expect(screen.getByText(label).closest('[role="status"]')).toBeTruthy();
+});
 
 test.each([true, false])(
   'history opens from the header alone with turns set to %p',

@@ -33,7 +33,10 @@ import {
   AbsenceNews,
   AbsenceWait,
 } from '@product/game-ui-client/return-to-game';
-import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@product/turn-game-client/turn-games-context';
 import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
 import type { JSX } from '@solidjs/web';
@@ -461,32 +464,38 @@ function rematchStatusOf(props: StatusProps) {
 
 function DrawOfferWords(props: { readonly match: StatusProps }): JSX.Element {
   const drawName = useShownName(() => props.match.game.draw_offer_by ?? '');
-  const status = () => drawStatusOf(props.match);
+  const status = createMemo(() => drawStatusOf(props.match));
+  const answering = () => status().state === 'answer';
+  const sent = () => props.match.game.draw_offer_by === props.match.viewer.myId;
+  const rules = useTurnGames();
   return (
-    <>
-      <Show when={status().state === 'answer' && drawName()}>
+    <Show when={answering() || status().state === 'offered'}>
+      <Switch fallback={<Trans>You were offered a draw.</Trans>}>
+        <Match when={sent()}>
+          <Trans>You offered a draw.</Trans>
+        </Match>
+        <Match when={answering() && drawName()}>
+          <Trans>
+            {drawName()} offered you a
+            <Supplement purpose="description"> multiplayer</Supplement> draw.
+          </Trans>
+        </Match>
+        <Match when={drawName()}>
+          <Trans>{drawName()} offered a draw.</Trans>
+        </Match>
+      </Switch>{' '}
+      <Show when={!awaitingSetups(props.match.game)}>
         <Trans>
-          {drawName()} offered you a
-          <Supplement purpose="description"> multiplayer</Supplement> draw.
+          {status().agreed}/{status().total} agreed.
         </Trans>
-        <Show when={status().total > 2}>
-          {' '}
-          <Trans>
-            ({status().agreed} of {status().total} agreed)
-          </Trans>
-        </Show>{' '}
-      </Show>
-      <Show when={status().state === 'offered'}>
         <Show
-          when={status().total > 2}
-          fallback={<Trans>You offered a draw.</Trans>}
+          when={answering() && rules.turnsForPosition(props.match.game.fen)}
         >
-          <Trans>
-            Draw offered ({status().agreed} of {status().total} agreed).
-          </Trans>
-        </Show>{' '}
-      </Show>
-    </>
+          {' '}
+          <Trans>Your move declines.</Trans>
+        </Show>
+      </Show>{' '}
+    </Show>
   );
 }
 
@@ -550,16 +559,6 @@ function AwayWords(props: { readonly match: StatusProps }): JSX.Element {
   );
 }
 
-function Offers(props: { readonly match: StatusProps }): JSX.Element {
-  return (
-    <>
-      <AwayWords match={props.match} />
-      <DrawOfferWords match={props.match} />
-      <RematchOfferWords match={props.match} />
-    </>
-  );
-}
-
 /** After the headline: why a finished game ended, offers, the rating change. */
 export function MultiplayerStatusDetail(
   props: StatusProps & {
@@ -575,7 +574,9 @@ export function MultiplayerStatusDetail(
           <Trans>You left before the end, so it counts as a loss.</Trans>{' '}
         </Show>
       </Show>
-      <Offers match={props} />
+      <AwayWords match={props} />
+      <DrawOfferWords match={props} />
+      <RematchOfferWords match={props} />
       <Show when={props.withoutRating !== true}>
         <MultiplayerRatingChange game={props.game} viewer={props.viewer} />
       </Show>
@@ -734,9 +735,9 @@ function MatchAnnouncementTitle(props: {
       }
     >
       <Supplement purpose="description">
-        <MatchTitle match={props.match} />{' '}
+        <MatchTitle match={props.match} /> <AwayWords match={props.match} />
       </Supplement>
-      <Offers match={props.match} />
+      <DrawOfferWords match={props.match} />
     </Show>
   );
 }
@@ -759,21 +760,22 @@ function AbsenceLine(props: { readonly match: StatusProps }): JSX.Element {
 export function MultiplayerStatus(props: StatusProps): JSX.Element {
   const titleWords = createTitleWords(props);
   const detailWords = createDetailWords(props);
+  const answering = createMemo(() => drawOfferedToMe(props));
   return (
     <TurnUpdate
       event="match"
       actor={showsAbsenceAlone(props) ? 'none' : nextActor(props)}
       lowTime={ownClockLow(props)}
-      answerRequired={drawOfferedToMe(props)}
+      answerRequired={answering()}
       countdownOnly={
         awaitingFirstMoves(props) && !multiplayerStatusHasDetail(props)
       }
       testId="multiplayer-announcement"
-      wording={titleWords()}
+      wording={answering() ? `${titleWords()}|${detailWords()}` : titleWords()}
       detailWording={detailWords()}
       title={<MatchAnnouncementTitle match={props} words={titleWords} />}
       detail={
-        multiplayerStatusHasDetail(props) && !drawOfferedToMe(props) ? (
+        multiplayerStatusHasDetail(props) && !answering() ? (
           <MatchDetail match={props} />
         ) : undefined
       }

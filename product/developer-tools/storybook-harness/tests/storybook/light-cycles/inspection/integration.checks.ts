@@ -6,10 +6,8 @@ test.use({
   video: { mode: 'retain-on-failure', size: { width: 1440, height: 900 } },
 });
 
-async function open(page: Page, story: string) {
-  await page.goto(
-    `/iframe.html?id=${story}&viewMode=story&globals=motion:system`
-  );
+async function open(page: Page, story: string, globals = 'motion:system') {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=${globals}`);
   const arena = page.getByTestId('game-session-board-arena');
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -17,6 +15,51 @@ async function open(page: Page, story: string) {
   );
   await page.evaluate(() => document.fonts.ready);
   return arena;
+}
+
+for (const [story, globals] of [
+  ['riding', 'spaceGame:light-cycles;spaceViewpoint:guestHostOffline'],
+  ['reconnecting', 'motion:system'],
+] as const) {
+  test(`storybook integration: light-cycles reconnect notice leaves the arena visible on phones (${story})`, async ({
+    page,
+  }) => {
+    const arena = await open(
+      page,
+      `screens-games-light-cycles-stage--${story}`,
+      globals
+    );
+    const notice = arena
+      .getByTestId('game-session-board-arena-overlay')
+      .locator(':scope > *');
+    const drawing = arena.getByTestId('game-session-board-arena-drawing');
+    await expect(arena).toHaveAttribute('data-interactive', 'false');
+    await expect(notice).toContainText('Reconnecting');
+    await expect(notice).toContainText('Steering');
+    for (const [width, height] of [
+      [568, 320],
+      [480, 320],
+      [320, 454],
+      [320, 568],
+      [360, 640],
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      await test.step(`${width}×${height}`, async () => {
+        await page.setViewportSize({ width, height });
+        await expect(notice).toBeInViewport({ ratio: 1 });
+        await expect(drawing).toBeInViewport({ ratio: 0.998 });
+        const board = await drawing.boundingBox();
+        const label = await notice.boundingBox();
+        if (!board || !label)
+          throw new Error('Missing drawing or reconnect notice');
+        expect(
+          label.y >= board.y + board.height - 1 ||
+            label.x >= board.x + board.width - 1
+        ).toBe(true);
+      });
+    }
+  });
 }
 
 async function record(arena: Locator, info: TestInfo, name: string) {

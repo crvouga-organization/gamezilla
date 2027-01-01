@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
   Narrative,
@@ -220,6 +221,11 @@ function createToolSelection(board: () => NumberlinkDefinition | null) {
   const [tool, setTool] = createSignal<Tool>(
     untrack(board)?.pairs.length === 0 ? 'new' : 'pair'
   );
+  const [expanded, setExpanded] = createSignal(false);
+  const toggleMore = () => setExpanded((open) => !open);
+  const afterPlacement = (accepted: boolean) => {
+    if (accepted) setExpanded(false);
+  };
   const [anchor, setAnchor] = createSignal<{
     board: NumberlinkDefinition;
     index: number;
@@ -232,7 +238,15 @@ function createToolSelection(board: () => NumberlinkDefinition | null) {
     setAnchor(null);
     setTool(value);
   };
-  return { tool, pending, select, setAnchor };
+  return {
+    tool,
+    pending,
+    select,
+    setAnchor,
+    expanded,
+    toggleMore,
+    afterPlacement,
+  };
 }
 type TerrainToolDeps = {
   readonly board: () => NumberlinkDefinition | null;
@@ -245,7 +259,8 @@ type TerrainToolDeps = {
 export function createTerrainTools(deps: TerrainToolDeps) {
   const { board, selectedPair, change, placePair, add } = deps;
   const { t } = useLingui();
-  const { tool, pending, select, setAnchor } = createToolSelection(board);
+  const { setAnchor, afterPlacement, ...controls } = createToolSelection(board);
+  const { tool, pending, select } = controls;
   const cancel = () => setAnchor(null);
   const shape = shapeControl(board, change, cancel);
   const wrap = wrapControl(board, change, cancel);
@@ -296,9 +311,9 @@ export function createTerrainTools(deps: TerrainToolDeps) {
       start: first === undefined ? undefined : cell(first),
       selectedPair: selectedPair(),
     });
-    change(checked(next), refusal());
+    afterPlacement(change(checked(next), refusal()));
   };
-  return { tool, pending, select, shape, wrap, place };
+  return { ...controls, shape, wrap, place };
 }
 
 function toolHint(props: {
@@ -353,29 +368,47 @@ export function TerrainTools(props: TerrainToolsProps): JSX.Element {
     { key: 'gate', label: t`One-way gate` },
     { key: 'erase', label: t`Erase` },
   ];
+  const visible = (key: Tool) =>
+    props.controls.expanded() ||
+    key === props.controls.tool() ||
+    key === 'pair' ||
+    key === 'new' ||
+    key === 'erase';
   return (
-    <>
-      <Choice
-        purpose="mode"
-        label={t`Tool`}
-        options={tools().map((tool) => ({
+    <Choice
+      purpose="mode"
+      label={t`Tool`}
+      help={
+        <>
+          <Details
+            purpose="help"
+            title={t`Tool instructions`}
+            toggleTestId="numberlink-tool-help"
+          >
+            <Narrative purpose="body" testId="numberlink-tool-hint">
+              {hint()}
+            </Narrative>
+          </Details>
+          <Action
+            purpose="support"
+            scope="item"
+            label={props.controls.expanded() ? t`Fewer tools` : t`More tools`}
+            expanded={props.controls.expanded()}
+            run={props.controls.toggleMore}
+            dataSet={{ testid: 'numberlink-more-tools' }}
+          />
+        </>
+      }
+      options={tools()
+        .filter(({ key }) => visible(key))
+        .map((tool) => ({
           ...tool,
           testid: `numberlink-tool-${tool.key}`,
         }))}
-        value={props.controls.tool()}
-        disabled={props.disabled}
-        change={props.controls.select}
-        dataSet={{ testid: 'numberlink-tools' }}
-      />
-      <Details
-        purpose="help"
-        title={t`Tool instructions`}
-        toggleTestId="numberlink-tool-help"
-      >
-        <Narrative purpose="body" testId="numberlink-tool-hint">
-          {hint()}
-        </Narrative>
-      </Details>
-    </>
+      value={props.controls.tool()}
+      disabled={props.disabled}
+      change={props.controls.select}
+      dataSet={{ testid: 'numberlink-tools' }}
+    />
   );
 }

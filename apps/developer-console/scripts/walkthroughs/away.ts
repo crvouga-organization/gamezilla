@@ -459,11 +459,9 @@ async function resultHistory(d: Director, deal: Deal) {
     'Each winner gets one win. The other players get one loss and no wins.',
     () =>
       d.together(d.all, async (p) => {
-        await p
-          .loc('game-session-history-stats')
-          .filter({ visible: true })
-          .last()
-          .click();
+        await p.hit('game-result-close');
+        await p.hit('board-moves');
+        await p.hit('game-session-history-stats');
         await p.see('game-history-record');
         const stats = 'game-history-statistics';
         await p.attribute(stats, 'data-wins', won.has(p.id) ? '1' : '0');

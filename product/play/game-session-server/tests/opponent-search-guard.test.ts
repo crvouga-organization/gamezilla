@@ -12,6 +12,7 @@ import {
   findOpponentMutation,
 } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import { opponentSearchGuard } from '@product/game-session-server/opponent-search-guard';
 import {
   GameSessionsAttr,
@@ -88,6 +89,21 @@ async function invokeGuard(
 }
 
 describe('opponentSearchGuard', () => {
+  test.each(['prepare', 'activate'])(
+    'checks active game sessions before the %s phase of a prepared search',
+    async (phase) => {
+      const args = { phase, requestId: 'req-1', timeControl: '5+0' };
+      const invoke = (active: boolean) =>
+        invokeGuard(
+          roomsWithActiveSession(active),
+          preparedOpponentSearchMutation.name,
+          args
+        );
+      await expect(invoke(true)).rejects.toMatchObject({ code: 'restricted' });
+      await expect(invoke(false)).resolves.toBeUndefined();
+    }
+  );
+
   test('blocks findNewChessOpponent when the player is in an active game session', async () => {
     await expect(
       invokeGuard(roomsWithActiveSession(true), findNewOpponentMutation.name, {

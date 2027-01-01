@@ -4,7 +4,7 @@ import { expect, test } from '../../../storybook/browser-test';
 async function openStory(
   page: Page,
   story: string,
-  kind: 'board' | 'relay' = 'board'
+  kind: 'board' | 'relay' | 'review' = 'board'
 ): Promise<void> {
   await page.goto(
     `/iframe.html?id=screens-games-word-tiles-${kind}--${story}&viewMode=story`
@@ -152,6 +152,31 @@ for (const [width, height, across] of [
     }
   });
 }
+
+test('storybook integration: Word Tiles separates missed points and the rack bonus from the game score', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'missed-bingo', 'review');
+  const bubble = page.locator('[data-component="SpeechBubble"]');
+  await expect(bubble.getByText('Score 6–0')).toBeInViewport({ ratio: 1 });
+  await expect(
+    bubble.getByText(/^66 points short\. Best score: 72\./)
+  ).toBeInViewport({ ratio: 1 });
+  const expand = bubble.getByRole('button', { name: 'Show the whole message' });
+  await expand.press('Enter');
+  await expect(bubble).toContainText('Estimated equity change');
+  await bubble
+    .getByRole('button', { name: 'Show less of the message' })
+    .press('Enter');
+  await expect(expand).toBeInViewport({ ratio: 1 });
+  await openStory(page, 'review-bingo-turn', 'review');
+  await expect(bubble).toContainText('TRAINEES d10 60');
+  await expect(bubble.getByText('Score 84–4')).toBeInViewport({ ratio: 1 });
+  await expect(bubble.getByText('50-point seven-tile bonus.')).toBeInViewport({
+    ratio: 1,
+  });
+});
 
 for (const [width, height] of [
   [320, 454],

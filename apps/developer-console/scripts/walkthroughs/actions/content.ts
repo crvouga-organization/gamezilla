@@ -26,6 +26,35 @@ import { open } from './people';
 import { hosting } from './variants';
 
 type Game = 'sokoban' | 'numberlink';
+
+export async function openPackSection(
+  p: Player,
+  game: Game,
+  section: 'play' | 'build' | 'history'
+) {
+  if (section !== 'play') {
+    await p.hit(H.navBack);
+    await p
+      .loc(H.gameMenu(game))
+      .or(p.loc(H.gameChoice('puzzle-build')))
+      .filter({ visible: true })
+      .first()
+      .waitFor();
+  }
+  await openPuzzlePacksLibrary(p.ui, game, section);
+}
+
+const starters = {
+  numberlink: { id: 'numberlink-first-threads', title: 'First threads' },
+  sokoban: { id: 'sokoban-starter', title: 'Warehouse basics' },
+};
+
+export async function expectStarterPacks(p: Pick<Player, 'see'>, game: Game) {
+  const { id, title } = starters[game];
+  await p.see('content-starter-packs');
+  await p.see(`content-bundled-bundled:${game}:${id}`, title);
+}
+
 async function begin(p: Player) {
   const attempt = p.loc('content-attempt');
   await attempt.or(p.loc('content-start-attempt')).first().waitFor();

@@ -68,7 +68,13 @@ function undo(
   action: NonNullable<FramePlay['undo']>['action'],
   accepted = 1
 ): NonNullable<FramePlay['undo']> {
-  return { action, ply: MID_GAME_MOVES.length, accepted, total: 2 };
+  return {
+    action,
+    ply: MID_GAME_MOVES.length,
+    accepted,
+    total: 2,
+    requester: action === 'answer' ? PEOPLE.jordan : PEOPLE.avery,
+  };
 }
 
 /** A watcher of a game with its own words for a turn still reads that they are watching. */
@@ -126,6 +132,17 @@ export const RequestTakeback: Story = {
 export const AnswerTakeback: Story = {
   args: { play: { ...FRAME_NO_PLAY, canResign: true, undo: undo('answer') } },
   play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await expect(
+      await page.findByTestId('game-session-undo-request')
+    ).toHaveTextContent(
+      'jordan_plays asked to undo the last move. 1/2 agreed.'
+    );
+    await expect(
+      page.getByRole('button', { name: 'Decline takeback' })
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Game menu' })).toBeVisible();
+    await expect(page.queryByRole('button', { name: 'Resign' })).toBeNull();
     await expect(
       await pageOf(canvasElement).findByTestId('game-session-approve-undo')
     ).toBeVisible();

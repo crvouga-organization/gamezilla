@@ -70,6 +70,9 @@ export function MoveAnalysis(props: AnalysisProps): JSX.Element {
         total={props.review.total}
         ply={props.ply}
         onSeek={props.onSeek}
+        reportSides={
+          props.purpose === 'report' ? props.review.sides : undefined
+        }
       />
       <ReviewReport
         sides={sides()}

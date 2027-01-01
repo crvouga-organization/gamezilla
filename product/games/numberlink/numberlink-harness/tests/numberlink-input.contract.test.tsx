@@ -104,6 +104,7 @@ test('incoming state invalidates a provisional action and full coverage comes fr
 test('editor callbacks preserve endpoints on a refused resize and use injected pair identities', () => {
   const f = editorFixture();
   const initial = f.definition();
+  fireEvent.click(f.view.getByTestId('numberlink-options-toggle'));
   fireEvent.click(f.view.getByRole('button', { name: 'Decrease Columns' }));
   expect(f.definition()).toBe(initial);
   expect(f.view.getByRole('alert').textContent).toContain('Move endpoints');
@@ -138,19 +139,20 @@ test('tapping a number selects its pair and moves only that end on the next tap'
   f.view.unmount();
 });
 
-test('endpoint removal keeps the confirmed identity when incoming content changes the selection', () => {
+test('incoming draft changes cancel removal before it can apply to another pair', () => {
   // regression: numberlink-removal-follows-changed-selection
   const f = editorFixture();
   fireEvent.click(f.view.getByRole('radio', { name: 'Erase' }));
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-0'));
+  const dialog = f.view.getByRole('dialog');
+  expect(dialog.textContent).toContain('A1 and C1');
+  const remove = within(dialog).getByRole('button', { name: 'Remove pair' });
   f.setDefinition(
     JSON.stringify({ ...f.board(), pairs: f.board().pairs.slice(1) })
   );
-  fireEvent.click(
-    within(f.view.getByRole('dialog')).getByRole('button', {
-      name: 'Remove pair',
-    })
-  );
+  expect(f.view.queryByRole('dialog')).toBeNull();
+  fireEvent.click(remove);
+  expect(f.changes).toHaveLength(0);
   expect(f.board().pairs.map((pair) => pair.id)).toEqual(['pair-2', 'pair-3']);
   f.view.unmount();
 });

@@ -1,4 +1,9 @@
 import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import { REQUESTS_KEPT_MS } from '@platform/matchmaking-sql-shared/earlier-searches';
+import { writeReceipt } from '@platform/matchmaking-sql-shared/receipts';
+import { matchmakingRequests } from '@platform/matchmaking-sql-shared/tables';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
@@ -8,6 +13,7 @@ import {
   pruneExpiredConsumedRoomTickets,
   pruneExpiredExports,
   pruneExpiredIssuedRoomTickets,
+  pruneExpiredSearchPreparations,
 } from '@product/app-root-server/history-pruning';
 import { ROOM_TICKET_LIFETIME_MS } from '@product/app-root-server/room-ticket';
 
@@ -129,6 +135,75 @@ async function runPrunerAt(
   });
   await pruner.workUntil(atMs + 10_000);
 }
+
+test('preparations last through the exact retention boundary and expire oldest first in bounded batches', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables([matchmakingRequests]));
+    const cutoff = BASE_MINUTE_0 - REQUESTS_KEPT_MS;
+    for (const [requestId, offset] of [
+      ['boundary', 0],
+      ['tie-b', -1],
+      ['new', 1],
+      ['tie-a', -1],
+      ['oldest', -2],
+    ] as const) {
+      await writeReceipt(db, {
+        input: { ownerId: 'alice', requestId },
+        kind: 'prepare',
+        iso: new Date(cutoff + offset).toISOString(),
+        result: {},
+      });
+    }
+    const kept = async () => {
+      const rows = await db.query(sql<{ request_id: string }>`
+        SELECT request_id FROM matchmaking_requests ORDER BY created_at, request_id
+      `);
+      return rows.map((row) => row.request_id);
+    };
+    await expect(
+      pruneExpiredSearchPreparations(db, BASE_MINUTE_0, -1)
+    ).rejects.toThrow('search preparation prune limit must be positive');
+    const prune = () => pruneExpiredSearchPreparations(db, BASE_MINUTE_0, 2);
+    expect(await prune()).toBe(2);
+    expect(await kept()).toEqual(['tie-b', 'boundary', 'new']);
+    expect(await prune()).toBe(1);
+    expect(await prune()).toBe(0);
+    expect(await kept()).toEqual(['boundary', 'new']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('preparation expiry reads one indexed range and deletes only by primary key', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables([matchmakingRequests]));
+    const steps: string[] = [];
+    await pruneExpiredSearchPreparations(
+      {
+        query: async (statement) => {
+          const plan = await db.query(
+            sql<{ detail: string }>`EXPLAIN QUERY PLAN ${statement}`
+          );
+          steps.push(...plan.map(({ detail }) => detail));
+          return [];
+        },
+      },
+      BASE_MINUTE_0,
+      25
+    );
+    expect(
+      steps.filter((s) => s.includes('(kind=? AND created_at<?)'))
+    ).toHaveLength(1);
+    expect(steps.some((s) => s.includes('(id=?)'))).toBe(true);
+    expect(steps.some((s) => /SCAN |TEMP B-TREE/.test(s))).toBe(false);
+  } finally {
+    await db.disconnect();
+  }
+});
 
 test('expired issued and consumed room tickets are pruned in bounded idempotent batches', async () => {
   const db = await openPruningDb();

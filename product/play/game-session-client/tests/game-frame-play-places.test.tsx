@@ -393,8 +393,12 @@ function thePlacePart10(): void {
     expect(accept).toBeVisible();
     expect(shown('game-session-reject')).toBe(true);
     const menu = screen.getByTestId('game-session-commands');
-    const order = menu.compareDocumentPosition(accept);
-    expect(order).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(precedes(accept, screen.getByTestId('game-session-reject'))).toBe(
+      true
+    );
+    expect(precedes(screen.getByTestId('game-session-reject'), menu)).toBe(
+      true
+    );
     expect(
       screen.getByTestId('game-session-white').getAttribute('aria-current')
     ).toBe('step');

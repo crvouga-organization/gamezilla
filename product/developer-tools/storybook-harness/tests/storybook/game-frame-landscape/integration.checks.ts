@@ -3,8 +3,9 @@ import { expect, test } from '../../../storybook/browser-test';
 
 test.use({ trace: 'retain-on-failure', hasTouch: true });
 
-async function openStory(page: Page, id: string) {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+async function openStory(page: Page, id: string, globals = '') {
+  const options = globals ? `&globals=${globals}` : '';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story${options}`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true'
@@ -50,6 +51,68 @@ test('storybook integration: chess game frame 844x390 keeps board, seats and act
   page,
 }) => {
   await checkLandscapeFrame(page);
+});
+
+for (const [view, story] of [
+  ['hostMirror', 'your-turn'],
+  ['guestHostOffline', 'your-turn'],
+  ['guestHostOffline', 'timed'],
+] as const) {
+  test(`storybook integration: read-only chess keeps both players and the turn visible as ${view} (${story})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 480, height: 320 });
+    await openStory(
+      page,
+      `screens-games-chess-board--${story}`,
+      `spaceViewpoint:${view}`
+    );
+    const board = await box(page, '[data-component="ChessBoard"]');
+    const players = page.locator('[data-game-players]').getByRole('listitem');
+    await expect(players).toHaveCount(2);
+    for (const player of await players.all()) {
+      await expect(player).toBeInViewport({ ratio: 1 });
+      if (story === 'timed') {
+        await expect(
+          player.locator('[data-component="GameClock"]')
+        ).toBeInViewport({ ratio: 1 });
+      }
+    }
+    await expect(page.getByTestId('game-session-status')).toBeInViewport({
+      ratio: 1,
+    });
+    const actions = await box(page, '[data-view-actions]');
+    expect(board.width).toBeGreaterThanOrEqual(160);
+    expect(board.y + board.height).toBeLessThanOrEqual(actions.y);
+  });
+}
+
+test('storybook integration: the chess reconnect notice clears the board and side panel content', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openStory(
+    page,
+    'screens-games-chess-board--your-turn',
+    'spaceViewpoint:guestHostOffline'
+  );
+  const notice = page.locator('[data-component="SpaceSessionNotice"]');
+  await expect(notice).toContainText('Reconnecting automatically');
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  const toast = await box(page, '[data-component="SpaceSessionNotice"]');
+  const board = await box(page, '[data-component="ChessBoard"]');
+  expect(board.width).toBeGreaterThanOrEqual(650);
+  expect(toast.x).toBeGreaterThanOrEqual(board.x + board.width);
+  const turn = await box(page, '[data-stage-status]');
+  expect(toast.y).toBeGreaterThanOrEqual(turn.y + turn.height);
+  await page.getByTestId('space-focus-board').click();
+  await expect(page.locator('[data-game-players]')).toBeHidden();
+  const focused = await box(page, '[data-component="ChessBoard"]');
+  expect(focused.width).toBeGreaterThanOrEqual(board.width);
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  expect(
+    (await box(page, '[data-component="SpaceSessionNotice"]')).x
+  ).toBeGreaterThanOrEqual(focused.x + focused.width);
 });
 
 for (const width of [320, 1440]) {

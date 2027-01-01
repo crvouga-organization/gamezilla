@@ -47,9 +47,16 @@ type DraftChange = (
 
 function createEndpointRemoval(
   board: Accessor<NumberlinkDefinition | null>,
-  change: DraftChange
+  change: DraftChange,
+  props: NumberlinkEditorInputs
 ) {
+  const [removing, setRemoving] = createSteadySignal(
+    () => [props.definition, props.disabled],
+    (): EndpointPair | 'all' | null => null
+  );
   return {
+    removing,
+    setRemoving,
     remove(id: string): void {
       const current = board();
       if (current !== null)
@@ -184,7 +191,7 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
     if (current !== null) change(replaceNumberlinkPair(current, next), '');
   };
   const placement = createEndpointPlacement(board, change, selection);
-  const [removing, setRemoving] = createSignal<string | null>(null);
+  const removal = createEndpointRemoval(board, change, props);
   const tools = createTerrainTools({
     board,
     selectedPair: selection.pair,
@@ -209,17 +216,15 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
       tools.select('pair');
     },
     ...createBoardSizing(board, change),
-    removing,
-    setRemoving,
+    ...removal,
     move: placement.place,
     tools,
     place(index: number) {
       if (props.disabled) return;
       setError(null);
       const hit = endpointAt(board(), index);
-      if (hit && tools.tool() === 'erase') setRemoving(hit.pair.id);
+      if (hit && tools.tool() === 'erase') removal.setRemoving(hit.pair);
       else tools.place(index);
     },
-    ...createEndpointRemoval(board, change),
   };
 }

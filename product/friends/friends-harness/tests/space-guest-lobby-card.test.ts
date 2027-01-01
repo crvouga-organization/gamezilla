@@ -8,6 +8,7 @@ import {
   stopSpace,
 } from '@product/spaces-harness/space-actions';
 import {
+  lobbySpaceCardText,
   lobbySpaceCardVisible,
   readSpaceLink,
   readSpacePresenceCount,
@@ -34,6 +35,8 @@ test('a joined guest can observe their lobby card without the host profile', asy
   await s.advanceTime(1_000);
   await s.apply(returnToLobby, 'bob');
   expect(await s.read(lobbySpaceCardVisible, 'bob', link)).toBe(true);
+  const { env } = await s.read(({ harness }) => harness.spawnClient('bob'));
+  expect(env.serverDemand?.needsLiveSocket()).toBe(true);
 
   await s.apply(restoreActorConnection, 'alice');
   await s.apply(stopSpace, 'alice');
@@ -41,4 +44,6 @@ test('a joined guest can observe their lobby card without the host profile', asy
     pred: (listed) => !listed,
   });
   expect(await s.read(lobbySpaceCardVisible, 'bob', link)).toBe(false);
+  expect(await s.read(lobbySpaceCardText, 'bob', link)).toBeNull();
+  expect(env.serverDemand?.needsLiveSocket()).toBe(false);
 }, 60_000);

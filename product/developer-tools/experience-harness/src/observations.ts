@@ -1,6 +1,11 @@
 import { additionalPoints, type Point, point } from './focus';
 export const checkpoints: Readonly<Record<string, Point>> = {
   ...additionalPoints,
+  'play/tournament-history': point(
+    'tournament',
+    'replay',
+    'The invited player rewinds a seven-move Connect Four loss, returns to the winning move and checks the archived standings.'
+  ),
   'play/shareable-result': point(
     'shared-result',
     'play',

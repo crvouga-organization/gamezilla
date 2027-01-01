@@ -20,6 +20,7 @@ import {
   MatchActivityFallback,
   MatchLeaderboardFallback,
 } from './profile-match-fallbacks';
+import { useSearchRecovery } from './use-search-admission';
 
 const MULTIPLAYER_LINK_SCREEN = deferredModule(
   () => import('./multiplayer-link-screen')
@@ -166,6 +167,11 @@ export function createMultiplayerLinkClient(rules: MultiplayerRulesSource) {
         </ProfileScreenSlotsProvider>
       </SpaceOfferProvider>
     ),
+    // An offline restart can restore a screen with neither a tab dock nor a space.
+    session: (props) => {
+      useSearchRecovery();
+      return <>{props.children}</>;
+    },
     tabsDock: ReturnToActiveGame,
   });
 }

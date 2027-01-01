@@ -5,11 +5,14 @@ import { createSubscriptionSignal } from '@platform/solid-context-client/subscri
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { friendIdsForMemberSql } from '@product/spaces-shared/actor-visible-spaces-sql';
 import { type Accessor, createMemo } from 'solid-js';
 
 const LOBBY_SETTLE_MS = 300;
 
-function useMissingInvitedSpace(
+// Memberships can arrive before the space, both for invitations and for
+// spaces a friend hosts or has joined.
+function useMissingLobbySpace(
   viewer: Accessor<string | null>
 ): Accessor<boolean> {
   const missing = createMemo(() => {
@@ -18,7 +21,11 @@ function useMissingInvitedSpace(
     const query = createQuery(
       () => sql<{ space_id: string }>`
       SELECT u.space_id FROM spaces_users AS u
-      WHERE u.user_id = ${id} AND u.joined = ${false} AND u.deleted_at IS NULL
+      WHERE u.deleted_at IS NULL
+        AND (
+          (u.user_id = ${id} AND u.joined = ${false})
+          OR (u.joined = ${true} AND u.user_id IN (${friendIdsForMemberSql(id)}))
+        )
         AND NOT EXISTS (SELECT 1 FROM spaces AS s WHERE s.id = u.space_id)
       ORDER BY u.space_id LIMIT 1
     `
@@ -41,7 +48,7 @@ export function useLobbyInvitations(
   const viewer = createMemo(() =>
     available() && sync.paintReady() ? accountInLobby() : null
   );
-  const missing = useMissingInvitedSpace(viewer);
+  const missing = useMissingLobbySpace(viewer);
   const refresh = (name: 'mySpaceUsers' | 'mySpaces') =>
     sync.subscribeQuery(name, {}, { asksAgain: true }).unsubscribe();
   createSteadyEffect(viewer, (id) => {

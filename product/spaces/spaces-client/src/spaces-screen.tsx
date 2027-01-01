@@ -12,6 +12,7 @@ import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-ref
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
 import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
 import { useCan } from '@product/permissions-client/use-can';
@@ -124,19 +125,27 @@ function useLobbyView() {
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
   const hasAccount = useCan(PERMISSION.friendsUse);
   const accountId = useMyAccountId();
+  const showingSpaces = () => active() && filter() === 'active';
   useLobbyInvitations(() =>
-    active() && filter() === 'active' && hasAccount() ? accountId() : null
+    showingSpaces() && hasAccount() ? accountId() : null
   );
-  return { active, filter, setFilter };
+  const lobby = useSpacesLobby();
+  // A guest can return to the lobby without leaving the host's space.
+  useLiveSocket(
+    'shared-space',
+    () =>
+      showingSpaces() &&
+      lobby.spaces().some((space) => space.active && !space.hostedByViewer)
+  );
+  return { active, filter, setFilter, lobby };
 }
 
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
-  const { active, filter, setFilter } = useLobbyView();
+  const { active, filter, setFilter, lobby } = useLobbyView();
   const router = useRouter();
   const startSpace = useOpenNewSpace();
   const listReady = useSyncEngine().paintReady;
-  const lobby = useSpacesLobby();
   const games = useQuickPlayGames();
   const renderGames = () => <LobbyGames games={games()} />;
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
