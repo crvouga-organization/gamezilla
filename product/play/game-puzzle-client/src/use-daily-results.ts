@@ -11,14 +11,20 @@ export type DailyResults = {
   readonly ready: Accessor<boolean>;
 };
 
-export function useDailyResults(): DailyResults {
+export function useDailyResults(
+  enabled: Accessor<boolean> = () => true
+): DailyResults {
   const myId = useMyId();
+  const owner = createMemo(() => (enabled() ? myId() : ''));
   useContentSubscriptions(() =>
-    myId().length === 0 ? [] : [{ name: 'puzzleDailyResultsOwned', params: {} }]
+    owner().length === 0
+      ? []
+      : [{ name: 'puzzleDailyResultsOwned', params: {} }]
   );
-  const { rows, isLoading } = createQuery(
-    () =>
-      sql<DailyResultRow>`SELECT * FROM puzzle_content_daily_results WHERE owner_id = ${myId()} AND deleted_at IS NULL ORDER BY day DESC`
+  const { rows, isLoading } = createQuery(() =>
+    owner().length === 0
+      ? sql<DailyResultRow>`SELECT * FROM puzzle_content_daily_results WHERE false`
+      : sql<DailyResultRow>`SELECT * FROM puzzle_content_daily_results WHERE owner_id = ${owner()} AND deleted_at IS NULL ORDER BY day DESC`
   );
   return { rows, ready: () => !isLoading() };
 }
