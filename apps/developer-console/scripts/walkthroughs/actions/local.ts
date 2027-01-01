@@ -114,12 +114,28 @@ async function returning(d: Director) {
       await same();
     }
   );
+  await resignAndReturn(d, link);
+}
+async function resignAndReturn(d: Director, link: string) {
+  const a = d.actor('A');
   await d.step(
     ['resign', 'Resignation', 'A'],
     'Go back and confirm resignation',
-    'The game choices reopen inside the original space',
+    'The bot setup is ready for another game in the same space',
     async () => {
       await a.hit(H.navBack, 'game-back-confirm');
+      await a.see('game-session-start');
+      await expectStartable(a.ui);
+      await a.absent('game-back-confirm');
+      expect(spaceLinkFromLocation(a.page.url())).toBe(link);
+    }
+  );
+  await d.step(
+    ['choices', 'Game choices', 'A'],
+    'Go back from the Quoridor setup',
+    'The game choices reopen inside the original space',
+    async () => {
+      await a.hit(H.navBack);
       await a.see(H.gameChoices);
       await a.absent('game-session-start');
       expect(spaceLinkFromLocation(a.page.url())).toBe(link);
@@ -190,7 +206,7 @@ export const local: Plan[] = [
       id: 'quoridor-return',
       title: 'Stay, return or resign',
       description:
-        'Reopen the same Quoridor position from the lobby. Cancel a resignation, then confirm it and return to game choices.',
+        'Reopen the same Quoridor position from the lobby. Cancel a resignation, then confirm it and go back from bot setup to game choices.',
       features: ['games', 'quoridor', 'spaces'],
       roles: ['Host'],
       routes: spaceRoutes,
@@ -201,6 +217,7 @@ export const local: Plan[] = [
         'confirmation',
         'stay',
         'resigned',
+        'game choices',
       ],
       sources: [
         'journeys/return-to-quoridor',
