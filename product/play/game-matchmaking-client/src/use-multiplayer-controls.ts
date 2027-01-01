@@ -63,6 +63,7 @@ import {
   sendWithGamePatch,
 } from './optimistic-commands';
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
+import { sendFromThisDevice } from './send-from-this-device';
 import { useKeptSearch } from './use-kept-search';
 import { spaceArg, useMultiplayerControlCapture } from './use-match-room';
 import type { MultiplayerData } from './use-multiplayer-data';
@@ -144,7 +145,8 @@ function createCommandSender(
     if (deps.session?.readOnly)
       throw new Error('Use this device before changing the game.');
     const gameId = origin ?? data.gameId();
-    const result = await deps.client.mutate(
+    const result = await sendFromThisDevice(
+      deps.client,
       mutation,
       await deps.captureControl(args, deps.sync.status().online),
       retryWhile

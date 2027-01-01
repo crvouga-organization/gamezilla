@@ -25,6 +25,7 @@ import type {
   OptimisticReadPort,
 } from './optimistic-search-coordinator';
 import type { MatchRoomMovePort } from './optimistic-search-requests';
+import { isControlledElsewhere } from './send-from-this-device';
 
 export {
   type OptimisticCommandPort,
@@ -157,6 +158,10 @@ function buildDecisionPayload(
   });
 }
 
+function isStandalone(control: { readonly spaceId?: string | undefined }) {
+  return control.spaceId === undefined || control.spaceId.length === 0;
+}
+
 async function sendRoomDecision(
   room: MatchRoomMovePort,
   commands: OptimisticCommandPort,
@@ -167,10 +172,7 @@ async function sendRoomDecision(
 ): Promise<'committed' | 'fallback'> {
   if (commands.control === undefined) return 'fallback';
   const control = await commands.control();
-  if (
-    (control.spaceId === undefined || control.spaceId.length === 0) &&
-    control.spaceControl === undefined
-  )
+  if (isStandalone(control) && control.spaceControl === undefined)
     return 'fallback';
   const result = await room
     .command(buildDecisionPayload(decision, control))
@@ -180,6 +182,8 @@ async function sendRoomDecision(
     return 'committed';
   }
   if (result.kind !== 'refused') return 'fallback';
+  if (isStandalone(control) && isControlledElsewhere(result.error))
+    return 'fallback';
   const refusal = decisionRefusal(result, decision.gameId, commands);
   if (refusal === 'missing') return 'fallback';
   throw refusal;

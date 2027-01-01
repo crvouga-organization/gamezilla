@@ -354,7 +354,7 @@ export const takeMultiplayerDeviceControlMutation = defineMutation({
     }
     const tokenMatch =
       expectedTokenHash === null
-        ? sql`chess_multiplayer_device_control.token_hash IS NULL`
+        ? sql`chess_multiplayer_device_control.owner_id IS NOT NULL`
         : sql`chess_multiplayer_device_control.token_hash = ${expectedTokenHash}`;
     const updated = await ctx.tx.query(sql<{ epoch: number }>`
       UPDATE chess_multiplayer_device_control

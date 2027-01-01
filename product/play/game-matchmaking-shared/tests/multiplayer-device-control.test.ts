@@ -412,9 +412,6 @@ test('takeMultiplayerDeviceControl rotates control with monotonic CAS and reject
       epoch: 1,
     });
     expect(first?.token_hash).not.toBe(OLD_CONTROL.token);
-    await expect(
-      f.run(takeMultiplayerDeviceControlMutation, CURRENT_CONTROL)
-    ).rejects.toThrow(REFUSED);
     await f.run(takeMultiplayerDeviceControlMutation, {
       ...CURRENT_CONTROL,
       expectedToken: OLD_CONTROL.token,

@@ -511,3 +511,37 @@ test('routes standalone SubmitMatchDecision over WebSocket with omitted spaceId 
     h.dispose();
   }
 });
+
+test('a decision the room refuses for another device goes to the server, which can move control here', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
+  const { room } = stubRoom({
+    game: initial,
+    onCommand: () => ({
+      kind: 'refused',
+      source: 'server',
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        code: 'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+        reason: 'Use this device before changing the game.',
+      },
+    }),
+  });
+  for (const standalone of [true, false]) {
+    const h = createHarness({ game: initial, room, standalone });
+    let sentToServer = false;
+    try {
+      const decided = runOptimisticMatchDecision(h.reads, h.commands, rules, {
+        kind: 'resign',
+        fallback: async () => {
+          sentToServer = true;
+        },
+      });
+      if (standalone) await decided;
+      else await expect(decided).rejects.toThrow('Use this device');
+      expect(sentToServer).toBe(standalone);
+    } finally {
+      h.dispose();
+    }
+  }
+});
