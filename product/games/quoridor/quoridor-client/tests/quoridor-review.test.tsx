@@ -42,7 +42,15 @@ test('review identifies the missed defensive wall and credits the winning step',
   expect(wall.reason).toContain('e9');
   const before = present(moves[13], 'move').before;
   expect(playQuoridor(decodeQuoridor(before), wall.action)).not.toBeNull();
-  expect(quoridorCompanion.suggest(before)?.action).toBe(wall.action);
+  const hint = present(
+    quoridorCompanion.suggest(before),
+    'defensive wall hint'
+  );
+  expect(hint.action).toBe(wall.action);
+  expect(hint.steps[1]?.message).toBe(
+    'Center a wall where d8, e8, d9 and e9 meet. Horizontal or vertical?'
+  );
+  expect(hint.steps[2]?.message).toContain('Horizontal wall at d8.');
   expect(review.next()).toMatchObject({
     grade: 'great',
     side: 'white',

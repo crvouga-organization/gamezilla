@@ -258,7 +258,9 @@ export const FourPlayerRound: Story = {
     );
     await expect(
       await canvas.findByTestId('game-session-board-wall-status')
-    ).toHaveTextContent(/Preview only. Place wall to confirm/);
+    ).toHaveTextContent(
+      'Blocks e5 to e6 and f5 to f6. Preview only. Place wall to confirm.'
+    );
     await expectQuoridorWallPreview(canvasElement);
     await userEvent.click(canvas.getByTestId('game-session-board-wall-cancel'));
     await expect(

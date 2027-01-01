@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Boundary, Square } from '@product/quoridor-board-client/position';
 import {
@@ -7,6 +8,7 @@ import {
 } from '@product/quoridor-shared/quoridor-config';
 import {
   type Quoridor,
+  type QuoridorWall,
   quoridorCellName,
   quoridorGoal,
   quoridorWall,
@@ -241,4 +243,39 @@ export function quoridorBoundary(action: string): string {
   return action[2] === 'h'
     ? t`Wall starts above ${anchor}`
     : t`Wall starts to the right of ${anchor}`;
+}
+
+export function quoridorWallCorners(
+  wall: QuoridorWall,
+  size: QuoridorBoardSize
+) {
+  const corner = wall.y * size + wall.x;
+  return [corner, corner + 1, corner + size, corner + size + 1] as const;
+}
+
+export function quoridorWallSquares(
+  wall: QuoridorWall,
+  size: QuoridorBoardSize
+) {
+  const [sw, se, nw, ne] = quoridorWallCorners(wall, size);
+  return [
+    quoridorCellName(sw, size),
+    quoridorCellName(se, size),
+    quoridorCellName(nw, size),
+    quoridorCellName(ne, size),
+  ] as const;
+}
+
+export function quoridorBlockedCrossings(
+  action: string,
+  size: QuoridorBoardSize
+): string {
+  const wall = present(
+    quoridorWall(action, size),
+    'a legal wall preview fits the board'
+  );
+  const [sw, se, nw, ne] = quoridorWallSquares(wall, size);
+  return wall.direction === 'h'
+    ? t`Blocks ${sw} to ${nw} and ${se} to ${ne}.`
+    : t`Blocks ${sw} to ${se} and ${nw} to ${ne}.`;
 }
