@@ -123,3 +123,23 @@ test('OTA verifies the exact published checksum without consulting the moving na
   expect(verify).toContain('mobile-ota/mobile.sha256');
   expect(verify).toContain('verify-mobile-update.ts');
 });
+
+test('native releases follow icon inputs and check the exact TestFlight build after upload', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/deploy-mobile.yml')
+  );
+  const paths = valueAt(workflow, 'on', 'push', 'paths');
+  for (const input of [
+    'app-icon.ts',
+    'artwork.ts',
+    'color-palette.ts',
+    'palette-values.ts',
+    'design-tokens.json',
+  ]) {
+    expect(paths).toContain('platform/ui/ui-shared/src/' + input);
+  }
+  const status = valueAt(workflow, 'jobs', 'testflight-availability');
+  expect(valueAt(status, 'needs')).toBe('mobile-testflight');
+  expect(JSON.stringify(status)).toContain('1000000 + GITHUB_RUN_NUMBER');
+  expect(JSON.stringify(status)).toContain('upload-ios.mjs verify');
+});

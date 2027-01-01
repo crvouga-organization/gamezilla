@@ -12,6 +12,11 @@ on:
       - 'product/developer-tools/release-gate-harness/scripts/mobile-artwork.ts'
       - 'product/developer-tools/ui-identity-harness/artwork.ts'
       - 'platform/ui/ui-shared/src/app-icon.ts'
+      - 'platform/ui/ui-shared/src/artwork.ts'
+      - 'platform/ui/ui-shared/src/color-palette.ts'
+      - 'platform/ui/ui-shared/src/palette-values.ts'
+      - 'platform/ui/ui-shared/src/design-tokens.ts'
+      - 'product/developer-tools/release-gate-harness/scripts/materialize-product-identity-input.ts'
       - 'platform/ui/ui-shared/src/design-tokens.json'
       - '.github/actions/mobile-*/**'
       - '.github/workflows/deploy-mobile.yml'
@@ -209,7 +214,7 @@ jobs:
           IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
         run: bash .github/actions/mobile-release/testflight.sh
       - name: Upload to TestFlight internal testing
-        env:
+        env: &app-store-connect
           ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
           ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
@@ -229,6 +234,18 @@ jobs:
           overwrite: true
           retention-days: 3
 
+  testflight-availability:
+    name: Confirm internal TestFlight availability
+    needs: mobile-testflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: mobile-internal
+    steps:
+      - *checkout
+      - *number
+      - name: Check Apple processing and internal distribution
+        env: *app-store-connect
+        run: node .github/actions/mobile-release/upload-ios.mjs verify
   mobile-play-promote:
     name: mobile:play-promote
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''
