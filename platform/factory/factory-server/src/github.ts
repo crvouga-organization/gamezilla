@@ -83,10 +83,14 @@ async function pages(api: Api, path: string) {
   }
   throw new Error('GitHub issue pagination exceeded 100 pages');
 }
-export const issues = async (api: Api, label: string) =>
+export const issues = async (
+  api: Api,
+  label: string,
+  state: 'all' | 'open' = 'open'
+) =>
   checked(
     arrayOf(issueShape),
-    await pages(api, `issues?state=open&labels=${label}&`),
+    await pages(api, `issues?state=${state}&labels=${label}&`),
     'issues'
   );
 export async function coveredIssues(api: Api) {
