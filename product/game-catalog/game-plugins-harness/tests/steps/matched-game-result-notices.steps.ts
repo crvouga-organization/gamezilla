@@ -163,7 +163,7 @@ Then(
 );
 
 When(
-  '{actor} returns to notifications from the result',
+  '{actor} returns to the inbox from the result',
   async (w, actor: string) => {
     await w.s.read((s) =>
       tapMultiplayerControl(s, actor, 'multiplayer-result-notifications')
