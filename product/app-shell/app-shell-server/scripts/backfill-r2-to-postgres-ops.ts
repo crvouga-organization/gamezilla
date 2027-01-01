@@ -77,11 +77,11 @@ export function isBinaryAssetKey(key: string): boolean {
   return BINARY_SEGMENT_RE.test(key);
 }
 
-export function isMigratableRoomKey(key: string): boolean {
+function isMigratableRoomKey(key: string): boolean {
   return !isBinaryAssetKey(key) && ROOM_KEY_RE.test(key);
 }
 
-export function isMigratableBugReportKey(key: string): boolean {
+function isMigratableBugReportKey(key: string): boolean {
   if (isBinaryAssetKey(key)) return false;
   return (
     REPORT_KEY_RE.test(key) ||

@@ -1,6 +1,6 @@
 import { defineTable } from '@platform/db-schema-shared/define-table';
 
-export const bugReports = defineTable({
+const bugReports = defineTable({
   domain: 'bug',
   name: 'bug_reports',
   columns: {
@@ -23,7 +23,7 @@ export const bugReports = defineTable({
   indexes: [['report_day', 'reporter_id'], 'reporter_id'],
 });
 
-export const bugReportDailyLimits = defineTable({
+const bugReportDailyLimits = defineTable({
   domain: 'bug',
   name: 'bug_report_daily_limits',
   columns: {

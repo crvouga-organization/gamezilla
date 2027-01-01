@@ -50,7 +50,7 @@ export function colorValue(
   return `color-mix(in srgb, ${primitive} ${percent(reference.alpha)}, transparent)`;
 }
 
-export const LIGHTING = {
+const LIGHTING = {
   '--ui-lighting-crown': '0',
   '--ui-lighting-shade': '0',
 } as const;

@@ -120,7 +120,7 @@ function createBackoff(): Backoff {
 }
 
 export const FOREGROUND_RECONCILE_FRESH_MS = 900_000;
-export const RECONCILE_CLOSED_WS_MAX_MS = 3_600_000;
+const RECONCILE_CLOSED_WS_MAX_MS = 3_600_000;
 
 export function isForegroundSyncFresh(args: {
   readonly pushCovers: PushCovers;

@@ -6,20 +6,15 @@ import {
   encodeGenericHistoryPayload,
 } from './match-history-codec';
 import {
-  getLoadedChessHistoryCodec,
   loadRegisteredChessHistoryCodec,
   type MinimalSqlWriter,
-  registerChessHistoryCodecLoader,
-  resetRegisteredChessHistoryCodecForTests,
 } from './match-history-codec-registry';
 import {
   type GenericHistoryExtras,
-  type MatchHistorySeatKindCode,
   onlineHistoryExtras,
 } from './match-history-extras';
 import {
   EXTRA_SEAT_NUMBER,
-  hasMatchHistoryBinaryFlag,
   MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
   MATCH_HISTORY_RATINGS,
@@ -30,16 +25,9 @@ import {
   META_FLAGS,
 } from './match-history-meta';
 
-export {
-  getLoadedChessHistoryCodec,
-  hasMatchHistoryBinaryFlag,
-  loadRegisteredChessHistoryCodec,
-  type MinimalSqlWriter,
-  registerChessHistoryCodecLoader,
-  resetRegisteredChessHistoryCodecForTests,
-};
+export { type MinimalSqlWriter };
 
-export type MatchHistoryExtraSeatWrite = {
+type MatchHistoryExtraSeatWrite = {
   readonly id: string;
   readonly matchId: string;
   readonly ownerId: string;
@@ -115,7 +103,7 @@ function isChess960Fen(fen: string): boolean {
   return /\s960:\d+$/.test(fen);
 }
 
-export function inferMatchGameKind(
+function inferMatchGameKind(
   timeControl: string | null | undefined,
   fen: string
 ): MatchHistoryGameKind {
@@ -419,8 +407,6 @@ export async function archiveCompletedOnlineMatch(
   const row = buildOnlineMatchHistoryRow({ ...input, gameKind }, chessCodec);
   await insertMatchHistoryRows(tx, [row], input.endedAtIso);
 }
-
-export type SeatKindEntry = MatchHistorySeatKindCode;
 
 function writeExtraSeatsBatch(
   tx: MinimalSqlWriter,

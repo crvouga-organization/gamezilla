@@ -43,9 +43,9 @@ import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-muta
 import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
 import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
 
-export const START = Date.parse('2026-12-01T12:00:00.000Z');
+const START = Date.parse('2026-12-01T12:00:00.000Z');
 export const DAY_MS = 86_400_000;
-export const CLOCK_SLACK_MS = 5 * 60_000;
+const CLOCK_SLACK_MS = 5 * 60_000;
 export const ALICE = 'alice';
 export const BOB = 'bob';
 export const CLIENT_ID = 'phone-alice';

@@ -54,7 +54,7 @@ type Sighting = Returning & {
   readonly positions: PositionsByTopic;
 };
 
-export type MuxHubFrame =
+type MuxHubFrame =
   | {
       readonly op: 'sync.qr';
       readonly id: string;

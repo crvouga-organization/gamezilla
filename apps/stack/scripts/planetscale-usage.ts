@@ -262,7 +262,7 @@ function isNewerInvoice(
   return candidate.periodStartMs > current.periodStartMs;
 }
 
-export function summarizePlanetScaleInvoices(
+function summarizePlanetScaleInvoices(
   invoices: readonly ParsedInvoice[],
   nowMs: number
 ): PlanetScaleInvoicesReport {
@@ -288,7 +288,7 @@ export function summarizePlanetScaleInvoices(
   };
 }
 
-export function parsePlanetScaleInvoicesPage(
+function parsePlanetScaleInvoicesPage(
   json: unknown,
   expectedPage: number
 ): {

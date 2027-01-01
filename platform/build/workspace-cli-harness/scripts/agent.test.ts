@@ -348,7 +348,14 @@ test('knip config registers standalone drill, preload, fixture and step entries 
       ],
     },
     'product/app-shell/app-shell-server': {
-      entry: ['tests/native-index-deadline.ts'],
+      entry: [
+        'scripts/install-delivery.ts',
+        'tests/native-delivery.ts',
+        'tests/native-index-deadline.ts',
+      ],
+    },
+    'platform/observability/observability-shared': {
+      entry: ['tests/span-without-disposal.fixture.ts'],
     },
     'platform/db/db-schema-postgres-server': {
       entry: ['tests/native-postgres-drill.ts'],

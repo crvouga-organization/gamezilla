@@ -7,7 +7,7 @@ import {
 } from './local-sync-engine-services';
 import { warmMergeProgramReplay } from './merge-preparation';
 
-export const LIVE_SOCKET_BACKGROUND_GRACE_MS = 30_000;
+const LIVE_SOCKET_BACKGROUND_GRACE_MS = 30_000;
 
 export function startUploads(state: UploadingState): void {
   if (!state.uploads.enabled) return;
@@ -42,7 +42,7 @@ export function cancelBackgroundDetach(state: UploadingState): void {
   state.backgroundDetachTimer = null;
 }
 
-export function scheduleBackgroundDetach(state: UploadingState): void {
+function scheduleBackgroundDetach(state: UploadingState): void {
   cancelBackgroundDetach(state);
   if (state.liveSocketBackgrounded === true) return;
   state.backgroundDetachTimer = state.options.timers.setTimeout(() => {
@@ -62,7 +62,7 @@ export function ensurePushFor(
   };
 }
 
-export function resumeLiveSocketOnForeground(
+function resumeLiveSocketOnForeground(
   state: UploadingState,
   getMergeDeps: Parameters<typeof attachLiveUpdates>[1]
 ): void {
