@@ -25,11 +25,13 @@ export async function writeTelemetryDocument(
   return key;
 }
 
+export class InvalidArchiveDocument extends Error {}
+
 function parseDocument(key: string, text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error(`telemetry archive: ${key} is not JSON`);
+    throw new InvalidArchiveDocument(`telemetry archive: ${key} is not JSON`);
   }
 }
 
