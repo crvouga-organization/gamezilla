@@ -273,3 +273,50 @@ test('outside probes run on their own five-minute schedule', () => {
     'outside-probes.ts --env prd'
   );
 });
+
+const NEXT_ROUND = 'monitors-next-round';
+
+function nextRound(newest: string) {
+  const script = stepsOf(
+    readYamlFixture(join(WORKFLOWS, 'verify-availability.yml')),
+    NEXT_ROUND
+  )
+    .map((step) => step['run'])
+    .join('\n');
+  const commands = `
+gh() {
+  case "$1 $2" in
+    'run view') echo 0 ;;
+    'run list') echo ${newest} ;;
+    *) echo "started $*" ;;
+  esac
+}
+sleep() { echo "waited $1"; }
+`;
+  const ran = Bun.spawnSync(['bash', '-c', commands + script], {
+    env: { PATH: process.env['PATH'], RUN_ID: '20' },
+  });
+  expect(ran.exitCode).toBe(0);
+  return ran.stdout.toString().trim();
+}
+
+// regression: outside-probes-stop-when-schedules-do-not-fire
+test('a finished probe round starts the next one without a GitHub schedule', () => {
+  const availability = readYamlFixture(
+    join(WORKFLOWS, 'verify-availability.yml')
+  );
+  expect(valueAt(availability, 'jobs', NEXT_ROUND, 'needs')).toBe(
+    'monitors-outside-probes'
+  );
+  expect(valueAt(availability, 'jobs', NEXT_ROUND, 'if')).toBe(
+    "!cancelled() && github.ref == 'refs/heads/main'"
+  );
+  expect(valueAt(availability, 'jobs', NEXT_ROUND, 'environment')).toEqual({
+    name: 'factory-clock',
+    deployment: false,
+  });
+  expect(nextRound('20')).toBe(
+    'started workflow run verify-availability.yml --ref main'
+  );
+  expect(nextRound('21')).toBe('Run 21 keeps the cadence.');
+});
