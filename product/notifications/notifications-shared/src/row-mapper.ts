@@ -88,12 +88,18 @@ function buildDeepLink(row: StoredNotificationRow) {
   if (row.deep_link_path === null || row.deep_link_path.length === 0) {
     return undefined;
   }
+  const legacyResult =
+    row.source_type === 'multiplayer-result' &&
+    /^\/[^/?#]+\/multiplayer$/.test(row.deep_link_path);
+  const path = legacyResult
+    ? `${row.deep_link_path}?result=${encodeURIComponent(row.source_id)}`
+    : row.deep_link_path;
   const deepLinkParams = parseJsonObject(row.deep_link_params);
   if (Object.keys(deepLinkParams).length === 0) {
-    return { path: row.deep_link_path };
+    return { path };
   }
   return {
-    path: row.deep_link_path,
+    path,
     params: Object.fromEntries(
       Object.entries(deepLinkParams).map(([key, value]) => [key, String(value)])
     ),

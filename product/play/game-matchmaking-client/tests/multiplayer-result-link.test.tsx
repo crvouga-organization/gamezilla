@@ -1,0 +1,329 @@
+import { Database } from 'bun:sqlite';
+import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvProvider } from '@platform/kv-client/solid';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import * as navigation from '@platform/ui-semantic-client/semantic-navigation';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import * as user from '@product/auth-client/use-current-user';
+import { createMultiplayerLinkClient } from '@product/game-matchmaking-client/multiplayer-link-client';
+import * as opening from '@product/game-matchmaking-client/use-multiplayer-link-opening';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import * as denial from '@product/permissions-client/denial-surface';
+import * as permissions from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
+import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush, Loading } from 'solid-js';
+import { fakeSyncEngine } from './fake-sync-engine';
+import {
+  frameFixture,
+  presentationFixture,
+} from './multiplayer-presentation-fixture';
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
+
+const rules = createTurnGames(
+  ['fixture', 'other'].map((id) => ({
+    rules: {
+      id,
+      recognizes: (position: string) => position.startsWith(`${id}:`),
+      initial: () => `${id}:start`,
+      play: () => null,
+      replay: () => `${id}:start`,
+      legal: () => [],
+      canWin: () => true,
+      moves: () => [],
+    },
+    capabilities: {
+      history: { record: () => '' },
+      matchmaking: {
+        namespace: `${id}/`,
+        notice: { side: (side: string) => side, ending: () => undefined },
+      },
+    },
+  }))
+);
+
+function history(next: string, outcome: string) {
+  const db = new Database(':memory:');
+  db.exec(`
+    CREATE TABLE chess_multiplayer_games (
+      id TEXT, white_id TEXT, black_id TEXT, red_id TEXT, blue_id TEXT, fen TEXT, pgn TEXT,
+      time_control TEXT, outcome TEXT, reason TEXT, revision INTEGER, turn TEXT,
+      white_ms INTEGER, black_ms INTEGER, setup_ready TEXT, updated_at TEXT, deleted_at TEXT);
+    CREATE TABLE chess_multiplayer_players (owner_id TEXT, game_id TEXT, deleted_at TEXT);
+    CREATE TABLE chess_opponent_searches (owner_id TEXT, standing TEXT, deleted_at TEXT);
+    CREATE TABLE chess_multiplayer_hands (owner_id TEXT, game_id TEXT, hand TEXT, deleted_at TEXT);
+    CREATE TABLE chess_multiplayer_setups (owner_id TEXT, game_id TEXT, setup TEXT, deleted_at TEXT);
+    CREATE TABLE profile (id TEXT, username TEXT, account_kind TEXT, avatar_config TEXT,
+      created_at TEXT, username_changed_at TEXT, deleted_at TEXT);
+    INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, fen, pgn, time_control, outcome, reason, revision, turn, updated_at)
+      VALUES ('a', 'alice', 'bob', 'fixture:first', '', 'fixture/1d', 'white', 'resignation', 2, '', '2026-12-20');
+    INSERT INTO chess_multiplayer_hands VALUES
+      ('bob', 'a', 'their hand', NULL), ('alice', 'b', 'new hand', NULL), ('alice', 'a', 'first hand', NULL);
+    INSERT INTO chess_multiplayer_setups VALUES
+      ('bob', 'a', 'their setup', NULL), ('alice', 'b', 'new setup', NULL), ('alice', 'a', 'first setup', NULL);
+    INSERT INTO chess_multiplayer_players VALUES ('alice', 'b', NULL);`);
+  db.run(
+    `INSERT INTO chess_multiplayer_games
+    (id, white_id, black_id, fen, pgn, time_control, outcome, revision, turn, updated_at)
+    VALUES ('b', 'alice', 'carol', ?, '', ?, ?, 4, 'alice', '2026-12-21')`,
+    [`${next}:second`, `${next}/1d`, outcome]
+  );
+  return db;
+}
+
+type LinkOptions = {
+  online?: boolean;
+  synced?: boolean;
+  id?: string | null;
+  guest?: boolean;
+};
+
+function localEngine(db: Database, options: LinkOptions, watched: string[]) {
+  return fakeSyncEngine({
+    watch: <T extends Record<string, unknown>>(q: Sql<T>) => ({
+      getSnapshot: () => {
+        watched.push(q.sql);
+        return db.query<T, string[]>(q.sql).all(...q.values.map(String));
+      },
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+    status: {
+      getSnapshot: () => ({
+        ...INITIAL_SYNC_STATUS,
+        online: options.online ?? true,
+        hasSynced: options.synced ?? true,
+      }),
+      subscribe: () => () => undefined,
+    },
+  });
+}
+
+function linkContext(options: LinkOptions) {
+  const [userId, changeUser] = createSignal('alice');
+  const [result, select] = createSignal(
+    options.id === null ? undefined : (options.id ?? 'a')
+  );
+  spyOn(user, 'useMyId').mockReturnValue(userId);
+  spyOn(denial, 'useDenialView').mockReturnValue(() => {
+    throw new Error('Unexpected space limit');
+  });
+  spyOn(permissions, 'useDecisionRead').mockImplementation((permission) => ({
+    decision: () => ({
+      allowed: !options.guest || permission !== PERMISSION.notificationsReceive,
+      policyVersion: '',
+    }),
+    isLoading: () => false,
+  }));
+  spyOn(navigation, 'useLocalSearchParams').mockReturnValue(() => ({
+    gameId: 'fixture',
+    result: result(),
+  }));
+  const openSpace = spyOn(opening, 'useMultiplayerLinkOpening').mockReturnValue(
+    {
+      opening: () => ({ kind: 'opening' }),
+      retry: () => undefined,
+    }
+  );
+  return { openSpace, changeUser, select };
+}
+
+function openLink(db: Database, options: LinkOptions = {}) {
+  const context = linkContext(options);
+  const boards: GameFrameBoardProps[] = [];
+  const frame = frameFixture({
+    createBoard: (props) => {
+      boards.push(props);
+      return { Board: () => null, actions: () => [] };
+    },
+  });
+  const watched: string[] = [];
+  const engine = localEngine(db, options, watched);
+  const router = {
+    push: mock(),
+    replace: mock(),
+    back: mock(),
+    canGoBack: () => true,
+  };
+  const time = createHarnessClock();
+  const Route = present(
+    createMultiplayerLinkClient(rules).routes[0],
+    'multiplayer link'
+  ).component;
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <SyncEngineProvider value={engine}>
+            <KvProvider value={new KvImplInMemory()}>
+              <TurnGamesProvider
+                rules={rules}
+                presentations={[presentationFixture(frame)]}
+              >
+                <Loading fallback={null}>
+                  <Route />
+                </Loading>
+              </TurnGamesProvider>
+            </KvProvider>
+          </SyncEngineProvider>
+        </ModerationProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  return { boards, router, watched, ...context };
+}
+
+for (const next of ['fixture', 'other']) {
+  test.each(['ongoing', 'black'])(
+    `opening an old result leaves a later ${next} game (%s) alone`,
+    async (outcome) => {
+      using db = history(next, outcome);
+      const { boards, openSpace, router } = openLink(db);
+      const game = await screen.findByTestId('multiplayer-game');
+      expect(game).toHaveAttribute('data-game-id', 'a');
+      expect(game).toHaveAttribute('data-can-move', 'false');
+      expect(screen.getByTestId('multiplayer-announcement')).toHaveTextContent(
+        'You won'
+      );
+      expect(boards.at(-1)).toMatchObject({
+        position: 'fixture:first',
+        interactive: false,
+        hand: 'first hand',
+        setup: 'first setup',
+      });
+      expect(screen.queryByTestId('multiplayer-new-opponent')).toBeNull();
+      expect(screen.queryByTestId('multiplayer-offer-rematch')).toBeNull();
+      expect(openSpace).not.toHaveBeenCalled();
+      expect(router.replace).not.toHaveBeenCalled();
+    }
+  );
+}
+
+test('offline results follow the signed-in player and never reuse another player’s private data', async () => {
+  using db = history('other', 'ongoing');
+  const { boards, changeUser, openSpace } = openLink(db, { online: false });
+  await screen.findByTestId('multiplayer-game');
+  expect(boards.at(-1)?.hand).toBe('first hand');
+  changeUser('bob');
+  flush();
+  expect(boards.at(-1)).toMatchObject({
+    hand: 'their hand',
+    setup: 'their setup',
+  });
+  changeUser('carol');
+  flush();
+  expect(screen.queryByTestId('multiplayer-game')).toBeNull();
+  expect(screen.getByText('This game result is unavailable')).toBeVisible();
+  expect(openSpace).not.toHaveBeenCalled();
+});
+
+test('a guest cannot open another account’s result from a saved link', async () => {
+  using db = history('fixture', 'black');
+  const { watched, openSpace } = openLink(db, { guest: true });
+  await screen.findByText('This game result is unavailable');
+  expect(watched).toEqual([]);
+  expect(openSpace).not.toHaveBeenCalled();
+});
+
+test('switching offline results never fills missing private data from another game', async () => {
+  using db = history('fixture', 'black');
+  db.run("DELETE FROM chess_multiplayer_hands WHERE game_id = 'b'");
+  db.run("DELETE FROM chess_multiplayer_setups WHERE game_id = 'b'");
+  const { boards, select, openSpace } = openLink(db, { online: false });
+  await screen.findByTestId('multiplayer-game');
+  expect(boards.at(-1)?.hand).toBe('first hand');
+  select('b');
+  flush();
+  expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+    'data-game-id',
+    'b'
+  );
+  expect(boards.at(-1)).toMatchObject({
+    position: 'fixture:second',
+    hand: null,
+    setup: null,
+  });
+  expect(openSpace).not.toHaveBeenCalled();
+});
+
+test('absent, unfinished or deleted results never open the current board', async () => {
+  using db = history('fixture', 'ongoing');
+  db.run(
+    "UPDATE chess_multiplayer_games SET deleted_at = 'gone' WHERE id = 'a'"
+  );
+  const { boards, openSpace, select } = openLink(db, {
+    id: 'missing',
+    online: false,
+  });
+  await screen.findByText('This game result is unavailable');
+  for (const id of ['a', 'b', '']) {
+    select(id);
+    flush();
+    expect(screen.getByText('This game result is unavailable')).toBeVisible();
+  }
+  expect(boards).toEqual([]);
+  expect(openSpace).not.toHaveBeenCalled();
+});
+
+test('a result from another game type cannot open the current space', async () => {
+  using db = history('other', 'black');
+  db.run(
+    "UPDATE chess_multiplayer_games SET time_control = NULL WHERE id = 'b'"
+  );
+  const { boards, openSpace } = openLink(db, { id: 'b' });
+  await screen.findByText('This game result is unavailable');
+  expect(boards).toEqual([]);
+  expect(openSpace).not.toHaveBeenCalled();
+});
+
+test('turn notices still open the live game without looking up history', async () => {
+  using db = history('fixture', 'ongoing');
+  const { openSpace, watched } = openLink(db, { id: null });
+  await screen.findByTestId('multiplayer-link-opening');
+  expect(openSpace).toHaveBeenCalledWith('fixture');
+  expect(watched).toEqual([]);
+});
+
+test('the current result still opens the player’s hosted space', async () => {
+  using db = history('fixture', 'black');
+  const { openSpace } = openLink(db, { id: 'b' });
+  await screen.findByTestId('multiplayer-link-opening');
+  expect(openSpace).toHaveBeenCalledWith('fixture');
+});
+
+test.each(['waiting', 'offline', 'before sync'])(
+  'a current result is read-only when %s',
+  async (state) => {
+    using db = history('fixture', 'black');
+    if (state === 'waiting')
+      db.run(
+        "INSERT INTO chess_opponent_searches VALUES ('alice', 'waiting', NULL)"
+      );
+    const { openSpace } = openLink(db, {
+      id: 'b',
+      online: state !== 'offline',
+      synced: state !== 'before sync',
+    });
+    expect(await screen.findByTestId('multiplayer-game')).toHaveAttribute(
+      'data-game-id',
+      'b'
+    );
+    expect(openSpace).not.toHaveBeenCalled();
+  }
+);
