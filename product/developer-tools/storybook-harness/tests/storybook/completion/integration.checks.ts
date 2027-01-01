@@ -135,6 +135,29 @@ for (const screen of [
   }
 }
 
+test('closing a four-player result keeps the game details and help above the seats at 320×454', async ({
+  page,
+}) => {
+  await open(page, 'result--four-player-result', { width: 320, height: 454 });
+  const board = page.getByTestId('game-session-board');
+  const before = await box(board);
+  await page.getByTestId('game-result-close').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const heading = page.locator('[data-game-heading]');
+  await expect(heading.getByRole('heading', { name: 'Hearts' })).toBeInViewport(
+    {
+      ratio: 1,
+    }
+  );
+  const facts = heading.locator('[data-game-facts]');
+  await expect(facts).toContainText('Untimed');
+  await expect(facts).toBeInViewport({ ratio: 1 });
+  const help = heading.getByRole('button', { name: 'How to play' });
+  await expect(help).toBeInViewport({ ratio: 1 });
+  await expectOnTop(help);
+  expect(await box(board)).toEqual(before);
+});
+
 // regression: stage-result-card-covers-last-row
 test('storybook integration: closing the literal two-line outcome reveals the final board at 390', async ({
   page,
