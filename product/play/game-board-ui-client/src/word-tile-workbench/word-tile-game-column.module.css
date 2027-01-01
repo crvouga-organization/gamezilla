@@ -11,11 +11,15 @@
   & > .layout {
     flex: 1 1 0;
     min-block-size: 0;
-    &[data-layout="wide"] {
-      --word-tile-board-least: 0px;
-      grid-template-rows: minmax(0, 1fr) auto auto;
-    }
   }
+}
+
+[data-game-replay]
+  .layout[data-fill="true"][data-layout="wide"][data-task="match"]:not(
+    [data-has-rack]
+  ) {
+  --word-tile-board-least: 0px;
+  grid-template-rows: minmax(0, 1fr) auto auto;
 }
 
 @container game-column (width < 550px) and (height < 440px) {
