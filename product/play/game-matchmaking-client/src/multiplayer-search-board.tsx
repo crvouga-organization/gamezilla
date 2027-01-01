@@ -5,7 +5,11 @@ import {
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
-import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
+import {
+  matchPresetPosition,
+  offeredMatchChoices,
+  type PlayStakes,
+} from '@product/game-matchmaking-shared/match-choice';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
@@ -81,8 +85,11 @@ function useSearchBoardPreview(
   const presentation = useGamePresentation();
   return createMemo<MultiplayerSearchBoard | undefined>(() => {
     if (!active()) return undefined;
-    const game = rules.forControl(rawTimeControl() ?? '');
-    const initial = game.initial();
+    const control = rawTimeControl();
+    if (!control) return undefined;
+    const initial =
+      matchPresetPosition(rules, control) ??
+      rules.forControl(control).initial();
     const shown = presentation(initial);
     return {
       field: shown.frame.playfield,
@@ -119,7 +126,7 @@ function StatsSubscription(props: {
   return null;
 }
 
-export function useMatchmakingSearchExtras(args: {
+type SearchArgs = {
   readonly active: Accessor<boolean>;
   readonly gameId: Accessor<string | null>;
   readonly rawTimeControl: Accessor<string | null | undefined>;
@@ -127,22 +134,43 @@ export function useMatchmakingSearchExtras(args: {
   readonly stakes: Accessor<PlayStakes>;
   readonly slow: Accessor<boolean>;
   readonly searchAt: (timeControl: string, stakes: PlayStakes) => Promise<void>;
-}) {
-  const [stats, setStats] = createSignal<MatchmakingStatsResult | null>(null);
-  const board = useSearchBoardPreview(args.rawTimeControl, args.active);
-  const help = createMemo<WaitingHelp | undefined>(() => {
-    if (!args.active() || !args.own()) return undefined;
-    const nearby = nearbyClock(
-      args.rawTimeControl(),
-      stats()?.searchingAt ?? []
-    );
+};
+
+function useWaitingHelp(
+  args: SearchArgs,
+  stats: Accessor<MatchmakingStatsResult | null>
+) {
+  const rules = useTurnGames();
+  const gameId = createMemo(() =>
+    args.active() && args.own() ? args.gameId() : null
+  );
+  const offered = createMemo(() =>
+    gameId() ? new Set(offeredMatchChoices(rules).map(({ id }) => id)) : null
+  );
+  return createMemo<WaitingHelp | undefined>(() => {
     const control = args.rawTimeControl();
+    const choices = offered();
+    if (
+      !control ||
+      !choices?.has(control) ||
+      rules.forControl(control).id !== gameId()
+    )
+      return undefined;
+    const position = matchPresetPosition(rules, control);
+    const nearby = nearbyClock(
+      control,
+      (stats()?.searchingAt ?? []).filter(
+        ({ timeControl }) =>
+          choices.has(timeControl) &&
+          matchPresetPosition(rules, timeControl) === position
+      )
+    );
     const stakes = args.stakes();
     const other = stakes === 'rated' ? 'casual' : 'rated';
     const searching = stats()?.otherStakesSearching ?? 0;
     return {
       otherStakes:
-        control && (searching > 0 || args.slow())
+        searching > 0 || args.slow()
           ? {
               stakes: other,
               searching,
@@ -159,6 +187,12 @@ export function useMatchmakingSearchExtras(args: {
             },
     };
   });
+}
+
+export function useMatchmakingSearchExtras(args: SearchArgs) {
+  const [stats, setStats] = createSignal<MatchmakingStatsResult | null>(null);
+  const board = useSearchBoardPreview(args.rawTimeControl, args.active);
+  const help = useWaitingHelp(args, stats);
   const crowd = () => waitingCrowd(stats(), args.rawTimeControl() ?? null);
   const watcher = (): JSX.Element => (
     <Show when={args.active() ? args.gameId() : null}>
