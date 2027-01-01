@@ -132,16 +132,25 @@ function FriendUserActionsRow(props: {
     | 'requestOutcome'
     | 'liveAction'
     | 'profile'
+    | 'profileView'
     | 'actions'
     | 'onChanged'
   >;
 }): JSX.Element {
+  const showActions = () => {
+    const { status } = props.relationship;
+    if (status !== 'none') return !isSettled(status);
+    const { profile, profileView } = props.relationship;
+    return (
+      profileView?.userId === profile.userId && profileView.canSendFriendRequest
+    );
+  };
   return (
     <>
       <Show when={props.relationship.status === 'friends'}>
         {props.relationship.liveAction}
       </Show>
-      <Show when={!isSettled(props.relationship.status)}>
+      <Show when={showActions()}>
         <Section purpose="workspace">
           <FriendUserIdentityActions
             profile={props.relationship.profile}
@@ -235,25 +244,22 @@ function FriendUserSections(props: {
   readonly name: () => string;
 }): JSX.Element {
   return (
-    <Show
-      when={
-        !isBlocked(props.relationship.status) &&
-        props.relationship.sectionsHeld !== true
-      }
-    >
+    <Show when={!isBlocked(props.relationship.status)}>
       <PlayerSafety
         userId={props.relationship.profile.userId}
         name={props.name()}
         submit={props.relationship.onSafety}
       />
       <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
-      <ProfileBioMetaView
-        reserveStats={props.relationship.tabsContent !== undefined}
-        view={props.relationship.profileView ?? null}
-        tabs={props.relationship.tabs}
-      />
-      {props.relationship.headToHead?.(props.name)}
-      {props.relationship.tabsContent}
+      <Show when={props.relationship.sectionsHeld !== true}>
+        <ProfileBioMetaView
+          reserveStats={props.relationship.tabsContent !== undefined}
+          view={props.relationship.profileView ?? null}
+          tabs={props.relationship.tabs}
+        />
+        {props.relationship.headToHead?.(props.name)}
+        {props.relationship.tabsContent}
+      </Show>
     </Show>
   );
 }
