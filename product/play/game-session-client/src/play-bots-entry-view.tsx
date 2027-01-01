@@ -14,6 +14,7 @@ import {
   FramePrimaryOption,
   primaryRuleOption,
 } from './game-frame-agreed-view';
+import { ruleChange } from './game-frame-options';
 import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { ownSeat } from './own-side-choice';
@@ -50,10 +51,14 @@ function settingsSummary({ options, seats }: FrameSetup) {
   const side = fixedSeats ? undefined : ownSeat(seats)?.sideLabel;
   const labels = options.groups.flatMap((group) => {
     if (group.id === 'arena') return [];
+    if (group.custom) {
+      const change = ruleChange(group, options.position);
+      return change ? [change] : [];
+    }
     const value = group.read(options.position);
     if (group.kind === 'count') return [t`${group.label()} ${value}`];
     const selected = group.options.find((choice) => choice.value === value);
-    return selected ? [selected.label()] : [];
+    return selected ? [selected.label(options.position)] : [];
   });
   return [
     ...(side ? [side] : []),

@@ -3,106 +3,20 @@ import {
   buildNotificationSections,
   utcCalendarDay,
 } from '@product/notifications-shared/notifications-sections';
-import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { NotificationsScreenView } from './notifications-screen-view';
 import {
+  storyAccepted,
   storyCardActions,
+  storyDailyGame,
   storyDefaultCard,
+  storyFriendRequest,
   storyNotification,
   storySections,
 } from './notifications-story.example';
 import { PushSwitchContext } from './push-switch-context';
 import { storyPush } from './push-switch-row.example';
-
-function person(username: string, suffix: string) {
-  return {
-    fallbackLabel: `@${username}`,
-    avatarConfig: serializeDefaultAvatarConfig(
-      `5a1e0000-0000-4000-8000-0000000000${suffix}`
-    ),
-  };
-}
-
-function friendRequest(
-  id: string,
-  who: readonly [username: string, suffix: string],
-  createdAt: string,
-  isUnread: boolean
-) {
-  const [username, suffix] = who;
-  return storyNotification({
-    id,
-    sourceNamespace: 'friends',
-    sourceType: 'friend-request',
-    category: 'action_required',
-    title: `@${username} sent you a friend request`,
-    avatar: person(username, suffix),
-    createdAt,
-    isUnread,
-    priority: 10,
-    actions: [
-      { id: 'accept', label: 'Accept', variant: 'solid' },
-      { id: 'decline', label: 'Decline', variant: 'ghost' },
-    ],
-    deepLink: {
-      path: '/profile/user/[userId]',
-      params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
-    },
-  });
-}
-
-function dailyGame(
-  id: string,
-  who: readonly [username: string, suffix: string],
-  text: {
-    readonly title: string;
-    readonly body?: string;
-    readonly createdAt: string;
-    readonly isUnread: boolean;
-    readonly priority?: number;
-    readonly expiresAt?: string;
-  },
-  ended: boolean
-) {
-  const [username, suffix] = who;
-  return storyNotification({
-    id,
-    sourceNamespace: 'game-session',
-    sourceType: ended ? 'multiplayer-result' : 'multiplayer-turn',
-    category: ended ? 'informational' : 'action_required',
-    avatar: person(username, suffix),
-    ...text,
-    ...(text.expiresAt ? { payload: { reminder: true, revision: 2 } } : {}),
-    actions: ended
-      ? [{ id: 'dismiss', label: 'Dismiss', variant: 'ghost' }]
-      : [],
-    deepLink: { path: '/chess/multiplayer' },
-  });
-}
-
-function accepted(
-  id: string,
-  who: readonly [username: string, suffix: string],
-  createdAt: string,
-  isUnread: boolean
-) {
-  const [username, suffix] = who;
-  return storyNotification({
-    id,
-    sourceNamespace: 'friends',
-    sourceType: 'friend-request-accepted',
-    title: `@${username} accepted your friend request`,
-    avatar: person(username, suffix),
-    createdAt,
-    isUnread,
-    deepLink: {
-      path: '/profile/user/[userId]',
-      params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
-    },
-  });
-}
 
 const JORDAN = ['jordan', '10'] as const;
 const RILEY = ['riley_k', '12'] as const;
@@ -115,7 +29,7 @@ const CASEY = ['casey', '09'] as const;
 const ID = 'b51c7a90-0000-4000-8000-0000000000';
 
 const NEEDS_YOU = [
-  dailyGame(
+  storyDailyGame(
     `${ID}03`,
     SAM,
     {
@@ -127,7 +41,7 @@ const NEEDS_YOU = [
     },
     false
   ),
-  dailyGame(
+  storyDailyGame(
     `${ID}02`,
     ROBIN,
     {
@@ -138,13 +52,13 @@ const NEEDS_YOU = [
     },
     false
   ),
-  friendRequest(`${ID}01`, JORDAN, '2023-11-14T21:48:00.000Z', true),
-  friendRequest(`${ID}04`, RILEY, '2023-11-13T16:30:00.000Z', true),
+  storyFriendRequest(`${ID}01`, JORDAN, '2023-11-14T21:48:00.000Z', true),
+  storyFriendRequest(`${ID}04`, RILEY, '2023-11-13T16:30:00.000Z', true),
 ];
 
 const TODAY = [
-  accepted(`${ID}05`, MORGAN, '2023-11-14T18:20:00.000Z', true),
-  dailyGame(
+  storyAccepted(`${ID}05`, MORGAN, '2023-11-14T18:20:00.000Z', true),
+  storyDailyGame(
     `${ID}06`,
     JORDAN_PLAYS,
     {
@@ -158,7 +72,7 @@ const TODAY = [
 ];
 
 const YESTERDAY = [
-  dailyGame(
+  storyDailyGame(
     `${ID}07`,
     ROBIN,
     {
@@ -169,11 +83,11 @@ const YESTERDAY = [
     },
     true
   ),
-  accepted(`${ID}08`, CASEY, '2023-11-13T11:00:00.000Z', false),
+  storyAccepted(`${ID}08`, CASEY, '2023-11-13T11:00:00.000Z', false),
 ];
 
 const EARLIER = [
-  dailyGame(
+  storyDailyGame(
     `${ID}09`,
     SAM,
     {
@@ -184,7 +98,7 @@ const EARLIER = [
     },
     true
   ),
-  dailyGame(
+  storyDailyGame(
     `${ID}10`,
     MORGAN,
     {
@@ -270,7 +184,7 @@ export const ElapsedTurnReminder: Story = {
       [
         'Needs you',
         [
-          dailyGame(
+          storyDailyGame(
             `${ID}03`,
             SAM,
             {
@@ -296,9 +210,45 @@ export const ElapsedTurnReminder: Story = {
   },
 };
 
-/** A device that was never asked is offered these outside the app as well. */
-export const OffersPush: Story = { args: { pushOffer: storyPush('off') } };
+/** Pending turns and requests come before the entry to device settings. */
+export const OffersPush: Story = {
+  args: { pushOffer: storyPush('off') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = await canvas.findByRole('button', {
+      name: 'Open board Daily game against @sam',
+    });
+    const settings = await canvas.findByRole('button', {
+      name: 'Notification settings',
+    });
+    await expect(
+      board.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(canvas.queryByRole('switch')).toBeNull();
+  },
+};
 
+export const DeviceSettings: Story = {
+  args: { pushOffer: storyPush('off') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Notification settings' })
+    );
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+        name: 'Notification settings',
+      })
+    );
+    await expect(
+      dialog.getByRole('switch', { name: 'Notify me on this device' })
+    ).toHaveAttribute('aria-checked', 'false');
+  },
+};
+
+const muteTurn = fn((_id: string, _muted: boolean) =>
+  Promise.resolve()
+).mockName('muteTurn');
 export const YourTurn: Story = {
   args: {
     filter: 'turns',
@@ -307,7 +257,7 @@ export const YourTurn: Story = {
     ],
     renderCard: storyDefaultCard({
       ...storyCardActions(),
-      muteTurn: fn(() => Promise.resolve()).mockName('muteTurn'),
+      muteTurn,
     }),
   },
   decorators: [
@@ -326,9 +276,27 @@ export const YourTurn: Story = {
       await canvas.findByRole('tab', { name: 'Your turn' })
     ).toHaveAttribute('aria-selected', 'true');
     await expect(
-      canvas.getAllByRole('button', { name: 'Mute turns for this game' })
+      canvas.getAllByRole('button', { name: /^Open board/ })
     ).toHaveLength(2);
+    await expect(canvas.queryByText(/Mute turns/)).toBeNull();
     await expect(canvas.queryByText('Accept')).toBeNull();
+  },
+};
+
+export const TurnMenuOpen: Story = {
+  ...YourTurn,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'More for Daily game against @sam',
+      })
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByRole('menuitem', { name: 'Mute turns for this game' })
+    ).toBeEnabled();
+    await expect(body.getByRole('menuitem', { name: 'Archive' })).toBeEnabled();
   },
 };
 
@@ -336,6 +304,11 @@ export const YourTurn: Story = {
 export const OffersPushWhileEmpty: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('switch')).toBeNull();
+    await expect(
+      within(canvasElement).queryByRole('button', {
+        name: 'Notification settings',
+      })
+    ).toBeNull();
   },
   args: { pushOffer: storyPush('off'), sections: [] },
 };

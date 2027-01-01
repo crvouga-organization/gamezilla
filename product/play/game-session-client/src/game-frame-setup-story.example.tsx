@@ -1,4 +1,6 @@
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { FRAME_NO_PLAY } from './game-frame-empty';
+import { HEARTS_SESSION } from './game-frame-hearts.example';
 import {
   AVERY,
   BOT,
@@ -145,17 +147,109 @@ export const FRAME_GUEST: Partial<GameSessionScreenViewProps> = {
   ),
 };
 
+export function secondSeat(
+  kind: 'local' | 'closed'
+): Partial<GameSessionScreenViewProps> {
+  const local = kind === 'local';
+  const name = local ? 'Player on this device' : 'Closed seat';
+  const invites = local ? null : HOST_CHOICES.invitees;
+  return {
+    status: status({
+      lineup: `Red circle: avery. Yellow diamond: ${name}.`,
+      description: local
+        ? 'Ready to start.'
+        : 'Choose a player for the closed seat.',
+      actor: 'none',
+      ready: local,
+    }),
+    setup: setup(
+      [
+        {
+          ...HOST_SEAT,
+          choices: { ...HOST_CHOICES, localPlayers: false, invitees: invites },
+        },
+        setupSeat(seat('black', { kind }, name), {
+          ready: local,
+          choices: { ...HOST_CHOICES, invitees: invites },
+        }),
+      ],
+      {
+        options: HOST_CLOCK_ONLY,
+        start: {
+          reason: local ? null : { kind: 'incomplete', count: 1 },
+          hostStarts: false,
+          readiness: { ready: true, blocked: false },
+          canStart: true,
+        },
+      }
+    ),
+  };
+}
+
+function heartsSetupSeats(seats: FrameSetupSeat[]): FrameSetupSeat[] {
+  const labels = { white: 'South', black: 'West', red: 'North', blue: 'East' };
+  const taken = seats.flatMap(({ holder }) =>
+    holder.kind === 'person' ? [holder.person] : []
+  );
+  return seats.map((player) => ({
+    ...player,
+    sideLabel: labels[player.side],
+    participant: { gameId: games.hearts, side: player.side },
+    choices: player.choices && {
+      ...player.choices,
+      localPlayers: false,
+      invitees:
+        player.choices.invitees?.map((friend) => ({
+          ...friend,
+          disabled: taken.includes(friend.person),
+        })) ?? null,
+    },
+  }));
+}
+
+function botSeat(
+  side: 'black' | 'red' | 'blue',
+  level: 'easy' | 'medium' | 'hard'
+): FrameSetupSeat {
+  return setupSeat(seat(side, { kind: 'bot', level }, `Bot (${level})`), {
+    ready: true,
+    choices: { ...BOT_CHOICES, difficulty: level },
+  });
+}
+
+export function heartsWithBots(
+  mode: 'solo' | 'friends'
+): Partial<GameSessionScreenViewProps> {
+  const seats = heartsSetupSeats([
+    HOST_SEAT,
+    mode === 'solo' ? botSeat('black', 'easy') : FRIEND_SEAT,
+    botSeat('red', mode === 'solo' ? 'medium' : 'easy'),
+    botSeat('blue', 'hard'),
+  ]);
+  return {
+    ...HEARTS_SESSION,
+    status: status({
+      lineup: seats
+        .map((player) => `${player.sideLabel}: ${player.plainName}.`)
+        .join(' '),
+      description: 'Ready to start.',
+      actor: 'none',
+      ready: true,
+    }),
+    setup: setup(seats),
+  };
+}
+
 export const FRAME_FOUR_SEATS: Partial<GameSessionScreenViewProps> = {
   ...FRAME_CONFIGURING,
-  sides: ['white', 'black', 'red', 'blue'],
+  ...HEARTS_SESSION,
   status: status({
-    lineup:
-      'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: Open place.',
+    lineup: 'South: avery. West: jordan_plays. North: morgan. East: Open seat.',
     description: 'Waiting for participants and readiness.',
     actor: 'none',
   }),
   setup: setup(
-    [
+    heartsSetupSeats([
       HOST_SEAT,
       FRIEND_SEAT,
       setupSeat(seat('red', person('morgan'), 'morgan'), {
@@ -164,7 +258,7 @@ export const FRAME_FOUR_SEATS: Partial<GameSessionScreenViewProps> = {
       setupSeat(seat('blue', { kind: 'open' }, 'Open place'), {
         choices: HOST_CHOICES,
       }),
-    ],
+    ]),
     {
       options: HOST_CLOCK_ONLY,
       start: {

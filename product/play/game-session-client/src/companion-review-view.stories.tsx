@@ -330,6 +330,31 @@ export const NotebookNotSaved: Story = {
   },
 };
 
+export const PracticeChoices: Story = {
+  args: { ply: 2, entries: [LONG_LINE] },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await press(canvasElement, OPEN);
+    await playMoves(canvasElement, ['Column 6', 'Column 5']);
+    await press(canvasElement, 'companion-analysis-undo');
+    await expect(page.queryByTestId('companion-rehearse-start')).toBeNull();
+    await press(canvasElement, 'companion-practice-open');
+    await expect(
+      await page.findByRole('dialog', { name: 'Practice' })
+    ).toBeVisible();
+    await expect(page.getByTestId('companion-rehearse-start')).toBeVisible();
+    await expect(
+      page.getByTestId('companion-rehearse-start-black')
+    ).toBeVisible();
+    await expect(page.getByTestId('companion-practice-due')).toBeVisible();
+    await press(canvasElement, 'companion-practice-close');
+    await expect(page.getByTestId('companion-analysis-path')).toHaveTextContent(
+      'Column 6'
+    );
+    await press(canvasElement, 'companion-practice-open');
+  },
+};
+
 /** Rehearsing a line from memory: the last move was wrong and the right one is shown. */
 export const RehearseWithHelp: Story = {
   args: { ply: 2, entries: [LONG_LINE] },
@@ -337,7 +362,11 @@ export const RehearseWithHelp: Story = {
     const page = pageOf(canvasElement);
     await press(canvasElement, OPEN);
     await playMoves(canvasElement, ['Column 5', 'Column 2', 'Column 6']);
-    await press(canvasElement, 'companion-rehearse-start');
+    await press(
+      canvasElement,
+      'companion-practice-open',
+      'companion-rehearse-start'
+    );
     await playMoves(canvasElement, ['Column 1']);
     await expect(await page.findByText(/differs from your line/)).toBeVisible();
     await press(canvasElement, 'companion-rehearse-reveal');

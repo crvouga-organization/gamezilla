@@ -5,6 +5,7 @@ import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import type { JSX } from '@solidjs/web';
 import { createContext, createMemo, createSignal, useContext } from 'solid-js';
+import type { FailedAnswer } from './friend-request-decision-modal';
 
 const FriendRequestDecisionModal = deferredComponent(
   () => import('./friend-request-decision-modal'),
@@ -12,12 +13,15 @@ const FriendRequestDecisionModal = deferredComponent(
   { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
+type OpenRequest = {
+  readonly current: () => Notification;
+  readonly actions: NotificationCardActions;
+  readonly failure: FailedAnswer | undefined;
+};
+
 export type FriendRequestDecision = {
   readonly openId: () => string | null;
-  readonly open: (
-    interaction: Notification,
-    actions: NotificationCardActions
-  ) => void;
+  readonly open: (request: OpenRequest) => void;
   readonly close: () => void;
 };
 
@@ -27,14 +31,11 @@ const FriendRequestDecisionContext =
 export function FriendRequestDecisionProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
-  const [shown, setShown] = createSignal<{
-    interaction: Notification;
-    actions: NotificationCardActions;
-  } | null>(null);
-  const openId = createMemo(() => shown()?.interaction.id ?? null);
+  const [shown, setShown] = createSignal<OpenRequest | null>(null);
+  const openId = createMemo(() => shown()?.current().id ?? null);
   const value: FriendRequestDecision = {
     openId,
-    open: (interaction, actions) => setShown({ interaction, actions }),
+    open: (request) => setShown(request),
     close: () => setShown(null),
   };
   return (
@@ -44,7 +45,8 @@ export function FriendRequestDecisionProvider(props: {
         {(snapshot, pending) => (
           <FriendRequestDecisionModal
             visible={pending()}
-            interaction={snapshot.interaction}
+            interaction={snapshot.current()}
+            initialFailure={snapshot.failure}
             actions={snapshot.actions}
             onClose={value.close}
           />

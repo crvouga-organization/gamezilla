@@ -402,6 +402,10 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
   const hintId = createUniqueId();
   const surface = createPathSurface(props);
   const { pointer } = surface.controls;
+  const hasHint = () =>
+    props.disabled !== true &&
+    (surface.tracing() || props.onActivate !== undefined) &&
+    props.traceHint;
   return (
     <TraceSurface
       board={props}
@@ -411,7 +415,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       role="group"
       aria-label={props.label}
       aria-describedby={
-        surface.tracing() && props.traceHint
+        hasHint()
           ? [props.describedBy, hintId].filter(Boolean).join(' ')
           : props.describedBy
       }
@@ -433,7 +437,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       onPointerCancel={pointer.lost}
       onLostPointerCapture={pointer.lost}
     >
-      <Show when={surface.tracing() && props.traceHint}>
+      <Show when={hasHint()}>
         <span hidden id={hintId}>
           {props.traceHint}
           <Show when={props.terrain?.hex}>

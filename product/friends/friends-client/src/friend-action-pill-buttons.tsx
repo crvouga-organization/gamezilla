@@ -8,6 +8,7 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type DecisionPillLabels = {
@@ -18,14 +19,25 @@ type DecisionPillLabels = {
 
 function useDecisionPill(options: {
   decision: ReturnType<typeof useFriendRequestDecision>;
+  choice: 'accept' | 'decline';
+  recovery: AnswerRecovery | undefined;
   operation: () => Promise<void>;
   labels: () => DecisionPillLabels;
   outcome: OperationOutcome;
 }): Operation {
+  const allowed = () => options.recovery?.available(options.choice) !== false;
   return useOperation({
-    operation: () => options.decision.run(options.operation),
+    operation: () =>
+      allowed()
+        ? options.decision.run(options.operation)
+        : Promise.resolve('declined' as const),
+    inlineError: options.recovery !== undefined,
+    onError: (error) => {
+      if (!options.decision.pending())
+        options.recovery?.failed(options.choice, error);
+    },
     get disabled() {
-      return options.decision.pending();
+      return options.decision.pending() || !allowed();
     },
     get labels() {
       return options.labels();
@@ -33,6 +45,12 @@ function useDecisionPill(options: {
     outcome: options.outcome,
   });
 }
+
+type AnswerRecovery = {
+  readonly decision: ReturnType<typeof useFriendRequestDecision>;
+  readonly available: (choice: 'accept' | 'decline') => boolean;
+  readonly failed: (choice: 'accept' | 'decline', error: Error) => void;
+};
 
 function RequestAnswer(props: {
   scope: 'item' | 'task';
@@ -56,21 +74,28 @@ function RequestAnswer(props: {
   );
 }
 
-/** A request's answer, with the sender's name when several requests appear together. */
-export function AcceptDeclinePills(props: {
+type AcceptDeclineProps = {
   /** A row's trailing pair: small pills that keep to their labels. */
   compact?: boolean;
   /** The displayed, moderated name when several requests can appear together. */
   requester?: string | undefined;
+  /** The inbox keeps the attempted answer and its failure in the request dialog. */
+  recovery?: AnswerRecovery;
   onAccept: () => Promise<void>;
   onDecline: () => Promise<void>;
   acceptTestID?: string | undefined;
   declineTestID?: string | undefined;
-}): JSX.Element {
+};
+
+/** A request's answer, with the sender's name when several requests appear together. */
+export function AcceptDeclinePills(props: AcceptDeclineProps): JSX.Element {
   const { t } = useLingui();
-  const decision = useFriendRequestDecision();
+  const recovery = untrack(() => props.recovery);
+  const decision = recovery?.decision ?? useFriendRequestDecision();
   const accept = useDecisionPill({
     decision,
+    choice: 'accept',
+    recovery,
     operation: () => props.onAccept(),
     labels: () => ({
       idle: t`Accept`,
@@ -81,6 +106,8 @@ export function AcceptDeclinePills(props: {
   });
   const decline = useDecisionPill({
     decision,
+    choice: 'decline',
+    recovery,
     operation: () => props.onDecline(),
     labels: () => ({
       idle: t`Decline`,

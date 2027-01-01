@@ -53,7 +53,9 @@ async function restoreLine(ui: Ui, line: string) {
   await ui.get('companion-line-restore').tap();
   await ui.get('companion-analysis-path').expect.text(line);
   await ui.get('companion-analysis-recorded').expect.hidden();
+  await ui.get('companion-practice-open').tap();
   await ui.get('companion-rehearse-start').expect.visible();
+  await ui.get('companion-practice-close').tap();
 }
 
 async function checkEmpty(s: OpenHarness, actor: string) {

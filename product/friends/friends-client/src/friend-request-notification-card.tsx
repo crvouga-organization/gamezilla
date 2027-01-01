@@ -1,18 +1,27 @@
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';
 import { storedText } from '@product/moderation-shared/user-written';
+import { InboxCards } from '@product/notifications-client/inbox-card-display';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, useContext } from 'solid-js';
 import { AcceptDeclinePills } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
-import { FriendRequestDecisionModal } from './friend-request-decision-modal';
+import {
+  type FailedAnswer,
+  FriendRequestDecisionModal,
+} from './friend-request-decision-modal';
 import { useFriendRequestDecisionOptional } from './friend-request-decision-state';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
 import { useAnswerFromInbox } from './use-accept-friend-request';
+import {
+  canAnswerRequest,
+  sameRequest,
+  useFriendRequestDecision,
+} from './use-friend-request-decision';
 
 type FriendRequestNotificationCardProps = {
   readonly interaction: Notification;
@@ -24,6 +33,7 @@ function InPlaceAnswers(props: {
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
   readonly cardTestID: string | undefined;
+  readonly request: ReturnType<typeof useRequestLook>;
 }): JSX.Element {
   const answer = useAnswerFromInbox();
   const testID = (id: 'accept' | 'decline'): string | undefined =>
@@ -31,6 +41,12 @@ function InPlaceAnswers(props: {
   return (
     <AcceptDeclinePills
       compact
+      recovery={{
+        decision: props.request.inline,
+        available: (choice) =>
+          !props.request.busy() && canAnswerRequest(props.interaction, choice),
+        failed: (choice, error) => props.request.show({ choice, error }),
+      }}
       requester={props.requester}
       onAccept={() => answer(props.actions, props.interaction.id, 'accept')}
       onDecline={() => answer(props.actions, props.interaction.id, 'decline')}
@@ -42,26 +58,43 @@ function InPlaceAnswers(props: {
 
 function useRequestLook(props: FriendRequestNotificationCardProps) {
   const decision = useFriendRequestDecisionOptional();
-  const [localOpen, setLocalOpen] = createSignal(false);
-  const setOpen = (open: boolean): void => {
-    if (decision === null) {
-      setLocalOpen(open);
+  const inline = useFriendRequestDecision();
+  const inbox = useContext(InboxCards);
+  const [local, setLocal] = createSignal<{
+    failure: FailedAnswer | undefined;
+  } | null>(null);
+  const busy = () => inline.pending() || !!local() || !!decision?.openId();
+  const show = (failure?: FailedAnswer) => {
+    if (busy()) return;
+    if (!decision) {
+      setLocal({ failure });
       return;
     }
-    if (open) decision.open(props.interaction, props.actions);
-    else decision.close();
+    const original = props.interaction;
+    const current = () => {
+      const item = inbox
+        ? inbox().items.find((row) => row.id === original.id)
+        : props.interaction;
+      return item && sameRequest(item, original)
+        ? item
+        : { ...original, isActive: false };
+    };
+    decision.open({ current, actions: props.actions, failure });
   };
   return {
+    busy,
+    inline,
+    local,
+    show,
     shared: decision !== null,
-    isOpen: (): boolean =>
-      decision === null
-        ? localOpen()
-        : decision.openId() === props.interaction.id,
     open: (): void => {
+      if (busy()) return;
+      show();
       void props.actions.markRead(props.interaction.id);
-      setOpen(true);
     },
-    close: (): void => setOpen(false),
+    close: (): void => {
+      setLocal(null);
+    },
   };
 }
 
@@ -73,6 +106,17 @@ function useRequestLook(props: FriendRequestNotificationCardProps) {
 export function FriendRequestNotificationCard(
   props: FriendRequestNotificationCardProps
 ): JSX.Element {
+  const subject = createMemo(() => props.interaction, { equals: sameRequest });
+  return (
+    <Show when={subject()} keyed>
+      {(_subject) => (
+        <RequestCard interaction={props.interaction} actions={props.actions} />
+      )}
+    </Show>
+  );
+}
+
+function RequestCard(props: FriendRequestNotificationCardProps): JSX.Element {
   const request = useRequestLook(props);
   const moderation = useModeration();
   const profile = createMemo(() =>
@@ -96,6 +140,7 @@ export function FriendRequestNotificationCard(
         onPress={request.open}
         answers={
           <InPlaceAnswers
+            request={request}
             requester={usernameLabel(
               moderation(),
               profile().username,
@@ -111,7 +156,8 @@ export function FriendRequestNotificationCard(
       />
       <Show when={!request.shared}>
         <FriendRequestDecisionModal
-          visible={request.isOpen()}
+          visible={request.local() !== null}
+          initialFailure={request.local()?.failure}
           interaction={props.interaction}
           actions={props.actions}
           onClose={request.close}

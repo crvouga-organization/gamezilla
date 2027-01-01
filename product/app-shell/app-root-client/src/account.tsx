@@ -1,3 +1,8 @@
+import { useAppLifecycle } from '@platform/device-client/solid';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { useLiveSocket } from '@product/app-env-client/server-need';
+import { useHasAuthSession } from '@product/auth-client/access-facts';
 import { AccountScreen } from '@product/auth-client/account-screen';
 import { useOffered } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -7,6 +12,14 @@ import { useAppSubs } from './app-subs-context';
 
 export default function AccountRoute(): JSX.Element {
   const { routes } = useAppSubs();
+  const active = useScreenActive();
+  const signedIn = useHasAuthSession();
+  const lifecycle = useAppLifecycle();
+  const available = createSubscriptionSignal({
+    getSnapshot: () => lifecycle.isForeground() && lifecycle.isOnline(),
+    subscribe: lifecycle.subscribe,
+  });
+  useLiveSocket('account', () => active() && signedIn() && available());
   return (
     <Show
       when={routes.some((route) => route.path === '/profile/privacy')}

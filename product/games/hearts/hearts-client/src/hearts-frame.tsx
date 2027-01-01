@@ -11,8 +11,13 @@ import { cardTablePlayfield } from '@product/hearts-board-client/playfield';
 import { cardsPerPass, scoreLimit } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
+  type HeartsRulesConfig,
   positionRules,
 } from '@product/hearts-shared/hearts-position';
+import {
+  DEFAULT_HEARTS_RULES,
+  targetScore,
+} from '@product/hearts-shared/hearts-variants';
 import { passDirection, seatOfSide } from '@product/hearts-shared/seating';
 import type { JSX } from '@solidjs/web';
 import { passHeading } from './hearts-copy';
@@ -23,75 +28,65 @@ const HeartsBoard = deferredComponent(
   'HeartsBoard'
 );
 
+function rulesOf(position: string) {
+  const decoded = decodeHearts(position);
+  return decoded === null ? DEFAULT_HEARTS_RULES : positionRules(decoded);
+}
+
+function customTarget(position?: string) {
+  if (!position) return undefined;
+  const rules = rulesOf(position);
+  return scoreLimit(rules) !== targetScore(rules.format) ? rules : undefined;
+}
+
 const formats = [
-  { value: 'classic', label: () => t`Classic · 100` },
-  { value: 'quick', label: () => t`Quick · 50` },
+  {
+    value: 'classic',
+    label: (at?: string) =>
+      customTarget(at)?.format === 'classic' ? t`Classic` : t`Classic · 100`,
+  },
+  {
+    value: 'quick',
+    label: (at?: string) =>
+      customTarget(at)?.format === 'quick' ? t`Quick` : t`Quick · 50`,
+  },
   { value: 'single', label: () => t`One deal` },
-  { value: 'spot', label: () => t`Spot · 500` },
+  {
+    value: 'spot',
+    label: (at?: string) =>
+      customTarget(at)?.format === 'spot' ? t`Spot` : t`Spot · 500`,
+  },
 ] as const;
 
 export function heartsHistoryVariant(position: string) {
-  const format = rulesOf(position)?.format ?? 'classic';
+  const format = rulesOf(position).format;
   return (
     formats.find((choice) => choice.value === format) ?? formats[0]
   ).label();
 }
 
-function rulesOf(position: string) {
-  const decoded = decodeHearts(position);
-  return decoded === null ? null : positionRules(decoded);
-}
-
-function baseTarget(format: string): string {
-  const labels: Readonly<Record<string, () => string>> = {
-    single: () => t`One deal · Lowest score wins`,
-    spot: () => t`Spot · Hearts 2–14 · Queen of spades 25 · Play to 500`,
-    quick: () => t`Quick · Play to 50`,
-  };
-  const specific = labels[format];
-  return specific ? specific() : t`Classic · Play to 100`;
-}
-
-function extraRuleLabels(
-  rules: NonNullable<ReturnType<typeof rulesOf>>
-): string[] {
-  const moonLabel: Readonly<Record<string, () => string>> = {
-    sub: () => t`Moon · Subtract from self`,
-    choice: () => t`Moon choice`,
-  };
-  const breakingLabel: Readonly<Record<string, () => string>> = {
-    qbreaks: () => t`Q♠ breaks hearts`,
-    t1points: () => t`Trick 1 points`,
-    open: () => t`Q♠ breaks · Trick 1 points`,
-  };
-  const extras: string[] = [];
-  if (rules.jackOfDiamonds) extras.push(t`Jack of diamonds −10`);
-  if (rules.rotateLead) extras.push(t`Rotating lead`);
-  const moon = moonLabel[rules.moon];
-  if (moon) extras.push(moon());
-  if (rules.shootTheSun) extras.push(t`Shoot the sun`);
-  if (rules.passing === 'none') extras.push(t`No passing`);
-  const breaking = breakingLabel[rules.breaking];
-  if (breaking) extras.push(breaking());
-  return extras;
-}
-
-function customTarget(target: number, format: string) {
-  return format === 'spot' ? t`Spot · Play to ${target}` : t`Play to ${target}`;
+function baseTarget(rules: HeartsRulesConfig): string {
+  const limit = scoreLimit(rules);
+  if (rules.format === 'single') return t`One deal · Lowest score wins`;
+  if (rules.format === 'spot')
+    return t`Spot · Hearts 2–14 · Queen of spades 25 · Play to ${limit}`;
+  return rules.format === 'quick'
+    ? t`Quick · Play to ${limit}`
+    : t`Classic · Play to ${limit}`;
 }
 
 function targetSummary(text: string): string {
-  const rules = rulesOf(text);
-  const base = rules?.target
-    ? customTarget(rules.target, rules.format)
-    : baseTarget(rules?.format ?? 'classic');
-  if (rules === null) return base;
-  const extras = extraRuleLabels(rules);
-  const count = cardsPerPass(rules);
-  if (rules.passing !== 'none' && count !== 3)
-    extras.push(count === 1 ? t`Pass one card` : t`Pass ${count} cards`);
-  return extras.length === 0 ? base : `${base} · ${extras.join(' · ')}`;
+  const labels = [baseTarget(rulesOf(text))];
+  for (const { id, custom } of heartsFrame.options) {
+    if (id === 'target' || custom?.visible?.(text) === false) continue;
+    const change = custom?.change(text);
+    if (change) labels.push(change);
+  }
+  return labels.join(' · ');
 }
+
+const scoring = () => t`Scoring`;
+const passing = () => t`Passing and play`;
 
 export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
@@ -117,8 +112,12 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       label: () => t`Table rules`,
       default: 'classic',
       options: formats,
-      read: (position) => rulesOf(position)?.format ?? 'classic',
+      read: (position) => rulesOf(position).format,
       encode: (value) => value,
+      summary: (format) =>
+        format === 'spot'
+          ? t`Hearts score 2–14. The queen of spades scores 25.`
+          : t`Lowest score wins.`,
     },
     {
       kind: 'choice',
@@ -129,8 +128,13 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 'off', label: () => t`Off` },
         { value: 'on', label: () => t`Omnibus · −10` },
       ],
-      read: (position) => (rulesOf(position)?.jackOfDiamonds ? 'on' : 'off'),
+      read: (position) => (rulesOf(position).jackOfDiamonds ? 'on' : 'off'),
       encode: (value) => `jd:${value}`,
+      custom: {
+        section: scoring,
+        change: (at) =>
+          rulesOf(at).jackOfDiamonds ? t`Jack of diamonds −10` : undefined,
+      },
     },
     {
       kind: 'choice',
@@ -142,8 +146,16 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 'sub', label: () => t`Subtract from self` },
         { value: 'choice', label: () => t`Shooter’s choice` },
       ],
-      read: (position) => rulesOf(position)?.moon ?? 'add',
+      read: (position) => rulesOf(position).moon,
       encode: (value) => `moon:${value}`,
+      custom: {
+        section: scoring,
+        change: (at) => {
+          const moon = rulesOf(at).moon;
+          if (moon === 'sub') return t`Moon · Subtract from self`;
+          return moon === 'choice' ? t`Moon choice` : undefined;
+        },
+      },
     },
     {
       kind: 'choice',
@@ -154,8 +166,13 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 'off', label: () => t`Off` },
         { value: 'on', label: () => t`All 13 tricks · Double` },
       ],
-      read: (position) => (rulesOf(position)?.shootTheSun ? 'on' : 'off'),
+      read: (position) => (rulesOf(position).shootTheSun ? 'on' : 'off'),
       encode: (value) => `sun:${value}`,
+      custom: {
+        section: scoring,
+        change: (at) =>
+          rulesOf(at).shootTheSun ? t`Shoot the sun · Double` : undefined,
+      },
     },
     {
       kind: 'choice',
@@ -166,8 +183,13 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 'cycle', label: () => t`Classic cycle` },
         { value: 'none', label: () => t`No passing` },
       ],
-      read: (position) => rulesOf(position)?.passing ?? 'cycle',
+      read: (position) => rulesOf(position).passing,
       encode: (value) => `pass:${value}`,
+      custom: {
+        section: passing,
+        change: (at) =>
+          rulesOf(at).passing === 'none' ? t`No passing` : undefined,
+      },
     },
     {
       kind: 'choice',
@@ -180,8 +202,19 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 't1points', label: () => t`Points on trick 1` },
         { value: 'open', label: () => t`Both` },
       ],
-      read: (position) => rulesOf(position)?.breaking ?? 'standard',
+      read: (position) => rulesOf(position).breaking,
       encode: (value) => `rules:${value}`,
+      custom: {
+        section: passing,
+        change: (at) => {
+          const rule = rulesOf(at).breaking;
+          if (rule === 'qbreaks') return t`Q♠ breaks hearts`;
+          if (rule === 't1points') return t`Points on trick 1`;
+          return rule === 'open'
+            ? t`Q♠ breaks hearts · Points on trick 1`
+            : undefined;
+        },
+      },
     },
     {
       kind: 'choice',
@@ -192,21 +225,31 @@ export const heartsFrame: GameFrame<JSX.Element> = {
         { value: 'clubs', label: () => t`Two of clubs` },
         { value: 'rotate', label: () => t`Rotate each deal` },
       ],
-      read: (position) => (rulesOf(position)?.rotateLead ? 'rotate' : 'clubs'),
+      read: (position) => (rulesOf(position).rotateLead ? 'rotate' : 'clubs'),
       encode: (value) => 'lead:' + value,
+      custom: {
+        section: passing,
+        change: (at) => (rulesOf(at).rotateLead ? t`Rotating lead` : undefined),
+      },
     },
     {
       kind: 'count',
       id: 'target',
-      label: () => t`Target score (except one deal)`,
+      label: () => t`Target score`,
       min: 1,
       max: 999,
       default: 100,
-      read: (text) => {
-        const r = rulesOf(text);
-        return r ? scoreLimit(r) : 100;
-      },
+      read: (text) => scoreLimit(rulesOf(text)),
       encode: (n) => 'g' + String(n),
+      restorePreset: (at) => rulesOf(at).format,
+      custom: {
+        section: scoring,
+        visible: (at) => rulesOf(at).format !== 'single',
+        change: (at) => {
+          const rules = customTarget(at);
+          return rules ? t`Play to ${scoreLimit(rules)}` : undefined;
+        },
+      },
     },
     {
       kind: 'count',
@@ -215,11 +258,17 @@ export const heartsFrame: GameFrame<JSX.Element> = {
       min: 1,
       max: 4,
       default: 3,
-      read: (text) => {
-        const r = rulesOf(text);
-        return r ? cardsPerPass(r) : 3;
-      },
+      read: (text) => cardsPerPass(rulesOf(text)),
       encode: (n) => 'p' + String(n),
+      custom: {
+        section: passing,
+        visible: (at) => rulesOf(at).passing !== 'none',
+        change: (at) => {
+          const count = cardsPerPass(rulesOf(at));
+          if (count === 3) return undefined;
+          return count === 1 ? t`Pass one card` : t`Pass ${count} cards`;
+        },
+      },
     },
   ],
   target: targetSummary,

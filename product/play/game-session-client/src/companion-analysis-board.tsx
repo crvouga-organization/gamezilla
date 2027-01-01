@@ -4,6 +4,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   MoveRecord,
   type RecordedMove,
@@ -331,6 +332,66 @@ type ExploreProps = PracticeProps & {
   rehearse: (round: Rehearsal) => void;
 };
 
+function PracticeChoices(
+  props: HistoryProps & {
+    book: PracticeBook;
+    start: (round: Rehearsal) => void;
+  }
+) {
+  const [open, show] = createSignal(false);
+  const close = () => show(false);
+  const start = (round: Rehearsal) => {
+    close();
+    props.start(round);
+  };
+  const due = () => (
+    <DuePractice book={props.book} source={props.line.source} start={start} />
+  );
+  return (
+    <Show
+      when={props.line.variation().length ? props.rootSide : undefined}
+      fallback={due()}
+      keyed
+    >
+      {(root) => (
+        <>
+          <Action
+            purpose="alternative"
+            label={<Trans>Practice</Trans>}
+            opens="dialog"
+            run={() => show(true)}
+            dataSet={{ testid: 'companion-practice-open' }}
+          />
+          <Surface
+            purpose="review"
+            visible={open()}
+            title={<Trans>Practice</Trans>}
+            onClose={close}
+            closeDataSet={{ testid: 'companion-practice-close' }}
+          >
+            <Section purpose="workflow">
+              <Narrative purpose="instruction">
+                <Trans>
+                  Choose a side to recall this line from the start. Replies play
+                  automatically.
+                </Trans>
+              </Narrative>
+              <RehearsalChoices
+                line={props.line}
+                root={root}
+                record={props.book.recordResult()}
+                pending={props.book.pending()}
+                start={start}
+              />
+              {due()}
+            </Section>
+          </Surface>
+        </>
+      )}
+    </Show>
+  );
+}
+
 function ExploreBoard(props: ExploreProps) {
   const original = untrack(() => props.original);
   const practice = usePracticeLine(original, () => props.rootSide);
@@ -353,20 +414,10 @@ function ExploreBoard(props: ExploreProps) {
         flipped={props.flipped}
         onFlip={props.onFlip}
       />
-      <Show when={props.rootSide} keyed>
-        {(root) => (
-          <RehearsalChoices
-            line={line}
-            root={root}
-            record={props.notebook.recordResult()}
-            pending={props.notebook.pending()}
-            start={rehearse}
-          />
-        )}
-      </Show>
-      <DuePractice
+      <PracticeChoices
+        line={line}
+        rootSide={props.rootSide}
         book={props.notebook}
-        source={line.source}
         start={rehearse}
       />
       <AnalysisNotebook

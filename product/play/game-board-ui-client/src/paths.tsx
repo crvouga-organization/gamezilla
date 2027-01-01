@@ -23,6 +23,7 @@ import {
   type LabelFormatter,
 } from './path-grid-board/puzzle-model';
 import { portalName } from './path-grid-board/terrain';
+import { createPathZoom, PathWorkspace } from './path-grid-board/zoom';
 
 export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
@@ -65,6 +66,7 @@ type Trace = {
   interrupt: (reason: PathInterruption) => void;
 };
 type Solution = Trace & {
+  tapPath?: (() => Path | null) | undefined;
   entryCell?: number | undefined;
   liveStroke?: LiveStroke | undefined;
   labelState?: Connections | undefined;
@@ -87,6 +89,7 @@ type Puzzle = { definition: PathNetwork } & (
     })
   | { task: 'inspect'; state: Connections; joined: readonly string[] }
 );
+export type PathAttempt = Extract<Puzzle, { task: 'solve' }>;
 type Drawing = {
   readonly definition: PathNetwork;
   readonly state: Connections;
@@ -112,7 +115,12 @@ function pathsOf(props: Puzzle, labels = false): Drawing {
     },
   };
 }
-function request(props: Puzzle, key: string, index: number): boolean {
+function request(
+  props: Puzzle,
+  key: string,
+  index: number,
+  paused: boolean
+): boolean {
   if (props.task === 'edit' && key === 'Escape')
     return props.cancelPlacement?.() ?? false;
   if (props.task !== 'solve') return false;
@@ -122,7 +130,7 @@ function request(props: Puzzle, key: string, index: number): boolean {
       return true;
     case 'Backspace':
     case 'Delete':
-      props.clear(index);
+      if (!paused) props.clear(index);
       return true;
     default:
       return false;
@@ -417,13 +425,11 @@ function createBoardLines(
   return { prepared, setNative };
 }
 
-/** Present the path constraints and accept route changes during a solve attempt. */
-export function PathPuzzle(input: Puzzle): JSX.Element {
+function pathLayout(input: Puzzle) {
   const props = pathsOf(input);
   const attempt = () => (input.task === 'solve' ? input : undefined);
   const trace = () => (input.task === 'inspect' ? undefined : input);
 
-  const { t } = useLingui();
   const connected = createMemo(
     () => new Set<string>(input.task === 'edit' ? undefined : input.joined),
     {
@@ -440,37 +446,56 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
     () => props.definition,
     createCellLabels(pathsOf(input, true), connected)
   );
+  return { props, attempt, trace, endpoints, layers, layout };
+}
+
+/** Present the path constraints and accept route changes during a solve attempt. */
+export function PathPuzzle(input: Puzzle): JSX.Element {
+  const { t } = useLingui();
+  const { props, attempt, trace, endpoints, layers, layout } =
+    pathLayout(input);
+  const zoom = createPathZoom(attempt);
+  const hint = () => {
+    if (input.task === 'edit')
+      return t`Activate a tile to use the selected tool.`;
+    if (zoom.paused())
+      return t`Path paused. Tap a square or choose Resume path to continue. Finish path saves it. Cancel path discards it.`;
+    if (zoom.enlarged())
+      return t`Tap a number to start. Tap neighboring squares or use the arrow keys to trace. Swipe to pan. Choose Finish path to save or Cancel path to discard.`;
+    return t`Drag to trace. Tap a number to clear its pipe. Press Enter to start or finish, arrows to trace, Escape to cancel and Delete to clear.`;
+  };
+  const begin = createMemo(() => (zoom.tapping() ? undefined : trace()?.begin));
   return (
-    <PathGridBoard
-      entryCell={attempt()?.entryCell}
-      liveStroke={attempt()?.liveStroke}
-      editing={input.task === 'edit'}
-      columns={props.definition.width}
-      rows={props.definition.height}
-      label={t`Numberlink board`}
-      traceHint={
-        input.task === 'edit'
-          ? t`Activate a tile to use the selected tool.`
-          : t`Drag to trace. Tap a number to clear its pipe. Press Enter to start or finish, arrows to trace, Escape to cancel and Delete to clear.`
-      }
-      testId="numberlink-board"
-      endpoints={endpoints()}
-      lines={layers.prepared()}
-      onNativeBoard={attempt() ? layers.setNative : undefined}
-      cellLabel={layout.cellLabel}
-      terrain={layout.terrain()}
-      traceFocus={attempt()?.tip}
-      disabled={input.task === 'inspect' || input.disabled}
-      selectedCell={input.task === 'edit' ? input.selectedCell : undefined}
-      rejected={attempt()?.rejected}
-      onActivate={trace()?.onActivate}
-      onNavigate={attempt()?.extend}
-      onCellKey={(key, index) => request(input, key, index)}
-      onTraceStart={trace()?.begin}
-      onTraceMove={trace()?.extend}
-      onTraceSegment={trace()?.extendSegment}
-      onTraceEnd={trace()?.finish}
-      onTraceCancel={trace()?.interrupt}
-    />
+    <PathWorkspace zoom={zoom}>
+      <PathGridBoard
+        entryCell={attempt()?.entryCell}
+        liveStroke={zoom.tapping() ? undefined : attempt()?.liveStroke}
+        editing={input.task === 'edit'}
+        columns={props.definition.width}
+        rows={props.definition.height}
+        label={t`Numberlink board`}
+        traceHint={hint()}
+        testId="numberlink-board"
+        endpoints={endpoints()}
+        lines={layers.prepared()}
+        onNativeBoard={
+          attempt() && !zoom.tapping() ? layers.setNative : undefined
+        }
+        cellLabel={layout.cellLabel}
+        terrain={layout.terrain()}
+        traceFocus={zoom.paused() ? undefined : attempt()?.tip}
+        disabled={input.task === 'inspect' || input.disabled}
+        selectedCell={input.task === 'edit' ? input.selectedCell : undefined}
+        rejected={attempt()?.rejected}
+        onActivate={zoom.tapping() ? zoom.activate : trace()?.onActivate}
+        onNavigate={zoom.paused() ? undefined : attempt()?.extend}
+        onCellKey={(key, index) => request(input, key, index, zoom.paused())}
+        onTraceStart={begin()}
+        onTraceMove={trace()?.extend}
+        onTraceSegment={trace()?.extendSegment}
+        onTraceEnd={trace()?.finish}
+        onTraceCancel={trace()?.interrupt}
+      />
+    </PathWorkspace>
   );
 }

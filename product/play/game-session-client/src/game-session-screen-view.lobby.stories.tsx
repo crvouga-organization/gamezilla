@@ -5,7 +5,6 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
-  BOT_CHOICES,
   FRAME_BOT_CONFIGURING as BOT_CONFIGURING,
   BOT_SEAT,
   FRAME_CONFIGURING as CONFIGURING,
@@ -17,8 +16,10 @@ import {
   HOST_CHOICES,
   HOST_CLOCK_ONLY,
   HOST_SEAT,
+  heartsWithBots,
   INVITED_SEAT,
   OPEN_SEAT,
+  secondSeat,
 } from './game-frame-setup-story.example';
 import {
   AVERY,
@@ -35,7 +36,6 @@ import {
   setupSeat,
   status,
 } from './game-frame-story.example';
-import type { FrameSetupSeat } from './game-frame-view-types';
 import { StoryOtherGame } from './game-session-other-game.example';
 import {
   BotDifficultyExample,
@@ -285,36 +285,34 @@ export const TimedGuest: Story = {
   },
 };
 
-/** A guest on this device and a closed seat, the other ways to fill a place. */
-export const LocalAndClosedSeats: Story = {
-  args: {
-    sides: ['white', 'black', 'red'],
-    setup: setup(
-      [
-        HOST_SEAT,
-        setupSeat(seat('black', { kind: 'local' }, 'Player on this device'), {
-          ready: true,
-          choices: HOST_CHOICES,
-        }),
-        setupSeat(seat('red', { kind: 'closed' }, 'Closed place'), {
-          choices: HOST_CHOICES,
-        }),
-      ],
-      {
-        options: HOST_CLOCK_ONLY,
-        start: {
-          reason: { kind: 'incomplete', count: 1 },
-          hostStarts: false,
-          readiness: { ready: true, blocked: false },
-          canStart: true,
-        },
-      }
-    ),
+/** One device for both players, ready for the first drop. */
+export const LocalOpponent: Story = {
+  args: secondSeat('local'),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Player on this device')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
+  },
+};
+
+/** The host needs to fill the closed seat before starting. */
+export const ClosedSeat: Story = {
+  args: secondSeat('closed'),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Closed seat')).toBeVisible();
+    await expect(canvas.getByTestId('game-session-start')).toBeDisabled();
   },
 };
 
 /** Four seats part-way there: who is ready, who is not and which seat is open, with Start in view beside them. */
-export const FourSeats: Story = { args: FRAME_FOUR_SEATS };
+export const FourSeats: Story = {
+  args: FRAME_FOUR_SEATS,
+  render: (args) => <FrameStory session={args} gameId={games.hearts} />,
+  play: async ({ canvas }) => {
+    for (const side of ['South', 'West', 'North', 'East'])
+      await expect(canvas.getByText(side)).toBeVisible();
+    await expect(canvas.getByTestId('game-session-start')).toBeDisabled();
+  },
+};
 
 /** Offline while setting up: the notice says changes need the connection. */
 export const ConnectionNeeded: Story = { args: { connection: 'needed' } };
@@ -416,50 +414,11 @@ export const OtherGameBeingSetUp: Story = {
   ),
 };
 
-function heartsSeat(player: FrameSetupSeat): FrameSetupSeat {
-  const names = { white: 'South', black: 'West', red: 'North', blue: 'East' };
-  return {
-    ...player,
-    sideLabel: names[player.side],
-    participant: { gameId: games.hearts, side: player.side },
-  };
-}
-
-function botSeat(
-  side: 'black' | 'red' | 'blue',
-  level: 'easy' | 'medium' | 'hard'
-): FrameSetupSeat {
-  return setupSeat(seat(side, { kind: 'bot', level }, `Bot (${level})`), {
-    ready: true,
-    choices: { ...BOT_CHOICES, difficulty: level },
-  });
-}
-
 /**
  * Set each opponent’s strength independently before starting Hearts.
  */
 export const BotTableManyBots: Story = {
-  args: {
-    title: 'Hearts',
-    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
-    sides: ['white', 'black', 'red', 'blue'],
-    status: status({
-      lineup:
-        'South: avery. West: Bot (easy). North: Bot (medium). East: Bot (hard).',
-      description: 'Ready to start.',
-      actor: 'none',
-      ready: true,
-    }),
-    setup: setup(
-      [
-        HOST_SEAT,
-        botSeat('black', 'easy'),
-        botSeat('red', 'medium'),
-        botSeat('blue', 'hard'),
-      ].map(heartsSeat),
-      { options: null }
-    ),
-  },
+  args: heartsWithBots('solo'),
   render: (args) => (
     <FrameStory session={args} mode="vs-bot" gameId={games.hearts} />
   ),
@@ -507,27 +466,7 @@ export const WatchingBotSetup: Story = {
 
 /** Two friends share a four-seat table with independently configured bots. */
 export const FriendsAndBots: Story = {
-  args: {
-    title: 'Hearts',
-    goal: 'Avoid the hearts and the queen of spades. The lowest score wins.',
-    sides: ['white', 'black', 'red', 'blue'],
-    status: status({
-      lineup:
-        'South: avery. West: jordan_plays. North: Bot (easy). East: Bot (hard).',
-      description: 'Ready to start.',
-      actor: 'none',
-      ready: true,
-    }),
-    setup: setup(
-      [
-        HOST_SEAT,
-        setupSeat(JORDAN, { ready: true, choices: HOST_CHOICES }),
-        botSeat('red', 'easy'),
-        botSeat('blue', 'hard'),
-      ].map(heartsSeat),
-      { options: null }
-    ),
-  },
+  args: heartsWithBots('friends'),
   render: (args) => <FrameStory session={args} gameId={games.hearts} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

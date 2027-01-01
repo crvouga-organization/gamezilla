@@ -469,15 +469,19 @@ test('the mobile profile action row fills its available width and wraps', () => 
   ).toBe(true);
 });
 
-test('the identity offers Dinosaur studio, Edit profile and Share, and leaves privacy to the edit menu', () => {
+test('the action row keeps Edit and Share, leaving dinosaur editing on the portrait', () => {
   mountProfile(true, undefined, PHONE, {});
-  const row = screen
-    .getByRole('button', { name: 'Edit profile' })
-    .closest('[data-component="StackHorizontal"]');
-  expect(row?.querySelectorAll('button')).toHaveLength(3);
+  const portrait = screen.getByRole('button', {
+    name: 'Customize your dinosaur',
+  });
+  expect(portrait.tabIndex).toBe(0);
+  const edit = screen.getByRole('button', { name: 'Edit profile' });
+  const row = edit.closest('[data-component="StackHorizontal"]');
+  expect(row?.querySelectorAll('button')).toHaveLength(2);
   expect(row).toContainElement(
-    screen.getByRole('button', { name: 'Dinosaur studio' })
+    screen.getByRole('button', { name: 'Share profile' })
   );
+  expect(screen.queryByRole('button', { name: 'Dinosaur studio' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Privacy' })).toBeNull();
 });
 

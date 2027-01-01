@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
@@ -7,6 +8,7 @@ import {
   Alerts,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Notification,
   type NotificationFilter,
@@ -56,6 +58,19 @@ function InboxView(props: {
   readonly notification: NotificationsScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
+  const offer = createMemo(() => {
+    const { filter, pushOffer, sections } = props.notification;
+    return pushOffer &&
+      (filter === 'all' || filter === 'turns') &&
+      hasTurn(sections)
+      ? pushOffer
+      : null;
+  });
+  const [settingsOpen, setSettingsOpen] = createSteadySignal(
+    offer,
+    () => false
+  );
+  const openSettings = () => setSettingsOpen(true);
   const hasUnread = createMemo(() =>
     props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
@@ -82,32 +97,34 @@ function InboxView(props: {
       >
         {(filter) => (
           <Section purpose="process">
-            <Show
-              when={
-                (filter === 'all' || filter === 'turns') &&
-                hasTurn(props.notification.sections) &&
-                props.notification.pushOffer
-              }
-            >
-              {(push) => (
-                <Collection scope="sequence">
-                  <PushSwitchRow
-                    push={push()}
-                    testId={Handles.notifyDeviceInInbox}
-                  />
-                </Collection>
-              )}
-            </Show>
             <NotificationsList
               sections={props.notification.sections}
               isLoading={props.notification.isLoading}
               filter={filter}
               renderCard={props.notification.renderCard}
               markAllRead={markAllRead()}
+              onSettings={offer() ? openSettings : undefined}
             />
           </Section>
         )}
       </NotificationsFilterBar>
+      <Show when={offer()}>
+        {(push) => (
+          <Surface
+            purpose="details"
+            title={t`Notification settings`}
+            visible={settingsOpen()}
+            onClose={() => setSettingsOpen(false)}
+          >
+            <Collection scope="sequence">
+              <PushSwitchRow
+                push={push()}
+                testId={Handles.notifyDeviceInInbox}
+              />
+            </Collection>
+          </Surface>
+        )}
+      </Show>
     </Directory>
   );
 }

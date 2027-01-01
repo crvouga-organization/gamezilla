@@ -17,7 +17,7 @@ import type {
 import { NEEDS_YOU_SECTION_KEY } from '@product/notifications-shared/notifications-sections';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 beforeAll(prefetchDeferred);
@@ -88,7 +88,7 @@ function renderInbox(
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <TaskContext
-        scope="content"
+        scope="task"
         viewport={size}
         destination={router}
         collection={size}
@@ -112,40 +112,137 @@ function renderInbox(
   return container;
 }
 
-test('the inbox offers push only after a daily turn, and never requests access on its own', () => {
+function deviceOffer() {
   let asks = 0;
+  const [on, setOn] = createSignal(false);
+  const [zone, setZone] = createSignal<string>();
   const offer: PushSwitch = {
-    state: () => 'off',
-    on: () => false,
-    neverAsked: () => true,
+    state: () => (on() ? 'on' : 'off'),
+    on,
+    neverAsked: () => !on(),
     failed: () => false,
     look: async () => {},
-    change: async () => {
+    change: async (next) => {
       asks += 1;
+      setOn(next);
+    },
+    quiet: {
+      zone,
+      change: async (next) => {
+        setZone(next ?? undefined);
+      },
     },
   };
-  for (const sections of [[], SECTIONS]) {
-    renderInbox(PHONE, 'all', undefined, { sections, offer });
+  return { offer, asks: () => asks, zone };
+}
+
+const TURN = {
+  ...notification('turn', 'Move now'),
+  sourceType: 'multiplayer-turn',
+};
+const TURNS = [
+  { key: NEEDS_YOU_SECTION_KEY, title: 'Daily games', items: [TURN] },
+];
+
+test.each([PHONE, DESKTOP])(
+  'on %o, device settings follow pending work and open without requesting permission',
+  (size) => {
+    const { offer, asks, zone } = deviceOffer();
+    renderInbox(size, 'all', undefined, {
+      sections: [
+        {
+          key: NEEDS_YOU_SECTION_KEY,
+          title: 'Needs you',
+          items: [TURN, notification('invite', 'Reply now')],
+        },
+        {
+          key: 'today',
+          title: 'Today',
+          items: [notification('read', 'Game finished')],
+        },
+      ],
+      offer,
+    });
     expect(screen.queryByRole('switch')).toBeNull();
+    const settings = screen.getByRole('button', {
+      name: 'Notification settings',
+    });
+    expect(
+      screen.getByText('Reply now').compareDocumentPosition(settings) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      settings.compareDocumentPosition(
+        screen.getByRole('heading', { name: 'Activity' })
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    settings.focus();
+    fireEvent.click(settings);
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Notification settings' })
+    );
+    expect(asks()).toBe(0);
+    fireEvent.click(
+      dialog.getByRole('switch', { name: 'Notify me on this device' })
+    );
+    expect(asks()).toBe(1);
+    fireEvent.click(dialog.getByRole('switch', { name: 'Quiet hours' }));
+    expect(zone()).toBeTruthy();
+    fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(settings).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  }
+);
+
+test('Your turn offers device settings after the board on an eligible device', () => {
+  const { offer } = deviceOffer();
+  renderInbox(PHONE, 'turns', undefined, { sections: TURNS, offer });
+  const settings = screen.getByRole('button', {
+    name: 'Notification settings',
+  });
+  expect(
+    screen.getByText('Move now').compareDocumentPosition(settings) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(screen.queryByRole('switch')).toBeNull();
+});
+
+test('the device offer stays out of unrelated, empty and ineligible inboxes', () => {
+  const { offer } = deviceOffer();
+  for (const [filter, sections] of [
+    ['all', []],
+    ['all', SECTIONS],
+    ['turns', []],
+    ['action_required', TURNS],
+    ['archived', TURNS],
+    [
+      'all',
+      [
+        {
+          key: NEEDS_YOU_SECTION_KEY,
+          title: 'Needs you',
+          items: [{ ...TURN, isActive: false }],
+        },
+      ],
+    ],
+  ] as const) {
+    renderInbox(PHONE, filter, undefined, { sections, offer });
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Notification settings' })
+    ).toBeNull();
     cleanup();
   }
-  const turn = {
-    ...notification('turn', 'Move now'),
-    sourceType: 'multiplayer-turn',
-  };
-  renderInbox(PHONE, 'turns', undefined, {
-    sections: [
-      { key: NEEDS_YOU_SECTION_KEY, title: 'Daily games', items: [turn] },
-    ],
-    offer,
+  renderInbox(PHONE, 'all', undefined, {
+    sections: TURNS,
   });
-  const toggle = screen.getByRole('switch', {
-    name: 'Notify me on this device',
-  });
-  expect(asks).toBe(0);
-  toggle.click();
-  flush();
-  expect(asks).toBe(1);
+  expect(
+    screen.queryByRole('button', { name: 'Notification settings' })
+  ).toBeNull();
 });
 
 test.each([

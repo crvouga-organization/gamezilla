@@ -12,6 +12,19 @@ import { present } from './present-value';
 type Ui = Awaited<ReturnType<typeof openReplay>>;
 type Game = ReturnType<typeof turnConformanceGameOf>;
 
+async function expectDueChoice(ui: Ui, available: boolean) {
+  await ui.get('companion-practice-open').tap();
+  const due = ui.get('companion-practice-due');
+  if (available) await due.expect.visible();
+  else await due.expect.hidden();
+  await ui.get('companion-practice-close').tap();
+}
+
+async function startDueChoice(ui: Ui) {
+  await ui.get('companion-practice-open').tap();
+  await ui.get('companion-practice-due').tap();
+}
+
 async function saveTwoMoves(ui: Ui, game: Game) {
   await ui.get('companion-analysis-open').tap();
   const recorded = ui.get('companion-analysis-recorded');
@@ -22,11 +35,12 @@ async function saveTwoMoves(ui: Ui, game: Game) {
   await ui.get('companion-line-save').tap();
   await ui.get('companion-line-saved').expect.text('Saved lines (1)');
   await ui.get('companion-line-progress').expect.hidden();
-  await ui.get('companion-practice-due').expect.hidden();
+  await expectDueChoice(ui, false);
   return line;
 }
 
 async function requestHelp(ui: Ui, side: string) {
+  await ui.get('companion-practice-open').tap();
   await ui.get('companion-rehearse-start-' + side).tap();
   await ui.get('companion-rehearse-reveal').tap();
   await ui.get('companion-rehearse-play').tap();
@@ -38,7 +52,7 @@ async function requestHelp(ui: Ui, side: string) {
     .get('companion-line-progress-' + side)
     .expect.text('Review now', { exact: false });
   await ui.get('companion-line-progress-black').expect.hidden();
-  await ui.get('companion-practice-due').expect.visible();
+  await expectDueChoice(ui, true);
   await ui.get('companion-analysis-close').tap();
 }
 
@@ -129,6 +143,7 @@ async function openSavedLine(s: OpenHarness, id: string) {
 async function makeBothSeatsDue(ui: Ui) {
   await requestHelp(ui, 'white');
   await ui.get('companion-analysis-open').tap();
+  await ui.get('companion-practice-open').tap();
   await ui.get('companion-rehearse-start').tap();
   await ui.get('companion-rehearse-reveal').tap();
   await ui.get('companion-rehearse-exit').tap();
@@ -154,7 +169,7 @@ test('two due seats keep the solution hidden between exercises and earn independ
     );
   await makeBothSeatsDue(ui);
 
-  await due.tap();
+  await startDueChoice(ui);
   await prompt.expect.text(
     'Play as White. Move 2 of 2. Replies play automatically.'
   );
@@ -183,7 +198,7 @@ test('two due seats keep the solution hidden between exercises and earn independ
     .get('companion-line-progress-black')
     .expect.text('2 attempts with help', { exact: false });
 
-  await due.tap();
+  await startDueChoice(ui);
   await prompt.expect.text(blackTurn);
   await play(1);
   await prompt.expect.text('You recalled the whole line.');
@@ -193,7 +208,7 @@ test('two due seats keep the solution hidden between exercises and earn independ
     await ui
       .get('companion-line-progress-' + side)
       .expect.text('Review in 1 day', { exact: false });
-  await due.expect.hidden();
+  await expectDueChoice(ui, false);
   await ui.get('companion-analysis-close').tap();
   expect(await position()).toBe(root);
 }, 120_000);
@@ -223,6 +238,7 @@ for (const [id, player] of [
       .get('companion-line-progress-' + reply)
       .expect.text('Review in 1 day', { exact: false });
     await ui.get('companion-line-progress-black').expect.hidden();
+    await ui.get('companion-practice-open').tap();
     await ui.get('companion-practice-due').expect.hidden();
     await ui.get('companion-rehearse-start').tap();
     await ui.get('companion-rehearse-reveal').tap();

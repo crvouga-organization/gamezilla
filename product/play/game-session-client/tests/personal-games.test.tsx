@@ -14,7 +14,7 @@ import {
   createPersonalIndex,
   type PersonalGame,
 } from '@product/game-session-client/personal-history';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 import { readingFrom } from './history-sql';
@@ -53,14 +53,14 @@ const loss: PersonalGame = {
   timedOut: true,
 };
 
-test('the open list updates and a friend filter stays active during local search', () => {
+function mountArchive(games: readonly PersonalGame[], width = 390) {
   const clock = createHarnessClock();
   const index = createPersonalIndex();
-  const [history, update] = createSignal(index.replace([]));
-  const viewport = { width: 390, height: 844 };
+  const [history, update] = createSignal(index.replace(games));
+  const viewport = { width, height: 844 };
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
-      <TaskContext scope="content" viewport={viewport} collection={viewport}>
+      <TaskContext scope="task" viewport={viewport} collection={viewport}>
         <PersonalGamesView
           history={history()}
           friends={new Set(['b'])}
@@ -75,28 +75,40 @@ test('the open list updates and a friend filter stays active during local search
       </TaskContext>
     </ClockProvider>
   ));
+  return (rows: readonly PersonalGame[]) => {
+    update(index.replace(rows));
+    flush();
+  };
+}
+
+test('the open list updates and a friend filter stays active during local search', () => {
+  const replace = mountArchive([]);
   expect(screen.getByText(/No finished games here yet/)).toBeVisible();
   expect(screen.queryByText(/Finished games on this device/)).toBeNull();
-  update(index.replace([win]));
-  flush();
+  replace([win]);
   expect(screen.getByText(/Finished games on this device/)).toBeVisible();
   expect(screen.getAllByTestId('personal-result')).toHaveLength(1);
-  update(index.replace([loss, win, { ...loss, id: 'other', people: ['c'] }]));
-  flush();
+  const carol = { ...loss, id: 'other', people: ['c'] };
+  replace([loss, win, carol]);
   expect(screen.getAllByTestId('personal-result')).toHaveLength(3);
+  expect(screen.queryByTestId('personal-group')).toBeNull();
+  expect(screen.queryByTestId('personal-by')).toBeNull();
+  fireEvent.click(screen.getByTestId('personal-compare'));
+  flush();
   expect(screen.getAllByTestId('personal-group')).toHaveLength(2);
   fireEvent.click(screen.getByText('Friends'));
   flush();
   expect(screen.getAllByTestId('personal-group')).toHaveLength(1);
   fireEvent.click(screen.getByText('Ben'));
   flush();
-  expect(screen.getAllByTestId('personal-result')).toHaveLength(2);
   expect(screen.getByText('Board')).toBeDefined();
   expect(screen.getByText('Cards')).toBeDefined();
-  update(index.replace([{ ...win, id: 'next' }, loss, win]));
+  replace([{ ...win, id: 'next' }, loss, win, carol]);
+  expect(screen.getAllByText('2 wins', { exact: false })).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('personal-show-games'));
   flush();
   expect(screen.getAllByTestId('personal-result')).toHaveLength(3);
-  expect(screen.getAllByText('2 wins', { exact: false })).toHaveLength(2);
+  expect(screen.queryByTestId('personal-by')).toBeNull();
   fireEvent.input(screen.getByLabelText('Search my games'), {
     target: { value: 'timeout' },
   });
@@ -104,6 +116,10 @@ test('the open list updates and a friend filter stays active during local search
   expect(screen.getAllByTestId('personal-result')).toHaveLength(1);
   expect(screen.getByText('Cards · Ben')).toBeDefined();
   expect(screen.queryByText('Cards · Carol')).toBeNull();
+  fireEvent.click(screen.getByTestId('personal-clear-group'));
+  flush();
+  expect(screen.getByText('Cards · Carol')).toBeVisible();
+  expect(screen.getByLabelText('Search my games')).toHaveValue('timeout');
 });
 
 test('imported history is scoped to the owner and typing opens no subscriptions or SQL watches', async () => {
@@ -117,11 +133,7 @@ test('imported history is scoped to the owner and typing opens no subscriptions 
     renderWithI18n(() => (
       <ClockProvider clock={clock.clock} timers={clock.timers}>
         <SyncEngineProvider value={engine}>
-          <TaskContext
-            scope="content"
-            viewport={viewport}
-            collection={viewport}
-          >
+          <TaskContext scope="task" viewport={viewport} collection={viewport}>
             <ImportedHistory
               value={(id) => (id === 'alice' ? supplied : undefined)}
             >
@@ -147,14 +159,177 @@ test('imported history is scoped to the owner and typing opens no subscriptions 
       flush();
       expect(screen.queryByText('Board · Bee') !== null).toBe(term !== 'loss');
     }
+    fireEvent.click(screen.getByTestId('personal-result'));
+    flush();
+    const result = within(screen.getByRole('dialog', { name: 'Game result' }));
+    expect(result.getByText('Bee')).toBeVisible();
+    expect(result.getByText('Imported')).toBeVisible();
     expect(watches).toHaveLength(1);
     expect(subscriptions).not.toHaveBeenCalled();
     switchOwner('other');
     flush();
     await settled();
     expect(screen.queryByText('Board · Bee')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByLabelText('Search my games')).toHaveValue('');
   } finally {
     who.mockRestore();
     subscriptions.mockRestore();
   }
+});
+
+function scrollToResult(row: HTMLElement) {
+  const list = row.closest<HTMLElement>(
+    '[data-component="ScreenBodyScrollView"]'
+  );
+  if (!list) throw new Error('Expected a scrollable archive');
+  list.scrollTop = 410;
+  return list;
+}
+
+for (const width of [320, 390, 1440]) {
+  test(`the ${width}px archive reopens the chosen result without dropping the query, outcome or older games`, () => {
+    const games = Array.from({ length: 14 }, (_, i) => ({
+      ...win,
+      id: String(i),
+      opening: `Opening ${i}`,
+    }));
+    const replace = mountArchive([loss, ...games], width);
+    const search = screen.getByLabelText('Search my games');
+    expect(screen.getByText('Latest games · 15')).toBeVisible();
+    expect(screen.queryByTestId('personal-by')).toBeNull();
+    expect(screen.getAllByTestId('personal-result')).toHaveLength(8);
+    fireEvent.input(search, { target: { value: 'Ben' } });
+    fireEvent.click(
+      within(screen.getByTestId('personal-filter')).getByText('Won')
+    );
+    flush();
+    expect(screen.getByText('14 matching games')).toBeVisible();
+    fireEvent.click(screen.getByText('Show older games'));
+    flush();
+    const last = screen.getByText(/Opening 13/).closest('button');
+    if (!last) throw new Error('The game must open from its row');
+    const list = scrollToResult(last);
+    last.focus();
+    fireEvent.click(last);
+    flush();
+    const result = within(screen.getByRole('dialog', { name: 'Game result' }));
+    expect(result.getByText('Opening 13')).toBeVisible();
+    replace([{ ...win, id: 'new' }, loss, ...games]);
+    expect(result.getByText('Opening 13')).toBeVisible();
+    fireEvent.click(result.getByTestId('personal-result-close'));
+    flush();
+    expect(last).toHaveFocus();
+    expect(list.scrollTop).toBe(410);
+    expect(search).toHaveValue('Ben');
+    expect(screen.getAllByTestId('personal-result')).toHaveLength(15);
+    expect(screen.queryByText('Cards · Ben')).toBeNull();
+    expect(screen.getByText(/Opening 13/).closest('button')).toBe(last);
+    fireEvent.click(screen.getByTestId('personal-compare'));
+    flush();
+    const compare = within(
+      screen.getByRole('dialog', { name: 'Compare results' })
+    );
+    expect(compare.getByRole('heading', { name: '15 games' })).toBeVisible();
+    expect(compare.queryByText('Cards')).toBeNull();
+    fireEvent.click(compare.getByTestId('personal-compare-close'));
+    flush();
+    expect(list.scrollTop).toBe(410);
+    expect(screen.getByLabelText('Search my games')).toHaveValue('Ben');
+    expect(screen.getAllByTestId('personal-result')).toHaveLength(15);
+    fireEvent.input(search, { target: { value: 'Carol' } });
+    flush();
+    expect(screen.getByText('0 matching games')).toBeVisible();
+    fireEvent.click(screen.getByText('Show all games'));
+    flush();
+    expect(search).toHaveValue('');
+    expect(screen.getByText('Cards · Ben')).toBeVisible();
+  });
+}
+
+test('the open comparison updates both its count and each group', () => {
+  const replace = mountArchive([win]);
+  fireEvent.click(screen.getByTestId('personal-compare'));
+  flush();
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getAllByText(/1 win/)).toHaveLength(2);
+  replace([win, { ...win, id: 'second' }, loss]);
+  expect(dialog.getByRole('heading', { name: '3 games' })).toBeVisible();
+  expect(dialog.getAllByText(/2 wins/)).toHaveLength(2);
+  expect(dialog.getAllByTestId('personal-group')).toHaveLength(2);
+  replace([loss]);
+  expect(dialog.queryByText('Board')).toBeNull();
+  expect(dialog.getAllByText(/1 loss/)).toHaveLength(2);
+});
+
+test('a rating comparison stays in its own sheet and Escape returns to the current search', () => {
+  const rating = { pool: 'Board · blitz', start: 1430, delta: -8 };
+  mountArchive([{ ...win, rating }, loss]);
+  const search = screen.getByLabelText('Search my games');
+  fireEvent.input(search, { target: { value: 'Ben' } });
+  const compare = screen.getByRole('button', { name: 'Compare' });
+  compare.focus();
+  fireEvent.click(compare);
+  flush();
+  fireEvent.click(screen.getByText('Rating'));
+  flush();
+  fireEvent.click(screen.getByText('Board · blitz'));
+  flush();
+  expect(screen.getByText(/Net change -8/)).toBeVisible();
+  fireEvent.click(screen.getByText('All comparisons'));
+  flush();
+  expect(screen.getByText('Board · blitz')).toBeVisible();
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(compare).toHaveFocus();
+  expect(search).toHaveValue('Ben');
+  expect(screen.getAllByTestId('personal-result')).toHaveLength(2);
+  fireEvent.click(compare);
+  flush();
+  expect(screen.getByText('Board · blitz')).toBeVisible();
+});
+
+test('an erased result cannot turn into its neighbour while open', () => {
+  const replace = mountArchive([win, loss]);
+  fireEvent.click(screen.getByText('Board · Ben'));
+  flush();
+  const result = screen.getByRole('dialog', { name: 'Game result' });
+  expect(within(result).getByText('Board')).toBeVisible();
+  replace([loss]);
+  expect(within(result).getByText(/no longer available/)).toBeVisible();
+  expect(within(result).queryByText('Board')).toBeNull();
+  expect(within(result).queryByText('Cards')).toBeNull();
+  fireEvent.keyDown(result, { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByText('Cards · Ben')).toBeVisible();
+});
+
+test('the imported filter and the search can be combined independently', () => {
+  mountArchive([win, { ...loss, imported: true, opening: 'Italian Game' }]);
+  const search = screen.getByLabelText('Search my games');
+  const filters = within(screen.getByTestId('personal-filter'));
+  fireEvent.click(filters.getByText('Imported'));
+  fireEvent.input(search, { target: { value: 'Ben' } });
+  flush();
+  expect(screen.getByText('1 matching game')).toBeVisible();
+  expect(screen.getByText('Cards · Ben')).toBeVisible();
+  expect(screen.queryByText('Board · Ben')).toBeNull();
+  fireEvent.input(search, { target: { value: 'Italian Ben' } });
+  flush();
+  fireEvent.click(screen.getByTestId('personal-result'));
+  flush();
+  expect(
+    within(screen.getByRole('dialog')).getByText('Italian Game')
+  ).toBeVisible();
+  fireEvent.click(screen.getByTestId('personal-result-close'));
+  flush();
+  expect(search).toHaveValue('Italian Ben');
+  fireEvent.input(search, { target: { value: 'Ben' } });
+  flush();
+  expect(screen.queryByText('Board · Ben')).toBeNull();
+  fireEvent.click(filters.getByText('All'));
+  flush();
+  expect(screen.getByText('2 matching games')).toBeVisible();
 });

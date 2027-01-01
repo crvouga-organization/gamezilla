@@ -339,9 +339,10 @@ function useHeartsViews() {
   };
 }
 
-function handLabel(review: ReturnType<typeof useTrickReview>) {
+function handLabel(review: ReturnType<typeof useTrickReview>, ended: boolean) {
   if (review.practice.active()) return t`Practice choices`;
-  return review.reviewing() ? t`Winning cards by trick` : t`Your hand`;
+  if (review.reviewing()) return t`Winning cards by trick`;
+  return ended ? t`Your final hand` : t`Your hand`;
 }
 
 function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
@@ -484,7 +485,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
       playingTricks={review.trickVisible()}
       pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}
-      handLabel={handLabel(review)}
+      handLabel={handLabel(review, props.finalPosition === props.position)}
       handInstruction={
         review.reviewing()
           ? undefined

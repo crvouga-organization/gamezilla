@@ -115,6 +115,7 @@ function Drawing(props: {
   return (
     <PathPuzzle
       task="solve"
+      tapPath={drawing.gesture}
       liveStroke={remote() ? undefined : drawing.liveStroke}
       labelState={remote()?.state ?? drawing.labelState()}
       definition={props.definition}

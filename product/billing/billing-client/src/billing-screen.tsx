@@ -94,10 +94,19 @@ function useBillingView(
     }),
     billingViewChangesAtMs
   );
-  return createMemo(() => {
-    const view = buildBillingView(input());
-    return billingAvailable ? view : { ...view, showPricing: false };
+  const view = createMemo(() => {
+    const current = buildBillingView(input());
+    return billingAvailable ? current : { ...current, showPricing: false };
   });
+  // The billing summary and the subscription row used to save feedback sync
+  // separately. Catch up on entry, on reconnect and after a portal change.
+  createSteadyEffect(
+    () => (view().manage && view().online ? view().state : null),
+    (state) => {
+      if (state !== null) void engine.refreshQueries('changed');
+    }
+  );
+  return view;
 }
 
 function useCheckoutReturnTracking(): CheckoutReturn {

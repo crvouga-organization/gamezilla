@@ -3,6 +3,7 @@ import sql from '@platform/sql-shared/sql';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { findGames } from '@product/game-session-client/personal-history';
+import { personalPositionQuery } from '@product/game-session-client/personal-position';
 import {
   type HistoryCatalog,
   personalRecords,
@@ -149,4 +150,37 @@ test('owner-only local history joins a friend across games and reconciles erased
   );
   expect(read(await db.query(personalRecords(owner))).groups.pool.size).toBe(0);
   expect(await db.query(personalRecords('stranger'))).toHaveLength(0);
+});
+
+test('reopening reads only an unremoved finish where this player still has a seat', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id,white_id,black_id,outcome,fen)
+      VALUES ('1','bob','alice','white','finished'),
+             ('2','alice','bob','ongoing','live'),
+             ('3','alice','bob','aborted','cancelled')`);
+    const saved = JSON.stringify(played);
+    await db.run(sql`INSERT INTO game_finished_sessions
+      (id,game_id,white_id,black_id,outcome,record,ended_at)
+      VALUES ('room:1','board','alice','bob','black',${saved},'2026-04-20T11:00:00Z')`);
+    const read = (id: string, who = owner) =>
+      db.query(personalPositionQuery(who, id));
+    expect(await read('match:1')).toEqual([
+      { side: 'black', fen: 'finished', record: null },
+    ]);
+    expect(await read('space:room:1')).toEqual([
+      { side: 'white', fen: null, record: saved },
+    ]);
+    expect(await read('match:2')).toEqual([]);
+    expect(await read('match:3')).toEqual([]);
+    expect(await read('match:1', 'stranger')).toEqual([]);
+    expect(await read('space:room:1', 'stranger')).toEqual([]);
+    await db.run(sql`UPDATE chess_multiplayer_games SET deleted_at='erased'`);
+    await db.run(sql`UPDATE game_finished_sessions SET deleted_at='erased'`);
+    expect(await read('match:1')).toEqual([]);
+    expect(await read('space:room:1')).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
 });

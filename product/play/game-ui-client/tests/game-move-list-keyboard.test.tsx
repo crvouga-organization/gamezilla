@@ -22,8 +22,8 @@ const button = (ply: number) =>
     name: 'Move ' + String(ply),
   });
 
-function stops() {
-  const list = screen.getByRole('list', { name: 'Moves played' });
+function stops(name = 'Moves played') {
+  const list = screen.getByRole('list', { name });
   return [...list.querySelectorAll('button')].filter(
     (move) => move.tabIndex === 0 && !move.disabled
   );
@@ -45,6 +45,44 @@ function key(
   return event.defaultPrevented;
 }
 
+test('the analysis line has one tab stop and keeps the full notation and seat while browsing', () => {
+  const [shown, seek] = createSignal(129);
+  const record = moves(1, 129).map((entry) => ({
+    ...entry,
+    label: 'Pop 7',
+    accessibleName: `Line move ${entry.ply} · Pop 7, Red`,
+  }));
+  renderWithI18n(() => (
+    <ThemeProvider>
+      <MoveRecord
+        source="analysis"
+        current={shown()}
+        moves={record}
+        onSelect={seek}
+      />
+    </ThemeProvider>
+  ));
+  const control = (ply: number) =>
+    screen.getByRole('button', { name: `Line move ${ply} · Pop 7, Red` });
+  const line = screen.getByRole('toolbar', { name: 'Moves in this line' });
+  expect(line).toHaveAttribute('data-record', 'analysis');
+  expect(stops('Moves in this line')).toEqual([control(129)]);
+  control(129).focus();
+  expect(key(control(129), 'Home')).toBe(true);
+  expect(control(1)).toHaveFocus();
+  expect(key(control(1), 'ArrowDown')).toBe(true);
+  expect(control(2)).toHaveFocus();
+  expect(stops('Moves in this line')).toEqual([control(2)]);
+  expect(untrack(shown)).toBe(129);
+  fireEvent.click(control(2));
+  flush();
+  expect(control(2)).toHaveAttribute('aria-current', 'step');
+  expect(untrack(shown)).toBe(2);
+  expect(key(control(2), 'End')).toBe(true);
+  expect(control(129)).toHaveFocus();
+  expect(untrack(shown)).toBe(2);
+});
+
 test('a 20-move replay has one stop for all moves and browsing leaves the board alone', () => {
   const [shown, seek] = createSignal(10);
   const record = moves(1, 20);
@@ -62,6 +100,7 @@ test('a 20-move replay has one stop for all moves and browsing leaves the board 
   expect(stops()).toHaveLength(1);
   expect(stops()[0]).toBe(button(10));
   const toolbar = screen.getByRole('toolbar', { name: 'Moves played' });
+  expect(toolbar).not.toHaveAttribute('data-record');
   expect(toolbar).toHaveAttribute('tabindex', '-1');
   expect(screen.getByRole('list', { name: 'Moves played' })).toHaveAttribute(
     'tabindex',

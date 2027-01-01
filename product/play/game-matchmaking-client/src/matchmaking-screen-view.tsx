@@ -78,6 +78,7 @@ export type MatchmakingScreenViewProps = {
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onOpenSettings?: (() => void) | undefined;
   readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
@@ -345,6 +346,7 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       offline={!props.match.online}
       ratings={props.match.ratings}
       onChooseTimeControl={props.match.onChooseTimeControl}
+      onOpenSettings={props.match.onOpenSettings}
       onChooseStakes={props.match.onChooseStakes}
       onFind={props.match.onFind}
       returnTo={props.match.returnTo}

@@ -5,6 +5,7 @@ import {
   readYamlFixture,
   valueAt,
 } from '@platform/workspace-cli-harness/yaml-fixture';
+import { guestLessonScreenshots } from './guest-lesson-evidence';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 const CLIENT = join(ROOT, 'apps/client');
@@ -238,6 +239,131 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
   ).toBeUndefined();
 });
 
+test('only a guest dispatch builds and runs the isolated iOS journey', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/verify-mobile-tests.yml')
+  );
+  const input = valueAt(
+    workflow,
+    'on',
+    'workflow_dispatch',
+    'inputs',
+    'guest_lessons'
+  );
+  expect(valueAt(input, 'type')).toBe('boolean');
+  expect(valueAt(input, 'default')).toBe(false);
+  const job = valueAt(workflow, 'jobs', 'mobile-ios');
+  expect(valueAt(job, 'env', 'GUEST_LESSONS')).toBe(
+    "${{ github.event_name == 'workflow_dispatch' && inputs.guest_lessons }}"
+  );
+  const steps = valueAt(job, 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const step = (id: string) =>
+    steps.find((s: unknown) => valueAt(s, 'id') === id);
+  expect(valueAt(step('ios_prepare'), 'with', 'api-origin')).toBe(
+    'https://127.0.0.1:18443'
+  );
+  expect(steps.indexOf(step('ios_prepare'))).toBeLessThan(
+    steps.indexOf(step('ios_build'))
+  );
+  for (const id of ['ios_cache', 'ios_cache_save', 'ios_coverage'])
+    expect(valueAt(step(id), 'if')).toContain("env.GUEST_LESSONS != 'true'");
+  const guestBranch = (run: string) =>
+    run
+      .split('if [[ "$GUEST_LESSONS" == true ]]; then')[1]
+      ?.split(/\n(?:else|fi)\n/)[0] ?? '';
+  const build = String(valueAt(step('ios_build'), 'run'));
+  const fixture = guestBranch(build);
+  expect(fixture.match(/guest-lesson[\w-]*\.swift/g)).toEqual([
+    'guest-lessons.swift',
+    'guest-lesson-moves.swift',
+  ]);
+  expect(fixture).toContain('>> tests/offline-startup.swift');
+  expect(fixture).toMatch(
+    /SWIFT_ACTIVE_COMPILATION_CONDITIONS=.* IOS_GUEST_LESSONS/
+  );
+  expect(fixture).not.toContain('sign-in-trace');
+  expect(build).toContain('else\n  cat > App/public/sign-in-trace.js');
+  expect(build).toContain(
+    'MOBILE_API_HOST=127.0.0.1:18443 "$@" build-for-testing'
+  );
+  const guest = guestBranch(String(valueAt(step('simulator'), 'run')));
+  expect(guest).toContain('iPhone-17');
+  expect(guest).toMatch(
+    /for attempt in 1 2; do\s+device=\$\(xcrun simctl create/
+  );
+  expect(guest).toContain(
+    '-only-testing:mobile-ui-tests/GuestLessonsTests/testOfflineGuestLessons '
+  );
+  expect(guest).toContain('simctl delete "$device"');
+  expect(guest).toContain('attempt-$attempt.xcresult');
+  expect(guest).not.toMatch(
+    /retry-tests-on-failure|ios-oauth|GoogleSignInTests/
+  );
+  expect(guest.trim()).toEndWith('exit 1');
+  const evidence = step('guest_evidence');
+  expect(valueAt(evidence, 'if')).toBe("env.GUEST_LESSONS == 'true'");
+  const report = String(valueAt(evidence, 'run'));
+  expect(report).toContain('xcresulttool get test-results summary');
+  expect(report).toContain('xcresulttool export attachments');
+  expect(report).toContain('guest-lesson-evidence.ts');
+});
+
+test('one passing guest test must supply a distinct screenshot for every game and phase', () => {
+  const summary = {
+    result: 'Passed',
+    totalTestCount: 1,
+    passedTests: 1,
+    failedTests: 0,
+  };
+  const attachments =
+    'numberlink sokoban chess connect-four battleship quoridor word-tiles hearts pong light-cycles'
+      .split(' ')
+      .flatMap((game) =>
+        ['menu', 'first-lesson', 'lesson-complete'].map((phase) => ({
+          suggestedHumanReadableName: `${game}-${phase}_1_ABC.png`,
+          exportedFileName: `${game}-${phase}.png`,
+          isAssociatedWithFailure: false,
+        }))
+      );
+  const journey = {
+    testIdentifier: 'GuestLessonsTests/testOfflineGuestLessons()',
+    attachments,
+  };
+  expect(guestLessonScreenshots(summary, [journey]).size).toBe(30);
+  for (const changed of [
+    { totalTestCount: 0 },
+    { totalTestCount: 2 },
+    { passedTests: 0 },
+    { failedTests: 1 },
+    { result: 'Failed' },
+  ])
+    expect(() =>
+      guestLessonScreenshots({ ...summary, ...changed }, [journey])
+    ).toThrow();
+  expect(() =>
+    guestLessonScreenshots(summary, [
+      { ...journey, testIdentifier: 'Another/testElse()' },
+    ])
+  ).toThrow();
+  expect(() =>
+    guestLessonScreenshots(summary, [
+      { ...journey, attachments: attachments.slice(1) },
+    ])
+  ).toThrow('numberlink-menu');
+  for (const change of [
+    { suggestedHumanReadableName: 'numberlink-first-lesson.png' },
+    { exportedFileName: 'numberlink-first-lesson.png' },
+    { exportedFileName: '../other.png' },
+    { isAssociatedWithFailure: true },
+  ]) {
+    const altered = [{ ...attachments[0], ...change }, ...attachments.slice(1)];
+    expect(() =>
+      guestLessonScreenshots(summary, [{ ...journey, attachments: altered }])
+    ).toThrow();
+  }
+});
+
 test('iOS preserves phase diagnostics when simulator work times out', () => {
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/verify-mobile-tests.yml')
@@ -266,13 +392,17 @@ test('iOS preserves phase diagnostics when simulator work times out', () => {
   );
   expect(valueAt(upload, 'with', 'path')).toContain('mobile.xcresult');
   expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
+  expect(valueAt(upload, 'with', 'path')).toContain(
+    '${{ runner.temp }}/ios-guest'
+  );
 });
 
 test('iOS saves its build cache before simulator tests and recovers a lost simulator', () => {
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/verify-mobile-tests.yml')
   );
-  const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
+  const job = valueAt(workflow, 'jobs', 'mobile-ios');
+  const steps = valueAt(job, 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
   const find = (predicate: (step: unknown) => boolean) =>
     steps.findIndex(predicate);
@@ -304,7 +434,13 @@ test('iOS saves its build cache before simulator tests and recovers a lost simul
   const budget = steps.find(
     (step: unknown) => valueAt(step, 'id') === 'ios_budget'
   );
-  expect(String(valueAt(budget, 'run'))).toMatch(/\$\(\( 20 \* 60 /);
+  expect(valueAt(job, 'timeout-minutes')).toBe(
+    '${{ inputs.guest_lessons && 45 || 25 }}'
+  );
+  expect(valueAt(budget, 'env', 'JOB_MINUTES')).toBe(
+    valueAt(job, 'timeout-minutes')
+  );
+  expect(String(valueAt(budget, 'run'))).toContain('(JOB_MINUTES - 5) * 60');
 
   const buildScript = String(valueAt(steps[build], 'run'));
   expect(buildScript).toContain('generic/platform=iOS Simulator');
@@ -491,7 +627,7 @@ test('Numberlink Android runs on schedule and on demand, never on a PR', () => {
   const drag = valueAt(workflow, 'jobs', 'mobile-android-drag');
   expect(drag).toBeDefined();
   expect(valueAt(workflow, 'on', 'push')).toBeUndefined();
-  expect(valueAt(drag, 'if')).toBeUndefined();
+  expect(valueAt(drag, 'if')).toBe('${{ !inputs.guest_lessons }}');
   expect(valueAt(drag, 'concurrency')).toEqual({
     group: 'mobile-android-drag-${{ github.ref }}',
     'cancel-in-progress': false,

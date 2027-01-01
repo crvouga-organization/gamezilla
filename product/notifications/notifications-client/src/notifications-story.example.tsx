@@ -4,6 +4,7 @@ import type {
 } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { notificationCardTestId } from '@product/notifications-shared/notification-id';
+import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
 import { fn } from 'storybook/test';
 import { NotificationCardDefault } from './notification-card-default';
@@ -65,4 +66,92 @@ export function storySections(
     title,
     items,
   }));
+}
+
+function person(username: string, suffix: string) {
+  return {
+    fallbackLabel: `@${username}`,
+    avatarConfig: serializeDefaultAvatarConfig(
+      `5a1e0000-0000-4000-8000-0000000000${suffix}`
+    ),
+  };
+}
+
+export function storyFriendRequest(
+  id: string,
+  who: readonly [username: string, suffix: string],
+  createdAt: string,
+  isUnread: boolean
+) {
+  const [username, suffix] = who;
+  return storyNotification({
+    id,
+    sourceNamespace: 'friends',
+    sourceType: 'friend-request',
+    category: 'action_required',
+    title: `@${username} sent you a friend request`,
+    avatar: person(username, suffix),
+    createdAt,
+    isUnread,
+    priority: 10,
+    actions: [
+      { id: 'accept', label: 'Accept', variant: 'solid' },
+      { id: 'decline', label: 'Decline', variant: 'ghost' },
+    ],
+    deepLink: {
+      path: '/profile/user/[userId]',
+      params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
+    },
+  });
+}
+
+export function storyDailyGame(
+  id: string,
+  who: readonly [username: string, suffix: string],
+  text: {
+    readonly title: string;
+    readonly body?: string;
+    readonly createdAt: string;
+    readonly isUnread: boolean;
+    readonly priority?: number;
+    readonly expiresAt?: string;
+  },
+  ended: boolean
+) {
+  const [username, suffix] = who;
+  return storyNotification({
+    id,
+    sourceNamespace: 'game-session',
+    sourceType: ended ? 'multiplayer-result' : 'multiplayer-turn',
+    category: ended ? 'informational' : 'action_required',
+    avatar: person(username, suffix),
+    ...text,
+    ...(text.expiresAt ? { payload: { reminder: true, revision: 2 } } : {}),
+    actions: ended
+      ? [{ id: 'dismiss', label: 'Dismiss', variant: 'ghost' }]
+      : [],
+    deepLink: { path: '/chess/multiplayer' },
+  });
+}
+
+export function storyAccepted(
+  id: string,
+  who: readonly [username: string, suffix: string],
+  createdAt: string,
+  isUnread: boolean
+) {
+  const [username, suffix] = who;
+  return storyNotification({
+    id,
+    sourceNamespace: 'friends',
+    sourceType: 'friend-request-accepted',
+    title: `@${username} accepted your friend request`,
+    avatar: person(username, suffix),
+    createdAt,
+    isUnread,
+    deepLink: {
+      path: '/profile/user/[userId]',
+      params: { userId: `5a1e0000-0000-4000-8000-0000000000${suffix}` },
+    },
+  });
 }

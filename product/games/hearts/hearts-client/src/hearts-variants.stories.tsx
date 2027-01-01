@@ -1,9 +1,7 @@
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
-  GameFrameOptions,
   type GameTableStory,
 } from '@product/game-session-client/game-frame-table.example';
 import { heartsBots } from '@product/hearts-shared/hearts-bot';
@@ -24,9 +22,8 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
 import { DEAL, heldBy, playing, seatToMove } from './hearts-deal.example';
-import { heartsFrame } from './hearts-frame';
 import { withPreferences } from './hearts-saved-preferences';
-import { renderHeartsTable } from './hearts-table.example';
+import { renderHeartsTable, tableRules } from './hearts-table.example';
 
 const SOUTH_HAND = writeCards(heldBy(DEAL.hands, 0));
 
@@ -442,25 +439,22 @@ export const MissedSweep: Story = {
   },
 };
 
+/** Classic is ready to start. A host can change a scoring rule and restore the preset. */
 export const PrivateRules: Story = {
-  render: () => {
-    const [position, setPosition] = createSignal(heartsRules.initial());
-    return (
-      <Region purpose="preparation">
-        <GameFrameOptions
-          options={heartsFrame.options}
-          position={position()}
-          editable={true}
-          apply={(choice) => {
-            const next = heartsRules.configuration?.apply(position(), choice);
-            if (!next) throw new Error('Invalid table option');
-            setPosition(next);
-            return Promise.resolve();
-          }}
-        />
-      </Region>
-    );
-  },
+  render: tableRules.host,
+  play: tableRules.restoreClassic,
+};
+
+/** A custom target overrides Quick’s score. The saved pass count only applies when passing is on. */
+export const CustomRules: Story = {
+  render: tableRules.host,
+  play: tableRules.customizeQuick,
+};
+
+/** A guest can inspect the host’s choices without getting controls to edit them. */
+export const GuestRules: Story = {
+  render: tableRules.guest,
+  play: tableRules.inspectGuestRules,
 };
 
 export const TwoCardPass: Story = {

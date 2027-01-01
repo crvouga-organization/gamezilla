@@ -36,7 +36,10 @@ import {
   useArenaExpired,
 } from './tournament-arena';
 import { TournamentLobby } from './tournament-lobby';
-import { Registration } from './tournament-registration';
+import {
+  Registration,
+  useRegistrationCancellation,
+} from './tournament-registration';
 import {
   formatName,
   TournamentRules,
@@ -48,10 +51,6 @@ import { type Actions, useTournamentActions } from './use-tournament-actions';
 import type { StandingsProps } from './weekly-route';
 import { competitiveGame, tournamentResults } from './weekly-standings';
 
-function closeLabel(entry: Tournament, finished: boolean) {
-  if (entry.first === null) return t`Cancel registration`;
-  return finished ? t`Archive tournament` : t`End tournament early`;
-}
 function CloseConfirmation(props: {
   entry: Tournament;
   archiving: boolean;
@@ -62,9 +61,7 @@ function CloseConfirmation(props: {
     <Section purpose="confirmation">
       <DefineBackButton label={t`Tournaments`} onPress={props.cancel} />
       <Narrative purpose="metadata">
-        {props.entry.first === null
-          ? t`Cancel registration for everyone?`
-          : t`Freeze these results and move this tournament to past tournaments?`}
+        {t`Freeze these results and move this tournament to past tournaments?`}
       </Narrative>
       <Section purpose="decisions" scope="task">
         <Action
@@ -101,10 +98,14 @@ function CloseTournament(props: {
   const [asked, ask] = createSignal<string>();
   const key = () =>
     JSON.stringify([props.entry.id, tournamentRevision(props.entry)]);
-  const archiving = () => props.finished && props.entry.first !== null;
-
   return (
-    <Show when={props.actions.host() && props.entry.limit === null}>
+    <Show
+      when={
+        props.actions.host() &&
+        props.entry.limit === null &&
+        props.entry.first !== null
+      }
+    >
       <Show when={props.actions.playing()}>
         <Narrative purpose="metadata">
           <Trans>Finish the current game before changing the tournament.</Trans>
@@ -115,9 +116,11 @@ function CloseTournament(props: {
         fallback={
           <Section purpose="quickActions">
             <Action
-              purpose={archiving() ? 'alternative' : 'request-removal'}
+              purpose={props.finished ? 'alternative' : 'request-removal'}
               scope="task"
-              label={closeLabel(props.entry, props.finished)}
+              label={
+                props.finished ? t`Archive tournament` : t`End tournament early`
+              }
               dataSet={{ testid: 'tournament-close' }}
               disabled={props.actions.disabled() || props.actions.playing()}
               run={() => ask(key())}
@@ -127,7 +130,7 @@ function CloseTournament(props: {
       >
         <CloseConfirmation
           entry={props.entry}
-          archiving={archiving()}
+          archiving={props.finished}
           actions={props.actions}
           cancel={() => ask(undefined)}
         />
@@ -140,7 +143,7 @@ function selectedFormat(value: string) {
   return value === 'swiss' || value === 'arena' ? value : undefined;
 }
 
-function useTournament(props: StandingsProps) {
+function useTournament(props: StandingsProps, actions: Actions) {
   const all = useSpaceRoomSelector(TournamentsAttr.from);
   const entry = createMemo(() => {
     const id = props.view.tournament;
@@ -168,6 +171,7 @@ function useTournament(props: StandingsProps) {
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
+    cancellation: useRegistrationCancellation(entry, actions),
     filter: {
       get mine() {
         return !!entry() && props.view.mineFor === entry()?.id;
@@ -289,7 +293,8 @@ function ActiveCompetition(props: {
         <Registration
           entry={props.entry}
           me={props.me}
-          share={props.actions.share}
+          actions={props.actions}
+          cancellation={props.model.cancellation}
         />
       </Show>
       <CloseTournament
@@ -463,7 +468,7 @@ export function TournamentView(page: {
   actions: Actions;
 }) {
   const props = page.route;
-  const model = useTournament(props);
+  const model = useTournament(props, page.actions);
   return (
     <>
       <DefineSpaceTitle title={t`Tournaments`} />

@@ -140,8 +140,8 @@ export const NoneYetAsGuest: Story = {
   args: { host: false, me: JORDAN.id },
 };
 
-/** Registration is open under fixed rules and a fixed clock; the host is in and can start. */
-export const RegistrationAsHost: Story = {
+/** The host can start under the agreed rules or invite more friends. */
+export const RegistrationReady: Story = {
   args: {
     entries: [
       tournament({
@@ -151,10 +151,45 @@ export const RegistrationAsHost: Story = {
     ],
   },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('tournament-start')).toBeEnabled();
+    await expect(canvas.getByTestId('tournament-share')).toBeEnabled();
+    await expect(canvas.getByTestId('tournament-manage')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  },
+};
+
+/** Cancelling affects everyone. Going back leaves the host free to start. */
+export const RegistrationAsHost: Story = {
+  args: RegistrationReady.args ?? {},
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await press(canvasElement, 'tournament-manage');
     await press(canvasElement, 'tournament-close');
+    const dialog = await page.findByRole('dialog', {
+      name: 'Cancel registration for everyone?',
+    });
     await expect(
-      within(canvasElement).getByTestId('tournament-confirm')
+      within(dialog).getByRole('button', {
+        name: 'Cancel for everyone',
+      })
     ).toBeVisible();
+    await expect(canvas.getByTestId('tournament-start')).toBeDisabled();
+    await expect(canvas.getByTestId('tournament-leave')).toBeDisabled();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Go back' })
+    );
+    await waitFor(() =>
+      expect(canvas.getByTestId('tournament-close')).toHaveFocus()
+    );
+    await expect(canvas.getByTestId('tournament-start')).toBeEnabled();
+    await expect(canvas.getByTestId('tournament-leave')).toBeEnabled();
+    await expect(args.onSend).not.toHaveBeenCalled();
+    await press(canvasElement, 'tournament-close');
+    await expect(await page.findByTestId('tournament-confirm')).toBeVisible();
   },
 };
 
@@ -172,6 +207,9 @@ export const RegistrationAsGuest: Story = {
     me: SAM.id,
   },
   play: async ({ canvasElement, args }) => {
+    await expect(
+      within(canvasElement).queryByTestId('tournament-manage')
+    ).toBeNull();
     await press(canvasElement, 'tournament-join');
     await expect(args.onSend).toHaveBeenCalledWith({
       operation: 'join',

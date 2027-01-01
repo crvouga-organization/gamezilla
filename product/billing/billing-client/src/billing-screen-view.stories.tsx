@@ -246,6 +246,18 @@ function FeedbackStory(props: {
   );
 }
 
+async function openFeedback(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await expect(canvas.queryByTestId('billing-feedback-comment')).toBeNull();
+  await userEvent.click(
+    await canvas.findByRole('button', { name: 'Give feedback' })
+  );
+  const page = within(canvasElement.ownerDocument.body);
+  return within(
+    await page.findByRole('dialog', { name: /Canceled.*Nov 15, 2026/ })
+  );
+}
+
 /** Canceled but still paid up: the last day of the subscription entitlement, with the portal still at the page's foot. */
 export const Canceling: Story = {
   render: (args) => (
@@ -280,6 +292,12 @@ export const CancellationFeedbackWaiting: Story = {
       />
     </FeedbackStory>
   ),
+  play: async ({ canvasElement }) => {
+    const form = await openFeedback(canvasElement);
+    await expect(form.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'Waiting to share'
+    );
+  },
 };
 
 /** The answer reached the team: a thank-you replaces the waiting note. */
@@ -293,6 +311,12 @@ export const CancellationFeedbackShared: Story = {
       />
     </FeedbackStory>
   ),
+  play: async ({ canvasElement }) => {
+    const form = await openFeedback(canvasElement);
+    await expect(form.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'Thank you'
+    );
+  },
 };
 
 /** The optional answer is saved on this device while its connection is away. */
@@ -302,10 +326,17 @@ export const CancellationFeedbackOffline: Story = {
     <FeedbackStory args={args}>
       <CancellationFeedbackExample
         online={false}
+        delivery="pending"
         saved={{ reason: 'low usage', comment: 'Less time to play.' }}
       />
     </FeedbackStory>
   ),
+  play: async ({ canvasElement }) => {
+    const form = await openFeedback(canvasElement);
+    await expect(form.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'when the connection returns'
+    );
+  },
 };
 
 /** A failed save retains the answer and says so in a toast with a retry. */
@@ -317,7 +348,7 @@ export const CancellationFeedbackFailure: Story = {
     </FeedbackStory>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const canvas = await openFeedback(canvasElement);
     await userEvent.type(
       await canvas.findByTestId('billing-feedback-comment'),
       'Taking a break from games.'

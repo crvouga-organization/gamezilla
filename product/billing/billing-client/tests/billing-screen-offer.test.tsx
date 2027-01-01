@@ -21,12 +21,15 @@ import {
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
+import { CancellationFeedbackForm } from '@product/billing-client/cancellation-feedback-form';
 import type { BillingActions } from '@product/billing-client/subscription-actions';
 import { useNativeStorePrices } from '@product/billing-client/use-native-store-prices';
+import { CANCELLATION_COMMENT_LIMIT } from '@product/billing-shared/cancellation-feedback';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
+import type { JSX } from '@solidjs/web';
 
 import {
   cleanup,
@@ -56,6 +59,7 @@ type Rendering = {
   readonly whole?: boolean;
   readonly width?: number;
   readonly actions?: BillingActions;
+  readonly feedback?: () => JSX.Element;
   readonly benefits?: typeof BENEFITS;
   readonly i18n?: I18n;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
@@ -84,6 +88,7 @@ function renderView(view: BillingView, rendering: Rendering = {}) {
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={rendering.actions ?? NO_ACTIONS}
+              cancellationFeedback={rendering.feedback?.()}
               storePrices={rendering.storePrices ?? native.prices()}
               storePricesLoading={native.loading()}
               storePricesError={native.error()}
@@ -496,6 +501,59 @@ describe('billing screen: where the subscription is managed', () => {
         .contains(screen.getByTestId(Handles.billingManage))
     ).toBe(false);
   });
+
+  test.each([390, 1440])(
+    'feedback opens separately and can be dismissed without saving at %dpx',
+    async (width) => {
+      const save = mock(async () => undefined);
+      const manage = mock(NO_ACTIONS.manage);
+      const view = buildBillingView(
+        account({ row: row('active', true), graceMs: 7 * DAY, online: false })
+      );
+      renderView(view, {
+        width,
+        actions: { ...NO_ACTIONS, manage },
+        feedback: () => (
+          <CancellationFeedbackForm saved={null} online={false} onSave={save} />
+        ),
+      });
+      const status = textOf(Handles.billingStatus);
+      expect(status).toContain('Canceled');
+      expect(status).toContain('2026-10-08');
+      expect(screen.queryByTestId('billing-feedback-reason')).toBeNull();
+      expect(screen.queryByTestId('billing-feedback-comment')).toBeNull();
+      const give = screen.getByRole('button', { name: 'Give feedback' });
+      give.focus();
+      fireEvent.click(give);
+      const dialog = await screen.findByRole('dialog', { name: status });
+      const comment = within(dialog).getByTestId('billing-feedback-comment');
+      const draft = 'x'.repeat(CANCELLATION_COMMENT_LIMIT);
+      comment.focus();
+      fireEvent.input(comment, { target: { value: draft } });
+      flush();
+      expect(comment).toHaveValue(draft);
+      expect(dialog).toHaveTextContent(
+        `${draft.length} / ${CANCELLATION_COMMENT_LIMIT}`
+      );
+      expect(
+        within(dialog).getByRole('heading', { name: status })
+      ).toBeVisible();
+      expect(
+        within(dialog).getByText(/optional and will not change it/)
+      ).toBeVisible();
+      fireEvent.keyDown(comment, { key: 'Escape' });
+      flush();
+      expect(screen.queryByTestId('billing-feedback-comment')).toBeNull();
+      expect(document.activeElement).toBe(give);
+      expect(textOf(Handles.billingStatus)).toBe(status);
+      expect(screen.getByTestId(Handles.billingManage)).toBeVisible();
+      fireEvent.click(give);
+      flush();
+      expect(screen.getByTestId('billing-feedback-comment')).toHaveValue(draft);
+      expect(save).not.toHaveBeenCalled();
+      expect(manage).not.toHaveBeenCalled();
+    }
+  );
 
   test('a failed payment is fixed from the subscription card itself', () => {
     renderView(buildBillingView(account({ row: row('delinquent') })));

@@ -371,6 +371,8 @@ export function tableCenter(
   if (position.phase === 'done') return finalResult(position, nameOf);
   const view: CenterView = { board, viewer, nameOf, boardDetail };
   const summary = lastDeal(position, nameOf);
+  if (board.finalPosition === board.position && position.phase === 'pass')
+    return [t`Game ended before the pass.`, summary].filter(Boolean).join(' ');
   if (board.finalPosition !== undefined && position.phase !== 'play')
     return summary;
   if (position.phase === 'moon') return moonCenter(view, position);

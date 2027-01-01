@@ -334,10 +334,22 @@ function sessionBoard(
         return reviewing() ? null : props.board.hand;
       },
       get interactive() {
-        return !reviewing() && props.board.interactive;
+        return (
+          props.table.ending === undefined &&
+          !reviewing() &&
+          props.board.interactive
+        );
       },
       get position() {
         return props.board.livePosition ?? props.board.position;
+      },
+      get finalPosition() {
+        return (
+          props.board.finalPosition ??
+          (props.table.ending === undefined
+            ? undefined
+            : (props.board.livePosition ?? props.board.position))
+        );
       },
       get viewer() {
         return viewer();

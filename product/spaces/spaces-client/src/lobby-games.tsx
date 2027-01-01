@@ -6,6 +6,13 @@ import { useQuickPlay } from './use-quick-play';
 export default function LobbyGames(props: {
   readonly games: readonly QuickPlayGame[];
 }): JSX.Element {
-  const { play } = useQuickPlay();
-  return <BrowseGames games={props.games} onPlay={play} />;
+  const { play, find, cancel } = useQuickPlay();
+  return (
+    <BrowseGames
+      games={props.games}
+      onPlay={play}
+      onFind={find}
+      onChangeFilter={cancel}
+    />
+  );
 }

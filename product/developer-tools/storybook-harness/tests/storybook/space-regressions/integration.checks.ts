@@ -100,7 +100,7 @@ test('screens-spaces-share--added regression space-share-toast-covers-close', as
       globals: {},
       suffix: '',
     });
-    const dialog = page.getByRole('dialog', { name: 'People in this space' });
+    const dialog = page.getByRole('dialog', { name: 'Invite people' });
     await expect(dialog.getByTestId('space-add-success')).toContainText(
       'morgan added'
     );

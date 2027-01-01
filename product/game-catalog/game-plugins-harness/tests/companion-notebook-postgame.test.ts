@@ -42,7 +42,9 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     await ui.get('companion-line-restore').expect.text(line);
     await ui.get('companion-line-restore').tap();
     await path.expect.text(line);
+    await ui.get('companion-practice-open').tap();
     await ui.get('companion-rehearse-start').expect.visible();
+    await ui.get('companion-practice-close').tap();
     await ui.get('companion-analysis-close').tap();
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
   }, 120_000);
