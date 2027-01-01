@@ -9,6 +9,7 @@ export function StoryPuzzleBuilder(props: {
   readonly difficulty: string;
   readonly definition: string;
   readonly disabled: boolean;
+  readonly editable?: boolean | undefined;
   readonly playable?: boolean | undefined;
   readonly undoable?: boolean | undefined;
   readonly stage: JSX.Element;
@@ -33,6 +34,7 @@ export function StoryPuzzleBuilder(props: {
       onOpen={fn()}
       copies={2}
       playable={props.playable}
+      recovery={props.editable === false ? 'copies' : undefined}
       standing={{ kind: props.playable === false ? 'fix' : 'playtest' }}
       history={
         <StoryDraftHistory
