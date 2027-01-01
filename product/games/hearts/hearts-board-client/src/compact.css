@@ -151,6 +151,14 @@
   }
 }
 
+[data-hearts-table] section[data-player="false"] > span:first-child {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 @container arena-room (width < 31.5rem) {
   [data-game-fixed="true"]
     [data-hearts-table]

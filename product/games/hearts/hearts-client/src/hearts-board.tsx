@@ -55,6 +55,7 @@ import {
   type HandView,
   handCards,
   heartsWaiting,
+  listedPlayerName,
   passRecipient,
   type TableView,
   tableCard,
@@ -113,7 +114,7 @@ function passShown(
     label: passHeading(
       directionOf(props.position),
       props.commitment === null ? 'choosing' : 'sent',
-      recipientOf(props, table.players)
+      recipientOf(props, table.nameOf)
     ),
     cards: cards.map((card) => tableCard(card)),
   };
@@ -153,14 +154,10 @@ function boardCenter(
 
 function recipientOf(
   props: GameBoardProps,
-  players: ReturnType<typeof useSeatPlayers>
+  nameOf: GamePlayerName
 ): string | null {
   if (props.hand === null) return null;
-  return passRecipient(
-    props.position,
-    props.orientation,
-    (side) => players?.nameOf(side) ?? null
-  );
+  return passRecipient(props.position, props.orientation, nameOf);
 }
 
 type PassState = {
@@ -394,13 +391,15 @@ function useTable(props: GameBoardProps) {
   const view = useHeartsViews();
   const pass = usePassSelection(props, view.confirmPlay);
   const players = useSeatPlayers();
-  const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
+  const nameOf = (side: GameSide) =>
+    players ? players.nameOf(side) : listedPlayerName(props.seats, side);
   const review = useTrickReview(props, nameOf);
   const seats = createMemo(() =>
     tableSeats(
       {
         position: review.shown(),
         orientation: props.orientation,
+        seats: players ? undefined : props.seats,
         committed: props.committed,
         testId: props.testId,
         hand: props.hand,
@@ -429,7 +428,7 @@ function useTable(props: GameBoardProps) {
       {
         chosen: pass.chosen(),
         sending: pass.sending(),
-        recipient: recipientOf(props, players),
+        recipient: recipientOf(props, nameOf),
       },
       pass.send
     );
@@ -438,7 +437,6 @@ function useTable(props: GameBoardProps) {
     chosen: pass.chosen,
     choose: pass.choose,
     sending: pass.sending,
-    players,
     nameOf,
     review,
     seats,

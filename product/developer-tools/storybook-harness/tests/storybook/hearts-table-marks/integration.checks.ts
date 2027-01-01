@@ -17,6 +17,48 @@ const SIDEWAYS = [
 ];
 const PHONES = [...UPRIGHT, ...SIDEWAYS];
 
+test('storybook integration: Hearts matched seats keep their player names during rotation and the opening play', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    '/iframe.html?id=screens-games-hearts-variants--matched-deal&viewMode=story'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  for (const size of [
+    { width: 320, height: 454 },
+    { width: 568, height: 320 },
+    { width: 320, height: 568 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const [side, name] of [
+      ['white', 'South (you)'],
+      ['black', 'jordan_plays'],
+      ['red', 'morgan'],
+      ['blue', 'robin_42'],
+    ] as const) {
+      const seat = page.getByTestId(`game-session-board-seat-${side}`);
+      await expect(seat).toHaveAccessibleName(name);
+      const label = seat.getByText(name, { exact: true });
+      await expect(label).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() =>
+          label.evaluate((element) => element.scrollWidth - element.clientWidth)
+        )
+        .toBeLessThanOrEqual(1);
+    }
+  }
+  const card = page.getByTestId('game-session-board-card-6C');
+  await card.press('Enter');
+  await expect(card).toHaveCount(0);
+  await expect(page.getByTestId('game-session-board-center')).toContainText(
+    'jordan_plays'
+  );
+});
+
 async function openStory(page: Page, name: string): Promise<void> {
   await page.goto(
     `/iframe.html?id=screens-games-hearts-board--${name}&viewMode=story`
