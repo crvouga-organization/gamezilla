@@ -3,6 +3,13 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { onBoard, onReview } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
+  expectPublicTrick,
+  HEARTS_SESSION,
+  heartsStatus,
+  heartsTable,
+  onHeartsTable,
+} from './game-frame-hearts.example';
+import {
   AVERY,
   AVERY_LONG,
   BOT,
@@ -193,32 +200,18 @@ export const Watching: Story = {
 
 /** A bigger table: the other seats sit above the board as a rail of chips. */
 export const FourSeats: Story = {
-  render: (args) => onBoard(MID_GAME_MOVES)(args),
+  render: onHeartsTable,
+  play: expectPublicTrick,
   args: {
-    sides: ['white', 'black', 'red', 'blue'],
-    status: status({
-      lineup:
-        'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: robin.',
-      description: 'Secret choices: 2 of 3 made. Make yours on the board.',
-      plainTurn: false,
+    ...HEARTS_SESSION,
+    status: heartsStatus(),
+    table: heartsTable('rail', {
+      white: { stat: { label: 'Points', value: '9' } },
+      black: { deciding: true, stat: { label: 'Points', value: '12' } },
+      red: { stat: { label: 'Points', value: '16' } },
+      blue: { stat: { label: 'Points', value: '15' } },
     }),
-    table: {
-      shape: 'rail',
-      near: playSeat(AVERY, { choosing: true, deciding: true }),
-      others: [
-        playSeat(JORDAN, {
-          committed: true,
-          stat: { label: 'Points', value: '12' },
-        }),
-        playSeat(seat('red', person('morgan'), 'morgan'), {
-          committed: true,
-          state: { kind: 'reconnecting', label: 'Away' },
-        }),
-        playSeat(seat('blue', person('robin'), 'robin'), {
-          state: { kind: 'out', label: 'Out' },
-        }),
-      ],
-    },
+    play: { ...FRAME_NO_PLAY, canResign: true },
   },
 };
 
@@ -266,6 +259,8 @@ export const StandIn: Story = {
   args: {
     status: status({
       description: 'Red circle to move, played by a stand-in bot.',
+      actor: 'none',
+      plainTurn: false,
     }),
     table: {
       shape: 'strip',
@@ -301,8 +296,7 @@ export const MoveWaiting: Story = {
 };
 
 /**
- * A choice was refused: the reason sits on the board, with no alert card,
- * and the board stays where it was.
+ * A refused move leaves the board in place and the playable cells clear.
  */
 export const ChoiceRefused: Story = {
   args: { error: 'That move is not legal in this position.' },
@@ -338,7 +332,7 @@ export const LongRecord: Story = {
 export const LongContent: Story = {
   args: {
     error:
-      'Every side makes its secret choice before play goes on. Wait for the other players, then try again.',
+      'The board changed before your move went through. Check the last disc and choose an open column.',
     people: LONG_NAMED_PEOPLE,
     table: {
       shape: 'strip',
@@ -473,29 +467,23 @@ export const OpponentJustLeft: Story = {
  * win, and their turn waits until they return.
  */
 export const AwayAtBiggerTable: Story = {
+  render: onHeartsTable,
+  play: expectPublicTrick,
   args: {
-    sides: ['white', 'black', 'red', 'blue'],
-    status: status({
-      lineup:
-        'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: robin.',
-      description: 'Third seat to move.',
-      actor: 'opponent',
+    ...HEARTS_SESSION,
+    status: heartsStatus(
+      'Waiting for jordan_plays to return and lead the next trick.'
+    ),
+    table: heartsTable('rail', {
+      black: { deciding: true, state: { kind: 'reconnecting', label: 'Away' } },
     }),
-    table: {
-      shape: 'rail',
-      near: playSeat(AVERY),
-      others: [
-        playSeat(JORDAN),
-        playSeat(seat('red', person('morgan'), 'morgan'), {
-          deciding: true,
-          state: { kind: 'reconnecting', label: 'Away' },
-        }),
-        playSeat(seat('blue', person('robin'), 'robin')),
-      ],
-    },
     play: {
       ...FRAME_NO_PLAY,
-      away: { person: PEOPLE.morgan, plainName: 'morgan', twoSided: false },
+      away: {
+        person: PEOPLE.jordan,
+        plainName: 'jordan_plays',
+        twoSided: false,
+      },
       canResign: true,
     },
   },
