@@ -7,6 +7,7 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
@@ -17,6 +18,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   type Lookup,
+  namedOpeningMoves,
   openingScores,
   type Reply,
   SCORE_MINIMUM,
@@ -160,6 +162,62 @@ function Results(props: Props & { moves: Reply[] }) {
   );
 }
 
+function searchText(value: string) {
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+function NamedMoves(props: Props) {
+  const [query, setQuery] = createSignal('');
+  const moves = createMemo(() => namedOpeningMoves(props.position));
+  const found = createMemo(() => {
+    const term = searchText(query());
+    return moves().filter(({ san, uci, name, code }) =>
+      searchText(`${san} ${uci} ${name} ${code}`).includes(term)
+    );
+  });
+  return (
+    <Show when={moves().length}>
+      <Show when={moves().length > 4}>
+        <Field
+          meaning="search"
+          accessibleName={t`Find a named move`}
+          placeholder={t`Move, opening or code`}
+          value={query()}
+          onEdit={setQuery}
+        />
+      </Show>
+      <Show
+        when={found().length}
+        fallback={
+          <Narrative
+            purpose="instruction"
+            update="event"
+          >{t`No named moves match this search.`}</Narrative>
+        }
+      >
+        <Collection
+          scope="topic"
+          title={t`Named moves on this device`}
+          summary={t`Listed by opening name. Choose a move to explore it.`}
+        >
+          <For each={found()}>
+            {({ san, uci, code, name }) => (
+              <Entry
+                behavior="perform"
+                title={t`${san} · ${name}`}
+                value={code}
+                name={t`Play ${san} · ${name}, ${code}`}
+                disabled={props.disabled}
+                run={() => props.play(uci)}
+              />
+            )}
+          </For>
+        </Collection>
+      </Show>
+    </Show>
+  );
+}
+
 function useReplies(props: Props) {
   const [retry, setRetry] = createSignal(0);
   const [moves, setMoves] = createSignal<Reply[] | null>();
@@ -219,7 +277,7 @@ export function OpeningResults(props: Props): JSX.Element {
                 <Narrative
                   purpose="metadata"
                   update="event"
-                >{t`No sample here. Try an earlier position. We show positions with at least ${OPENING_MINIMUM} games in the first six moves of each side.`}</Narrative>
+                >{t`No sample here. We show positions with at least ${OPENING_MINIMUM} games in the first six moves of each side.`}</Narrative>
               }
             >
               <Results
@@ -232,6 +290,13 @@ export function OpeningResults(props: Props): JSX.Element {
           )}
         </Match>
       </Switch>
+      <Show when={moves() !== undefined && !moves()?.length}>
+        <NamedMoves
+          position={props.position}
+          disabled={props.disabled}
+          play={props.play}
+        />
+      </Show>
     </Section>
   );
 }

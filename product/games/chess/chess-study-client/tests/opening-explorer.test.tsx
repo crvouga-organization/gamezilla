@@ -4,7 +4,11 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { positionPartOf } from '@product/chess-rules-shared/fen';
 import { createSignal, flush } from 'solid-js';
 import { OpeningResults } from '../src/opening-explorer';
-import { openingLookup, openingScores } from '../src/opening-lookup';
+import {
+  namedOpeningMoves,
+  openingLookup,
+  openingScores,
+} from '../src/opening-lookup';
 import { START, trace } from '../src/study-lines';
 
 const start = positionPartOf(START);
@@ -97,6 +101,9 @@ test('a move plays through the host and scores switch to the new side to move', 
     flush();
     expect(await view.findByText(/King's Pawn Game/)).toBeTruthy();
     expect(await view.findByText(/Black scored 70%/)).toBeTruthy();
+    expect(
+      view.queryByRole('searchbox', { name: 'Find a named move' })
+    ).toBeNull();
     expect(
       view.getByRole('button', { name: /Play c5 · Sicilian Defense/ })
     ).toBeTruthy();
@@ -220,6 +227,74 @@ test('a refreshed board at the same position keeps the current lookup', async ()
     refresh({ fen: START });
     flush();
     expect(requests).toEqual([START]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('unclassified positions and games already drawn have no named moves', () => {
+  const line = trace(START, ['h2h4', 'h7h5']);
+  expect(line).toHaveLength(2);
+  expect(namedOpeningMoves(line[1]?.fen ?? '')).toEqual([]);
+  expect(namedOpeningMoves(start + ' 100 51')).toEqual([]);
+  expect(namedOpeningMoves('bad position')).toEqual([]);
+});
+
+function search(field: HTMLElement, text: string) {
+  if (!(field instanceof HTMLInputElement))
+    throw new Error('Missing search input');
+  field.value = text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  flush();
+}
+
+test('an offline player can find a named defense and play it without public statistics', async () => {
+  const requests: string[] = [];
+  const [position, set] = createSignal(e4);
+  const [locked, lock] = createSignal(true);
+  const view = renderWithI18n(() => (
+    <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+      <OpeningResults
+        position={position()}
+        disabled={locked()}
+        lookup={async (fen) => {
+          requests.push(fen);
+          return fen === e4 ? null : [];
+        }}
+        play={(uci) => {
+          expect(uci).toBe('c7c5');
+          set(trace(e4, [uci])[0]?.fen ?? '');
+        }}
+      />
+    </TaskContext>
+  ));
+  try {
+    const field = await view.findByRole('searchbox', {
+      name: 'Find a named move',
+    });
+    const move = () =>
+      view.getByRole('button', { name: /Play c5 · Sicilian Defense/ });
+    expect(move()).toBeDisabled();
+    lock(false);
+    flush();
+    search(field, 'no matches');
+    expect(view.getByText(/No named moves match/)).toBeDefined();
+    search(field, 'sICilIan');
+    expect(
+      view.queryByRole('button', { name: /Play e6 · French Defense/ })
+    ).toBeNull();
+    expect(view.queryByText(/%/)).toBeNull();
+    expect(requests).toEqual([e4]);
+    move().click();
+    flush();
+    expect(await view.findByText(/No sample here/)).toBeDefined();
+    expect(view.getByRole('searchbox')).toHaveValue('');
+    expect(
+      view.getByRole('button', {
+        name: /Play d4 · Sicilian Defense: Smith-Morra Gambit/,
+      })
+    ).toBeEnabled();
+    expect(requests).toHaveLength(2);
   } finally {
     view.unmount();
   }

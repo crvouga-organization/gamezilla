@@ -1,5 +1,6 @@
 import { expect } from 'bun:test';
 import {
+  namedOpeningMoves,
   openingLookup,
   openingScores,
   type Reply,
@@ -22,6 +23,7 @@ function after(san: string) {
 class PublicSample {
   requests = 0;
   offline = false;
+  position = '';
   moves: Reply[] | null | undefined;
   constructor(private readonly file: unknown) {}
   readonly lookup = openingLookup(async () => {
@@ -29,6 +31,10 @@ class PublicSample {
     if (this.offline) throw new Error('offline');
     return Response.json(this.file);
   });
+  async explore(san: string) {
+    this.position = after(san).fen();
+    this.moves = await this.lookup(this.position);
+  }
 }
 
 function sample(w: HarnessWorld, actor: Actor) {
@@ -68,19 +74,15 @@ Given(
     );
   }
 );
-When(
-  '{actor} explores replies to {string}',
-  async (w, actor: Actor, san: string) => {
-    const book = sample(w, actor);
-    book.moves = await book.lookup(after(san).fen());
-  }
+When('{actor} explores replies to {string}', (w, actor: Actor, san: string) =>
+  sample(w, actor).explore(san)
 );
 When(
   '{actor} explores replies to {string} without a connection',
   async (w, actor: Actor, san: string) => {
     const book = sample(w, actor);
     book.offline = true;
-    book.moves = await book.lookup(after(san).fen());
+    await book.explore(san);
   }
 );
 Then(
@@ -96,6 +98,15 @@ Then(
 Then('{actor} finds no public moves for this position', (w, actor: Actor) => {
   expect(sample(w, actor).moves).toEqual([]);
 });
+Then(
+  '{actor} can try {string} as {string} from local opening names without a score',
+  (w, actor: Actor, san: string, name: string) => {
+    const moves = namedOpeningMoves(sample(w, actor).position);
+    const reply = moves.find((move) => move.san === san);
+    expect(reply).toMatchObject({ san, name });
+    expect(reply).not.toHaveProperty('score');
+  }
+);
 Then(
   '{actor} finds the most played replies in order {string}',
   (w, actor: Actor, order: string) => {

@@ -238,14 +238,20 @@ export const PublicOpenings: Story = {
   },
 };
 
-/** A missing file has a retry, distinct from an opening outside the sample. */
+/** A player can follow named moves on the device while the public results are unavailable. */
 export const OpeningUnavailable: Story = {
   render: () => explorer(async () => null),
   play: async ({ canvasElement }) => {
-    const { page, press } = studyPage(canvasElement);
+    const { page, press, paste } = studyPage(canvasElement);
     await press('Opening explorer');
     await expect(
       await page.findByRole('button', { name: 'Retry opening explorer' })
     ).toBeEnabled();
+    await paste('Find a named move', 'e4');
+    await press(/Play e4 · King's Pawn Game/);
+    await expect(
+      await page.findByRole('button', { name: /Play c5 · Sicilian Defense/ })
+    ).toBeEnabled();
+    await expect(page.queryByText(/rated games/)).toBeNull();
   },
 };
