@@ -5,14 +5,16 @@ import {
   ProfileMatchActivityView,
 } from './profile-match-activity-view';
 
-export const POPULATED_ACTIVITY: MatchActivityState = {
-  kind: 'ready',
-  notice: null,
-  values: {
-    finished: 12,
-    won: 7,
-    drawn: 2,
-    recent: [
+export const POPULATED_ACTIVITY = {
+  stats: {
+    kind: 'ready',
+    notice: null,
+    values: { finished: 12, won: 7, drawn: 2 },
+  },
+  history: {
+    kind: 'ready',
+    notice: null,
+    values: [
       {
         game: 'Chess',
         gameId: games.chess,
@@ -45,19 +47,25 @@ export const POPULATED_ACTIVITY: MatchActivityState = {
       },
     ],
   },
-};
+} satisfies MatchActivityState;
+
 export const EMPTY_ACTIVITY: MatchActivityState = {
-  kind: 'ready',
-  notice: null,
-  values: { finished: 0, won: 0, drawn: 0, recent: [] },
+  stats: {
+    kind: 'ready',
+    notice: null,
+    values: { finished: 0, won: 0, drawn: 0 },
+  },
+  history: { kind: 'ready', notice: null, values: [] },
 };
-export const OFFLINE_ACTIVITY: MatchActivityState =
-  POPULATED_ACTIVITY.kind === 'ready'
-    ? {
-        ...POPULATED_ACTIVITY,
-        notice: { kind: 'offline', validatedAt: '2026-11-30T07:30:00Z' },
-      }
-    : POPULATED_ACTIVITY;
+
+const offline = {
+  kind: 'offline',
+  validatedAt: '2026-11-30T07:30:00Z',
+} as const;
+export const OFFLINE_ACTIVITY: MatchActivityState = {
+  stats: { ...POPULATED_ACTIVITY.stats, notice: offline },
+  history: { ...POPULATED_ACTIVITY.history, notice: offline },
+};
 
 export function EmptyMatchActivity(): JSX.Element {
   return (

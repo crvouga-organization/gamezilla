@@ -9,16 +9,17 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { Empty, Failure } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { GameReference } from '@product/collab-ui-client/space-directory';
+import type { MatchRecordCounts } from '@product/game-matchmaking-shared/profile-match-queries';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
-import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
 import {
-  MatchActivityPlaceholder,
+  MatchHistoryPlaceholder,
   MatchSection,
+  MatchStatsPlaceholder,
 } from './profile-match-placeholders';
 import { SavedResultsCaption } from './saved-results-caption';
 
@@ -28,13 +29,10 @@ type MatchActivityEntry = {
   readonly result: 'won' | 'lost' | 'draw';
   readonly started: string;
 };
-type MatchActivityValues = {
-  readonly finished: number;
-  readonly won: number;
-  readonly drawn: number;
-  readonly recent: readonly MatchActivityEntry[];
+export type MatchActivityState = {
+  readonly stats: QueryRegion<MatchRecordCounts>;
+  readonly history: QueryRegion<readonly MatchActivityEntry[]>;
 };
-export type MatchActivityState = QueryRegion<MatchActivityValues>;
 
 function MatchActivityRow(props: {
   readonly entry: MatchActivityEntry;
@@ -68,137 +66,188 @@ function MatchActivityRow(props: {
   );
 }
 
-type ReadyActivity = Extract<MatchActivityState, { kind: 'ready' }>;
-
-function NoMatches(props: { readonly children?: JSX.Element }): JSX.Element {
-  return (
-    <Section purpose="results">
-      {props.children}
-      <Empty
-        scope="section"
-        subject="matchmaking"
-        title={<Trans>No matches yet</Trans>}
-        body={<Trans>Find an opponent in a space to play one.</Trans>}
-        dataSet={{ testid: 'profile-match-activity-empty' }}
-      />
-    </Section>
-  );
-}
-
-function MatchRecord(props: { readonly state: ReadyActivity }): JSX.Element {
+function MatchFigures(props: {
+  readonly counts: MatchRecordCounts;
+}): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
-      when={
-        props.state.values.finished > 0 || props.state.values.recent.length > 0
-      }
+      when={props.counts.finished > 0}
       fallback={
-        <MatchSection title={<Trans>Match stats</Trans>}>
-          <NoMatches>
-            <SavedResultsCaption notice={props.state.notice} />
-          </NoMatches>
-        </MatchSection>
+        <Empty
+          scope="section"
+          subject="matchmaking"
+          title={<Trans>No match stats yet</Trans>}
+          body={
+            <Trans>Wins and draws will appear after the first match.</Trans>
+          }
+        />
       }
     >
-      <MatchFigures state={props.state} label={t`Match stats`} />
+      <Summary
+        state="ready"
+        label={t`Match stats`}
+        figures={[
+          {
+            label: <Trans>Finished</Trans>,
+            value: props.counts.finished,
+            testId: 'profile-matches-finished',
+          },
+          {
+            label: <Trans>Wins</Trans>,
+            value: props.counts.won,
+            testId: 'profile-matches-won',
+          },
+          {
+            label: <Trans>Draws</Trans>,
+            value: props.counts.drawn,
+            testId: 'profile-matches-drawn',
+          },
+        ]}
+      />
     </Show>
   );
 }
 
-function MatchFigures(props: {
-  readonly state: ReadyActivity;
-  readonly label: string;
-}): JSX.Element {
-  return (
-    <Section purpose="directory">
-      <MatchSection title={<Trans>Match stats</Trans>}>
-        <SavedResultsCaption notice={props.state.notice} />
-        <Summary
-          state="ready"
-          label={props.label}
-          figures={[
-            {
-              label: <Trans>Finished</Trans>,
-              value: props.state.values.finished,
-              testId: 'profile-matches-finished',
-            },
-            {
-              label: <Trans>Wins</Trans>,
-              value: props.state.values.won,
-              testId: 'profile-matches-won',
-            },
-            {
-              label: <Trans>Draws</Trans>,
-              value: props.state.values.drawn,
-              testId: 'profile-matches-drawn',
-            },
-          ]}
-        />
-      </MatchSection>
-      <MatchSection title={<Trans>Recent match activity</Trans>}>
-        <Show
-          when={props.state.values.recent.length > 0}
-          fallback={<NoMatches />}
-        >
-          <Collection
-            scope="sequence"
-            dataSet={{ testid: 'profile-match-activity-feed' }}
-          >
-            <For each={props.state.values.recent}>
-              {(entry) => <MatchActivityRow entry={entry} />}
-            </For>
-          </Collection>
-        </Show>
-      </MatchSection>
-    </Section>
-  );
-}
-
-function MatchRecordPending(props: {
-  readonly sync: 'downloading' | 'offline' | 'failed';
-  readonly onRetry: () => Promise<unknown>;
+function RecentMatches(props: {
+  readonly recent: readonly MatchActivityEntry[];
 }): JSX.Element {
   return (
     <Show
-      when={props.sync !== 'downloading' ? props.sync : undefined}
-      fallback={<MatchActivityPlaceholder />}
+      when={props.recent.length > 0}
+      fallback={
+        <Empty
+          scope="section"
+          subject="matchmaking"
+          title={<Trans>No recent matches</Trans>}
+          body={<Trans>Finished matches will appear here.</Trans>}
+          dataSet={{ testid: 'profile-match-activity-empty' }}
+        />
+      }
     >
-      {(sync) => (
-        <MatchSection title={<Trans>Match stats</Trans>}>
-          <MatchResultsNotDownloaded sync={sync()} onRetry={props.onRetry} />
-        </MatchSection>
-      )}
+      <Collection
+        scope="sequence"
+        dataSet={{ testid: 'profile-match-activity-feed' }}
+      >
+        <For each={props.recent}>
+          {(entry) => <MatchActivityRow entry={entry} />}
+        </For>
+      </Collection>
     </Show>
   );
 }
 
-/** A person's all-time match record and recent finishes across their games. */
+function unavailableTitle(part: keyof MatchActivityState, offline: boolean) {
+  if (part === 'stats')
+    return offline ? (
+      <Trans>Match stats aren’t on this device yet</Trans>
+    ) : (
+      <Trans>Match stats couldn’t load</Trans>
+    );
+  return offline ? (
+    <Trans>Match history isn’t on this device yet</Trans>
+  ) : (
+    <Trans>Match history couldn’t load</Trans>
+  );
+}
+
+function MatchResultRegion<T>(props: {
+  readonly part: keyof MatchActivityState;
+  readonly state: QueryRegion<T>;
+  readonly onRetry: () => Promise<unknown>;
+  readonly children: (values: T) => JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  const stats = () => props.part === 'stats';
+  const pending = () =>
+    stats() ? <MatchStatsPlaceholder /> : <MatchHistoryPlaceholder />;
+  return (
+    <MatchSection title={stats() ? t`Match stats` : t`Recent match activity`}>
+      {drawRegion(props.state, {
+        reading: pending,
+        notDownloaded: (sync) => {
+          if (sync === 'downloading') return pending();
+          const offline = sync === 'offline';
+          return (
+            <Failure
+              read="absent"
+              scope="section"
+              title={unavailableTitle(props.part, offline)}
+              offline={offline}
+              retry={props.onRetry}
+            />
+          );
+        },
+        denied: () => (
+          <Empty
+            scope="section"
+            subject="private"
+            title={stats() ? t`Stats are private` : t`Match history is private`}
+            dataSet={{
+              testid: stats()
+                ? 'profile-match-stats-denied'
+                : 'profile-match-activity-denied',
+            }}
+          />
+        ),
+        ready: (result) => (
+          <>
+            <SavedResultsCaption notice={result.notice} />
+            {props.children(result.values)}
+          </>
+        ),
+      })}
+    </MatchSection>
+  );
+}
+
+function bothEmpty({ stats, history }: MatchActivityState) {
+  return (
+    stats.kind === 'ready' &&
+    stats.values.finished === 0 &&
+    stats.notice === null &&
+    history.kind === 'ready' &&
+    history.values.length === 0 &&
+    history.notice === null
+  );
+}
+
+/** A person's all-time match record and recent finishes have separate audiences. */
 export function ProfileMatchActivityView(props: {
   readonly state: MatchActivityState;
   readonly onRetry: () => Promise<unknown>;
 }): JSX.Element {
+  const stats = createMemo(() => props.state.stats);
+  const history = createMemo(() => props.state.history);
   return (
-    <>
-      {drawRegion(props.state, {
-        reading: () => <MatchActivityPlaceholder />,
-        notDownloaded: (sync) => (
-          <MatchRecordPending sync={sync} onRetry={props.onRetry} />
-        ),
-        denied: () => (
+    <Show
+      when={!bothEmpty(props.state)}
+      fallback={
+        <MatchSection title={<Trans>Match stats</Trans>}>
           <Section purpose="results">
             <Empty
               scope="section"
               subject="matchmaking"
-              title={<Trans>Match results are unavailable</Trans>}
-              body={
-                <Trans>This account can’t see match results right now.</Trans>
-              }
-              dataSet={{ testid: 'profile-match-activity-denied' }}
+              title={<Trans>No matches yet</Trans>}
+              body={<Trans>Find an opponent in a space to play one.</Trans>}
+              dataSet={{ testid: 'profile-match-activity-empty' }}
             />
           </Section>
-        ),
-        ready: (record) => <MatchRecord state={record} />,
-      })}
-    </>
+        </MatchSection>
+      }
+    >
+      <Section purpose="directory">
+        <MatchResultRegion part="stats" state={stats()} onRetry={props.onRetry}>
+          {(counts) => <MatchFigures counts={counts} />}
+        </MatchResultRegion>
+        <MatchResultRegion
+          part="history"
+          state={history()}
+          onRetry={props.onRetry}
+        >
+          {(recent) => <RecentMatches recent={recent} />}
+        </MatchResultRegion>
+      </Section>
+    </Show>
   );
 }
