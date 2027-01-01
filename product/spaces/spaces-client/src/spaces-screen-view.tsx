@@ -10,7 +10,11 @@ import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-hand
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { SpacesFilter, SpacesLobbyStatus } from './spaces-lobby-view';
-import { preloadSpacesList, SpacesLobbyView } from './spaces-lobby-view';
+import {
+  preloadSpacesList,
+  SpacesLobbyView,
+  useSpacesFilter,
+} from './spaces-lobby-view';
 
 export { preloadSpacesList };
 
@@ -49,9 +53,10 @@ export type SpacesScreenViewProps = {
  */
 export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
   const { t } = useLingui();
-
+  const { currentFilter, chooseFilter } = useSpacesFilter(props);
   const primaryAction = createMemo(
     (): Creation => ({
+      available: currentFilter() === 'active',
       labels: {
         idle: t`New space`,
         loading: t`Opening…`,
@@ -59,7 +64,6 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       },
       operation: () => props.onStartSpace(),
       result: 'joined-space',
-
       dataSet: { testid: Handles.spaceStart },
     })
   );
@@ -68,8 +72,8 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       status={props.status}
       hostedCount={props.hostedCount}
       spaces={props.spaces}
-      filter={props.filter}
-      onFilterChange={props.onFilterChange}
+      filter={currentFilter()}
+      onFilterChange={chooseFilter}
       renderGames={props.renderGames}
       showDiscover={props.showDiscover}
       recommended={props.recommended}
