@@ -1,7 +1,11 @@
 import { present } from '@platform/assert-shared/present';
 import { QUEEN_OF_SPADES } from './card-values';
 import { type Card, DECK, rankOf, suitOf } from './hearts-cards';
-import { type HeartsPosition, positionRules } from './hearts-position';
+import {
+  type HeartsPosition,
+  type HeartsRulesConfig,
+  positionRules,
+} from './hearts-position';
 import { seatToPlay } from './hearts-tricks';
 import type { Seat } from './seating';
 
@@ -14,6 +18,17 @@ export function heartsBroken(position: HeartsPosition): boolean {
   return position.plays.some((card) => suitOf(card) === 'H');
 }
 
+function firstTrickRestriction(
+  rules: HeartsRulesConfig,
+  hand: readonly Card[]
+): Card[] | null {
+  if (rules.breaking === 'open' || rules.breaking === 't1points') return null;
+  const safe = hand.filter(
+    (card) => suitOf(card) !== 'H' && card !== QUEEN_OF_SPADES
+  );
+  return safe.length > 0 ? safe : null;
+}
+
 function legalLeadCards(
   position: HeartsPosition,
   hand: readonly Card[]
@@ -21,15 +36,8 @@ function legalLeadCards(
   if (position.plays.length < 4) {
     const rules = positionRules(position);
     if (!rules.rotateLead) return hand.filter((card) => card === '2C');
-    const clean = hand.filter(
-      (card) => suitOf(card) !== 'H' && card !== QUEEN_OF_SPADES
-    );
-    if (
-      clean.length &&
-      rules.breaking !== 'open' &&
-      rules.breaking !== 't1points'
-    )
-      return clean;
+    const safe = firstTrickRestriction(rules, hand);
+    if (safe) return safe;
   }
   const leads = heartsBroken(position)
     ? [...hand]
@@ -53,13 +61,8 @@ export function legalCards(
   );
   const following = hand.filter((card) => suitOf(card) === led);
   if (following.length > 0) return following;
-  const breaking = positionRules(position).breaking;
-  const allowFirstTrickPoints = breaking === 't1points' || breaking === 'open';
-  if (position.plays.length >= 4 || allowFirstTrickPoints) return [...hand];
-  const safe = hand.filter(
-    (card) => suitOf(card) !== 'H' && card !== QUEEN_OF_SPADES
-  );
-  return safe.length > 0 ? safe : [...hand];
+  if (position.plays.length >= 4) return [...hand];
+  return firstTrickRestriction(positionRules(position), hand) ?? [...hand];
 }
 
 export type CardRefusal =
@@ -84,7 +87,8 @@ export function cardRefusal(
   if (position.plays.length === 0) {
     const rules = positionRules(position);
     if (!rules.rotateLead) return 'lead the two of clubs';
-    if (rules.breaking !== 't1points') return 'no points on the first trick';
+    if (firstTrickRestriction(rules, hand))
+      return 'no points on the first trick';
   }
   if (inTrick === 0) return 'hearts not broken';
   const led = suitOf(

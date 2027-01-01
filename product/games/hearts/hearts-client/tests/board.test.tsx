@@ -11,8 +11,12 @@ import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/soli
 import { HeartsBoard } from '@product/hearts-client/hearts-board';
 import { heartsGameClient } from '@product/hearts-client/hearts-game-client';
 import { heartsGameShared } from '@product/hearts-shared/hearts-game';
-import { encodeHearts } from '@product/hearts-shared/hearts-position';
+import {
+  encodeHearts,
+  INITIAL_HEARTS,
+} from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import { MATCHED_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
 import { fireEvent } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -118,6 +122,26 @@ test('only the cards the rules allow can be played; the two of clubs leads', () 
   expect(played).toEqual([]);
   fireEvent.click(byTestId('hearts-card-2C'));
   expect(played).toEqual(['2C']);
+});
+
+test('open rules let the queen lead and explain why hearts still cannot lead', () => {
+  const position = encodeHearts({
+    ...INITIAL_HEARTS,
+    phase: 'play',
+    lead: 0,
+    rules: { ...MATCHED_HEARTS_RULES, breaking: 'open' },
+  });
+  const played: string[] = [];
+  board({ position, hand: '3C6CAC2D7DJDKD2SQSAS4H5HKH' }, played);
+  const heart = byTestId('hearts-card-4H');
+  expect(disabled('4H')).toBe(true);
+  const id = heart.getAttribute('aria-describedby');
+  expect(document.getElementById(id ?? '')?.textContent).toBe(
+    'Hearts are not broken yet. Lead another suit.'
+  );
+  expect(disabled('QS')).toBe(false);
+  fireEvent.click(byTestId('hearts-card-QS'));
+  expect(played).toEqual(['QS']);
 });
 
 test('three cards are chosen, then passed together; passing progress shows who has passed, never what', () => {
