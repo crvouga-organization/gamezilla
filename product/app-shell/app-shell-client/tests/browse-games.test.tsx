@@ -96,13 +96,14 @@ test('every play filter shows only supported games and starts the chosen mode', 
   ]);
 });
 
-test('typing replaces the catalogue and clearing the field restores it', async () => {
+test('typing and clearing a search preserve the selected mode without hiding people', async () => {
   const { setQuery, plays } = await browse();
   choose('Puzzles');
   setQuery('pong');
   flush();
   expect(screen.queryByTestId('browse-games')).toBeNull();
-  expect(screen.getByTestId('game-found-pong')).toBeVisible();
+  expect(screen.queryByTestId('game-found-pong')).toBeNull();
+  expect(screen.getByText(/No games match this mode/)).toBeVisible();
   setQuery('jordan');
   flush();
   expect(screen.queryByTestId('game-found')).toBeNull();
@@ -110,6 +111,45 @@ test('typing replaces the catalogue and clearing the field restores it', async (
   setQuery('');
   flush();
   await screen.findByTestId('browse-games');
-  expect(games()).toHaveLength(10);
+  expect(games()).toHaveLength(4);
   expect(plays).toEqual([]);
+});
+
+test('named games start only in the requested mode, including when switching filters', async () => {
+  const { setQuery, plays } = await browse();
+  choose('Online');
+  setQuery('cards');
+  flush();
+  const hearts = await screen.findByTestId('game-found-hearts');
+  expect(hearts).toHaveTextContent('Hearts · Find match');
+  expect(plays).toEqual([]);
+  fireEvent.click(hearts);
+  choose('Puzzles');
+  expect(screen.queryByTestId('game-found-hearts')).toBeNull();
+  setQuery('tiles');
+  flush();
+  const words = await screen.findByTestId('game-found-word-tiles');
+  expect(words).toHaveTextContent('Word Tiles · Puzzle');
+  fireEvent.click(words);
+  choose('Bots');
+  fireEvent.click(screen.getByTestId('game-found-word-tiles'));
+  expect(plays).toEqual([
+    'hearts:person',
+    'word-tiles:puzzle',
+    'word-tiles:computer',
+  ]);
+});
+
+test('a bot filter cannot silently turn into a puzzle or override an explicit puzzle search', async () => {
+  const { setQuery, plays } = await browse();
+  choose('Bots');
+  setQuery('sokoban');
+  flush();
+  expect(screen.queryByTestId('game-found-sokoban')).toBeNull();
+  setQuery('chess puzzle');
+  flush();
+  expect(screen.queryByTestId('game-found-chess')).toBeNull();
+  choose('All games');
+  fireEvent.click(await screen.findByTestId('game-found-chess'));
+  expect(plays).toEqual(['chess:puzzle']);
 });
