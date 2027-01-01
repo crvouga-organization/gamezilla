@@ -15,8 +15,9 @@ import {
 } from '@product/word-tiles-shared/word-tiles-position';
 
 import { fireEvent } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
-function renderMatch() {
+function renderMatch(drawToAnswer = () => false) {
   const { clock, timers } = createHarnessClock();
   return render(() => (
     <ClockProvider clock={clock} timers={timers}>
@@ -28,6 +29,7 @@ function renderMatch() {
           })}
           orientation="white"
           interactive
+          drawToAnswer={drawToAnswer()}
           sound={false}
           syncKey={0}
           testId="board-fixture"
@@ -82,6 +84,104 @@ test('fifteen-column CAT/TOE board reaches a remote intersection by keyboard wit
   expect(
     view.getByTestId('board-fixture-cell-o15').getAttribute('data-state')
   ).toBe('empty');
+});
+
+function touchPhone() {
+  const match = window.matchMedia;
+  const media: MediaQueryList[] = [];
+  let landscape = false;
+  window.matchMedia = (query) => {
+    const result = match.call(window, query);
+    if (query.includes('639px') || query.includes('pointer: coarse')) {
+      Object.defineProperty(result, 'matches', {
+        configurable: true,
+        get: () => query.includes('639px') ? !landscape : landscape,
+      });
+      media.push(result);
+    }
+    return result;
+  };
+  return {
+    rotate() {
+      landscape = !landscape;
+      for (const query of media) query.dispatchEvent(new Event('change'));
+      flush();
+    },
+    restore() {
+      window.matchMedia = match;
+    },
+  };
+}
+
+function boardSlot(board: HTMLElement, width: number, height: number) {
+  const slot = board.closest('[data-word-tile-workspace] > *');
+  if (!slot) throw new Error('Missing word board slot');
+  Object.defineProperties(slot, {
+    clientWidth: {value: width},
+    clientHeight: {value: height},
+  });
+}
+
+test('a sideways touch board keeps a staged tile, selection and focus while locating the next square', () => {
+  const phone = touchPhone();
+  try {
+    const view = renderMatch();
+    const board = view.getByTestId('board-fixture');
+    boardSlot(board, 350, 341);
+    const staged = view.getByTestId('board-fixture-cell-j8');
+    fireEvent.click(view.getByTestId('board-fixture-rack-11'));
+    staged.focus();
+    fireEvent.click(staged);
+    expect(staged.dataset['state']).toBe('tentative');
+    const rack = view.getByTestId('board-fixture-rack-0');
+    fireEvent.click(rack);
+    phone.rotate();
+    expect(board.dataset['enlarged']).toBe('true');
+    expect(document.activeElement).toBe(staged);
+    expect(board.hasAttribute('data-drop-board')).toBe(true);
+    const toggle = view.getByRole('button', { name: 'Show whole board' });
+    fireEvent.click(toggle);
+    expect(board.dataset['enlarged']).toBe('false');
+    expect(board.hasAttribute('data-drop-board')).toBe(false);
+    expect(toggle.getAttribute('aria-label')).toBe('Enlarge board');
+    fireEvent.click(staged);
+    expect(staged.dataset['state']).toBe('tentative');
+    expect(board.dataset['enlarged']).toBe('true');
+    fireEvent.click(toggle);
+    fireEvent.keyDown(staged, { key: 'End', ctrlKey: true });
+    const edge = view.getByTestId('board-fixture-cell-o15');
+    expect(document.activeElement).toBe(edge);
+    expect(edge.getAttribute('aria-label')).toContain('Zoom');
+    fireEvent.keyDown(edge, { key: 'A' });
+    fireEvent.click(edge);
+    expect(edge.dataset['state']).toBe('empty');
+    expect(rack.getAttribute('aria-pressed')).toBe('true');
+    expect(board.dataset['enlarged']).toBe('true');
+    expect(document.activeElement).toBe(edge);
+    expect(board.hasAttribute('data-drop-board')).toBe(true);
+    fireEvent.click(edge);
+    expect(edge.dataset['state']).toBe('tentative');
+    expect(staged.dataset['state']).toBe('tentative');
+    phone.rotate();
+    expect(board.dataset['enlarged']).toBe('true');
+    expect(view.queryByTestId('board-fixture-zoom')).toBeNull();
+  } finally {
+    phone.restore();
+  }
+});
+
+test('a touch board with room for all fifteen columns and rows already has a full view', () => {
+  const phone = touchPhone();
+  try {
+    const view = renderMatch();
+    const board = view.getByTestId('board-fixture');
+    boardSlot(board, 900, 720);
+    phone.rotate();
+    expect(board.dataset['enlarged']).toBe('false');
+    expect(view.queryByTestId('board-fixture-zoom')).toBeNull();
+  } finally {
+    phone.restore();
+  }
 });
 
 // regression: word-tiles-map-label-in-name

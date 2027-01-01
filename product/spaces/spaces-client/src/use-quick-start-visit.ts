@@ -14,6 +14,7 @@ import {
 } from '@product/quick-play-client/quick-play-kind';
 import type { QuickStart } from '@product/quick-play-client/quick-start-context';
 import { type Accessor, createMemo, untrack } from 'solid-js';
+import { useQuickMatchVisit } from './quick-match-visit';
 import {
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
@@ -36,11 +37,13 @@ export function useQuickStartVisit(args: {
   const router = useRouter();
   const session = useSpaceSessionUi();
   const device = useSpaceSessionStatus();
+  const visit = useQuickMatchVisit();
   const showsScreen = useSpaceCan(
     () => session.spaceId,
     PERMISSION.spacesShowScreen
   );
   const [answered, setAnswered] = createSteadySignal(params, () => false);
+  const [forwarded, setForwarded] = createSteadySignal(params, () => false);
   const asked = createMemo((): QuickPlayKind | null => {
     if (answered() || device?.checking === true || device?.readOnly === true)
       return null;
@@ -52,8 +55,18 @@ export function useQuickStartVisit(args: {
     setAnswered(true);
     untrack(() => router.replace(spaceDetailHref(session.spaceId)));
   };
-  createSteadyEffect(asked, (kind) => {
+  const requested = () => ({
+    kind: asked(),
+    match: visit?.target(session.spaceId, args.gameId()),
+    lostControl: device?.readOnly === true && !device.checking,
+  });
+  createSteadyEffect(requested, ({ kind, match, lostControl }) => {
+    if (match && lostControl) visit?.drop(match);
     if (kind === null) return;
+    if (untrack(forwarded)) {
+      if (!match) settle();
+      return;
+    }
     const screen = untrack(() => args.screenFor(kind));
     if (screen === undefined) {
       settle();
@@ -61,7 +74,10 @@ export function useQuickStartVisit(args: {
     }
     if (untrack(args.navigation.screen) !== screen)
       untrack(() => args.navigation.show(screen));
-    if (!args.startsOnceShown(screen)) settle();
+    if (match) {
+      setForwarded(true);
+      visit?.arrive(match);
+    } else if (!args.startsOnceShown(screen)) settle();
   });
   return { wants: (kind) => asked() === kind, settle };
 }

@@ -223,12 +223,28 @@ const renderPopPractice = (args: { position: string }) => (
   <ConnectFourRematch position={args.position} onExit={() => undefined} />
 );
 
+/** Practice opened from the game menu has no replay to return to. */
+export const FreshPractice: Story = {
+  render: (args) => <ConnectFourRematch onExit={() => args.onAction('exit')} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const exit = await page.findByTestId('rematch-exit');
+    await expect(exit).toBeVisible();
+    await expect(exit).toHaveAccessibleName('Done');
+    await expect(page.queryByText(/Game unchanged/)).toBeNull();
+  },
+};
+
 export const RetryPop: Story = {
   parameters: { liveAudio: true },
   args: { position: POP_OUT_GAME },
   render: renderPopPractice,
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
+    await expect(await page.findByTestId('rematch-exit')).toHaveAccessibleName(
+      'Replay'
+    );
+    await expect(page.getByText('From move 13 · Game unchanged')).toBeVisible();
     const hint = await page.findByRole('button', { name: 'Hint' });
     await userEvent.click(hint);
     await expectPracticeText(await page.findByText(/Look across row 2/));

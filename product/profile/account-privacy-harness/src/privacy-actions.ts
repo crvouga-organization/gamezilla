@@ -30,26 +30,38 @@ export const proveAccount = scenarioAction({
 
 export const openPrivacy = scenarioAction({
   name: 'openPrivacy',
-  act: async (s, actor: string) => {
+  act: async (s, actor: string, task: 'export' | 'delete' | 'receipt') => {
     await ensureActor(s, actor);
     const handle = s.actors.get(actor);
     if (handle === undefined) throw new Error('Privacy actor missing');
-    if ((await handle.currentPath()) !== '/profile/privacy') {
-      if ((await signedInAccountOf(s, actor)) !== null) {
-        await openAccountScreen(s, handle.ui);
-        await handle.ui.get('account-privacy').tap();
-      } else {
-        await handle.openLink('/profile/privacy');
-      }
+    const target = handle.ui.get(
+      {
+        export: 'privacy-export-task',
+        delete: 'privacy-deletion-task',
+        receipt: 'privacy-deletion-receipt',
+      }[task]
+    );
+    if (task === 'receipt' || (await signedInAccountOf(s, actor)) === null) {
+      // A receipt must be reachable again, even after sign-out and a reload.
+      await handle.openLink('/profile/privacy');
+      await handle.ui.get(`privacy-open-${task}`).tap();
+    } else if (
+      !(await target.isVisible()) ||
+      (await handle.ui.get('privacy-export-owner-denial').isVisible())
+    ) {
+      await openAccountScreen(s, handle.ui);
+      await handle.ui
+        .get(task === 'delete' ? 'account-delete' : 'account-privacy')
+        .tap();
     }
-    await handle.ui.get('privacy-deletion-task').expect.visible();
+    await target.expect.visible();
   },
 });
 
 export const reviewDeletion = scenarioAction({
   name: 'reviewDeletion',
   act: async (s, actor: string) => {
-    await Promise.resolve(openPrivacy.act(s, actor));
+    await Promise.resolve(openPrivacy.act(s, actor, 'delete'));
     await choosePrivacyControl(
       s,
       actor,
@@ -107,7 +119,7 @@ export const cancelDeletion = scenarioAction({
 export const askForExport = scenarioAction({
   name: 'askForExport',
   act: async (s, actor: string) => {
-    await Promise.resolve(openPrivacy.act(s, actor));
+    await Promise.resolve(openPrivacy.act(s, actor, 'export'));
     await choosePrivacyControl(
       s,
       actor,

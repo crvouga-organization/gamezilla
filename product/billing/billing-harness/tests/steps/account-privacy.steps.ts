@@ -40,7 +40,7 @@ Then(
   }
 );
 When('{actor} views the account deletion outcome', async (w, actor: Actor) => {
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'receipt');
 });
 Then(
   '{actor} is told cancellation is still being completed',

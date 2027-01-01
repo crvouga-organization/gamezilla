@@ -5,6 +5,12 @@ Feature: Take a private copy of personal data
 
   Rule: Only the recently proven account can ask for its export
 
+    Scenario: Checking export options keeps account deletion separate
+      Given Alice has a recently proven account
+      When Alice checks on the personal-data export
+      Then Alice can request a personal-data export without seeing a deletion choice
+      And no personal-data export has been prepared for Alice
+
     @regression:privacy-dates-raw-iso
     Scenario: A person requests their own export
       Given Alice has a recently proven account

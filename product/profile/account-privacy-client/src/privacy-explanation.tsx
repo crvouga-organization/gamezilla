@@ -1,5 +1,8 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
@@ -37,7 +40,10 @@ function Consequences(props: {
   );
 }
 
-function DeletionChanges(): JSX.Element {
+function DeletionChanges(props: {
+  readonly onNavigate: (href: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
   return (
     <Collection scope="directory" title={<Trans>What deletion changes</Trans>}>
       <Consequences>
@@ -61,6 +67,14 @@ function DeletionChanges(): JSX.Element {
           </Trans>
         </Consequence>
       </Consequences>
+      <Entry
+        behavior="visit"
+        topic="exportData"
+        title={t`Export your data first`}
+        href="/profile/privacy?task=export"
+        navigate={props.onNavigate}
+        dataSet={{ testid: 'privacy-export-first' }}
+      />
     </Collection>
   );
 }
@@ -167,10 +181,11 @@ function RetentionNotices(props: {
  */
 export function PrivacyExplanation(props: {
   readonly legal: LegalObligation | null;
+  readonly onNavigate: (href: string) => void;
 }): JSX.Element {
   return (
     <Section purpose="workflow" testId="privacy-consequences">
-      <DeletionChanges />
+      <DeletionChanges onNavigate={props.onNavigate} />
       <SpacesAndPayments />
       <RetentionNotices legal={props.legal} />
     </Section>

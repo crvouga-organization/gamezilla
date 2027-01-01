@@ -15,15 +15,20 @@ import {
   relaySymbols,
 } from '@product/sokoban-shared/relay-rules';
 
-import { createMemo, createSignal, onSettled, Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup, onSettled, Show } from 'solid-js';
 
 import { SokobanSizeControls } from './sokoban-size-controls';
+
+export type PublishPuzzle = (
+  rows: string[],
+  signal: AbortSignal
+) => Promise<'committed' | 'refused' | 'unknown'>;
 
 type EditorProps = {
   initial: string[];
   cancel: () => void;
   registerClose?: ((request: () => void) => void) | undefined;
-  save: (rows: string[]) => void;
+  save: PublishPuzzle;
   disabled: boolean;
 };
 
@@ -163,10 +168,50 @@ function DiscardConfirmation(props: {
   );
 }
 
+function usePublish(props: EditorProps, draft: ReturnType<typeof createDraft>) {
+  const { t } = useLingui();
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  const [state, setState] = createSignal<
+    'saving' | 'refused' | 'unknown' | 'changed'
+  >();
+  const pending = () => state() === 'saving';
+  const message = () => {
+    switch (state()) {
+      case 'saving':
+        return t`Saving to the room…`;
+      case 'refused':
+        return t`The room couldn’t save this puzzle. Your edits are here. Try saving again.`;
+      case 'unknown':
+        return t`The room hasn’t confirmed this save. Your edits are here.`;
+      case 'changed':
+        return t`The room saved your earlier version. Save again to include your latest edits.`;
+      default:
+        return null;
+    }
+  };
+  const save = async () => {
+    if (pending() || props.disabled) return;
+    const rows = draft.rows();
+    setState('saving');
+    try {
+      const outcome = await props.save(rows, controller.signal);
+      if (controller.signal.aborted) return;
+      if (outcome !== 'committed') setState(outcome);
+      else if (draft.rows() !== rows) setState('changed');
+      else props.cancel();
+    } catch {
+      if (!controller.signal.aborted) setState('unknown');
+    }
+  };
+  return { message, pending, save };
+}
+
 export function RelayEditor(props: EditorProps) {
   const [checking, setChecking] = createSignal(false);
   const [leaving, setLeaving] = createSignal(false);
   const draft = createDraft(props.initial);
+  const publish = usePublish(props, draft);
   const { issue, resize, feedback } = useValidation(draft);
   const cancel = () => {
     if (checking()) setChecking(false);
@@ -194,13 +239,17 @@ export function RelayEditor(props: EditorProps) {
             disabled={props.disabled}
             onResize={resize}
           />
-          <Feedback warning={!!issue()}>{feedback()}</Feedback>
+          <Feedback
+            warning={!!issue() || (!!publish.message() && !publish.pending())}
+          >
+            {issue() ? feedback() : (publish.message() ?? feedback())}
+          </Feedback>
           <EditorActions
             draft={draft}
             blocked={!!issue()}
-            disabled={props.disabled}
+            disabled={props.disabled || publish.pending()}
             check={() => setChecking(true)}
-            save={() => props.save(draft.rows())}
+            save={publish.save}
             cancel={cancel}
           />
         </DepotBuilder>

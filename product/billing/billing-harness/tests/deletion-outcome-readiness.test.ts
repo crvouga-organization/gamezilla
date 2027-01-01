@@ -34,7 +34,7 @@ test('the deleted account can reopen its pending cancellation receipt', async ()
   await s.apply(pauseCancellation);
   await s.apply(proveAccount, 'alice');
   await s.apply(confirmDeletion, 'alice');
-  await s.apply(openPrivacy, 'alice');
+  await s.apply(openPrivacy, 'alice', 'receipt');
   const outcome = await s.read(
     privacyText,
     'alice',

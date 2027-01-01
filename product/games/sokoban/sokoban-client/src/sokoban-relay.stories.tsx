@@ -33,6 +33,13 @@ function RelayExample(props: {
         <RelayView
           run={run()}
           identity={identity}
+          publish={async (rows) => {
+            const action = { type: 'publish', rows } as const;
+            props.controls.send(action);
+            return send(identity, action, run().revision)
+              ? 'committed'
+              : 'refused';
+          }}
           send={(action) => {
             props.controls.send(action);
             send(identity, action, run().revision);
@@ -124,11 +131,13 @@ function createClients(opening: () => Opening) {
     return { device, snapshot, setSnapshot };
   });
   function send(identity: string, action: RelayAction, revision: number) {
-    for (const event of decide(identity, action, revision))
+    const events = decide(identity, action, revision);
+    for (const event of events)
       for (const player of players)
         player.setSnapshot((old) =>
           player.device.reduce(old, structuredClone(event))
         );
+    return events.length !== 0;
   }
   return { players, send };
 }
