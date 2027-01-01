@@ -94,13 +94,18 @@ test('empty search on a phone opens personal history without starting a game', (
   expect(played).toEqual([]);
 });
 
-test('a game answers its own name, one press from the computer or a person', () => {
+test('a game answers its own name, one press from a bot, a person or a puzzle', () => {
   const played = search('draughts');
   fireEvent.click(screen.getByTestId('game-found-draughts'));
   fireEvent.click(
     screen.getByRole('button', { name: 'Find match · Draughts' })
   );
-  expect(played).toEqual(['draughts:computer', 'draughts:person']);
+  fireEvent.click(screen.getByRole('button', { name: 'Puzzle · Draughts' }));
+  expect(played).toEqual([
+    'draughts:computer',
+    'draughts:person',
+    'draughts:puzzle',
+  ]);
   expect(screen.getByText('No people by that name.')).toBeVisible();
   expect(screen.queryByText('No people found')).toBeNull();
 });

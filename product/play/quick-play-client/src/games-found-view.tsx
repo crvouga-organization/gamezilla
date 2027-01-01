@@ -18,15 +18,14 @@ export type GamesFoundViewProps = {
   readonly onPlay: (game: string, kind: QuickPlayKind) => void;
 };
 
-function GameFoundEntry(props: {
+type GameFoundEntryProps = {
   readonly found: GameFound;
   readonly onPlay: GamesFoundViewProps['onPlay'];
-}): JSX.Element {
+};
+
+function GameFoundEntry(props: GameFoundEntryProps): JSX.Element {
   const { t } = useLingui();
   const name = (): string => props.found.game.name;
-  const withPeople = (): boolean =>
-    props.found.starts === 'computer' &&
-    props.found.game.kinds.includes('person');
   return (
     <Show
       when={props.found.starts === 'computer'}
@@ -51,28 +50,45 @@ function GameFoundEntry(props: {
           identity={<GamePicture game={props.found.game.id} />}
           title={name()}
         />
-        <Section purpose="queryActions">
-          <Action
-            scope="task"
-            purpose="primary"
-            label={t`Play a bot`}
-            name={t`Play a bot · ${name()}`}
-            dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
-            run={() => props.onPlay(props.found.game.id, 'computer')}
-          />
-
-          <Show when={withPeople()}>
-            <Action
-              scope="task"
-              purpose="alternative"
-              label={t`Find match`}
-              name={t`Find match · ${name()}`}
-              run={() => props.onPlay(props.found.game.id, 'person')}
-            />
-          </Show>
-        </Section>
+        <NamedGameActions found={props.found} onPlay={props.onPlay} />
       </Section>
     </Show>
+  );
+}
+
+function NamedGameActions(props: GameFoundEntryProps): JSX.Element {
+  const { t } = useLingui();
+  const name = (): string => props.found.game.name;
+  return (
+    <Section purpose="queryActions">
+      <Action
+        scope="task"
+        purpose="primary"
+        label={t`Play a bot`}
+        name={t`Play a bot · ${name()}`}
+        dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
+        run={() => props.onPlay(props.found.game.id, 'computer')}
+      />
+
+      <Show when={props.found.game.kinds.includes('person')}>
+        <Action
+          scope="task"
+          purpose="alternative"
+          label={t`Find match`}
+          name={t`Find match · ${name()}`}
+          run={() => props.onPlay(props.found.game.id, 'person')}
+        />
+      </Show>
+      <Show when={props.found.game.kinds.includes('puzzle')}>
+        <Action
+          scope="task"
+          purpose="alternative"
+          label={t`Puzzle`}
+          name={t`Puzzle · ${name()}`}
+          run={() => props.onPlay(props.found.game.id, 'puzzle')}
+        />
+      </Show>
+    </Section>
   );
 }
 
