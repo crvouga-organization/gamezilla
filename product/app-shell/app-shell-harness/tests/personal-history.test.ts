@@ -66,6 +66,7 @@ for (const player of ['guest', 'signed-in player']) {
     await search.input('chess won');
     await result.expect.visible({ timeoutMs: 4000 });
     await result.tap();
+    await ui.get('personal-final-board').expect.visible({ timeoutMs: 4000 });
     await ui.get('personal-result-close').tap();
     await result.expect.visible();
     await ui.get('personal-clear-group').expect.visible();
