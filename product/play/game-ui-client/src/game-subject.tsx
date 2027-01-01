@@ -372,18 +372,20 @@ function modeKey(terms: Conditions) {
       return terms.phase === 'entry' ? 'play-friend' : 'game-session';
   }
 }
+function matchmakingTime(terms: Extract<Conditions, { play: 'ranked' }>) {
+  if (terms.timed) return null;
+  return (
+    <>
+      <Phrase purpose="citation" testId="multiplayer-find-clock">
+        {terms.target ?? <Trans>Untimed</Trans>}
+      </Phrase>
+      {terms.choosingStakes ? null : '\u00a0· '}
+    </>
+  );
+}
+
 function timeTerms(terms: Conditions): JSX.Element {
-  if (terms.play === 'ranked') {
-    if (terms.timed) return null;
-    return (
-      <>
-        <Phrase purpose="citation" testId="multiplayer-find-clock">
-          {terms.target ?? <Trans>Untimed</Trans>}
-        </Phrase>
-        {terms.choosingStakes ? null : '\u00a0· '}
-      </>
-    );
-  }
+  if (terms.play === 'ranked') return matchmakingTime(terms);
   if (terms.play === 'bots' && terms.phase === 'entry') return null;
   const clock =
     terms.phase === 'setup' && terms.clock !== 'configurable'
