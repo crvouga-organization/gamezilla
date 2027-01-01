@@ -25,6 +25,7 @@ import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
   readStandaloneDeviceControl,
+  readStandaloneSeatControls,
 } from './multiplayer-device-control';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
@@ -59,6 +60,9 @@ export function readGameCommandAhead(
   args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
   auth: MutationReadAheadAuth | undefined
 ): void {
+  const retryOwners = readPreparedGameCommand(auth?.prepared)?.retryOwners;
+  if (retryOwners !== undefined)
+    void readStandaloneSeatControls(tx, retryOwners, 'retry');
   if (args.spaceId === undefined) {
     if (auth === undefined) return;
     void readParticipantGameRow(tx, undefined, args.gameId, auth.actorId);
