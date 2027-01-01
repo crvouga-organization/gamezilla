@@ -10,9 +10,9 @@ import { version } from './package.json';
 import { installedLane } from './scripts/native-lane';
 
 const commit = process.env['VITE_COMMIT_HASH'];
-const ios = process.env['MOBILE_PLATFORM'] === 'ios';
+const platform = process.env['MOBILE_PLATFORM'] === 'ios' ? 'ios' : 'android';
 const production = process.env['VITE_API_URL'] === brandOrigin('api');
-const lane = installedLane(ios ? 'ios' : undefined);
+const lane = installedLane(platform);
 const config: CapacitorConfig = {
   appId: androidApplicationId(identity),
   appName: identity.brand.name,
@@ -22,8 +22,8 @@ const config: CapacitorConfig = {
     SystemBars: { initialViewportFitValueHint: 'cover' },
     CapacitorUpdater: {
       version: commit ? lane + '+' + commit : version,
-      autoUpdate: production && (ios ? 'onLaunch' : true),
-      periodCheckDelay: production && ios ? 600 : 0,
+      autoUpdate: production && 'onLaunch',
+      periodCheckDelay: production ? 600 : 0,
       updateUrl: webOrigin() + '/api/mobile-update/' + lane,
       statsUrl: '',
       channelUrl: '',

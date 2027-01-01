@@ -65,7 +65,11 @@ export async function publishMobileUpdate(
   const shared = await prepare(version);
   const additional = storeForLane
     ? await Promise.all(
-        [installedLane('ios'), ...previousLanes(version)].map(prepare)
+        [
+          installedLane('ios'),
+          installedLane('android'),
+          ...previousLanes(version),
+        ].map(prepare)
       )
     : [];
   await store.put(archivePath(update), update.bytes, 'application/zip');

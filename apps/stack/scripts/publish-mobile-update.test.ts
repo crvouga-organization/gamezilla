@@ -193,9 +193,14 @@ test('a newer release replaces the advertised version and one from another histo
   });
 });
 
-test('Android edits keep TestFlight on its feed while iOS and bridge changes isolate it', () => {
+test('each platform ignores changes to the other and isolates native and bridge changes', () => {
   const tree =
     '1 apps/client/android/MainActivity.java\n2 apps/client/ios/AppDelegate.swift\n3 apps/client/capacitor.config.ts\n';
+  const android = nativeLane(tree, 'android');
+  expect(android).not.toBe(nativeLane(tree));
+  expect(nativeLane(tree.replace('2 ', '4 '), 'android')).toBe(android);
+  expect(nativeLane(tree.replace('1 ', '4 '), 'android')).not.toBe(android);
+  expect(nativeLane(tree.replace('3 ', '4 '), 'android')).not.toBe(android);
   const ios = nativeLane(tree, 'ios');
   expect(ios).not.toBe(nativeLane(tree));
   expect(nativeLane(tree.replace('1 ', '4 '), 'ios')).toBe(ios);
@@ -203,7 +208,7 @@ test('Android edits keep TestFlight on its feed while iOS and bridge changes iso
   expect(nativeLane(tree.replace('3 ', '4 '), 'ios')).not.toBe(ios);
 });
 
-test('one archive advances TestFlight before the reconciled feed, even after interruption', async () => {
+test('one archive advances Android and TestFlight before the reconciled feed, even after interruption', async () => {
   const store = new ObjectStoreImplInMemory();
   const ios = installedLane('ios');
   const key = 'mobile-update/' + ios + '.json';
@@ -219,6 +224,13 @@ test('one archive advances TestFlight before the reconciled feed, even after int
   expect(await store.head(descriptor)).toBe(false);
   const target = async () => store;
   await publishMobileUpdate(store, update, undefined, target);
+  const android = installedLane('android');
+  const androidPointer = await store.get('mobile-update/' + android + '.json');
+  expect(await new Response(androidPointer?.body).json()).toEqual({
+    version: android + '+' + commit,
+    url: webOrigin() + '/assets/mobile-' + checksum + '.zip',
+    checksum,
+  });
   const pointer = await store.get(key);
   expect(await new Response(pointer?.body).json()).toEqual({
     version: ios + '+' + commit,
