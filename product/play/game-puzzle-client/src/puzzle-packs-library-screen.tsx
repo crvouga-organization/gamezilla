@@ -305,7 +305,7 @@ export function PuzzlePacksLibraryScreen(
         gameId={model.game.id}
         status={model.data.isLoading() ? 'loading' : 'ready'}
         place={contentPlaceOf(model.game.section, model.nav.place())}
-        onOpen={model.nav.open}
+        onOpen={model.openPlace}
         title={model.game.title}
         create={model.creation.state()}
         createDenial={model.createDenial()}
@@ -359,6 +359,10 @@ export function libraryPacksWithRoom(
 function useLibraryHome(props: PuzzlePacksLibraryScreenProps) {
   const game = useContentGame();
   const nav = useContentPlace();
+  const openPlace: typeof nav.open = (place) =>
+    place.screen === 'packs' && game.openPacks
+      ? game.openPacks()
+      : nav.open(place);
   const data = usePuzzlePacksLibraryState();
   const myId = useMyId();
   const { personalDenial, createDenial } = useLibraryDenials();
@@ -384,6 +388,7 @@ function useLibraryHome(props: PuzzlePacksLibraryScreenProps) {
   return {
     game,
     nav,
+    openPlace,
     data,
     personalDenial,
     daily: usePuzzlePackDaily(),
