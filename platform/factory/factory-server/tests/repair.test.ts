@@ -25,6 +25,39 @@ function issue(number: number, ...labels: string[]): Issue {
     created_at: new Date(now).toISOString(),
   };
 }
+test('each run leases one repair and counts other runs against capacity', async () => {
+  const taken = issue(1, 'ci-failure', 'claimed');
+  const ready = [issue(2, 'ci-failure'), issue(3, 'ci-failure')];
+  const writes: string[] = [];
+  const api: Api = async (path, body) => {
+    if (body) writes.push(path);
+    if (path.includes('labels=claimed')) return [taken];
+    if (path.startsWith('issues/1/comments')) return [comment(lease('other'))];
+    if (path.includes('labels=ci-failure')) return [taken, ...ready];
+    if (path === 'issues/2') return ready[0];
+    if (path === 'issues/3') return ready[1];
+    return [];
+  };
+  expect(await assign(api, run, now, 1)).toEqual([]);
+  expect(await assign(api, run, now, 4)).toEqual([2]);
+  expect(writes).toEqual(['issues/2/comments', 'issues/2/labels']);
+});
+
+test('a cancelled deployment gets time to recover before spending inference', async () => {
+  const cancelled = {
+    ...issue(7, 'ci-failure'),
+    title: '[CI] deploy-web.yml · workflow execution',
+    body: '`workflow execution` · cancelled',
+  };
+  const api: Api = async (path) => {
+    if (path.includes('labels=ci-failure')) return [cancelled];
+    if (path === 'issues/7') return cancelled;
+    return [];
+  };
+  expect(await assign(api, run, now, 4)).toEqual([]);
+  expect(await assign(api, run, now + 1_800_000, 4)).toEqual([7]);
+});
+
 test('assignment is bounded and accepts CI failures without triage (regression: factory-dispatches-owner-only-planetscale-issues)', async () => {
   const ci = issue(3, 'ci-failure');
   const release = {
