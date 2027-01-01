@@ -256,7 +256,7 @@ export const PuzzleSurvivalRules: Story = {
   },
 };
 
-/** The engine has nothing to suggest once the game is over. */
+/** Inspect why the king cannot leave the queen's diagonal. */
 export const EngineAtCheckmate: Story = {
   render: () => (
     <StoryStudy
@@ -272,6 +272,14 @@ export const EngineAtCheckmate: Story = {
       await page.findByText('Engine lines · White’s perspective')
     ).toBeInTheDocument();
     await expect(page.getAllByText(/Checkmate/).length).toBeGreaterThan(1);
+    await expect(page.queryByText(/Select a line to play/)).toBeNull();
+    await press('Inspect king squares');
+    await expect(
+      page.getByText(/f2 · Covered by the queen on h4/)
+    ).toBeVisible();
+    await expect(
+      page.getByText(/d1 · Occupied by White’s queen/)
+    ).toBeVisible();
   },
 };
 

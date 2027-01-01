@@ -1,10 +1,15 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import { loadChess } from '@product/chess-rules-shared/moves';
 import {
   boardAt,
   drawnOnBoard,
 } from '@product/chess-rules-shared/position-reading';
+import type { Chess, Color, PieceSymbol, Square } from 'chess.js';
+import { fileOf, other, type PieceOn, squareAt } from './board-view';
 import { moveUci } from './engine-move-code';
 import { EngineSearch, mateDistance } from './engine-search';
+import { slides } from './sight';
 import { finished, type Slices } from './slices';
 
 export type Reading = {
@@ -80,4 +85,58 @@ export function studyVariations(fen: string) {
     lines.push({ actions, score, mate: mateDistance(score) });
   }
   return lines;
+}
+
+export type KingExit = {
+  readonly square: Square;
+  readonly blocked: PieceSymbol | null;
+  readonly guards: readonly PieceOn[];
+};
+
+export type TrappedKing = {
+  readonly king: Square;
+  readonly turn: Color;
+  readonly checkers: readonly PieceOn[];
+  readonly exits: readonly KingExit[];
+};
+
+function attackers(board: Chess, target: Square, color: Color): PieceOn[] {
+  return board.attackers(target, color).map((square) => ({
+    square,
+    color,
+    piece: present(board.get(square), 'piece attacking a king square').type,
+  }));
+}
+
+function exitsAfterLeaving(
+  board: Chess,
+  king: Square,
+  turn: Color
+): KingExit[] {
+  board.remove(king);
+  const exits: KingExit[] = [];
+  for (const [dx, dy] of slides('q')) {
+    const square = squareAt(fileOf(king) + dx, Number(king[1]) + dy);
+    if (!square) continue;
+    const piece = board.get(square);
+    const blocked = piece?.color === turn ? piece.type : null;
+    const guards = blocked ? [] : attackers(board, square, other(turn));
+    exits.push({ square, blocked, guards });
+  }
+  return exits;
+}
+
+export function studyEnding(
+  fen: string
+): TrappedKing | 'material' | 'fifty moves' | null {
+  const board = loadChess(fen);
+  if (!board) return null;
+  if (!board.isCheckmate() && !board.isStalemate()) {
+    if (board.isInsufficientMaterial()) return 'material';
+    return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
+  }
+  const turn = board.turn();
+  const king = present(board.findPiece({ type: 'k', color: turn })[0], 'king');
+  const checkers = attackers(board, king, other(turn));
+  return { king, turn, checkers, exits: exitsAfterLeaving(board, king, turn) };
 }
