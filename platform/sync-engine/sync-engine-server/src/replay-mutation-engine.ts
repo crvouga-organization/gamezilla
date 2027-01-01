@@ -381,7 +381,7 @@ function prepareMutationReads(
   const settled = deps.auth instanceof Promise ? undefined : deps.auth;
   const hintAuth = settled === undefined ? deps.authHint : undefined;
   const prefetchAuth = settled ?? hintAuth;
-  input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth);
+  input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth, deps.now);
   let topicsPrefetched = false;
   if (
     prefetchAuth !== undefined &&

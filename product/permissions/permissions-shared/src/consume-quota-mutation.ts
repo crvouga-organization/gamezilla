@@ -16,7 +16,11 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import * as z from 'zod';
 import { evaluateQuota, readQuotaLedgerRows } from './evaluate-quota';
-import { ledgerTimeMs, USED_ALLOWANCE_KEPT_MS } from './ledger-time';
+import {
+  ledgerTimeMs,
+  sqlWindowStartIso,
+  USED_ALLOWANCE_KEPT_MS,
+} from './ledger-time';
 import { ACTION, LEDGER_QUOTA_ACTIONS } from './permission-catalog';
 import type { AccessIdentity } from './read-access';
 
@@ -247,11 +251,16 @@ export async function applyConsume(
 function readConsumeQuotaAhead(
   tx: MutationDb,
   args: ConsumeQuotaArgs,
-  auth?: MutationReadAheadAuth
+  auth?: MutationReadAheadAuth,
+  serverNow?: () => number
 ): void {
   if (auth === undefined) return;
   void readKeyRows(tx, auth.actorId, args.idempotencyKey);
+  if (serverNow === undefined) return;
   void readQuotaLedgerRows(tx, {
+    windowStartIso: sqlWindowStartIso(
+      Math.floor(serverNow() / DAY_MS) * DAY_MS
+    ),
     ownerId: auth.actorId,
     quota: args.quota,
   });
