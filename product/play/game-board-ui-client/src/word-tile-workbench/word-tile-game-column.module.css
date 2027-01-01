@@ -28,3 +28,79 @@
     }
   }
 }
+
+@media (320px <= width < 550px) and (max-height: 45rem) {
+  [data-game-column]:has(.layout[data-task="match"][data-has-rack="true"])
+    > [data-game-fixed]:not(
+      [data-component="PlayBotsContent"],
+      [data-bot-result],
+      :has([data-answering="true"])
+    ) {
+    --word-footer: calc(2 * var(--ui-control-size-lg));
+    --controls-room: calc(
+      var(--ui-control-size-md) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    block-size: 100%;
+    grid-template-rows: max-content max-content minmax(
+        var(--ui-space-5),
+        max-content
+      ) minmax(0, 1fr) var(--controls-room);
+    & [data-player-rail] {
+      padding-block: 0;
+    }
+    & [data-game-information] {
+      grid-row: 3;
+      padding-block: 0;
+    }
+    & [data-game-board-stage] > [data-game-board] {
+      grid-row: 4 / -1;
+    }
+    & .layout {
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+    & .board {
+      min-block-size: calc(2 * var(--ui-control-size-md) + var(--ui-space-5));
+      & > * {
+        --board-span: calc(100cqb - var(--ui-space-5));
+      }
+    }
+    & .commands > * {
+      padding-inline: var(--ui-space-1) var(--word-footer);
+    }
+    & [data-panel-id="word-moves"] button {
+      scroll-margin-block-end: 0;
+    }
+    &
+      :is(
+        [data-panel-id="word-moves-row"],
+        [data-panel-id="word-moves-exchange-row"]
+      ) {
+      gap: 0;
+    }
+    & [data-action="submit"] {
+      font-size: var(--ui-font-size-sm);
+      padding-inline: var(--ui-space-1);
+    }
+    & [data-action="exchange-confirm"] {
+      padding-inline: 0;
+      font-size: var(--ui-font-size-xs);
+    }
+    & > [data-game-slot="controls"] {
+      grid-row: 5;
+      width: var(--word-footer);
+      justify-self: end;
+      align-self: stretch;
+      padding-inline: 0;
+      border-block-start: 0;
+      & [data-command-part="row"] {
+        --action-direction: column;
+        --action-gap: 0px;
+        & [data-slot="button"] {
+          min-height: var(--ui-control-size-md);
+          padding-inline: 0;
+        }
+      }
+    }
+  }
+}
