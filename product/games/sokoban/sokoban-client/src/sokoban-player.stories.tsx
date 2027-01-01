@@ -153,6 +153,23 @@ export const ShorterWalk: Story = {
     await userEvent.click(dialog.getByRole('button', { name: 'Show push 3' }));
     await expect(summary).toHaveTextContent('Move 8 of 9 · Pushes 3 of 4');
     await expect(summary).toHaveTextContent('Pushed a crate from C3 to D3.');
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Practice this push' })
+    );
+    const status = dialog.getByTestId('sokoban-practice-status');
+    dialog.getByTestId('sokoban-practice-board').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(status).toHaveTextContent('Push C3 to D3.');
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowUp}{ArrowRight}');
+    await expect(status).toHaveTextContent(
+      'Shortest route! Down from 6 moves to 4.'
+    );
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Back to review' })
+    );
+    await expect(dialog.getByTestId('sokoban-review-move')).toHaveTextContent(
+      'Move 8 of 9 · Pushes 3 of 4'
+    );
     await userEvent.click(dialog.getByTestId('sokoban-review-close'));
     await expect(args.onAction).not.toHaveBeenCalled();
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(

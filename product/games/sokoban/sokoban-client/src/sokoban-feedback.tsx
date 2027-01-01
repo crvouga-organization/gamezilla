@@ -20,7 +20,11 @@ import type {
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
-import { type Replay, shorterWalk } from './sokoban-board-view';
+import {
+  type pushPractice,
+  type Replay,
+  shorterWalk,
+} from './sokoban-board-view';
 
 function deadlockGroups(report: SokobanDeadlockReport) {
   const groups = new Map<SokobanDeadlockKind, string[]>();
@@ -231,6 +235,45 @@ export function SokobanLive(props: {
 }
 
 type Walk = NonNullable<ReturnType<typeof shorterWalk>>;
+type Practice = NonNullable<ReturnType<typeof pushPractice>>;
+
+export function PracticeStatus(props: {
+  drill: Practice;
+  attempt: ReturnType<Practice['move']>;
+}) {
+  const { t } = useLingui();
+  const description = () => {
+    const {
+      push: { from, to },
+      shortest,
+      saved,
+    } = props.drill;
+    const moves = props.attempt?.position.moves ?? 0;
+    if (props.attempt?.kind === 'other') {
+      return t`That push goes elsewhere. Push ${from} to ${to}.`;
+    }
+    if (props.attempt?.kind === 'complete') {
+      if (moves > shortest)
+        return t`Reached ${to} in ${moves} moves. Try it in ${shortest}.`;
+      if (moves < saved)
+        return t`Shortest route! Down from ${saved} moves to ${moves}.`;
+      if (moves === 1) return t`Shortest route! Just one push.`;
+      return t`Shortest route! ${moves} moves.`;
+    }
+    if (shortest === 1 && moves === 0)
+      return t`Push ${from} to ${to} in one move.`;
+    return t`Push ${from} to ${to} · Moves ${moves} · Shortest ${shortest}`;
+  };
+  return (
+    <Narrative
+      purpose="instruction"
+      update="event"
+      dataSet={{ testid: 'sokoban-practice-status' }}
+    >
+      {description()}
+    </Narrative>
+  );
+}
 
 function WalkDetails(props: { walk: Walk }) {
   const { t } = useLingui();

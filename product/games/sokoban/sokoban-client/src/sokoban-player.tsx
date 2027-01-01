@@ -34,8 +34,9 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import { createSokobanSteering } from './create-sokoban-steering';
-import type { Replay } from './sokoban-board-view';
+import { pushPractice, type Replay } from './sokoban-board-view';
 import {
+  PracticeStatus,
   SokobanDeadlockAlert,
   SokobanLive,
   WalkReview,
@@ -120,6 +121,7 @@ function useSokobanSteeringControls(props: {
 
 function Steering(props: {
   tour: boolean;
+  practice?: boolean;
   board: SokobanBoard;
   position: SokobanPosition;
   disabled: boolean;
@@ -135,11 +137,14 @@ function Steering(props: {
   const boardView = largeBoardView.use();
   return (
     <>
-      <SokobanLive
-        position={props.position}
-        complete={sokobanComplete(props.board, props.position)}
-      />
+      <Show when={!props.practice}>
+        <SokobanLive
+          position={props.position}
+          complete={sokobanComplete(props.board, props.position)}
+        />
+      </Show>
       <WarehouseRun
+        testId={props.practice ? 'sokoban-practice-board' : 'sokoban-board'}
         words={words}
         board={props.board}
         pieces={props.position}
@@ -286,6 +291,56 @@ export function SokobanPreview(props: PuzzlePreviewProps): JSX.Element {
 }
 
 type Frame = ReturnType<Replay['frame']>;
+type Practice = NonNullable<ReturnType<typeof pushPractice>>;
+
+function PracticePush(props: { drill: Practice; back: () => void }) {
+  const { t } = useLingui();
+  const words = useSokobanWords();
+  const [attempt, setAttempt] =
+    createSignal<ReturnType<Practice['move']>>(null);
+  const position = () => attempt()?.position ?? props.drill.initial;
+  const done = () => attempt()?.kind === 'complete';
+  const move = (action: string) => {
+    const result = props.drill.move(position(), action);
+    if (result) setAttempt(result);
+  };
+  return (
+    <>
+      <PracticeStatus drill={props.drill} attempt={attempt()} />
+      <Show
+        when={!done()}
+        fallback={
+          <WarehousePreview
+            board={{ ...props.drill.board, ...position() }}
+            words={words}
+          />
+        }
+      >
+        <Steering
+          tour={false}
+          practice
+          board={props.drill.board}
+          position={position()}
+          disabled={false}
+          onAction={move}
+        />
+      </Show>
+      <Section purpose="navigation">
+        <Action
+          purpose="alternative"
+          label={done() ? t`Try again` : t`Reset push`}
+          disabled={!attempt()}
+          run={() => setAttempt(null)}
+        />
+        <Action
+          purpose="alternative"
+          label={t`Back to review`}
+          run={props.back}
+        />
+      </Section>
+    </>
+  );
+}
 
 function PushControls(props: { frame: Frame; seek: (step: number) => void }) {
   const { t } = useLingui();
@@ -313,6 +368,7 @@ function MoveReview(props: { replay: Replay }) {
   const { t } = useLingui();
   const words = useSokobanWords();
   const [step, seek] = createSignal(0);
+  const [practice, setPractice] = createSignal<Practice | null>(null);
   const frame = createMemo(() => props.replay.frame(step()));
   const describe = () => {
     const { moves, push, board } = frame();
@@ -327,18 +383,32 @@ function MoveReview(props: { replay: Replay }) {
   };
   return (
     <Section purpose="sequence">
-      <Narrative
-        purpose="instruction"
-        update="event"
-        dataSet={{ testid: 'sokoban-review-move' }}
-      >
-        {t`Move ${frame().moves} of ${props.replay.moves} · Pushes ${frame().pushes} of ${props.replay.pushes}`}{' '}
-        {describe()}
-      </Narrative>
-      <WarehousePreview board={frame().board} words={words} />
-      <ReplayControls index={step()} end={props.replay.moves} seek={seek} />
-      <PushControls frame={frame()} seek={seek} />
-      <WalkReview replay={props.replay} step={step()} seek={seek} />
+      <Show when={!practice()}>
+        <Narrative
+          purpose="instruction"
+          update="event"
+          dataSet={{ testid: 'sokoban-review-move' }}
+        >
+          {t`Move ${frame().moves} of ${props.replay.moves} · Pushes ${frame().pushes} of ${props.replay.pushes}`}{' '}
+          {describe()}
+        </Narrative>
+        <WarehousePreview board={frame().board} words={words} />
+        <ReplayControls index={step()} end={props.replay.moves} seek={seek} />
+        <PushControls frame={frame()} seek={seek} />
+        <Show when={frame().push}>
+          <Action
+            purpose="alternative"
+            label={t`Practice this push`}
+            run={() => setPractice(pushPractice(props.replay, step()))}
+          />
+        </Show>
+        <WalkReview replay={props.replay} step={step()} seek={seek} />
+      </Show>
+      <Show when={practice()} keyed>
+        {(drill) => (
+          <PracticePush drill={drill} back={() => setPractice(null)} />
+        )}
+      </Show>
     </Section>
   );
 }
