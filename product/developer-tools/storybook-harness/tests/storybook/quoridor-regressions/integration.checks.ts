@@ -144,6 +144,43 @@ test.describe('landscape lesson hints', () => {
   });
 });
 
+test.describe('landscape lesson rotation', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 667 } });
+  test('the selected route and current example frame fit after rotation', async ({
+    page,
+  }) => {
+    await lessonWithHint(page, 7);
+    const tap = (id: string) => page.getByTestId(id).tap();
+    await tap('compare-routes');
+    await tap('route-2');
+    await tap('trial-example');
+    await tap('trial-next');
+    const example = page.getByTestId('trial-example-step');
+    const frame = await example.innerText();
+    await page.setViewportSize({ width: 667, height: 375 });
+    await expect(example).toHaveText(frame);
+    await expect(example).toBeInViewport({ ratio: 1 });
+    await expectLessonButtons(
+      page,
+      'trial-previous',
+      'trial-return',
+      'route-2',
+      'route-details'
+    );
+    await tap('trial-return');
+    await expect(page.getByTestId('route-2')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await tap('route-details');
+    await expect(
+      page.getByRole('dialog', { name: 'Route details' })
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('route-details')).toBeFocused();
+  });
+});
+
 // regression: quoridor-pawn-ink-vanishes-in-dark-theme
 test('storybook integration: quoridor overhaul regression, every Hill pawn is readable on sand in the dark theme', async ({
   page,
