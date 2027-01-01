@@ -8,13 +8,16 @@ const { When, Then } = stepsFor<JourneyWorld>();
 const tab = (section: 'general' | 'people'): string =>
   `${Handles.spaceManagementTabs}-${section}`;
 
-function copySpaceLink(w: JourneyWorld) {
+function copySpaceLink(w: JourneyWorld, source: 'people' | 'settings') {
   return w.journey.act('showPeopleSharing', async (ui) => {
+    await tap(ui, Handles.spaceInviteFriends);
+    if (source === 'settings') await expectVisible(ui, Handles.searchDenied);
     await tap(ui, Handles.spaceCopyLink);
     await ui.get('toast').expect.text('Link copied', {
       timeoutMs: JOURNEY_WAIT_MS,
       exact: false,
     });
+    await tap(ui, Handles.spaceShareClose);
   });
 }
 
@@ -24,10 +27,10 @@ When(
     await w.journey.act('showPeople', async (ui) => {
       await tap(ui, Handles.spaceMembersButton);
       await expectVisible(ui, Handles.spaceMembersClose);
-      await expectVisible(ui, Handles.spaceCopyLink);
+      await expectVisible(ui, Handles.spaceInviteFriends);
     });
     const space = await w.journey.spaceLink();
-    await copySpaceLink(w);
+    await copySpaceLink(w, 'people');
     if ((await w.journey.copiedSpaceLink()) !== space)
       throw new Error('Alice copied a different space');
   }
@@ -55,8 +58,7 @@ Then(
     await w.journey.act('manageSpace', async (ui) => {
       await tap(ui, tab('people'));
       await expectVisible(ui, Handles.spaceMembersClose);
-      await expectVisible(ui, Handles.spaceCopyLink);
-      await expectVisible(ui, Handles.searchDenied);
+      await expectVisible(ui, Handles.spaceInviteFriends);
       const remove = Handles.spaceRemovePerson(guest);
       await tap(ui, remove);
       await tap(ui, Handles.spaceRemoveConfirm);
@@ -64,7 +66,7 @@ Then(
       await tap(ui, Handles.spaceMutationDismiss);
       await ui.get(remove).expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
     });
-    await copySpaceLink(w);
+    await copySpaceLink(w, 'settings');
     await w.journey.act('renameSpace', async (ui) => {
       await tap(ui, tab('general'));
       await tap(ui, Handles.spaceRename);

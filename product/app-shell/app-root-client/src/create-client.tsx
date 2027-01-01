@@ -8,7 +8,6 @@ import { composeSubClients } from '@product/app-module-client/compose-client';
 import {
   createRouter,
   type MemoryHistoryAdapter,
-  memoryHistory,
   type RouteDefinition,
   type RouterHistory,
 } from '@solidjs/router';
@@ -22,6 +21,7 @@ import {
   EMBEDDED_APP_HOST,
   mergeAppHost,
 } from './embedded-app-context';
+import { createEmbeddedHistory } from './embedded-history';
 import { createOfflineClientEnv } from './offline-client-env';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { OfflinePreferenceProvider } from './offline-preference';
@@ -63,12 +63,14 @@ export type CreateClientArgs = CreateClientOptions & {
     | undefined;
 };
 
-function embeddedRouterHistory(history: EmbeddedHistory): RouterHistory {
+function embeddedRouterHistory(
+  history: EmbeddedHistory & RouterHistory
+): RouterHistory {
   return {
     get: history.get,
     set: history.set,
     init: history.listen,
-    utils: { go: history.go },
+    utils: { ...history.utils, go: history.go },
   };
 }
 
@@ -82,7 +84,7 @@ function createAppRouter(
   }
   return createRouter({
     routes,
-    history: embeddedRouterHistory(history ?? memoryHistory()),
+    history: embeddedRouterHistory(history ?? createEmbeddedHistory()),
   });
 }
 

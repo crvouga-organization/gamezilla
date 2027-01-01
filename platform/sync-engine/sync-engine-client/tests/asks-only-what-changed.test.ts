@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { type Desk, type DeskOptions, openDesk, settle } from './desk-fixture';
 import { VISITORS_TRUSTED_FOR_MS } from './desk-lists';
 
@@ -23,6 +24,31 @@ async function openWithLink(options: DeskOptions = {}): Promise<Desk> {
 test('a first open asks for each list once', async () => {
   const desk = await openWithLink();
   expect(desk.asked).toEqual([['cards', 'notes', 'tags']]);
+  await desk.close();
+});
+
+test('reopening without a socket uses the last live check without extending it or the list trust limit', async () => {
+  const demand = createServerDemand();
+  demand.need('session');
+  const release = demand.holdLiveSocket('viewing');
+  const desk = await openWithLink({
+    lists: ['notes', 'visitors'],
+    serverDemand: demand,
+  });
+  const before = desk.asked.length;
+  await desk.pass(10 * 60_000);
+  await desk.reopen();
+  await connect(desk);
+  expect(desk.askedSince(before)).toEqual([]);
+  release();
+  await desk.pass(8 * 60_000);
+  await desk.reopen();
+  await desk.pass(4 * GRACE_MS);
+  expect(desk.askedSince(before)).toEqual([['visitors']]);
+  await desk.pass(8 * 60_000);
+  await desk.reopen();
+  await desk.pass(4 * GRACE_MS);
+  expect(desk.askedSince(before)).toEqual([['visitors'], ['notes']]);
   await desk.close();
 });
 

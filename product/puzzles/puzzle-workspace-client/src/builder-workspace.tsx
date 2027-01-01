@@ -21,6 +21,7 @@ type WorkspaceProps = BuilderInput & {
   workspace: ContentAuthorWorkspace;
   publication: ContentAuthorPublication;
   editingLocked?: boolean;
+  boardEditable?: boolean;
   previewable?: boolean;
   stage: JSX.Element;
   preview: JSX.Element;
@@ -110,6 +111,10 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
   const nav = useContentPlace();
   const disabled = () => writer.saving() || props.editingLocked === true;
   const slots = workspaceSlots(props, disabled);
+  const recovery = () => {
+    if (props.boardEditable !== false) return undefined;
+    return slots.copies.onReturnWithoutCopy ? 'library' : 'copies';
+  };
   return (
     <ContentAuthorScreenView
       status="ready"
@@ -129,6 +134,7 @@ export function BuilderWorkspace(props: WorkspaceProps): JSX.Element {
       onOpen={nav.open}
       standing={publication.standing()}
       playable={publication.playable()}
+      recovery={recovery()}
       previewable={props.previewable}
       copies={slots.copies.rows().length}
       stage={props.stage}

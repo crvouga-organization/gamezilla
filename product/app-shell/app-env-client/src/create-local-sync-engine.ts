@@ -295,7 +295,8 @@ function buildEngine(params: {
     queryRegistry: app.queries,
     sessionQueries: sessionQuerySpecs(args, app),
     postQueries: (requests) => postAppQueries({ ...args, requests }),
-    postMutations: (mutations) => postMutationBatch({ ...args, mutations }),
+    postMutations: (mutations, signal) =>
+      postMutationBatch({ ...args, mutations, signal }),
     serverDemand: args.serverDemand,
     releasedAnswers: args.releasedAnswers,
     blobs: appBlobTransport(args),

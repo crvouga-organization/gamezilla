@@ -8,6 +8,7 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { createDeskLink } from './desk-link';
 import {
   LISTS,
@@ -20,6 +21,7 @@ import {
 import { createOffice, createServer } from './desk-office';
 
 export type DeskOptions = {
+  readonly serverDemand?: ServerDemand;
   readonly answersLooks?: boolean;
   readonly lists?: readonly ListName[];
   readonly checksEveryMs?: number;
@@ -88,6 +90,7 @@ async function startEngine(world: DeskWorld, options: DeskOptions) {
     random: () => options.crowd?.luck ?? 0,
     createId,
     lifecycle,
+    serverDemand: options.serverDemand,
     reconcileIntervalMs: options.checksEveryMs ?? 0,
   });
   return { engine, env, link, setForeground };

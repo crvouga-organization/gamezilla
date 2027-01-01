@@ -12,12 +12,6 @@ import { useWatchedPlace } from './live-report-client';
 import { LiveWatchScreenView } from './live-watch-screen-view';
 import { useLiveWatch } from './use-live-watch';
 
-function WatchConnection(props: { readonly sessionId: string }): JSX.Element {
-  useLiveSocket('observatory-watch');
-  useWatchedPlace(untrack(() => props.sessionId));
-  return null;
-}
-
 function WatchedSession(props: { readonly sessionId: string }): JSX.Element {
   const stopWatching = useReturn(ONLINE_NOW_PATH);
   const watch = useLiveWatch(() => props.sessionId);
@@ -25,17 +19,21 @@ function WatchedSession(props: { readonly sessionId: string }): JSX.Element {
     const state = watch.state();
     return state.kind === 'loading' || state.kind === 'watching';
   };
+  useLiveSocket('observatory-watch', active);
+  const request = useWatchedPlace(
+    untrack(() => props.sessionId),
+    active
+  );
+  const retry = async () => {
+    const [sent] = await Promise.all([request(), watch.retry()]);
+    return sent;
+  };
   return (
-    <>
-      <Show when={active()}>
-        <WatchConnection sessionId={props.sessionId} />
-      </Show>
-      <LiveWatchScreenView
-        state={watch.state()}
-        onRetry={watch.retry}
-        onBack={stopWatching}
-      />
-    </>
+    <LiveWatchScreenView
+      state={watch.state()}
+      onRetry={retry}
+      onBack={stopWatching}
+    />
   );
 }
 

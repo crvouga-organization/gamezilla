@@ -41,7 +41,7 @@ import type {
   LocalDomainSchema,
   LocalMigratePhase,
 } from './local-schema-migrate';
-import type { MutationUploadRow } from './mutation-upload-queue';
+import type { PostMutations } from './mutation-upload-queue';
 import type {
   QuerySubscription,
   QuerySubscriptionSpec,
@@ -139,9 +139,7 @@ export type CreateLocalSyncEngineOptions = {
   readonly getClientId: () => string;
   readonly sessionQueries: readonly QuerySubscriptionSpec[];
   readonly postQueries: PostQueries;
-  readonly postMutations: (
-    mutations: readonly MutationUploadRow[]
-  ) => Promise<unknown>;
+  readonly postMutations: PostMutations;
   readonly isAuthRevoked: (error: unknown) => boolean;
   readonly deleteDatabase: () => Promise<void>;
   readonly blobs?: BlobTransport;

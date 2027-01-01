@@ -399,7 +399,8 @@ export class SubscriptionRuntime {
     if (!this.running || entries.length === 0) return;
     this.options.onSweepStarted?.(entries.map((entry) => entry.scope));
     try {
-      this.checks.lost(await settleAsCurrent(this.sweepContext(), entries));
+      const ctx = this.sweepContext();
+      this.checks.lost(await settleAsCurrent(ctx, entries, this.checks));
     } catch (error) {
       this.options.onError(error);
       this.enqueue(scopes);

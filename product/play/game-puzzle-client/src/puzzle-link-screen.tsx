@@ -6,7 +6,8 @@ import { puzzleIdOfRouteParam } from '@product/game-puzzle-shared/puzzle-link';
 import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace';
 import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import { useOpeningTimeout } from './daily-puzzle-loading';
 import type { PuzzleLinkGame } from './puzzle-link-games';
 import {
   PuzzleLinkScreenView,
@@ -69,6 +70,8 @@ export function PuzzleLinkOutcome(props: {
 }): JSX.Element {
   const router = useRouter();
   const opening = () => props.opening();
+  const [attempt, setAttempt] = createSignal(0);
+  const expired = useOpeningTimeout(() => opening().kind === 'opening' ? attempt() : null);
   const denial = useDeniedView({
     get decision() {
       const current = opening();
@@ -77,9 +80,12 @@ export function PuzzleLinkOutcome(props: {
   });
   return (
     <PuzzleLinkScreenView
-      status={linkStatus(opening())}
+      status={opening().kind === 'opening' && expired() ? 'failed' : linkStatus(opening())}
       denial={denial()}
-      onRetry={props.retry}
+      onRetry={() => {
+        setAttempt((count) => count + 1);
+        props.retry();
+      }}
       onGoHome={() => router.replace('/')}
     />
   );

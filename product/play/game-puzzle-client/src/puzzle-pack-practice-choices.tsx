@@ -16,7 +16,8 @@ import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { Publication } from '@product/ui-records-client/library';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
+import { DailyPuzzleProblem, type DailyPuzzleSource, useDailyPuzzleLoading } from './daily-puzzle-loading';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';
 import {
   dailyTriesFrom,
@@ -34,6 +35,7 @@ import { useDailyRules } from './use-daily-rules';
 import { useDailyCountdown } from './use-visible-utc-day';
 
 export type PuzzlePackDailyActions = {
+  readonly source?: DailyPuzzleSource;
   readonly standing: (day: number) => DailyStanding;
   readonly share: (standing: DailyStanding) => void;
   readonly openArchive: () => void;
@@ -95,6 +97,7 @@ function usePracticeDay(player: Player) {
 
 export function PuzzlePackDailyView(props: Preview): JSX.Element {
   const player = LibraryPlayer.use();
+  const data = usePuzzlePacksLibraryState();
   const { day, minutesLeft, rules, daily } = usePracticeDay(player);
   const reservedDaily = createMemo((): DailySlot | null => {
     if (!player.allowed()) return null;
@@ -102,19 +105,35 @@ export function PuzzlePackDailyView(props: Preview): JSX.Element {
     if (today !== null && dailyNumberOf(today) < 1) return null;
     return daily() ?? { day: today ?? FIRST_DAILY_DAY, pick: null };
   });
+  const loading = player.daily.source && useDailyPuzzleLoading(
+    player.daily.source,
+    () => reservedDaily()?.pick === null ? day() : null,
+    () => data.isLoading() || data.isFetching() || rules.status() === 'loading'
+  );
   return (
-    <Show
-      when={rules.status() !== 'failed'}
-      fallback={<DailyRulesFailed onRetry={rules.retry} />}
+    <Switch
+      fallback={
+        <Alert severity="info">
+          <Trans>Daily puzzle unavailable.</Trans>
+        </Alert>
+      }
     >
-      <Show
-        when={reservedDaily()}
-        fallback={
-          <Alert severity="info">
-            <Trans>Daily puzzle unavailable.</Trans>
-          </Alert>
-        }
-      >
+      <Match when={rules.status() === 'failed'}>
+        <DailyRulesFailed onRetry={rules.retry} />
+      </Match>
+      <Match when={loading?.issue()} keyed>
+        {(issue) => (
+          <DailyPuzzleProblem
+            issue={issue}
+            onRetry={() => {
+              if (rules.status() !== 'ready') rules.retry();
+              loading?.retry();
+            }}
+            onArchive={player.daily.openArchive}
+          />
+        )}
+      </Match>
+      <Match when={reservedDaily()}>
         {(slot) => (
           <Collection scope="sequence">
             <DailyCard
@@ -125,8 +144,8 @@ export function PuzzlePackDailyView(props: Preview): JSX.Element {
             />
           </Collection>
         )}
-      </Show>
-    </Show>
+      </Match>
+    </Switch>
   );
 }
 

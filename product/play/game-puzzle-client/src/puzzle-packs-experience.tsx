@@ -227,6 +227,9 @@ function useExperienceState(props: PuzzlePacksExperienceProps) {
     gameId: () => props.gameId,
     game: () => props.content,
     linkedDay,
+    get dailyOnly() {
+      return props.section === 'daily';
+    },
     content,
     play,
     pages,
@@ -263,28 +266,27 @@ function EditablePuzzlePacksExperience(
             onPress={back}
             atLibrary={!current() && nav.subject().kind === 'library'}
           />
-          <Show when={props.section === 'daily' && linkedDay() !== null}>
-            <LinkedDailyPuzzle day={linkedDay()} />
-          </Show>
           <ContentConnectionStatus>
-            <Show
-              when={started() && !content.isLoading() && !play.isLoading()}
-              fallback={<Loading scope="page" />}
-            >
-              <Show
-                when={current()}
-                keyed
-                fallback={
-                  <ContentScreen
-                    room={room()}
-                    onRoom={openRoom}
-                    subject={nav.subject()}
-                  />
-                }
-              >
-                {(pack) => <RoomPuzzleStage pack={pack} gameId={game.id} />}
-              </Show>
-            </Show>
+            <Switch fallback={<Loading scope="page" />}>
+              <Match when={props.section === 'daily' && linkedDay()} keyed>
+                {(day) => <LinkedDailyPuzzle day={day} />}
+              </Match>
+              <Match when={started() && !content.isLoading() && !play.isLoading()}>
+                <Show
+                  when={current()}
+                  keyed
+                  fallback={
+                    <ContentScreen
+                      room={room()}
+                      onRoom={openRoom}
+                      subject={nav.subject()}
+                    />
+                  }
+                >
+                  {(pack) => <RoomPuzzleStage pack={pack} gameId={game.id} />}
+                </Show>
+              </Match>
+            </Switch>
           </ContentConnectionStatus>
         </ContentPlaceProvider>
       </PuzzlePacksLibraryProvider>

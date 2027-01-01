@@ -13,10 +13,7 @@ import { useContentAuthorPublication } from '@product/puzzle-publication-client/
 import { BuilderWorkspace } from '@product/puzzle-workspace-client/builder-workspace';
 import { createMemo, createSignal } from 'solid-js';
 import { ContentAuthorStage } from './content-author-stage';
-import {
-  contentDraftPlayable,
-  contentDraftPreviewable,
-} from './content-draft-playable';
+import { contentDraftAccess } from './content-draft-playable';
 import { ContentDraftPlaytest } from './content-draft-playtest';
 
 function usePuzzleProof(
@@ -86,14 +83,14 @@ export function PuzzleBuilder(props: BuilderInput) {
   const nav = useContentPlace();
   const playtestAttempt = useScopedPlaytestAttempt(props, writer);
   const definition = () => writer.body().definition;
-  const playable = createMemo(() =>
-    contentDraftPlayable(game.client, definition())
+  const access = createMemo(() =>
+    contentDraftAccess(game.client, definition())
   );
   const proof = usePuzzleProof(props, writer);
   const publication = useContentAuthorPublication(
     () => props.document,
     writer,
-    { proof, playable }
+    { proof, playable: () => access().playable }
   );
   return (
     <BuilderWorkspace
@@ -109,7 +106,8 @@ export function PuzzleBuilder(props: BuilderInput) {
           onChooseCopy={() => nav.open({ screen: 'copies' })}
         />
       }
-      previewable={contentDraftPreviewable(game.client, definition())}
+      boardEditable={access().editable}
+      previewable={access().previewable}
       preview={<ContentPreview definition={definition()} />}
       playtest={(next) => (
         <ContentDraftPlaytest

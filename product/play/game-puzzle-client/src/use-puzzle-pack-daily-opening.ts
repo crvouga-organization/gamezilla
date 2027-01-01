@@ -1,4 +1,5 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
@@ -15,6 +16,7 @@ export function usePuzzlePackDailyOpening(
   readonly retry: () => void;
 } {
   const router = useRouter();
+  const sync = useSyncEngine();
   const hosted = useHostedSpaceId(useMyId());
   const ownSpace = useOwnSpace(hosted);
   const [opening, setOpening] = createSignal<PuzzleLinkOpening>({
@@ -39,7 +41,7 @@ export function usePuzzlePackDailyOpening(
             );
         },
         () => {
-          if (live) setOpening({ kind: 'offline' });
+          if (live) setOpening({ kind: sync.getStatus().online ? 'failed' : 'offline' });
         }
       );
       return () => {

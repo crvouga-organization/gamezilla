@@ -4,6 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
+import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import type { LexiconState } from '@product/word-tiles-client/use-word-tiles-lexicon';
 import { WordTilesPuzzlePlayerView } from '@product/word-tiles-client/word-tiles-puzzle-player-view';
 import {
@@ -36,12 +37,15 @@ async function resume(target: number) {
 function renderRelay(
   definition: string,
   initial: string,
-  loading: LexiconState
+  loading: LexiconState,
+  context?: PuzzlePackPlayerProps['context']
 ) {
   const { clock, timers } = createHarnessClock();
   const [state, setState] = createSignal(initial);
   const [status, setStatus] = createSignal(loading);
+  const actions: string[] = [];
   const play = (action: string) => {
+    actions.push(action);
     const next = wordTilesPuzzlePacks.rules.apply(definition, state(), action);
     if (!next.accepted) throw new Error(action);
     setState(next.state);
@@ -52,19 +56,96 @@ function renderRelay(
         <TaskContext scope="content">
           <WordTilesPuzzlePlayerView
             definition={definition}
+            context={context}
             state={state()}
             disabled={false}
             lexicon={status()}
             onAction={play}
             onRetryLexicon={() => undefined}
-            onReturnToLibrary={() => undefined}
+            onReturnToLibrary={() => actions.push('library')}
           />
         </TaskContext>
       </IdProvider>
     </ClockProvider>
   ));
-  return { view, state, setStatus };
+  return { view, state, setState, setStatus, actions };
 }
+
+test('a damaged relay shows a working exit after the list loads without replacing the saved attempt', async () => {
+  const puzzle = wordTilesSeedPacks[0]?.puzzles[0];
+  if (!puzzle) throw new Error('Missing opening relay');
+  const damaged = JSON.stringify({ v: 2, plays: ['not a move'] });
+  const { view, state, setStatus, actions, setState } = renderRelay(
+    puzzle.definition,
+    damaged,
+    { status: 'loading' }
+  );
+  expect(view.queryByTestId('word-tiles-relay-unreadable')).toBeNull();
+  setStatus({
+    status: 'ready',
+    lexicon: await loadLexicon(DEFAULT_LEXICON_KEY),
+  });
+  flush();
+  expect(view.getByRole('alert').textContent).toContain(
+    'This attempt is kept.'
+  );
+  for (const id of [
+    'word-tiles-puzzle-submit',
+    'word-tiles-puzzle-recall',
+    'word-tiles-puzzle-cell-h8',
+    'relay-score',
+  ])
+    expect(view.queryByTestId(id)).toBeNull();
+  expect(actions).toEqual([]);
+  fireEvent.click(view.getByRole('button', { name: 'Puzzle library' }));
+  expect(actions).toEqual(['library']);
+  expect(state()).toBe(damaged);
+  setState(JSON.stringify({ v: 2, plays: puzzle.witness.slice(0, 1) }));
+  flush();
+  expect(view.queryByTestId('word-tiles-relay-unreadable')).toBeNull();
+  expect(view.getByTestId('relay-score').textContent).toContain('Rack 2 of 3');
+  expect(view.getByTestId('word-tiles-puzzle-cell-h8')).toBeInTheDocument();
+  expect(actions).toEqual(['library']);
+});
+
+test('a damaged saved relay keeps the exact pack route and never sends a play or a restart', async () => {
+  const pack: string[] = [];
+  const { view, actions, state } = renderRelay(
+    wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '',
+    '{}',
+    { status: 'ready', lexicon: await loadLexicon(DEFAULT_LEXICON_KEY) },
+    {
+      kind: 'pack',
+      shellOffersWayOn: true,
+      onOpenPack: () => pack.push('opened'),
+    }
+  );
+  expect(view.queryByRole('button', { name: 'Puzzle library' })).toBeNull();
+  expect(pack).toEqual([]);
+  fireEvent.click(view.getByRole('button', { name: 'Pack overview' }));
+  expect(pack).toEqual(['opened']);
+  expect(state()).toBe('{}');
+  expect(actions).toEqual([]);
+});
+
+test('relay recovery names the host action when the shell owns navigation', async () => {
+  const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+  for (const kind of ['playtest', 'pack'] as const) {
+    const { view, state, actions } = renderRelay(
+      wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '',
+      '{}',
+      { status: 'ready', lexicon },
+      { kind, shellOffersWayOn: true }
+    );
+    expect(view.getByRole('alert').textContent).toContain(
+      kind === 'playtest' ? 'Go back to the builder' : 'Open Progress'
+    );
+    expect(view.queryByRole('button', { name: 'Puzzle library' })).toBeNull();
+    expect(state()).toBe('{}');
+    expect(actions).toEqual([]);
+    view.unmount();
+  }
+});
 
 test('a resumed relay previews a win and shows the scoring history', async () => {
   const view = await resume(21);

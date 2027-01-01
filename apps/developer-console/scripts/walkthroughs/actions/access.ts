@@ -39,7 +39,11 @@ async function add(d: Director) {
     'Look for Basil using his handle',
     'Alice can add the intended account from the member list',
     async () => {
-      await a.hit(H.spaceMembersButton, H.spaceAddTrigger);
+      await a.hit(
+        H.spaceMembersButton,
+        H.spaceInviteFriends,
+        H.spaceAddTrigger
+      );
       await a.ui.get(H.spaceAddQuery).input(b.handle);
       await a.verify('Only Basil matches the search', async () => {
         const row = a.page.locator('[data-testid^=space-add-person-]:visible');
@@ -56,6 +60,7 @@ async function add(d: Director) {
     async () => {
       await a.page.locator('[data-testid^=space-add-person-]:visible').click();
       await a.see(H.spaceAddSuccess);
+      await a.hit(H.spaceShareClose);
       await b.see(H.spaceCard(a.handle));
       await b.absent(H.spaceLeave);
       await a.verify('Active participants: 1', async () => {
@@ -88,7 +93,10 @@ async function lobby(d: Director) {
       await joinFromLink(b.ui);
       await b.see(H.spaceLeave);
       await presence(b, 2);
+      await b.hit(H.spaceInviteFriends);
+      await b.see(H.spaceCopyLink);
       await b.absent(H.spaceAddTrigger);
+      await b.hit(H.spaceShareClose);
       await a.verify('Active participants: 2', async () => {
         await expect(a.loc(H.spacePresenceCount)).toHaveText('2');
         return '2';

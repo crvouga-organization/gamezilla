@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import type { Place } from './content-builder-fixtures';
 import {
   before,
@@ -17,6 +18,109 @@ import {
 } from './content-builder-fixtures';
 
 afterEach(cleanup);
+
+test('draft recovery offers the saved copies without changing the working draft or suggesting edits', () => {
+  const [recovery, setRecovery] = createSignal<'copies' | undefined>('copies');
+  const [place, setPlace] = createSignal<Place>({ screen: 'board' });
+  const writes: string[] = [];
+  mount(
+    () =>
+      builder({
+        kind: 'puzzle',
+        get recovery() {
+          return recovery();
+        },
+        get place() {
+          return place();
+        },
+        onOpen: setPlace,
+        playable: false,
+        onChangeBody: (body) => writes.push(body.definition),
+      }),
+    PHONE
+  );
+  for (const step of [
+    { screen: 'board' },
+    { screen: 'preview', puzzleId: null },
+    { screen: 'publish' },
+  ] as const) {
+    setPlace(step);
+    flush();
+    expect(screen.getByTestId('editor')).toBeInTheDocument();
+    expect(screen.getByTestId('content-author-stage-step').textContent).toBe(
+      'Recover draft'
+    );
+    for (const id of [
+      'history',
+      'solver-view',
+      'content-author-board-unplayable',
+      'content-author-next',
+      'content-author-standing',
+      'content-open-copies',
+      'content-preview',
+      'content-open-publish',
+      'content-validate',
+    ])
+      expect(screen.queryByTestId(id)).toBeNull();
+  }
+  setPlace({ screen: 'copies' });
+  flush();
+  expect(screen.getByTestId('copies')).toBeInTheDocument();
+  setRecovery(undefined);
+  setPlace({ screen: 'board' });
+  flush();
+  expect(screen.getByTestId('history')).toBeInTheDocument();
+  expect(screen.getByTestId('content-preview')).toBeInTheDocument();
+  expect(
+    screen.getByTestId('content-author-board-unplayable')
+  ).toBeInTheDocument();
+  expect(writes).toEqual([]);
+});
+
+test('draft recovery retains a failed save and lets the author retry it', () => {
+  const events: string[] = [];
+  mount(
+    () =>
+      builder({
+        kind: 'puzzle',
+        recovery: 'copies',
+        save: { dirty: true, saving: false, error: 'Save failed' },
+        onSaveAgain: () => events.push('save'),
+        onChangeBody: () => events.push('edit'),
+      }),
+    PHONE
+  );
+  expect(screen.getByTestId('content-author-standing').textContent).toContain(
+    'Your changes are still here'
+  );
+  expect(screen.queryByTestId('content-preview')).toBeNull();
+  expect(screen.queryByTestId('content-open-publish')).toBeNull();
+  fireEvent.click(screen.getByTestId('content-author-save-again'));
+  expect(events).toEqual(['save']);
+});
+
+test('without an earlier saved copy the damaged draft has an exit and stays unchanged', () => {
+  const events: string[] = [];
+  mount(
+    () =>
+      builder({
+        kind: 'puzzle',
+        recovery: 'library',
+        copies: 1,
+        onOpen: ({ screen }) => events.push(screen),
+        onChangeBody: () => events.push('edit'),
+        onReturnToLibrary: () => events.push('library'),
+      }),
+    PHONE
+  );
+  expect(screen.queryByTestId('editor')).toBeNull();
+  expect(
+    screen.getByText(/No other saved copy is available/)
+  ).toBeInTheDocument();
+  expect(screen.queryByTestId('content-author-next')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Return to puzzles' }));
+  expect(events).toEqual(['library']);
+});
 
 // regression: content-builder-two-primary-actions
 // regression: builder-publish-three-button-weights

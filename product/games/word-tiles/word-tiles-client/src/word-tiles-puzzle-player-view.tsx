@@ -57,7 +57,7 @@ import {
   PuzzleLexiconNotice,
   WordTilesPuzzleStatus,
 } from './word-tiles-puzzle-status';
-import { RelayStatus } from './word-tiles-relay-status';
+import { RelayStatus, UnreadableRelay } from './word-tiles-relay-status';
 import { letterRules } from './word-tiles-turn';
 
 export function framePosition(puzzle: WordTilesPuzzle): WordTilesPosition {
@@ -90,7 +90,7 @@ type PuzzleBoardProps = {
   disabled: boolean;
   state: string;
   lexicon: LexiconState;
-  shellOffersWayOn?: boolean | undefined;
+  context?: PuzzlePackPlayerProps['context'];
   onRetryLexicon: () => void;
   onReturnToLibrary: () => void;
 } & (
@@ -331,7 +331,7 @@ function TurnProgress(data: {
           complete={data.state.complete()}
           disabled={data.puzzle.disabled}
           lexicon={data.puzzle.lexicon}
-          shellOffersWayOn={data.puzzle.shellOffersWayOn}
+          shellOffersWayOn={data.puzzle.context?.shellOffersWayOn}
           onReturnToLibrary={data.puzzle.onReturnToLibrary}
           onRetryLexicon={data.puzzle.onRetryLexicon}
         />
@@ -342,7 +342,7 @@ function TurnProgress(data: {
         target={data.state.target()}
         disabled={data.puzzle.disabled}
         lexicon={data.puzzle.lexicon}
-        shellOffersWayOn={data.puzzle.shellOffersWayOn}
+        shellOffersWayOn={data.puzzle.context?.shellOffersWayOn}
         onRetryLexicon={data.puzzle.onRetryLexicon}
         onReturnToLibrary={data.puzzle.onReturnToLibrary}
         onUndo={() => data.puzzle.onAction?.('rewind')}
@@ -397,8 +397,31 @@ function puzzleControls(props: PuzzleBoardProps, state: PuzzleBoardState) {
 }
 
 export function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
-  const testId = () => props.practice?.testId ?? 'word-tiles-puzzle';
   const state = createPuzzleBoard(props);
+  const unreadable = () =>
+    props.puzzle.nextRacks !== undefined &&
+    props.lexicon.status === 'ready' &&
+    state.relay() === null;
+  return (
+    <Show
+      when={!unreadable()}
+      fallback={
+        <UnreadableRelay
+          context={props.context}
+          onReturnToLibrary={props.onReturnToLibrary}
+        />
+      }
+    >
+      {puzzleWorkbench(props, state)}
+    </Show>
+  );
+}
+
+function puzzleWorkbench(
+  props: PuzzleBoardProps,
+  state: PuzzleBoardState
+): JSX.Element {
+  const testId = () => props.practice?.testId ?? 'word-tiles-puzzle';
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
   const rules = createMemo(() =>
@@ -481,7 +504,7 @@ export function WordTilesPuzzlePlayerView(
           disabled={props.disabled}
           state={props.state}
           lexicon={props.lexicon}
-          shellOffersWayOn={props.context?.shellOffersWayOn}
+          context={props.context}
           onReturnToLibrary={props.onReturnToLibrary}
           onAction={props.onAction}
           onRetryLexicon={props.onRetryLexicon}

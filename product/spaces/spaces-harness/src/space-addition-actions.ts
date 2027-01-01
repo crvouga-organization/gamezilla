@@ -28,5 +28,8 @@ export const addPersonToSpace = scenarioAction({
     await ui
       .get(Handles.spaceAddQuery)
       .expect.hidden({ timeoutMs: SPACE_WAIT_MS });
+    await ui
+      .get(Handles.spaceAddSuccess)
+      .expect.visible({ timeoutMs: SPACE_WAIT_MS });
   },
 });

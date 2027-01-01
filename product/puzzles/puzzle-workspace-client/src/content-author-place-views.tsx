@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
+import { Alert } from '@platform/ui-semantic-client/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -56,11 +57,34 @@ export function ContentAuthorDetailsView(props: { view: View }): JSX.Element {
  * draft stands right above it, and keeps undo and redo in the bar under it.
  */
 export function ContentAuthorBoardView(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Section purpose="workflow" dataSet={{ testid: 'content-author-stage' }}>
-      {props.view.stage}
       <Show
-        when={props.view.kind === 'puzzle' && props.view.playable === false}
+        when={props.view.recovery !== 'library'}
+        fallback={
+          <Section purpose="validation">
+            <Alert severity="error">
+              <Trans>
+                This draft cannot be opened. No other saved copy is available.
+              </Trans>
+            </Alert>
+            <Action
+              purpose="primary"
+              label={t`Return to puzzles`}
+              run={props.view.onReturnToLibrary}
+            />
+          </Section>
+        }
+      >
+        {props.view.stage}
+      </Show>
+      <Show
+        when={
+          props.view.kind === 'puzzle' &&
+          props.view.playable === false &&
+          props.view.recovery === undefined
+        }
       >
         <Phrase
           purpose="annotation"

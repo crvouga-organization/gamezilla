@@ -158,6 +158,7 @@ test('hiding past the grace window and then unmounting without returning sends /
 
 function reporting(full = false) {
   const time = createHarnessClock();
+  const [reporterId, setReporterId] = createSignal<string | null>('alice');
   const [doing, setDoing] = createSignal<LiveHeartbeat>(BROWSING);
   const sent: LiveHeartbeat[] = [];
   let online = true;
@@ -173,6 +174,7 @@ function reporting(full = false) {
         end: async () => true,
       },
       activity: doing,
+      reporterId,
       onPlaceWanted: (listener) => {
         wanted = listener;
         return () => undefined;
@@ -188,6 +190,7 @@ function reporting(full = false) {
   return {
     sent,
     setDoing,
+    setReporterId,
     watch: () => wanted(),
     goOffline: () => {
       online = false;
@@ -201,6 +204,19 @@ function reporting(full = false) {
     },
   };
 }
+
+test('watching ends when the reporting account changes on the same device', async () => {
+  const app = reporting();
+  await app.pass(0);
+  app.watch();
+  await app.pass(0);
+  expect(app.sent).toHaveLength(2);
+  app.setReporterId('bob');
+  await app.pass(0);
+  app.setDoing({ ...BROWSING, place: 'settings' });
+  await app.pass(LIVE_CHANGE_GATHER_MS);
+  expect(app.sent).toHaveLength(2);
+});
 
 test('moving between screens unwatched sends nothing until the next renewal', async () => {
   const app = reporting();

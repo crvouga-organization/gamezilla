@@ -18,6 +18,7 @@ type Start = {
   readonly gameId: Accessor<string>;
   readonly game: Accessor<PuzzlePacks>;
   readonly linkedDay: Accessor<number | null>;
+  readonly dailyOnly?: boolean;
   readonly content: ReturnType<typeof usePuzzlePacksLibrary>;
   readonly play: ReturnType<typeof useContentAttempts>;
   readonly pages: ReturnType<typeof useContentPages>;
@@ -52,7 +53,9 @@ export function useContentStart(input: Start) {
   onCleanup(() => plans.clear());
   const ready = useContentPlanSubscriptions(
     () => plans.subscription(selection()),
-    () => plans.preload(selection())
+    // The daily edition is already a primary request. Only the pack browser
+    // needs to fetch the rest of the catalogue in the background.
+    () => (input.dailyOnly ? [] : plans.preload(selection()))
   );
   const packsReady = useBuiltInPacksReady(
     gameId,

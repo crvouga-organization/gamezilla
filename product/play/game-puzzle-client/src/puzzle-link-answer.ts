@@ -23,8 +23,11 @@ export async function waitForLinkedPuzzle(args: {
   const unsubscribe = engine.status.subscribe(show);
   hold({ unsubscribe });
   show();
-  const answered = await puzzle.ready;
-  await engine.waitForFirstSync();
-  unsubscribe();
-  return answered;
+  try {
+    if (!(await puzzle.ready)) return false;
+    await engine.waitForFirstSync();
+    return true;
+  } finally {
+    unsubscribe();
+  }
 }

@@ -4,6 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { SharingExample } from '@product/spaces-client/space-management.example';
+import { SpaceManagementView } from '@product/spaces-client/space-management-view';
 import { SpaceShareAddPeopleView } from '@product/spaces-client/space-share-add-people-view';
 import {
   type SpaceShareMode,
@@ -192,7 +193,7 @@ test('a built-in share failure reports Couldn’t share with a retry action', as
   expect(screen.getByTestId('toast-retry')).toBeTruthy();
 });
 
-test('People sheet combines the people list and Add person + Share link action bar with no tabs', () => {
+function mountHostRoster() {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
@@ -224,9 +225,26 @@ test('People sheet combines the people list and Add person + Share link action b
     </ClockProvider>
   ));
   flush();
+}
+
+test('People puts names first and offers Add person and Share link only inside Invite', () => {
+  mountHostRoster();
   expect(screen.queryAllByRole('tab')).toHaveLength(0);
   expect(screen.getByTestId(Handles.spaceMemberRow(AVERY.id))).toBeDefined();
   expect(screen.getByTestId(Handles.spaceMemberRow(JORDAN.id))).toBeDefined();
+  const roster = screen.getByRole('dialog', { name: 'People in this space' });
+  const invite = screen.getByRole('button', { name: 'Invite people' });
+  expect(roster).toHaveTextContent(JORDAN.name);
+  expect(roster.textContent?.indexOf('Invite people')).toBeGreaterThan(
+    roster.textContent?.indexOf(JORDAN.name) ?? -1
+  );
+  expect(screen.queryByTestId(Handles.spaceAddTrigger)).toBeNull();
+  expect(screen.queryByTestId(Handles.spaceCopyLink)).toBeNull();
+  expect(screen.queryByTestId(Handles.spaceLetAnyoneFind)).toBeNull();
+  fireEvent.click(invite);
+  flush();
+  expect(screen.getByRole('dialog', { name: 'Invite people' })).toBeVisible();
+  expect(screen.queryByTestId(Handles.spaceLetAnyoneFind)).toBeNull();
   const actions = screen.getByRole('group', { name: 'Share this space' });
   expect(actions.getAttribute('data-component')).toBe('StackVertical');
   expect(actions.contains(screen.getByTestId(Handles.spaceAddTrigger))).toBe(
@@ -250,11 +268,18 @@ test('the host is told what letting anyone find the space means, in words that s
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
-        <SpaceSharingPanel
-          onShare={() => Promise.resolve()}
+        <SpaceManagementView
+          page={{ area: 'settings', tab: 'general' }}
+          onNavigate={mock()}
+          onClose={mock()}
+          spaceName="Friday night"
+          people={null}
           canManage
-          youHost
-          discovery={{ anyone: anyone(), change: (next) => asked.push(next) }}
+          discovery={{
+            visibility: 'public',
+            anyone: anyone(),
+            change: (next) => asked.push(next),
+          }}
         />
       </TaskContext>
     </ClockProvider>

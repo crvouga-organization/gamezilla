@@ -16,6 +16,7 @@ const meta = {
   args: {
     onClose: fn(),
     onShare: fn(),
+    onActivity: fn(),
     onRemove: fn(),
     onSafety: fn(async () => {}),
     members: MEMBERS,
@@ -25,6 +26,7 @@ const meta = {
       participants={args.participants}
       members={args.members}
       onShare={args.onShare}
+      onActivity={args.onActivity}
       onSafety={args.onSafety}
       onRemove={args.onRemove}
       onClose={args.onClose}
@@ -39,7 +41,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The host (you, this tab), an idle guest, a guest, and a bot. */
-export const Populated: Story = {};
+export const Populated: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const sheet = within(
+      await body.findByRole('dialog', { name: 'People in this space' })
+    );
+    await expect(sheet.getByText('You')).toBeVisible();
+    await expect(
+      sheet.getByRole('button', { name: 'Invite people' })
+    ).toBeVisible();
+    await expect(sheet.queryByRole('button', { name: 'Copy link' })).toBeNull();
+    await expect(sheet.queryByRole('switch')).toBeNull();
+  },
+};
 
 function severalDevices(controller: 'here' | 'other' | 'absent') {
   return MEMBERS.map((member) => ({
@@ -89,7 +104,9 @@ export const Spectating: Story = {
     await expect(dialog.getByText('iPhone · Here')).toBeVisible();
     await expect(dialog.getByText('Chrome tab')).toBeVisible();
     await expect(dialog.queryByRole('button', { name: /^Remove / })).toBeNull();
-    await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
+    await expect(
+      dialog.queryByRole('button', { name: 'Invite people' })
+    ).toBeNull();
   },
 };
 
@@ -135,10 +152,10 @@ export const HostOffline: Story = {
   args: { members: [], presenceOnly: true },
 };
 
-/** Nobody connected yet: Copy link sits right under the invitation. */
+/** An empty roster offers one invitation. */
 export const Empty: Story = { args: { members: [] } };
 
-/** From the empty list, Copy link hands over the space link in one press. */
+/** Open the invitation from an empty list and copy the link. */
 export const ShareFromEmpty: Story = {
   args: { members: [] },
   play: async ({ args, canvasElement }) => {
@@ -147,7 +164,14 @@ export const ShareFromEmpty: Story = {
       name: 'People in this space',
     });
     await userEvent.click(
-      within(sheet).getByRole('button', { name: 'Copy link' })
+      within(sheet).getByRole('button', { name: 'Invite people' })
+    );
+    const invite = await body.findByRole('dialog', { name: 'Invite people' });
+    await expect(
+      within(invite).getByRole('button', { name: 'Add person' })
+    ).toBeVisible();
+    await userEvent.click(
+      within(invite).getByRole('button', { name: 'Copy link' })
     );
     await expect(args.onShare).toHaveBeenCalledTimes(1);
   },
@@ -201,10 +225,13 @@ export const Settings: Story = {
     if (!frame) throw new Error('Space settings requires a modal frame');
     const height = frame.offsetHeight;
     await expect(height).toBeGreaterThan(0);
+    await expect(
+      dialog.getByRole('switch', { name: 'Let anyone find this space' })
+    ).toBeVisible();
     await userEvent.click(dialog.getByRole('tab', { name: 'People' }));
     await expect(dialog.getByText('You')).toBeVisible();
     await expect(
-      dialog.getByRole('button', { name: 'Copy link' })
+      dialog.getByRole('button', { name: 'Invite people' })
     ).toBeVisible();
     await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
     await expect(frame.offsetHeight).toBe(height);

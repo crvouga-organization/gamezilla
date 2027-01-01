@@ -31,6 +31,14 @@ type Story = StoryObj<typeof meta>;
 export const Watching: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/Last report at/)).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Request update' })
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+    await expect(
+      await canvas.findByText('Request sent. No newer report yet.')
+    ).toBeVisible();
     const stop = await canvas.findByRole('button', { name: 'Stop watching' });
     await userEvent.click(stop);
     await expect(args.onBack).toHaveBeenCalled();

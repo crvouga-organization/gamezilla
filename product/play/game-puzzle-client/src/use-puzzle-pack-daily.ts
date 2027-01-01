@@ -1,3 +1,4 @@
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { changeDestination } from '@platform/ui-semantic-client/semantic-action';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { dailyPuzzleArchivePath } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
@@ -13,7 +14,9 @@ export function usePuzzlePackDaily(): PuzzlePackDailyActions {
   const results = useDailyResults();
   const today = useUtcToday();
   const share = useDailyShare();
+  const { status, refreshQueries } = useSyncEngine();
   return {
+    source: { status, refreshQueries },
     standing: (day) =>
       dailyStanding(results.rows(), game.id, day, today() ?? day),
     share: (standing) => share({ id: game.id, title: game.title }, standing),

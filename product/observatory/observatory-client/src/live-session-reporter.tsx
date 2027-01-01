@@ -5,6 +5,7 @@ import {
   useTimers,
 } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
+import type { ClientEnv } from '@product/app-env-client/client-env';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerIsNeeded } from '@product/app-env-client/server-need';
 import { defineSubClient } from '@product/app-module-client/client';
@@ -170,7 +171,10 @@ function createWatchLease(timers: ReturnType<typeof useTimers>) {
         watched = false;
       }, LIVE_WATCH_LEASE_MS);
     },
-    stop: () => timers.clearTimeout(lease),
+    stop: () => {
+      watched = false;
+      timers.clearTimeout(lease);
+    },
   };
 }
 
@@ -201,6 +205,7 @@ function useHiddenGrace(args: {
 export function useLiveHeartbeatLoop(args: {
   readonly report: LiveReport;
   readonly activity: () => LiveHeartbeat | null;
+  readonly reporterId?: () => string | null;
   readonly onPlaceWanted?: (wanted: () => void) => () => void;
 }): void {
   const timers = useTimers();
@@ -215,6 +220,8 @@ export function useLiveHeartbeatLoop(args: {
     onDue: () => setDue((times) => times + 1),
   });
   const watch = createWatchLease(timers);
+  if (args.reporterId !== undefined)
+    createSteadyEffect(args.reporterId, watch.stop);
   const report = () => {
     const doing = untrack(args.activity);
     if (doing !== null) void beats.send(doing);
@@ -256,8 +263,41 @@ export function useLiveHeartbeatLoop(args: {
   });
 }
 
+export function listenForPlaceRequests(
+  {
+    directMessages,
+    serverDemand,
+    timers,
+  }: Pick<ClientEnv, 'directMessages' | 'serverDemand' | 'timers'>,
+  accountId: string,
+  wanted: () => void
+): () => void {
+  const unsubscribe = directMessages.subscribe(userTopic(accountId), (data) => {
+    if (isPlaceWanted(data, accountId)) wanted();
+  });
+  if (serverDemand === undefined) return unsubscribe;
+  let release: (() => void) | undefined;
+  const retain = (connected: boolean) => {
+    if (connected)
+      release ??= serverDemand.holdLiveSocket('observatory-transition');
+  };
+  const stopListening = serverDemand.onLiveSocketChange(retain);
+  retain(serverDemand.needsLiveSocket());
+  const finish = () => {
+    stopListening();
+    release?.();
+  };
+  const timer = timers.setTimeout(finish, LIVE_CHANGE_GATHER_MS);
+  return () => {
+    timers.clearTimeout(timer);
+    finish();
+    unsubscribe();
+  };
+}
+
 function useLiveSessionReport(): void {
-  const { clock, directMessages: messages, kv } = useClientEnv();
+  const env = useClientEnv();
+  const { clock, directMessages: messages, kv } = env;
   const baseReport = createPatientReport({
     report: useLiveReportClient({ getMux: () => messages.mux, now: clock.now }),
     kv,
@@ -285,19 +325,19 @@ function useLiveSessionReport(): void {
   const activity = useLiveActivity();
   const account = useAccountIdRead();
   const wanted = new Set<() => void>();
-  createSteadyEffect(
-    () => (account.isHydrated() ? account.value() : null),
-    (accountId) => {
-      if (accountId === null) return;
-      return messages.subscribe(userTopic(accountId), (data) => {
-        if (!isPlaceWanted(data, accountId)) return;
-        for (const listener of wanted) listener();
-      });
-    }
-  );
+  const eligible = () => serverIsNeeded() && introduced();
+  const reporterId = () =>
+    eligible() && account.isHydrated() ? account.value() : null;
+  createSteadyEffect(reporterId, (accountId) => {
+    if (accountId === null) return;
+    return listenForPlaceRequests(env, accountId, () => {
+      for (const listener of wanted) listener();
+    });
+  });
   useLiveHeartbeatLoop({
     report,
-    activity: () => (serverIsNeeded() && introduced() ? activity() : null),
+    reporterId,
+    activity: () => (eligible() ? activity() : null),
     onPlaceWanted: (listener) => {
       wanted.add(listener);
       return () => wanted.delete(listener);

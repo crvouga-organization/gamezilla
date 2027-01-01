@@ -27,18 +27,18 @@ const usernameOf = async (s: ProductHarness, actorId: string) =>
 
 type Phone = {
   held: HeldPush | null;
+  granted: boolean;
   given: number;
   opened: Set<(path: string) => void>;
 };
 
 function browserOn(id: string, phone: Phone): PushPort {
-  let consent: 'default' | 'granted' = phone.held ? 'granted' : 'default';
   return {
     needsInstall: false,
-    consent: () => consent,
+    consent: () => (phone.granted ? 'granted' : 'default'),
     askConsent: async () => {
-      consent = 'granted';
-      return consent;
+      phone.granted = true;
+      return 'granted';
     },
     held: async () => phone.held,
     take: async (serverKey) => {
@@ -65,7 +65,12 @@ function pretendPhones() {
   const dead = new Set<string | undefined>();
   const received: { readonly phone: string; readonly text: unknown }[] = [];
   const phoneOf = (id: string) => {
-    const phone = phones.get(id) ?? { held: null, given: 0, opened: new Set() };
+    const phone = phones.get(id) ?? {
+      held: null,
+      granted: false,
+      given: 0,
+      opened: new Set(),
+    };
     phones.set(id, phone);
     return phone;
   };
@@ -144,6 +149,8 @@ async function openSettingsAgain(
   await s.apply(restartApp, actorId);
   await s.apply(openSettings, actorId);
   await untilPushIs(s, actorId, Handles.notifyDeviceInSettings, state);
+  const { env } = await s.read(({ harness }) => harness.spawnClient(actorId));
+  expect(env.serverDemand?.needsLiveSocket()).toBe(false);
 }
 
 const runBackgroundRound = scenarioAction({

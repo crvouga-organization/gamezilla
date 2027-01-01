@@ -5,6 +5,7 @@ import { defineGameClient } from '@product/game-menu-client/game-client';
 import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
 import { initialSokobanDefinition } from '@product/sokoban-shared/sokoban-board-edits';
 import { sokobanCues } from '@product/sokoban-shared/sokoban-cues';
+import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import { sokobanGameShared } from '@product/sokoban-shared/sokoban-game';
 import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import type { SokobanHint } from '@product/sokoban-shared/sokoban-position';
@@ -91,6 +92,7 @@ export const sokobanGameClient = defineGameClient({
     authoring: {
       Editor: SokobanEditor,
       initialDefinition: initialSokobanDefinition,
+      editable: (definition) => decodeSokobanBoard(definition).valid,
       readable: (definition) =>
         sokobanGameShared.puzzlePacks.rules.validateDefinition(definition)
           .valid,

@@ -4,6 +4,8 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PushPort } from '@platform/device-shared/push';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import type { QuerySubscriptionSpec } from '@platform/sync-engine-client/subscription-runtime';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
@@ -59,6 +61,28 @@ async function accepted(sending: Promise<MutateResult>): Promise<void> {
     throw new Error(result.failures[0]?.message ?? 'The change was refused.');
 }
 
+function usePushSetupCheck(port: PushPort) {
+  const sync = useSyncEngine();
+  // Match the versioned result watched by createQuery, including its owner.
+  const options = {
+    version: pushSetup.version,
+    asksAgain: true,
+  } satisfies Pick<QuerySubscriptionSpec, 'version' | 'asksAgain'>;
+  const check = () => sync.subscribeQuery(pushSetup.name, {}, options);
+  // A recently cached address can expire while the app is closed. Wait for
+  // sync to start before asking, without opening a live socket on app launch.
+  createSteadyEffect(
+    () => {
+      const { connection, online } = sync.status();
+      return online && (connection === 'syncing' || connection === 'connected');
+    },
+    (connected) => {
+      if (connected && port.consent() === 'granted') return check().unsubscribe;
+    }
+  );
+  return () => check().unsubscribe();
+}
+
 function LivePushSwitch(props: {
   readonly port: PushPort;
   readonly publish: PublishPush;
@@ -69,11 +93,17 @@ function LivePushSwitch(props: {
   const answer = createQuery(pushSetup, () => ({}));
   const known = createMemo(() => knownFrom(answer(), openedAtMs));
   const setup = () => known().offered;
+  const port = untrack(() => props.port);
+  const checkSetup = usePushSetupCheck(port);
   const device = createPushSwitch({
-    port: untrack(() => props.port),
+    port,
     setup,
     upToDate: () => known().upToDate,
-    turnOn: (address) => accepted(client.mutate(turnOnPush, address)),
+    turnOn: async (address) => {
+      await accepted(client.mutate(turnOnPush, address));
+      // A renewal can be accepted as a no-op if the owner opted out.
+      if (address.renewal) checkSetup();
+    },
     turnOff: (everywhere) =>
       accepted(client.mutate(turnOffPush, { everywhere })),
   });

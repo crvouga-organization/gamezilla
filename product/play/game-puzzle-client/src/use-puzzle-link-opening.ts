@@ -18,6 +18,7 @@ import { type LinkHold, waitForLinkedPuzzle } from './puzzle-link-answer';
 export type PuzzleLinkOpening =
   | { readonly kind: 'opening' }
   | { readonly kind: 'offline' }
+  | { readonly kind: 'failed' }
   | { readonly kind: 'unavailable' }
   | { readonly kind: 'upcoming' }
   | { readonly kind: 'spaceLimited'; readonly decision: Decision };
@@ -49,7 +50,7 @@ function usePuzzleLinkRefusal(): LinkRefusal {
   return async (id, hold, showConnection) => {
     if (!(await checkConnection())) return { kind: 'offline' };
     if (!(await waitForLinkedPuzzle({ engine, id, hold, showConnection })))
-      return { kind: 'offline' };
+      return { kind: engine.status.getSnapshot().online ? 'failed' : 'offline' };
     const [row] = await engine.db.query(sql<PuzzleRow>`
       SELECT id, deleted_at FROM chess_puzzles WHERE id = ${id}
     `);
@@ -157,9 +158,14 @@ export function usePuzzleLinkOpening(
           ports,
           id,
           () => live,
-          (handle) => held.push(handle)
+          (handle) => {
+            if (live) held.push(handle);
+            else handle.unsubscribe();
+          }
         )
-      );
+      ).catch(() => {
+        if (live) setOpening({ kind: 'failed' });
+      });
       return () => {
         live = false;
         for (const handle of held) handle.unsubscribe();
