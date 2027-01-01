@@ -5,7 +5,10 @@ import {
 } from '@platform/browser-client/web-storage-area';
 import type { BrowserPorts } from '@platform/browser-shared/browser-ports';
 import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
-import { clearPrefix } from '@platform/browser-shared/storage-area';
+import {
+  clearPrefix,
+  persistItem,
+} from '@platform/browser-shared/storage-area';
 import { wrapSecureStorage } from '@platform/secure-storage-shared/contract';
 import type { SecureStorage } from '@platform/secure-storage-shared/interface';
 
@@ -78,7 +81,7 @@ function persistentStorage(
       if (persisted !== null) return persisted;
       const previous = fromEarlierVersions(physicalKey);
       if (previous !== null) {
-        deviceArea.set(physicalKey, previous);
+        persistItem(deviceArea, physicalKey, previous);
         forgetInTab(physicalKey);
       }
       return previous;
@@ -86,7 +89,7 @@ function persistentStorage(
     async setItem(key: string, value: string): Promise<void> {
       const physicalKey = physical(key);
       assertLocalStorageAvailable();
-      deviceArea.set(physicalKey, value);
+      persistItem(deviceArea, physicalKey, value);
       forgetInTab(physicalKey);
     },
     async deleteItem(key: string): Promise<void> {

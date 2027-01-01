@@ -108,6 +108,30 @@ function restoreClientDurable(
 describe('namespaced web durable dump (product-harness clientKv)', () => {
   const storages = useMemoryWebStorages();
 
+  it('reports refused durable writes and preserves the last saved values', async () => {
+    const secure = createNamespacedWebSecureStorage('limited');
+    const kv = new KvImplWebNamespaced('limited');
+    const key = asKeyword('playground.test/row');
+    const saved = asKeywordRecord(
+      { 'playground.test/value': 'before' },
+      'quota test'
+    );
+    await secure.setItem('deviceId', 'first');
+    await kv.put(key, saved);
+    storages.local.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    await expect(secure.setItem('deviceId', 'second')).rejects.toThrow('full');
+    await expect(
+      kv.put(
+        key,
+        asKeywordRecord({ 'playground.test/value': 'after' }, 'quota test')
+      )
+    ).rejects.toThrow('full');
+    expect(await secure.getItem('deviceId')).toBe('first');
+    expect(await kv.get(key)).toEqual(saved);
+  });
+
   it('round-trips session capability and kv across namespaces', async () => {
     const fromNs = 'harness_client_alice_e0';
     const toNs = 'harness_client_alice_e1';

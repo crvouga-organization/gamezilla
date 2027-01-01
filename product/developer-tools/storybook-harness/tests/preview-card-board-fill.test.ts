@@ -44,7 +44,7 @@ test("a card's board fills its picture: the whole area, fitted to its height", (
   expect(tiles).toMatch(/max-width:\s*calc\(\s*var\(--board-fit-block-size\)/);
   const paths = css('path-grid-board/path-grid-board.module.css');
   expect(paths).toMatch(
-    /max-width:\s*calc\(\s*var\(--board-fit-block-size,[^;]+?\)\s*\*\s*var\(--path-columns\)\s*\/\s*var\(--path-rows\)\s*\);/
+    /max-width:\s*calc\(\s*var\(\s*--board-fit-block-size,[^;]+?\)\s*\*\s*var\(--path-columns\)\s*\/\s*var\(--path-rows\)\s*\);/
   );
 
   const grid = css('preview-card-grid/preview-card-grid.module.css');
