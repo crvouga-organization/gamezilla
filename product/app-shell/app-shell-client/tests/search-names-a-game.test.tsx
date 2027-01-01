@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
 import { useGamesNamed } from '@product/app-shell-client/search-with-games';
@@ -68,14 +69,16 @@ function search(query: string): string[] {
   const played: string[] = [];
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="content" viewport={PHONE} collection={PHONE}>
-        <QuickPlayGamesContext value={() => GAMES}>
-          <Searched
-            query={query}
-            onPlay={(game, kind) => played.push(`${game}:${kind}`)}
-          />
-        </QuickPlayGamesContext>
-      </TaskContext>
+      <InteractionHost scope="simulation">
+        <TaskContext scope="content" viewport={PHONE} collection={PHONE}>
+          <QuickPlayGamesContext value={() => GAMES}>
+            <Searched
+              query={query}
+              onPlay={(game, kind) => played.push(`${game}:${kind}`)}
+            />
+          </QuickPlayGamesContext>
+        </TaskContext>
+      </InteractionHost>
     </ClockProvider>
   ));
   return played;
@@ -93,13 +96,21 @@ test.each(['', '  ', 'd'])(
   }
 );
 
-test('a game answers its own name, one press from a bot, a person or a puzzle', () => {
+test('a game takes one row and only offers alternative modes on request', async () => {
   const played = search('draughts');
-  fireEvent.click(screen.getByTestId('game-found-draughts'));
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Find match · Draughts' })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Puzzle · Draughts' }));
+  const play = screen.getByTestId('game-found-draughts');
+  const more = screen.getByRole('button', {
+    name: 'More ways to play Draughts',
+  });
+  expect(play).toHaveTextContent('Play a bot');
+  expect(screen.queryByText('Find match')).toBeNull();
+  expect(screen.queryByText('Puzzle')).toBeNull();
+  fireEvent.click(play);
+  fireEvent.click(more);
+  expect(played).toEqual(['draughts:computer']);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Find match' }));
+  fireEvent.click(more);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Puzzle' }));
   expect(played).toEqual([
     'draughts:computer',
     'draughts:person',
@@ -114,7 +125,7 @@ test('puzzles are found with their game', () => {
   fireEvent.click(screen.getByTestId('game-found-draughts'));
   expect(played).toEqual(['draughts:puzzle']);
   expect(
-    screen.queryByRole('button', { name: 'Find match · Draughts' })
+    screen.queryByRole('button', { name: 'More ways to play Draughts' })
   ).toBeNull();
 });
 
