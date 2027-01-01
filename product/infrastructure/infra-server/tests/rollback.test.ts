@@ -374,9 +374,9 @@ test('a full deployment cannot be restored without every required contract and r
   expect(posts).toHaveLength(0);
 });
 
-test('released legacy readers coexist until a new persisted contract is required', async () => {
+test('a matching manifest can roll back within each reader generation', async () => {
   for (const target of [original, published]) {
-    const { result, posts } = await attemptRestore(published, target);
+    const { result, posts } = await attemptRestore(target, target);
     await expect(result).resolves.toEqual({ from: B, to: A });
     expect(posts).toHaveLength(1);
   }
@@ -385,5 +385,18 @@ test('released legacy readers coexist until a new persisted contract is required
     original
   );
   await expect(result).rejects.toThrow();
+  expect(posts).toHaveLength(0);
+});
+
+test('identical names alone cannot prove that an older worker reads queued privacy patches', async () => {
+  const name = 'updatePrivacySettings';
+  const source = {
+    ...published,
+    mutations: [name],
+    fingerprints: { ...published.fingerprints, ['mutations:' + name]: 'patch' },
+  };
+  const target = { ...original, mutations: [name] };
+  const { result, posts } = await attemptRestore(source, target);
+  await expect(result).rejects.toThrow('mutations:' + name);
   expect(posts).toHaveLength(0);
 });

@@ -35,6 +35,7 @@ import {
   ROLLBACK_SWITCH_TIMEOUT_MS,
 } from '../src/release-health.ts';
 import {
+  IncompatibleRollbackReader,
   protectRollback,
   readRollbackLedger,
 } from '../src/rollback-readers.ts';
@@ -207,6 +208,7 @@ async function submitRollback(
     });
     acknowledged = true;
   } catch (error) {
+    if (error instanceof IncompatibleRollbackReader) throw error;
     submissionFailure = error;
   }
   try {
