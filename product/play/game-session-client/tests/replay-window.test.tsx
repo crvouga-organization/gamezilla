@@ -54,6 +54,7 @@ test('a replay names the column for a drop and keeps the action for a pop', () =
     3
   );
   const current = screen.getByTestId('game-history-review-move');
+  expect(document.body.textContent).not.toContain('You won');
   expect(current).toHaveTextContent('Pop 1');
   expect(current).not.toHaveTextContent('Column Pop 1');
   expect(screen.getByTestId('game-history-review-move-3')).toHaveAccessibleName(
@@ -65,6 +66,12 @@ test('a replay names the column for a drop and keeps the action for a pop', () =
   expect(screen.getByTestId('game-history-review-move-4')).toHaveAccessibleName(
     'Move 4 · column 6, Yellow diamond'
   );
+  fireEvent.keyDown(document, { key: 'End' });
+  flush();
+  expect(current).toHaveTextContent('You won');
+  fireEvent.keyDown(document, { key: 'ArrowLeft' });
+  flush();
+  expect(document.body.textContent).not.toContain('You won');
 });
 
 test('scores follow the selected position and each player, with clocks and winner only at the end', () => {
