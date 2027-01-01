@@ -407,7 +407,7 @@ test('iOS simulator tests run on macos-26 with Xcode 26.6 and TestFlight archive
   );
 });
 
-test('mobile:play can sign independently and rejects incomplete credential groups', () => {
+test('mobile:play requires the full signing and publisher configuration', () => {
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/deploy-mobile.yml')
   );
@@ -428,9 +428,8 @@ test('mobile:play can sign independently and rejects incomplete credential group
   ]) {
     expect(checkScript).toContain(name);
   }
-  expect(checkScript).toContain('configured=false');
   expect(checkScript).toContain('configured=true');
-  expect(checkScript).toContain('Incomplete Google Play internal release');
+  expect(checkScript).toContain('Google Play internal release configuration is incomplete');
   const published = steps.findIndex(
     (step: unknown) => valueAt(step, 'name') === 'Release to internal testers'
   );
@@ -472,16 +471,15 @@ function verifyPlayCredentials(checkScript: string) {
       ['bash', '-c', checkScript.replaceAll('>> "$GITHUB_OUTPUT"', '')],
       { env: { ...empty, ...settings } }
     );
-  expect(run({}).stdout.toString()).toContain('configured=false');
+  expect(run({}).exitCode).toBe(1);
   expect(run({ ANDROID_KEY_ALIAS: 'upload' }).exitCode).toBe(1);
   expect(run(publisher).exitCode).toBe(1);
   expect(
     run({ ...signing, PLAY_PUBLISHER_SERVICE_ACCOUNT: 'fixture' }).exitCode
   ).toBe(1);
-  const offline = run(signing);
-  expect(offline.exitCode).toBe(0);
-  expect(offline.stdout.toString()).toContain('signing=true');
-  expect(offline.stdout.toString()).toContain('configured=false');
+  // Signing alone must not pass: silently signing without uploading stranded
+  // Android testers while every run looked green.
+  expect(run(signing).exitCode).toBe(1);
   const ready = run({ ...signing, ...publisher });
   expect(ready.exitCode).toBe(0);
   expect(ready.stdout.toString()).toContain('signing=true');
