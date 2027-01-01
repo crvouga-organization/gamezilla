@@ -207,7 +207,11 @@ function SolvingControls(props: {
       }}
       progress={{ complete: props.complete, canUndo: true, canRedo: false }}
       unreadable={false}
-      hint={{ disabled: () => props.complete, run: unused }}
+      hint={{
+        unavailable: () => false,
+        disabled: () => props.complete,
+        run: unused,
+      }}
       pack={props.pack}
     />
   );

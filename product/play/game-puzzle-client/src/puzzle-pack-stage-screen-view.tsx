@@ -102,6 +102,7 @@ export type PuzzlePackStageScreenViewProps = {
   /** Why the last change was not saved; the earlier position is kept. */
   readonly changeError: string | null;
   readonly complete: boolean;
+  readonly hintUnavailable?: boolean | undefined;
   readonly hintsUsed?: number | undefined;
   readonly moveTarget?: PuzzleMoveTarget | null | undefined;
   /** True when completing this attempt finishes every puzzle in the pack. */
@@ -197,6 +198,28 @@ function ChangeNotSaved(props: {
         />
       )}
     </Show>
+  );
+}
+
+function BoardNotices(props: {
+  readonly attempt: PuzzlePackStageScreenViewProps;
+  readonly readOnly: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <ChangeNotSaved attempt={props.attempt} />
+      <Show
+        when={
+          !props.readOnly &&
+          !props.attempt.complete &&
+          props.attempt.hintUnavailable
+        }
+      >
+        <Alert severity="info" dataSet={{ testid: 'content-hint-unavailable' }}>
+          <Trans>No hint for this position. Try a different move.</Trans>
+        </Alert>
+      </Show>
+    </>
   );
 }
 
@@ -469,7 +492,7 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
       }
       history={<Show when={!readOnly()}>{props.attempt.support}</Show>}
       packComplete={props.attempt.packComplete === true}
-      notices={<ChangeNotSaved attempt={props.attempt} />}
+      notices={<BoardNotices attempt={props.attempt} readOnly={readOnly()} />}
       acknowledged={props.resultDismissed}
       onAcknowledge={props.onResultDismissedChange}
       outcome={

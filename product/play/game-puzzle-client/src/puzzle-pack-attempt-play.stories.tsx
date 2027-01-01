@@ -13,12 +13,17 @@ import {
   draftDocument,
   shippedEdition,
 } from './content-story-editions.example';
-import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
+import {
+  StoryPuzzleGame,
+  type StoryPuzzleGameProps,
+  type StoryWrite,
+} from './content-story-game.example';
 import { PuzzlePackAttemptScreen } from './puzzle-pack-attempt-screen';
 
 type PlayStoryProps = {
   readonly attemptId: string;
   readonly play: AttemptLibrary;
+  readonly hint?: StoryPuzzleGameProps['hint'];
   readonly place?: ContentPlace | undefined;
   readonly content?: ReturnType<typeof countingLibrary> | undefined;
   readonly write?: StoryWrite | undefined;
@@ -29,6 +34,7 @@ function PlayStory(props: PlayStoryProps) {
   return (
     <StoryPuzzleGame
       play={props.play}
+      hint={props.hint}
       place={props.place}
       content={props.content}
       write={props.write}
@@ -53,6 +59,7 @@ const meta = {
     <PlayStory
       attemptId={args.attemptId}
       play={args.play}
+      hint={args.hint}
       place={args.place}
       content={args.content}
       write={args.write}
@@ -84,6 +91,23 @@ export const Playing: Story = {
       await userEvent.click(canvas.getByRole('button', { name: 'More' }));
     }
     await expect(hint).toBeVisible();
+  },
+};
+
+export const HintUnavailable: Story = {
+  args: { hint: () => null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hint = await canvas.findByTestId('content-hint');
+    if (hint.getAttribute('data-bar-overflow') === 'true') {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
+    await userEvent.click(hint);
+    await expect(
+      await canvas.findByTestId('content-hint-unavailable')
+    ).toBeVisible();
+    await expect(hint).toBeDisabled();
+    await expect(canvas.getByTestId('content-undo')).toBeEnabled();
   },
 };
 

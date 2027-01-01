@@ -53,12 +53,15 @@ function gameWith(content: Partial<PuzzlePacks>): ContentGame {
 }
 
 function Controls(props: {
+  board: () => string;
+  attempt: () => string;
   state: () => string | undefined;
   locked: () => boolean;
   played: string[];
 }) {
   const hint = usePuzzlePackAttemptHint({
-    definition: () => 'board',
+    definition: props.board,
+    attemptId: props.attempt,
     standing: {
       progress: () => {
         const state = props.state();
@@ -101,6 +104,8 @@ function mount(
 ) {
   const time = createHarnessClock();
   const played: string[] = [];
+  const [board, setBoard] = createSignal('board');
+  const [attempt, setAttempt] = createSignal('one');
   const [state, setState] = createSignal<string | undefined>(
     'state' in options ? options.state : 'start'
   );
@@ -109,12 +114,18 @@ function mount(
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="content" viewport={{ width: 1440, height: 844 }}>
         <ContentGameProvider value={game}>
-          <Controls state={state} locked={locked} played={played} />
+          <Controls
+            board={board}
+            attempt={attempt}
+            state={state}
+            locked={locked}
+            played={played}
+          />
         </ContentGameProvider>
       </TaskContext>
     </ClockProvider>
   ));
-  return { played, setState, setLocked };
+  return { played, setState, setLocked, setBoard, setAttempt };
 }
 
 test('a game that can hint offers a hint that plays its next step', () => {
@@ -164,4 +175,33 @@ test('a position with no next step disables the hint until the position changes'
   expect(button).toBeEnabled();
   fireEvent.click(button);
   expect(view.played).toEqual(['go']);
+});
+
+test('an unavailable hint belongs only to this attempt, board and continuous position', () => {
+  const view = mount(
+    gameWith({ hint: (board) => (board === 'board' ? null : 'right') })
+  );
+  const button = screen.getByTestId('content-hint');
+  const unavailable = () => {
+    fireEvent.click(button);
+    flush();
+    expect(button).toBeDisabled();
+    expect(view.played).toEqual([]);
+  };
+  unavailable();
+  view.setAttempt('two');
+  flush();
+  expect(button).toBeEnabled();
+  unavailable();
+  view.setState('other');
+  flush();
+  view.setState('start');
+  flush();
+  expect(button).toBeEnabled();
+  unavailable();
+  view.setBoard('new-board');
+  flush();
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  expect(view.played).toEqual(['right']);
 });

@@ -28,6 +28,7 @@ export function attemptView(state: PuzzlePackStageScreenViewProps) {
       changeError={state.changeError}
       complete={state.complete}
       hintsUsed={state.hintsUsed}
+      hintUnavailable={state.hintUnavailable}
       moveTarget={state.moveTarget}
       scorecard={state.scorecard}
       daily={state.daily}

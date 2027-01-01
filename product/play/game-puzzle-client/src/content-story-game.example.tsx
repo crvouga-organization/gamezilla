@@ -8,6 +8,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
@@ -63,6 +64,7 @@ export type StoryPuzzleGameProps = {
   readonly place?: ContentPlace | undefined;
   readonly subject?: ContentSubject | undefined;
   readonly client?: PuzzlePacksClient | undefined;
+  readonly hint?: PuzzlePacks['hint'];
   readonly kv?: Kv | undefined;
   readonly write?: StoryWrite | undefined;
   readonly tables?: StoryTables | undefined;
@@ -120,7 +122,9 @@ function PuzzleGameState(
         id: COUNTING,
         title: 'Counting',
         section: props.section ?? 'play',
-        content: COUNTING_CONTENT,
+        content: props.hint
+          ? { ...COUNTING_CONTENT, hint: props.hint }
+          : COUNTING_CONTENT,
         client: props.client ?? COUNTING_CLIENT,
         catalog: CATALOG,
         open: (subject) => props.open?.(subject),

@@ -1,13 +1,16 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import { type Accessor, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 export type PuzzlePackAttemptHint = {
+  readonly unavailable: Accessor<boolean>;
   readonly disabled: Accessor<boolean>;
   readonly run: () => void;
 };
 
 export function usePuzzlePackAttemptHint(args: {
+  readonly attemptId: Accessor<string>;
   readonly definition: Accessor<string>;
   readonly standing: {
     readonly progress: Accessor<
@@ -26,20 +29,26 @@ export function usePuzzlePackAttemptHint(args: {
     args.standing.unreadable() ||
     args.standing.rulesChanged() ||
     (args.standing.progress()?.complete ?? false);
-  const [stuckAt, setStuckAt] = createSignal<string | null>(null);
   if (hint === undefined) return undefined;
+  const [unavailable, setUnavailable] = createSteadySignal(
+    () => ({
+      attempt: args.attemptId(),
+      board: args.definition(),
+      state: state(),
+    }),
+    (): boolean => false
+  );
+  const disabled = () => locked() || state() === undefined || unavailable();
   return {
-    disabled: () => {
-      const current = state();
-      return locked() || current === undefined || stuckAt() === current;
-    },
+    disabled,
+    unavailable: () => !locked() && unavailable(),
     run: () => {
       const current = state();
-      if (current === undefined) return;
+      if (current === undefined || disabled()) return;
       const action = hint(args.definition(), current);
       if (action === null) {
         cues.play('refused');
-        setStuckAt(current);
+        setUnavailable(true);
         return;
       }
       cues.play('puzzle-hint');
