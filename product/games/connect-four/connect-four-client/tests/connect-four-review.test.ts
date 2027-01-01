@@ -3,8 +3,10 @@ import { present } from '@platform/assert-shared/present';
 import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { exactEndgame } from '@product/connect-four-shared/connect-four-endgame';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
+import { parseRulesAction } from '@product/connect-four-shared/connect-four-steps';
 import { connectFourPresentation } from '../src/connect-four-presentation';
 import {
+  columnRatings,
   connectFourCompanion,
   practiceEndgame,
 } from '../src/connect-four-review';
@@ -344,6 +346,49 @@ for (const { position, summary, outcomes } of [
     );
   });
 }
+
+test('the Pop Out estimate chart distinguishes every legal drop and pop, including both actions in column four', () => {
+  const position = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
+  const game = decodeConnectFour(position);
+  const estimates = columnRatings(game);
+  const actions = connectFourRules.legal(position);
+  expect(actions).toHaveLength(9);
+  expect(estimates.map((item) => item.short)).toEqual([
+    'Drop 1',
+    'Drop 2',
+    'Drop 3',
+    'Pop 3',
+    'Drop 4',
+    'Pop 4',
+    'Drop 5',
+    'Drop 6',
+    'Drop 7',
+  ]);
+  for (const action of actions) {
+    const step = present(parseRulesAction(action, game.config), 'legal step');
+    const number = step.column + 1;
+    const isPop = step.kind === 'pop';
+    const label = isPop ? `Pop column ${number}` : `Drop in column ${number}`;
+    const short = isPop ? `Pop ${number}` : `Drop ${number}`;
+    const rating = present(
+      estimates.find((item) => item.label === label),
+      label
+    );
+    expect(rating.short).toBe(short);
+    const played = present(
+      connectFourRules.play(position, action, '', []),
+      'legal play'
+    );
+    const result = decodeConnectFour(played.position).result;
+    if (result === game.turn) expect(rating.result).toBe('Win');
+    if (number === 4) expect(result).toBe(isPop ? game.turn : 0);
+  }
+  expect(estimates.find((item) => item.short === 'Pop 4')?.value).toBe(100);
+  expect(columnRatings(decodeConnectFour('c4:1:'))[0]).toMatchObject({
+    label: 'Column 1',
+    short: '1',
+  });
+});
 
 test('an exact Pop Out recommendation keeps the action distinct from the drop', () => {
   const record =

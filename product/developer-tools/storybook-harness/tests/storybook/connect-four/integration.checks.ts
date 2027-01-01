@@ -316,6 +316,48 @@ test('storybook integration: Connect Four practice keeps each endgame option and
   }
 });
 
+test('storybook integration: Pop Out practice distinguishes all nine estimates before a winning pop', async ({
+  page,
+}) => {
+  await page.goto(
+    '/iframe.html?id=screens-games-connect-four-variants--retry-pop&viewMode=story&globals=motion:reduced'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true',
+    { timeout: 15_000 }
+  );
+  await page.getByTestId('rematch-hint').tap();
+  const estimates = page.getByRole('group', { name: 'Move estimates' });
+  const board = page.getByTestId('rematch-board');
+  await expect(estimates.getByRole('meter')).toHaveCount(9);
+  for (const [width, height, size] of [
+    [320, 454, '200%'],
+    [480, 320, '200%'],
+    [320, 454, '100%'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((scale) => {
+      document.documentElement.style.fontSize = scale;
+    }, size);
+    await expect(estimates).toBeInViewport({ ratio: 1 });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(estimates.getByText('Drop 4')).toBeInViewport({ ratio: 1 });
+    await expect(estimates.getByText('Pop 4')).toBeInViewport({ ratio: 1 });
+  }
+  await expect(
+    estimates.getByRole('meter', { name: 'Drop in column 4' })
+  ).toHaveAttribute('aria-valuetext', /Estimate/);
+  await expect(
+    estimates.getByRole('meter', { name: 'Pop column 4' })
+  ).toHaveAttribute('aria-valuetext', 'Win · 100/100');
+  await expect(board).toHaveAttribute('data-pop-mode', 'true');
+  await page.getByTestId('rematch-board-column-4').tap();
+  await expect(page.getByText(/You win because you popped/)).toBeInViewport({
+    ratio: 1,
+  });
+});
+
 test('storybook integration: connect-four confirming a different column requires a second selection', async ({
   page,
 }) => {
