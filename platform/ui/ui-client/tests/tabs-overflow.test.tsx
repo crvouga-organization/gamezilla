@@ -145,3 +145,73 @@ test('a kept row follows the current direction and stops watching while hidden',
     geometry.restore();
   }
 });
+
+test('remeasuring and restoring the same type scale cannot strand the selected tab', async () => {
+  const geometry = tabGeometry(false);
+  const root = document.documentElement;
+  const previous = root.getAttribute('style');
+  try {
+    root.style.setProperty('--ui-font-size-base', '24px');
+    const view = render(() => (
+      <ThemeProvider fixedLayout={{ width: 320, height: 700 }}>
+        <Tabs
+          aria-label="Profile"
+          items={ITEMS}
+          value="stats"
+          testId="profile"
+        />
+      </ThemeProvider>
+    ));
+    const list = view.getByRole('tablist');
+    const stats = view.getByRole('tab', { name: 'Stats' });
+    expectVisible(list, stats);
+    root.style.removeProperty('--ui-font-size-base');
+    list.scrollLeft = 0;
+    root.style.setProperty('--ui-font-size-base', '24px');
+    await waitFor(() => expectVisible(list, stats));
+    list.scrollLeft = 0;
+    fireEvent.scroll(list);
+    root.style.setProperty('--unrelated-color', 'red');
+    await Promise.resolve();
+    expect(list.scrollLeft).toBe(0);
+  } finally {
+    if (previous === null) root.removeAttribute('style');
+    else root.setAttribute('style', previous);
+    geometry.restore();
+  }
+});
+
+test('panning away to read earlier tabs survives reflow until keyboard selection resumes', () => {
+  const geometry = tabGeometry(false);
+  const resize = recordResizeTargets();
+  geometry.frame.width = 175;
+  try {
+    const view = render(() => (
+      <ThemeProvider fixedLayout={{ width: 320, height: 700 }}>
+        <Tabs
+          aria-label="Profile"
+          items={ITEMS}
+          defaultValue="stats"
+          testId="profile"
+        />
+      </ThemeProvider>
+    ));
+    const list = view.getByRole('tablist');
+    const stats = view.getByRole('tab', { name: 'Stats' });
+    stats.focus();
+    expectVisible(list, stats);
+    list.scrollLeft = 0;
+    fireEvent.scroll(list);
+    geometry.widths.activity += 20;
+    resize.reportHeights(new Map([[list, 44]]));
+    expect(list.scrollLeft).toBe(0);
+    expect(document.activeElement).toBe(stats);
+    fireEvent.keyDown(stats, { key: 'Home' });
+    fireEvent.keyDown(document.activeElement ?? stats, { key: 'End' });
+    expectVisible(list, stats);
+    expect(document.activeElement).toBe(stats);
+  } finally {
+    resize.restore();
+    geometry.restore();
+  }
+});
