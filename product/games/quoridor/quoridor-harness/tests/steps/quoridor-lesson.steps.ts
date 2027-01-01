@@ -9,6 +9,11 @@ import {
   practiceMoveFinished,
   practiceOpening,
 } from '@product/quoridor-harness/quoridor-lesson-actions';
+import { evaluateQuoridor } from '@product/quoridor-shared/quoridor-bot';
+import {
+  solvesQuoridorRetry,
+  trialStart,
+} from '@product/quoridor-shared/quoridor-training';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
@@ -50,3 +55,26 @@ Then(
     expect(await w.s.read(practiceMoveFinished, actor)).toBe(true);
   }
 );
+
+Given(
+  'Alice is retrying a Classic Quoridor jump with {word} suggested',
+  (w, expected: string) => {
+    w.memo.set('jump-retry', expected);
+  }
+);
+When(
+  'Alice moves to {word} instead in her Quoridor retry',
+  (w, move: string) => {
+    const expected = w.memo.get('jump-retry');
+    if (typeof expected !== 'string') throw new Error('Missing jump retry');
+    const ranked = evaluateQuoridor(trialStart('classic', 'jump'));
+    expect(ranked[0]?.action).toBe(expected);
+    w.memo.set('jump-solved', solvesQuoridorRetry(ranked, expected, move));
+  }
+);
+Then('the retry accepts her equally strong setup', (w) => {
+  expect(w.memo.get('jump-solved')).toBe(true);
+});
+Then('the retry leaves the slower setup unsolved', (w) => {
+  expect(w.memo.get('jump-solved')).toBe(false);
+});
