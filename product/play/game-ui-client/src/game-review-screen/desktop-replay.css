@@ -13,19 +13,19 @@
       align-items: center;
       min-height: var(--ui-control-size-sm);
       padding-block: 0;
-      & :has(> [data-chip-name]) {
+      & [data-chip-name-line] {
         transform: none;
         flex: 1;
         & + span {
           width: auto;
         }
       }
-      &:has([data-component="GameSeatStat"]) > :has([data-chip-name]) {
+      &:has([data-component="GameSeatStat"]) > [data-chip-lines] {
         display: flex;
         flex-direction: column;
         gap: 0;
         min-height: calc(var(--ui-leading-sm) + var(--ui-space-6));
-        & > :has(> [data-chip-name]) {
+        & > [data-chip-name-line] {
           flex: none;
           min-height: 0;
           width: 100%;

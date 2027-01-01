@@ -1,3 +1,40 @@
+@container arena-room (width >= 48rem) and (380px <= height < 490px) {
+  [data-game-replay]
+    [data-paired-panels]
+    > [data-side-by-side="wide"][data-has-actions="true"] {
+    --fleet-control: var(--ui-control-size-md);
+    --fleet-grid-room: calc(
+      100cqb -
+      2 *
+      var(--ui-control-size-md) -
+      var(--ui-space-8)
+    );
+    & [data-board-fits="itself"] {
+      max-inline-size: min(
+        100%,
+        var(--whole-board-fit, 100%),
+        var(--fleet-grid-room)
+      );
+    }
+    &:has([data-action="analyze-shot"]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) min(36%, 22rem);
+      & > :not([data-panel]) {
+        grid-area: 1 / 3;
+        block-size: 100cqb;
+        align-content: safe center;
+        overflow-y: auto;
+      }
+      & [data-sizing="content"] {
+        gap: var(--ui-space-1);
+        & > button {
+          flex: 1 1 40%;
+          padding-inline: var(--ui-space-1);
+        }
+      }
+    }
+  }
+}
+
 @container arena-room (36rem <= width < 48rem) and (height >= 30rem) {
   [data-game-replay]
     [data-paired-panels]:has([data-action="analyze-shot"])
