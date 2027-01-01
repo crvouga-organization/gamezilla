@@ -40,21 +40,24 @@ export type BillingActions = {
   ) => Promise<void>;
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly unlock: () => void;
-  readonly checkAgain: () => void;
+  readonly checkAgain: () => Promise<boolean>;
   readonly restore?: (
     whilePersonDecides: WhilePersonDecides
   ) => Promise<StoreRestoreResult>;
 };
 
-function useSubscribeButton(props: {
+type SubscriptionActionsProps = {
   readonly view: BillingView;
+  /** What the subscribe button starts, said beside it. */
   readonly price: OfferedPrice | null;
   readonly trialDays: number;
   readonly actions: BillingActions;
   readonly selectedPriceKey?: string | undefined;
   readonly selectedCurrency?: string | undefined;
   readonly storePricesError?: boolean | undefined;
-}): Operation {
+};
+
+function useSubscribeButton(props: SubscriptionActionsProps): Operation {
   const { t } = useLingui();
   const copy = useAccessContent();
   const button: Operation = useOperation({
@@ -114,6 +117,9 @@ function useManageButton(props: {
         return t`Opening…`;
       },
       get error() {
+        const { notice } = props.view;
+        if (notice === 'confirming' || notice === 'unconfirmed')
+          return t`Couldn't open billing`;
         const failure = billingFailureIn(button.error());
         return failure === 'provider_unavailable' || failure === 'expired'
           ? t`Couldn't open billing. Nothing was charged. Try again in a moment.`
@@ -245,15 +251,45 @@ function CheckAgainButton(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   const { t } = useLingui();
+  const check = useOperation({
+    inlineError: true,
+    operation: async (allowDeparture) => {
+      allowDeparture();
+      if (!(await props.actions.checkAgain())) {
+        throw new Error('Subscription not confirmed');
+      }
+      return 'handled' as const;
+    },
+    get labels() {
+      return {
+        idle: t`Check again`,
+        loading: t`Checking…`,
+        error: t`Not confirmed yet`,
+      };
+    },
+  });
   return (
-    <Action
-      purpose="primary"
-      scope="step"
-      label={t`Check again`}
-      task="refresh"
-      run={() => props.actions.checkAgain()}
-      dataSet={{ testid: Handles.billingCheckAgain }}
-    />
+    <>
+      <Action
+        purpose="primary"
+        scope="step"
+        operation={check}
+        task="refresh"
+        dataSet={{ testid: Handles.billingCheckAgain }}
+      />
+      <Show when={check.failureMessage()}>
+        {(message) => (
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
+            testId={Handles.billingActionFailure}
+          >
+            {message()}
+          </Narrative>
+        )}
+      </Show>
+    </>
   );
 }
 
@@ -285,53 +321,21 @@ function SubscribeTerms(props: {
 }
 
 function SubscribeOffer(props: {
-  readonly view: BillingView;
-  readonly trialDays: number;
-  readonly subscribe: Operation;
-  readonly price: OfferedPrice | null;
+  readonly billing: SubscriptionActionsProps;
 }): JSX.Element {
-  return (
-    <Show when={props.view.primary === 'subscribe'}>
-      <Action
-        scope="step"
-        purpose={
-          props.view.notice === 'unconfirmed' ? 'alternative' : 'primary'
-        }
-        operation={props.subscribe}
-        dataSet={{ testid: Handles.billingSubscribe }}
-      />
-      <Show when={props.price}>
-        {(price) => (
-          <SubscribeTerms price={price()} trialDays={props.trialDays} />
-        )}
-      </Show>
-    </Show>
-  );
-}
-
-export function SubscriptionActions(props: {
-  readonly view: BillingView;
-  readonly trialDays: number;
-  readonly actions: BillingActions;
-  /** What the subscribe button starts, said beside it. */
-  readonly price: OfferedPrice | null;
-  readonly selectedPriceKey?: string | undefined;
-  readonly selectedCurrency?: string | undefined;
-  readonly storePricesError?: boolean | undefined;
-}): JSX.Element {
-  const subscribe = useSubscribeButton(props);
-  const restore = useRestoreButton(props);
+  const subscribe = useSubscribeButton(props.billing);
   return (
     <>
-      <Show when={offersAction(props.view, props.actions)}>
-        <SubscriptionActionList
-          view={props.view}
-          trialDays={props.trialDays}
-          actions={props.actions}
-          price={props.price}
-          subscribe={subscribe}
-          restore={restore}
-        />
+      <Action
+        scope="step"
+        purpose="primary"
+        operation={subscribe}
+        dataSet={{ testid: Handles.billingSubscribe }}
+      />
+      <Show when={props.billing.price}>
+        {(price) => (
+          <SubscribeTerms price={price()} trialDays={props.billing.trialDays} />
+        )}
       </Show>
       <PaymentHandoff operation={subscribe} />
     </>
@@ -347,48 +351,43 @@ function offersAction(view: BillingView, actions: BillingActions): boolean {
   );
 }
 
-function SubscriptionActionList(props: {
-  readonly view: BillingView;
-  readonly trialDays: number;
-  readonly actions: BillingActions;
-  readonly price: OfferedPrice | null;
-  readonly subscribe: Operation;
-  readonly restore: Operation;
-}): JSX.Element {
+export function SubscriptionActions(
+  props: SubscriptionActionsProps
+): JSX.Element {
+  const restore = useRestoreButton(props);
   return (
-    <Section purpose="actions">
-      <Show when={props.view.checkAgain}>
-        <CheckAgainButton actions={props.actions} />
-      </Show>
-      <SubscribeOffer
-        view={props.view}
-        trialDays={props.trialDays}
-        subscribe={props.subscribe}
-        price={props.price}
-      />
-      <Show when={props.actions.restore && props.view.entitlement === 'none'}>
-        <Action
-          scope="step"
-          purpose="alternative"
-          operation={props.restore}
-          task="refresh"
-        />
-      </Show>
-      <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
-        {(label) => (
+    <Show when={offersAction(props.view, props.actions)}>
+      <Section purpose="actions">
+        <Show when={props.view.checkAgain}>
+          <CheckAgainButton actions={props.actions} />
+        </Show>
+        <Show when={props.view.primary === 'subscribe'}>
+          <SubscribeOffer billing={props} />
+        </Show>
+        <Show when={props.actions.restore && props.view.entitlement === 'none'}>
           <Action
-            purpose="primary"
             scope="step"
-            label={label()}
-            task="unlock"
-            run={() => props.actions.unlock()}
-            dataSet={{ testid: Handles.billingUnlock }}
+            purpose="alternative"
+            operation={restore}
+            task="refresh"
           />
-        )}
-      </Show>
-      <Show when={props.view.manage && props.view.state === 'delinquent'}>
-        <ManageButton view={props.view} actions={props.actions} />
-      </Show>
-    </Section>
+        </Show>
+        <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
+          {(label) => (
+            <Action
+              purpose="primary"
+              scope="step"
+              label={label()}
+              task="unlock"
+              run={() => props.actions.unlock()}
+              dataSet={{ testid: Handles.billingUnlock }}
+            />
+          )}
+        </Show>
+        <Show when={props.view.manage && props.view.state === 'delinquent'}>
+          <ManageButton view={props.view} actions={props.actions} />
+        </Show>
+      </Section>
+    </Show>
   );
 }

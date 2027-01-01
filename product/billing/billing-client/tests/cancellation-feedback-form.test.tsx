@@ -23,6 +23,7 @@ import {
 } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { BENEFITS, DAY, inputFor, NOW } from './billing-matrix';
+import { NO_ACTIONS } from './billing-screen-fixture';
 
 afterEach(cleanup);
 
@@ -99,12 +100,7 @@ function renderBillingFeedback(width: number, input: BillingViewInput) {
             offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-            actions={{
-              manage,
-              subscribe: async () => undefined,
-              unlock: () => undefined,
-              checkAgain: () => undefined,
-            }}
+            actions={{ ...NO_ACTIONS, manage }}
             cancellationFeedback={
               <CancellationFeedbackForm
                 saved={null}

@@ -1,17 +1,16 @@
 export type RefreshSubscriptionDeps = {
   readonly ask: () => Promise<boolean>;
-  readonly refresh: () => void;
+  readonly refresh: () => Promise<void>;
 };
 
 export async function refreshSubscription(
   deps: RefreshSubscriptionDeps
 ): Promise<boolean> {
-  let confirmed: boolean;
   try {
-    confirmed = await deps.ask();
+    if (!(await deps.ask())) return false;
+    await deps.refresh();
+    return true;
   } catch {
     return false;
   }
-  if (confirmed) deps.refresh();
-  return confirmed;
 }

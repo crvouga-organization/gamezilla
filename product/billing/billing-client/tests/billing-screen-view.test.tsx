@@ -4,19 +4,21 @@ import { present as requirePresent } from '@platform/assert-shared/present';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
-import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { TaskContext } from '@platform/ui-semantic-client/testing';
+import {
+  reachPendingState,
+  TaskContext,
+} from '@platform/ui-semantic-client/testing';
 import {
   BillingScreenBody,
   BillingScreenView,
 } from '@product/billing-client/billing-screen-view';
 import type { BillingView } from '@product/billing-client/billing-view-model';
-import { buildBillingView } from '@product/billing-client/billing-view-model';
+import {
+  buildBillingView,
+  CHECKOUT_CONFIRMING_MS,
+} from '@product/billing-client/billing-view-model';
 import { restoreFromStore } from '@product/billing-client/manage-subscription';
-import type {
-  BillingActions,
-  SubscribeOptions,
-} from '@product/billing-client/subscription-actions';
+import type { SubscribeOptions } from '@product/billing-client/subscription-actions';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -28,51 +30,11 @@ import {
   inputFor,
   MATRIX_CASES,
   matrixCaseName,
+  NOW,
   row,
   UNLOCK_LABEL,
 } from './billing-matrix';
-
-const NO_ACTIONS: BillingActions = {
-  subscribe: () => Promise.resolve(),
-  manage: () => Promise.resolve(),
-  unlock: () => undefined,
-  checkAgain: () => undefined,
-};
-
-const STILL_ROUTER: AppRouter = {
-  push: () => undefined,
-  replace: () => undefined,
-  back: () => undefined,
-  canGoBack: () => false,
-};
-
-function renderView(
-  view: BillingView | (() => BillingView),
-  actions: BillingActions = NO_ACTIONS
-) {
-  const harness = createHarnessClock();
-  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  return render(() => (
-    <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TaskContext
-          scope="conversation"
-          viewport={{ width: 1024, height: 768 }}
-          destination={STILL_ROUTER}
-        >
-          <BillingScreenView
-            view={typeof view === 'function' ? view() : view}
-            benefits={BENEFITS}
-            offer={SUBSCRIPTION_OFFER}
-            locale="en-US"
-            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-            actions={actions}
-          />
-        </TaskContext>
-      </ClockProvider>
-    </I18nProvider>
-  ));
-}
+import { NO_ACTIONS, renderView, STILL_ROUTER } from './billing-screen-fixture';
 
 function present(testId: string): boolean {
   return screen.queryByTestId(testId) !== null;
@@ -177,31 +139,77 @@ describe('billing screen: actions', () => {
   });
 });
 
+test.each([
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+])(
+  'a missed check can retry and only a synced subscription ends the warning at %j',
+  async (viewport) => {
+    const [subscription, setSubscription] = createSignal(row('incomplete'));
+    const first = Promise.withResolvers<boolean>();
+    const retry = Promise.withResolvers<boolean>();
+    const checkAgain = mock(() => retry.promise).mockImplementationOnce(
+      () => first.promise
+    );
+    const subscribe = mock(async () => undefined);
+    const view = () =>
+      buildBillingView({
+        ...inputFor('account', 'incomplete', true, true),
+        row: subscription(),
+        checkoutReturnedAtMs: NOW - CHECKOUT_CONFIRMING_MS,
+      });
+    const harness = renderView(
+      view,
+      { ...NO_ACTIONS, subscribe, checkAgain },
+      viewport
+    );
+    try {
+      const check = screen.getByTestId(Handles.billingCheckAgain);
+      fireEvent.click(check);
+      fireEvent.click(check);
+      reachPendingState(harness.clock);
+      flush();
+      expect(checkAgain).toHaveBeenCalledTimes(1);
+      expect(check).toHaveAttribute('aria-busy', 'true');
+      expect(check).toBeDisabled();
+      expect(present(Handles.billingSubscribe)).toBe(false);
+      first.reject(new Error('Provider unreachable'));
+      const failure = await screen.findByTestId(Handles.billingActionFailure);
+      expect(failure).toHaveTextContent('Not confirmed yet');
+      expect(check).toBeEnabled();
+      expect(present(Handles.billingSubscribe)).toBe(false);
+      fireEvent.click(check);
+      retry.resolve(true);
+      await retry.promise;
+      flush();
+      expect(checkAgain).toHaveBeenCalledTimes(2);
+      expect(present(Handles.billingActionFailure)).toBe(false);
+      expect(present('toast')).toBe(false);
+      expect(view().entitlement).toBe('none');
+      expect(view().notice).toBe('unconfirmed');
+      expect(present(Handles.billingSubscribe)).toBe(false);
+      setSubscription(row('active'));
+      flush();
+      expect(view().entitlement).toBe('active');
+      expect(screen.getByTestId(Handles.billingStatus)).toHaveTextContent(
+        /Active/
+      );
+      expect(present(Handles.billingNotice)).toBe(false);
+      expect(present(Handles.billingCheckAgain)).toBe(false);
+      expect(present(Handles.billingSubscribe)).toBe(false);
+      expect(screen.getByTestId(Handles.billingManage)).toBeEnabled();
+      expect(subscribe).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
+  }
+);
+
 describe('billing screen layout', () => {
   test('the whole body scrolls, so a short phone never clips the offer', () => {
     // regression: billing-screen-clips-on-short-phone
-    const harness = createHarnessClock();
-    const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
     const view = buildBillingView(inputFor('guest', 'none', true, false));
-    render(() => (
-      <I18nProvider i18n={i18n}>
-        <ClockProvider clock={harness.clock} timers={harness.timers}>
-          <TaskContext
-            viewport={{ width: 390, height: 640 }}
-            destination={STILL_ROUTER}
-          >
-            <BillingScreenView
-              view={view}
-              benefits={BENEFITS}
-              offer={SUBSCRIPTION_OFFER}
-              locale="en-US"
-              formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-              actions={NO_ACTIONS}
-            />
-          </TaskContext>
-        </ClockProvider>
-      </I18nProvider>
-    ));
+    renderView(view, NO_ACTIONS, { width: 390, height: 640 });
     const shell = requirePresent(
       document.querySelector('[data-screen="billing"]'),
       'billing screen shell'

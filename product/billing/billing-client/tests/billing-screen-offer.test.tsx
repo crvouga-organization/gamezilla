@@ -7,7 +7,6 @@ import type {
   StoreBillingPort,
   StoreProductOffer,
 } from '@platform/payments-shared/offer';
-import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   BillingScreenBody,
@@ -37,20 +36,7 @@ import {
 } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { BENEFITS, DAY, inputFor, NOW, PAST_END, row } from './billing-matrix';
-
-const NO_ACTIONS: BillingActions = {
-  subscribe: () => Promise.resolve(),
-  manage: () => Promise.resolve(),
-  unlock: () => undefined,
-  checkAgain: () => undefined,
-};
-
-const STILL_ROUTER: AppRouter = {
-  push: () => undefined,
-  replace: () => undefined,
-  back: () => undefined,
-  canGoBack: () => false,
-};
+import { NO_ACTIONS, STILL_ROUTER } from './billing-screen-fixture';
 
 type Rendering = {
   readonly whole?: boolean;
@@ -381,19 +367,24 @@ describe('billing screen: access and checkout confirmation', () => {
     expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
   });
 
-  test('a payment that may have gone through does not lead with paying again', () => {
-    const view = buildBillingView(
-      account({ checkoutReturnedAtMs: NOW - CHECKOUT_CONFIRMING_MS })
-    );
-    renderView(view);
-    expect(textOf(Handles.billingStatus)).toBe('Payment not confirmed yet');
-    expect(
-      screen.getByTestId(Handles.billingSubscribe).getAttribute('data-variant')
-    ).not.toBe('solid');
-    expect(
-      screen.getByTestId(Handles.billingCheckAgain).getAttribute('data-variant')
-    ).toBe('solid');
-  });
+  test.each([390, 1440])(
+    'a payment that may have gone through offers only a status check at %dpx',
+    (width) => {
+      const checkoutReturnedAtMs = NOW - CHECKOUT_CONFIRMING_MS;
+      renderView(buildBillingView(account({ checkoutReturnedAtMs })), {
+        width,
+      });
+      expect(textOf(Handles.billingStatus)).toBe('Payment not confirmed yet');
+      const check = screen.getByTestId(Handles.billingCheckAgain);
+      expect(check).toHaveAttribute('data-variant', 'solid');
+      expect(check).toBeEnabled();
+      expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+      expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+      expect(screen.queryByTestId(Handles.billingPricing)).toBeNull();
+      expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
+      expect(screen.getByTestId(Handles.billingManage)).toBeEnabled();
+    }
+  );
 
   test('while a payment is being confirmed the status says so', () => {
     renderView(buildBillingView(account({ checkoutReturnedAtMs: NOW })));
