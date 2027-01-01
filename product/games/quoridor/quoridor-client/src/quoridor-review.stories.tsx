@@ -180,7 +180,17 @@ export const RetrySeveralPositions: Story = {
     await expect(canvas.queryByText(/Look in the marked area/)).toBeNull();
     await userEvent.click(canvas.getByRole('button', { name: 'Show hint' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Next hint' }));
-    await expect(canvas.getByText(/e1, f1, e2 and f2 meet/)).toBeVisible();
+    const clue = canvas.getByText(/e1, f1, e2 and f2 meet/);
+    await expect(clue).toBeVisible();
+    const frame = canvas
+      .getByTestId('quoridor-exercise')
+      .getBoundingClientRect();
+    await expect(clue.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      frame.top - 1
+    );
+    await expect(clue.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      frame.bottom + 1
+    );
     for (const cell of ['e1', 'f1', 'e2', 'f2']) {
       await expect(
         await canvas.findByTestId(`study-board-action-${cell}`)
