@@ -250,3 +250,47 @@ test('storybook integration: at 200% text Pop Out keeps both move choices above 
   await pop.tap();
   await expect(rack).toHaveAttribute('data-pop-mode', 'true');
 });
+
+test('storybook integration: at 200% text a sideways phone can seek and read the report without losing the board', async ({
+  page,
+}) => {
+  await openLargeReview(page, 'battleship-review--recorded-game');
+  await page.setViewportSize({ width: 568, height: 320 });
+  const board = page.locator('[data-game-board]');
+  const back = page.getByTestId('game-history-review-back');
+  const next = page.getByTestId('game-history-review-forward');
+  const move = page.getByTestId('game-history-review-move');
+  for (const target of [board, back, next]) {
+    await expect(target).toBeInViewport({ ratio: 0.99 });
+  }
+  const before = await board.boundingBox();
+  const toolbar = await page
+    .locator('[data-component="SpaceBar"]')
+    .boundingBox();
+  if (!before || !toolbar) throw new Error('Expected the board and toolbar');
+  expect(
+    toolbar.y + toolbar.height <= before.y ||
+      before.x + before.width <= toolbar.x
+  ).toBe(true);
+  await back.tap();
+  await expect(move).toContainText('Move 11 of 33');
+  await next.press('Enter');
+  await expect(move).toContainText('Move 12 of 33');
+  await back.hover();
+  await page.mouse.wheel(0, 800);
+  const players = page.getByTestId('game-history-review-players');
+  const report = page.getByTestId('companion-review-open');
+  await expect(report).toBeInViewport({ ratio: 0.99 });
+  const names = players.locator('[data-chip-name]');
+  await expect(names).toHaveCount(2);
+  for (const name of await names.all()) {
+    await expect(name).toBeInViewport({ ratio: 0.99 });
+    expect(
+      await name.evaluate((node) => node.clientWidth >= node.scrollWidth)
+    ).toBe(true);
+  }
+  await expect(board).toBeInViewport({ ratio: 0.99 });
+  expect(await board.boundingBox()).toEqual(before);
+  await report.tap();
+  await expect(page.getByTestId('companion-review-report')).toBeVisible();
+});
