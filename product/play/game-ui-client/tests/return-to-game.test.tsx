@@ -101,17 +101,21 @@ test('a late space return card only reserves room in the menu while it is showin
   ));
   const menu = view.getByTestId('menu');
   const scroll = present(
-    menu.querySelector<HTMLElement>('[data-component="ScrollView"]'),
+    menu.querySelector<HTMLElement>('[data-lobby-scroll]'),
     'game menu scroller'
   );
   menu.getBoundingClientRect = () => new DOMRect(0, 57, 320, 511);
   expect(scroll.style.marginBlockEnd).toBe('');
+  scroll.removeAttribute('data-component');
   setWaiting(true);
   flush();
   const stack = present(
-    document.querySelector('[data-component="ToastStack"]'),
+    document.querySelector('[data-kind="space-return"]'),
     'space return alert'
   );
+  stack.removeAttribute('data-component');
+  for (const tag of stack.querySelectorAll('[data-component]'))
+    tag.removeAttribute('data-component');
   stack.getBoundingClientRect = () => new DOMRect(16, 436, 288, 116);
   await waitFor(() => {
     expect(

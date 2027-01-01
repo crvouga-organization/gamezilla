@@ -6,7 +6,7 @@ import { spacing } from '@platform/ui-shared/scale';
 import { createSignal } from 'solid-js';
 
 function watchReturnSpace(list: HTMLElement, portals: HTMLElement) {
-  const scroll = list.closest<HTMLElement>('[data-component="ScrollView"]');
+  const scroll = list.closest<HTMLElement>('[data-lobby-scroll]');
   const menu = scroll?.parentElement;
   const view = list.ownerDocument.defaultView;
   if (!scroll || !menu || !view) return;
@@ -32,16 +32,14 @@ function watchReturnSpace(list: HTMLElement, portals: HTMLElement) {
   const connect = () => {
     const host = portals.querySelector(':scope > [data-toast-host="bottom"]');
     if (host) changes.observe(host, { childList: true, subtree: true });
-    const next =
-      host
-        ?.querySelector('[data-component="ReturnToGame"][data-scope="space"]')
-        ?.closest('[data-component="ToastStack"]') ?? null;
+    const next = host?.querySelector('[data-kind="space-return"]') ?? null;
     if (next === stack) return;
     stack = next;
     resize?.disconnect();
     if (host && stack) {
       resize?.observe(menu);
       resize?.observe(host);
+      resize?.observe(stack);
       resize?.observe(portals);
     }
     measure();

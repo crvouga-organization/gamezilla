@@ -89,7 +89,7 @@ export function ResumeGame(props: ReturnRequest): JSX.Element {
   const offer = () => resumeOffer(props);
   return (
     <Show when={props.scope === 'space'} fallback={offer()}>
-      <Alerts scope="turn" lifetime="event">
+      <Alerts scope="turn" lifetime="event" dataSet={{ kind: 'space-return' }}>
         {offer()}
       </Alerts>
     </Show>
@@ -107,19 +107,6 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
   const mode = useLayoutMode();
   const inline = (): boolean => props.scope !== 'application';
   const row = (): boolean => !inline() && mode() === 'wide';
-  const command = (): JSX.Element => (
-    <Button
-      title={words.action(mode() === 'compact')}
-      aria-label={words.action()}
-      onClick={() => props.onReturn()}
-      startIcon={<PlayIcon size="sm" />}
-      intent="primary"
-      variant="solid"
-      size={row() ? 'sm' : inline() ? 'lg' : 'md'}
-      fullWidth={!row()}
-      dataSet={commandDataSet(props.testId)}
-    />
-  );
   return (
     <div
       class={[
@@ -159,7 +146,17 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
           </Show>
         </div>
       </div>
-      {command()}
+      <Button
+        title={words.action(mode() === 'compact')}
+        aria-label={words.action()}
+        onClick={() => props.onReturn()}
+        startIcon={<PlayIcon size="sm" />}
+        intent="primary"
+        variant="solid"
+        size={row() ? 'sm' : inline() ? 'lg' : 'md'}
+        fullWidth={!row()}
+        dataSet={commandDataSet(props.testId)}
+      />
     </div>
   );
 }
