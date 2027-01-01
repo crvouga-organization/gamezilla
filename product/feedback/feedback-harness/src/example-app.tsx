@@ -5,9 +5,11 @@ import { browserDetails } from '@product/feedback-client/browser-details';
 import { mountBugReports } from '@product/feedback-client/mount-bug-reports';
 import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import { BugReportStorage } from '@product/feedback-client/storage';
-import type { BrowserPort } from '@product/feedback-shared/browser';
 import { registerFeedbackContext } from '@product/feedback-shared/context';
-import type { DiagnosticProvider } from '@product/feedback-shared/types';
+import type {
+  BrowserPort,
+  DiagnosticProvider,
+} from '@product/feedback-shared/types';
 import { createFeedbackSubject } from '@product/ui-shell-client/testing/feedback';
 import { createExamplePhone } from './example-phone';
 import {

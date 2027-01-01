@@ -2,7 +2,6 @@ import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
-import type { BrowserPort } from '@product/feedback-shared/browser';
 import { feedbackContextProviders } from '@product/feedback-shared/context';
 import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
 import type {
@@ -10,7 +9,10 @@ import type {
   ScreenshotPort,
   VideoCompressionPort,
 } from '@product/feedback-shared/evidence';
-import type { DiagnosticProvider } from '@product/feedback-shared/types';
+import type {
+  BrowserPort,
+  DiagnosticProvider,
+} from '@product/feedback-shared/types';
 import {
   enableSubjectActions,
   type SubjectActions,
