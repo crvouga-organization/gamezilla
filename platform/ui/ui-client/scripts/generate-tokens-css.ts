@@ -17,7 +17,7 @@ import { renderTokensJson } from '@platform/ui-shared/render-tokens-json';
 const REPO = findWorkspaceRoot(import.meta.dir);
 const PKG = path.join(import.meta.dir, '..');
 const SHARED = workspaceByName(readWorkspaces(REPO), '@platform/ui-shared');
-const GENERATE = 'bunx turbo run tokens:generate --filter=@platform/ui-client';
+const GENERATE = 'bun run tokens:generate';
 
 const check = process.argv.includes('--check');
 

@@ -1,0 +1,4 @@
+{
+  "summary": "The interrupted share test left its mutation unanswered. It kept the device turn for that space, so later tests sharing the same space timed out when run together.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}
