@@ -36,16 +36,16 @@ import {
   useContext,
 } from 'solid-js';
 
-import cardsImage from './emblems/cards.webp';
-import chessImage from './emblems/chess.webp';
-import courtImage from './emblems/court.webp';
-import cratesImage from './emblems/crates.webp';
-import discsImage from './emblems/discs.webp';
-import fleetImage from './emblems/fleet.webp';
-import lettersImage from './emblems/letters.webp';
-import pathsImage from './emblems/paths.webp';
-import trailsImage from './emblems/trails.webp';
-import wallsImage from './emblems/walls.webp';
+import cardsImage from '../../assets/emblems/cards.webp';
+import chessImage from '../../assets/emblems/chess.webp';
+import courtImage from '../../assets/emblems/court.webp';
+import cratesImage from '../../assets/emblems/crates.webp';
+import discsImage from '../../assets/emblems/discs.webp';
+import fleetImage from '../../assets/emblems/fleet.webp';
+import lettersImage from '../../assets/emblems/letters.webp';
+import pathsImage from '../../assets/emblems/paths.webp';
+import trailsImage from '../../assets/emblems/trails.webp';
+import wallsImage from '../../assets/emblems/walls.webp';
 
 export type GameTileMotif =
   | 'checkered'
