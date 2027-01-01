@@ -7,7 +7,11 @@ import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
 import {
   accountScopeId,
   knownBucketRowId,
+  knownMonthPrefixes,
   MAX_KNOWN_BUCKETS_PER_MONTH,
+  MONTHS_KNOWN,
+  monthOf,
+  monthsBefore,
 } from './known-mutation-buckets';
 import type { MutationRow } from './replay-mutation';
 
@@ -16,13 +20,10 @@ const CLOCK_SLACK_MS = 5 * 60_000;
 const LONGEST_CLOCK_LEAD_MS = 400 * DAY_MS;
 
 export const RECEIPT_KEPT_MS = 7 * DAY_MS;
-const MONTHS_KNOWN = 13;
 export const CHANGES_KNOWN_PER_MONTH = 20_000;
 
 const KEY_LENGTH = 12;
 const MAX_KEYS_LENGTH = KEY_LENGTH * CHANGES_KNOWN_PER_MONTH;
-const MONTH_LENGTH = 'yyyy-mm'.length;
-
 type Reads = Pick<SqlClient, 'query'>;
 type Writes = Pick<SqlClient, 'run'>;
 type SentMutation = Pick<MutationRow, 'id' | 'clientId'> & {
@@ -33,6 +34,7 @@ type ForgottenReceipt = {
   id: string;
   mutation_id: string;
   client_id: string;
+  account_id: string | null;
   queue_id: string | null;
   seq: number;
   status: string;
@@ -61,41 +63,7 @@ function holdsKey(keys: string, key: string): boolean {
   return false;
 }
 
-function monthOf(ms: number): string {
-  return new Date(ms).toISOString().slice(0, MONTH_LENGTH);
-}
-
-function monthsBefore(nowMs: number, months: number): string {
-  const now = new Date(nowMs);
-  return monthOf(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months));
-}
-
-const BUCKET_SUFFIXES_SQL = sql`SELECT '' AS s UNION ALL SELECT '#1' UNION ALL SELECT '#2' UNION ALL SELECT '#3'`;
-
-function knownMonthPrefixes(nowMs: number): readonly string[] {
-  const looked = MONTHS_KNOWN + 1;
-  assert.inRange(looked, 2, 24, 'only a few months are looked up');
-  const prefixes: string[] = [];
-  for (let months = 0; months < looked; months += 1) {
-    const month = monthsBefore(nowMs, months);
-    prefixes.push(`${month}:`);
-  }
-  return prefixes;
-}
-
-export function knownRowIds(
-  clientId: string,
-  nowMs: number
-): readonly string[] {
-  const ids: string[] = [];
-  for (const prefix of knownMonthPrefixes(nowMs)) {
-    const month = prefix.slice(0, MONTH_LENGTH);
-    for (let bucket = 0; bucket < MAX_KNOWN_BUCKETS_PER_MONTH; bucket += 1) {
-      ids.push(knownBucketRowId(month, clientId, bucket));
-    }
-  }
-  return ids;
-}
+const BUCKET_IDS = sql`m.p || sc.scope, m.p || sc.scope || '#1', m.p || sc.scope || '#2', m.p || sc.scope || '#3'`;
 
 export function knownBucketsFromSql(
   deviceId: string,
@@ -118,20 +86,9 @@ export function knownBucketsFromSql(
       ? sql`SELECT CAST(${deviceId} AS text) AS scope`
       : sql`SELECT CAST(${deviceId} AS text) AS scope UNION ALL SELECT CAST(${accountScopeId(accountId)} AS text)`;
   return sql`(${monthRows}) AS m
-    CROSS JOIN (${BUCKET_SUFFIXES_SQL}) AS b
     CROSS JOIN (${scopeRows}) AS sc
     INNER JOIN sync_engine_known_mutations AS k
-            ON k.id = m.p || sc.scope || b.s`;
-}
-
-export function knownLookupRowIds(
-  deviceId: string,
-  accountId: string | null | undefined,
-  nowMs: number
-): readonly string[] {
-  const deviceIds = knownRowIds(deviceId, nowMs);
-  if (accountId === undefined || accountId === null) return deviceIds;
-  return [...deviceIds, ...knownRowIds(accountScopeId(accountId), nowMs)];
+            ON k.id IN (${BUCKET_IDS})`;
 }
 
 export function knownKeyLikePattern(mutationId: string): string {
@@ -264,7 +221,7 @@ async function rememberApplied(
 ): Promise<ReadonlySet<string>> {
   const oldestKept = monthsBefore(nowMs, MONTHS_KNOWN);
   const groups = new Map<string, KnownGroup>();
-  for (const { id, client_id, status, created_at } of receipts) {
+  for (const { id, client_id, account_id, status, created_at } of receipts) {
     if (status === 'rejected') continue;
     const createdMs = Date.parse(created_at);
     assert.ok(
@@ -273,18 +230,24 @@ async function rememberApplied(
     );
     const month = monthOf(createdMs);
     if (month < oldestKept) continue;
-    const baseId = knownBucketRowId(month, client_id, 0);
-    const entry = { receiptId: id, key: keyOf(id) };
-    const existing = groups.get(baseId);
-    if (existing !== undefined) {
-      existing.entries.push(entry);
-    } else {
-      groups.set(baseId, {
-        month,
-        clientId: client_id,
-        baseId,
-        entries: [entry],
-      });
+    const scopes =
+      account_id == null
+        ? [client_id]
+        : [client_id, accountScopeId(account_id)];
+    for (const scope of scopes) {
+      const baseId = knownBucketRowId(month, scope, 0);
+      const entry = { receiptId: id, key: keyOf(id) };
+      const existing = groups.get(baseId);
+      if (existing !== undefined) {
+        existing.entries.push(entry);
+      } else {
+        groups.set(baseId, {
+          month,
+          clientId: scope,
+          baseId,
+          entries: [entry],
+        });
+      }
     }
   }
   if (groups.size === 0) return new Set();
@@ -320,7 +283,7 @@ async function pinUnrememberedReceipts(
   if (pinned.length === 0) return;
   await tx.run(sql`
     INSERT INTO sync_engine_mutations_applied (
-      id, mutation_id, client_id, queue_id, seq, status,
+      id, mutation_id, client_id, account_id, queue_id, seq, status,
       created_at, updated_at, deleted_at
     )
     VALUES ${bulk(
@@ -328,6 +291,7 @@ async function pinUnrememberedReceipts(
         receipt.id,
         receipt.mutation_id,
         receipt.client_id,
+        receipt.account_id,
         receipt.queue_id,
         receipt.seq,
         receipt.status,
@@ -375,6 +339,7 @@ export async function forgetSettledReceipts(
       RETURNING sync_engine_mutations_applied.id,
                 sync_engine_mutations_applied.mutation_id,
                 sync_engine_mutations_applied.client_id,
+                sync_engine_mutations_applied.account_id,
                 sync_engine_mutations_applied.queue_id,
                 sync_engine_mutations_applied.seq,
                 sync_engine_mutations_applied.status,

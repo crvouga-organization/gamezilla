@@ -333,9 +333,11 @@ test('consumeQuota forged clientId replay cannot double-charge or write under an
   await h.state.db.run(sql`DELETE FROM permissions_quota_ledger`);
   expect(
     await h.state.db.query(
-      sql<{ id: string }>`SELECT id FROM sync_engine_known_mutations`
+      sql<{
+        id: string;
+      }>`SELECT id FROM sync_engine_known_mutations ORDER BY id`
     )
-  ).toEqual([{ id: `2026-12:dev-${ALICE}` }]);
+  ).toEqual([{ id: `2026-12:acct:${ALICE}` }, { id: `2026-12:dev-${ALICE}` }]);
 
   await h.replayForged({
     id: 'm-quota-forged-1',

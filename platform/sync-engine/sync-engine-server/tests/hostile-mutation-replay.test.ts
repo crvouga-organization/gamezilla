@@ -51,7 +51,7 @@ test.each([
       server.wait(RECEIPT_KEPT_MS + 1);
       await server.forget();
       expect(await server.receipts()).toEqual([]);
-      expect((await server.months()).length).toBe(1);
+      expect((await server.months()).length).toBe(2);
 
       const forged = {
         ...original,
