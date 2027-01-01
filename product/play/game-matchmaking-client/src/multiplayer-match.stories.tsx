@@ -4,6 +4,7 @@ import {
   AVERY,
   CASEY,
   JORDAN,
+  MORGAN,
   PLAYBOT,
 } from '@product/spaces-client/spaces-story.example';
 import { expect, userEvent, within } from 'storybook/test';
@@ -86,6 +87,25 @@ export const ClocksPaused: Story = {
 /** The opponent offers a draw and waits for the answer. */
 export const DrawOffered: Story = {
   args: { game: matchAfter(MID_GAME, { draw_offer_by: JORDAN.id }) },
+};
+
+/** Jordan proposed the draw, Morgan agreed and two seats can still answer. */
+export const FourPlayerDrawOffered: Story = {
+  args: {
+    game: heartsMatch({
+      draw_offer_by: JORDAN.id,
+      draw_votes: JSON.stringify([JORDAN.id, MORGAN.id]),
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-announcement')
+    ).toHaveTextContent(/jordan_plays.*2\/4 agreed/);
+    await expect(canvas.getByTestId('multiplayer-accept-draw')).toBeEnabled();
+    await expect(canvas.getByTestId('multiplayer-decline-draw')).toBeEnabled();
+    await expect(canvas.queryByTestId('multiplayer-resign')).toBeNull();
+  },
 };
 
 /** Matched with a bot, which its seat says. */
