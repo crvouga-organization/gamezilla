@@ -6,6 +6,7 @@ import {
   createContext,
   createSignal,
   onCleanup,
+  onFlush,
   useContext,
 } from 'solid-js';
 import { useOptionalClientEnv } from './client-env-context';
@@ -57,7 +58,8 @@ export function useLiveSocket(
   const demand = useOptionalClientEnv()?.serverDemand;
   createSteadyEffect(isNeeded, (needed) => {
     if (!needed || demand === undefined) return;
-    return demand.holdLiveSocket(reason);
+    const release = demand.holdLiveSocket(reason);
+    return () => onFlush(release);
   });
 }
 
