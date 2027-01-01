@@ -169,6 +169,7 @@ export const multiplayerSessionQuery = defineQuery({
   ],
   name: 'chessMultiplayerSession',
   changesWith: 'owner',
+  noticesLater: ['match_history', 'match_history_extra_seats'],
   limit: MULTIPLAYER_SESSION_ROWS_LIMIT,
   bookmark: {
     next: ({ chess_multiplayer_games: games = [] }, isWhole) =>

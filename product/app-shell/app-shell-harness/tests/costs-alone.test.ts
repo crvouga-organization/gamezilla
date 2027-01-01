@@ -15,6 +15,7 @@ import {
   startSpace,
   stopSpace,
 } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp } from '@product/test-world-harness/actions';
 import { playerIdOf } from '@product/test-world-harness/identity';
 import {
@@ -89,6 +90,8 @@ test('what somebody alone does costs what the cost model plans', async () => {
 
   await s.apply(startSpace, 'bob');
   await s.apply(openSpaceMembers, 'bob');
+  await s.apply(press, 'bob', Handles.spaceCopyLink);
+  await pass(MINUTE);
   await s.apply(closeSpaceMembers, 'bob');
   await s.apply(stopSpace, 'bob');
   await pass(MINUTE);
