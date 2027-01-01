@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import { labelInName } from '@platform/a11y-shared/name-rules';
 import WordTileBoardExample from '@product/game-board-ui-client/word-tile-board/word-tile-board.example';
-import { GameTile } from '@product/game-ui-client/game-tile';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
+import { BoardSample } from '@product/game-ui-client/testing';
 import { SpaceLauncher } from '@product/space-ui-client/space-launcher';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
@@ -13,11 +13,11 @@ afterEach(cleanup);
 test('Word Tiles artwork stays decorative and resolves its own materials beside another icon', () => {
   const { container } = renderUi(() => (
     <>
-      <GameTile motif="letters" size="md" />
-      <GameTile motif="letters" size="hero" />
+      <BoardSample motif="letters" size="md" />
+      <BoardSample motif="letters" size="hero" />
     </>
   ));
-  const icons = container.querySelectorAll('[data-component="GameTile"]');
+  const icons = container.querySelectorAll('[data-board-sample]');
   expect(icons).toHaveLength(2);
   const ids = new Set<string>();
   for (const icon of icons) {
@@ -44,7 +44,7 @@ test('Word Tiles artwork, board and rack share their palette and square geometry
   const { container } = renderUi(() => (
     <>
       <WordTileBoardExample />
-      <GameTile motif="letters" />
+      <BoardSample motif="letters" />
     </>
   ));
   for (const selector of [
@@ -88,12 +88,9 @@ test('the launcher names the Word Tiles game and its player count beside the let
   const game = screen.getByRole('button', { name: 'Word Tiles 2–4 players' });
   const tile = game.querySelector('[data-motif="letters"] svg');
   expect(tile?.querySelectorAll('text')).toHaveLength(0);
-  expect(tile?.querySelectorAll('rect[data-state="committed"]')).toHaveLength(
-    3
-  );
-  expect(tile?.querySelectorAll('g[fill="var(--word-ink)"] path')).toHaveLength(
-    6
-  );
+  expect(tile).toHaveAttribute('data-art', 'word-tiles');
+  expect(tile?.querySelectorAll('rect')).toHaveLength(3);
+  expect(tile?.querySelectorAll('path')).toHaveLength(3);
   expect(labelInName.applicable(game)).toBe(true);
   expect(labelInName.passes(game)).toBe(true);
 });

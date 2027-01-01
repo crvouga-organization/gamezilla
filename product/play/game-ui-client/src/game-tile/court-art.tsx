@@ -113,15 +113,3 @@ export function CourtBall(props: {
     />
   );
 }
-
-/** The miniature court shown on Pong's game tile. */
-export function CourtArtwork(): JSX.Element {
-  return (
-    <g data-game-surface="pong">
-      <CourtLines miniature />
-      <CourtPaddle x={7} y={15} width={5} height={17} color="player1" />
-      <CourtPaddle x={33} y={25} width={5} height={17} color="player2" />
-      <CourtBall x={24} y={13} radius={3.4} />
-    </g>
-  );
-}

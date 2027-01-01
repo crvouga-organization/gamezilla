@@ -54,22 +54,24 @@ function checkShortcutPaint(roleKnown: boolean) {
   fireEvent.click(shortcut);
   expect(onAction).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Chess')).toBeNull();
-  expect(container.querySelector('[data-component="GameTile"]')).toBeNull();
+  const icon = shortcut.querySelector('svg[data-art="chess"]');
+  expect(icon).not.toBeNull();
   next?.(clock.now());
   clock.advance(0);
   flush();
   expect(screen.getByText('Chess')).toBeDefined();
   expect(screen.getByRole('button', { name: 'Solve a puzzle' })).toBe(shortcut);
-  expect(shortcut.querySelector('[data-component="GameTile"]')).not.toBeNull();
+  expect(shortcut.querySelector('svg[data-art]')).toBe(icon);
+  expect(container.querySelectorAll('svg[data-art="chess"]')).toHaveLength(2);
 }
 
-test('the host can use a shortcut before the game grid and artwork paint', () =>
+test('a shortcut includes its emblem before the game grid paints', () =>
   checkShortcutPaint(true));
 
 test('a late host role cannot pull the entire game grid into the first paint', () =>
   checkShortcutPaint(false));
 
-test('after room navigation paints, all games work before their artwork mounts', () => {
+test('after room navigation paints, each game works with its emblem on the first frame', () => {
   const { clock, timers } = createHarnessClock();
   const waiting = new Set<(time: number) => void>();
   const frame: FramePort = {
@@ -78,7 +80,7 @@ test('after room navigation paints, all games work before their artwork mounts',
     cancel: () => waiting.clear(),
   };
   const choose = mock();
-  const { container } = renderUi(() => (
+  renderUi(() => (
     <ClockProvider clock={clock} timers={timers} frame={frame}>
       <SpaceLauncher
         controlsPainted
@@ -93,14 +95,15 @@ test('after room navigation paints, all games work before their artwork mounts',
     </ClockProvider>
   ));
   const game = screen.getByRole('button', { name: /Chess/ });
-  expect(container.querySelector('[data-component="GameTile"]')).toBeNull();
+  const icon = game.querySelector('svg[data-art="chess"]');
+  expect(icon).not.toBeNull();
   fireEvent.click(game);
   expect(choose).toHaveBeenCalledWith('chess');
   for (const paint of waiting) paint(clock.now());
   clock.advance(0);
   flush();
   expect(screen.getByRole('button', { name: /Chess/ })).toBe(game);
-  expect(game.querySelector('[data-component="GameTile"]')).not.toBeNull();
+  expect(game.querySelector('svg[data-art]')).toBe(icon);
 });
 
 function hoistedAWatchingGuestSeesOnePlayerIn() {

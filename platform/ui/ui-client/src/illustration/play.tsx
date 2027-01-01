@@ -63,19 +63,17 @@ export const TableArt = /* @__PURE__ */ illustration('table', () => (
     <path d="M7 16L13 10H35L41 16V23L35 29H13L7 23Z" fill={c.pine} />
   </>
 ));
-export const HandArt = /* @__PURE__ */ illustration('hand', () => (
+export const HandArt = /* @__PURE__ */ illustration('hearts', () => (
   <>
-    <g transform="rotate(-20 24 24)">
-      <rect x="7" y="10" width="21" height="32" rx="3" fill={c.ivory} />
-      <path d="M11 15L15 20L11 25L8 20Z" fill={c.red} stroke="none" />
+    <g transform="rotate(-18 24 24)">
+      <rect x="6" y="7" width="23" height="33" rx="3" fill={c.sand} />
     </g>
-    <rect x="14" y="5" width="21" height="32" rx="3" fill={c.paper} />
-    <path d="M20 10L24 15L20 20L16 15Z" fill={c.red} stroke="none" />
-    <g transform="rotate(14 24 24)">
-      <rect x="21" y="10" width="21" height="32" rx="3" fill={c.ivory} />
+    <rect x="11" y="6" width="24" height="35" rx="3" fill={c.ivory} />
+    <g transform="rotate(13 24 24)">
+      <rect x="18" y="7" width="25" height="35" rx="3" fill={c.paper} />
       <path
-        d="M31 16Q19 28 30 27L28 32H35L33 27Q43 28 31 16Z"
-        fill={c.ink}
+        d="M30 32C7 15 28 13 30 21C34 13 53 16 30 32Z"
+        fill={c.red}
         stroke="none"
       />
     </g>
