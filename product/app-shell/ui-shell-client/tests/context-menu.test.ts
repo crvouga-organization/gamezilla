@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import type { BrowserPort } from '@product/feedback-shared/browser';
-import type { BugReportSubject } from '@product/feedback-shared/types';
+import type {
+  BrowserPort,
+  BugReportSubject,
+} from '@product/feedback-shared/types';
 import {
   CONTEXT_MENU,
   type ContextMenuControl,

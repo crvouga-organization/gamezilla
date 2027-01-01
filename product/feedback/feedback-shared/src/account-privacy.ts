@@ -14,7 +14,7 @@ export const FEEDBACK_PRIVACY: AccountPrivacyContribution = {
     ),
   }),
   withdrawalStatus: 'immediate',
-  withdraw: async () => undefined,
+  withdraw: () => Promise.resolve(),
   erase: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
     await tx.run(

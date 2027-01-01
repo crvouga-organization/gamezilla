@@ -1,7 +1,4 @@
-import type {
-  BrowserPort,
-  EditCommand,
-} from '@product/feedback-shared/browser';
+import type { BrowserPort, EditCommand } from '@product/feedback-shared/types';
 import { copyPicture, savePicture } from '@product/ui-shell-client/evidence';
 
 import { feedbackMedia } from './feedback-media';

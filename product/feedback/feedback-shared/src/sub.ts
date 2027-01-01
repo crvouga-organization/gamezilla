@@ -14,5 +14,5 @@ export const FEEDBACK_SUB = defineSub({
   tables: FEEDBACK_TABLES,
   topicMap: FEEDBACK_TOPIC_MAP,
   queries: [],
-  mutations: async () => [],
+  mutations: () => Promise.resolve([]),
 });

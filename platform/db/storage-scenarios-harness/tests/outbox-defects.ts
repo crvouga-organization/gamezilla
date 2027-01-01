@@ -91,14 +91,14 @@ const stopsAtABadEvent: OutboxParts = {
 
 const takingItsLeaseBack = (tx: SqlClient): SqlClient => ({
   ...tx,
-  query: async (query) => {
+  run: async (query) => {
     if (query.sql.includes('SET updated_at = updated_at')) {
       const [id, attempts, claimedUntil] = query.values;
       await tx.run(
         sql`UPDATE outbox_deliveries SET attempts = ${attempts}, processed_at = ${null}, claimed_until = ${claimedUntil} WHERE id = ${id}`
       );
     }
-    return tx.query(query);
+    return tx.run(query);
   },
 });
 
