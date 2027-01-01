@@ -25,6 +25,7 @@ import {
   createContext,
   createMemo,
   createSignal,
+  createUniqueId,
   For,
   onSettled,
   Show,
@@ -299,13 +300,17 @@ export function Region(props: Region): JSX.Element {
   );
 }
 
-/** The records of a directory keep their place as the user visits other pages. */
+/** Each mounted list keeps its own place, even when directories share a route. */
 export function Records(props: {
   purpose: ListingPurpose;
   children: JSX.Element;
 }): JSX.Element {
+  const scrollScope = createUniqueId();
   return (
-    <ScreenBodyScrollView {...listingPlan(props.purpose)}>
+    <ScreenBodyScrollView
+      {...listingPlan(props.purpose)}
+      scrollScope={scrollScope}
+    >
       {props.children}
     </ScreenBodyScrollView>
   );

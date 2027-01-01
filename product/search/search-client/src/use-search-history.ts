@@ -1,9 +1,13 @@
-import { asKeyword } from '@platform/keyword-shared/keyword';
+import {
+  asKeyword,
+  isNamespacedKeyword,
+} from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { SEARCH_HISTORY_LIMIT } from '@product/search-shared/search-types';
+import { createContext, useContext } from 'solid-js';
 
-const SEARCH_HISTORY_KEY = asKeyword('search/history');
+export const SearchHistoryOwner = createContext<string | null>(null);
 const SEARCH_HISTORY_VALUE_ATTR = asKeyword('search/value');
 
 function isStringArray(value: unknown): value is string[] {
@@ -18,8 +22,12 @@ const SEARCH_HISTORY_CODEC = jsonKvCodec(
 );
 
 export function useSearchHistory() {
+  const owner = useContext(SearchHistoryOwner);
+  const key = owner && `search/history-${owner}`;
+  const persist = isNamespacedKeyword(key);
   const [queries, setQueries] = createKvState<string[]>({
-    key: SEARCH_HISTORY_KEY,
+    key: persist ? key : asKeyword('search/history'),
+    persist,
     default: [],
     codec: SEARCH_HISTORY_CODEC,
   });
