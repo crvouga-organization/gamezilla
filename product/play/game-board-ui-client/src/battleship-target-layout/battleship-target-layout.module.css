@@ -267,13 +267,21 @@
   }
 }
 @container game-column (width < 550px) and (height < 480px) {
+  [data-game-column]:has([data-battleship-rounds="salvo"])
+    > [data-game-heading]:first-child {
+    order: 1;
+  }
   [data-game-column]
     > [data-game-fixed]:where(:not([data-bot-result], [data-game-replay])):has(
       [data-game-board-stage] [data-paired-panels] .whole
     ) {
-    grid-template-rows: max-content minmax(370px, 1fr) max-content var(
+    grid-template-rows: max-content minmax(var(--fleet-minimum, 370px), 1fr) max-content var(
         --ui-space-10
       ) var(--controls-room);
+    &:has([data-battleship-rounds="salvo"]) {
+      --fleet-minimum: 390px;
+      flex: 0 0 100%;
+    }
     & [data-game-board-stage] > [data-game-players] {
       grid-row: 1;
     }
@@ -423,16 +431,19 @@
       --fleet-cell: 24px;
     }
     &:has([data-battleship-rounds="salvo"]) {
-      --fleet-control: var(--ui-space-8);
-      --fleet-cell: 25px;
+      --fleet-control: var(--ui-control-size-md);
+      --fleet-gutter: var(--ui-space-3);
+      --fleet-gap: 0px;
       --fleet-grid-room: calc(
         100cqb -
         var(--fleet-line) -
         2 *
         var(--fleet-control) -
-        var(--fleet-gap) -
         var(--ui-space-8)
       );
+      & [data-panel="target"] {
+        row-gap: var(--ui-space-1);
+      }
     }
   }
   [data-paired-panels]:has(.whole) {
