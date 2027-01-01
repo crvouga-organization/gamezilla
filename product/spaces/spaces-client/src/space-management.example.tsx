@@ -120,6 +120,7 @@ function accessRows(props: {
 }
 
 export function SharingExample(props: SharingExampleProps): JSX.Element {
+  const [visible, setVisible] = createSignal(true);
   const [page, navigate] = createSignal<SpaceManagementPage>(
     () => props.initialPage ?? { area: 'people', tab: 'people' }
   );
@@ -132,15 +133,20 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
   );
   return (
     <SpaceManagementView
+      visible={visible()}
       page={page()}
       onNavigate={(next) => navigate(next)}
-      onClose={() => props.onClose()}
+      onClose={() => {
+        setVisible(false);
+        props.onClose();
+      }}
       spaceName={HOSTED_SPACE.title}
       canManage={props.canManage}
       discovery={props.canManage ? discovery() : undefined}
       invitation={() => (
         <SpaceSharingPanel
           onPrepare={props.onPrepare}
+          localOnly={props.localOnly}
           onShare={props.onShare}
           shareMode={props.shareMode}
           canManage={props.canManage}
