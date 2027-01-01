@@ -19,6 +19,7 @@ import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/bo
 import { GameActions } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
+import './spectator.css';
 import type { Vessel } from './waters';
 import { type Water, Waters, WatersKey } from './waters';
 
@@ -415,16 +416,15 @@ function EncounterActions(args: {
 }
 export function FleetEncounter(props: PanelProps): JSX.Element {
   const { view, setView } = createView(props);
+  const observing = () => !props.seated && !props.finished;
+  const aiming = () => props.seated && !props.finished && view() === 'target';
   return (
-    <Section purpose="sequence" testId={props.testId}>
-      <Show
-        when={
-          view() === 'target' &&
-          props.seated &&
-          !props.finished &&
-          props.patterns
-        }
-      >
+    <Section
+      purpose="sequence"
+      testId={props.testId}
+      dataSet={observing() ? { kind: 'battleship-spectator' } : undefined}
+    >
+      <Show when={aiming() && props.patterns}>
         {(choices) => (
           <RoundHint
             choices={choices()}
