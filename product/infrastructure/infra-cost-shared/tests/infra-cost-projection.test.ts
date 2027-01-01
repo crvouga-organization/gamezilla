@@ -268,7 +268,7 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3406.44, 2);
+  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3400.07, 2);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThan(35);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity

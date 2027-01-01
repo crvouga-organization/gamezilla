@@ -5,6 +5,7 @@ import {
 } from '@platform/keyword-shared/keyword';
 import { isPlainRecord } from '@platform/message-shared/message';
 import type { RoomActor } from '@platform/room-shared/types';
+import { compactGeneratedId } from '@platform/uuid-shared/uuid';
 import type { StoredLogEntry } from './event-rows';
 import type { HeldEntries } from './unsaved-tail';
 
@@ -13,7 +14,6 @@ const UUID_V4_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const BASE64URL_22_RE = /^[A-Za-z0-9_-]{22}$/;
 const UUID_BYTE_LENGTH = 16;
-const UUID_HEX_LENGTH = 32;
 const COMPACT_UUID_LENGTH = 22;
 const ESCAPE_PREFIX = '~';
 const utf8Encoder = new TextEncoder();
@@ -51,18 +51,6 @@ function isSafeNonNegativeInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function encodeUuidV4(uuid: string): string {
-  const hex = uuid.replaceAll('-', '');
-  let binary = '';
-  for (let i = 0; i < UUID_HEX_LENGTH; i += 2) {
-    binary += String.fromCharCode(Number.parseInt(hex.slice(i, i + 2), 16));
-  }
-  return btoa(binary)
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replaceAll('=', '');
-}
-
 function formatUuidHex(binary: string): string {
   let hex = '';
   for (let i = 0; i < UUID_BYTE_LENGTH; i += 1) {
@@ -83,12 +71,12 @@ function decodeUuidV4(token: string): string | null {
   if (binary.length !== UUID_BYTE_LENGTH) return null;
   const uuid = formatUuidHex(binary);
   if (!UUID_V4_RE.test(uuid)) return null;
-  return encodeUuidV4(uuid) === token ? uuid : null;
+  return compactGeneratedId(uuid) === token ? uuid : null;
 }
 
 function encodeCid(cid: string | undefined): string | null {
   if (cid === undefined) return null;
-  if (UUID_V4_RE.test(cid)) return encodeUuidV4(cid);
+  if (UUID_V4_RE.test(cid)) return compactGeneratedId(cid);
   if (cid.startsWith(ESCAPE_PREFIX) || cid.length === COMPACT_UUID_LENGTH) {
     return `${ESCAPE_PREFIX}${cid}`;
   }
