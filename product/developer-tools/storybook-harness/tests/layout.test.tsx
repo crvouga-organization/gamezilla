@@ -30,7 +30,7 @@ describe('layout host classes', () => {
 });
 
 describe('TopBar', () => {
-  test('slots, safe-area padding, hairline and one row height at every breakpoint', () => {
+  test('overlay slots, safe-area padding, hairline and a fixed row height', () => {
     renderUi(
       () => (
         <TopBar
@@ -57,7 +57,7 @@ describe('TopBar', () => {
     expect(screen.getByText('R')).toBeInTheDocument();
   });
 
-  test('in flow, the title keeps a basis and truncates; trailing items share its row', () => {
+  test('an in-flow title can wrap and grow the row while keeping trailing controls', () => {
     renderUi(
       () => (
         <TopBar
@@ -73,12 +73,13 @@ describe('TopBar', () => {
     const bar = screen.getByTestId('tb-flex');
     const row = bar.firstElementChild;
     if (row === null) throw new Error('missing row');
+    expect(row.className).toMatch(/\bmin-h-13\b/);
     expect(row.lastElementChild).toBe(screen.getByText('R'));
     const center = row.children[1];
     if (center === undefined) throw new Error('missing center');
     expect(center.className).toMatch(/\bmin-w-0\b/);
     expect(center.className).toMatch(/\bshrink\b/);
-    expect(screen.getByRole('heading', { level: 1 }).className).toMatch(
+    expect(screen.getByRole('heading', { level: 1 }).className).not.toMatch(
       /truncate/
     );
   });

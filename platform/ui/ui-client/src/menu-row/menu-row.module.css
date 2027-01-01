@@ -2,6 +2,58 @@
 .split > .action > a:focus-visible {
   outline-offset: calc(-1 * var(--ui-ring-edge));
 }
+
+.link {
+  container: menu-link / inline-size;
+  font-size: var(--ui-text-body-size);
+}
+
+.split > .action:has(> .link) {
+  min-inline-size: min(100%, calc(11 * var(--ui-text-body-size)));
+}
+.split:has(> .action > .link) > :global(.panelRule) {
+  margin-inline-start: auto;
+}
+
+@container menu-link (width < 20em) {
+  .link > div {
+    padding-inline-start: var(--ui-space-sm);
+  }
+  .link .leading {
+    padding-inline-end: var(--ui-space-xs);
+  }
+  .link :global(.panelRule) {
+    gap: var(--ui-space-xs);
+    padding-inline-end: var(--ui-space-sm);
+  }
+  .link :global(.panelRule):has(> .value) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .link .value {
+    grid-column: 1;
+    grid-row: 2;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    align-items: start;
+    justify-content: start;
+    text-align: start;
+  }
+  .link .value + * {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .link .value > :global(.truncate),
+  .link .caption :global(.truncate) {
+    text-align: start;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (width < 22.5rem) {
   .split:has(.leading [data-slot="avatar"]) {
     & > .action > :is(button, a) > div {

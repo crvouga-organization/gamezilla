@@ -72,8 +72,7 @@ function HeaderLeading(props: {
 }
 
 /**
- * App screen header: composes the `TopBar` primitive. Every screen gets the
- * same 52px row and hairline because `TopBar`'s row height is locked.
+ * App screen header. The `TopBar` stays above the scroller as its title wraps.
  *
  * Slot mapping:
  *   - `leading`  -> caller-supplied leading content + auto back button.
