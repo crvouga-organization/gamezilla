@@ -19,6 +19,7 @@ export type Square = {
   readonly edges: readonly Boundary[];
   readonly previewEdges: readonly Boundary[];
   readonly wall: 'h' | 'v' | undefined;
+  readonly wallChoice?: string | undefined;
   readonly previewWall?: 'h' | 'v' | undefined;
   readonly proposal?: 'allowed' | 'refused';
   readonly route?: { name: string; distance: number };
@@ -77,7 +78,12 @@ export function squareDescription(square: Square) {
     edges: square.edges,
   });
   const move = square.recent;
-  const label = jumpLabel(square, move ? t`${base}, last move ${move}` : base);
+  const position = jumpLabel(
+    square,
+    move ? t`${base}, last move ${move}` : base
+  );
+  const choice = square.wallChoice;
+  const label = choice ? t`${position}. ${choice}` : position;
   if (!square.route) return label;
   const { name: player, distance } = square.route;
   return distance === 1

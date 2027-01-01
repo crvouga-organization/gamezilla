@@ -14,7 +14,10 @@ import {
   quoridorWall,
 } from '@product/quoridor-shared/quoridor-geometry';
 import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
-import type { QuoridorWallRefusal } from '@product/quoridor-shared/quoridor-walls';
+import {
+  type QuoridorWallRefusal,
+  wallRefusal,
+} from '@product/quoridor-shared/quoridor-walls';
 
 export type QuoridorTool = 'move' | 'h' | 'v';
 
@@ -129,6 +132,18 @@ function jumpKind(game: Quoridor, cell: number): Square['jump'] {
   return distance === 2 || distance === 2 * game.size ? 'straight' : 'diagonal';
 }
 
+function wallChoiceLabel(game: Quoridor, id: string, tool: 'h' | 'v'): string {
+  const direction = tool === 'h' ? t`Horizontal wall` : t`Vertical wall`;
+  const refusal = wallRefusal(game, id + tool);
+  if (refusal === null) return t`${direction} allowed`;
+  if (refusal === 'overlap') return t`${direction} overlaps another wall`;
+  if (refusal === 'crossing') return t`${direction} crosses another wall`;
+  if (refusal === 'blocks-path')
+    return t`${direction} would block a player's last path`;
+  if (refusal === 'no-walls') return t`${direction} unavailable, no walls left`;
+  return t`${direction} unavailable`;
+}
+
 function boardCell(
   game: Quoridor,
   cell: number,
@@ -144,6 +159,7 @@ function boardCell(
   const id = quoridorCellName(cell, game.size);
   const legalMove = legal.includes(cell);
   const active = interactive && game.winner === null;
+  const enabled = active && anchorEnabled(cell, game.size, tool, legalMove);
   const player = game.pawns.indexOf(cell);
   const goal = quoridorGoal(game, context.goalPlayer, cell);
   return {
@@ -158,10 +174,12 @@ function boardCell(
       : undefined,
     jump: legalMove ? jumpKind(game, cell) : undefined,
     move: moveState(legalMove, tool, active, marks.legalMoves),
-    enabled: active && anchorEnabled(cell, game.size, tool, legalMove),
+    enabled,
     edges: edgesAt(game.walls, cell, game.size),
     previewEdges: [],
     wall: wallFrom(game.walls, id),
+    wallChoice:
+      enabled && tool !== 'move' ? wallChoiceLabel(game, id, tool) : undefined,
   };
 }
 
