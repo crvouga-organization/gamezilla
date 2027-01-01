@@ -1,4 +1,3 @@
-// @io-wall-ok network
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
