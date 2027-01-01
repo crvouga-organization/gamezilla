@@ -279,6 +279,40 @@ test('only a later state of the same game counts as progress', () => {
 
 test('cold DO restart recovery re-seeds standalone seatControls from Postgres', async () => {
   const bobHash = await hashControlToken('bob-tab2');
+  const { rooms, sentMessages, state } = restartingRoom();
+  await runLiveMatchCommand(
+    {
+      rooms,
+      games: { byId: async () => ONGOING },
+      readSeatControls: async () => [
+        { ownerId: 'bob', clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
+      ],
+    },
+    ONGOING,
+    RESIGN,
+    'req-cold-restart'
+  );
+  expect(
+    sentMessages.filter((call) => call.type === SeatControlChanged.type)
+  ).toEqual([
+    {
+      id: `chess.seat-control:${JSON.stringify(['bob', 4])}`,
+      type: SeatControlChanged.type,
+      payload: {
+        ownerId: 'bob',
+        clientId: 'tab-2',
+        tokenHash: bobHash,
+        epoch: 4,
+      },
+      mayBegin: false,
+    },
+  ]);
+  expect(readMatchSeatControls(state())).toEqual({
+    bob: { clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
+  });
+});
+
+function restartingRoom() {
   let seeded = false;
   const sentMessages: Array<{
     readonly id: string;
@@ -323,34 +357,5 @@ test('cold DO restart recovery re-seeds standalone seatControls from Postgres', 
       return { ok: true, state: roomState };
     },
   };
-  await runLiveMatchCommand(
-    {
-      rooms,
-      games: { byId: async () => ONGOING },
-      readSeatControls: async () => [
-        { ownerId: 'bob', clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
-      ],
-    },
-    ONGOING,
-    RESIGN,
-    'req-cold-restart'
-  );
-  expect(
-    sentMessages.filter((call) => call.type === SeatControlChanged.type)
-  ).toEqual([
-    {
-      id: `chess.seat-control:${JSON.stringify(['bob', 4])}`,
-      type: SeatControlChanged.type,
-      payload: {
-        ownerId: 'bob',
-        clientId: 'tab-2',
-        tokenHash: bobHash,
-        epoch: 4,
-      },
-      mayBegin: false,
-    },
-  ]);
-  expect(readMatchSeatControls(roomState)).toEqual({
-    bob: { clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
-  });
-});
+  return { rooms, sentMessages, state: () => roomState };
+}

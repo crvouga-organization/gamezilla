@@ -1,9 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  asKeyword,
-  joinKeywordSegments,
-  type Keyword,
-} from '@platform/keyword-shared/keyword';
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
@@ -35,25 +30,6 @@ export const multiplayerSpaceControl = z.object({
   clientId: z.string().min(1),
   token: z.string().min(1),
 });
-
-export const STANDALONE_CONTROL_CLIENT_ID_KEY = asKeyword(
-  'chess.multiplayer/client-id'
-);
-export const STANDALONE_CONTROL_TOKEN_KEY = asKeyword(
-  'chess.multiplayer/token'
-);
-
-export async function standaloneControlKey(ownerId: string): Promise<Keyword> {
-  const digest = await hashControlToken(ownerId);
-  return asKeyword(
-    `${joinKeywordSegments(
-      'chess',
-      'multiplayer',
-      `u${digest.slice(0, 32)}`,
-      `u${digest.slice(32)}`
-    )}/standalone-control`
-  );
-}
 
 export type MultiplayerControlArgs = {
   readonly spaceId?: string | undefined;

@@ -23,11 +23,7 @@ import {
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
-import {
-  MULTIPLAYER_GAME_COLUMNS,
-  RATING_DIFF_KEYS,
-  SETTLED_IMMUTABLE_KEYS,
-} from './game-state';
+import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { decodeTurnTimes, stopMultiplayerClock } from './multiplayer-clock';
@@ -36,6 +32,7 @@ import { scheduleMultiplayerNotices } from './multiplayer-notices';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
+import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './settled-fields';
 import { recordGameTransition } from './telemetry';
 import { isDailyTimeControl } from './time-control';
 
@@ -78,6 +75,10 @@ export function readMultiplayerCommandReceipt(
       )[0],
     isReceipt
   );
+}
+
+function justEnded(before: MultiplayerGame, after: MultiplayerGame) {
+  return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
 }
 
 function unsavedTurnTimes(before: MultiplayerGame, after: MultiplayerGame) {
@@ -400,7 +401,7 @@ export class MultiplayerGameRepository {
     write: SaveGameWrite
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
-    const ended = before.outcome === 'ongoing' && after.outcome !== 'ongoing';
+    const ended = justEnded(before, after);
     const decided = pinGameFacts(before, after);
     const stopped =
       ended && write.decidedInRoom !== true
