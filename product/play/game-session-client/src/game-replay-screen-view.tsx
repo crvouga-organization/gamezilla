@@ -47,6 +47,7 @@ import {
   type GameHistoryPlayer,
   HistoryPlayers,
 } from './game-history-screen-view';
+import { moveName, recordedMoveLabel } from './recorded-move-label';
 import {
   clockText,
   LongestTurns,
@@ -187,10 +188,7 @@ function ShownMove(props: {
         {(look) => <Side player={look()} label={move()?.sideLabel ?? ''} />}
       </Show>
       <Narrative purpose="metadata">
-        <Show when={props.replay.moveHeading !== ''}>
-          {props.replay.moveHeading}{' '}
-        </Show>
-        {move()?.label}
+        {recordedMoveLabel(move()?.label ?? '', props.replay.moveHeading)}
       </Narrative>
     </Section>
   );
@@ -400,17 +398,17 @@ function createRecord(props: GameReplayScreenViewProps) {
       const move = props.moves.at(index);
       if (!move) return undefined;
       const ply = index + 1;
-      const word = props.moveHeading.toLowerCase();
-      const named = word === '' ? move.label : `${word} ${move.label}`;
       return {
         ply,
         label: move.label,
         participant: move.participant,
         grade: notableGrade(props.review?.verdicts[index]),
-        accessibleName:
-          move.sideLabel === undefined
-            ? t`Move ${ply} · ${named}`
-            : t`Move ${ply} · ${named}, ${move.sideLabel}`,
+        accessibleName: moveName(
+          ply,
+          move.label,
+          props.moveHeading,
+          move.sideLabel
+        ),
         testId: `game-history-review-move-${String(ply)}`,
       };
     },

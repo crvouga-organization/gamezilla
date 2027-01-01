@@ -11,16 +11,13 @@ import { createSignal, flush } from 'solid-js';
 beforeAll(prefetchDeferred);
 afterEach(cleanup);
 
-test('a long replay formats only a window and keeps the full keyboard range', () => {
+function mountReplay(
+  moves: readonly { readonly label: string; readonly sideLabel?: string }[],
+  heading = '',
+  start = 0
+) {
   const time = createHarnessClock();
-  const [ply, seek] = createSignal(0);
-  let reads = 0;
-  const moves = Array.from({ length: 5000 }, (_, index) => ({
-    get label() {
-      reads++;
-      return 'Play ' + String(index + 1);
-    },
-  }));
+  const [ply, seek] = createSignal(start);
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="task" viewport={{ width: 375, height: 667 }}>
@@ -30,7 +27,7 @@ test('a long replay formats only a window and keeps the full keyboard range', ()
           endedAt={null}
           ply={ply()}
           moves={moves}
-          moveHeading=""
+          moveHeading={heading}
           position={'fixture:' + ply()}
           board="Board"
           onSeek={seek}
@@ -39,6 +36,44 @@ test('a long replay formats only a window and keeps the full keyboard range', ()
       </TaskContext>
     </ClockProvider>
   ));
+  return ply;
+}
+
+test('a replay names the column for a drop and keeps the action for a pop', () => {
+  mountReplay(
+    [
+      { label: '1' },
+      { label: '7' },
+      { label: 'Pop 1', sideLabel: 'Red circle' },
+      { label: '6', sideLabel: 'Yellow diamond' },
+      { label: '3' },
+    ],
+    'Column',
+    3
+  );
+  const current = screen.getByTestId('game-history-review-move');
+  expect(current).toHaveTextContent('Pop 1');
+  expect(current).not.toHaveTextContent('Column Pop 1');
+  expect(screen.getByTestId('game-history-review-move-3')).toHaveAccessibleName(
+    'Move 3 · Pop 1, Red circle'
+  );
+  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  flush();
+  expect(current).toHaveTextContent('Column 6');
+  expect(screen.getByTestId('game-history-review-move-4')).toHaveAccessibleName(
+    'Move 4 · column 6, Yellow diamond'
+  );
+});
+
+test('a long replay formats only a window and keeps the full keyboard range', () => {
+  let reads = 0;
+  const moves = Array.from({ length: 5000 }, (_, index) => ({
+    get label() {
+      reads++;
+      return 'Play ' + String(index + 1);
+    },
+  }));
+  const ply = mountReplay(moves);
   expect(reads).toBeLessThan(200);
   reads = 0;
   fireEvent.keyDown(document, { key: 'End' });
