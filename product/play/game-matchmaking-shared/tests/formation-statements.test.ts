@@ -10,7 +10,7 @@ import {
 import { waitingPartitions } from '@platform/matchmaking-sql-shared/waiting-partitions';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
-import sql from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import {
   createTurnGames,
   type RegisteredTurnGame,
@@ -32,6 +32,7 @@ import {
   formGameMatches,
 } from '@product/game-matchmaking-shared/match-handoff';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { ownGamesSql } from '@product/match-history-shared/match-history-query-sql';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
@@ -376,3 +377,43 @@ test('only opted-in clocks offer whole-second increments on realtime bases', () 
   for (const id of ['4+0', '1d+1', '5+31', '5+-1', '5+01', 'second/5+7'])
     expect(ids.has(id)).toBe(false);
 });
+
+test.each([null, 'legacy-match'])(
+  'formation retries and history use the same identity with stored match_id %s',
+  async (matchId) => {
+    const { db, tx, statements } = await recordingTx([]);
+    try {
+      await db.run(sql`INSERT INTO chess_multiplayer_games (id, match_id, white_id, black_id, outcome, time_control, created_at, updated_at)
+        VALUES ('pair',${matchId},'alice','bob','ongoing','5+0','2026-12-01','2026-12-01')`);
+      const identity = matchId ?? 'pair';
+      await acceptGameMatch(
+        tx,
+        {
+          matchId: identity,
+          participants: ['alice', 'bob'].map((ownerId) => ({
+            id: ownerId,
+            ownerId,
+            joinedAtMs: ports.nowMs,
+            data: { 'chess/time-control': '5+0' },
+            metadata: null,
+          })),
+        },
+        { ...ports, tieBreak: () => true },
+        rules
+      );
+      expect(
+        statements.some((statement) =>
+          statement.includes('INSERT INTO chess_multiplayer_games')
+        )
+      ).toBe(false);
+      const games = (actor: string) =>
+        db.query(Sql.retype<Record<string, unknown>>(ownGamesSql(actor)));
+      const rows = await games('alice');
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ id: 'pair', match_id: identity });
+      expect(await games('eve')).toHaveLength(0);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
