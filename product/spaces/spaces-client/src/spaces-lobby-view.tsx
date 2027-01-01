@@ -306,18 +306,25 @@ function ActiveSpaces(props: {
   );
 }
 
+export function useSpacesFilter(
+  props: Pick<SpacesLobbyViewProps, 'filter' | 'onFilterChange'>
+) {
+  const [localFilter, setLocalFilter] = createSignal<SpacesFilter>('active');
+  const currentFilter = (): SpacesFilter => props.filter ?? localFilter();
+  const chooseFilter = (next: SpacesFilter): void => {
+    if (props.filter === undefined) setLocalFilter(next);
+    props.onFilterChange?.(next);
+  };
+  return { currentFilter, chooseFilter };
+}
+
 /**
  * Each lobby tab owns its scroll area. Only the selected tab mounts its
  * content, so browsing games and discovering spaces stay off the startup path.
  */
 export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const { t } = useLingui();
-  const [localFilter, setLocalFilter] = createSignal<SpacesFilter>('active');
-  const currentFilter = (): SpacesFilter => props.filter ?? localFilter();
-  const chooseFilter = (next: SpacesFilter): void => {
-    setLocalFilter(next);
-    props.onFilterChange?.(next);
-  };
+  const { currentFilter, chooseFilter } = useSpacesFilter(props);
   const listComplete = useSpaceListComplete(() => true);
   const menusComplete = useSpaceCardsComplete(() => true);
   const topics = useSpacesFilterTopics(props);
