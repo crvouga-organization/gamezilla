@@ -181,6 +181,7 @@ function EditionCard(props: {
           purpose="edition"
           preview={props.edition.preview}
           renderPreview={props.view.renderPreview}
+          arriving={props.view.syncing}
         />
         <EditionFacts
           edition={props.edition}
@@ -289,6 +290,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
                 purpose="edition"
                 preview={pack().resume?.preview ?? pack().preview}
                 renderPreview={props.view.renderPreview}
+                arriving={props.view.syncing}
               />
               <Section purpose="overview">
                 <Section purpose="unit">
