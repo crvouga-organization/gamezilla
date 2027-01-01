@@ -19,7 +19,7 @@
 }
 
 .message
-  > .icon:has(> [data-icon-family="artwork"]):not(:has(> [data-game-table])) {
+  > .icon:has(> [data-icon-family="artwork"]):not(:has(> [data-brand-scene])) {
   border-radius: var(--ui-radius-full);
   background: var(--ui-color-tint-subtle);
   box-shadow: 0 0 0 var(--ui-ring-band) var(--ui-color-interactive-hover);
@@ -37,21 +37,21 @@
   }
 }
 
-.message:has([data-game-table]) {
+.message:has([data-brand-scene]) {
   margin-block: auto;
 }
 
-.message > .icon:has(> [data-game-table]) {
+.message > .icon:has(> [data-brand-scene]) {
   width: min(100%, clamp(8rem, 50dvh - 8rem, 17rem));
   height: auto;
   aspect-ratio: 264 / 164;
 }
 
 @media (max-height: 42rem) {
-  .message > .icon:has(> [data-game-table]) {
+  .message > .icon:has(> [data-brand-scene]) {
     width: min(100%, clamp(8rem, 48dvh - 10.5rem, 12rem));
   }
-  [data-component="EmptyState"]:has([data-game-table]) {
+  [data-component="EmptyState"]:has([data-brand-scene]) {
     padding-block: var(--ui-space-3);
   }
 }

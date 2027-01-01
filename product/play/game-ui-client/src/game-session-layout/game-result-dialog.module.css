@@ -122,7 +122,7 @@
   flex-basis: 100%;
 }
 .body li[data-place] > div {
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
   padding-block: var(--ui-space-1);
 }
 .body [data-component="GameStandings"]:not([data-rows-3plus="true"]) {
@@ -161,7 +161,7 @@
     }
   }
   .body li[data-place] > div {
-    min-height: 40px;
+    min-height: var(--ui-space-10);
     padding-block: 0;
   }
 }
@@ -381,7 +381,7 @@
           6.2cqi,
           var(--ui-font-size-3xl)
         );
-        line-height: 1.2;
+        line-height: var(--ui-line-height-compact);
       }
     }
     @container game-column (width < 550px) or (height >= 440px) {
@@ -455,7 +455,7 @@
       padding-inline: 0;
     }
     & p {
-      line-height: 1.15;
+      line-height: var(--ui-line-height-title);
     }
   }
 }
@@ -478,7 +478,7 @@
         padding-block: 0;
         & > h2 {
           font-size: var(--ui-font-size-xl);
-          line-height: 1.2;
+          line-height: var(--ui-line-height-compact);
         }
       }
       & > [data-game-slot="controls"] [data-command-part="row"] :global(.btn) {

@@ -208,22 +208,14 @@ test('the launch tile matches the flat launcher and dinosaur inside its rounded 
   ).toBe(true);
   function colorAt(x: number, y: number) {
     const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
-    return {
-      red: tile.readUInt8(start),
-      green: tile.readUInt8(start + 1),
-      blue: tile.readUInt8(start + 2),
-    };
+    return '#' + tile.subarray(start, start + 3).toString('hex');
   }
-  const eye = colorAt(0.59, 0.2);
-  const neck = colorAt(0.36, 0.47);
-  const brass = colorAt(0.32, 0.9);
-  expect(Buffer.from([eye.red, eye.green, eye.blue]).toString('hex')).toBe(
-    ART.ink.slice(1)
-  );
-  expect(neck.green).toBeGreaterThan(neck.red + 20);
-  expect(brass.red).toBeGreaterThan(brass.green + 20);
-  expect(brass.green).toBeGreaterThan(brass.blue + 40);
-  expect(colorAt(0.15, 0.2)).toEqual(colorAt(0.85, 0.8));
+  expect(colorAt(0.59, 0.28)).toBe(ART.ink);
+  expect(colorAt(0.48, 0.41)).toBe(ART.green);
+  expect(colorAt(0.3, 0.37)).toBe(ART.gold);
+  expect(colorAt(0.61, 0.67)).toBe(ART.ivory);
+  expect(colorAt(0.4, 0.86)).toBe(ART.green);
+  expect(colorAt(0.58, 0.89)).toBe(ART.pine);
 });
 
 describe('brand artwork pixels', () => {

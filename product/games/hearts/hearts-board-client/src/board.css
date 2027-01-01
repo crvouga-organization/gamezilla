@@ -43,7 +43,7 @@
   left: var(--ui-space-1);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   font-variant-numeric: tabular-nums;
 }
 [data-hearts-viewport] {
@@ -59,7 +59,7 @@
   transition: none;
 }
 [data-hearts-table][data-dragging] [data-hearts-viewport] {
-  outline: 2px dashed var(--ui-color-focus-ring);
+  outline: var(--ui-ring-edge) dashed var(--ui-color-focus-ring);
 }
 @container arena-room (min-width: 31.5rem) and (max-height: 39rem) {
   [data-game-fixed="true"]
@@ -186,7 +186,7 @@
 [data-hearts-table]
   [role="toolbar"]
   button[data-refused="true"]:not([aria-pressed="true"]) {
-  opacity: 0.6;
+  opacity: var(--ui-opacity-secondary);
   background: var(--ui-color-review-first-seat);
 }
 [data-hearts-table]
@@ -362,8 +362,8 @@
   position: absolute;
   inset: var(--ui-space-1);
   pointer-events: none;
-  border: 1px solid var(--deck-trim);
-  opacity: 0.4;
+  border: var(--ui-ring-hairline) solid var(--deck-trim);
+  opacity: var(--ui-opacity-dim);
   border-radius: var(--ui-radius-card);
   z-index: -1;
 }
@@ -371,14 +371,14 @@
   content: "";
   position: absolute;
   inset: var(--ui-space-2);
-  border: 1px solid var(--deck-rail);
+  border: var(--ui-ring-hairline) solid var(--deck-rail);
   border-radius: var(--ui-radius-control);
   z-index: -1;
   pointer-events: none;
 }
 [data-hearts-table] [data-table-felt] [data-filled="false"] {
   background: var(--deck-rail);
-  border: 1px dashed var(--ui-color-game-hearts-muted);
+  border: var(--ui-ring-hairline) dashed var(--ui-color-game-hearts-muted);
 }
 [data-hearts-table] [data-table-felt] [data-filled="false"]::before {
   content: "";
@@ -433,8 +433,8 @@
 [data-hearts-viewport]
   :is([data-return-card], [data-trick-step]):is(:hover, :focus-visible),
 [data-hearts-viewport] [data-confirm-slot]:enabled {
-  outline: 2px solid var(--deck-trim);
-  outline-offset: -2px;
+  outline: var(--ui-ring-edge) solid var(--deck-trim);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
 }
 [data-hearts-viewport] [data-confirm-slot]:enabled {
   background: var(--deck-rail);
@@ -448,9 +448,9 @@
   position: absolute;
   inset-block-start: var(--ui-space-3);
   inset-inline-start: var(--ui-space-3);
-  width: 44px;
-  height: 48px;
-  border: 2px solid var(--deck-trim);
+  width: var(--ui-control-size-md);
+  height: var(--ui-space-12);
+  border: var(--ui-ring-edge) solid var(--deck-trim);
   background: var(--deck-rail);
   color: var(--deck-trim);
   font-weight: var(--ui-font-weight-bold);
@@ -496,8 +496,8 @@
   position: absolute;
   inset: var(--ui-space-1) calc(-1 * var(--ui-space-1))
     calc(-1 * var(--ui-space-1)) var(--ui-space-1);
-  border-right: 1px solid var(--deck-trim);
-  border-bottom: 1px solid var(--deck-trim);
+  border-right: var(--ui-ring-hairline) solid var(--deck-trim);
+  border-bottom: var(--ui-ring-hairline) solid var(--deck-trim);
   border-radius: inherit;
   pointer-events: none;
 }
@@ -514,7 +514,7 @@
   display: contents;
 }
 [data-hearts-table] button[data-card="JD"] [data-hearts-points] {
-  color: var(--ui-color-success, var(--ui-color-tint));
+  color: var(--ui-color-success);
 }
 
 [data-hearts-table] section[data-position="left"] > [data-seat-facts] + span {

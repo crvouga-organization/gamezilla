@@ -58,7 +58,7 @@
 .facts {
   display: flex;
   margin: 0;
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-muted);
   background-image: var(--ui-finish-slot);
@@ -73,7 +73,7 @@
   padding: var(--ui-space-3);
 }
 .fact + .fact {
-  border-inline-start: 1px solid var(--ui-color-border);
+  border-inline-start: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 .fact > dt {
   overflow-wrap: anywhere;

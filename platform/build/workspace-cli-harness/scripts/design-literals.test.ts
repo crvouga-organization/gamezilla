@@ -34,11 +34,11 @@ describe('stylesheet literals outside the design system', () => {
     ]);
   });
 
-  test('token reads, zero, round corners and unitless leading pass', () => {
+  test('token reads, zero and round corners pass', () => {
     expect(
       board(`
         .a { font-size: var(--ui-font-size-sm); font-weight: var(--ui-font-weight-bold); }
-        .b { font-family: var(--ui-font-display); line-height: 1; border-radius: 50%; }
+        .b { font-family: var(--ui-font-display); line-height: var(--ui-line-height-none); border-radius: 50%; }
         .c { padding: 0; margin: calc(var(--ui-space-1) / 2); font-size: 0; }
         .d { transition: transform var(--ui-duration-fast) var(--ui-easing-spring); }
         .e { --local-gap: 8px; }
@@ -46,9 +46,42 @@ describe('stylesheet literals outside the design system', () => {
     ).toEqual([]);
   });
 
-  test('a stepped activity indicator keeps its checked revolution', () => {
+  test('leading and partial visibility use the scale while fully hidden and visible endpoints stay explicit', () => {
+    expect(
+      board('.cell { opacity: .46; stroke-opacity: 0.23; line-height: 1.3; }')
+    ).toHaveLength(3);
+    expect(
+      board(
+        '.a { opacity: 0; } .b { opacity: 1; } .c { opacity: var(--ui-opacity-muted); }'
+      )
+    ).toEqual([]);
+  });
+
+  test('keylines and text spacing come from shared metrics even inside a board', () => {
+    const raw = board(
+      `
+      .tile { border-inline-end: 1px solid currentColor; outline: 2px dashed currentColor; }
+      .active { outline-offset: -3px; letter-spacing: -0.02em; border-width: clamp(1px, 1cqw, 4px); }
+    `,
+      'design-system'
+    );
+    expect(raw).toHaveLength(5);
+    expect(
+      board(`
+      .tile { border: var(--ui-ring-edge) solid currentColor; outline-offset: calc(-1 * var(--ui-ring-focus)); }
+      .label { letter-spacing: var(--ui-tracking-label); }
+    `)
+    ).toEqual([]);
+  });
+
+  test('stepped indicators use the shared cycle', () => {
     expect(
       board('.spin { animation: activity-step 1000ms steps(8, end) infinite; }')
+    ).toHaveLength(1);
+    expect(
+      board(
+        '.spin { animation: activity-step var(--ui-activity-cycle) infinite; }'
+      )
     ).toEqual([]);
   });
 

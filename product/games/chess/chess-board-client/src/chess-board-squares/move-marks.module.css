@@ -7,7 +7,7 @@
   content: "";
   inset: 6%;
   border: solid var(--chess-focus-band);
-  border-width: clamp(2px, 0.6cqw, 4px);
+  border-width: clamp(var(--ui-ring-edge), 0.6cqw, var(--ui-ring-band));
   clip-path: polygon(
     0 0,
     30% 0,
@@ -35,7 +35,7 @@
 .mark[data-kind="premove"]::after {
   content: "";
   inset: 5%;
-  border: 2px dashed var(--chess-focus-band);
+  border: var(--ui-ring-edge) dashed var(--chess-focus-band);
 }
 
 .mark[data-kind="check"]::after {
@@ -87,7 +87,7 @@
 @keyframes select-square {
   from {
     scale: 1.12;
-    opacity: 0.5;
+    opacity: var(--ui-opacity-ghost);
   }
 }
 @keyframes mark-landing {

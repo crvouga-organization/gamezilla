@@ -3,18 +3,18 @@
   overflow: hidden;
   background: var(--ui-color-surface);
   background-image: var(--ui-finish-surface);
-  border-inline: 1px solid transparent;
+  border-inline: var(--ui-ring-hairline) solid transparent;
   box-shadow: var(--ui-elev-card);
 }
 
 .segment:is([data-panel-place="first"], [data-panel-place="only"]) {
-  border-top: 1px solid transparent;
+  border-top: var(--ui-ring-hairline) solid transparent;
   border-start-start-radius: var(--ui-radius-card);
   border-start-end-radius: var(--ui-radius-card);
 }
 
 .segment:is([data-panel-place="last"], [data-panel-place="only"]) {
-  border-bottom: 1px solid transparent;
+  border-bottom: var(--ui-ring-hairline) solid transparent;
   border-end-start-radius: var(--ui-radius-card);
   border-end-end-radius: var(--ui-radius-card);
 }

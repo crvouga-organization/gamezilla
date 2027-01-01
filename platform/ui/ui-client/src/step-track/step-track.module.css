@@ -25,13 +25,13 @@
   box-sizing: border-box;
   width: var(--ui-space-6);
   height: var(--ui-space-6);
-  border: 1px solid var(--ui-color-text-secondary);
+  border: var(--ui-ring-hairline) solid var(--ui-color-text-secondary);
   border-radius: var(--ui-radius-full);
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   margin-top: calc((var(--ui-leading-base) - var(--ui-space-6)) / 2);
 }
 .step[data-state="current"] .marker {
@@ -246,7 +246,7 @@
   font-size: var(--ui-font-size-xs);
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
 }
 
 .railNode[data-state="done"] {

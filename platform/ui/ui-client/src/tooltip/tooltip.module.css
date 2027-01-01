@@ -35,11 +35,11 @@
   content: "";
   position: absolute;
   pointer-events: none;
-  width: 12px;
-  height: 12px;
+  width: var(--ui-space-3);
+  height: var(--ui-space-3);
   background: inherit;
-  border-top: 1px solid var(--ui-color-border);
-  border-left: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
+  border-left: var(--ui-ring-hairline) solid var(--ui-color-border);
   top: 0;
   left: clamp(14px, var(--tip-x, 50%), 100% - 14px);
   transform: translate(-50%, -55%) rotate(45deg);

@@ -126,7 +126,7 @@
       content: "";
       order: -1;
       padding-inline: var(--ui-space-1);
-      border-inline: 1px solid transparent;
+      border-inline: var(--ui-ring-hairline) solid transparent;
       flex: 1 1 0;
       min-width: 0;
     }
@@ -175,7 +175,7 @@
       --action-gap: var(--ui-space-0);
       & :global(.btn) {
         flex: 1 1 0;
-        min-width: 44px;
+        min-width: var(--ui-control-size-md);
         padding-inline: calc(var(--ui-space-1) / 4);
       }
       & [aria-haspopup="dialog"][data-slot="button"] {

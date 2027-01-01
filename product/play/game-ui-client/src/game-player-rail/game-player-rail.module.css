@@ -189,7 +189,7 @@
     justify-content: center;
     min-inline-size: 3.5rem;
     min-block-size: calc(var(--ui-space-6) + var(--ui-space-1));
-    line-height: 1;
+    line-height: var(--ui-line-height-none);
   }
 }
 .chipTrailing [data-component="GameClock"][data-active="true"] {

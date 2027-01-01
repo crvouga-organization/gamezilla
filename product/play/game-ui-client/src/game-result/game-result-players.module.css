@@ -18,7 +18,7 @@
 .avatar {
   display: flex;
   padding: var(--ui-space-hairline);
-  border: 3px solid transparent;
+  border: var(--ui-ring-focus) solid transparent;
   border-radius: var(--ui-radius-full);
 }
 .player[data-winner="true"] .avatar {

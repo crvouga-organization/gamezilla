@@ -21,7 +21,7 @@ import {
   type ReadErrorProps,
 } from '@platform/ui-client/error-state';
 import { ClockIcon, WifiOffIcon, XIcon } from '@platform/ui-client/icons';
-import { GamesArt, GameTableArt } from '@platform/ui-client/illustration-nav';
+import { BrandScene, GamesArt } from '@platform/ui-client/illustration-nav';
 import { Main } from '@platform/ui-client/landmarks';
 import { LoadingState } from '@platform/ui-client/loading-state';
 import { MenuRow } from '@platform/ui-client/menu-row';
@@ -260,7 +260,7 @@ type NothingHereProps = ScopedState &
   Pick<EmptyStateProps, 'title' | 'body' | 'action' | 'secondaryAction'> &
   Pick<EmptyProps, 'subject' | 'announce' | 'besideMainAction'>;
 
-const emptyPageArt = { ...topics, games: GameTableArt };
+const emptyPageArt = { ...topics, games: BrandScene };
 
 function NothingHere(props: NothingHereProps): JSX.Element {
   const art = () => (props.scope === 'page' ? emptyPageArt : topics);

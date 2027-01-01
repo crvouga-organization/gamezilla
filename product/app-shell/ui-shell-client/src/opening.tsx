@@ -2,8 +2,8 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { HouseIcon } from '@platform/ui-client/icons-opening';
 import {
+  BrandScene,
   GamesArt,
-  GameTableArt,
   NotificationsArt,
   ProfileArt,
   SearchArt,
@@ -450,7 +450,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       currentTopic={props.currentTopic}
       activeTopic={props.activeTopic}
       onSelectTopic={props.onSelectTopic}
-      emptyIcon={GameTableArt}
+      emptyIcon={BrandScene}
       emptyTitle={props.emptyTitle}
       emptyBody={props.emptyBody}
       emptyAction={props.emptyAction}

@@ -44,7 +44,7 @@
   margin: 0;
 }
 :is(.editor, .content) blockquote {
-  border-left: 2px solid var(--ui-color-tint);
+  border-left: var(--ui-ring-edge) solid var(--ui-color-tint);
   padding-left: var(--ui-space-3);
 }
 :is(.editor, .content) code,

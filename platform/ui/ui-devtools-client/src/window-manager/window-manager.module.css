@@ -24,7 +24,7 @@
 }
 
 .controls {
-  opacity: 0.55;
+  opacity: var(--ui-opacity-muted);
 }
 
 .window:hover .controls,

@@ -22,7 +22,7 @@
   gap: var(--ui-space-2);
   padding: var(--ui-space-2) var(--ui-space-3);
   background: var(--ui-color-surface-elevated);
-  border-bottom: 1px solid var(--ui-color-border);
+  border-bottom: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .headerActions {
@@ -35,10 +35,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--ui-control-size-sm);
+  height: var(--ui-control-size-sm);
   border-radius: var(--ui-radius-control);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
   cursor: pointer;
@@ -46,7 +46,7 @@
 }
 
 .iconBtn:disabled {
-  opacity: 0.4;
+  opacity: var(--ui-opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -88,9 +88,9 @@
   position: absolute;
   transform: translate(-50%, -50%);
   width: var(--ui-space-5);
-  height: 2px;
+  height: var(--ui-ring-edge);
   background: var(--ui-color-text);
-  outline: 1px solid var(--ui-color-bg);
+  outline: var(--ui-ring-hairline) solid var(--ui-color-bg);
 }
 
 .crosshair::after {
@@ -116,7 +116,7 @@
   gap: var(--ui-space-3);
   padding: var(--ui-space-3) var(--ui-space-4);
   background: var(--ui-color-surface-elevated);
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .toolGroup {
@@ -130,10 +130,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  min-height: 36px;
+  min-height: var(--ui-control-size-sm);
   padding: 0 var(--ui-space-3);
   border-radius: var(--ui-radius-control);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
   font:
@@ -156,15 +156,15 @@
 .pinSelect:focus-visible,
 .pinRemove:focus-visible,
 .noteInput:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 
 .thumbButton:focus-visible,
 .shotRemove:focus-visible,
 .categoryButton:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: -4px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: calc(-1 * var(--ui-ring-band));
 }
 
 .swatchGroup {
@@ -172,7 +172,7 @@
   align-items: center;
   gap: var(--ui-space-2);
   padding-left: var(--ui-space-2);
-  border-left: 1px solid var(--ui-color-border);
+  border-left: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .swatch {
@@ -181,7 +181,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--ui-radius-full);
-  border: 2px solid var(--ui-color-border);
+  border: var(--ui-ring-edge) solid var(--ui-color-border);
   cursor: pointer;
   padding: 0;
 }
@@ -239,7 +239,7 @@
   }
 
   .swatch:focus-visible {
-    outline-offset: -4px;
+    outline-offset: calc(-1 * var(--ui-ring-band));
   }
 }
 
@@ -278,7 +278,7 @@
   gap: var(--ui-space-2);
   padding: var(--ui-space-3);
   border-radius: var(--ui-radius-card);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   box-shadow: var(--ui-elev-overlay);
   overflow-y: auto;
@@ -344,7 +344,7 @@
   padding-inline: var(--ui-space-1);
   padding-bottom: var(--ui-space-1);
   padding-top: var(--ui-space-3);
-  border-top: 1px solid var(--ui-color-border);
+  border-top: var(--ui-ring-hairline) solid var(--ui-color-border);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -364,7 +364,7 @@
   max-width: 100%;
   padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
   border-radius: var(--ui-radius-full);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
   font:
@@ -410,7 +410,7 @@
   min-height: var(--ui-control-size-md);
   padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-control);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text);
   font:
@@ -432,10 +432,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  min-height: 36px;
+  min-height: var(--ui-control-size-sm);
   padding: 0 var(--ui-space-2);
   border-radius: var(--ui-radius-control);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   color: var(--ui-color-text-secondary);
   font:
@@ -471,7 +471,7 @@
   width: 104px;
   height: 78px;
   border-radius: var(--ui-radius-card);
-  border: 1px solid transparent;
+  border: var(--ui-ring-hairline) solid transparent;
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-card);
   overflow: hidden;
@@ -504,11 +504,11 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--ui-space-8);
+  height: var(--ui-space-8);
   padding: 0;
   border-radius: var(--ui-radius-full);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text);
   cursor: pointer;
@@ -523,7 +523,7 @@
   gap: var(--ui-space-1);
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-full);
-  border: 1px solid var(--ui-color-border);
+  border: var(--ui-ring-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface-elevated);
   color: var(--ui-color-text);
   font:

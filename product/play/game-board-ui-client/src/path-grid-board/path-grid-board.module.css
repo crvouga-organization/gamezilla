@@ -115,7 +115,7 @@
     ),
     calc(var(--path-cell) * 0.6 / (var(--endpoint-lines) * 1.1))
   );
-  line-height: 1.1;
+  line-height: var(--ui-line-height-display);
   font-weight: var(--ui-font-weight-bold);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -181,7 +181,7 @@
 .thread {
   stroke: var(--path-canvas);
   stroke-width: 6;
-  opacity: 0.45;
+  opacity: var(--ui-opacity-ghost);
 }
 .tip {
   fill: var(--path-canvas);
@@ -196,7 +196,7 @@
 .ghost {
   stroke-width: 14;
   stroke-dasharray: 2 26;
-  opacity: 0.65;
+  opacity: var(--ui-opacity-resting);
 }
 .cell[data-rejected] {
   outline: calc(3 * var(--ui-space-hairline)) solid transparent;
@@ -329,17 +329,17 @@
   stroke: var(--warp-seam-ink, var(--ui-color-tint));
   stroke-width: 8;
   stroke-linecap: round;
-  opacity: 0.42;
+  opacity: var(--ui-opacity-dim);
 }
 .warp-seam[data-active="true"] {
   stroke-width: 11;
-  opacity: 0.95;
+  opacity: var(--ui-opacity-near-solid);
 }
 .gate-frame {
   fill: var(--path-canvas);
   stroke: var(--gate-ink, var(--ui-color-text-secondary));
   stroke-width: 5;
-  opacity: 0.92;
+  opacity: var(--ui-opacity-near-solid);
 }
 .gate-arrow {
   fill: none;
@@ -351,7 +351,7 @@
 [data-gate][data-active="true"] .gate-frame {
   fill: var(--gate-ink);
   stroke: var(--path-canvas);
-  opacity: 0.96;
+  opacity: var(--ui-opacity-near-solid);
 }
 [data-gate][data-active="true"] .gate-arrow {
   stroke: var(--path-canvas);
@@ -365,7 +365,7 @@
   aspect-ratio: 1;
   transform: rotate(45deg);
   border: calc(100cqw / var(--path-columns) * 0.06) solid var(--lock-ink);
-  border-radius: 20%;
+  border-radius: var(--ui-radius-board-piece);
   background: var(--path-canvas);
   color: var(--lock-ink);
   pointer-events: none;
@@ -379,7 +379,7 @@
   transform: rotate(-45deg);
   font-size: calc(100cqw / var(--path-columns) * 0.3);
   font-weight: var(--ui-font-weight-bold);
-  line-height: 1;
+  line-height: var(--ui-line-height-none);
   font-variant-numeric: tabular-nums;
 }
 .crossing {

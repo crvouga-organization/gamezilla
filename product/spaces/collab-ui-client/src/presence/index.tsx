@@ -12,6 +12,7 @@ import { List, ListItem } from '@platform/ui-client/list';
 import { StatusDot } from '@platform/ui-client/status-dot';
 import { participantInk } from '@platform/ui-shared/color-palette';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
+import { spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
 import { ParticipantColorRing } from '../participant-color-ring/index';
@@ -68,7 +69,10 @@ function rosterList(props: Roster & WithPortrait): JSX.Element {
             subtitle={row.subtitle}
             leading={
               <div class="box flex-row gap-2 items-center">
-                <ParticipantColorRing color={ink()(row.client.id)} size={40}>
+                <ParticipantColorRing
+                  color={ink()(row.client.id)}
+                  size={spacing[10]}
+                >
                   {props.portrait(row.client)}
                 </ParticipantColorRing>
                 <StatusDot
@@ -91,7 +95,7 @@ function rosterList(props: Roster & WithPortrait): JSX.Element {
 }
 
 function attendance(props: Attending & WithPortrait): JSX.Element {
-  const size = avatarSizePx('sm') + 4;
+  const size = avatarSizePx('sm') + spacing[1];
   const colors = createMemo(() =>
     participantInk(props.clients.map((c) => c.id))
   );

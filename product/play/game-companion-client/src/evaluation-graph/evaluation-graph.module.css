@@ -3,11 +3,11 @@
   inline-size: 100%;
   margin-block-start: var(--ui-space-2);
   position: relative;
-  height: var(--ui-space-20, 80px);
+  height: calc(2 * var(--ui-space-10));
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-surface-muted);
   &[data-size="sm"] {
-    height: var(--ui-space-9, 36px);
+    height: var(--ui-control-size-sm);
   }
   [data-companion-figures] & {
     height: var(--ui-space-12);
@@ -31,16 +31,16 @@
     vector-effect: non-scaling-stroke;
   }
   &:has(:focus-visible) {
-    outline: 2px solid var(--ui-color-primary);
-    outline-offset: 2px;
+    outline: var(--ui-ring-edge) solid var(--ui-color-primary);
+    outline-offset: var(--ui-ring-edge);
   }
 }
 
 .cursor {
   position: absolute;
   inset-block: 0;
-  width: 2px;
-  margin-inline-start: -1px;
+  width: var(--ui-ring-edge);
+  margin-inline-start: calc(-1 * var(--ui-ring-hairline));
   background: var(--ui-color-primary);
 }
 
@@ -48,8 +48,8 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--ui-color-move-on-mark);
-  border-radius: 50%;
+  border: var(--ui-ring-edge) solid var(--ui-color-move-on-mark);
+  border-radius: var(--ui-radius-round);
   translate: -50% -50%;
   background: var(--grade-color);
 }

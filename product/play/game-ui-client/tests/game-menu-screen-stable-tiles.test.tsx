@@ -136,7 +136,7 @@ test('menu titles start beside the artwork and stay vertically centered without 
   const words = css.slice(wordsStart, css.indexOf('}', wordsStart));
   expect(words).toContain('justify-content: center;');
   expect(words.replace(/\s+/g, ' ')).toContain(
-    'var(--ui-text-title-leading, 1.5rem) + var(--ui-text-caption-leading, 1.25rem)'
+    'var(--ui-text-title-leading) + var(--ui-text-caption-leading)'
   );
   const tileStart = css.indexOf('.tile {');
   expect(css.slice(tileStart, css.indexOf('}', tileStart))).toContain(
@@ -145,9 +145,7 @@ test('menu titles start beside the artwork and stay vertically centered without 
   const slotStart = css.indexOf('.statusSlot {');
   expect(slotStart).toBeGreaterThan(-1);
   const slot = css.slice(slotStart, css.indexOf('}', slotStart));
-  expect(slot).toContain(
-    'max-height: var(--ui-text-caption-leading, 1.25rem);'
-  );
+  expect(slot).toContain('max-height: var(--ui-text-caption-leading);');
   expect(slot).not.toMatch(/\s(?:min-)?height:/);
 });
 

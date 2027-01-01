@@ -156,13 +156,13 @@
 
   @keyframes ui-swap-odd {
     from {
-      opacity: 0.72;
+      opacity: var(--ui-opacity-hint);
     }
   }
 
   @keyframes ui-swap-even {
     from {
-      opacity: 0.72;
+      opacity: var(--ui-opacity-hint);
     }
   }
 
@@ -214,8 +214,8 @@
   }
 
   .sheetGrabBar {
-    width: 36px;
-    height: 4px;
+    width: var(--ui-control-size-sm);
+    height: var(--ui-space-1);
     border-radius: var(--ui-radius-full);
     background: var(--ui-color-outline);
     opacity: var(--ui-opacity-muted);

@@ -2,13 +2,13 @@ import { For } from 'solid-js';
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
+import { BrandScene } from './brand';
 import * as artwork from './index';
-import { GameTableArt } from './brand';
 
 export default {
   id: 'components-illustration',
   title: 'Atoms/Illustration',
-  component: GameTableArt,
+  component: BrandScene,
 } satisfies Meta;
 
 export const Catalog: StoryObj = {

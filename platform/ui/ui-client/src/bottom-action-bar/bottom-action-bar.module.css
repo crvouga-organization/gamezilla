@@ -27,7 +27,7 @@
 .bar [data-button-label],
 .row [data-button-label] {
   font-size: var(--action-label);
-  line-height: 1.2;
+  line-height: var(--ui-line-height-compact);
   text-align: center;
   max-width: 100%;
   white-space: normal;
@@ -189,7 +189,7 @@
       --action-icon: var(--ui-space-4);
       --action-label: var(--ui-font-size-xs);
       & [data-button-label] {
-        line-height: 1.1;
+        line-height: var(--ui-line-height-display);
       }
     }
   }

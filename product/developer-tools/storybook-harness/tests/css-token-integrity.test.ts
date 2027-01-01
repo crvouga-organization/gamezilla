@@ -24,11 +24,15 @@ function walkFiles(dir: string, suffix: string): string[] {
 }
 
 function sourceCssFiles(): string[] {
-  return DESIGN_SYSTEM_PACKAGES.flatMap((pkg) =>
-    walkFiles(join(designSystemPackage(pkg).directory, 'src'), '.css').filter(
+  return DESIGN_SYSTEM_PACKAGES.flatMap((pkg) => {
+    const { directory } = designSystemPackage(pkg);
+    const roots = readdirSync(directory)
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => join(directory, file));
+    return [...roots, ...walkFiles(join(directory, 'src'), '.css')].filter(
       (file) => !file.endsWith('tokens.css') && !file.endsWith('theme.css')
-    )
-  );
+    );
+  });
 }
 
 function sourceTsxFiles(): string[] {
@@ -42,10 +46,13 @@ function sourceTsxFiles(): string[] {
     .flatMap(({ directory }) => walkFiles(join(directory, 'src'), '.tsx'));
 }
 
+const SYSTEM_TOKEN =
+  /^--(?:color|ui-(?:color|radius|space|ring|tracking|duration|easing|activity|opacity|layer|font|line-height|leading|text|icon-size|control-size|max-width|game-art|finish|elev|drop|motion|board))-/;
+
 function declaredTokenVariables(): Set<string> {
   const generated = `${renderTokensCss()}\n${renderThemeCss()}`;
   return new Set(
-    [...generated.matchAll(/(--(?:ui-color|color)-[a-z0-9-]+)\s*:/g)].map(
+    [...generated.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(
       (match) => match[1] ?? ''
     )
   );
@@ -57,11 +64,10 @@ function unresolvedReferences(
 ): string[] {
   const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const missing: string[] = [];
-  for (const match of css.matchAll(
-    /var\(\s*(--(?:ui-color|color)-[a-z0-9-]+)/g
-  )) {
+  for (const match of css.matchAll(/var\(\s*(--[a-z0-9-]+)/g)) {
     const token = match[1] ?? '';
-    if (!declared.has(token)) missing.push(`${file}: ${token}`);
+    if (SYSTEM_TOKEN.test(token) && !declared.has(token))
+      missing.push(`${file}: ${token}`);
   }
   return missing;
 }
@@ -77,7 +83,7 @@ function duplicatedSurfaceOverrides(file: string): string[] {
   return hits;
 }
 
-test('every color token referenced by design-system CSS exists in tokens or theme CSS', () => {
+test('every visual token referenced by design-system CSS exists in tokens or theme CSS', () => {
   const declared = declaredTokenVariables();
   const files = sourceCssFiles();
   expect(files.length).toBeGreaterThan(0);
@@ -96,6 +102,7 @@ test('every game surface is declared in tokens CSS and wired in board TSX', () =
     expect(tokensCss).toContain(`[data-game-surface="${surface}"]`);
   }
   const tsxFiles = sourceTsxFiles();
+  expect(GAME_SURFACE_NAMES).toContain('chess');
   const valid = new Set<string>(GAME_SURFACE_NAMES);
   const literalSurfaces = new Set<string>();
   for (const file of tsxFiles) {

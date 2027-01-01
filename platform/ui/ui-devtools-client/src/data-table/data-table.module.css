@@ -14,24 +14,24 @@
 }
 
 .headRow {
-  height: 40px;
+  height: var(--ui-space-10);
   background: var(--ui-color-surface-muted);
 }
 
 .headRow > th {
-  border-bottom: 1px solid var(--ui-color-border);
+  border-bottom: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .compact {
-  height: 40px;
+  height: var(--ui-space-10);
 }
 
 .comfortable {
-  height: 48px;
+  height: var(--ui-space-12);
 }
 
 .bodyRow > td {
-  border-bottom: 1px solid var(--ui-color-border);
+  border-bottom: var(--ui-ring-hairline) solid var(--ui-color-border);
 }
 
 .bodyRow:last-child > td {

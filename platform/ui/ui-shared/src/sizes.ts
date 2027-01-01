@@ -3,6 +3,8 @@ import { readFontStack, readGroup, readPx } from './design-tokens.ts';
 
 const { size } = designTokens;
 
+export const brandMarkSize = readGroup({ size }, size.brandMark, readPx);
+
 export const iconSize = readGroup({}, size.icon, readPx);
 
 export const controlSize = readGroup({}, size.control, readPx);

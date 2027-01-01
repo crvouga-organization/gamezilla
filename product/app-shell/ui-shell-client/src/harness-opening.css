@@ -32,7 +32,7 @@ html {
 }
 
 .activity-indicator {
-  animation: activity-step 1000ms steps(8, end) infinite;
+  animation: activity-step var(--ui-activity-cycle) infinite;
   color: var(--ui-color-tint);
 }
 
@@ -48,9 +48,9 @@ html {
   display: flex;
   font-size: var(--ui-text-stat-size);
   font-weight: var(--ui-text-stat-weight);
-  height: 48px;
+  height: var(--ui-space-12);
   justify-content: center;
-  width: 48px;
+  width: var(--ui-space-12);
 }
 
 .startup-shell-guidance {
@@ -75,7 +75,7 @@ html {
   font-family: var(--ui-font-display);
   font-weight: var(--ui-text-title-weight);
   margin-top: var(--ui-space-xs);
-  min-height: 44px;
+  min-height: var(--ui-control-size-md);
   padding: 0 var(--ui-space-lg);
 }
 

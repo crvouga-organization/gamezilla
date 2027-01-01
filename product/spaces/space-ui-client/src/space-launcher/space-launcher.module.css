@@ -108,8 +108,8 @@
   transform: var(--ui-motion-press);
 }
 .tile:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .tile[aria-disabled="true"] {
   cursor: default;
@@ -126,7 +126,7 @@
   margin: auto;
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 50%;
+  border-radius: var(--ui-radius-round);
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-button);
 }
@@ -135,7 +135,7 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 22.5%;
+  border-radius: var(--ui-radius-game-art);
   min-width: 0;
   box-shadow: var(--ui-elev-button);
   transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
@@ -268,8 +268,8 @@
   transform: var(--ui-motion-press);
 }
 .actionCard:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-ring-edge);
 }
 .actionCard[aria-disabled="true"] {
   cursor: default;
@@ -288,7 +288,7 @@
 .actionTitle,
 .actionCaption {
   overflow-wrap: anywhere;
-  line-height: 1.25;
+  line-height: var(--ui-line-height-tight);
 }
 .actionCaption {
   color: var(--ui-color-text-secondary);
