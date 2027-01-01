@@ -178,28 +178,15 @@ function MenuCommands(
   );
 }
 
-function commandBarPlay(play: Props['play']) {
-  switch (play.undo?.action) {
-    case 'request':
-      return { ...play, canTakeBack: true };
-    case 'answer':
-      return {
-        ...play,
-        sessionActions: [...play.sessionActions, 'approveUndo', 'declineUndo'],
-      };
-    case 'withdraw':
-      return {
-        ...play,
-        sessionActions: [...play.sessionActions, 'withdrawUndo'],
-      };
-    default:
-      return play;
-  }
-}
-
 export function sessionFacts(props: Props) {
-  const play = commandBarPlay(props.play);
+  const play = props.play.undo?.action === 'request'
+    ? { ...props.play, canTakeBack: true }
+    : props.play;
   return {
+    responding:
+      play.canAnswerDraw ||
+      play.undo?.action === 'answer' ||
+      play.undo?.action === 'withdraw',
     play:
       props.onLearn === undefined
         ? play
@@ -266,18 +253,24 @@ export function FrameGameMenu(props: {
   /** What the bar holds, when that differs from what may be done now. */
   facts?: ReturnType<typeof sessionFacts>;
 }): JSX.Element {
+  const facts = () => props.facts ?? sessionFacts(props.session);
+  const perspective = () => (
+    <Perspective viewer="organizer" reversible={facts().canFlip} />
+  );
   return (
     <>
-      <Perspective
-        viewer="organizer"
-        reversible={props.session.canFlip === true}
-      />
+      <Show when={!facts().responding}>{perspective()}</Show>
       <SessionDecisions
-        facts={props.facts ?? sessionFacts(props.session)}
+        facts={facts()}
         review={props.session.onOpenMoves}
         history={props.session.onOpenHistory}
         confirm={(choice) => props.session.onConfirm(choice)}
-        all={(done) => <MenuCommands session={props.session} onDone={done} />}
+        all={(done) => (
+          <>
+            <Show when={facts().responding}>{perspective()}</Show>
+            <MenuCommands session={props.session} onDone={done} />
+          </>
+        )}
       />
     </>
   );

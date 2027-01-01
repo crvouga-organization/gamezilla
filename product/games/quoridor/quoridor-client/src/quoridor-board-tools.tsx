@@ -138,6 +138,27 @@ function wallsToPlace(board: BoardViewProps): number {
   return game.remaining[player] ?? 0;
 }
 
+function CoordinatesButton(props: {
+  readonly game: BoardControls;
+}): JSX.Element {
+  return (
+    <QuoridorInteraction task="access">
+      <Activate
+        intent="choose-coordinates"
+        name={t`Coordinates`}
+        continuation={props.game.continuation}
+        testId={`${props.game.board.testId}-coordinates`}
+        disabled={!playable(props.game.board)}
+        run={() => {
+          props.game.selection.cancel();
+          props.game.setPrecise(true);
+          props.game.continuation.resume();
+        }}
+      />
+    </QuoridorInteraction>
+  );
+}
+
 /**
  * A turn is spent on the pawn or on a wall: the choice stays in sight under
  * the board, also while a seated player waits for the turn, and gives way to
@@ -181,6 +202,7 @@ export function TurnChoice(props: {
               if (state().tool() === 'move') choose('h');
             }}
           />
+          <CoordinatesButton game={props.game} />
         </Show>
       </Show>
     </QuoridorInteraction>

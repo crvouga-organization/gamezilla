@@ -99,6 +99,37 @@ export const EmptySignedOut: Story = {
 /** A first visit: only the shipped packs; no empty art under a list that has rows. */
 export const StarterPacksOnly: Story = { args: LIBRARY_STORY_EMPTY };
 
+/** Friends can reach their shared board without paging through solo puzzles. */
+export const SolveTogether: Story = {
+  args: {
+    ...LIBRARY_STORY_EMPTY,
+    bundledPacks: [
+      ...MANY_STARTER_PACKS,
+      {
+        id: 'room-puzzles',
+        document_id: 'room-puzzles',
+        shared: true,
+        kind: 'pack',
+        title: 'Twin lanes',
+        description: 'Move both crates',
+        difficulty: '',
+        progress: { completed: 1, total: 2 },
+      },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const room = await canvas.findByTestId('content-bundled-room-puzzles');
+    await expect(room).toHaveTextContent('Solve with friends');
+    await expect(room).toHaveTextContent('Twin lanes');
+    await expect(room.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      canvas.getByTestId('content-starter-packs').getBoundingClientRect().top
+    );
+    await userEvent.click(room);
+    await expect(args.onOpenEdition).toHaveBeenCalledWith('room-puzzles');
+  },
+};
+
 /** A long list of packs, scrolled to its end with nothing more to load: no spinner. */
 export const EndOfList: Story = {
   args: { bundledPacks: MANY_STARTER_PACKS },

@@ -336,20 +336,18 @@ test('a seated player who waits keeps the turn choice in its place, and a watche
   });
   const choices = () =>
     [...view.container.querySelectorAll('[data-quoridor-turn] button')].map(
-      (choice) => [choice.textContent, choice.hasAttribute('disabled')]
+      (choice) => [
+        choice.getAttribute('aria-label') ?? choice.textContent,
+        choice.hasAttribute('disabled'),
+      ]
     );
-  expect(choices()).toEqual([
-    ['Move pawn', false],
-    ['Place wall', false],
-  ]);
+  const names = ['Move pawn', 'Place wall', 'Coordinates'];
+  expect(choices()).toEqual(names.map((name) => [name, false]));
 
   setPosition(encodeQuoridor(replayQuoridor('hill', ['e2'])));
   setInteractive(false);
   flush();
-  expect(choices()).toEqual([
-    ['Move pawn', true],
-    ['Place wall', true],
-  ]);
+  expect(choices()).toEqual(names.map((name) => [name, true]));
 
   const outOfWalls = replayQuoridor('hill', [
     ...FORCED_PASS.slice(0, 30),
@@ -360,10 +358,7 @@ test('a seated player who waits keeps the turn choice in its place, and a watche
   setPosition(encodeQuoridor(outOfWalls));
   setViewer('black');
   flush();
-  expect(choices()).toEqual([
-    ['Move pawn', true],
-    ['Place wall', true],
-  ]);
+  expect(choices()).toEqual(names.map((name) => [name, true]));
 
   setViewer(null);
   flush();

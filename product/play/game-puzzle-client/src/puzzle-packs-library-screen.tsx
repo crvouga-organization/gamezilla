@@ -276,6 +276,7 @@ function roomEdition(room: RoomPuzzlePack): PuzzlePacksLibraryEdition {
     kind: 'pack',
     id: ROOM_PACK,
     document_id: ROOM_PACK,
+    shared: true,
     title: room.title,
     description: room.description,
     difficulty: '',

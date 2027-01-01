@@ -48,20 +48,51 @@
 .board > [data-board-sizing="width"] {
   margin-block: auto;
 }
-.stage[data-read-only] {
-  flex: 1 0 auto;
+fieldset:disabled :is(.board, .players > [data-component="SpacePeopleRow"]) {
+  pointer-events: auto;
+  & > * {
+    pointer-events: none;
+  }
 }
-.stage[data-read-only] > .board {
-  flex: 1 0 auto;
-  container-type: inline-size;
-  overflow: visible;
+@media (orientation: landscape) and (max-height: 440px) {
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(50%, 20rem);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .board {
+    grid-area: 1 / 1 / -1;
+  }
+  .players {
+    min-width: 0;
+    align-self: center;
+  }
+  .players > [data-component="SpacePeopleRow"] {
+    gap: var(--ui-space-1);
+    padding-inline: var(--ui-space-1);
+  }
+  .status {
+    gap: var(--ui-space-1);
+    height: var(--ui-space-8);
+    padding-inline: var(--ui-space-2);
+  }
+  .bar > [data-size="lg"] {
+    padding-inline: var(--ui-space-2);
+    font-size: var(--ui-font-size-base);
+    line-height: var(--ui-leading-base);
+  }
 }
 .bar {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--ui-space-2);
-  min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
+  min-height: calc(
+    var(--ui-control-size-lg) +
+    2 *
+    var(--ui-space-xs) +
+    env(safe-area-inset-bottom, 0px)
+  );
   padding: var(--ui-space-xs) var(--ui-space-sm)
     calc(var(--ui-space-xs) + env(safe-area-inset-bottom, 0px));
 }

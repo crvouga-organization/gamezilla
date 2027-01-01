@@ -59,7 +59,13 @@ test.describe('Sokoban trap advice', () => {
     }
     const advice = page.getByTestId('sokoban-deadlock-explain');
     await expectTrapBesideBoard(page);
-    await expect(page.getByRole('alert')).toContainText('F4');
+    await expect(page.getByRole('alert')).toContainText(
+      'Marked crate F4 can’t reach a goal.'
+    );
+    const stuck = board.getByRole('img', {
+      name: 'F4: floor, stuck crate, column 6, row 4',
+    });
+    await expect(stuck).toBeVisible();
     expect(await board.boundingBox()).toEqual(before);
     await advice.press('Enter');
     await expect(page.getByRole('dialog')).toContainText(
@@ -71,6 +77,10 @@ test.describe('Sokoban trap advice', () => {
     await expectTrapBesideBoard(page);
     await page.getByTestId('sokoban-deadlock-undo').tap();
     await expect(page.getByTestId('sokoban-deadlock')).toHaveCount(0);
+    await expect(stuck).toHaveCount(0);
+    await expect(
+      board.getByRole('img', { name: 'E4: floor, crate' })
+    ).toBeVisible();
     await counts(page, 2, 2);
     await expect(board).toBeFocused();
     expect(await board.boundingBox()).toEqual(before);

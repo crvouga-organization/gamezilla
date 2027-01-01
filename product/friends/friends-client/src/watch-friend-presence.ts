@@ -1,4 +1,5 @@
-export type FriendPresence = ReadonlyMap<string, boolean>;
+type Presence = 'offline' | 'already-live' | 'online';
+export type FriendPresence = ReadonlyMap<string, Presence>;
 
 export type PresenceChange = 'online' | 'offline' | null;
 
@@ -14,10 +15,18 @@ export type PresenceWatch = {
 
 export function friendPresence(
   friendIds: readonly string[],
-  liveIds: Pick<ReadonlySet<string>, 'has'>
+  live: ReadonlyMap<string, { readonly since: string }>,
+  openedAtMs: number
 ): FriendPresence {
-  const presence = new Map<string, boolean>();
-  for (const id of friendIds) presence.set(id, liveIds.has(id));
+  const presence = new Map<string, Presence>();
+  // The cached list can answer before the live socket catches up with spaces.
+  // Keep earlier arrivals in the baseline so a later departure is still heard.
+  for (const id of friendIds) {
+    const space = live.get(id);
+    if (!space) presence.set(id, 'offline');
+    else if (Date.parse(space.since) > openedAtMs) presence.set(id, 'online');
+    else presence.set(id, 'already-live');
+  }
   return presence;
 }
 
@@ -26,10 +35,10 @@ export function presenceChange(
   after: FriendPresence
 ): PresenceChange {
   let offline = false;
-  for (const [id, wasLive] of before) {
-    const isLive = after.get(id);
-    if (isLive === true && !wasLive) return 'online';
-    offline ||= isLive === false && wasLive;
+  for (const [id, previous] of before) {
+    const current = after.get(id);
+    if (current === 'online' && previous === 'offline') return 'online';
+    offline ||= current === 'offline' && previous !== 'offline';
   }
   return offline ? 'offline' : null;
 }

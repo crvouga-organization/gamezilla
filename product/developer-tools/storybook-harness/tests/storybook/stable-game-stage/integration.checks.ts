@@ -293,21 +293,25 @@ for (const viewport of [
       const players = await rect(
         page.locator('[data-component="SpacePeopleRow"]')
       );
-      const status = await rect(
-        page
-          .locator('[data-space-board]')
-          .locator('xpath=preceding-sibling::*[1]')
-      );
-      const board = await rect(page.locator('[data-space-board]'));
+      const well = page.locator('[data-space-board]');
+      const status = await rect(well.locator('xpath=preceding-sibling::*[1]'));
+      const board = await rect(well);
       const actions = await rect(
         page.getByRole('group', { name: 'Game actions' })
       );
-      expect(players.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-      expect(status.y).toBeGreaterThanOrEqual(players.y + players.height - 1);
-      expect(board.y).toBeGreaterThanOrEqual(status.y + status.height - 1);
+      expect(players.y).toBeGreaterThanOrEqual(bottom(bar) - 1);
+      expect(status.y).toBeGreaterThanOrEqual(bottom(players) - 1);
+      if (viewport.height <= 440) {
+        for (const row of [players, status, actions])
+          expect(row.x).toBeGreaterThanOrEqual(right(board) - 1);
+        expect(board.y).toBeGreaterThanOrEqual(bottom(bar) - 1);
+        expect(bottom(board)).toBeLessThanOrEqual(viewport.height + 1);
+      } else {
+        expect(board.y).toBeGreaterThanOrEqual(bottom(status) - 1);
+        expect(actions.y).toBeGreaterThanOrEqual(bottom(board) - 1);
+      }
       expect(board.x).toBeGreaterThanOrEqual(-1);
-      expect(board.x + board.width).toBeLessThanOrEqual(viewport.width + 1);
-      expect(actions.y).toBeGreaterThanOrEqual(board.y + board.height - 1);
+      expect(right(board)).toBeLessThanOrEqual(viewport.width + 1);
       expect(bottom(actions)).toBeLessThanOrEqual(viewport.height + 1);
     });
   });

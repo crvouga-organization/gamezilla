@@ -29,6 +29,8 @@ afterEach(cleanup);
 const SPACE = 'space-1';
 const HOST = 'host-1';
 const FRIEND = 'friend-1';
+const HOSTED_AT = '2024-06-01T00:00:00.000Z';
+const JOINED_AT = '2024-06-01T00:01:00.000Z';
 
 type Row = Record<string, unknown>;
 
@@ -246,13 +248,22 @@ const CASES: readonly Case[] = [
         id: SPACE,
         host_account_id: HOST,
         host_member_id: null,
+        created_at: HOSTED_AT,
+        space_id: SPACE,
+        user_id: HOST,
+      },
+      {
+        id: SPACE,
+        host_account_id: HOST,
+        host_member_id: null,
+        created_at: JOINED_AT,
         space_id: SPACE,
         user_id: FRIEND,
       },
     ],
     settled: [
-      [HOST, { spaceId: SPACE, hosting: true }],
-      [FRIEND, { spaceId: SPACE, hosting: false }],
+      [HOST, { spaceId: SPACE, hosting: true, since: HOSTED_AT }],
+      [FRIEND, { spaceId: SPACE, hosting: false, since: JOINED_AT }],
     ],
     probe: LiveSpacesProbe,
   },

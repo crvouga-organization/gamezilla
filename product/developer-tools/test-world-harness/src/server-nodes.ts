@@ -12,7 +12,6 @@ import {
 } from '@product/app-root-server/create-server';
 import { createServerHosts } from '@product/app-root-server/server-hosts';
 import type { RoomNamespace } from '@product/app-root-shared/env';
-import { serveFetch } from '@product/app-root-shared/serve-fetch';
 import type { ServerEnv } from '@product/app-root-shared/server-env';
 import type { HarnessComposition } from './composition';
 import { serializeFetch } from './fetch';
@@ -106,7 +105,7 @@ function createServerNodeFetch(args: {
   instanceId: string;
   http: ReturnType<typeof createScopedHttpClient>;
 }) {
-  const raw = serveFetch((request) => {
+  const handle = (request: Request) => {
     const { room, pubsub } = args.bindings;
     const bindings = {
       ...(room === undefined ? {} : { ROOM: room }),
@@ -116,11 +115,11 @@ function createServerNodeFetch(args: {
       request,
       Object.keys(bindings).length === 0 ? undefined : bindings
     );
-  });
-  return serializeFetch(async (input, init) => {
+  };
+  return serializeFetch(handle, (respond) => {
     if (args.disposed())
       throw new Error(`createHarness: server '${args.instanceId}' disposed`);
-    return args.http.run(() => raw(input, init));
+    return args.http.run(respond);
   });
 }
 

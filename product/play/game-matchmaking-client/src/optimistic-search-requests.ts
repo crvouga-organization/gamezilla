@@ -81,6 +81,39 @@ export type CoordinatorQueue = {
   running: Promise<void> | null;
 };
 
+const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
+
+export function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
+  const existing = queues.get(optimistic);
+  if (existing !== undefined) return existing;
+  const created: CoordinatorQueue = {
+    desired: null,
+    inFlight: null,
+    running: null,
+  };
+  queues.set(optimistic, created);
+  return created;
+}
+
+export function isSuperseded(
+  queue: CoordinatorQueue,
+  goal: SearchGoal
+): boolean {
+  return queue.desired !== null && queue.desired.token !== goal.token;
+}
+
+export function displayedPendingFind(optimistic: OptimisticMatchmaking) {
+  const displayed = optimistic.search();
+  const goal = queueFor(optimistic).desired;
+  if (
+    displayed?.kind === 'searching' &&
+    goal?.kind === 'searching' &&
+    goal.token === displayed.token
+  )
+    return goal.ticket;
+  return undefined;
+}
+
 export function withdrawPendingFind(queue: CoordinatorQueue, goal: SearchGoal) {
   const find = queue.inFlight;
   if (

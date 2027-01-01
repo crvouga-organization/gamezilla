@@ -34,7 +34,6 @@ import {
   abortMultiplayerMutation,
   resignMultiplayerMutation,
 } from '@product/game-matchmaking-shared/quit-match-mutations';
-import { renewOpponentSearchMutation } from '@product/game-matchmaking-shared/search-projection';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import {
@@ -64,7 +63,7 @@ import {
 } from './optimistic-commands';
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
 import { sendFromThisDevice } from './send-from-this-device';
-import { useKeptSearch } from './use-kept-search';
+import { useConnectedSearch, useSearchLease } from './use-kept-search';
 import { spaceArg, useMultiplayerControlCapture } from './use-match-room';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useMatchedGameToday } from './use-multiplayer-data';
@@ -81,37 +80,6 @@ type GameCommandArgs = {
 };
 
 type Refusals = ReturnType<typeof createMultiplayerRefusals>;
-
-function useSearchLease(data: MultiplayerData) {
-  const clock = useClock();
-  const client = useMutationClient();
-  const session = useSpaceSessionStatus();
-  const sync = useSyncEngine();
-  const capture = useMultiplayerControlCapture(data);
-  useKeptSearch({
-    search: () => {
-      const row = data.rawSearch();
-      if (
-        row?.standing !== 'waiting' ||
-        !data.seeksForSpace() ||
-        !sync.status().online ||
-        session?.readOnly ||
-        session?.checking
-      )
-        return null;
-      if (row.space_id == null) return { searchId: row.search_id };
-      const spaceId = data.spaceId();
-      return !data.standalone() && spaceId && row.space_id === spaceId
-        ? { spaceId, searchId: row.search_id }
-        : null;
-    },
-    leftMs: () =>
-      (data.rawSearch()?.lease_until_ms ?? 0) -
-      (clock.now() + sync.getStatus().serverAheadMs),
-    prepare: (search) => capture(search, true),
-    renew: (search) => client.mutate(renewOpponentSearchMutation, search),
-  });
-}
 
 function createControlReader(deps: {
   readonly session: ReturnType<typeof useSpaceSessionStatus>;
@@ -145,10 +113,15 @@ function createCommandSender(
     if (deps.session?.readOnly)
       throw new Error('Use this device before changing the game.');
     const gameId = origin ?? data.gameId();
+    const controlled = await deps.captureControl(
+      args,
+      deps.sync.status().online
+    );
+    if (retryWhile?.aborted) throw new Error('Search interrupted.');
     const result = await sendFromThisDevice(
       deps.client,
       mutation,
-      await deps.captureControl(args, deps.sync.status().online),
+      controlled,
       retryWhile
     );
     if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {
@@ -265,6 +238,21 @@ type SearchGate = {
   readonly allowance: ReturnType<typeof useMatchedGameToday>;
 };
 
+function canBeginSearch(gate: SearchGate, refusals: Refusals) {
+  const { beginDecision, unfinished, allowance } = gate;
+  if (unfinished.isLoading()) return false;
+  const decisions = allowance.isLoading()
+    ? [beginDecision(), unfinished.decision()]
+    : [beginDecision(), unfinished.decision(), allowance.decision()];
+  const decision = decisions.find((next) => !next.allowed);
+  if (decision !== undefined) {
+    refusals.clearError();
+    refusals.setDenial(decision);
+    return false;
+  }
+  return true;
+}
+
 function useSearchCommands(
   data: MultiplayerData,
   commands: ReturnType<typeof useCommands>,
@@ -272,42 +260,50 @@ function useSearchCommands(
   gate: SearchGate
 ) {
   const rules = useTurnGames();
-  const searchAt = async (qualified: string, stakes: PlayStakes) => {
-    const { beginDecision, unfinished, allowance } = gate;
-    if (unfinished.isLoading()) return;
-    const decisions = allowance.isLoading()
-      ? [beginDecision(), unfinished.decision()]
-      : [beginDecision(), unfinished.decision(), allowance.decision()];
-    const decision = decisions.find((next) => !next.allowed);
-    if (decision !== undefined) {
-      refusals.clearError();
-      refusals.setDenial(decision);
-      return;
-    }
+  const connected = useConnectedSearch();
+  const [quickSearch, setQuickSearch] = createSignal(false);
+  const searchAt = async (
+    qualified: string,
+    stakes: PlayStakes,
+    quick = false
+  ) => {
+    if (!canBeginSearch(gate, refusals)) return;
+    setQuickSearch(quick);
     await refusals.search(
       'begin',
       () =>
-        runOptimisticBegin(data, commands.forSearch(), {
-          timeControl: qualified,
-          stakes,
-          requestId: commands.requestId(),
-        }),
+        connected((retries) =>
+          runOptimisticBegin(data, commands.forSearch(), {
+            timeControl: qualified,
+            retries,
+            stakes,
+            requestId: commands.requestId(),
+          })
+        ),
       qualified,
       stakes
     );
   };
-  const begin = async (timeControl: string | undefined, stakes: PlayStakes) => {
+  const begin = async (
+    timeControl: string | undefined,
+    stakes: PlayStakes,
+    quick = false
+  ) => {
     const matchmaking = rules.capability(data.gameId(), 'matchmaking');
     if (matchmaking === undefined)
       throw new Error('The selected game does not support matchmaking');
-    await searchAt(
+    const qualified =
       timeControl === undefined
         ? defaultMatchChoice(matchmaking)
-        : matchmaking.namespace + timeControl,
-      stakes
-    );
+        : matchmaking.namespace + timeControl;
+    await searchAt(qualified, stakes, quick);
   };
   return {
+    newOpponent: () =>
+      connected((retries) =>
+        runOptimisticNewOpponent(data, commands.forSearch(), retries)
+      ),
+    quickSearch,
     begin,
     searchAt,
     stop: () =>
@@ -429,7 +425,6 @@ function gameCommandsFor(
   };
   return {
     chooseSetup: (setup: string) => chooseSetupCommand(data, commands, setup),
-    newOpponent: () => runOptimisticNewOpponent(data, commands.forSearch()),
     resign: onDecision('resign', resignMultiplayerMutation),
     abort: onDecision('abort', abortMultiplayerMutation),
     takeSeatBack: onGame(takeSeatBackMutation),

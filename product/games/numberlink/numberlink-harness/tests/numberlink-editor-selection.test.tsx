@@ -1,6 +1,62 @@
 import { expect, test } from 'bun:test';
-import { fireEvent } from '@solidjs/testing-library';
+import { fireEvent, within } from '@solidjs/testing-library';
 import { editorFixture } from './numberlink-client-fixture';
+
+test('the first tools are for pairs, and folding more tools keeps an active portal and its first tile', () => {
+  const f = editorFixture();
+  try {
+    const tools = within(f.view.getByTestId('numberlink-tools'));
+    expect(tools.getAllByRole('radio').map((item) => item.textContent)).toEqual(
+      ['Move endpoints', 'New pair', 'Erase']
+    );
+    expect(f.view.queryByRole('spinbutton')).toBeNull();
+    const toggle = f.view.getByRole('button', { name: 'More tools' });
+    fireEvent.click(toggle);
+    expect(tools.getAllByRole('radio')).toHaveLength(9);
+    fireEvent.click(tools.getByRole('radio', { name: 'Portal pair' }));
+    fireEvent.click(f.view.getByTestId('numberlink-board-cell-1'));
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(tools.getAllByRole('radio')).toHaveLength(4);
+    expect(tools.getByRole('radio', { checked: true }).textContent).toBe(
+      'Portal pair'
+    );
+    expect(
+      f.view.getByTestId('numberlink-placement-target').textContent
+    ).toContain('Pick an exit. B1');
+    expect(f.changes).toHaveLength(0);
+    fireEvent.click(f.view.getByTestId('numberlink-board-cell-7'));
+    expect(f.board().portals).toHaveLength(1);
+    fireEvent.click(tools.getByRole('radio', { name: 'Move endpoints' }));
+    expect(tools.getAllByRole('radio')).toHaveLength(3);
+    fireEvent.click(f.view.getByTestId('numberlink-options-toggle'));
+    fireEvent.click(f.view.getByRole('button', { name: 'Increase Columns' }));
+    expect(f.board().width).toBe(4);
+    expect(f.board().portals).toHaveLength(1);
+    expect(f.changes).toHaveLength(2);
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('a pending clear cannot erase endpoints from a replacement draft', () => {
+  const f = editorFixture();
+  try {
+    fireEvent.click(f.view.getByTestId('numberlink-options-toggle'));
+    fireEvent.click(f.view.getByRole('button', { name: 'Clear endpoints' }));
+    const confirm = within(f.view.getByRole('dialog')).getByRole('button', {
+      name: 'Clear endpoints',
+    });
+    const replacement = JSON.stringify({ ...f.board(), width: 4 });
+    f.setDefinition(replacement);
+    expect(f.view.queryByRole('dialog')).toBeNull();
+    fireEvent.click(confirm);
+    expect(f.definition()).toBe(replacement);
+    expect(f.changes).toHaveLength(0);
+  } finally {
+    f.view.unmount();
+  }
+});
 
 // regression: numberlink-editor-endpoint-selection-invisible
 test('the editor identifies the selected endpoint and updates its location after placement', () => {
@@ -43,6 +99,8 @@ for (const [name, index, cue] of [
   test(`${name} can be canceled from another tile or by selecting its first tile again`, () => {
     const f = editorFixture();
     try {
+      if (name !== 'New pair')
+        fireEvent.click(f.view.getByRole('button', { name: 'More tools' }));
       fireEvent.click(f.view.getByRole('radio', { name }));
       const tile = f.view.getByTestId(`numberlink-board-cell-${index}`);
       const other = f.view.getByTestId('numberlink-board-cell-4');
@@ -77,6 +135,7 @@ test('a refused second tile keeps the start available to retry or cancel', () =>
   const tile = (index: number) =>
     f.view.getByTestId(`numberlink-board-cell-${index}`);
   try {
+    fireEvent.click(f.view.getByRole('button', { name: 'More tools' }));
     fireEvent.click(f.view.getByRole('radio', { name: 'Portal pair' }));
     fireEvent.click(tile(1));
     fireEvent.click(tile(0));
@@ -116,6 +175,7 @@ test('builder saves paired features atomically and can erase them after a draft 
     fireEvent.click(f.view.getByTestId('numberlink-options-toggle'));
     fireEvent.click(f.view.getByRole('radio', { name: 'Hexagons' }));
     expect(f.board().hex).toBe(true);
+    fireEvent.click(f.view.getByRole('button', { name: 'More tools' }));
     tool('Portal pair');
     click(1);
     expect(f.board().portals).toBeUndefined();
@@ -137,6 +197,7 @@ test('builder saves paired features atomically and can erase them after a draft 
     tool('Erase');
     click(7);
     expect(f.board().portals).toHaveLength(0);
+    fireEvent.click(f.view.getByRole('button', { name: 'More tools' }));
     tool('Cutout');
     click(1);
     expect(f.board().holes).toEqual([{ x: 1, y: 0 }]);
@@ -187,6 +248,7 @@ test('the editor rotates a gate and binds a waypoint to the chosen pair', () => 
   const tap = (i: number) =>
     fireEvent.click(f.view.getByTestId(`numberlink-board-cell-${i}`));
   try {
+    fireEvent.click(f.view.getByRole('button', { name: 'More tools' }));
     tool('One-way gate');
     tap(1);
     expect(f.board().gates?.[0]?.direction).toBe('e');

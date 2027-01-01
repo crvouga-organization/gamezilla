@@ -1,6 +1,9 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { squareName } from '@product/sokoban-shared/sokoban-notation';
-import type { SokobanSquare } from '@product/sokoban-shared/sokoban-types';
+import type {
+  Cell,
+  SokobanSquare,
+} from '@product/sokoban-shared/sokoban-types';
 
 export function useSokobanWords() {
   const { t } = useLingui();
@@ -29,6 +32,8 @@ export function useSokobanWords() {
     square: (square: SokobanSquare): string => squares()[square],
     worker: () => t`worker`,
     crate: () => t`crate`,
+    stuckCrate: (cell: Cell) =>
+      t`stuck crate, column ${cell.x + 1}, row ${cell.y + 1}`,
     refusal: (code: string, fallback: string): string =>
       refusals()[code] ?? fallback,
   };

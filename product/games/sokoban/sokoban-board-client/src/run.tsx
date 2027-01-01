@@ -139,7 +139,9 @@ function createView(props: Props, closer: () => boolean) {
   const placePieces = createMemo(() =>
     createSokobanTiles(board(), props.words, frame())
   );
-  const tiles = createMemo(() => placePieces()(props.pieces));
+  const tiles = createMemo(() =>
+    placePieces()(props.pieces, props.deadlockedCrates)
+  );
   const pieces = createMemo<readonly TileBoardPiece[]>((previous) => {
     const shown = frame();
     return sokobanPieces(board(), props.pieces, props.deadlockedCrates).map(

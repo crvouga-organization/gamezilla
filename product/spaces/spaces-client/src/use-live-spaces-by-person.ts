@@ -8,15 +8,19 @@ type LiveHostRow = {
   readonly id: string;
   readonly host_account_id: string | null;
   readonly host_member_id: string | null;
+  readonly created_at: string;
 };
 
 type LiveSeatRow = {
   readonly space_id: string;
   readonly user_id: string;
+  readonly created_at: string;
 };
 
+type LivePresence = FriendLiveSpace & { readonly since: string };
+
 export type LiveSpacesByPerson = {
-  readonly byPerson: Accessor<ReadonlyMap<string, FriendLiveSpace>>;
+  readonly byPerson: Accessor<ReadonlyMap<string, LivePresence>>;
   readonly isLoading: Accessor<boolean>;
 };
 
@@ -24,19 +28,23 @@ function buildLiveSpacesByPerson(
   hostRows: readonly LiveHostRow[],
   seatRows: readonly LiveSeatRow[],
   allowed: ReadonlySet<string>
-): ReadonlyMap<string, FriendLiveSpace> {
-  const spaces = new Map<string, FriendLiveSpace>();
+): ReadonlyMap<string, LivePresence> {
+  const spaces = new Map<string, LivePresence>();
   for (const row of hostRows) {
     if (!allowed.has(row.id)) continue;
     for (const id of [row.host_account_id, row.host_member_id]) {
       if (id !== null && !spaces.has(id)) {
-        spaces.set(id, { spaceId: row.id, hosting: true });
+        spaces.set(id, { spaceId: row.id, hosting: true, since: row.created_at });
       }
     }
   }
   for (const row of seatRows) {
     if (allowed.has(row.space_id) && !spaces.has(row.user_id)) {
-      spaces.set(row.user_id, { spaceId: row.space_id, hosting: false });
+      spaces.set(row.user_id, {
+        spaceId: row.space_id,
+        hosting: false,
+        since: row.created_at,
+      });
     }
   }
   return spaces;
@@ -45,7 +53,7 @@ function buildLiveSpacesByPerson(
 export function useLiveSpacesByPerson(): LiveSpacesByPerson {
   const hosts = createQuery(
     () => sql<LiveHostRow>`
-      SELECT id, host_account_id, host_member_id
+      SELECT id, host_account_id, host_member_id, created_at
       FROM spaces
       WHERE (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL
       ORDER BY created_at DESC
@@ -53,7 +61,7 @@ export function useLiveSpacesByPerson(): LiveSpacesByPerson {
   );
   const seats = createQuery(
     () => sql<LiveSeatRow>`
-      SELECT space_id, user_id
+      SELECT space_id, user_id, created_at
       FROM spaces_users
       WHERE deleted_at IS NULL
         AND joined = ${true}

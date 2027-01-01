@@ -12,7 +12,7 @@ import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import { tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import type { Candidate } from './word-tiles-candidate';
-import { pointsText, tilesText } from './word-tiles-counts';
+import { pointsText } from './word-tiles-counts';
 
 export type WordTilesPreview =
   | {
@@ -58,12 +58,12 @@ function exchangePreview(
     ? {
         kind: 'none',
         playable: false,
-        message: t`Choose the tiles to exchange.`,
+        message: t`Choose tiles.`,
       }
     : {
         kind: 'none',
         playable: true,
-        message: t`Exchange ${tilesText(count)}, scoring nothing.`,
+        message: t`Ends turn · 0 points`,
       };
 }
 

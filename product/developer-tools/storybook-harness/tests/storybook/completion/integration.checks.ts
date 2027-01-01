@@ -121,7 +121,10 @@ for (const screen of [
       }
       await expect(
         dialog.getByTestId('game-session-history-stats')
-      ).toHaveCount(1);
+      ).toHaveCount(0);
+      await expect(dialog.getByTestId('game-session-review-start')).toHaveCount(
+        state === 'cancelled' ? 0 : 1
+      );
       await dialog.getByTestId('game-result-close').click();
       await expect(dialog).toHaveCount(0);
       await expect(controls).not.toHaveAttribute('inert');
@@ -131,6 +134,10 @@ for (const screen of [
         await expectActionClearOfBoard(action, board);
         await expectOnTop(action);
       }
+      await page.getByRole('button', { name: 'Game history' }).click();
+      const history = page.getByRole('button', { name: 'History and stats' });
+      await expect(history).toBeEnabled();
+      await expectOnTop(history);
     });
   }
 }

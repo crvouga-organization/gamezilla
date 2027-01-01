@@ -30,7 +30,11 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, untrack } from 'solid-js';
 import { BillingScreenView } from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
-import { billingViewChangesAtMs, buildBillingView } from './billing-view-model';
+import {
+  billingViewChangesAtMs,
+  buildBillingView,
+  HELD_SUBSCRIPTION,
+} from './billing-view-model';
 import { CancellationFeedbackSection } from './cancellation-feedback-section';
 import { type CheckoutReturn, useCheckoutReturn } from './checkout-return';
 import { confirmCheckoutReturn } from './confirm-checkout-return';
@@ -69,10 +73,12 @@ function useBillingView(
     storeBilling !== undefined || env?.hostedBillingAvailable !== false;
   const canView = useCan(PERMISSION.billingView);
   const canManage = useCan(PERMISSION.billingManage);
+  const canSubscribe = () =>
+    billingAvailable && checkoutReturn.ready() && subscribe().allowed;
   const input = createTimedValue(
     (nowMs): BillingViewInput => ({
       canView: canView(),
-      canSubscribe: billingAvailable && subscribe().allowed,
+      canSubscribe: canSubscribe(),
       canManage: billingAvailable && canManage(),
       subscribeUnlockLabel:
         billingAvailable && subscribe().reason === 'requires_account'
@@ -140,7 +146,7 @@ function useClearShownCheckoutReturn(
     () => {
       const state = view().state;
       if (checkoutReturn.returnedAtMs() === null) return false;
-      return !(state === 'loading' || state === 'none' || state === 'ended');
+      return HELD_SUBSCRIPTION.has(state);
     },
     (subscriptionShown) => {
       if (subscriptionShown) checkoutReturn.clear();
@@ -212,7 +218,6 @@ function runSubscribeAction(args: {
 }
 
 function useCheckoutActions(
-  checkoutReturn: CheckoutReturn,
   checkWithProvider: ReturnType<typeof useProviderSubscriptionCheck>
 ): CheckoutActions {
   const { t } = useLingui();
@@ -224,7 +229,6 @@ function useCheckoutActions(
   const hostedManage = useManageSubscription();
   const openExternalUrl = useOpenExternalUrl();
   const engine = useSyncEngine();
-  const clock = useClock();
   const subscription = useMySubscriptionRow();
   const refresh = (): void => void engine.refreshQueries();
   const startCheckout: BillingActions['subscribe'] = (
@@ -252,11 +256,17 @@ function useCheckoutActions(
       subscriptionProvider: subscription.row()?.provider ?? null,
       openPortal: () => hostedManage(allowDeparture),
     });
-  const checkAgain = (): void => {
-    if (!engine.status().online) return;
-    checkoutReturn.mark(clock.now());
-    refresh();
-    void checkWithProvider();
+  const checkAgain = async (): Promise<boolean> => {
+    if (!engine.status().online) return false;
+    const [provider, sync] = await Promise.allSettled([
+      checkWithProvider(),
+      engine.refreshQueries(),
+    ]);
+    return (
+      provider.status === 'fulfilled' &&
+      provider.value &&
+      sync.status === 'fulfilled'
+    );
   };
   if (storeBilling === undefined) return { startCheckout, manage, checkAgain };
   const restore: BillingActions['restore'] = (whilePersonDecides) =>
@@ -276,10 +286,8 @@ export function BillingScreen(): JSX.Element {
   const { i18n } = useLinguiRuntime();
   const unlock = useUnlock();
   const welcome = useOfferWelcome();
-  const { startCheckout, manage, checkAgain, restore } = useCheckoutActions(
-    checkoutReturn,
-    checkWithProvider
-  );
+  const { startCheckout, manage, checkAgain, restore } =
+    useCheckoutActions(checkWithProvider);
   useClearShownCheckoutReturn(view, checkoutReturn);
 
   return (

@@ -88,6 +88,19 @@ async function invokeGuard(
 }
 
 describe('opponentSearchGuard', () => {
+  test.each(['prepare', 'activate'])(
+    'checks active game sessions before the %s phase of a prepared search',
+    async (phase) => {
+      const args = { phase, requestId: 'req-1', timeControl: '5+0' };
+      await expect(
+        invokeGuard(roomsWithActiveSession(true), 'preparedOpponentSearch@v1', args)
+      ).rejects.toMatchObject({ code: 'restricted' });
+      await expect(
+        invokeGuard(roomsWithActiveSession(false), 'preparedOpponentSearch@v1', args)
+      ).resolves.toBeUndefined();
+    }
+  );
+
   test('blocks findNewChessOpponent when the player is in an active game session', async () => {
     await expect(
       invokeGuard(roomsWithActiveSession(true), findNewOpponentMutation.name, {

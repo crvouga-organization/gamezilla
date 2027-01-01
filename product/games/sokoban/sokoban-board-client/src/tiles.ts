@@ -19,6 +19,7 @@ export type Words = {
   readonly name: (cell: Cell) => string;
   readonly worker: () => string;
   readonly crate: () => string;
+  readonly stuckCrate: (cell: Cell) => string;
   readonly square: (square: SokobanSquare) => string;
 };
 export function sameCell(a: Cell, b: Cell) {
@@ -106,6 +107,16 @@ function buildWindowTerrain(
   return terrain;
 }
 
+function crateKind(
+  board: SokobanBoard,
+  cell: Cell,
+  index: number,
+  deadlockedCrates?: ReadonlySet<number>
+): 'settled' | 'trapped' | 'object' {
+  if (board.squares[cell.y * board.width + cell.x] === 'goal') return 'settled';
+  return deadlockedCrates?.has(index) ? 'trapped' : 'object';
+}
+
 export function createSokobanTiles(
   board: SokobanBoard,
   words: Words,
@@ -125,21 +136,29 @@ export function createSokobanTiles(
     return word;
   };
   const terrain = buildWindowTerrain(board, words, shown, squareWord);
-  const place = (word: string) => {
+  const place = (name: (cell: Cell) => string) => {
     const occupied: TileBoardTile[] = [];
     return (tiles: TileBoardTile[], cell: Cell) => {
       const index = indexInWindow(cell, shown);
       const base = terrain[index];
       if (!base) return;
-      occupied[index] ??= { ...base, label: `${base.label}, ${word}` };
+      occupied[index] ??= { ...base, label: `${base.label}, ${name(cell)}` };
       tiles[index] = occupied[index];
     };
   };
-  const placeWorker = place(words.worker());
-  const placeCrate = place(words.crate());
-  return (pieces: Pieces): readonly TileBoardTile[] => {
+  const placeWorker = place(words.worker);
+  const placeCrate = place(words.crate);
+  const placeStuck = place(words.stuckCrate);
+  return (
+    pieces: Pieces,
+    deadlockedCrates?: ReadonlySet<number>
+  ): readonly TileBoardTile[] => {
     const tiles = terrain.slice();
-    for (const crate of pieces.crates) placeCrate(tiles, crate);
+    for (const [index, crate] of pieces.crates.entries()) {
+      if (crateKind(board, crate, index, deadlockedCrates) === 'trapped')
+        placeStuck(tiles, crate);
+      else placeCrate(tiles, crate);
+    }
     if (pieces.worker) placeWorker(tiles, pieces.worker);
     return tiles;
   };
@@ -150,23 +169,17 @@ export function sokobanPieces(
   pieces: Pieces,
   deadlockedCrates?: ReadonlySet<number>
 ): readonly TileBoardPiece[] {
-  const onGoal = (cell: Cell): boolean =>
-    board.squares[cell.y * board.width + cell.x] === 'goal';
   return [
     ...pieces.crates.map((crate, index) => {
-      const settled = onGoal(crate);
-      const trapped = !settled && (deadlockedCrates?.has(index) ?? false);
+      const kind = crateKind(board, crate, index, deadlockedCrates);
+      const settled = kind === 'settled';
       return {
         id: `crate-${index}`,
         column: crate.x,
         row: crate.y,
-        glyph: settled ? '▣' : trapped ? '☒' : '▢',
+        glyph: settled ? '▣' : kind === 'trapped' ? '☒' : '▢',
         tone: settled ? ('settled' as const) : ('object' as const),
-        art: trapped
-          ? warehouseArt.trapped
-          : settled
-            ? warehouseArt.settled
-            : warehouseArt.object,
+        art: warehouseArt[kind],
       };
     }),
     ...(pieces.worker === null

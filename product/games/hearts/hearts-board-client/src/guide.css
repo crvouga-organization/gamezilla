@@ -94,3 +94,198 @@
 [data-hearts-guide]:not([open]) > div {
   display: none;
 }
+
+[data-game-fixed="true"]
+  [data-hearts-shell]:has(> [data-hearts-guide="table"]) {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  height: 100%;
+  & > [data-hearts-table] {
+    flex: none;
+  }
+  & > [data-hearts-guide="table"] {
+    container: hearts-guide / size;
+    position: relative;
+    flex: 1 0 var(--ui-control-size-lg);
+    max-block-size: 9rem;
+    margin: var(--ui-space-1);
+    padding: 0;
+    &:not([open]) {
+      background: none;
+    }
+    & summary {
+      block-size: var(--ui-control-size-md);
+      align-content: center;
+      padding-inline: var(--ui-space-2);
+      border-radius: var(--ui-radius-control);
+      background: var(--ui-color-surface-elevated);
+      line-height: var(--ui-line-height-title);
+    }
+    & [role="region"] {
+      position: absolute;
+      inset: var(--ui-control-size-md) var(--ui-space-2) 0;
+      max-height: none;
+      overflow-wrap: anywhere;
+      line-height: var(--ui-line-height-tight);
+      overscroll-behavior: contain;
+      scroll-snap-type: y proximity;
+      scroll-padding-block-start: var(--ui-space-1);
+      & p {
+        margin: calc(var(--ui-space-1) / 2) 0;
+        scroll-snap-align: start;
+      }
+    }
+    @container hearts-guide (height < 6.25rem) {
+      &[open] summary {
+        block-size: 100%;
+        inline-size: var(--ui-control-size-md);
+        margin-inline-start: auto;
+        text-align: center;
+        & span {
+          position: absolute;
+          clip-path: inset(50%);
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+        }
+      }
+      & [role="region"] {
+        inset: 0 var(--ui-control-size-md) 0 var(--ui-space-1);
+      }
+    }
+    @container hearts-guide (height < 4.75rem) {
+      &[open] summary {
+        position: relative;
+        z-index: 1;
+      }
+      &[open]:has(p + p) summary {
+        align-content: start;
+        padding-block-start: var(--ui-space-1);
+        background: none;
+      }
+      & [role="region"] {
+        inset-inline-end: 0;
+        scroll-padding-block-start: 0;
+        & p {
+          position: relative;
+          min-height: 100cqb;
+          align-content: center;
+          line-height: var(--ui-line-height-title);
+          padding-inline-end: var(--ui-control-size-md);
+          margin: 0;
+        }
+        & p:not(:only-child)::after {
+          content: attr(data-hearts-note) / "";
+          position: absolute;
+          inset: auto 0 var(--ui-space-1) auto;
+          width: var(--ui-control-size-md);
+          font-size: var(--ui-font-size-xs);
+          text-align: center;
+        }
+      }
+    }
+  }
+  @container arena-room (width < 31.5rem) {
+    & div:has(> p[aria-live] + button) {
+      flex-direction: row;
+      align-items: center;
+      & > p {
+        flex: 0 0 35%;
+      }
+      & > button {
+        flex: 1 1 0;
+        padding-inline: var(--ui-space-1);
+      }
+    }
+    @container arena-room (height >= 26rem) {
+      & > [data-hearts-table] {
+        gap: var(--ui-space-1);
+        padding-block: 0;
+        & [data-table-felt][role="group"] {
+          --card-w: clamp(2rem, 100cqb - 34rem, 2.5rem);
+          min-height: 0;
+          padding-block: var(--ui-space-1);
+          row-gap: var(--ui-space-1);
+        }
+        & > :nth-child(2) {
+          --guide-h: 1.25rem;
+          gap: var(--ui-space-1);
+        }
+        & section[data-position][data-player] {
+          padding-block: 0;
+        }
+      }
+    }
+    @container arena-room (height < 17.25rem) {
+      & [data-hearts-table]:has([data-trick="true"]) {
+        & [data-table-felt][role="group"] {
+          --card-w: clamp(1.5rem, (100cqb - 10.625rem) / 2.8, 2rem);
+          row-gap: 0;
+        }
+        & [role="toolbar"] {
+          padding-block: 0;
+        }
+        & [data-trick-pile] {
+          inset-block-start: 0;
+        }
+      }
+    }
+  }
+}
+
+@container game-column ((width < 550px) and (height < 47rem)) or (
+  (width >= 550px) and (height < 440px)
+) {
+  [data-game-column]
+    > [data-game-fixed="true"][data-component]:has(
+      [data-board-workspace] [data-hearts-shell] > [data-hearts-guide="table"]
+    ):not(:has([data-game-information] :is(button, a, [role="button"]))) {
+    --status-room: var(--ui-space-12);
+    &:has([data-component="GameDisclosureTrigger"]) {
+      --status-room: calc(3 * var(--ui-leading-lg));
+    }
+    & [data-game-board-stage] {
+      position: relative;
+    }
+    & [data-game-board-stage] > [data-game-board] {
+      position: static;
+      overflow: visible;
+    }
+    & [data-hearts-shell] {
+      display: block;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+    @container game-column (width < 550px) {
+      --hearts-guide-width: calc(2 * var(--ui-space-16));
+      & [data-game-information] {
+        padding-inline-end: var(--hearts-guide-width);
+      }
+    }
+    & [data-hearts-guide="table"] {
+      position: absolute;
+      grid-area: 3 / 1 / 4 / 2;
+      inset: 0;
+      margin: 0;
+      z-index: 4;
+      @container game-column (width < 550px) {
+        &:not([open]) {
+          pointer-events: none;
+          & summary {
+            block-size: 100%;
+            inline-size: fit-content;
+            max-inline-size: var(--hearts-guide-width);
+            margin-inline-start: auto;
+            pointer-events: auto;
+          }
+        }
+      }
+      @container game-column (width >= 550px) {
+        grid-area: 4 / 2 / 5 / 3;
+        margin: var(--ui-space-8) var(--ui-space-2) var(--ui-space-2);
+      }
+    }
+  }
+}

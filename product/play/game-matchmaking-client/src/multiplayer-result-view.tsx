@@ -90,7 +90,12 @@ function AcceptRematchButton(props: {
         >
           {(votes) => (
             <Trans>
-              Accept the multiplayer rematch ({votes().agreed}/{votes().total})
+              Accept
+              <Supplement purpose="description">
+                {' '}
+                the multiplayer rematch
+              </Supplement>{' '}
+              ({votes().agreed}/{votes().total})
             </Trans>
           )}
         </Show>
@@ -183,12 +188,11 @@ function NewOpponent(props: {
 }): JSX.Element {
   const many = () => props.match.game.players > 2;
   const clock = () => props.match.game.timeControl;
-  const beside = () => props.match.game.rematch === 'answer';
   return (
     <Show when={props.match.game.newOpponent}>
       <GameCommand
         intent="find-opponent"
-        rematchOffered={beside()}
+        rematchOffered={false}
         run={props.match.commands.newOpponent}
         disabled={props.match.disabledReasonId !== undefined}
         describedBy={props.match.disabledReasonId}
@@ -208,11 +212,7 @@ function NewOpponent(props: {
               </Trans>
             </Show>
             <Show when={clock()}>
-              {(control) => (
-                <Show when={beside()} fallback={<> · {control()}</>}>
-                  <Supplement purpose="description"> · {control()}</Supplement>
-                </Show>
-              )}
+              {(control) => <> · {control()}</>}
             </Show>
           </>
         }
@@ -295,12 +295,7 @@ function ResultPrimaryAction(props: {
   );
 }
 
-/**
- * The matched game is over: the whole final position, held still, and
- * beside it (under it on a phone) a card that says how it ended and what
- * it did to the person's rating. Then one bar: a new opponent at the same
- * clock, a rematch, and the moves, which also sit beside a wide board.
- */
+/** An incoming rematch takes precedence over a new search. The board retains its tools. */
 export function MultiplayerResultView(props: ResultProps): JSX.Element {
   const actions = useResultActions(props);
   return (
@@ -331,6 +326,14 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
           </Show>
         }
         next={<ResultPrimaryAction match={actions} />}
+        resultCommands={
+          <Show when={props.game.rematch === 'answer'}>
+            <TurnActions scope="result" name={t`What next`} dataSet={{ phase: 'answer' }}>
+              <RematchSecondary match={actions} />
+            </TurnActions>
+            <Report match={actions} />
+          </Show>
+        }
         commands={
           <TurnActions
             scope="result"
@@ -345,12 +348,9 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             }}
           >
             <RematchSecondary match={actions} />
-            <Show when={props.game.rematch === 'answer'}>
-              <NewOpponent match={actions} />
-            </Show>
             <Review match={props} />
-            <Flip match={props} />
             <Report match={actions} />
+            <Flip match={props} />
           </TurnActions>
         }
       >

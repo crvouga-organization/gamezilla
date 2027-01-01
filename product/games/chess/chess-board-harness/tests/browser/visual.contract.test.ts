@@ -4,12 +4,14 @@ import {
   CAPTURED,
   REPLACEMENT,
 } from '@product/chess-board-harness/positions';
+import { PREMOVE_READY } from '@product/chess-board-harness/premove-actions';
 import { useBrowserExample } from './browser-fixture';
 import type { Frame } from './frame-read';
 import { frameRead } from './frame-read';
 import { observeFrameWork } from './frame-work';
 import type { BoardGeometry } from './geometry-read';
 import { geometryRead } from './geometry-read';
+import { type SpecialFrame, specialFrameRead } from './special-frame-fixtures';
 import { visualActionScript, visualScriptLiteral } from './visual-script';
 
 const browser = useBrowserExample();
@@ -50,6 +52,34 @@ test('a raster reference uses freshly mounted piece nodes', async () => {
   })()`);
   expect(reference.oldConnected).toBe(false);
   expect(reference.reused).toBe(false);
+});
+
+test('a queued pawn previews on d4 at partial opacity until Escape', async () => {
+  const read = () => browser.view.evaluate<SpecialFrame>(specialFrameRead([]));
+  try {
+    await act(
+      `window.boardExample.reset({fen:${visualScriptLiteral(PREMOVE_READY)}, premoves:true, animations:false})`
+    );
+    await act("window.boardExample.move('d2','d4')");
+    const queued = await read();
+    expect(queued.pieces).toContain('wp@d2');
+    expect(queued.pieces).not.toContain('wp@d4');
+    expect(queued.ghosts).toHaveLength(1);
+    const [preview] = queued.ghosts;
+    expect(preview?.code).toBe('wp');
+    expect(preview?.center).toEqual(queued.squares['d4']);
+    expect(preview?.opacity).toBeGreaterThan(0);
+    expect(preview?.opacity).toBeLessThan(1);
+
+    await act(
+      'document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true, cancelable:true}))'
+    );
+    const cancelled = await read();
+    expect(cancelled.ghosts).toEqual([]);
+    expect(cancelled.pieces).toEqual(queued.pieces);
+  } finally {
+    await act('window.boardExample.reset({animations:false})');
+  }
 });
 
 function expectPiecesCentered(

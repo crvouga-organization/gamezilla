@@ -19,6 +19,7 @@ type Edges = 'none' | WrapMode;
 type BoardOptionsProps = {
   board: NumberlinkDefinition;
   disabled: boolean;
+  dimensions: JSX.Element;
   chooseCells: (value: Cells) => void;
   chooseEdges: (value: Edges) => void;
   generate: () => void;
@@ -70,7 +71,7 @@ function EdgeChoice(props: {
 }
 
 /**
- * What an author sets once or rarely: the grid's shape, its wrapping edges,
+ * What an author sets once or rarely: the grid's size, shape, wrapping edges,
  * a generated starting puzzle and clearing the board. Kept apart from the
  * tools used on every tap.
  */
@@ -79,12 +80,13 @@ export function NumberlinkBoardOptions(props: BoardOptionsProps): JSX.Element {
   const shape = () => (props.board.hex ? t`Hexagons` : t`Squares`);
   return (
     <Details
-      purpose="configuration"
-      title={t`Board · ${shape()}`}
+      purpose="alternatives"
+      title={t`Board options · ${props.board.width} × ${props.board.height} · ${shape()}`}
       toggleTestId="numberlink-options-toggle"
       dataSet={{ testid: 'numberlink-options' }}
     >
       <Section purpose="form">
+        {props.dimensions}
         <CellChoice
           board={props.board}
           disabled={props.disabled}
@@ -105,7 +107,7 @@ export function NumberlinkBoardOptions(props: BoardOptionsProps): JSX.Element {
         </Show>
         <Action
           scope="turn"
-          purpose="alternative"
+          purpose="request-removal"
           task="clear"
           label={t`Clear endpoints`}
           disabled={props.disabled || props.board.pairs.length === 0}

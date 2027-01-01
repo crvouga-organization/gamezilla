@@ -10,6 +10,7 @@ import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
+import { useCurrentSearch } from './use-current-search';
 import {
   useMultiplayerScopeQueries,
   useMultiplayerStandalone,
@@ -41,7 +42,7 @@ export function FindOpponentOffer(props: {
   const canUse = useCan(PERMISSION.matchmakingUse);
   const seeks = () => (standalone() ? canUse() : spaceSeeks());
   const scope = useMultiplayerScopeQueries(myId, spaceId, standalone);
-  const searching = () => scope.searches.rows()[0]?.standing === 'waiting';
+  const search = useCurrentSearch(scope.searches.rows);
   const watchLive = () =>
     !seeks() &&
     scope.games
@@ -75,7 +76,7 @@ export function FindOpponentOffer(props: {
           <Match when={game()?.kind === 'matched' && holdsBack(game())}>
             <Trans>Finish your matched game first</Trans>
           </Match>
-          <Match when={searching()}>
+          <Match when={search()?.standing === 'waiting'}>
             <Trans>Searching for an opponent…</Trans>
           </Match>
         </Switch>

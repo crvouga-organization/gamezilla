@@ -420,9 +420,9 @@ export const BlockFailed: Story = {
       await body.findByTestId(Handles.friendBlockConfirm('morgan'))
     );
     await expect(await body.findByText("Couldn't block @morgan")).toBeVisible();
-    await expect(
-      await body.findByRole('button', { name: 'Try again' })
-    ).toBeEnabled();
+    const dialog = await body.findByRole('dialog', { name: 'Block @morgan?' });
+    const retry = within(dialog).getByRole('button', { name: 'Block' });
+    await expect(retry).toBeEnabled();
     await expect(args.onBlock).toHaveBeenCalledOnce();
   },
 };

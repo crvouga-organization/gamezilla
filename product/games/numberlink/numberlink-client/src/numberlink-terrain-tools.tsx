@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
   Narrative,
@@ -342,6 +343,7 @@ type TerrainToolsProps = {
 export function TerrainTools(props: TerrainToolsProps): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
+  const [expanded, setExpanded] = createSignal(false);
   const tools = (): readonly { key: Tool; label: string }[] => [
     { key: 'pair', label: t`Move endpoints` },
     { key: 'new', label: t`New pair` },
@@ -353,29 +355,48 @@ export function TerrainTools(props: TerrainToolsProps): JSX.Element {
     { key: 'gate', label: t`One-way gate` },
     { key: 'erase', label: t`Erase` },
   ];
+  // Keep a single keyboard group and leave the active tool in it when folded.
+  const visible = (key: Tool) =>
+    expanded() ||
+    key === props.controls.tool() ||
+    key === 'pair' ||
+    key === 'new' ||
+    key === 'erase';
   return (
-    <>
-      <Choice
-        purpose="mode"
-        label={t`Tool`}
-        options={tools().map((tool) => ({
+    <Choice
+      purpose="mode"
+      label={t`Tool`}
+      help={
+        <>
+          <Details
+            purpose="help"
+            title={t`Tool instructions`}
+            toggleTestId="numberlink-tool-help"
+          >
+            <Narrative purpose="body" testId="numberlink-tool-hint">
+              {hint()}
+            </Narrative>
+          </Details>
+          <Action
+            purpose="support"
+            scope="item"
+            label={expanded() ? t`Fewer tools` : t`More tools`}
+            expanded={expanded()}
+            run={() => setExpanded((open) => !open)}
+            dataSet={{ testid: 'numberlink-more-tools' }}
+          />
+        </>
+      }
+      options={tools()
+        .filter(({ key }) => visible(key))
+        .map((tool) => ({
           ...tool,
           testid: `numberlink-tool-${tool.key}`,
         }))}
-        value={props.controls.tool()}
-        disabled={props.disabled}
-        change={props.controls.select}
-        dataSet={{ testid: 'numberlink-tools' }}
-      />
-      <Details
-        purpose="help"
-        title={t`Tool instructions`}
-        toggleTestId="numberlink-tool-help"
-      >
-        <Narrative purpose="body" testId="numberlink-tool-hint">
-          {hint()}
-        </Narrative>
-      </Details>
-    </>
+      value={props.controls.tool()}
+      disabled={props.disabled}
+      change={props.controls.select}
+      dataSet={{ testid: 'numberlink-tools' }}
+    />
   );
 }

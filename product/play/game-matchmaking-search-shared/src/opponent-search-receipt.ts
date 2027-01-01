@@ -25,7 +25,6 @@ export async function replayOpponentSearchReceipt(
   if (ctx.env.serverNow === undefined) return false;
   const input = { ownerId: ctx.env.actorId, requestId };
   if (kind === 'begin') {
-    if (ctx.env.rooms === undefined) return false;
     const receipt = await readReceipt(ctx.tx, input, kind, isJoinResult).catch(
       refuseReusedId
     );

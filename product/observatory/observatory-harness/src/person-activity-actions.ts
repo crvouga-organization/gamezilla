@@ -6,6 +6,14 @@ import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 const WAITING_MS = 15_000;
 const MINUTE_MS = 60_000;
 
+export const requestLiveUpdate = scenarioAction({
+  name: 'requestLiveUpdate',
+  act: async (s, actor: string) => {
+    const ui = await actorUi(s, actor);
+    await ui.get('live-watch-request').tap();
+  },
+});
+
 export const stayAloneAsGuest = scenarioAction({
   name: 'stayAloneAsGuest',
   act: async (s, actor: string, minutes: number) => {

@@ -47,6 +47,7 @@ function mount(
       </TaskContext>
     </ClockProvider>
   ));
+  return time.clock;
 }
 
 // regression: boot-recovery-reset-without-confirmation
@@ -75,7 +76,7 @@ test('another-tab recovery reloads without resetting and confirms a destructive 
 });
 
 // regression: boot-recovery-reset-without-confirmation
-test('a refused local reset stays visible and can be retried', async () => {
+test('each refused reset repeats the local loss warning and can be cancelled', async () => {
   let calls = 0;
   mount(
     () => undefined,
@@ -87,9 +88,58 @@ test('a refused local reset stays visible and can be retried', async () => {
   askToReset();
   fireEvent.click(screen.getByRole('button', { name: 'Reset and reload' }));
   await screen.findByText('Couldn’t reset the data on this device');
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toHaveTextContent('Changes that have not synced');
+  expect(dialog).toHaveTextContent('permanently lost');
+  expect(dialog).toHaveTextContent(
+    'Data already synced to your account stays available.'
+  );
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   expect(calls).toBe(1);
-  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  await waitFor(() => expect(calls).toBe(2));
+  const retry = screen.getByRole('button', { name: 'Reset and reload' });
+  expect(retry).toHaveAttribute('data-intent', 'danger');
+  fireEvent.click(retry);
+  await waitFor(() => expect(retry).toBeEnabled());
+  expect(screen.getByRole('dialog')).toHaveTextContent('permanently lost');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(calls).toBe(2);
+});
+
+test('checking a pending reset observes the same request until it is refused', async () => {
+  const reset = Promise.withResolvers<void>();
+  let calls = 0;
+  const clock = mount(
+    () => undefined,
+    () => {
+      calls += 1;
+      return reset.promise;
+    }
+  );
+  askToReset();
+  const confirm = screen.getByRole('button', { name: 'Reset and reload' });
+  fireEvent.click(confirm);
+  expect(confirm).toBeDisabled();
+  fireEvent.click(confirm);
+  clock.advance(1000);
+  await screen.findByText('Resetting data on this device…');
+  expect(screen.queryByRole('button', { name: 'Reset and reload' })).toBeNull();
+  clock.advance(14_000);
+  const check = await screen.findByRole('button', { name: 'Check again' });
+  expect(check).toHaveAttribute('data-intent', 'primary');
+  expect(screen.getByRole('dialog')).toHaveTextContent('Not confirmed yet');
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  check.focus();
+  fireEvent.click(check);
+  expect(calls).toBe(1);
+  reset.reject(new Error('Storage is still busy'));
+  const retry = await screen.findByRole('button', { name: 'Reset and reload' });
+  expect(retry).toHaveAttribute('data-intent', 'danger');
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toHaveTextContent('permanently lost');
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  expect(retry).not.toHaveFocus();
+  expect(calls).toBe(1);
 });
 
 test('a local database that failed to open says what happened in plain words and keeps the technical reason behind a disclosure', () => {

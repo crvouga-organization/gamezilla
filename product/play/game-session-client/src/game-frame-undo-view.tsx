@@ -52,6 +52,7 @@ export function FrameUndoRequest(props: {
 
 export function FrameUndoRequestLine(props: {
   readonly undo: NonNullable<Session['play']['undo']>;
+  readonly requester?: string | undefined;
 }): JSX.Element {
   return (
     <TurnUpdate
@@ -59,17 +60,17 @@ export function FrameUndoRequestLine(props: {
       answerRequired={props.undo.action === 'answer'}
       testId="game-session-undo-request"
       title={
-        <Show
-          when={props.undo.action === 'answer'}
-          fallback={
-            <Trans>
-              Takeback pending. {props.undo.accepted}/{props.undo.total} agreed.
-              Moving cancels.
-            </Trans>
-          }
-        >
-          <Trans>Undo last move? All must agree. Moving cancels.</Trans>
-        </Show>
+        <>
+          <Show when={props.undo.action !== 'withdraw'} fallback={<Trans>You asked to undo the last move.</Trans>}>
+            <Show when={props.requester} fallback={<Trans>Undo last move?</Trans>}>
+              {(name) => <Trans>{name()} asked to undo the last move.</Trans>}
+            </Show>
+          </Show>{' '}
+          <Trans>
+            {props.undo.accepted}/{props.undo.total} agreed.
+            <Supplement purpose="description"> All must agree.</Supplement> Moving cancels.
+          </Trans>
+        </>
       }
     />
   );

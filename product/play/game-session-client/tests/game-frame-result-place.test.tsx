@@ -9,10 +9,11 @@ afterEach(cleanup);
 
 function resultPlacePart1(): void {
   // regression: shared-board-terminal-buried
-  test.each([390, 1440] as const)(
-    'at %ipx the outcome leads the commands beside the final board, with one real rematch',
+  test.each([320, 390, 1440] as const)(
+    'at %ipx the result offers one rematch and a review, with history in the board menu',
     (width) => {
-      mountFrame(() => over(), width);
+      let opened = 0;
+      mountFrame(() => ({ ...over(), onOpenHistory: () => opened++ }), width);
       const dialog = screen.getByRole('dialog', { name: 'Game over' });
       const headline = within(dialog).getByTestId(
         'game-session-result-headline'
@@ -24,9 +25,8 @@ function resultPlacePart1(): void {
       expect(
         precedes(headline, present(rematch[0], 'the rematch control'))
       ).toBe(true);
-      expect(
-        within(dialog).getAllByTestId('game-session-history-stats')
-      ).toHaveLength(1);
+      expect(within(dialog).getByRole('button', { name: 'Review moves' })).toBeEnabled();
+      expect(within(dialog).queryByTestId('game-session-history-stats')).toBeNull();
       expect(document.body.textContent).not.toContain('Live');
       expect(
         dialog.querySelectorAll('button[data-variant="solid"]')
@@ -47,6 +47,11 @@ function resultPlacePart1(): void {
       expect(
         controls.querySelectorAll('button[data-variant="solid"]')
       ).toHaveLength(1);
+      fireEvent.click(within(dialog).getByTestId('game-result-close'));
+      expect(controls).not.toHaveAttribute('inert');
+      fireEvent.click(screen.getByRole('button', { name: 'Game history' }));
+      fireEvent.click(screen.getByRole('button', { name: 'History and stats' }));
+      expect(opened).toBe(1);
     }
   );
 

@@ -69,6 +69,19 @@
   background: var(--word-gold);
   outline: var(--ui-ring-edge) solid var(--word-ink);
 }
+[data-word-tile-workspace]:has([data-panel-id="word-moves-exchange-row"])
+  .tile[data-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: var(--ui-space-1);
+  left: var(--ui-space-2);
+  width: var(--ui-space-1);
+  height: var(--ui-space-2);
+  border: solid var(--word-ink);
+  border-width: 0 var(--ui-ring-edge) var(--ui-ring-edge) 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
 .tile[data-drop-target]::before {
   background: var(--word-gold);
   outline: var(--ui-ring-edge) dashed var(--word-ink);

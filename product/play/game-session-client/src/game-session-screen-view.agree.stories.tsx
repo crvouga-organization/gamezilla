@@ -98,17 +98,36 @@ export const SettingsOpen: Story = {
   },
 };
 
-/** A clock that cannot be used: the timed choice waits until it is corrected. */
+/** An unfinished edit leaves the table's saved time in effect. */
 export const ClockInvalid: Story = {
   ...SettingsOpen,
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
-    await userEvent.clear(
-      inputWithin(await page.findByTestId('game-session-minutes'))
+    const minutes = inputWithin(
+      await page.findByTestId('game-session-minutes')
     );
-    await expect(
-      await page.findByText(/The table keeps its previous clock/)
-    ).toBeVisible();
+    await userEvent.clear(minutes);
+    const saved = await page.findByText(
+      'Start game uses 5 min + 3 sec per move.'
+    );
+    await expect(minutes).toHaveFocus();
+    await expect(minutes).toHaveAccessibleDescription(
+      /Enter a whole number from 1 to 180\. Start game uses 5 min \+ 3 sec per move\./
+    );
+    const scroll = minutes.closest('[data-component="ScrollView"]');
+    if (!scroll) throw new Error('The clock needs a scrolling setup area');
+    const bounds = scroll.getBoundingClientRect();
+    for (const item of [
+      minutes,
+      page.getByText('Enter a whole number from 1 to 180.'),
+      page.getByTestId('game-session-increment'),
+      saved,
+    ]) {
+      const box = item.getBoundingClientRect();
+      await expect(box.top).toBeGreaterThanOrEqual(bounds.top);
+      await expect(box.bottom).toBeLessThanOrEqual(bounds.bottom + 1);
+    }
+    await expect(page.getByTestId('game-session-start')).toBeEnabled();
   },
 };
 

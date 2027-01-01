@@ -48,7 +48,7 @@ export function useTournamentActions(props: StandingsProps) {
     previous: () => sessions().current?.id ?? null,
     fixture,
     share: () => {
-      navigate({ area: 'people', tab: 'people' });
+      navigate({ area: 'invite', tab: 'people' });
     },
     canPair: () =>
       !!props.onPlayFriends && host() && !playing() && !changes.disabled(),

@@ -21,7 +21,7 @@ import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createUniqueId, Show } from 'solid-js';
 import { usePersonName } from './game-session-status';
 import { Schedule, useStartReady } from './tournament-schedule';
 import type { Actions } from './use-tournament-actions';
@@ -161,15 +161,17 @@ function useRegistration(props: RegistrationProps) {
     missing() <= 0 &&
     !props.actions.playing();
   const rosterStatus = () => {
-    if (!joined() && !canJoin()) return t`Registration is full.`;
-    if (!joined() && !props.actions.host()) return;
+    if (!joined()) {
+      if (!canJoin()) return t`Registration is full.`;
+      if (!props.actions.host()) return;
+    }
     if (missing() > 0)
       return missing() === 1
         ? t`Waiting for one more player.`
         : t`Waiting for ${missing()} more players.`;
-    if (joined() && !props.actions.host() && !props.entry.startsAt)
-      return t`You’re in. Waiting for the host to start.`;
-    return undefined;
+    if (props.actions.host())
+      return ready() ? undefined : t`Waiting for the scheduled start time.`;
+    return ready() ? t`You’re in. Waiting for the host to start.` : undefined;
   };
   const waiting = () =>
     available()
@@ -179,21 +181,31 @@ function useRegistration(props: RegistrationProps) {
         : t`These rules are unavailable. Ask the host to start over.`;
   const joinFirst = () => !joined() && canJoin() && !canStart();
   const startDisabled = () => !canStart() || props.actions.disabled();
-  return { joined, canJoin, joinFirst, startDisabled, waiting };
+  const start = () =>
+    void props.actions.send({
+      operation: 'start',
+      id: props.entry.id,
+      expected: tournamentRevision(props.entry),
+    });
+  return { joined, canJoin, joinFirst, startDisabled, waiting, start };
 }
 
 /** Where registration stands, over starting the tournament and taking or giving up a place. */
 export function RegistrationStep(
   props: RegistrationProps & { cancelling: boolean }
 ) {
-  const { joined, canJoin, joinFirst, startDisabled, waiting } =
+  const reasonId = createUniqueId();
+  const { joined, canJoin, joinFirst, startDisabled, waiting, start } =
     useRegistration(props);
+  const joinBlocked = () => !joined() && !canJoin();
+  const reason = (blocked: boolean) =>
+    blocked && waiting() ? reasonId : undefined;
   return (
     <PreparationStep
       task="start"
       progress={
         <Show when={waiting()}>
-          <Narrative purpose="guidance" update="event">
+          <Narrative id={reasonId} purpose="guidance" update="event">
             {waiting()}
           </Narrative>
         </Show>
@@ -204,13 +216,12 @@ export function RegistrationStep(
           scope="step"
           task={joined() ? 'leave' : undefined}
           label={joined() ? t`Leave tournament` : t`Join tournament`}
+          describedBy={reason(joinBlocked())}
           dataSet={{
             testid: joined() ? 'tournament-leave' : 'tournament-join',
           }}
           disabled={
-            props.cancelling ||
-            props.actions.disabled() ||
-            (!joined() && !canJoin())
+            props.cancelling || props.actions.disabled() || joinBlocked()
           }
           run={() =>
             void props.actions.send({
@@ -229,13 +240,8 @@ export function RegistrationStep(
           label={t`Start tournament`}
           dataSet={{ testid: 'tournament-start' }}
           disabled={props.cancelling || startDisabled()}
-          run={() =>
-            void props.actions.send({
-              operation: 'start',
-              id: props.entry.id,
-              expected: tournamentRevision(props.entry),
-            })
-          }
+          describedBy={reason(startDisabled())}
+          run={start}
         />
       </Show>
     </PreparationStep>

@@ -103,6 +103,40 @@ test('an exchange stays available while the draw waits and regains emphasis afte
   expect(actions).toEqual(['swap:11']);
 });
 
+test('the exchange action follows the exact selection, including deselection and cancellation', () => {
+  const { view, actions } = board('11,0,82,98,25,77,69');
+  const tap = (id: string) => fireEvent.click(view.getByTestId('wt-' + id));
+  tap('more');
+  tap('exchange');
+  const confirm = view.getByTestId('wt-exchange-confirm');
+  expect(confirm).toBeDisabled();
+  expect(confirm).toHaveAccessibleName('Exchange tiles');
+  tap('rack-69');
+  expect(confirm).toHaveAccessibleName('Exchange 1 tile');
+  tap('rack-77');
+  expect(confirm).toHaveAccessibleName('Exchange 2 tiles');
+  expect(view.getByTestId('wt-rack-77')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(view.getByTestId('wt-status').textContent).toContain(
+    'Ends turn · 0 points'
+  );
+  tap('rack-69');
+  expect(view.getByTestId('wt-rack-69')).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  );
+  expect(confirm).toHaveAccessibleName('Exchange 1 tile');
+  tap('exchange-cancel');
+  expect(view.queryByTestId('wt-exchange-confirm')).toBeNull();
+  expect(view.getByTestId('wt-rack-77')).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  );
+  expect(actions).toEqual([]);
+});
+
 test('placing tiles from the rack and playing sends one proposal', () => {
   const { view, actions } = board('11,0,82,98,25,77,69');
   for (const [tile, cell] of [

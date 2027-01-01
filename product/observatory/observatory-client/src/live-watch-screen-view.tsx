@@ -74,7 +74,8 @@ function RequestUpdate(props: {
   };
   const description = () => {
     const last = request();
-    if (last === null) return t`The device must be connected to respond.`;
+    if (last === null)
+      return t`The device must be connected. Unchanged activity can keep the same report time.`;
     if (props.entry.heartbeatAtMs > last.at) return t`New report received.`;
     if (last.state === 'sending') return t`Requesting an update…`;
     if (last.state === 'failed')
@@ -84,6 +85,7 @@ function RequestUpdate(props: {
   return (
     <Entry
       behavior="perform"
+      dataSet={{ testid: 'live-watch-request' }}
       title={<Trans>Request update</Trans>}
       name={t`Request update`}
       description={description()}
