@@ -120,6 +120,19 @@ test('the end of the game names every score and the winners', () => {
   expect(byTestId('hearts-center').textContent).toBe(
     'The game is over. Final scores: South 100, West 20, North 30, East 20. West and East win.'
   );
+  expect(byTestId('hearts-seat-white').textContent).toContain('This deal +26');
+  expect(byTestId('hearts-seat-black').textContent).toContain('This deal +0');
+});
+
+test('a final score without a deal breakdown does not imply zero points', () => {
+  liveBoard({
+    position: 'hearts:9:done:100,20,30,20:-::-',
+    hand: null,
+    interactive: false,
+  });
+  const south = byTestId('hearts-seat-white');
+  expect(south.textContent).toContain('Score 100');
+  expect(south.textContent).not.toContain('This deal');
 });
 
 test("until the next deal's first card, the table says what the last deal added", () => {
@@ -128,6 +141,7 @@ test("until the next deal's first card, the table says what the last deal added"
     'Last deal added: South 0, West 0, North 26, East 0.'
   );
   expect(byTestId('hearts-center').textContent).toContain('to the left');
+  expect(byTestId('hearts-seat-red').textContent).toContain('This deal +0');
 });
 
 test('one card left is one card, and a seated player waiting for cards is told so', () => {

@@ -98,6 +98,10 @@ function trickGain(cards: readonly Card[], rules: HeartsRulesConfig): string {
   return t`This trick +${points}`;
 }
 
+function seatDealScores(position: HeartsPosition) {
+  return position.phase === 'done' ? position.last : takenPoints(position);
+}
+
 type SeatsBoard = Pick<
   GameBoardProps,
   'orientation' | 'committed' | 'testId' | 'hand'
@@ -126,7 +130,7 @@ export function tableSeats(
   const near = seatOfSide(board.orientation);
   const trick = currentTrick(position);
   const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
-  const points = view.dealPoints ? takenPoints(position) : undefined;
+  const points = view.dealPoints ? seatDealScores(position) : undefined;
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {
     const seat = seatAfter(near, offset);
