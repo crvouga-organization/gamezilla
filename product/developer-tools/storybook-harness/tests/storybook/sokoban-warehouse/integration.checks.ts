@@ -11,6 +11,40 @@ test.use({
   trace: 'retain-on-failure',
 });
 
+test('storybook integration: zoom around the Sokoban worker and make one push after rotation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openSokoban(page, 'puzzle--maximum-board');
+  const board = page.getByTestId('sokoban-board');
+  const zoom = page.getByRole('button', { name: 'Zoom in on worker' });
+  const fit = page.getByRole('button', { name: 'Fit warehouse to screen' });
+  const moves = page.getByTestId('sokoban-counts');
+  await expect(zoom).toBeInViewport({ ratio: 1 });
+  await expect(board).toBeInViewport({ ratio: 1 });
+  await expect(zoom).toHaveCSS('width', '44px');
+  await expect(zoom).toHaveCSS('height', '44px');
+  await zoom.tap();
+  await expect(board.getByRole('img')).toHaveCount(36);
+  await expect(fit).toBeInViewport({ ratio: 1 });
+  await expect(moves).toHaveAttribute('data-moves', '0');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(board).toBeInViewport({ ratio: 1 });
+  await expect(fit).toBeInViewport({ ratio: 1 });
+  await fit.press('Enter');
+  await expect(zoom).toBeFocused();
+  await expect(board.getByRole('img')).toHaveCount(400);
+  await zoom.press('Space');
+  await expect(board.getByRole('img')).toHaveCount(36);
+  await expect(moves).toHaveAttribute('data-moves', '0');
+  await page.getByRole('button', { name: /^Push C2/ }).tap();
+  await expect(moves).toHaveAttribute('data-moves', '1');
+  await expect(moves).toHaveAttribute('data-pushes', '1');
+  await fit.tap();
+  await expect(board.getByRole('img')).toHaveCount(400);
+  await expect(moves).toHaveAttribute('data-pushes', '1');
+});
+
 // regression: sokoban-motion-global-in-view-mode
 test('storybook integration: Sokoban cancelled touch, swipe and undo', async ({
   page,

@@ -1,6 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { IconButton } from '@platform/ui-client/icon-button';
+import { LayoutGridIcon, Maximize2Icon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import styles from './warehouse.module.css';
 
 export type Target = {
@@ -8,6 +11,42 @@ export type Target = {
   label: string;
   kind: 'actor' | 'walk' | 'push' | 'join';
 };
+
+export function WarehouseCamera(props: {
+  adjustable: boolean;
+  close: boolean;
+  toggle: () => void;
+  counts: JSX.Element;
+  children: JSX.Element;
+}) {
+  const { t } = useLingui();
+  return (
+    <div
+      class={styles['camera']}
+      data-adjustable={props.adjustable ? '' : undefined}
+    >
+      <Show when={props.adjustable}>
+        <div class={styles['cameraTools']}>
+          <Show when={props.close}>{props.counts}</Show>
+          <IconButton
+            label={
+              props.close ? t`Fit warehouse to screen` : t`Zoom in on worker`
+            }
+            size="md"
+            cue="none"
+            aria-pressed={props.close}
+            onClick={props.toggle}
+          >
+            <Show when={props.close} fallback={<Maximize2Icon />}>
+              <LayoutGridIcon />
+            </Show>
+          </IconButton>
+        </div>
+      </Show>
+      <div class={styles['cameraView']}>{props.children}</div>
+    </div>
+  );
+}
 
 function squareStyle(
   target: Target | undefined,

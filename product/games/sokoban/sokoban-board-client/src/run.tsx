@@ -23,7 +23,12 @@ import {
   indexInWindow,
   sokobanPieces,
 } from './tiles';
-import { type Target, WarehouseChip, WarehouseTargets } from './view-tools';
+import {
+  type Target,
+  WarehouseCamera,
+  WarehouseChip,
+  WarehouseTargets,
+} from './view-tools';
 
 type Props = {
   readonly testId?: string;
@@ -232,10 +237,15 @@ export function WarehouseRun(props: Props): JSX.Element {
     onDirection: (d, repeat) => props.onDirection(d, repeat),
   });
   const { t } = useLingui();
-  const { view, bind, tap, targets, closeView, canClose } =
+  const { view, bind, tap, targets, closeView, canClose, toggle } =
     useBoardCamera(props);
   return (
-    <>
+    <WarehouseCamera
+      adjustable={canClose()}
+      close={closeView()}
+      toggle={toggle}
+      counts={<OutsideChip outside={view.outside()} />}
+    >
       <TileBoard
         boardTheme="warehouse"
         bindPointerInput={bind}
@@ -268,10 +278,7 @@ export function WarehouseRun(props: Props): JSX.Element {
         onDirection={props.onDirection}
         onTile={tap}
       />
-      <Show when={closeView()}>
-        <OutsideChip outside={view.outside()} />
-      </Show>
-    </>
+    </WarehouseCamera>
   );
 }
 
@@ -286,12 +293,14 @@ function useBoardCamera(props: Props) {
   const closeView = () => large() && closer();
   const view = createView(props, closeView);
   const { worker, targets } = useTargets(view, props, closeView, canClose);
+  const toggle = () => {
+    if (!canClose()) return;
+    setChosen(!closeView());
+    cue('tick');
+  };
   const tap = (index: number) => {
     if (index !== worker()) props.onTile(view.indexInBoard(index));
-    else if (canClose()) {
-      setChosen(!closeView());
-      cue('tick');
-    }
+    else toggle();
   };
   const gestures = useWarehouseGestures({
     puzzle: () => props.board,
@@ -320,7 +329,7 @@ function useBoardCamera(props: Props) {
       return () => observer.disconnect();
     }
   );
-  return { view, bind, tap, targets, closeView, canClose };
+  return { view, bind, tap, targets, closeView, canClose, toggle };
 }
 
 /** Describe a saved puzzle, including an incomplete draft. */
