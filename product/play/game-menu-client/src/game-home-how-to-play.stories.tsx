@@ -229,8 +229,6 @@ function fixedRoom(options: {
   };
 }
 
-const FINISH_MOVE = 'story-finish';
-
 type ClassroomCase = {
   readonly lesson: GameLesson;
   readonly room: Classroom;
@@ -260,28 +258,38 @@ function attemptOn(
   return { ...startLesson(step.id, `story-${step.id}`), ...change };
 }
 
-function finishedOn(
-  lesson: GameLesson,
-  index: number,
-  room: Omit<Parameters<typeof fixedRoom>[0], 'attempt'>
-): ClassroomCase {
-  const step = lesson.at(index) ?? lesson[0];
-  const finishing: LessonStep = {
-    ...step,
-    play: (position, action) => (action === FINISH_MOVE ? position : null),
-    reachedGoal: () => true,
-  };
-  const shown = lesson.map((each) => (each === step ? finishing : each));
-  const [first, second, ...rest] = shown;
-  if (first === undefined || second === undefined)
-    throw new Error('A lesson has at least two steps');
+function finishedQuoridor(
+  state: 'lesson' | 'course' | 'save-failed' | 'spectating'
+): Story {
+  const course = state === 'course';
+  const render = classroom((lesson) => {
+    const id = course ? 'route-jump' : 'advance-your-pawn';
+    const step = present(
+      lesson.find((item) => item.id === id),
+      id
+    );
+    return {
+      lesson,
+      room: fixedRoom({
+        attempt: attemptOn(step, { moves: course ? ['d8', 'e9'] : ['e2'] }),
+        completed: () => course,
+        watching: state === 'spectating',
+        saveFailed: state === 'save-failed',
+      }),
+    };
+  });
   return {
-    lesson: [first, second, ...rest],
-    room: fixedRoom({
-      ...room,
-      attempt: attemptOn(finishing, { moves: [FINISH_MOVE] }),
-    }),
+    parameters: { controls: { exclude: ['gameId'] } },
+    render: (_args, context) => render({ gameId: games.quoridor }, context),
   };
+}
+
+async function expectSouthPawn(canvasElement: HTMLElement, square: string) {
+  const canvas = within(canvasElement);
+  await expect(
+    await canvas.findByTestId(`practice-board-action-${square}`)
+  ).toHaveAttribute('data-identity', 'one');
+  await expect(canvas.getByTestId('practice-prompt')).toHaveTextContent(square);
 }
 
 function skillCheck(lesson: GameLesson): LessonStep {
@@ -334,7 +342,7 @@ export const PositionLost: Story = {
     classroom((lesson) => ({
       lesson,
       room: fixedRoom({
-        attempt: attemptOn(lesson[0], { moves: [FINISH_MOVE] }),
+        attempt: attemptOn(lesson[0], { moves: ['invalid-move'] }),
         watching: true,
       }),
     }))(args, context),
@@ -342,9 +350,9 @@ export const PositionLost: Story = {
 
 /** The board stays visible with the next lesson ready. */
 export const LessonComplete: Story = {
-  render: (args, context) =>
-    classroom((lesson) => finishedOn(lesson, 0, {}))(args, context),
+  ...finishedQuoridor('lesson'),
   play: async ({ canvasElement }) => {
+    await expectSouthPawn(canvasElement, 'e2');
     const body = within(canvasElement.ownerDocument.body);
     const next = await body.findByTestId('practice-next');
     await expect(next).toHaveTextContent('Next lesson');
@@ -361,12 +369,9 @@ export const LessonComplete: Story = {
 
 /** The last lesson finished with every other one done: Course complete! and Done. */
 export const CourseComplete: Story = {
-  render: (args, context) =>
-    classroom((lesson) => finishedOn(lesson, -1, { completed: () => true }))(
-      args,
-      context
-    ),
+  ...finishedQuoridor('course'),
   play: async ({ canvasElement }) => {
+    await expectSouthPawn(canvasElement, 'e9');
     const body = within(canvasElement.ownerDocument.body);
     await expect(
       await body.findByTestId('practice-complete-dialog')
@@ -376,12 +381,9 @@ export const CourseComplete: Story = {
 
 /** The lesson was done but its progress was not saved: a warning and Retry saving progress. */
 export const SaveFailed: Story = {
-  render: (args, context) =>
-    classroom((lesson) => finishedOn(lesson, 0, { saveFailed: true }))(
-      args,
-      context
-    ),
+  ...finishedQuoridor('save-failed'),
   play: async ({ canvasElement }) => {
+    await expectSouthPawn(canvasElement, 'e2');
     const body = within(canvasElement.ownerDocument.body);
     await expect(
       await body.findByText('Progress could not be saved.')
@@ -391,12 +393,9 @@ export const SaveFailed: Story = {
 
 /** A guest watching the host finish a lesson: waiting for the host to choose the next. */
 export const SpectatingLessonComplete: Story = {
-  render: (args, context) =>
-    classroom((lesson) => finishedOn(lesson, 0, { watching: true }))(
-      args,
-      context
-    ),
+  ...finishedQuoridor('spectating'),
   play: async ({ canvasElement }) => {
+    await expectSouthPawn(canvasElement, 'e2');
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText('Waiting for host')).toBeVisible();
   },
