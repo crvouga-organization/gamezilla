@@ -64,6 +64,9 @@ Append `--list` to inspect its tasks and filters.
   Bun coverage reports its own suites separately. On Linux, run
   `VERIFY_SWIFT_COVERAGE=1 bun run --cwd platform/std/clock-shared-swift test`
   to measure the portable clock package.
+  [Verify Mobile Tests](../.github/workflows/verify-mobile-tests.yml) measures
+  the Capacitor app's Swift sources during its offline and sign-in tests.
+  The `ios-tests` artifact keeps each report beside its Xcode result bundle.
 * `Integration` starts the local API and runs the POSIX suites.
 * `Generated` includes repository policy, formatting, TFLint and OpenTofu
   stack validation with the backend disabled. [Infrastructure drift](../.github/workflows/verify-infrastructure-drift.yml)

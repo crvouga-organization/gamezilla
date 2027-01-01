@@ -54,15 +54,20 @@ function summarize(files: readonly FileLines[]) {
   return { coveredLines, executableLines, files };
 }
 
-function ownedSource(path: string): boolean {
+function ownedSource(path: string, sources = 'src'): boolean {
   return (
-    path.startsWith('src/') &&
+    path.startsWith(sources + '/') &&
     path.endsWith('.swift') &&
     !path.endsWith('.generated.swift')
   );
 }
 
-export function swiftCoverage(dir: string, tool: Tool, text: string) {
+export function swiftCoverage(
+  dir: string,
+  tool: Tool,
+  text: string,
+  sources = 'src'
+) {
   const report: unknown = JSON.parse(text);
   const groups =
     tool === 'swiftpm'
@@ -78,7 +83,7 @@ export function swiftCoverage(dir: string, tool: Tool, text: string) {
         tool === 'swiftpm' ? 'filename' : 'path'
       );
       const path = slashPath(relative(dir, resolve(dir, source)));
-      if (!ownedSource(path)) continue;
+      if (!ownedSource(path, sources)) continue;
       if (tool === 'swiftpm') {
         const lines = jsonField(jsonField(file, 'summary'), 'lines');
         files.push(
@@ -136,7 +141,20 @@ function packageReport(dir: string, name: string) {
   return { name, tests, ...summarize(files) };
 }
 
-if (import.meta.main) {
+function main(): void {
+  if (process.argv[2] === '--xcode') {
+    const [, , , input, sources] = process.argv;
+    if (!input || !sources)
+      throw new Error('Expected --xcode <xccov.json> <source directory>');
+    const report = swiftCoverage(
+      process.cwd(),
+      'xcode',
+      readFileSync(input, 'utf8'),
+      sources
+    );
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+    return;
+  }
   const root = join(import.meta.dirname, '../../../..');
   const packages = repositoryWorkspace(root).packages.filter(
     (pkg) => pkg.raw['language'] === 'swift'
@@ -163,3 +181,5 @@ if (import.meta.main) {
     }
   }
 }
+
+if (import.meta.main) main();

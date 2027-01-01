@@ -386,6 +386,25 @@ test('iOS simulator tests run on macos-26 with Xcode 26.6 and TestFlight archive
     '/Applications/Xcode_26.6.app/Contents/Developer'
   );
   expect(String(valueAt(simulator, 'run'))).toContain('iOS-26-');
+  for (const step of [build, simulator])
+    expect(String(valueAt(step, 'run'))).toContain('-enableCodeCoverage YES');
+  const report = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_coverage'
+  );
+  expect(valueAt(report, 'env', 'DEVELOPER_DIR')).toBe(
+    valueAt(build, 'env', 'DEVELOPER_DIR')
+  );
+  expect(valueAt(report, 'working-directory')).toBe('apps/client/ios/App');
+  const script = String(valueAt(report, 'run'));
+  expect(script).toContain('for suite in mobile oauth');
+  expect(script).toContain('xcrun xccov view --report --json');
+  expect(script).toContain('swift-coverage.ts" --xcode');
+  const results = steps.find((step: unknown) =>
+    String(valueAt(step, 'with', 'name')).startsWith('ios-tests-')
+  );
+  expect(String(valueAt(results, 'with', 'path'))).toContain(
+    '*-swift-coverage.json'
+  );
 });
 
 test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {

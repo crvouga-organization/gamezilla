@@ -53,6 +53,27 @@ test('Xcode counts app sources once even when the UI test target compiles shared
   });
 });
 
+test('a mobile Xcode project can use its own app source folder', () => {
+  const file = {
+    path: 'App/auth-return.swift',
+    coveredLines: 1,
+    executableLines: 4,
+  };
+  const files = [file, { ...file, path: 'CapApp-SPM/Sources/Module.swift' }];
+  const text = JSON.stringify({
+    targets: [
+      { name: 'App.app', files },
+      { name: 'mobile-ui-tests.xctest', files: [file] },
+    ],
+  });
+  expect(swiftCoverage(root, 'xcode', text, 'App')).toEqual({
+    coveredLines: 1,
+    executableLines: 4,
+    files: [file],
+  });
+  expect(() => swiftCoverage(root, 'xcode', text, 'Other')).toThrow();
+});
+
 test('empty, test-only, impossible and unexecuted coverage are not evidence', () => {
   const src = root + '/src/clock.swift';
   for (const report of [
