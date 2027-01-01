@@ -100,10 +100,43 @@ test('a wrong direction on the right crate cannot change the practice position',
   }
 });
 
+async function practiceFirstPush(run: SystemScript<SokobanHarness>) {
+  const status = () =>
+    screen.getByTestId('sokoban-practice-status').textContent;
+  await run.apply(reviewSokobanSolution, device, 'Practice this push');
+  expect(status()).toContain('Push C3 to C4 · Moves 0 · Shortest 2');
+  expect(screen.queryByTestId('sokoban-review-move')).toBeNull();
+  await run.apply(reviewSokobanSolution, device, 'ArrowRight');
+  expect(status()).toContain('Moves 1');
+  await run.apply(reviewSokobanSolution, device, 'Reset push');
+  expect(status()).toContain('Moves 0');
+  for (const key of [
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowDown',
+  ] as const)
+    await run.apply(reviewSokobanSolution, device, key);
+  expect(status()).toContain('Reached C4 in 4 moves. Try it in 2.');
+  expect(screen.queryByTestId('sokoban-practice-board')).toBeNull();
+  await run.apply(reviewSokobanSolution, device, 'Try again');
+  await run.apply(reviewSokobanSolution, device, 'ArrowRight');
+  await run.apply(reviewSokobanSolution, device, 'ArrowDown');
+  expect(status()).toContain('Shortest route! Down from 4 moves to 2.');
+  expect(screen.getByTestId('sokoban-counts').getAttribute('data-moves')).toBe(
+    '9'
+  );
+  await run.apply(reviewSokobanSolution, device, 'Back to review');
+  expect(screen.queryByTestId('sokoban-practice-status')).toBeNull();
+}
+
 async function reviewSavedMoves(run: SystemScript<SokobanHarness>) {
   await run.apply(reviewSokobanSolution, device, 'sokoban-review');
   const summary = () => screen.getByTestId('sokoban-review-move').textContent;
   expect(summary()).toContain('Move 0 of 9 · Pushes 0 of 4');
+  expect(
+    screen.queryByRole('button', { name: 'Practice this push' })
+  ).toBeNull();
   expect(screen.getByText('Your walk · right, left, right')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled();
   expect(
@@ -112,6 +145,8 @@ async function reviewSavedMoves(run: SystemScript<SokobanHarness>) {
   await run.apply(reviewSokobanSolution, device, 'sokoban-next-push');
   expect(summary()).toContain('Move 4 of 9 · Pushes 1 of 4');
   expect(summary()).toContain('Pushed a crate from C3 to C4.');
+  await practiceFirstPush(run);
+  expect(summary()).toContain('Move 4 of 9 · Pushes 1 of 4');
   expect(
     screen.getByTestId('sokoban-preview-tile-23').getAttribute('aria-label')
   ).toBe('C4: floor, crate');
