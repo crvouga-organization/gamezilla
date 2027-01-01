@@ -215,6 +215,26 @@ function latestTurn(list: HTMLElement): HTMLElement {
   return turn;
 }
 
+function checkMoveTarget(turn: HTMLElement) {
+  const button = turn.querySelector('button[aria-current="step"]');
+  if (!button) throw new Error('The latest move needs a selected button');
+  const row = turn.getBoundingClientRect();
+  if (row.height < 44 || row.width < 44)
+    throw new Error('The latest move needs a full tap target');
+  const y = row.top + row.height / 2;
+  const marker = turn.querySelector('[data-seat-color], [data-mark]');
+  const box = marker?.getBoundingClientRect();
+  const points = [row.left + 2, row.right - 2];
+  if (box) points.push(box.left + box.width / 2);
+  for (const x of points) {
+    const hit = turn.ownerDocument.elementFromPoint(x, y);
+    if (!button.contains(hit))
+      throw new Error(
+        'The number, seat and notation must select the same move'
+      );
+  }
+}
+
 export async function expectLatestMoveWhole(canvasElement: HTMLElement) {
   const page = within(canvasElement.ownerDocument.body);
   await expect(page.queryByTestId('game-session-record')).toBeNull();
@@ -230,8 +250,14 @@ export async function expectLatestMoveWhole(canvasElement: HTMLElement) {
   await waitFor(() => {
     const frame = list.getBoundingClientRect();
     const chip = turn.getBoundingClientRect();
-    if (chip.left < frame.left || chip.right > frame.right)
+    if (
+      chip.left < frame.left ||
+      chip.right > frame.right ||
+      chip.top < frame.top ||
+      chip.bottom > frame.bottom
+    )
       throw new Error('The latest move reaches past its move list');
+    checkMoveTarget(turn);
   });
   const chip = turn.getBoundingClientRect();
   for (const part of turn.children) {
