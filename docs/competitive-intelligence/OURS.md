@@ -258,13 +258,13 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-board.tsx), 
 
 present · 3/5
 
-In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.
+In study or a finished game’s Analyze line, players can try replies by name and compare frequency, wins, draws and losses. If two or more replies have at least 100 games each, Highest score ranks those replies for the side to move. Draws count for half a point. Previously fetched positions work offline. When public results are missing, players can search and play named moves from the local index without scores.
 
 **Why.** A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play.
 
 **Limits.** The public sample covers 121,332 rated standard games from January 2013, the first six moves per side and positions with at least 20 games. No masters, date, rating or speed filters and no endgame tablebase.
 
-Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx), [source](../../product/games/chess/chess-study-client/src/opening-explorer.tsx), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-study-client/tests/opening-explorer.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts), [ours.chess-opening-explorer.study](OURS.md#ourschess-opening-explorerstudy), [ours.chess-opening-explorer.review](OURS.md#ourschess-opening-explorerreview)
+Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx), [source](../../product/games/chess/chess-study-client/src/opening-explorer.tsx), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-study-client/tests/opening-explorer.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts), [spec](../../product/games/chess/specs/opening-explorer.feature), [ours.chess-opening-explorer.study](OURS.md#ourschess-opening-explorerstudy), [ours.chess-opening-explorer.review](OURS.md#ourschess-opening-explorerreview)
 
 #### ours.clock-options.battleship
 
@@ -512,13 +512,13 @@ Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [s
 
 partial · 3/5
 
-Matched games, puzzle history, ratings, friends and profile live in a synced local database and follow the account. Theme, haptics, sound and every per-game preference are stored on the device only, and so is the last chosen clock. Several devices can be in one space and control can move between them.
+Matched games, puzzle history, ratings, friends and profiles follow the account. A second device can start a search when no search or match is running. In a standalone match, an action on another device can take control and retry once. Spaces have a separate control switch. Theme, sound, haptics, game preferences and the last clock stay on each device.
 
 **Why.** Finished games with friends can be opened from another space. The last clock choice and board preferences still have to be set on each device.
 
 **Limits.** Solo games against bots stay in the original space. A game with friends reopened elsewhere omits private information such as hidden hands.
 
-Proof: [source](../../platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx)
+Proof: [source](../../platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [source](../../product/play/game-matchmaking-client/src/send-from-this-device.ts), [test](../../product/play/game-matchmaking-client/tests/send-from-this-device.test.ts), [test](../../product/play/game-matchmaking-shared/tests/standalone-matchmaking-control.test.ts)
 
 #### ours.daily-puzzle.battleship
 
@@ -806,13 +806,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 2/5
 
-Inside a space the host sees ten game tiles with picture and name, and four shortcuts that start a puzzle pack or a game at once. The search page finds a game by its title or by words such as puzzle. There are no categories, filters, popularity or ratings, and the front page shows no game.
+The Games tab in the Spaces lobby and an empty Search show all ten games before a player creates a space. Each row gives the goal and names the action. Bots and Online each list eight games, and Puzzles lists four. Typing finds games by name or mode alongside people.
 
-**Why.** To browse the tiles a newcomer first has to open a space. Search handles partial titles and even a request for chess puzzles, but an empty query shows no games.
+**Why.** Players can see what each game involves, but All games shows only one action per game. Typing replaces the mode filters and clearing the search resets them.
 
-**Limits.** A prerendered landing page exists for search engines, but it is not an in-app catalogue.
+**Limits.** Players cannot filter the catalogue by group size, playing time or difficulty.
 
-Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.ts), [test](../../product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx), [spec](../../product/play/specs/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx)
+Proof: [source](../../product/play/quick-play-client/src/browse-games.tsx), [source](../../product/spaces/spaces-client/src/lobby-games.tsx), [source](../../product/app-shell/app-shell-client/src/search-with-games.tsx), [spec](../../product/app-shell/specs/play-from-lobby.feature), [test](../../product/app-shell/app-shell-client/tests/app-composition.test.tsx), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx)
 
 #### ours.game-history
 
@@ -1022,13 +1022,13 @@ Proof: [source](../../product/games/connect-four/connect-four-client/src/connect
 
 partial · 3/5
 
-Against the computer there are short tips about the pass, the winning card and points at risk. An optional table guide, off by default, notes whether hearts are broken, where the queen is, how many cards remain, who is out of a suit and moon danger, plus advice while passing.
+Against bots, tips cover passing and trick play. With the player’s hand available, advice for the last player checks legal cards and weighs the jack of diamonds bonus against penalties. The optional table guide names the leading player, winning card and net points so far, and tracks broken hearts, the queen, remaining cards, missing suits and moon danger.
 
-**Why.** The guide is a good memory aid, but hidden in settings and it never suggests a card.
+**Why.** The guide explains the current trick, but it is off by default and players have to find it in settings.
 
-**Limits.** The tip for the last player does not check the hand: it advised playing a high card below the eight of clubs to a player without clubs.
+**Limits.** Without the player’s hand, tips can describe the trick but cannot recommend a specific card to play.
 
-Proof: [source](../../product/games/hearts/hearts-client/src/hearts-companion.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-guide.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [test](../../product/games/hearts/hearts-client/tests/hearts-companion.test.ts), [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick)
+Proof: [source](../../product/games/hearts/hearts-client/src/hearts-companion.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-guide.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [test](../../product/games/hearts/hearts-client/tests/hearts-companion.test.ts), [test](../../product/games/hearts/hearts-client/tests/hearts-preferences.test.tsx), [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick)
 
 #### ours.in-game-assistant.light-cycles
 
@@ -1512,7 +1512,7 @@ Proof: [source](../../product/play/game-session-shared/src/game-session-takeback
 
 partial · 3/5
 
-Battleship suggests a shot against bots and can show a likelihood guide, but no shot can be taken back because it reveals information.
+Against bots, hints use public shots to narrow the search to a target. They show both open ends of aligned hits and explain which hit to follow or how many ship placements fit. The guide flags squares where no remaining ship fits. A shot cannot be undone once it reveals information.
 
 **Why.** The advice is useful, and refusing to undo a revealed shot is the right rule.
 
@@ -1534,11 +1534,11 @@ Proof: [source](../../product/games/chess/chess-root-client/src/chess-companion.
 
 present · 4/5
 
-Connect Four has hints in three steps against bots, each outlined on the board, and take back in untimed games, with consent against people.
+Against bots, three hints narrow the choice on the board. In Pop Out they flag a winning pop, identify the column and explain how a drop or pop defends it. Untimed games allow takebacks, with consent against people.
 
 **Why.** Both forms of help exist, which is uncommon for this game, and the first hint already points at a few columns.
 
-Proof: [source](../../product/games/connect-four/connect-four-client/src/connect-four-companion.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/connect-four/connect-four-client/tests/connect-four-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board)
+Proof: [source](../../product/games/connect-four/connect-four-client/src/connect-four-companion.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/connect-four/connect-four-client/tests/connect-four-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [test](../../product/games/connect-four/connect-four-client/tests/defense-story.test.tsx), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board)
 
 #### ours.move-help-in-play.hearts
 
@@ -1566,11 +1566,11 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-compan
 
 partial · 3/5
 
-Word tiles previews the score of a placement and blocks invalid words in the default rules. Against bots a hint on the player's turn outlines where the best word fits, then names the tiles and at last the word. A move cannot be taken back.
+Word Tiles previews the score and blocks invalid words under the default rules. Against bots, hints narrow from an area to the rack tiles to the word. The last step gives the whole word’s starting square and direction, identifies each blank’s letter and square, and scores crossing words together. A submitted move cannot be taken back.
 
 **Why.** Three steps of help keep the search for a word alive, but a misplaced word cannot be taken back, not even against a bot.
 
-Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
+Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-suggestion.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-hints.test.ts), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
 
 #### ours.native-app
 
@@ -2110,13 +2110,13 @@ Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [sourc
 
 partial · 3/5
 
-One hint draws a complete correct path for the next unsolved pair and costs a star. "Check paths" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.
+A hint draws a whole path and rules out a three-star solve. It looks for a solution that keeps the player’s lines, including partial lines drawn from either end. Feedback can explain a changed route, a reserved square or a bridge. Check paths identifies blocked pairs, lines to redraw, trapped squares or uncovered cells. Hints have no daily limit by default.
 
 **Why.** The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path.
 
-**Limits.** Nothing partial, such as only the first squares of a path, is offered.
+**Limits.** A hint can replace a line if the drawing is blocked or the search reaches its limit. There is no hint for just the first few squares.
 
-Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [source](../../product/games/numberlink/numberlink-shared/src/numberlink-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-alternatives.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-content-frame.tsx), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-cues.test.ts), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.puzzle-hints.quoridor
 
@@ -2132,11 +2132,11 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-trials
 
 partial · 3/5
 
-A hint solves from the current position and plays the next correct step, one move at a time, costing a star. If the position cannot be solved within the search limit no hint is given.
+A hint plays one step from the current position and rules out a three-star solve. After a detour it can guide the worker back to a reachable push. Feedback explains where to stand and which way to push, or where the crate landed. A solved board or a position at the move limit gets no further hint.
 
-**Why.** Working from the player's own position is better than a fixed solution, but a single step rarely explains the idea and large boards may return nothing.
+**Why.** The explanation connects a walking step to a push, but the player cannot ask for the explanation before the step. A search that reaches its limit may return no move.
 
-Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-push-solver.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint-walkthrough.test.ts), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
+Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-push-solver.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint-walkthrough.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/hint-plan.test.ts), [source](../../product/games/sokoban/sokoban-client/src/sokoban-game-client.tsx), [test](../../product/games/sokoban/sokoban-harness/tests/sokoban-cues.test.ts), [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint)
 
 #### ours.puzzle-library.chess
 
@@ -2230,13 +2230,13 @@ Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-sc
 
 partial · 2/5
 
-Players can search with the displayed clock or open the selector to change it. The selector groups 11 live clocks and 3 daily clocks by speed. Search pairs people who chose the same game, rules and clock. The person must be in a space of their own to search.
+From Games in the lobby or an empty Search, players can choose Online and a game. The app creates or reuses their space and opens matchmaking. Find starts the search with the displayed settings. The clock selector groups 11 live clocks and three daily clocks by speed. Opponents must match the game, rules and clock.
 
-**Why.** Find responds immediately and Stop can cancel a pending request, but a new player must first open a space, pick the game and reach the search screen.
+**Why.** Players can skip setting up a space by hand. Choosing a game labelled Find match still opens another screen where they must confirm the search.
 
 **Limits.** No choice such as any clock from 3 to 10 minutes exists.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [source](../../product/spaces/spaces-client/src/use-quick-play.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.rack-tools.word-tiles
 
@@ -2500,13 +2500,13 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-lesson.tsx),
 
 partial · 2/5
 
-Four rides teach leaving a trail, staying in open space, carving a lane and chaining two quick turns on a small practice arena.
+Six rides teach leaving a trail, finding open space, carving a lane, chaining two turns and avoiding wall and head-on crashes. Both escape drills accept either safe turn and explain why reversing fails.
 
 **Why.** Steering and trails are covered, but boost, brake, energy and six pickups have no lesson; costs are mentioned only in tips against the computer.
 
-**Limits.** No step covers boost, brake, pickups, portals or storm zones; all four step titles were read.
+**Limits.** The lessons do not cover boosts, braking, pickups, portals or storm zones.
 
-Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson)
+Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [test](../../product/games/light-cycles/light-cycles-client/tests/light-cycles-result-practice.test.tsx), [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson)
 
 #### ours.rules-teaching.numberlink
 
@@ -2806,11 +2806,11 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-lesson.tsx),
 
 present · 3/5
 
-Four rides, two of them skill checks, end with a tight double turn.
+Six rides include four skill checks. After a wall, trail or head-on crash, the rider can open the matching drill and return to the same result. Retirement and history replay have no crash drill.
 
 **Why.** Suits a simple arcade game, though cutting off a rival, the main skill, is only touched on.
 
-Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx)
+Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-review.tsx), [test](../../product/games/light-cycles/light-cycles-client/tests/light-cycles-result-practice.test.tsx)
 
 #### ours.structured-lessons.numberlink
 
@@ -2826,11 +2826,11 @@ Proof: [source](../../product/games/numberlink/numberlink-client/src/numberlink-
 
 present · 3/5
 
-Five rally drills, two of them skill checks, end with adding spin.
+Five rally drills include two skill checks. A finished match offers a spin, bank or angled return drill based on the rules and rally. Players can practise the return and go back to the same score. History replay omits the drill.
 
-**Why.** Suits a simple arcade game; nothing more would be expected.
+**Why.** The result links straight to a relevant exercise. Players practise a set shot and can return to the score without losing their place.
 
-Proof: [source](../../product/games/pong/pong-client/src/pong-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx)
+Proof: [source](../../product/games/pong/pong-client/src/pong-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/pong/pong-client/src/pong-board-view.tsx), [test](../../product/games/pong/pong-client/tests/pong-result-practice.test.tsx)
 
 #### ours.structured-lessons.quoridor
 
@@ -2878,11 +2878,11 @@ Proof: [source](../../product/play/game-board-ui-client/src/word-tile-workbench/
 
 present · 4/5
 
-A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. A newcomer has no spaces yet, and their home screen has a Play now button that opens a chess board against the computer in one press. Once there is a space, home lists only spaces: a game that was left is one press away and a new one is two.
+A /play/chess link opens a board ready for the first move. The installed app’s Play now shortcut opens the last game. In an empty lobby, Play now starts chess against a bot in one press. With or without a space, opening Games and choosing Connect Four takes two presses. A game left in a space is one press away from Active.
 
 **Why.** A link or the app icon needs no decision at all and a newcomer needs one press from home without any setting, but somebody who has a space and no game under way still needs two.
 
-**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. Shortcuts exist only for four of the ten games.
+**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. The two-press test covers the default Connect Four action. Inside a space, only four games have shortcuts.
 
 Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [source](../../product/app-shell/app-shell-client/src/play-link-screen.tsx), [test](../../product/app-shell/app-shell-harness/tests/first-move-presses.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
 
@@ -2936,23 +2936,23 @@ Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.ts
 
 present · 3/5
 
-Search shows elapsed time, the widening rating range and queue information. A slow live search can suggest a nearby clock. The offer disappears if the queue empties. Stop remains available.
+Search shows elapsed time, the widening rating range and queue information. A slow live search can suggest a nearby clock. Warm up opens a lesson for the game without leaving the queue, starting with the first unfinished step. Progress counts. Back returns to the search and a match replaces the lesson. A failed clock or stakes change identifies the search still running.
 
 **Why.** After 30 seconds the wait message explains a quiet queue. Another clock helps only if someone is waiting there, and a daily search gets no such offer.
 
-**Limits.** The online and active counts do not separate synthetic players from people.
+**Limits.** The online and active counts do not separate synthetic players from people. Spectators cannot start a warm-up. Going offline or transferring control ends it.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching), [test](../../product/play/game-matchmaking-client/tests/waiting-help.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [source](../../product/play/game-menu-client/src/practice-beside-play.tsx), [test](../../product/play/game-menu-client/tests/search-lesson.test.tsx), [test](../../product/play/game-matchmaking-client/tests/search-recovery.test.tsx), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching), [test](../../product/play/game-matchmaking-client/tests/waiting-help.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.wall-placement.quoridor
 
 present · 4/5
 
-Press or drag in a gap to preview a wall that snaps to the nearest groove, with a touch tolerance of at least 8 px on large boards. Rotate, cancel or place from a tray, tap a wall tool then a square, or type a coordinate. Refused walls say why.
+Press or drag in a gap to preview a wall that snaps to the nearest groove, with a touch tolerance of at least 8 px on large boards. Rotate, cancel or place from a tray, tap a wall tool then a square, or type a coordinate. The preview names both crossings the wall would block and updates when rotated. Refused walls say why.
 
 **Why.** Precise by touch with a preview and reasons; on a 9×9 board a phone gap stays small and default confirmation adds a tap to every wall.
 
-Proof: [source](../../product/games/quoridor/quoridor-board-client/src/wall-at-point.ts), [source](../../product/games/quoridor/quoridor-board-client/src/contacts.ts), [source](../../product/games/quoridor/quoridor-client/src/quoridor-selection.tsx), [source](../../product/games/quoridor/quoridor-client/src/quoridor-board-tools.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-precision.test.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-wall-tray.test.tsx), [spec](../../product/games/quoridor/specs/quoridor-walls.feature), [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview), [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed)
+Proof: [source](../../product/games/quoridor/quoridor-board-client/src/wall-at-point.ts), [source](../../product/games/quoridor/quoridor-board-client/src/contacts.ts), [source](../../product/games/quoridor/quoridor-client/src/quoridor-selection.tsx), [source](../../product/games/quoridor/quoridor-client/src/quoridor-board-tools.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-precision.test.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-wall-tray.test.tsx), [spec](../../product/games/quoridor/specs/quoridor-walls.feature), [spec](../../product/games/quoridor/specs/quoridor-accessibility.feature), [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview), [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed)
 
 #### ours.wide-layout
 

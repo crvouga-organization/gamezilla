@@ -796,7 +796,7 @@
       "feature": "chess-opening-explorer",
       "game": "chess",
       "status": "present",
-      "statement": "In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.",
+      "statement": "In study or a finished game’s Analyze line, players can try replies by name and compare frequency, wins, draws and losses. If two or more replies have at least 100 games each, Highest score ranks those replies for the side to move. Draws count for half a point. Previously fetched positions work offline. When public results are missing, players can search and play named moves from the local index without scores.",
       "quality": {
         "rating": 3,
         "reason": "A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play."
@@ -829,6 +829,10 @@
         {
           "kind": "test",
           "path": "product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/games/chess/specs/opening-explorer.feature"
         },
         {
           "kind": "observed",
@@ -1545,7 +1549,7 @@
       "feature": "cross-device-sync",
       "game": null,
       "status": "partial",
-      "statement": "Matched games, puzzle history, ratings, friends and profile live in a synced local database and follow the account. Theme, haptics, sound and every per-game preference are stored on the device only, and so is the last chosen clock. Several devices can be in one space and control can move between them.",
+      "statement": "Matched games, puzzle history, ratings, friends and profiles follow the account. A second device can start a search when no search or match is running. In a standalone match, an action on another device can take control and retry once. Spaces have a separate control switch. Theme, sound, haptics, game preferences and the last clock stay on each device.",
       "quality": {
         "rating": 3,
         "reason": "Finished games with friends can be opened from another space. The last clock choice and board preferences still have to be set on each device."
@@ -1586,6 +1590,18 @@
         {
           "kind": "test",
           "path": "product/play/game-matchmaking-client/tests/preferred-clock.test.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/send-from-this-device.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-client/tests/send-from-this-device.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-shared/tests/standalone-matchmaking-control.test.ts"
         }
       ],
       "limitations": [
@@ -2541,43 +2557,35 @@
       "feature": "game-catalog",
       "game": null,
       "status": "partial",
-      "statement": "Inside a space the host sees ten game tiles with picture and name, and four shortcuts that start a puzzle pack or a game at once. The search page finds a game by its title or by words such as puzzle. There are no categories, filters, popularity or ratings, and the front page shows no game.",
+      "statement": "The Games tab in the Spaces lobby and an empty Search show all ten games before a player creates a space. Each row gives the goal and names the action. Bots and Online each list eight games, and Puzzles lists four. Typing finds games by name or mode alongside people.",
       "quality": {
         "rating": 2,
-        "reason": "To browse the tiles a newcomer first has to open a space. Search handles partial titles and even a request for chess puzzles, but an empty query shows no games."
+        "reason": "Players can see what each game involves, but All games shows only one action per game. Typing replaces the mode filters and clearing the search resets them."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/spaces/spaces-client/src/games-main-menu.tsx"
+          "path": "product/play/quick-play-client/src/browse-games.tsx"
         },
         {
           "kind": "source",
-          "path": "product/spaces/spaces-client/src/space-home-screen-view.tsx"
+          "path": "product/spaces/spaces-client/src/lobby-games.tsx"
         },
         {
           "kind": "source",
-          "path": "product/game-catalog/game-plugins-shared/src/game-plugins.ts"
-        },
-        {
-          "kind": "test",
-          "path": "product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx"
+          "path": "product/app-shell/app-shell-client/src/search-with-games.tsx"
         },
         {
           "kind": "spec",
-          "path": "product/play/specs/game-choices.feature"
+          "path": "product/app-shell/specs/play-from-lobby.feature"
         },
         {
-          "kind": "observed",
-          "path": "ours.first-visit-desktop.catalog"
+          "kind": "test",
+          "path": "product/app-shell/app-shell-client/tests/app-composition.test.tsx"
         },
         {
-          "kind": "observed",
-          "path": "ours.first-visit-phone.catalog"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.returning-guest-desktop.find-people"
+          "kind": "test",
+          "path": "product/app-shell/app-shell-client/tests/browse-games.test.tsx"
         },
         {
           "kind": "test",
@@ -2585,11 +2593,11 @@
         },
         {
           "kind": "test",
-          "path": "product/spaces/spaces-client/tests/space-home-screen.test.tsx"
+          "path": "product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx"
         }
       ],
       "limitations": [
-        "A prerendered landing page exists for search engines, but it is not an in-app catalogue."
+        "Players cannot filter the catalogue by group size, playing time or difficulty."
       ]
     },
     {
@@ -3344,10 +3352,10 @@
       "feature": "in-game-assistant",
       "game": "hearts",
       "status": "partial",
-      "statement": "Against the computer there are short tips about the pass, the winning card and points at risk. An optional table guide, off by default, notes whether hearts are broken, where the queen is, how many cards remain, who is out of a suit and moon danger, plus advice while passing.",
+      "statement": "Against bots, tips cover passing and trick play. With the player’s hand available, advice for the last player checks legal cards and weighs the jack of diamonds bonus against penalties. The optional table guide names the leading player, winning card and net points so far, and tracks broken hearts, the queen, remaining cards, missing suits and moon danger.",
       "quality": {
         "rating": 3,
-        "reason": "The guide is a good memory aid, but hidden in settings and it never suggests a card."
+        "reason": "The guide explains the current trick, but it is off by default and players have to find it in settings."
       },
       "proof": [
         {
@@ -3367,12 +3375,16 @@
           "path": "product/games/hearts/hearts-client/tests/hearts-companion.test.ts"
         },
         {
+          "kind": "test",
+          "path": "product/games/hearts/hearts-client/tests/hearts-preferences.test.tsx"
+        },
+        {
           "kind": "observed",
           "path": "ours.hearts-computer-desktop.first-trick"
         }
       ],
       "limitations": [
-        "The tip for the last player does not check the hand: it advised playing a high card below the eight of clubs to a player without clubs."
+        "Without the player’s hand, tips can describe the trick but cannot recommend a specific card to play."
       ]
     },
     {
@@ -4960,7 +4972,7 @@
       "feature": "move-help-in-play",
       "game": "battleship",
       "status": "partial",
-      "statement": "Battleship suggests a shot against bots and can show a likelihood guide, but no shot can be taken back because it reveals information.",
+      "statement": "Against bots, hints use public shots to narrow the search to a target. They show both open ends of aligned hits and explain which hit to follow or how many ship placements fit. The guide flags squares where no remaining ship fits. A shot cannot be undone once it reveals information.",
       "quality": {
         "rating": 3,
         "reason": "The advice is useful, and refusing to undo a revealed shot is the right rule."
@@ -5032,7 +5044,7 @@
       "feature": "move-help-in-play",
       "game": "connect-four",
       "status": "present",
-      "statement": "Connect Four has hints in three steps against bots, each outlined on the board, and take back in untimed games, with consent against people.",
+      "statement": "Against bots, three hints narrow the choice on the board. In Pop Out they flag a winning pop, identify the column and explain how a drop or pop defends it. Untimed games allow takebacks, with consent against people.",
       "quality": {
         "rating": 4,
         "reason": "Both forms of help exist, which is uncommon for this game, and the first hint already points at a few columns."
@@ -5057,6 +5069,10 @@
         {
           "kind": "source",
           "path": "product/play/game-companion-shared/src/companion-dialogue.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/connect-four/connect-four-client/tests/defense-story.test.tsx"
         },
         {
           "kind": "observed",
@@ -5129,7 +5145,7 @@
       "feature": "move-help-in-play",
       "game": "word-tiles",
       "status": "partial",
-      "statement": "Word tiles previews the score of a placement and blocks invalid words in the default rules. Against bots a hint on the player's turn outlines where the best word fits, then names the tiles and at last the word. A move cannot be taken back.",
+      "statement": "Word Tiles previews the score and blocks invalid words under the default rules. Against bots, hints narrow from an area to the rack tiles to the word. The last step gives the whole word’s starting square and direction, identifies each blank’s letter and square, and scores crossing words together. A submitted move cannot be taken back.",
       "quality": {
         "rating": 3,
         "reason": "Three steps of help keep the search for a word alive, but a misplaced word cannot be taken back, not even against a bot."
@@ -5150,6 +5166,14 @@
         {
           "kind": "source",
           "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-suggestion.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/word-tiles/word-tiles-client/tests/word-tiles-hints.test.ts"
         },
         {
           "kind": "observed",
@@ -6986,7 +7010,7 @@
       "feature": "puzzle-hints",
       "game": "numberlink",
       "status": "partial",
-      "statement": "One hint draws a complete correct path for the next unsolved pair and costs a star. \"Check paths\" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.",
+      "statement": "A hint draws a whole path and rules out a three-star solve. It looks for a solution that keeps the player’s lines, including partial lines drawn from either end. Feedback can explain a changed route, a reserved square or a bridge. Check paths identifies blocked pairs, lines to redraw, trapped squares or uncovered cells. Hints have no daily limit by default.",
       "quality": {
         "rating": 3,
         "reason": "The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path."
@@ -7021,12 +7045,28 @@
           "path": "product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx"
         },
         {
+          "kind": "source",
+          "path": "product/games/numberlink/numberlink-shared/src/numberlink-hint.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/numberlink/numberlink-shared/tests/hint-alternatives.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/numberlink/numberlink-client/src/numberlink-content-frame.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/numberlink/numberlink-harness/tests/numberlink-cues.test.ts"
+        },
+        {
           "kind": "observed",
           "path": "ours.numberlink-puzzle-desktop.hint"
         }
       ],
       "limitations": [
-        "Nothing partial, such as only the first squares of a path, is offered."
+        "A hint can replace a line if the drawing is blocked or the search reaches its limit. There is no hint for just the first few squares."
       ]
     },
     {
@@ -7058,10 +7098,10 @@
       "feature": "puzzle-hints",
       "game": "sokoban",
       "status": "partial",
-      "statement": "A hint solves from the current position and plays the next correct step, one move at a time, costing a star. If the position cannot be solved within the search limit no hint is given.",
+      "statement": "A hint plays one step from the current position and rules out a three-star solve. After a detour it can guide the worker back to a reachable push. Feedback explains where to stand and which way to push, or where the crate landed. A solved board or a position at the move limit gets no further hint.",
       "quality": {
         "rating": 3,
-        "reason": "Working from the player's own position is better than a fixed solution, but a single step rarely explains the idea and large boards may return nothing."
+        "reason": "The explanation connects a walking step to a push, but the player cannot ask for the explanation before the step. A search that reaches its limit may return no move."
       },
       "proof": [
         {
@@ -7079,6 +7119,18 @@
         {
           "kind": "test",
           "path": "product/games/sokoban/sokoban-shared/tests/hint-walkthrough.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/sokoban/sokoban-shared/tests/hint-plan.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/sokoban/sokoban-client/src/sokoban-game-client.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/sokoban/sokoban-harness/tests/sokoban-cues.test.ts"
         },
         {
           "kind": "observed",
@@ -7338,10 +7390,10 @@
       "feature": "quick-pairing",
       "game": null,
       "status": "partial",
-      "statement": "Players can search with the displayed clock or open the selector to change it. The selector groups 11 live clocks and 3 daily clocks by speed. Search pairs people who chose the same game, rules and clock. The person must be in a space of their own to search.",
+      "statement": "From Games in the lobby or an empty Search, players can choose Online and a game. The app creates or reuses their space and opens matchmaking. Find starts the search with the displayed settings. The clock selector groups 11 live clocks and three daily clocks by speed. Opponents must match the game, rules and clock.",
       "quality": {
         "rating": 2,
-        "reason": "Find responds immediately and Stop can cancel a pending request, but a new player must first open a space, pick the game and reach the search screen."
+        "reason": "Players can skip setting up a space by hand. Choosing a game labelled Find match still opens another screen where they must confirm the search."
       },
       "proof": [
         {
@@ -7371,6 +7423,14 @@
         {
           "kind": "spec",
           "path": "product/play/specs/matched-game-watchers.feature"
+        },
+        {
+          "kind": "source",
+          "path": "product/spaces/spaces-client/src/use-quick-play.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx"
         },
         {
           "kind": "observed",
@@ -8312,7 +8372,7 @@
       "feature": "rules-teaching",
       "game": "light-cycles",
       "status": "partial",
-      "statement": "Four rides teach leaving a trail, staying in open space, carving a lane and chaining two quick turns on a small practice arena.",
+      "statement": "Six rides teach leaving a trail, finding open space, carving a lane, chaining two turns and avoiding wall and head-on crashes. Both escape drills accept either safe turn and explain why reversing fails.",
       "quality": {
         "rating": 2,
         "reason": "Steering and trails are covered, but boost, brake, energy and six pickups have no lesson; costs are mentioned only in tips against the computer."
@@ -8331,12 +8391,16 @@
           "path": "product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx"
         },
         {
+          "kind": "test",
+          "path": "product/games/light-cycles/light-cycles-client/tests/light-cycles-result-practice.test.tsx"
+        },
+        {
           "kind": "observed",
           "path": "ours.learn-light-cycles-desktop.first-lesson"
         }
       ],
       "limitations": [
-        "No step covers boost, brake, pickups, portals or storm zones; all four step titles were read."
+        "The lessons do not cover boosts, braking, pickups, portals or storm zones."
       ]
     },
     {
@@ -9350,7 +9414,7 @@
       "feature": "structured-lessons",
       "game": "light-cycles",
       "status": "present",
-      "statement": "Four rides, two of them skill checks, end with a tight double turn.",
+      "statement": "Six rides include four skill checks. After a wall, trail or head-on crash, the rider can open the matching drill and return to the same result. Retirement and history replay have no crash drill.",
       "quality": {
         "rating": 3,
         "reason": "Suits a simple arcade game, though cutting off a rival, the main skill, is only touched on."
@@ -9367,6 +9431,14 @@
         {
           "kind": "test",
           "path": "product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/light-cycles/light-cycles-client/src/light-cycles-review.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/light-cycles/light-cycles-client/tests/light-cycles-result-practice.test.tsx"
         }
       ],
       "limitations": []
@@ -9400,10 +9472,10 @@
       "feature": "structured-lessons",
       "game": "pong",
       "status": "present",
-      "statement": "Five rally drills, two of them skill checks, end with adding spin.",
+      "statement": "Five rally drills include two skill checks. A finished match offers a spin, bank or angled return drill based on the rules and rally. Players can practise the return and go back to the same score. History replay omits the drill.",
       "quality": {
         "rating": 3,
-        "reason": "Suits a simple arcade game; nothing more would be expected."
+        "reason": "The result links straight to a relevant exercise. Players practise a set shot and can return to the score without losing their place."
       },
       "proof": [
         {
@@ -9417,6 +9489,14 @@
         {
           "kind": "test",
           "path": "product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/pong/pong-client/src/pong-board-view.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/pong/pong-client/tests/pong-result-practice.test.tsx"
         }
       ],
       "limitations": []
@@ -9555,7 +9635,7 @@
       "feature": "time-to-first-move",
       "game": null,
       "status": "present",
-      "statement": "A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. A newcomer has no spaces yet, and their home screen has a Play now button that opens a chess board against the computer in one press. Once there is a space, home lists only spaces: a game that was left is one press away and a new one is two.",
+      "statement": "A /play/chess link opens a board ready for the first move. The installed app’s Play now shortcut opens the last game. In an empty lobby, Play now starts chess against a bot in one press. With or without a space, opening Games and choosing Connect Four takes two presses. A game left in a space is one press away from Active.",
       "quality": {
         "rating": 4,
         "reason": "A link or the app icon needs no decision at all and a newcomer needs one press from home without any setting, but somebody who has a space and no game under way still needs two."
@@ -9613,7 +9693,7 @@
       "limitations": [
         "Presses are counted by a test in the simulated app and were not measured with real people.",
         "Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not.",
-        "Shortcuts exist only for four of the ten games."
+        "The two-press test covers the default Connect Four action. Inside a space, only four games have shortcuts."
       ]
     },
     {
@@ -9817,7 +9897,7 @@
       "feature": "waiting-experience",
       "game": null,
       "status": "present",
-      "statement": "Search shows elapsed time, the widening rating range and queue information. A slow live search can suggest a nearby clock. The offer disappears if the queue empties. Stop remains available.",
+      "statement": "Search shows elapsed time, the widening rating range and queue information. A slow live search can suggest a nearby clock. Warm up opens a lesson for the game without leaving the queue, starting with the first unfinished step. Progress counts. Back returns to the search and a match replaces the lesson. A failed clock or stakes change identifies the search still running.",
       "quality": {
         "rating": 3,
         "reason": "After 30 seconds the wait message explains a quiet queue. Another clock helps only if someone is waiting there, and a daily search gets no such offer."
@@ -9848,6 +9928,18 @@
           "path": "product/play/game-matchmaking-client/src/waiting-help-view.tsx"
         },
         {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/practice-beside-play.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-menu-client/tests/search-lesson.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-client/tests/search-recovery.test.tsx"
+        },
+        {
           "kind": "observed",
           "path": "ours.find-opponent-desktop.searching"
         },
@@ -9861,14 +9953,15 @@
         }
       ],
       "limitations": [
-        "The online and active counts do not separate synthetic players from people."
+        "The online and active counts do not separate synthetic players from people.",
+        "Spectators cannot start a warm-up. Going offline or transferring control ends it."
       ]
     },
     {
       "feature": "wall-placement",
       "game": "quoridor",
       "status": "present",
-      "statement": "Press or drag in a gap to preview a wall that snaps to the nearest groove, with a touch tolerance of at least 8 px on large boards. Rotate, cancel or place from a tray, tap a wall tool then a square, or type a coordinate. Refused walls say why.",
+      "statement": "Press or drag in a gap to preview a wall that snaps to the nearest groove, with a touch tolerance of at least 8 px on large boards. Rotate, cancel or place from a tray, tap a wall tool then a square, or type a coordinate. The preview names both crossings the wall would block and updates when rotated. Refused walls say why.",
       "quality": {
         "rating": 4,
         "reason": "Precise by touch with a preview and reasons; on a 9×9 board a phone gap stays small and default confirmation adds a tap to every wall."
@@ -9901,6 +9994,10 @@
         {
           "kind": "spec",
           "path": "product/games/quoridor/specs/quoridor-walls.feature"
+        },
+        {
+          "kind": "spec",
+          "path": "product/games/quoridor/specs/quoridor-accessibility.feature"
         },
         {
           "kind": "observed",
