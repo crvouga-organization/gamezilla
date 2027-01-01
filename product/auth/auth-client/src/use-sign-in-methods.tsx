@@ -10,6 +10,7 @@ import type {
   SignInMethodId,
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { usePasskeyLabel } from '@product/auth-passkey-client/passkey-label-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
@@ -110,6 +111,38 @@ function usePasskeyUpkeep(): Pick<
   };
 }
 
+function useMethodsRefresh(signedIn: Accessor<boolean>): () => Promise<void> {
+  const active = useScreenActive();
+  const sync = useSyncEngine();
+  const refresh = useIdentityRefresh();
+  const [revision, setRevision] = createSignal(0);
+  createSteadyEffect(
+    () => ({
+      ready:
+        active() &&
+        sync.paintReady() &&
+        sync.status().online &&
+        sync.status().hasSynced,
+      signedIn: signedIn(),
+      revision: revision(),
+    }),
+    ({ ready, signedIn }, previous) => {
+      if (!ready || !signedIn || (previous?.ready && !previous.signedIn))
+        return;
+      const methods = sync.subscribeQuery(
+        'ownExternalAccounts',
+        {},
+        { asksAgain: true }
+      );
+      return () => methods.unsubscribe();
+    }
+  );
+  return async () => {
+    await refresh();
+    setRevision((last) => last + 1);
+  };
+}
+
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
@@ -118,7 +151,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const passkeys = usePasskeyUpkeep();
   const linked = useLinkedIdentities();
   const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
-  const refresh = useIdentityRefresh();
+  const refresh = useMethodsRefresh(signedIn);
   const log = useLogger('auth-unlink');
   const [removing, setRemoving] = createSignal<SignInMethodId | null>(null);
   const providers = createMemo<readonly OauthProviderId[]>(() =>

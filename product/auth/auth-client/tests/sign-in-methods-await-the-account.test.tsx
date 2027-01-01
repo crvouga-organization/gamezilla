@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -9,8 +9,10 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -24,7 +26,7 @@ import {
 } from '@product/auth-shared/auth-storage-keys';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { authClientPortDouble } from './auth-client-port-double';
 import { syncEngineDouble } from './sync-engine-double';
 
@@ -35,6 +37,8 @@ type Row = Record<string, unknown>;
 type LocalData = {
   readonly accounts: readonly Row[];
   readonly lastError: string | null;
+  readonly hasSynced: boolean;
+  readonly online: boolean;
 };
 
 const ALICE = '5a59aace-737d-4a8b-a4c4-b5ff90ca743e';
@@ -49,7 +53,12 @@ const GOOGLE = {
 };
 
 function localDevice() {
-  let data: LocalData = { accounts: [], lastError: null };
+  let data: LocalData = {
+    accounts: [],
+    lastError: null,
+    hasSynced: false,
+    online: true,
+  };
   const listeners = new Set<() => void>();
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
@@ -58,10 +67,18 @@ function localDevice() {
   const status = () => ({
     ...INITIAL_SYNC_STATUS,
     hasEverSynced: true,
+    hasSynced: data.hasSynced,
+    online: data.online,
     lastError: data.lastError,
   });
+  const unsubscribe = mock(() => {});
+  const subscribeQuery = mock<SyncEngine['subscribeQuery']>(() => ({
+    waitForFirstSync: async () => undefined,
+    unsubscribe,
+  }));
   const engine = Object.assign(
     syncEngineDouble({
+      subscribeQuery,
       status: {
         getSnapshot: status,
         subscribe: (listener) => subscribe(() => listener(status())),
@@ -78,6 +95,8 @@ function localDevice() {
   );
   return {
     engine,
+    subscribeQuery,
+    unsubscribe,
     now: (next: Partial<LocalData>) => {
       data = { ...data, ...next };
       for (const listener of listeners) listener();
@@ -133,6 +152,7 @@ function SignedInDevice(props: { readonly children: JSX.Element }) {
 function aliceHasJustSignedIn() {
   const device = localDevice();
   const time = createHarnessClock();
+  const [active, setActive] = createSignal(true);
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <SignedInDevice>
@@ -140,7 +160,9 @@ function aliceHasJustSignedIn() {
           <SignInCapabilitiesProvider
             value={{ google: true, apple: true, email: false, ready: true }}
           >
-            <Probe />
+            <ScreenActivityContext value={{ active }}>
+              <Probe />
+            </ScreenActivityContext>
           </SignInCapabilitiesProvider>
         </SyncEngineProvider>
       </SignedInDevice>
@@ -148,6 +170,9 @@ function aliceHasJustSignedIn() {
   ));
   return {
     now: device.now,
+    subscribeQuery: device.subscribeQuery,
+    unsubscribe: device.unsubscribe,
+    setActive,
     wait: (ms: number) => {
       time.clock.advance(ms);
       flush();
@@ -156,6 +181,28 @@ function aliceHasJustSignedIn() {
 }
 
 const shown = () => screen.getByTestId('methods').textContent;
+
+test('cached methods are checked once when Account is visible and sync is ready', () => {
+  const device = aliceHasJustSignedIn();
+  device.now({ accounts: [PRIMARY, GOOGLE] });
+  expect(device.subscribeQuery).not.toHaveBeenCalled();
+  device.setActive(false);
+  device.now({ hasSynced: true });
+  expect(device.subscribeQuery).not.toHaveBeenCalled();
+  device.now({ online: false });
+  device.setActive(true);
+  flush();
+  expect(device.subscribeQuery).not.toHaveBeenCalled();
+  device.now({ online: true });
+  device.now({ accounts: [PRIMARY, GOOGLE] });
+  device.wait(20_000);
+  expect(device.subscribeQuery.mock.calls).toEqual([
+    ['ownExternalAccounts', {}, { asksAgain: true }],
+  ]);
+  device.setActive(false);
+  flush();
+  expect(device.unsubscribe).toHaveBeenCalledTimes(1);
+});
 
 // regression: account-says-the-method-you-signed-in-with-is-not-connected
 test('an account that has not arrived on this device yet is still being checked', async () => {
