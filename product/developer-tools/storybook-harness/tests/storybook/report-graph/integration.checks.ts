@@ -26,7 +26,7 @@ test('storybook integration: the Word Tiles report links keyboard and touch read
   );
   await expect(report.getByText('Score 84–4')).toBeInViewport({ ratio: 1 });
   await expect(slider).toHaveAccessibleDescription(
-    'Higher favors You. Lower favors Bot.'
+    'Higher favors You. Lower favors Teal.'
   );
   await expect(slider).toHaveAttribute(
     'aria-valuetext',
@@ -48,13 +48,18 @@ test('storybook integration: the Word Tiles report links keyboard and touch read
     box.y + box.height / 2
   );
   await expect(report.getByText('Score 24–4')).toBeVisible();
-  await expect(report.getByText('Bot · ONE i9 4 · Mistake')).toBeVisible();
+  await expect(report.getByText('Teal · ONE i9 4 · Mistake')).toBeVisible();
   await expect(slider).toHaveValue('2');
   await page.keyboard.press('Escape');
   await expect(report).toBeHidden();
   await expect(page.getByTestId('companion-review-line')).toContainText(
     'ONE i9 4'
   );
+  await expect(
+    page
+      .getByTestId('game-history-review-move')
+      .getByRole('img', { name: 'Teal' })
+  ).toBeVisible();
   await expect(page.locator('[data-game-board]')).toBeInViewport({
     ratio: 0.99,
   });
