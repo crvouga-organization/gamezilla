@@ -460,20 +460,13 @@ test('mobile:play can sign independently and rejects incomplete credential group
     PLAY_WORKLOAD_IDENTITY_PROVIDER: 'fixture',
     PLAY_PUBLISHER_SERVICE_ACCOUNT: 'fixture',
   };
+  const empty = Object.fromEntries(
+    Object.keys({ ...signing, ...publisher }).map((name) => [name, ''])
+  );
   const run = (settings: Record<string, string>) =>
     Bun.spawnSync(
       ['bash', '-c', checkScript.replaceAll('>> "$GITHUB_OUTPUT"', '')],
-      {
-        env: {
-          ANDROID_UPLOAD_STORE_B64: '',
-          ANDROID_STORE_PASSWORD: '',
-          ANDROID_KEY_PASSWORD: '',
-          ANDROID_KEY_ALIAS: '',
-          PLAY_WORKLOAD_IDENTITY_PROVIDER: '',
-          PLAY_PUBLISHER_SERVICE_ACCOUNT: '',
-          ...settings,
-        },
-      }
+      { env: { ...empty, ...settings } }
     );
   expect(run({}).stdout.toString()).toContain('configured=false');
   expect(run({ ANDROID_KEY_ALIAS: 'upload' }).exitCode).toBe(1);
