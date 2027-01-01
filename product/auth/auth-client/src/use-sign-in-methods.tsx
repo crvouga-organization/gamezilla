@@ -160,12 +160,6 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const providers = createMemo<readonly OauthProviderId[]>(() =>
     signInProviderOptions(capabilities, identities())
   );
-  createSteadyEffect(
-    () => signedIn(),
-    (isSignedIn) => {
-      if (isSignedIn) void port.prepareLink().catch(() => undefined);
-    }
-  );
   const unlink = async (): Promise<void> => {
     const provider = removing();
     if (provider === null) return;
@@ -184,6 +178,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   return {
     view,
     removing,
+    // linkProvider gets a single-use ticket for the current session on demand.
     connect: (provider) => port.linkProvider(provider),
     remove: setRemoving,
     ...passkeys,
