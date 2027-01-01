@@ -50,6 +50,7 @@ async function hasKnownMutationInMonths(
   const rows = await db.query(sql<{ keys: string }>`
     SELECT k.keys
       FROM ${knownFrom}
+     WHERE k.keys LIKE ${knownKeyLikePattern(mutation.id)}
   `);
   const key = sha256Hex(mutation.id).slice(0, KEY_LENGTH);
   return rows.some(({ keys }) => holdsAlignedKey(keys, key));
