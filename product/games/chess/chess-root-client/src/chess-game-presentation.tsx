@@ -63,6 +63,7 @@ function chessEnding(reason: string): string | undefined {
   return descriptions[reason];
 }
 
+/** Play chess or review a position with the selected board and piece styles. */
 export function ChessGameBoard(
   props: Pick<
     GameBoardProps,

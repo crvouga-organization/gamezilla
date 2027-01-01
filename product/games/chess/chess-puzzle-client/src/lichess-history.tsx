@@ -367,6 +367,7 @@ function DeviceGames(props: { history: History }) {
   );
 }
 
+/** Browse games from Lichess and choose a game to review. */
 export function LichessHistoryView(props: ViewProps): JSX.Element {
   const history = useImport(props);
   const { review, active, valid, copies, start, show } = history;

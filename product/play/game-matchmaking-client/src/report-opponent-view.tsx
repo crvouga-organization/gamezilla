@@ -90,6 +90,7 @@ function WhoToReport(props: {
   );
 }
 
+/** Choose an opponent and a reason to report them after a match. */
 export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
   const { t } = useLingui();
   const explanation = useReportExplanation();

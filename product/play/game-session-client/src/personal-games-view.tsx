@@ -441,6 +441,7 @@ function SearchTools(props: {
   );
 }
 
+/** Search past games, compare results and open a game for review. */
 export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
   return (

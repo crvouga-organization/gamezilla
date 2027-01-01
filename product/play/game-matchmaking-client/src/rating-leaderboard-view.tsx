@@ -208,6 +208,7 @@ function ratingsPending(state: QueryRegion<RatingBoard>) {
   );
 }
 
+/** Compare ranked players and find your own rating and place. */
 export function RatingLeaderboardView(props: {
   options: readonly { value: string; label: JSX.Element }[];
   read: (filter: Accessor<RatingFilter>) => Accessor<QueryRegion<RatingBoard>>;
