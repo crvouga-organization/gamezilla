@@ -1,3 +1,17 @@
+export function singleLineLabel(button: Element): boolean {
+  const label = button.querySelector('[data-button-label]');
+  if (!label || !label.checkVisibility({ checkVisibilityCSS: true }))
+    return false;
+  const text = document.createRange();
+  text.selectNodeContents(label);
+  const lines = [...text.getClientRects()].filter((box) => box.width > 0);
+  return (
+    lines.length === 1 &&
+    label.scrollWidth <= label.clientWidth &&
+    label.scrollHeight <= label.clientHeight
+  );
+}
+
 export function splitWords(labels: Element[]): string[] {
   const lines = (text: Text, from: number, length: number) => {
     const word = document.createRange();
