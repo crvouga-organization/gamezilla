@@ -2,6 +2,7 @@ import { StackVertical } from '@platform/ui-client/stack';
 import type { TabItem } from '@platform/ui-client/tabs';
 import { Tabs } from '@platform/ui-client/tabs';
 import { P } from '@platform/ui-client/text';
+import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
@@ -46,6 +47,26 @@ function Controlled(): JSX.Element {
       </Tabs>
       <P variant="caption">{`Selected: ${tab()}`}</P>
     </StackVertical>
+  );
+}
+
+export function RightToLeftTabs(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <div dir="rtl" class="box" style={{ 'max-width': cssPx(240) }}>
+        <Tabs
+          aria-label="Sections"
+          defaultValue="stats"
+          items={[
+            { value: 'activity', label: 'Activity' },
+            { value: 'badges', label: 'Badges' },
+            { value: 'friends', label: 'Friends' },
+            { value: 'matches', label: 'Matches' },
+            { value: 'stats', label: 'Stats' },
+          ]}
+        />
+      </div>
+    </ExampleRoot>
   );
 }
 

@@ -5,6 +5,13 @@ import {
 } from '@product/notifications-shared/notifications-sections';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import {
+  checkActionNeeded,
+  checkArchived,
+  checkFilterChange,
+  checkYourTurn,
+  FilteredInbox,
+} from './notifications-filter.example';
 import { NotificationsScreenView } from './notifications-screen-view';
 import {
   storyAccepted,
@@ -114,6 +121,15 @@ const STORY_NOW = Date.parse('2023-11-14T22:13:20.000Z');
 
 const SECTIONS = buildNotificationSections(
   [...NEEDS_YOU, ...TODAY, ...YESTERDAY, ...EARLIER],
+  () => STORY_NOW,
+  utcCalendarDay
+);
+
+const TURN_SECTIONS = [
+  { key: 'needs_you', title: 'Daily games', items: NEEDS_YOU.slice(0, 2) },
+];
+const ACTION_SECTIONS = buildNotificationSections(
+  NEEDS_YOU,
   () => STORY_NOW,
   utcCalendarDay
 );
@@ -249,9 +265,7 @@ export const DeviceSettings: Story = {
 export const YourTurn: Story = {
   args: {
     filter: 'turns',
-    sections: [
-      { key: 'needs_you', title: 'Daily games', items: NEEDS_YOU.slice(0, 2) },
-    ],
+    sections: TURN_SECTIONS,
     renderCard: storyDefaultCard({
       ...storyCardActions(),
       muteTurn: fn(() => Promise.resolve()).mockName('muteTurn'),
@@ -267,17 +281,7 @@ export const YourTurn: Story = {
       );
     },
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole('tab', { name: 'Your turn' })
-    ).toHaveAttribute('aria-selected', 'true');
-    await expect(
-      canvas.getAllByRole('button', { name: /^Open board/ })
-    ).toHaveLength(2);
-    await expect(canvas.queryByText(/Mute turns/)).toBeNull();
-    await expect(canvas.queryByText('Accept')).toBeNull();
-  },
+  play: checkYourTurn,
 };
 
 export const YourTurnOffersPush: Story = {
@@ -392,16 +396,16 @@ export const Denied: Story = {
   },
 };
 
-/** The filter tabs switch what the inbox lists. */
+/** Switch between real sections, the empty archive and the full inbox. */
 export const ChangeFilter: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const needsYou = await canvas.findByRole('tab', {
-      name: 'Action needed',
-    });
-    await userEvent.click(needsYou);
-    await expect(args.onFilterChange).toHaveBeenCalledWith('action_required');
-  },
+  render: (args) => (
+    <FilteredInbox
+      inbox={args}
+      turns={TURN_SECTIONS}
+      actions={ACTION_SECTIONS}
+    />
+  ),
+  play: checkFilterChange,
 };
 
 /** Under Action needed: only what waits on a reply, in its one counted group. */
@@ -409,28 +413,14 @@ export const ActionNeeded: Story = {
   args: {
     filter: 'action_required',
     pushOffer: storyPush('off'),
-    sections: buildNotificationSections(
-      NEEDS_YOU,
-      () => STORY_NOW,
-      utcCalendarDay
-    ),
+    sections: ACTION_SECTIONS,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole('heading', { name: /Needs you/ })
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'Mark all read' })
-    ).toBeNull();
-    await expect(
-      canvas.queryByRole('button', { name: 'Notification settings' })
-    ).toBeNull();
-  },
+  play: checkActionNeeded,
 };
 
 /** Under Archived: what was set aside, by day, all read. */
 export const Archived: Story = {
+  play: checkArchived,
   args: {
     filter: 'archived',
     sections: storySections([
