@@ -22,6 +22,15 @@ const outcome = await publish(
     run,
     base,
     now: scriptClock.now(),
+    onRejected: (reason) => {
+      const message =
+        reason === 'review'
+          ? 'Maintainer review required.'
+          : 'No valid proposal. See the issue for details.';
+      process.stdout.write(
+        `::warning title=No repair merged for issue #${id}::${message}\n`
+      );
+    },
     onMerged: async () => {
       const output = process.env['GITHUB_OUTPUT'];
       if (output) await Bun.write(output, 'merged=true\n');

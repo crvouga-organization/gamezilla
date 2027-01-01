@@ -33,6 +33,7 @@ type Request = {
   run: string;
   now: number;
   allow: Allow;
+  onRejected?: (reason: 'review' | 'invalid') => void;
   onMerged?: () => Promise<void>;
   original: (path: string) => Promise<string>;
 };
@@ -110,15 +111,34 @@ function released(result: unknown, issue: Issue) {
 async function referProtectedEdit(
   api: Api,
   path: string,
-  run: string,
+  request: Request,
   protectedFile: string
 ) {
   await api(`${path}/labels`, { labels: ['triage'] });
   await api(`${path}/comments`, {
-    body: `<!-- agent-failed:${run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
+    body: `<!-- agent-failed:${request.run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
   });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
+  request.onRejected?.('review');
   return 'Needs maintainer review for protected changes.';
+}
+
+async function recordRejection(
+  api: Api,
+  request: Request,
+  reason: string,
+  restricted: boolean
+) {
+  const path = `issues/${request.id}`;
+  if (restricted) await api(`${path}/labels`, { labels: ['triage'] });
+  await api(`${path}/comments`, {
+    body: `<!-- agent-failed:${request.run} -->\nRepair attempt failed.\n\n    ${plain(reason, 600)}`,
+  });
+  await api(`${path}/labels/claimed`, undefined, 'DELETE');
+  request.onRejected?.(restricted ? 'review' : 'invalid');
+  return restricted
+    ? 'Needs maintainer review for a restricted path.'
+    : 'No valid proposal. The failure is recorded on the issue.';
 }
 
 export async function publish(
@@ -141,37 +161,33 @@ export async function publish(
     return release;
   }
   const reason = jsonField(result, 'reason');
-  let body: string;
-  let outcome = 'No valid proposal. The failure is recorded on the issue.';
-  if (typeof reason === 'string') {
-    if (jsonField(result, 'restricted') === true) {
-      await api(`${path}/labels`, { labels: ['triage'] });
-      outcome = 'Needs maintainer review for a restricted path.';
-    }
-    body = `<!-- agent-failed:${run} -->\nRepair attempt failed.\n\n    ${plain(reason, 600)}`;
-  } else {
-    const changes = checked(
-      changesShape,
-      jsonField(result, 'changes'),
-      'changes'
+  if (typeof reason === 'string')
+    return recordRejection(
+      api,
+      request,
+      reason,
+      jsonField(result, 'restricted') === true
     );
-    validate(changes, allow);
-    const protectedFile = await protectedPath(changes, request);
-    if (protectedFile) return referProtectedEdit(api, path, run, protectedFile);
-    if ((await coveredIssues(api)).has(id)) {
-      await api(`${path}/labels/claimed`, undefined, 'DELETE');
-      return 'Skipped because an open pull request already covers this issue.';
-    }
-    const fix = await merge(writer, request, changes);
-    outcome = `Merged PR #${fix.number}. Awaiting verification.`;
-    body = `<!-- agent-fix:${fix.sha} -->\n${outcome} Commit ${fix.sha}.`;
+  const changes = checked(
+    changesShape,
+    jsonField(result, 'changes'),
+    'changes'
+  );
+  validate(changes, allow);
+  const protectedFile = await protectedPath(changes, request);
+  if (protectedFile)
+    return referProtectedEdit(api, path, request, protectedFile);
+  if ((await coveredIssues(api)).has(id)) {
+    await api(`${path}/labels/claimed`, undefined, 'DELETE');
+    return 'Skipped because an open pull request already covers this issue.';
   }
+  const fix = await merge(writer, request, changes);
+  const outcome = `Merged PR #${fix.number}. Awaiting verification.`;
+  const body = `<!-- agent-fix:${fix.sha} -->\n${outcome} Commit ${fix.sha}.`;
   await api(`${path}/comments`, { body });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
-  if (typeof reason !== 'string') {
-    if (labelled(issue, 'agent-ready'))
-      await api(`${path}/labels/agent-ready`, undefined, 'DELETE');
-    await request.onMerged?.();
-  }
+  if (labelled(issue, 'agent-ready'))
+    await api(`${path}/labels/agent-ready`, undefined, 'DELETE');
+  await request.onMerged?.();
   return outcome;
 }
