@@ -8,7 +8,7 @@ export const ART_STYLE = {
   weight: 2,
   logoViewBox: '0 0 100 100',
   tileRadius: 24,
-  logoWeight: 4,
+  logoWeight: 3.5,
   sceneWeight: 2.5,
   wordmarkRatio: 0.68,
   wordmarkLeading: 1.1,

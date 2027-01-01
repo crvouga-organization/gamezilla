@@ -172,7 +172,7 @@ describe('brand artwork surfaces', () => {
   });
 });
 
-test('the launch tile matches the flat launcher and dinosaur inside its rounded corners', async () => {
+test('the launch tile matches the launcher and preserves the dinosaur’s G-shaped jaw', async () => {
   const launcher = {
     ...PRODUCT,
     brand: { ...PRODUCT.brand, ...BRAND_VISUALS },
@@ -210,13 +210,15 @@ test('the launch tile matches the flat launcher and dinosaur inside its rounded 
     const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
     return '#' + tile.subarray(start, start + 3).toString('hex');
   }
-  expect(colorAt(0.48, 0.34)).toBe(ART.paper);
-  expect(colorAt(0.47, 0.39)).toBe(ART.ink);
-  expect(colorAt(0.6, 0.36)).toBe(ART.brand);
-  expect(colorAt(0.18, 0.29)).toBe(ART.gold);
-  expect(colorAt(0.53, 0.7)).toBe(ART.ivory);
-  expect(colorAt(0.24, 0.72)).toBe(ART.brand);
-  expect(colorAt(0.75, 0.86)).toBe(ART.brandDeep);
+  expect(colorAt(0.51, 0.29)).toBe(ART.paper);
+  expect(colorAt(0.48, 0.33)).toBe(ART.ink);
+  expect(colorAt(0.64, 0.33)).toBe(ART.brand);
+  expect(colorAt(0.19, 0.31)).toBe(ART.gold);
+  expect(colorAt(0.24, 0.64)).toBe(ART.brand);
+  expect(colorAt(0.54, 0.49)).toBe(ART.brandDeep);
+  expect(colorAt(0.61, 0.61)).toBe(ART.ivory);
+  expect(colorAt(0.54, 0.71)).toBe(ART.brandDeep);
+  expect(colorAt(0.54, 0.82)).toBe(ART.ivory);
 });
 
 describe('brand artwork pixels', () => {
