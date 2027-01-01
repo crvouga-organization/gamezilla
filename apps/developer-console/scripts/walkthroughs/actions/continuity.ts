@@ -338,7 +338,7 @@ async function returnToTable(d: Director, a: Player, b: Player) {
     async () => {
       await playGameSessionE4(a.ui);
       await moves.seeSessionMove(a, 1, 'e4');
-      await moves.noSessionMove(b, 1);
+      await moves.seePausedOpening(b);
     }
   );
   await d.step(
