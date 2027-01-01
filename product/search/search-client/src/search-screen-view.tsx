@@ -27,6 +27,7 @@ import type { UserSearchResult } from '@product/user-search-shared/user-search-t
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Loading as Suspense, Switch } from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';
+import type { HistoryStatus } from './use-search-history';
 
 const SearchResultsList = deferredComponent(
   () => import('./search-results-list'),
@@ -47,6 +48,7 @@ export type SearchScreenViewProps = {
   readonly query: string;
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
+  readonly recentStatus?: HistoryStatus | undefined;
   /** Matching games for the current query, before any people it found. */
   readonly games?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
@@ -338,7 +340,7 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
 function SearchIdle(
   props: Pick<
     SearchScreenViewProps,
-    'recentQueries' | 'onSelectRecent' | 'onClearRecent'
+    'recentQueries' | 'recentStatus' | 'onSelectRecent' | 'onClearRecent'
   >
 ): JSX.Element {
   const { t } = useLingui();
@@ -346,7 +348,7 @@ function SearchIdle(
   return (
     <Records purpose="search">
       <Show
-        when={props.recentQueries.length > 0}
+        when={props.recentQueries.length > 0 || props.recentStatus}
         fallback={
           <Narrative purpose="annotation">
             <Trans>
@@ -357,6 +359,7 @@ function SearchIdle(
       >
         <SearchRecentQueries
           queries={props.recentQueries}
+          status={props.recentStatus}
           onSelect={(query) => props.onSelectRecent(query)}
           onClear={() => props.onClearRecent()}
         />
@@ -392,6 +395,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
       <Show when={showRecent()}>
         <SearchIdle
           recentQueries={props.recentQueries}
+          recentStatus={props.recentStatus}
           onSelectRecent={props.onSelectRecent}
           onClearRecent={props.onClearRecent}
         />

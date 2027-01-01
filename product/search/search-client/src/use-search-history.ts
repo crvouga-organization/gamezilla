@@ -2,10 +2,10 @@ import {
   asKeyword,
   isNamespacedKeyword,
 } from '@platform/keyword-shared/keyword';
-import { createKvState } from '@platform/kv-client/solid';
+import { createConfirmedKvState } from '@platform/kv-client/confirmed-state';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { SEARCH_HISTORY_LIMIT } from '@product/search-shared/search-types';
-import { createContext, useContext } from 'solid-js';
+import { createContext, createSignal, useContext } from 'solid-js';
 
 export const SearchHistoryOwner = createContext<string | null>(null);
 const SEARCH_HISTORY_VALUE_ATTR = asKeyword('search/value');
@@ -21,34 +21,65 @@ const SEARCH_HISTORY_CODEC = jsonKvCodec(
   isStringArray
 );
 
+export type HistoryStatus =
+  | 'clearing'
+  | 'clearFailed'
+  | 'readFailed'
+  | 'saveFailed';
+
+function withRecent(previous: string[], query: string) {
+  const next = previous.filter((entry) => entry !== query);
+  next.unshift(query);
+  return next.slice(0, SEARCH_HISTORY_LIMIT);
+}
+
 export function useSearchHistory() {
   const owner = useContext(SearchHistoryOwner);
   const key = owner && `search/history-${owner}`;
   const persist = isNamespacedKeyword(key);
-  const [queries, setQueries] = createKvState<string[]>({
+  const saved = createConfirmedKvState<string[]>({
     key: persist ? key : asKeyword('search/history'),
     persist,
     default: [],
     codec: SEARCH_HISTORY_CODEC,
   });
+  const [local, setLocal] = createSignal<string[]>([]);
+  const [status, setStatus] = createSignal<HistoryStatus>();
 
   const touch = (query: string) => {
     const trimmed = query.trim();
     if (trimmed.length === 0) return;
-    setQueries((prev) => {
-      const next = prev.filter((entry) => entry !== trimmed);
-      next.unshift(trimmed);
-      return next.slice(0, SEARCH_HISTORY_LIMIT);
+    const add = (previous: string[]) => withRecent(previous, trimmed);
+    if (!saved.available) {
+      setLocal(add);
+      return;
+    }
+    void saved.update(add).then((ok) => {
+      setStatus((current) => {
+        if (current === 'clearing' || current === 'clearFailed') return current;
+        return ok ? undefined : 'saveFailed';
+      });
     });
   };
 
   const clear = () => {
-    setQueries([]);
+    if (status() === 'clearing') return;
+    if (!saved.available) {
+      setLocal([]);
+      return;
+    }
+    setStatus('clearing');
+    void saved
+      .update([])
+      .then((ok) => setStatus(ok ? undefined : 'clearFailed'));
   };
 
   return {
     get queries() {
-      return queries();
+      return saved.available ? saved.value() : local();
+    },
+    get status(): HistoryStatus | undefined {
+      return status() ?? (saved.loadFailed() ? 'readFailed' : undefined);
     },
     touch,
     clear,
