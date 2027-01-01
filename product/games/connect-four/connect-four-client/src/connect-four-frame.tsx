@@ -28,7 +28,7 @@ import { FinalPosition } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 
-const ConnectFourBoard = deferredComponent(
+export const DeferredConnectFourBoard = deferredComponent(
   () => import('./connect-four-board'),
   'ConnectFourBoard'
 );
@@ -95,7 +95,7 @@ function createBoardView(props: BoardProps, analysis: boolean) {
     return (
       <>
         <FinalPosition value={props.finalPosition} />
-        <ConnectFourBoard
+        <DeferredConnectFourBoard
           position={props.position}
           suggested={suggested()}
           interactive={props.interactive}
