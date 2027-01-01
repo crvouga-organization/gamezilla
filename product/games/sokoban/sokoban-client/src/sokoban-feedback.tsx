@@ -240,7 +240,7 @@ function shortWarning(report: SokobanDeadlockReport) {
   if (crates.length > 3)
     return t`${crates.length} crates stuck, including ${squareName(first.cell)}`;
   if (first.kind === 'wall-trap' && crates.length === 1)
-    return t`No route to a goal from ${squares}.`;
+    return t`Marked crate ${squares} can’t reach a goal.`;
   if (crates.every(({ kind }) => kind === 'corner'))
     return t`Corner trap at ${squares}.`;
   return t`Stuck at ${squares}.`;
