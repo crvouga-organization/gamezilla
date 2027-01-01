@@ -155,7 +155,7 @@ bun run --cwd platform/system/browser-contract-harness real                   # 
 bun run --cwd platform/system/browser-contract-harness real --engine firefox --only=locks/
 \`\`\`
 
-\`browser-contracts.yml\` runs the real browsers on every pull request that touches these packages, on every such push to \`main\` and twice a day.
+\`verify-browser-contracts.yml\` runs Chromium, Firefox and WebKit every 15 minutes and on manual dispatch.
 
 ## When a browser surprises you
 
