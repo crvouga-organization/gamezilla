@@ -57,15 +57,17 @@ export async function dailyOpening(d: Director, white: Player, black: Player) {
   );
 }
 
+const gameBoard = 'multiplayer-game';
+
 export async function playLine(
   d: Director,
   script: Line,
   { white, black }: { white: Player; black: Player }
 ) {
-  const gameBoard = 'multiplayer-game';
   for (const [n, [from, to, san]] of script.moves.entries()) {
     const [actor, opponent] = n % 2 === 0 ? [white, black] : [black, white];
     const ply = n + 1;
+    const drawing = ply === script.moves.length && script.ends !== 'ongoing';
     const side = actor === black ? 'black' : 'white';
     const board = actor.ui.get('multiplayer-board');
     const move = async () => {
@@ -94,8 +96,9 @@ export async function playLine(
         if (choice) await actor.hit('multiplayer-board-promotion-' + choice);
         else await move();
         await d.together(d.all, async (p) => {
+          if (drawing) await p.see('game-result-close');
           await seeMatchMove(p, ply, san);
-          if (n + 1 < script.moves.length || script.ends === 'ongoing') {
+          if (!drawing) {
             await p.attribute(gameBoard, 'data-outcome', 'ongoing');
             await p.attribute(gameBoard, 'data-can-move', String(actor !== p));
           }
