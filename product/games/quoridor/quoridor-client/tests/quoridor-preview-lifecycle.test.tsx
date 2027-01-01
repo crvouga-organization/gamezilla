@@ -18,6 +18,7 @@ function mountBoard(mode: 'classic' | 'hill', moves: readonly string[] = []) {
   const { clock, timers } = createHarnessClock();
   const [game, setGame] = createSignal(replayQuoridor(mode, moves));
   const [syncKey, setSyncKey] = createSignal(0);
+  const [viewer, setViewer] = createSignal<'white' | 'black'>();
   const [news, setNews] = createSignal(0);
   const actions: string[] = [];
   const view = render(() => (
@@ -30,6 +31,9 @@ function mountBoard(mode: 'classic' | 'hill', moves: readonly string[] = []) {
           },
           get syncKey() {
             return syncKey();
+          },
+          get viewer() {
+            return viewer();
           },
           orientation: 'white',
           interactive: true,
@@ -54,6 +58,7 @@ function mountBoard(mode: 'classic' | 'hill', moves: readonly string[] = []) {
     anchor,
     actions,
     setSyncKey,
+    setViewer,
     hearNews: () => {
       setNews((n) => n + 1);
       flush();
@@ -73,6 +78,24 @@ test('Escape on a selected wall anchor cancels without spending a wall in both v
     expect(view.queryByTestId('lifecycle-wall-commit')).toBeNull();
     expect(anchor().getAttribute('data-preview-edge-top')).toBe('false');
     expect(actions).toEqual([]);
+    view.unmount();
+  }
+});
+
+test('a different player cannot inherit a wall plan on an unchanged board', () => {
+  const { view, anchor, actions, setViewer } = mountBoard('classic');
+  try {
+    setViewer('white');
+    flush();
+    fireEvent.click(anchor());
+    fireEvent.click(view.getByTestId('lifecycle-action-d5h'));
+    expect(view.getByTestId('lifecycle-wall-undo')).toBeEnabled();
+    setViewer('black');
+    flush();
+    expect(view.queryByTestId('lifecycle-wall-commit')).toBeNull();
+    expect(view.queryByTestId('lifecycle-wall-undo')).toBeNull();
+    expect(actions).toEqual([]);
+  } finally {
     view.unmount();
   }
 });
