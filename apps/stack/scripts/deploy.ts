@@ -137,6 +137,10 @@ async function buildReleaseArtifacts() {
 }
 
 async function buildAndUploadVersion() {
+  const { assertWorkerContracts } = await import(
+    '@apps/api/scripts/contract-manifest'
+  );
+  await assertWorkerContracts();
   const [
     ,
     { config: prebuiltConfig, previousVersion },

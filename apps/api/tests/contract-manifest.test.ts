@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { APP as boot } from '@product/app-shell-shared/app-subs-boot';
 import {
+  assertWorkerContracts,
   buildContractManifest,
   missingNames,
   readCommittedContractManifest,
@@ -13,6 +14,25 @@ import {
 
 const committed = readCommittedContractManifest();
 const current = await buildContractManifest();
+
+test('a release cannot package a worker that will reject its own input manifest on startup', async () => {
+  await assertWorkerContracts();
+  const mutation = 'mutations:updatePrivacySettings';
+  const stale = {
+    ...committed,
+    fingerprints: { ...committed.fingerprints, [mutation]: 'previous-input' },
+  };
+  await expect(assertWorkerContracts(stale)).rejects.toThrow(mutation);
+});
+
+test('a release must be able to read every published game edition', async () => {
+  await expect(
+    assertWorkerContracts({
+      ...committed,
+      editions: [...committed.editions, 'retired@1'],
+    })
+  ).rejects.toThrow('retired@1');
+});
 
 test('the manifest contains no obsolete query or mutation names', () => {
   expect(missingNames(committed, current)).toEqual([]);
