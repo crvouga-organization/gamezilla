@@ -9,6 +9,52 @@ afterEach(cleanup);
 
 const shown = (id: string): boolean => screen.queryByTestId(id) !== null;
 
+test.each([390, 1440] as const)(
+  'at %ipx clearing minutes explains which clock Start game will use without losing focus',
+  async (width) => {
+    const sent: GameSessionInput[] = [];
+    mountFrame(
+      () =>
+        setupProps({
+          onChoose: async (input) => {
+            sent.push(input);
+          },
+          setup: hostSetup({
+            options: {
+              players: null,
+              groups: [],
+              position: 'fixture',
+              editable: true,
+              clock: { minutes: 7, increment: 4 },
+            },
+          }),
+        }),
+      width
+    );
+    const minutes = screen.getByRole('spinbutton', {
+      name: 'Minutes per side',
+    });
+    const increment = screen.getByRole('spinbutton', {
+      name: 'Seconds added after a move',
+    });
+    minutes.focus();
+    fireEvent.input(minutes, { target: { value: '' } });
+    fireEvent.keyDown(minutes, { key: 'Enter' });
+    flush();
+    expect(minutes).toHaveFocus();
+    expect(minutes).toHaveAttribute('aria-invalid', 'true');
+    expect(minutes).toHaveAccessibleDescription(
+      /Enter a whole number from 1 to 180\. Start game uses 7 min \+ 4 sec per move\./
+    );
+    expect(increment).toHaveValue(4);
+    fireEvent.change(minutes, { target: { value: '' } });
+    expect(sent).toEqual([]);
+    screen.getByTestId('game-session-start').click();
+    await Promise.resolve();
+    expect(sent).toEqual([{ operation: 'start' }]);
+  }
+);
+
 test('an invalid timed clock edit keeps the previous time and can be corrected', async () => {
   const chosen: unknown[] = [];
   mountFrame(
@@ -46,9 +92,17 @@ test('an invalid timed clock edit keeps the previous time and can be corrected',
   edit('minutes', '10');
   await Promise.resolve();
   expect(chosen).toEqual([]);
-  expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
+  const increment = screen.getByRole('spinbutton', {
+    name: 'Seconds added after a move',
+  });
+  expect(increment).toHaveAccessibleDescription(
+    'Enter a whole number from 0 to 60. Start game uses 5 min + 0 sec per move.'
+  );
   edit('increment', '4');
   await Promise.resolve();
+  expect(increment).toHaveAccessibleDescription('0 to 60 seconds');
+  expect(increment).not.toHaveAttribute('aria-invalid');
+  expect(screen.queryByText(/Start game uses/)).toBeNull();
   expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 4 }]);
 });
 
@@ -146,6 +200,26 @@ function openTable() {
       screen.getByTestId('game-session-time').getAttribute('data-value'),
   };
 }
+
+test('an unfinished edit follows the time accepted by the table without replacing the draft', async () => {
+  const table = openTable();
+  screen.getByTestId('game-session-timed').click();
+  flush();
+  const minutes = screen.getByRole('spinbutton', { name: 'Minutes per side' });
+  minutes.focus();
+  fireEvent.input(minutes, { target: { value: '' } });
+  flush();
+  expect(minutes).toHaveAccessibleDescription(/Start game is still untimed/);
+  await table.answer(true);
+  expect(minutes).toHaveFocus();
+  expect(minutes).toHaveValue(null);
+  expect(minutes).toHaveAccessibleDescription(
+    /Start game uses 5 min \+ 0 sec per move/
+  );
+  expect(table.sent).toEqual([
+    { operation: 'clock', minutes: 5, increment: 0 },
+  ]);
+});
 
 test('a time shows at once at an open table and stays in focus while it is sent', async () => {
   const table = openTable();
