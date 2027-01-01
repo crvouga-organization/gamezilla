@@ -23,7 +23,6 @@ import {
   quoridorGoal,
 } from '@product/quoridor-shared/quoridor-geometry';
 import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
-import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   evaluateTrial,
   type RouteTrial,
@@ -40,6 +39,10 @@ import { quoridorGuide, quoridorVerdict } from './quoridor-review';
 const Board = deferredComponent(
   () => import('./quoridor-board'),
   'QuoridorBoard'
+);
+const PracticeBoard = deferredComponent(
+  () => import('./quoridor-board'),
+  'PracticeBoard'
 );
 
 function detourCopy(mode: QuoridorMode) {
@@ -365,7 +368,6 @@ function createPractice(props: StudyProps) {
   return {
     index,
     line,
-    game,
     position,
     solved,
     setAttempt: (action: string) => {
@@ -402,17 +404,11 @@ export function QuoridorStudy(props: StudyProps) {
       <Narrative purpose="distance" update="event">
         {model.status()}
       </Narrative>
-      <Board
+      <PracticeBoard
         syncKey={model.index()}
         hintCells={model.hint.current()?.cells}
         position={model.position()}
         interactive={!model.solved()}
-        orientation={QUORIDOR_SIDES[model.game().turn] ?? 'white'}
-        setup={null}
-        hand={null}
-        committed={[]}
-        commitment={null}
-        sound
         testId="study-board"
         onAction={model.setAttempt}
       />

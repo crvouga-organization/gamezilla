@@ -293,11 +293,11 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
   );
 }
 
-function PracticeBoard(
+export function PracticeBoard(
   props: Pick<
     BoardViewProps,
-    'position' | 'interactive' | 'onAction' | 'testId'
-  >
+    'position' | 'interactive' | 'onAction' | 'testId' | 'hintCells'
+  > & { readonly syncKey?: number }
 ): JSX.Element {
   const state = createPlayingState(props);
   return (
@@ -306,7 +306,8 @@ function PracticeBoard(
       interactive={state.interactive()}
       onAction={state.commitAction}
       testId={props.testId}
-      syncKey={0}
+      hintCells={props.hintCells}
+      syncKey={props.syncKey ?? 0}
       state={state}
       hideControls={!props.interactive}
     />

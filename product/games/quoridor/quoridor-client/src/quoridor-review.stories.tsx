@@ -152,6 +152,7 @@ export const RetryJump: Story = {
     await userEvent.click(await page.findByTestId('study-board-action-e7'));
     await expect(await page.findByText(/e7 also works/)).toBeVisible();
     await expect(page.queryByRole('button', { name: 'Show hint' })).toBeNull();
+    await expect(page.queryByTestId('study-board-wall-status')).toBeNull();
   },
 };
 
