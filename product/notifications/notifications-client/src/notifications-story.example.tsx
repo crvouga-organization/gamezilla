@@ -50,7 +50,6 @@ export function storyDefaultCard(
       <NotificationCardDefault
         interaction={interaction}
         actions={actions}
-        onOpen={() => undefined}
         testID={testID}
         actionTestID={(action) => `${testID}-${action.id}`}
       />
@@ -179,6 +178,44 @@ export async function checkArchiveFailure(
   );
   await expect(retry).toHaveBeenCalledTimes(1);
 }
+
+async function openFullMessage(
+  canvasElement: HTMLElement,
+  trigger: HTMLElement
+) {
+  await userEvent.click(trigger);
+  const dialog = within(
+    await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+      name: 'Full message',
+    })
+  );
+  await expect(
+    dialog.getByText(/Tournament Of Champions And Friends/)
+  ).toBeVisible();
+  await expect(dialog.getByText(/plan to stay a while/)).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: 'Mark as read' })
+  ).toBeEnabled();
+  return dialog;
+}
+
+async function fromTitle(canvasElement: HTMLElement) {
+  const title = await within(canvasElement).findByText(
+    /Tournament Of Champions And Friends/
+  );
+  await openFullMessage(canvasElement, title);
+}
+
+async function returnToInbox(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const read = await canvas.findByRole('button', { name: 'Read full message' });
+  const dialog = await openFullMessage(canvasElement, read);
+  await userEvent.click(dialog.getByRole('button', { name: 'Back to inbox' }));
+  await expect(read).toHaveFocus();
+  await expect(canvas.getByRole('img', { name: 'Unread' })).toBeVisible();
+}
+
+export const checkFullMessage = { fromTitle, returnToInbox };
 
 export async function checkAnswerFailed(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);

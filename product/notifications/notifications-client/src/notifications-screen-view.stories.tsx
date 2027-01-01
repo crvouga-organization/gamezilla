@@ -16,6 +16,7 @@ import { NotificationsScreenView } from './notifications-screen-view';
 import {
   checkAnswerFailed,
   checkArchiveFailure,
+  checkFullMessage,
   storyAccepted,
   storyCardActions,
   storyDailyGame,
@@ -395,7 +396,7 @@ export const ChoiceFailed: Story = {
     ),
 };
 
-/** Long titles and bodies wrap to their line limits. */
+/** A preview can be read in full without leaving the inbox or marking it read. */
 export const LongContent: Story = {
   args: {
     sections: storySections([
@@ -414,6 +415,12 @@ export const LongContent: Story = {
       ],
     ]),
   },
+  play: ({ canvasElement }) => checkFullMessage.returnToInbox(canvasElement),
+};
+
+export const FullMessage: Story = {
+  args: { ...LongContent.args },
+  play: ({ canvasElement }) => checkFullMessage.fromTitle(canvasElement),
 };
 
 /** A guest may not have an inbox: the sign-in way forward replaces it. */
