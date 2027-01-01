@@ -254,6 +254,46 @@ async function expectBonusSuggestion(page: Page) {
   expect(Math.min(width, height)).toBeGreaterThanOrEqual(128);
 }
 
+test('storybook integration: Word Tiles bonus drill restores keyboard play after reset and returns to the bonus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openStory(page, 'missed-bingo', 'review');
+  const better = page.getByTestId('companion-review-best');
+  if (!(await better.isVisible())) {
+    await page.getByTestId('game-command-more').press('Enter');
+  }
+  await better.press('Enter');
+  const launcher = page.getByRole('button', {
+    name: 'Replay seven-tile bonus',
+  });
+  const reset = page.getByRole('button', { name: 'Reset drill' });
+  const back = page.getByRole('button', { name: 'Back to review' });
+  const first = page.getByTestId('word-tiles-puzzle-rack-0');
+  const center = page.getByTestId('word-tiles-puzzle-cell-h8');
+  await launcher.press('Enter');
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Shift+Tab');
+  await expect(center).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(center).toHaveAttribute('data-state', 'tentative');
+  await reset.press('Enter');
+  await expect(first).toBeFocused();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(center).toHaveAttribute('data-state', 'empty');
+  await back.press('Enter');
+  await expect(launcher).toBeFocused();
+  await expect(launcher).toBeInViewport({ ratio: 1 });
+  await expectBonusSuggestion(page);
+  await page.keyboard.press('Enter');
+  await expect(first).toBeFocused();
+  await back.press('Enter');
+  await expect(launcher).toBeFocused();
+});
+
 for (const [width, height] of [
   [320, 454],
   [320, 496],
@@ -306,7 +346,12 @@ for (const [width, height] of [
         );
       })
       .toBe(true);
-    await page.getByRole('button', { name: 'Back to review' }).click();
+    const back = page.getByRole('button', { name: 'Back to review' });
+    await expect(back).toBeFocused();
+    await back.click();
+    await expect(
+      page.getByRole('button', { name: 'Replay seven-tile bonus' })
+    ).toBeFocused();
     await expect(
       page.getByRole('button', { name: 'View report' })
     ).toBeVisible();
