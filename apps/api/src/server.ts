@@ -20,7 +20,7 @@ import {
   preflightResponse,
 } from './worker-route-responses';
 
-export { PubSubHub } from './pubsub-hub';
+export { PubSubHub } from './lazy-pubsub-hub';
 export { RoomServer } from './room';
 
 function isLichessExport(pathname: string, method: string): boolean {

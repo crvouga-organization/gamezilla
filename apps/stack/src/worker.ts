@@ -8,8 +8,8 @@ import type {
 } from '@product/app-root-shared/worker-handler';
 import { type AssetFetcher, serveAsset } from './asset-fallback';
 
-export { PubSubHub } from '@apps/api/pubsub-hub';
 export { RoomServer } from '@apps/api/room';
+export { PubSubHub } from '@apps/api/server';
 export { RoomStorageArchive } from './room-storage-archive';
 
 export type AppWorkerEnv = ApiWorkerEnv & {
@@ -27,19 +27,7 @@ export default {
       request.method === 'POST' &&
       /^\/api\/mobile-update\/\d+\.\d+\.\d+(?:-[a-f0-9]{64})?$/.test(path)
     ) {
-      const descriptor = path.slice(5) + '.json';
-      const url = new URL('/' + descriptor, request.url);
-      const { mobileUpdate, nativeDescriptor } = await import(
-        './mobile-updates'
-      );
-      const update = await mobileUpdate(descriptor, env);
-      if (!update) return env.ASSETS.fetch(new Request(url));
-      if (!update.ok) return update;
-      return nativeDescriptor(
-        update,
-        path.slice('/api/mobile-update/'.length),
-        url.origin
-      );
+      return serveMobileDescriptor(path, request, env);
     }
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
@@ -91,6 +79,7 @@ async function serveRetainedFallback(
     const archive = await mobileUpdate(
       path.slice(1),
       env,
+      createGlobalHttpClient(),
       request.method === 'HEAD'
     );
     if (archive) return archive;
@@ -117,4 +106,22 @@ async function serveRetainedFallback(
           defer: (task) => ctx.waitUntil(task),
         }
       );
+}
+
+async function serveMobileDescriptor(
+  path: string,
+  request: Request,
+  env: AppWorkerEnv
+): Promise<Response> {
+  const descriptor = path.slice(5) + '.json';
+  const url = new URL('/' + descriptor, request.url);
+  const { mobileUpdate, nativeDescriptor } = await import('./mobile-updates');
+  const update = await mobileUpdate(descriptor, env, createGlobalHttpClient());
+  if (!update) return env.ASSETS.fetch(new Request(url));
+  if (!update.ok) return update;
+  return nativeDescriptor(
+    update,
+    path.slice('/api/mobile-update/'.length),
+    url.origin
+  );
 }

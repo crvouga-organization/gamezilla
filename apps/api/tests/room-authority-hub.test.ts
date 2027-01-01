@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { PubSubHub } from '@apps/api/pubsub-hub';
+import { PubSubHub } from '@apps/api/server';
 import { PUBSUB_HUB_NAME } from '@platform/pubsub-websocket-server/hub-http';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {

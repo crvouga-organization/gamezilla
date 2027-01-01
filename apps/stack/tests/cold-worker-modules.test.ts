@@ -41,6 +41,7 @@ const FORBIDDEN_COLD = [
   'worker-http',
 ] as const;
 const FORBIDDEN_ENTRY = [
+  'apps/api/src/pubsub-hub.ts',
   'platform/room/room-shared/src/wire.ts',
   'platform/std/keyword-shared/src/',
   'product/feedback/feedback-shared/src/bug-report.ts',
