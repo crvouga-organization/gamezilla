@@ -7,7 +7,6 @@ import {
   isOwnSpaceHere,
 } from './actor-visible-spaces-sql';
 import { filterBlockedHostsSql } from './host-block-sql';
-import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
 
@@ -21,10 +20,7 @@ export const spaceByLink = defineQuery({
   hydrates: ['spaces'],
   name: 'spaceByLink',
   changesWith: 'followed',
-  entryChannel: ({ spaceId }, { actorId }) => [
-    ownerTopic(actorId),
-    roomTopic(spaceId),
-  ],
+  entryChannel: (_, { actorId }) => [ownerTopic(actorId)],
   heldByNewOwner: isOwnSpaceHere,
   params: spaceParams,
   sampleParams: { spaceId: 'space_x' },
