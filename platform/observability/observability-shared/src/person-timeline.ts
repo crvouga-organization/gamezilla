@@ -89,7 +89,8 @@ function describe(span: NarrateSpan, slowMs: number): Described | undefined {
 function byName(span: NarrateSpan): Described | undefined {
   const { name } = span;
   if (name === SPAN.ROUTE_CHANGE) return routeRow(span);
-  if (name === SPAN.INTERACTION_TIMING) return timingRow(span);
+  if (name === SPAN.INTERACTION_TIMING || name === SPAN.INTERACTION_SLOW)
+    return timingRow(span);
   if (name.startsWith(SPAN.INTERACTION_PREFIX)) return interactionRow(span);
   if (name === SPAN.HTTP_REQUEST) return requestRow(span);
   if (name === SPAN.MUTATION_REPLAY || name === SPAN.MUTATION_REJECTED)

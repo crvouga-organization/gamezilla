@@ -10,6 +10,7 @@ import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import {
   installInteractionTiming,
   recordInteractionTiming,
+  SLOW_INTERACTION_SPAN,
   type TimedFrame,
   type TimedInput,
 } from '@platform/observability-client/interaction-timing';
@@ -108,6 +109,22 @@ test('a pointerup span splits delay, work, paint, and the longest script', async
   expect(span.attributes[ATTR.APP_INTERACTION_SCRIPT_MS]).toBe(120);
   expect(span.attributes[ATTR.CODE_FUNCTION_NAME]).toBe('onUp');
   expect(span.attributes[ATTR.CODE_FILE_PATH]).toBe(SCRIPT_FILE);
+});
+
+test('only an input slower than the 200 ms promise gets the span that is always kept', async () => {
+  recordInteractionTiming({
+    timeOriginMs: TIME_ORIGIN_MS,
+    inputs: [
+      { ...DROP, durationMs: 200 },
+      { ...DROP, durationMs: 201 },
+    ],
+    frames: [],
+  });
+  await present(telemetry.runtime, 'browser telemetry').forceFlush();
+  expect(exporter.getFinishedSpans().map((span) => span.name)).toEqual([
+    'interaction.timing',
+    SLOW_INTERACTION_SPAN,
+  ]);
 });
 
 test('a frame outside the input does not blame a script', async () => {

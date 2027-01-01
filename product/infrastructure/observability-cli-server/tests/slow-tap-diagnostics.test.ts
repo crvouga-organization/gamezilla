@@ -12,7 +12,7 @@ function tap(traceId: string, durationMs: number, target: string) {
   return otlpSpan({
     traceId,
     spanId: '01',
-    name: 'interaction.timing',
+    name: 'interaction.slow',
     startMs: base,
     endMs: base + durationMs,
     attributes: [
@@ -47,7 +47,7 @@ test('slow taps name their script and function without free text', async () => {
   expect(report).toMatchObject({
     windows: [
       {
-        source: 'interaction.timing',
+        source: 'interaction.slow',
         found: 2,
         taps: [
           {
@@ -65,6 +65,7 @@ test('slow taps name their script and function without free text', async () => {
           { id: 'ab'.repeat(16), spans: [{ durationMs: 300 }] },
         ],
       },
+      { source: 'interaction.timing', found: 0 },
       { source: 'main_thread.stall', found: 0 },
     ],
   });

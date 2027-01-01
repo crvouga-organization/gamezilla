@@ -6,6 +6,7 @@ export const SPAN = {
   CLIENT_ERROR: 'client.error',
   HTTP_REQUEST: 'http.server.request',
   INTERACTION_PREFIX: 'interaction.',
+  INTERACTION_SLOW: 'interaction.slow',
   INTERACTION_TIMING: 'interaction.timing',
   MUTATION_REJECTED: 'mutation.rejected',
   MUTATION_REPLAY: 'mutation.replay',

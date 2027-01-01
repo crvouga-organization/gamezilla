@@ -14,6 +14,7 @@ import {
   personDeviceOs,
 } from '@platform/observability-client/experience-device';
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
+import { SLOW_INTERACTION_SPAN } from '@platform/observability-client/interaction-timing';
 import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
 import {
   installMainThreadStallWatch,
@@ -173,6 +174,7 @@ function openTelemetry(
     environment: UNSTATED_ENVIRONMENT,
     buildSha,
     traceSampleRatio: BROWSER_TRACE_SAMPLE_RATIO,
+    alwaysSampledRoots: [SLOW_INTERACTION_SPAN],
     identity: browserObservabilityIdentity,
     page,
     exporter: createHttpSpanExporter({

@@ -9,7 +9,11 @@ import { safeName, secondsBefore } from './production-diagnostics';
 
 const DAY_SECONDS = 86_400;
 const SLOW_TAP_MS = 200;
-const TAP_SPANS = ['interaction.timing', 'main_thread.stall'] as const;
+const TAP_SPANS = [
+  'interaction.slow',
+  'interaction.timing',
+  'main_thread.stall',
+] as const;
 const KINDS = new Set(['click', 'pointerdown', 'pointerup', 'keydown']);
 const SCRIPT = /([a-z0-9_.-]{1,80}\.(?:js|ts|tsx))$/i;
 const TARGET = /^(?:screen|component|role|element):[a-z0-9_.-]{1,60}$/i;
