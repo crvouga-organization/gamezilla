@@ -144,14 +144,21 @@ function assertRowUpdated(changes: number): void {
 
 const orNull = <T>(v: T | null | undefined): T | null => v ?? null;
 
+type UpdateRowOptions = {
+  readonly turnTime?: string;
+  readonly archived?: boolean;
+  readonly clearPgn?: boolean;
+};
+
 function updateGameRow(
   game: MultiplayerGame,
   before: MultiplayerGame,
   nowMs: number,
-  options?: { readonly turnTime?: string; readonly archived?: boolean }
+  options?: UpdateRowOptions
 ) {
   const archived = options?.archived === true;
-  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
+  const pgn = options?.clearPgn ? '' : game.pgn;
+  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${pgn},
       turn_times = CASE WHEN ${archived} THEN NULL WHEN ${options?.turnTime !== undefined} THEN COALESCE(turn_times, '') || ${options?.turnTime ?? null} ELSE turn_times END,
       revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${orNull(game.winners)}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
@@ -363,7 +370,7 @@ export class MultiplayerGameRepository {
     before: MultiplayerGame,
     game: MultiplayerGame,
     nowMs: number,
-    options?: { readonly turnTime?: string; readonly archived?: boolean }
+    options?: UpdateRowOptions
   ): Promise<void> {
     assertMutableOrSettledAgreement(before, game);
     const res = await this.tx.run(
@@ -434,6 +441,7 @@ export class MultiplayerGameRepository {
     const opts = {
       ...(turnTime === undefined ? {} : { turnTime }),
       archived: end !== null,
+      clearPgn: end?.writesArchive === true,
     };
     const written = this.persistUpdate(before, game, nowMs, opts);
     if (!server) {
@@ -444,7 +452,7 @@ export class MultiplayerGameRepository {
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
       ...this.endFollowUps(game, nowMs, end),
       ...publishedStates(game, ended, write.announce).map((s) =>
-        this.publishSaved(s, nowMs, publish)
+        this.publishSaved(s, nowMs, publish, !ended)
       ),
       this.afterServerWrite(before, game, nowMs, {
         ended,
@@ -461,22 +469,16 @@ export class MultiplayerGameRepository {
   private publishSaved(
     game: MultiplayerGame,
     nowMs: number,
-    publish: SaveGameWrite['publish']
+    publish: SaveGameWrite['publish'],
+    hydrateSettled: boolean
   ): Promise<void> {
     if (publish === undefined) return Promise.resolve();
-    return publishMatchGame(
-      {
-        tx: this.tx,
-        env: {
-          now: () => new Date(nowMs),
-          createId: publish.createId,
-          ...(publish.serverNow === undefined
-            ? {}
-            : { serverNow: publish.serverNow }),
-        },
-      },
-      game
-    );
+    const env = {
+      now: () => new Date(nowMs),
+      createId: publish.createId,
+      ...(publish.serverNow ? { serverNow: publish.serverNow } : {}),
+    };
+    return publishMatchGame({ tx: this.tx, env }, game, { hydrateSettled });
   }
 
   private async afterServerWrite(

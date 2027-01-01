@@ -1,8 +1,12 @@
 import { expect, test } from 'bun:test';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { pgnExtends } from '@product/game-matchmaking-shared/live-match-command';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -222,6 +226,70 @@ test('chessMultiplayerSession never emits duplicate archived stubs for bookmark.
     expect(behind).toHaveLength(1);
     expect(behind[0]?.['id']).toBe('archived-1');
     expect(String(behind[0]?.['pgn'] ?? '')).toContain('4. Qxf7# 1-0');
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
+    await db.disconnect();
+  }
+});
+
+test('pgnExtends ignores differing PGN header blocks while rejecting divergent moves', () => {
+  const live =
+    '[Event "?"]\n[Site "?"]\n[White "?"]\n[Black "?"]\n[Result "*"]\n\n1. e4 e5 *';
+  const archived =
+    '[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
+  expect(pgnExtends(live, archived)).toBe(true);
+  expect(pgnExtends(live.replace('e4 e5', 'd4 d5'), archived)).toBe(false);
+  expect(pgnExtends(live, '')).toBe(false);
+});
+
+test('settled rematch publish hydrates archived PGN when chess_multiplayer_games.pgn is empty', async () => {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    matchmakingOwners,
+  ]);
+  registerChessHistoryCodecLoader(async () => scholarsCodecPort(() => {}));
+  try {
+    await reconcileOutbox(db);
+    await db.run(sql`
+      INSERT INTO chess_multiplayer_games
+        (id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, time_control, stakes, created_at, updated_at)
+      VALUES
+        ('archived-1', 'archived-1', 'alice', 'bob', ${SCHOLARS_FINAL_FEN}, '', 7, '', 'white', 'checkmate', '5+0', 'casual', ${MATCH_STAMP}, ${MATCH_STAMP})
+    `);
+    await db.run(sql`
+      INSERT INTO match_history (id, white_id, black_id, meta, payload, created_at, updated_at)
+      VALUES ('archived-1', 'alice', 'bob', ${Number(ARCHIVED_META)}, ${ARCHIVED_PAYLOAD}, ${MATCH_STAMP}, ${MATCH_STAMP})
+    `);
+    const [raw] = await db.query(
+      sql<Parameters<MultiplayerGameRepository['save']>[0]>`
+        SELECT * FROM chess_multiplayer_games WHERE id = 'archived-1'`
+    );
+    if (raw === undefined) throw new Error('missing seeded match');
+    const repo = new MultiplayerGameRepository(db);
+    await repo.save(
+      raw,
+      { ...raw, revision: 8, rematch_offer_by: 'bob' },
+      Date.parse(MATCH_STAMP),
+      {
+        server: true,
+        publish: {
+          createId: () => 'evt-rematch',
+          serverNow: () => new Date(MATCH_STAMP),
+        },
+      }
+    );
+    const [event] = await db.query(
+      sql<{
+        payload: string;
+      }>`SELECT payload FROM outbox_events WHERE id = 'evt-rematch'`
+    );
+    expect(String(event?.payload ?? '')).toContain('4. Qxf7# 1-0');
+    const [stub] = await db.query(
+      sql<{
+        pgn: string;
+      }>`SELECT pgn FROM chess_multiplayer_games WHERE id = 'archived-1'`
+    );
+    expect(stub?.pgn).toBe('');
   } finally {
     resetRegisteredChessHistoryCodecForTests();
     await db.disconnect();

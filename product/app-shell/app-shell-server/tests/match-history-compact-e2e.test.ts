@@ -126,7 +126,7 @@ async function verifyOnlineRoundtrip(db: SqlClient): Promise<void> {
   await repo.save(before, after, NOW_MS, { server: true });
   const [stub] = await db.query(sql<{ pgn: string; turn_times: string | null }>`
     SELECT pgn, turn_times FROM chess_multiplayer_games WHERE id = 'ch-online'`);
-  expect(stub).toEqual({ pgn: SCHOLARS_PGN, turn_times: null });
+  expect(stub).toEqual({ pgn: '', turn_times: null });
   const [mh] = await db.query(sql<Record<string, unknown>>`
     SELECT id, payload FROM match_history WHERE id = 'ch-online'`);
   expect(String(mh?.['payload']).length).toBeLessThan(40);
@@ -140,9 +140,19 @@ async function verifyOnlineRoundtrip(db: SqlClient): Promise<void> {
     { name: multiplayerSessionQuery.name, params: {} }
   );
   if (!('tables' in onlineRead)) throw new Error(onlineRead.status);
-  const wire = onlineRead.tables['chess_multiplayer_games']?.[0];
+  const wires = onlineRead.tables['chess_multiplayer_games'] ?? [];
+  expect(wires).toHaveLength(1);
+  const wire = wires[0];
+  expect(wire?.['created_at']).toBe(NOW_ISO);
+  expect(wire?.['reason']).toBe('checkmate');
   expect(wire?.['fen']).toBe(FINAL_FEN);
-  expect(wire?.['pgn']).toBe(SCHOLARS_PGN);
+  const hydratedPgn = String(wire?.['pgn']);
+  expect(hydratedPgn).toContain('4. Qxf7# 1-0');
+  expect(
+    TURN_GAMES.turnsForPosition(FINAL_FEN)
+      ?.moves(FINAL_FEN, hydratedPgn, [])
+      .map((move) => move.label)
+  ).toEqual(SCHOLARS_MOVES.map((move) => move.san));
 }
 
 async function verifyFriendAndPrivacy(db: SqlClient): Promise<void> {

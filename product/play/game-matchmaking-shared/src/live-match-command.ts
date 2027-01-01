@@ -5,6 +5,7 @@ import type { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {
   DecideMultiplayerGame,
+  encodePgnDelta,
   MATCH_NOT_IN_ROOM,
   MATCH_ROOM_BEHIND,
   type MatchDecision,
@@ -20,6 +21,19 @@ import {
   SeatControlChanged,
   type SeatControlChangedPayload,
 } from './simulation-execution';
+
+function pgnMoveText(pgn: string): string {
+  return pgn.startsWith('[')
+    ? pgn.replace(/^(?:\[[^\n]*\]\r?\n)+\r?\n?/, '')
+    : pgn;
+}
+
+export function pgnExtends(beforePgn: string, afterPgn: string): boolean {
+  return (
+    encodePgnDelta(pgnMoveText(beforePgn), pgnMoveText(afterPgn)).pgnMode !==
+    'replace'
+  );
+}
 
 export type MatchRooms = {
   readonly rooms: RoomServicePort;

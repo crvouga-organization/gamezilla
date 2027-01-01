@@ -186,7 +186,7 @@ const mutants: readonly Mutant[] = [
     ...finished,
     id: 'confirm-a-move-the-game-went-on-without',
     evidence: /\(fail\) a finished game refuses a move in whose place another/,
-    find: "encodePgnDelta(decided.pgn, ended.pgn).pgnMode !== 'replace'",
+    find: 'pgnExtends(decided.pgn, ended.pgn)',
     replace: 'true',
   },
   {

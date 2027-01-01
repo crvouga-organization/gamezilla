@@ -48,10 +48,20 @@ function toPublishedGame(game: MultiplayerGame): MatchRoomGame {
 
 export async function publishMatchGame(
   ctx: OutboxSendCtx,
-  game: MultiplayerGame
+  game: MultiplayerGame,
+  options?: { readonly hydrateSettled?: boolean }
 ): Promise<void> {
+  const hydrated =
+    options?.hydrateSettled !== false &&
+    ctx.env.serverNow !== undefined &&
+    game.outcome !== 'ongoing' &&
+    game.pgn === ''
+      ? await (
+          await import('@product/match-history-shared/match-history-archive')
+        ).hydrateSettledGamePgn(ctx.tx, game)
+      : game;
   await new Outbox(ctx).send({
     id: ctx.env.createId(),
-    message: MultiplayerGameChanged(toPublishedGame(game)),
+    message: MultiplayerGameChanged(toPublishedGame(hydrated)),
   });
 }
