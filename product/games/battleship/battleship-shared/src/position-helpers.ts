@@ -141,9 +141,7 @@ const blockedByPosition = new WeakMap<
   ReadonlySet<string>
 >();
 
-export function blockedForTurn(
-  battle: BattleshipPosition
-): ReadonlySet<string> {
+function blockedForTurn(battle: BattleshipPosition): ReadonlySet<string> {
   const known = blockedByPosition.get(battle);
   if (known) return known;
   const blocked = blockedTargetCells(battle.shots[battle.turn], battle.mode);
@@ -295,6 +293,7 @@ const READ_POSITIONS = new Map<string, BattleshipPosition>();
 const MAX_READ_POSITIONS = 256;
 
 export const positionSupport = {
+  blockedForTurn,
   emptyDropState: EMPTY_DROP_STATE,
   readPositions: READ_POSITIONS,
   emptyBattle(mode: BattleMode): BattleshipPosition {

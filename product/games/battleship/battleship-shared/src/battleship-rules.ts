@@ -39,7 +39,7 @@ import {
 } from './battleship-rounds';
 import { hasDrops, salvoProposal, salvoShotCount } from './battleship-salvo';
 import { isNoTouch, radarContacts } from './battleship-spacing';
-import { blockedForTurn, clearedHaloForShots } from './position-helpers';
+import { clearedHaloForShots, positionSupport } from './position-helpers';
 import {
   BATTLESHIP_REASON,
   otherSide,
@@ -60,7 +60,7 @@ function proposedCells(
   const request = parseProposal(proposal);
   if (!request || battle.winner !== null) return null;
   if (!availableRound(battle, request.round)) return null;
-  const blocked = blockedForTurn(battle);
+  const blocked = positionSupport.blockedForTurn(battle);
   if (request.round === 'salvo') {
     const needed = salvoShotCount(battle, untargetedCells(battle).length);
     if (

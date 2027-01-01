@@ -147,6 +147,11 @@ const variants = (['classic', 'pop-out'] as const).flatMap((mode) =>
 );
 
 test('variant histories preserve independent gravity, scoring, legal actions and replay', () => {
+  const descendingDiagonal = [3, 2, 2, 1, 4, 1, 1, 0, 4, 0, 5, 0, 0];
+  playSeries(
+    { mode: 'classic', board: '7x6', targetWins: 1 },
+    descendingDiagonal
+  );
   assertProperty(
     'Connect Four variants',
     fc.property(
