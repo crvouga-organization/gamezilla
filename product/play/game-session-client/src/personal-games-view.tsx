@@ -10,6 +10,7 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import {
   Records,
@@ -415,45 +416,41 @@ function Browse(props: Loaded & { query: string }) {
   );
 }
 
-function SearchTools(props: {
-  query: string;
-  setQuery: (query: string) => void;
-  onBack: () => void;
-}) {
-  return (
-    <>
-      <Field
-        meaning="search"
-        name="my-games"
-        accessibleName={t`Search my games`}
-        placeholder={t`Player, result, opening, date or game`}
-        value={props.query}
-        onEdit={props.setQuery}
-        dataSet={{ testid: 'personal-search', sensitive: 'true' }}
-      />
-      <Action
-        scope="task"
-        purpose="support"
-        label={t`Back to search`}
-        run={props.onBack}
-      />
-    </>
-  );
-}
-
 /** Search past games, compare results and open a game for review. */
 export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
+  const fromSearch = useOptionalRouter()?.currentHref?.() === '/search';
   return (
     <Directory
       route="personal-games"
-      trail={[{ name: t`My games and stats` }]}
+      trail={
+        fromSearch
+          ? [{ name: t`My games and stats` }]
+          : [
+              { name: t`Matches`, onClick: props.onBack },
+              { name: t`My games and stats` },
+            ]
+      }
       tools={
-        <SearchTools
-          query={query()}
-          setQuery={setQuery}
-          onBack={props.onBack}
-        />
+        <>
+          <Field
+            meaning="search"
+            name="my-games"
+            accessibleName={t`Search my games`}
+            placeholder={t`Player, result, opening, date or game`}
+            value={query()}
+            onEdit={setQuery}
+            dataSet={{ testid: 'personal-search', sensitive: 'true' }}
+          />
+          <Show when={fromSearch}>
+            <Action
+              scope="task"
+              purpose="support"
+              label={t`Back to search`}
+              run={props.onBack}
+            />
+          </Show>
+        </>
       }
     >
       <Records purpose="search">
