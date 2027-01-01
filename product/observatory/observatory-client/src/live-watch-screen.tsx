@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { useReturn } from '@platform/ui-semantic-client/semantic-page';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { liveSessionIdSchema } from '@product/observatory-shared/live-session';
 import { ONLINE_NOW_PATH } from '@product/observatory-shared/observatory-routes';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
@@ -11,16 +12,30 @@ import { useWatchedPlace } from './live-report-client';
 import { LiveWatchScreenView } from './live-watch-screen-view';
 import { useLiveWatch } from './use-live-watch';
 
+function WatchConnection(props: { readonly sessionId: string }): JSX.Element {
+  useLiveSocket('observatory-watch');
+  useWatchedPlace(untrack(() => props.sessionId));
+  return null;
+}
+
 function WatchedSession(props: { readonly sessionId: string }): JSX.Element {
   const stopWatching = useReturn(ONLINE_NOW_PATH);
   const watch = useLiveWatch(() => props.sessionId);
-  useWatchedPlace(untrack(() => props.sessionId));
+  const active = () => {
+    const state = watch.state();
+    return state.kind === 'loading' || state.kind === 'watching';
+  };
   return (
-    <LiveWatchScreenView
-      state={watch.state()}
-      onRetry={watch.retry}
-      onBack={stopWatching}
-    />
+    <>
+      <Show when={active()}>
+        <WatchConnection sessionId={props.sessionId} />
+      </Show>
+      <LiveWatchScreenView
+        state={watch.state()}
+        onRetry={watch.retry}
+        onBack={stopWatching}
+      />
+    </>
   );
 }
 
