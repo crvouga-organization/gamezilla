@@ -55,6 +55,11 @@ export function useArchiveBookmarks(
   return {
     active,
     matched,
+    hasUnloadedSessions(saved: readonly GameHistoryRecord[]) {
+      const local = (id: string) => ofThisGame(id) && !id.startsWith(remote());
+      const total = store.ids().filter(local).length;
+      return saved.filter((row) => !row.matched).length < total;
+    },
     replay,
     ready: store.ready,
     loadFailed: store.loadFailed,

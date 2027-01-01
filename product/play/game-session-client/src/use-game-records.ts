@@ -1,9 +1,11 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import type {
-  GameRecordMetadata,
-  GameSide,
-  RecordedMove,
+import {
+  type GamePositionRules,
+  type GameRecordMetadata,
+  type GameSide,
+  gameSides,
+  type RecordedMove,
 } from '@platform/turn-game-shared/game-rules';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
@@ -44,6 +46,7 @@ import {
 } from '@product/turn-game-client/turn-games-context';
 import { createMemo, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
+import type { GameType } from './history-filter';
 import { sameEntries, sameItems } from './history-identity';
 import {
   createFinishedMatches,
@@ -276,6 +279,35 @@ export function useDeviceGameRecords(gameId: () => string) {
 export function useGameRecords(gameId: () => string) {
   return useRecords(gameId, false);
 }
+
+function historyPages(
+  matches: ReturnType<typeof createFinishedMatches>,
+  kept: ReturnType<typeof useKeptSessions>,
+  game: () => GamePositionRules
+) {
+  const mixedSeats = {
+    hasMore: () => kept.hasMore() && gameSides(game()).length > 2,
+    loadMore: kept.loadMore,
+  };
+  const sources = {
+    all: [matches, kept],
+    human: [matches, kept],
+    rated: [matches],
+    bots: [mixedSeats],
+    local: [mixedSeats],
+    takeback: [kept],
+  };
+  return {
+    hasMore: (type: GameType = 'all') =>
+      sources[type].some((source) => source.hasMore()),
+    loadMore(type: GameType = 'all') {
+      for (const source of sources[type]) {
+        if (source.hasMore()) source.loadMore();
+      }
+    },
+  };
+}
+
 function useRecords(gameId: () => string, deviceOnly: boolean) {
   const { myId, rules, space } = useSpaceRecords(gameId);
   const { bookmarks } = space;
@@ -323,15 +355,16 @@ function useRecords(gameId: () => string, deviceOnly: boolean) {
       local.loading() ||
       matched.loading()
   );
+  const moreSessions = createMemo(
+    () =>
+      kept.hasMore() &&
+      (!bookmarks.active() || bookmarks.hasUnloadedSessions(records()))
+  );
   return {
     records,
     ...space,
     isLoading,
-    hasMore: () => matches.hasMore() || kept.hasMore(),
-    loadMore() {
-      if (matches.hasMore()) matches.loadMore();
-      if (kept.hasMore()) kept.loadMore();
-    },
+    ...historyPages(matches, { ...kept, hasMore: moreSessions }, selected),
   };
 }
 

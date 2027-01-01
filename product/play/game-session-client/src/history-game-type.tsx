@@ -22,6 +22,7 @@ export function useGameType(history: GameHistoryScreenViewProps) {
     const choices = types.filter(
       ({ key }) =>
         key === history.controls.gameType ||
+        history.hasMore?.(key) ||
         (records.some(byType[key]) && !records.every(byType[key]))
     );
     return [{ key: 'all' as const, label: t`All games` }, ...choices];
