@@ -5,6 +5,7 @@ import { PracticeJourney } from '@product/game-menu-client/game-menu-catalog.exa
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
+  createConfirmedSimulationFixture,
   type GameTableStory,
   renderGameTable,
   textLineTops,
@@ -157,6 +158,64 @@ export const Finished: Story = {
     } satisfies GameTableStory,
   },
 };
+
+function escapeJourney(): Story {
+  let feed: ReturnType<typeof createConfirmedSimulationFixture>;
+  return {
+    ...Finished,
+    render: (args, context) => {
+      feed = createConfirmedSimulationFixture('white');
+      return (
+        <feed.Provider>
+          {renderGameTable(
+            { gameId: 'light-cycles', presentation },
+            TRIO,
+            args,
+            context
+          )}
+        </feed.Provider>
+      );
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      const page = within(canvasElement.ownerDocument.body);
+      feed.send({
+        side: 'white',
+        tick: 152,
+        position: trio(152, 1),
+        completed: false,
+      });
+      feed.send({
+        side: 'white',
+        tick: 153,
+        position: COMPLETED,
+        completed: true,
+      });
+      flush();
+      await userEvent.click(await page.findByTestId('game-result-close'));
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Review final score' })
+      );
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Could I have escaped?' })
+      );
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Go up' })
+      );
+      const review = canvas.getByTestId('game-session-board-review');
+      await expect(review).toHaveTextContent(
+        'for that step at column 30, row 6'
+      );
+      await expect(review).toHaveTextContent('Comet hit a trail.');
+      await expect(
+        canvas.getByRole('button', { name: 'Practice avoiding trails' })
+      ).toBeEnabled();
+    },
+  };
+}
+
+/** Try a different last turn after a confirmed finish, then keep the original result. */
+export const EscapeTheTrail = escapeJourney();
 
 /** The connection dropped: steering waits for the game to return. */
 export const Reconnecting: Story = {

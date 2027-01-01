@@ -12,6 +12,8 @@ import type {
   LightCyclesState,
 } from '@product/light-cycles-shared/light-cycles-state';
 import { For, Show } from 'solid-js';
+import type { LightCyclesEscape } from './light-cycles-escape';
+import { EscapeReview } from './light-cycles-escape-review';
 import { crashText, riderList, riderName } from './light-cycles-rider-copy';
 
 function matchDecision(state: LightCyclesState) {
@@ -60,11 +62,14 @@ function crashPractice(cause: LightCyclesCrashCause) {
   }
 }
 
-export function ScoringReview(props: {
+type ScoringReviewProps = {
   state: LightCyclesState;
   testId: string;
   rider?: GameSide | undefined;
-}) {
+  escape?: LightCyclesEscape | undefined;
+};
+
+export function ScoringReview(props: ScoringReviewProps) {
   return (
     <Section purpose="playDetails" testId={`${props.testId}-review`}>
       <Section purpose="scoreDetails">
@@ -96,6 +101,16 @@ export function ScoringReview(props: {
               <Narrative purpose="metadata">
                 {t`Last cell at column ${event.x + 1}, row ${event.y + 1}.`}
               </Narrative>
+              <Show
+                when={
+                  props.escape?.seat === event.seat &&
+                  props.escape.round === props.state.round &&
+                  props.escape
+                }
+                keyed
+              >
+                {(review) => <EscapeReview review={review} />}
+              </Show>
               <Show
                 when={event.seat === props.rider && crashPractice(event.cause)}
               >
