@@ -35,12 +35,30 @@ function openQueue(queue = response) {
   return device;
 }
 
+async function reviewNext() {
+  (await screen.findByRole('button', { name: /^Review next/ })).click();
+  await screen.findByText('Old title');
+}
+
+test('the queue lists the next subject without exposing evidence or decisions', async () => {
+  const device = openQueue();
+  await screen.findByText('1 open report');
+  expect(screen.queryByText('Old title')).toBeNull();
+  expect(screen.queryByText('Reported account bob')).toBeNull();
+  expect(screen.queryByText('Clear space name')).toBeNull();
+  await reviewNext();
+  expect(screen.getByText('Item ID room')).toBeDefined();
+  screen.getByRole('button', { name: 'Close' }).click();
+  await waitFor(() => expect(screen.queryByText('Old title')).toBeNull());
+  expect(device.mutated).toEqual([]);
+});
+
 test('removal requires confirmation and submits the displayed report version without copying the evidence', async () => {
   const device = openQueue();
-  await screen.findByText('Old title');
+  await reviewNext();
   screen.getByText('Clear space name').click();
   expect(device.mutated).toEqual([]);
-  const dialog = await screen.findByRole('dialog');
+  const dialog = await screen.findByRole('dialog', { name: 'Clear space name' });
   expect(dialog.textContent).toContain('Reported account bob.');
   within(dialog).getByRole('button', { name: 'Clear space name' }).click();
   await waitFor(() => expect(device.refreshed()).toBe(1));
@@ -54,21 +72,27 @@ test('removal requires confirmation and submits the displayed report version wit
 
 test('stale evidence is hidden after a failed refresh', async () => {
   const device = openQueue();
-  await screen.findByText('Old title');
+  await reviewNext();
   device.answer(availableAnswer(response, { kind: 'failed', reason: 'error' }));
   await screen.findByText('Reports could not be loaded');
+  expect(screen.queryByText('Old title')).toBeNull();
+  screen.getByRole('button', { name: 'Try again' }).click();
+  await waitFor(() => expect(device.refreshed()).toBe(1));
+  device.answer(availableAnswer(response));
+  await screen.findByText('1 open report');
   expect(screen.queryByText('Old title')).toBeNull();
   expect(device.mutated).toEqual([]);
 });
 
 test('a timed restriction names its duration and cancel leaves the report open', async () => {
   const device = openQueue();
+  await reviewNext();
   (
     await screen.findByText(
       'Pause outgoing friend requests and recommendations for 7 days'
     )
   ).click();
-  const dialog = within(await screen.findByRole('dialog'));
+  const dialog = within(await screen.findByRole('dialog', { name: /^Pause outgoing/ }));
   expect(
     dialog.getByRole('button', { name: 'Pause for 7 days' }).textContent
   ).toContain('Pause for 7 days');
@@ -77,7 +101,7 @@ test('a timed restriction names its duration and cancel leaves the report open',
   expect(screen.getByText('Old title').isConnected).toBe(true);
 });
 
-test('identical report subjects still give each decision a distinct accessible name', async () => {
+test('identical report subjects give only the selected report its own named decisions', async () => {
   const device = openQueue({
     reports: response.reports.concat(
       response.reports.map((row) => ({
@@ -89,13 +113,21 @@ test('identical report subjects still give each decision a distinct accessible n
       }))
     ),
   });
-  await screen.findByText('Other title');
-  for (const action of [
-    'Dismiss report',
-    'Pause outgoing friend requests and recommendations for 7 days',
-    'Clear space name',
-  ]) {
-    for (const position of [1, 2]) {
+  await reviewNext();
+  for (const position of [1, 2]) {
+    if (position === 2) {
+      screen.getByRole('button', { name: 'Close' }).click();
+      (await screen.findByRole('button', { name: 'All reports' })).click();
+      (await screen.findByRole('button', { name: /^Review report 2/ })).click();
+      await screen.findByText('Other title');
+      expect(screen.queryByText('Old title')).toBeNull();
+    }
+    for (const action of [
+      'Dismiss report',
+      'Pause outgoing friend requests and recommendations for 7 days',
+      'Clear space name',
+    ]) {
+      expect(screen.getAllByText(action)).toHaveLength(1);
       const button = screen.getByRole('button', {
         name: `${action}, report ${position}, Space name · Inappropriate content`,
       });
@@ -104,7 +136,7 @@ test('identical report subjects still give each decision a distinct accessible n
     }
   }
   screen.getByRole('button', { name: /^Dismiss report, report 2,/ }).click();
-  const dialog = await screen.findByRole('dialog');
+  const dialog = await screen.findByRole('dialog', { name: 'Dismiss report' });
   expect(dialog.textContent).toContain('Reported account sam.');
   expect(device.mutated).toEqual([]);
 });

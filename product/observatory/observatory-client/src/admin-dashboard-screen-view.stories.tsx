@@ -1,12 +1,13 @@
-import { present } from '@platform/assert-shared/present';
 import type { ReportRow } from '@product/friends-shared/report-queue-query';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   AdminDashboardScreenView,
   type AdminDashboardScreenViewProps,
   ReportQueueView,
-  type ReportQueueViewProps,
+  type ReportQueueRead,
+  type ReportReview,
 } from './admin-dashboard-screen-view';
 import { tallyOnlineNow } from './live-labels';
 import { ONLINE_NOW } from './online-now.example';
@@ -34,20 +35,27 @@ const OPEN_REPORTS: readonly ReportRow[] = [
   },
 ];
 
-const REPORT_QUEUE: ReportQueueViewProps = {
-  read: { state: 'ready', reports: [] },
-  review: null,
-  onRefresh: fn().mockName('onRefresh'),
-  onReview: fn().mockName('onReview'),
-  onConfirm: fn(async () => undefined).mockName('onConfirm'),
-  onCancel: fn().mockName('onCancel'),
-};
+const onRefresh = fn(async () => undefined).mockName('onRefresh');
+const onConfirm = fn(async () => undefined).mockName('onConfirm');
+
+function ExampleQueue(props: { read: ReportQueueRead }) {
+  const [review, setReview] = createSignal<ReportReview | null>(null);
+  return (
+    <ReportQueueView
+      read={props.read}
+      review={review()}
+      onRefresh={onRefresh}
+      onReview={setReview}
+      onConfirm={onConfirm}
+      onCancel={() => setReview(null)}
+    />
+  );
+}
 
 function withReports(
-  overrides: Partial<ReportQueueViewProps>,
+  read: ReportQueueRead = { state: 'ready', reports: [] },
   tools: 'all' | 'observatory' = 'all'
 ) {
-  const queue = { ...REPORT_QUEUE, ...overrides };
   return (args: AdminDashboardScreenViewProps) => (
     <AdminDashboardScreenView
       denial={args.denial}
@@ -55,37 +63,12 @@ function withReports(
       onObservatory={args.onObservatory}
       onPuzzles={tools === 'all' ? args.onPuzzles : undefined}
       onSignOut={args.onSignOut}
-      reports={
-        <ReportQueueView
-          read={queue.read}
-          review={queue.review}
-          onRefresh={queue.onRefresh}
-          onReview={queue.onReview}
-          onConfirm={queue.onConfirm}
-          onCancel={queue.onCancel}
-        />
-      }
+      reports={<ExampleQueue read={read} />}
     />
   );
 }
 
-const OPEN: ReportQueueViewProps['read'] = {
-  state: 'ready',
-  reports: OPEN_REPORTS,
-};
-
-const renderNoReports = withReports({});
-const renderOpenReports = withReports({ read: OPEN });
-const renderConfirmingDecision = withReports({
-  read: OPEN,
-  review: {
-    row: present(OPEN_REPORTS[0], 'OPEN_REPORTS[0]'),
-    decision: 'remove',
-  },
-});
-const renderReportsLoading = withReports({ read: { state: 'loading' } });
-const renderReportsFailed = withReports({ read: { state: 'failed' } });
-const renderLimitedTools = withReports({}, 'observatory');
+const renderOpenReports = withReports({ state: 'ready', reports: OPEN_REPORTS });
 
 const meta = {
   id: 'screens-admin-dashboard',
@@ -102,7 +85,7 @@ const meta = {
     onPuzzles: fn().mockName('onPuzzles'),
     onSignOut: fn().mockName('onSignOut'),
   },
-  render: renderNoReports,
+  render: withReports(),
 } satisfies Meta<typeof AdminDashboardScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -122,36 +105,49 @@ export const Dashboard: Story = {
   },
 };
 
-/**
- * Reports are waiting: the count leads, then each report with what was
- * reported, why, and its decisions from mildest to strongest.
- */
+/** The queue and permitted tools fit together before a report is chosen. */
 export const OpenReports: Story = {
   render: renderOpenReports,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const reports = await canvas.findByText('2 open reports');
-    await expect(reports).toBeVisible();
-    const clear = await canvas.findByText('Clear space name');
-    await userEvent.click(clear);
-    await expect(REPORT_QUEUE.onReview).toHaveBeenCalledWith({
-      row: OPEN_REPORTS[0],
-      decision: 'remove',
-    });
+    await expect(await canvas.findByText('2 open reports')).toBeVisible();
+    await expect(canvas.getByText('Review next')).toBeVisible();
+    await expect(canvas.queryByText('Clear space name')).toBeNull();
+    await expect(canvas.getByText('Puzzle catalogues')).toBeVisible();
   },
 };
 
-/**
- * A decision was chosen: nothing changes until the confirmation, which
- * names the decision and what it does, is accepted.
- */
+/** A keyboard selection reveals only the chosen report. */
+export const ReviewingReport: Story = {
+  render: renderOpenReports,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    (await page.findByRole('button', { name: 'All reports' })).focus();
+    await userEvent.keyboard('{Enter}');
+    (await page.findByRole('button', { name: /^Review report 2/ })).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(await page.findByText('you_cant_beat_me_loser')).toBeVisible();
+    await expect(page.getByText('Reset username and avatar')).toBeVisible();
+    await expect(page.queryByText('Clear space name')).toBeNull();
+  },
+};
+
+/** A decision still needs confirmation for this account. */
 export const ConfirmingDecision: Story = {
-  render: renderConfirmingDecision,
+  render: renderOpenReports,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByText('Review next'));
+    await userEvent.click(await page.findByText('Clear space name'));
+    const dialog = await page.findByRole('dialog', { name: 'Clear space name' });
+    await expect(dialog).toHaveTextContent('This closes the report');
+    await expect(onConfirm).not.toHaveBeenCalled();
+  },
 };
 
 /** The reports are still being read: the status row says so in place. */
 export const ReportsLoading: Story = {
-  render: renderReportsLoading,
+  render: withReports({ state: 'loading' }),
 };
 
 /**
@@ -159,7 +155,7 @@ export const ReportsLoading: Story = {
  * earlier read never lingers; the tools stay usable.
  */
 export const ReportsFailed: Story = {
-  render: renderReportsFailed,
+  render: withReports({ state: 'failed' }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const failed = await canvas.findByText('Reports could not be loaded');
@@ -174,7 +170,7 @@ export const ReportsFailed: Story = {
  */
 export const LimitedTools: Story = {
   args: { online: { state: 'loading' } },
-  render: renderLimitedTools,
+  render: withReports(undefined, 'observatory'),
 };
 
 /** A signed-in person who is not an administrator: the denial replaces it. */

@@ -6,9 +6,10 @@ import { TaskContext } from './task-context';
 
 for (const width of [390, 1280]) {
   test(`help anchors beside its question mark at width ${width}`, () => {
+    let openings = 0;
     const view = renderWithI18n(() => (
       <TaskContext viewport={{ width, height: 800 }}>
-        <Details purpose="help" title="Play style" toggleTestId="style-help">
+        <Details purpose="help" title="Play style" toggleTestId="style-help" onHelpOpen={() => { openings++; }}>
           <Narrative purpose="body">Shown as a badge.</Narrative>
         </Details>
       </TaskContext>
@@ -19,11 +20,13 @@ for (const width of [390, 1280]) {
       expect(trigger).toBe(view.getByTestId('style-help'));
       expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
       expect(view.queryByText('Shown as a badge.')).toBeNull();
+      expect(openings).toBe(0);
       trigger.getBoundingClientRect = () => new DOMRect(24, 100, 32, 32);
       trigger.focus();
       trigger.click();
       flush();
       const dialog = view.getByRole('dialog', { name: 'Play style' });
+      expect(openings).toBe(1);
       expect(dialog.textContent).toContain('Shown as a badge.');
       const panel = dialog.querySelector<HTMLElement>(
         '[data-component="HelpPopover"]'

@@ -1,7 +1,9 @@
 import { expect, mock, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { Observation } from '@platform/ui-evidence-client/testing';
@@ -9,7 +11,10 @@ import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
 import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
 import { AppClientConfig } from '@product/app-root-client/app-client-config';
+import { AppInfrastructureProvider } from '@product/app-root-client/app-infrastructure-provider';
+import { setOriginAvailability } from '@product/app-root-client/origin-availability-for-env';
 import { useSignInCapabilities } from '@product/auth-client/sign-in-capabilities-context';
+import { SESSION_TOKEN_KEY } from '@product/auth-shared/auth-storage-keys';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush, Loading } from 'solid-js';
@@ -61,22 +66,77 @@ function configSource(hydrated = true) {
 function renderSession(
   source: ReturnType<typeof configSource>,
   children: () => JSX.Element,
-  serverDemand?: ReturnType<typeof createServerDemand>
+  env = clientEnvDouble()
 ) {
   const pool = createAppSyncEnginePool({ loadMutations: async () => ({}) });
   return render(() => (
-    <ClientEnvProvider
-      env={clientEnvDouble(
-        serverDemand === undefined ? undefined : { serverDemand }
-      )}
-      syncEnginePool={pool}
-    >
-      <SyncEngineProvider value={source.engine}>
-        <AppClientConfig>{children()}</AppClientConfig>
-      </SyncEngineProvider>
+    <ClientEnvProvider env={env} syncEnginePool={pool}>
+      <AppInfrastructureProvider>
+        <SyncEngineProvider value={source.engine}>
+          <AppClientConfig>{children()}</AppClientConfig>
+        </SyncEngineProvider>
+      </AppInfrastructureProvider>
     </ClientEnvProvider>
   ));
 }
+
+test('only a signed-in reconnect asks for fresh client configuration', () => {
+  const source = configSource();
+  const unsubscribe = mock(() => {});
+  const ask = spyOn(source.engine, 'subscribeQuery').mockImplementation(() => ({
+    waitForFirstSync: async () => undefined,
+    unsubscribe,
+  }));
+  const refresh = spyOn(source.engine, 'refreshQueries');
+  const demand = createServerDemand();
+  const { lifecycle, setOnline, setForeground } = createControllableLifecycle();
+  const env = clientEnvDouble({ lifecycle, serverDemand: demand });
+  const origin = createHealthOriginAvailability({
+    ...createHarnessClock(),
+    healthUrl: 'https://api.test/api/health',
+    fetch: env.server,
+  });
+  setOriginAvailability(env, origin);
+  const view = renderSession(source, () => <ConfigReader />, env);
+  try {
+    setOnline(false);
+    flush();
+    setOnline(true);
+    flush();
+    expect(ask).not.toHaveBeenCalled();
+    expect(demand.isNeeded()).toBe(false);
+
+    demand.need('session');
+    env.secureStorage.setValue(SESSION_TOKEN_KEY, 'test-session');
+    flush();
+    setForeground(false);
+    flush();
+    setForeground(true);
+    flush();
+    setOnline(false);
+    flush();
+    expect(ask).not.toHaveBeenCalled();
+    setOnline(true);
+    flush();
+    expect(ask).not.toHaveBeenCalled();
+    origin.noteSuccess();
+    flush();
+    expect(ask.mock.calls).toEqual([['clientConfig', {}, { asksAgain: true }]]);
+    expect(demand.needsLiveSocket()).toBe(false);
+    expect(refresh).not.toHaveBeenCalled();
+
+    env.secureStorage.setValue(SESSION_TOKEN_KEY, null);
+    flush();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    setOnline(false);
+    flush();
+    setOnline(true);
+    flush();
+    expect(ask).toHaveBeenCalledTimes(1);
+  } finally {
+    view.unmount();
+  }
+});
 
 test('sign-in, live push and screen readers share one configuration observer', () => {
   const source = configSource();
@@ -149,7 +209,11 @@ test('hydrating pubsub_url does not attach push until a live socket hold is acti
   const source = configSource();
   const demand = createServerDemand();
   demand.need('session');
-  const view = renderSession(source, () => <ConfigReader />, demand);
+  const view = renderSession(
+    source,
+    () => <ConfigReader />,
+    clientEnvDouble({ serverDemand: demand })
+  );
   try {
     source.enable();
     expect(source.ensurePush).not.toHaveBeenCalled();

@@ -26,7 +26,7 @@ import {
   warmSyncWireReady,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
-import type { MutationUploadRow } from './mutation-upload-queue';
+import type { PostMutations } from './mutation-upload-queue';
 import { readPhase } from './sync-phases';
 
 export { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
@@ -184,15 +184,14 @@ function authHeadersFromBearer(
 
 export type SyncHttpClient = {
   readonly postQueries: PostQueries;
-  readonly postMutations: (
-    mutations: readonly MutationUploadRow[]
-  ) => Promise<unknown>;
+  readonly postMutations: PostMutations;
   readonly blobs: BlobTransport;
 };
 
 type SyncRequest = {
   readonly method: 'GET' | 'POST' | 'PUT';
   readonly path: string;
+  readonly signal?: AbortSignal | null | undefined;
   readonly queryCount?: number;
   readonly body?: string | Uint8Array;
   readonly headers?: Readonly<Record<string, string>>;
@@ -214,8 +213,10 @@ function requestBody(
 
 function postJson(args: PostJsonArgs): Promise<Response> {
   const { request } = args;
+  request.signal?.throwIfAborted();
   return args.options.fetchFn(`${args.options.getBaseUrl()}${request.path}`, {
     method: request.method,
+    ...(request.signal ? { signal: request.signal } : {}),
     headers: {
       'Content-Type': 'application/json',
       [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
@@ -394,6 +395,7 @@ async function handleFirstUnauthorized(
     throw new SyncApiAuthError('upgrade_required');
   }
   args.finishFirst?.discard();
+  args.send.request.signal?.throwIfAborted();
   return retryAuthedOnUnauthorized({
     send: args.send,
     bearer: args.bearer,
@@ -409,9 +411,11 @@ function postFirst(
   const http = () => postJson({ ...send, bearer });
   const mux = send.options.getMux?.();
   if (!mux?.isEnabled() || mux.syncHttp === undefined) return http();
+  const { signal, ...request } = send.request;
+  signal?.throwIfAborted();
   return mux
     .syncHttp({
-      ...send.request,
+      ...request,
       queryPath: paths.query,
       mutationsPath: paths.mutations,
       bearer,
@@ -425,6 +429,7 @@ async function sendAuthed(
   request: SyncRequest,
   measured?: MeasuredStage
 ): Promise<unknown> {
+  request.signal?.throwIfAborted();
   const paths = options.paths ?? DEFAULT_PATHS;
   const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
@@ -499,7 +504,7 @@ export function createSyncHttpClient(
           requests
         )
       ),
-    postMutations: (mutations) =>
+    postMutations: (mutations, signal) =>
       withSpan('sync.work.write', async () =>
         sendAuthed(
           options,
@@ -507,6 +512,7 @@ export function createSyncHttpClient(
           {
             method: 'POST',
             path: paths.mutations,
+            signal,
             body: await encodedUpload(mutations),
           },
           {

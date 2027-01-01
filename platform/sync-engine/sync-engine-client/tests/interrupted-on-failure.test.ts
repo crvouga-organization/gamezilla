@@ -50,3 +50,20 @@ test('a send that succeeds marks nothing', async () => {
   await result;
   expect(marked).toEqual([]);
 });
+
+test('an aborted send that fails after reconnect leaves files alone', async () => {
+  const controller = new AbortController();
+  const response = Promise.withResolvers<unknown>();
+  const marked: string[][] = [];
+  const post = interruptedOnFailure(() => response.promise, {
+    isOnline: () => true,
+    markInterrupted: async (ids) => {
+      marked.push([...ids]);
+    },
+  });
+  const result = post(rows, controller.signal);
+  controller.abort();
+  response.reject(controller.signal.reason);
+  await expect(result).rejects.toBe(controller.signal.reason);
+  expect(marked).toEqual([]);
+});

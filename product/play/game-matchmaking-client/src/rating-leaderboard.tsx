@@ -14,7 +14,9 @@ import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameText } from '@product/moderation-shared/display';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
+import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import { ProfileLeaderboardsView } from './profile-leaderboards-view';
 import { RatingLeaderboardView } from './rating-leaderboard-view';
 import { SpeedName } from './speed-name';
 import { useProfileMatchGame } from './use-profile-match-game';
@@ -54,38 +56,42 @@ function useRatingOptions() {
   });
 }
 
-export function RatingLeaderboard() {
+export function OwnerLeaderboards(props: { readonly wins: JSX.Element }) {
   const options = useRatingOptions();
   const engine = useSyncEngine();
   const router = useRouter();
   const moderation = useModeration();
   return (
-    <Show when={options().length > 0}>
-      <RatingLeaderboardView
-        options={options()}
-        read={(filter) => {
-          const board = createQuery(ratingLeaderboard, filter);
-          return createMemo(() => {
-            const state = board();
-            if (
-              'sync' in state &&
-              (state.sync.kind === 'refreshing' ||
-                state.sync.kind === 'retrying')
-            ) {
-              return { kind: 'reading' } as const;
-            }
-            return queryRegion(state, (data) => ({
-              ...data,
-              entries: data.entries.map((row) => ({
-                ...row,
-                name: usernameText(moderation(), row.name, row.person),
-              })),
-            }));
-          });
-        }}
-        onRetry={() => void engine.refreshQueries()}
-        onPrivacy={() => router.push('/profile/social-privacy')}
-      />
-    </Show>
+    <ProfileLeaderboardsView
+      hasRatings={options().length > 0}
+      wins={props.wins}
+      rating={
+        <RatingLeaderboardView
+          options={options()}
+          read={(filter) => {
+            const board = createQuery(ratingLeaderboard, filter);
+            return createMemo(() => {
+              const state = board();
+              if (
+                'sync' in state &&
+                (state.sync.kind === 'refreshing' ||
+                  state.sync.kind === 'retrying')
+              ) {
+                return { kind: 'reading' } as const;
+              }
+              return queryRegion(state, (data) => ({
+                ...data,
+                entries: data.entries.map((row) => ({
+                  ...row,
+                  name: usernameText(moderation(), row.name, row.person),
+                })),
+              }));
+            });
+          }}
+          onRetry={() => engine.refreshQueries()}
+          onPrivacy={() => router.push('/profile/social-privacy')}
+        />
+      }
+    />
   );
 }

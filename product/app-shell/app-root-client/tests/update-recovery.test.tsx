@@ -26,7 +26,7 @@ afterEach(() => {
 
 function mount(
   getRegistration: () => Promise<unknown>,
-  mode: 'update' | 'temporary' | 'temporary-update' | 'crash' = 'update'
+  mode: 'update' | 'temporary' | 'temporary-update' | Error = 'update'
 ) {
   const time = createHarnessClock();
   const reload = mock(() => undefined);
@@ -50,13 +50,9 @@ function mount(
         <ExampleContext subject="notifications">
           <SyncStatusRoot>
             <SyncStatusLiveBridge status={() => status}>
-              {mode === 'crash' ? (
+              {mode instanceof Error ? (
                 <CrashScreen
-                  error={
-                    new TypeError(
-                      'Failed to fetch dynamically imported module: /assets/game.js'
-                    )
-                  }
+                  error={mode}
                   reset={() => undefined}
                   goToSpaces={() => undefined}
                   copyError={async () => undefined}
@@ -174,16 +170,46 @@ test('when the device cannot save, closing the tab still warns after the notice 
 
 test('a stalled reload on a broken screen leaves a way back to Spaces', async () => {
   const stalled = Promise.withResolvers<undefined>();
-  const app = mount(() => stalled.promise, 'crash');
+  const app = mount(
+    () => stalled.promise,
+    new TypeError(
+      'Failed to fetch dynamically imported module: /assets/game.js'
+    )
+  );
   await click('Reload app');
+  const pending = screen.getByRole('button', { busy: true });
+  expect(pending).toBeDisabled();
+  expect(screen.getByText(/Checking for an update/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Go to Spaces' })).toBeEnabled();
   app.advance(15_000);
   await screen.findByText(/Couldn’t reload the app/);
-  expect(screen.getByRole('button', { name: 'Go to Spaces' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Reload app' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Go to Spaces' })).toBeEnabled();
   stalled.resolve(undefined);
   await Promise.resolve();
   expect(app.reload).not.toHaveBeenCalled();
   await click('Reload app');
   await waitFor(() => expect(app.reload).toHaveBeenCalledTimes(1));
+});
+
+test('closing More help keeps a failed fallback reload visible and retry available', async () => {
+  const stalled = Promise.withResolvers<undefined>();
+  const app = mount(() => stalled.promise, new Error('Screen failed'));
+  await click('More help');
+  await click('Reload app');
+  expect(screen.getByRole('button', { name: 'Reload app' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await click('More help');
+  app.advance(15_000);
+  await screen.findByText(/Couldn’t reload the app/);
+  expect(screen.queryByRole('button', { name: 'Reload app' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Go to Spaces' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await click('More help');
+  expect(screen.getByRole('button', { name: 'Reload app' })).toBeEnabled();
+  stalled.resolve(undefined);
+  await Promise.resolve();
+  expect(app.reload).not.toHaveBeenCalled();
 });
 
 test('only the selected update can reload the game, once', async () => {

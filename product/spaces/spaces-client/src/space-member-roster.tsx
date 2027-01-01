@@ -33,11 +33,9 @@ export type SpaceMemberRosterProps = {
   hostId?: string | null | undefined;
   /** Whether the access list is still loading. */
   loading?: boolean | undefined;
-  /** Hide offline access entries and action bar while spectating or paused. */
+  /** Hide offline access entries and invitations while spectating or paused. */
   presenceOnly?: boolean | undefined;
   readonly onInvited?: (() => void) | undefined;
-  /** Action bar shown below the people list (Add person and Share). */
-  actions?: JSX.Element;
   /** Starts removing a guest; offered only to someone who may. */
   onRemove?: ((person: SpacePerson) => void) | undefined;
 };
@@ -157,7 +155,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
       onSafety={safety()}
       onInvited={props.presenceOnly ? undefined : props.onInvited}
       loading={props.loading}
-      actions={props.presenceOnly === true ? undefined : props.actions}
+      canInvite={props.presenceOnly !== true}
       onRemove={canManage() ? props.onRemove : undefined}
       participants={presence.roster().map((member) => member.id)}
       presentCount={presence.people().length}

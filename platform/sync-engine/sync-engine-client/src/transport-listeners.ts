@@ -1,7 +1,7 @@
 import { checkpointTimeMs } from '@platform/sync-engine-shared/commit-checkpoint';
 import type { SyncQueryResponse } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
-import type { MutationUploadRow } from './mutation-upload-queue';
+import type { PostMutations } from './mutation-upload-queue';
 
 const WORTH_CORRECTING_MS = 250;
 const LARGEST_CREDIBLE_ERROR_MS = 7 * 24 * 60 * 60 * 1000;
@@ -43,13 +43,13 @@ export function createServerClock(args: {
   };
 
   const listening =
-    <Asked, Reply>(
-      ask: (asked: Asked) => Promise<Reply>,
+    <Args extends unknown[], Reply>(
+      ask: (...request: Args) => Promise<Reply>,
       replyTimeMs: (reply: Reply) => number | null
     ) =>
-    async (asked: Asked): Promise<Reply> => {
+    async (...request: Args): Promise<Reply> => {
       const sentAtMs = args.now();
-      const reply = await ask(asked);
+      const reply = await ask(...request);
       const serverMs = replyTimeMs(reply);
       if (serverMs !== null) heard(sentAtMs, serverMs);
       return reply;
@@ -59,8 +59,9 @@ export function createServerClock(args: {
     queries: <Asked>(
       ask: (asked: Asked) => Promise<readonly SyncQueryResponse[]>
     ) => listening(ask, queryReplyTimeMs),
-    uploads: <Asked>(ask: (asked: Asked) => Promise<unknown>) =>
-      listening(ask, uploadReplyTimeMs),
+    uploads: <Asked>(
+      ask: (asked: Asked, signal?: AbortSignal | null) => Promise<unknown>
+    ) => listening(ask, uploadReplyTimeMs),
   };
 }
 
@@ -79,20 +80,18 @@ export function hearingServerTime(
   };
 }
 
-type PostBatch = (mutations: readonly MutationUploadRow[]) => Promise<unknown>;
-
 export function interruptedOnFailure(
-  post: PostBatch,
+  post: PostMutations,
   failures: {
     readonly isOnline: () => boolean;
     readonly markInterrupted: (mutationIds: readonly string[]) => Promise<void>;
   }
-): PostBatch {
-  return async (rows) => {
+): PostMutations {
+  return async (rows, signal) => {
     try {
-      return await post(rows);
+      return await post(rows, signal);
     } catch (error) {
-      if (failures.isOnline())
+      if (!signal?.aborted && failures.isOnline())
         await failures.markInterrupted(rows.map((row) => row.id));
       throw error;
     }

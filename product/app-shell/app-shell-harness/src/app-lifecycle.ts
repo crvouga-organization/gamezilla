@@ -1,3 +1,4 @@
+import { followSearchSignIn } from '@product/friends-harness/person-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -48,7 +49,9 @@ export const lookForPeople = scenarioAction({
     const name = ui.get(Handles.searchInput);
     await name.expect.visible({ timeoutMs: WAIT_MS });
     await name.input('bob');
-    await s.session.waitForIdle();
+    // Typing also searches games locally. A guest chooses the people prompt
+    // to contact the service without completing sign-in.
+    await Promise.resolve(followSearchSignIn.act(s, actorId));
   },
 });
 

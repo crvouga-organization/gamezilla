@@ -58,6 +58,13 @@ function mountCrash(copy?: (text: string) => Promise<void>) {
   return { ...view, harness, clipboard, departures, setBroken };
 }
 
+function openMoreHelp(): void {
+  const help = screen.getByRole('button', { name: 'More help' });
+  expect(help.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(help);
+  expect(help.getAttribute('aria-expanded')).toBe('true');
+}
+
 // regression: crash-screen-hardcoded-theme
 test('a provider crash retains the product surface and recovery controls', () => {
   const view = mountCrash();
@@ -70,6 +77,14 @@ test('a provider crash retains the product surface and recovery controls', () =>
   expect(
     screen.getByRole('heading', { name: 'Something went wrong' })
   ).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Go to Spaces' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Send feedback' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Reload app' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Copy error' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Error details' })).toBeNull();
+  expect(alert.textContent).not.toContain(FAILURE);
+  openMoreHelp();
   const disclosure = screen.getByRole('button', { name: 'Error details' });
   expect(disclosure.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('region', { name: 'Error message' })).toBeNull();
@@ -87,6 +102,7 @@ test('a provider crash retains the product surface and recovery controls', () =>
 
 test('copies diagnostic text, says so in a toast, and releases its timer when recovered', async () => {
   const view = mountCrash();
+  openMoreHelp();
   fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
   await Promise.resolve();
   flush();
@@ -122,12 +138,17 @@ test('a denied clipboard write keeps recovery usable and toasts the failure', as
       ? Promise.reject(new Error('Clipboard access denied'))
       : Promise.resolve();
   });
+  openMoreHelp();
   fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
   await Promise.resolve();
   flush();
   expect(screen.getByTestId('toast').textContent).toContain('Couldn’t copy');
   expect(screen.queryByText('Error details copied')).toBeNull();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Error details' }));
+  expect(
+    screen.getByRole('region', { name: 'Error message' })
+  ).toHaveTextContent(FAILURE);
   fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
   await Promise.resolve();
   flush();
@@ -143,6 +164,7 @@ test('reload invokes the host reload action', () => {
   );
   try {
     mountCrash();
+    openMoreHelp();
     fireEvent.click(screen.getByRole('button', { name: 'Reload app' }));
     expect(reload).toHaveBeenCalledTimes(1);
   } finally {
@@ -153,8 +175,9 @@ test('reload invokes the host reload action', () => {
 test('a clipboard write settling after recovery leaves no feedback timer', async () => {
   const pending = Promise.withResolvers<undefined>();
   const view = mountCrash(() => pending.promise);
+  openMoreHelp();
   const copy = screen.getByRole('button', { name: 'Copy error' });
-  fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
+  fireEvent.click(copy);
   expect(copy.getAttribute('aria-busy')).toBe('true');
   expect(
     screen.getByRole<HTMLButtonElement>('button', { name: 'Copy error' })
@@ -203,12 +226,15 @@ function installTracer(): void {
 }
 
 // regression: crash-screen-no-way-out
-test('the crash reference is visible and the copied text carries it without the stack', async () => {
+test('More help reveals the crash reference and Copy error includes it without the stack', async () => {
   installTracer();
   try {
     const view = mountCrash();
-    const reference = screen.getByText(`Reference: ${TRACE_ID}`);
-    expect(reference.closest('details')).toBeNull();
+    expect(screen.getByRole('alert').textContent).not.toContain(TRACE_ID);
+    openMoreHelp();
+    expect(screen.getByText(`Reference: ${TRACE_ID}`)).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).not.toContain(FAILURE);
+    expect(view.clipboard.last()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
     await Promise.resolve();
     flush();

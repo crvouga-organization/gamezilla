@@ -8,6 +8,8 @@ import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { notebookKey } from '../src/analysis-notebook';
@@ -45,11 +47,12 @@ const source: AnalysisSource = {
   },
 };
 
-function mount(kv = new KvImplInMemory()) {
+function mount(kv = new KvImplInMemory(), bots?: AnalysisSource['bots']) {
+  const ids = createHarnessIds('practice-board');
   const { clock, timers } = createHarnessClock();
   const line = present(
     createAnalysisLine(
-      { ...source, notebook: { owner: 'alice', record: 'one' } },
+      { ...source, bots, notebook: { owner: 'alice', record: 'one' } },
       0,
       () => null
     ),
@@ -59,13 +62,15 @@ function mount(kv = new KvImplInMemory()) {
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="task" viewport={{ width: 320, height: 454 }}>
         <KvProvider value={kv}>
-          <PracticeBoard
-            original={line}
-            rootSide="white"
-            flipped={false}
-            restore={line.restore}
-            onFlip={() => undefined}
-          />
+          <IdProvider random={ids.random} createId={ids.createId}>
+            <PracticeBoard
+              original={line}
+              rootSide="white"
+              flipped={false}
+              restore={line.restore}
+              onFlip={() => undefined}
+            />
+          </IdProvider>
         </KvProvider>
       </TaskContext>
     </ClockProvider>
@@ -77,6 +82,49 @@ function click(name: string) {
   fireEvent.click(screen.getByTestId('companion-' + name));
   flush();
 }
+
+test('computer practice starts directly at the opening and uses the current turn inside a branch', () => {
+  const line = mount(undefined, {
+    choose: () => 'a',
+    difficulties: ['easy', 'medium', 'hard'],
+  });
+  expect(screen.queryByTestId('companion-practice-open')).toBeNull();
+  click('opponent-start');
+  expect(screen.getByTestId('companion-opponent-seat-white')).toHaveFocus();
+  click('opponent-hard');
+  click('opponent-stop');
+  expect(screen.getByTestId('companion-opponent-start')).toHaveFocus();
+  expect(line.play('a')).toBe(true);
+  flush();
+  expect(line.play('b')).toBe(true);
+  flush();
+  click('analysis-undo');
+  expect(screen.queryByTestId('companion-opponent-start')).toBeNull();
+  click('practice-open');
+  const dialog = screen.getByRole('dialog', { name: 'Practice' });
+  expect(dialog).toContainElement(
+    screen.getByRole('button', { name: 'Play computer from here' })
+  );
+  click('opponent-start');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByTestId('companion-opponent-seat-black')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(screen.getByTestId('companion-opponent-hard')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(screen.getByText('starta')).toBeVisible();
+  click('practice-open');
+  expect(screen.queryByTestId('companion-opponent-start')).toBeNull();
+  click('practice-close');
+  click('opponent-stop');
+  expect(screen.getByTestId('companion-practice-open')).toHaveFocus();
+  expect(screen.getByText('starta')).toBeVisible();
+  click('analysis-next');
+  expect(screen.getByText('startab')).toBeVisible();
+});
 
 test('a due exercise opened without a branch returns to the saved lines control', async () => {
   const kv = new KvImplInMemory();

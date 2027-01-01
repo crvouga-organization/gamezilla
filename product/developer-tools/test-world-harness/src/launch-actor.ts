@@ -11,6 +11,7 @@ import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
 import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
+import { createEmbeddedHistory } from '@product/app-root-client/embedded-history';
 import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
 import {
   DEVICE_ID_KEY,
@@ -18,7 +19,7 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { type MemoryHistoryAdapter, memoryHistory } from '@solidjs/router';
+import type { MemoryHistoryAdapter } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 import type { ActorBrowserStorage } from './actor-browser-storage';
 import { createBrowserNavigation } from './browser-navigation';
@@ -104,7 +105,7 @@ async function actorHistory(
   id: string,
   initialPath?: string
 ): Promise<MemoryHistoryAdapter> {
-  const history = memoryHistory();
+  const history = createEmbeddedHistory();
   const href =
     initialPath ?? (await readEmbeddedHref((await harness.client(id)).kv));
   if (href !== null) history.set({ value: href, replace: true });

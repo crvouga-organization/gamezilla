@@ -30,3 +30,23 @@ export async function openAnalysis(ui: Driver) {
   await ui.get('companion-analysis-open').tap();
   await ui.get('companion-analysis-path').expect.visible();
 }
+
+async function openComputerChoices(ui: Driver) {
+  await ui.get('companion-opponent-start').expect.hidden();
+  await ui.get('companion-practice-open').tap();
+  await ui.get('companion-practice-close').expect.visible();
+}
+
+export async function startComputerFromLine(ui: Driver) {
+  await openComputerChoices(ui);
+  await ui.get('companion-opponent-start').tap();
+  await ui.get('companion-practice-close').expect.hidden();
+}
+
+export async function checkComputerChoice(ui: Driver, playable = true) {
+  await openComputerChoices(ui);
+  const start = ui.get('companion-opponent-start');
+  if (playable) await start.expect.visible();
+  else await start.expect.hidden();
+  await ui.get('companion-practice-close').tap();
+}

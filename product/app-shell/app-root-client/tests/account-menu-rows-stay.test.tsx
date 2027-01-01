@@ -1,4 +1,5 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
+import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -24,7 +25,9 @@ function pressTrigger(): void {
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
 }
 
-function mountMenu(defaultOpen: boolean) {
+function mountMenu(defaultOpen: boolean, status: Availability = 'online') {
+  const navigate = mock();
+  const [connectivity, setConnectivity] = createSignal(status);
   const [canViewBilling, setCanViewBilling] = createSignal(false);
   const [identity, setIdentity] = createSignal<typeof GUEST | typeof MEMBER>(
     GUEST
@@ -32,13 +35,15 @@ function mountMenu(defaultOpen: boolean) {
   renderChrome(() => (
     <AppHeaderGlobalMenuView
       identity={identity()}
-      connectivity="online"
+      connectivity={connectivity()}
       canViewBilling={canViewBilling()}
       defaultOpen={defaultOpen}
-      onNavigate={() => undefined}
+      onNavigate={navigate}
     />
   ));
   return {
+    navigate,
+    setConnectivity,
     allowBilling: () => {
       setCanViewBilling(true);
       flush();
@@ -49,6 +54,43 @@ function mountMenu(defaultOpen: boolean) {
     },
   };
 }
+
+test.each(['online', 'pending'] as const)(
+  'during %s the account menu offers destinations and just one device shortcut',
+  (status) => {
+    const menu = mountMenu(false, status);
+    pressTrigger();
+    flush();
+    expect(rowNames()).toEqual(['Sign in', 'Settings', 'Usage', 'Mute sound']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    expect(menu.navigate).toHaveBeenCalledWith('/more');
+  }
+);
+
+test.each([
+  ['offline', 'Offline'],
+  ['warning', 'Sync issue'],
+] as const)('%s offers direct help until the menu closes', (status, label) => {
+  const menu = mountMenu(true, status);
+  flush();
+  const help = screen.getByRole('menuitem', {
+    name: `Connection status ${label}`,
+  });
+  help.focus();
+  menu.setConnectivity('online');
+  flush();
+  expect(
+    screen.getByRole('menuitem', { name: 'Connection status Online' })
+  ).toBe(help);
+  expect(document.activeElement).toBe(help);
+  fireEvent.click(help);
+  expect(menu.navigate).toHaveBeenCalledWith('/more/troubleshooting');
+  pressTrigger();
+  flush();
+  expect(
+    screen.queryByRole('menuitem', { name: /Connection status/ })
+  ).toBeNull();
+});
 
 test.each([false, true])(
   'an open account menu keeps its rows in place when the offer turns up (already opening: %p)',

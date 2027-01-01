@@ -70,9 +70,17 @@ function useAccountAction(
   });
 }
 
+function shortcutsForOpening(props: AppHeaderGlobalMenuViewProps) {
+  return {
+    billing: props.canViewBilling === true,
+    connection:
+      props.connectivity === 'offline' || props.connectivity === 'warning',
+  };
+}
+
 function useGlobalMenuActions(
   props: AppHeaderGlobalMenuViewProps,
-  offered: Accessor<boolean>
+  offered: Accessor<ReturnType<typeof shortcutsForOpening>>
 ): Accessor<readonly Option[]> {
   const { t } = useLingui();
   const connectivityStatusLabel = useConnectivityStatusLabel();
@@ -88,7 +96,7 @@ function useGlobalMenuActions(
       run: go('/more'),
       dataSet: { testid: Handles.globalMenuSettings },
     },
-    ...(offered()
+    ...(offered().billing
       ? [
           {
             task: 'billing' as const,
@@ -103,13 +111,17 @@ function useGlobalMenuActions(
       label: t`Usage`,
       run: go('/more/usage'),
     },
-    ...preferences(),
-    connectivityMenuAction({
-      label: t`Connection status`,
-      status: props.connectivity,
-      statusLabel: connectivityStatusLabel(props.connectivity),
-      onClick: go('/more/troubleshooting'),
-    }),
+    ...preferences().filter(({ task }) => task === 'mute' || task === 'unmute'),
+    ...(offered().connection
+      ? [
+          connectivityMenuAction({
+            label: t`Connection status`,
+            status: props.connectivity,
+            statusLabel: connectivityStatusLabel(props.connectivity),
+            onClick: go('/more/troubleshooting'),
+          }),
+        ]
+      : []),
   ]);
 }
 
@@ -154,16 +166,15 @@ function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
 }
 
 /**
- * The account face opens account navigation and device controls. Without a
- * sign-in the menu says so under the username and leads with Sign in. An offer
- * that turns up while the menu is open waits for the next time it opens.
+ * Keep mute within reach during play. Choose optional shortcuts on opening
+ * so live updates can change a label without moving the focused row.
  */
 export function AppHeaderGlobalMenuView(
   props: AppHeaderGlobalMenuViewProps
 ): JSX.Element {
   const { t } = useLingui();
   const [offered, setOffered] = createSignal(
-    untrack(() => props.canViewBilling === true)
+    untrack(() => shortcutsForOpening(props))
   );
   const actions = useGlobalMenuActions(props, offered);
   const header = useGlobalMenuHeader(props);
@@ -175,7 +186,7 @@ export function AppHeaderGlobalMenuView(
       account={{ ...header(), identity: face() }}
       name={t`Account menu`}
       defaultOpen={props.defaultOpen}
-      onOpen={() => setOffered(props.canViewBilling === true)}
+      onOpen={() => setOffered(shortcutsForOpening(props))}
       dataSet={{ testid: Handles.statusCurrentUser }}
     />
   );

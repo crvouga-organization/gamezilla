@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { SokobanPlayerView } from '@product/sokoban-client/sokoban-player';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
@@ -23,6 +23,23 @@ function unreadable(context?: PlayContext): HTMLElement {
   ));
   return screen.getByTestId('sokoban-unreadable');
 }
+
+test('a pack puzzle can return to its own overview directly from the warning', () => {
+  let opened = 0;
+  const notice = unreadable({
+    kind: 'pack',
+    shellOffersWayOn: true,
+    onOpenPack: () => {
+      opened += 1;
+    },
+  });
+  expect(screen.queryByRole('button', { name: 'More puzzles' })).toBeNull();
+  expect(screen.queryByTestId('sokoban-board')).toBeNull();
+  fireEvent.click(
+    within(notice).getByRole('button', { name: 'Pack overview' })
+  );
+  expect(opened).toBe(1);
+});
 
 // regression: sokoban-unreadable-exit-unnamed
 test("an unreadable pack puzzle names the pack card's Pack overview as its way out", () => {

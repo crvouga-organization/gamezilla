@@ -10,7 +10,11 @@ import {
   type GameSide,
   gameSides,
 } from '@platform/turn-game-shared/game-rules';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useRandom } from '@platform/uuid-client/solid';
@@ -56,6 +60,8 @@ export function usePracticeLine(
     }
   };
   return {
+    launcher: useContinuation(),
+    seatChoice: useContinuation(),
     line,
     side,
     turn,
@@ -72,7 +78,45 @@ export function usePracticeLine(
 }
 
 type Practice = ReturnType<typeof usePracticeLine>;
-type Controls = { practice: Practice; bots: GameBotChoices };
+type Controls = {
+  practice: Practice;
+  bots: GameBotChoices;
+  returnTo: Continuation | undefined;
+};
+
+export function ComputerPractice(props: {
+  practice: Practice;
+  close: () => void;
+}) {
+  const { practice } = untrack(() => props);
+  function start() {
+    props.close();
+    practice.start();
+    practice.seatChoice.resume();
+  }
+  return (
+    <Show
+      when={
+        practice.line.source.bots?.choose &&
+        !practice.side() &&
+        practice.turn() &&
+        practice.line.canPlay()
+      }
+    >
+      <Action
+        purpose="alternative"
+        label={
+          practice.line.variation().length
+            ? t`Play computer from here`
+            : t`Play against computer`
+        }
+        continuation={practice.launcher}
+        run={start}
+        dataSet={{ testid: 'companion-opponent-start' }}
+      />
+    </Show>
+  );
+}
 
 function useComputerReplies(practice: Practice, bots: GameBotChoices) {
   const random = useRandom();
@@ -142,6 +186,11 @@ function SeatChoices(props: { practice: Practice }) {
             purpose="alternative"
             label={t`Play as ${game.sideLabel(seat)}`}
             selected={props.practice.side() === seat}
+            continuation={
+              props.practice.side() === seat
+                ? props.practice.seatChoice
+                : undefined
+            }
             run={() => props.practice.chooseSeat(seat)}
             dataSet={{ testid: 'companion-opponent-seat-' + seat }}
           />
@@ -155,58 +204,52 @@ export function ComputerReplies(props: Controls): JSX.Element {
   const { practice, bots } = untrack(() => props);
   const { level, choose } = useComputerReplies(practice, bots);
   const name = (side: GameSide) => practice.line.source.game.sideLabel(side);
+  function stop() {
+    practice.stop();
+    (props.returnTo ?? practice.launcher).resume();
+  }
   return (
-    <Section purpose="sequence">
-      <Show when={practice.failed()}>
-        <Narrative purpose="instruction" update="event">
-          {t`No computer reply was available. Continue by hand or try again.`}
-        </Narrative>
-      </Show>
-      <Show
-        when={practice.side()}
-        fallback={
-          <Show when={practice.turn() && practice.line.canPlay()}>
-            <Action
-              purpose="alternative"
-              label={t`Play against computer`}
-              run={practice.start}
-              dataSet={{ testid: 'companion-opponent-start' }}
-            />
-          </Show>
-        }
-      >
-        {(side) => (
-          <>
-            <Narrative purpose="metadata" update="event">
-              {practice.waiting()
-                ? t`Computer thinking…`
-                : t`Practicing as ${name(side())}. Unrated.`}
-            </Narrative>
-            <SeatChoices practice={practice} />
-            <Section purpose="commands">
-              <For each={bots.difficulties}>
-                {(difficulty) => (
-                  <Action
-                    scope="command"
-                    purpose="alternative"
-                    label={levelName(difficulty)}
-                    selected={level() === difficulty}
-                    run={() => choose(difficulty)}
-                    dataSet={{ testid: 'companion-opponent-' + difficulty }}
-                  />
-                )}
-              </For>
-              <Action
-                scope="command"
-                purpose="alternative"
-                label={t`Stop computer`}
-                run={practice.stop}
-                dataSet={{ testid: 'companion-opponent-stop' }}
-              />
-            </Section>
-          </>
-        )}
-      </Show>
-    </Section>
+    <Show when={practice.failed() || practice.side()}>
+      <Section purpose="sequence">
+        <Show when={practice.failed()}>
+          <Narrative purpose="instruction" update="event">
+            {t`No computer reply was available. Continue by hand or try again.`}
+          </Narrative>
+        </Show>
+        <Show when={practice.side()}>
+          {(side) => (
+            <>
+              <Narrative purpose="metadata" update="event">
+                {practice.waiting()
+                  ? t`Computer thinking…`
+                  : t`Practicing as ${name(side())}. Unrated.`}
+              </Narrative>
+              <SeatChoices practice={practice} />
+              <Section purpose="commands">
+                <For each={bots.difficulties}>
+                  {(difficulty) => (
+                    <Action
+                      scope="command"
+                      purpose="alternative"
+                      label={levelName(difficulty)}
+                      selected={level() === difficulty}
+                      run={() => choose(difficulty)}
+                      dataSet={{ testid: 'companion-opponent-' + difficulty }}
+                    />
+                  )}
+                </For>
+                <Action
+                  scope="command"
+                  purpose="alternative"
+                  label={t`Stop computer`}
+                  run={stop}
+                  dataSet={{ testid: 'companion-opponent-stop' }}
+                />
+              </Section>
+            </>
+          )}
+        </Show>
+      </Section>
+    </Show>
   );
 }

@@ -79,9 +79,11 @@ export async function postMutationBatch(args: {
   readonly clock: Clock;
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
+  readonly signal?: AbortSignal | null | undefined;
 }): Promise<unknown> {
   return httpClient({ ...args, fetchFn: sentOnlyByOwner(args) }).postMutations(
-    args.mutations
+    args.mutations,
+    args.signal
   );
 }
 

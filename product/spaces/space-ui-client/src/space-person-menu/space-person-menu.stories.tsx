@@ -45,11 +45,22 @@ export const HostRemovesGuest: StoryObj<Args> = {
 };
 
 export const AddBot: StoryObj<Args> = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: /^Open seat/i }));
+    const seat = canvas.getByRole('button', { name: /^Open seat/i });
+    await userEvent.click(seat);
     const addBot = await canvas.findByRole('menuitem', { name: 'Add bot' });
-    await expect(addBot.querySelector('img')).toHaveAttribute('alt', '');
+    await expect(addBot.querySelector('[data-art="robot"]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    await userEvent.click(addBot);
+    await expect(args.onPersonAction).toHaveBeenCalledWith('seat', 'addBot');
+    await expect(seat).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(seat);
+    await expect(
+      await canvas.findByRole('menuitem', { name: 'Invite a friend' })
+    ).toBeVisible();
   },
 };
 

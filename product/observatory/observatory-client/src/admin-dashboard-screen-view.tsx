@@ -13,7 +13,7 @@ import {
   Failure,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
-import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import { Change, Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { ReportRow } from '@product/friends-shared/report-queue-query';
 
 import type { JSX } from '@solidjs/web';
@@ -110,6 +110,52 @@ function ReportDecisions(props: {
   );
 }
 
+function ReportChoices(props: {
+  rows: readonly ReportRow[];
+  select: (row: ReportRow) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const labels = useReportLabels();
+  const [expanded, setExpanded] = createSignal(false);
+  return (
+    <>
+      <Show when={props.rows[0]}>
+        {(first) => (
+          <Entry
+            behavior="open"
+            title={<Trans>Review next</Trans>}
+            description={labels.heading(first())}
+            run={() => props.select(first())}
+            secondaryAction={
+              <Show when={props.rows.length > 1}>
+                <Action
+                  scope="item"
+                  purpose="support"
+                  label={expanded() ? t`Hide list` : t`All reports`}
+                  expanded={expanded()}
+                  run={() => setExpanded((value) => !value)}
+                />
+              </Show>
+            }
+          />
+        )}
+      </Show>
+      <Show when={expanded() && props.rows.length > 1}>
+        <For each={props.rows} keyed={(row) => row.id}>
+          {(row, index) => (
+            <Entry
+              behavior="open"
+              title={t`Review report ${index() + 1}`}
+              description={labels.heading(row())}
+              run={() => props.select(row())}
+            />
+          )}
+        </For>
+      </Show>
+    </>
+  );
+}
+
 function ReportItem(props: {
   position: number;
   row: ReportRow;
@@ -184,7 +230,9 @@ function QueueStatus(props: {
 
 function ReportConfirmation(props: {
   review: ReportReview | null;
+  current: boolean;
   onConfirm: () => Promise<void>;
+  onSuccess: () => void;
   onCancel: () => void;
 }): JSX.Element {
   const labels = useReportLabels();
@@ -195,7 +243,10 @@ function ReportConfirmation(props: {
       visible={props.review !== null}
       title={props.review === null ? '' : labels.decision(props.review)}
       message={
-        <Show when={props.review}>
+        <Show
+          when={props.current && props.review}
+          fallback={<Trans>This report is no longer available. Close and refresh the queue.</Trans>}
+        >
           {(review) => (
             <>
               {t`Reported account ${review().row.subject_id}.`}{' '}
@@ -220,27 +271,35 @@ function ReportConfirmation(props: {
       errorBody={
         <Trans>Someone else may have closed it. Refresh and try again.</Trans>
       }
-      operation={props.onConfirm}
+      submitDisabled={!props.current}
+      operation={async () => {
+        if (!props.current) throw new Error('Report unavailable');
+        await props.onConfirm();
+      }}
+      onSuccess={props.onSuccess}
       onClose={() => props.onCancel()}
     />
   );
 }
 
-/**
- * The open player reports, presentational: one status row says how many
- * are open (or that they are being checked) with Refresh beside it, then
- * each report as its own group — what was reported and why, the reported
- * text, and the three decisions ordered from mildest to strongest, the
- * removal marked destructive. Every decision asks for confirmation. A
- * failed read replaces the reports, so stale text never lingers.
- */
+/** Keep a selection through reordering, never across a change of evidence. */
 export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
+  const { t } = useLingui();
+  const rows = () => props.read.state === 'ready' ? props.read.reports : [];
+  const current = (choice: ReportRow | undefined) =>
+    rows().find((row) => row.id === choice?.id && row.review_key === choice.review_key);
+  const [selected, select] = createSignal<ReportRow | undefined>(current);
+  const position = () => rows().findIndex((row) => row === selected()) + 1;
+  const close = () => select(undefined);
   return (
     <>
       <Collection scope="topic" title={<Trans>Player reports</Trans>}>
         <Switch
           fallback={
-            <QueueStatus read={props.read} onRefresh={props.onRefresh} />
+            <>
+              <QueueStatus read={props.read} onRefresh={props.onRefresh} />
+              <ReportChoices rows={rows()} select={select} />
+            </>
           }
         >
           <Match when={props.read.state === 'failed'}>
@@ -253,18 +312,23 @@ export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
           </Match>
         </Switch>
       </Collection>
-      <For each={props.read.state === 'ready' ? props.read.reports : []}>
-        {(row, index) => (
-          <ReportItem
-            position={index() + 1}
-            row={row}
-            onReview={props.onReview}
-          />
-        )}
-      </For>
+      <Surface
+        purpose="details"
+        visible={selected() !== undefined}
+        title={t`Report ${position()} of ${rows().length}`}
+        onClose={close}
+      >
+        <Show when={selected()}>
+          {(row) => (
+            <ReportItem position={position()} row={row()} onReview={props.onReview} />
+          )}
+        </Show>
+      </Surface>
       <ReportConfirmation
         review={props.review}
+        current={current(props.review?.row) !== undefined}
         onConfirm={props.onConfirm}
+        onSuccess={close}
         onCancel={props.onCancel}
       />
     </>

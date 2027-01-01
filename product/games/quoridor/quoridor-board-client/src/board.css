@@ -408,6 +408,34 @@
   }
 }
 
+[data-board-workspace]
+  > [data-game-board]:has(
+    [data-quoridor-mode="classic"] > [data-quoridor-turn]
+  ) {
+  --quoridor-refusal-room: var(--ui-space-4);
+  & [data-board-theme="quoridor"] {
+    anchor-name: --quoridor-board;
+    max-block-size: var(--board-height, none);
+    padding-block-end: var(--quoridor-refusal-room);
+    @container quoridor-room (width >= 22rem) {
+      padding-inline: calc(
+        (var(--quoridor-refusal-room) + var(--quoridor-gap)) /
+        2
+      );
+    }
+    & [data-cell] {
+      aspect-ratio: auto;
+    }
+  }
+  & > [data-game-board-feedback][data-board-refusal] {
+    position-anchor: --quoridor-board;
+    inset: auto anchor(right) anchor(bottom) anchor(left);
+    max-width: anchor-size(width);
+    padding-block: 0;
+    line-height: var(--quoridor-refusal-room);
+  }
+}
+
 @container game-column (width >= 550px) and (height < 350px) {
   [data-game-column]
     > [data-game-fixed="true"]:has([data-quoridor-coordinates]) {

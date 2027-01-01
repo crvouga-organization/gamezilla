@@ -157,3 +157,14 @@ test('an unrecoverable 401 on mutations notifies auth status', async () => {
   expect(refusal).toBeInstanceOf(SyncApiAuthError);
   expect(notices).toEqual([[401, 'account']]);
 });
+
+test('a token refresh cannot resend a cancelled upload', async () => {
+  const controller = new AbortController();
+  const host = clientWithRefusal('expired', true, undefined, {
+    onBeforeRefresh: () => controller.abort(),
+  });
+  const upload = host.client.postMutations([], controller.signal);
+  await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+  expect(host.refreshes()).toBe(1);
+  expect(host.requests).toEqual(['Bearer saved-token']);
+});
