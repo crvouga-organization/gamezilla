@@ -14,6 +14,7 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { finishSignIn } from './actions/account-actions';
+import { seeMatchMove } from './actions/board-moves';
 import { opening } from './actions/matches';
 import { accounts, friends, open } from './actions/people';
 import { host } from './actions/play';
@@ -58,7 +59,7 @@ async function move(
       const before = listeners.map((c) => c.mark());
       await cell(player, to).press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-' + ply, notation);
+        await seeMatchMove(p, ply, notation);
       });
       await Promise.all(listeners.map((c, i) => c.heard(before[i] ?? 0)));
     }
@@ -94,7 +95,7 @@ async function capture(d: Director) {
     async () => {
       await cell(white, 'e5').press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-5', 'Nxe5');
+        await seeMatchMove(p, 5, 'Nxe5');
         await p.attribute(
           'multiplayer-board-square-e5',
           'aria-label',

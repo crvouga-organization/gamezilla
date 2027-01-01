@@ -13,6 +13,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import * as moves from './board-moves';
 import { opening } from './matches';
 import { accounts } from './people';
 import { join, presence, queue } from './play';
@@ -334,8 +335,8 @@ async function returnToTable(d: Director, a: Player, b: Player) {
     'Only Alice sees the move while Basil is away',
     async () => {
       await playGameSessionE4(a.ui);
-      await a.see('game-session-review-move-1', 'e4');
-      await b.absent('game-session-review-move-1');
+      await moves.seeSessionMove(a, 1, 'e4');
+      await moves.noSessionMove(b, 1);
     }
   );
   await d.step(
@@ -345,7 +346,7 @@ async function returnToTable(d: Director, a: Player, b: Player) {
     async () => {
       await b.page.context().setOffline(false);
       await b.absent(H.statusConnectionMissing);
-      await d.together(d.all, (p) => p.see('game-session-review-move-1', 'e4'));
+      await d.together(d.all, (p) => moves.seeSessionMove(p, 1, 'e4'));
       await b.see('game-session-status', 'Your turn');
     }
   );
@@ -357,7 +358,7 @@ async function returnToTable(d: Director, a: Player, b: Player) {
       await resignGameSession(b.ui);
       await d.together(d.all, async (p) => {
         await p.see('game-session-status', 'White wins by resignation');
-        await p.see('game-session-review-move-1', 'e4');
+        await moves.seeSessionMove(p, 1, 'e4');
       });
     }
   );
@@ -389,7 +390,7 @@ async function departedRematch(d: Director, a: Player, b: Player) {
       await a.see('game-session-white-person', 'Open seat');
       await a.see('game-session-black-person', a.handle);
       await a.absent('game-session-white-invited');
-      await a.absent('game-session-review-move-1');
+      await moves.noSessionMove(a, 1);
       await b.see(H.spaceJoin);
       await b.absent('game-session-board');
     }
@@ -460,7 +461,7 @@ async function knightKeys(d: Director) {
         await expect(target).toHaveAccessibleName(/f3.*Legal destination/i);
         return (await target.getAttribute('aria-label')) ?? '';
       });
-      await opponent.absent('multiplayer-move-3');
+      await moves.noMatchMove(opponent, 3);
     }
   );
   await d.step(
@@ -472,8 +473,8 @@ async function knightKeys(d: Director) {
       await expect(white.loc(cell + 'f3')).toBeFocused();
       await keys.press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-3', 'Nf3');
-        await p.absent('multiplayer-move-4');
+        await moves.seeMatchMove(p, 3, 'Nf3');
+        await moves.noMatchMove(p, 4);
         await p.attribute(
           'multiplayer-game',
           'data-can-move',
