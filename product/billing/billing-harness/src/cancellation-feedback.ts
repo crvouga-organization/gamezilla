@@ -1,4 +1,5 @@
 import { cancellationFeedbackReportCommand } from '@product/billing-server/cancellation-feedback-report';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
   pollUntil,
@@ -20,12 +21,19 @@ const REASON_LABELS: Readonly<Record<string, string>> = {
   other: 'Another reason',
 };
 
+async function openFeedback(s: ProductHarness, actor: string) {
+  const ui = await actorUi(s, actor);
+  if (await ui.get('billing-cancellation-feedback').isVisible()) return ui;
+  if (!(await ui.get(Handles.billingScreen).isVisible()))
+    await Promise.resolve(openBilling.act(s, actor));
+  await ui.get('billing-feedback-open').tap();
+  return ui;
+}
+
 export const shareCancellationFeedback = scenarioAction({
   name: 'shareCancellationFeedback',
   act: async (s, actor: string, reason: string, comment: string) => {
-    const ui = await actorUi(s, actor);
-    if (!(await ui.get('billing-cancellation-feedback').isVisible()))
-      await Promise.resolve(openBilling.act(s, actor));
+    const ui = await openFeedback(s, actor);
     await ui.get('billing-feedback-reason').tap();
     await ui
       .get(
@@ -43,7 +51,7 @@ export const setupCancellationFeedback = scenarioAction({
   name: 'setupCancellationFeedback',
   act: async (s, actor: string, reason: string, comment: string) => {
     const ui = await actorUi(s, actor);
-    if (!(await ui.get('billing-cancellation-feedback').isVisible())) {
+    if (!(await ui.get(Handles.billingScreen).isVisible())) {
       await Promise.resolve(signInWithGoogle.act(s, actor));
       await Promise.resolve(openBilling.act(s, actor));
       await Promise.resolve(subscribeToOffer.act(s, actor));
@@ -59,9 +67,11 @@ export async function feedbackOffered(
   s: ProductHarness,
   actor: string
 ): Promise<boolean> {
-  return (await actorUi(s, actor))
-    .get('billing-cancellation-feedback')
-    .isVisible();
+  const ui = await actorUi(s, actor);
+  return (
+    (await ui.get('billing-feedback-open').isVisible()) ||
+    (await ui.get('billing-cancellation-feedback').isVisible())
+  );
 }
 
 export async function feedbackShown(s: ProductHarness, actor: string) {
@@ -96,8 +106,7 @@ export async function teamFeedback(s: ProductHarness, actor: string) {
 export const showSavedCancellationFeedback = scenarioAction({
   name: 'showSavedCancellationFeedback',
   act: async (s, actor: string) => {
-    if (!(await feedbackOffered(s, actor)))
-      await Promise.resolve(openBilling.act(s, actor));
+    await openFeedback(s, actor);
     await pollUntil(
       s,
       async () => ((await feedbackShown(s, actor))?.shared ? true : null),

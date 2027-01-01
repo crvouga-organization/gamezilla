@@ -19,6 +19,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { useCurrentUser } from '@product/auth-client/use-current-user';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { useOfferBenefits } from '@product/permissions-client/access-content';
@@ -93,6 +94,10 @@ function useBillingView(
       checkoutReturnedAtMs: checkoutReturn.returnedAtMs(),
     }),
     billingViewChangesAtMs
+  );
+  useLiveSocket(
+    'billing',
+    () => input().canView && input().canManage && input().online
   );
   return createMemo(() => {
     const view = buildBillingView(input());
