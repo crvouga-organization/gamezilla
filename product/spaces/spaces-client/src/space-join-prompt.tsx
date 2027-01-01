@@ -15,6 +15,7 @@ import type { SpaceJoinSnapshot } from '@product/spaces-shared/resolve-space-joi
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import type { SpaceJoinStatus } from './space-join-screen-view';
 import { SpaceJoinScreenView } from './space-join-screen-view';
 import { SpaceProbe } from './space-probe';
@@ -124,14 +125,17 @@ export function useSpaceInvitation(
 
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
-  useLiveSocket('space-join');
+  const solo = useOptionalLocalSoloSpaces();
+  const visiting = () =>
+    solo === null || (solo.ready() && !solo.isLocal(props.spaceId));
+  useLiveSocket('space-join', visiting);
   const router = useRouter();
   const snapshot = useSpaceJoinSnapshot(
     () => props.spaceId,
     () => props.linkAnswered
   );
   const doorbells = useOptionalClientEnv()?.doorbells;
-  useLookAgain(() => snapshot().status === 'missing', {
+  useLookAgain(() => visiting() && snapshot().status === 'missing', {
     ring: () => {
       void doorbells?.ring(spaceDoor(props.spaceId)).catch(() => undefined);
     },

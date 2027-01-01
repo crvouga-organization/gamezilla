@@ -52,7 +52,7 @@ export const MEASURED_ACTIONS = {
   openAfterPlay: {
     name: 'Opening the app after a match',
     before: [12, 75, 0, 367_794, 2, 1, 7, 0, 0, 0, 0, 0, 0],
-    now: [3, 4, 14, 6968, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+    now: [2, 4, 14, 6968, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
