@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
@@ -12,6 +12,7 @@ import {
   type AuthBridgeRefreshDeps,
   createAuthBridgeRefs,
 } from '@product/auth-client/auth-bridge-refresh';
+import { signOutIntentOf } from '@product/auth-client/sign-out-intent';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SIGNED_OUT_NOTICE_KEY,
@@ -143,6 +144,7 @@ test('a sign-in that ends without the person asking here: a device with nothing 
     })
   );
   expect(forgotten).toEqual([]);
+  expect(noticeIn(store)).toEqual({ unshared: 0 });
 });
 
 test('a sign-in that ends without the person asking here: failing to forget changes still signs the device out', async () => {
@@ -162,8 +164,105 @@ test('a sign-in that ends without the person asking here: a device that cannot c
   const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);
   await refreshSession(makeDeps(store));
-  expect(noticeIn(store)).toEqual({ unshared: 0 });
+  expect(noticeIn(store)).toEqual({ unshared: null });
 });
+
+test('a pending count failure during review cannot stand in for a clean account and a retry can read again', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const deps = makeDeps(store, {
+    countUnshared: mock(async () => 0)
+      .mockRejectedValueOnce(new Error('storage closed'))
+      .mockResolvedValueOnce(2)
+      .mockRejectedValueOnce(new Error('storage closed again')),
+  });
+  const intent = signOutIntentOf(() => deps);
+  await expect(intent.countUnshared()).rejects.toThrow();
+  await expect(intent.countUnshared()).rejects.toThrow();
+  expect(deps.signOutIntentRef.current).toBe(false);
+  expect(noticeIn(store)).toBeNull();
+  expect(new SessionCapabilityStore(store).readToken()).toBe('session-token');
+  expect(await intent.countUnshared()).toBe(0);
+});
+
+test.each([null, Number.NaN, -1, 1.5])(
+  'an unavailable or invalid pending count (%s) cannot authorize sign-out',
+  async (count) => {
+    const store = createSecureStorageStore(createInMemorySecureStorage());
+    await signedIn(store);
+    const deps = makeDeps(store, { countUnshared: async () => count });
+    await expect(new AuthBridgeRefresh(deps).countUnshared()).rejects.toThrow();
+    expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(ACCOUNT_ID);
+  }
+);
+
+test('a rejected count cannot block a session ending or assert that unsent changes were lost or absent', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const forgetUnshared = mock(async () => undefined);
+  await refreshSession(
+    makeDeps(store, {
+      countUnshared: async () => {
+        throw new Error('storage closed');
+      },
+      forgetUnshared,
+    })
+  );
+  expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(GUEST_ID);
+  expect(new SessionCapabilityStore(store).readToken()).toBeNull();
+  expect(noticeIn(store)).toEqual({ unshared: null });
+  expect(forgetUnshared).not.toHaveBeenCalled();
+});
+
+test('a sign-out that was already requested still completes when the final cleanup cannot count', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const forgetUnshared = mock(async () => undefined);
+  const deps = makeDeps(store, {
+    countUnshared: async () => null,
+    forgetUnshared,
+    signOutIntentRef: { current: true },
+  });
+  await refreshSession(deps);
+  expect(deps.signOutIntentRef.current).toBe(false);
+  expect(new SessionCapabilityStore(store).readToken()).toBeNull();
+  expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(GUEST_ID);
+  expect(forgetUnshared).not.toHaveBeenCalled();
+});
+
+test.each(['account', 'session'])(
+  'a stale count cannot clear a replacement %s or leave it a notice',
+  async (replace) => {
+    const store = createSecureStorageStore(createInMemorySecureStorage());
+    await signedIn(store);
+    const forgetUnshared = mock(async () => undefined);
+    const identity = new SessionCapabilityStore(store);
+    const other = '55555555-5555-4555-8555-555555555555';
+    const deps = makeDeps(store, {
+      countUnshared: async () => {
+        if (replace === 'account')
+          await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, other);
+        else
+          await identity.write({
+            token: 'replacement',
+            expiresAt: null,
+            externalUserId: null,
+          });
+        return 2;
+      },
+      forgetUnshared,
+    });
+    await refreshSession(deps);
+    expect(forgetUnshared).not.toHaveBeenCalled();
+    expect(noticeIn(store)).toBeNull();
+    expect(identity.readToken()).toBe(
+      replace === 'session' ? 'replacement' : 'session-token'
+    );
+    expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(
+      replace === 'account' ? other : ACCOUNT_ID
+    );
+  }
+);
 
 test('a sign-in that ends without the person asking here: a sign-out the person asked for here leaves no notice', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());

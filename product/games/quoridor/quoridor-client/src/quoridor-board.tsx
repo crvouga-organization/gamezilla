@@ -353,15 +353,26 @@ function QuoridorBoardView(props: QuoridorBoardViewProps): JSX.Element {
 }
 
 function createPlayingState(
-  props: Pick<QuoridorProps, 'position' | 'interactive' | 'onAction'> & {
+  props: Pick<
+    QuoridorProps,
+    'position' | 'interactive' | 'onAction' | 'training'
+  > & {
     readonly syncKey?: number | undefined;
   }
 ): BoardViewProps['state'] & {
   readonly commitAction: (action: string) => void;
   readonly interactive: () => boolean;
 } {
-  const { game, interactive, commitAction } = createOptimisticQuoridor(props);
-  const [tool, setTool] = createSteadySignal(game, (): QuoridorTool => 'move');
+  const {
+    game: position,
+    interactive,
+    commitAction,
+  } = createOptimisticQuoridor(props);
+  const game = () => props.training?.example?.frame() ?? position();
+  const [tool, setTool] = createSteadySignal(
+    position,
+    (): QuoridorTool => 'move'
+  );
   const [refusal, setRefusal] = createSteadySignal(game, () => '');
   const mustPass = createMemo(() => quoridorMustPass(game()));
   const live = (): boolean => interactive() && game().winner === null;

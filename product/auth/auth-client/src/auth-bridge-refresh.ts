@@ -251,9 +251,7 @@ export class AuthBridgeRefresh {
   }): Promise<void> {
     const asked = this.deps.signOutIntentRef.current;
     this.deps.signOutIntentRef.current = false;
-    if (args?.endedElsewhere === true) {
-      await (asked ? this.forgetUnshared() : this.noteSignedOutElsewhere());
-    }
+    if (args?.endedElsewhere && !(await this.finishUnshared(asked))) return;
     this.deps.lastSyncedTokenRef.current = null;
     if (this.deps.lastSyncedAtRef !== undefined) {
       this.deps.lastSyncedAtRef.current = null;
@@ -279,25 +277,47 @@ export class AuthBridgeRefresh {
   }
 
   async countUnshared(): Promise<number> {
-    let unshared = await this.unsharedNow();
-    for (let look = 0; look < SHARING_LOOKS && unshared > 0; look++) {
-      await new Promise<void>((resolve) => {
-        this.deps.timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
-      });
-      unshared = await this.unsharedNow();
-    }
+    const { unshared, current } = await this.pendingChanges(true);
+    if (unshared === null || !current())
+      throw new Error('Could not check for unsent changes');
     return unshared;
   }
 
-  private async unsharedNow(): Promise<number> {
-    const accountId = readStoredAccountId(this.deps.store);
-    if (accountId === null || this.deps.countUnshared === undefined) return 0;
-    const unshared = await this.deps.countUnshared(accountId).catch(() => null);
-    return unshared ?? 0;
+  private async pendingChanges(waitForSharing: boolean) {
+    const { store, countUnshared, timers } = this.deps;
+    const accountId = readStoredAccountId(store);
+    const session = this.session();
+    const token = session.readToken();
+    const current = () =>
+      readStoredAccountId(store) === accountId && session.readToken() === token;
+    const read = async () => {
+      if (accountId === null || !countUnshared || !current()) return null;
+      try {
+        const count = await countUnshared(accountId);
+        return count !== null && Number.isSafeInteger(count) && count >= 0
+          ? count
+          : null;
+      } catch {
+        return null;
+      }
+    };
+    let unshared = await read();
+    const looks = waitForSharing ? SHARING_LOOKS : 0;
+    for (let look = 0; look < looks; look++) {
+      if (unshared === null || unshared === 0 || !current()) break;
+      await new Promise<void>((resolve) => {
+        timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
+      });
+      unshared = await read();
+    }
+    return { accountId, current, unshared };
   }
 
   async forgetUnshared(): Promise<void> {
-    if ((await this.countUnshared()) > 0) await this.dropUnshared();
+    if (await this.finishUnshared(true)) return;
+    if (this.session().readToken() === null) return;
+    this.deps.signOutIntentRef.current = false;
+    throw new Error('The account changed during sign-out');
   }
 
   private async drainRefreshes(first: RefreshRequest): Promise<void> {
@@ -398,15 +418,16 @@ export class AuthBridgeRefresh {
     });
   }
 
-  private async noteSignedOutElsewhere(): Promise<void> {
-    const unshared = await this.unsharedNow();
-    await recordSignedOutNotice(this.deps.store, { unshared });
-    if (unshared > 0) await this.dropUnshared();
+  private async finishUnshared(asked: boolean): Promise<boolean> {
+    const { accountId, unshared, current } = await this.pendingChanges(asked);
+    if (!current()) return false;
+    if (!asked) await recordSignedOutNotice(this.deps.store, { unshared });
+    if (accountId !== null && unshared !== null && unshared > 0 && current())
+      await this.dropUnshared(accountId);
+    return current();
   }
 
-  private async dropUnshared(): Promise<void> {
-    const accountId = readStoredAccountId(this.deps.store);
-    if (accountId === null) return;
+  private async dropUnshared(accountId: string): Promise<void> {
     try {
       await this.deps.forgetUnshared?.(accountId);
     } catch (error) {

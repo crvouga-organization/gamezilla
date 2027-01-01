@@ -21,8 +21,10 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { noMatchMove, seeMatchMove, selectMatchMove } from './board-moves';
 import { confirmDailyPawn, dailyOpening, playLine } from './chess-line';
 import { find } from './games';
+import { seeSearchClock } from './match-board';
 import { accounts, friends, privacy } from './people';
 import { formMatch, host, queue } from './play';
 import { hosting } from './variants';
@@ -164,7 +166,7 @@ async function rematch(d: Director) {
         await p.attribute(gameBoard, 'data-outcome', 'ongoing');
         await p.see('multiplayer-colour', p === white ? 'Black' : 'White');
         await p.see(gameBoard, '5+0');
-        await p.absent('multiplayer-move-1');
+        await noMatchMove(p, 1);
       });
       const next = await white.loc(gameBoard).getAttribute('data-game-id');
       if (!next || next === game) throw Error('Rematch reused game identity');
@@ -177,7 +179,7 @@ async function rematch(d: Director) {
     'The opening move belongs to the new game',
     async () => {
       await PLAY_E4(black.ui);
-      await white.see('multiplayer-move-1', 'e4');
+      await seeMatchMove(white, 1, 'e4');
     }
   );
 }
@@ -190,7 +192,7 @@ async function newOpponent(d: Director) {
     'The rematch ends. The opponent remains on the result screen.',
     async () => {
       await black.hit('multiplayer-new-opponent');
-      await black.see('multiplayer-waiting', '5+0');
+      await seeSearchClock(black, '5+0');
       await white.absent('multiplayer-rematch-offered');
       await white.absent('multiplayer-waiting');
       await white.attribute(gameBoard, 'data-outcome', 'draw');
@@ -215,7 +217,7 @@ async function review(d: Director) {
     'Select the first move',
     'One player reviews e4 while the other sees e5',
     async () => {
-      await white.hit('multiplayer-move-1');
+      await selectMatchMove(white, 1);
       await white.see('multiplayer-reviewing', 'e4');
       await black.absent('multiplayer-reviewing');
       await white.attribute('multiplayer-move-1', 'aria-current', 'step');
@@ -229,7 +231,7 @@ async function review(d: Director) {
       await white.hit('multiplayer-return-to-current');
       await white.absent('multiplayer-reviewing');
       await white.attribute(gameBoard, 'data-can-move', 'true');
-      await white.see('multiplayer-move-2', 'e5');
+      await seeMatchMove(white, 2, 'e5');
     }
   );
 }
@@ -245,7 +247,7 @@ async function daily(d: Director) {
     async () => {
       await white.page.reload();
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-2', 'e5');
+        await seeMatchMove(p, 2, 'e5');
         await p.attribute(gameBoard, 'data-game-id', key);
         await p.attribute(gameBoard, 'data-can-move', String(p !== black));
       });
@@ -260,7 +262,7 @@ async function firstMove(d: Director) {
     'Abort remains possible until both sides move',
     async () => {
       await PLAY_E4(white.ui);
-      await black.see('multiplayer-move-1', 'e4');
+      await seeMatchMove(black, 1, 'e4');
       await command(white, 'multiplayer-abort');
       await white.see('multiplayer-cancel');
     }
@@ -460,7 +462,7 @@ async function notices(d: Director, result: boolean) {
           await white.hit('game-result-close');
       } else {
         await confirmDailyPawn(white, 'e4');
-        await white.see('multiplayer-move-1', 'e4');
+        await seeMatchMove(white, 1, 'e4');
       }
       await black.see(
         result ? ended : turn,

@@ -90,20 +90,34 @@ const profileSizes = [
   [1440, 900],
 ] as const;
 
-async function expectClearActions(page: Page, message: Locator) {
-  const save = page.getByRole('button', { name: 'Save details', exact: true });
+function verticalBounds(locator: Locator) {
+  return locator.evaluate((node) => {
+    const { top, bottom } = node.getBoundingClientRect();
+    return { top, bottom };
+  });
+}
+
+async function expectClearActions(
+  page: Page,
+  message: Locator,
+  label: 'Save details' | 'Retry save',
+  position: 'above' | 'below' = 'above'
+) {
+  const save = page.getByRole('button', { name: label, exact: true });
   const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
   await settleMotion(page);
   await expect(message).toBeInViewport({ ratio: 0.99 });
-  await expect(save).toBeInViewport({ ratio: 0.99 });
-  await expect(cancel).toBeInViewport({ ratio: 0.99 });
-  const bottom = await message.evaluate(
-    (node) => node.getBoundingClientRect().bottom
-  );
-  const top = await save.evaluate((node) => node.getBoundingClientRect().top);
-  expect(top - bottom).toBeGreaterThanOrEqual(8);
-  await save.click({ trial: true });
-  await cancel.click({ trial: true });
+  const notice = await verticalBounds(message);
+  for (const action of [save, cancel]) {
+    await expect(action).toBeInViewport({ ratio: 0.99 });
+    const button = await verticalBounds(action);
+    const gap =
+      position === 'above'
+        ? button.top - notice.bottom
+        : notice.top - button.bottom;
+    expect(gap).toBeGreaterThanOrEqual(8);
+    await action.click({ trial: true });
+  }
 }
 
 for (const outcome of ['location-denied', 'location-captured']) {
@@ -117,16 +131,30 @@ for (const outcome of ['location-denied', 'location-captured']) {
           outcome +
           '&viewMode=story'
       );
-      const message = page
-        .locator('form')
-        .getByTestId('profile-location-feedback');
+      const form = page.locator('form');
+      const message = form.getByTestId('profile-location-feedback');
       await expect(message).toBeVisible();
       await expect(
         page
           .getByRole('region', { name: 'Alerts' })
           .filter({ hasText: /location/i })
       ).toHaveCount(0);
-      await expectClearActions(page, message);
+      const failed = outcome === 'location-denied';
+      if (failed) {
+        await expect(message).toContainText(
+          'Your device location is still saved.'
+        );
+        await expect(form.getByRole('alert')).toBeInViewport({ ratio: 0.99 });
+        if (width === 1440)
+          await expect(
+            form.getByRole('heading', { name: 'Where you are' })
+          ).toBeInViewport({ ratio: 0.99 });
+      }
+      await expectClearActions(
+        page,
+        message,
+        failed ? 'Retry save' : 'Save details'
+      );
       await page.getByTestId('profile-play-style-help').click({ trial: true });
     });
   }
@@ -145,7 +173,12 @@ test('storybook integration: profile saved keeps both form actions clear through
   await expect(message).toBeVisible();
   for (const [width, height] of [...profileSizes, [390, 844] as const]) {
     await page.setViewportSize({ width, height });
-    await expectClearActions(page, message);
+    await expectClearActions(
+      page,
+      message,
+      'Save details',
+      getBreakpoint(width) === 'desktop' ? 'below' : 'above'
+    );
   }
 });
 

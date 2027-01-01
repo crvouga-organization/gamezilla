@@ -30,7 +30,18 @@ type Story = StoryObj<typeof meta>;
 export const SignedOut: Story = {};
 
 /** Signed out with changes that had not been shared: they were not kept. */
-export const ChangesNotKept: Story = { args: { unshared: 3 } };
+export const ChangesNotKept: Story = {
+  args: { unshared: 3 },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByText('Unsent changes were lost')
+    ).toBeVisible();
+    await expect(body.getByRole('alert')).toHaveTextContent(
+      /signing in again won't restore/i
+    );
+  },
+};
 
 /** "Sign in" opens sign-in from the banner. */
 export const SignInAgain: Story = {

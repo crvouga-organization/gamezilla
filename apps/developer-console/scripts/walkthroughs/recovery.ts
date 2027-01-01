@@ -34,9 +34,10 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { seeSessionMove } from './actions/board-moves';
 import { counts, starter } from './actions/content';
 import { accounts, authenticate } from './actions/people';
-import { host, join, presence } from './actions/play';
+import { host, join, prepareForSecondDevice, presence } from './actions/play';
 import { hosting } from './actions/variants';
 import { finishSolution } from './puzzles';
 
@@ -93,6 +94,7 @@ async function mirrored(d: Director) {
     'The same space appears in the second lobby',
     async () => {
       await host(a);
+      await prepareForSecondDevice(a);
       await openTab(b.ui, H.tabSpaces);
       await b.see(lobbyCard(a));
     }
@@ -112,7 +114,7 @@ async function mirrored(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
-      await a.see('game-session-review-move-2');
+      await seeSessionMove(a, 2);
     }
   );
   await d.step(
@@ -122,7 +124,7 @@ async function mirrored(d: Director) {
     async () => {
       await b.hit(lobbyCard(a));
       await b.see('space-use-this-device');
-      await b.see('game-session-review-move-2');
+      await seeSessionMove(b, 2);
       await samePosition(a, b);
     }
   );
@@ -204,7 +206,7 @@ async function hand(d: Director) {
         )
         .first();
       await legal.press('Enter');
-      await a.see('game-session-review-move-4');
+      await seeSessionMove(a, 4);
       await expect(a.loc('game-session-board-center')).toContainText(
         /Your turn|You took the trick/,
         { timeout: 20000 }
@@ -287,6 +289,7 @@ async function firstSolve(d: Director) {
     'The second device shows the same person’s space',
     async () => {
       await host(a);
+      await prepareForSecondDevice(a);
       await openTab(b.ui, H.tabSpaces);
       await b.see(lobbyCard(a));
       await startChessPuzzle(a.ui);

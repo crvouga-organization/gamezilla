@@ -7,6 +7,7 @@ import type {
 } from '@platform/turn-game-shared/game-frame';
 
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import type { Continuation } from '@platform/ui-semantic-client/semantic-action';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
@@ -42,6 +43,8 @@ type BoardState = {
 
 export type TrialExample = {
   readonly trial: RouteTrial;
+  readonly entry: Continuation;
+  readonly playback: Continuation;
   available: Accessor<boolean>;
   step: Accessor<number | null>;
   seek: (step: number | null) => void;
@@ -169,7 +172,7 @@ function createWallHistory(props: BoardViewProps) {
     orient,
     rotate,
     undo,
-    canUndo: () => walls().length > 1,
+    canUndo: () => props.interactive && walls().length > 1,
     clear: () => setWalls([]),
   };
 }
@@ -185,7 +188,13 @@ function createWallProposal(props: BoardViewProps) {
     setPreview(null);
   };
   createSteadyEffect(
-    () => [props.position, props.syncKey, props.interactive] as const,
+    () =>
+      [
+        props.position,
+        props.syncKey,
+        props.viewer,
+        props.interactive || Boolean(props.training?.example?.frame()),
+      ] as const,
     cancel
   );
   createSteadyEffect(

@@ -19,6 +19,61 @@ function reviewed(actions: readonly string[]) {
   return heartsRules.moves('', '', actions);
 }
 
+test('the scorebook opens only the exact verified deal and never sends a card', () => {
+  const moves = reviewed(['pass:white', ...earlyMoon, 'JH+deal']);
+  const [history, show] = createSignal(moves);
+  const [position, setPosition] = createSignal(heartsRules.initial());
+  const sent: string[] = [];
+  const view = renderBoard(() => (
+    <HeartsBoard
+      position={position()}
+      playedMoves={history()}
+      replayMoves={moves}
+      replay
+      orientation="white"
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      testId="scorebook"
+      onAction={(action) => sent.push(action)}
+    />
+  ));
+  const link = () =>
+    view.container.querySelector<HTMLButtonElement>(
+      '[data-hearts-review-trick]'
+    );
+  const caption = () => view.container.querySelector('[data-review-caption] p');
+  const after = moves.at(-1)?.after;
+  if (!after) throw new Error('Missing the scored deal');
+  expect(link()).toBeNull();
+  setPosition(after);
+  show(
+    moves.map((move, index) => (index === 3 ? { ...move, action: '' } : move))
+  );
+  flush();
+  expect(link()).toBeNull();
+  show(moves);
+  flush();
+  const action = link();
+  if (!action) throw new Error('Missing scorebook action');
+  expect(action.textContent).toBe('Review trick 11');
+  fireEvent.click(action);
+  expect(caption()?.textContent).toContain('Trick 11 of 13');
+  expect(caption()?.textContent).toContain('South played Five of hearts');
+  expect(link()).toBeNull();
+  fireEvent.click(view.getByRole('button', { name: 'Back to table' }));
+  expect(caption()).toBeNull();
+  expect(link()).not.toBeNull();
+  setPosition(heartsRules.initial());
+  flush();
+  expect(link()).toBeNull();
+  expect(sent).toEqual([]);
+});
+
 for (const [pass, cost, shot] of [
   ['pass:white', 4, 'moon'],
   ['pass:white:spot', 28, 'moon'],
@@ -86,6 +141,7 @@ test('only the displayed history can reveal a defense, without consulting privat
   const moves = reviewed(['pass:white', ...earlyMoon, 'JH+deal']);
   const [replay, setReplay] = createSignal(false);
   const [through, setThrough] = createSignal(moves.length);
+  const [player, setPlayer] = createSignal<string | undefined>(' ');
   const sent: string[] = [];
   const view = renderBoard(() => (
     <HeartsBoard
@@ -93,6 +149,7 @@ test('only the displayed history can reveal a defense, without consulting privat
       replay={replay()}
       playedMoves={moves.slice(0, through())}
       replayMoves={moves}
+      seats={[{ side: 'black', name: player() }]}
       privateChoices={[
         { side: 'black', ply: 0, hand: 'KDJSKC', commitment: 'KDJSKC' },
       ]}
@@ -121,6 +178,17 @@ test('only the displayed history can reveal a defense, without consulting privat
   );
   expect(book()).not.toContain('You passed');
   expect(book()).not.toContain('King of diamonds');
+  const name = 'a long public name with no account identifier';
+  setPlayer(name);
+  flush();
+  expect(
+    view.getByRole('columnheader', { name, hidden: true })
+  ).toBeInTheDocument();
+  expect(book()).toContain(`stop ${name}’s moon`);
+  setPlayer(undefined);
+  flush();
+  expect(book()).not.toContain(name);
+  expect(book()).toContain('stop West’s moon');
   expect(sent).toEqual([]);
 });
 

@@ -10,7 +10,6 @@ import {
   startGameSessionAgainstBot,
   startReadyGame,
 } from '@product/app-shell-harness/game-session-journey';
-import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import { solveChessPuzzleByHint } from '@product/app-shell-harness/puzzle-gestures';
@@ -26,6 +25,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { noSessionMove, seeSessionMove, sessionMoveText } from './board-moves';
 import { accounts } from './people';
 import { join, table } from './play';
 import { hosting } from './variants';
@@ -39,9 +39,6 @@ async function againstBot(d: Director) {
     'The human plays White and moves first',
     async () => {
       await startGameSessionAgainstBot(a.ui);
-      const start = a.loc('game-session-start');
-      await start.or(a.loc('game-session-board')).first().waitFor();
-      if (await start.isVisible()) await a.hit('game-session-start');
       await expectGameSessionReady(a.ui);
       await a.see('game-session-board');
     }
@@ -53,6 +50,7 @@ async function againstBot(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
+      await a.see('game-session-status', 'Your turn.');
     }
   );
   return a;
@@ -78,7 +76,7 @@ export async function reviewBot(d: Director, begin = againstBot) {
       await a.see('companion-review-report', 'Game review');
       await a.hit('companion-review-start');
       await a.see('game-session-back-to-live');
-      await a.see('game-session-review-move-1', 'e4');
+      await seeSessionMove(a, 1, 'e4');
     }
   );
   await d.step(
@@ -89,13 +87,13 @@ export async function reviewBot(d: Director, begin = againstBot) {
       await a.hit('game-session-back-to-live');
       await a.absent('game-session-back-to-live');
       await a.see('game-session-status', 'Black wins by resignation');
-      await withBoardMoves(a.ui, () => a.see('game-session-review-move-2'));
+      await seeSessionMove(a, 2);
     }
   );
 }
 async function reopen(d: Director) {
   const a = await againstBot(d);
-  const reply = await a.loc('game-session-review-move-2').innerText();
+  const reply = await sessionMoveText(a, 2);
   await d.step(
     ['refresh', 'Recovery', 'A'],
     'Refresh the open game',
@@ -105,8 +103,8 @@ async function reopen(d: Director) {
       await a.page.reload();
       await a.see('game-session-board');
       expect(a.page.url()).toBe(path);
-      await a.see('game-session-review-move-1', 'e4');
-      await a.see('game-session-review-move-2', reply);
+      await seeSessionMove(a, 1, 'e4');
+      await seeSessionMove(a, 2, reply);
       await a.see('game-session-status', 'Your turn');
     }
   );
@@ -198,7 +196,7 @@ async function refused(d: Director, a: Player, b: Player) {
     'Both players see the move following a declined offer',
     async () => {
       await playGameSessionE4(a.ui);
-      await d.together(d.all, (p) => p.see('game-session-review-move-1', 'e4'));
+      await d.together(d.all, (p) => seeSessionMove(p, 1, 'e4'));
     }
   );
 }
@@ -441,6 +439,7 @@ async function offlineBot(d: Director) {
     'The host can start a local table',
     async () => {
       await prepareGameSession(a.ui);
+      await a.see('game-session-start');
     }
   );
   await d.step(
@@ -462,11 +461,11 @@ async function offlineBot(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
-      await a.see('game-session-review-move-2');
+      await seeSessionMove(a, 2);
       await a.see(H.statusConnectionMissing);
     }
   );
-  const reply = await a.loc('game-session-review-move-2').innerText();
+  const reply = await sessionMoveText(a, 2);
   await d.step(
     ['return', 'Recovery', 'A'],
     'Reconnect after the reply',
@@ -474,9 +473,9 @@ async function offlineBot(d: Director) {
     async () => {
       await a.page.context().setOffline(false);
       await a.absent(H.statusConnectionMissing);
-      await a.see('game-session-review-move-1', 'e4');
-      await a.see('game-session-review-move-2', reply);
-      await a.absent('game-session-review-move-3');
+      await seeSessionMove(a, 1, 'e4');
+      await seeSessionMove(a, 2, reply);
+      await noSessionMove(a, 3);
       await a.see('game-session-status', 'Your turn');
     }
   );

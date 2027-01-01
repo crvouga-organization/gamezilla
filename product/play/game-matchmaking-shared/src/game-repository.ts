@@ -24,6 +24,14 @@ import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { commandReceiptId } from './durable-names';
 import { coloursQuery } from './game-colours';
+import {
+  ownedGameWhere,
+  readOwnedTimeControl,
+  readPreparedSearchLimits,
+  readSearchLimits,
+  requireOwnedGame,
+  type SeatedGame,
+} from './game-search-reads';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stakesOf } from './match-choice';
@@ -44,11 +52,6 @@ export type MultiplayerOwnerFacts = {
   readonly unfinished: number;
   readonly colourBalance: number;
 };
-
-type SeatedGame = Pick<
-  MultiplayerGame,
-  'white_id' | 'black_id' | 'red_id' | 'blue_id' | 'stand_ins'
->;
 
 type MultiplayerCommandReceipt = {
   readonly game_id: string;
@@ -212,20 +215,12 @@ export class MultiplayerGameRepository {
     return rows.filter((row) => !computerPlays(row, ownerId)).length;
   }
 
-  async searchLimits(ownerId: string, sinceMs: number) {
-    const rows = await this.tx.query(sql<
-      SeatedGame & { readonly created_at: unknown; readonly outcome: string }
-    >`
-      SELECT created_at, outcome, white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
-      WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
-        AND outcome <> 'aborted' AND deleted_at IS NULL
-        AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`);
-    return {
-      unfinished: rows.filter(
-        (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
-      ).length,
-      startedAt: rows.map((row) => row.created_at),
-    };
+  searchLimits(ownerId: string, sinceMs: number) {
+    return readSearchLimits(this.tx, ownerId, sinceMs);
+  }
+
+  preparedSearchLimits(ownerId: string, sinceMs: number) {
+    return readPreparedSearchLimits(this.tx, ownerId, sinceMs);
   }
 
   async begunAt(ownerId: string, sinceMs: number): Promise<readonly unknown[]> {
@@ -268,6 +263,10 @@ export class MultiplayerGameRepository {
         counted;
     }
     return facts;
+  }
+
+  ownedTimeControl(gameId: string, ownerId: string) {
+    return readOwnedTimeControl(this.tx, gameId, ownerId);
   }
 
   async owned(gameId: string, ownerId: string, lockAt?: number) {
@@ -315,15 +314,9 @@ export class MultiplayerGameRepository {
   }
 
   private async readOwned(gameId: string, ownerId: string) {
-    const game = await this.readGame(
-      sql`id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`
+    return requireOwnedGame(
+      await this.readGame(ownedGameWhere(gameId, ownerId))
     );
-    if (game === null)
-      throw new MutationError(
-        'CHESS_GAME_UNAVAILABLE',
-        'No multiplayer game is available to you.'
-      );
-    return game;
   }
 
   private async persistUpdate(

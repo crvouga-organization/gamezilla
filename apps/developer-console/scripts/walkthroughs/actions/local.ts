@@ -16,6 +16,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { seeSessionMove } from './board-moves';
 import { offlineSpace } from './offline-space';
 import { hosting } from './variants';
 
@@ -44,8 +45,8 @@ async function advance(d: Director, a: Player) {
       );
       await botTable(a, 'Classic Quoridor');
       await a.hit('game-session-board-action-e2');
-      await a.see('game-session-review-move-1', 'e2');
-      await a.see('game-session-review-move-2');
+      await seeSessionMove(a, 1, 'e2');
+      await seeSessionMove(a, 2);
       await a.absent('game-session-versus');
     }
   );
@@ -86,7 +87,7 @@ async function returning(d: Director) {
     'The board resumes at the bot reply',
     async () => {
       await a.hit(card);
-      await a.see('game-session-review-move-2');
+      await seeSessionMove(a, 2);
       await same();
     }
   );
@@ -436,7 +437,7 @@ async function connectBot(d: Director) {
         const column = a.loc('game-session-board-column-' + col);
         await expect(column).toBeEnabled();
         await column.press('Enter');
-        await a.see('game-session-review-move-' + move);
+        await seeSessionMove(a, move);
         const state = await readPublicGameSession(a.ui);
         expect(state.ply).toBe(move);
         expect(state.status).toBe('active');

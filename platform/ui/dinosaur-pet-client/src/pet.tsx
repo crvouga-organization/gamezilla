@@ -6,6 +6,7 @@ import type { DinosaurParts } from './catalog';
 import { FineTune, MotionControls, usePerformance } from './controls';
 import { colors } from './create-icon';
 import { DinosaurModel, DinosaurThumbnail, Preview3D } from './model';
+import optionStyles from './options.module.css';
 import type { Performance } from './performance';
 import styles from './pet.module.css';
 import type { Status, View } from './renderer';
@@ -91,6 +92,8 @@ export type PetProps = {
   compact?: boolean;
   disabled?: boolean | undefined;
   controls?: JSX.Element;
+  /** In the full studio, put choices first and follow the tools with these fields. */
+  studioDetails?: (() => JSX.Element) | undefined;
   tune?: ((look: DinosaurParts) => void) | undefined;
   children?: JSX.Element;
   testId?: string;
@@ -142,6 +145,27 @@ function usePetReaction(props: PetProps) {
   return { director, delighted, pet };
 }
 
+function PetEditor(props: {
+  pet: PetProps;
+  live: boolean;
+  children: JSX.Element;
+}): JSX.Element {
+  const panel = () => (
+    <Preview3D value={() => props.live}>
+      <FeaturePanel {...props.pet} />
+    </Preview3D>
+  );
+  return (
+    <div class={styles['editor']}>
+      <Show when={props.pet.studioDetails}>{panel()}</Show>
+      <div class={styles['tools']}>{props.children}</div>
+      <Show keyed when={props.pet.studioDetails} fallback={panel()}>
+        {(details) => <div class={styles['details']}>{details()}</div>}
+      </Show>
+    </div>
+  );
+}
+
 function Turntable(props: PetProps): JSX.Element {
   const { director, delighted, pet } = usePetReaction(props);
   const { reducedMotion } = usePetSettings();
@@ -149,7 +173,10 @@ function Turntable(props: PetProps): JSX.Element {
   const [status, setStatus] = createSignal<Status>('loading');
   const hintId = createUniqueId();
   return (
-    <div class={styles['turntable']}>
+    <div
+      class={styles['turntable']}
+      data-studio={props.studioDetails ? 'true' : undefined}
+    >
       <div class={styles['viewfinder']}>
         <button
           type="button"
@@ -181,21 +208,16 @@ function Turntable(props: PetProps): JSX.Element {
         </button>
         <PetHint id={hintId} status={status()} />
       </div>
-      <div class={styles['editor']}>
-        <div class={styles['tools']}>
-          <Show when={!props.compact}>
-            <MotionControls
-              director={director}
-              status={status()}
-              change={setView}
-            />
-          </Show>
-          {props.controls}
-        </div>
-        <Preview3D value={() => status() === 'live'}>
-          <FeaturePanel {...props} />
-        </Preview3D>
-      </div>
+      <PetEditor pet={props} live={status() === 'live'}>
+        <Show when={!props.compact}>
+          <MotionControls
+            director={director}
+            status={status()}
+            change={setView}
+          />
+        </Show>
+        {props.controls}
+      </PetEditor>
     </div>
   );
 }
@@ -271,7 +293,7 @@ function Sample<K extends Exclude<keyof DinosaurParts, 'features'>>(props: {
   const part = () => props.picker.part;
   const look = () => ({ ...props.picker.look, [part()]: props.value });
   return (
-    <span class={styles['sample']}>
+    <span class={optionStyles['sample']}>
       <Show
         when={part() === 'body' || part() === 'accent'}
         fallback={<DinosaurFace look={look()} />}
@@ -311,12 +333,13 @@ export function DinosaurOptions<
     <div
       data-dinosaur-root=""
       role="radiogroup"
-      class={styles['grid']}
+      data-part={props.part}
+      class={optionStyles['grid']}
       aria-label={props.name}
     >
       <For each={props.options} keyed={(item) => item.key}>
         {(item) => (
-          <label class={styles['tile']}>
+          <label class={optionStyles['tile']}>
             <input
               type="radio"
               name={group}

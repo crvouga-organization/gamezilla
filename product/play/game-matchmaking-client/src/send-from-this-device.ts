@@ -8,6 +8,11 @@ import {
   multiplayerSpaceControl,
   takeMultiplayerDeviceControlMutation,
 } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  confirmedStandaloneStopArgs,
+  stopFindingOpponentMutation,
+  takeControlAndStopOpponentSearchMutation,
+} from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 
 type MutationClient = Pick<ReturnType<typeof useMutationClient>, 'mutate'>;
 
@@ -27,19 +32,50 @@ function standaloneControlOf(args: unknown) {
   return multiplayerSpaceControl.safeParse(args['spaceControl']).data;
 }
 
+function mayTakeControl(
+  mutation: Mutation<unknown>,
+  result: MutateResult,
+  retryWhile?: AbortSignal
+) {
+  return (
+    !result.ok &&
+    !retryWhile?.aborted &&
+    !mutation.startedByApp &&
+    !('withdrawal' in mutation && mutation.withdrawal) &&
+    mutation.name !== takeControlAndStopOpponentSearchMutation.name &&
+    isControlledElsewhere(result.failures[0])
+  );
+}
+
 export async function sendFromThisDevice<A>(
   client: MutationClient,
   mutation: Mutation<A>,
   args: A,
   retryWhile?: AbortSignal
 ): Promise<MutateResult> {
+  const stopping = mutation.name === stopFindingOpponentMutation.name;
+  const target = stopping
+    ? confirmedStandaloneStopArgs.safeParse(args).data
+    : undefined;
   const result = await client.mutate(mutation, args, retryWhile);
-  if (result.ok || !isControlledElsewhere(result.failures[0])) return result;
+  if (!mayTakeControl(mutation, result, retryWhile)) return result;
+  if (stopping) {
+    return target === undefined
+      ? result
+      : client.mutate(
+          takeControlAndStopOpponentSearchMutation,
+          target,
+          retryWhile
+        );
+  }
   const control = standaloneControlOf(args);
   if (control === undefined) return result;
   const taken = await client.mutate(
     takeMultiplayerDeviceControlMutation,
-    control
+    control,
+    retryWhile
   );
-  return taken.ok ? client.mutate(mutation, args, retryWhile) : result;
+  return taken.ok && !retryWhile?.aborted
+    ? client.mutate(mutation, args, retryWhile)
+    : result;
 }

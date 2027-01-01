@@ -79,7 +79,26 @@ function refreshWith(
     const [refreshed, setRefreshed] = createSignal(false);
     return (
       <AccountScreenView
-        {...args}
+        signedIn={args.signedIn}
+        identity={args.identity}
+        canExportData={args.canExportData}
+        canDeleteAccount={args.canDeleteAccount}
+        removingMethod={args.removingMethod}
+        signingOutEverywhere={args.signingOutEverywhere}
+        onOpenDevices={args.onOpenDevices}
+        onOpenPrivacy={args.onOpenPrivacy}
+        onOpenDeletion={args.onOpenDeletion}
+        onSignIn={args.onSignIn}
+        onSignOut={args.onSignOut}
+        onConnectMethod={args.onConnectMethod}
+        onConnectPasskey={args.onConnectPasskey}
+        onRenewRecoveryCode={args.onRenewRecoveryCode}
+        onRemoveMethod={args.onRemoveMethod}
+        onCancelRemoveMethod={args.onCancelRemoveMethod}
+        onConfirmRemoveMethod={args.onConfirmRemoveMethod}
+        onSignOutEverywhere={args.onSignOutEverywhere}
+        onCancelSignOutEverywhere={args.onCancelSignOutEverywhere}
+        onConfirmSignOutEverywhere={args.onConfirmSignOutEverywhere}
         methods={refreshed() ? checked : args.methods}
         onRefreshMethods={() =>
           args.onRefreshMethods().then(() => {

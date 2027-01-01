@@ -72,11 +72,16 @@ export const UnsharedChanges: Story = {
     )),
   ],
   play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByRole('alert')).toHaveTextContent(
+      /changes that haven't synced.*will be lost/i
+    );
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        /not been shared yet will not be kept/
-      )
+      body.getByRole('button', { name: 'Review sync' })
     ).toBeVisible();
+    await expect(
+      body.getByTestId(Handles.authSignOutConfirm)
+    ).toHaveTextContent('Discard and sign out');
   },
 };
 

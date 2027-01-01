@@ -24,19 +24,27 @@ import {
   offerMultiplayerRematchMutation,
 } from './multiplayer-rematch';
 import { playMultiplayerMoveMutation } from './play-multiplayer-move-mutation';
+import { preparedOpponentSearchMutation } from './prepared-opponent-search';
 import {
   abortMultiplayerMutation,
   resignMultiplayerMutation,
 } from './quit-match-mutations';
 import { renewOpponentSearchMutation } from './search-projection';
 import { settleMultiplayerClockMutation } from './settle-multiplayer-clock-mutation';
-import { stopFindingOpponentMutation } from './stop-finding-opponent-mutation';
+import {
+  stopFindingOpponentMutation,
+  takeControlAndStopOpponentSearchMutation,
+  withdrawPreparedOpponentSearchMutation,
+} from './stop-finding-opponent-mutation';
 import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation';
 
 export const MULTIPLAYER_MUTATIONS = [
   findOpponentMutation,
   findNewOpponentMutation,
+  preparedOpponentSearchMutation,
   stopFindingOpponentMutation,
+  takeControlAndStopOpponentSearchMutation,
+  withdrawPreparedOpponentSearchMutation,
   renewOpponentSearchMutation,
   takeMultiplayerDeviceControlMutation,
   chooseMultiplayerSetupMutation,

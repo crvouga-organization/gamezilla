@@ -20,6 +20,7 @@ import { PUBLIC_ANSWERS_PATH } from '@platform/sync-engine-results-shared/public
 import { UntoldNumbers } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import { tellUntoldNumbers } from '@platform/sync-engine-server/notify-channels';
 import { queryBatchSize } from '@platform/sync-engine-server/parse-batch-body';
+import { WITHDRAWAL_PATH } from '@platform/sync-engine-shared/v2';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
 import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
@@ -252,6 +253,7 @@ export function queryBatchConnectionCount(
   return QUERY_BATCH_DATABASE_CONNECTIONS;
 }
 const MUTATIONS_PATH = '/api/mutations';
+const WITHDRAW_PATH = `/api${WITHDRAWAL_PATH}`;
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
 const ROOM_PATH = '/api/room';
@@ -271,6 +273,7 @@ function defersClientConfigMaterialization(
   if (waitUntil === undefined) return false;
   return (
     pathname === MUTATIONS_PATH ||
+    pathname === WITHDRAW_PATH ||
     pathname === QUERY_PATH ||
     pathname === PUBLIC_ANSWERS_PATH ||
     pathname === PUBSUB_PATH ||
@@ -288,6 +291,7 @@ function skipsClientConfigMaterialization(
     defer ||
     pathname === READINESS_PATH ||
     pathname === MUTATIONS_PATH ||
+    pathname === WITHDRAW_PATH ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/identity/')
   );
@@ -296,6 +300,7 @@ function skipsClientConfigMaterialization(
 const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
+  WITHDRAW_PATH,
   PUBLIC_ANSWERS_PATH,
   PUBSUB_PATH,
   ROOM_PATH,
