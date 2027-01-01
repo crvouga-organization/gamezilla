@@ -108,6 +108,7 @@ test('the worker reads configuration it may not edit, and nothing outside the pr
   );
   await expect(result).rejects.toThrow('Skipped: done');
   expect(asked[1]).toEndWith(`turns left.\n${policy}`);
+  expect(asked[2]).toContain('Read-only evidence');
   expect(asked[2]).toContain('hello');
   expect(asked[3]).toContain('is not a file you may read');
   expect(asked[4]).toContain(`You may not edit ${policy}.`);
@@ -246,4 +247,13 @@ test('reject traversal, governance, unread and ambiguous edits', () => {
       rules
     )
   ).toHaveLength(1);
+});
+
+test('an exhausted repair tells the next worker about rejected read-only edits', async () => {
+  const { result } = talk([
+    JSON.stringify({ edits: [{ ...edit, path: 'platform/build/a.ts' }] }),
+  ]);
+  await expect(result).rejects.toThrow(
+    'Earlier edits required read-only files'
+  );
 });
