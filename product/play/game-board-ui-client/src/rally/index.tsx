@@ -113,7 +113,11 @@ function Scoreline(props: {
   testId: string;
 }): JSX.Element {
   return (
-    <Section purpose="points" testId={`${props.testId}-scoreline`}>
+    <Section
+      purpose="points"
+      dataSet={{ kind: 'paddle-scoreline' }}
+      testId={`${props.testId}-scoreline`}
+    >
       <Heading purpose="score">{props.score.left}</Heading>
       <Phrase purpose="item" meaning="inactive">
         –

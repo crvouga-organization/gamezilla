@@ -10,7 +10,7 @@ test('shared directions cover both paddles with the available controls', () => {
     'Each player moves their own paddle: W and S the left, the arrow keys the right.'
   );
   expect(sharedInstruction('shared', 'compact')).toBe(
-    'Each player drags their own paddle up and down.'
+    'Drag your own paddle up or down.'
   );
   expect(sharedInstruction('independent', 'wide')).toBeNull();
 
