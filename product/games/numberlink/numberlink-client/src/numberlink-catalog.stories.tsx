@@ -192,6 +192,9 @@ export const CheckEmptySpace: Story = {
     await expect(
       await dialog.findByText(/A5 needs a way in and a way out/)
     ).toBeVisible();
+    await expect(
+      dialog.getByTestId('numberlink-board-cell-20')
+    ).toHaveAttribute('aria-current', 'true');
     await userEvent.click(dialog.getByTestId('numberlink-review-close'));
     await expect(args.onAction).not.toHaveBeenCalled();
     await expect(
@@ -230,6 +233,10 @@ export const CheckGaps: Story = {
     );
     const feedback = await dialog.findByText(/2 gaps left. A3 is empty/);
     await expect(feedback).toBeVisible();
+    await expect(dialog.getByTestId('numberlink-board-cell-8')).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
     await expect(feedback).toHaveTextContent(
       /Try redrawing just path 1 from A1 to B4/
     );

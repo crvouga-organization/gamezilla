@@ -32,7 +32,11 @@ type NumberlinkPathCheckRequest = {
 type CheckedPaths =
   | PathCheck
   | NonNullable<ReturnType<typeof checkNumberlinkGaps>>
-  | { readonly kind: 'space'; readonly cell: string };
+  | {
+      readonly kind: 'space';
+      readonly cell: string;
+      readonly cellIndex: number;
+    };
 
 export type NumberlinkPathCheckResult =
   | CheckedPaths
@@ -78,7 +82,11 @@ function trappedSpace(board: NumberlinkDefinition, state: NumberlinkState) {
     );
     const available = edges.filter((next) => !fixed.has(cellKey(next)));
     if (edges.length >= 2 && available.length < 2)
-      return formatNotationCell(cell);
+      return {
+        kind: 'space' as const,
+        cell: formatNotationCell(cell),
+        cellIndex: i,
+      };
   }
   return null;
 }
@@ -91,8 +99,7 @@ function evaluateNumberlinkPaths(
   if (check.kind === 'coverage')
     return checkNumberlinkGaps(definition, state) ?? check;
   if (check.kind !== 'clear') return check;
-  const cell = trappedSpace(definition, state);
-  return cell ? { kind: 'space' as const, cell } : check;
+  return trappedSpace(definition, state) ?? check;
 }
 
 const numberlinkPathCheck: ActorDefinition<
