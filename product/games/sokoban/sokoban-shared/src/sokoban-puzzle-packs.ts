@@ -22,6 +22,7 @@ import {
   decodeSokobanPosition,
   encodeSokobanPosition,
   initialSokobanPosition,
+  SOKOBAN_MOVE_LIMIT,
   sokobanComplete,
 } from './sokoban-position';
 import { solveSokobanByPushes } from './sokoban-push-solver';
@@ -175,9 +176,9 @@ function lineOf(located: Located, moves: string): Map<string, string> {
   for (const move of moves) {
     const direction = decodeSokobanAction(move);
     if (!direction.valid) break;
-    next.set(encodeSokobanPosition(position), move);
     const moved = applySokobanMove(located.board, position, direction.value);
     if (!moved.valid) break;
+    next.set(encodeSokobanPosition(position), move);
     position = moved.value;
   }
   return next;
@@ -255,6 +256,8 @@ function hintOf(
   const read = reader.position(definition, state);
   if (!read.valid) return null;
   const { board, position } = read.value;
+  if (position.moves >= SOKOBAN_MOVE_LIMIT || sokobanComplete(board, position))
+    return null;
   const witness = starterWitnesses()
     .get(definition)
     ?.get(positionKey(position));

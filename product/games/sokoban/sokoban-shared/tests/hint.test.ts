@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { SOKOBAN_MOVE_LIMIT } from '@product/sokoban-shared/sokoban-position';
 import { sokobanPuzzlePacks } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 
@@ -62,4 +63,19 @@ test('a hint after a wasted move still leads to a solution', () => {
 
 test('no hint is offered for a board or position that cannot be read', () => {
   expect(hint?.('not a board', '{}')).toBeNull();
+});
+
+test('a saved attempt at the move limit never suggests a move the game will refuse', () => {
+  const puzzle = sokobanStarterPack.puzzles[0];
+  if (!puzzle) throw new Error('no starter puzzle');
+  const state = JSON.stringify({
+    worker: [1, 1],
+    crates: [[3, 1]],
+    moves: SOKOBAN_MOVE_LIMIT,
+    pushes: 0,
+  });
+  const { definition } = puzzle;
+  expect(rules.validateState(definition, state).valid).toBe(true);
+  expect(rules.apply(definition, state, 'r').accepted).toBe(false);
+  expect(hint?.(definition, state)).toBeNull();
 });
