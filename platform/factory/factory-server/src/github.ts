@@ -46,6 +46,7 @@ const issueShape = objectOf({
   title: isString,
   body: nullable,
   created_at: isString,
+  updated_at: optional(isString),
   assignees: arrayOf(objectOf({ login: isString })),
   labels: arrayOf(objectOf({ name: isString })),
   pull_request: optional(isAny),
