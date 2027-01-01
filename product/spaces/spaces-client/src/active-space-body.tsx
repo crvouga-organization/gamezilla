@@ -167,9 +167,8 @@ export function ActiveSpaceBody(props: ActiveSpaceBodyProps): JSX.Element {
   useLiveSocket(
     'shared-space',
     () =>
-      props.live &&
-      (localSoloSpaces === null ||
-        (localSoloSpaces.ready() && !localSoloSpaces.isLocal(props.spaceId)))
+      localSoloSpaces === null ||
+      (localSoloSpaces.ready() && !localSoloSpaces.isLocal(props.spaceId))
   );
   const connection = useSpaceHostConnection();
   const engine = useSyncEngine();

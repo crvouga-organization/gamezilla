@@ -37,7 +37,9 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   const player = String(await s.read(playerIdOf, 'bob'));
   await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
   await s.apply(restartApp, 'bob');
-  await pass(6 * MINUTE);
+  // Solo screens keep the live socket closed; wait past the 15-minute fallback check
+  // so rows seeded behind the device's back on the server are pulled before measuring.
+  await pass(16 * MINUTE);
   take();
   const local = present(await s.read(actorLocalSql, 'bob'), 'device database');
   const [history] = await local.query(sql<{ puzzles: number; ratings: number }>`

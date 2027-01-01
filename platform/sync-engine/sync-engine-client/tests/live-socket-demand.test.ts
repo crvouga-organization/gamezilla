@@ -262,6 +262,10 @@ test('ListChecks without an expected live socket settles fresh recalled scopes a
   });
   checks.check('all');
   expect(settled).toEqual(['fresh']);
-  expect(asked).toEqual(['stale', 'unknown']);
+  expect(asked).toEqual(['unknown']);
+  clock.advance(2_999);
+  expect(asked).toEqual(['unknown']);
+  clock.advance(1);
+  expect(asked).toEqual(['unknown', 'stale']);
   checks.stop();
 });

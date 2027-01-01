@@ -424,7 +424,8 @@ export class ListChecks {
       keepsForMs(this.queryOf(name)),
       FOREGROUND_RECONCILE_FRESH_MS
     );
-    return this.isWithin(validatedAtMs, freshForMs) ? 'settle' : 'ask';
+    if (this.isWithin(validatedAtMs, freshForMs)) return 'settle';
+    return this.isOutOfPatience ? 'ask' : 'wait';
   }
 
   private isKnown(scope: string): boolean {

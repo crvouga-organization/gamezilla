@@ -155,15 +155,13 @@ function createClosedWsTicker(
       every = firstTicks;
       waited = 0;
     },
-    tick: (late: ReadonlySet<string>): void => {
+    tick: (): void => {
       waited += 1;
       if (waited >= every) {
         waited = 0;
         every = Math.min(every * 2, maxTicks);
         ask('all');
-        return;
       }
-      if (late.size > 0) ask([...late]);
     },
   };
 }
@@ -180,7 +178,7 @@ export function createReconcileTick(
     const active = options.lists();
     const late = new Set(checks.dueAtTick());
     if (checks.expectsLink?.() === false) {
-      if (active.length > 0) closed.tick(late);
+      if (active.length > 0) closed.tick();
       return;
     }
     const due = active.filter((list) =>

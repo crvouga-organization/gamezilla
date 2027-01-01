@@ -199,3 +199,17 @@ test('when a live socket is intentionally closed, fallback checks coalesce and b
   expect(world.asksOf('a')).toEqual([360]);
   world.reconcile.stop();
 });
+
+test('when a live socket is intentionally closed, unpaid self-echo debts do not trigger extra HTTP queries', () => {
+  const world = openTicks({
+    scopes: ['a'],
+    covers: () => false,
+    expectsLink: () => false,
+    late: () => ['a'],
+  });
+  world.pass(29);
+  expect(world.asksOf('a')).toEqual([]);
+  world.pass(1);
+  expect(world.asksOf('a')).toEqual([30]);
+  world.reconcile.stop();
+});
