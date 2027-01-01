@@ -9,16 +9,19 @@ import { BATTLESHIP_REASON } from '@product/battleship-shared/shot-codec';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { battleshipCompanionTip } from './battleship-companion';
 import { sideName } from './battleship-copy';
-import { battleshipFrame } from './battleship-frame';
+import { battleshipFrame, DeferredBattleshipBoard } from './battleship-frame';
 
-const BattleshipBoard = deferredComponent(
-  () => import('./battleship-board'),
-  'BattleshipBoard'
-);
 const BattleshipSetupBoard = deferredComponent(
   () => import('./battleship-setup-board'),
   'BattleshipSetupBoard'
 );
+
+export function loadBattleshipBoards() {
+  return Promise.all([
+    DeferredBattleshipBoard.preload(),
+    BattleshipSetupBoard.preload(),
+  ]);
+}
 
 function turnLabel(mode?: string) {
   switch (modeBase(mode)) {
@@ -54,7 +57,7 @@ export const battleshipPresentation: GameClientPresentation = {
   ruleReminder: () =>
     t`A hit marks one square. Find every square to sink the ship.`,
   goal: () => t`Hide your fleet, then sink every ship of theirs first.`,
-  Board: BattleshipBoard,
+  Board: DeferredBattleshipBoard,
   SetupBoard: BattleshipSetupBoard,
   sideLabel: sideName,
   historyVariant(position) {
