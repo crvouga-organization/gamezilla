@@ -68,6 +68,8 @@ test('late speed results cannot replace the selected pool or resurrect standings
   const { view, update, receiveFast, receiveSlow } = mount();
   const row = (id: string) => view.queryByTestId('profile-standing-' + id);
   try {
+    expect(view.getByText('Game A')).toBeVisible();
+    expect(view.queryByTestId('profile-leaderboard-game')).toBeNull();
     expect(row('alex')).toBeTruthy();
     chooseSpeed('Blitz');
     expect(row('alex')).toBeNull();
