@@ -4,6 +4,7 @@ import { LoggerProvider } from '@platform/logger-client/solid';
 import type { Logger } from '@platform/logger-shared/logger';
 import { InMemoryClientStorage } from '@platform/room-adapter-memory-shared/client-storage';
 import { RoomClient } from '@platform/room-client/room-client';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -19,7 +20,10 @@ import {
 } from '@product/spaces-client/space-open-rooms-store';
 import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
 import { GamesRoomAttr } from '@product/spaces-shared/games';
-import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
+import {
+  SpaceDeviceCommand,
+  SpaceDeviceControlAttr,
+} from '@product/spaces-shared/space-device-control';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
@@ -27,7 +31,7 @@ import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
 import { raceGame } from './reference-race-game';
 
-export async function localFailure() {
+export async function localFailure(opponent: 'local' | 'bot' = 'local') {
   const time = createHarnessClock();
   const failure = new Error('saved race temporarily unreadable');
   const storage = new InMemoryClientStorage();
@@ -40,7 +44,7 @@ export async function localFailure() {
       creator: 'alice',
       position: definition.registration.rules.initial(),
     }),
-    black: { kind: 'local' as const, person: '' },
+    black: { kind: opponent, person: '' },
     ready: readySides,
     status: 'active' as const,
     startedAt: 0,
@@ -50,14 +54,27 @@ export async function localFailure() {
   const transport = offlineTransport();
   let ids = 0;
   const createId = () => `race-input-${++ids}`;
+  const schedules = createTimerScheduleStack({
+    ...time,
+    topic: 'space:race',
+    createId,
+  });
   const room = await RoomClient.open({
     topic: 'space:race',
-    module,
+    module: {
+      ...module,
+      decide: (state, command, actor) =>
+        module.decide(state, { ...command, clientId: 'alice-tab' }, actor),
+    },
+    prepareCommand: (_state, command) =>
+      SpaceDeviceCommand({ clientId: 'alice-tab', token: 'initial', command }),
     storage,
     transport,
     identity: 'alice',
     ...time,
     createId,
+    effectHandlers: [schedules.handler],
+    onClose: schedules.dispose,
     onError: () => {},
   });
   return {
@@ -81,6 +98,9 @@ function localModule(game: GameSession, now: () => number) {
     ...base,
     initial: () => ({
       ...base.initial(),
+      ...SpaceDeviceControlAttr.roster([
+        { id: 'alice', clientId: 'alice-tab' },
+      ]),
       ...SpaceDeviceControlAttr.controls({
         alice: { clientId: 'alice-tab', token: 'initial' },
       }),

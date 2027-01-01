@@ -14,6 +14,7 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import { ConfirmedSimulationProvider } from '@product/game-session-client/confirmed-simulation';
 import { Playfield } from '@product/game-ui-client/game-activity';
 import { Players } from '@product/game-ui-client/participants';
 import type { SafetySubmission } from '@product/spaces-client/player-safety';
@@ -252,11 +253,19 @@ function BoardStage(props: StageProps): JSX.Element {
         />
       }
     >
-      <MultiplayerFrameBoard
-        game={presentation()}
-        board={board}
-        onLine={props.onBoardLine}
-      />
+      <ConfirmedSimulationProvider
+        source={
+          props.reviewing || props.view.earlier() !== null
+            ? undefined
+            : props.simulation.confirmed
+        }
+      >
+        <MultiplayerFrameBoard
+          game={presentation()}
+          board={board}
+          onLine={props.onBoardLine}
+        />
+      </ConfirmedSimulationProvider>
     </Playfield>
   );
 }
