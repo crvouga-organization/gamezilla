@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import {
   APP_ICON_SVG,
   appIcon,
@@ -18,10 +19,12 @@ export const BRAND_VISUALS = {
 export const MASCOT_ART_PATH =
   'platform/ui/ui-client/assets/illustrations/mascot.webp';
 
+const painting = fileURLToPath(new URL('./dinosaur.webp', import.meta.url));
+
 export function renderMascotArt(): Promise<Buffer> {
-  return sharp(Buffer.from(appIcon('foreground')))
+  return sharp(painting)
     .resize(96, 96)
-    .webp({ lossless: true })
+    .webp({ quality: 94 })
     .toBuffer();
 }
 
@@ -55,17 +58,19 @@ function iconContainer(png: Buffer, size: number): Buffer {
   return Buffer.concat([header, png]);
 }
 
-function iconLayer(artifact: BrandImageArtifact) {
-  if (artifact.androidSplash) return { svg: APP_ICON_SVG, scale: 0.4 };
+type IconLayer = 'rounded' | 'launcher' | 'foreground' | 'background';
+
+function iconLayer(artifact: BrandImageArtifact): {
+  layer: IconLayer;
+  scale: number;
+} {
+  if (artifact.androidSplash) return { layer: 'rounded', scale: 0.4 };
   if (artifact.splash)
-    return { svg: APP_ICON_SVG, scale: LAUNCH_ICON_PERCENT / 100 };
+    return { layer: 'rounded', scale: LAUNCH_ICON_PERCENT / 100 };
   if (artifact.foregroundOnly)
-    return { svg: appIcon('foreground'), scale: 2 / 3 };
-  if (artifact.backgroundOnly) return { svg: appIcon('background'), scale: 1 };
-  return {
-    svg: artifact.transparent ? APP_ICON_SVG : appIcon('launcher'),
-    scale: 1,
-  };
+    return { layer: 'foreground', scale: 2 / 3 };
+  if (artifact.backgroundOnly) return { layer: 'background', scale: 1 };
+  return { layer: artifact.transparent ? 'rounded' : 'launcher', scale: 1 };
 }
 
 function canvasBackground(
@@ -89,16 +94,28 @@ type RasterizedMark = {
 const MAX_CACHED_MARKS = 256;
 const RASTERIZED_MARK_CACHE = new Map<string, Promise<RasterizedMark>>();
 
-function rasterizeMark(svg: string, markSize: number): Promise<RasterizedMark> {
-  const key = `${String(markSize)}\0${svg}`;
-  const cached = RASTERIZED_MARK_CACHE.get(key);
-  if (cached !== undefined) return cached;
-  const rendered = sharp(Buffer.from(svg), {
+async function renderLayer(
+  svg: string,
+  markSize: number,
+  layer: IconLayer | undefined
+): Promise<RasterizedMark> {
+  const image = sharp(Buffer.from(svg), {
     svg: {
       stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
     },
-  })
-    .resize(markSize, markSize)
+  }).resize(markSize, markSize);
+  const painted = layer !== undefined && layer !== 'background' && markSize >= 48;
+  let mark = image;
+  if (painted) {
+    mark = sharp(painting).resize(markSize, markSize);
+    if (layer !== 'foreground') {
+      const background = appIcon(layer === 'rounded' ? 'rounded-background' : 'background');
+      mark = sharp(Buffer.from(background))
+        .resize(markSize, markSize)
+        .composite([{ input: await mark.png().toBuffer() }]);
+    }
+  }
+  return mark
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })
@@ -108,6 +125,17 @@ function rasterizeMark(svg: string, markSize: number): Promise<RasterizedMark> {
       height: info.height,
       channels: info.channels,
     }));
+}
+
+function rasterizeMark(
+  svg: string,
+  markSize: number,
+  layer: IconLayer | undefined
+): Promise<RasterizedMark> {
+  const key = `${String(markSize)}\0${layer ?? svg}`;
+  const cached = RASTERIZED_MARK_CACHE.get(key);
+  if (cached !== undefined) return cached;
+  const rendered = renderLayer(svg, markSize, layer);
   if (RASTERIZED_MARK_CACHE.size < MAX_CACHED_MARKS) {
     RASTERIZED_MARK_CACHE.set(key, rendered);
   }
@@ -120,10 +148,10 @@ export async function renderBrandImage(
 ): Promise<Buffer> {
   const side = Math.min(artifact.width, artifact.height);
   const shared = identity.brand.markSvg === APP_ICON_SVG;
-  const { svg, scale } = shared
+  const { layer, scale } = shared
     ? iconLayer(artifact)
     : {
-        svg: identity.brand.markSvg,
+        layer: undefined,
         scale: artifact.path.endsWith('.ico')
           ? 1
           : artifact.splash
@@ -134,7 +162,7 @@ export async function renderBrandImage(
   const mark =
     artifact.backgroundOnly && !shared
       ? null
-      : await rasterizeMark(svg, markSize);
+      : await rasterizeMark(layer ? appIcon(layer) : identity.brand.markSvg, markSize, layer);
   const composite = sharp({
     create: {
       width: artifact.width,

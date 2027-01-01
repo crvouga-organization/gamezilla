@@ -212,16 +212,21 @@ test('the launch tile matches the launcher gradient and dinosaur inside its roun
       .subarray((size / 4) * row, ((3 * size) / 4) * row)
       .equals(full.subarray((size / 4) * row, ((3 * size) / 4) * row))
   ).toBe(true);
-  function colorAt(x: number, y: number): string {
+  function colorAt(x: number, y: number) {
     const start = Math.floor(size * y) * row + Math.floor(size * x) * 3;
-    return tile.subarray(start, start + 3).toString('hex');
+    return {
+      red: tile.readUInt8(start),
+      green: tile.readUInt8(start + 1),
+      blue: tile.readUInt8(start + 2),
+    };
   }
-  const eye = colorAt(0.44, 0.43);
-  const cheek = colorAt(0.35, 0.56);
-  const catchlight = colorAt(0.48, 0.39);
-  expect(eye).toBe('123d36');
-  expect(cheek).toBe('ffa666');
-  expect(catchlight).toBe('ffffff');
+  const eye = colorAt(0.57, 0.19);
+  const neck = colorAt(0.30, 0.54);
+  const brass = colorAt(0.32, 0.89);
+  expect(Math.max(eye.red, eye.green, eye.blue)).toBeLessThan(42);
+  expect(neck.green).toBeGreaterThan(neck.red + 20);
+  expect(brass.red).toBeGreaterThan(brass.green + 20);
+  expect(brass.green).toBeGreaterThan(brass.blue + 40);
   expect(tile.subarray(row / 2, row / 2 + 3)).not.toEqual(
     tile.subarray(-row / 2, -row / 2 + 3)
   );

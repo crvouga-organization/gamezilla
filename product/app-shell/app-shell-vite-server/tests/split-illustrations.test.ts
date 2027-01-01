@@ -13,7 +13,10 @@ describe('splitIllustrations', () => {
     const source = readFileSync(ILLUSTRATION_PATH, 'utf8');
     const split = splitIllustrationSource(source, ILLUSTRATION_PATH);
 
-    expect(split.items.size).toBe(23);
+    expect(split.items.size).toBe(61);
+    for (const code of split.items.values()) {
+      expect(code.match(/\.webp\?inline/g)).toHaveLength(1);
+    }
     expect(split.items.has('GamesArt')).toBe(true);
     expect(split.items.has('FriendsArt')).toBe(true);
     expect(split.items.has('VictoryArt')).toBe(true);

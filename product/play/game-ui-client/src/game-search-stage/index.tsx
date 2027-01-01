@@ -9,7 +9,7 @@ import styles from '@product/game-ui-client/game-search-stage/game-search-stage.
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { GameStat } from '../game-stat/index';
-import { GameTile, type GameTileMotif } from '../game-tile';
+import { GameEmblem, type GameTileMotif } from '../game-tile';
 
 export type GameSearchStageProps = {
   motif: GameTileMotif | undefined;
@@ -46,7 +46,7 @@ function SearchBoard(props: {
         <Show when={props.active}>
           <span class={styles['pulse']} aria-hidden="true" />
         </Show>
-        <GameTile motif={props.motif} size="xl" />
+        <GameEmblem motif={props.motif} size="xl" />
       </div>
       <Show when={props.active}>
         <Spinner size="md" />
