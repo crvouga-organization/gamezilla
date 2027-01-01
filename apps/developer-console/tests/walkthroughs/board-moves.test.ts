@@ -8,11 +8,12 @@ import {
   selectMatchMove,
 } from '../../scripts/walkthroughs/actions/board-moves';
 
+function unavailable(): never {
+  throw Error('Unexpected control');
+}
+
 function board(expanded = false) {
   const events: string[] = [];
-  const unavailable = (): never => {
-    throw Error('Unexpected control');
-  };
   const moves = new Map([
     ['multiplayer-move-1', 'e4'],
     ['game-session-review-move-2', 'e5'],

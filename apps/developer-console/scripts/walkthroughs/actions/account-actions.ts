@@ -7,12 +7,9 @@ export async function loadAppOnDevices(
   d: Pick<Director, 'all' | 'together'>,
   load: (p: Player) => Promise<void>
 ) {
-  // Only app boot and provider returns load in pairs. Keep A and B together
-  // for shared-account races and leave all contexts live for the next step.
   const ids = d.all;
-  const simultaneous = 2;
-  for (let i = 0; i < ids.length; i += simultaneous)
-    await d.together(ids.slice(i, i + simultaneous), load);
+  for (let i = 0; i < ids.length; i += 2)
+    await d.together(ids.slice(i, i + 2), load);
 }
 
 export async function selectAccount(
@@ -29,8 +26,6 @@ type SignInPlayer = Pick<Player, 'hit' | 'see'> & {
 };
 
 export async function finishSignIn(p: SignInPlayer, web: string) {
-  // The provider and SSO callback are separate documents. Start the toast
-  // assertion on the returning app screen, after the callback has completed.
   await p.page.waitForURL(
     (url) => url.origin === web && url.pathname !== '/sso-callback',
     { waitUntil: 'commit', timeout: 30_000 }
