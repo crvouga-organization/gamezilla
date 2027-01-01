@@ -54,6 +54,6 @@ export const CHESSBOARD_CONTRACT_PROOFS = {
     'board-motion.test.ts',
     'motion-adapter.contract.test.tsx',
   ],
-  premoves: ['board-premoves.feature'],
+  premoves: ['board-premoves.feature', 'visual.contract.test.ts'],
   autoPromoteQueen: ['board-promotion.feature'],
 } satisfies Record<keyof ChessBoardProps, readonly [string, ...string[]]>;
