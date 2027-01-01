@@ -19,11 +19,13 @@ import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
+import { isPresentSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
+import { useSpaceOpenRoomEntries } from './space-open-rooms-store';
 import { openSpaceDetail } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
@@ -130,8 +132,20 @@ function useLobbyView() {
     hasAccount() ? accountId() : null
   );
   const lobby = useSpacesLobby();
-  const visitingAnotherHost = () =>
-    lobby.spaces().some((space) => space.active && !space.hostedByViewer);
+  const openRooms = useSpaceOpenRoomEntries();
+  const visitingAnotherHost = () => {
+    if (lobby.spaces().some((space) => space.active && !space.hostedByViewer))
+      return true;
+    for (const entry of openRooms().values()) {
+      if (
+        entry.admitted &&
+        entry.isCurrent() &&
+        !isPresentSpaceClient(entry.clientId)
+      )
+        return true;
+    }
+    return false;
+  };
   useLiveSocket(
     'shared-space',
     () => showingSpaces() && (waitingForInvitations() || visitingAnotherHost())
