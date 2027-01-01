@@ -22,9 +22,17 @@ export function allowed(path: string): boolean {
 
 export const factoryConfig: FactoryConfig = {
   allow: allowed,
-  searchRoots: ['apps', 'product', 'platform', 'docs', '.github/workflows'],
+  searchRoots: [
+    'mise-tasks/verify-source',
+    'apps',
+    'product',
+    'platform',
+    'docs',
+    '.github/workflows',
+  ],
   agent: {
-    readable: (path) => READABLE.test(path),
+    readable: (path) =>
+      path === 'mise-tasks/verify-source' || READABLE.test(path),
     needsTest: (path) => /\.tsx?$/.test(path),
     isTest,
     testFile: '.test.ts',
@@ -32,7 +40,7 @@ export const factoryConfig: FactoryConfig = {
     findExample: 'pong',
     runExample: 'bun agent check --tests --path path/to/a.test.ts',
     scope:
-      'You may read source and configuration under apps, product, platform and docs, and inspect workflow definitions. You may edit only ts, tsx, css and md there outside scripts, apps/stack and assertion libraries, and nothing in infrastructure, developer-tools, platform/build, platform/factory or secrets.',
+      'You may read source and configuration under apps, product, platform and docs, and inspect workflow definitions and mise-tasks/verify-source. You may edit only ts, tsx, css and md there outside scripts, apps/stack and assertion libraries, and nothing in infrastructure, developer-tools, platform/build, platform/factory or secrets.',
     conventions:
       'Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. In tests, build values that satisfy the real type or narrow the parameter type with Pick.',
   },

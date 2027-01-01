@@ -7,6 +7,7 @@ import type {
 import { retry } from '@platform/factory-shared/retry';
 import { propose } from './agent';
 import type { Rules } from './agent-config';
+import { InferenceBusy } from './inference-model';
 
 export type WorkerParts = {
   readonly source: Source;
@@ -22,6 +23,7 @@ export type WorkerParts = {
 export function worker(parts: WorkerParts): QueueWorker {
   return async (item, notes) => {
     const deadline = parts.now() + parts.budgetMs;
+    const remainingMs = () => Math.max(0, deadline - parts.now());
     return propose(
       item,
       {
@@ -32,9 +34,22 @@ export function worker(parts: WorkerParts): QueueWorker {
         run: parts.sandbox.run,
         tidy: parts.sandbox.tidy,
         notes,
-        expired: () => parts.now() > deadline,
+        remainingMs,
+        expired: () => remainingMs() === 0,
       },
-      (messages) => retry(() => parts.model(messages), parts.wait),
+      (messages) =>
+        retry(
+          async () => {
+            if (!remainingMs())
+              throw new InferenceBusy('Inference retry deadline reached');
+            return parts.model(messages);
+          },
+          async (delay) => {
+            if (delay >= remainingMs())
+              throw new InferenceBusy('Inference retry deadline reached');
+            await parts.wait(delay);
+          }
+        ),
       parts.rules
     );
   };

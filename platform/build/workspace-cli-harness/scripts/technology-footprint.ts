@@ -120,6 +120,7 @@ function workflowViolations(workflows: FootprintFacts['workflows']): string[] {
     text.split('\n').forEach((line, index) => {
       const input =
         path === '.github/workflows/deploy-mobile.yml' ||
+        path === '.github/workflows/verify-mobile-tests.yml' ||
         path === '.github/actions/mobile-prepare/action.yml'
           ? line.replace(/\.gradle\b|gradle-wrapper\.properties/g, '')
           : line;

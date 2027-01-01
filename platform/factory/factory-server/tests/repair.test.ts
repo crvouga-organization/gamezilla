@@ -25,8 +25,7 @@ function issue(number: number, ...labels: string[]): Issue {
     created_at: new Date(now).toISOString(),
   };
 }
-// regression: factory-dispatches-owner-only-planetscale-issues
-test('assignment is bounded and accepts CI failures without triage', async () => {
+test('assignment is bounded and accepts CI failures without triage (regression: factory-dispatches-owner-only-planetscale-issues)', async () => {
   const ci = issue(3, 'ci-failure');
   const release = {
     ...issue(4, 'ci-failure'),
@@ -64,8 +63,7 @@ test('assignment is bounded and accepts CI failures without triage', async () =>
   expect(eligible({ ...other, pull_request: {} })).toBeFalse();
 });
 
-// regression: factory-infra-failure-skips-item
-test('a fresh lease uses capacity, a dead one expires and forged comments are ignored', async () => {
+test('a fresh lease uses capacity, a dead one expires and forged comments are ignored (regression: factory-infra-failure-skips-item)', async () => {
   const claim = comment(lease(run));
   const api: Api = async (path) =>
     path.includes('comments')
@@ -77,8 +75,7 @@ test('a fresh lease uses capacity, a dead one expires and forged comments are ig
   expect(expired(notes, now + 3_600_000)).toBeTrue();
   expect(await assign(api, run, now, 1)).toEqual([]);
 });
-// regression: factory-slo-relaunch-loop
-test('the worker waits for red evidence including the fix', async () => {
+test('the worker waits for red evidence including the fix (regression: factory-slo-relaunch-loop)', async () => {
   const ci = issue(2, 'ci-failure');
   const notes = [comment(`<!-- agent-fix:${sha} -->`)];
   expect(
@@ -106,10 +103,7 @@ const options = {
 };
 const proposal = { changes: [{ path: 'app.ts', content: 'fix' }] };
 const claimed = issue(2, 'ci-failure', 'claimed');
-// regression: factory-merge-order-thrash
-// regression: factory-merge-lane-livelock
-// regression: factory-clean-pr-never-merges
-test('publish binds the merge to the proposed SHA and leaves the issue open', async () => {
+test('publish binds the merge to the proposed SHA and leaves the issue open (regression: factory-merge-order-thrash, regression: factory-merge-lane-livelock, regression: factory-clean-pr-never-merges)', async () => {
   const events: unknown[] = [];
   const api: Api = async (path, body, method) => {
     if (path.startsWith('pulls?')) return [];
@@ -152,9 +146,7 @@ test('expired ownership and out-of-scope edits never reach the writer', async ()
   ).rejects.toThrow('Invalid changes');
 });
 
-// regression: factory-gave-up-relaunch-loop
-// regression: factory-item-churn
-test('repeated unsuccessful attempts escalate without consuming another worker', async () => {
+test('repeated unsuccessful attempts escalate without consuming another worker (regression: factory-gave-up-relaunch-loop, regression: factory-item-churn)', async () => {
   const posts: unknown[] = [];
   const api: Api = async (path, body) => {
     if (body) {
@@ -233,6 +225,15 @@ test('only locations and diagnostic codes from the linked revision reach the wor
       body: `Edited · commit \`${sha}\`\n<!-- ci-result:example 12 3 ${base} 4.2 -->`,
     })
   ).toBe('Failure locations from the reported run:\nproduct/demo.ts:42 TS1234');
+  expect(
+    await evidence(api, {
+      ...item,
+      title: item.title + ' / Run the task graph',
+    })
+  ).toBe('Failure locations from the reported run:\nproduct/demo.ts:42 TS1234');
+  expect(
+    await evidence(api, { ...item, title: item.title + 'ing / Run' })
+  ).toBe('');
   expect(await evidence(api, item)).toBe(
     'Failure locations from the reported run:\nproduct/demo.ts:42 TS1234'
   );
@@ -278,4 +279,16 @@ test('skip human claims, missed schedules and issues with an open fix', async ()
     throw new Error(path);
   };
   expect(await assign(api, run, now, 2)).toEqual([]);
+});
+
+test('deferred work releases the lease without spending a repair attempt', async () => {
+  const writes: string[] = [];
+  const api: Api = async (path, _body, method) => {
+    if (path === 'issues/2') return claimed;
+    if (path.includes('comments?')) return [comment(lease(run))];
+    writes.push(method + ' ' + path);
+    return {};
+  };
+  await publish(api, api, options, { skip: true });
+  expect(writes).toEqual(['DELETE issues/2/labels/claimed']);
 });

@@ -1,9 +1,9 @@
 import { jsonField } from '@platform/factory-shared/checked-shape';
+import { failureSha } from './evidence';
 import {
   type Api,
   coveredIssues,
   eligible,
-  failureSha,
   getIssue,
   type History,
   history,

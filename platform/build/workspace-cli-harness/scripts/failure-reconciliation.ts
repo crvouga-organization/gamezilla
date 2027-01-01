@@ -12,7 +12,9 @@ import {
 import {
   type Change,
   type Issue,
+  identity,
   metadata,
+  newFailureRevision,
   reconcile,
   red,
   scheduledSkip,
@@ -23,6 +25,7 @@ import {
   currentIssueKey,
   currentRun,
   definition,
+  scheduleObserved,
   sourceAttempt,
   sourceJob,
   workflowFiles,
@@ -117,12 +120,6 @@ async function freshIssue(prior: Issue) {
   return current;
 }
 
-function identity(body: string) {
-  const marker = body.match(metadata)?.[0];
-  if (!marker) throw new Error('Missing result identity');
-  return marker;
-}
-
 async function persist(change: Change, prior?: Issue) {
   const { title, body, state } = change;
   if (!prior || prior.state === 'closed')
@@ -132,7 +129,13 @@ async function persist(change: Change, prior?: Issue) {
   const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
   const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
 
-  if (state === 'open' && !extra && sourceOrder(body) === sourceOrder(old))
+  const changedSource = newFailureRevision(change, old);
+  if (
+    state === 'open' &&
+    !extra &&
+    !changedSource &&
+    sourceOrder(body) === sourceOrder(old)
+  )
     return;
   const current = await freshIssue(prior);
   return api('issues/' + prior.number, issueShape, {
@@ -363,7 +366,9 @@ async function applicable(
   const { run } = change;
   if (
     change.state === 'open' &&
-    (previous?.state === 'closed' || run.event !== 'workflow_run')
+    (previous?.state === 'closed' ||
+      (run.event !== 'workflow_run' &&
+        !newFailureRevision(change, previous?.body ?? '')))
   )
     return true;
   const prior = revision(previous?.body);
@@ -441,7 +446,7 @@ function scheduleRun(dir: string, file: string, now: number): Run {
 async function latestSchedule(file: string, runs: Run[]) {
   const recent = runs.findLast(
     (item) =>
-      item.path === '.github/workflows/' + file && item.event === 'schedule'
+      item.path === '.github/workflows/' + file && scheduleObserved(item)
   );
   if (recent) return Date.parse(recent.created_at);
   const history = await api(

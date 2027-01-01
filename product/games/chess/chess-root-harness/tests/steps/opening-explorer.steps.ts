@@ -105,7 +105,7 @@ Then(
   }
 );
 Then(
-  '{actor} finds the replies ranked by score in order {string}',
+  '{actor} finds the replies ranked by share of points in order {string}',
   (w, actor: Actor, order: string) => {
     expect(
       openingScores(sample(w, actor).moves ?? []).map((move) => move.san)

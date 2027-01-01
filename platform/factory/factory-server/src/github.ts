@@ -122,19 +122,6 @@ export async function history(api: Api, id: number) {
 }
 
 export type History = Awaited<ReturnType<typeof history>>;
-export const resultMarker = (i: Issue) =>
-  /<!-- ci-result:\S+ (\d+) (\d+)(?: ([a-f0-9]{40}|-) (?:\d+\.\d+|-))? -->/.exec(
-    i.body ?? ''
-  );
-export const failureSha = (i: Issue) => {
-  const sha = resultMarker(i)?.[3];
-  if (sha) return sha === '-' ? undefined : sha;
-  return (
-    / · commit `([a-f0-9]{40})`/.exec(i.body ?? '')?.[1] ??
-    /<!-- ci-failure:sha=([a-f0-9]{40}) -->/.exec(i.body ?? '')?.[1]
-  );
-};
-
 export function context() {
   const id = Number(process.env['ISSUE']);
   if (!Number.isSafeInteger(id) || id < 1)

@@ -13,7 +13,7 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 type World = HarnessWorld & JourneyWorld;
 const { When, Then } = stepsFor<World>();
 
-When('Alice presses Play now in the lobby', async (w) => {
+When('Alice requests an immediate game from the lobby', async (w) => {
   await w.journey.act('pressPlayNow', async (ui) => {
     await openTab(ui, Handles.tabSpaces);
     await tap(ui, Handles.playNow);

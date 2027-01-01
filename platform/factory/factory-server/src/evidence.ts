@@ -6,13 +6,20 @@ import {
   jsonField,
   objectOf,
 } from '@platform/factory-shared/checked-shape';
-import {
-  type Api,
-  failureSha,
-  type Issue,
-  labelled,
-  resultMarker,
-} from './github';
+import { type Api, type Issue, labelled } from './github';
+
+const resultMarker = (i: Issue) =>
+  /<!-- ci-result:\S+ (\d+) (\d+)(?: ([a-f0-9]{40}|-) (?:\d+\.\d+|-))? -->/.exec(
+    i.body ?? ''
+  );
+export const failureSha = (i: Issue) => {
+  const sha = resultMarker(i)?.[3];
+  if (sha) return sha === '-' ? undefined : sha;
+  return (
+    / · commit `([a-f0-9]{40})`/.exec(i.body ?? '')?.[1] ??
+    /<!-- ci-failure:sha=([a-f0-9]{40}) -->/.exec(i.body ?? '')?.[1]
+  );
+};
 
 const job = objectOf({
   name: isString,
@@ -36,12 +43,15 @@ export async function evidence(api: Api, issue: Issue) {
   const path = `actions/runs/${marker[1]}/attempts/${marker[2]}/jobs?per_page=100`;
   const jobs = jsonField(await api(path), 'jobs');
   if (!Array.isArray(jobs)) return '';
+  const name = issue.title.split(' · ')[1];
   const target = jobs
     .filter(job)
-    .find(
+    .filter(
       (j) =>
-        issue.title.endsWith(' · ' + j.name) && failureSha(issue) === j.head_sha
-    );
+        failureSha(issue) === j.head_sha &&
+        (name === j.name || name?.startsWith(j.name + ' / '))
+    )
+    .sort((a, b) => b.name.length - a.name.length)[0];
   const id = target?.check_run_url.match(/\/check-runs\/(\d+)$/)?.[1];
   if (!id) return '';
   const lines = await api(`check-runs/${id}/annotations?per_page=50`);
