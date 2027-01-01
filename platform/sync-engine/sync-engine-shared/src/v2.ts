@@ -41,7 +41,13 @@ export type ResultSnapshotWire = {
   readonly period: string | null;
 };
 
+export type SnapshotPosition = {
+  readonly topic: string;
+  readonly number: string;
+};
+
 type EntitySnapshotResponse = {
+  readonly snapshotPosition?: SnapshotPosition;
   readonly status: 'ok';
   readonly checkpoint: string;
   readonly hash: string;

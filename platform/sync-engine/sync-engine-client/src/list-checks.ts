@@ -92,8 +92,8 @@ export class ListChecks {
   readonly positions: ListPositions;
   readonly asked: AskedPositions = {
     asking: (lists) => this.positions.ask(lists),
-    confirmed: (scope) => {
-      this.positions.confirm(scope, this.options.now());
+    confirmed: (scope, position) => {
+      this.positions.confirm(scope, this.options.now(), position);
       this.onDevice.set(scope, this.options.now());
     },
     denied: (scope) => this.forget(scope),

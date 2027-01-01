@@ -8,7 +8,10 @@ import type {
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
-import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
+import type {
+  QueryRequestItem,
+  SnapshotPosition,
+} from '@platform/sync-engine-shared/v2';
 import type { NamedList } from '@platform/sync-engine-snapshots-client/list-positions';
 import { confirmSnapshots } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
@@ -50,7 +53,7 @@ export type SweepEntry = PendingEntry;
 
 export type AskedPositions = {
   readonly asking: (lists: readonly NamedList[]) => void;
-  readonly confirmed: (scope: string) => void;
+  readonly confirmed: (scope: string, position?: SnapshotPosition) => void;
   readonly denied: (scope: string) => void;
 };
 

@@ -319,3 +319,24 @@ test('a query is apart from a change only when every list of it follows other to
   positions.ask([{ scope: 'notes of a new screen', name: 'notes' }]);
   expect(apartFrom(CONFIG)).toEqual(['spaces']);
 });
+
+test('a first placement covered by the snapshot needs no second read', () => {
+  const p = openWith();
+  p.ask(NAMES.map(named));
+  p.place(FIRST_NUMBERS);
+  p.confirm('notes', 1000, { topic: ME, number: '5' });
+  p.confirm('spaces', 1000, { topic: ME, number: '5' });
+  p.confirm('settings', 1000);
+  expect(late(p)).toEqual(['spaces', 'settings']);
+  p.hear(ME, '6');
+  expect(late(p)).toEqual([...NAMES]);
+});
+
+test('a newer push during snapshot delivery still requires a read', () => {
+  const p = openWith();
+  p.ask([named('notes')]);
+  p.place(FIRST_NUMBERS);
+  p.hear(ME, '6');
+  p.confirm('notes', 1000, { topic: ME, number: '5' });
+  expect(late(p)).toEqual(['notes']);
+});

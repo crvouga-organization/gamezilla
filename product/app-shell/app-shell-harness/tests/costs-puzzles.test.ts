@@ -66,8 +66,8 @@ test('solving puzzles costs what the cost model plans, also after a year of them
 }, 240_000);
 
 test.each([
-  { seconds: 60, uploads: 1, requests: 5 },
-  { seconds: 120, uploads: 2, requests: 8 },
+  { seconds: 60, uploads: 1, requests: 4 },
+  { seconds: 120, uploads: 2, requests: 7 },
 ])(
   'five fresh solves at $seconds seconds each retain five ratings with bounded uploads',
   async ({ seconds, uploads, requests }) => {
