@@ -4,7 +4,7 @@ import {
 } from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
-import { type Accessor, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 
 export type SpaceLinkRead = {
@@ -15,12 +15,11 @@ export type SpaceLinkRead = {
 export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   const sync = useSyncEngineInstance();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
-  const [repeats, setRepeats] = createSignal(0);
+  let active: { readonly spaceId: string } | undefined;
   const [answered, setAnswered] = createSteadySignal(spaceId, () => false);
   createSteadyEffect(
     () => ({
       id: spaceId(),
-      repeats: repeats(),
       soloReady: localSoloSpaces?.ready() ?? true,
       isLocal: localSoloSpaces?.isLocal(spaceId()) ?? false,
     }),
@@ -30,15 +29,16 @@ export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
         setAnswered(true);
         return;
       }
+      const params = { spaceId: id };
       const handle = sync.subscribeQueries([
-        { name: spaceByLink.name, params: { spaceId: id } },
+        { name: spaceByLink.name, params },
       ]);
-      let live = true;
+      active = params;
       void handle.ready.then((ready) => {
-        if (live && ready) setAnswered(true);
+        if (active === params && ready) setAnswered(true);
       });
       return () => {
-        live = false;
+        active = undefined;
         handle.unsubscribe();
       };
     }
@@ -46,7 +46,11 @@ export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   return {
     answered,
     askAgain: () => {
-      setRepeats((count) => count + 1);
+      if (!active) return;
+      // Before Join the visitor receives no room updates to invalidate a missing answer.
+      sync
+        .subscribeQuery(spaceByLink.name, active, { asksAgain: true })
+        .unsubscribe();
     },
   };
 }
