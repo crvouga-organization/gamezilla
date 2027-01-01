@@ -26,6 +26,8 @@ export function mobileAssociations(
               { '/': '/sso-callback' },
               { '/': '/chess/puzzle/*' },
               { '/': '/daily/*' },
+              { '/': '/play' },
+              { '/': '/play/*' },
               { '/': '/*/multiplayer' },
               { '/': '/profile/user/*' },
               { '/': '/space/*' },

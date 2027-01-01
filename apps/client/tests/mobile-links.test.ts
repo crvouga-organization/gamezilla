@@ -3,6 +3,7 @@ import {
   createAuthNavigationHandlers,
   createShareLink,
 } from '@platform/device-capacitor-client/wall-capacitor';
+import { GAME_OUTLINES } from '@product/app-shell-client/game-outlines';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { localLink, mobileLinkPolicy } from '../src/mobile-links';
 
@@ -13,6 +14,8 @@ const policy = mobileLinkPolicy();
 
 test.each([
   space,
+  '/play',
+  ...GAME_OUTLINES.map((game) => `/play/${game.id}`),
   '/chess/puzzle/01Xbe',
   '/profile/user/alice',
   '/daily/sokoban/22',
@@ -78,6 +81,8 @@ test('verified Android links include shared spaces and final boards', async () =
   );
   expect(verified).toContain('android:pathPrefix="/space/"');
   expect(verified).toContain('android:pathPrefix="/result/"');
+  expect(verified).toContain('android:path="/play"');
+  expect(verified).toContain('android:pathPrefix="/play/"');
 });
 
 test('verified product links keep callback parameters, puzzle routes, daily puzzle routes, and profile routes', () => {
@@ -87,6 +92,7 @@ test('verified product links keep callback parameters, puzzle routes, daily puzz
     '/profile/user/alice?tab=games',
     '/chess/multiplayer',
     '/connect-four/multiplayer',
+    '/play/numberlink?gameId=chess#board',
     '/daily/sokoban',
     '/daily/sokoban/22',
     space + '?game=chess#board',
@@ -105,6 +111,13 @@ test('foreign origins, credentials and unsupported paths cannot navigate the bri
     origin + '/assets/app.js',
     origin + '/chess/multiplayer/more',
     origin + '/bad%2Fgame/multiplayer',
+    origin + '/playful',
+    origin + '/play/',
+    origin + '/play/unavailable',
+    origin + '/play/multiplayer',
+    origin + '/play/chess/extra',
+    origin + '/play/chess%2Fextra',
+    'https://other.test/play/chess',
     'https://other.test/chess/multiplayer',
   ]) {
     expect(localLink(url, origin)).toBeNull();
