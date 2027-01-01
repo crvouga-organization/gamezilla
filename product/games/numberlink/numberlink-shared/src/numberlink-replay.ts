@@ -1,8 +1,13 @@
 import { present } from '@platform/assert-shared/present';
 import { formatNotationCell } from './numberlink-notation-records';
 import { readNumberlinkInput } from './numberlink-puzzle-packs';
-import { numberlinkComplete } from './numberlink-state';
+import {
+  connectedPairs,
+  numberlinkComplete,
+  validateNumberlinkState,
+} from './numberlink-state';
 import type {
+  NumberlinkAction,
   NumberlinkDefinition,
   NumberlinkPath,
   NumberlinkState,
@@ -39,6 +44,39 @@ export function numberlinkReplay(definition: string, state: string) {
   return review?.kind === 'solution' ? review.replay : null;
 }
 
+function practicePath(
+  definition: NumberlinkDefinition,
+  paths: readonly NumberlinkPath[],
+  selected: NumberlinkPath,
+  labels: ReadonlyMap<string, string>
+) {
+  const fixed = paths.filter((path) => path.pairId !== selected.pairId);
+  const start: NumberlinkState = { paths: fixed };
+  return {
+    pair: describe(selected, labels),
+    start,
+    attempt(action: NumberlinkAction) {
+      if (action.pairId !== selected.pairId) return { kind: 'other' } as const;
+      if (action.cells.length === 0)
+        return { kind: 'cleared', state: start } as const;
+      const result = validateNumberlinkState(definition, {
+        paths: [...fixed, action],
+      });
+      if (!result.valid) return { kind: 'blocked' } as const;
+      const state = result.value;
+      if (numberlinkComplete(definition, state))
+        return { kind: 'complete', state } as const;
+      if (!connectedPairs(definition, state).includes(selected.pairId))
+        return { kind: 'partial', state } as const;
+      return {
+        kind: 'gap',
+        state,
+        remaining: selected.cells.length - action.cells.length,
+      } as const;
+    },
+  };
+}
+
 function replayOf(
   definition: NumberlinkDefinition,
   { paths }: NumberlinkState
@@ -47,6 +85,10 @@ function replayOf(
   return {
     definition,
     length: paths.length,
+    practice(step: number) {
+      const current = paths[step - 1];
+      return current ? practicePath(definition, paths, current, labels) : null;
+    },
     frame(step: number, isolated = false) {
       const count = Math.max(0, Math.min(step, paths.length));
       const current = paths[count - 1];
