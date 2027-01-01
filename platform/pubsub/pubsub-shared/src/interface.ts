@@ -46,6 +46,15 @@ export type PubSubMuxSyncResult =
       readonly epoch: number;
     };
 
+export type LiveRequest = {
+  supports(name: string): boolean;
+  send(
+    name: string,
+    payload: Readonly<Record<string, unknown>>,
+    options?: { readonly timeoutMs?: number; readonly signal?: AbortSignal }
+  ): Promise<PubSubMuxSyncResult>;
+};
+
 export type PubSubMuxObsFrame =
   | {
       readonly op: 'obs.beat';
@@ -96,5 +105,6 @@ export interface PubSub {
   look?(how: 'now' | 'patiently'): Promise<boolean>;
   onStatus(cb: (s: PubSubStatus) => void): () => void;
   readonly mux?: PubSubMux | undefined;
+  readonly liveRequest?: LiveRequest | undefined;
   close(): void;
 }

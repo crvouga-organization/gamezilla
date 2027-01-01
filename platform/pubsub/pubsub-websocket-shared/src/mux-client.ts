@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
 import type {
+  LiveRequest,
   PubSubMux,
   PubSubMuxAuthRevoked,
   PubSubMuxObsFrame,
@@ -18,6 +19,7 @@ import {
 import { encodeFrame } from './wire';
 
 const DEFAULT_MUX_REQUEST_TIMEOUT_MS = 10_000;
+const UNAVAILABLE = { kind: 'http', reason: 'unavailable' } as const;
 const REVOCATION_REASONS = new Set<string>([
   'revoked',
   'session_revoked',
@@ -75,7 +77,26 @@ type PendingMuxRequest = {
   readonly resolve: (result: PubSubMuxSyncResult) => void;
   readonly timer: unknown;
   readonly live: MuxSocketTarget;
+  requestPhase?: 'checking' | 'sent';
+  detachAbort?: () => void;
 };
+
+type RequestCheck = {
+  readonly port: LiveRequest;
+  readonly credentials: () => Promise<Readonly<Record<string, string>>>;
+  readonly signal: AbortSignal | undefined;
+};
+
+function sameCredentials(
+  query: URLSearchParams,
+  current: Readonly<Record<string, string>>
+): boolean {
+  const entries = Object.entries(current);
+  return (
+    entries.length === query.size &&
+    entries.every(([key, value]) => query.get(key) === value)
+  );
+}
 
 export class MuxClientController {
   private readonly pending = new Map<string, PendingMuxRequest>();
@@ -84,6 +105,10 @@ export class MuxClientController {
     (event: PubSubMuxAuthRevoked) => void
   >();
   private readonly lastReboundToken = new WeakMap<MuxSocketTarget, string>();
+  private readonly bindings = new WeakMap<
+    MuxSocketTarget,
+    { readonly query: URLSearchParams; port?: LiveRequest }
+  >();
   private nextId = 0;
 
   constructor(
@@ -111,16 +136,71 @@ export class MuxClientController {
       this.subscribe(this.authRevokedListeners, listener),
   };
 
-  settleSync(id: string, result: PubSubMuxSyncResult, rebind = false): void {
+  opened(live: MuxSocketTarget, query: URLSearchParams): void {
+    this.bindings.set(live, { query });
+  }
+
+  get liveRequest(): LiveRequest | undefined {
+    const live = this.deps.activeLive();
+    return live === null ? undefined : this.bindings.get(live)?.port;
+  }
+
+  grantRequests(
+    live: MuxSocketTarget,
+    names: readonly string[] | undefined,
+    credentials: RequestCheck['credentials']
+  ): void {
+    const binding = this.bindings.get(live);
+    if (binding === undefined) return;
+    if (names === undefined || binding.port !== undefined) {
+      this.bindings.delete(live);
+      return;
+    }
+    const supports = (name: string) =>
+      this.liveRequest === port && names.includes(name);
+    const port: LiveRequest = {
+      supports,
+      send: (name, payload, options) => {
+        const signal = options?.signal;
+        if (
+          !supports(name) ||
+          signal?.aborted ||
+          !isPlainRecord(payload) ||
+          typeof payload['toJSON'] === 'function'
+        )
+          return Promise.resolve(UNAVAILABLE);
+        return this.sendSync(
+          { op: 'sync.m', batch: { [name]: payload } },
+          options,
+          { port, credentials, signal }
+        );
+      },
+    };
+    binding.port = port;
+  }
+
+  settleSync(
+    id: string,
+    result: PubSubMuxSyncResult,
+    rebind = false,
+    reply?: 'sync.qr' | 'sync.mr' | 'sync.http'
+  ): void {
     const entry = this.pending.get(id);
     if (entry === undefined) return;
-    if (rebind) this.lastReboundToken.delete(entry.live);
+    if (reply && entry.requestPhase === 'checking') return;
+    if (reply === 'sync.qr' && entry.requestPhase === 'sent') return;
+    if (rebind) {
+      this.lastReboundToken.delete(entry.live);
+      this.bindings.delete(entry.live);
+    }
     this.pending.delete(id);
     this.deps.timers.clearTimeout(entry.timer);
+    entry.detachAbort?.();
     entry.resolve(result);
   }
 
   failFor(live: MuxSocketTarget | null, result: PubSubMuxSyncResult): void {
+    if (live !== null) this.bindings.delete(live);
     for (const [id, entry] of [...this.pending]) {
       if (live === null || entry.live === live) this.settleSync(id, result);
     }
@@ -150,7 +230,8 @@ export class MuxClientController {
     }
   }
 
-  clear(): void {
+  clear(live?: MuxSocketTarget): void {
+    if (live !== undefined) this.bindings.delete(live);
     this.obsFullListeners.clear();
     this.authRevokedListeners.clear();
     this.failFor(null, { kind: 'http', reason: 'closed' });
@@ -185,7 +266,8 @@ export class MuxClientController {
 
   private sendSync(
     request: PubSubMuxSyncRequest,
-    options?: { readonly timeoutMs?: number }
+    options?: { readonly timeoutMs?: number },
+    check?: RequestCheck
   ): Promise<PubSubMuxSyncResult> {
     const live = this.deps.activeLive();
     if (live === null) {
@@ -206,9 +288,42 @@ export class MuxClientController {
       const timer = this.deps.timers.setTimeout(() => {
         this.settleSync(id, { kind: 'http', reason: 'timeout' });
       }, timeoutMs);
-      this.pending.set(id, { resolve, timer, live });
-      this.transmitOrClose(id, live, encoded);
+      const entry: PendingMuxRequest = { resolve, timer, live };
+      this.pending.set(id, entry);
+      if (!check) return this.transmitOrClose(id, live, encoded);
+      entry.requestPhase = 'checking';
+      const { signal } = check;
+      if (signal) {
+        const abort = () => this.settleSync(id, UNAVAILABLE);
+        if (signal.aborted) return abort();
+        signal.addEventListener('abort', abort, { once: true });
+        entry.detachAbort = () => signal.removeEventListener('abort', abort);
+      }
+      void this.sendIfCurrent(id, encoded, check);
     });
+  }
+
+  private async sendIfCurrent(
+    id: string,
+    encoded: string,
+    check: RequestCheck
+  ): Promise<void> {
+    try {
+      const current = await check.credentials();
+      const entry = this.pending.get(id);
+      if (entry === undefined) return;
+      const binding = this.bindings.get(entry.live);
+      if (binding === undefined || this.liveRequest !== check.port)
+        return this.settleSync(id, UNAVAILABLE);
+      if (!sameCredentials(binding.query, current)) {
+        this.bindings.delete(entry.live);
+        return this.settleSync(id, UNAVAILABLE);
+      }
+      entry.requestPhase = 'sent';
+      this.transmitOrClose(id, entry.live, encoded);
+    } catch {
+      this.settleSync(id, UNAVAILABLE);
+    }
   }
 
   private transmitOrClose(
@@ -237,6 +352,8 @@ export class MuxClientController {
     if (live === null) return false;
     const encoded = encodeFrame({ op: 'auth.rebind', token });
     if (!frameBytesAtMost(encoded, MAX_MUX_REBIND_BYTES)) return false;
+    if (this.bindings.get(live)?.query.get('token') !== token)
+      this.bindings.delete(live);
     if (!this.trySend(live, encoded)) return false;
     this.lastReboundToken.set(live, token);
     return true;
