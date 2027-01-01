@@ -8,6 +8,7 @@ import {
   type Place,
   placesOf,
   seatLabelFaults,
+  singleLineLabel,
   spilledStats,
   splitWords,
 } from './readings';
@@ -353,15 +354,17 @@ test('storybook integration: tall phones show the Hearts table at its full size'
       [412, 915],
       [430, 932],
     ]);
-  for (const screen of [
-    [390, 757],
-    [384, 832],
-    [390, 844],
-    [393, 852],
+  for (const [screen, height] of [
+    [[390, 757], 52],
+    [[384, 832], 44],
+    [[390, 844], 44],
+    [[393, 852], 44],
   ] as const) {
     await show(page, 'screens-games-hearts-variants--guaranteed-claim', screen);
-    const claim = await boxOf(page.getByTestId('game-session-board-claim'));
-    expect(claim.height, `claim on one line at ${screen.join('x')}`).toBe(44);
+    const claim = page.getByTestId('game-session-board-claim');
+    await expect(claim).toHaveAccessibleName('Claim 2 tricks');
+    expect((await boxOf(claim)).height).toBe(height);
+    expect(await claim.evaluate(singleLineLabel), screen.join('x')).toBe(true);
   }
 });
 
