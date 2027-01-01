@@ -2,13 +2,22 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   explained,
   Narrative,
+  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import type { MultiplayerOutcome } from '@product/game-matchmaking-shared/game-state';
 import type { JSX } from '@solidjs/web';
-import { createContext, createSignal, Show, useContext } from 'solid-js';
+import {
+  createContext,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import type { ReportableOpponent } from './multiplayer-game-view';
 
 type ReportOpponentProps = {
@@ -72,13 +81,18 @@ export function useSeatReport() {
 
 function WhoToReport(props: {
   readonly opponents: readonly ReportableOpponent[];
+  readonly promptId: string;
   readonly chosen: string | null;
   readonly onChoose: (userId: string) => void;
 }): JSX.Element {
   return (
     <Choice<string>
       purpose="classification"
-      label={<Trans>Player</Trans>}
+      label={
+        <Phrase purpose="instruction" id={props.promptId}>
+          <Trans>Choose a player to report.</Trans>
+        </Phrase>
+      }
       options={props.opponents.map(({ id, side, name }) => ({
         key: id,
         label: name,
@@ -90,36 +104,52 @@ function WhoToReport(props: {
   );
 }
 
-/** Choose an opponent and a reason to report them after a match. */
-export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
+function useReportTarget(props: ReportOpponentProps) {
   const { t } = useLingui();
-  const explanation = useReportExplanation();
   const [asked, setAsked] = createSignal<string | null>(null);
-  const only = () =>
-    props.opponents.length === 1 ? props.opponents[0] : undefined;
+  const soleOpponent = () =>
+    props.opponents.length === 1 ? props.opponents[0]?.id : undefined;
+  const atOpen = createMemo(() =>
+    props.visible ? untrack(soleOpponent) : undefined
+  );
   const chosen = () =>
-    only()?.id ?? props.opponents.find(({ id }) => id === asked())?.id ?? null;
+    props.opponents.find(({ id }) => id === (asked() ?? atOpen()));
+  const choosing = () =>
+    props.opponents.length > 1 || asked() !== null || !chosen();
   const close = () => {
     setAsked(null);
     props.onClose();
   };
   const send = async () => {
-    const userId = chosen();
+    const userId = chosen()?.id;
     if (!userId) throw explained(t`Choose a player to report.`);
     if (!props.online) throw explained(t`Reconnect to report this match.`);
     await props.onReport(userId);
+  };
+  return { choosing, chosen, choose: setAsked, close, send };
+}
+
+export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
+  const explanation = useReportExplanation();
+  const target = useReportTarget(props);
+  const promptId = createUniqueId();
+  const reconnectId = createUniqueId();
+  const describedBy = () => {
+    if (!props.online) return reconnectId;
+    return target.chosen() ? undefined : promptId;
   };
   return (
     <Change
       consequence="change"
       visible={props.visible}
       title={
-        <Show when={only()} fallback={<Trans>Report a player?</Trans>}>
+        <Show when={target.chosen()} fallback={<Trans>Report a player?</Trans>}>
           {(opponent) => <Trans>Report {opponent().name}?</Trans>}
         </Show>
       }
       submitLabel={<Trans>Send report</Trans>}
-      submitDisabled={chosen() === null || !props.online}
+      submitDisabled={!target.chosen() || !props.online}
+      submitDescribedBy={describedBy()}
       loadingLabel={<Trans>Sending…</Trans>}
       successTitle={<Trans>Report sent</Trans>}
       successBody={<Trans>Thank you. A person will look at this match.</Trans>}
@@ -130,16 +160,22 @@ export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
       successDataSet={{ testid: 'multiplayer-report-sent' }}
       dismissDataSet={{ testid: 'multiplayer-report-done' }}
       errorDataSet={{ testid: 'multiplayer-report-error' }}
-      operation={send}
-      onClose={close}
+      operation={target.send}
+      onClose={target.close}
     >
       <Section purpose="form">
+        <Show when={!props.online}>
+          <Narrative purpose="instruction" update="event" id={reconnectId}>
+            <Trans>Reconnect to report this match.</Trans>
+          </Narrative>
+        </Show>
         <Narrative purpose="explanation">{explanation()}</Narrative>
-        <Show when={props.opponents.length > 1}>
+        <Show when={target.choosing()}>
           <WhoToReport
             opponents={props.opponents}
-            chosen={chosen()}
-            onChoose={setAsked}
+            promptId={promptId}
+            chosen={target.chosen()?.id ?? null}
+            onChoose={target.choose}
           />
         </Show>
       </Section>
