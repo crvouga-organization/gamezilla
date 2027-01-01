@@ -19,6 +19,7 @@ function renderInBuilder(args: NumberlinkEditorInputs, live = false) {
       difficulty="Medium"
       definition={definition()}
       disabled={args.disabled}
+      editable={authoring?.editable?.(definition())}
       playable={authoring?.readable?.(definition())}
       stage={
         <NumberlinkEditorView
@@ -132,10 +133,18 @@ export const Unreadable: Story = {
   args: { definition: 'not a drawing', onChooseCopy: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Choose a saved copy' })
-    );
+    const recover = canvas.getByRole('button', { name: 'Choose a saved copy' });
+    await expect(recover).toBeVisible();
+    await expect(canvas.queryByTestId('content-author-standing')).toBeNull();
+    await expect(canvas.queryByTestId('content-author-next')).toBeNull();
+    await expect(canvas.queryByTestId('content-preview')).toBeNull();
+    await expect(canvas.queryByTestId('content-open-publish')).toBeNull();
+    await expect(
+      canvas.queryByTestId('content-author-board-unplayable')
+    ).toBeNull();
+    await userEvent.click(recover);
     await expect(args.onChooseCopy).toHaveBeenCalledOnce();
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 

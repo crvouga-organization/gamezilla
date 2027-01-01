@@ -2,6 +2,7 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import { numberlinkCues } from '@product/numberlink-shared/numberlink-cues';
+import { decodeNumberlinkDraft } from '@product/numberlink-shared/numberlink-definition';
 import { numberlinkGameShared } from '@product/numberlink-shared/numberlink-game';
 import { numberlinkContentFrame } from './numberlink-content-frame';
 import { initialNumberlinkDefinition } from './numberlink-editor-actions';
@@ -50,6 +51,7 @@ export const numberlinkGameClient = defineGameClient({
     authoring: {
       Editor: NumberlinkEditor,
       initialDefinition: initialNumberlinkDefinition,
+      editable: (definition) => decodeNumberlinkDraft(definition).valid,
       readable: (definition) =>
         numberlinkGameShared.puzzlePacks.rules.validateDefinition(definition)
           .valid,
