@@ -1,6 +1,5 @@
 import sql from '@platform/sql-shared/sql';
 import { defaultMatchChoice } from '@product/game-matchmaking-shared/match-choice';
-import { startSpace } from '@product/spaces-harness/space-actions';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import {
@@ -10,7 +9,7 @@ import {
   publishMultiplayerFixture,
 } from './multiplayer-fixtures';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
-import { openFindingAnOpponent } from './opponent-seeking';
+import { givenGameSpace, openFindingAnOpponent } from './opponent-seeking';
 
 export const pairGamePlayers = scenarioAction({
   name: 'pairGamePlayers',
@@ -23,7 +22,7 @@ export const pairGamePlayers = scenarioAction({
       throw new Error(`${gameId} offers no finding an opponent`);
     for (const person of [first, second]) {
       await Promise.resolve(signInWithGoogle.act(s, person));
-      await Promise.resolve(startSpace.act(s, person));
+      await Promise.resolve(givenGameSpace.act(s, person));
       await Promise.resolve(openFindingAnOpponent.act(s, person, gameId));
       await Promise.resolve(
         givenOpponentSearch.act(s, person, defaultMatchChoice(matched))
