@@ -22,6 +22,7 @@ import {
 } from '@product/match-history-shared/match-history-archive';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
+import { commandReceiptId } from './durable-names';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stakesOf } from './match-choice';
@@ -572,6 +573,6 @@ export class MultiplayerGameRepository {
     kind: string
   ) {
     await this.tx.run(sql`INSERT INTO chess_multiplayer_commands (id, owner_id, request_id, game_id, kind)
-      VALUES (${JSON.stringify([ownerId, requestId])}, ${ownerId}, ${requestId}, ${gameId}, ${kind})`);
+      VALUES (${commandReceiptId(ownerId, requestId)}, ${ownerId}, ${requestId}, ${gameId}, ${kind})`);
   }
 }
