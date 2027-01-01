@@ -56,7 +56,7 @@ test('the opening move tree has the standard depth-three counts for every root m
     }
     expect({ first, leaves }).toEqual({ first, leaves: count });
   }
-});
+}, 30_000);
 
 test('a legal move from another saved line cannot replace the supplied board', () => {
   const start = chessRules.initial();

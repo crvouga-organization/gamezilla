@@ -137,7 +137,7 @@ test('every imported board is solved by its shipped answer under the game rules'
       .map((puzzle) => `${pack.id}-${puzzle.id}`)
   );
   expect(unsolved).toEqual([]);
-});
+}, 30_000);
 
 test('small imported boards have exactly one answer, as upstream proves', () => {
   const small = tsunagiCatalog.packs

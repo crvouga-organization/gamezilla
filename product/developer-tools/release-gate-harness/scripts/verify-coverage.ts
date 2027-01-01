@@ -16,7 +16,6 @@ import {
 } from '@platform/workspace-cli-harness/bun-test-batches';
 import { coveragePackagePart } from '@platform/workspace-cli-harness/verify-profile';
 import {
-  COVERAGE_TEST_TIMEOUT,
   type criticalInputs,
   criticalSession,
   measures,
@@ -231,7 +230,6 @@ async function runSpec(
   const report = join(coverageDir, 'tests.xml');
   const flags = [
     '--coverage',
-    COVERAGE_TEST_TIMEOUT,
     '--coverage-reporter=lcov',
     '--coverage-dir=' + slashPath(coverageDir),
   ];

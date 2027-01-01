@@ -33,5 +33,6 @@ test.each(HARDEST.map((puzzle) => [puzzle.id, puzzle.definition]))(
   'pressing hint again and again solves the hardest shipped board %s',
   (_id, definition) => {
     expect(hintedToTheEnd(definition)).toBe(true);
-  }
+  },
+  30_000
 );

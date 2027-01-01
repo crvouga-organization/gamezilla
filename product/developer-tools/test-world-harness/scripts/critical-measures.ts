@@ -34,7 +34,7 @@ export {
   coverageRange,
   intersectsChanges,
 } from './critical-changes';
-export { COVERAGE_TEST_TIMEOUT, scheduleCoverage } from './critical-workers';
+export { scheduleCoverage } from './critical-workers';
 
 type Counts = readonly [number, number];
 type Metrics = {
