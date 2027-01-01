@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { START } from '@product/chess-study-client/study-lines';
 import { withScreenFrame } from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect } from 'storybook/test';
@@ -88,6 +89,35 @@ export const SavedLines: Story = {
     await expect(
       page.getByRole('button', { name: 'Show more' })
     ).toBeInTheDocument();
+  },
+};
+
+export const LongLineName: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines, paste } = studyPage(canvasElement);
+    const name = 'Italian Game, preparing to castle and attack f7';
+    await openLines();
+    await press('Rename Italian Game');
+    await paste('Line name', name);
+    await press('Save name');
+    await press(`Resume ${name}`);
+    const title = await page.findByRole('heading', { name });
+    const heading = present(
+      title.closest('[data-game-heading]'),
+      'Study heading'
+    ).getBoundingClientRect();
+    for (const item of [
+      title,
+      page.getByRole('button', { name: 'Done' }),
+      page.getByRole('button', { name: 'Study tools' }),
+    ]) {
+      await expect(item).toBeVisible();
+      const bounds = item.getBoundingClientRect();
+      await expect(bounds.top).toBeGreaterThanOrEqual(heading.top - 1);
+      await expect(bounds.bottom).toBeLessThanOrEqual(heading.bottom + 1);
+      await expect(bounds.left).toBeGreaterThanOrEqual(heading.left - 1);
+      await expect(bounds.right).toBeLessThanOrEqual(heading.right + 1);
+    }
   },
 };
 
