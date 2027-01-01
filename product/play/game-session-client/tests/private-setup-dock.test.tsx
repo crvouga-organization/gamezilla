@@ -3,6 +3,7 @@ import { Observation } from '@platform/ui-evidence-client/testing';
 import { FRAME_NO_PLAY } from '@product/game-session-client/game-frame-empty';
 import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame, setupProps } from './frame-fixture';
 
 afterEach(cleanup);
@@ -44,11 +45,37 @@ test.each([390, 1440] as const)(
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
       'Your private setup is incomplete.'
     );
-    expect(
-      screen.getByTestId('game-session-setup-choose').hasAttribute('disabled')
-    ).toBe(true);
+    const ready = screen.getByTestId('game-session-setup-choose');
+    expect(ready).toBeDisabled();
+    expect(ready).toHaveAccessibleDescription(
+      'Finish your setup or choose Shuffle first.'
+    );
   }
 );
+
+test('reconnecting a complete setup clears the reason holding both controls', () => {
+  const [online, connect] = createSignal(false);
+  mountFrame(() => ({
+    ...arranging({ complete: true }),
+    connection: online() ? 'online' : 'needed',
+  }));
+  const controls = () => [
+    screen.getByTestId('game-session-setup-random'),
+    screen.getByTestId('game-session-setup-choose'),
+  ];
+  for (const control of controls()) {
+    expect(control).toBeDisabled();
+    expect(control).toHaveAccessibleDescription(
+      'Reconnect to change or confirm your setup.'
+    );
+  }
+  connect(true);
+  flush();
+  for (const control of controls()) {
+    expect(control).toBeEnabled();
+    expect(control).not.toHaveAttribute('aria-describedby');
+  }
+});
 
 test('the player can randomize and confirm a complete board in the play stage', () => {
   const calls: string[] = [];

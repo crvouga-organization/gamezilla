@@ -3,8 +3,8 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   Details,
   Narrative,
+  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import { createMemo } from 'solid-js';
 import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
@@ -30,10 +30,15 @@ export function GameSubject(props: {
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { FadeSwitch } from '@platform/ui-client/fade-switch';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
-import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import {
+  Signal,
+  Supplement,
+} from '@platform/ui-semantic-client/semantic-status';
 import {
   type Accessor,
+  createMemo,
   createSignal,
+  createUniqueId,
   Match,
   Show,
   Switch,
@@ -240,13 +245,11 @@ export function GameHubDeck(props: {
 }
 
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 
 import { GameCommand } from './game-command/index';
 import { GameModeCard } from './game-lobby/index';
 import { GameActions } from './game-section/index';
 
-type Op = () => void;
 type Decision =
   | {
       task: 'invitation';
@@ -259,7 +262,7 @@ type Decision =
       scope?: 'match' | 'session' | undefined;
       offline: boolean;
       complete: boolean;
-      randomize: Op;
+      randomize: () => void;
       choose: () => Promise<void>;
     };
 function decisions(req: Decision): JSX.Element {
@@ -284,6 +287,8 @@ function decisions(req: Decision): JSX.Element {
         </>
       );
     case 'commit': {
+      const reason = createUniqueId();
+      const held = () => req.offline || !req.complete;
       const prefix =
         req.scope === 'session' ? 'game-session-setup' : 'multiplayer-setup';
       return (
@@ -293,6 +298,7 @@ function decisions(req: Decision): JSX.Element {
             task="shuffle"
             label={<Trans>Shuffle</Trans>}
             dataSet={{ testid: `${prefix}-random` }}
+            describedBy={req.offline ? reason : undefined}
             disabled={req.offline}
             run={() => req.randomize()}
           />
@@ -300,9 +306,17 @@ function decisions(req: Decision): JSX.Element {
             intent="choose-setup"
             label={<Trans>Ready</Trans>}
             dataSet={{ testid: `${prefix}-choose` }}
-            disabled={!req.complete || req.offline}
+            describedBy={held() ? reason : undefined}
+            disabled={held()}
             run={() => req.choose()}
           />
+          <Show when={held()}>
+            <Supplement purpose="description" id={reason}>
+              {req.offline
+                ? t`Reconnect to change or confirm your setup.`
+                : t`Finish your setup or choose Shuffle first.`}
+            </Supplement>
+          </Show>
         </>
       );
     }
