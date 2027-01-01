@@ -7,11 +7,17 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { ChessEvaluation } from '@product/chess-board-client/position';
-import { studyVariations } from '@product/chess-companion-shared/chess-reader';
+import {
+  type KingExit,
+  studyEnding,
+  studyVariations,
+  type TrappedKing,
+} from '@product/chess-companion-shared/chess-reader';
 import { ecoAt } from '@product/chess-companion-shared/openings';
 import { start960 } from '@product/chess-rules-shared/chess960';
 import type { ChessLine } from '@product/chess-rules-shared/notation';
 import type { Variant } from '@product/chess-rules-shared/variant';
+import { pieceName } from '@product/chess-study-client/chess-move-words';
 import {
   MAX_PLIES,
   type TrainingSide,
@@ -37,20 +43,89 @@ function scoreLabel(score: number, mate: number | null) {
   return (score > 0 ? '+' : '') + (score / 100).toFixed(2);
 }
 
+function sources(pieces: TrappedKing['checkers']) {
+  return pieces
+    .map(({ piece, square }) => t`${pieceName(piece)} on ${square}`)
+    .join(', ');
+}
+
+function explainKing(end: TrappedKing, side: string) {
+  const { checkers, king } = end;
+  if (!checkers.length)
+    return t`The king on ${king} is safe, but ${side} has no legal move.`;
+  const from = sources(checkers);
+  if (checkers.length > 1)
+    return t`Double check on ${king} from ${from}. The king has no escape.`;
+  return t`The ${from} checks the king on ${king}. No legal move stops the check.`;
+}
+
+function exitReason({ square, blocked, guards }: KingExit, side: string) {
+  if (blocked)
+    return t`${square} · Occupied by ${side}’s ${pieceName(blocked)}.`;
+  return t`${square} · Covered by the ${sources(guards)}.`;
+}
+
+function KingSquares(props: { end: TrappedKing }) {
+  const [open, toggle] = createSignal(false);
+  const white = props.end.turn === 'w';
+  const side = white ? t`White` : t`Black`;
+  const mate = white ? t`Checkmate · Black wins` : t`Checkmate · White wins`;
+  return (
+    <Section purpose="actions">
+      <Narrative purpose="label" update="event">
+        {props.end.checkers.length ? mate : t`Stalemate · Draw`}
+      </Narrative>
+      <Narrative purpose="instruction" testId="study-king-status">
+        {explainKing(props.end, side)}
+      </Narrative>
+      <Action
+        purpose="alternative"
+        scope="item"
+        label={open() ? t`Hide king squares` : t`Inspect king squares`}
+        expanded={open()}
+        dataSet={{ testid: 'study-inspect-king' }}
+        run={() => toggle(!open())}
+      />
+      <Show when={open()}>
+        <For each={props.end.exits}>
+          {(exit) => (
+            <Narrative purpose="metadata" testId={'study-exit-' + exit.square}>
+              {exitReason(exit, side)}
+            </Narrative>
+          )}
+        </For>
+      </Show>
+    </Section>
+  );
+}
+
+function StudyEnding(props: { fen: string }) {
+  return (
+    <Show when={props.fen} keyed>
+      {(fen) => {
+        const end = studyEnding(fen);
+        if (end && typeof end === 'object') return <KingSquares end={end} />;
+        return (
+          <Narrative purpose="instruction" update="event">
+            {end === 'material'
+              ? t`Draw. Neither side has enough material to checkmate.`
+              : end === 'fifty moves'
+                ? t`Draw. Fifty moves by each side have passed without a capture or a pawn move.`
+                : t`No continuation`}
+          </Narrative>
+        );
+      }}
+    </Show>
+  );
+}
+
 function Variations(props: { state: StudyState }) {
   const s = props.state;
   const lines = createMemo(() => studyVariations(s.fen()));
   return (
     <Section purpose="actions">
       <Narrative purpose="label">{t`Engine lines · White’s perspective`}</Narrative>
-      <Show
-        when={lines()[0]}
-        fallback={
-          <Narrative purpose="metadata">
-            {s.status() || t`No continuation`}
-          </Narrative>
-        }
-      >
+      <Show when={lines()[0]} fallback={<StudyEnding fen={s.fen()} />}>
         {(best) => (
           <ChessEvaluation
             score={best().score}
@@ -78,14 +153,17 @@ function Variations(props: { state: StudyState }) {
           </ChessEvaluation>
         )}
       </Show>
-      <Narrative purpose="metadata">{t`Select a line to play its first move. Scores are local estimates in pawns.`}</Narrative>
-      <Action
-        scope="item"
-        purpose="support"
-        label={t`Undo move`}
-        disabled={!s.moves().length}
-        run={() => s.browse('back')}
-      />
+      <Show when={lines().length > 0}>
+        <Narrative purpose="metadata">{t`Select a line to play its first move. Scores are local estimates in pawns.`}</Narrative>
+      </Show>
+      <Show when={s.moves().length > 0}>
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Undo move`}
+          run={() => s.browse('back')}
+        />
+      </Show>
     </Section>
   );
 }
@@ -100,6 +178,7 @@ export function StudyTools(props: Tools) {
         scope="item"
         purpose="alternative"
         expanded={engine()}
+        dataSet={{ testid: 'study-engine' }}
         label={engine() ? t`Hide engine` : t`Show engine`}
         run={() => toggleEngine((v) => !v)}
       />

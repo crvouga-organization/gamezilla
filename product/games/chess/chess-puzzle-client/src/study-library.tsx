@@ -147,6 +147,7 @@ function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
       </Section>
       <Action
         purpose="alternative"
+        dataSet={{ testid: 'study-analyze-root' }}
         label={
           props.puzzle.root === START
             ? t`Analyze from the start`

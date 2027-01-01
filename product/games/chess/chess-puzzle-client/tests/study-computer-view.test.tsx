@@ -256,6 +256,69 @@ test('study tools announce disclosure state and accept only Chess960 numbers fro
   }
 });
 
+test('a checkmated player can inspect blocked and attacked squares without a fictitious engine line', async () => {
+  const { view, details, click, button } = await workspace(
+    'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'
+  );
+  try {
+    await details();
+    click('Show engine');
+    expect(view.getByText('Checkmate · Black wins')).toBeVisible();
+    expect(view.getByText(/queen on h4 checks the king on e1/)).toBeVisible();
+    expect(view.queryByText(/Select a line/)).toBeNull();
+    expect(button('Inspect king squares')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    click('Inspect king squares');
+    expect(view.getByText('d1 · Occupied by White’s queen.')).toBeVisible();
+    expect(view.getByText('f2 · Covered by the queen on h4.')).toBeVisible();
+    click('Hide king squares');
+    expect(view.queryByText(/f2 · Covered/)).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('the engine explains a stalemate even though no piece is giving check', async () => {
+  const { view, details, click } = await workspace(
+    '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'
+  );
+  try {
+    await details();
+    click('Show engine');
+    expect(
+      view.getByText(/king on h8 is safe, but Black has no legal move/)
+    ).toBeVisible();
+    expect(view.queryByText(/Select a line/)).toBeNull();
+    click('Inspect king squares');
+    expect(view.getByText(/g8 · Covered by the queen on f7/)).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('trying mate then undoing returns to playable engine lines', async () => {
+  const { view, details, click } = await workspace(
+    '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1'
+  );
+  try {
+    await details();
+    click('Show engine');
+    const finish = view.getAllByRole('button', { name: /White mates in 1/ })[0];
+    if (!finish) throw new Error('Expected a mating move');
+    fireEvent.click(finish);
+    flush();
+    expect(view.getByText('Checkmate · White wins')).toBeVisible();
+    click('Inspect king squares');
+    click('Undo move');
+    expect(view.queryByText(/Checkmate ·/)).toBeNull();
+    expect(view.getByText(/Select a line to play/)).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a Chess960 game carries castling rights and the variant through analysis and PGN import', async () => {
   const { view, details, click, advance, field, writes } = await workspace();
   try {
