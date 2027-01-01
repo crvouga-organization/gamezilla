@@ -23,6 +23,7 @@ import { wordTilesFrame } from './word-tiles-frame';
 import { wordTilesLesson } from './word-tiles-lesson';
 import { seatName } from './word-tiles-panels';
 import {
+  explainWordTilesHint,
   initialWordTilesPuzzle,
   wordTilesPuzzleStatus,
 } from './word-tiles-puzzle-turn-status';
@@ -103,6 +104,7 @@ export const wordTilesGameClient = defineGameClient({
     frame: {
       stats: { target: () => t`Target`, score: () => t`Score` },
       turnStatus: wordTilesPuzzleStatus,
+      explainHint: explainWordTilesHint,
     },
     authoring: {
       Editor: WordTilesPuzzleEditor,
