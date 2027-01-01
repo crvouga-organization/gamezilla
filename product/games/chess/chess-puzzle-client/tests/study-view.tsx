@@ -10,6 +10,8 @@ import type {
   GameStudyProps,
   PracticeLine,
 } from '@platform/turn-game-shared/game-presentation';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import {
@@ -77,17 +79,34 @@ export async function session(kv = chessSavedKv({}), practice = true) {
 
 type StudyTool = 'Analysis' | 'Import/export' | 'Train';
 
+function ReplayBack() {
+  const router = useRouter();
+  return (
+    <Action purpose="alternative" run={router.back} label="Back to replay" />
+  );
+}
+
 export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
   writeText: (text: string) => Promise<void> = () => Promise.resolve(),
   viewport = { width: 390, height: 844 },
-  study: Partial<GameStudyProps> & { review?: PracticeLine } = {}
+  study: Partial<GameStudyProps> & {
+    review?: PracticeLine;
+    back?: () => void;
+  } = {}
 ) {
   const { clock, timers } = createHarnessClock();
+  const destination = study.back && {
+    back: study.back,
+    canGoBack: () => true,
+    push: study.back,
+    replace: study.back,
+  };
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <KvProvider value={kv}>
-        <TaskContext scope="task" viewport={viewport}>
+        <TaskContext scope="task" viewport={viewport} destination={destination}>
+          {destination && <ReplayBack />}
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <ClipboardProvider value={{ writeText }}>
               <IdProvider random={() => 0.5} createId={() => 'practice'}>

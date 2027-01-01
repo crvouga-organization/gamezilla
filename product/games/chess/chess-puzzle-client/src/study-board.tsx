@@ -138,7 +138,6 @@ export function StudyBoard(props: {
 export function StudyStatus(props: {
   state: StudyState;
   book: StudyBook;
-  leave: (() => void) | undefined;
 }): JSX.Element {
   const s = props.state;
   const turn = () =>
@@ -153,7 +152,7 @@ export function StudyStatus(props: {
   };
   return (
     <Section purpose="announcement">
-      <StudySaveWarning book={props.book} leave={props.leave} />
+      <StudySaveWarning book={props.book} />
       <Narrative purpose="instruction">{message()}</Narrative>
       <VariantStatus outcome={s.outcome} />
       <Show
