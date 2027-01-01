@@ -333,7 +333,8 @@ function fastManagedRoom(
   sample: ProportionalSample,
   fixedCell: boolean
 ): Extract<ManagedRoomOutcome, { readonly kind: 'settled' }> | undefined {
-  if (sample.boardWidth <= 0 || sample.boardHeight <= 0)
+  const noRoom = fixedCell && (sample.width <= 0 || sample.height <= 0);
+  if (noRoom || sample.boardWidth <= 0 || sample.boardHeight <= 0)
     return { kind: 'settled', value: undefined, limit: undefined };
   if (!fixedCell) return undefined;
   if (isUnshrinkableOverflow(proportional, sample))

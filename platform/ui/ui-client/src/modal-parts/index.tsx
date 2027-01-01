@@ -95,6 +95,7 @@ type ModalButtonVariant = 'default' | 'cancel' | 'destructive';
 
 export type ModalButtonProps = {
   agentConfirm?: string | undefined;
+  'aria-describedby'?: string | undefined;
   label: JSX.Element;
   /** `default` → solid primary, `destructive` → solid danger, `cancel` → ghost neutral. */
   variant?: ModalButtonVariant | undefined;
@@ -128,6 +129,7 @@ export function ModalButton(props: ModalButtonProps): JSX.Element {
     <Button
       title={props.label}
       agentConfirm={props.agentConfirm}
+      aria-describedby={props['aria-describedby']}
       intent={face().intent}
       variant={face().variant}
       cue={props.cue ?? MODAL_BUTTON_CUE[props.variant ?? 'default']}

@@ -18,21 +18,13 @@ import {
 } from '@platform/ui-semantic-client/semantic-status';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import {
-  PreparationStep,
   SetupSeatDetails,
   SetupSeatIdentity,
 } from '@product/game-ui-client/game-menu-screen';
-import { SetupDecision } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createUniqueId,
-  For,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { type Accessor, For, Match, Show, Switch } from 'solid-js';
+import { InvitationAnswer, OwnInvitation } from './friend-invitation';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -59,7 +51,7 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
           dataSet={{ testid: `game-session-${props.seat.side}-host` }}
         />
       </Show>
-      <Show when={props.seat.own}>
+      <Show when={props.seat.own || props.seat.invitation?.mine}>
         <Status
           subject="participant"
           meaning="info"
@@ -221,57 +213,6 @@ function SeatRow(
         testid: `game-session-${props.seat.side}${editable() ? '-choices' : ''}`,
       }}
     />
-  );
-}
-
-function OwnInvitation(props: {
-  readonly session: Pick<Props, 'people'>;
-  readonly seat: FrameSetupSeat;
-  readonly id?: string;
-}): JSX.Element {
-  return (
-    <Show when={props.seat.invitation?.mine ? props.seat.invitation : null}>
-      {(invitation) => (
-        <Narrative
-          purpose="body"
-          update="event"
-          id={props.id}
-          testId={`game-session-${props.seat.side}-invitation`}
-        >
-          <FramePersonName
-            person={invitation().inviter}
-            plainName={invitation().inviterName}
-            people={props.session.people}
-            player
-          />{' '}
-          <Trans>invites you to play {props.seat.sideLabel}.</Trans>
-        </Narrative>
-      )}
-    </Show>
-  );
-}
-
-function InvitationAnswer(props: {
-  readonly session: FriendSetupProps;
-  readonly seat: FrameSetupSeat;
-}): JSX.Element {
-  const id = createUniqueId();
-  return (
-    <PreparationStep
-      task="start"
-      progress={
-        <OwnInvitation session={props.session} seat={props.seat} id={id} />
-      }
-    >
-      <SetupDecision
-        task="invitation"
-        side={props.seat.side}
-        describedBy={id}
-        answer={(operation) =>
-          props.session.onChoose({ operation, side: props.seat.side })
-        }
-      />
-    </PreparationStep>
   );
 }
 

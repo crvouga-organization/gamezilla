@@ -261,7 +261,9 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             onPress={props.onBack}
             label={props.backLabel ?? t`Game history`}
           />
-          <DefineSpaceTitle title={t`Game replay`} />
+          <DefineSpaceTitle
+            title={props.record.moves.length > 0 ? t`Game replay` : t`Game result`}
+          />
           <GameReplayScreenView
             pace={r.pace}
             backLabel={props.backLabel}

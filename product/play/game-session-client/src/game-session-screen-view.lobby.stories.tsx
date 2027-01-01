@@ -1,4 +1,5 @@
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
+import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';
@@ -144,6 +145,49 @@ export const InvitedToPlay: Story = {
         },
       }
     ),
+  },
+};
+
+/** The host changed the clock while the first answer was in transit. */
+export const InvitationChanged: Story = {
+  args: {
+    ...InvitedToPlay.args,
+    status: status({ minutes: 7, increment: 11 }),
+  },
+  render: (args) => {
+    const [changed, setChanged] = createSignal(false);
+    return (
+      <FrameStory
+        session={args}
+        changes={
+          changed()
+            ? {
+                status: status({ minutes: 3, increment: 2 }),
+                error: 'The game choices changed. Review them and try again.',
+              }
+            : {
+                onChoose: async (choice) => {
+                  await args.onChoose(choice);
+                  setChanged(true);
+                },
+              }
+        }
+      />
+    );
+  },
+  play: async ({ canvas }) => {
+    const accept = await canvas.findByRole('button', { name: 'Accept' });
+    await expect(accept).toHaveAccessibleDescription(
+      /Yellow diamond.*7 min \+ 11 sec/
+    );
+    await userEvent.click(accept);
+    const review = await canvas.findByRole('button', {
+      name: 'Review changes',
+    });
+    await expect(review).toHaveAccessibleDescription(
+      /Yellow diamond.*3 min \+ 2 sec.*Previously 7 min \+ 11 sec/
+    );
+    await expect(canvas.queryByRole('button', { name: 'Accept' })).toBeNull();
   },
 };
 

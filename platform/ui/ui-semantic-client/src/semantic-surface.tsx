@@ -126,6 +126,7 @@ type ChangeRequest = Pick<
   | 'submitLabel'
   | 'cancelLabel'
   | 'submitDisabled'
+  | 'submitDescribedBy'
   | 'loadingLabel'
   | 'successTitle'
   | 'successBody'
@@ -201,6 +202,7 @@ export function Change(props: ChangeProps): JSX.Element {
       submitLabel={props.submitLabel}
       cancelLabel={props.cancelLabel}
       submitDisabled={props.submitDisabled}
+      submitDescribedBy={props.submitDescribedBy}
       loadingLabel={props.loadingLabel}
       successTitle={props.successTitle}
       successBody={props.successBody}

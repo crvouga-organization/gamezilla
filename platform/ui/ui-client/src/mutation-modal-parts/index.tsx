@@ -244,6 +244,7 @@ export function MutationIdle(props: {
   children: JSX.Element | undefined;
   destructive: boolean;
   submitDisabled: boolean;
+  submitDescribedBy?: string | undefined;
   onRun: () => void;
   onClose: () => void;
 }): JSX.Element {
@@ -267,6 +268,7 @@ export function MutationIdle(props: {
           variant={props.destructive ? 'destructive' : 'default'}
           cue="none"
           disabled={props.submitDisabled}
+          aria-describedby={props.submitDescribedBy}
           onClick={() => props.onRun()}
           dataSet={{ action: 'submit', ...props.ids.submitDataSet }}
         />

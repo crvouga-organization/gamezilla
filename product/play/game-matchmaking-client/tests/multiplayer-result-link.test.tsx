@@ -22,7 +22,7 @@ import * as denial from '@product/permissions-client/denial-surface';
 import * as permissions from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Loading } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 import {
@@ -95,14 +95,18 @@ type LinkOptions = {
 };
 
 function localEngine(db: Database, options: LinkOptions, watched: string[]) {
-  return fakeSyncEngine({
+  const listeners = new Set<() => void>();
+  const engine = fakeSyncEngine({
     watch: <T extends Record<string, unknown>>(q: Sql<T>) => ({
       getSnapshot: () => {
         watched.push(q.sql);
         return db.query<T, string[]>(q.sql).all(...q.values.map(String));
       },
       getHydrated: () => true,
-      subscribe: () => () => undefined,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
     }),
     status: {
       getSnapshot: () => ({
@@ -113,6 +117,13 @@ function localEngine(db: Database, options: LinkOptions, watched: string[]) {
       subscribe: () => () => undefined,
     },
   });
+  return {
+    engine,
+    refresh: () => {
+      for (const listener of [...listeners]) listener();
+      flush();
+    },
+  };
 }
 
 function linkContext(options: LinkOptions) {
@@ -154,7 +165,7 @@ function openLink(db: Database, options: LinkOptions = {}) {
     },
   });
   const watched: string[] = [];
-  const engine = localEngine(db, options, watched);
+  const { engine, refresh } = localEngine(db, options, watched);
   const router = {
     push: mock(),
     replace: mock(),
@@ -186,7 +197,7 @@ function openLink(db: Database, options: LinkOptions = {}) {
       </TaskContext>
     </ClockProvider>
   ));
-  return { boards, router, watched, ...context };
+  return { boards, router, watched, refresh, ...context };
 }
 
 for (const next of ['fixture', 'other']) {
@@ -300,12 +311,42 @@ test('turn notices still open the live game without looking up history', async (
   expect(watched).toEqual([]);
 });
 
-test('the current result still opens the player’s hosted space', async () => {
+test('opening the latest result leaves the hosted match and rematch options one tap away', async () => {
   using db = history('fixture', 'black');
-  const { openSpace } = openLink(db, { id: 'b' });
-  await screen.findByTestId('multiplayer-link-opening');
-  expect(openSpace).toHaveBeenCalledWith('fixture');
+  const { openSpace, router } = openLink(db, { id: 'b' });
+  expect(await screen.findByTestId('multiplayer-game')).toHaveAttribute(
+    'data-game-id',
+    'b'
+  );
+  expect(openSpace).not.toHaveBeenCalled();
+  expect(router.push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Open latest match' }));
+  expect(router.push).toHaveBeenCalledWith('/fixture/multiplayer');
 });
+
+test.each(['fixture', 'other'])(
+  'a stale pointer at reconnect cannot send an opened result to a later %s match',
+  async (next) => {
+    using db = history(next, 'ongoing');
+    db.run("UPDATE chess_multiplayer_players SET game_id = 'a'");
+    const { openSpace, router, boards, refresh } = openLink(db, {
+      online: true,
+      synced: true,
+    });
+    await screen.findByTestId(/^(multiplayer-game|multiplayer-link-opening)$/);
+    expect(openSpace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('multiplayer-game')).toHaveAttribute('data-game-id', 'a');
+    db.run("UPDATE chess_multiplayer_players SET game_id = 'b'");
+    refresh();
+    expect(screen.getByTestId('multiplayer-game')).toHaveAttribute('data-game-id', 'a');
+    expect(boards.at(-1)).toMatchObject({ hand: 'first hand', setup: 'first setup' });
+    expect(openSpace).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Open current match' }));
+    expect(router.push).toHaveBeenCalledWith(`/${next}/multiplayer`);
+  }
+);
 
 test.each(['waiting', 'offline', 'before sync'])(
   'a current result is read-only when %s',

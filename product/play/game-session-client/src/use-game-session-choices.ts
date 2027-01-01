@@ -397,6 +397,21 @@ function createSessionAction(
   };
 }
 
+function currentInvitation(
+  options: ChoiceOptions,
+  shown: GameSession | null,
+  side: GameSide
+) {
+  const latest = options.latest();
+  return (
+    latest?.status === 'configuring' &&
+    latest.id === shown?.id &&
+    latest.revision === shown.revision &&
+    latest[side].kind === 'invitation' &&
+    latest[side].person === options.myId()
+  );
+}
+
 export function useGameSessionChoices(options: ChoiceOptions) {
   const afterNextPaint = usePaintGate();
   const sendFor: Send = (input, game) =>
@@ -406,7 +421,15 @@ export function useGameSessionChoices(options: ChoiceOptions) {
       gameId: game?.id ?? null,
       revision: game?.revision ?? 0,
     });
-  const send = (input: GameSessionInput) => sendFor(input, options.current());
+  const send = (input: GameSessionInput) => {
+    const shown = options.current();
+    if (
+      (input.operation === 'accept' || input.operation === 'decline') &&
+      !currentInvitation(options, shown, input.side)
+    )
+      return Promise.resolve(null);
+    return sendFor(input, shown);
+  };
   const create = createSessionAction(options, send);
   const choose = async (input: GameSessionInput): Promise<void> => {
     const submit = async (): Promise<void> => {

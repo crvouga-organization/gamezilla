@@ -1,6 +1,7 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { PrimaryJourney } from '@platform/ui-semantic-client/semantic-section';
 import { useLocalIdentity } from '@product/app-root-client/identity-context';
+import type { GameFilter } from '@product/quick-play-client/browse-games';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
@@ -34,16 +35,29 @@ export function useGamesNamed(
   play: QuickPlay['play']
 ): Accessor<JSX.Element | undefined> {
   const games = useQuickPlayGames();
+  const [mode, choose] = createSignal<GameFilter>('all');
+  const filtered = createMemo(() => mode() !== 'all');
   const browsing = createMemo(
     () => query().trim() === '' && games().length > 0
   );
   const found = useGamesFound(query);
   const named = createMemo(() => found().length > 0);
   return createMemo(() => {
-    if (browsing()) return <BrowseGames games={games()} onPlay={play} />;
-    return named() ? (
+    if (browsing())
+      return (
+        <BrowseGames games={games()} selection={[mode, choose]} onPlay={play} />
+      );
+    if (!named()) return;
+    return filtered() ? (
+      <BrowseGames
+        games={games()}
+        selection={[mode, choose]}
+        named={found()}
+        onPlay={play}
+      />
+    ) : (
       <GamesFoundView found={found()} onPlay={play} />
-    ) : undefined;
+    );
   });
 }
 

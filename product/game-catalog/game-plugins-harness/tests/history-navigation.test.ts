@@ -26,9 +26,12 @@ test('chess history opens the list directly and Back retraces stats and replay',
   await back.tap();
   await ui.get(Handles.gameChoice('history')).tap();
   await record.expect.visible();
+  await record.expect.text('Replay', { exact: false });
   await ui.get(Handles.gameChoice('stats')).expect.visible();
   await record.tap();
   await ui.get('game-history-review-move').expect.visible();
+  await ui.get(Handles.spaceTitle).expect.text('Game replay');
+  await ui.get('game-history-review-play').expect.visible();
   await back.tap();
   await record.expect.visible();
   await back.tap();

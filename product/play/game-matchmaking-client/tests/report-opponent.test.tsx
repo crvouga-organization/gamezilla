@@ -65,11 +65,52 @@ test('at a bigger table the person says who the report is about', async () => {
     },
   });
   await openReport();
-  expect(screen.getByTestId('multiplayer-report-send')).toBeDisabled();
+  const send = screen.getByTestId('multiplayer-report-send');
+  expect(send).toBeDisabled();
+  expect(send).toHaveAccessibleDescription('Choose a player to report.');
   await press('multiplayer-report-red');
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Carol?');
+  expect(send).toBeEnabled();
+  expect(send).not.toHaveAttribute('aria-describedby');
+  view.set({ online: false });
+  flush();
+  expect(send).toBeDisabled();
+  expect(send).toHaveAccessibleDescription('Reconnect to report this match.');
+  expect(screen.getByText('Reconnect to report this match.')).toBeVisible();
+  await press('multiplayer-report-send');
+  expect(view.props().commands.report).not.toHaveBeenCalled();
+  view.set({ online: true });
+  flush();
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Carol?');
+  expect(send).toBeEnabled();
+  expect(send).not.toHaveAttribute('aria-describedby');
   await press('multiplayer-report-send');
   await screen.findByTestId('multiplayer-report-sent');
   expect(view.props().commands.report).toHaveBeenCalledWith('carol');
+});
+
+test('a player disappearing from the report list never redirects the report to someone else', async () => {
+  const view = finished({
+    game: {
+      ...FINISHED,
+      players: 3,
+      reportable: [
+        { id: 'bob', side: 'black', name: 'Bob' },
+        { id: 'carol', side: 'red', name: 'Carol' },
+      ],
+    },
+  });
+  await openReport();
+  await press('multiplayer-report-red');
+  view.set({ game: { ...FINISHED, players: 3 } });
+  flush();
+  const send = screen.getByTestId('multiplayer-report-send');
+  expect(send).toBeDisabled();
+  expect(send).toHaveAccessibleDescription('Choose a player to report.');
+  expect(view.props().commands.report).not.toHaveBeenCalled();
+  await press('multiplayer-report-black');
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Report Bob?');
+  expect(send).toBeEnabled();
 });
 
 test('a refused report says why and can be closed', async () => {

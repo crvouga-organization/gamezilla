@@ -53,12 +53,16 @@ async function reopenSavedGame(
   const alice = await s.read(actorUi, 'alice');
   await alice.get('game-history-outcome').expect.text(outcome);
   expect(await s.read(gameHistoryStatistics, 'alice')).toMatchObject({
+    record: expect.stringContaining('View result'),
     wins: outcome === 'Won' ? 1 : 0,
     losses: 0,
     draws: 0,
   });
   await s.apply(openGameHistoryRecord, 'alice');
-  await alice.get('game-session-commands').tap();
+  const menu = alice.get('game-session-commands');
+  expect(await menu.attribute('aria-label')).toBe('Result menu');
+  await menu.tap();
+  await alice.get('game-session-resume').expect.text('Back to result');
   const save = alice.get('game-history-bookmark');
   await save.expect.text('Save game');
   await save.tap();
@@ -66,8 +70,12 @@ async function reopenSavedGame(
   await alice.get('game-history-review-back-to-list').tap();
   await alice.get('game-history-saved').tap();
   await alice.get('game-history-record').expect.text('Saved', { exact: false });
+  await alice.get('game-history-record').expect.text('View result', { exact: false });
   await alice.get('game-history-outcome').expect.text(outcome);
   await s.apply(openGameHistoryRecord, 'alice');
+  await alice.get(Handles.spaceTitle).expect.text('Game result');
+  await alice.get('game-history-review-play').expect.hidden();
+  await alice.get('game-history-review-moves').expect.hidden();
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
   await alice
     .get('game-history-review-move')

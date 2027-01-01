@@ -165,10 +165,13 @@ export function confirmGameSessionChoice(
   choice: GameSessionChoice
 ): Promise<string | null> {
   const room = args.room;
-  const local = confirmLocalChoice(args, choice);
+  const answering =
+    choice.operation === 'accept' || choice.operation === 'decline';
+  const local = answering ? null : confirmLocalChoice(args, choice);
   if (local !== null) return local;
   if (room === undefined) return Promise.reject(new Error('connection needed'));
   if (roomOnline(room)) return confirmRemote(args, room, choice);
+  if (answering) return Promise.reject(new Error('connection needed'));
   if (waitsForConnection(room, choice, args)) {
     args.onWaiting?.();
     return confirmRemote(args, room, choice);

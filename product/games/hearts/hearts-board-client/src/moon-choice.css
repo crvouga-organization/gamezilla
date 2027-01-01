@@ -59,3 +59,54 @@
   outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
   outline-offset: var(--ui-space-1);
 }
+
+@container arena-room (width < 31.5rem) and (height < 26rem) {
+  [data-hearts-moon-choice] {
+    margin-block-start: var(--ui-space-1);
+    padding: var(--ui-space-2);
+    gap: var(--ui-space-1);
+  }
+  [data-hearts-moon-actions] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-hearts-moon-btn] {
+    padding: var(--ui-space-1);
+    font-size: var(--ui-font-size-sm);
+    line-height: var(--ui-leading-sm);
+  }
+}
+
+@container arena-room (width < 31.5rem) and (height < 20rem) {
+  [data-hearts-moon-choice] {
+    padding: var(--ui-space-1);
+  }
+  [data-hearts-moon-header] p {
+    margin: 0;
+    font-size: var(--ui-font-size-xs);
+    line-height: var(--ui-leading-xs);
+  }
+  [data-hearts-moon-header] strong {
+    font-size: var(--ui-font-size-base);
+    line-height: var(--ui-leading-base);
+  }
+}
+
+@container arena-room (width >= 31.5rem) and (height <= 39rem) {
+  [data-game-fixed="true"]
+    [data-hearts-shell]:has(> [data-hearts-moon-choice]) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--ui-space-2);
+    & > [data-hearts-table] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & > [data-hearts-moon-choice] {
+      margin: 0 var(--ui-space-1) 0 0;
+    }
+    & > :not([data-hearts-table], [data-hearts-moon-choice]) {
+      grid-column: 1 / -1;
+    }
+  }
+}

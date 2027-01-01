@@ -42,6 +42,7 @@ export type MutationStepProps = {
   variant?: 'default' | 'destructive' | undefined;
   /** Disable the submit button (e.g. failed form validation). */
   submitDisabled?: boolean | undefined;
+  submitDescribedBy?: string | undefined;
   /** Caption under the spinner while running. */
   loadingLabel?: JSX.Element | undefined;
   successTitle: JSX.Element;
@@ -186,6 +187,7 @@ function MutationFaceContent(props: {
           subject={props.step.subject}
           destructive={props.step.variant === 'destructive'}
           submitDisabled={props.step.submitDisabled ?? false}
+          submitDescribedBy={props.step.submitDescribedBy}
           onRun={props.run}
           onClose={props.close}
         >
