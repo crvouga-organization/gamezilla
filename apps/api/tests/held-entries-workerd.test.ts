@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok network
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

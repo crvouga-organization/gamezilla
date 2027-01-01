@@ -5,7 +5,7 @@ import { wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
-import type { createMetricsAggregator } from '@platform/observability-server/metrics-aggregate-handler';
+import { createMetricsAggregator } from '@platform/observability-server/metrics-aggregate-handler';
 import type {
   createHubDurableObjectClass,
   HubDurableObjectState,
@@ -30,8 +30,12 @@ import {
   createRoomAuthorityStore,
   isRoomAuthorityPath,
 } from '@product/room-app-server/room-authority-hub';
-import type { HubTelemetryArgs, HubTelemetryBatcher } from './hub-telemetry';
-import { toHonoExecutionContext } from './worker-execution-context';
+import {
+  hubMetricsOptions,
+  createHubTelemetryBatcher,
+  type HubTelemetryArgs,
+  type HubTelemetryBatcher,
+} from './hub-telemetry';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
@@ -92,8 +96,8 @@ export class PubSubHub {
   private readonly muxTokens = new Map<string, string>();
   private hubHostPromise: Promise<HubHost> | undefined;
   private muxExecutorPromise: Promise<HubMuxHandler> | undefined;
-  private metricsAggregatorPromise: Promise<HubMetricsAggregator> | undefined;
-  private telemetryBatcherPromise: Promise<HubTelemetryBatcher> | undefined;
+  private metricsAggregator: HubMetricsAggregator | undefined;
+  private telemetryBatcher: HubTelemetryBatcher | undefined;
   private roomAuthority: RoomAuthorityStore | undefined;
 
   constructor(
@@ -151,14 +155,15 @@ export class PubSubHub {
   private async loadMuxExecutor(): Promise<HubMuxHandler> {
     const [
       { ensureProductRuntime },
-      { createAppMuxHandler },
-      { verifyServerSession },
-      { ingestBrowserTelemetrySample },
+      {
+        createAppMuxHandler,
+        toHonoExecutionContext,
+        verifyServerSession,
+        ingestBrowserTelemetrySample,
+      },
     ] = await Promise.all([
       import('./product-server'),
-      import('@product/app-root-server/mux-dispatch'),
-      import('@product/app-root-server/create-server'),
-      import('@product/app-root-server/browser-telemetry-ingress'),
+      import('./product-server-mount'),
     ]);
     const honoCtx = toHonoExecutionContext({
       waitUntil: (promise) => this.waitInBackground(promise),
@@ -304,41 +309,26 @@ export class PubSubHub {
     };
   }
 
-  private getAggregator(): Promise<HubMetricsAggregator> {
+  private async getAggregator(): Promise<HubMetricsAggregator> {
     const { storage } = this.ctx;
     crash(
       storage !== null && storage !== undefined,
       'pubsub hub storage for metrics'
     );
     const args = this.hubTelemetryArgs(storage);
-    this.metricsAggregatorPromise ??= Promise.all([
-      import('@platform/observability-server/metrics-aggregate-handler'),
-      import('./hub-telemetry'),
-    ])
-      .then(([{ createMetricsAggregator: build }, { hubMetricsOptions }]) =>
-        build(hubMetricsOptions(args))
-      )
-      .catch((error: unknown) => {
-        this.metricsAggregatorPromise = undefined;
-        throw error;
-      });
-    return this.metricsAggregatorPromise;
+    this.metricsAggregator ??= createMetricsAggregator(hubMetricsOptions(args));
+    return this.metricsAggregator;
   }
 
-  private getTelemetryBatcher(): Promise<HubTelemetryBatcher> {
+  private async getTelemetryBatcher(): Promise<HubTelemetryBatcher> {
     const { storage } = this.ctx;
     crash(
       storage !== null && storage !== undefined,
       'pubsub hub storage for telemetry'
     );
     const args = this.hubTelemetryArgs(storage);
-    this.telemetryBatcherPromise ??= import('./hub-telemetry')
-      .then(({ createHubTelemetryBatcher: build }) => build(args))
-      .catch((error: unknown) => {
-        this.telemetryBatcherPromise = undefined;
-        throw error;
-      });
-    return this.telemetryBatcherPromise;
+    this.telemetryBatcher ??= createHubTelemetryBatcher(args);
+    return this.telemetryBatcher;
   }
 
   private async flushTelemetry(request: Request): Promise<Response> {

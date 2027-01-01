@@ -1,19 +1,15 @@
-import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import type { HttpClient } from '@platform/http-client-shared/types';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import { retainedAssetStore } from './retained-asset-store';
 
 export async function mobileUpdate(
   key: string,
   env: ApiWorkerEnv,
+  http: HttpClient,
   head = false
 ): Promise<Response | null> {
   try {
-    const store = await retainedAssetStore(
-      env,
-      createGlobalHttpClient(),
-      1,
-      'mobile-updates'
-    );
+    const store = await retainedAssetStore(env, http, 1, 'mobile-updates');
     const object = await store?.get(key);
     if (!object) return null;
     if (head) await object.body.cancel();

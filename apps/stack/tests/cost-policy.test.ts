@@ -49,7 +49,6 @@ const PRICED_RESOURCES = new Set([
   'cloudflare_r2_bucket_lifecycle',
   'cloudflare_ruleset',
   'cloudflare_workers_custom_domain',
-  // $0 policy resource (#4776); backup storage over the branch allowance shows up on the PlanetScale invoice.
   'planetscale_postgres_backup_policy',
   'planetscale_postgres_branch',
   'planetscale_postgres_branch_role',
@@ -218,13 +217,17 @@ test('growth is reported at half of what the database plan holds and serves', as
   );
 });
 
-test('only archived releases, sync blobs, and the telemetry archive expire, releases never while an old tab may need them', async () => {
-  const lifecycle = present(
+async function objectStoreLifecycle() {
+  return present(
     parseConfig(await text(`${TOFU}modules/object-store/main.tf`)).blocks.find(
       (block) => block.labels[0] === 'cloudflare_r2_bucket_lifecycle'
     ),
     'object store lifecycle'
   );
+}
+
+test('only archived releases, sync blobs, and the telemetry archive expire, releases never while an old tab may need them', async () => {
+  const lifecycle = await objectStoreLifecycle();
   const archive = `${GLOBAL.project}/release-assets/`;
   expect(archive).toBe(`${NAMESPACE}/release-assets/`);
   const syncBlobs = `${GLOBAL.project}/sync-blobs/`;

@@ -64,18 +64,22 @@ export async function publishMobileUpdate(
   return 'published';
 }
 
+function hasMobileVersion(current: unknown): current is { version: string } {
+  return (
+    !!current &&
+    typeof current === 'object' &&
+    'version' in current &&
+    typeof current.version === 'string' &&
+    current.version.startsWith(version + '+')
+  );
+}
+
 function isOvertaken(
   current: unknown,
   update: PreparedMobileUpdate,
   sharedCommitOf: SharedCommit
 ): boolean {
-  if (
-    !current ||
-    typeof current !== 'object' ||
-    !('version' in current) ||
-    typeof current.version !== 'string' ||
-    !current.version.startsWith(version + '+')
-  )
+  if (!hasMobileVersion(current))
     throw new Error('Unexpected mobile update descriptor');
   const prior = current.version.slice(version.length + 1);
   if (!COMMIT_HASH_HEX_REGEX.test(prior))
