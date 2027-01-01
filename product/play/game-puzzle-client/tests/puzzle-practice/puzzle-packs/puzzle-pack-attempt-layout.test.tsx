@@ -491,3 +491,31 @@ test.each([390, 1440])(
     expect(screen.queryByTestId('content-hint-unavailable')).toBeNull();
   }
 );
+
+test.each([390, 1440])(
+  'the companion explains an assisted move at %i px',
+  (width) => {
+    mount(width, 'attempt', {
+      prompt: {
+        scope: 'pack',
+        key: 'hint-1',
+        query: { concept: 'puzzleHint', solution: false },
+        hintMessage: 'From C2, push C3 to C4.',
+      },
+    });
+    expect(screen.getByText('From C2, push C3 to C4.')).toBeVisible();
+  }
+);
+
+test('a spectator never sees the private hint explanation', () => {
+  mount(390, 'attempt', {
+    spectating: true,
+    prompt: {
+      scope: 'pack',
+      key: 'hint-1',
+      query: { concept: 'puzzleHint', solution: false },
+      hintMessage: 'From C2, push C3 to C4.',
+    },
+  });
+  expect(screen.queryByText('From C2, push C3 to C4.')).toBeNull();
+});

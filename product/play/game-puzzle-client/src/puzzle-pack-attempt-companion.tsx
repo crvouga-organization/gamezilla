@@ -1,15 +1,14 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  type CompanionPrompt,
-  Guidance,
-} from '@product/game-companion-client/guidance';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Guidance } from '@product/game-companion-client/guidance';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import type { AttemptPrompt } from './use-puzzle-pack-attempt-cues';
 
 type AttemptCompanionProps = {
   readonly solved: boolean;
   readonly description: string;
-  readonly prompt: CompanionPrompt | undefined;
+  readonly prompt: AttemptPrompt | undefined;
   readonly spectating?: boolean | undefined;
 };
 
@@ -50,21 +49,36 @@ export function AttemptCompanion(props: AttemptCompanionProps): JSX.Element {
       : 'calm';
   };
   return (
-    <Show
-      when={
-        props.solved ||
-        props.spectating ||
-        props.prompt?.query.concept === 'puzzleProgress'
-      }
-    >
-      <Guidance
-        purpose="puzzle"
-        prompt={props.prompt}
-        subject={undefined}
-        waiting={false}
-        message={message()}
-        mood={mood()}
-      />
-    </Show>
+    <>
+      <Show
+        when={!props.solved && !props.spectating && props.prompt?.hintMessage}
+      >
+        {(line) => (
+          <Narrative
+            purpose="guidance"
+            update="event"
+            testId="puzzle-hint-explanation"
+          >
+            {line()}
+          </Narrative>
+        )}
+      </Show>
+      <Show
+        when={
+          props.solved ||
+          props.spectating ||
+          props.prompt?.query.concept === 'puzzleProgress'
+        }
+      >
+        <Guidance
+          purpose="puzzle"
+          prompt={props.prompt}
+          subject={undefined}
+          waiting={false}
+          message={message()}
+          mood={mood()}
+        />
+      </Show>
+    </>
   );
 }

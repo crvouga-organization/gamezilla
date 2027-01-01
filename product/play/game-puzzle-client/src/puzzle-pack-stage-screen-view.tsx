@@ -57,6 +57,7 @@ import {
   ScorecardFigures,
 } from './puzzle-pack-attempt-scorecard';
 import type { AttemptDaily } from './use-attempt-daily';
+import type { AttemptPrompt } from './use-puzzle-pack-attempt-cues';
 
 export type PuzzlePackAttemptStatus = 'loading' | 'gone' | 'missing' | 'ready';
 
@@ -85,7 +86,7 @@ export type AttemptFigure = {
 
 export type PuzzlePackStageScreenViewProps = {
   readonly status: PuzzlePackAttemptStatus;
-  readonly prompt?: CompanionPrompt | undefined;
+  readonly prompt?: AttemptPrompt | undefined;
   /** Set when the person may not change this attempt. */
   readonly denial?: DenialView | undefined;
   /** The small screen shown: the board, or where the attempt stands. */

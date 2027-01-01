@@ -20,13 +20,16 @@ const opened = {
   complete: false,
 } as const;
 
-function attempt(cues: GameCues | undefined) {
+function attempt(
+  cues: GameCues | undefined,
+  explainHint?: Parameters<typeof useContentAttemptCues>[0]['explainHint']
+) {
   const heard: GameCue[] = [];
   const played = createPlayedAction();
   const [shown, setShown] = createSignal<ReturnType<Shown>>(opened);
   let prompt: ReturnType<typeof useContentAttemptCues> = () => undefined;
   function Probe(): JSX.Element {
-    prompt = useContentAttemptCues({ shown, played, cues });
+    prompt = useContentAttemptCues({ shown, played, cues, explainHint });
     return null;
   }
   render(() => (
@@ -165,4 +168,31 @@ test('switching attempts drops an uncommitted action and does not claim a restor
   probe.show({ attemptId: 'a2' });
   probe.show({ state: 's1', complete: true });
   expect(probe.prompt()).toBeUndefined();
+});
+
+test('a hint explains one accepted step, never the next move, a restored game or the result', () => {
+  const notes: string[] = [];
+  const probe = attempt(
+    () => ['move'],
+    ({ definition, before, action, after }) => {
+      notes.push([definition, before, action, after].join(' '));
+      return 'Walk to C2 for a push.';
+    }
+  );
+  probe.played.note('r', true);
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
+  probe.show({ state: 's1' });
+  expect(probe.prompt()?.hintMessage).toBe('Walk to C2 for a push.');
+  probe.show({ state: 's0' });
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
+  probe.played.note('l');
+  probe.show({ state: 's2' });
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
+  probe.played.note('r', true);
+  probe.show({ attemptId: 'a2', state: 't1' });
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
+  probe.played.note('finish', true);
+  probe.show({ state: 't2', complete: true });
+  expect(probe.prompt()?.hintMessage).toBeUndefined();
+  expect(notes).toEqual(['d1 s0 r s1']);
 });

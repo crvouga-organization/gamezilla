@@ -6,8 +6,13 @@ import {
   practicePrompt,
   practiceVoice,
 } from '@product/game-companion-shared/practice-voice';
+import type { PuzzlePacksFrame } from '@product/puzzle-draft-client/puzzle-packs-client';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { type Accessor, createSignal, untrack } from 'solid-js';
+
+export type AttemptPrompt = CompanionPrompt & {
+  readonly hintMessage?: string | undefined;
+};
 
 type AttemptShown = {
   readonly game: string;
@@ -68,27 +73,50 @@ function moveCues(
   );
 }
 
+function promptFor(now: AttemptShown, said: PracticeEvent, hinted: boolean) {
+  return practicePrompt(
+    practiceVoice(said, {
+      game: now.game,
+      easy: now.easy === true,
+      misses: 0,
+      hinted,
+    })
+  );
+}
+
+function hintMessage(
+  explain: PuzzlePacksFrame['explainHint'],
+  played: Played | null,
+  before: ReadyAttempt,
+  now: ReadyAttempt
+): string | undefined {
+  if (!explain || !played?.hint) return undefined;
+  return (
+    explain({
+      definition: now.definition,
+      before: before.state,
+      action: played.action,
+      after: now.state,
+    }) ?? undefined
+  );
+}
+
 export function useContentAttemptCues(args: {
   readonly shown: Accessor<AttemptShown>;
   readonly played: PlayedAction;
   readonly cues: GameCues | undefined;
-}): Accessor<CompanionPrompt | undefined> {
-  const [prompt, setPrompt] = createSignal<CompanionPrompt>();
+  readonly explainHint?: PuzzlePacksFrame['explainHint'];
+}): Accessor<AttemptPrompt | undefined> {
+  const [prompt, setPrompt] = createSignal<AttemptPrompt>();
   const port = useGameCuePort();
   let event = 0;
   let hintedAttempt: string | undefined;
-  const show = (now: AttemptShown, said: PracticeEvent) =>
+  const show = (now: AttemptShown, said: PracticeEvent, message?: string) =>
     setPrompt({
       scope: 'pack',
       key: `${now.attemptId}:${++event}`,
-      ...practicePrompt(
-        practiceVoice(said, {
-          game: now.game,
-          easy: now.easy === true,
-          misses: 0,
-          hinted: hintedAttempt === now.attemptId,
-        })
-      ),
+      ...promptFor(now, said, hintedAttempt === now.attemptId),
+      hintMessage: message,
     });
   const finish = (now: AttemptShown, played: Played | null) => {
     port.play(now.packComplete ? 'pack-completed' : 'puzzle-solved');
@@ -105,14 +133,23 @@ export function useContentAttemptCues(args: {
     const emitted = moveCues(args.cues, played, before.state, now);
     for (const cue of emitted) port.play(cue);
     if (!before.complete && now.complete) finish(now, played);
-    else if (!now.complete) show(now, stepEvent(played));
+    else if (!now.complete)
+      show(
+        now,
+        stepEvent(played),
+        hintMessage(args.explainHint, played, before, now)
+      );
   };
   createSteadyEffect(args.shown, (now, before) => {
     if (!ready(now)) {
       setPrompt(undefined);
       return;
     }
-    if (!ready(before) || before.attemptId !== now.attemptId) {
+    if (
+      !ready(before) ||
+      before.attemptId !== now.attemptId ||
+      before.definition !== now.definition
+    ) {
       args.played.take();
       if (now.complete) setPrompt(undefined);
       else show(now, { kind: 'started' });
