@@ -96,6 +96,31 @@ test('every play filter shows only supported games and starts the chosen mode', 
   ]);
 });
 
+test('online entries disclose seats and pace before opening match settings', async () => {
+  const { plays } = await browse();
+  choose('Online');
+  for (const id of [
+    'chess',
+    'connect-four',
+    'battleship',
+    'word-tiles',
+    'quoridor',
+  ]) {
+    expect(screen.getByTestId(`browse-game-${id}`)).toHaveTextContent(
+      '2 players · Live or daily'
+    );
+  }
+  expect(screen.getByTestId('browse-game-hearts')).toHaveTextContent(
+    '4 players · 30 seconds per turn'
+  );
+  for (const id of ['pong', 'light-cycles']) {
+    expect(screen.getByTestId(`browse-game-${id}`)).toHaveTextContent(
+      '2 players · Real time'
+    );
+  }
+  expect(plays).toEqual([]);
+});
+
 test('typing and clearing a search preserve the selected mode without hiding people', async () => {
   const { setQuery, plays } = await browse();
   choose('Puzzles');

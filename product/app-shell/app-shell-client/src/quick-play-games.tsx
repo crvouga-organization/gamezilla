@@ -7,6 +7,9 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 
 const OPPONENTS = ['computer', 'person'] as const;
+const TIMED = { players: 2, pace: 'clock' } as const;
+const REAL_TIME = { players: 2, pace: 'real-time' } as const;
+const HEARTS = { players: 4, pace: { turnSeconds: 30 } } as const;
 const OPPONENTS_AND_PUZZLES = ['computer', 'person', 'puzzle'] as const;
 const PUZZLES = ['puzzle'] as const;
 
@@ -15,6 +18,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
   return createMemo(() => [
     {
       id: 'chess',
+      online: TIMED,
       name: t`Chess`,
       goal: t`Trap the other king in checkmate.`,
       alsoCalled: '',
@@ -22,6 +26,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'connect-four',
+      online: TIMED,
       name: t`Connect Four`,
       goal: t`Drop discs to line up four in a row.`,
       alsoCalled: t`connect 4 four in a row`,
@@ -29,6 +34,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'battleship',
+      online: TIMED,
       name: t`Battleship`,
       goal: t`Find and sink the hidden fleet.`,
       alsoCalled: t`ships fleet`,
@@ -36,6 +42,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'hearts',
+      online: HEARTS,
       name: t`Hearts`,
       goal: t`Avoid hearts and the queen of spades.`,
       alsoCalled: t`cards tricks`,
@@ -43,6 +50,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'word-tiles',
+      online: TIMED,
       name: t`Word Tiles`,
       goal: t`Build high-scoring words on a shared board.`,
       alsoCalled: t`words letters spelling`,
@@ -50,6 +58,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'quoridor',
+      online: TIMED,
       name: t`Quoridor`,
       goal: t`Race to the opposite side and block with walls.`,
       alsoCalled: t`walls maze`,
@@ -63,6 +72,7 @@ function useArcadeAndPuzzleGames(): Accessor<readonly QuickPlayGame[]> {
   return createMemo(() => [
     {
       id: 'pong',
+      online: REAL_TIME,
       name: t`Pong`,
       goal: t`Bounce the ball past the other paddle.`,
       alsoCalled: t`paddle tennis ball`,
@@ -70,6 +80,7 @@ function useArcadeAndPuzzleGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'light-cycles',
+      online: REAL_TIME,
       name: t`Light Cycles`,
       goal: t`Steer clear of trails and outlast your rivals.`,
       alsoCalled: t`bikes trails`,
