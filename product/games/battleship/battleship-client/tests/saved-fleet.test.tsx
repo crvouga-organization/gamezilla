@@ -167,6 +167,30 @@ test('only a valid, unlocked fleet can be saved and invalid favorites stay unava
   }
 });
 
+test('retrying a failed save preserves the setup and clears the notice only after success', async () => {
+  const onChange = mock(() => {});
+  const view = renderBoard(
+    () =>
+      FleetSaveFailed.render({
+        ...meta.args,
+        ...FleetSaveFailed.args,
+        onChange,
+      }),
+    320
+  );
+  fireEvent.click(await view.findByRole('button', { name: 'More tools' }));
+  fireEvent.click(await view.findByRole('button', { name: 'Save fleet' }));
+  const retry = await view.findByRole('button', { name: 'Retry save' });
+  expect(retry).toHaveFocus();
+  expect(retry).toHaveAccessibleDescription(/on this device/);
+  expect(view.getAllByRole('alert')).toHaveLength(1);
+  fireEvent.click(retry);
+  expect(await view.findByRole('button', { name: 'Saved' })).toBeDisabled();
+  expect(view.queryByRole('alert')).toBeNull();
+  expect(view.getByTestId('game-session-setup-choose')).toBeEnabled();
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 test('a failed device save still lets the player lock in this fleet for the match', async () => {
   const onChange = mock(() => {});
   const view = renderBoard(() =>

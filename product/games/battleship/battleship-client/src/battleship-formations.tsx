@@ -11,7 +11,7 @@ import {
   Action,
   useContinuation,
 } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { FleetSaveFailure } from '@product/battleship-board-client/deployment';
 import {
   type BoardSpec,
   CLASSIC,
@@ -198,14 +198,7 @@ function SavedFleetTools(props: { tools: ReturnType<typeof useFormation> }) {
         run={props.tools.load}
       />
       <Show when={props.tools.failed()}>
-        <Narrative
-          purpose="guidance"
-          meaning="failure"
-          update="urgent"
-          id={reason}
-        >
-          {t`Couldn’t save this fleet on this device. You can still use it in this game.`}
-        </Narrative>
+        <FleetSaveFailure id={reason} />
       </Show>
     </>
   );
