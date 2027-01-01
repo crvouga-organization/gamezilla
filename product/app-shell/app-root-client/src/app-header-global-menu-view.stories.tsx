@@ -142,7 +142,7 @@ export const OpenOffline: Story = {
   },
 };
 
-/** A long username and address wrap inside the menu's header. */
+/** A single-line handle and a bounded address still name the menu in full. */
 export const OpenLongIdentity: Story = {
   args: {
     canViewBilling: true,
@@ -153,7 +153,20 @@ export const OpenLongIdentity: Story = {
         'a.really.long.email.address.that.keeps.going@subdomain.example.com',
     },
   },
-  play: async ({ canvasElement }) => {
-    await openMenu(canvasElement);
+  play: async ({ args, canvasElement }) => {
+    const menu = await openMenu(canvasElement);
+    const { usernameLabel, email } = args.identity;
+    await expect(
+      menu.getByRole('menu', { name: `${usernameLabel} ${email}` })
+    ).toBeVisible();
+    for (const text of [usernameLabel, email]) {
+      if (!text) continue;
+      const line = menu.getByTitle(text);
+      const height = Number.parseFloat(getComputedStyle(line).lineHeight);
+      const rows = text === usernameLabel ? 1 : 2;
+      await expect(line.getBoundingClientRect().height).toBeLessThanOrEqual(
+        rows * height + 1
+      );
+    }
   },
 };
