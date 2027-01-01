@@ -340,3 +340,143 @@ test('a newer push during snapshot delivery still requires a read', () => {
   p.confirm('notes', 1000, { topic: ME, number: '5' });
   expect(late(p)).toEqual(['notes']);
 });
+
+const firstSnapshot = { topic: ME, number: '5' };
+
+function answerBeforePlacement() {
+  const p = openWith();
+  p.ask([named('notes')]);
+  p.confirm('notes', 1_000, firstSnapshot);
+  return p;
+}
+
+test('a snapshot applied before the socket opens covers only its matching first placement', () => {
+  const p = new ListPositions(() => undefined);
+  p.ask(NAMES.map(named));
+  openWith(p);
+  p.confirm('notes', 1_000, firstSnapshot);
+  p.confirm('spaces', 1_000, firstSnapshot);
+  p.confirm('settings', 1_000);
+  p.unanswered(NAMES);
+  expect(p.recordOf('notes')?.numbers.get(ME)).toBe('0');
+  expect(p.moment().numbers.has(ME)).toBe(false);
+  p.takeUnsaved();
+
+  expect(p.place(FIRST_NUMBERS)).toEqual([ME, SPACE, CONFIG]);
+  expect(p.isBehind('notes')).toBe(false);
+  expect(late(p)).toEqual(['spaces', 'settings']);
+  expect(p.recordOf('notes')?.numbers.get(ME)).toBe('5');
+  expect(p.takeUnsaved()).toEqual(['notes', 'spaces']);
+  p.hear(ME, '6');
+  expect(late(p)).toEqual([...NAMES]);
+});
+
+test('a snapshot cannot cover a different first number or a later matching number', () => {
+  for (const first of [numbers({ [ME]: '4' }), numbers({ [CONFIG]: '9' })]) {
+    const p = answerBeforePlacement();
+    p.place(first);
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+  }
+  const changed = answerBeforePlacement();
+  changed.place(numbers({ [ME]: '6' }));
+  expect(late(changed)).toEqual(['notes']);
+});
+
+test('a dropped subscription, lost link or new question discards unplaced evidence', () => {
+  const dropped = answerBeforePlacement();
+  dropped.follow(new Map());
+  openWith(dropped);
+  const lost = answerBeforePlacement();
+  lost.lose();
+  const replaced = answerBeforePlacement();
+  replaced.ask([named('notes')]);
+  replaced.confirm('notes', 2_000);
+  const stopped = answerBeforePlacement();
+  stopped.unanswered('all');
+  const looked = answerBeforePlacement();
+  looked.seen(FIRST_NUMBERS);
+  for (const p of [dropped, lost, replaced, stopped, looked]) {
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+  }
+});
+
+test('the initial question must still belong to the same live subscription when answered', () => {
+  const lost = openWith();
+  const dropped = openWith();
+  const wrongName = openWith();
+  lost.ask([named('notes')]);
+  dropped.ask([named('notes')]);
+  wrongName.ask([{ scope: 'notes', name: 'spaces' }]);
+  lost.lose();
+  dropped.follow(new Map());
+  openWith(dropped);
+  for (const p of [lost, dropped, wrongName]) {
+    p.confirm('notes', 1_000, firstSnapshot);
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+  }
+});
+
+test('a recalled list cannot inherit a forgotten snapshot awaiting placement', () => {
+  const forgotten = answerBeforePlacement();
+  forgotten.forget('notes');
+  const reset = answerBeforePlacement();
+  reset.reset();
+  for (const p of [forgotten, reset]) {
+    p.recall([
+      {
+        ...named('notes'),
+        code: CODE,
+        answeredAtMs: 500,
+        numbers: numbers({ [ME]: '0' }),
+      },
+    ]);
+    openWith(p);
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+    expect(p.recordOf('notes')?.numbers.get(ME)).toBe('0');
+  }
+});
+
+test('only a live question for a followed topic can supply a snapshot', () => {
+  const unasked = openWith();
+  unasked.ask([named('notes')]);
+  unasked.confirm('notes', 1_000);
+  unasked.confirm('notes', 2_000, firstSnapshot);
+  const unfollowed = new ListPositions(() => undefined);
+  unfollowed.ask([named('notes')]);
+  unfollowed.confirm('notes', 1_000, firstSnapshot);
+  openWith(unfollowed);
+  const unrelated = openWith();
+  unrelated.ask([named('notes')]);
+  unrelated.confirm('notes', 1_000, { topic: CONFIG, number: '9' });
+  const cancelled = openWith();
+  cancelled.ask([named('notes')]);
+  cancelled.unanswered(['notes']);
+  cancelled.confirm('notes', 1_000, firstSnapshot);
+  expect(cancelled.isAnswered('notes')).toBe(false);
+  const known = openWith();
+  known.hear(ME, '4');
+  known.ask([named('notes')]);
+  known.confirm('notes', 1_000, firstSnapshot);
+  for (const p of [unasked, unfollowed, unrelated, known]) {
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+  }
+});
+
+test('an intervening push or own save still requires reconciliation', () => {
+  const pushed = answerBeforePlacement();
+  pushed.hear(ME, '6');
+  const matching = answerBeforePlacement();
+  matching.hear(ME, '5');
+  const saved = answerBeforePlacement();
+  saved.saving()(save({ notes: ['n1'] }, '5', ['notes']));
+  for (const p of [pushed, matching, saved]) {
+    p.place(FIRST_NUMBERS);
+    expect(late(p)).toEqual(['notes']);
+  }
+  expect(saved.recordOf('notes')).toBeNull();
+});
