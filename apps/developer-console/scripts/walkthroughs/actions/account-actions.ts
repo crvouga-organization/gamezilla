@@ -3,6 +3,18 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Player } from '@product/walkthrough-harness/director';
 
+export async function loadAppOnDevices(
+  d: Pick<Director, 'all' | 'together'>,
+  load: (p: Player) => Promise<void>
+) {
+  // Only app boot and provider returns load in pairs. Keep A and B together
+  // for shared-account races and leave all contexts live for the next step.
+  const ids = d.all;
+  const simultaneous = 2;
+  for (let i = 0; i < ids.length; i += simultaneous)
+    await d.together(ids.slice(i, i + simultaneous), load);
+}
+
 export async function selectAccount(
   p: Player,
   method: typeof H.authMethodApple | typeof H.authMethodGoogle,
@@ -70,7 +82,7 @@ export async function fromSpaces(d: Director) {
     'Return to Spaces after consent',
     'Each new account is invited to complete its profile',
     () =>
-      d.together(d.all, async (p) => {
+      loadAppOnDevices(d, async (p) => {
         await grantAccess(p, d.stack.web);
         await openTab(p.ui, H.tabSpaces);
         await p.see('lobby-complete-profile');
