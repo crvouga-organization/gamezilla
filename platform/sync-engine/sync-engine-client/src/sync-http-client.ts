@@ -26,6 +26,7 @@ import {
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
+import { readPhase } from './sync-phases';
 
 export { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
 
@@ -381,7 +382,10 @@ async function readAuthedResult(args: {
   const { response, request, finish, measured, authStatus } = args;
   try {
     await throwForFailure(response, request.path, authStatus);
-    const result = await decodeSync(response, request.queryCount);
+    const decode = () => decodeSync(response, request.queryCount);
+    const result = await (measured?.stage === 'read'
+      ? readPhase('read-decode', decode)
+      : decode());
     finish?.(measured?.success?.(result) ?? true);
     return result;
   } catch (error) {
@@ -442,13 +446,11 @@ async function sendAuthed(
     measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
   let first: Response;
   try {
-    first = await postJson({
-      options,
-      anonIdHeader,
-      request,
-      bearer,
-      deviceId,
-    });
+    const post = () =>
+      postJson({ options, anonIdHeader, request, bearer, deviceId });
+    first = await (measured?.stage === 'read'
+      ? readPhase('read-answer', post, (answer) => answer.status !== 401)
+      : post());
   } catch (error) {
     finishFirst?.(false);
     throw error;

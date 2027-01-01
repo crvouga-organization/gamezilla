@@ -38,6 +38,7 @@ import {
 } from './framework-options';
 import { bindTxToDb, trackForegroundWrite } from './merge-upsert';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
+import { NO_DATABASE_WAIT, personDatabaseWait } from './sync-phases';
 
 export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
 
@@ -168,14 +169,18 @@ async function recordLocalMutationRefusal<A>(
   });
 }
 
+type QueueAttemptArgs<A> = QueueMutationArgs<A> &
+  Pick<MutateCall<A>, 'onDatabase'>;
+
 async function runQueueAttempt<A>(
   writer: MutationWriter,
-  args: QueueMutationArgs<A>,
+  args: QueueAttemptArgs<A>,
   attempt: number
 ): Promise<QueuedMutationOutcome> {
   const mode =
     args.mutation.startedByApp === true ? undefined : 'foreground-local-write';
   return args.db.transaction(async (txc) => {
+    args.onDatabase();
     bindTxToDb(txc, args.db);
     const pendingChoice =
       args.mutation.pendingUx === 'pending'
@@ -198,7 +203,7 @@ async function runQueueAttempt<A>(
 }
 
 async function queueMutation<A>(
-  args: QueueMutationArgs<A>
+  args: QueueAttemptArgs<A>
 ): Promise<QueuedMutationOutcome> {
   const [writer] = await Promise.all([
     QUEUED_MUTATION.load(),
@@ -276,6 +281,7 @@ type MutateCall<A> = {
   readonly origin: MutationOrigin;
   readonly env: MutationEnv;
   readonly online: boolean;
+  readonly onDatabase: () => void;
 };
 
 function captureMutationOrigin(): MutationOrigin {
@@ -293,7 +299,7 @@ function captureMutateCall<A>(
   connectivity: MutationConnectivity,
   mutation: Mutation<A>,
   args: A
-): MutateCall<A> {
+): Omit<MutateCall<A>, 'onDatabase'> {
   return {
     mutation,
     args,
@@ -317,6 +323,7 @@ async function queueParsedMutation<A>(
       env: call.env,
       clientId: options.ids.clientId,
       createId: options.createId,
+      onDatabase: call.onDatabase,
       ...origin,
     });
     if (!queued.reobserved) {
@@ -439,14 +446,19 @@ export function createMutationClient(
       args: A,
       retryWhile?: AbortSignal
     ): Promise<MutateResult> {
-      const call = captureMutateCall(env, connectivity, m, args);
+      const wait =
+        m.startedByApp === true ? NO_DATABASE_WAIT : personDatabaseWait();
+      const call = {
+        ...captureMutateCall(env, connectivity, m, args),
+        onDatabase: wait.started,
+      };
       const priority = m.startedByApp === true ? 'automatic' : 'foreground';
       const onValidatedWrite = () => {
         if (priority === 'foreground') trackForegroundWrite(db, localResult);
       };
       const apply = () =>
         queue.enqueue(priority, () =>
-          applyMutation(options, call, onValidatedWrite)
+          applyMutation(options, call, onValidatedWrite).finally(wait.settled)
         );
       const localResult: Promise<MutateResult> =
         m.startedByApp === true

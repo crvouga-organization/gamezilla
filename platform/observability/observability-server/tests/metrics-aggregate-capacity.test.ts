@@ -18,6 +18,7 @@ import {
 } from '@platform/observability-shared/experience-metrics';
 import {
   type MetricContract,
+  SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
 } from '@platform/observability-shared/metric-contract';
 
@@ -145,6 +146,7 @@ test('a promise first counted after every device and speed series is still sent,
       EXPERIENCE_TARGET_METRIC,
       RESIZE_CADENCE_METRIC,
       SYNC_TARGET_METRIC,
+      SYNC_PHASE_METRIC,
     ])
       await first.ingest(payload(service, contract, everySeries(contract)));
   }

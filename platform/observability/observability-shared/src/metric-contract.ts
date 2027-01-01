@@ -157,9 +157,28 @@ export const SYNC_PERFORMANCE_TARGETS = [
   { id: 'delivery-tail', stage: 'delivery', ms: 500, share: 0.99 },
 ] as const;
 
+export const SYNC_PHASE_TARGETS = [
+  { id: 'read-answer-tail', stage: 'read-answer', ms: 400 },
+  { id: 'read-decode-tail', stage: 'read-decode', ms: 50 },
+  { id: 'local-write-wait-fast', stage: 'local-write-wait', ms: 25 },
+] as const;
+
+type SyncTarget =
+  | (typeof SYNC_PERFORMANCE_TARGETS)[number]
+  | (typeof SYNC_PHASE_TARGETS)[number];
+
+function targetsOf(stage: SyncPerformanceStage): readonly SyncTarget[] {
+  return [...SYNC_PERFORMANCE_TARGETS, ...SYNC_PHASE_TARGETS].filter(
+    (target) => target.stage === stage
+  );
+}
+
 const SYNC_PERFORMANCE_STAGES = [
   'local-write',
+  'local-write-wait',
   'read',
+  'read-answer',
+  'read-decode',
   'write',
   'peer',
   'reconnect',
@@ -208,7 +227,7 @@ const NO_MEASUREMENT: SyncMeasurement = Object.assign(() => undefined, {
 });
 
 function emitSyncTargetOutcomes(args: {
-  readonly targets: readonly (typeof SYNC_PERFORMANCE_TARGETS)[number][];
+  readonly targets: readonly SyncTarget[];
   readonly cohort: SyncCohort;
   readonly target: RecordMetric;
   readonly success: boolean;
@@ -267,9 +286,7 @@ function startSyncMeasurement(args: {
 }): SyncMeasurement {
   const alreadyElapsed = args.elapsedBeforeStartMs ?? 0;
   const start = args.now() - alreadyElapsed;
-  const targets = SYNC_PERFORMANCE_TARGETS.filter(
-    (target) => target.stage === args.stage
-  );
+  const targets = targetsOf(args.stage);
   let settled = false;
   let finished = false;
   const recordTargets = (success: boolean, elapsed: number) => {
@@ -324,6 +341,17 @@ export const SYNC_TARGET_METRIC: MetricContract = {
   },
 };
 
+export const SYNC_PHASE_METRIC: MetricContract = {
+  ...SYNC_TARGET_METRIC,
+  name: 'sync.work.phase',
+  description:
+    'Parts of a load or an own change, to find which part made it slow; no objective counts them',
+  dimensions: {
+    ...SYNC_TARGET_METRIC.dimensions,
+    'app.sync.target': SYNC_PHASE_TARGETS.map((t) => t.id),
+  },
+};
+
 const installedRecorder = stateCell<
   ReturnType<typeof createRecorder> | undefined
 >(undefined);
@@ -352,8 +380,21 @@ function trackedMeasurement(
   };
   return entry;
 }
+function syncTargetRecorder(): RecordMetric {
+  const judged = createMetric(SYNC_TARGET_METRIC);
+  const phase = createMetric(SYNC_PHASE_METRIC);
+  const phases: ReadonlySet<string | undefined> = new Set(
+    SYNC_PHASE_TARGETS.map((t) => t.id)
+  );
+  return (value, dimensions) =>
+    (phases.has(dimensions['app.sync.target']) ? phase : judged)(
+      value,
+      dimensions
+    );
+}
+
 function createRecorder(now: () => number, options: MeasurementOptions) {
-  const target = createMetric(SYNC_TARGET_METRIC);
+  const target = syncTargetRecorder();
   const pending = new Set<PendingMeasurement>();
   let closed = false;
   const unknown = (
@@ -361,9 +402,7 @@ function createRecorder(now: () => number, options: MeasurementOptions) {
     cohort = options.cohort?.() ?? 'unknown'
   ) => {
     if (closed) return;
-    for (const value of SYNC_PERFORMANCE_TARGETS.filter(
-      (value) => value.stage === stage
-    ))
+    for (const value of targetsOf(stage))
       target(1, {
         'app.sync.target': value.id,
         'app.sync.cohort': cohort,

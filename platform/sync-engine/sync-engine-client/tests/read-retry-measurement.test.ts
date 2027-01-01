@@ -25,7 +25,7 @@ function recordSyncTargets() {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
       add: (_value: number, attributes?: MetricAttributes) => {
-        if (name !== 'sync.work.target') return;
+        if (!name.startsWith('sync.work.')) return;
         recorded.push({
           target: String(attributes?.['app.sync.target']),
           outcome: String(attributes?.['app.outcome']),
@@ -116,6 +116,39 @@ test('401 upgrade_required refusal settles immediately without leaking a deadlin
     ]);
     clock.advance(5_000);
     expect(recorded).toHaveLength(3);
+  } finally {
+    stop();
+  }
+});
+
+test('a slow load says whether the answer or its decoding was late', async () => {
+  const recorded = recordSyncTargets();
+  const { clock, timers } = createHarnessClock({ startMs: 1_000 });
+  const stop = installSyncPerformance(clock.now, { timers });
+  const client = createSyncHttpClient({
+    getBaseUrl: () => 'https://sync.test',
+    fetchFn: async () => {
+      clock.advance(450);
+      return Response.json({ responses: [{ status: 'not_modified' }] });
+    },
+    auth: {
+      getAccountId: () => 'account-1',
+      getDeviceId: () => 'device-1',
+      getSessionToken: () => 'token',
+    },
+    now: clock.now,
+    timers,
+  });
+  try {
+    await client.postQueries([{ name: 'probe', params: {} }]);
+    expect(recorded).toContainEqual({
+      target: 'read-answer-tail',
+      outcome: 'bad',
+    });
+    expect(recorded).toContainEqual({
+      target: 'read-decode-tail',
+      outcome: 'good',
+    });
   } finally {
     stop();
   }
