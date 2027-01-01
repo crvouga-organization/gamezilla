@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -9,13 +9,25 @@ import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type { MoonChoicePrompt } from '@product/hearts-board-client/deal';
 import { dealPoints } from '@product/hearts-shared/card-values';
+import { DECK } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
+  type HeartsPosition,
   positionRules,
 } from '@product/hearts-shared/hearts-position';
-import { moonShot } from '@product/hearts-shared/hearts-tricks';
+import {
+  moonShot,
+  penaltyPointsTaken,
+  tricksOf,
+  trickWinner,
+} from '@product/hearts-shared/hearts-tricks';
 import { JACK_OF_DIAMONDS_BONUS } from '@product/hearts-shared/hearts-variants';
-import { HEARTS_SIDES, seatOfSide } from '@product/hearts-shared/seating';
+import { trickPoints } from '@product/hearts-shared/scoring';
+import {
+  HEARTS_SIDES,
+  type Seat,
+  seatOfSide,
+} from '@product/hearts-shared/seating';
 import { onCleanup } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 
@@ -48,6 +60,27 @@ export function useDeferredHeartsAction(args: {
       if (generation === expected) args.deliver(action);
     });
   };
+}
+
+export function claimStatus(game: HeartsPosition, seat: Seat): string {
+  const rules = positionRules(game);
+  if (
+    rules.shootTheSun &&
+    tricksOf(game).every((trick) => trickWinner(trick) === seat)
+  )
+    return t`You’ll win every trick and shoot the sun.`;
+  if (
+    penaltyPointsTaken(game).every(
+      (points, owner) => owner === seat || points === 0
+    )
+  )
+    return t`You’ll take every penalty card and shoot the moon.`;
+  const played = new Set(game.plays);
+  const remaining = DECK.filter((card) => !played.has(card));
+  return plural(trickPoints(remaining, rules), {
+    one: 'You’ll win the rest for # point.',
+    other: 'You’ll win the rest for # points.',
+  });
 }
 
 export function moonPrompt(
