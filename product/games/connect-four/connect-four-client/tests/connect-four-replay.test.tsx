@@ -102,17 +102,34 @@ test('the yellow diamond ends the first round and opens the second in the same r
     await view.findByTestId('rack');
     const move = view.getByTestId('game-history-review-move');
     const side = () => move.querySelector('[role="img"]');
+    const players = () => view.getByTestId('game-history-review-players');
+    const wins = () =>
+      Array.from(
+        players().querySelectorAll('[data-component="GameSeatStat"]'),
+        (score) => score.textContent?.trim()
+      );
     expect(ply()).toBe(8);
+    expect(wins()).toEqual(['Wins 0', 'Wins 1']);
+    expect(players()).not.toHaveTextContent('Winner');
     expect(move).toHaveTextContent('Column 4');
     expect(side()).toHaveAccessibleName('Yellow diamond');
     expect(key('ArrowRight')).toBe(true);
     expect(ply()).toBe(9);
+    expect(wins()).toEqual(['Wins 0', 'Wins 1']);
     expect(move).toHaveTextContent('Column 7');
     expect(side()).toHaveAccessibleName('Yellow diamond');
     expect(key('ArrowRight')).toBe(true);
     expect(ply()).toBe(10);
     expect(move).toHaveTextContent('Column 1');
     expect(side()).toHaveAccessibleName('Red circle');
+    expect(key('End')).toBe(true);
+    expect(wins()).toEqual(['Wins 2', 'Wins 1']);
+    expect(players()).toHaveTextContent('Winner');
+    expect(key('ArrowLeft')).toBe(true);
+    expect(wins()).toEqual(['Wins 1', 'Wins 1']);
+    expect(players()).not.toHaveTextContent('Winner');
+    expect(key('Home')).toBe(true);
+    expect(wins()).toEqual(['Wins 0', 'Wins 0']);
   } finally {
     view.unmount();
   }

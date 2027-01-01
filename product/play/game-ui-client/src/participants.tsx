@@ -61,7 +61,7 @@ type ParticipantFacts = {
 );
 type PlayerProps = ParticipantFacts &
   (
-    | { scope: 'history' }
+    | { scope: 'history'; score?: GameSeatStat | null | undefined }
     | {
         scope: 'session' | 'match';
         deciding: boolean;
@@ -102,7 +102,7 @@ export function Player(props: PlayerProps) {
       swatchLabel={props.sideName}
       tags={props.facts}
       trailing={current()?.time}
-      stat={current()?.score}
+      stat={props.score}
       state={current()?.participation}
       active={current()?.deciding}
       onPress={inspect()}
