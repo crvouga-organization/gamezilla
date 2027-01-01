@@ -5,6 +5,11 @@ import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { SwapText } from '@platform/ui-client/text';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import { followFeedback } from '@product/game-stage-fit-client/feedback-placement';
+import {
+  createCompositeFit,
+  createViewportSquareFit,
+} from '@product/game-stage-fit-client/viewport-fit';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -18,10 +23,8 @@ import {
 import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
-import { followFeedback } from './feedback-placement';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
-import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
 
 export const GameBoardPreviewContext = createContext<Accessor<boolean>>(
   () => false

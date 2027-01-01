@@ -6,12 +6,12 @@ import {
   createFitObserver,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
-import { createRoot, flush } from 'solid-js';
-import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import {
   createCompositeFit,
   createViewportSquareFit,
-} from '../src/game-board-stage/viewport-fit';
+} from '@product/game-stage-fit-client/viewport-fit';
+import { createRoot, flush } from 'solid-js';
+import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 
 test('composite fit defers zoom when room fit has a pending width update in the same frame', () => {
   const fixed = document.createElement('div');

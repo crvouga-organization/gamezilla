@@ -12,7 +12,7 @@ import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
-} from '@product/game-matchmaking-shared/topic-map';
+} from '@product/match-projection-shared/topic-map';
 import fc from 'fast-check';
 
 const CTX: TopicMapCtx = {

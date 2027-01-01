@@ -15,9 +15,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
 import {
   keepFinishedSessions,
   keptSessionOf,
@@ -41,6 +39,8 @@ import {
   exportMatchHistoryRecord,
   friendSessionsPageSql,
 } from '@product/match-history-shared/match-history-query-sql';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
+import { MULTIPLAYER_TOPIC_MAP } from '@product/match-projection-shared/topic-map';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 

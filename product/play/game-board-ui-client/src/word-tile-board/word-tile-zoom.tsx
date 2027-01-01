@@ -4,11 +4,12 @@ import { IconButton } from '@platform/ui-client/icon-button';
 import { LayoutGridIcon, Maximize2Icon } from '@platform/ui-client/icons';
 import { createMediaQuery } from '@platform/ui-client/media-query';
 import { createFrameResizeObserver } from '@platform/ui-client/observe-element-resize';
+import { P } from '@platform/ui-client/text';
+import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type { WordTileBoardProps } from './index';
 import styles from './word-tile-board.module.css';
-import { WordTileSquareDetails } from './word-tile-square-details';
 
 const TILE_EDGE = 44;
 const TILE_GAP = 1;
@@ -143,5 +144,28 @@ export function WordTileReadout(props: {
         </IconButton>
       </Show>
     </div>
+  );
+}
+
+function WordTileSquareDetails(props: {
+  testId: string;
+  label: string;
+  detail?: string | undefined;
+}): JSX.Element {
+  return (
+    <P
+      variant="caption"
+      dataSet={{ 'square-details': 'true' }}
+      testId={`${props.testId}-square-details`}
+    >
+      <Show when={props.detail} fallback={props.label}>
+        {(detail) => (
+          <>
+            <span aria-hidden="true">{detail()}</span>
+            <VisuallyHidden>{props.label}</VisuallyHidden>
+          </>
+        )}
+      </Show>
+    </P>
   );
 }

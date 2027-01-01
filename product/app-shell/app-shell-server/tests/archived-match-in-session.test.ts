@@ -10,12 +10,12 @@ import { gameAppSubServers } from '@product/app-shell-server/app-sub-servers';
 import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
-import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   decodeSessionGameRowsAsync,
   ownGamesSql,
 } from '@product/match-history-shared/match-history-query-sql';
+import { MULTIPLAYER_TOPIC_MAP } from '@product/match-projection-shared/topic-map';
 
 const STARTED_ISO = '2026-12-20T10:00:00.000Z';
 const ENDED_MS = Date.parse('2026-12-31T21:00:00.000Z');

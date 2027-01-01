@@ -48,11 +48,6 @@ function add(score: Score, row: PersonalGame, by: 1 | -1) {
   assert.ok(score.played >= 0, 'only indexed games can be removed');
 }
 
-export function matchingScore(rows: readonly PersonalGame[]) {
-  const score = zero();
-  for (const row of rows) add(score, row, 1);
-  return score;
-}
 function adjust(view: Summary, row: PersonalGame, by: 1 | -1) {
   function group(map: Groups, key: string | undefined) {
     if (!key) return;

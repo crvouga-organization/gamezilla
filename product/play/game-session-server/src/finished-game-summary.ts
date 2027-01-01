@@ -4,7 +4,6 @@ import {
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import { readSharedUserMultiplayerGames } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
   type HeadToHeadGame,
   type MatchActivityEntry,
@@ -23,6 +22,7 @@ import {
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
 } from '@product/game-matchmaking-shared/time-control';
+import { readSharedUserMultiplayerGames } from '@product/match-projection-shared/multiplayer-session-query';
 import { hiddenPlayersSql } from './finished-game-sql';
 
 export type Row = Record<string, unknown>;

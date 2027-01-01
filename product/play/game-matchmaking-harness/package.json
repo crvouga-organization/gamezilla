@@ -37,6 +37,7 @@
     "@product/game-matchmaking-search-shared": "workspace:*",
     "@product/game-matchmaking-shared": "workspace:*",
     "@product/game-matchmaking-upkeep-shared": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/notifications-harness": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",

@@ -33,6 +33,7 @@
     "@product/game-matchmaking-shared": "workspace:*",
     "@product/game-puzzle-daily-shared": "workspace:*",
     "@product/infra-observability-shared": "workspace:*",
+    "@product/match-projection-shared": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*",

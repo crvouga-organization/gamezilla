@@ -8,6 +8,7 @@ import {
   requireTurnGames,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -31,7 +32,6 @@ import {
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
-import { prefetchMultiplayerTopics } from './multiplayer-topics';
 import {
   type CommandDecision,
   type DeviceControlCheck,

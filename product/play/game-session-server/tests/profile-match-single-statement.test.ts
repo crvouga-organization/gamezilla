@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { multiplayerSessionQuery } from '@product/match-projection-shared/multiplayer-session-query';
 
 test('profile match runners declare singleStatement to avoid per-query snapshot transactions', () => {
   const runners = profileMatchRunners(createTurnGames([]));

@@ -8,12 +8,12 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   MULTIPLAYER_SESSION_ROWS_LIMIT,
   multiplayerSessionQuery,
-} from '@product/game-matchmaking-shared/multiplayer-session-query';
-import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+} from '@product/match-projection-shared/multiplayer-session-query';
 
 const ACTOR = 'user_1';
 const CREATED_AT = '2024-06-01T00:00:00.000Z';
