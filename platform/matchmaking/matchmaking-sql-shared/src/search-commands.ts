@@ -23,8 +23,9 @@ import {
   primaryBucket,
   primaryRating,
 } from './matching';
+import type { OwnerLockGuard } from './owner-lock';
 import { lockOwner, lockOwnerWithWaiting } from './owner-repository';
-import { lockPartition } from './partition-lock';
+import { lockPartitionForBegin } from './partition-lock';
 import {
   isJoinResult,
   isLeaveResult,
@@ -38,6 +39,7 @@ export type SearchPorts = {
   readonly now: () => number;
   readonly schema: MatchmakingSchema;
   readonly authorizeBegin?: () => Promise<void>;
+  readonly beginGuard?: OwnerLockGuard | undefined;
 };
 
 export class SearchCommands {
@@ -56,12 +58,17 @@ export class SearchCommands {
       input.data,
       this.ports.schema.partitionKeys ?? []
     );
-    const partitionP = lockPartition(this.tx, {
+    const partitionP = lockPartitionForBegin(this.tx, {
       signature,
       groupSize: attrs.groupSize,
       nowMs,
     });
-    const ownerP = lockOwnerWithWaiting(this.tx, input.ownerId, iso);
+    const ownerP = lockOwnerWithWaiting(
+      this.tx,
+      input.ownerId,
+      iso,
+      this.ports.beginGuard
+    );
     const receiptP = readReceipt(this.tx, input, 'begin', isJoinResult);
     const authP = this.ports.authorizeBegin?.();
     void partitionP.catch(() => undefined);
@@ -88,7 +95,7 @@ export class SearchCommands {
       signature,
       currentId: owner.current_id,
       currentWaiting:
-        owner.current_waiting === undefined
+        owner.current_waiting == null
           ? undefined
           : Boolean(owner.current_waiting),
       acceptedOrder:

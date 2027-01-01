@@ -4,8 +4,15 @@ import {
   KEEPALIVE_PING,
   KEEPALIVE_PONG,
 } from '@platform/pubsub-websocket-shared/wire';
-import { type HubSocket, PubSubHub } from './hub';
-import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-headers';
+import { grantsThatFit } from './attachment-store';
+import { type HubDeps, type HubSocket, PubSubHub } from './hub';
+import {
+  decodeHubListenOnly,
+  decodeHubMux,
+  HUB_LISTEN_ONLY_HEADER,
+  HUB_MUX_HEADER,
+  HUB_MUX_IDENTITY_HEADER,
+} from './hub-headers';
 import {
   decodeHubGrants,
   HUB_GRANTS_HEADER,
@@ -14,6 +21,11 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
+import {
+  decodeHubMuxIdentity,
+  encodeHubMuxIdentity,
+  type HubMuxIdentity,
+} from './hub-listen-only';
 import type { HubNamespace } from './hub-publisher';
 import { createMemoryHubStore } from './memory-hub-store';
 import type { PositionsSource } from './shared-reading';
@@ -29,13 +41,27 @@ type ListenerSocket = {
   close(code?: number, reason?: string): void;
 };
 
-type HostArgs = {
+type HostArgs = Pick<HubDeps, 'now' | 'mux'> & {
   readonly createId: () => string;
   readonly logger: Logger;
   readonly upgradeHeader: string;
   readonly positions?: PositionsSource | undefined;
   readonly publishVia?: (request: Request) => Promise<Response>;
+  readonly onMuxOpen?: (
+    connId: string,
+    identity: HubMuxIdentity,
+    request: Request
+  ) => void;
+  readonly onMuxClose?: (connId: string) => void;
 };
+
+type MuxUpgrades = WeakMap<
+  HubSocketData,
+  {
+    readonly identity: HubMuxIdentity;
+    readonly request: Request;
+  }
+>;
 
 function listenerSocketOf(
   sockets: ReadonlyMap<string, ListenerSocket>,
@@ -74,9 +100,21 @@ async function publishTo(hub: PubSubHub, request: Request): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+function muxIdentityOf(
+  args: HostArgs,
+  request: Request,
+  listenOnly: boolean
+): HubMuxIdentity | null {
+  if (args.mux === undefined || listenOnly) return null;
+  return decodeHubMux(request.headers.get(HUB_MUX_HEADER))
+    ? decodeHubMuxIdentity(request.headers.get(HUB_MUX_IDENTITY_HEADER))
+    : null;
+}
+
 function admitTicket(
   args: HostArgs,
   pending: Map<string, HubSocketData>,
+  upgrades: MuxUpgrades,
   request: Request
 ): Response {
   const grants = decodeHubGrants(request.headers.get(HUB_GRANTS_HEADER));
@@ -84,14 +122,20 @@ function admitTicket(
     request.headers.get(HUB_LISTEN_ONLY_HEADER)
   );
   const ticket = request.headers.get(args.upgradeHeader) ?? '';
-  if (grants === undefined || ticket.length === 0) {
+  if (request.signal.aborted || grants === undefined || ticket.length === 0) {
     return new Response(null, { status: 400 });
   }
-  pending.set(ticket, {
+  const identity = muxIdentityOf(args, request, listenOnly);
+  const data: HubSocketData = {
     connId: args.createId(),
-    grants,
+    grants:
+      identity === null
+        ? grants
+        : grantsThatFit(grants, encodeHubMuxIdentity(identity).length + 24),
     ...(listenOnly ? { listenOnly: true } : {}),
-  });
+  };
+  pending.set(ticket, data);
+  if (identity !== null) upgrades.set(data, { identity, request });
   return new Response(null, { status: 101 });
 }
 
@@ -110,18 +154,32 @@ function hubNamespace(
   };
 }
 
+async function answerSocket(
+  hub: PubSubHub,
+  data: HubSocketData,
+  raw: string,
+  ws: ListenerSocket
+): Promise<void> {
+  if (raw === KEEPALIVE_PING) ws.send(KEEPALIVE_PONG);
+  else await hub.message(data.connId, raw);
+}
+
 export function createHubHost(args: HostArgs) {
   const sockets = new Map<string, ListenerSocket>();
   const pending = new Map<string, HubSocketData>();
+  const upgrades: MuxUpgrades = new WeakMap();
   const hub = new PubSubHub({
     store: createMemoryHubStore(),
     socket: (connId) => listenerSocketOf(sockets, connId),
     logger: args.logger,
     positions: args.positions,
+    now: args.now,
+    mux: args.mux,
+    onMuxForget: args.onMuxClose,
   });
   const publish = (request: Request) => publishTo(hub, request);
   const namespace = hubNamespace(
-    (request) => admitTicket(args, pending, request),
+    (request) => admitTicket(args, pending, upgrades, request),
     args.publishVia ?? publish
   );
 
@@ -140,24 +198,20 @@ export function createHubHost(args: HostArgs) {
       return { connId: args.createId(), grants: null };
     },
     async open(data: HubSocketData, ws: ListenerSocket): Promise<void> {
+      const upgrade = upgrades.get(data);
+      upgrades.delete(data);
+      if (upgrade !== undefined)
+        args.onMuxOpen?.(data.connId, upgrade.identity, upgrade.request);
       sockets.set(data.connId, ws);
-      await hub.open(
-        data.connId,
-        data.grants,
-        data.listenOnly === true ? { listenOnly: true } : undefined
-      );
+      await hub.open(data.connId, data.grants, {
+        listenOnly: data.listenOnly === true,
+        ...(upgrade === undefined
+          ? {}
+          : { mux: true, identity: upgrade.identity }),
+      });
     },
-    async message(
-      data: HubSocketData,
-      raw: string,
-      ws: ListenerSocket
-    ): Promise<void> {
-      if (raw === KEEPALIVE_PING) {
-        ws.send(KEEPALIVE_PONG);
-        return;
-      }
-      await hub.message(data.connId, raw);
-    },
+    message: (data: HubSocketData, raw: string, ws: ListenerSocket) =>
+      answerSocket(hub, data, raw, ws),
     async close(data: HubSocketData): Promise<void> {
       sockets.delete(data.connId);
       await hub.close(data.connId);
