@@ -182,10 +182,12 @@
   display: none;
 }
 
-@media (max-height: 30rem) {
+@media (max-height: 30rem), (max-width: 24rem) and (max-height: 40rem) {
   .dockStatus:empty {
     display: none;
   }
+}
+@media (max-height: 30rem) {
   .dockActions[data-reserve-start] {
     min-block-size: var(--ui-control-size-lg);
   }

@@ -134,6 +134,42 @@ test('a lobby longer than a wide window keeps its main command in view', async (
   expect(place.belowSlot).toBeGreaterThanOrEqual(0);
 });
 
+test('a small phone shows both ready players and the command to start', async ({
+  page,
+}) => {
+  await page.setViewportSize(SMALL_PHONE);
+  await open(page, [
+    'screens-game-sessions-setup--host-with-options',
+    'data-testid=game-session-start',
+  ]);
+  const seats = page.getByText('Ready', { exact: true });
+  await expect(seats).toHaveCount(2);
+  await expect(seats.first()).toBeInViewport({ ratio: 1 });
+  await expect(seats.last()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('game-session-start')).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByTestId('game-session-ready')).toBeInViewport({
+    ratio: 1,
+  });
+});
+
+test('a small phone keeps the reason for a blocked start in view', async ({
+  page,
+}) => {
+  await page.setViewportSize(SMALL_PHONE);
+  await open(page, [
+    'screens-game-sessions-setup--invitation-pending',
+    'data-testid=game-session-start',
+  ]);
+  const message = page.getByTestId('game-session-startable');
+  await expect(message).toContainText(
+    'Waiting for the invited player to accept.'
+  );
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('game-session-start')).toBeDisabled();
+});
+
 test('a question asked above the main commands is whole in view', async ({
   page,
 }) => {
