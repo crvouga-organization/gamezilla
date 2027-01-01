@@ -130,6 +130,8 @@ export function createMultiplayerRefusals(
     error,
     clearError,
     reportError,
+    reportReadOnly: (gameId: string) =>
+      reportError(t`Use this device before changing the game.`, gameId),
     accept,
   };
 }

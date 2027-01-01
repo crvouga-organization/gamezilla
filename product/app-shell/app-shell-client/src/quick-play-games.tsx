@@ -3,6 +3,10 @@ import {
   type QuickPlayGame,
   QuickPlayGamesContext,
 } from '@product/quick-play-client/quick-play-games';
+import {
+  createQuickMatchVisit,
+  QuickMatchContext,
+} from '@product/spaces-client/quick-match-visit';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 
@@ -155,9 +159,10 @@ export function QuickPlayGames(props: {
   const opponents = useOpponentGames();
   const others = useArcadeAndPuzzleGames();
   const games = createMemo(() => [...opponents(), ...others()]);
+  const visit = createQuickMatchVisit();
   return (
     <QuickPlayGamesContext value={games}>
-      {props.children}
+      <QuickMatchContext value={visit}>{props.children}</QuickMatchContext>
     </QuickPlayGamesContext>
   );
 }
