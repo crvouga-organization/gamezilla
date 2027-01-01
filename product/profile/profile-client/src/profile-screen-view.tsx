@@ -219,7 +219,7 @@ function ProfileFriendsFact(props: {
           disabled={props.waiting}
           testId={props.waiting ? undefined : Handles.profileFriendsStats}
         >
-          {fact()}
+          <Section purpose="supplement">{fact()}</Section>
         </Activate>
       )}
     </Show>
