@@ -11,6 +11,12 @@ import {
 } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
+  HEARTS_SESSION,
+  heartsStatus,
+  heartsTable,
+  onHeartsTable,
+} from './game-frame-hearts.example';
+import {
   AVERY,
   BOT,
   FRAME_CONTROLS_EXCLUDE,
@@ -419,27 +425,14 @@ export const WonOpponentAway: Story = {
  * and score, and a rematch that needs all four.
  */
 export const FourPlayerResult: Story = {
-  render: (args) => onBoard(MID_GAME_MOVES)(args),
+  render: onHeartsTable,
   args: {
-    sides: ['white', 'black', 'red', 'blue'],
-    record: record(MID_GAME_RECORD),
-    status: status({
-      lineup:
-        'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: robin.',
-      description: 'Yellow diamond wins on points.',
-      actor: 'none',
-    }),
-    table: {
-      shape: 'rail',
-      near: playSeat(AVERY),
-      others: [
-        playSeat(JORDAN),
-        playSeat(seat('red', person('morgan'), 'morgan')),
-        playSeat(seat('blue', person('robin'), 'robin')),
-      ],
-    },
+    ...HEARTS_SESSION,
+    status: heartsStatus('jordan_plays wins with the fewest points.', true),
+    table: heartsTable('rail'),
     next: next({
       canCreate: false,
+      reviewable: false,
       rematch: { state: 'offer', by: '', agreed: 0, total: 4 },
     }),
     result: {
@@ -447,14 +440,14 @@ export const FourPlayerResult: Story = {
       note: null,
       scoreLabel: 'Points',
       standings: [
-        { ...STANDINGS[1], place: 1, score: '31' },
-        { ...STANDINGS[0], place: 2, score: '24' },
+        { ...STANDINGS[1], place: 1, score: '15' },
+        { ...STANDINGS[0], place: 2, score: '22' },
         {
           id: 'red',
           place: 3,
           name: 'morgan',
           holder: person('morgan'),
-          score: '18',
+          score: '43',
           you: false,
           testId: 'game-session-standing-red',
           readiness: null,
@@ -462,9 +455,9 @@ export const FourPlayerResult: Story = {
         {
           id: 'blue',
           place: 4,
-          name: 'robin',
+          name: 'robin_42',
           holder: person('robin'),
-          score: '9',
+          score: '102',
           you: false,
           testId: 'game-session-standing-blue',
           readiness: null,
