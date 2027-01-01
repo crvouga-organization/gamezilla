@@ -7,6 +7,7 @@ import {
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
 import { useCreateId } from '@platform/uuid-client/solid';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
@@ -76,6 +77,7 @@ function useLoadSubscription(namespace: string, allowed: () => boolean) {
   const sync = useSyncEngineInstance();
   const [ready, setReady] = createSignal(false);
   const enabled = createMemo(allowed);
+  useLiveSocket('puzzle-import', enabled);
   createSteadyEffect(enabled, (on) => {
     setReady(false);
     if (!on) return;
