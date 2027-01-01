@@ -42,6 +42,15 @@ export function FindOpponentOffer(props: {
   const seeks = () => (standalone() ? canUse() : spaceSeeks());
   const scope = useMultiplayerScopeQueries(myId, spaceId, standalone);
   const searching = () => scope.searches.rows()[0]?.standing === 'waiting';
+  const watchLive = () =>
+    !seeks() &&
+    scope.games
+      .rows()
+      .some(
+        (row) =>
+          row.outcome === 'ongoing' &&
+          findPositionRules(rules, row.fen)?.id === props.gameId
+      );
   const offer = (): string => {
     if (holdsBack(game())) return 'return';
     return seeks() ? 'seek' : 'watch';
@@ -57,18 +66,7 @@ export function FindOpponentOffer(props: {
         dataSet={{ offer: offer() }}
       >
         <Switch fallback={props.children}>
-          <Match
-            when={
-              !seeks() &&
-              scope.games
-                .rows()
-                .some(
-                  (row) =>
-                    row.outcome === 'ongoing' &&
-                    findPositionRules(rules, row.fen)?.id === props.gameId
-                )
-            }
-          >
+          <Match when={watchLive()}>
             <Trans>Watch live</Trans>
           </Match>
           <Match when={game()?.kind === 'custom'}>
