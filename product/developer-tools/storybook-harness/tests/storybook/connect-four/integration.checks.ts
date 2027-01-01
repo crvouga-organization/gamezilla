@@ -316,18 +316,75 @@ test('storybook integration: Connect Four practice keeps each endgame option and
   }
 });
 
-test('storybook integration: Pop Out practice distinguishes all nine estimates before a winning pop', async ({
-  page,
-}) => {
+async function showPracticeEstimates(
+  page: Page,
+  story: 'retry-pop' | 'fresh-practice'
+) {
   await page.goto(
-    '/iframe.html?id=screens-games-connect-four-variants--retry-pop&viewMode=story&globals=motion:reduced'
+    `/iframe.html?id=screens-games-connect-four-variants--${story}&viewMode=story&globals=motion:reduced`
   );
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true',
     { timeout: 15_000 }
   );
-  await page.getByTestId('rematch-hint').tap();
+  const show = page.getByTestId('rematch-hint');
+  if (!(await show.isVisible()))
+    await page.getByTestId('game-command-more').tap();
+  await show.tap();
+}
+
+for (const [story, exit, hint] of [
+  ['retry-pop', 'Replay', /Pop the bottom disc in column 4 to win/],
+  ['fresh-practice', 'Done', /Try column 4/],
+] as const) {
+  test(`storybook integration: Connect Four practice keeps ${exit} and the hint separate at 200% in landscape`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.fontSize = '200%';
+      });
+    });
+    await showPracticeEstimates(page, story);
+    const intro = page.locator('[data-screen-intro]');
+    const advice = page.getByText(hint);
+    const estimates = page.getByRole('group', { name: 'Move estimates' });
+    const leave = page.getByTestId('rematch-exit');
+    await expect(leave).toHaveAccessibleName(exit);
+    for (const [width, height] of [
+      [568, 320],
+      [844, 390],
+      [550, 320],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(leave).toBeInViewport({ ratio: 1 });
+      if (exit === 'Replay')
+        await expect(page.getByText(/From move 13/)).toBeInViewport({
+          ratio: 1,
+        });
+      await expect(advice).toBeInViewport({ ratio: 1 });
+      await expect(estimates).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(async () => {
+          const header = await intro.boundingBox();
+          const message = await advice.boundingBox();
+          return (
+            header !== null &&
+            message !== null &&
+            header.y + header.height <= message.y
+          );
+        })
+        .toBe(true);
+    }
+  });
+}
+
+test('storybook integration: Pop Out practice distinguishes all nine estimates before a winning pop', async ({
+  page,
+}) => {
+  await showPracticeEstimates(page, 'retry-pop');
   const estimates = page.getByRole('group', { name: 'Move estimates' });
   const board = page.getByTestId('rematch-board');
   await expect(estimates.getByRole('meter')).toHaveCount(9);
