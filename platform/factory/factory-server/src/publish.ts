@@ -33,7 +33,7 @@ type Request = {
   run: string;
   now: number;
   allow: Allow;
-  onRejected?: (reason: 'review' | 'invalid') => void;
+  onRejected?: (reason: 'review' | 'invalid') => void | Promise<void>;
   onMerged?: () => Promise<void>;
   original: (path: string) => Promise<string>;
 };
@@ -119,7 +119,7 @@ async function referProtectedEdit(
     body: `<!-- agent-failed:${request.run} -->\nA maintainer must inspect changes to existing tests, contracts or diagnostic rules in ${protectedFile}.`,
   });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
-  request.onRejected?.('review');
+  await request.onRejected?.('review');
   return 'Needs maintainer review for protected changes.';
 }
 
@@ -135,7 +135,7 @@ async function recordRejection(
     body: `<!-- agent-failed:${request.run} -->\nRepair attempt failed.\n\n    ${plain(reason, 600)}`,
   });
   await api(`${path}/labels/claimed`, undefined, 'DELETE');
-  request.onRejected?.(restricted ? 'review' : 'invalid');
+  await request.onRejected?.(restricted ? 'review' : 'invalid');
   return restricted
     ? 'Needs maintainer review for a restricted path.'
     : 'No valid proposal. The failure is recorded on the issue.';

@@ -5,6 +5,11 @@ import { publish } from '@platform/factory-server/publish';
 import { scriptClock } from '../../script-clock';
 import { repairConfig } from '../config';
 
+async function requestRefill() {
+  const output = process.env['GITHUB_OUTPUT'];
+  if (output) await Bun.write(output, 'refill=true\n');
+}
+
 const base = process.env['GITHUB_SHA'];
 const file = process.argv[2];
 const token = process.env['PUBLISH_TOKEN'];
@@ -22,7 +27,7 @@ const outcome = await publish(
     run,
     base,
     now: scriptClock.now(),
-    onRejected: (reason) => {
+    onRejected: async (reason) => {
       const message =
         reason === 'review'
           ? 'Maintainer review required.'
@@ -30,11 +35,9 @@ const outcome = await publish(
       process.stdout.write(
         `::warning title=No repair merged for issue #${id}::${message}\n`
       );
+      await requestRefill();
     },
-    onMerged: async () => {
-      const output = process.env['GITHUB_OUTPUT'];
-      if (output) await Bun.write(output, 'merged=true\n');
-    },
+    onMerged: requestRefill,
     allow: repairConfig(process.env).allow,
     original: async (path) => {
       const source = Bun.file(path);
