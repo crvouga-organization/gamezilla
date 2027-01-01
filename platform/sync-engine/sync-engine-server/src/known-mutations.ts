@@ -139,22 +139,36 @@ export async function isSettledMutation(
 
 async function upsertKnownRows(
   tx: Reads,
-  rows: readonly (readonly [string, string, string])[]
+  rows: readonly (readonly [string, string])[],
+  nowIso: string
 ): Promise<ReadonlySet<string>> {
   if (rows.length === 0) return new Set();
-  const written = await tx.query(sql<{ id: string }>`
+  const shortIds = new Map(rows.map(([id]) => [id.slice(13, 25), id]));
+  const compact =
+    shortIds.size === rows.length &&
+    rows.every(([id]) => /^[a-zA-Z0-9:#_-]{25,}$/.test(id));
+  const returnedId = compact
+    ? sql`substr(sync_engine_known_mutations.id, 14, 12)`
+    : sql`sync_engine_known_mutations.id`;
+  const written = await tx.query(sql<{ token: string }>`
     INSERT INTO sync_engine_known_mutations (
       id, keys, created_at, updated_at, deleted_at
     )
-    VALUES ${bulk(rows.map(([id, keys, nowIso]) => [id, keys, nowIso, nowIso, null]))}
+    VALUES ${bulk(rows.map(([id, keys]) => [id, keys, nowIso, nowIso, null]))}
     ON CONFLICT (id) DO UPDATE
        SET keys = sync_engine_known_mutations.keys || excluded.keys,
            updated_at = excluded.updated_at
      WHERE LENGTH(sync_engine_known_mutations.keys) + LENGTH(excluded.keys)
            <= ${MAX_KEYS_LENGTH}
-    RETURNING sync_engine_known_mutations.id
+    RETURNING ${returnedId} AS token
   `);
-  return new Set(written.map(({ id }) => id));
+  const result = new Set<string>();
+  for (const { token } of written) {
+    const id = compact ? shortIds.get(token) : token;
+    assert.ok(id !== undefined, 'written bucket must belong to this batch');
+    result.add(id);
+  }
+  return result;
 }
 
 function groupBucketIds(groups: readonly KnownGroup[]): readonly string[] {
@@ -188,7 +202,7 @@ async function packGroupIntoBuckets(args: {
     if (fit <= 0) continue;
     const slice = group.entries.slice(offset, offset + fit);
     const keys = slice.map((entry) => entry.key).join('');
-    const written = await upsertKnownRows(tx, [[bucketId, keys, nowIso]]);
+    const written = await upsertKnownRows(tx, [[bucketId, keys]], nowIso);
     if (written.has(bucketId)) offset += slice.length;
   }
   for (const entry of group.entries.slice(offset)) {
@@ -260,8 +274,8 @@ async function rememberApplied(
     fastGroups.map((group) => [
       group.baseId,
       group.entries.map((entry) => entry.key).join(''),
-      nowIso,
-    ])
+    ]),
+    nowIso
   );
   const overflowing = [...groups.values()].filter(
     (group) => !writtenBaseIds.has(group.baseId)
