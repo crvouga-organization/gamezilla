@@ -266,10 +266,9 @@ function hasCachedFits(shared: Fitting): boolean {
 }
 
 function runFittingFrame(view: FrameScheduler, current: Fitting): void {
-  // A mutation can join a resize in either order. Keep cached composite
-  // reads off the frame that writes a new room size.
-  const needsFull =
-    current.full && (!current.primaryPending || !hasCachedFits(current));
+  const reuseFitsDuringResize =
+    current.full && current.primaryPending && hasCachedFits(current);
+  const needsFull = current.full && !reuseFitsDuringResize;
   const onlyAfter =
     current.afterPending && !needsFull && !current.primaryPending;
   current.scheduled = false;

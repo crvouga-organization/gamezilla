@@ -10,7 +10,6 @@ import { createRecoveryObservation } from '@platform/sync-engine-snapshots-clien
 import type { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { attachPushIfConfigured } from './attach-configured-push';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
-import { warmMergeProgramReplay } from './merge-preparation';
 import type { MutationUploadQueue } from './mutation-upload-queue';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { createSqlWatchRegistry } from './shared-watch-registry';
@@ -148,20 +147,6 @@ export function wantsLiveSocket(
   );
 }
 
-export function startUploads(state: UploadingState): void {
-  if (!state.uploads.enabled) return;
-  state.uploadQueue.start();
-  if (state.options.serverDemand.hasAccount()) state.blobs.start();
-}
-
-export function wakeUploads(
-  state: Pick<UploadingState, 'uploadQueue' | 'blobs' | 'options'>
-): void {
-  state.uploadQueue.wake();
-  state.blobs.wake();
-  warmMergeProgramReplay(state.options.db, state.options.getMutationEnv());
-}
-
 export function expectLiveUpdates(state: UploadingState): boolean {
   const anotherTabOwns =
     !state.uploads.enabled && state.options.uploadsHandedOver !== undefined;
@@ -187,17 +172,4 @@ export function registerMutationDrainFor(state: {
       state.mutationDrains.delete(drain);
     };
   };
-}
-
-export function takeOverUploads(
-  state: UploadingState,
-  getMergeDeps: PushArgs[1]
-): void {
-  if (state.uploads.enabled) return;
-  state.uploads.enabled = true;
-  if (!state.connected) return;
-  state.runtime.checks.reset();
-  startUploads(state);
-  wakeUploads(state);
-  void attachLiveUpdates(state, getMergeDeps).catch(state.reportError);
 }

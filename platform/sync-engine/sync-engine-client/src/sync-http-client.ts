@@ -233,14 +233,13 @@ async function throwIfBlobRefused(response: Response): Promise<void> {
     throw new BlobRefusedError(json.code);
 }
 
+type AuthStatus = Pick<CreateSyncHttpClientOptions, 'onAuthHttpStatus'> & {
+  readonly accountId: string | null;
+};
+
 async function throwForUnauthorized(
   response: Response,
-  authStatus?: {
-    readonly onAuthHttpStatus?:
-      | ((status: number, accountId?: string) => void)
-      | undefined;
-    readonly accountId: string | null;
-  }
+  authStatus?: AuthStatus
 ): Promise<never> {
   const json = await readJsonRecord(response);
   if (json.reason === 'upgrade_required') {
@@ -271,12 +270,7 @@ async function throwForFailedStatus(
 async function throwForFailure(
   response: Response,
   path: string,
-  authStatus?: {
-    readonly onAuthHttpStatus?:
-      | ((status: number, accountId?: string) => void)
-      | undefined;
-    readonly accountId: string | null;
-  }
+  authStatus?: AuthStatus
 ): Promise<void> {
   await throwIfBlobRefused(response);
   if (response.status === 401) await throwForUnauthorized(response, authStatus);
@@ -319,14 +313,8 @@ function isSameDeviceBearer(
 async function sendNetworkRequest(
   args: AuthedSend & { readonly bearer: string | null }
 ): Promise<unknown> {
-  const { options, anonIdHeader, request, bearer, deviceId, accountId } = args;
-  const response = await postJson({
-    options,
-    anonIdHeader,
-    request,
-    bearer,
-    deviceId,
-  });
+  const { options, request, accountId } = args;
+  const response = await postJson(args);
   await throwForFailure(response, request.path, {
     onAuthHttpStatus: options.onAuthHttpStatus,
     accountId,
@@ -374,12 +362,7 @@ async function readAuthedResult(args: {
   readonly request: SyncRequest;
   readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
   readonly measured?: MeasuredStage | undefined;
-  readonly authStatus: {
-    readonly onAuthHttpStatus?:
-      | ((status: number, accountId?: string) => void)
-      | undefined;
-    readonly accountId: string | null;
-  };
+  readonly authStatus: AuthStatus;
 }): Promise<unknown> {
   const { response, request, finish, measured, authStatus } = args;
   try {
@@ -423,14 +406,7 @@ function postFirst(
   paths: SyncHttpClientPaths,
   bearer: string | null
 ): Promise<Response> {
-  const http = () =>
-    postJson({
-      options: send.options,
-      anonIdHeader: send.anonIdHeader,
-      request: send.request,
-      bearer,
-      deviceId: send.deviceId,
-    });
+  const http = () => postJson({ ...send, bearer });
   const mux = send.options.getMux?.();
   if (!mux?.isEnabled() || mux.syncHttp === undefined) return http();
   return mux

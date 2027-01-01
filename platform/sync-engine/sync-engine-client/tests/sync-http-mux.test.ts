@@ -28,19 +28,13 @@ function createMuxTestHarness() {
       muxCalls.push(input);
       if (mode === 'busy' || mode === 'too_large') return null;
       if (mode === 'revoked') {
-        return new Response(JSON.stringify({ reason: 'revoked' }), {
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        });
+        return Response.json({ reason: 'revoked' }, { status: 401 });
       }
       const results =
         input.path === input.queryPath
           ? OK_QUERY_RESPONSE
           : { ok: true, serverTimeMs: 1_000, verdicts: [], ackSeq: 1 };
-      return new Response(JSON.stringify(results), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return Response.json(results);
     },
     sendObs: () => false,
     rebindAuth: () => false,
@@ -51,10 +45,7 @@ function createMuxTestHarness() {
     getBaseUrl: () => 'https://api.example.test',
     fetchFn: async (input) => {
       httpCalls.push(String(input));
-      return new Response(JSON.stringify(OK_QUERY_RESPONSE), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return Response.json(OK_QUERY_RESPONSE);
     },
     auth: {
       getAccountId: () => 'acct-1',

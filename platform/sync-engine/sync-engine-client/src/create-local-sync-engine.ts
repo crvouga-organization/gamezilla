@@ -19,9 +19,6 @@ import {
   registerMutationDrainFor,
   relayCacheChanges,
   type ServiceErrorSink,
-  startUploads,
-  takeOverUploads,
-  wakeUploads,
   wantsLiveSocket,
 } from './local-sync-engine-services';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
@@ -51,6 +48,9 @@ import {
   createEngineConnectivityHandlers,
   ensurePushFor,
   reachServerWhenNeeded,
+  startUploads,
+  takeOverUploads,
+  wakeUploads,
 } from './reach-server';
 import { stopMergePreparation } from './result-merge';
 import { fenceSave } from './save-fence';

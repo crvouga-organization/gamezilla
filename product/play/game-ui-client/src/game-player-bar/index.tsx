@@ -430,12 +430,6 @@ function useSeatOptions(read: Accessor<JSX.Element>): SeatOptionsState {
   };
 }
 
-/**
- * The one trailing control of a compact seat: a short pill that says what
- * it does (`label`, e.g. "Change") beside a chevron, opening its choices
- * below. The same pill on every size, small enough that the seat's holder
- * ("Bot (medium)") keeps the room to be read whole on a phone.
- */
 function SeatOptionsToggle(props: {
   state: SeatOptionsState;
   label: JSX.Element;
@@ -468,7 +462,6 @@ function SeatOptionsToggle(props: {
   );
 }
 
-/** The seat's choices, under its row while open. */
 function SeatOptions(props: { state: SeatOptionsState }): JSX.Element {
   return (
     <Show when={props.state.present() && props.state.open()}>

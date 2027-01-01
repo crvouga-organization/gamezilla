@@ -2,13 +2,39 @@ import type { LocalSyncStatusStore } from '@platform/sync-engine-snapshots-clien
 import { detachPush } from './attach-configured-push';
 import {
   attachLiveUpdates,
-  startUploads,
   type UploadingState,
-  wakeUploads,
   wantsLiveSocket,
 } from './local-sync-engine-services';
+import { warmMergeProgramReplay } from './merge-preparation';
 
 export const LIVE_SOCKET_BACKGROUND_GRACE_MS = 30_000;
+
+export function startUploads(state: UploadingState): void {
+  if (!state.uploads.enabled) return;
+  state.uploadQueue.start();
+  if (state.options.serverDemand.hasAccount()) state.blobs.start();
+}
+
+export function wakeUploads(
+  state: Pick<UploadingState, 'uploadQueue' | 'blobs' | 'options'>
+): void {
+  state.uploadQueue.wake();
+  state.blobs.wake();
+  warmMergeProgramReplay(state.options.db, state.options.getMutationEnv());
+}
+
+export function takeOverUploads(
+  state: UploadingState,
+  getMergeDeps: Parameters<typeof attachLiveUpdates>[1]
+): void {
+  if (state.uploads.enabled) return;
+  state.uploads.enabled = true;
+  if (!state.connected) return;
+  state.runtime.checks.reset();
+  startUploads(state);
+  wakeUploads(state);
+  void attachLiveUpdates(state, getMergeDeps).catch(state.reportError);
+}
 
 export function cancelBackgroundDetach(state: UploadingState): void {
   if (state.backgroundDetachTimer == null) return;
