@@ -22,6 +22,7 @@ import type {
   FramePlaceProps,
   FramePlayProps,
 } from './game-session-screen-view';
+import { recordedMoveLabel } from './recorded-move-label';
 import { SessionCompanion } from './session-companion';
 
 /** The title-row facts and exact watcher count. */
@@ -129,9 +130,7 @@ function ActivePlaySession(
 
 function latestMove(record: FramePlayProps['record']) {
   const move = record?.moves.at(-1);
-  return move && record?.moveHeading && /^\d+$/.test(move)
-    ? `${record.moveHeading} ${move}`
-    : move;
+  return move && recordedMoveLabel(move, record?.moveHeading);
 }
 
 /** The moves are there for everyone who sees the board. What leads away from the game is for the device in play. */

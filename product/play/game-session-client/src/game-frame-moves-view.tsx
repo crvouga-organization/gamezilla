@@ -33,6 +33,7 @@ import type {
   FramePlaceProps,
   FramePlayProps,
 } from './game-session-screen-view';
+import { moveName } from './recorded-move-label';
 import { ReviewJump } from './review-jump';
 import { ReplayPrompt } from './session-companion';
 
@@ -81,19 +82,6 @@ function EarlierMoves(props: { readonly count: number }): JSX.Element {
       </Narrative>
     </Show>
   );
-}
-
-function moveName(
-  ply: number,
-  label: string,
-  heading: string | undefined,
-  side: string | undefined
-): string {
-  const word = heading ?? '';
-  const move = word === '' ? label : `${word.toLowerCase()} ${label}`;
-  return side === undefined
-    ? t`Move ${ply} · ${move}`
-    : t`Move ${ply} · ${move}, ${side}`;
 }
 
 function RecordMoves(
