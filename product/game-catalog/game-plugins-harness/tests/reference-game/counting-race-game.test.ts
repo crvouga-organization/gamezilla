@@ -18,9 +18,18 @@ import {
 } from '@product/game-session-harness/game-system';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
-import { COUNTING_RACE_GAME } from './counting-race-game';
+import { COUNTING_RACE_GAME, COUNTING_RACE_RULES } from './counting-race-game';
 
 const RACE_SYSTEM = gameSystem('counting-race', [COUNTING_RACE_GAME]);
+
+test('a replay from space actions shows the same moves as saved race history', () => {
+  const actions = ['advance', 'leap', 'hop'];
+  const end = COUNTING_RACE_RULES.replay(actions, actions.length);
+  const turns = COUNTING_RACE_RULES.moves(end, '', actions);
+  expect(turns).toHaveLength(3);
+  expect(turns).toEqual(COUNTING_RACE_RULES.moves(end, '1 3 6', []));
+  expect(turns.at(-1)?.after).toBe(end);
+});
 
 test('a game registered only through the public contracts is offered, played and counted by the shared platform', async () => {
   await using s = await openGameHarness(RACE_SYSTEM);

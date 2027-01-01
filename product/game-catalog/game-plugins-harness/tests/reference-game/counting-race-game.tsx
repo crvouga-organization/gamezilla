@@ -119,8 +119,9 @@ export const COUNTING_RACE_RULES: GameRules = {
     playedFromStart(actions.slice(0, ply)).at(-1)?.position ?? 'race:0w',
   legal,
   canWin: () => true,
-  moves: (_position, history) => {
-    const counts = history === '' ? [] : history.split(' ').map(Number);
+  moves: (_position, history, actions) => {
+    const line = history || playedFromStart(actions).at(-1)?.history;
+    const counts = line ? line.split(' ').map(Number) : [];
     return counts.map((count, ply) => {
       const from = ply === 0 ? 0 : (counts[ply - 1] ?? 0);
       const mover: GameSide = ply % 2 === 0 ? 'white' : 'black';
