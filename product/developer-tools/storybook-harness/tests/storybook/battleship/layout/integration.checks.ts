@@ -14,6 +14,29 @@ test.use({
   trace: 'retain-on-failure',
 });
 
+async function expectSalvoTargets(page: Page, showSwitch: boolean) {
+  const part = (id: string) => page.getByTestId(`game-session-board-${id}`);
+  const grid = part('target-grid');
+  const first = await part('target-a1').boundingBox();
+  const row = await grid.locator('[data-corner="row"]').first().boundingBox();
+  const column = await grid
+    .locator('[data-corner="column"]')
+    .first()
+    .boundingBox();
+  if (!row || !column || !first) throw new Error('Missing salvo coordinates');
+  expect(row.x + row.width).toBeLessThanOrEqual(first.x);
+  expect(column.y + column.height).toBeLessThanOrEqual(first.y);
+  expect(Math.min(first.width, first.height)).toBeGreaterThanOrEqual(24);
+  const actions = ['salvo-fire', 'salvo-clear'];
+  if (showSwitch) actions.push('view-own', 'view-target');
+  for (const id of actions) {
+    const button = part(id);
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect((await button.boundingBox())?.height, id).toBeGreaterThanOrEqual(44);
+    await button.click({ trial: true });
+  }
+}
+
 test('storybook integration: Battleship salvo previews the shots in order before firing', async ({
   page,
 }) => {
@@ -22,8 +45,13 @@ test('storybook integration: Battleship salvo previews the shots in order before
   const status = part('salvo-status');
   const fire = part('salvo-fire');
   for (const [width, height] of [
+    [320, 454],
     [320, 568],
     [568, 320],
+    [740, 330],
+    [844, 390],
+    [932, 430],
+    [1024, 400],
     [1024, 768],
     [390, 844],
   ] as const) {
@@ -37,11 +65,20 @@ test('storybook integration: Battleship salvo previews the shots in order before
     const last = await part('target-j10').boundingBox();
     const button = await fire.boundingBox();
     if (!bounds || !last || !button) throw new Error('Missing salvo controls');
-    expect(bounds.y).toBeGreaterThanOrEqual(last.y + last.height);
+    expect(
+      bounds.y >= last.y + last.height || bounds.x >= last.x + last.width
+    ).toBe(true);
     expect(button.y).toBeGreaterThanOrEqual(bounds.y + bounds.height);
     expect(
       await status.evaluate((el) => el.scrollWidth <= el.clientWidth)
     ).toBe(true);
+    await expectSalvoTargets(page, height !== 454);
+    if (width === 568) {
+      await part('target-c2').click();
+      await expect(part('salvo-refusal')).toBeVisible();
+      expect(await fire.boundingBox()).toEqual(button);
+      await fire.click({ trial: true });
+    }
   }
   await part('target-d4').click();
   await expect(fire).toBeDisabled();

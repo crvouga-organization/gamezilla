@@ -290,7 +290,12 @@
     );
     grid-template-rows: repeat(var(--cell-grid-columns), minmax(0, 1fr));
     @container arena-room (height < 380px) {
-      &:where(:not([data-game-replay] *)) {
+      &:where(
+          :not(
+            [data-game-replay] *,
+            [data-paired-panels]:has([data-battleship-rounds="salvo"]) *
+          )
+        ) {
         padding-block-start: 0;
         & .oceanField {
           inset-block-start: 0;
@@ -309,7 +314,7 @@
   }
 }
 @container arena-room (width < 332px) {
-  [data-paired-panels]
+  [data-paired-panels]:not(:has([data-battleship-rounds="salvo"]))
     [data-finished="false"]
     .board[data-board-theme="battleship"][data-fill="true"]:where(
       :not([data-game-replay] *)
@@ -327,7 +332,7 @@
   }
 }
 @container arena-room (height < 380px) {
-  [data-paired-panels]
+  [data-paired-panels]:not(:has([data-battleship-rounds="salvo"]))
     [data-finished="false"]
     .board[data-board-theme="battleship"][data-fill="true"]:where(
       :not([data-game-replay] *)
