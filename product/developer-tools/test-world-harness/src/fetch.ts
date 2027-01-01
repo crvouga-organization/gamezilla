@@ -1,21 +1,29 @@
 import type { ServerHttp } from '@product/app-module-shared/sync';
+import {
+  type RequestHandler,
+  type RunRequest,
+  serveFetch,
+} from '@product/app-root-shared/serve-fetch';
 
 export type SerializedFetch = {
   readonly fetch: ServerHttp;
   readonly drain: () => Promise<void>;
 };
 
-export function serializeFetch(fetchFn: ServerHttp): SerializedFetch {
-  let tail: Promise<unknown> = Promise.resolve();
+export function serializeFetch(
+  handler: RequestHandler,
+  run: RunRequest = (respond) => respond()
+): SerializedFetch {
+  let tail = Promise.resolve();
   return {
-    fetch: (input, init) => {
-      const next = tail.then(() => fetchFn(input, init));
-      tail = next.then(
+    fetch: serveFetch(handler, (respond) => {
+      const serverWork = tail.then(() => run(respond));
+      tail = serverWork.then(
         () => undefined,
         () => undefined
       );
-      return next;
-    },
+      return serverWork;
+    }),
     drain: async () => {
       for (let i = 0; i < 32; i += 1) {
         const snapshot = tail;

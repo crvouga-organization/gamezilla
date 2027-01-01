@@ -84,14 +84,17 @@ async function materializeResponse(res: Response): Promise<Response> {
   });
 }
 
-function raceWithSignal<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+function raceWithSignal<T>(
+  start: () => Promise<T>,
+  signal: AbortSignal
+): Promise<T> {
   if (signal.aborted) return Promise.reject(abortReasonOf(signal));
   return new Promise<T>((resolve, reject) => {
     const onAbort = (): void => {
       reject(abortReasonOf(signal));
     };
     signal.addEventListener('abort', onAbort, { once: true });
-    work.then(
+    start().then(
       (value) => {
         signal.removeEventListener('abort', onAbort);
         resolve(value);
@@ -104,29 +107,38 @@ function raceWithSignal<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
+export type RequestHandler = (request: Request) => Response | Promise<Response>;
+export type RunRequest = (
+  respond: () => Promise<Response>
+) => Promise<Response>;
+
+async function serveRequest(
+  request: Request,
+  handler: RequestHandler
+): Promise<Response> {
+  request.signal.throwIfAborted();
+  try {
+    const response = await handler(request);
+    request.signal.throwIfAborted();
+    return await materializeResponse(response);
+  } catch (err) {
+    if (isAbortError(err, request.signal)) throw err;
+    return new Response('Internal server error', { status: 500 });
+  }
+}
+
 export function serveFetch(
-  handler: (request: Request) => Response | Promise<Response>
+  handler: RequestHandler,
+  run: RunRequest = (respond) => respond()
 ): ServerHttp {
   return async (input, init) => {
     const request =
       input instanceof Request && init === undefined
         ? input
         : new Request(input, init);
-    if (request.signal.aborted) {
-      throw abortReasonOf(request.signal);
-    }
-    try {
-      const response = await raceWithSignal(
-        Promise.resolve(handler(request)),
-        request.signal
-      );
-      if (request.signal.aborted) {
-        throw abortReasonOf(request.signal);
-      }
-      return await materializeResponse(response);
-    } catch (err) {
-      if (isAbortError(err, request.signal)) throw err;
-      return new Response('Internal server error', { status: 500 });
-    }
+    return raceWithSignal(
+      async () => run(() => serveRequest(request, handler)),
+      request.signal
+    );
   };
 }
