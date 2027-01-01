@@ -15,6 +15,7 @@ import {
   GameReplayScreenView,
   type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
+import { checkMoveTarget } from './game-session-geometry.example';
 import { ReplayProfileLinks } from './replay-profiles';
 
 const RED = { gameId: games.connectFour, side: 'white' } as const;
@@ -244,7 +245,7 @@ const LONG_MOVES: readonly GameReplayMove[] = LONG_COLUMNS.map(
   })
 );
 
-/** A game longer than a phone's page of moves: the page holding move 11, with page controls. */
+/** Move 11 stays in view with its notation and seat in a long replay. */
 export const LongGame: Story = {
   args: {
     ply: 11,
@@ -270,6 +271,24 @@ export const LongGame: Story = {
       board={<ConnectFourStoryBoard moves={LONG_COLUMNS.slice(0, args.ply)} />}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = await canvas.findByTestId('game-history-review-moves');
+    const position = await canvas.findByTestId('game-history-review-move');
+    const panel = present(
+      position.closest('[data-game-information]'),
+      'replay information'
+    );
+    await waitFor(() => {
+      checkMoveTarget(list);
+      const text = position.getBoundingClientRect();
+      const room = panel.getBoundingClientRect();
+      if (text.bottom > room.bottom + 1 || text.top < room.top - 1)
+        throw new Error(
+          'The move record must leave room for the replay status'
+        );
+    });
+  },
 };
 
 /** A following device can focus the board without the replay title covering it. */
