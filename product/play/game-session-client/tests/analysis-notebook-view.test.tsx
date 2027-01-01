@@ -54,7 +54,7 @@ function mount(kv?: KvImplInMemory) {
   };
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <TaskContext scope="content">
+      <TaskContext scope="task" viewport={{ width: 320, height: 454 }}>
         {kv ? (
           <KvProvider value={kv}>
             <Notebook />
@@ -128,6 +128,38 @@ test('without device storage sharing stays available and saved line controls sta
   expect(document.body.textContent).not.toContain('Couldn’t read saved lines');
 });
 
+test('the notebook keeps due and search filters while the board stays on the selected move', async () => {
+  const { line } = await mountSaved([
+    { actions: ['a'], practice: { white: review(0) } },
+    { actions: ['a', 'b'], practice: { black: review(0) } },
+    { actions: ['b'] },
+  ]);
+  expect(button('saved')).toHaveAttribute('aria-haspopup', 'dialog');
+  expect(screen.queryByTestId('companion-line-search')).toBeNull();
+  expect(screen.queryByTestId('companion-note-edit')).toBeNull();
+  press(button('saved'));
+  const dialog = screen.getByRole('dialog', { name: 'Notebook' });
+  expect(dialog).toContainElement(button('due'));
+  expect(dialog).toContainElement(screen.getByTestId('companion-note-edit'));
+  press(button('due'));
+  fireEvent.input(screen.getByLabelText('Search saved lines'), {
+    target: { value: 'B' },
+  });
+  flush();
+  expect(previews()).toEqual(['A · B']);
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(line.path().map((move) => move.action)).toEqual(['b']);
+  press(button('saved'));
+  expect(button('due')).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByLabelText('Search saved lines')).toHaveValue('B');
+  expect(previews()).toEqual(['A · B']);
+  press(button('restore'));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(line.path().map((move) => move.action)).toEqual(['a', 'b']);
+});
+
 test('Due now counts lines once across seats and keeps saved order at the next deadline', async () => {
   const { clock, close } = await mountSaved([
     {
@@ -138,6 +170,7 @@ test('Due now counts lines once across seats and keeps saved order at the next d
     { actions: ['a'] },
     { actions: ['a', 'a'], practice: { white: review(0) } },
   ]);
+  press(button('saved'));
   expect(button('due').textContent).toBe('Due now (2)');
   press(button('due'));
   expect(button('due').getAttribute('aria-pressed')).toBe('true');
@@ -168,6 +201,7 @@ test('removing the only due line returns to all lines without reapplying the fil
   press(button('due'));
   press(button('restore'));
   expect(line.variation().map((move) => move.action)).toEqual(['a', 'b']);
+  press(button('saved'));
   press(button('remove'));
   press(button('confirm'));
   await untilText('Saved lines (2)');

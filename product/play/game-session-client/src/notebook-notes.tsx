@@ -74,7 +74,26 @@ function positionLabel(line: AnalysisLine, ply: number) {
   return ply === 0 ? t`Starting position` : t`Move ${ply} · ${label}`;
 }
 
-function NextNote(props: { entry: SavedVariation; line: AnalysisLine }) {
+type NotePosition = { entry: SavedVariation; line: AnalysisLine };
+
+export function CurrentNote(props: NotePosition) {
+  const ply = () => props.line.path().length;
+  return (
+    <Show when={props.entry.notes?.[ply()]}>
+      {(note) => (
+        <Narrative
+          purpose="reference"
+          update="event"
+          testId="companion-note-text"
+        >
+          {positionLabel(props.line, ply())} · {note()}
+        </Narrative>
+      )}
+    </Show>
+  );
+}
+
+function NextNote(props: NotePosition & { close: () => void }) {
   const ply = () => props.line.path().length;
   const next = createMemo(() => {
     const steps = Object.keys(props.entry.notes ?? {}).map(Number);
@@ -90,33 +109,29 @@ function NextNote(props: { entry: SavedVariation; line: AnalysisLine }) {
         label={
           <Trans>Next note · {positionLabel(props.line, next() ?? 0)}</Trans>
         }
-        run={() => props.line.seek(next() ?? ply())}
+        run={() => {
+          props.line.seek(next() ?? ply());
+          props.close();
+        }}
         dataSet={{ testid: 'companion-note-next' }}
       />
     </Show>
   );
 }
 
-export function NotebookNotes(props: {
-  book: Notebook;
-  entry: SavedVariation;
-  line: AnalysisLine;
-}) {
+export function NotebookNotes(
+  props: NotePosition & {
+    book: Notebook;
+    close: () => void;
+  }
+) {
   const [selection, select] = createSignal<Selection>();
   const ply = () => props.line.path().length;
   const note = () => props.entry.notes?.[ply()];
   const label = () => positionLabel(props.line, ply());
   return (
     <>
-      <Show when={note()}>
-        <Narrative
-          purpose="reference"
-          update="event"
-          testId="companion-note-text"
-        >
-          {label()} · {note()}
-        </Narrative>
-      </Show>
+      <CurrentNote line={props.line} entry={props.entry} />
       <Section purpose="commands">
         <Action
           scope="command"
@@ -134,7 +149,7 @@ export function NotebookNotes(props: {
           }
           dataSet={{ testid: 'companion-note-edit' }}
         />
-        <NextNote entry={props.entry} line={props.line} />
+        <NextNote entry={props.entry} line={props.line} close={props.close} />
       </Section>
       <Show when={selection()} keyed>
         {(target) => (
