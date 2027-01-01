@@ -58,6 +58,7 @@ export type SubscriptionRuntimeOptions = {
   readonly retention?: RetentionLimits | undefined;
   readonly actorId: () => string;
   readonly serverDemand?: ServerDemand | undefined;
+  readonly expectsLink?: (() => boolean) | undefined;
   readonly releasedAnswers?: ReleasedAnswers | undefined;
 };
 

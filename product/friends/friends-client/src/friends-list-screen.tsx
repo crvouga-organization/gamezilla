@@ -1,5 +1,6 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { storedText } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
@@ -57,6 +58,7 @@ function FriendLiveStatusCell(props: {
 }
 
 function FriendsListContainer(): JSX.Element {
+  useLiveSocket('friends-list');
   const engine = useSyncEngine();
   const firstSyncError = useFirstSyncError();
   const friendsState = useFriends();

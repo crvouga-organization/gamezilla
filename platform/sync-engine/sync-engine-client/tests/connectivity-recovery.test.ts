@@ -9,8 +9,10 @@ test('backgrounding the app tells recovery observation to drop its in-flight tim
   const dispose = bindSyncConnectivity(
     control.lifecycle,
     createLocalSyncStatusStore(),
-    (online) => events.push(online ? 'online' : 'offline'),
-    () => events.push('backgrounded')
+    {
+      observe: (online) => events.push(online ? 'online' : 'offline'),
+      backgrounded: () => events.push('backgrounded'),
+    }
   );
   control.setForeground(false);
   control.setOnline(false);

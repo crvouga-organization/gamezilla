@@ -84,9 +84,13 @@ test('a stopped space empties its room, and an export still has its games', asyn
   await world.apply(requestExport, 'bob');
   await world.apply(completeExport, 'bob');
   const account = await world.read((w) => deviceMemberIdOf(w, 'bob'));
-  const detail = await world.read(({ harness }) =>
-    readUtf8(harness.server.blob, `privacy/exports/${String(account)}.json`)
+  const [row] = await world.read(({ harness }) =>
+    harness.serverSql.sqlClient.query(sql<{ export_detail: string | null }>`
+      SELECT export_detail FROM profile_account_privacy
+      WHERE owner_id = ${String(account)} AND export_status = ${'Ready'}
+    `)
   );
+  const detail = row?.export_detail ?? null;
   const categories = exportDetailCategories(parseExportDetail(detail));
   expect(categories['game history and preferences']).toMatchObject({
     gameSessions: [{ mode: 'vs-bot', status: 'completed' }],

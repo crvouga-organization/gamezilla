@@ -5,7 +5,7 @@ import { isUuid } from '@platform/uuid-shared/uuid';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import { ApiSecretName } from '@product/app-root-shared/secret-names';
 
-const ROOM_TICKET_LIFETIME_MS = 60_000;
+export const ROOM_TICKET_LIFETIME_MS = 60_000;
 const ROOM_TICKET_CLEANUP_INTERVAL_MS = 2 * ROOM_TICKET_LIFETIME_MS;
 const MAX_ROOM_TICKET_LENGTH = 4096;
 const ROOM_TICKET_PATTERN = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/;

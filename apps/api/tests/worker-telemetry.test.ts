@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+import { recordRoomUsageSummary } from '@apps/api/room-usage-metrics';
 import {
   deployedMetricsAggregate,
   isDeployed,
@@ -11,7 +12,10 @@ import {
   telemetrySink,
   traceBugReportRequest,
 } from '@apps/api/worker-telemetry';
+import { metrics } from '@opentelemetry/api';
 import { OTLP_ARCHIVE_URLS } from '@platform/observability-archive-shared/otlp-archive-sink';
+import { ATTR } from '@platform/observability-shared/attributes';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 
 const ARCHIVE_SETTINGS = {
@@ -141,16 +145,20 @@ test('traceSampleRatioForEnv samples 0.1% in production and 100% elsewhere', () 
   expect(traceSampleRatioForEnv({})).toBe(1);
 });
 
-test('ingestBrowserMetrics skips DO fetch when there are zero metric points', async () => {
+test('ingestBrowserMetrics skips DO fetch when there are zero metric points and pins enam placement', async () => {
   let fetches = 0;
+  const getOptions: ({ readonly locationHint?: string } | undefined)[] = [];
   const hub = {
     idFromName: () => ({}),
-    get: () => ({
-      fetch: async () => {
-        fetches += 1;
-        return new Response(null, { status: 204 });
-      },
-    }),
+    get: (_id: object, options?: { readonly locationHint?: string }) => {
+      getOptions.push(options);
+      return {
+        fetch: async () => {
+          fetches += 1;
+          return new Response(null, { status: 204 });
+        },
+      };
+    },
   };
   const { ingestBrowserMetrics } = telemetryEndpointOptions(
     {
@@ -190,4 +198,113 @@ test('ingestBrowserMetrics skips DO fetch when there are zero metric points', as
   const nonEmptyRes = await ingestBrowserMetrics?.(nonEmptyPayload);
   expect(nonEmptyRes?.status).toBe(204);
   expect(fetches).toBe(1);
+  expect(getOptions).toEqual([{ locationHint: 'enam' }]);
+});
+
+type RecordedCounter = {
+  readonly name: string;
+  readonly value: number;
+  readonly attributes: Readonly<Record<string, unknown>> | undefined;
+  readonly unit: string | undefined;
+};
+
+function withRecordingMeter(run: (recorded: RecordedCounter[]) => void): void {
+  const recorded: RecordedCounter[] = [];
+  const base = metrics.getMeter('recording-fallback');
+  const meter: typeof base = {
+    createCounter: (name, options) => ({
+      add: (value, attributes) => {
+        recorded.push({ name, value, attributes, unit: options?.unit });
+      },
+    }),
+    createGauge: base.createGauge.bind(base),
+    createHistogram: base.createHistogram.bind(base),
+    createUpDownCounter: base.createUpDownCounter.bind(base),
+    createObservableGauge: base.createObservableGauge.bind(base),
+    createObservableCounter: base.createObservableCounter.bind(base),
+    createObservableUpDownCounter:
+      base.createObservableUpDownCounter.bind(base),
+    addBatchObservableCallback: base.addBatchObservableCallback.bind(base),
+    removeBatchObservableCallback:
+      base.removeBatchObservableCallback.bind(base),
+  };
+  const spy = spyOn(metrics, 'getMeter').mockReturnValue(meter);
+  try {
+    run(recorded);
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+test('recordRoomUsageSummary emits non-PII counters by moduleName and skips zeros', () => {
+  withRecordingMeter((recorded) => {
+    recordRoomUsageSummary({
+      event: 'room.usage_summary',
+      moduleName: assertRoomModuleName('chess-match'),
+      trigger: 'last_detach',
+      storageWrites: 3,
+      storageReads: 7,
+      connectionsOpened: 2,
+      commandsHandled: 8,
+      awakeMs: 145,
+      hibernationRestores: 0,
+    });
+    expect(recorded).toEqual([
+      {
+        name: 'room.usage.storage_writes',
+        value: 3,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'chess-match' },
+        unit: '{write}',
+      },
+      {
+        name: 'room.usage.storage_reads',
+        value: 7,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'chess-match' },
+        unit: '{read}',
+      },
+      {
+        name: 'room.usage.connections_opened',
+        value: 2,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'chess-match' },
+        unit: '{connection}',
+      },
+      {
+        name: 'room.usage.commands_handled',
+        value: 8,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'chess-match' },
+        unit: '{command}',
+      },
+      {
+        name: 'room.usage.awake_ms',
+        value: 145,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'chess-match' },
+        unit: 'ms',
+      },
+    ]);
+  });
+});
+
+test('recordRoomUsageSummary rejects negative counters and emits non-zero restores', () => {
+  withRecordingMeter((recorded) => {
+    const base = {
+      event: 'room.usage_summary' as const,
+      moduleName: assertRoomModuleName('space'),
+      trigger: 'forgotten' as const,
+      storageWrites: 0,
+      storageReads: 0,
+      connectionsOpened: 0,
+      commandsHandled: 0,
+      hibernationRestores: 1,
+    };
+    expect(() => recordRoomUsageSummary({ ...base, awakeMs: -1 })).toThrow();
+    expect(() => recordRoomUsageSummary({ ...base, awakeMs: 0 })).not.toThrow();
+    expect(recorded).toEqual([
+      {
+        name: 'room.usage.hibernation_restores',
+        value: 1,
+        attributes: { [ATTR.APP_ROOM_MODULE]: 'space' },
+        unit: '{restore}',
+      },
+    ]);
+  });
 });

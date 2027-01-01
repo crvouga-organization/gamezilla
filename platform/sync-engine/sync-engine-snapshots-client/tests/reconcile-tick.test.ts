@@ -17,6 +17,7 @@ function openTicks(options: {
   readonly scopes: readonly string[];
   readonly covers?: (scope: string) => boolean;
   readonly keepsCurrent?: (scope: string) => boolean;
+  readonly expectsLink?: () => boolean;
   readonly late?: () => readonly string[];
   readonly hashOf?: (scope: string) => string;
 }) {
@@ -40,6 +41,9 @@ function openTicks(options: {
       covers: options.covers ?? (() => false),
       keepsCurrent: ({ scope }) => options.keepsCurrent?.(scope) ?? false,
       dueAtTick: options.late ?? (() => []),
+      ...(options.expectsLink === undefined
+        ? {}
+        : { expectsLink: options.expectsLink }),
     },
     ask: (asked) => {
       for (const scope of asked === 'all' ? scopes : asked) {
@@ -173,4 +177,39 @@ test('isForegroundSyncFresh honors 15-minute window only when push covers every 
   expect(fresh(null)).toBe(false);
   expect(fresh(nowMs - 1_000, () => false, [])).toBe(true);
   expect(fresh(nowMs - 1_000, () => false, ['a'])).toBe(false);
+});
+
+test('when a live socket is intentionally closed, fallback checks coalesce and back off from 15m to 60m', () => {
+  const world = openTicks({
+    scopes: ['a', 'b'],
+    covers: () => false,
+    expectsLink: () => false,
+  });
+  world.pass(29);
+  expect(world.asksOf('a')).toEqual([]);
+  expect(world.asksOf('b')).toEqual([]);
+
+  world.pass(1 + 60 + 120 + 120);
+  expect(world.asksOf('a')).toEqual([30, 90, 210, 330]);
+  expect(world.asksOf('b')).toEqual([30, 90, 210, 330]);
+
+  world.forgetAsks();
+  world.reconcile.saved();
+  world.pass(30);
+  expect(world.asksOf('a')).toEqual([360]);
+  world.reconcile.stop();
+});
+
+test('when a live socket is intentionally closed, unpaid self-echo debts do not trigger extra HTTP queries', () => {
+  const world = openTicks({
+    scopes: ['a'],
+    covers: () => false,
+    expectsLink: () => false,
+    late: () => ['a'],
+  });
+  world.pass(29);
+  expect(world.asksOf('a')).toEqual([]);
+  world.pass(1);
+  expect(world.asksOf('a')).toEqual([30]);
+  world.reconcile.stop();
 });

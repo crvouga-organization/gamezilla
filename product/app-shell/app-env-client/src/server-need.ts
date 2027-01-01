@@ -30,17 +30,43 @@ export function ServerNeedSinkProvider(props: {
   });
 }
 
+export type ServerNeedOptions = {
+  readonly liveSocket?: boolean | undefined;
+};
+
 export function useServerNeed(
   reason: string,
-  isNeeded: Accessor<boolean> = whileShown
+  isNeeded: Accessor<boolean> = whileShown,
+  options?: ServerNeedOptions
 ): void {
   const demand = useOptionalClientEnv()?.serverDemand;
   const sink = useContext(ServerNeedSinkContext);
+  const holdSocket = options?.liveSocket !== false;
   createSteadyEffect(isNeeded, (needed) => {
     if (!needed) return;
     demand?.need(reason);
     sink?.(reason);
+    return holdSocket ? demand?.holdLiveSocket(reason) : undefined;
   });
+}
+
+export function useLiveSocket(
+  reason: string,
+  isNeeded: Accessor<boolean> = whileShown
+): void {
+  const demand = useOptionalClientEnv()?.serverDemand;
+  createSteadyEffect(isNeeded, (needed) => {
+    if (!needed || demand === undefined) return;
+    return demand.holdLiveSocket(reason);
+  });
+}
+
+export function useLiveSocketNeeded(): Accessor<boolean> {
+  const demand = useOptionalClientEnv()?.serverDemand;
+  if (demand === undefined) return () => true;
+  const [needed, setNeeded] = createSignal(demand.needsLiveSocket());
+  onCleanup(demand.onLiveSocketChange(setNeeded));
+  return needed;
 }
 
 export function useServerIsNeeded(): Accessor<boolean> {

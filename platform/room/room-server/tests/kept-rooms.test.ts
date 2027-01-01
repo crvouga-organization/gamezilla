@@ -141,3 +141,43 @@ test('a room never put away is read and renamed as before, and gets no file', as
   expect(await files.listKeys()).toEqual([]);
   expect(roomsWithKept(room.rooms, undefined)).toBe(room.rooms);
 });
+
+test('a kept store is dual-written, read before files, and renamed alongside files', async () => {
+  const files = new ObjectStoreImplInMemory();
+  const rows = new Map<string, RoomState>();
+  const kept = {
+    read: async (topic: string) => rows.get(topic) ?? null,
+    put: async (topic: string, state: RoomState) => {
+      rows.set(topic, structuredClone(state));
+    },
+  };
+  const state = { [SEATS]: { alice: 1 }, [WINNER]: 'alice' };
+  const room = roomsHolding(state);
+  await putRoomAway({
+    rooms: room.rooms,
+    files,
+    kept,
+    topic: TOPIC,
+    state,
+    lastCommand: LAST,
+  });
+  expect(rows.get(TOPIC)).toEqual(state);
+  expect(JSON.parse((await readUtf8(files, FILE)) ?? 'null')).toEqual(state);
+
+  rows.set(TOPIC, { [SEATS]: { alice: 9 }, [WINNER]: 'alice' });
+  expect(await roomsWithKept(room.rooms, files, kept).read(TOPIC)).toEqual({
+    [SEATS]: { alice: 9 },
+    [WINNER]: 'alice',
+  });
+
+  await roomsWithKept(room.rooms, files, kept).eraseIdentity(
+    TOPIC,
+    'alice',
+    'gone'
+  );
+  expect(rows.get(TOPIC)).toEqual({ [SEATS]: { gone: 9 }, [WINNER]: 'gone' });
+  expect(JSON.parse((await readUtf8(files, FILE)) ?? 'null')).toEqual({
+    [SEATS]: { gone: 1 },
+    [WINNER]: 'gone',
+  });
+});

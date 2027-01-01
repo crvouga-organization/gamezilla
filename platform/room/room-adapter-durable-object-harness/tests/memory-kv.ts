@@ -28,7 +28,9 @@ export class MemoryKv implements DurableObjectKvStorage {
       this.values.set(name, item);
     if (
       this.interruptAfterEventWrite &&
-      Object.keys(entries).some((name) => name.includes('.e.'))
+      Object.keys(entries).some(
+        (name) => name.includes('.e.') || name.endsWith('.log')
+      )
     ) {
       this.interruptAfterEventWrite = false;
       throw new Error('stopped after event write');

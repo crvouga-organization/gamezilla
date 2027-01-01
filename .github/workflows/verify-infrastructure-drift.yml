@@ -30,6 +30,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+      PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+      PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
@@ -56,3 +58,197 @@ jobs:
         run: bunx turbo run @product/infra-server#drift:github-security
       - name: Detect shared services drift through OpenTofu
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:fleet
+      - name: Detect production foundation drift through OpenTofu
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:foundation
+      - name: Detect production edge drift through OpenTofu
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#drift:edge
+
+  infra-audit-probe:
+    name: Probe live infrastructure state (read-only)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+      PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+      PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+    steps:
+      - name: Read Cloudflare and PlanetScale state without mutations or secrets
+        run: |
+          set -euo pipefail
+          for var in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PLANETSCALE_SERVICE_TOKEN_ID PLANETSCALE_SERVICE_TOKEN PRODUCT_IDENTITY_JSON; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Missing required env var ${var}"
+              exit 1
+            fi
+          done
+
+          namespace="$(jq -r '.technical.namespace // empty' <<< "$PRODUCT_IDENTITY_JSON")"
+          zone_name="$(jq -r '.brand.domain // empty' <<< "$PRODUCT_IDENTITY_JSON")"
+          ps_org="$(jq -r '.external.planetscaleOrganization // empty' <<< "$PRODUCT_IDENTITY_JSON")"
+          if [ -z "$namespace" ] || [ -z "$zone_name" ] || [ -z "$ps_org" ]; then
+            echo "::error::PRODUCT_IDENTITY_JSON is missing namespace, domain, or planetscaleOrganization"
+            exit 1
+          fi
+
+          shared_bucket="${namespace}-shared"
+          retired_ci_bucket="${namespace}-ci-artifacts"
+          ps_db="${namespace}-production"
+          body="$(mktemp)"
+          trap 'rm -f "$body"' EXIT
+
+          cf_get() {
+            local path="$1"
+            printf 'header = "Authorization: Bearer %s"\n' "$CLOUDFLARE_API_TOKEN" | \
+              curl -sS --request GET --max-time 20 -K - \
+                -o "$body" -w '%{http_code}' \
+                "https://api.cloudflare.com/client/v4${path}"
+          }
+
+          ps_get() {
+            local path="$1"
+            printf 'header = "Authorization: %s:%s"\nheader = "Accept: application/json"\n' \
+              "$PLANETSCALE_SERVICE_TOKEN_ID" "$PLANETSCALE_SERVICE_TOKEN" | \
+              curl -sS --request GET --max-time 20 -K - \
+                -o "$body" -w '%{http_code}' \
+                "https://api.planetscale.com/v1${path}"
+          }
+
+          cf_errors_if_any() {
+            if jq -e '.success == false' "$body" >/dev/null 2>&1; then
+              jq -c '{errors: [.errors[]? | {code, message}]}' "$body"
+              return 0
+            fi
+            return 1
+          }
+
+          probe_section() {
+            echo ""
+            echo "=== $1 ==="
+          }
+
+          probe_section "Cloudflare zone (${zone_name})"
+          code="$(cf_get "/zones?name=${zone_name}&account.id=${CLOUDFLARE_ACCOUNT_ID}")"
+          echo "http=${code}"
+          zone_id=""
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{zones: [.result[]? | {id, name, status, plan: .plan.name}]}' "$body"
+            zone_id="$(jq -r '.result[0].id // empty' "$body")"
+          fi
+
+          probe_section "Cloudflare zone rulesets"
+          if [ -n "$zone_id" ]; then
+            code="$(cf_get "/zones/${zone_id}/rulesets")"
+            echo "http=${code}"
+            if [ "$code" = "200" ] && ! cf_errors_if_any; then
+              jq '{rulesets: [.result[]? | {id, name, kind, phase, version, last_updated}]}' "$body"
+              zone_ruleset_ids="$(jq -r '.result[]? | select(.kind == "zone") | .id' "$body")"
+              while IFS= read -r rid; do
+                [ -z "$rid" ] && continue
+                dcode="$(cf_get "/zones/${zone_id}/rulesets/${rid}")"
+                echo "ruleset=${rid} http=${dcode}"
+                if [ "$dcode" = "200" ] && ! cf_errors_if_any; then
+                  jq '{id: .result.id, name: .result.name, phase: .result.phase, version: .result.version, rules: [.result.rules[]? | {id, action, description, enabled, expression}]}' "$body"
+                fi
+              done <<< "$zone_ruleset_ids"
+            fi
+          else
+            echo "skipped (zone_id not resolved)"
+          fi
+
+          probe_section "Cloudflare DNS records"
+          if [ -n "$zone_id" ]; then
+            code="$(cf_get "/zones/${zone_id}/dns_records?per_page=100")"
+            echo "http=${code}"
+            if [ "$code" = "200" ] && ! cf_errors_if_any; then
+              jq '{records: [.result[]? | {id, type, name, proxied, ttl, content: (if .type == "TXT" then "(redacted txt, len=" + ((.content // "") | length | tostring) + ")" else .content end)}]}' "$body"
+            fi
+          else
+            echo "skipped (zone_id not resolved)"
+          fi
+
+          probe_section "Cloudflare R2 buckets"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets?per_page=100")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{buckets: [.result.buckets[]? | {name, creation_date, location}]}' "$body"
+          fi
+
+          probe_section "Cloudflare R2 lifecycle (${shared_bucket})"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${shared_bucket}/lifecycle")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{rules: [.result.rules[]? | {id, enabled, conditions, delete_objects_transition, abort_multipart_uploads_transition, storage_class_transitions}]}' "$body"
+          fi
+
+          probe_section "Cloudflare retired R2 bucket status (${retired_ci_bucket})"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${retired_ci_bucket}")"
+          echo "bucket_http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{name: .result.name, creation_date: .result.creation_date, location: .result.location}' "$body"
+            lcode="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${retired_ci_bucket}/lifecycle")"
+            echo "lifecycle_http=${lcode}"
+            if [ "$lcode" = "200" ] && ! cf_errors_if_any; then
+              jq '{rules: [.result.rules[]? | {id, enabled, conditions, delete_objects_transition, abort_multipart_uploads_transition}]}' "$body"
+            fi
+          fi
+
+          probe_section "Cloudflare notification policies"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/alerting/v3/policies")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{policies: [.result[]? | {id, name, enabled, alert_type, description, filters, mechanism_counts: ((.mechanisms // {}) | with_entries(.value |= length))}]}' "$body"
+          fi
+
+          probe_section "Cloudflare account subscriptions / spend policies"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/subscriptions")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{subscriptions: [.result[]? | {id, state, frequency, price, currency, rate_plan: {id: .rate_plan.id, public_name: .rate_plan.public_name, scope: .rate_plan.scope}}]}' "$body"
+          fi
+
+          probe_section "Cloudflare Worker scripts"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{scripts: [.result[]? | {id, modified_on, compatibility_date, usage_model}]}' "$body"
+          fi
+
+          probe_section "Cloudflare Durable Object namespaces"
+          code="$(cf_get "/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/durable_objects/namespaces?per_page=100")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && ! cf_errors_if_any; then
+            jq '{namespaces: [.result[]? | {id, name, script, class, use_sqlite}]}' "$body"
+          fi
+
+          probe_section "PlanetScale branches (${ps_db})"
+          code="$(ps_get "/organizations/${ps_org}/databases/${ps_db}/branches")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && jq -e '.data' "$body" >/dev/null 2>&1; then
+            jq '{branches: [.data[]? | {name, ready, production, default, cluster_name, region: .region.slug, safe_migrations, restored_from_branch: .restored_from_branch.name}]}' "$body"
+          fi
+
+          probe_section "PlanetScale dedicated read replicas (${ps_db}/main)"
+          code="$(ps_get "/organizations/${ps_org}/databases/${ps_db}/branches/main/dedicated-read-replicas")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && jq -e '.data' "$body" >/dev/null 2>&1; then
+            jq '{replicas: [.data[]? | {id, name, region: .region.slug, cluster_name, ready, state}]}' "$body"
+          fi
+
+          probe_section "PlanetScale backup policies (${ps_db})"
+          code="$(ps_get "/organizations/${ps_org}/databases/${ps_db}/backup-policies")"
+          echo "http=${code}"
+          if [ "$code" = "200" ] && jq -e '.data' "$body" >/dev/null 2>&1; then
+            jq '{backup_policies: [.data[]? | {id, name, display_name, target, frequency_unit, frequency_value, retention_unit, retention_value, schedule_day, schedule_time, schedule_week}]}' "$body"
+          fi
+
+          probe_section "PlanetScale token scope probe (status codes only)"
+          org_code="$(ps_get "/organizations/${ps_org}")"
+          inv_code="$(ps_get "/organizations/${ps_org}/invoices")"
+          echo "read_organization_http=${org_code}"
+          echo "read_invoices_http=${inv_code}"

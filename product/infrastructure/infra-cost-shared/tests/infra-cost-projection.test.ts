@@ -189,7 +189,8 @@ test('more online matches than app opens do not count extra app opens', () => {
   const extraMatches = 48 - 14;
   const extraReqsPerKnown =
     (at48.requestsPerPerson - at14.requestsPerPerson) / (1 - base.serverFree);
-  const requestsPerExtraMatch = 4.5 + 1 + 3;
+  const requestsPerExtraMatch =
+    actionUsage('onlineMatch', 'now').requests + 1 + 3;
   expect(extraReqsPerKnown).toBeCloseTo(
     extraMatches * requestsPerExtraMatch,
     1

@@ -45,7 +45,10 @@ function requireRoomServiceReceipt(value: unknown): RoomServiceReceipt {
 
 type RoomNamespace = {
   idFromName(topic: string): object;
-  get(id: object): { fetch(request: Request): Promise<Response> };
+  get(
+    id: object,
+    options?: { readonly locationHint?: string }
+  ): { fetch(request: Request): Promise<Response> };
 };
 
 type RoomServiceOptions = {
@@ -66,7 +69,9 @@ export function createRoomService(
   return roomServiceClient((topic, request) => {
     if (namespace === undefined)
       throw new Error('Room service binding is missing');
-    return namespace.get(namespace.idFromName(topic)).fetch(request);
+    return namespace
+      .get(namespace.idFromName(topic), { locationHint: 'enam' })
+      .fetch(request);
   }, options);
 }
 

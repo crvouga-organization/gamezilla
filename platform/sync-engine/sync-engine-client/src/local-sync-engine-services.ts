@@ -98,15 +98,19 @@ export function recoveryFor(
 export function bindSyncConnectivity(
   lifecycle: AppLifecycle | undefined,
   status: LocalSyncStatusStore,
-  observe?: (online: boolean) => void,
-  backgrounded?: () => void
+  handlers: {
+    readonly observe?: (online: boolean) => void;
+    readonly backgrounded?: () => void;
+    readonly foregrounded?: () => void;
+  } = {}
 ): () => void {
   status.patch({ online: lifecycle?.isOnline() ?? true });
   return (
     lifecycle?.subscribe((event) => {
-      if (event === 'background') backgrounded?.();
+      if (event === 'background') handlers.backgrounded?.();
+      if (event === 'foreground') handlers.foregrounded?.();
       if (event === 'online' || event === 'offline') {
-        observe?.(event === 'online');
+        handlers.observe?.(event === 'online');
         status.patch({ online: event === 'online' });
       }
     }) ?? (() => undefined)
@@ -118,18 +122,36 @@ type PushArgs = Parameters<typeof attachPushIfConfigured>;
 export type UploadingState = PushArgs[0] & {
   readonly options: Pick<
     ResolvedLocalSyncEngineOptions,
-    'uploadsHandedOver' | 'db' | 'getMutationEnv' | 'serverDemand' | 'push'
+    | 'uploadsHandedOver'
+    | 'db'
+    | 'getMutationEnv'
+    | 'serverDemand'
+    | 'push'
+    | 'timers'
   >;
   readonly uploads: { enabled: boolean };
+  liveSocketBackgrounded?: boolean;
+  backgroundDetachTimer?: unknown;
   readonly uploadQueue: Pick<MutationUploadQueue, 'start' | 'wake'>;
   readonly blobs: Pick<EngineBlobRuntime, 'start' | 'wake'>;
   readonly reportError: (error: unknown) => void;
 };
 
+export function wantsLiveSocket(
+  state: Pick<UploadingState, 'options' | 'liveSocketBackgrounded'>
+): boolean {
+  const demand = state.options.serverDemand;
+  return (
+    demand.hasAccount() &&
+    demand.needsLiveSocket() &&
+    state.liveSocketBackgrounded !== true
+  );
+}
+
 export function startUploads(state: UploadingState): void {
   if (!state.uploads.enabled) return;
   state.uploadQueue.start();
-  if (state.options.serverDemand.isNeeded()) state.blobs.start();
+  if (state.options.serverDemand.hasAccount()) state.blobs.start();
 }
 
 export function wakeUploads(
@@ -143,7 +165,7 @@ export function wakeUploads(
 export function expectLiveUpdates(state: UploadingState): boolean {
   const anotherTabOwns =
     !state.uploads.enabled && state.options.uploadsHandedOver !== undefined;
-  if (anotherTabOwns || !state.options.serverDemand.isNeeded()) return false;
+  if (anotherTabOwns || !wantsLiveSocket(state)) return false;
   if (state.options.push !== undefined) state.runtime.checks.expectLink();
   return true;
 }
@@ -154,6 +176,17 @@ export async function attachLiveUpdates(
 ): Promise<void> {
   if (expectLiveUpdates(state))
     await attachPushIfConfigured(state, getMergeDeps);
+}
+
+export function registerMutationDrainFor(state: {
+  readonly mutationDrains: Set<() => Promise<void>>;
+}): (drain: () => Promise<void>) => () => void {
+  return (drain) => {
+    state.mutationDrains.add(drain);
+    return () => {
+      state.mutationDrains.delete(drain);
+    };
+  };
 }
 
 export function takeOverUploads(

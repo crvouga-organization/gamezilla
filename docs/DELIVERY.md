@@ -83,7 +83,7 @@ need operational investigation. Assign the issue to take over or add
 It skips issues referenced by open PRs. After three unsuccessful attempts
 it adds `triage`. Remove that label to retry after investigating.
 
-[Repair Source](../.github/workflows/repair-source.yml) runs on GitHub-hosted
+[Source repair](../.github/workflows/ops-agent-assignment.yml) runs on GitHub-hosted
 runners. Only model requests go to the homelab chat completions endpoint.
 The `factory` environment holds `INFERENCE_TOKEN` and `FACTORY_GITHUB_TOKEN`.
 The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no

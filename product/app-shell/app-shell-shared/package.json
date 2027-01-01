@@ -25,6 +25,7 @@
     "@product/app-module-shared": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/billing-shared": "workspace:*",
+    "@product/feedback-shared": "workspace:*",
     "@product/friends-shared": "workspace:*",
     "@product/game-catalog-shared": "workspace:*",
     "@product/game-matchmaking-shared": "workspace:*",

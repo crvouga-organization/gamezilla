@@ -152,7 +152,7 @@ async function listenAtDoor(
   if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
   const topic = doorbellTopic(door);
   return hub
-    .get(hub.idFromName(doorbellHubName(topic)))
+    .get(hub.idFromName(doorbellHubName(topic)), { locationHint: 'enam' })
     .fetch(hubUpgradeRequest(c.req.raw, [topic], null, { listenOnly: true }));
 }
 

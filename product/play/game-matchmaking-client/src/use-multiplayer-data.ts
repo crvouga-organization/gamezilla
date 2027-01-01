@@ -14,7 +14,10 @@ import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room'
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { REACTION_POLICY } from '@product/game-session-shared/simulation-match-input';
-import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import {
+  useCan,
+  useMatchedGameAllowance,
+} from '@product/permissions-client/use-can';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useOptionalLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
@@ -42,6 +45,7 @@ import { useWatchedMatch } from './use-watched-match';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
+  readonly space_id?: string | null;
   readonly match_id?: string | null;
   readonly standing: string;
   readonly time_control: string | null;
@@ -71,27 +75,65 @@ function useMatchHost(spaceId: Accessor<string | null | undefined>) {
   return spaces;
 }
 
+export function useMultiplayerStandalone(
+  spaceId: Accessor<string | null | undefined>
+): {
+  readonly standalone: Accessor<boolean>;
+  readonly ready: Accessor<boolean>;
+} {
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const ready = () => {
+    const id = spaceId();
+    if (!id || localSoloSpaces === null) return true;
+    return localSoloSpaces.ready();
+  };
+  const standalone = () => {
+    const id = spaceId();
+    if (!id) return true;
+    return (
+      localSoloSpaces !== null &&
+      localSoloSpaces.ready() &&
+      localSoloSpaces.isLocal(id)
+    );
+  };
+  return { standalone, ready };
+}
+
 export function useMultiplayerScopeQueries(
   myId: Accessor<string>,
-  spaceId: Accessor<string | null | undefined>
+  spaceId: Accessor<string | null | undefined>,
+  standalone: Accessor<boolean> = () => false
 ) {
-  return { spaces: useMatchHost(spaceId), ...useMatchRows(myId, spaceId) };
+  return {
+    spaces: useMatchHost(spaceId),
+    ...useMatchRows(myId, spaceId, standalone),
+  };
 }
 
 function useMatchRows(
   myId: Accessor<string>,
-  spaceId: Accessor<string | null | undefined>
+  spaceId: Accessor<string | null | undefined>,
+  standalone: Accessor<boolean>
 ) {
-  const games = createQuery(
-    () => sql<MultiplayerGame>`SELECT ${GAME_COLUMNS} FROM chess_multiplayer_games AS g
+  const games = createQuery(() =>
+    standalone()
+      ? sql<MultiplayerGame>`SELECT ${GAME_COLUMNS} FROM chess_multiplayer_games AS g
+    JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+    WHERE p.owner_id = ${myId()} AND p.deleted_at IS NULL AND g.deleted_at IS NULL`
+      : sql<MultiplayerGame>`SELECT ${GAME_COLUMNS} FROM chess_multiplayer_games AS g
     JOIN chess_multiplayer_players AS p ON p.game_id = g.id
     JOIN spaces AS s ON s.host_member_id = p.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
       AND p.deleted_at IS NULL AND g.deleted_at IS NULL`
   );
-  const searches = createQuery(
-    () => sql<MultiplayerSearchRow>`
-    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms, c.lease_until_ms
+  const searches = createQuery(() =>
+    standalone()
+      ? sql<MultiplayerSearchRow>`
+    SELECT c.search_id, c.space_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms, c.lease_until_ms
+    FROM chess_opponent_searches AS c
+    WHERE c.owner_id = ${myId()} AND c.deleted_at IS NULL`
+      : sql<MultiplayerSearchRow>`
+    SELECT c.search_id, c.space_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms, c.lease_until_ms
     FROM chess_opponent_searches AS c
     JOIN spaces AS s ON s.host_member_id = c.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
@@ -105,7 +147,9 @@ function useMatchRows(
 }
 
 export function useMultiplayerSpaceWarming() {
-  useMatchRows(useMyId(), useSpaceRoomSessionId());
+  const spaceId = useSpaceRoomSessionId();
+  const { standalone } = useMultiplayerStandalone(spaceId);
+  useMatchRows(useMyId(), spaceId, standalone);
   useMatchedGameToday();
 }
 
@@ -296,12 +340,16 @@ export function useMultiplayerData(
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
-  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  const { standalone, ready: standaloneReady } =
+    useMultiplayerStandalone(spaceId);
+  const scope = useMultiplayerScopeQueries(myId, spaceId, standalone);
   const { searches, ratings, spaces, games } = scope;
-  const seeksForSpace = useSpaceCan(
+  const spaceSeek = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.matchmakingSeekForSpace
   );
+  const canUse = useCan(PERMISSION.matchmakingUse);
+  const seeksForSpace = () => (standalone() ? canUse() : spaceSeek());
   useSpaceSubscription(spaceId, sync);
   const match = useStoredMatch(games, gameId);
   const { ownGame, roomGame, awaitingRoom, rawGame } = match;
@@ -324,6 +372,7 @@ export function useMultiplayerData(
     gameId,
     myId,
     spaceId,
+    standalone,
     seeksForSpace,
     game,
     current,
@@ -340,7 +389,10 @@ export function useMultiplayerData(
       const current = game();
       return current !== null && multiplayerSideOf(current, myId()) !== null;
     },
-    scopeLoading: () => spaces.isLoading() || games.isLoading(),
+    scopeLoading: () =>
+      !standaloneReady() ||
+      (!standalone() && spaces.isLoading()) ||
+      games.isLoading(),
     loading: () =>
       searches.isLoading() || ratings.isLoading() || awaitingRoom(),
   };

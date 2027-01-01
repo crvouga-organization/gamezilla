@@ -2,6 +2,7 @@ import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FEEDBACK_TABLES } from '@product/feedback-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
@@ -36,4 +37,5 @@ export const BOOT_TABLES = {
   billing: BILLING_TABLES,
   permissions: PERMISSIONS_TABLES,
   observatory: OBSERVATORY_TABLES,
+  feedback: FEEDBACK_TABLES,
 };

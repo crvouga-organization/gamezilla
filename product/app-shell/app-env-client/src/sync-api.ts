@@ -19,6 +19,9 @@ function httpClient(args: {
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
 }) {
@@ -27,6 +30,7 @@ function httpClient(args: {
     fetchFn: args.fetchFn,
     auth: args.auth,
     getFreshAuthToken: args.getFreshAuthToken,
+    onAuthHttpStatus: args.onAuthHttpStatus,
     now: args.clock.now,
     timers: args.timers,
   });
@@ -37,6 +41,9 @@ export async function postAppQueries(args: {
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly requests: readonly QueryRequest[];
@@ -61,6 +68,9 @@ export async function postMutationBatch(args: {
   readonly auth: SyncClientAuth;
   readonly userId: string;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
@@ -75,6 +85,9 @@ export function appBlobTransport(args: {
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
 }): BlobTransport {

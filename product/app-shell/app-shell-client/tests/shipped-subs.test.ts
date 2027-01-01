@@ -17,6 +17,7 @@ const DATA_NAMES = [
   'billing',
   'permissions',
   'observatory',
+  'feedback',
 ] as const;
 
 const CLIENT_NAMES = [
@@ -47,6 +48,8 @@ const TABLE_NAMES = [
   'billing_payment_evidence',
   'billing_reconciliation_progress',
   'billing_subscriptions',
+  'bug_report_daily_limits',
+  'bug_reports',
   'chess_game_session_seats',
   'chess_multiplayer_commands',
   'chess_multiplayer_device_control',
@@ -99,6 +102,7 @@ const TABLE_NAMES = [
   'puzzle_content_publications',
   'puzzle_content_revisions',
   'spaces',
+  'spaces_kept_rooms',
   'spaces_open_sessions',
   'spaces_users',
 ] as const;

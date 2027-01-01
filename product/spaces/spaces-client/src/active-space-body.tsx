@@ -2,6 +2,7 @@ import { useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
@@ -162,6 +163,13 @@ function useSpaceStageStatus(
  * (`live` true), so the rows around the stage never unmount between the two.
  */
 export function ActiveSpaceBody(props: ActiveSpaceBodyProps): JSX.Element {
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  useLiveSocket(
+    'shared-space',
+    () =>
+      localSoloSpaces === null ||
+      (localSoloSpaces.ready() && !localSoloSpaces.isLocal(props.spaceId))
+  );
   const connection = useSpaceHostConnection();
   const engine = useSyncEngine();
   const browse = useStoredBrowse();

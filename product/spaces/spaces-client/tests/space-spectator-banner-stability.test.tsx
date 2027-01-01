@@ -68,6 +68,10 @@ function renderControlSession(initial: InitialSession) {
     setFollowing,
     setControllerAbsent,
     takeovers: () => takeovers,
+    passTime: (ms: number) => {
+      clock.advance(ms);
+      flush();
+    },
   };
 }
 
@@ -154,6 +158,34 @@ test('a space that opens already spectating keeps the banner in SpaceBar until i
   expect(spaceBar()?.querySelector('[data-control="following"]')).toBeNull();
 
   session.setOnline(true);
+  flush();
+  expect(spaceBar()?.querySelector('[data-control="following"]')).toBeNull();
+  expect(
+    floatingBanner()?.contains(
+      screen.getByTestId('space-device-control-status')
+    )
+  ).toBe(true);
+});
+
+// regression: the-spectating-bar-stayed-over-the-board
+test('a floating spectator banner moves into SpaceBar once the watcher taps the page', () => {
+  const session = renderControlSession({ width: 390, following: false });
+  session.setFollowing(true);
+  flush();
+  session.passTime(60_000);
+  expect(floatingBanner()).not.toBeNull();
+
+  fireEvent.pointerUp(screen.getByText('Open history'));
+  session.passTime(1_000);
+  const status = screen.getByTestId('space-device-control-status');
+  expect(spaceBar()?.firstElementChild).toBe(status);
+  expect(floatingBanner()?.contains(status) ?? false).toBe(false);
+  fireEvent.click(screen.getByTestId('space-use-this-device'));
+  expect(session.takeovers()).toBe(1);
+
+  session.setFollowing(false);
+  flush();
+  session.setFollowing(true);
   flush();
   expect(spaceBar()?.querySelector('[data-control="following"]')).toBeNull();
   expect(

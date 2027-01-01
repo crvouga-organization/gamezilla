@@ -60,4 +60,26 @@ export const spacesOpenSessions = defineTable({
   partialIndexes: [{ columns: ['space_id'], whereNull: ['deleted_at'] }],
 });
 
-export const SPACES_TABLES = [spaces, spacesUsers, spacesOpenSessions] as const;
+export const spacesKeptRooms = defineTable({
+  domain: 'spaces',
+  name: 'spaces_kept_rooms',
+  columns: {
+    topic: 'text',
+    space_id: 'text',
+    format_version: 'integer',
+    state_compressed: 'text',
+    uncompressed_bytes: 'integer',
+    content_sha256: 'text',
+    archived_at: 'timestamp',
+    erased_at: 'timestamp',
+  },
+  uniqueIndexes: ['topic'],
+  indexes: ['space_id'],
+});
+
+export const SPACES_TABLES = [
+  spaces,
+  spacesUsers,
+  spacesOpenSessions,
+  spacesKeptRooms,
+] as const;

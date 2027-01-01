@@ -16,11 +16,13 @@ import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit
 import { renewOpponentSearchMutation } from '@product/game-matchmaking-shared/search-projection';
 import { SeatControlChanged } from '@product/game-matchmaking-shared/simulation-execution';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import {
   CURRENT_CONTROL,
   deviceControlFixture,
   OLD_CONTROL,
 } from './device-control-fixture';
+import { emptyMatchRooms } from './empty-match-rooms';
 
 const MOVE = {
   gameId: 'four-people',
@@ -335,6 +337,77 @@ test('mid-match space promotion stays fenced by chess_multiplayer_device_control
         requestId: 'unproven-standalone-rematch',
       })
     ).rejects.toThrow(REFUSED);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('cached pre-PR3 space-bound client paired against new standalone client plays cleanly without error or data loss', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.db.run(sql`INSERT INTO chess_multiplayer_players
+      (id, owner_id, game_id) VALUES ('bob-player', 'bob', 'four-people')`);
+    await f.db.run(sql`UPDATE chess_multiplayer_games
+      SET black_id = 'bob', red_id = ${f.env.actorId}, blue_id = 'bob'
+      WHERE id = 'four-people'`);
+    const bobReads: string[] = [];
+    const bobEnv = {
+      ...f.env,
+      actorId: 'bob',
+      accountId: 'bob',
+      rooms: emptyMatchRooms(async (topic) => {
+        bobReads.push(topic);
+        return SpaceDeviceControlAttr.controls({ bob: OLD_CONTROL });
+      }),
+    };
+    const bobMove = (requestId: string, revision: number) =>
+      f.db.transaction((tx) =>
+        playMultiplayerMoveMutation.run(
+          { tx, env: bobEnv },
+          {
+            spaceId: 'other-space',
+            gameId: MOVE.gameId,
+            requestId,
+            revision,
+            uci: 'step',
+            spaceControl: OLD_CONTROL,
+          }
+        )
+      );
+    await f.run(takeMultiplayerDeviceControlMutation, CURRENT_CONTROL);
+    await f.run(playMultiplayerMoveMutation, {
+      ...MOVE,
+      requestId: 'alice-standalone-1',
+      spaceControl: CURRENT_CONTROL,
+    });
+    expect((await f.game())?.revision).toBe(1);
+    await bobMove('bob-cached-2', 1);
+    expect((await f.game())?.revision).toBe(2);
+    expect(bobReads).toContain('space:other-space');
+    await f.run(playMultiplayerMoveMutation, {
+      ...MOVE,
+      requestId: 'alice-standalone-3',
+      revision: 2,
+      spaceControl: CURRENT_CONTROL,
+    });
+    expect((await f.game())?.revision).toBe(3);
+    await bobMove('bob-cached-4', 3);
+    expect((await f.game())?.revision).toBe(4);
+    await expect(
+      f.run(playMultiplayerMoveMutation, {
+        ...MOVE,
+        requestId: 'alice-wrong-proof',
+        revision: 4,
+        spaceControl: OLD_CONTROL,
+      })
+    ).rejects.toThrow(REFUSED);
+    await f.run(playMultiplayerMoveMutation, {
+      ...MOVE,
+      requestId: 'alice-standalone-5',
+      revision: 4,
+      spaceControl: CURRENT_CONTROL,
+    });
+    expect((await f.game())?.revision).toBe(5);
   } finally {
     await f.db.disconnect();
   }
