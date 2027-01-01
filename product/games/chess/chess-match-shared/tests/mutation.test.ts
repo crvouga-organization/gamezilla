@@ -5,6 +5,7 @@ import { campaign } from './scripted-mutants';
 test('chess setup, replay and adjudication reject every scripted mutation', () => {
   expect(verifyMutations(campaign)).toEqual(
     new Set([
+      'recognize-other-turn',
       'king-capture',
       'phantom-castle',
       'ignore-pawn-clock',

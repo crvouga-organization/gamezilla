@@ -8,6 +8,14 @@ const test = 'tests/saved-lines.test.ts';
 const chess960 = 'tests/chess960-game.test.ts';
 const mutants: readonly Mutant[] = [
   {
+    test: 'tests/position-in-check.test.ts',
+    file: 'product/games/chess/chess-match-shared/src/chess-rules.ts',
+    id: 'recognize-other-turn',
+    find: 'position === accepted',
+    replace: "position.split(' ')[0] === accepted.split(' ')[0]",
+    evidence: /\(fail\) repeat recognition/,
+  },
+  {
     test,
     file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
     id: 'king-capture',
