@@ -1,7 +1,8 @@
-@container game-column (width >= 880px) and (34rem <= height < 55rem) {
-  [data-game-fixed][data-game-replay]:has([data-companion-figures]):has(
-    [data-player-rail][data-paired="true"]
-  ) {
+@container game-column (width >= 880px) and (440px <= height < 55rem) {
+  [data-game-column]
+    > [data-game-fixed][data-game-replay]:has(
+      [data-player-rail][data-paired="true"]
+    ) {
     & [data-player-rail],
     & [data-game-players] {
       padding-block: 0;
@@ -42,6 +43,55 @@
     & > [data-game-slot="controls"] {
       padding-block: var(--ui-space-1);
     }
+    @container game-column (height < 34rem) {
+      grid-template-rows: var(--game-side-head, 0px) minmax(0, 1fr) max-content var(
+          --ui-control-size-lg
+        ) min-content auto;
+      &
+        [data-game-players]
+        [data-player-rail][data-paired="true"]
+        > [data-seat-item] {
+        flex-basis: auto;
+      }
+      &
+        > [data-game-slot="controls"]
+        [data-command-part="row"]
+        [data-slot="button"] {
+        min-height: var(--ui-control-size-md);
+      }
+      & [data-game-slot="history"] > [data-component="GameMoveList"] {
+        min-height: 0;
+      }
+      & > [data-game-slot="companion"]:has([data-component="CompanionLine"]) {
+        block-size: auto;
+        max-block-size: 100%;
+        min-block-size: 0;
+        flex-direction: row;
+        align-items: center;
+        padding: 0 var(--ui-space-1);
+        & [data-component="CompanionLine"][data-companion-line] {
+          flex: 1 1 0;
+          min-inline-size: 0;
+          block-size: 100%;
+          display: flex;
+          align-items: center;
+          & > [data-component="SpeakingAvatar"] {
+            width: 100%;
+          }
+        }
+        & [data-companion-figures] + [data-slot="button"] {
+          flex: none;
+          inline-size: max-content;
+        }
+      }
+    }
+  }
+}
+
+@container game-column (width >= 880px) and (34rem <= height < 55rem) {
+  [data-game-fixed][data-game-replay]:has([data-companion-figures]):has(
+    [data-player-rail][data-paired="true"]
+  ) {
     & > [data-game-slot="companion"]:has([data-companion-figures]) {
       block-size: 22rem;
       padding-block: var(--ui-space-1);

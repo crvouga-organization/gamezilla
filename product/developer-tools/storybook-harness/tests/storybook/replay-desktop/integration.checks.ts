@@ -66,6 +66,41 @@ test('storybook integration: a desktop replay keeps both accuracy scores, player
   await page.getByTestId('game-history-review-last').press('Enter');
   await expectShips(page, '5', '0');
   await expectReplayControls(page);
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await expectReplayControls(page);
+  await expectShips(page, '5', '0');
+  await page.getByTestId('game-history-review-back').press('Enter');
+  await expectShips(page, '5', '1');
+});
+
+test('storybook integration: a short replay keeps both names and scores readable at 200% text', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await openReview(page, 1024, 650);
+  await page.getByTestId('game-history-review-last').press('Enter');
+  for (const [width, height] of [
+    [1024, 650],
+    [1280, 720],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expectReplayControls(page);
+    await expectShips(page, '5', '0');
+    await expect(
+      page.locator(
+        '[data-component="CompanionLine"] [data-component="SpeakingAvatar"]'
+      )
+    ).toBeInViewport({ ratio: 0.99 });
+  }
   await page.getByTestId('game-history-review-back').press('Enter');
   await expectShips(page, '5', '1');
 });
