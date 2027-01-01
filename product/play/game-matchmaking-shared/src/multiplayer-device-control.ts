@@ -112,17 +112,15 @@ export async function verifyStandaloneDeviceControl(
   }
 }
 
-export async function readStandaloneSeatControls(
-  tx: SqlTx,
-  ownerIds: readonly string[]
-): Promise<SeatControlChangedPayload[]> {
-  if (ownerIds.length === 0) return [];
-  const rows = await tx.query(sql<{
-    owner_id: string | null;
-    client_id: string | null;
-    token_hash: string | null;
-    epoch: number;
-  }>`
+type SeatControlRow = {
+  owner_id: string | null;
+  client_id: string | null;
+  token_hash: string | null;
+  epoch: number | null;
+};
+
+function activeControls(ownerIds: readonly string[]) {
+  return sql<SeatControlRow>`
     SELECT chess_multiplayer_device_control.owner_id,
       chess_multiplayer_device_control.client_id,
       chess_multiplayer_device_control.token_hash,
@@ -132,13 +130,42 @@ export async function readStandaloneSeatControls(
       AND chess_multiplayer_device_control.deleted_at IS NULL
       AND chess_multiplayer_device_control.client_id IS NOT NULL
       AND chess_multiplayer_device_control.token_hash IS NOT NULL
-      AND chess_multiplayer_device_control.epoch > 0`);
+      AND chess_multiplayer_device_control.epoch > 0`;
+}
+
+export async function readStandaloneSeatControls(
+  tx: SqlTx,
+  ownerIds: readonly string[]
+): Promise<SeatControlChangedPayload[]> {
+  if (ownerIds.length === 0) return [];
+  return seatControls(await tx.query(activeControls(ownerIds)));
+}
+
+export async function readOpeningSeatControls(
+  tx: SqlTx,
+  gameId: string,
+  ownerIds: readonly string[]
+): Promise<SeatControlChangedPayload[] | null> {
+  assert.positive(ownerIds.length, 'a match has players');
+  const rows = await tx.query(sql<SeatControlRow>`
+    SELECT controls.owner_id, controls.client_id, controls.token_hash, controls.epoch
+    FROM chess_multiplayer_games AS g
+    LEFT JOIN (${activeControls(ownerIds)}) AS controls ON TRUE
+    WHERE g.id = ${gameId} AND g.deleted_at IS NULL
+      AND g.revision = 0 AND g.outcome = 'ongoing'`);
+  return rows.length === 0 ? null : seatControls(rows);
+}
+
+function seatControls(
+  rows: readonly SeatControlRow[]
+): SeatControlChangedPayload[] {
   const controls: SeatControlChangedPayload[] = [];
   for (const row of rows) {
     if (
       row.owner_id === null ||
       row.client_id === null ||
       row.token_hash === null ||
+      row.epoch === null ||
       row.epoch <= 0
     )
       continue;

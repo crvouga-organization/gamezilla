@@ -18,7 +18,10 @@ import {
   matchRoomTopic,
   SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
-import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  readOpeningSeatControls,
+  readStandaloneSeatControls,
+} from '@product/game-matchmaking-shared/multiplayer-device-control';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import type { MatchPublication } from '@product/game-matchmaking-shared/publish-match-game';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
@@ -140,14 +143,6 @@ const endSpaceSearchesConsumer = defineOutboxConsumer({
   },
 });
 
-async function isStillTheOpening(
-  games: MultiplayerGameRepository,
-  gameId: string
-): Promise<boolean> {
-  const saved = await games.status(gameId);
-  return saved?.revision === 0 && saved.outcome === 'ongoing';
-}
-
 function matchOwnerIds(game: MatchRoomGame): readonly string[] {
   return multiplayerPeople({
     white_id: game.white_id,
@@ -223,9 +218,13 @@ async function tellMatchRoom(
       return;
     }
   }
+  const controls = await readOpeningSeatControls(
+    db,
+    game.id,
+    matchOwnerIds(game)
+  );
+  if (controls === null) return;
   const games = new MultiplayerGameRepository(db);
-  if (!(await isStillTheOpening(games, game.id))) return;
-  const controls = await readStandaloneSeatControls(db, matchOwnerIds(game));
   const begun = await send(
     controls.length === 0
       ? MultiplayerGameChanged(game)
