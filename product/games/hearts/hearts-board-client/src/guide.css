@@ -124,6 +124,37 @@
   animation: none;
 }
 
+[data-hearts-shell]:has(> [data-hearts-table][data-reviewing])
+  > [data-hearts-guide="scores"] {
+  display: none;
+}
+[data-hearts-shell]
+  > [data-hearts-guide="scores"]
+  ~ [data-hearts-table][data-reviewing]
+  [data-hearts-viewport] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  & > [data-trick-pile][aria-expanded="true"] {
+    position: static;
+    grid-area: 1 / 1;
+    width: 100%;
+    min-height: var(--ui-control-size-md);
+    height: auto;
+    line-height: var(--ui-line-height-compact);
+    outline-offset: calc(-2 * var(--ui-ring-focus));
+    outline-color: var(--deck-rail);
+    &::before {
+      content: none;
+    }
+    &::after {
+      content: attr(aria-label);
+      position: static;
+      margin-inline-start: var(--ui-space-2);
+      border: 0;
+    }
+  }
+}
+
 [data-hearts-shell]:has(> [data-hearts-guide]) {
   display: block;
   min-height: 0;

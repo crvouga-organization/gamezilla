@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { openHearts } from '../hearts-overhaul/evidence';
 
 const UPRIGHT = [
   { width: 320, height: 568 },
@@ -131,4 +132,41 @@ test('storybook integration: on a phone the counter of played tricks in Hearts l
   const counter = '[data-trick-pile]';
   await expectNothingCovered(page, 'trick-taken', counter);
   await expectNothingCovered(page, 'without-point-marks', counter);
+});
+
+test('storybook integration: Hearts keeps the focused return action above the trick and every seat', async ({
+  page,
+}) => {
+  await openHearts(page, 'screens-games-hearts-variants--moon-defense-review');
+  const scores = page.locator('details[data-hearts-guide="scores"]');
+  const back = page.locator('[data-trick-pile]');
+  const jump = scores.getByRole('button', { name: 'Review trick 11' });
+  if (!(await jump.isVisible())) await scores.locator('summary').press('Enter');
+  await jump.press('Enter');
+  await expect(scores).toBeHidden();
+  for (const phone of [{ width: 320, height: 454 }, ...PHONES]) {
+    await page.setViewportSize(phone);
+    await expect(back).toBeFocused();
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() => seatPartsUnder(page, '[data-trick-pile]'))
+      .toEqual([]);
+    await expect
+      .poll(() =>
+        back.evaluate((button) => {
+          const table =
+            button.parentElement?.querySelector('[data-table-felt]');
+          const box = button.getBoundingClientRect();
+          return (
+            !!table &&
+            box.height >= 44 &&
+            box.bottom <= table.getBoundingClientRect().top + 1
+          );
+        })
+      )
+      .toBe(true);
+  }
+  await back.press('Enter');
+  await expect(scores.locator('summary')).toBeVisible();
+  await expect(back).toBeFocused();
 });
