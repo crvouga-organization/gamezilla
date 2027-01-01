@@ -54,6 +54,11 @@ const MAX_TRACKED_ERROR_ATTEMPTS = 100;
 
 export type MutationUploadRow = MutationRequestItem;
 
+export type PostMutations = (
+  mutations: readonly MutationUploadRow[],
+  signal?: AbortSignal | null
+) => Promise<unknown>;
+
 export type MutationUploadResult = MutationBatchResponse;
 
 export function retainsLocalRowsOnRejection(
@@ -64,9 +69,7 @@ export function retainsLocalRowsOnRejection(
 
 export type MutationUploadQueueOptions = KeptChangesOptions &
   UploadResultOptions & {
-    readonly postBatch: (
-      mutations: readonly MutationUploadRow[]
-    ) => Promise<unknown>;
+    readonly postBatch: PostMutations;
     readonly onAnswered?: (() => void) | undefined;
     readonly requiresOnline?: ((name: string) => Promise<boolean>) | undefined;
     readonly timers: Timers;
@@ -400,7 +403,7 @@ export class MutationUploadQueue {
       async (span) => {
         for (const row of pending) events.mutationSent(span, row.id);
         const result = await raceUntilAborted(
-          this.options.postBatch(wire),
+          this.options.postBatch(wire, signal),
           signal
         ).catch((error: unknown) => {
           if (error instanceof SyncHttpPayloadTooLargeError)
