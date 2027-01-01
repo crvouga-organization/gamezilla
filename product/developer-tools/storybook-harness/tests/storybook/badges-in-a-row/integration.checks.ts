@@ -1,3 +1,9 @@
+import {
+  type BrowserStage1DomBundle,
+  buildStage1DomProbeScript,
+} from '@product/ui-quality-shared/browser-probes';
+import { evaluateRenderedContrast } from '@product/ui-quality-shared/contrast';
+import sharp from 'sharp';
 import { expect, test } from '../../../storybook/browser-test';
 
 const SCREENS = [
@@ -48,3 +54,46 @@ test('storybook integration: a badge stands in the middle of the line it belongs
       expect(Math.max(...distances.map(Math.abs)), place).toBeLessThan(2);
     }
 });
+
+const TINTED_BADGES = [
+  ['profile-match-leaderboard--tied-leaders', 390, '#1', 2],
+  ['screens-space-device-control--guest-host-offline', 390, 'Paused', 1],
+  ['screens-space-device-control--guest-offline', 390, 'Offline', 1],
+  ['screens-space-device-control--guest-mirror-offline', 390, 'Spectating', 1],
+  ['screens-game-sessions-stage--away-at-bigger-table', 1440, 'Away', 1],
+  ['screens-game-sessions-stage--stand-in', 1440, 'Stand-in bot', 1],
+  ['screens-matchmaking-live-match--fleet-ready', 1440, 'Ready', 1],
+] as const;
+
+for (const theme of ['dark', 'light']) {
+  test(`storybook integration: badges stay readable on highlighted rows and notices in ${theme}`, async ({
+    page,
+  }) => {
+    for (const [story, width, label, count] of TINTED_BADGES) {
+      const height = 844;
+      await page.setViewportSize({ width, height });
+      await page.goto(
+        `/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`
+      );
+      await expect(page.locator('#storybook-root')).toHaveAttribute(
+        'data-story-ready',
+        'true'
+      );
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
+      await page.evaluate(() => document.fonts.ready);
+      const { textSamples } = await page.evaluate<BrowserStage1DomBundle>(
+        buildStage1DomProbeScript(width, height)
+      );
+      const badges = textSamples.filter((sample) => sample.text === label);
+      expect(badges, story).toHaveLength(count);
+      const data = await sharp(await page.screenshot({ scale: 'css' }))
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
+      expect(
+        evaluateRenderedContrast({ width, height, data }, badges),
+        story
+      ).toEqual([]);
+    }
+  });
+}

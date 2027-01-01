@@ -19,6 +19,10 @@
 .playerRail [data-active="true"] > .chipFrame {
   border-color: var(--ui-color-primary-strong);
   background: var(--ui-color-tint-subtle);
+  & .chipFacts > [data-tone="subtle"][data-intent="warning"],
+  & .chipFacts > [data-tone="subtle"][data-intent="success"] {
+    background-color: var(--ui-color-surface);
+  }
 }
 
 [data-game-fixed]:is([data-component="PlayBotsContent"], [data-bot-result])
@@ -129,7 +133,10 @@
 .playerRail .chipFacts:empty {
   display: flex;
 }
-.chipFacts > * {
+.chipFacts > *,
+.chipFacts
+  > [data-component="GameSeatStat"]
+  + [data-component="Badge"]:last-child {
   flex: none;
   min-width: max-content;
 }
@@ -141,13 +148,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
-
-.chipFacts
-  > [data-component="GameSeatStat"]
-  + [data-component="Badge"]:last-child {
-  flex: none;
-  min-width: max-content;
 }
 
 .playerRail .chipFrame {
