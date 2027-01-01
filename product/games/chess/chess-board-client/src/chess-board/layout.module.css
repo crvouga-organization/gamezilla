@@ -44,6 +44,30 @@
   background: var(--ui-color-primary);
 }
 
+/* Leave the full width for the square board in a short, stacked game. */
+@container game-column (width < 880px) and (height >= 440px) and (
+  0.58 < aspect-ratio <= 1
+) {
+  [data-game-column]:has(
+    > [data-game-fixed][data-phase] [data-game-surface="chess"]
+  ) {
+    & > [data-game-heading] {
+      --game-heading-room: var(--ui-control-size-md);
+    }
+    & [data-game-players] > [data-paired] {
+      padding-block: 0;
+      @container game-column (width < 550px) {
+        & [data-chip-frame][data-has-trailing] {
+          grid-template-rows: var(--ui-space-5) auto;
+          & [data-chip-name] {
+            line-height: var(--ui-space-5);
+          }
+        }
+      }
+    }
+  }
+}
+
 [data-space-session]:has([data-action="focus-board"])
   [data-game-column]:has(
     > [data-game-fixed][data-phase="active"] [data-game-surface="chess"]
