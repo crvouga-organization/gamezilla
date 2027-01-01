@@ -149,6 +149,7 @@ test('the remaining product files select their exact recording and checkpoint', 
     ['matchmaking/changing-ranges', 'change-range', 'held'],
     ['billing/unreachable-payment-provider', 'provider-outage', 'day-8'],
     ['play/shared-victories', 'shared-hearts', 'result'],
+    ['play/tournament-history', 'tournament', 'replay'],
   ] as const) {
     const source = featurePath(file);
     expect(

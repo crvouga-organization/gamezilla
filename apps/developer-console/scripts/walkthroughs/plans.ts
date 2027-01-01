@@ -46,6 +46,7 @@ import { hosting, mobilePlans, variants } from './actions/variants';
 import { expansion } from './expansion';
 import { checkLobbyNavigation } from './openings';
 import { socialPlans } from './social-plans';
+import { tournament } from './tournament';
 import { watchers } from './watchers';
 export const plans: Plan[] = [
   {
@@ -57,6 +58,7 @@ export const plans: Plan[] = [
     },
   },
   { spec: sharedPool, perform: resumeSearch },
+  tournament,
   watchers,
   ...variants,
   ...games,
