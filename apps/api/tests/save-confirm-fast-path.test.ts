@@ -134,6 +134,9 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
     expect(res.saveTxWaves).toBeLessThanOrEqual(2);
     if (name === 'playMultiplayerMove') {
       expect(Object.keys(res.topicPushSeqs)).toContain(`room:${SPACE_HOSTED}`);
+      expect(res.saveTxStatements.join(' ')).toMatch(
+        /INSERT INTO chess_multiplayer_commands[^;]*?VALUES\s*\([^)]+\)\s*RETURNING 1 AS _c/
+      );
       const coalesced = res.saveTxStatements.filter((s) =>
         s.startsWith('WITH _b0 AS MATERIALIZED')
       );

@@ -125,6 +125,14 @@ export function sha256Hex(text: string): string {
   return bytesToHex(sha256(utf8ToBytes(text)));
 }
 
+export function compactId128(text: string): string {
+  const bytes = sha256(utf8ToBytes(text)).subarray(0, 16);
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .slice(0, 22);
+}
+
 export function scopeHash(
   queryName: string,
   params: unknown,

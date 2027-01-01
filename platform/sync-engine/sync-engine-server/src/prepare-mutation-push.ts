@@ -21,6 +21,7 @@ import type {
 } from '@platform/sync-engine-shared/topic-map';
 import {
   resolveTopicsByRow,
+  skipRowCapture,
   topicMapCtxFromEnv,
 } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
@@ -78,7 +79,7 @@ function scopeCaptureToTopicMap(
 ): WriteCaptureSnapshot {
   if (topicMap === undefined) return capture;
   const tables = capture.tables.filter(
-    (table) => topicMap[table] !== undefined
+    (table) => !skipRowCapture(topicMap[table])
   );
   const ids: Record<string, readonly string[]> = {};
   const images: Record<string, readonly QueryRow[]> = {};

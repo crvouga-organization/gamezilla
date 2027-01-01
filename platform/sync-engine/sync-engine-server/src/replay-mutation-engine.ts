@@ -18,7 +18,10 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
-import { topicMapCtxFromEnv } from '@platform/sync-engine-shared/topic-map';
+import {
+  skipRowCapture,
+  topicMapCtxFromEnv,
+} from '@platform/sync-engine-shared/topic-map';
 import type { WrappedMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
@@ -261,7 +264,7 @@ async function applyReplayMutationInTxn(args: {
     env,
     topicMap === undefined
       ? undefined
-      : { skipReturningForRun: (table) => topicMap[table] === undefined }
+      : { skipReturningForRun: (table) => skipRowCapture(topicMap[table]) }
   );
   const tx = wrappedMutationTx(deps, wrapped, auth, m.id);
   if (hintAuth === undefined && args.deps.auth instanceof Promise) {

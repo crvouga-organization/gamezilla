@@ -15,7 +15,7 @@ export const offerMultiplayerDrawMutation = defineMutation({
   pendingUx: 'pending',
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
-  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prefetchTopics: (args) => gameCommandPrefetchTopics(args),
   prepareRequiresRooms: true,
   prepare: (ctx, args) =>
     prepareGameCommand(ctx, { ...args, kind: 'offer-draw' }),
@@ -43,7 +43,7 @@ export const declineMultiplayerDrawMutation = defineMutation({
   pendingUx: 'pending',
   args: gameCommandArgs,
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
-  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prefetchTopics: (args) => gameCommandPrefetchTopics(args),
   prepareRequiresRooms: true,
   prepare: (ctx, args) =>
     prepareGameCommand(ctx, { ...args, kind: 'decline-draw' }),

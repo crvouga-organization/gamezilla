@@ -1,7 +1,8 @@
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
-import type {
-  TopicMap,
-  TopicMapEntry,
+import {
+  SERVER_PRIVATE,
+  type TopicMap,
+  type TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
 import {
   hasErasedMatchHistorySeat,
@@ -73,10 +74,6 @@ const ownerPrivate = {
   topics: ownerTopic,
   rowImage: noRowImage,
 } satisfies TopicMapEntry;
-const serverPrivate = {
-  topics: () => [],
-  rowImage: noRowImage,
-} satisfies TopicMapEntry;
 
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
@@ -92,10 +89,10 @@ export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_ratings: { topics: ownerTopic },
   chess_multiplayer_setups: ownerPrivate,
   chess_multiplayer_hands: ownerPrivate,
-  chess_multiplayer_hidden: serverPrivate,
-  chess_multiplayer_thinking_times: serverPrivate,
-  chess_multiplayer_reports: serverPrivate,
-  chess_multiplayer_commands: { topics: ownerTopic },
+  chess_multiplayer_hidden: SERVER_PRIVATE,
+  chess_multiplayer_thinking_times: SERVER_PRIVATE,
+  chess_multiplayer_reports: SERVER_PRIVATE,
+  chess_multiplayer_commands: SERVER_PRIVATE,
   chess_multiplayer_device_control: ownerPrivate,
 } satisfies TopicMap;
 
