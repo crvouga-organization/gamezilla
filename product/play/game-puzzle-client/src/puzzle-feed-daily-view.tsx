@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   Action,
   changeDestination,
@@ -20,6 +21,10 @@ import {
 } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import {
+  DailyPuzzleProblem,
+  useDailyPuzzleLoading,
+} from './daily-puzzle-loading';
 import { dailyScoreText, dailyStreakText } from './daily-result-text';
 import { type PuzzleFeedDaily, useDailyPuzzle } from './puzzle-feed-daily';
 import { usePuzzleGame } from './puzzle-feed-game-context';
@@ -191,28 +196,50 @@ function TodaysPuzzle(props: PuzzleFeedDailyProps): JSX.Element {
     props.blocked ? null : props.pendingPuzzle
   );
   const puzzle = usePuzzleEntityAndInteractions(() => daily()?.id ?? '');
+  const available = () =>
+    puzzle.interactionsReady &&
+    !puzzle.isLoading &&
+    !!puzzle.fen &&
+    !!puzzle.movesStr;
+  const loading = useDailyPuzzleLoading(
+    useSyncEngine(),
+    () => (props.blocked || available() ? null : (daily()?.id ?? 'today')),
+    () => !available()
+  );
+  const archive = () =>
+    changeDestination(router, {
+      visit: dailyPuzzleArchivePath(gameId),
+    });
   return (
-    <PuzzleFeedDailySetup
-      daily={daily()}
-      blocked={props.blocked}
-      pendingPuzzle={props.pendingPuzzle}
-      onStart={props.onStart}
-      onShare={() => {
-        const today = daily();
-        if (today) share({ id: gameId, title: title(gameId) }, today.standing);
-      }}
-      onArchive={() =>
-        changeDestination(router, {
-          visit: dailyPuzzleArchivePath(gameId),
-        })
+    <Show
+      when={loading.issue()}
+      keyed
+      fallback={
+        <PuzzleFeedDailySetup
+          daily={daily()}
+          blocked={props.blocked}
+          pendingPuzzle={props.pendingPuzzle}
+          onStart={props.onStart}
+          onShare={() => {
+            const today = daily();
+            if (today)
+              share({ id: gameId, title: title(gameId) }, today.standing);
+          }}
+          onArchive={archive}
+          available={available()}
+        />
       }
-      available={
-        puzzle.interactionsReady &&
-        !puzzle.isLoading &&
-        !!puzzle.fen &&
-        !!puzzle.movesStr
-      }
-    />
+    >
+      {(issue) => (
+        <DailyFrame next={null}>
+          <DailyPuzzleProblem
+            issue={issue}
+            onRetry={loading.retry}
+            onArchive={archive}
+          />
+        </DailyFrame>
+      )}
+    </Show>
   );
 }
 
