@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/clock-client/display-refresh';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useLiveSocket } from '@product/app-env-client/server-need';
@@ -58,7 +59,7 @@ function FriendLiveStatusCell(props: {
 }
 
 function FriendsListContainer(): JSX.Element {
-  useLiveSocket('friends-list');
+  useLiveSocket('friends-list', useScreenActive());
   const engine = useSyncEngine();
   const firstSyncError = useFirstSyncError();
   const friendsState = useFriends();
@@ -74,7 +75,7 @@ function FriendsListContainer(): JSX.Element {
   const ordered = createMemo(() =>
     liveFriendsFirst(friendsState.friends(), live.byPerson())
   );
-  const rooms = usePlayingRooms(friendsState.friends);
+  const rooms = usePlayingRooms(friendsState.friends, live);
   const roomOf = createMemo(() => roomsByFriend(rooms()));
   const requests = useFriendRequests();
   const waiting = createMemo(
