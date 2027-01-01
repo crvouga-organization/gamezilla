@@ -56,10 +56,10 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-receipt-shrinks-a-day-early',
     file: known,
-    find: 'export const RECEIPT_KEPT_MS = 2 * DAY_MS;',
-    replace: 'export const RECEIPT_KEPT_MS = 1 * DAY_MS;',
+    find: 'export const RECEIPT_KEPT_MS = 7 * DAY_MS;',
+    replace: 'export const RECEIPT_KEPT_MS = 6 * DAY_MS;',
     test,
-    evidence: /\(fail\) a change sent again 1 days later is saved only once/,
+    evidence: /\(fail\) a change sent again 6 days later is saved only once/,
   },
   {
     id: 'the-current-month-is-not-read',
