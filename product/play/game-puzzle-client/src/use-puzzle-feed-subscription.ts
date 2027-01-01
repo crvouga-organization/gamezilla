@@ -5,6 +5,10 @@ import {
 } from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { utcDayOf } from '@platform/turn-game-shared/daily-puzzles';
+import {
+  useLiveSocket,
+  useServerIsNeeded,
+} from '@product/app-env-client/server-need';
 import type { PuzzlePoolRange } from '@product/game-puzzle-shared/pool-ratings';
 import {
   puzzleNearestRating,
@@ -23,6 +27,7 @@ function rangesKey(ranges: readonly PuzzlePoolRange[]): string {
 export function usePuzzleFeedSubscription(
   config: Accessor<PuzzleFeedConfig>
 ): Accessor<boolean> {
+  useLiveSocket('puzzle-feed', useServerIsNeeded());
   const sync = useSyncEngineInstance();
   const day = utcDayOf(useClock().now());
   const { namespace } = usePuzzleGame();
