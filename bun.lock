@@ -7959,6 +7959,7 @@
         "@product/numberlink-shared": "workspace:*",
       },
       "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
