@@ -7,7 +7,7 @@ import {
   storyActivityItem,
 } from '@product/profile-client/profile-social-story.example';
 import { SocialActivityFeedView } from '@product/profile-client/social-activity-feed-view';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,
   type Meta,
@@ -38,15 +38,44 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const checkMissingResults: NonNullable<Story['play']> = async ({
+  canvasElement,
+}) => {
+  const page = within(canvasElement);
+  await expect(page.getByRole('alert')).toHaveTextContent(
+    'Match stats and history'
+  );
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  await expect(page.queryByTestId('profile-match-activity-empty')).toBeNull();
+};
+
 export const RecentMatches: Story = {};
 export const Empty: Story = { args: { state: EMPTY_ACTIVITY } };
-export const Offline: Story = { args: { state: OFFLINE_ACTIVITY } };
+export const Offline: Story = {
+  args: { state: OFFLINE_ACTIVITY },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByTestId('profile-saved-results')).toHaveTextContent(
+      'Showing results saved'
+    );
+    await expect(page.getByTestId('profile-matches-finished')).toBeVisible();
+    await expect(page.getByTestId('profile-match-activity-feed')).toBeVisible();
+    await expect(page.queryByRole('button', { name: 'Try again' })).toBeNull();
+  },
+};
 export const Downloading: Story = {
   args: {
     state: {
       stats: { kind: 'not_downloaded', sync: 'downloading' },
       history: { kind: 'not_downloaded', sync: 'downloading' },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText('Recent match activity')).toBeVisible();
+    await expect(page.queryByTestId('profile-matches-finished')).toBeNull();
+    await expect(page.queryByTestId('profile-match-activity-empty')).toBeNull();
+    await expect(page.queryByRole('alert')).toBeNull();
   },
 };
 export const NotOnThisDevice: Story = {
@@ -56,6 +85,7 @@ export const NotOnThisDevice: Story = {
       history: { kind: 'not_downloaded', sync: 'offline' },
     },
   },
+  play: checkMissingResults,
 };
 export const Failed: Story = {
   args: {
@@ -64,9 +94,33 @@ export const Failed: Story = {
       history: { kind: 'not_downloaded', sync: 'failed' },
     },
   },
+  play: checkMissingResults,
+};
+export const HistoryUnavailable: Story = {
+  args: {
+    state: {
+      ...POPULATED_ACTIVITY,
+      history: { kind: 'not_downloaded', sync: 'failed' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByRole('alert')).toHaveTextContent(
+      'Match history couldn’t load'
+    );
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    await expect(
+      page.getByTestId('profile-matches-finished')
+    ).toHaveTextContent('12');
+  },
 };
 export const Denied: Story = {
   args: { state: { stats: { kind: 'denied' }, history: { kind: 'denied' } } },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText('They choose who can see this.')).toBeVisible();
+    await expect(page.queryByRole('button', { name: 'Try again' })).toBeNull();
+  },
 };
 
 export const PrivateStats: Story = {
@@ -95,6 +149,7 @@ export const PrivateHistory: Story = {
 
 export const RefreshFailed: Story = {
   args: {
+    onRetry: fn(),
     state: {
       ...POPULATED_ACTIVITY,
       history: {
@@ -102,6 +157,15 @@ export const RefreshFailed: Story = {
         notice: { kind: 'failed', validatedAt: '2026-11-30T07:30:00Z' },
       },
     },
+  },
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement);
+    const feed = page.getByTestId('profile-match-activity-feed');
+    await expect(page.getByTestId('profile-saved-results')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+    await expect(feed).toBeVisible();
+    await expect(feed).toHaveTextContent('Battleship');
   },
 };
 

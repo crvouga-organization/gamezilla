@@ -1,8 +1,8 @@
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  drawRegion,
-  type QueryRegion,
+import type {
+  QueryRegion,
+  SavedResultsNotice,
 } from '@platform/sync-engine-snapshots-client/query-region';
 import {
   Collection,
@@ -15,7 +15,7 @@ import { GameReference } from '@product/collab-ui-client/space-directory';
 import type { MatchRecordCounts } from '@product/game-matchmaking-shared/profile-match-queries';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import { type Accessor, createMemo, For, Match, Show, Switch } from 'solid-js';
 import {
   MatchHistoryPlaceholder,
   MatchSection,
@@ -137,14 +137,72 @@ function RecentMatches(props: {
   );
 }
 
-function unavailableTitle(part: keyof MatchActivityState, offline: boolean) {
+type Retry = () => Promise<unknown>;
+type Missing = 'offline' | 'failed';
+
+function missing(region: QueryRegion<unknown>): Missing | null {
+  return region.kind === 'not_downloaded' && region.sync !== 'downloading'
+    ? region.sync
+    : null;
+}
+
+function savedNotices({ stats, history }: MatchActivityState) {
+  const record = stats.kind === 'ready' ? stats.notice : null;
+  const recent = history.kind === 'ready' ? history.notice : null;
+  if (
+    record &&
+    record.kind === recent?.kind &&
+    record.validatedAt === recent.validatedAt
+  ) {
+    return { shared: record, stats: null, history: null, retry: 'shared' };
+  }
+
+  let retry: keyof MatchActivityState | null = null;
+  if (!missing(stats) && !missing(history)) {
+    if (record?.kind === 'failed') retry = 'stats';
+    else if (recent?.kind === 'failed') retry = 'history';
+  }
+  return { shared: null, stats: record, history: recent, retry };
+}
+
+function MatchNotice(props: {
+  readonly notice: SavedResultsNotice | null;
+  readonly retry: Retry | undefined;
+}): JSX.Element {
+  const { i18n } = useLingui();
+  const outdated = () =>
+    props.notice?.kind === 'failed' && props.retry
+      ? { date: props.notice.validatedAt, retry: props.retry }
+      : null;
+  return (
+    <Show
+      when={outdated()}
+      fallback={<SavedResultsCaption notice={props.notice} />}
+    >
+      {(saved) => (
+        <Failure
+          read="outdated"
+          scope="section"
+          asOf={dateTimeFormat(i18n().locale, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          }).format(new Date(saved().date))}
+          retry={saved().retry}
+          dataSet={{ testid: 'profile-saved-results' }}
+        />
+      )}
+    </Show>
+  );
+}
+
+function missingPartTitle(part: keyof MatchActivityState, reason: Missing) {
   if (part === 'stats')
-    return offline ? (
+    return reason === 'offline' ? (
       <Trans>Match stats aren’t on this device yet</Trans>
     ) : (
       <Trans>Match stats couldn’t load</Trans>
     );
-  return offline ? (
+  return reason === 'offline' ? (
     <Trans>Match history isn’t on this device yet</Trans>
   ) : (
     <Trans>Match history couldn’t load</Trans>
@@ -154,31 +212,34 @@ function unavailableTitle(part: keyof MatchActivityState, offline: boolean) {
 function MatchResultRegion<T>(props: {
   readonly part: keyof MatchActivityState;
   readonly state: QueryRegion<T>;
-  readonly onRetry: () => Promise<unknown>;
-  readonly children: (values: T) => JSX.Element;
+  readonly onRetry: Retry;
+  readonly notice: JSX.Element;
+  readonly children: (values: Accessor<T>) => JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();
   const stats = () => props.part === 'stats';
-  const pending = () =>
-    stats() ? <MatchStatsPlaceholder /> : <MatchHistoryPlaceholder />;
+  const values = createMemo(() =>
+    props.state.kind === 'ready' ? props.state.values : null
+  );
   return (
     <MatchSection title={stats() ? t`Match stats` : t`Recent match activity`}>
-      {drawRegion(props.state, {
-        reading: pending,
-        notDownloaded: (sync) => {
-          if (sync === 'downloading') return pending();
-          const offline = sync === 'offline';
-          return (
+      <Switch
+        fallback={
+          stats() ? <MatchStatsPlaceholder /> : <MatchHistoryPlaceholder />
+        }
+      >
+        <Match when={missing(props.state)}>
+          {(reason) => (
             <Failure
               read="absent"
               scope="section"
-              title={unavailableTitle(props.part, offline)}
-              offline={offline}
+              title={missingPartTitle(props.part, reason())}
+              offline={reason() === 'offline'}
               retry={props.onRetry}
             />
-          );
-        },
-        denied: () => (
+          )}
+        </Match>
+        <Match when={props.state.kind === 'denied'}>
           <Empty
             scope="section"
             subject="private"
@@ -189,14 +250,16 @@ function MatchResultRegion<T>(props: {
                 : 'profile-match-activity-denied',
             }}
           />
-        ),
-        ready: (result) => (
-          <>
-            <SavedResultsCaption notice={result.notice} />
-            {props.children(result.values)}
-          </>
-        ),
-      })}
+        </Match>
+        <Match when={values()}>
+          {(result) => (
+            <>
+              {props.notice}
+              {props.children(result)}
+            </>
+          )}
+        </Match>
+      </Switch>
     </MatchSection>
   );
 }
@@ -212,17 +275,74 @@ function bothEmpty({ stats, history }: MatchActivityState) {
   );
 }
 
-/** A person's all-time match record and recent finishes have separate audiences. */
-export function ProfileMatchActivityView(props: {
+function bothMissing({ stats, history }: MatchActivityState) {
+  const record = missing(stats);
+  const recent = missing(history);
+  return record && recent ? { record, recent } : null;
+}
+
+function missingBothTitle(record: Missing, recent: Missing) {
+  if (record !== recent) {
+    return record === 'offline' ? (
+      <Trans>
+        Match stats aren’t on this device yet. Match history couldn’t load.
+      </Trans>
+    ) : (
+      <Trans>
+        Match stats couldn’t load. Match history isn’t on this device yet.
+      </Trans>
+    );
+  }
+  return record === 'offline' ? (
+    <Trans>Match stats and history aren’t on this device yet</Trans>
+  ) : (
+    <Trans>Match stats and history couldn’t load</Trans>
+  );
+}
+
+type ActivityProps = {
   readonly state: MatchActivityState;
-  readonly onRetry: () => Promise<unknown>;
-}): JSX.Element {
-  const stats = createMemo(() => props.state.stats);
-  const history = createMemo(() => props.state.history);
+  readonly onRetry: Retry;
+};
+
+function MatchSections(props: ActivityProps): JSX.Element {
+  const notices = createMemo(() => savedNotices(props.state));
+  const notice = (part: keyof MatchActivityState | 'shared') => (
+    <MatchNotice
+      notice={notices()[part]}
+      retry={notices().retry === part ? props.onRetry : undefined}
+    />
+  );
   return (
-    <Show
-      when={!bothEmpty(props.state)}
-      fallback={
+    <Section purpose="directory">
+      {notice('shared')}
+      <MatchResultRegion
+        part="stats"
+        state={props.state.stats}
+        onRetry={props.onRetry}
+        notice={notice('stats')}
+      >
+        {(counts) => <MatchFigures counts={counts()} />}
+      </MatchResultRegion>
+      <MatchResultRegion
+        part="history"
+        state={props.state.history}
+        onRetry={props.onRetry}
+        notice={notice('history')}
+      >
+        {(recent) => <RecentMatches recent={recent()} />}
+      </MatchResultRegion>
+    </Section>
+  );
+}
+
+/** A person's all-time match record and recent finishes have separate audiences. */
+export function ProfileMatchActivityView(props: ActivityProps): JSX.Element {
+  return (
+    <Switch
+      fallback={<MatchSections state={props.state} onRetry={props.onRetry} />}
+    >
+      <Match when={bothEmpty(props.state)}>
         <MatchSection title={<Trans>Match stats</Trans>}>
           <Section purpose="results">
             <Empty
@@ -234,20 +354,37 @@ export function ProfileMatchActivityView(props: {
             />
           </Section>
         </MatchSection>
-      }
-    >
-      <Section purpose="directory">
-        <MatchResultRegion part="stats" state={stats()} onRetry={props.onRetry}>
-          {(counts) => <MatchFigures counts={counts} />}
-        </MatchResultRegion>
-        <MatchResultRegion
-          part="history"
-          state={history()}
-          onRetry={props.onRetry}
-        >
-          {(recent) => <RecentMatches recent={recent} />}
-        </MatchResultRegion>
-      </Section>
-    </Show>
+      </Match>
+      <Match
+        when={
+          props.state.stats.kind === 'denied' &&
+          props.state.history.kind === 'denied'
+        }
+      >
+        <MatchSection title={<Trans>Matches</Trans>}>
+          <Empty
+            scope="section"
+            subject="private"
+            title={<Trans>Match stats and history are private</Trans>}
+            dataSet={{ testid: 'profile-match-activity-denied' }}
+          />
+        </MatchSection>
+      </Match>
+      <Match when={bothMissing(props.state)}>
+        {(parts) => (
+          <MatchSection title={<Trans>Matches</Trans>}>
+            <Failure
+              read="absent"
+              scope="section"
+              title={missingBothTitle(parts().record, parts().recent)}
+              offline={
+                parts().record === 'offline' || parts().recent === 'offline'
+              }
+              retry={props.onRetry}
+            />
+          </MatchSection>
+        )}
+      </Match>
+    </Switch>
   );
 }
