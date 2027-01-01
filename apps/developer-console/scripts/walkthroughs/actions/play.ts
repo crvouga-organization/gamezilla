@@ -24,6 +24,15 @@ export async function host(p: Player) {
   await p.see(H.gameMenu('chess'));
   await p.see(H.spaceStop);
 }
+export async function prepareForSecondDevice(owner: Player) {
+  await owner.hit(H.spaceMembersButton, H.spaceInviteFriends);
+  await owner.see(H.spaceCopyLink, 'Prepare link');
+  await owner.hit(H.spaceCopyLink);
+  await expect(owner.page.getByText('Link ready', { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await owner.hit(H.spaceShareClose, H.spaceMembersClose);
+}
 export async function join(p: Player, owner: Player) {
   await p.goto(spaceLinkFromLocation(await owner.takeAddress()));
   await joinFromLink(p.ui);
@@ -378,6 +387,7 @@ export async function sharedSearch(d: Director) {
     'The second device has access to Alice’s existing space',
     async () => {
       await d.together('AC', host);
+      await prepareForSecondDevice(a);
       await openTab(b.ui, H.tabSpaces);
       const id = spaceLinkFromLocation(a.page.url()).split('/')[2];
       if (!id) throw Error('Missing space identifier');
