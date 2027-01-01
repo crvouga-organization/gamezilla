@@ -51,7 +51,7 @@ export async function signedOutNoticeShown(
     'data-unshared'
   );
   if (unshared === null) return null;
-  return { unsharedNotKept: unshared === 'not-kept' };
+  return { unsharedNotKept: unshared === 'removed-locally' };
 }
 
 export function signInAgainOffered(

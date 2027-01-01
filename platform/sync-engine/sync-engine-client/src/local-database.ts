@@ -8,8 +8,12 @@ import {
 import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
+import { reapplyPendingAfterWipe } from './merge';
 import { tryMergeProgram } from './merge-preparation';
-import type { ClearLocalDataReason } from './sync-engine-port';
+import type {
+  ClearLocalDataOptions,
+  ClearLocalDataReason,
+} from './sync-engine-port';
 
 const LOCAL_MIGRATION = deferredModule(() => import('./local-schema-migrate'));
 
@@ -51,21 +55,93 @@ type StoredEngine = {
   readonly blobs: Pick<EngineBlobRuntime, 'release'>;
 };
 
-async function withdrawUploads(engine: StoredEngine): Promise<void> {
-  const { db, getClientId, now } = engine.options;
-  const at = new Date(now()).toISOString();
-  await engine.blobs.release(
-    await withdrawPendingMutations(db, getClientId(), at)
-  );
+function signOutOwner(
+  options: ResolvedLocalSyncEngineOptions,
+  { owner, signal }: ClearLocalDataOptions,
+  stillAttached: () => boolean
+) {
+  const clientId = owner?.clientId ?? options.getClientId();
+  const accountId = owner?.accountId ?? options.getMutationEnv().accountId;
+  const current = () =>
+    stillAttached() &&
+    (owner?.isCurrent() ?? true) &&
+    options.getClientId() === clientId &&
+    options.getMutationEnv().accountId === accountId;
+  const check = () => {
+    signal?.throwIfAborted();
+    if (!current()) throw new Error('Sign-in changed during discard');
+  };
+  return { clientId, current, check, signal, reviewed: owner?.reviewed };
 }
 
-export async function emptyLocalCache(
+type Withdrawal = ReturnType<typeof signOutOwner>;
+
+type Connection = {
+  readonly connected: boolean;
+  readonly disconnectGeneration: number;
+};
+
+export function connectionAttempt(
+  state: Connection,
+  clear: ReturnType<typeof prepareLocalClear> | undefined,
+  stop: (signal?: AbortSignal) => Promise<void>
+) {
+  const generation = state.disconnectGeneration;
+  const active = () =>
+    state.connected && state.disconnectGeneration === generation;
+  return {
+    current: () => active() && (clear?.canResume() ?? true),
+    stop: () => (active() ? stop(clear?.signal) : undefined),
+  };
+}
+
+export function prepareLocalClear(
+  engine: StoredEngine & Connection,
+  request: ClearLocalDataOptions
+) {
+  const reason = request.reason ?? 'cache';
+  const { connected, disconnectGeneration } = engine;
+  const attached = () => engine.disconnectGeneration === disconnectGeneration;
+  const owner =
+    reason === 'signed-out'
+      ? signOutOwner(engine.options, request, attached)
+      : undefined;
+  owner?.check();
+  return {
+    signal: owner?.signal,
+    canResume: () => connected && (owner?.current() ?? attached()),
+    clear: () => {
+      if (reason === 'replaced') return attached() ? 'replaced' : 'closed';
+      return emptyLocalCache(engine, reason, owner);
+    },
+  } as const;
+}
+
+async function withdrawUploads(
   engine: StoredEngine,
-  reason: ClearLocalDataReason
+  owner: Withdrawal
+): Promise<void> {
+  const { db, now } = engine.options;
+  owner.check();
+  const at = new Date(now()).toISOString();
+  await engine.blobs.release(
+    await withdrawPendingMutations(db, owner.clientId, at, owner)
+  );
+  owner.check();
+}
+
+async function emptyLocalCache(
+  engine: StoredEngine,
+  reason: ClearLocalDataReason,
+  owner?: Withdrawal
 ): Promise<'closed' | 'replayed' | 'cleared'> {
   const { db, localSchema } = engine.options;
   try {
-    if (reason === 'signed-out') await withdrawUploads(engine);
+    if (reason === 'signed-out')
+      await withdrawUploads(
+        engine,
+        owner ?? signOutOwner(engine.options, {}, () => true)
+      );
     if (await runOnOwner(engine.options, engine.bus, 'clear'))
       return 'replayed';
     const { clearLocalCacheAtOnce } = await LOCAL_MIGRATION.load();
@@ -75,6 +151,22 @@ export async function emptyLocalCache(
     if (isSqliteClosedError(error)) return 'closed';
     throw error;
   }
+}
+
+export async function replayAfterClear(
+  engine: StoredEngine,
+  cleared: 'replaced' | 'replayed' | 'cleared'
+): Promise<void> {
+  engine.bus.emit([
+    ...engine.options.localSchema.cacheTableNames,
+    'sync_engine_scope_meta',
+    'sync_engine_write_rejections',
+  ]);
+  if (cleared !== 'replayed')
+    await reapplyPendingAfterWipe(
+      mergeDeps(engine),
+      cleared === 'replaced' ? 'all' : 'marked'
+    );
 }
 
 export function mergeDeps(state: {
