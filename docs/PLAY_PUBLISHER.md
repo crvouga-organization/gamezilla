@@ -31,7 +31,9 @@ export TF_VAR_github_repo=gamezilla
 export GITHUB_TOKEN=$(gh auth token)
 cd apps/client/infra/play-publisher
 tofu init -backend=false -input=false -lockfile=readonly
-tofu apply -input=false
+# Keep state outside the repo (it is gitignored, but store it with the
+# credentials instead): -state="$HOME/.config/gamezilla-mobile-signing/tofu/state/play-publisher.tfstate"
+tofu apply -input=false -state="$HOME/.config/gamezilla-mobile-signing/tofu/state/play-publisher.tfstate"
 ```
 
 Signing secrets (`ANDROID_UPLOAD_STORE_B64`, `ANDROID_STORE_PASSWORD`,

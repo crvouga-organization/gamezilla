@@ -76,6 +76,8 @@ turbo-host-key.json
 
 product/infrastructure/infra-shared/tofu/stacks/*/*_override.tf
 **/.terraform/
+**/*.tfstate
+**/*.tfstate.*
 
 /.feedback/
 
