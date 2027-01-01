@@ -19,6 +19,7 @@ const MAX_TRIES = 3;
 export function priority(issue: Issue, now: number) {
   const age = Math.max(0, now - Date.parse(issue.created_at));
   const tier =
+    labelled(issue, 'priority:p0') ||
     (labelled(issue, 'bug') && labelled(issue, 'env:prd')) ||
     /^\[?((production|release|deploy)\b|CI\] (deploy|(?:verify-)?(?:production|release)|verify-recovery|repair-(?:production|rollback))\b)/i.test(
       issue.title
@@ -157,7 +158,12 @@ function pendingCandidates(items: Issue[]) {
 
 async function candidatesByPriority(api: Api, now: number) {
   const candidates = new Map<number, Issue>();
-  for (const label of ['ci-failure', 'agent-ready', 'bug']) {
+  for (const label of [
+    'ci-failure',
+    'agent-ready',
+    'bug',
+    'finding:unconfirmed',
+  ]) {
     for (const issue of await issues(api, label))
       candidates.set(issue.number, issue);
   }
