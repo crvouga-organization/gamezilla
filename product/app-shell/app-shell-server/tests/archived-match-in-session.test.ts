@@ -36,7 +36,9 @@ async function gamesOf(
   actor: string,
   bookmark?: Parameters<typeof ownGamesSql>[1]
 ) {
-  const rows = await db.query(ownGamesSql(actor, bookmark));
+  const rows = await db.query(
+    sql<Record<string, unknown>>`${ownGamesSql(actor, bookmark)}`
+  );
   return decodeSessionGameRowsAsync(rows);
 }
 
