@@ -19,14 +19,30 @@ test('the short fleet layout overrides the shared player-only grid before moving
   );
 });
 
-test('quoridor and word-tile boards size cells from one board container rather than per-cell CSS containers', () => {
-  const quoridorCss = readFileSync(
-    join(
-      import.meta.dirname,
-      '../src/cell-grid-board/cell-grid-board-quoridor.module.css'
-    ),
-    'utf8'
+const quoridorCss = readFileSync(
+  join(
+    import.meta.dirname,
+    '../src/cell-grid-board/cell-grid-board-quoridor.module.css'
+  ),
+  'utf8'
+);
+
+test('Quoridor coordinates stay legible on small boards and over pawns', () => {
+  const corner =
+    /\[data-board-theme="quoridor"\]\s+\[data-corner\]\s*\{([^}]+)\}/.exec(
+      quoridorCss
+    )?.[1];
+  expect(corner).toBeDefined();
+  expect(corner).toMatch(/font-size:\s*max\(\s*var\(--ui-font-size-xs\),/);
+  expect(corner).toContain('color: var(--quoridor-rail);');
+  expect(corner).not.toContain('opacity:');
+  expect(corner).toContain(
+    '-webkit-text-stroke: var(--ui-ring-edge) var(--quoridor-bed);'
   );
+  expect(corner).toContain('paint-order: stroke fill;');
+});
+
+test('quoridor and word-tile boards size cells from one board container rather than per-cell CSS containers', () => {
   const wordTilesCss = readFileSync(
     join(
       import.meta.dirname,
