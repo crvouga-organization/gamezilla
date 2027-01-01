@@ -33,11 +33,13 @@ function fakeDb(
   rowsFor: (query: Sql<unknown>) => Record<string, unknown>[] = () => []
 ) {
   const seen: string[] = [];
+  function query<T>(q: Sql<T>): Promise<T[]>;
+  async function query(q: Sql<unknown>): Promise<unknown[]> {
+    seen.push(q.sql);
+    return rowsFor(q);
+  }
   const tx: MutationDb = {
-    query: async <T>(q: Sql<T>): Promise<T[]> => {
-      seen.push(q.sql);
-      return rowsFor(q) as T[];
-    },
+    query,
     run: async (q) => {
       seen.push(q.sql);
       return { changes: 1, lastInsertRowid: 0 };

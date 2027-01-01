@@ -27,8 +27,6 @@ function observation(frame: ConfirmedSimulationFrame) {
   return rider ? { state, rider } : null;
 }
 
-// An early crash stays in the log while the rest of the field plays on.
-// Check the fixed rules too. Two courses can end with identical crash logs.
 function arena(frame: ConfirmedSimulationFrame, state: LightCyclesState) {
   return JSON.stringify([
     frame.position.split(':', 1)[0],
@@ -59,8 +57,6 @@ function sameCrash(
   );
 }
 
-// Keep only the last uncommitted decision and first confirmed collision.
-// In Trio and Quad the other riders might continue for the rest of the round.
 export function createLightCyclesEscapeCapture() {
   let before: ConfirmedSimulationFrame | undefined;
   let queued: LightCyclesHeading | undefined;
