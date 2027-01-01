@@ -11,6 +11,10 @@ export const RECORDED_INTERACTION_TYPES = [
 
 type RecordedInteractionType = (typeof RECORDED_INTERACTION_TYPES)[number];
 
+const SLOW_INTERACTION_MS = 200;
+
+export const SLOW_INTERACTION_SPAN = 'interaction.slow';
+
 const FRAME_LIMIT = 8;
 
 export type TimedInput = {
@@ -126,9 +130,9 @@ function recordInput(
     ...scriptAttributes(script),
   };
   const startMs = timeOriginMs + input.startTimeMs;
-  const span = startSpan('interaction.timing', attributes, {
-    startTime: startMs,
-  });
+  const slow = input.durationMs > SLOW_INTERACTION_MS;
+  const name = slow ? SLOW_INTERACTION_SPAN : 'interaction.timing';
+  const span = startSpan(name, attributes, { startTime: startMs, root: slow });
   span.end(startMs + input.durationMs);
 }
 
