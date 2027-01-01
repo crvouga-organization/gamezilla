@@ -109,7 +109,7 @@ export function Schedule(props: {
           {scheduledStart(at, i18n().locale)}
           <Show when={props.ready}>
             {' · '}
-            <Trans>The start time has arrived. Waiting for the host.</Trans>
+            <Trans>The start time has arrived.</Trans>
           </Show>
         </Narrative>
       )}

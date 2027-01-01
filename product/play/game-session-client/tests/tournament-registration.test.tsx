@@ -4,6 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
+  type Tournament,
   type TournamentRequest,
   tournamentRevision,
 } from '@product/game-session-shared/space-tournament';
@@ -23,7 +24,8 @@ afterEach(cleanup);
 function registration(
   options: readonly string[] | undefined,
   host = true,
-  width = 390
+  width = 390,
+  setup: Partial<Pick<Tournament, 'startsAt' | 'players'>> = {}
 ) {
   const time = createHarnessClock({ startMs: STORY_NOW });
   const viewport = { width, height: 844 };
@@ -35,6 +37,7 @@ function registration(
     format: 'arena',
     durationMinutes: 5,
     startsAt: STORY_NOW,
+    ...setup,
   });
   const args = {
     entries: [entry],
@@ -60,8 +63,52 @@ function registration(
       </TaskContext>
     </ClockProvider>
   ));
-  return { entry, sent, setSynced, setError };
+  return { entry, sent, setSynced, setError, clock: time.clock };
 }
+
+test('the host can start on time without being told to wait for the host', () => {
+  const { clock, entry, sent } = registration([], true, 390, {
+    startsAt: STORY_NOW + 60_000,
+  });
+  const start = screen.getByTestId('tournament-start');
+  expect(start).toBeDisabled();
+  expect(start).toHaveAccessibleDescription(
+    'Waiting for the scheduled start time.'
+  );
+  fireEvent.click(start);
+  expect(sent).toEqual([]);
+  clock.advance(60_000);
+  flush();
+  expect(start).toBeEnabled();
+  expect(start).not.toHaveAttribute('aria-describedby');
+  expect(screen.queryByText(/Waiting for the host/)).toBeNull();
+  fireEvent.click(start);
+  expect(sent).toEqual([
+    { operation: 'start', id: entry.id, expected: tournamentRevision(entry) },
+  ]);
+});
+
+test('a short roster explains why the host cannot start after the scheduled time', () => {
+  registration([], true, 390, { players: [AVERY.id] });
+  const start = screen.getByTestId('tournament-start');
+  expect(start).toBeDisabled();
+  expect(start).toHaveAccessibleDescription('Waiting for one more player.');
+  expect(screen.queryByText(/Waiting for the host/)).toBeNull();
+  expect(screen.getByTestId('tournament-share')).toBeEnabled();
+});
+
+test('registered guests wait for the host once the scheduled start arrives', () => {
+  const { clock } = registration([], false, 1440, {
+    players: [AVERY.id, SAM.id],
+    startsAt: STORY_NOW + 60_000,
+  });
+  expect(screen.queryByText(/Waiting for the host/)).toBeNull();
+  clock.advance(60_000);
+  flush();
+  expect(screen.getByText(/Waiting for the host to start/)).toBeVisible();
+  expect(screen.queryByTestId('tournament-start')).toBeNull();
+  expect(screen.getByTestId('tournament-leave')).toBeEnabled();
+});
 
 function openCancellation() {
   const manage = screen.getByRole('button', { name: 'Manage registration' });
@@ -188,6 +235,7 @@ test('guests cannot join a saved variant that now scores cooperatively', () => {
   const { sent } = registration(['team'], false);
   const join = screen.getByTestId('tournament-join');
   expect(join).toBeDisabled();
+  expect(join).toHaveAccessibleDescription(/rules are unavailable/i);
   expect(screen.getByRole('contentinfo')).toHaveTextContent(
     /rules are unavailable/i
   );

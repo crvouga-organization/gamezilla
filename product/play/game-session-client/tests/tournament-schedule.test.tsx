@@ -76,10 +76,11 @@ test('the server timestamp stays visible as the host becomes eligible to start',
   const { clock } = registration(start);
   clock.advance(59_999);
   flush();
-  expect(schedule()).not.toContain('Waiting for the host');
+  expect(schedule()).not.toContain('The start time has arrived.');
   clock.advance(1);
   flush();
-  expect(schedule()).toContain('Waiting for the host');
+  expect(schedule()).toContain('The start time has arrived.');
+  expect(schedule()).not.toContain('Waiting for the host');
   expect(schedule()).toContain(expected('en'));
 });
 
@@ -87,10 +88,10 @@ test('the host can start on time on a device half a minute slow', () => {
   const { clock } = registration(start, 30_000);
   clock.advance(29_999);
   flush();
-  expect(schedule()).not.toContain('Waiting for the host');
+  expect(schedule()).not.toContain('The start time has arrived.');
   clock.advance(1);
   flush();
-  expect(schedule()).toContain('Waiting for the host');
+  expect(schedule()).toContain('The start time has arrived.');
 });
 
 test('immediate and legacy registrations have no schedule or stale timer', () => {
