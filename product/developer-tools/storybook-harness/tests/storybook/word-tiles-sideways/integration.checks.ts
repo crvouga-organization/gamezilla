@@ -260,10 +260,11 @@ test('storybook integration: Word Tiles bonus drill restores keyboard play after
   await page.setViewportSize({ width: 320, height: 454 });
   await openStory(page, 'missed-bingo', 'review');
   const better = page.getByTestId('companion-review-best');
-  if (!(await better.isVisible())) {
-    await page.getByTestId('game-command-more').press('Enter');
-  }
+  const more = page.getByTestId('game-command-more');
+  await more.press('Enter');
   await better.press('Enter');
+  await expect(more).toBeFocused();
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
   const launcher = page.getByRole('button', {
     name: 'Replay seven-tile bonus',
   });
@@ -292,6 +293,11 @@ test('storybook integration: Word Tiles bonus drill restores keyboard play after
   await expect(first).toBeFocused();
   await back.press('Enter');
   await expect(launcher).toBeFocused();
+  await page.setViewportSize({ width: 768, height: 512 });
+  await expect(more).toHaveCount(0);
+  await better.press('Enter');
+  await expect(better).toBeFocused();
+  await expect(better).toHaveAccessibleName('Better move');
 });
 
 for (const [width, height] of [
