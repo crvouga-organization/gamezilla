@@ -68,7 +68,7 @@
     display: none;
   }
   & [role="region"] {
-    max-height: clamp(9rem, 35dvh, 13rem);
+    max-height: clamp(11rem, 35dvh, 13rem);
     overscroll-behavior: contain;
   }
   & table {
@@ -85,6 +85,22 @@
   & td[colspan] {
     padding-block: var(--ui-space-2);
     line-height: var(--ui-line-height-tight);
+  }
+  & [data-hearts-review-trick] {
+    display: block;
+    margin-block-start: var(--ui-space-1);
+    min-block-size: var(--ui-control-size-md);
+    padding-inline: var(--ui-space-3);
+    border: var(--ui-ring-edge) solid var(--ui-color-tint);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text);
+    font-weight: var(--ui-font-weight-semibold);
+    cursor: pointer;
+    &:focus-visible {
+      outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+      outline-offset: calc(-1 * var(--ui-ring-focus));
+    }
   }
 }
 [data-diamond-deck="on"] [data-trick-pile] {

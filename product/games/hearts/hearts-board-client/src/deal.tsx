@@ -229,6 +229,11 @@ function Guide(props: Pick<Deal, 'guide'>) {
   );
 }
 
+export type TrickLink = {
+  readonly label: string;
+  readonly open: () => boolean;
+};
+
 type Scorebook = {
   readonly label: string;
   readonly closeLabel: string;
@@ -238,8 +243,29 @@ type Scorebook = {
     readonly label: string;
     readonly scores: readonly number[];
     readonly note: string;
+    readonly link?: TrickLink | undefined;
   }[];
 };
+function ReviewTrick(props: { readonly link: TrickLink }) {
+  const cue = useUiCue();
+  return (
+    <button
+      type="button"
+      data-hearts-review-trick=""
+      onClick={(event) => {
+        const details = event.currentTarget.closest('details');
+        if (!details || !props.link.open()) return;
+        cue('choose');
+        details.open = false;
+        details.parentElement
+          ?.querySelector<HTMLElement>('[data-trick-pile]')
+          ?.focus();
+      }}
+    >
+      {props.link.label}
+    </button>
+  );
+}
 function Progress(props: { readonly book: Scorebook }) {
   const values = () => props.book.rows.flatMap((row) => row.scores);
   const low = () => Math.min(0, ...values());
@@ -282,7 +308,12 @@ function Progress(props: { readonly book: Scorebook }) {
                   </tr>
                   <Show when={row.note}>
                     <tr>
-                      <td colspan={5}>{row.note}</td>
+                      <td colspan={5}>
+                        {row.note}
+                        <Show when={row.link}>
+                          {(link) => <ReviewTrick link={link()} />}
+                        </Show>
+                      </td>
                     </tr>
                   </Show>
                 </>

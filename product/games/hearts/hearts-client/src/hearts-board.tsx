@@ -460,6 +460,7 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
     scorebook(props.replayMoves, props.orientation, props.privateChoices, {
       played: props.replay ? props.playedMoves : undefined,
       nameOf,
+      jump: review.jump,
     });
   const action = () =>
     review.reviewing()
