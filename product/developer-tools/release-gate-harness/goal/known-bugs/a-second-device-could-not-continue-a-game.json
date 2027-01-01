@@ -1,0 +1,4 @@
+{
+  "summary": "A person who had started a matched game on one device could not move in a daily game, resign, answer a draw or stop a search from any other device, for as long as the game ran.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/send-from-this-device.test.ts"
+}

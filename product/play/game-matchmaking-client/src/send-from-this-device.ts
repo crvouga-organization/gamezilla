@@ -1,0 +1,45 @@
+import { isPlainRecord } from '@platform/message-shared/message';
+import type { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import type {
+  MutateResult,
+  Mutation,
+} from '@platform/sync-engine-shared/mutations-types';
+import {
+  multiplayerSpaceControl,
+  takeMultiplayerDeviceControlMutation,
+} from '@product/game-matchmaking-shared/multiplayer-device-control';
+
+type MutationClient = Pick<ReturnType<typeof useMutationClient>, 'mutate'>;
+
+const ANOTHER_DEVICE_CONTROLS = 'MULTIPLAYER_DEVICE_CONTROL_CHANGED';
+
+export function isControlledElsewhere(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === ANOTHER_DEVICE_CONTROLS
+  );
+}
+
+function standaloneControlOf(args: unknown) {
+  if (!isPlainRecord(args) || args['spaceId'] !== undefined) return undefined;
+  return multiplayerSpaceControl.safeParse(args['spaceControl']).data;
+}
+
+export async function sendFromThisDevice<A>(
+  client: MutationClient,
+  mutation: Mutation<A>,
+  args: A,
+  retryWhile?: AbortSignal
+): Promise<MutateResult> {
+  const result = await client.mutate(mutation, args, retryWhile);
+  if (result.ok || !isControlledElsewhere(result.failures[0])) return result;
+  const control = standaloneControlOf(args);
+  if (control === undefined) return result;
+  const taken = await client.mutate(
+    takeMultiplayerDeviceControlMutation,
+    control
+  );
+  return taken.ok ? client.mutate(mutation, args, retryWhile) : result;
+}

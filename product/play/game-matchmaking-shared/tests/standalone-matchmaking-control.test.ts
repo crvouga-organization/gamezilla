@@ -466,3 +466,30 @@ test('a second device cannot take over by searching while a search or a game is 
     await f.db.disconnect();
   }
 });
+
+test('another device of the same person takes over a running game and the room hears about it', async () => {
+  const f = await deviceControlFixture();
+  const move = (requestId: string, spaceControl: typeof OLD_CONTROL) =>
+    f.run(playMultiplayerMoveMutation, { ...MOVE, requestId, spaceControl });
+  try {
+    await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);
+    await expect(move('before', LAPTOP)).rejects.toThrow(REFUSED);
+    await f.run(takeMultiplayerDeviceControlMutation, LAPTOP);
+    await move('after', LAPTOP);
+    expect((await f.game())?.revision).toBe(1);
+    await expect(
+      f.run(resignMultiplayerMutation, {
+        gameId: MOVE.gameId,
+        requestId: 'late',
+        spaceControl: OLD_CONTROL,
+      })
+    ).rejects.toThrow(REFUSED);
+    const news = await readSeatControlOutbox(f);
+    expect(JSON.parse(news[1]?.payload ?? '{}')).toMatchObject({
+      clientId: LAPTOP.clientId,
+      epoch: 2,
+    });
+  } finally {
+    await f.db.disconnect();
+  }
+});
