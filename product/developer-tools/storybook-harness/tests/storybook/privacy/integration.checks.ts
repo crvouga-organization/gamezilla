@@ -26,25 +26,37 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
 ]) {
-  for (const state of ['deletion-needs-proof', 'deletion-offline'])
+  for (const [state, task] of [
+    ['deletion-needs-proof', 'delete'],
+    ['deletion-offline', 'delete'],
+    ['export-needs-proof', 'export'],
+    ['export-offline', 'export'],
+    ['download-needs-proof', 'download'],
+  ] as const)
     test(`storybook integration: ${state} explains the failed choice in view at ${viewport.width}/dark`, async ({
       page,
     }) => {
       await open(page, state, viewport);
-      const action = await box(page.getByTestId('privacy-delete-review'));
-      const denial = await box(page.getByTestId('privacy-delete-denial'));
-      expect(action.y + action.height).toBeLessThanOrEqual(denial.y);
+      const owner = task === 'delete' ? 'deletion' : 'export';
+      const notice = page
+        .getByTestId(`privacy-${owner}-task`)
+        .getByTestId(`privacy-${task}-denial`);
+      await expect(notice).toHaveCount(1);
+      const denial = await box(notice);
+      expect(denial.y).toBeGreaterThanOrEqual(0);
       expect(denial.y + denial.height).toBeLessThanOrEqual(viewport.height);
-      await expect(
-        page
-          .getByTestId('privacy-deletion-task')
-          .getByTestId('privacy-delete-denial')
-      ).toHaveCount(1);
-      await expect(page.getByTestId('privacy-delete-denial')).toContainText(
-        state === 'deletion-needs-proof'
-          ? 'Nothing has changed yet.'
-          : 'nothing is saved to send later'
-      );
+      await expect(page.getByTestId('privacy-delete-review')).toHaveCount(0);
+      await expect(page.getByTestId('privacy-export-request')).toHaveCount(0);
+      await expect(page.getByTestId('privacy-export-summary')).toHaveCount(0);
+      if (state.endsWith('offline')) {
+        await expect(notice).toContainText('nothing is saved to send later');
+        await expect(notice.getByRole('button')).toHaveCount(0);
+      } else {
+        await expect(notice).toContainText('Nothing has changed yet.');
+        await expect(
+          notice.getByRole('button', { name: 'Sign in' })
+        ).toBeEnabled();
+      }
     });
   for (const state of [
     'deletion-confirmed',
