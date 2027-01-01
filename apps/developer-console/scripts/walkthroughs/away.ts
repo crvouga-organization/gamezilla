@@ -1,5 +1,6 @@
 import { errors, expect } from '@playwright/test';
 import { becomeReady } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
 import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
@@ -16,6 +17,7 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { premovesOff } from './actions/annotations';
+import { seeMatchMove, seeSessionMove } from './actions/board-moves';
 import { opening } from './actions/matches';
 import { accounts } from './actions/people';
 import { join } from './actions/play';
@@ -126,7 +128,7 @@ async function waitForPass(d: Director) {
       await d.together('ACD', async (p) => {
         await expect(p.loc(standIn)).toBeVisible({ timeout: 110000 });
         await p.see(standIn);
-        await p.see('game-session-review-move-1', 'Cards passed left');
+        await seeSessionMove(p, 1, 'Cards passed left');
         await expect(p.loc(board + 'center')).not.toContainText(
           'Waiting for every player',
           { timeout: 15000 }
@@ -145,9 +147,15 @@ async function reclaim(d: Director) {
     async () => {
       await b.page.reload();
       await b.absent(H.statusConnectionMissing);
-      await expect(b.loc('game-session-review-move-1')).toContainText(
-        'Cards passed left',
-        { timeout: 35000 }
+      await b.ui.get('board-moves').wait('visible', {
+        visibleOr: ['game-session-review-move-1'],
+        timeoutMs: 35000,
+      });
+      await withBoardMoves(b.ui, () =>
+        expect(b.loc('game-session-review-move-1')).toContainText(
+          'Cards passed left',
+          { timeout: 35000 }
+        )
       );
       await b.see('game-session-reclaim');
     }
@@ -161,7 +169,7 @@ async function reclaim(d: Director) {
       await d.together(d.all, async (p) => {
         await p.absent(standIn);
         await p.absent(board + 'pass');
-        await p.see('game-session-review-move-1', 'Cards passed left');
+        await seeSessionMove(p, 1, 'Cards passed left');
         await p.see(board + 'center');
       });
     }
@@ -277,7 +285,7 @@ async function silentBullet(d: Director) {
       await white.hit(H.spaceClose, H.tabNotifications);
       await white.see(H.notificationsFilterAll);
       await white.absent(turn);
-      await black.see('multiplayer-move-2', 'e5');
+      await seeMatchMove(black, 2, 'e5');
     }
   );
   await d.step(
