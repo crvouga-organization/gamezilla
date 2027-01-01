@@ -23,7 +23,7 @@ Feature: Play Connect Four with bots
       Then the first hint warns about a winning pop and marks more than one column
       And the final hint explains why the same pop in column 4 would now win for Alice
 
-  Rule: Local practice uses proven results when every continuation fits the endgame search
+  Rule: Local practice uses proven results when it can evaluate every remaining continuation
 
     Scenario: Only one of the last two columns saves the draw
       Given Alice is practicing Connect Five with only columns 2 and 5 open

@@ -19,7 +19,6 @@ import {
 
 export { exportMatchHistoryRecord } from './match-history-export';
 export { eraseMatchHistory } from './match-history-sql';
-export { MATCH_HISTORY_SQL_EXPRS } from './match-history-sql-exprs';
 
 type Row = Record<string, unknown>;
 
@@ -194,7 +193,7 @@ export async function decodeSessionGameRowsAsync(
   return decodeSessionGameRows(rows, await codecForMatchHistoryRows(rows));
 }
 
-export function ownedSessionTablesSql(actor: string, bookmark?: Bookmark) {
+function ownedSessionTablesSql(actor: string, bookmark?: Bookmark) {
   return sql`
 WITH pl AS (
   SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
@@ -255,7 +254,7 @@ ORDER BY payload.row_kind, payload.id
 `;
 }
 
-export function ownedSessionTableSqls(actor: string, bookmark?: Bookmark) {
+function ownedSessionTableSqls(actor: string, bookmark?: Bookmark) {
   return {
     players: sql`SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
       FROM chess_multiplayer_players WHERE owner_id = ${actor}
@@ -344,7 +343,7 @@ function pushOwnedSessionRow(
   }
 }
 
-export function splitOwnedSessionRows(
+function splitOwnedSessionRows(
   rows: readonly Row[],
   parseJson: (value: unknown) => unknown
 ): OwnedSessionTables {

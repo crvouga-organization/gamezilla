@@ -4,6 +4,7 @@ import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 export const MATCH_HISTORY_DOMAIN = 'match_history';
 
+const META_FRIEND_SPACE_MASK = 0x10000000n;
 const META_ERASED_MASK = 0x3c0000000n;
 
 function toNonNegativeBigInt(raw: unknown): bigint | null {
@@ -54,12 +55,18 @@ async function spaceMatchTopics(
 
 export const MATCH_HISTORY_TOPIC_MAP = {
   match_history: {
-    topics: (row) =>
-      hasErasedMatchHistorySeat(row['meta'])
-        ? matchHistorySeatIdsForMeta(row).map(
-            (person) => `user:${person}` as const
-          )
-        : [],
+    topics: (row) => {
+      const meta = toNonNegativeBigInt(row['meta']);
+      if (
+        meta !== null &&
+        (meta & META_FRIEND_SPACE_MASK) !== 0n &&
+        !hasErasedMatchHistorySeat(meta)
+      )
+        return [];
+      return [...new Set(matchHistorySeatIdsForMeta(row))].map(
+        (person) => `user:${person}` as const
+      );
+    },
     reachesBehindBookmarks: (row) => hasErasedMatchHistorySeat(row['meta']),
   },
   match_history_extra_seats: {

@@ -99,7 +99,7 @@ Then('{actor} finds no public moves for this position', (w, actor: Actor) => {
   expect(sample(w, actor).moves).toEqual([]);
 });
 Then(
-  '{actor} can try {string} as {string} from local opening names without a score',
+  '{actor} can try {string} as {string} from local opening names without public results',
   (w, actor: Actor, san: string, name: string) => {
     const moves = namedOpeningMoves(sample(w, actor).position);
     const reply = moves.find((move) => move.san === san);

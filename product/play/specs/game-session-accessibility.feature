@@ -11,11 +11,11 @@ Feature: Game sessions with the keyboard alone and by listening
   content remains reachable by scrolling. Resizing the viewport lets the board fit
   the new space.
 
-  When Alice can choose a move, Tab stops once in the move list, on the move
-  shown on her board or the first listed move at the start. The arrow keys
-  move focus in play order. Home and End focus the first and last listed
-  moves. Moving focus leaves the displayed position unchanged. Enter or Space
-  chooses the focused move. Tab and Shift+Tab leave the list. A read-only
+  When Alice can choose a move, the list has one keyboard stop. It starts
+  on the displayed move or the first move if play has yet to begin. Arrow
+  keys move the highlight in play order. Home and End highlight the first
+  and last moves. Only Enter or Space selects the highlighted move and
+  updates the board. The next or previous keyboard stop is outside the list. A read-only
   list still scrolls.
 
   Rule: The keyboard alone can set up and start a ready game session

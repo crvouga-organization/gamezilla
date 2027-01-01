@@ -31,9 +31,9 @@ Feature: Learn Quoridor on a practice board
     Scenario: A slower route remains open for another try
       Given Alice is retrying a Classic Quoridor jump with d8 suggested
       When Alice moves to c7 instead in her Quoridor retry
-      Then the retry leaves the slower setup unsolved
+      Then the slower setup remains unsolved after the retry
 
-  Rule: Retry hints reveal the suggested move in stages
+  Rule: Retry hints reveal the suggested move one clue at a time
 
     Scenario: The final clue follows the exercise when another setup is equally strong
       Given Alice is retrying a Classic Quoridor jump with e7 suggested

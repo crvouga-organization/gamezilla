@@ -15,7 +15,7 @@ Feature: Play from the lobby
       When Alice requests an immediate game from the lobby
       Then Alice has an untouched chessboard and the first turn
 
-  Rule: Games stays available while Active keeps the focus on spaces
+  Rule: Games stays available while Active shows spaces
 
     Scenario: A guest's empty lobby offers a new space and names no game
       Given Alice has opened the app as a guest
