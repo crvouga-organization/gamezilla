@@ -12,7 +12,10 @@ import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-ref
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useMyAccountId } from '@product/auth-client/use-current-user';
 import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
+import { useCan } from '@product/permissions-client/use-can';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import type { JSX } from '@solidjs/web';
@@ -25,6 +28,7 @@ import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
+import { useLobbyInvitations } from './use-lobby-invitations';
 import { useSpaceLink } from './use-space-link';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
@@ -115,9 +119,20 @@ function LobbyNotice(): JSX.Element {
   );
 }
 
+function useLobbyView() {
+  const active = useScreenActive();
+  const [filter, setFilter] = createSignal<SpacesFilter>('active');
+  const hasAccount = useCan(PERMISSION.friendsUse);
+  const accountId = useMyAccountId();
+  useLobbyInvitations(() =>
+    active() && filter() === 'active' && hasAccount() ? accountId() : null
+  );
+  return { active, filter, setFilter };
+}
+
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
-  const active = useScreenActive();
+  const { active, filter, setFilter } = useLobbyView();
   const router = useRouter();
   const startSpace = useOpenNewSpace();
   const listReady = useSyncEngine().paintReady;
@@ -126,7 +141,6 @@ export function SpacesScreen(): JSX.Element {
   const renderGames = () => <LobbyGames games={games()} />;
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
-  const [filter, setFilter] = createSignal<SpacesFilter>('active');
   const openSpace = (spaceId: string): void => {
     void preloadSpaceEntry();
     openSpaceDetail(router, spaceId);
