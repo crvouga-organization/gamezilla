@@ -1,9 +1,43 @@
 import { expect, test } from 'bun:test';
 import {
+  contentDraftAccess,
   contentDraftPlayable,
   contentDraftPreviewable,
   type DraftPlayableClient,
 } from '@product/puzzle-builder-client/content-draft-playable';
+
+test('a damaged draft cannot reach a preview or a playtest, while an unfinished one remains editable', () => {
+  const seen: string[] = [];
+  const client: DraftPlayableClient = {
+    authoring: {
+      editable: (value) => value !== 'damaged',
+      readable: (value) => {
+        seen.push(value);
+        return value === 'ready';
+      },
+    },
+    Preview: () => null,
+  };
+  expect(contentDraftAccess(client, 'damaged')).toEqual({
+    editable: false,
+    playable: false,
+    previewable: false,
+  });
+  expect(contentDraftPlayable(client, 'damaged')).toBe(false);
+  expect(contentDraftPreviewable(client, 'damaged')).toBe(false);
+  expect(seen).toEqual([]);
+  expect(contentDraftAccess(client, 'unfinished')).toEqual({
+    editable: true,
+    playable: false,
+    previewable: true,
+  });
+  expect(contentDraftAccess(client, 'ready')).toEqual({
+    editable: true,
+    playable: true,
+    previewable: true,
+  });
+  expect(seen).toEqual(['unfinished', 'ready']);
+});
 
 const game: DraftPlayableClient = {
   authoring: { readable: (definition: string) => definition === 'board' },

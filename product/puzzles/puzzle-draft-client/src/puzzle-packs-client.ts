@@ -73,6 +73,7 @@ export type PuzzlePacksClient = {
   readonly authoring?: {
     readonly initialDefinition: () => string;
     readonly Editor: Component<PuzzleEditorProps>;
+    readonly editable?: ((definition: string) => boolean) | undefined;
     readonly readable?: ((definition: string) => boolean) | undefined;
   };
   readonly Preview?: Component<PuzzlePreviewProps>;

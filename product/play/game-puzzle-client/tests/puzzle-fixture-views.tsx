@@ -74,6 +74,7 @@ export function authorView(state: ContentAuthorScreenViewProps) {
       standing={state.standing}
       playable={state.playable}
       previewable={state.previewable}
+      recovery={state.recovery}
       copies={state.copies}
       history={state.history}
       stage={state.stage}

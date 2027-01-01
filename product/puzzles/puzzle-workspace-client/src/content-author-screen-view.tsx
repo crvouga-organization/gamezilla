@@ -66,6 +66,7 @@ export type ContentAuthorScreenViewProps = {
   readonly standing: ContentBuilderStanding;
   /** `false` while the game cannot play the draft: its board needs fixing. */
   readonly playable?: boolean | undefined;
+  readonly recovery?: 'copies' | 'library' | undefined;
   /**
    * `false` while there is nothing to preview: the game previews through
    * its player and cannot play the draft (its authoring `readable()`)
@@ -210,17 +211,32 @@ function AuthorAlerts(props: {
   );
 }
 
+function authorScreen(
+  props: ContentAuthorScreenViewProps
+): ContentBuilderPlace['screen'] {
+  const screen = props.place.screen;
+  if (
+    props.recovery !== undefined &&
+    (screen === 'publish' || screen === 'preview')
+  )
+    return 'board';
+  return screen;
+}
+
 function usePlaceName(props: ContentAuthorScreenViewProps): () => string {
   const { t } = useLingui();
   return () => {
     const pack = props.kind === 'pack';
+    const screen = authorScreen(props);
+    if (screen === 'board' && props.recovery !== undefined)
+      return t`Recover draft`;
     return {
       details: t`Details`,
       board: pack ? t`Puzzles` : t`Board`,
       preview: t`Preview`,
       publish: t`Check and publish`,
       copies: t`Draft copies`,
-    }[props.place.screen];
+    }[screen];
   };
 }
 
@@ -232,7 +248,7 @@ function AuthorPlace(props: {
       <Match when={props.workspace.place.screen === 'details'}>
         <ContentAuthorDetailsView view={props.workspace} />
       </Match>
-      <Match when={props.workspace.place.screen === 'board'}>
+      <Match when={authorScreen(props.workspace) === 'board'}>
         <ContentAuthorBoardView view={props.workspace} />
       </Match>
       <Match when={props.workspace.place.screen === 'preview'}>
@@ -295,19 +311,28 @@ function AuthorShell(
         kind={props.draft.kind}
         id={props.draft.documentId}
         revision={props.draft.draftId}
-        step={props.draft.place.screen}
+        step={props.screen}
         return={back}
         details={() => props.draft.onOpen({ screen: 'details' })}
         title={<AuthorTitle title={props.draft.body.title} />}
         state={<AuthorStatus workspace={props.draft} />}
         issues={<AuthorNotices workspace={props.draft} />}
         tools={
-          <>
+          <Show when={props.draft.recovery === undefined}>
             {props.draft.history}
             <ContentAuthorTools view={props.draft} />
-          </>
+          </Show>
         }
-        next={<ContentAuthorNext view={props.draft} />}
+        next={
+          <Show
+            when={
+              props.draft.recovery === undefined ||
+              props.draft.save.error !== null
+            }
+          >
+            <ContentAuthorNext view={props.draft} />
+          </Show>
+        }
       >
         <AuthorPlace workspace={props.draft} />
       </Authoring>
@@ -365,7 +390,7 @@ export function ContentAuthorScreenView(
         )}
       </Match>
       <Match when={props.status === 'ready'}>
-        <AuthorShell draft={props} screen={props.place.screen} />
+        <AuthorShell draft={props} screen={authorScreen(props)} />
         {props.confirms}
       </Match>
       <Match when={props.status === 'gone' || props.status === 'missing'}>
