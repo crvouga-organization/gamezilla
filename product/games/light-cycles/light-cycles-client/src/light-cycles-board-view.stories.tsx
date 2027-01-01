@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { PracticeJourney } from '@product/game-menu-client/game-menu-catalog.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
@@ -19,7 +20,7 @@ import {
 } from '@product/light-cycles-shared/light-cycles-state';
 import { createLightCyclesStep } from '@product/light-cycles-shared/light-cycles-step';
 import { createMemo, flush } from 'solid-js';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LightCyclesBoardView } from './light-cycles-board-view';
 import {
@@ -120,6 +121,30 @@ export const RoundOver: Story = {
 /** The game is won: nobody steers, and the result shows. */
 export const Finished: Story = {
   args: { position: COMPLETED, simulation: undefined },
+  decorators: [
+    (Story) => (
+      <PracticeJourney game={lightCyclesTrioClient}>
+        <Story />
+      </PracticeJourney>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const drill = () =>
+      canvas.findByRole('button', { name: 'Practice avoiding trails' });
+    await userEvent.click(await drill());
+    const arena = await canvas.findByTestId('practice-board-arena');
+    await fireEvent.keyDown(arena, { key: 'ArrowDown' });
+    await fireEvent.keyDown(arena, { key: 'ArrowRight' });
+    await expect(await canvas.findByTestId('practice-next')).toBeEnabled();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Back to results' })
+    );
+    await expect(await drill()).toHaveFocus();
+    await expect(
+      canvas.getByTestId('game-session-board-review')
+    ).toHaveTextContent('Comet hit a trail.');
+  },
   parameters: {
     table: {
       ending: { winner: 'black', reason: 'target score' },

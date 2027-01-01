@@ -180,6 +180,8 @@ const ride: readonly Action[] = [
   board('arena-steer-0-right'),
   board('arena-steer-0-down'),
   sequence(board('arena-steer-0-down'), board('arena-steer-0-right')),
+  board('arena-steer-0-left'),
+  board('arena-steer-0-right'),
 ];
 
 const sokobanKey: Record<

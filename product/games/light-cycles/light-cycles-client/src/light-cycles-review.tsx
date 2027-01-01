@@ -1,12 +1,17 @@
 import { plural, t } from '@lingui/core/macro';
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   Heading,
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
-import { For } from 'solid-js';
+import { ResultPractice } from '@product/how-to-play-client/lesson';
+import type {
+  LightCyclesCrashCause,
+  LightCyclesState,
+} from '@product/light-cycles-shared/light-cycles-state';
+import { For, Show } from 'solid-js';
 import { crashText, riderList, riderName } from './light-cycles-rider-copy';
 
 function matchDecision(state: LightCyclesState) {
@@ -39,9 +44,26 @@ function drawnRounds(state: LightCyclesState) {
   return plural(draws, { one: '# drawn round', other: '# drawn rounds' });
 }
 
+function crashPractice(cause: LightCyclesCrashCause) {
+  switch (cause) {
+    case 'wall':
+      return { step: 'turn-at-the-wall', label: t`Practice turning at a wall` };
+    case 'trail':
+      return { step: 'chain-two-turns', label: t`Practice avoiding trails` };
+    case 'contested':
+      return {
+        step: 'avoid-a-head-on',
+        label: t`Practice avoiding a head-on crash`,
+      };
+    case 'retired':
+      return null;
+  }
+}
+
 export function ScoringReview(props: {
   state: LightCyclesState;
   testId: string;
+  rider?: GameSide | undefined;
 }) {
   return (
     <Section purpose="playDetails" testId={`${props.testId}-review`}>
@@ -74,6 +96,13 @@ export function ScoringReview(props: {
               <Narrative purpose="metadata">
                 {t`Last cell at column ${event.x + 1}, row ${event.y + 1}.`}
               </Narrative>
+              <Show
+                when={event.seat === props.rider && crashPractice(event.cause)}
+              >
+                {(drill) => (
+                  <ResultPractice step={drill().step} label={drill().label} />
+                )}
+              </Show>
             </Section>
           )}
         </For>
