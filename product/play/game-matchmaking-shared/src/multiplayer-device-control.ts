@@ -1,4 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  type OwnerLockGuard,
+  requireOwnerGuard,
+} from '@platform/matchmaking-sql-shared/owner-lock';
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
@@ -21,6 +25,7 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import * as z from 'zod';
 import { multiplayerSpaceScope } from './multiplayer-space-access';
+import type { PreparedSearchControl } from './prepared-search-control';
 import {
   SeatControlChanged,
   type SeatControlChangedPayload,
@@ -46,6 +51,7 @@ function refuseControl(): never {
 type StandaloneDeviceControlRow = {
   readonly client_id: string | null;
   readonly token_hash: string | null;
+  readonly epoch: number | null;
   readonly deleted_at: string | null;
 };
 
@@ -58,6 +64,7 @@ function isStandaloneDeviceControlRow(
       value !== null &&
       'client_id' in value &&
       'token_hash' in value &&
+      'epoch' in value &&
       'deleted_at' in value)
   );
 }
@@ -69,6 +76,7 @@ async function queryStandaloneDeviceControl(
   const rows = await tx.query(sql<StandaloneDeviceControlRow>`
     SELECT chess_multiplayer_device_control.client_id,
       chess_multiplayer_device_control.token_hash,
+      chess_multiplayer_device_control.epoch,
       chess_multiplayer_device_control.deleted_at
     FROM chess_multiplayer_device_control
     WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);
@@ -89,7 +97,8 @@ export function readStandaloneDeviceControl(
 
 export async function verifyStandaloneDeviceControl(
   ctx: MutationCtx,
-  control: z.infer<typeof multiplayerSpaceControl> | undefined
+  control: z.infer<typeof multiplayerSpaceControl> | undefined,
+  expected?: { readonly epoch: number; readonly lock: boolean }
 ): Promise<void> {
   if (ctx.env.serverNow === undefined) return;
   if (
@@ -98,18 +107,127 @@ export async function verifyStandaloneDeviceControl(
   ) {
     refuseControl();
   }
+  if (expected?.lock) {
+    const guard = standaloneGuard(
+      control,
+      await hashControlToken(control.token),
+      expected.epoch
+    );
+    return requireOwnerGuard(ctx.tx, ctx.env.actorId, guard);
+  }
   const [tokenHash, row] = await Promise.all([
     hashControlToken(control.token),
     readStandaloneDeviceControl(ctx.tx, ctx.env.actorId),
   ]);
   if (
-    row === undefined ||
-    row.deleted_at !== null ||
-    row.client_id !== control.clientId ||
-    row.token_hash !== tokenHash
+    !matchesActiveControl(row, control.clientId, tokenHash) ||
+    (expected !== undefined && row?.epoch !== expected.epoch)
   ) {
     refuseControl();
   }
+}
+
+function standaloneGuard(
+  control: z.infer<typeof multiplayerSpaceControl>,
+  tokenHash: string,
+  epoch: number
+): OwnerLockGuard {
+  return {
+    select: (
+      ownerId
+    ) => sql`SELECT 1 AS ok FROM chess_multiplayer_device_control AS c
+      WHERE c.owner_id = ${ownerId} AND c.client_id = ${control.clientId}
+        AND c.token_hash = ${tokenHash} AND c.epoch = ${epoch} AND c.deleted_at IS NULL`,
+    refuse: refuseControl,
+  };
+}
+
+export type PreparedSearchDevice = {
+  readonly confirm: () => Promise<void>;
+} & (
+  | { readonly guard: OwnerLockGuard; readonly claim?: never }
+  | {
+      readonly guard?: OwnerLockGuard;
+      readonly claim: (iso: string) => Promise<void>;
+    }
+);
+
+function transferSearchDevice(
+  ctx: MutationCtx,
+  from: NonNullable<PreparedSearchControl['transfer']>,
+  target: {
+    readonly clientId: string;
+    readonly tokenHash: string;
+    readonly epoch: number;
+  }
+) {
+  const { clientId, tokenHash, epoch } = target;
+  const prior = epoch - 1;
+  const sameSearch =
+    from.current_id === null
+      ? sql`held.current_id IS NULL`
+      : sql`held.current_id = ${from.current_id}`;
+  const guard: OwnerLockGuard = {
+    select: (
+      ownerId
+    ) => sql`SELECT 1 AS ok FROM chess_multiplayer_device_control AS c
+      JOIN matchmaking_owners AS held ON held.id = c.owner_id
+      WHERE c.owner_id = ${ownerId} AND c.client_id = ${from.client_id}
+        AND c.token_hash = ${from.token_hash} AND c.epoch = ${prior} AND c.deleted_at IS NULL
+        AND ${sameSearch}`,
+    refuse: refuseControl,
+  };
+  return {
+    guard,
+    async claim(iso: string) {
+      const result = await ctx.tx.run(sql`
+        UPDATE chess_multiplayer_device_control SET client_id = ${clientId},
+          token_hash = ${tokenHash}, epoch = ${epoch}, updated_at = ${iso}
+        WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL AND epoch = ${prior}
+          AND client_id = ${from.client_id} AND token_hash = ${from.token_hash}`);
+      if (result.changes !== 1) refuseControl();
+    },
+  };
+}
+
+export function preparedSearchDevice(
+  ctx: MutationCtx,
+  control: MultiplayerControlArgs['spaceControl'],
+  epoch: number,
+  { row, tokenHash, transfer }: PreparedSearchControl
+): PreparedSearchDevice {
+  if (
+    control === undefined ||
+    !multiplayerSpaceControl.safeParse(control).success ||
+    tokenHash === null ||
+    (row !== undefined && row.matches !== 1 && transfer === undefined)
+  )
+    refuseControl();
+  const ownerId = ctx.env.actorId;
+  const guard = standaloneGuard(control, tokenHash, epoch);
+  const confirm = () => requireOwnerGuard(ctx.tx, ownerId, guard);
+  if (transfer !== undefined)
+    return {
+      confirm,
+      ...transferSearchDevice(ctx, transfer, {
+        clientId: control.clientId,
+        tokenHash,
+        epoch,
+      }),
+    };
+  if (row !== undefined) return { guard, confirm };
+  assert.equals(epoch, 1, 'a new standalone controller starts at epoch one');
+  return {
+    confirm,
+    async claim(iso) {
+      const inserted = await ctx.tx.run(sql`
+        INSERT INTO chess_multiplayer_device_control
+          (id, owner_id, client_id, token_hash, epoch, created_at, updated_at, deleted_at)
+        VALUES (${ownerId}, ${ownerId}, ${control.clientId}, ${tokenHash}, ${epoch}, ${iso}, ${iso}, ${null})
+        ON CONFLICT (id) DO NOTHING`);
+      if (inserted.changes !== 1) refuseControl();
+    },
+  };
 }
 
 async function hasActiveStandaloneDeviceControl(

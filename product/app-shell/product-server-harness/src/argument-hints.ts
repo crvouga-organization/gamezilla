@@ -64,12 +64,15 @@ const NEW_IDS: Readonly<Record<string, readonly string[]>> = {
     'offerMultiplayerDraw',
     'offerMultiplayerRematch',
     'playMultiplayerMove',
+    'preparedOpponentSearch@v1',
     'resignMultiplayer',
     'sendFriendRequest',
     'settleMultiplayerClock',
     'stopFindingChessOpponent',
     'synchronizeLiveMatch',
+    'takeControlAndStopOpponentSearch@v1',
     'takeMultiplayerSeatBack',
+    'withdrawPreparedOpponentSearch@v1',
   ],
 };
 
@@ -86,6 +89,7 @@ const PLAYED_FROM_A_SPACE = [
   'offerMultiplayerDraw',
   'offerMultiplayerRematch',
   'playMultiplayerMove',
+  'preparedOpponentSearch@v1',
   'resignMultiplayer',
   'settleMultiplayerClock',
   'takeMultiplayerSeatBack',
@@ -100,6 +104,7 @@ const ASKED_BY_A_HOST = [
   ...PLAYED_FROM_A_SPACE,
   'findChessOpponent',
   'stopFindingChessOpponent',
+  'withdrawPreparedOpponentSearch@v1',
 ];
 const RARELY_GIVEN = /\.packRevisionId$/;
 
@@ -123,6 +128,14 @@ const FEED_SETTINGS = JSON.stringify({
   autoAdvance: 'off',
   notation: '',
 });
+
+const MATCH_CLOCKS = words(
+  '3d',
+  '5+0',
+  'connect-four/5+0',
+  'battleship/3d',
+  'no-such-time'
+);
 
 const OTHERS: Readonly<Record<string, Hint>> = {
   'updateProfileAppearance.board.key': words('chess:theme', 'chess:pieces'),
@@ -169,13 +182,11 @@ const OTHERS: Readonly<Record<string, Hint>> = {
   ),
   'appendPuzzleInteraction.uci': words('e2e4', 'a7a6'),
   'changePuzzleAttempt.command.action': words('up', 'down', 'left', 'right'),
-  'findChessOpponent.timeControl': words(
-    '3d',
-    '5+0',
-    'connect-four/5+0',
-    'battleship/3d',
-    'no-such-time'
-  ),
+  'findChessOpponent.timeControl': MATCH_CLOCKS,
+  'preparedOpponentSearch@v1.timeControl': MATCH_CLOCKS,
+  'takeControlAndStopOpponentSearch@v1.spaceControl.clientId': MADE_HERE,
+  'takeControlAndStopOpponentSearch@v1.spaceControl.token': MADE_HERE,
+  'withdrawPreparedOpponentSearch@v1.pendingFind': MADE_HERE,
   'chooseMultiplayerSetup.setup': words(WHOLE_FLEET, 'fleet:carrier@a1h'),
   'createPuzzleContent.gameId': words(
     'sokoban',
