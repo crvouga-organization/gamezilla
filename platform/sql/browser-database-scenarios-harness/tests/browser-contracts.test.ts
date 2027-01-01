@@ -383,3 +383,50 @@ for (const shared of [true, false]) {
     }
   );
 }
+
+for (const shared of [true, false]) {
+  // regression: a-suspended-tab-that-owns-the-database-blocked-startup
+  test.each(['closes', 'wakes'] as const)(
+    `mobile WebKit opens saved data once the suspended tab that owns it %s (shared worker ${shared})`,
+    async (ending) => {
+      await using db = await database(shared, {}, MOBILE_WEBKIT);
+      const { session, guest, owner, finish, pages } = db;
+      await finish(owner.run(insert(42)));
+      const first = present(pages[0], 'owning tab');
+      first.freeze();
+      let calls = 0;
+      const opening = guest.transaction(async (tx) => {
+        calls++;
+        return tx.query(read);
+      });
+      await session.advanceTime(31_000);
+      expect(calls).toBe(0);
+      if (ending === 'closes') first.thread.end();
+      else first.thaw(false);
+      expect(await finish(opening)).toEqual([{ work: 42 }]);
+      expect(calls).toBe(1);
+      expect(db.reloads).toEqual([]);
+      expect(db.browser.problems).toEqual([]);
+    }
+  );
+
+  test(`mobile WebKit stops waiting for a suspended tab and opens saved data after that tab closes (shared worker ${shared})`, async () => {
+    await using db = await database(shared, {}, MOBILE_WEBKIT);
+    const { guest, owner, finish, pages } = db;
+    await finish(owner.run(insert(42)));
+    present(pages[0], 'owning tab').freeze();
+    let calls = 0;
+    const opening = guest.transaction(async (tx) => {
+      calls++;
+      return tx.query(read);
+    });
+    await expect(finish(opening, 46_000)).rejects.toThrow(
+      'RPC timed out for op "beginTx"'
+    );
+    expect(calls).toBe(0);
+    for (const page of pages.splice(0)) page.thread.end();
+    const reopened = db.open();
+    expect(await finish(reopened.query(read))).toEqual([{ work: 42 }]);
+    await db.expectRows([42]);
+  });
+}

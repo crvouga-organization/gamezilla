@@ -333,6 +333,31 @@ describe('booting with a saved session', () => {
   });
 });
 
+describe('booting slower than the startup limit', () => {
+  // regression: late-database-open-stays-on-the-startup-error
+  test('replaces the startup error once the database opens', async () => {
+    const opening = Promise.withResolvers<SqlClient>();
+    let asked = false;
+    const b = await boot({
+      openSqlClient: () => {
+        asked = true;
+        return opening.promise;
+      },
+    });
+    try {
+      await until(() => asked);
+      b.clock.clock.advance(30_000);
+      await until(() => b.state() === 'stuck');
+      expect(b.state()).toBe('stuck');
+      opening.resolve(await openEmulates());
+      await until(() => b.state() === 'ready');
+      expect(b.state()).toBe('ready');
+    } finally {
+      b.unmount();
+    }
+  });
+});
+
 describe('booting with a damaged database', () => {
   test.each(UNREADABLE_DATA)(
     'opens when the durable database can no longer be read (%s)',
