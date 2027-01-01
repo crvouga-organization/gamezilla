@@ -2,14 +2,18 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { expectQuoridorStoryPasses } from '../quoridor-overhaul/evidence';
 
-async function tapWallGap(page: Page, touch: boolean) {
+async function tapWallGap(
+  page: Page,
+  touch: boolean,
+  anchor: 'd6' | 'e5' = 'd6'
+) {
   const square = (cell: string) =>
     page.getByTestId(`practice-board-action-${cell}`);
-  await square('d6').scrollIntoViewIfNeeded();
-  const lower = await square('d6').boundingBox();
-  const upper = await square('d7').boundingBox();
+  await square(anchor).scrollIntoViewIfNeeded();
+  const lower = await square(anchor).boundingBox();
+  const upper = await square(anchor === 'e5' ? 'e6' : 'd7').boundingBox();
   if (!lower || !upper)
-    throw new Error('The d6 and d7 squares must be visible');
+    throw new Error(`The wall gap above ${anchor} must be visible`);
   const x = lower.x + lower.width * 0.75;
   const y = (upper.y + upper.height + lower.y) / 2;
   if (touch) await page.touchscreen.tap(x, y);
@@ -131,6 +135,46 @@ test('Classic route analysis keeps the lesson explanation clear of the desktop c
   await expect(page.getByTestId('practice-complete-dialog')).toHaveCount(0);
   await page.getByTestId('practice-details').click();
   await expect(explanation).toBeInViewport({ ratio: 1 });
+});
+
+test.describe('compact wall controls', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 454 } });
+  test('a short route lesson keeps every wall action beside the board', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor-hill&viewMode=story'
+    );
+    const wall = (action: string) =>
+      page.getByTestId(`practice-board-wall-${action}`);
+    await page.getByTestId('practice-syllabus').tap();
+    await page.getByTestId('practice-lesson-7').tap();
+    await page.getByTestId('compare-routes').tap();
+    await page.getByTestId('route-2').tap();
+    await tapWallGap(page, true, 'e5');
+    await expect(page.getByTestId('route-2')).toContainText('2→6');
+    const board = await page.locator('[data-quoridor-surface]').boundingBox();
+    if (!board) throw new Error('Expected the lesson board');
+    for (const action of ['rotate', 'cancel', 'commit']) {
+      await expect(wall(action)).toBeInViewport({ ratio: 1 });
+      const control = await wall(action).boundingBox();
+      if (!control) throw new Error(`Expected the ${action} action`);
+      expect(control.x).toBeGreaterThanOrEqual(board.x + board.width);
+      expect(control.width).toBeGreaterThanOrEqual(44);
+      expect(control.height).toBeGreaterThanOrEqual(44);
+    }
+    await wall('rotate').tap();
+    await expect(page.getByTestId('practice-board-action-e5')).toHaveAttribute(
+      'data-preview-edge-right',
+      'true'
+    );
+    await wall('cancel').tap();
+    await expect(wall('commit')).toHaveCount(0);
+    await expect(page.getByTestId('practice-next')).toHaveCount(0);
+    await tapWallGap(page, true, 'e5');
+    await placePreviewedWall(page, true);
+    await expect(page.getByTestId('practice-next')).toBeEnabled();
+  });
 });
 
 test.describe('touch wall release', () => {

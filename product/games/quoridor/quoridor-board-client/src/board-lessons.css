@@ -241,6 +241,11 @@
             grid-area: 2 / 2;
             flex-direction: column;
             padding-inline: 0;
+            & > [data-quoridor-confirmation] {
+              flex-direction: column;
+              inline-size: 100%;
+              padding-inline: 0;
+            }
             & [data-slot="button"] {
               inline-size: 100%;
               min-inline-size: 0;
