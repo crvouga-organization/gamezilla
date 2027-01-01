@@ -2,7 +2,7 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { defineSubServer } from '@product/app-module-shared/server';
 import { roomTopic } from '@product/spaces-shared/space-room-topic';
 import { SPACE_TELEMETRY } from '@product/spaces-shared/telemetry';
-import { MySpaceIdsLoader } from './load-my-space-ids-sql';
+import { loadTopicSpaceIds } from './load-my-space-ids-sql';
 import { createOnlineSpaceHostsRunner } from './online-space-hosts-runner';
 import { createRecommendedSpacesRunner } from './recommended-spaces-runner';
 import { spaceFollowers } from './space-followers';
@@ -32,7 +32,7 @@ export function createSpacesServer(
       createOnlineSpaceHostsRunner(rooms),
     ],
     pubsubTopics: async (ctx) => {
-      const spaceIds = await new MySpaceIdsLoader(ctx.db).load(ctx.actorId);
+      const spaceIds = await loadTopicSpaceIds(ctx);
       return spaceIds.map((id) => roomTopic(id));
     },
     topicFollowers: spaceFollowers,

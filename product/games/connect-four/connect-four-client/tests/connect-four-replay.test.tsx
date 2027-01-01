@@ -474,7 +474,7 @@ test('finished replay compares all outcomes and previews the proven win without 
     await settled();
     expect(ply()).toBe(37);
     expect(view.getByTestId('companion-review-line')).toHaveTextContent(
-      'With best play · Win 6 · Draw 1 · Loss 4'
+      'With best play · Column 6 wins · Column 1 draws · Column 4 loses'
     );
     view.getByTestId('companion-review-best').click();
     await settled();

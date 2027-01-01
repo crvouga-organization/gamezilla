@@ -77,6 +77,7 @@ export const matchmakingRequests = defineTable({
     result: 'json',
   },
   uniqueIndexes: [['owner_id', 'request_id']],
+  indexes: [['kind', 'created_at', 'owner_id', 'request_id']],
 });
 
 export const matchmakingRestrictions = defineTable({

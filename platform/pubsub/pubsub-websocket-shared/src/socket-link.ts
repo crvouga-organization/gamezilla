@@ -7,6 +7,7 @@ import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
 import type { MuxClientController } from './mux-client';
 import { OrderedDecoder } from './ordered-decoder';
 import type { OpenSocket, SocketConnection } from './socket';
+import { MUX_PROTOCOL_VERSION } from './wire';
 
 export type WebSocketPubSubCredentials = (
   fresh: boolean
@@ -50,6 +51,7 @@ export function openLink(
   wantedAtConnect: readonly Topic[],
   options: WebSocketPubSubOptions,
   events: LinkEvents & {
+    readonly mux?: MuxClientController;
     current: () => Live | null;
     frame: (live: Live, frame: DecodedHubFrame, epoch: number) => void;
   }
@@ -62,7 +64,9 @@ export function openLink(
   let live: Live | null = null;
   const socket = options.openSocket(url, {
     onOpen: () => {
-      if (live !== null && events.current() === live) events.open(live);
+      if (live === null || events.current() !== live) return;
+      events.mux?.opened(live.socket, endpoint.searchParams);
+      events.open(live);
     },
     onMessage: (raw) => {
       if (live !== null && events.current() === live) events.message(live, raw);
@@ -76,8 +80,15 @@ export function openLink(
       hubDecode,
       decodeHub,
       (frame, epoch) => {
-        if (live !== null && events.current() === live)
-          events.frame(live, frame, epoch);
+        if (live === null || events.current() !== live) return;
+        if (frame?.op === 'grants') {
+          live.answersLooks = frame.answersLooks === true;
+          live.muxEnabled = frame.mux === MUX_PROTOCOL_VERSION;
+          events.mux?.grantRequests(live.socket, frame.requestNames, () =>
+            options.credentials(false)
+          );
+        }
+        events.frame(live, frame, epoch);
       },
       options.timers
     ),
@@ -103,11 +114,12 @@ export function dispatchMuxFrame(
 ): boolean {
   if (frame === null) return false;
   if (frame.op === 'sync.qr' || frame.op === 'sync.mr') {
-    controller.settleSync(frame.id, {
-      kind: 'ok',
-      status: frame.status,
-      results: frame.results,
-    });
+    controller.settleSync(
+      frame.id,
+      { kind: 'ok', status: frame.status, results: frame.results },
+      false,
+      frame.op
+    );
     return true;
   }
   if (frame.op === 'sync.http') {
@@ -117,7 +129,8 @@ export function dispatchMuxFrame(
         kind: 'http',
         reason: frame.reason,
       },
-      frame.rebind === true
+      frame.rebind === true,
+      frame.op
     );
     return true;
   }

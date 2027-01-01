@@ -79,3 +79,48 @@ test('storybook integration: at 200% text three riders and both steering regions
     ).toBeInViewport({ ratio: 0.99 });
   }
 });
+
+test('storybook integration: four Quoridor players keep a playable board after rotation at 200% text', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'quoridor-four--opening');
+  await page.setViewportSize(sideways);
+  await expectPlayers(page, 4);
+  const board = page.getByTestId('game-session-board');
+  await expect(board).toBeInViewport({ ratio: 0.99 });
+  const origin = page.getByTestId('game-session-board-action-e1');
+  const next = page.getByTestId('game-session-board-action-e2');
+  const pawn = await origin.getAttribute('data-identity');
+  if (!pawn) throw new Error('Expected an opening pawn on e1');
+  await expect
+    .poll(async () => (await next.boundingBox())?.width)
+    .toBeGreaterThanOrEqual(24);
+  await next.click();
+  await expect(next).toHaveAttribute('data-identity', pawn);
+});
+
+test('storybook integration: at 200% text the Battleship toolbar leaves every column open after rotation', async ({
+  page,
+}) => {
+  await openLargeGame(page, 'battleship-board--opening');
+  await page.setViewportSize(sideways);
+  await expectPlayers(page, 2);
+  const edge = page.getByTestId('game-session-board-target-j1');
+  const bottom = page.getByTestId('game-session-board-target-j10');
+  await expect(bottom).toBeInViewport({ ratio: 0.99 });
+  await expect(edge).toBeInViewport({ ratio: 0.99 });
+  const toolbar = page.locator('[data-component="SpaceBar"]');
+  await expect
+    .poll(async () => {
+      const top = await toolbar.boundingBox();
+      const cell = await edge.boundingBox();
+      if (!top || !cell)
+        throw new Error('Missing space toolbar or firing square');
+      return top.x - (cell.x + cell.width);
+    })
+    .toBeGreaterThanOrEqual(-1);
+  await page.getByTestId('game-session-board-view-own').click();
+  await expect(edge).toBeHidden();
+  await page.getByTestId('game-session-board-view-target').click();
+  await edge.click({ trial: true });
+});

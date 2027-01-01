@@ -340,7 +340,7 @@ test('the only drawing move in Connect Five replaces an estimate when requested'
       'Drop in column 2 to secure a draw.'
     );
     expect(view.container.textContent).toContain(
-      'With best play · Draw 2 · Loss 5'
+      'With best play · Column 2 draws · Column 5 loses'
     );
     expect(view.queryByRole('group', { name: 'Move estimates' })).toBeNull();
     expect(view.getByTestId('rematch-board-column-2')).toHaveAccessibleName(
@@ -405,7 +405,7 @@ test('a proven pop wins even when dropping in the same column draws', async () =
     expect(view.container.textContent).toContain(
       'Pop column 4 to force a win.'
     );
-    expect(view.container.textContent).toContain('Win Pop 4');
+    expect(view.container.textContent).toContain('Popping column 4 wins');
     expect(view.getByTestId('rematch-board')).toHaveAttribute(
       'data-pop-mode',
       'true'

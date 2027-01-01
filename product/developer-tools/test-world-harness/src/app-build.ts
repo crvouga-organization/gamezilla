@@ -9,6 +9,11 @@ export type HarnessAppBuild = 'current' | 'outdated';
 
 const OUTDATED_SYNC_PROTOCOL = String(SYNC_PROTOCOL_VERSION - 1);
 
+export function applySocketBuild(url: URL, build: HarnessAppBuild): void {
+  if (build === 'outdated' && url.searchParams.has(SYNC_PROTOCOL_PARAM))
+    url.searchParams.set(SYNC_PROTOCOL_PARAM, OUTDATED_SYNC_PROTOCOL);
+}
+
 export function syncProtocolHeaders(): Record<string, string> {
   return { [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION) };
 }

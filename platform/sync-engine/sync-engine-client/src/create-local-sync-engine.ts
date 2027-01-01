@@ -452,6 +452,7 @@ function toEngine(state: LocalEngineState): SyncEngine {
   });
   return {
     db: state.appDb,
+    postWithdrawal: state.options.postWithdrawal,
     watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
       state.watches.watch(query),
     openQuery: (def, params) => state.observers.open(def, params),

@@ -37,6 +37,7 @@ import {
   serverSpaceByLink,
 } from '@product/spaces-server/sub-server';
 import { SPACES_PRIVACY } from '@product/spaces-shared/account-privacy';
+import { prefetchSpaceTopicIds } from './pubsub-space-ids';
 import {
   serverPuzzleContentAttemptsOwned,
   serverPuzzleContentOwned,
@@ -125,7 +126,10 @@ export function appSubServerCore(deps: AppSubServerDeps): AppSubServerCore {
         'automatic',
         createSpacesKeptRoomStore
       ),
-      createSpacesServer(deps.rooms, FRIENDS_BLOCK_RELATION),
+      {
+        ...createSpacesServer(deps.rooms, FRIENDS_BLOCK_RELATION),
+        prefetchPubsubTopics: prefetchSpaceTopicIds,
+      },
     ],
     afterGames: [
       FRIENDS_SERVER,

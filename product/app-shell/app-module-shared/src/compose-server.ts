@@ -9,6 +9,7 @@ import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-t
 import { flattenSubs } from './flatten';
 import type {
   ExternalEventHandlerDeclaration,
+  PubSubSessionRead,
   PubSubTopicCtx,
   RoomAdmittedCtx,
   RoomGrantsCtx,
@@ -25,6 +26,7 @@ export type ComposedSubServers = {
   readonly subNames: readonly string[];
   readonly routers: (ctx: SubServerCtx) => readonly SubRouter[];
   readonly outboxConsumers: OutboxConsumerRegistry;
+  readonly prefetchPubsubTopics?: (ctx: PubSubSessionRead) => void;
   readonly pubsubTopics: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
   readonly topicFollowers: (ctx: TopicFollowersCtx) => Promise<TopicFollowers>;
   readonly roomGrants: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
@@ -75,11 +77,19 @@ export function composeSubServers(
   for (const server of subs) server.register?.();
   const outboxConsumers = new OutboxConsumerRegistry();
   for (const server of subs) server.registerOutbox?.(outboxConsumers);
+  const prefetch = subs.flatMap((s) => s.prefetchPubsubTopics ?? []);
   return {
     telemetryEvents: subs.flatMap((server) => server.telemetryEvents ?? []),
     subNames: subs.map((s) => s.name),
     routers: (ctx) => subs.flatMap((s) => (s.routes ? [s.routes(ctx)] : [])),
     outboxConsumers,
+    ...(prefetch.length === 0
+      ? {}
+      : {
+          prefetchPubsubTopics(ctx: PubSubSessionRead) {
+            for (const read of prefetch) read(ctx);
+          },
+        }),
     pubsubTopics: async (ctx) => {
       const granted = await Promise.all(
         subs.map(async (s) => (s.pubsubTopics ? await s.pubsubTopics(ctx) : []))

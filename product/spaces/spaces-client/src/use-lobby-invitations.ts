@@ -1,5 +1,8 @@
 import { useTimers } from '@platform/clock-client/solid';
-import { createSteadyEffect } from '@platform/clock-client/steady';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useAppLifecycle } from '@platform/device-client/solid';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import sql from '@platform/sql-shared/sql';
@@ -9,6 +12,7 @@ import { friendIdsForMemberSql } from '@product/spaces-shared/actor-visible-spac
 import { type Accessor, createMemo } from 'solid-js';
 
 const LOBBY_SETTLE_MS = 300;
+const INVITATION_LISTEN_MS = 15_000;
 
 function useMissingLobbySpace(
   viewer: Accessor<string | null>
@@ -35,8 +39,9 @@ function useMissingLobbySpace(
 }
 
 export function useLobbyInvitations(
-  accountInLobby: Accessor<string | null>
-): void {
+  showing: Accessor<boolean>,
+  account: Accessor<string | null>
+): Accessor<boolean> {
   const sync = useSyncEngine();
   const timers = useTimers();
   const lifecycle = useAppLifecycle();
@@ -45,20 +50,31 @@ export function useLobbyInvitations(
     subscribe: lifecycle.subscribe,
   });
   const viewer = createMemo(() =>
-    available() && sync.paintReady() ? accountInLobby() : null
+    showing() && available() && sync.paintReady() ? account() : null
   );
+  const [listening, setListening] = createSteadySignal(viewer, () => false);
   const missing = useMissingLobbySpace(viewer);
   const refresh = (name: 'mySpaceUsers' | 'mySpaces') =>
     sync.subscribeQuery(name, {}, { asksAgain: true }).unsubscribe();
-  createSteadyEffect(viewer, (id) => {
-    if (!id) return;
-    const task = timers.setTimeout(
-      () => refresh('mySpaceUsers'),
-      LOBBY_SETTLE_MS
-    );
-    return () => timers.clearTimeout(task);
-  });
+  createSteadyEffect(
+    () => ({ showing: showing(), id: viewer() }),
+    ({ id }, previous) => {
+      if (!id) return;
+      let task = timers.setTimeout(() => {
+        if (previous?.showing === false) {
+          task = timers.setTimeout(
+            () => setListening(false),
+            INVITATION_LISTEN_MS
+          );
+          setListening(true);
+        }
+        refresh('mySpaceUsers');
+      }, LOBBY_SETTLE_MS);
+      return () => timers.clearTimeout(task);
+    }
+  );
   createSteadyEffect(missing, (needed) => {
     if (needed) refresh('mySpaces');
   });
+  return listening;
 }

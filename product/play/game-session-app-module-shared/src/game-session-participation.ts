@@ -1,6 +1,6 @@
 import type { RoomServicePort } from '@platform/room-shared/room-service';
-import sql from '@platform/sql-shared/sql';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
+import { readActiveGameSpaces } from '@product/game-matchmaking-shared/active-game-spaces';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,
@@ -12,28 +12,7 @@ export async function activeGameSessionsOf(
   rooms: Pick<RoomServicePort, 'read'>,
   person: string
 ): Promise<number> {
-  const spaces = await tx.query(sql<{ readonly id: string }>`
-    WITH active_spaces AS (
-      SELECT s.id
-      FROM spaces s
-      WHERE s.host_member_id = ${person}
-        AND s.deleted_at IS NULL
-        AND s.stopped_at IS NULL
-        AND s.ended_at IS NULL
-      UNION
-      SELECT s.id
-      FROM spaces_users u
-      INNER JOIN spaces s ON s.id = u.space_id
-      WHERE u.user_id = ${person}
-        AND u.deleted_at IS NULL
-        AND s.deleted_at IS NULL
-        AND s.stopped_at IS NULL
-        AND s.ended_at IS NULL
-    )
-    SELECT active_spaces.id
-    FROM active_spaces
-    ORDER BY active_spaces.id
-  `);
+  const spaces = await readActiveGameSpaces(tx, person);
   let active = 0;
   for (const space of spaces) {
     const games = GameSessionsAttr.from(

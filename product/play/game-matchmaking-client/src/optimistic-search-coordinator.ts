@@ -17,11 +17,18 @@ import type {
 
 import {
   type CoordinatorQueue,
+  displayedPendingFind,
+  isSuperseded,
   type OptimisticCommandPort,
   type OptimisticReadPort,
+  queueFor,
+  replacedSearchIdForBegin,
   type SearchGoal,
   type SearchingGoal,
   type StoppingGoal,
+  sendStartMutation,
+  spaceArg,
+  stakesArg,
   withdrawPendingFind,
 } from './optimistic-search-requests';
 
@@ -29,24 +36,6 @@ export type {
   OptimisticCommandPort,
   OptimisticReadPort,
 } from './optimistic-search-requests';
-
-const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
-
-function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
-  const existing = queues.get(optimistic);
-  if (existing !== undefined) return existing;
-  const created: CoordinatorQueue = {
-    desired: null,
-    inFlight: null,
-    running: null,
-  };
-  queues.set(optimistic, created);
-  return created;
-}
-
-function isSuperseded(queue: CoordinatorQueue, goal: SearchGoal): boolean {
-  return queue.desired !== null && queue.desired.token !== goal.token;
-}
 
 function liveWaitingRaw(
   session: SearchSessionState,
@@ -257,38 +246,6 @@ async function clearPriorSearchForBegin(
   return stopMismatchedSearch(optimistic, queue, goal);
 }
 
-const stakesArg = (stakes: PlayStakes | undefined) =>
-  stakes === undefined ? {} : { stakes };
-
-const spaceArg = (spaceId: string | undefined) =>
-  spaceId === undefined || spaceId.length === 0 ? {} : { spaceId };
-
-async function sendStartMutation(goal: SearchingGoal): Promise<void> {
-  if (goal.mode === 'new-opponent') {
-    await goal.commands.send(
-      findNewOpponentMutation,
-      {
-        ...spaceArg(goal.commands.spaceId()),
-        gameId: goal.ticket.previousGameId ?? 'no-game',
-        requestId: goal.ticket.requestId,
-        ...stakesArg(goal.ticket.stakes),
-      },
-      goal.retries.signal
-    );
-    return;
-  }
-  await goal.commands.send(
-    findOpponentMutation,
-    {
-      ...spaceArg(goal.commands.spaceId()),
-      timeControl: goal.ticket.timeControl,
-      requestId: goal.ticket.requestId,
-      ...stakesArg(goal.ticket.stakes),
-    },
-    goal.retries.signal
-  );
-}
-
 function searchReplaced(
   session: SearchSessionState,
   goal: SearchingGoal
@@ -388,23 +345,6 @@ function enqueueSearchGoal(
   return goal.deferred.promise;
 }
 
-function replacedSearchIdForBegin(
-  optimistic: OptimisticMatchmaking,
-  reads: OptimisticReadPort
-): string | null {
-  const current = optimistic.search();
-  if (current?.kind === 'stopping' && current.stoppedSearchId !== null) {
-    return current.stoppedSearchId;
-  }
-  if (optimistic.searchSession.lastStoppedId !== null) {
-    return optimistic.searchSession.lastStoppedId;
-  }
-  const raw = reads.rawSearch();
-  return raw?.standing === 'waiting' && queueFor(optimistic).running !== null
-    ? raw.search_id
-    : null;
-}
-
 function enqueueFind(
   optimistic: OptimisticMatchmaking,
   reads: OptimisticReadPort,
@@ -412,12 +352,13 @@ function enqueueFind(
   input: {
     readonly mode: SearchingGoal['mode'];
     readonly requestId: string;
+    readonly retries?: AbortController | undefined;
     readonly timeControl: string;
     readonly stakes?: PlayStakes | undefined;
     readonly previousGameId: string | null;
   }
 ) {
-  const { mode, ...search } = input;
+  const { mode, retries, ...search } = input;
   const start = { ...search, joinedAtMs: commands.now() };
   const ticket = {
     ...start,
@@ -430,7 +371,7 @@ function enqueueFind(
   });
   return enqueueSearchGoal(optimistic, {
     kind: 'searching',
-    retries: new AbortController(),
+    retries: retries ?? new AbortController(),
     token,
     mode,
     ticket,
@@ -448,16 +389,22 @@ export async function runOptimisticBegin(
     readonly timeControl: string;
     readonly stakes?: PlayStakes | undefined;
     readonly requestId: string;
+    readonly retries?: AbortController | undefined;
   }
 ): Promise<void> {
+  if (input.retries?.signal.aborted) throw new Error('Search interrupted.');
   const optimistic = commands.optimistic;
   if (optimistic === undefined || !commands.online()) {
-    await commands.send(findOpponentMutation, {
-      ...spaceArg(commands.spaceId()),
-      timeControl: input.timeControl,
-      requestId: input.requestId,
-      ...stakesArg(input.stakes),
-    });
+    await commands.send(
+      findOpponentMutation,
+      {
+        ...spaceArg(commands.spaceId()),
+        timeControl: input.timeControl,
+        requestId: input.requestId,
+        ...stakesArg(input.stakes),
+      },
+      input.retries?.signal
+    );
     return;
   }
   await enqueueFind(optimistic, reads, commands, {
@@ -473,15 +420,18 @@ export async function runOptimisticStop(
 ): Promise<void> {
   const optimistic = commands.optimistic;
   const raw = reads.rawSearch();
+  const pending = optimistic && displayedPendingFind(optimistic);
   if (optimistic === undefined || !commands.online()) {
     await commands.send(stopFindingOpponentMutation, {
-      searchId: raw?.search_id ?? 'no-search',
+      searchId: pending?.expectedSearchId ?? raw?.search_id ?? 'no-search',
+      ...(pending && { pendingFind: pending.requestId }),
       requestId: commands.requestId(),
     });
     return;
   }
   const waiting = liveWaitingRaw(optimistic.searchSession, reads);
   const stoppedSearchId =
+    pending?.expectedSearchId ??
     waiting?.search_id ??
     optimistic.searchSession.active?.expectedSearchId ??
     null;
@@ -498,8 +448,10 @@ export async function runOptimisticStop(
 
 export async function runOptimisticNewOpponent(
   reads: OptimisticReadPort,
-  commands: OptimisticCommandPort
+  commands: OptimisticCommandPort,
+  retries?: AbortController
 ): Promise<void> {
+  if (retries?.signal.aborted) throw new Error('Search interrupted.');
   const raw = reads.rawGame();
   const requestId = commands.requestId();
   const stakes = stakesOf(raw);
@@ -510,16 +462,21 @@ export async function runOptimisticNewOpponent(
     raw === null ||
     raw.time_control === null
   ) {
-    await commands.send(findNewOpponentMutation, {
-      ...spaceArg(commands.spaceId()),
-      gameId: raw?.id ?? 'no-game',
-      requestId,
-      stakes,
-    });
+    await commands.send(
+      findNewOpponentMutation,
+      {
+        ...spaceArg(commands.spaceId()),
+        gameId: raw?.id ?? 'no-game',
+        requestId,
+        stakes,
+      },
+      retries?.signal
+    );
     return;
   }
   await enqueueFind(optimistic, reads, commands, {
     mode: 'new-opponent',
+    retries,
     requestId,
     timeControl: raw.time_control,
     stakes,

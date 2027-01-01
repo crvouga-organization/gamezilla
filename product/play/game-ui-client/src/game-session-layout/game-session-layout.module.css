@@ -374,9 +374,10 @@
       &[data-component="PlayBotsContent"]:has([data-game-players]):has(
           [data-component="CompanionLine"]
         ) {
-        grid-template-rows: 5.5rem max-content var(--status-room) minmax(0, 1fr) var(
-            --controls-room
-          );
+        grid-template-rows: min(5.5rem, 2 * var(--ui-control-size-md)) max-content min(
+            var(--status-room),
+            var(--ui-control-size-md)
+          ) minmax(0, 1fr) var(--controls-room);
         & > [data-game-slot="companion"] {
           block-size: 100%;
         }

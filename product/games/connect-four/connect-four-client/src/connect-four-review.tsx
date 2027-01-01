@@ -234,23 +234,42 @@ function explainThreats(
   return t`Trace the diagonals through column ${column} and check which gaps can be filled next.`;
 }
 
-function exactChoices(choices: readonly EndgameChoice[]) {
-  const labels = (result: EndgameChoice['forced']) =>
-    choices
-      .filter((choice) => choice.forced === result)
-      .map(shortLabel)
-      .join(', ');
-  const wins = labels('win');
-  const draws = labels('draw');
-  const losses = labels('loss');
-  return [
-    t`With best play`,
-    wins && t`Win ${wins}`,
-    draws && t`Draw ${draws}`,
-    losses && t`Loss ${losses}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+function exactGroup(group: readonly EndgameChoice[], popOut: boolean) {
+  const move = group[0];
+  if (!move) return '';
+  const list = group.map((choice) => choice.column + 1).join(', ');
+  if (popOut) {
+    const where = group.length === 1 ? t`column ${list}` : t`columns ${list}`;
+    const action =
+      move.kind === 'pop' ? t`Popping ${where}` : t`Dropping in ${where}`;
+    if (move.forced === 'win') return t`${action} wins`;
+    if (move.forced === 'draw') return t`${action} draws`;
+    return t`${action} loses`;
+  }
+  if (group.length === 1) {
+    if (move.forced === 'win') return t`Column ${list} wins`;
+    if (move.forced === 'draw') return t`Column ${list} draws`;
+    return t`Column ${list} loses`;
+  }
+  if (move.forced === 'win') return t`Columns ${list} win`;
+  if (move.forced === 'draw') return t`Columns ${list} draw`;
+  return t`Columns ${list} lose`;
+}
+
+function exactChoices(game: ConnectFour, choices: readonly EndgameChoice[]) {
+  const popOut = game.config.mode === 'pop-out';
+  const labels = [t`With best play`];
+  for (const outcome of ['win', 'draw', 'loss'] as const) {
+    const group = choices.filter((choice) => choice.forced === outcome);
+    for (const kind of ['drop', 'pop'] as const) {
+      const label = exactGroup(
+        group.filter((step) => step.kind === kind),
+        popOut
+      );
+      if (label) labels.push(label);
+    }
+  }
+  return labels.join(' · ');
 }
 
 function endgameAdvice(best: EndgameChoice) {
@@ -279,7 +298,7 @@ export function practiceEndgame(game: ConnectFour) {
         : best.forced === 'win'
           ? t`You can force a win. Check your opponent’s strongest reply to each move.`
           : t`Every move loses with best play. How would your opponent finish?`,
-    summary: exactChoices(choices),
+    summary: exactChoices(game, choices),
   };
 }
 
@@ -315,7 +334,7 @@ function verdictFor(
   const regret = isRegretted(grade);
 
   const message = analysis.exact
-    ? [popReason(game, played), exactChoices(analysis.choices)]
+    ? [popReason(game, played), exactChoices(game, analysis.choices)]
         .filter(Boolean)
         .join(' ')
     : explain(game, played);

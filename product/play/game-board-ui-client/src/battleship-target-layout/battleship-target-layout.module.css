@@ -229,12 +229,16 @@
   [data-component="SpaceShell"][data-layout="compact"]:has(
     [data-paired-panels] .whole
   ) {
-    --fleet-bar-height: clamp(3.25rem, 18.5dvh, 3.75rem);
+    --fleet-bar-height: min(
+      clamp(3.25rem, 18.5dvh, 3.75rem),
+      var(--ui-control-size-lg) +
+      var(--ui-space-4)
+    );
     & > :first-child {
       position: absolute;
       inset-block-start: 0;
       inset-inline-end: 0;
-      width: clamp(16rem, 32cqi, var(--ui-max-width-panel));
+      width: min(48cqi, clamp(16rem, 32cqi, var(--ui-max-width-panel)));
       overflow-x: clip;
       z-index: 2;
       & > [data-component="SpaceBar"] {
@@ -245,9 +249,18 @@
     }
     & [data-game-fixed] {
       --game-side-head: calc(var(--fleet-bar-height) + var(--ui-space-10));
+      @container game-column (width < 32rem) {
+        --game-side-head: calc(
+          var(--fleet-bar-height) +
+          var(--ui-control-size-lg)
+        );
+      }
     }
     & [data-game-heading]:first-child {
       margin-block-start: var(--fleet-bar-height);
+      @container game-column (width < 32rem) {
+        --game-side-head: var(--ui-control-size-lg);
+      }
     }
     & [data-game-column] > [data-screen-intro]:first-child {
       margin-block-start: calc(var(--fleet-bar-height) - var(--ui-space-2));

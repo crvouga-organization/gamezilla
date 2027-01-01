@@ -43,6 +43,7 @@ import { computerPlays } from './match-turn-limit';
 import {
   claimStandaloneDeviceControl,
   type MultiplayerControlArgs,
+  type PreparedSearchDevice,
   readStandaloneDeviceControl,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
@@ -117,9 +118,16 @@ function readProjectedWait(
 
 export async function readAlreadyLooking(
   tx: SqlTx,
-  ownerId: string
+  ownerId: string,
+  liveAtMs?: number
 ): Promise<boolean> {
-  return (await readProjectedWait(tx, ownerId)).length > 0;
+  const [wait] = await readProjectedWait(tx, ownerId);
+  return (
+    wait !== undefined &&
+    (liveAtMs === undefined ||
+      wait.lease_until_ms === null ||
+      wait.lease_until_ms > liveAtMs)
+  );
 }
 
 export function readSearchRatingAhead(
@@ -239,6 +247,7 @@ async function queueSearch(
     readonly now: () => number;
     readonly prefetchedRating?: Promise<number> | undefined;
     readonly prefetchedGames?: PrefetchedSearchGames | undefined;
+    readonly device?: PreparedSearchDevice | undefined;
   }
 ): Promise<string | null> {
   const { input, control, now, prefetchedRating, prefetchedGames } = args;
@@ -251,6 +260,7 @@ async function queueSearch(
   const result = await new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,
+    beginGuard: args.device?.guard,
     authorizeBegin: () => requireSearchLimits(ctx, games, prefetchedGames),
   }).begin({
     ownerId: ctx.env.actorId,
@@ -383,11 +393,14 @@ async function publishStartedSearch(
     readonly control: MatchChoice;
     readonly participantId: string | null;
     readonly startedAtMs: number;
+    readonly device?: PreparedSearchDevice | undefined;
   }
 ): Promise<void> {
   const { input, control, participantId, startedAtMs } = args;
-  await Promise.all([
-    endRematchOffer(ctx, new Date(startedAtMs).toISOString()),
+  const iso = new Date(startedAtMs).toISOString();
+  const writes = [
+    args.device?.claim?.(iso),
+    endRematchOffer(ctx, iso),
     participantId === null
       ? projectOpponentSearch(ctx.tx, ctx.env.actorId, startedAtMs)
       : writeStartedOpponentSearchProjection(ctx.tx, {
@@ -404,15 +417,21 @@ async function publishStartedSearch(
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,
       message: OpponentRequested({ ownerId: ctx.env.actorId }),
     }),
-  ]);
+  ];
+  await Promise.allSettled(writes);
+  await Promise.all(writes);
 }
 
 async function resolveReadyControl(
   ctx: MutationCtx,
   input: SearchInput,
-  gates: SearchGates,
-  candidateControl: MatchChoice | null
+  ready: {
+    readonly gates: SearchGates;
+    readonly candidateControl: MatchChoice | null;
+    readonly device: PreparedSearchDevice | undefined;
+  }
 ): Promise<MatchChoice | null> {
+  const { gates, candidateControl, device } = ready;
   const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return null;
@@ -424,7 +443,8 @@ async function resolveReadyControl(
         'Use this device before changing the game.'
       );
     }
-    await claimStandaloneDeviceControl(ctx, input.spaceControl);
+    if (device === undefined)
+      await claimStandaloneDeviceControl(ctx, input.spaceControl);
   } else {
     requireSearchScope(permissions, await present(gates.space, 'gates.space'));
     if (gates.deviceControl !== undefined) await gates.deviceControl;
@@ -439,7 +459,8 @@ async function resolveReadyControl(
 export async function beginOpponentSearch(
   ctx: MutationCtx,
   input: SearchInput,
-  preloadedGates?: SearchGates
+  preloadedGates?: SearchGates,
+  device?: PreparedSearchDevice
 ): Promise<void> {
   const rules = ctx.env.turnGames;
   const candidateControl = candidateMatchChoice(rules, input.timeControl);
@@ -448,14 +469,13 @@ export async function beginOpponentSearch(
     (await readSearchGates(ctx, input, {
       control: candidateControl,
       rules,
-      checkDeviceControl: true,
+      checkDeviceControl: device === undefined,
     }));
-  const control = await resolveReadyControl(
-    ctx,
-    input,
+  const control = await resolveReadyControl(ctx, input, {
     gates,
-    candidateControl
-  );
+    candidateControl,
+    device,
+  });
   if (control === null) return;
   const prefetchedGames = await gates.gateGames;
   const reconciled = await reconcileLiveGames(
@@ -472,11 +492,13 @@ export async function beginOpponentSearch(
     now,
     prefetchedRating: reconciled ? undefined : gates.rating,
     prefetchedGames: reconciled ? undefined : prefetchedGames,
+    device,
   });
   await publishStartedSearch(ctx, {
     input,
     control,
     participantId,
     startedAtMs: now(),
+    device,
   });
 }

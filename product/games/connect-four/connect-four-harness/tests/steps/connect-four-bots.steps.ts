@@ -62,7 +62,7 @@ Then(
   (w) => {
     expect(w.memo.get('endgame-step')).toEqual({ kind: 'drop', column: 1 });
     expect(w.memo.get('endgame-summary')).toBe(
-      'With best play · Draw 2 · Loss 5'
+      'With best play · Column 2 draws · Column 5 loses'
     );
   }
 );
