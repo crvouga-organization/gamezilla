@@ -415,6 +415,16 @@ function Browse(props: Loaded & { query: string }) {
   );
 }
 
+function EmptyHistory() {
+  return (
+    <Narrative purpose="metadata">
+      <Trans>
+        No finished games here yet. Open a game’s history to load older games.
+      </Trans>
+    </Narrative>
+  );
+}
+
 /** Search past games, compare results and open a game for review. */
 export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
@@ -438,12 +448,6 @@ export function PersonalGamesView(props: Props): JSX.Element {
       }
     >
       <Records purpose="search">
-        <Narrative purpose="annotation">
-          <Trans>
-            Finished games on this device. Try “won”, “timeout” or a month like
-            2026-04.
-          </Trans>
-        </Narrative>
         <Show
           when={props.history}
           fallback={
@@ -453,17 +457,13 @@ export function PersonalGamesView(props: Props): JSX.Element {
           }
         >
           {(history) => (
-            <Show
-              when={history().rows.length}
-              fallback={
-                <Narrative purpose="metadata">
-                  <Trans>
-                    No finished games here yet. Open a game’s history to load
-                    older games.
-                  </Trans>
-                </Narrative>
-              }
-            >
+            <Show when={history().rows.length} fallback={<EmptyHistory />}>
+              <Narrative purpose="annotation">
+                <Trans>
+                  Finished games on this device. Try “won”, “timeout” or a month
+                  like 2026-04.
+                </Trans>
+              </Narrative>
               <Browse
                 friends={props.friends}
                 names={props.names}
