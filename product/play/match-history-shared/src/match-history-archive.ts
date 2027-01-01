@@ -162,6 +162,7 @@ export async function readAndPrepareEnd(
     knownTurnTimes: options.knownTurnTimes,
   });
   const clocks = options.toClocks(fullTurnTimes, game.revision);
+  console.log("CLOCKSTORE",fullTurnTimes,clocks);
   return {
     fullTurnTimes,
     writesArchive: true,

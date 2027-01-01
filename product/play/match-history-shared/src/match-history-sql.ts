@@ -36,6 +36,7 @@ export function decodeUnionSessionGameRow(
     if (!('mh_m' in row)) return row;
     return sessionColumnsOf(row);
   }
+  console.log("CLOCKTRACE",String(row["mh_p"]).slice(0,100),row["turn_times"],row["mh_begun"]);
   const archived = formatOnlineWireRow(
     {
       id: row['id'],
