@@ -15,6 +15,9 @@ export function localConsumers(tx: SqlTx, type: string): readonly string[] {
 }
 
 const CAUSATION = Symbol('outbox-causation');
+const CAPTURED_IMAGE_TOKEN_SYMBOL = Symbol.for(
+  '@platform/sync-engine-shared/captured-image-token'
+);
 type CausalTransaction = SqlTx & { readonly [CAUSATION]?: string };
 
 export function withOutboxCausation(
@@ -28,6 +31,10 @@ export function withOutboxCausation(
     run: (query) => tx.run(query),
     [CAUSATION]: causationId,
   };
+  const captureToken: unknown = Reflect.get(tx, CAPTURED_IMAGE_TOKEN_SYMBOL);
+  if (captureToken !== undefined) {
+    Reflect.set(scoped, CAPTURED_IMAGE_TOKEN_SYMBOL, captureToken);
+  }
   if (registry) registries.set(scoped, registry);
   return propagateRequestMeta(tx, scoped);
 }

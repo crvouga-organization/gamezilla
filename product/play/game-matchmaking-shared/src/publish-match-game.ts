@@ -1,5 +1,6 @@
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { OutboxSendCtx } from '@platform/outbox-shared/types';
+import { patchCapturedImage } from '@platform/sync-engine-shared/captured-image';
 import type { MultiplayerGame } from './game-state';
 import { type MatchRoomGame, MultiplayerGameChanged } from './match-room';
 
@@ -51,15 +52,21 @@ export async function publishMatchGame(
   game: MultiplayerGame,
   options?: { readonly hydrateSettled?: boolean }
 ): Promise<void> {
-  const hydrated =
+  const shouldHydrate =
     options?.hydrateSettled !== false &&
     ctx.env.serverNow !== undefined &&
-    game.outcome !== 'ongoing' &&
-    game.pgn === ''
+    game.outcome !== 'ongoing';
+  const hydrated =
+    shouldHydrate && game.pgn === ''
       ? await (
           await import('@product/match-history-shared/match-history-archive')
         ).hydrateSettledGamePgn(ctx.tx, game)
       : game;
+  if (shouldHydrate && hydrated.pgn.length > 0) {
+    patchCapturedImage(ctx.tx, 'chess_multiplayer_games', hydrated.id, {
+      pgn: hydrated.pgn,
+    });
+  }
   await new Outbox(ctx).send({
     id: ctx.env.createId(),
     message: MultiplayerGameChanged(toPublishedGame(hydrated)),

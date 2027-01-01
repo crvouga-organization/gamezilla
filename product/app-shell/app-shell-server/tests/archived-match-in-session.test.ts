@@ -1,12 +1,16 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
+import { withOutboxCausation } from '@platform/outbox-shared/causation';
 import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import sql from '@platform/sql-shared/sql';
+import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { gameAppSubServers } from '@product/app-shell-server/app-sub-servers';
 import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   decodeSessionGameRowsAsync,
@@ -129,4 +133,143 @@ describe('a finished online match', () => {
     expect(games[0]?.['outcome']).toBe('white');
     expect(String(games[0]?.['pgn'])).toContain('4. Qxf7#');
   });
+});
+
+function pushTestEnv(queries: readonly string[]) {
+  return {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'alice-dev',
+    isAnon: false,
+    now: () => new Date(ENDED_MS),
+    serverNow: () => new Date(ENDED_MS),
+    createId: () => `evt-${String(queries.length)}`,
+  };
+}
+
+function countingDbTx(target: typeof db, queries: string[]) {
+  return {
+    query: <T extends Record<string, unknown>>(
+      q: ReturnType<typeof sql<T>>
+    ) => {
+      queries.push(q.sql);
+      return target.query(q);
+    },
+    run: (q: ReturnType<typeof sql>) => {
+      queries.push(q.sql);
+      return target.run(q);
+    },
+  };
+}
+
+async function openPushTestDb() {
+  const scope = appPostgresDbScope();
+  const { sqlClient } = createEmulatesPostgresSqlClient({
+    seed: 11,
+    dbScope: scope,
+  });
+  const ports = createHarnessAdapters({ seed: 11, startMs: ENDED_MS });
+  await reconcileDeclaredPostgresSchemas({
+    sqlClient,
+    dbScope: scope,
+    logger: createNoopLogger(),
+    clock: ports.clock,
+    skipAdvisoryLock: true,
+    skipIndexReconcile: true,
+  });
+  return sqlClient;
+}
+
+async function expectEmptyStoredPgn(target: typeof db, id: string) {
+  const [stub] = await target.query(
+    sql<{
+      pgn: string;
+    }>`SELECT pgn FROM chess_multiplayer_games WHERE id = ${id}`
+  );
+  expect(stub?.pgn).toBe('');
+}
+
+async function assertEndPushHasHydratedPgn(
+  target: typeof db,
+  capture: ReturnType<ReturnType<typeof wrapMutationDb>['getCapture']>,
+  env: ReturnType<typeof pushTestEnv>
+) {
+  const push = await prepareMutationPush({
+    db: target,
+    auth: env,
+    captures: [capture],
+    topicMap: MULTIPLAYER_TOPIC_MAP,
+    rowImageFanout: true,
+    now: () => ENDED_MS,
+  });
+  for (const topic of ['user:alice', 'user:bob'] as const) {
+    const row = push.rowsByTopic
+      ?.get(topic)
+      ?.['chess_multiplayer_games']?.find((item) => item['id'] === 'live-push');
+    expect(String(row?.['pgn'])).toBe(PGN);
+    expect(
+      TURN_GAMES.turnsForPosition(FINAL_FEN)
+        ?.moves(FINAL_FEN, String(row?.['pgn']), [])
+        .map((move) => move.label)
+    ).toEqual(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']);
+  }
+}
+
+// regression: #5099 write-capture RETURNING * pushed empty pgn into client SQLite
+test('ending and updating an archived match pushes hydrated PGN via withOutboxCausation while Postgres keeps pgn empty', async () => {
+  const target = await openPushTestDb();
+  try {
+    const queries: string[] = [];
+    const env = pushTestEnv(queries);
+    const countingTx = countingDbTx(target, queries);
+    await target.run(sql`INSERT INTO chess_multiplayer_games
+      (id, match_id, created_at, updated_at, white_id, black_id, fen, pgn, revision, turn, outcome, time_control, stakes)
+      VALUES ('live-push', 'live-push', ${STARTED_ISO}, ${STARTED_ISO}, 'alice', 'bob', ${FINAL_FEN}, ${PGN}, 7, 'alice', 'ongoing', '5+0', 'casual')`);
+    const endWrap = wrapMutationDb(countingTx, env);
+    const endRepo = new MultiplayerGameRepository(
+      withOutboxCausation(endWrap.tx, '["alice","end-push"]')
+    );
+    const beforeEnd = await endRepo.byId('live-push');
+    if (beforeEnd === null) throw new Error('missing live-push');
+    queries.length = 0;
+    await endRepo.save(
+      beforeEnd,
+      { ...beforeEnd, outcome: 'white', reason: 'checkmate', turn: '' },
+      ENDED_MS,
+      { server: true, publish: env }
+    );
+    expect(
+      queries.filter((q) => q.includes('FROM match_history'))
+    ).toHaveLength(0);
+    await expectEmptyStoredPgn(target, 'live-push');
+    await assertEndPushHasHydratedPgn(target, endWrap.getCapture(), env);
+
+    const rematchWrap = wrapMutationDb(countingTx, env);
+    const rematchRepo = new MultiplayerGameRepository(
+      withOutboxCausation(rematchWrap.tx, '["alice","rematch-push"]')
+    );
+    const beforeRematch = await rematchRepo.byId('live-push');
+    if (beforeRematch === null) throw new Error('missing archived live-push');
+    queries.length = 0;
+    await rematchRepo.save(
+      beforeRematch,
+      { ...beforeRematch, revision: 8, rematch_offer_by: 'bob' },
+      ENDED_MS,
+      { server: true, publish: env }
+    );
+    expect(
+      queries.filter((q) => q.includes('FROM match_history'))
+    ).toHaveLength(0);
+    await expectEmptyStoredPgn(target, 'live-push');
+    const rematchRow = rematchWrap
+      .getCapture()
+      .images['chess_multiplayer_games']?.find(
+        (row) => row['id'] === 'live-push'
+      );
+    expect(String(rematchRow?.['pgn'])).toContain('4. Qxf7# 1-0');
+    expect(rematchRow?.['rematch_offer_by']).toBe('bob');
+    expect(rematchRow?.['revision']).toBe(8);
+  } finally {
+    await target.disconnect();
+  }
 });

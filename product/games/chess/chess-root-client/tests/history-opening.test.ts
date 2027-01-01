@@ -22,4 +22,7 @@ test('a standard match and a space use the same opening names', () => {
       '[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'
     )
   ).toBe('Open Game');
+  expect(historyOpening('1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#')).toBe(
+    'Open Game'
+  );
 });

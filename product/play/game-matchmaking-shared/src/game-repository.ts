@@ -7,6 +7,10 @@ import {
 import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
+import {
+  hasCapturedImage,
+  patchCapturedImage,
+} from '@platform/sync-engine-shared/captured-image';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
@@ -52,15 +56,10 @@ type MultiplayerCommandReceipt = {
   readonly kind: string;
 };
 
-function isMultiplayerCommandReceipt(
-  value: unknown
-): value is MultiplayerCommandReceipt | undefined {
+function isReceipt(v: unknown): v is MultiplayerCommandReceipt | undefined {
   return (
-    value === undefined ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'game_id' in value &&
-      'kind' in value)
+    v === undefined ||
+    (typeof v === 'object' && v !== null && 'game_id' in v && 'kind' in v)
   );
 }
 
@@ -75,20 +74,13 @@ export function readMultiplayerCommandReceipt(
     async () =>
       (
         await tx.query(sql<MultiplayerCommandReceipt>`
-        SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`)
+      SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`)
       )[0],
-    isMultiplayerCommandReceipt
+    isReceipt
   );
 }
 
-function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
-  return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
-}
-
-function unsavedTurnTimes(
-  before: MultiplayerGame,
-  after: MultiplayerGame
-): string | undefined {
+function unsavedTurnTimes(before: MultiplayerGame, after: MultiplayerGame) {
   const unsaved = (after.turn_times ?? '')
     .split(';')
     .filter((entry) => Number.parseInt(entry, 10) > before.revision);
@@ -132,14 +124,6 @@ function assertMutableOrSettledAgreement(
     'CHESS_GAME_OVER',
     'A settled multiplayer game cannot be altered.'
   );
-}
-
-function assertRowUpdated(changes: number): void {
-  if (changes === 0)
-    throw new MutationError(
-      'CHESS_GAME_CONFLICT',
-      'The multiplayer game changed concurrently.'
-    );
 }
 
 const orNull = <T>(v: T | null | undefined): T | null => v ?? null;
@@ -307,19 +291,17 @@ export class MultiplayerGameRepository {
     return facts;
   }
 
-  async owned(
-    gameId: string,
-    ownerId: string,
-    lockAt?: number
-  ): Promise<MultiplayerGame> {
+  async owned(gameId: string, ownerId: string, lockAt?: number) {
     let game = await this.readOwned(gameId, ownerId);
     if (lockAt !== undefined) {
-      const inserted = await lockOwners(
-        this.tx,
-        multiplayerPeople(game),
-        new Date(lockAt).toISOString()
-      );
-      if (inserted) game = await this.readOwned(gameId, ownerId);
+      if (
+        await lockOwners(
+          this.tx,
+          multiplayerPeople(game),
+          new Date(lockAt).toISOString()
+        )
+      )
+        game = await this.readOwned(gameId, ownerId);
     }
     return game;
   }
@@ -331,39 +313,38 @@ export class MultiplayerGameRepository {
     return lockOwners(this.tx, owners, new Date(lockAt).toISOString());
   }
 
-  async byId(gameId: string): Promise<MultiplayerGame | null> {
-    const [game] =
-      await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times
-      FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`);
+  async byId(gameId: string) {
+    return this.readGame(sql`id = ${gameId} AND deleted_at IS NULL`);
+  }
+
+  async status(gameId: string) {
+    const [row] = await this.tx.query(
+      sql<
+        Pick<MultiplayerGame, 'revision' | 'outcome'>
+      >`SELECT revision, outcome FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`
+    );
+    return row ?? null;
+  }
+
+  private async readGame(where: ReturnType<typeof sql>) {
+    const [game] = await this.tx.query(
+      sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times FROM chess_multiplayer_games WHERE ${where}`
+    );
     return game === undefined
       ? null
       : hydrateSettledGamePgn(this.tx, takeLoadedTurnTimes(game));
   }
 
-  async status(
-    gameId: string
-  ): Promise<Pick<MultiplayerGame, 'revision' | 'outcome'> | null> {
-    const query = sql<
-      Pick<MultiplayerGame, 'revision' | 'outcome'>
-    >`SELECT revision, outcome FROM chess_multiplayer_games WHERE id = ${gameId} AND deleted_at IS NULL`;
-    return (await this.tx.query(query))[0] ?? null;
-  }
-
-  private async readOwned(
-    gameId: string,
-    ownerId: string
-  ): Promise<MultiplayerGame> {
-    const rows =
-      await this.tx.query(sql<MultiplayerGame>`SELECT ${COLUMNS}, turn_times
-      FROM chess_multiplayer_games
-      WHERE id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`);
-    const game = rows[0];
-    if (game === undefined)
+  private async readOwned(gameId: string, ownerId: string) {
+    const game = await this.readGame(
+      sql`id = ${gameId} AND (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND deleted_at IS NULL`
+    );
+    if (game === null)
       throw new MutationError(
         'CHESS_GAME_UNAVAILABLE',
         'No multiplayer game is available to you.'
       );
-    return hydrateSettledGamePgn(this.tx, takeLoadedTurnTimes(game));
+    return game;
   }
 
   private async persistUpdate(
@@ -378,7 +359,11 @@ export class MultiplayerGameRepository {
         ? updateGameRow(game, before, nowMs, options)
         : updateSettledGameAgreements(game, before.revision, nowMs)
     );
-    assertRowUpdated(res.changes);
+    if (res.changes === 0)
+      throw new MutationError(
+        'CHESS_GAME_CONFLICT',
+        'The multiplayer game changed concurrently.'
+      );
   }
 
   private async prepareFinishedSave(
@@ -408,16 +393,6 @@ export class MultiplayerGameRepository {
     return { game, persistRating, end };
   }
 
-  private endFollowUps(
-    game: MultiplayerGame,
-    nowMs: number,
-    end: Awaited<ReturnType<typeof readAndPrepareEnd>> | null
-  ): Promise<void>[] {
-    if (end === null) return [];
-    const timed = { ...game, turn_times: end.fullTurnTimes };
-    return [end.archive(), recordThinkingTimes(this.tx, timed, nowMs)];
-  }
-
   async save(
     before: MultiplayerGame,
     after: MultiplayerGame,
@@ -425,18 +400,17 @@ export class MultiplayerGameRepository {
     write: SaveGameWrite
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
-    const ended = endsGame(before, after);
+    const ended = before.outcome === 'ongoing' && after.outcome !== 'ongoing';
     const decided = pinGameFacts(before, after);
     const stopped =
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
         : decided;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
-    const finished =
+    const { game, persistRating, end } =
       server && ended
         ? await this.prepareFinishedSave(before, stopped, nowMs, turnTime)
         : { game: stopped, persistRating: undefined, end: null };
-    const { game, persistRating, end } = finished;
     const ratingWrite = persistRating?.();
     const opts = {
       ...(turnTime === undefined ? {} : { turnTime }),
@@ -446,11 +420,21 @@ export class MultiplayerGameRepository {
     const written = this.persistUpdate(before, game, nowMs, opts);
     if (!server) {
       await written;
+      await this.patchSavedPgn(game, ended, opts.clearPgn, false);
       return game;
     }
     const followed = Promise.all([
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
-      ...this.endFollowUps(game, nowMs, end),
+      ...(end === null
+        ? []
+        : [
+            end.archive(),
+            recordThinkingTimes(
+              this.tx,
+              { ...game, turn_times: end.fullTurnTimes },
+              nowMs
+            ),
+          ]),
       ...publishedStates(game, ended, write.announce).map((s) =>
         this.publishSaved(s, nowMs, publish, !ended)
       ),
@@ -462,8 +446,29 @@ export class MultiplayerGameRepository {
     ]);
     await Promise.allSettled([written, followed]);
     await written;
+    await this.patchSavedPgn(game, ended, opts.clearPgn, true);
     await followed;
     return game;
+  }
+
+  private async patchSavedPgn(
+    game: MultiplayerGame,
+    ended: boolean,
+    clearPgn: boolean,
+    server: boolean
+  ) {
+    if (!clearPgn && (ended || game.outcome === 'ongoing')) return;
+    const target =
+      game.pgn.length > 0 ||
+      clearPgn ||
+      !server ||
+      !hasCapturedImage(this.tx, 'chess_multiplayer_games', game.id)
+        ? game
+        : await hydrateSettledGamePgn(this.tx, game);
+    if (target.pgn.length > 0)
+      patchCapturedImage(this.tx, 'chess_multiplayer_games', target.id, {
+        pgn: target.pgn,
+      });
   }
 
   private publishSaved(
@@ -471,7 +476,7 @@ export class MultiplayerGameRepository {
     nowMs: number,
     publish: SaveGameWrite['publish'],
     hydrateSettled: boolean
-  ): Promise<void> {
+  ) {
     if (publish === undefined) return Promise.resolve();
     const env = {
       now: () => new Date(nowMs),
@@ -491,6 +496,8 @@ export class MultiplayerGameRepository {
       readonly serverNow?: (() => Date) | undefined;
     }
   ): Promise<void> {
+    const was = standInSides(before);
+    const now = standInSides(game);
     await Promise.all([
       recordGameTransition(this.tx, {
         before,
@@ -500,7 +507,22 @@ export class MultiplayerGameRepository {
           ? {}
           : { synthetic: options.synthetic }),
       }),
-      this.freePeople(before, game, nowMs, options.ended),
+      changeAvailabilities(this.tx, {
+        ownerIds: options.ended
+          ? stayedPeople(before)
+          : now
+              .filter((s) => !was.includes(s))
+              .map((s) => multiplayerOwner(game, s)),
+        available: true,
+        nowMs,
+      }),
+      changeAvailabilities(this.tx, {
+        ownerIds: was
+          .filter((s) => !now.includes(s))
+          .map((s) => multiplayerOwner(game, s)),
+        available: false,
+        nowMs,
+      }),
       scheduleMultiplayerDeadline(this.tx, game, nowMs),
       scheduleMultiplayerNotices(
         this.tx,
@@ -511,36 +533,7 @@ export class MultiplayerGameRepository {
     ]);
   }
 
-  private async freePeople(
-    before: MultiplayerGame,
-    game: MultiplayerGame,
-    nowMs: number,
-    ended: boolean
-  ): Promise<void> {
-    const was = standInSides(before);
-    const now = standInSides(game);
-    const left = now.filter((side) => !was.includes(side));
-    const returned = was.filter((side) => !now.includes(side));
-    await Promise.all([
-      changeAvailabilities(this.tx, {
-        ownerIds: ended
-          ? stayedPeople(before)
-          : left.map((side) => multiplayerOwner(game, side)),
-        available: true,
-        nowMs,
-      }),
-      changeAvailabilities(this.tx, {
-        ownerIds: returned.map((side) => multiplayerOwner(game, side)),
-        available: false,
-        nowMs,
-      }),
-    ]);
-  }
-
-  async readReceipt(
-    ownerId: string,
-    requestId: string
-  ): Promise<MultiplayerCommandReceipt | undefined> {
+  async readReceipt(ownerId: string, requestId: string) {
     return readMultiplayerCommandReceipt(this.tx, ownerId, requestId);
   }
 
@@ -548,7 +541,7 @@ export class MultiplayerGameRepository {
     receipt: { readonly game_id: string; readonly kind: string } | undefined,
     gameId: string,
     kind: string
-  ): boolean {
+  ) {
     if (receipt === undefined) return false;
     if (receipt.game_id !== gameId || receipt.kind !== kind)
       throw new MutationError(
@@ -563,9 +556,12 @@ export class MultiplayerGameRepository {
     requestId: string,
     gameId: string,
     kind: string
-  ): Promise<boolean> {
-    const receipt = await this.readReceipt(ownerId, requestId);
-    return this.checkReceipt(receipt, gameId, kind);
+  ) {
+    return this.checkReceipt(
+      await this.readReceipt(ownerId, requestId),
+      gameId,
+      kind
+    );
   }
 
   async remember(
@@ -573,7 +569,7 @@ export class MultiplayerGameRepository {
     requestId: string,
     gameId: string,
     kind: string
-  ): Promise<void> {
+  ) {
     await this.tx.run(sql`INSERT INTO chess_multiplayer_commands (id, owner_id, request_id, game_id, kind)
       VALUES (${JSON.stringify([ownerId, requestId])}, ${ownerId}, ${requestId}, ${gameId}, ${kind})`);
   }
