@@ -25,26 +25,54 @@ function expectCompactSteps() {
   ).toHaveAccessibleName('Next move');
 }
 
-test('compact replay steps include their visible labels in play and review', () => {
+test('compact play and review keep labelled steps beside a scrolling line', () => {
   mountPlay();
   expectCompactSteps();
   cleanup();
+  const sought: number[] = [];
+  const steps: string[] = [];
+  const nav = {
+    ...VIEW.line.nav,
+    onNavigate: (intent: string) => steps.push(intent),
+  };
   mount(
     () => (
       <StudyPosition
         ready
         supportsMoveBrowsing
-        navigation={VIEW.line.nav}
+        navigation={nav}
         scope="review"
         testId="review"
-        moves={null}
+        moves={
+          <PuzzleMoveHistory
+            {...VIEW.line}
+            nav={nav}
+            awaiting={false}
+            onSeek={(index) => sought.push(index)}
+          />
+        }
       >
         {null}
       </StudyPosition>
     ),
-    390
+    320
   );
   expectCompactSteps();
+  const strip = screen.getByTestId('puzzle-feed-move-history');
+  expect(strip).toHaveAttribute('data-overflow', 'scroll');
+  const view = strip.querySelector('[data-component="ScrollView"]');
+  const first = screen.getByTestId('puzzle-feed-move-ply-0');
+  expect(view).toContainElement(first);
+  fireEvent.click(screen.getByTestId('puzzle-feed-move-ply-1'));
+  fireEvent.click(first);
+  expect(sought).toEqual([1]);
+  fireEvent.pointerDown(strip, { clientX: 10, clientY: 20 });
+  fireEvent.pointerCancel(strip);
+  fireEvent.pointerUp(strip, { clientX: 90, clientY: 20 });
+  expect(steps).toEqual([]);
+  fireEvent.pointerDown(strip, { clientX: 10, clientY: 20 });
+  fireEvent.pointerUp(strip, { clientX: 90, clientY: 20 });
+  expect(steps).toEqual(['back']);
 });
 
 test('icon-only replay steps keep their action names', () => {
