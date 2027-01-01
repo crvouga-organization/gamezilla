@@ -49,7 +49,7 @@ import {
 } from 'solid-js';
 import type { GameClient } from './game-client';
 import { useLessonReview } from './lesson-review';
-import { SearchLessonProvider } from './search-lesson';
+import { PracticeBesidePlay } from './practice-beside-play';
 
 function removeId(prev: ReadonlySet<string>, id: string): ReadonlySet<string> {
   if (!prev.has(id)) return prev;
@@ -314,7 +314,7 @@ function CourseBesidePlay(props: {
       <Show
         when={place()}
         fallback={
-          <SearchLessonProvider
+          <PracticeBesidePlay
             gameId={props.game.shared.id}
             title={props.game.title}
             lesson={props.lesson}
@@ -322,7 +322,7 @@ function CourseBesidePlay(props: {
             cues={props.game.presentation?.cues}
           >
             {props.children}
-          </SearchLessonProvider>
+          </PracticeBesidePlay>
         }
       >
         {(shown) => (

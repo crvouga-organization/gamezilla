@@ -1,11 +1,13 @@
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
+import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import type { GameClientRegistration } from './game-client';
 import { GameHomeScreenView } from './game-home-screen-view';
 import type { GameMenuPlace } from './game-menu-places';
+import { PracticeBesidePlay } from './practice-beside-play';
 
 export class StoryGameCatalog {
   constructor(readonly games: readonly GameClientRegistration[]) {}
@@ -71,4 +73,29 @@ export function savedProgress(
     reset: () => void setIds(new Set<string>()),
     ...extra,
   };
+}
+
+export function PracticeJourney(props: {
+  readonly game: StoryGame;
+  readonly progress?: ClassroomProgress;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const [skills, setSkills] = createSignal<readonly string[]>([]);
+  const progress: ClassroomProgress = {
+    completed: (id) => skills().includes(id),
+    finish: (id) => setSkills((ids) => [...ids, id]),
+  };
+  return (
+    <SpacesNavProvider>
+      <PracticeBesidePlay
+        gameId={props.game.id}
+        title={props.game.title}
+        lesson={storyLesson(props.game)}
+        cues={props.game.presentation?.cues}
+        progress={props.progress ?? progress}
+      >
+        {props.children}
+      </PracticeBesidePlay>
+    </SpacesNavProvider>
+  );
 }

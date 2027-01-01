@@ -73,6 +73,7 @@
   "category": "client",
   "gameApi": [
     "game-client",
+    "game-menu-catalog.example",
     "game-preferences",
     "game-preferences-device",
     "game-settings"
