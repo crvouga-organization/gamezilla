@@ -25,6 +25,7 @@ import {
   MAX_MUTATIONS_BODY_BYTES,
   SYNC_PROTOCOL_VERSION,
   versionedContract,
+  WITHDRAWAL_PATH,
 } from '@platform/sync-engine-shared/v2';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -34,6 +35,7 @@ import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';
 import { announceAgain, publishPushMessages } from './notify-channels';
 import {
+  isWithdrawal,
   type MutationsBatchBody,
   parseMutationsBatchBody,
 } from './parse-batch-body';
@@ -466,13 +468,16 @@ function acceptedMutationResponse(
 
 async function postMutations(
   c: MutationsContext,
-  deps: MountMutationsRouteDeps
+  deps: MountMutationsRouteDeps,
+  withdrawal = false
 ): Promise<Response> {
   const db = resolveRequestSql(c, deps.getSql);
   const protocolErr = assertSyncProtocol(c.req.raw);
   if (protocolErr !== null) return c.json(protocolErr, 401);
   const parsed = parseMutationsBatchBody(await c.req.json().catch(() => null));
   if (!isSavableBatch(parsed)) return authFailureResponse(c, deps, parsed);
+  if (withdrawal && !isWithdrawal(parsed, deps.mutations))
+    return c.json({ error: 'invalid_withdrawal' }, 400);
   if (
     parsed?.mutations.some(
       ({ name }) =>
@@ -507,5 +512,10 @@ export function mountMutationsRoute(
 ): void {
   app.post('/mutations', syncBodyCap(MAX_MUTATIONS_BODY_BYTES), (c) =>
     postMutations(c, deps)
+  );
+  app.post(
+    WITHDRAWAL_PATH,
+    syncBodyCap(MAX_MUTATIONS_BODY_BYTES / MAX_MUTATIONS_BATCH),
+    (c) => postMutations(c, deps, true)
   );
 }
