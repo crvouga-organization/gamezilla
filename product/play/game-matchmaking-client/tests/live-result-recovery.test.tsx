@@ -287,7 +287,7 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
   expect(requests).toHaveLength(2);
 });
 
-test('settlement follows seat order and skips stand-ins outside resignation recovery', () => {
+test('seats stagger result recovery behind the first human player', () => {
   expect(settleLeadDelayMs(MATCH, MATCH.white_id)).toBe(0);
   expect(
     settleLeadDelayMs(

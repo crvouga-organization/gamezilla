@@ -135,13 +135,14 @@ function Board({ model: props }: { model: Build }) {
     }))
   );
   return (
-    <WarehouseCanvas>
+    <WarehouseCanvas columns={columns()} rows={rows()}>
       <CellGridBoard
         boardTheme="sokoban"
         fill
         label={t`Sokoban board being built`}
         testId="sokoban-editor-board"
         cellTestId={(id) => `sokoban-square-${id}`}
+        coordinates={false}
         columnLabels={columns()}
         rowLabels={rows()}
         cells={cells()}
