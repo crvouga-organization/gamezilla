@@ -15,7 +15,7 @@ const KEY_LENGTH = 12;
 
 const keyOf = (id: string): string => sha256Hex(id).slice(0, KEY_LENGTH);
 
-test.each([1, 6, 8, 100, 365, 395])(
+test.each([1, 2, 6, 8, 100, 365, 395])(
   'a change sent again %i days later is saved only once',
   async (days) => {
     const server = await openServerThatForgets(START);
@@ -27,7 +27,7 @@ test.each([1, 6, 8, 100, 365, 395])(
       expect(await server.send(change)).toBe('applied');
       expect(await server.send(change)).toBe('applied');
       expect(server.effects()).toEqual(['first']);
-      expect(await server.receipts()).toEqual(days < 7 ? ['first'] : []);
+      expect(await server.receipts()).toEqual(days < 2 ? ['first'] : []);
       expect(await server.send(server.change('second'))).toBe('applied');
       expect(server.effects()).toEqual(['first', 'second']);
     } finally {
@@ -36,7 +36,7 @@ test.each([1, 6, 8, 100, 365, 395])(
   }
 );
 
-test('a receipt shrinks to a mark after seven days and not before', async () => {
+test('a receipt shrinks to a mark after two days and not before', async () => {
   const server = await openServerThatForgets(START);
   try {
     await server.send(server.change('first'));
@@ -104,7 +104,7 @@ test('a refused change is judged anew once its receipt is gone', async () => {
     server.allow(false);
     expect(await server.send(change)).toBe('rejected');
     server.allow(true);
-    server.wait(6 * DAY_MS);
+    server.wait(DAY_MS);
     await server.forget();
     expect(await server.send(change)).toBe('rejected');
     expect(await server.refusals()).toEqual(['first']);
@@ -190,7 +190,7 @@ test.each([
     const change = server.change('first', 'phone', aheadMs);
     expect(await server.send(change)).toBe('applied');
     const keptMs = Math.max(aheadMs, 0) + RECEIPT_KEPT_MS;
-    for (const days of [8, 38, 218]) {
+    for (const days of [1, 3, 8, 38, 218]) {
       server.at(START);
       server.wait(days * DAY_MS);
       await server.forget();

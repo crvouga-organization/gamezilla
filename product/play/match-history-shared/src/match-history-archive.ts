@@ -81,6 +81,18 @@ export async function readTurnTimesForArchive(
   return combineTurnTimes(rows[0]?.turn_times, options.turnTime);
 }
 
+export function isUnstartedAbort(
+  game: Pick<
+    ArchivableMultiplayerGame,
+    'outcome' | 'revision' | 'red_id' | 'blue_id'
+  >
+): boolean {
+  if (game.outcome !== 'aborted') return false;
+  const requiredMoves =
+    2 + Number(Boolean(game.red_id)) + Number(Boolean(game.blue_id));
+  return game.revision < requiredMoves;
+}
+
 export function archiveMultiplayerGame(
   tx: MinimalSqlWriter,
   game: ArchivableMultiplayerGame,
@@ -90,7 +102,8 @@ export function archiveMultiplayerGame(
     readonly nowMs: number;
   }
 ): Promise<void> {
-  if (game.outcome === 'ongoing') return Promise.resolve();
+  if (game.outcome === 'ongoing' || isUnstartedAbort(game))
+    return Promise.resolve();
   return archiveCompletedOnlineMatch(tx, {
     id: game.id,
     whiteId: game.white_id,
@@ -135,6 +148,9 @@ export async function readAndPrepareEnd(
   readonly fullTurnTimes: string | null;
   readonly archive: () => Promise<void>;
 }> {
+  if (isUnstartedAbort(game)) {
+    return { fullTurnTimes: null, archive: () => Promise.resolve() };
+  }
   const fullTurnTimes = await readTurnTimesForArchive(tx, game, {
     turnTime: options.turnTime,
     isDaily: options.isDaily,
@@ -251,7 +267,8 @@ async function readArchivedPgn(
 export async function hydrateSettledGamePgn<
   T extends ArchivableMultiplayerGame,
 >(tx: MinimalSqlWriter, game: T): Promise<T> {
-  if (game.outcome === 'ongoing' || game.pgn !== '') return game;
+  if (game.outcome === 'ongoing' || game.pgn !== '' || isUnstartedAbort(game))
+    return game;
   const pgn = await readArchivedPgn(tx, game.id);
   return pgn === '' ? game : { ...game, pgn };
 }
