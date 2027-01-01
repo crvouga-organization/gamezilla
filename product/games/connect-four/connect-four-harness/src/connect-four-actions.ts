@@ -113,6 +113,7 @@ export async function connectFourColumn(
     full: await node.attribute('data-full'),
     disabled: await node.attribute('aria-disabled'),
     label: await node.attribute('aria-label'),
+    shortcuts: await node.attribute('aria-keyshortcuts'),
   };
 }
 

@@ -309,10 +309,19 @@ export const FullColumn: Story = {
         canvas.getByTestId(`game-session-board-column-${number}`)
       ).toHaveFocus();
     }
-    await userEvent.keyboard('{Home}{ArrowRight}');
+    await userEvent.keyboard('{Home}2');
     await expect(
       canvas.getByTestId('game-session-board-column-2')
     ).toHaveFocus();
+    await expect(canvas.getByTestId('game-session-board')).toHaveAttribute(
+      'data-cells',
+      before
+    );
+    const keys = canvas.getByTestId('game-session-board-keyboard-help');
+    await expect(keys).toBeVisible();
+    await expect(keys.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      column.getBoundingClientRect().top
+    );
     await userEvent.keyboard('{Enter}');
     await expect(
       canvas.getByTestId('game-session-board-cell-1')
@@ -356,12 +365,25 @@ export const ColumnChosen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const column = await canvas.findByTestId('game-session-board-column-6');
+    const before = column.getBoundingClientRect();
     await userEvent.click(column);
     await userEvent.unhover(column);
+    await expect(column.getBoundingClientRect().left).toBeCloseTo(
+      before.left,
+      0
+    );
+    await expect(column.getBoundingClientRect().width).toBeCloseTo(
+      before.width,
+      0
+    );
     await expect(column).toHaveAttribute('data-previewed', 'true');
-    await expect(
-      canvas.getByTestId('game-session-board-prompt')
-    ).toHaveTextContent('Select column 6 again to drop');
+    const prompt = canvas.getByTestId('game-session-board-prompt');
+    await expect(prompt).toHaveTextContent('Select column 6 again to drop');
+    const number = within(column).getByText('6');
+    await expect(number).toBeVisible();
+    await expect(prompt.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      number.getBoundingClientRect().top
+    );
   },
 };
 
