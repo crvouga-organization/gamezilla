@@ -44,7 +44,7 @@ import {
 import { guideNotes } from './hearts-guide';
 import { heartsPreferences } from './hearts-preferences';
 import { useTrickReview } from './hearts-review';
-import { scorebook } from './hearts-scorebook';
+import { type ReviewableHeartsBoard, scorebook } from './hearts-scorebook';
 import {
   claimStatus,
   moonPrompt,
@@ -387,7 +387,7 @@ function claimControl(board: GameBoardProps): DealAction | undefined {
   };
 }
 
-function useTable(props: GameBoardProps) {
+function useTable(props: ReviewableHeartsBoard) {
   const view = useHeartsViews();
   const pass = usePassSelection(props, view.confirmPlay);
   const players = useSeatPlayers();
@@ -453,7 +453,7 @@ function useTable(props: GameBoardProps) {
  * together; while playing, a card the rules allow is played at once, and
  * one they refuse says why. A watcher sees the table and no hand.
  */
-export function HeartsBoard(props: GameBoardProps): JSX.Element {
+export function HeartsBoard(props: ReviewableHeartsBoard): JSX.Element {
   const table = useTable(props);
   const { review, view, nameOf } = table;
   const book = () =>

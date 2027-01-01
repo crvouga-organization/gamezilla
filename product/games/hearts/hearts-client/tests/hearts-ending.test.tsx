@@ -67,9 +67,13 @@ test('the scorebook opens only the exact verified deal and never sends a card', 
   expect(link()).toBeNull();
   fireEvent.click(view.getByRole('button', { name: 'Back to table' }));
   expect(caption()).toBeNull();
-  expect(link()).not.toBeNull();
+  const reopen = link();
+  if (!reopen) throw new Error('Missing scorebook action after return');
+  fireEvent.click(reopen);
+  expect(caption()?.textContent).toContain('Trick 11 of 13');
   setPosition(heartsRules.initial());
   flush();
+  expect(caption()).toBeNull();
   expect(link()).toBeNull();
   expect(sent).toEqual([]);
 });

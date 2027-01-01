@@ -1,15 +1,8 @@
 import { plural, t } from '@lingui/core/macro';
-import {
-  createSteadyMemo,
-  createSteadySignal,
-} from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
-import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { cardLabel, cardPoints } from '@product/hearts-shared/card-values';
-import { stepHearts } from '@product/hearts-shared/hearts-actions';
 import { type Card, suitOf } from '@product/hearts-shared/hearts-cards';
 import {
-  decodeHearts,
   encodeHearts,
   type HeartsPosition,
   type HeartsRulesConfig,
@@ -22,51 +15,11 @@ import {
 } from '@product/hearts-shared/hearts-tricks';
 import { trickPoints } from '@product/hearts-shared/scoring';
 import { seatAfter, sideOfSeat } from '@product/hearts-shared/seating';
-import { createMemo } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { useEndingPractice } from './hearts-ending';
-import { settledDeal } from './hearts-scorebook';
+import { type ReviewableHeartsBoard, useReviewDeal } from './hearts-scorebook';
 import { tableCard } from './hearts-table-view';
-
-type ReviewBoard = Pick<GameBoardProps, 'position' | 'playedMoves'>;
-
-function verifiedPreviousDeal(board: ReviewBoard): HeartsPosition | null {
-  const moves = board.playedMoves ?? [];
-  let expected = board.position;
-  for (let i = moves.length - 1; i >= 0; i--) {
-    const move = moves[i];
-    if (!move?.action || move.after !== expected) return null;
-    const before = decodeHearts(move.before);
-    const step = before && stepHearts(before, move.action);
-    if (!step || encodeHearts(step.position) !== expected) return null;
-    const complete = settledDeal(move);
-    if (complete) return complete;
-    expected = move.before;
-  }
-  return null;
-}
-
-function useReviewDeal(board: ReviewBoard) {
-  const live = createSteadyMemo(() => decodeHearts(board.position));
-  const previous = createSteadyMemo(() => {
-    const current = live();
-    return current?.last && current.plays.length < 4
-      ? verifiedPreviousDeal(board)
-      : null;
-  });
-  const deal = () => previous() ?? live();
-  const label = () => {
-    const number = previous()?.deal;
-    return number ? t`Review deal ${number}` : t`Review tricks`;
-  };
-  const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
-  const [cursor, setCursor] = createSteadySignal(
-    () => [live(), previous()],
-    () => 0
-  );
-  const reviewing = createMemo(() => cursor() > 0);
-  return { live, deal, label, count, cursor, setCursor, reviewing };
-}
 
 function scorebookJump(review: ReturnType<typeof useReviewDeal>) {
   return (source: HeartsPosition, number: number) => {
@@ -109,8 +62,11 @@ function reviewPosition(
   };
 }
 
-export function useTrickReview(board: ReviewBoard, nameOf: GamePlayerName) {
-  const review = useReviewDeal(board);
+export function useTrickReview(
+  board: ReviewableHeartsBoard,
+  nameOf: GamePlayerName
+) {
+  const review = untrack(() => board.reviewDeal) ?? useReviewDeal(board);
   return { ...useTrickView(review, nameOf), jump: scorebookJump(review) };
 }
 
