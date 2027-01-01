@@ -420,3 +420,65 @@ describe('hourly rollup upgrades', () => {
     expect(points[0]?.kind === 'counter' ? points[0].value : null).toBe(42);
   });
 });
+
+describe('archive tolerance for bad production documents', () => {
+  test('a corrupt raw document is skipped instead of failing the whole query', async () => {
+    const store = new ObjectStoreImplInMemory();
+    await store.put(
+      rawKey({
+        environment: ENV,
+        signal: 'metrics',
+        atMs: T0 + MIN,
+        id: 'bad',
+      }),
+      new TextEncoder().encode('not json'),
+      'application/json'
+    );
+    await store.put(
+      rawKey({
+        environment: ENV,
+        signal: 'metrics',
+        atMs: T0 + MIN,
+        id: 'good',
+      }),
+      new TextEncoder().encode(
+        JSON.stringify(counterDoc('app.target', T0 + MIN, 7))
+      ),
+      'application/json'
+    );
+    const source = createArchiveMetricSource({
+      store,
+      environment: ENV,
+      now: () => T0 + 2 * HOUR_MS,
+      compact: false,
+    });
+    const points = await source.points({ fromMs: T0, toMs: T0 + HOUR_MS }, [
+      'app.target',
+    ]);
+    expect(points).toHaveLength(1);
+    expect(points[0]?.kind === 'counter' ? points[0].value : null).toBe(7);
+  });
+
+  test('delta histograms whose bucket bounds change within an hour roll up separately', () => {
+    const point = (
+      bounds: readonly number[],
+      counts: readonly number[]
+    ): MetricPoint => ({
+      kind: 'histogram',
+      name: 'http.server.request.duration',
+      attributes: {},
+      temporality: 'delta',
+      startMs: T0,
+      atMs: T0 + MIN,
+      count: counts.reduce((sum, count) => sum + count, 0),
+      sum: 1,
+      bounds,
+      counts,
+    });
+    const rolled = rollUpHour([
+      point([0.25, 0.5], [1, 0, 0]),
+      point([0.1, 0.5], [2, 0, 0]),
+    ]);
+    expect(rolled).toHaveLength(2);
+  });
+});

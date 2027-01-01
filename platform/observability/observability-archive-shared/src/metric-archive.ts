@@ -77,7 +77,10 @@ export function rollUpHour(
       recordCumulative(cumulative, point);
       continue;
     }
-    const key = seriesKey(point);
+    const key =
+      point.kind === 'histogram'
+        ? `${seriesKey(point)}\u0000${point.bounds.join(',')}`
+        : seriesKey(point);
     const found = delta.get(key);
     delta.set(key, found === undefined ? point : addDelta(found, point));
   }
@@ -134,11 +137,13 @@ function createRawHours(
   const readDocument = (key: string): Points => {
     const found = documents.get(key);
     if (found !== undefined) return found;
-    const reading = readJsonObject(options.store, key).then((document) =>
-      document === null ? [] : metricPointsOf(document)
-    );
+    const reading = readJsonObject(options.store, key)
+      .then((document) => (document === null ? [] : metricPointsOf(document)))
+      .catch(() => {
+        documents.delete(key);
+        return [];
+      });
     documents.set(key, reading);
-    reading.catch(() => documents.delete(key));
     return reading;
   };
   const readHour = async (atMs: number): Points => {
@@ -165,7 +170,12 @@ export function createArchiveMetricSource(
   const rawHour = createRawHours(options);
   const closedHour = async (atMs: number): Points => {
     const key = rollupKey(options.environment, atMs);
-    const rolled = await readJsonObject(options.store, key);
+    let rolled: unknown = null;
+    try {
+      rolled = await readJsonObject(options.store, key);
+    } catch {
+      rolled = null;
+    }
     if (
       rolled !== null &&
       rollupScopeVersion(rolled) === ROLLUP_SCOPE_VERSION
