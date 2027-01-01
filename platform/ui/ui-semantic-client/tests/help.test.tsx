@@ -4,26 +4,40 @@ import { flush } from 'solid-js';
 import { Details, Narrative } from '../src/semantic-content';
 import { TaskContext } from './task-context';
 
+function renderHelp(width: number, onOpen: () => void) {
+  return renderWithI18n(() => (
+    <TaskContext viewport={{ width, height: 800 }}>
+      <Details
+        purpose="help"
+        title="Play style"
+        toggleTestId="style-help"
+        onHelpOpen={onOpen}
+      >
+        <Narrative purpose="body">Shown as a badge.</Narrative>
+      </Details>
+    </TaskContext>
+  ));
+}
+
 for (const width of [390, 1280]) {
   test(`help anchors beside its question mark at width ${width}`, () => {
-    const view = renderWithI18n(() => (
-      <TaskContext viewport={{ width, height: 800 }}>
-        <Details purpose="help" title="Play style" toggleTestId="style-help">
-          <Narrative purpose="body">Shown as a badge.</Narrative>
-        </Details>
-      </TaskContext>
-    ));
+    let openings = 0;
+    const view = renderHelp(width, () => {
+      openings++;
+    });
     try {
       flush();
       const trigger = view.getByRole('button', { name: 'Play style' });
       expect(trigger).toBe(view.getByTestId('style-help'));
       expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
       expect(view.queryByText('Shown as a badge.')).toBeNull();
+      expect(openings).toBe(0);
       trigger.getBoundingClientRect = () => new DOMRect(24, 100, 32, 32);
       trigger.focus();
       trigger.click();
       flush();
       const dialog = view.getByRole('dialog', { name: 'Play style' });
+      expect(openings).toBe(1);
       expect(dialog.textContent).toContain('Shown as a badge.');
       const panel = dialog.querySelector<HTMLElement>(
         '[data-component="HelpPopover"]'
@@ -39,6 +53,7 @@ for (const width of [390, 1280]) {
       flush();
       expect(view.queryByRole('dialog')).toBeNull();
       expect(document.activeElement).toBe(trigger);
+      expect(openings).toBe(1);
       trigger.click();
       flush();
       view.getByRole('button', { name: 'Close' }).click();

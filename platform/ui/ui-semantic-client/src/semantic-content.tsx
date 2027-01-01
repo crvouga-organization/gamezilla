@@ -175,6 +175,7 @@ export function Diagnostic(
 type DetailsProps = {
   summary?: JSX.Element;
   closeTestId?: string | undefined;
+  onHelpOpen?: (() => void) | undefined;
   purpose: DetailPurpose;
   title: string;
   children: JSX.Element;
@@ -198,7 +199,10 @@ function HelpDetails(props: DetailsProps): JSX.Element {
               ? undefined
               : { testid: props.toggleTestId }
           }
-          onClick={trigger.onPress}
+          onClick={() => {
+            if (!trigger['aria-expanded']) props.onHelpOpen?.();
+            trigger.onPress();
+          }}
         >
           <CircleQuestionIcon size="sm" tone="secondary" />
         </IconButton>
