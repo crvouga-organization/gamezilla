@@ -17,7 +17,7 @@
   {
     "retired": "regression frozen-tab-in-line-got-the-upload-duty",
     "reason": "The corpus keeps one active case per fingerprint, and the case hidden-takeover-never-holds-lock (issue 3592) has the same fingerprint (dee1c0a99474fb87) and the same broken contract (browser-device.a-running-tab-uploads) on browser-device/kept-values, with a harder history: a hidden tab takes the free lock and freezes before it runs, with another tab opened and left in between.",
-    "evidence": "product/app-shell/browser-device-scenarios-harness/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
+    "evidence": "product/app-shell/browser-device-scenarios-harness/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in product/app-shell/app-sync-shared/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
   },
   {
     "retired": "regression left-page-kept-the-file-open",

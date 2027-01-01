@@ -78,7 +78,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the left page that keeps the duty",
-      "basis": "product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts",
+      "basis": "product/app-shell/app-sync-shared/tests/sync-owner-lock.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -90,7 +90,7 @@
       "timing": "settled",
       "severity": "critical",
       "evidence": "the running pages of which none uploads",
-      "basis": "product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts",
+      "basis": "product/app-shell/app-sync-shared/tests/sync-owner-lock.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

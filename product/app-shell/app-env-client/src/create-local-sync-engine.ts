@@ -37,12 +37,12 @@ import {
 import {
   pubsubUrlHolderFor,
   releasePubSubUrlForDatabase,
-} from '@product/app-root-shared/pubsub-url-holder';
+} from '@product/app-sync-shared/pubsub-url-holder';
 import type {
   SyncLeasePort,
   SyncOwnerLease,
-} from '@product/app-root-shared/sync-lease-port';
-import { tryAcquireSyncOwnerLease } from '@product/app-root-shared/sync-owner-lock';
+} from '@product/app-sync-shared/sync-lease-port';
+import { tryAcquireSyncOwnerLease } from '@product/app-sync-shared/sync-owner-lock';
 import { localSyncActor } from '@product/auth-shared/auth-context';
 import type { ConfigService } from '@product/auth-shared/config-service-types';
 import type { ModerationRules } from '@product/moderation-shared/moderation-rules';

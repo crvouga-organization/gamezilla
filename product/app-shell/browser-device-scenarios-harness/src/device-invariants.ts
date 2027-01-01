@@ -5,7 +5,7 @@ import { judgeDevice } from './device-world';
 const DEVICE_CONTRACTS =
   'product/app-shell/browser-device-scenarios-harness/tests/device-contracts.test.ts';
 const LEASE_TESTS =
-  'product/app-shell/app-root-shared/tests/sync-owner-lock.test.ts';
+  'product/app-shell/app-sync-shared/tests/sync-owner-lock.test.ts';
 const SECURE_TESTS = 'platform/secrets/secure-storage-web-client/tests';
 
 export const DEVICE_INVARIANTS = keptContracts(

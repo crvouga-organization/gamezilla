@@ -17,7 +17,7 @@
         "@platform/secure-storage-web-client#src",
         "@platform/storage-scenarios-harness#src",
         "@platform/test-runtime-shared#src",
-        "@product/app-root-shared#src"
+        "@product/app-sync-shared#src"
       ]
     }
   }

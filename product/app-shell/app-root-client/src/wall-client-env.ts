@@ -52,7 +52,7 @@ import {
 } from '@product/app-root-shared/auth-client-storage';
 import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
 import { openAppAt } from '@product/app-root-shared/reload-app';
-import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { createSyncLeasePort } from '@product/app-sync-shared/sync-owner-lock';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { assembleClientEnv } from './assemble-client-env';

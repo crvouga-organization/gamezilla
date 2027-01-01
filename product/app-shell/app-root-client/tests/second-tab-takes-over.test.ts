@@ -10,7 +10,7 @@ import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/
 import sql from '@platform/sql-shared/sql';
 import { createAppLocalSyncEngine } from '@product/app-env-client/create-local-sync-engine';
 import { composeSubs } from '@product/app-module-shared/compose';
-import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { createSyncLeasePort } from '@product/app-sync-shared/sync-owner-lock';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
 const app = composeSubs([

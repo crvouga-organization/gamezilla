@@ -17,7 +17,7 @@ import type { DevMenuItem, DevMenuPort } from '@product/app-root-shared/ports';
 import {
   createAlwaysOwnerSyncLease,
   createInMemorySyncLeasePort,
-} from '@product/app-root-shared/sync-lease-port';
+} from '@product/app-sync-shared/sync-lease-port';
 
 export type InMemoryClientPorts = Pick<
   ClientEnv,

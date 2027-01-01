@@ -4603,6 +4603,7 @@
         "@product/app-config-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
         "@product/app-root-shared": "workspace:*",
+        "@product/app-sync-shared": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/feedback-shared": "workspace:*",
         "@product/moderation-client": "workspace:*",
@@ -4752,6 +4753,7 @@
         "@product/app-module-client": "workspace:*",
         "@product/app-module-shared": "workspace:*",
         "@product/app-root-shared": "workspace:*",
+        "@product/app-sync-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/auth-passkey-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
@@ -4863,7 +4865,6 @@
         "@opentelemetry/api": "catalog:",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-local-shared": "workspace:*",
-        "@platform/browser-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/device-shared": "workspace:*",
         "@platform/git-shared": "workspace:*",
@@ -4921,8 +4922,8 @@
         "@product/app-config-shared": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-shared": "workspace:*",
-        "@product/app-root-shared": "workspace:*",
         "@product/app-shell-shared": "workspace:*",
+        "@product/app-sync-shared": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/command-contents-harness": "workspace:*",
         "@product/command-scenarios-harness": "workspace:*",
@@ -5217,6 +5218,19 @@
         "typescript": "catalog:",
       },
     },
+    "product/app-shell/app-sync-shared": {
+      "name": "@product/app-sync-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/browser-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/app-shell/browser-device-scenarios-harness": {
       "name": "@product/browser-device-scenarios-harness",
       "version": "0.0.0",
@@ -5234,7 +5248,7 @@
         "@platform/secure-storage-web-client": "workspace:*",
         "@platform/storage-scenarios-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
-        "@product/app-root-shared": "workspace:*",
+        "@product/app-sync-shared": "workspace:*",
         "fast-check": "catalog:",
       },
       "devDependencies": {
@@ -12503,6 +12517,8 @@
     "@product/app-shell-shared": ["@product/app-shell-shared@workspace:product/app-shell/app-shell-shared"],
 
     "@product/app-shell-vite-server": ["@product/app-shell-vite-server@workspace:product/app-shell/app-shell-vite-server"],
+
+    "@product/app-sync-shared": ["@product/app-sync-shared@workspace:product/app-shell/app-sync-shared"],
 
     "@product/arcade-scenarios-harness": ["@product/arcade-scenarios-harness@workspace:product/game-catalog/arcade-scenarios-harness"],
 

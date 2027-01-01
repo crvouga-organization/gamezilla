@@ -6,7 +6,6 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-local-shared#src",
-        "@platform/browser-shared#src",
         "@platform/bun-test-solid-client#src",
         "@platform/clock-shared#src",
         "@platform/device-shared#src",

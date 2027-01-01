@@ -574,6 +574,9 @@
       "@product/app-shell-vite-server/*": [
         "./product/app-shell/app-shell-vite-server/src/*"
       ],
+      "@product/app-sync-shared/*": [
+        "./product/app-shell/app-sync-shared/src/*"
+      ],
       "@product/arcade-scenarios-harness/*": [
         "./product/game-catalog/arcade-scenarios-harness/src/*"
       ],
