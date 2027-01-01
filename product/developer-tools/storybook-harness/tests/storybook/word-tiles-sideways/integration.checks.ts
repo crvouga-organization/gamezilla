@@ -16,6 +16,67 @@ async function openStory(
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
+test('storybook integration: Word Tiles keyboard practice starts on a tile and returns to the selected scoring play', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'scoring-plays', 'review');
+  const dialog = page.getByRole('dialog', { name: 'Scoring plays' });
+  const button = (name: string) =>
+    dialog.getByRole('button', { name, exact: true });
+  const practice = button('Try another play');
+  const back = button('Back to scoring plays');
+  const tile = dialog.getByTestId('game-session-board-practice-rack-0');
+  const center = dialog.getByTestId('game-session-board-practice-cell-h8');
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 320, height: 454 },
+  ]) {
+    await page.setViewportSize(size);
+    await practice.press('Enter');
+    await expect(tile).toBeFocused();
+    await expect(tile).toBeInViewport({ ratio: 1 });
+    await expect(tile).toHaveAttribute('aria-pressed', 'false');
+    await expect(center).toHaveAttribute('data-state', 'empty');
+    await page.keyboard.press('Enter');
+    await expect(tile).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Shift+Tab');
+    await expect(center).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(center).toHaveAttribute('data-state', 'tentative');
+    await back.press('Enter');
+    await expect(practice).toBeFocused();
+    await expect(practice).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByText(/^Turn 1 · .* · 20 points/)).toBeVisible();
+    await expect(
+      dialog.getByTestId('game-session-board-review-cell-g8')
+    ).toHaveAttribute('data-state', 'empty');
+  }
+  const previous = button('Previous');
+  const next = button('Next');
+  await expect(previous).toBeDisabled();
+  await next.press('Enter');
+  await expect(next).toBeDisabled();
+  await practice.press('Enter');
+  await expect(button('I, 1 point')).toBeFocused();
+  await expect(button('I, 1 point')).toBeInViewport({ ratio: 1 });
+  await back.press('Enter');
+  await expect(practice).toBeFocused();
+  await expect(practice).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByText(/^Turn 2 · .* · 11 points/)).toBeVisible();
+  await expect(
+    dialog.getByTestId('game-session-board-review-cell-i9')
+  ).toHaveAttribute('data-state', 'recent');
+  await previous.press('Enter');
+  await expect(previous).toBeDisabled();
+  await expect(dialog.getByText(/^Turn 1 · .* · 20 points/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByTestId('game-session-board-review-scoring')
+  ).toBeFocused();
+});
+
 for (const [story, name] of [
   ['relay-unreadable', 'Puzzle library'],
   ['relay-unreadable-pack', 'Pack overview'],
