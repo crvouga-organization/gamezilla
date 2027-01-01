@@ -38,6 +38,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/query', group: 'sync' },
   { prefix: '/api/answers', group: 'sync' },
   { prefix: '/api/mutations', group: 'sync' },
+  { prefix: '/api/withdraw/mutations', group: 'sync' },
   { prefix: '/api/blobs', group: 'sync' },
   { prefix: '/api/auth', group: 'session' },
   { prefix: '/api/identity', group: 'session' },

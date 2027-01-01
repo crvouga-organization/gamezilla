@@ -25,6 +25,7 @@ describe('the group a route belongs to', () => {
   test.each([
     ['/api/query', 'sync'],
     ['/api/mutations', 'sync'],
+    ['/api/withdraw/mutations', 'sync'],
     ['/api/blobs/:id/chunks/:index', 'sync'],
     ['/api/auth/*', 'session'],
     ['/api/auth/synthetic-monitor/code', 'session'],
