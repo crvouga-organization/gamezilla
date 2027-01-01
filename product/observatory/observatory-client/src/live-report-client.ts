@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { useHttpClient } from '@platform/http-context-client/solid';
 import { asKeyword } from '@platform/keyword-shared/keyword';
@@ -17,7 +18,7 @@ import {
   type LiveHeartbeatAnswer,
 } from '@product/observatory-shared/live-session';
 import { hc } from 'hono/client';
-import { onCleanup, untrack } from 'solid-js';
+import { type Accessor, untrack } from 'solid-js';
 
 export type LiveReportOptions = {
   readonly baseUrl: string;
@@ -91,15 +92,23 @@ export function useLiveReportClient(
   });
 }
 
-export function useWatchedPlace(sessionId: string): void {
+export function useWatchedPlace(
+  sessionId: string,
+  active: Accessor<boolean>
+): () => Promise<boolean> {
   const report = useLiveReportClient();
   const timers = useTimers();
-  void report.watch(sessionId);
-  const renewal = timers.setInterval(
-    () => void report.watch(sessionId),
-    LIVE_WATCH_RENEW_MS
-  );
-  onCleanup(() => timers.clearInterval(renewal));
+  const request = () => report.watch(sessionId);
+  createSteadyEffect(active, (watching) => {
+    if (!watching) return;
+    void request();
+    const renewal = timers.setInterval(
+      () => void request(),
+      LIVE_WATCH_RENEW_MS
+    );
+    return () => timers.clearInterval(renewal);
+  });
+  return request;
 }
 
 type TurnedAway = {

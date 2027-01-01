@@ -41,6 +41,59 @@ function mount(body: () => JSX.Element, width = 390) {
   ));
 }
 
+test('a requested update keeps the last known place until a newer report arrives', async () => {
+  const status = Promise.withResolvers<boolean>();
+  const retry = mock(() => status.promise);
+  const [report, setReport] = createSignal(entry);
+  mount(() => (
+    <LiveWatchScreenView
+      state={{ kind: 'watching', entry: report() }}
+      onRetry={retry}
+      onBack={mock()}
+    />
+  ));
+  expect(screen.getByText(/Last report at/).isConnected).toBe(true);
+  const request = screen.getByRole('button', { name: 'Request update' });
+  request.click();
+  await screen.findByText('Requesting an update…');
+  request.click();
+  status.resolve(true);
+  const response = await screen.findByText(
+    'Request sent. No newer report yet.'
+  );
+  expect(response.closest('[aria-live="polite"]')).not.toBeNull();
+  expect(retry).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId('live-watch-place').textContent).toBe(
+    'Sign-in methods'
+  );
+  setReport({
+    ...entry,
+    heartbeatAtMs: entry.heartbeatAtMs + 1_000,
+    place: 'settings',
+  });
+  await screen.findByText('New report received.');
+  expect(screen.getByTestId('live-watch-place').textContent).toBe('Settings');
+});
+
+test('a failed request can be sent again without losing the last report', async () => {
+  const retry = mock(async () => false);
+  mount(() => (
+    <LiveWatchScreenView
+      state={{ kind: 'watching', entry }}
+      onRetry={retry}
+      onBack={mock()}
+    />
+  ));
+  const request = screen.getByRole('button', { name: 'Request update' });
+  request.click();
+  await screen.findByText('Couldn’t request an update. Try again.');
+  expect(screen.getByTestId('live-watch-place').textContent).toBe(
+    'Sign-in methods'
+  );
+  request.click();
+  expect(retry).toHaveBeenCalledTimes(2);
+});
+
 test('live activity keeps its session visible with a retry when a refresh fails', () => {
   const retry = mock();
   const stop = mock();
@@ -56,6 +109,7 @@ test('live activity keeps its session visible with a retry when a refresh fails'
     'Sign-in methods'
   );
   expect(screen.getByText('This may be out of date').isConnected).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Request update' })).toBeNull();
   screen.getByRole('button', { name: 'Try again' }).click();
   expect(retry).toHaveBeenCalledTimes(1);
   screen.getByRole('button', { name: 'Stop watching' }).click();
@@ -80,6 +134,7 @@ test('permission denial replaces even a retained live activity and its controls'
   expect(screen.queryByText('Sign-in methods')).toBeNull();
   expect(screen.queryByTestId('live-watch-name')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Stop watching' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Request update' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
 
