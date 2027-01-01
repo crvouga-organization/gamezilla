@@ -22,7 +22,7 @@ import {
   screen,
   within,
 } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { BENEFITS, DAY, inputFor, NOW } from './billing-matrix';
 import { NO_ACTIONS } from './billing-screen-fixture';
 
@@ -36,6 +36,10 @@ function renderQueuedFeedback(online: boolean, initiallyLoading = false) {
   >('pending');
   const [deliveryId, setDeliveryId] = createSignal('original');
   const [loading, setLoading] = createSignal(initiallyLoading);
+  const [saved, setSaved] = createSignal<CancellationFeedback>({
+    reason: 'price',
+    comment: 'Too expensive this month.',
+  });
   const answers: CancellationFeedback[] = [];
   render(() => (
     <I18nProvider i18n={i18n}>
@@ -43,11 +47,7 @@ function renderQueuedFeedback(online: boolean, initiallyLoading = false) {
         <TaskContext scope="messages" viewport={{ width: 390, height: 844 }}>
           <CancellationFeedbackForm
             loading={loading()}
-            saved={
-              loading()
-                ? null
-                : { reason: 'price', comment: 'Too expensive this month.' }
-            }
+            saved={loading() ? null : saved()}
             online={online}
             onDone={() => undefined}
             delivery={delivery()}
@@ -61,7 +61,7 @@ function renderQueuedFeedback(online: boolean, initiallyLoading = false) {
       </ClockProvider>
     </I18nProvider>
   ));
-  return { answers, setDelivery, setDeliveryId, setLoading };
+  return { answers, setDelivery, setDeliveryId, setLoading, setSaved };
 }
 
 // regression: billing-feedback-rejection-reports-success
@@ -142,10 +142,20 @@ function renderBillingFeedback(
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   const save = mock(async (_answer: CancellationFeedback): Promise<void> => {});
   const manage = mock(async () => undefined);
+  const [subscription, setSubscription] = createSignal<string | null>('first');
+  const [size, resize] = createSignal(width);
+  const viewport = {
+    get width() {
+      return size();
+    },
+    get height() {
+      return size() === 320 ? 568 : 844;
+    },
+  };
   render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={clock.clock} timers={clock.timers}>
-        <TaskContext scope="conversation" viewport={{ width, height: 844 }}>
+        <TaskContext scope="conversation" viewport={viewport}>
           <BillingScreenView
             view={buildBillingView(input)}
             benefits={BENEFITS}
@@ -154,26 +164,126 @@ function renderBillingFeedback(
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={{ ...NO_ACTIONS, manage }}
             cancellationFeedback={(done) => (
-              <CancellationFeedbackForm
-                onDone={done}
-                saved={saved}
-                delivery={delivery}
-                online={input.online}
-                onSave={save}
-              />
+              <Show when={subscription()} keyed>
+                {(_id) => (
+                  <CancellationFeedbackForm
+                    onDone={done}
+                    saved={saved}
+                    delivery={delivery}
+                    online={input.online}
+                    onSave={save}
+                  />
+                )}
+              </Show>
             )}
           />
         </TaskContext>
       </ClockProvider>
     </I18nProvider>
   ));
-  return { save, manage };
+  return { save, manage, resize, setSubscription };
 }
+
+test('a different subscription starts closed and a late save cannot replace its draft', async () => {
+  const { save, resize, setSubscription } = renderBillingFeedback(
+    320,
+    inputFor('account', 'canceling', true, true)
+  );
+  const saving = Promise.withResolvers<void>();
+  save.mockImplementationOnce(() => saving.promise);
+  const open = () =>
+    fireEvent.click(screen.getByTestId('billing-feedback-open'));
+  open();
+  const first = await screen.findByTestId('billing-feedback-comment');
+  fireEvent.input(first, { target: { value: 'First account' } });
+  fireEvent.click(screen.getByTestId('billing-feedback-save'));
+  resize(1440);
+  flush();
+  setSubscription('second');
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  open();
+  const second = await screen.findByTestId('billing-feedback-comment');
+  expect(second).toHaveValue('');
+  second.focus();
+  fireEvent.input(second, { target: { value: 'Second account' } });
+  saving.resolve();
+  await saving.promise;
+  flush();
+  expect(document.activeElement).toBe(second);
+  expect(second).toHaveValue('Second account');
+  expect(screen.queryByTestId('billing-feedback-saved')).toBeNull();
+  setSubscription(null);
+  flush();
+  expect(screen.queryByTestId('billing-feedback-open')).toBeNull();
+  setSubscription('second');
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  open();
+  expect(await screen.findByTestId('billing-feedback-comment')).toHaveValue('');
+  expect(save).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [320, 1440],
+  [1440, 390],
+] as const)(
+  'feedback keeps the focused selection and a single save from %dpx to %dpx',
+  async (from, to) => {
+    const { save, manage, resize } = renderBillingFeedback(
+      from,
+      inputFor('account', 'canceling', true, true)
+    );
+    const saving = Promise.withResolvers<void>();
+    save.mockImplementationOnce(() => saving.promise);
+    fireEvent.click(screen.getByTestId('billing-feedback-open'));
+    const dialog = await screen.findByRole('dialog');
+    const comment = within(dialog).getByTestId('billing-feedback-comment');
+    if (!(comment instanceof HTMLTextAreaElement))
+      throw new Error('Expected a feedback comment');
+    comment.focus();
+    fireEvent.input(comment, { target: { value: 'Taking a break.' } });
+    comment.setSelectionRange(2, 8, 'backward');
+    resize(to);
+    flush();
+    expect(screen.queryByRole('dialog')).toBe(dialog);
+    expect(document.activeElement).toBe(comment);
+    expect(comment).toHaveValue('Taking a break.');
+    expect(comment.selectionStart).toBe(2);
+    expect(comment.selectionEnd).toBe(8);
+    expect(comment.selectionDirection).toBe('backward');
+    fireEvent.click(screen.getByTestId('billing-feedback-save'));
+    resize(from);
+    flush();
+    expect(comment).toBeDisabled();
+    fireEvent.click(screen.getByTestId('billing-feedback-save'));
+    saving.resolve();
+    const done = await screen.findByTestId('billing-feedback-done');
+    resize(to);
+    flush();
+    expect(document.activeElement).toBe(done);
+    expect(screen.getByTestId('billing-feedback-saved')).toHaveTextContent(
+      'Waiting to share'
+    );
+    fireEvent.click(done);
+    flush();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByTestId('billing-feedback-open')
+    );
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({
+      reason: '',
+      comment: 'Taking a break.',
+    });
+    expect(manage).not.toHaveBeenCalled();
+  }
+);
 
 test.each([390, 1440])(
   'a failed save has one inline retry, then Done restores focus at %dpx',
   async (width) => {
-    const { save, manage } = renderBillingFeedback(
+    const { save, manage, resize } = renderBillingFeedback(
       width,
       inputFor('account', 'canceling', true, true)
     );
@@ -197,6 +307,9 @@ test.each([390, 1440])(
     expect(sheet.queryByRole('button', { name: 'Save feedback' })).toBeNull();
     const again = sheet.getByRole('button', { name: 'Try again' });
     again.focus();
+    resize(width === 390 ? 1440 : 390);
+    flush();
+    expect(screen.getByRole('alert')).toBe(error);
     expect(document.activeElement).toBe(again);
     fireEvent.click(again);
     fireEvent.click(again);
@@ -372,7 +485,8 @@ test.each([390, 1440])(
 test.each(['rejected', 'confirmed'] as const)(
   'a %s delivery for the latest edit can precede the saved answer read',
   async (status) => {
-    const { answers, setDelivery, setDeliveryId } = renderQueuedFeedback(true);
+    const { answers, setDelivery, setDeliveryId, setSaved } =
+      renderQueuedFeedback(true);
     const comment = screen.getByTestId('billing-feedback-comment');
     fireEvent.input(comment, { target: { value: 'Edited while queued.' } });
     flush();
@@ -394,6 +508,12 @@ test.each(['rejected', 'confirmed'] as const)(
         'Thank you'
       );
       expect(screen.queryByTestId('billing-feedback-save')).toBeNull();
+      setSaved({ reason: 'price', comment: 'Edited while queued.' });
+      flush();
+      setSaved({ reason: 'price', comment: 'Changed on another device.' });
+      flush();
+      expect(comment).toHaveValue('Changed on another device.');
+      expect(answers).toHaveLength(1);
     } else {
       expect(screen.queryByTestId('billing-feedback-saved')).toBeNull();
       expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
