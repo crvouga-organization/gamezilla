@@ -46,6 +46,7 @@ import {
   superseded,
 } from './workflow-evidence';
 import {
+  equivalentDispatch,
   scheduleDue,
   scheduleObserved,
   workflowCreatedMap,
@@ -436,8 +437,21 @@ async function latestSchedule(file: string, runs: Run[]) {
       item.path === '.github/workflows/' + file && scheduleObserved(item)
   );
   if (recent) return Date.parse(recent.created_at);
+  const scheduled = await lastTrigger(file, 'schedule');
+  if (!equivalentDispatch('.github/workflows/' + file)) return scheduled;
+  return Math.max(
+    scheduled,
+    await lastTrigger(file, 'workflow_dispatch&status=success')
+  );
+}
+
+async function lastTrigger(file: string, filter: string) {
   const history = await api(
-    'actions/workflows/' + file + '/runs?branch=main&event=schedule&per_page=1',
+    'actions/workflows/' +
+      file +
+      '/runs?branch=main&event=' +
+      filter +
+      '&per_page=1',
     objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
   );
   const last = history.workflow_runs[0]?.created_at;

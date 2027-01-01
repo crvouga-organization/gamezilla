@@ -30,12 +30,15 @@ export function definition(path: string) {
   return definitions.get(path);
 }
 function currentEvent(path: string, event: string) {
-  if (event !== 'workflow_dispatch' || !path.startsWith(dir + 'verify-'))
+  if (
+    event !== 'workflow_dispatch' ||
+    !(path.startsWith(dir + 'verify-') || path.startsWith(dir + 'ops-'))
+  )
     return event;
   const on = jsonRecordField(definition(path), 'on');
   if (on?.['workflow_dispatch'] !== null || Object.keys(on).length !== 2)
     return event;
-  if (on['push']) return 'push';
+  if (on['push'] && path.startsWith(dir + 'verify-')) return 'push';
   return on['schedule'] ? 'schedule' : event;
 }
 export function currentRun(run: Run): Run {

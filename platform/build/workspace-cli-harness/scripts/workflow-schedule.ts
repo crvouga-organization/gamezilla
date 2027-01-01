@@ -35,11 +35,19 @@ export function scheduleDue(
   return crons.some((s) => due(s.cron, baseline, now - grace));
 }
 
+export function equivalentDispatch(path: string) {
+  return (
+    resultScope(path, 'workflow_dispatch') === resultScope(path, 'schedule')
+  );
+}
+
 export function scheduleObserved(run: Run) {
   return (
     run.event === 'schedule' ||
     (run.event === 'workflow_dispatch' &&
       run.conclusion === 'success' &&
-      resultScope(run.path, run.event) === resultScope(run.path, 'schedule'))
+      (equivalentDispatch(run.path) ||
+        (run.path === '.github/workflows/ops-agent-assignment.yml' &&
+          run.display_title === 'Ops Agent Assignment · queue')))
   );
 }

@@ -1,5 +1,5 @@
 name: Ops Agent Assignment
-run-name: Ops Agent Assignment · assign
+run-name: Ops Agent Assignment · ${{ inputs.ci_issue && 'targeted' || 'queue' }}
 on:
   issues:
     types: [opened, reopened, labeled, unassigned]
