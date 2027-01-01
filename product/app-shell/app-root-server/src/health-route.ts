@@ -18,12 +18,14 @@ export {
 };
 
 export function createHealthApp(deps: HealthAppDeps) {
+  const ready = async (c: Parameters<Parameters<typeof Hono>[0]>[0]) => {
+    const body = await readiness(deps, c.get('sqlClient'));
+    return c.body(JSON.stringify(body), body.status === 'pass' ? 200 : 503, {
+      ...HEALTH_HEADERS,
+    });
+  };
   return new Hono<ApiHonoEnv>()
     .get('/health', (c) => c.json({ status: 'ok' }, 200))
-    .get('/health/ready', async (c) => {
-      const body = await readiness(deps, c.get('sqlClient'));
-      return c.body(JSON.stringify(body), body.status === 'pass' ? 200 : 503, {
-        ...HEALTH_HEADERS,
-      });
-    });
+    .get('/health/ready', ready)
+    .get('/api/health/ready', ready);
 }
