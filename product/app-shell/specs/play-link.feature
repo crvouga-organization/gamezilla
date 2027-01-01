@@ -5,6 +5,8 @@ Feature: Open a board from a link
   move, without choosing a space, a game or a setting on the way.
 
   Rule: A link to a game is a board ready to play
+    If the named game is missing, the installed app offers a way home
+    without starting another game. This applies at launch and while open.
 
     Scenario: A new guest follows a link to Chess
       Given Alice has opened the app as a guest
