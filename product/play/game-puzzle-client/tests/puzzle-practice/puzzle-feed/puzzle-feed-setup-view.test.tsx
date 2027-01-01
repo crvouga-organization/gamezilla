@@ -118,6 +118,43 @@ test('empty with nothing failed: says why, in its own words', () => {
   expect(shown('puzzle-feed-empty-pool-no-failed')).toBe(true);
 });
 
+test('find an opening by its words and clear a miss without changing selected themes', () => {
+  const opening = 'tag:Queens_Pawn_Game';
+  const patches: Partial<PuzzleFeedConfig>[] = [];
+  mountSetup({
+    feed: {
+      ...FEED,
+      config: { ...FEED.config, themes: ['fork'] },
+      themes: {
+        choices: ['fork', opening],
+        label: (key) =>
+          key === opening ? 'Opening · Queen’s Pawn Game' : 'Fork',
+      },
+      onChange: (patch) => patches.push(patch),
+    },
+  });
+  fireEvent.click(screen.getByTestId('puzzle-more-settings'));
+  fireEvent.click(screen.getByTestId('puzzle-theme-settings'));
+  const field = screen.getByRole('searchbox');
+  const search = (value: string) => {
+    fireEvent.input(field, { target: { value } });
+    flush();
+  };
+  search('pawn  QUEENS');
+  expect(shown('puzzle-feed-theme-fork')).toBe(false);
+  expect(shown('puzzle-feed-theme-' + opening)).toBe(true);
+  search('missing');
+  expect(screen.getByText('No matching themes')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  flush();
+  expect(field).toHaveValue('');
+  expect(shown('puzzle-feed-theme-fork')).toBe(true);
+  expect(patches).toEqual([]);
+  search("queen's pawn");
+  fireEvent.click(screen.getByTestId('puzzle-feed-theme-' + opening));
+  expect(patches).toEqual([{ themes: ['fork', opening] }]);
+});
+
 test('waiting: a watcher waits for the host and has nothing to set', () => {
   mountSetup({ stage: 'waiting' });
   expect(shown('puzzle-feed-waiting-for-host')).toBe(true);
