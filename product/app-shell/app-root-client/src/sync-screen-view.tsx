@@ -19,7 +19,9 @@ import {
   ValueExplanation,
 } from '@platform/ui-semantic-client/semantic-status';
 
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { useLastSyncedLabel } from './connection-copy';
 
 type SyncSummary =
@@ -100,9 +102,40 @@ function useSummaryExplanation(): (summary: SyncSummary) => string {
   };
 }
 
+function UnsavedChanges(props: {
+  readonly count: number;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Collection
+      scope="topic"
+      title={t`Needs review`}
+      dataSet={{ testid: Handles.refusedChangesElsewhere }}
+    >
+      <Entry
+        behavior="read"
+        title={
+          <Plural
+            value={props.count}
+            one="# change wasn’t saved"
+            other="# changes weren’t saved"
+          />
+        }
+        description={t`Sync now checks for updates. It can’t save a rejected change.`}
+        control={
+          <Indicator subject="service" name={t`Needs review`} state="warning" />
+        }
+        dataSet={{ testid: 'sync-summary' }}
+      />
+      {props.children}
+    </Collection>
+  );
+}
+
 function SummarySection(props: {
   readonly status: SyncEngineStatus;
-  readonly refusedCount: number;
+  readonly needsReview: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const title = useSummaryTitle();
@@ -110,33 +143,27 @@ function SummarySection(props: {
   const lastSynced = useLastSyncedLabel();
   const summary = (): SyncSummary => summaryOf(props.status);
   return (
-    <Collection scope="topic" title={<Trans>Status</Trans>}>
+    <Collection
+      scope="topic"
+      title={props.needsReview ? t`Connection` : t`Status`}
+    >
       <Entry
         behavior="read"
         topic="synchronize"
         title={title(summary())}
         description={
-          props.refusedCount > 0 ? (
-            <Plural
-              value={props.refusedCount}
-              one="# change wasn’t saved. See the notice for next steps."
-              other="# changes weren’t saved. See the notices for next steps."
-            />
-          ) : (
+          <Show when={!props.needsReview}>
             <ValueExplanation
               possibilities={SYNC_SUMMARIES}
               current={summary()}
               describe={explanation}
             />
-          )
+          </Show>
         }
-        control={
-          <Indicator
-            subject="connection"
-            state={props.refusedCount > 0 ? 'warning' : dotOf(summary())}
-          />
-        }
-        dataSet={{ testid: 'sync-summary' }}
+        control={<Indicator subject="connection" state={dotOf(summary())} />}
+        dataSet={{
+          testid: props.needsReview ? 'sync-connection' : 'sync-summary',
+        }}
       />
       <Entry
         behavior="read"
@@ -167,6 +194,7 @@ function useConnectionLabel(): (
 
 function DetailsSection(props: {
   readonly status: SyncEngineStatus;
+  readonly needsReview: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const connectionLabel = useConnectionLabel();
@@ -202,19 +230,21 @@ function DetailsSection(props: {
         }
         dataSet={{ testid: 'sync-has-synced' }}
       />
-      <Entry
-        behavior="read"
-        title={t`Last sync error`}
-        control={
-          <CurrentValue
-            purpose="detail"
-            value={
-              hasSyncError(props.status) ? t`Sync couldn’t finish` : t`None`
-            }
-          />
-        }
-        dataSet={{ testid: 'sync-last-error' }}
-      />
+      <Show when={!props.needsReview || hasSyncError(props.status)}>
+        <Entry
+          behavior="read"
+          title={t`Last sync error`}
+          control={
+            <CurrentValue
+              purpose="detail"
+              value={
+                hasSyncError(props.status) ? t`Sync couldn’t finish` : t`None`
+              }
+            />
+          }
+          dataSet={{ testid: 'sync-last-error' }}
+        />
+      </Show>
     </Collection>
   );
 }
@@ -230,10 +260,11 @@ export type SyncScreenViewProps = {
 function useSyncNow(props: SyncScreenViewProps): Operation {
   const { t } = useLingui();
   const title = useSummaryTitle();
-  let found: SyncSummary = 'connected';
+  let found: SyncSummary = 'problem';
   return useOperation({
     operation: async (allowDeparture) => {
       allowDeparture();
+      found = 'problem';
       const status = await props.onRetry();
       found = summaryOf(status);
       if (found !== 'connected') throw new Error(`Syncing ended as ${found}`);
@@ -252,6 +283,7 @@ function useSyncNow(props: SyncScreenViewProps): Operation {
 /** A successful sync can still include changes the server refused. */
 export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
   const syncNow = useSyncNow(props);
+  const count = () => props.refusedCount ?? 0;
   return (
     <Page
       purpose="settings"
@@ -266,16 +298,18 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
         { name: <Trans>Sync</Trans> },
       ]}
     >
-      <SummarySection
-        status={props.status}
-        refusedCount={props.refusedCount ?? 0}
-      />
+      <Show when={count() > 0}>
+        <UnsavedChanges count={count()}>{props.refusedChanges}</UnsavedChanges>
+      </Show>
+      <SummarySection status={props.status} needsReview={count() > 0} />
       <CollectionContext>
         <Section purpose="commands">
           <Action
             scope="workflow"
             purpose={
-              stalled(summaryOf(props.status)) ? 'primary' : 'alternative'
+              count() === 0 && stalled(summaryOf(props.status))
+                ? 'primary'
+                : 'alternative'
             }
             task="refresh"
             operation={syncNow}
@@ -283,8 +317,7 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
           />
         </Section>
       </CollectionContext>
-      <DetailsSection status={props.status} />
-      {props.refusedChanges}
+      <DetailsSection status={props.status} needsReview={count() > 0} />
     </Page>
   );
 }

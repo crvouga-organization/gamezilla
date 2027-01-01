@@ -7,9 +7,10 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
 import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import {
   OtherRefusedChanges,
   RefusedChangeCard,
@@ -139,8 +140,21 @@ function dismiss(notice: HTMLElement | undefined): void {
   fireEvent.click(control);
 }
 
-function renderConnectedSync(engine: SyncEngine) {
-  const mutate = mock(async () => ({ ok: true as const, mutationId: 'ack' }));
+function renderConnectedSync(
+  engine: SyncEngine,
+  acknowledge: () => Promise<MutateResult> = async () => ({
+    ok: true,
+    mutationId: 'ack',
+  })
+) {
+  const navigate = mock();
+  const router = {
+    push: navigate,
+    replace: mock(),
+    back: mock(),
+    canGoBack: () => false,
+  };
+  const mutate = mock(acknowledge);
   const client = mutationClientDouble({ mutate });
   const connected = {
     ...INITIAL_SYNC_STATUS,
@@ -152,67 +166,136 @@ function renderConnectedSync(engine: SyncEngine) {
       <MutationClientContext value={client}>
         <SyncStatusRoot>
           <SyncStatusLiveBridge status={() => connected}>
-            <SyncScreen />
+            <TaskSession scope="application" destination={router}>
+              <SyncScreen />
+            </TaskSession>
           </SyncStatusLiveBridge>
         </SyncStatusRoot>
       </MutationClientContext>
     </SyncEngineProvider>
   ));
-  return { mutate };
+  return { mutate, navigate };
 }
 
-test('Sync counts only its own notices and explains each unnamed refusal until dismissed', () => {
-  const validation = {
-    ...UNKNOWN_REFUSED,
-    mutationId: 'invalid-1',
-    mutationName: null,
-    code: 'VALIDATION_FAILED',
-    meta: '{"field":"private-field"}',
-  };
-  const permission = {
-    ...UNKNOWN_REFUSED,
-    mutationName: null,
-    code: 'FORBIDDEN',
-  };
-  const { engine, set } = refusalsEngine([AVATAR_REFUSED]);
-  const { mutate } = renderConnectedSync(engine);
-  const summary = screen.getByTestId('sync-summary');
-  expect(summary.querySelector('[data-status="online"]')).not.toBeNull();
-  set([AVATAR_REFUSED, validation, permission]);
-  expect(summary.textContent).toContain('Connected');
-  expect(summary.textContent).toContain('2 changes weren’t saved');
-  expect(summary.querySelector('[data-status="warning"]')).not.toBeNull();
-  expect(screen.getByTestId('sync-last-error').textContent).toContain('None');
-  const [invalid, forbidden] = noticesIn('sync');
-  expect(noticesIn('sync')).toHaveLength(2);
-  expect(invalid?.textContent).toContain('Some details weren’t accepted');
-  expect(invalid?.textContent).toContain('Check what you entered');
-  expect(forbidden?.textContent).toContain('Permission needed');
-  expect(forbidden?.textContent).toContain('ask for access');
-  expect(document.body.textContent).not.toMatch(
-    /private-field|policy denied|VALIDATION_FAILED|FORBIDDEN/
-  );
+const PROFILE_REFUSED: WriteRefusal = {
+  ...UNKNOWN_REFUSED,
+  mutationName: 'updateProfileDetails',
+  code: 'VALIDATION_FAILED',
+  meta: '{"field":"private-field"}',
+};
+const PRIVACY_REFUSED: WriteRefusal = {
+  ...UNKNOWN_REFUSED,
+  mutationId: 'privacy-1',
+  mutationName: 'updatePrivacySettings',
+  code: 'FORBIDDEN',
+};
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Dismiss “Permission needed”' })
+test('Sync puts rejected work ahead of connection health and opens its own review destinations', () => {
+  const { engine, set } = refusalsEngine([AVATAR_REFUSED]);
+  const { mutate, navigate } = renderConnectedSync(engine);
+  expect(screen.getByTestId('sync-summary').textContent).toContain('Connected');
+  set([AVATAR_REFUSED, PROFILE_REFUSED, PRIVACY_REFUSED]);
+  const summary = screen.getByTestId('sync-summary');
+  expect(summary.textContent).toContain('2 changes weren’t saved');
+  expect(summary.textContent).toContain('Sync now checks for updates');
+  expect(summary.textContent).not.toContain('Connected');
+  expect(summary.querySelector('[data-status="warning"]')).not.toBeNull();
+  expect(noticesIn('sync')).toHaveLength(2);
+  const connection = screen.getByTestId('sync-connection');
+  expect(connection.textContent).toContain('Connected');
+  expect(connection.querySelector('[data-status="online"]')).not.toBeNull();
+  expect(screen.queryByTestId('sync-last-error')).toBeNull();
+  const profile = screen.getByRole('button', { name: /Profile details/ });
+  expect(
+    profile.compareDocumentPosition(connection) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  fireEvent.click(profile);
+  const details = screen.getByRole('link', { name: /Review profile details/ });
+  expect(details.getAttribute('href')).toBe('/profile/details');
+  fireEvent.click(details);
+  expect(navigate).toHaveBeenCalledWith('/profile/details');
+  fireEvent.click(screen.getByRole('button', { name: /Social privacy/ }));
+  const privacy = screen.getByRole('link', { name: /Review social privacy/ });
+  expect(privacy.getAttribute('href')).toBe('/profile/social-privacy');
+  fireEvent.click(privacy);
+  expect(navigate).toHaveBeenCalledWith('/profile/social-privacy');
+  expect(screen.getByText(/ask for access/)).toBeTruthy();
+  expect(mutate).not.toHaveBeenCalled();
+  expect(document.body.innerHTML).not.toMatch(
+    /private-field|policy denied|VALIDATION_FAILED|FORBIDDEN|updateProfileDetails|privacy-1/
   );
+});
+
+test('closing recovery, checking for updates and reopening Sync keep the reminders until explicitly reviewed', async () => {
+  const { engine, set } = refusalsEngine([PROFILE_REFUSED, PRIVACY_REFUSED]);
+  const first = renderConnectedSync(engine);
+  const profile = screen.getByRole('button', { name: /Profile details/ });
+  fireEvent.click(profile);
+  fireEvent.click(profile);
+  expect(
+    screen.queryByRole('link', { name: /Review profile details/ })
+  ).toBeNull();
+  expect(noticesIn('sync')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('sync-retry'));
+  await screen.findByTestId('toast');
+  expect(first.mutate).not.toHaveBeenCalled();
+  cleanup();
+  const { mutate } = renderConnectedSync(engine);
+  expect(noticesIn('sync')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: /Social privacy/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Mark as reviewed/ }));
+  expect(mutate).toHaveBeenCalledTimes(1);
   expect(mutate).toHaveBeenCalledWith(acknowledgeWriteRejectionMutation, {
-    mutationId: permission.mutationId,
+    mutationId: PRIVACY_REFUSED.mutationId,
   });
-  expect(summary.textContent).toContain('1 change wasn’t saved');
-  expect(noticesIn('sync')).toHaveLength(1);
-  expect(noticesIn('sync')[0]).toBe(invalid);
-  fireEvent.click(
-    screen.getByRole('button', {
-      name: 'Dismiss “Some details weren’t accepted”',
-    })
+  set([PROFILE_REFUSED]);
+  expect(screen.getByTestId('sync-summary').textContent).toContain(
+    '1 change wasn’t saved'
   );
-  expect(mutate).toHaveBeenLastCalledWith(acknowledgeWriteRejectionMutation, {
-    mutationId: validation.mutationId,
-  });
-  expect(noticesIn('sync')).toHaveLength(0);
-  expect(summary.querySelector('[data-status="online"]')).not.toBeNull();
-  expect(summary.textContent).not.toContain('saved and shared');
+  expect(noticesIn('sync')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: /Profile details/ })).toBeTruthy();
+  set([]);
+  expect(screen.getByTestId('sync-summary').textContent).toContain('Connected');
+  expect(screen.queryByTestId('sync-connection')).toBeNull();
+});
+
+test('a failed acknowledgement keeps the change available and the private reason hidden', async () => {
+  const { engine } = refusalsEngine([PROFILE_REFUSED]);
+  const receipt = Promise.withResolvers<MutateResult>();
+  const { mutate } = renderConnectedSync(engine, () => receipt.promise);
+  fireEvent.click(screen.getByRole('button', { name: /Profile details/ }));
+  const mark = screen.getByRole('button', { name: /Mark as reviewed/ });
+  fireEvent.click(mark);
+  fireEvent.click(mark);
+  expect(mutate).toHaveBeenCalledTimes(1);
+  expect(noticesIn('sync')).toHaveLength(1);
+  receipt.resolve({ ok: false, failures: [] });
+  expect(await screen.findByText(/Couldn’t clear this reminder/)).toBeTruthy();
+  expect(
+    screen.getByRole('link', { name: /Review profile details/ })
+  ).toBeTruthy();
+  expect(document.body.textContent).not.toContain('private-field');
+});
+
+test('unnamed and unrecognized changes offer safe help without inventing a destination', () => {
+  const validation = { ...PROFILE_REFUSED, mutationName: null };
+  const permission = { ...PRIVACY_REFUSED, mutationName: 'private-operation' };
+  const { engine } = refusalsEngine([validation, permission]);
+  const { mutate } = renderConnectedSync(engine);
+  fireEvent.click(
+    screen.getByRole('button', { name: /Some details weren’t accepted/ })
+  );
+  expect(screen.getByText(/Check what you entered/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Send feedback/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /Permission needed/ }));
+  expect(
+    screen.getByRole('link', { name: /Check account/ }).getAttribute('href')
+  ).toBe('/more/account');
+  expect(mutate).not.toHaveBeenCalled();
+  expect(document.body.innerHTML).not.toMatch(
+    /private-operation|policy denied|private-field|FORBIDDEN/
+  );
 });
 
 test('a refused change is told over the page it lives on, moving none of it, says what and why, and stays until dismissed', () => {

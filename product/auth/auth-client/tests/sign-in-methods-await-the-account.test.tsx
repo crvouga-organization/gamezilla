@@ -182,7 +182,7 @@ function aliceHasJustSignedIn() {
 
 const shown = () => screen.getByTestId('methods').textContent;
 
-test('cached methods are checked once when Account is visible and sync is ready', () => {
+test('cached methods follow the session list without a second request when Account becomes visible', () => {
   const device = aliceHasJustSignedIn();
   device.now({ accounts: [PRIMARY, GOOGLE] });
   expect(device.subscribeQuery).not.toHaveBeenCalled();
@@ -194,14 +194,15 @@ test('cached methods are checked once when Account is visible and sync is ready'
   flush();
   expect(device.subscribeQuery).not.toHaveBeenCalled();
   device.now({ online: true });
-  device.now({ accounts: [PRIMARY, GOOGLE] });
+  expect(shown()).toBe('connected: google');
+  const apple = { provider: 'apple', metadata: {} };
+  device.now({ accounts: [PRIMARY, GOOGLE, apple] });
+  expect(shown()).toBe('connected: google,apple');
   device.wait(20_000);
-  expect(device.subscribeQuery.mock.calls).toEqual([
-    ['ownExternalAccounts', {}, { asksAgain: true }],
-  ]);
+  expect(device.subscribeQuery).not.toHaveBeenCalled();
   device.setActive(false);
   flush();
-  expect(device.unsubscribe).toHaveBeenCalledTimes(1);
+  expect(device.unsubscribe).not.toHaveBeenCalled();
 });
 
 // regression: account-says-the-method-you-signed-in-with-is-not-connected

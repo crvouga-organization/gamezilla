@@ -235,7 +235,7 @@ function FrameClockSection(props: {
           increment={edit.increment()}
           onMinutes={edit.setMinutes}
           onIncrement={edit.setIncrement}
-          onSave={edit.save}
+          table={{ ...props.clock, save: edit.save }}
         />
       </Show>
       <Show when={!props.clock.fixedSeats}>

@@ -12,6 +12,57 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 const STORY = 'screens-games-numberlink-catalog';
 
+test.describe('Numberlink gap redraw', () => {
+  test.use({ hasTouch: true });
+
+  test('storybook integration: cancel a keyboard redraw then fix the marked Numberlink gap by touch', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openStory(page, `${STORY}--check-gaps`);
+    const dialog = page.getByRole('dialog', { name: 'Path check' });
+    const cell = (index: number) =>
+      dialog.getByTestId(`numberlink-board-cell-${index}`);
+    const button = (name: string) =>
+      dialog.getByRole('button', { name, exact: true });
+    const redraw = button('Redraw path 1');
+    await expect(cell(8)).toHaveAttribute('aria-current', 'true');
+    await expect(redraw).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cell(0)).toBeFocused();
+    for (const key of [
+      'Enter',
+      'ArrowRight',
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowDown',
+      'Enter',
+    ])
+      await page.keyboard.press(key);
+    await expect(dialog.getByRole('status')).toContainText('2 gaps left');
+    await expect(button('Use this path')).toHaveCount(0);
+    await button('Cancel').tap();
+    await expect(redraw).toBeFocused();
+    await expect(cell(8)).toHaveAttribute('aria-current', 'true');
+    await redraw.tap();
+    await page.setViewportSize({ width: 568, height: 320 });
+    const board = dialog.getByTestId('numberlink-board');
+    await board.scrollIntoViewIfNeeded();
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await touchPath(page, [0, 1, 5, 9, 8, 12, 13], dialog);
+    await expect(dialog.getByRole('status')).toContainText(
+      'Every space is filled'
+    );
+    await button('Use this path').tap();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('numberlink-board-cell-8')).toHaveAttribute(
+      'aria-label',
+      /path 1/
+    );
+    await expect(page.getByTestId('game-result-close')).toBeVisible();
+  });
+});
+
 const ROUTES = [
   [0, 1, 2, 3],
   [4, 9, 14, 19, 24, 23, 22, 21, 20, 15, 10, 11, 12],

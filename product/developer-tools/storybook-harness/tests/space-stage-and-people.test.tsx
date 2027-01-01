@@ -5,11 +5,13 @@ import {
   SpaceInGameTemplate,
 } from '@product/space-ui-client/space-in-game-template';
 import { SpacePeopleRow } from '@product/space-ui-client/space-people-row';
+import { SpaceSessionStatusProvider } from '@product/space-ui-client/space-shell';
 import type {
   SpaceGame,
   SpaceGamePlay,
 } from '@product/space-ui-client/space-types';
 import { fireEvent, screen, within } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 import { action, GUEST, ME, OTHER, people } from './space-test-fixtures';
 
@@ -137,6 +139,7 @@ const GAME: SpaceGame & { play: SpaceGamePlay } = {
   setup: { settings: [] },
   play: {
     status: 'Your move',
+    seat: (person) => ({ turn: person.you }),
     board: <div data-testid="board" />,
     actions: [
       action('resign', 'destructive'),
@@ -150,6 +153,50 @@ describe('SpaceInGameTemplate', () => {
     'fills the stage with the game: status, board, action bar',
     hoistedFillsTheStageWithTheGameStatus
   );
+
+  test('handoff and host loss keep the board in the fixed stage and suspend play', () => {
+    const [state, setState] = createSignal<'playing' | 'following' | 'paused'>(
+      'playing'
+    );
+    renderUi(() => (
+      <SpaceSessionStatusProvider
+        following={state() === 'following'}
+        paused={state() === 'paused'}
+        readOnly={state() !== 'playing'}
+        content={null}
+      >
+        <SpaceInGameTemplate
+          game={GAME}
+          can={GUEST}
+          people={[ME, OTHER]}
+          spaceName="bob's space"
+          onBack={() => {}}
+          onPersonAction={() => {}}
+        />
+      </SpaceSessionStatusProvider>
+    ));
+    const board = screen.getByTestId('board');
+    const stage = board.closest('[data-space-row="stage"]');
+    const actions = within(screen.getByRole('group', { name: 'Game actions' }));
+    for (const next of ['following', 'paused', 'playing'] as const) {
+      setState(next);
+      flush();
+      expect(stage).toHaveAttribute('data-scroll', 'fixed');
+      expect(screen.getByTestId('board')).toBe(board);
+      expect(board.closest('fieldset')?.disabled).toBe(next !== 'playing');
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+        next === 'playing' ? 'Your move' : 'ana to move.'
+      );
+      if (next === 'playing') {
+        expect(actions.getByRole('button', { name: 'play' })).toBeEnabled();
+      } else {
+        expect(actions.queryByRole('button')).toBeNull();
+        expect(actions.getByRole('status')).toHaveTextContent(
+          next === 'paused' ? 'Paused' : 'Another device is in control.'
+        );
+      }
+    }
+  });
 });
 
 test('an unavailable player portrait keeps the fallback initials and status in its button name', () => {

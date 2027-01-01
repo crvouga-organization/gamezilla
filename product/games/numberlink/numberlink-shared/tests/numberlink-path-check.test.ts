@@ -45,6 +45,7 @@ test('coverage checks preserve a reversed alternate path and report a single ver
   expect(gaps(board, path('A', 3, 2, 1, 0), path('B', 3, 11, 10, 9))).toEqual({
     kind: 'gap',
     cell: 'A2',
+    cellIndex: 3,
     bridge: false,
     remaining: 6,
     redraw: { label: '1', from: 'A1', to: 'C1' },
@@ -58,6 +59,7 @@ test('a hole is never a gap, and an unverified redraw is never prescribed', () =
     gaps('NL1:A1A/B1B/3;holes=A3', path('A', 3, 0, 1, 2), path('B', 3, 3, 4, 5))
   ).toMatchObject({
     cell: 'B3',
+    cellIndex: 7,
     remaining: 2,
     redraw: { label: '2', from: 'A2', to: 'C2' },
   });
@@ -92,6 +94,7 @@ test('a partly used bridge still needs each open lane, including both hex diagon
     ).toEqual({
       kind: 'gap',
       cell: 'B2',
+      cellIndex: 4,
       bridge: true,
       remaining: hex ? 2 : 1,
       redraw: null,

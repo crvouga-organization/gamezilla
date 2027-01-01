@@ -80,7 +80,7 @@ type Solution = Trace & {
   clear: (index: number) => void;
   cancel: () => void;
 };
-type Puzzle = { definition: PathNetwork } & (
+type Puzzle = { definition: PathNetwork; selectedCell?: number | undefined } & (
   | Solution
   | (Trace & {
       task: 'edit';
@@ -485,7 +485,7 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
         terrain={layout.terrain()}
         traceFocus={zoom.paused() ? undefined : attempt()?.tip}
         disabled={input.task === 'inspect' || input.disabled}
-        selectedCell={input.task === 'edit' ? input.selectedCell : undefined}
+        selectedCell={input.selectedCell}
         rejected={attempt()?.rejected}
         onActivate={zoom.tapping() ? zoom.activate : trace()?.onActivate}
         onNavigate={zoom.paused() ? undefined : attempt()?.extend}

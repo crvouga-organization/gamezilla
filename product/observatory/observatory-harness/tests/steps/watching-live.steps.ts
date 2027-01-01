@@ -11,8 +11,10 @@ import {
   openPersonApp,
   watchLive,
 } from '@product/observatory-actions-harness/user-observatory-actions';
+import { requestLiveUpdate } from '@product/observatory-harness/person-activity-actions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { searchUsername } from '@product/search-harness/search-actions';
+import { letTimePass } from '@product/test-world-harness/actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -23,6 +25,7 @@ import {
 
 const SECOND_MS = 1_000;
 const SEARCHED = 'observatory:searched-for';
+const LAST_PLACE = 'observatory:last-place';
 const WATCH_PERMISSIONS = [
   PERMISSION.observatoryView,
   PERMISSION.observatoryWatch,
@@ -50,6 +53,39 @@ When(
   '{actor} watches {actor} live',
   async (w, watcher: Actor, target: Actor) => {
     await w.s.apply(watchLive, watcher, target);
+  }
+);
+
+When(
+  '{actor} requests an update after {int} seconds',
+  async (w, watcher: Actor, seconds: number) => {
+    await w.s.apply(letTimePass, seconds * SECOND_MS);
+    const place = await w.s.read(watchedPlace, watcher);
+    expect(place).toBeTruthy();
+    w.memo.set(LAST_PLACE, place);
+    await w.s.apply(requestLiveUpdate, watcher);
+  }
+);
+
+Then(
+  '{actor} still sees the last place and knows a reply is pending after {int} seconds',
+  async (w, watcher: Actor, seconds: number) => {
+    await w.s.apply(letTimePass, seconds * SECOND_MS);
+    expect(await w.s.read(watchPageText, watcher)).toContain(
+      'Request sent. No newer report yet.'
+    );
+    expect(await w.s.read(watchedPlace, watcher)).toBe(w.memo.get(LAST_PLACE));
+  }
+);
+
+Then(
+  '{actor} sees a new report confirming the same place within {int} seconds',
+  async (w, watcher: Actor, seconds: number) => {
+    await w.s.until((s) => watchPageText(s, watcher), {
+      pred: (text) => text?.includes('New report received.') === true,
+      maxMs: seconds * SECOND_MS,
+    });
+    expect(await w.s.read(watchedPlace, watcher)).toBe(w.memo.get(LAST_PLACE));
   }
 );
 

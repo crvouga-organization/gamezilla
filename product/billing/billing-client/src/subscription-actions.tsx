@@ -40,7 +40,7 @@ export type BillingActions = {
   ) => Promise<void>;
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly unlock: () => void;
-  readonly checkAgain: () => void;
+  readonly checkAgain: () => Promise<boolean>;
   readonly restore?: (
     whilePersonDecides: WhilePersonDecides
   ) => Promise<StoreRestoreResult>;
@@ -245,15 +245,45 @@ function CheckAgainButton(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   const { t } = useLingui();
+  const check = useOperation({
+    inlineError: true,
+    operation: async (allowDeparture) => {
+      allowDeparture();
+      if (!(await props.actions.checkAgain())) {
+        throw new Error('Subscription not confirmed');
+      }
+      return 'handled' as const;
+    },
+    get labels() {
+      return {
+        idle: t`Check again`,
+        loading: t`Checking…`,
+        error: t`Not confirmed yet`,
+      };
+    },
+  });
   return (
-    <Action
-      purpose="primary"
-      scope="step"
-      label={t`Check again`}
-      task="refresh"
-      run={() => props.actions.checkAgain()}
-      dataSet={{ testid: Handles.billingCheckAgain }}
-    />
+    <>
+      <Action
+        purpose="primary"
+        scope="step"
+        operation={check}
+        task="refresh"
+        dataSet={{ testid: Handles.billingCheckAgain }}
+      />
+      <Show when={check.failureMessage()}>
+        {(message) => (
+          <Narrative
+            purpose="annotation"
+            meaning="failure"
+            update="urgent"
+            testId={Handles.billingActionFailure}
+          >
+            {message()}
+          </Narrative>
+        )}
+      </Show>
+    </>
   );
 }
 
@@ -294,9 +324,7 @@ function SubscribeOffer(props: {
     <Show when={props.view.primary === 'subscribe'}>
       <Action
         scope="step"
-        purpose={
-          props.view.notice === 'unconfirmed' ? 'alternative' : 'primary'
-        }
+        purpose="primary"
         operation={props.subscribe}
         dataSet={{ testid: Handles.billingSubscribe }}
       />

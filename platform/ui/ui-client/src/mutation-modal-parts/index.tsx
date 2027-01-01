@@ -140,18 +140,34 @@ function MutationErrorMessage(props: {
   title: JSX.Element;
   body: JSX.Element;
   dataSet: ComponentDataSet | undefined;
+  inline: boolean;
 }): JSX.Element {
   return (
     <div
-      class="box w-full items-center gap-2 overflow-hidden p-3"
+      class={[
+        'box w-full',
+        props.inline ? 'gap-1 mb-3' : 'items-center gap-2 overflow-hidden p-3',
+      ]}
       role="alert"
       {...dataAttrs({ component: 'ErrorState', ...props.dataSet })}
     >
-      <CircleAlertIcon size="md" tone="destructive" />
-      <p class="text textLabel text-center line-clamp-2 w-full">
+      <Show when={!props.inline}>
+        <CircleAlertIcon size="md" tone="destructive" />
+      </Show>
+      <p
+        class={[
+          'text textLabel w-full',
+          props.inline ? 'text-destructive' : 'text-center line-clamp-2',
+        ]}
+      >
         {props.title}
       </p>
-      <p class="text textCaption text-text-secondary text-center w-full">
+      <p
+        class={[
+          'text textCaption text-text-secondary w-full',
+          { 'text-center': !props.inline },
+        ]}
+      >
         {props.body}
       </p>
     </div>
@@ -170,68 +186,78 @@ function useFailureReason(props: {
   };
 }
 
-function MutationErrorBody(props: {
+type MutationErrorProps = {
   ids: MutationModalIds;
   labels: MutationModalLabels;
   error: Error | null;
+  /** A destructive retry must show the full decision again. */
+  confirmation?: (() => JSX.Element) | undefined;
   onRetry: () => void;
   onClose: () => void;
-}): JSX.Element {
+};
+
+function MutationRetryFooter(props: MutationErrorProps): JSX.Element {
   const { t } = useLingui();
   const unknown = (): boolean => isOutcomeUnknown(props.error);
-  const reason = useFailureReason(props);
   return (
-    <>
-      <StateArea>
-        <MutationErrorMessage
-          dataSet={{ ...failureMark(props.error), ...props.ids.errorDataSet }}
-          title={
-            unknown()
-              ? t`Not confirmed yet`
-              : (props.labels.errorTitle ?? t`Something went wrong`)
-          }
-          body={
-            unknown()
-              ? t`You can close this and keep using the app. Check again to learn the outcome of this choice.`
-              : reason()
-          }
-        />
-      </StateArea>
-      <FooterSlot>
-        <ModalButton
-          label={
-            unknown()
-              ? t`Check again`
-              : (props.labels.retryLabel ?? t`Try again`)
-          }
-          agentConfirm={
-            typeof props.labels.submitLabel === 'string'
-              ? props.labels.submitLabel
-              : t`Confirm this action`
-          }
-          cue="retry"
-          onClick={() => props.onRetry()}
-          dataSet={props.ids.submitDataSet}
-        />
-        <ModalButton
-          label={unknown() ? t`Close` : (props.labels.cancelLabel ?? t`Cancel`)}
-          variant="cancel"
-          onClick={() => props.onClose()}
-          dataSet={{ action: 'cancel', ...props.ids.cancelDataSet }}
-        />
-      </FooterSlot>
-    </>
+    <FooterSlot>
+      <ModalButton
+        label={
+          unknown() ? t`Check again` : (props.labels.retryLabel ?? t`Try again`)
+        }
+        agentConfirm={
+          typeof props.labels.submitLabel === 'string'
+            ? props.labels.submitLabel
+            : t`Confirm this action`
+        }
+        cue="retry"
+        onClick={() => props.onRetry()}
+        dataSet={props.ids.submitDataSet}
+      />
+      <ModalButton
+        label={unknown() ? t`Close` : (props.labels.cancelLabel ?? t`Cancel`)}
+        variant="cancel"
+        onClick={() => props.onClose()}
+        dataSet={{ action: 'cancel', ...props.ids.cancelDataSet }}
+      />
+    </FooterSlot>
   );
 }
 
-export function MutationError(props: {
-  ids: MutationModalIds;
-  labels: MutationModalLabels;
-  error: Error | null;
-  onRetry: () => void;
-  onClose: () => void;
-}): JSX.Element {
-  return <MutationErrorBody {...props} />;
+export function MutationError(props: MutationErrorProps): JSX.Element {
+  const { t } = useLingui();
+  const unknown = (): boolean => isOutcomeUnknown(props.error);
+  const reason = useFailureReason(props);
+  const notice = (inline: boolean): JSX.Element => (
+    <MutationErrorMessage
+      inline={inline}
+      dataSet={{ ...failureMark(props.error), ...props.ids.errorDataSet }}
+      title={
+        unknown()
+          ? t`Not confirmed yet`
+          : (props.labels.errorTitle ?? t`Something went wrong`)
+      }
+      body={
+        unknown()
+          ? t`You can close this and keep using the app. Check again to learn the outcome of this choice.`
+          : reason()
+      }
+    />
+  );
+  return (
+    <Show
+      when={!unknown() && props.confirmation !== undefined}
+      fallback={
+        <>
+          <StateArea>{notice(false)}</StateArea>
+          <MutationRetryFooter {...props} />
+        </>
+      }
+    >
+      {notice(true)}
+      {props.confirmation?.()}
+    </Show>
+  );
 }
 
 export function MutationIdle(props: {

@@ -141,6 +141,12 @@ test('checking a full-looking bridge announces the missing lane without prescrib
     expect(note).toHaveAttribute('role', 'status');
     expect(note.textContent).toContain('1 gap left');
     expect(note.textContent).not.toContain('Try redrawing');
+    const board = view.getByTestId('numberlink-board');
+    expect(board.querySelectorAll('[aria-current="true"]')).toHaveLength(1);
+    expect(view.getByTestId('numberlink-board-cell-4')).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
     fireEvent.click(view.getByTestId('numberlink-review-close'));
     expect(view.queryByRole('dialog')).toBeNull();
   } finally {

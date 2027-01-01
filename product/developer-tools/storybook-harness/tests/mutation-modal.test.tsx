@@ -30,6 +30,7 @@ function mount(args: {
         onSuccess={args.onSuccess}
         onPhaseChange={args.onPhaseChange}
         title="Stop space?"
+        subject="Friday games"
         message="Everyone will leave."
         submitLabel="Stop space"
         variant="destructive"
@@ -227,11 +228,23 @@ function registerQuickAnswers(): void {
     expect(await screen.findByText(UNEXPLAINED)).toBeInTheDocument();
     expect(phaseDialog('error')).not.toBeNull();
 
-    fireEvent.click(screen.getByTestId('submit'));
+    const retry = screen.getByTestId('submit');
+    expect(retry).toHaveTextContent('Stop space');
+    expect(retry).toHaveAttribute('data-intent', 'danger');
+    expect(retry).toHaveAttribute('data-agent-confirm', 'Stop space');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Friday games');
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(
+      true
+    );
+    expect(retry).not.toHaveFocus();
+    fireEvent.click(retry);
+    expect(retry).toBeDisabled();
+    fireEvent.click(retry);
+    expect(attempt).toBe(2);
     expect(phaseDialog('error')).not.toBeNull();
     expect(phaseDialog('loading')).toBeNull();
     expect(screen.getByText(UNEXPLAINED)).toBeInTheDocument();
-    expect(screen.queryByText('Everyone will leave.')).toBeNull();
+    expect(screen.getByText('Everyone will leave.')).toBeInTheDocument();
     r.clock.advance(LOADING_FACE_DELAY_MS - 100);
     expect(await screen.findByTestId('success')).toBeInTheDocument();
     expect(phaseDialog('success')).not.toBeNull();

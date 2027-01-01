@@ -40,9 +40,9 @@ const FACES: readonly MutationFace[] = ['idle', 'loading', 'success', 'error'];
  * panel; a form (`children`, a rename) takes the phone's full dialog width
  * so its field has room.
  *
- * The phases come from `useMutationLifecycle` (shared with
- * `useMutationButton`): a failure offers Try again, which runs the same
- * operation with whatever the caller's form holds.
+ * After a refusal, destructive actions repeat the original confirmation.
+ * Ordinary failures offer a retry. Checking an uncertain outcome continues
+ * observing the pending operation in `useMutationLifecycle`.
  *
  * @example
  * ```tsx

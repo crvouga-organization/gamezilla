@@ -6,17 +6,13 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { BillingRequestError } from '@product/billing-client/billing-request-error';
 import { BillingScreenView } from '@product/billing-client/billing-screen-view';
-import type {
-  BillingView,
-  BillingViewInput,
-} from '@product/billing-client/billing-view-model';
+import type { BillingViewInput } from '@product/billing-client/billing-view-model';
 import {
   billingViewChangesAtMs,
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
 import { OfferWelcomeModal } from '@product/billing-client/offer-welcome-modal';
-import type { BillingActions } from '@product/billing-client/subscription-actions';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -37,40 +33,9 @@ import {
   PERIOD_END,
   row,
 } from './billing-matrix';
+import { NO_ACTIONS, renderView } from './billing-screen-fixture';
 
 const GRACE_MS = 7 * DAY;
-
-const NO_ACTIONS: BillingActions = {
-  subscribe: () => Promise.resolve(),
-  manage: () => Promise.resolve(),
-  unlock: () => undefined,
-  checkAgain: () => undefined,
-};
-
-function renderView(
-  view: BillingView | (() => BillingView),
-  actions: BillingActions = NO_ACTIONS,
-  viewport = { width: 1024, height: 768 }
-) {
-  const harness = createHarnessClock();
-  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  return render(() => (
-    <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TaskContext scope="conversation" viewport={viewport}>
-          <BillingScreenView
-            view={typeof view === 'function' ? view() : view}
-            benefits={BENEFITS}
-            offer={SUBSCRIPTION_OFFER}
-            locale="en-US"
-            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-            actions={actions}
-          />
-        </TaskContext>
-      </ClockProvider>
-    </I18nProvider>
-  ));
-}
 
 function account(patch: Partial<BillingViewInput>): BillingViewInput {
   return { ...inputFor('account', 'none', true, true), ...patch };
@@ -151,30 +116,26 @@ describe('billing screen: before the subscription is known', () => {
   });
 });
 
-function expectCheckBeforeCheckout(): void {
+function expectCheckWithoutCheckout(): void {
   const check = screen.getByTestId(Handles.billingCheckAgain);
-  const subscribe = screen.getByTestId(Handles.billingSubscribe);
-  const card = subscribe.closest('[data-component="Card"]');
-  expect(card?.contains(check)).toBe(true);
+  const card = check.closest('[data-component="Card"]');
+  expect(check).toBeEnabled();
   expect(card?.contains(screen.getByTestId(Handles.billingNotice))).toBe(true);
-  expect(
-    check.compareDocumentPosition(subscribe) & Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
+  expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+  expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+  expect(screen.queryByTestId(Handles.billingPricing)).toBeNull();
 }
 
-test('an offline checkout return keeps the warning until checking is possible again', () => {
+test('an offline checkout return keeps the warning and restores verification on reconnect', async () => {
   const [online, setOnline] = createSignal(false);
   const [returnedAt, setReturnedAt] = createSignal(NOW);
-  const checkAgain = mock(() => setReturnedAt(NOW));
+  const checkAgain = mock(async () => false);
+  const restore = mock(async () => 'empty' as const);
   const view = () =>
     buildBillingView(
       account({ online: online(), checkoutReturnedAtMs: returnedAt() })
     );
-  renderView(
-    view,
-    { ...NO_ACTIONS, checkAgain, restore: async () => 'empty' },
-    PHONE
-  );
+  renderView(view, { ...NO_ACTIONS, checkAgain, restore }, PHONE);
   try {
     expect(view().notice).toBe('confirming');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
@@ -190,7 +151,7 @@ test('an offline checkout return keeps the warning until checking is possible ag
     expect(notice).toHaveTextContent('may have gone through');
     expect(notice).toHaveTextContent('Reconnect to check before paying again');
     expect(screen.queryByTestId(Handles.billingCheckAgain)).toBeNull();
-    expect(screen.getByTestId(Handles.billingSubscribe)).toBeDisabled();
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Restore purchases' })
     ).toBeDisabled();
@@ -198,13 +159,14 @@ test('an offline checkout return keeps the warning until checking is possible ag
     setOnline(true);
     flush();
     expect(view().askProvider).toBe(true);
-    expectCheckBeforeCheckout();
-    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
+    expectCheckWithoutCheckout();
     screen.getByTestId(Handles.billingCheckAgain).click();
-    flush();
+    await screen.findByTestId(Handles.billingActionFailure);
     expect(checkAgain).toHaveBeenCalledTimes(1);
-    expect(view().notice).toBe('confirming');
-    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    expect(view().notice).toBe('unconfirmed');
+    fireEvent.click(screen.getByRole('button', { name: 'Restore purchases' }));
+    expect(restore).toHaveBeenCalledTimes(1);
+    expectCheckWithoutCheckout();
   } finally {
     cleanup();
   }
@@ -235,12 +197,12 @@ describe('billing screen: back from paying at checkout', () => {
     );
     expect(view.notice).toBe('unconfirmed');
     expect(view.checkAgain).toBe(true);
-    expect(view.primary).toBe('subscribe');
+    expect(view.primary).toBe('none');
     renderView(view, NO_ACTIONS, PHONE);
     expect(screen.getByTestId(Handles.billingNotice).textContent).toContain(
       'Check again before paying again'
     );
-    expectCheckBeforeCheckout();
+    expectCheckWithoutCheckout();
     cleanup();
   });
 

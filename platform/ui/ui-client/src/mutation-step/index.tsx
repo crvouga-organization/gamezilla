@@ -63,7 +63,7 @@ export type MutationStepProps = {
   errorBody?: JSX.Element | undefined;
   /** Success dismiss button label. Defaults to "Done". */
   dismissLabel?: JSX.Element | undefined;
-  /** Error retry button label. Defaults to "Try again". */
+  /** Ordinary retry label. Destructive retries repeat the original confirmation. */
   retryLabel?: JSX.Element | undefined;
   /** Notified on failure (e.g. logging). */
   onError?: ((error: Error) => void) | undefined;
@@ -172,28 +172,33 @@ function MutationFaceContent(props: {
   labels: MutationModalLabels;
   ids: MutationModalIds;
   face: MutationFace;
+  pending: boolean;
   settledError: Error | null;
   close: () => void;
   run: () => void;
   dismissSuccess: () => void;
 }): JSX.Element {
+  const destructive = (): boolean => props.step.variant === 'destructive';
+  const confirmation = (): JSX.Element => (
+    <MutationIdle
+      labels={props.labels}
+      ids={props.ids}
+      message={props.step.message}
+      subject={props.step.subject}
+      destructive={destructive()}
+      submitDisabled={
+        props.step.submitDisabled || (destructive() && props.pending)
+      }
+      submitDescribedBy={props.step.submitDescribedBy}
+      onRun={props.run}
+      onClose={props.close}
+    >
+      {props.step.children}
+    </MutationIdle>
+  );
   return (
     <Switch>
-      <Match when={props.face === 'idle'}>
-        <MutationIdle
-          labels={props.labels}
-          ids={props.ids}
-          message={props.step.message}
-          subject={props.step.subject}
-          destructive={props.step.variant === 'destructive'}
-          submitDisabled={props.step.submitDisabled ?? false}
-          submitDescribedBy={props.step.submitDescribedBy}
-          onRun={props.run}
-          onClose={props.close}
-        >
-          {props.step.children}
-        </MutationIdle>
-      </Match>
+      <Match when={props.face === 'idle'}>{confirmation()}</Match>
       <Match when={props.face === 'loading'}>
         <MutationLoading labels={props.labels} onClose={props.close} />
       </Match>
@@ -209,6 +214,7 @@ function MutationFaceContent(props: {
           ids={props.ids}
           labels={props.labels}
           error={props.settledError}
+          confirmation={destructive() ? confirmation : undefined}
           onRetry={props.run}
           onClose={props.close}
         />
@@ -289,6 +295,7 @@ export function useMutationStep(props: MutationStepInput): MutationStep {
       labels={labels}
       ids={ids}
       face={faceProps.face}
+      pending={lifecycle.phase() === 'loading'}
       settledError={settled().error}
       close={() => props.onClose()}
       run={() => void lifecycle.run()}

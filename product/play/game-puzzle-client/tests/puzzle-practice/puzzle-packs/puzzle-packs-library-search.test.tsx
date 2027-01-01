@@ -10,6 +10,60 @@ afterEach(cleanup);
 
 for (const render of [renderPlace, renderWide]) {
   test(
+    'open the shared board above a long list of solo packs with ' + render.name,
+    () => {
+      const opened: string[] = [];
+      const solo = Array.from({ length: 48 }, (_, index) => ({
+        id: 'pack-' + index,
+        document_id: 'board-' + index,
+        kind: 'pack' as const,
+        title: 'Warehouse ' + index,
+        description: '',
+        difficulty: 'Easy',
+        progress: { completed: 0, total: 8 },
+      }));
+      render('packs', {
+        bundledPacks: [
+          ...solo,
+          {
+            id: 'room-puzzles',
+            document_id: 'room-puzzles',
+            shared: true,
+            kind: 'pack',
+            title: 'Twin lanes',
+            description: 'Move both crates',
+            difficulty: '',
+            progress: { completed: 1, total: 2 },
+          },
+        ],
+        onOpenEdition: (id) => opened.push(id),
+      });
+      const room = () => screen.getByTestId('content-bundled-room-puzzles');
+      expect(room().textContent).toContain('Solve with friends');
+      expect(room().textContent).toContain('Twin lanes');
+      expect(
+        screen.getByTestId('content-pack-continue-card').textContent
+      ).toContain('Warehouse 0');
+      expect(screen.getByTestId('content-starter-packs').contains(room())).toBe(
+        false
+      );
+      const field = screen.getByRole('searchbox');
+      for (const value of ['Twin lanes', 'solve WITH friends']) {
+        fireEvent.input(field, { target: { value } });
+        flush();
+        expect(screen.queryByTestId('content-starter-packs')).toBeNull();
+        expect(screen.queryByText('No matching packs or puzzles')).toBeNull();
+        expect(room()).toBeTruthy();
+      }
+      fireEvent.click(room());
+      expect(opened).toEqual(['room-puzzles']);
+      fireEvent.input(field, { target: { value: 'Warehouse' } });
+      flush();
+      expect(screen.queryByTestId('content-bundled-room-puzzles')).toBeNull();
+    }
+  );
+
+  test(
     'find a pack or a playable puzzle by its details with ' + render.name,
     () => {
       const opened: string[] = [];

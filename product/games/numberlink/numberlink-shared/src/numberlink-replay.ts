@@ -6,6 +6,7 @@ import {
   numberlinkComplete,
   validateNumberlinkState,
 } from './numberlink-state';
+import { slots } from './numberlink-terrain';
 import type {
   NumberlinkAction,
   NumberlinkDefinition,
@@ -44,6 +45,29 @@ export function numberlinkReplay(definition: string, state: string) {
   return review?.kind === 'solution' ? review.replay : null;
 }
 
+export function numberlinkRedraw(
+  definition: NumberlinkDefinition,
+  state: NumberlinkState,
+  from: string
+) {
+  const pair = definition.pairs.find(({ endpoints }) =>
+    endpoints.some((cell) => formatNotationCell(cell) === from)
+  );
+  if (!pair || !connectedPairs(definition, state).includes(pair.id))
+    return null;
+  const path = state.paths.find(({ pairId }) => pairId === pair.id);
+  const first = path?.cells[0];
+  if (!path || !first) return null;
+  const cells =
+    formatNotationCell(first) === from ? path.cells : path.cells.toReversed();
+  return practicePath(
+    definition,
+    state.paths,
+    { pairId: pair.id, cells },
+    new Map([[pair.id, pair.label]])
+  );
+}
+
 function practicePath(
   definition: NumberlinkDefinition,
   paths: readonly NumberlinkPath[],
@@ -51,6 +75,9 @@ function practicePath(
   labels: ReadonlyMap<string, string>
 ) {
   const fixed = paths.filter((path) => path.pairId !== selected.pairId);
+  const available =
+    slots(definition) -
+    fixed.reduce((count, path) => count + path.cells.length, 0);
   const start: NumberlinkState = { paths: fixed };
   const origin = present(selected.cells[0], 'saved path start');
   return {
@@ -73,7 +100,7 @@ function practicePath(
       return {
         kind: 'gap',
         state,
-        remaining: selected.cells.length - action.cells.length,
+        remaining: available - action.cells.length,
       } as const;
     },
   };

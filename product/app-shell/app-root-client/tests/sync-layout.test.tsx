@@ -118,12 +118,14 @@ test('recovering from a sync error leaves the refused edit visible', () => {
   ));
   const summary = screen.getByTestId('sync-summary');
   const lastError = screen.getByTestId('sync-last-error');
-  expect(summary.textContent).toContain('Sync hit a problem');
+  const connection = screen.getByTestId('sync-connection');
+  expect(connection.textContent).toContain('Sync hit a problem');
+  expect(summary.textContent).not.toContain('Sync hit a problem');
   expect(summary.textContent).toContain('1 change wasn’t saved');
   expect(lastError.textContent).toContain('Sync couldn’t finish');
   setError(null);
   flush();
-  expect(summary.textContent).toContain('Connected');
+  expect(connection.textContent).toContain('Connected');
   expect(summary.textContent).toContain('1 change wasn’t saved');
-  expect(lastError.textContent).toContain('None');
+  expect(screen.queryByTestId('sync-last-error')).toBeNull();
 });

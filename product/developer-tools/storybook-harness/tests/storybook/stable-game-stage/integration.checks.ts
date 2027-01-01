@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-async function open(page: Page, story: string) {
-  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+async function open(page: Page, story: string, globals = '') {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=${globals}`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true'
@@ -304,13 +304,108 @@ for (const viewport of [
       );
       expect(players.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
       expect(status.y).toBeGreaterThanOrEqual(players.y + players.height - 1);
-      expect(board.y).toBeGreaterThanOrEqual(status.y + status.height - 1);
+      if (viewport.height <= 440) {
+        for (const row of [players, status, actions])
+          expect(row.x).toBeGreaterThanOrEqual(right(board) - 1);
+        expect(board.y).toBeGreaterThanOrEqual(bottom(bar) - 1);
+        expect(bottom(board)).toBeLessThanOrEqual(viewport.height + 1);
+      } else {
+        expect(board.y).toBeGreaterThanOrEqual(bottom(status) - 1);
+        expect(actions.y).toBeGreaterThanOrEqual(bottom(board) - 1);
+      }
       expect(board.x).toBeGreaterThanOrEqual(-1);
       expect(board.x + board.width).toBeLessThanOrEqual(viewport.width + 1);
-      expect(actions.y).toBeGreaterThanOrEqual(board.y + board.height - 1);
       expect(bottom(actions)).toBeLessThanOrEqual(viewport.height + 1);
     });
   });
+}
+
+async function expectWholePosition(well: Locator, drawing: Locator) {
+  await expect(drawing).toBeInViewport({ ratio: 0.998 });
+  const area = await rect(well);
+  const board = await rect(drawing);
+  const aspect = await drawing.evaluate((element) =>
+    element instanceof SVGSVGElement
+      ? element.viewBox.baseVal.width / element.viewBox.baseVal.height
+      : 1
+  );
+  expect(board.height).toBeGreaterThan(100);
+  expect(Math.abs(board.width - board.height * aspect)).toBeLessThan(1);
+  expect(board.x).toBeGreaterThanOrEqual(area.x - 1);
+  expect(board.y).toBeGreaterThanOrEqual(area.y - 1);
+  expect(right(board)).toBeLessThanOrEqual(right(area) + 1);
+  expect(bottom(board)).toBeLessThanOrEqual(bottom(area) + 1);
+}
+
+test('storybook integration: a mirror can scroll between fleets without enabling play', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(
+    page,
+    'space-in-game--screen',
+    'spaceGame:battleship;spaceViewpoint:guestMirror'
+  );
+  const well = page.locator('[data-space-board]');
+  const fleet = page.getByTestId('space-battleship-own');
+  await expect(fleet).not.toBeInViewport();
+  await well.hover();
+  await page.mouse.wheel(0, 600);
+  await expect(fleet).toBeInViewport({ ratio: 0.998 });
+  await well.press('Home');
+  await expect(fleet).not.toBeInViewport();
+  await expect(well.locator('button:enabled')).toHaveCount(0);
+  await expect(
+    page.getByText('Another device is in control.')
+  ).toBeInViewport();
+});
+
+// The parameterized template and live game screens have different stage owners.
+for (const [game, session, drawing] of [
+  [
+    'chess',
+    'screens-games-chess-board--your-turn',
+    '[data-component="ChessBoard"]',
+  ],
+  [
+    'light-cycles',
+    'screens-games-light-cycles-stage--riding',
+    '[data-component="TrailArena"] > svg[data-testid$="-drawing"]',
+  ],
+] as const) {
+  for (const story of ['space-in-game--screen', session]) {
+    for (const view of ['hostMirror', 'guestMirror', 'guestHostOffline']) {
+      test(`storybook integration: ${game} keeps the full position and status on ${story} as ${view}`, async ({
+        page,
+      }) => {
+        await open(page, story, `spaceGame:${game};spaceViewpoint:${view}`);
+        const example = story === 'space-in-game--screen';
+        const well = page.locator(
+          example ? '[data-space-board]' : '[data-game-board]'
+        );
+        const status = example
+          ? page
+              .getByRole('group', { name: 'Game actions' })
+              .getByRole('status')
+          : page.getByTestId(
+              view === 'guestHostOffline'
+                ? 'space-host-offline'
+                : 'space-device-control-status'
+            );
+        for (const [width, height] of [
+          [1440, 844],
+          [320, 568],
+          [390, 844],
+          [568, 320],
+          [844, 390],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          await expect(status).toBeInViewport({ ratio: 1 });
+          await expectWholePosition(well, well.locator(drawing));
+        }
+      });
+    }
+  }
 }
 
 test('storybook integration: puzzle status takes keyboard focus only when it overflows', async ({
