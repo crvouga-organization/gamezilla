@@ -200,12 +200,14 @@ function EditorCanvas(props: {
 }): JSX.Element {
   const gesture = createPlacementGesture(() => props.editor);
   return (
-    <>
+    <Section purpose="unit">
+      <NumberlinkPlacementTarget editor={props.editor} board={props.board} />
       <PathPuzzle
         task="edit"
         definition={props.board}
         disabled={props.disabled}
         onActivate={props.editor.place}
+        cancelPlacement={props.editor.cancelPlacement}
         begin={gesture.start}
         extend={gesture.move}
         finish={() => gesture.release(false)}
@@ -216,10 +218,7 @@ function EditorCanvas(props: {
           gesture.target() ?? selectedCellIndex(props.editor, props.board)
         }
       />
-      <Show when={props.editor.error()}>
-        {(error) => <Alert severity="error">{error()}</Alert>}
-      </Show>
-    </>
+    </Section>
   );
 }
 
@@ -231,17 +230,11 @@ function SelectedPair(props: {
     <Show when={props.editor.tools.tool() === 'pair'}>
       <Show when={props.editor.pair()}>
         {(pair) => (
-          <>
-            <NumberlinkPlacementTarget
-              pair={pair()}
-              endpoint={props.editor.endpoint()}
-            />
-            <PairTools
-              editor={props.editor}
-              pair={pair()}
-              disabled={props.disabled}
-            />
-          </>
+          <PairTools
+            editor={props.editor}
+            pair={pair()}
+            disabled={props.disabled}
+          />
         )}
       </Show>
     </Show>

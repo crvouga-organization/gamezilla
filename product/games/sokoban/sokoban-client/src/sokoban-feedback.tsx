@@ -32,14 +32,28 @@ function deadlockGroups(report: SokobanDeadlockReport) {
   return [...groups].map(([kind, cells]) => ({
     kind,
     squares: cells.join(', '),
+    count: cells.length,
   }));
+}
+
+function useGoalConflict() {
+  const { t } = useLingui();
+  return (count: number, squares: string) => {
+    if (count === 1)
+      return t`Every goal within reach of ${squares} already has a crate.`;
+    if (count === 2)
+      return t`Two crates (${squares}) can reach at most one open goal.`;
+    return t`Too few open goals within reach of ${squares}.`;
+  };
 }
 
 function DeadlockMessage(props: {
   readonly kind: SokobanDeadlockKind;
   readonly squares: string;
+  readonly count: number;
   readonly expanded: boolean;
 }): JSX.Element {
+  const goalConflict = useGoalConflict();
   return (
     <Narrative purpose="body" update="event">
       <Switch>
@@ -74,12 +88,12 @@ function DeadlockMessage(props: {
           </Show>
         </Match>
         <Match when={props.kind === 'goal-conflict'}>
-          <Trans>Too few reachable goals for all the crates.</Trans>
+          {goalConflict(props.count, props.squares)}
           <Show when={props.expanded}>
             {' '}
             <Trans>
-              Each crate needs its own goal. Try a different route so the crates
-              can still reach separate goals.
+              Each crate needs its own goal. If a crate has only one option,
+              save that goal for it.
             </Trans>
           </Show>
         </Match>
@@ -103,6 +117,7 @@ function DeadlockAdvice(props: {
           <DeadlockMessage
             kind={group.kind}
             squares={group.squares}
+            count={group.count}
             expanded={expanded()}
           />
         )}

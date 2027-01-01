@@ -200,10 +200,28 @@ test('storybook integration: word-tiles sideways keeps the blank choices, nearby
 });
 
 // regression: word-tiles-puzzle-board-too-tall-sideways
+async function expectPuzzleToolbar(page: Page, screen: Box, board: Box) {
+  const tools = page.locator('[data-space-row="actions"]').getByRole('button');
+  const boxes = await Promise.all((await tools.all()).map(boxOf));
+  expect(boxes.length).toBeGreaterThan(1);
+  let right = board.x + board.width;
+  for (const tool of boxes.sort((left, next) => left.x - next.x)) {
+    expect(inside(tool, screen)).toBe(true);
+    expect(tool.x).toBeGreaterThanOrEqual(right);
+    expect(Math.min(tool.width, tool.height)).toBeGreaterThanOrEqual(40);
+    right = tool.x + tool.width;
+  }
+  await expect(page.locator('[data-square-details]')).toBeInViewport({
+    ratio: 1,
+  });
+}
+
 test('storybook integration: word-tiles sideways puzzle keeps the board and the rack on the screen', async ({
   page,
 }) => {
   for (const [width, height] of [
+    [550, 320],
+    [568, 320],
     [600, 360],
     [667, 375],
     [740, 360],
@@ -222,10 +240,14 @@ test('storybook integration: word-tiles sideways puzzle keeps the board and the 
     );
     const screen = { x: 0, y: 0, width, height };
     expect(inside(board, screen)).toBe(true);
-    for (const id of ['target', 'rack', 'submit']) {
+    if (height === 320) await expectPuzzleToolbar(page, screen, board);
+    for (const id of ['target', 'rack', 'submit', 'recall']) {
       const part = await boxOf(page.getByTestId(`word-tiles-puzzle-${id}`));
       expect(inside(part, screen), id).toBe(true);
       expect(part.x, id).toBeGreaterThanOrEqual(board.x + board.width);
+      if (id === 'submit' || id === 'recall') {
+        expect(part.height, id).toBeGreaterThanOrEqual(44);
+      }
     }
   }
 });

@@ -356,6 +356,13 @@ function useMatchContent(props: ScreenProps) {
       return controls.searchAt(timeControl, stakes);
     },
   });
+  const asking = multiplayerFindActions(controls, screen.finding);
+  useBoardReadiness(data, boardPending);
+  const devicePending = useDevicePending(
+    screen.stage,
+    data.standalone,
+    data.scopeLoading
+  );
   return {
     sync,
     screen,
@@ -364,7 +371,8 @@ function useMatchContent(props: ScreenProps) {
     review,
     boardPending,
     searchExtras,
-    asking: multiplayerFindActions(controls, screen.finding),
+    asking,
+    devicePending,
   };
 }
 
@@ -389,12 +397,6 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const content = useMatchContent(props);
   const { sync, screen } = content;
-  useBoardReadiness(data, content.boardPending);
-  const devicePending = useDevicePending(
-    screen.stage,
-    data.standalone,
-    data.scopeLoading
-  );
   return (
     <>
       <Show when={data.game()}>
@@ -411,7 +413,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         denial={screen.denial()}
         error={controls.error()}
         online={sync.status().online}
-        devicePending={devicePending()}
+        devicePending={content.devicePending()}
         find={screen.finding.find()}
         onChooseTimeControl={content.asking.chooseTimeControl}
         onChooseStakes={content.asking.chooseStakes}

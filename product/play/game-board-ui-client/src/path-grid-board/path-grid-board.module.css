@@ -6,7 +6,10 @@
 
   width: 100%;
   max-width: calc(
-    var(--board-fit-block-size, max(16rem, 100dvh - 16rem)) *
+    var(
+      --board-fit-block-size,
+      max(var(--path-minimum, 16rem), 100dvh - 16rem)
+    ) *
     var(--path-columns) /
     var(--path-rows)
   );
@@ -27,6 +30,10 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.board[data-editing] {
+  --path-minimum: clamp(13rem, 100dvh - 13.5rem, 16rem);
+}
+
 .board[data-native-stroke] .cell {
   -webkit-tap-highlight-color: transparent;
 }

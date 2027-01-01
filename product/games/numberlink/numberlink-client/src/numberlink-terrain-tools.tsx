@@ -5,6 +5,7 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { formatNotationCell } from '@product/numberlink-shared/numberlink-notation-records';
 import { GATE_DIRECTIONS } from '@product/numberlink-shared/numberlink-special-tiles';
 import {
   reserved,
@@ -20,7 +21,7 @@ import {
   type WrapMode,
 } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 type Tool =
   | 'new'
@@ -244,14 +245,15 @@ export function createTerrainTools(deps: TerrainToolDeps) {
   const { board, selectedPair, change, placePair, add } = deps;
   const { t } = useLingui();
   const { tool, pending, select, setAnchor } = createToolSelection(board);
-  const shape = shapeControl(board, change, () => setAnchor(null));
-  const wrap = wrapControl(board, change, () => setAnchor(null));
+  const cancel = () => setAnchor(null);
+  const shape = shapeControl(board, change, cancel);
+  const wrap = wrapControl(board, change, cancel);
   const refusal = () =>
     tool() === 'wall'
       ? t`Choose two neighboring playable cells.`
       : tool() === 'gate'
-        ? t`Choose a tile between two open neighboring cells.`
-        : t`Choose an empty cell away from endpoints and other features.`;
+        ? t`Pick a tile between two open cells.`
+        : t`Choose an empty cell without features.`;
   const place = (index: number) => {
     const current = board();
     if (!current) return;
@@ -272,7 +274,12 @@ export function createTerrainTools(deps: TerrainToolDeps) {
     };
     const first = pending();
     if (invalidPair(tool(), current, cell(index))) {
-      change(null, t`Choose a free tile.`);
+      const at =
+        first === undefined ? undefined : formatNotationCell(cell(first));
+      change(
+        null,
+        at ? t`Pick a free tile. ${at} or Esc cancels.` : t`Choose a free tile.`
+      );
       return;
     }
     if (needsAnchor(tool(), first)) {
@@ -295,7 +302,7 @@ export function createTerrainTools(deps: TerrainToolDeps) {
     });
     change(checked(next), refusal());
   };
-  return { tool, pending, select, shape, wrap, place };
+  return { tool, pending, select, shape, wrap, place, cancel };
 }
 
 function toolHint(props: {
@@ -304,21 +311,12 @@ function toolHint(props: {
   selectedLabel?: string | undefined;
 }) {
   const { t } = useLingui();
-  const pairedHint = (tool: Tool) => {
-    const first = props.controls.pending() === undefined;
-    if (tool === 'new')
-      return first
-        ? t`Choose two free tiles for the new pair.`
-        : t`Choose its partner or tap again to cancel.`;
-    if (tool === 'portal')
-      return first
-        ? t`Choose the first portal.`
-        : t`Choose its exit or tap the first portal to cancel.`;
-    return first
-      ? t`Tap two neighbors to add or remove their wall.`
-      : t`Choose a neighbor or tap the same cell to cancel.`;
-  };
-  const singleHint = (tool: Tool) => {
+  return () => {
+    const tool = props.controls.tool();
+    if (tool === 'new') return t`Choose two free tiles for the new pair.`;
+    if (tool === 'portal') return t`Choose two free tiles to link the portals.`;
+    if (tool === 'wall')
+      return t`Tap two neighbors to add or remove their wall.`;
     if (tool === 'hole')
       return t`Tap empty cells to cut them out of the board.`;
     if (tool === 'bridge')
@@ -337,12 +335,6 @@ function toolHint(props: {
       return t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`;
     return t`Drag a number or tap it, then tap a free tile to move it.`;
   };
-  return () => {
-    const tool = props.controls.tool();
-    return tool === 'new' || tool === 'portal' || tool === 'wall'
-      ? pairedHint(tool)
-      : singleHint(tool);
-  };
 }
 type TerrainToolsProps = {
   controls: ReturnType<typeof createTerrainTools>;
@@ -350,33 +342,6 @@ type TerrainToolsProps = {
   selectedLabel?: string | undefined;
   disabled: boolean;
 };
-function ToolHelp(props: { hint: string; pending: boolean }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={props.pending}
-      fallback={
-        <Details
-          purpose="help"
-          title={t`Tool instructions`}
-          toggleTestId="numberlink-tool-help"
-        >
-          <Narrative purpose="body" testId="numberlink-tool-hint">
-            {props.hint}
-          </Narrative>
-        </Details>
-      }
-    >
-      <Narrative
-        purpose="annotation"
-        update="event"
-        testId="numberlink-tool-hint"
-      >
-        {props.hint}
-      </Narrative>
-    </Show>
-  );
-}
 export function TerrainTools(props: TerrainToolsProps): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
@@ -405,13 +370,15 @@ export function TerrainTools(props: TerrainToolsProps): JSX.Element {
         change={props.controls.select}
         dataSet={{ testid: 'numberlink-tools' }}
       />
-      <ToolHelp
-        hint={hint()}
-        pending={
-          props.controls.pending() !== undefined ||
-          missingPair(props.controls.tool(), props.board)
-        }
-      />
+      <Details
+        purpose="help"
+        title={t`Tool instructions`}
+        toggleTestId="numberlink-tool-help"
+      >
+        <Narrative purpose="body" testId="numberlink-tool-hint">
+          {hint()}
+        </Narrative>
+      </Details>
     </>
   );
 }

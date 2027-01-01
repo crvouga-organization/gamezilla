@@ -110,8 +110,8 @@ function createEndpointPlacement(
   const cue = useFeedback();
   const refusal = (current: NumberlinkDefinition, cell: Cell) =>
     reserved(current, cell)
-      ? t`Choose an empty cell away from endpoints and other features.`
-      : t`This cell already has an endpoint. Choose an empty cell.`;
+      ? t`Choose an empty cell without features.`
+      : t`Occupied. Choose an empty cell.`;
   return {
     place(index: number, source?: number): void {
       const current = board();
@@ -213,6 +213,12 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
     setRemoving,
     move: placement.place,
     tools,
+    cancelPlacement() {
+      if (props.disabled || tools.pending() === undefined) return false;
+      setError(null);
+      tools.cancel();
+      return true;
+    },
     place(index: number) {
       if (props.disabled) return;
       setError(null);

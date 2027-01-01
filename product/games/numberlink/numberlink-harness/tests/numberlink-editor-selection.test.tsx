@@ -35,6 +35,77 @@ test('the editor identifies the selected endpoint and updates its location after
   }
 });
 
+for (const [name, index, cue] of [
+  ['New pair', 1, 'Pick a partner. B1'],
+  ['Portal pair', 1, 'Pick an exit. B1'],
+  ['Wall', 0, 'Pick a neighbor. A1'],
+] as const) {
+  test(`${name} can be canceled from another tile or by selecting its first tile again`, () => {
+    const f = editorFixture();
+    try {
+      fireEvent.click(f.view.getByRole('radio', { name }));
+      const tile = f.view.getByTestId(`numberlink-board-cell-${index}`);
+      const other = f.view.getByTestId('numberlink-board-cell-4');
+      const target = f.view.getByTestId('numberlink-placement-target');
+      const initial = target.textContent;
+      const escape = () =>
+        fireEvent.keyDown(other, { key: 'Escape', cancelable: true });
+      fireEvent.click(tile);
+      expect(target.getAttribute('role')).toBe('status');
+      expect(target.textContent).toContain(cue);
+      expect(tile.getAttribute('aria-current')).toBe('true');
+      other.focus();
+      expect(escape()).toBe(false);
+      expect(other.ownerDocument.activeElement).toBe(other);
+      expect(tile.hasAttribute('aria-current')).toBe(false);
+      expect(target.textContent).toBe(initial);
+      expect(escape()).toBe(true);
+      fireEvent.click(tile);
+      expect(target.textContent).toContain(cue);
+      fireEvent.click(tile);
+      expect(tile.hasAttribute('aria-current')).toBe(false);
+      expect(target.textContent).toBe(initial);
+      expect(f.changes).toHaveLength(0);
+    } finally {
+      f.view.unmount();
+    }
+  });
+}
+
+test('a refused second tile keeps the start available to retry or cancel', () => {
+  const f = editorFixture();
+  const tile = (index: number) =>
+    f.view.getByTestId(`numberlink-board-cell-${index}`);
+  try {
+    fireEvent.click(f.view.getByRole('radio', { name: 'Portal pair' }));
+    fireEvent.click(tile(1));
+    fireEvent.click(tile(0));
+    expect(f.view.getByRole('alert').textContent).toContain(
+      'B1 or Esc cancels.'
+    );
+    expect(tile(1).getAttribute('aria-current')).toBe('true');
+    fireEvent.keyDown(tile(0), { key: 'Escape' });
+    expect(f.view.queryByRole('alert')).toBeNull();
+    expect(tile(1).hasAttribute('aria-current')).toBe(false);
+    fireEvent.click(tile(7));
+    fireEvent.click(tile(0));
+    expect(f.view.getByRole('alert').textContent).toContain(
+      'B3 or Esc cancels.'
+    );
+    fireEvent.click(tile(4));
+    expect(f.view.queryByRole('alert')).toBeNull();
+    expect(f.changes).toHaveLength(1);
+    expect(f.board().portals).toEqual([
+      [
+        { x: 1, y: 2 },
+        { x: 1, y: 1 },
+      ],
+    ]);
+  } finally {
+    f.view.unmount();
+  }
+});
+
 test('builder saves paired features atomically and can erase them after a draft reload', () => {
   const f = editorFixture();
   const click = (index: number) =>

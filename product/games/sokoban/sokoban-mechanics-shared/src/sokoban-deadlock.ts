@@ -135,7 +135,10 @@ function commitAugmentingPath(
   }
 }
 
-function matchSingleCrate(state: MatchingState, startCrate: number): boolean {
+function matchOrFindContestedGoals(
+  state: MatchingState,
+  startCrate: number
+): ReadonlySet<number> | null {
   const seenGoals = new Set<number>();
   const stack: MatchFrame[] = [{ crate: startCrate, nextGoalIndex: 0 }];
   for (let steps = 0; steps < state.stepLimit && stack.length > 0; steps += 1) {
@@ -154,17 +157,23 @@ function matchSingleCrate(state: MatchingState, startCrate: number): boolean {
     if (owner === undefined) {
       stack.pop();
       commitAugmentingPath(state, stack, goal, frame.crate);
-      return true;
+      return null;
     }
-    if (stack.length > state.crates.length) return false;
+    if (stack.length > state.crates.length) break;
     stack.push({ crate: owner, nextGoalIndex: 0 });
   }
-  return false;
+  assert.equals(
+    stack.length,
+    0,
+    'a goal conflict requires an exhaustive search'
+  );
+  return seenGoals;
 }
 
-export function canMatchCrates(
+function matchCrates(
   crates: readonly number[],
-  reachableGoals: readonly (readonly number[])[]
+  reachableGoals: readonly (readonly number[])[],
+  conflicts?: Set<number>
 ): boolean {
   const edgeCount = crates.reduce(
     (sum, square) => sum + (reachableGoals[square]?.length ?? 0),
@@ -177,9 +186,26 @@ export function canMatchCrates(
     stepLimit: edgeCount + crates.length + 1,
   };
   for (let i = 0; i < crates.length; i += 1) {
-    if (!matchSingleCrate(state, i)) return false;
+    const contestedGoals = matchOrFindContestedGoals(state, i);
+    if (contestedGoals === null) continue;
+    if (!conflicts) return false;
+    conflicts.add(i);
+    for (const goal of contestedGoals)
+      conflicts.add(
+        present(
+          state.crateByGoal.get(goal),
+          'a contested goal must already be matched'
+        )
+      );
   }
-  return true;
+  return conflicts === undefined || conflicts.size === 0;
+}
+
+export function canMatchCrates(
+  crates: readonly number[],
+  reachableGoals: readonly (readonly number[])[]
+): boolean {
+  return matchCrates(crates, reachableGoals);
 }
 
 function classifyDirectDeadlocks(
@@ -255,14 +281,18 @@ function classifyPosition(
     };
   }
 
-  if (!canMatchCrates(crateIndices, grid.reachableGoals)) {
+  const conflicts = new Set<number>();
+  if (!matchCrates(crateIndices, grid.reachableGoals, conflicts)) {
     const offGoal = position.crates
       .map((cell, crateIndex) => ({
         crateIndex,
         cell,
         kind: 'goal-conflict' as const,
       }))
-      .filter((entry) => !grid.goal[entry.cell.y * board.width + entry.cell.x]);
+      .filter(
+        ({ crateIndex, cell }) =>
+          conflicts.has(crateIndex) && !grid.goal[cell.y * board.width + cell.x]
+      );
     return { deadlocked: true, crates: offGoal, kind: 'goal-conflict' };
   }
 
