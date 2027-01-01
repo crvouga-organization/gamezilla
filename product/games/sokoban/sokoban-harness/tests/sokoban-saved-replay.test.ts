@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { pushPractice } from '@product/sokoban-client/sokoban-board-view';
+import {
+  playedTwoCrates,
+  TWO_CRATES,
+} from '@product/sokoban-client/sokoban-player.example';
 import { playedPosition } from '@product/sokoban-harness/play-controls';
 import {
   moveSokobanWorker,
@@ -16,9 +21,84 @@ import { playView } from '@product/sokoban-harness/sokoban-screen';
 import { startStarterPuzzle } from '@product/sokoban-harness/sokoban-starter';
 import type { SokobanHarness } from '@product/sokoban-harness/sokoban-system';
 import { SOKOBAN_TARGET } from '@product/sokoban-harness/sokoban-system';
+import { encodeSokobanAction } from '@product/sokoban-shared/sokoban-position';
+import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import { screen } from '@solidjs/testing-library';
 
 const device = 'alice:phone';
+
+function detourReplay() {
+  const moves = [
+    'right',
+    'right',
+    'down',
+    'left',
+    'left',
+    'up',
+    'up',
+    'right',
+    'right',
+  ] as const;
+  const replay = sokobanReplay(
+    TWO_CRATES,
+    playedTwoCrates(moves),
+    moves.map(encodeSokobanAction)
+  );
+  if (!replay) throw new Error('Missing solved route');
+  return replay;
+}
+
+test('a push drill starts after the previous push and scores just the chosen leg', () => {
+  const replay = detourReplay();
+  const saved = replay.frame(8);
+  const drill = pushPractice(replay, 8);
+  if (!drill) throw new Error('Missing third push');
+  expect(drill.board).toEqual(replay.frame(2).board);
+  expect(drill.saved).toBe(6);
+  expect(drill.shortest).toBe(4);
+  expect(drill.push).toMatchObject({ from: 'C3', to: 'D3' });
+  for (const path of ['llur', 'dlluur']) {
+    let position = drill.initial;
+    for (const action of path) {
+      const next = drill.move(position, action);
+      if (!next) throw new Error('Refused a valid step');
+      expect(next.kind).toBe(action === 'r' ? 'complete' : 'walk');
+      position = next.position;
+    }
+    expect(position.moves).toBe(path.length);
+    expect(position.crates).toEqual(saved.board.crates);
+    expect(position.worker).toEqual(saved.board.worker);
+    expect(drill.move(position, 'r')).toBeNull();
+  }
+  expect(replay.frame(8)).toEqual(saved);
+  expect(drill.initial.moves).toBe(0);
+});
+
+test('a wrong direction on the right crate cannot change the practice position', () => {
+  const replay = detourReplay();
+  const drill = pushPractice(replay, 8);
+  if (!drill) throw new Error('Missing third push');
+  const up = drill.move(drill.initial, 'u');
+  if (!up) throw new Error('Missing walk to D3');
+  expect(drill.move(up.position, 'l')).toEqual({
+    kind: 'other',
+    position: up.position,
+  });
+  expect(drill.move(drill.initial, 'r')).toEqual({
+    kind: 'other',
+    position: drill.initial,
+  });
+  expect(drill.move(drill.initial, 'bad')).toBeNull();
+  expect(drill.move(drill.initial, 'd')?.kind).toBe('walk');
+  for (const step of [0, 1.5, 3, 7, 10])
+    expect(pushPractice(replay, step)).toBeNull();
+  for (const step of [1, 2, 9]) {
+    const immediate = pushPractice(replay, step);
+    if (!immediate) throw new Error('Missing adjacent push');
+    expect(immediate.shortest).toBe(1);
+    expect(immediate.move(immediate.initial, 'r')?.kind).toBe('complete');
+  }
+});
 
 async function reviewSavedMoves(run: SystemScript<SokobanHarness>) {
   await run.apply(reviewSokobanSolution, device, 'sokoban-review');
