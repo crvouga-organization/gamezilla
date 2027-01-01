@@ -174,7 +174,27 @@ export const ManyPlayers: Story = {
 };
 
 /** Offline: a rematch waits for the connection. */
-export const Offline: Story = { args: { online: false } };
+export const Offline: Story = {
+  args: { online: false },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement).findByRole('dialog', {
+      name: 'Game over',
+    });
+    const result = within(dialog);
+    for (const id of [
+      'multiplayer-new-opponent',
+      'multiplayer-offer-rematch',
+      'multiplayer-report',
+    ]) {
+      const button = result.getByTestId(id);
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAccessibleDescription(
+        'Reconnect to use this action.'
+      );
+    }
+    await expect(result.getByTestId('multiplayer-open-moves')).toBeEnabled();
+  },
+};
 
 /** A new search was refused: finish the other game first. */
 export const CommandRefused: Story = {

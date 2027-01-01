@@ -500,7 +500,13 @@ function ResultPlace(
         result={result()}
         game={props.game}
         commands={props.match.commands}
-        canCommand={canCommand(props.match)}
+        commandBlock={
+          canCommand(props.match)
+            ? null
+            : props.match.online
+              ? 'device'
+              : 'offline'
+        }
         onMoves={props.onMoves}
         onReport={() => setAsked(true)}
       />
