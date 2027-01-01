@@ -19,7 +19,35 @@ import {
 } from '../src/postgres-bug-report-records';
 
 type RoomsArg = Parameters<typeof FEEDBACK_PRIVACY.snapshot>[1];
-const NO_ROOMS = {} as RoomsArg;
+function unexpectedRoomAccess(): never {
+  throw new Error('feedback privacy does not access rooms');
+}
+const NO_ROOMS: RoomsArg = {
+  read: unexpectedRoomAccess,
+  hasAuthority: unexpectedRoomAccess,
+  setAvailability: unexpectedRoomAccess,
+  send: unexpectedRoomAccess,
+  disconnect: unexpectedRoomAccess,
+  sendAndDisconnect: unexpectedRoomAccess,
+  eraseIdentity: unexpectedRoomAccess,
+};
+
+function sequentialIds() {
+  let seq = 0;
+  return () => `report-${++seq}`;
+}
+
+function reportSink(
+  record: PostgresBugReportInner['record']
+): PostgresBugReportInner {
+  return {
+    find: async () => null,
+    countOnDay: async () => ({ fromDevice: 0, total: 0 }),
+    listOnDay: async () => [],
+    record,
+    check: async () => undefined,
+  };
+}
 const ALICE = '22222222-2222-4222-8222-222222222222';
 const BOB = '33333333-3333-4333-8333-333333333333';
 const USER_ALICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -104,19 +132,13 @@ test('retries and concurrent record() calls never double-count bug_report_daily_
     const mirrorStore = new ObjectStoreImplInMemory();
     let seq = 0;
     let innerRecords = 0;
-    const inner: PostgresBugReportInner = {
-      find: async () => null,
-      countOnDay: async () => ({ fromDevice: 0, total: 0 }),
-      listOnDay: async () => [],
-      record: async () => {
-        innerRecords += 1;
-        return {
-          id: String(innerRecords),
-          url: `https://github.com/team/app/issues/${innerRecords}`,
-        };
-      },
-      check: async () => undefined,
-    };
+    const inner = reportSink(async () => {
+      innerRecords += 1;
+      return {
+        id: String(innerRecords),
+        url: `https://github.com/team/app/issues/${innerRecords}`,
+      };
+    });
     const records = createPostgresBugReportRecords({
       db,
       inner,
@@ -194,7 +216,7 @@ test('PG-first reader falls back for pre-deploy rows and baseline sync unions PG
       inner,
       fallback,
       clock,
-      createId: () => crypto.randomUUID(),
+      createId: sequentialIds(),
     });
 
     expect(await records.find(preDeploy.id)).toEqual({
@@ -230,18 +252,12 @@ test('FEEDBACK_PRIVACY maps reporter_id via auth_account_devices and erases pers
       ) VALUES (
         ${'link-1'}, ${USER_ALICE}, ${ALICE}, ${`${DAY}T09:00:00.000Z`}, ${`${DAY}T09:00:00.000Z`}, NULL
       )`);
-    const inner: PostgresBugReportInner = {
-      find: async () => null,
-      countOnDay: async () => ({ fromDevice: 0, total: 0 }),
-      listOnDay: async () => [],
-      record: async (report) => ({ id: report.id }),
-      check: async () => undefined,
-    };
+    const inner = reportSink(async (report) => ({ id: report.id }));
     const records = createPostgresBugReportRecords({
       db,
       inner,
       clock,
-      createId: () => crypto.randomUUID(),
+      createId: sequentialIds(),
     });
     await records.record(reportOf(1, ALICE));
     await records.record(reportOf(2, BOB));
@@ -255,13 +271,8 @@ test('FEEDBACK_PRIVACY maps reporter_id via auth_account_devices and erases pers
       serverNow: () => new Date(clock.now()),
       createId: () => 'erase-1',
     };
-    const snap = (await FEEDBACK_PRIVACY.snapshot(
-      { tx: db, env },
-      NO_ROOMS
-    )) as {
-      reports: { report_id: string }[];
-    };
-    expect(snap.reports.map((r) => r.report_id)).toEqual([reportOf(1).id]);
+    const snap = await FEEDBACK_PRIVACY.snapshot({ tx: db, env }, NO_ROOMS);
+    expect(snap).toMatchObject({ reports: [{ report_id: reportOf(1).id }] });
 
     await FEEDBACK_PRIVACY.erase({ tx: db, env }, NO_ROOMS);
     expect(await FEEDBACK_PRIVACY.snapshot({ tx: db, env }, NO_ROOMS)).toEqual({

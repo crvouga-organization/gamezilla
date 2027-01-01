@@ -43,7 +43,7 @@ test('news never begins a match room by itself, and only a final result is the l
           ...unreadSqlClient(),
           query: async <T>(statement: { readonly sql: string }) =>
             statement.sql.includes('chess_multiplayer_device_control')
-              ? ([] as T[])
+              ? rowsOf<T>()
               : Promise.reject(new Error('reread')),
         },
         clock: { now: () => 0 },
@@ -129,7 +129,7 @@ async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
         ...unreadSqlClient(),
         query: async <T>(statement: { readonly sql: string }) =>
           statement.sql.includes('chess_multiplayer_device_control')
-            ? ([] as T[])
+            ? rowsOf<T>()
             : rowsOf<T>(reads.shift() ?? OPENING),
       },
       clock: { now: () => 0 },
