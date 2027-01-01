@@ -29,6 +29,7 @@ import {
   TrailPath,
   TrailTip,
 } from './parts';
+import touch from './touch-regions.module.css';
 import styles from './trail-arena.module.css';
 import {
   TRAIL_RIDER_INDICES,
@@ -503,7 +504,7 @@ function TouchRegions(props: {
     <Show when={props.regions}>
       {(regions) => (
         <div
-          class={styles['touchRegions']}
+          class={touch['touchRegions']}
           data-testid={`${props.testId}-touch-regions`}
         >
           <For each={regions()}>
@@ -523,7 +524,7 @@ function TouchDivider(props: { board: TrailArenaProps; ground: number }) {
   return (
     <Show when={props.board.touchRegions}>
       <path
-        class={styles['touchDivider']}
+        class={touch['touchDivider']}
         d={`M ${props.board.width / 2} ${-props.ground} V ${props.board.height + props.ground}`}
       />
     </Show>
