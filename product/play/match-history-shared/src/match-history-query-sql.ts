@@ -122,13 +122,16 @@ function withDeletedPlayerSql() {
 
 function gamesWithDeletedPlayersSql(actor: string) {
   return sql`UNION
-  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
-  UNION
-  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}`;
+  SELECT erased.id FROM (
+    SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
+    UNION
+    SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}
+  ) AS erased
+  WHERE NOT EXISTS (SELECT 1 FROM match_history AS mh_arch WHERE mh_arch.id = erased.id)`;
 }
 
 function mhErasedIdsSql(actor: string) {
