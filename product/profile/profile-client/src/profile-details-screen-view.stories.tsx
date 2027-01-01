@@ -11,9 +11,7 @@ const EMPTY: ProfileDetailsDraft = {
   city: '',
   region: '',
   country: '',
-  timezone: '',
-  latMicros: null,
-  lngMicros: null,
+  deviceLocation: null,
   playStyle: '',
 };
 
@@ -21,9 +19,7 @@ const FILLED: ProfileDetailsDraft = {
   city: 'Portland',
   region: 'Oregon',
   country: 'United States',
-  timezone: 'America/Los_Angeles',
-  latMicros: null,
-  lngMicros: null,
+  deviceLocation: null,
   playStyle: 'social',
 };
 
@@ -40,7 +36,6 @@ const meta = {
   },
   args: {
     draft: FILLED,
-    geolocationSupported: true,
     privacy: {
       accountPrivate: false,
       profileVisibility: 'everyone',
@@ -48,7 +43,6 @@ const meta = {
     },
     onOpenPrivacy: fn(),
     onPatch: fn(),
-    onCaptureLocation: fn(() => Promise.resolve()),
     onSave: fn(() => Promise.resolve()),
     onCancel: fn(),
   },
@@ -56,12 +50,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The person's saved details: city, region and country with who sees them
- * on the profile and the way to change that; whether this device's location
- * is used to match nearby players (off here); play style; and Save details
- * at the end.
- */
+/** Typed places retain their audience controls without asking for the device’s position. */
 export const Filled: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -70,6 +59,8 @@ export const Filled: Story = {
     ).toHaveTextContent(
       'Everyone sees your city, region and country on your profile.'
     );
+    await expect(canvas.queryByTestId('profile-use-geolocation')).toBeNull();
+    await expect(canvas.queryByTestId('profile-stop-geolocation')).toBeNull();
     await userEvent.click(
       canvas.getByRole('button', { name: 'Change who sees it' })
     );
@@ -90,7 +81,7 @@ export const Empty: Story = {
   },
 };
 
-/** The device has not read the person's location or sharing settings yet. */
+/** The saved details and sharing settings are still loading. */
 export const Loading: Story = {
   args: { draft: EMPTY, loading: true, privacy: undefined },
   play: async ({ canvasElement }) => {
@@ -99,7 +90,7 @@ export const Loading: Story = {
       await canvas.findByTestId('profile-details-save')
     ).toBeDisabled();
     await expect(canvas.queryByTestId('profile-location-audience')).toBeNull();
-    await expect(canvas.queryByTestId('profile-nearby-status')).toBeNull();
+    await expect(canvas.queryByTestId('profile-stop-geolocation')).toBeNull();
   },
 };
 
@@ -135,29 +126,17 @@ export const LocationForFriends: Story = {
   },
 };
 
-/**
- * This device's location is in use for nearby players: the group says On,
- * offers Update location, and Stop using my location turns it off.
- */
+const WITH_LOCATION: ProfileDetailsDraft = { ...FILLED, deviceLocation: 'saved' };
+
+/** A previously saved device location can be removed without requesting a new one. */
 export const WithCoordinates: Story = {
-  args: {
-    draft: { ...FILLED, latMicros: 45_517_000, lngMicros: -122_650_000 },
-  },
-  play: async ({ args, canvasElement }) => {
+  args: { draft: WITH_LOCATION },
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByTestId('profile-nearby-status')
-    ).toHaveTextContent(/^On\./);
-    await expect(
-      canvas.getByRole('button', { name: 'Update location' })
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Stop using my location' })
-    );
-    await expect(args.onPatch).toHaveBeenCalledWith({
-      latMicros: null,
-      lngMicros: null,
-    });
+      await canvas.findByRole('button', { name: 'Remove saved device location' })
+    ).toBeEnabled();
+    await expect(canvas.queryByTestId('profile-use-geolocation')).toBeNull();
   },
 };
 
@@ -169,45 +148,22 @@ export const LongContent: Story = {
       city: 'Saint-Jean-sur-Richelieu',
       region: 'Quebec',
       country: 'Canada',
-      timezone: 'America/Toronto',
     },
   },
 };
 
-/** Use current location is asking the device where it is. */
-export const DetectingLocation: Story = {
-  args: { onCaptureLocation: never() },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Use current location' })
-    );
-    outlastLoadingDelay(canvasElement);
-    await expect(
-      await canvas.findByRole('button', { name: 'Detecting location…' })
-    ).toBeVisible();
-  },
-};
-
-/** A captured location stays in the draft until the person saves it. */
+// Preserve the story URLs used by the form layout checks across screen sizes.
+/** Removal stays in the draft until the player saves. */
 export const LocationCaptured: Story = {
+  name: 'Device location removal pending',
+  args: { draft: WITH_LOCATION },
   render: (args) => {
     const [draft, setDraft] = createSignal(args.draft);
-    const capture = async () => {
-      await args.onCaptureLocation();
-      setDraft((before) => ({
-        ...before,
-        latMicros: 45_517_000,
-        lngMicros: -122_650_000,
-      }));
-    };
     return (
       <ProfileDetailsScreenView
         draft={draft()}
-        geolocationSupported={args.geolocationSupported}
         privacy={args.privacy}
         onOpenPrivacy={args.onOpenPrivacy}
-        onCaptureLocation={capture}
         onSave={args.onSave}
         onCancel={args.onCancel}
         onPatch={(patch) => setDraft((before) => ({ ...before, ...patch }))}
@@ -217,45 +173,35 @@ export const LocationCaptured: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Use current location' })
+      await canvas.findByRole('button', { name: 'Remove saved device location' })
     );
-    await expect(args.onCaptureLocation).toHaveBeenCalledOnce();
+    await expect(args.onSave).not.toHaveBeenCalled();
     await expect(
       await canvas.findByTestId('profile-location-feedback')
-    ).toHaveTextContent('Location added. Save details to keep it.');
+    ).toHaveTextContent('Save details to remove your saved device location.');
     await expect(
-      canvas.getByRole('button', { name: 'Update location' })
-    ).toBeVisible();
+      canvas.getByRole('button', { name: 'Undo removal' })
+    ).toBeEnabled();
   },
 };
 
-/** A location permission failure stays beside the control that can retry it. */
+/** A failed removal leaves the choice and the typed place intact for retry. */
 export const LocationDenied: Story = {
+  name: 'Device location removal failed',
   args: {
-    onCaptureLocation: fn(() => Promise.reject(new Error('denied'))),
+    draft: { ...FILLED, deviceLocation: 'remove' },
+    onSave: fn(() => Promise.reject(new Error('offline'))),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Use current location' })
+      await canvas.findByRole('button', { name: 'Save details' })
     );
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'Could not access your location. Check location permissions.'
+      "Couldn't save your details"
     );
-  },
-};
-
-/** A device that cannot tell where it is says so instead of offering a capture that must fail. */
-export const LocationUnsupported: Story = {
-  args: { geolocationSupported: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('profile-nearby-unsupported')
-    ).toHaveTextContent('This device cannot share its location.');
-    await expect(
-      canvas.queryByRole('button', { name: 'Use current location' })
-    ).toBeNull();
+    await expect(canvas.getByTestId('profile-location-feedback')).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: 'City' })).toHaveValue('Portland');
   },
 };
 

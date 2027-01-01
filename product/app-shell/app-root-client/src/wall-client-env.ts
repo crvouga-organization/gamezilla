@@ -53,6 +53,7 @@ import {
 import { getMainSqliteDbName } from '@product/app-root-shared/main-sqlite-db-name';
 import { openAppAt } from '@product/app-root-shared/reload-app';
 import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { assembleClientEnv } from './assemble-client-env';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
@@ -455,7 +456,10 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const geolocation = wallWebGeolocationPort();
   const frame =
     args.frame ?? createWallFramePort(browserRuntime.timers, monotonicClock);
-  const origin = (): string => readBrowserOrigin() ?? serverUrl;
+  const origin = (): string =>
+    args.platform === undefined
+      ? (readBrowserOrigin() ?? serverUrl)
+      : webOrigin();
   return assembleClientEnv({
     ...platform,
     ...webDevicePorts({

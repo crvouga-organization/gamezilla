@@ -128,6 +128,21 @@ test.each(['guest', 'member'])(
   240_000
 );
 
+test.each([false, true])(
+  'Games opens a chosen board in two presses and leaves one hosted space (already hosting: %s)',
+  async (hosting) => {
+    await using s = await openHarness();
+    if (hosting) await s.apply(startSpace, 'alice');
+    await s.apply(openSpacesTab, 'alice');
+    const choose = press(s, Handles.spacesGamesTab, 'browse-game-connect-four');
+    expect(await openBoard(s, CONNECT_FOUR, choose)).toBe(2);
+    await s.apply(openSpacesTab, 'alice');
+    await s.apply(tap, Handles.spacesActiveTab);
+    expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
+  },
+  120_000
+);
+
 test('a returning player gets a new board of their last game without a press, in the same space', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');

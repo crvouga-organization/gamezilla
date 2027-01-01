@@ -76,6 +76,94 @@ describe("Connect Four's game client", () => {
   });
 });
 
+function press(button: HTMLElement, options: KeyboardEventInit) {
+  return button.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      ...options,
+    })
+  );
+}
+
+describe('numbered columns', () => {
+  test('a number focuses its column without choosing or committing a move on any width', async () => {
+    for (const [position, number] of [
+      [MID_GAME, 7],
+      ['c4:2:c81:3,4,4,3,5,2,6,5', 8],
+      ['c4:2:c91:2,0,3,0,4,0,5,0', 9],
+    ] as const) {
+      const view = board({ confirmDrop: true }, { position });
+      await settled();
+      expect(view.getByTestId('board')).toHaveAttribute(
+        'data-numbered',
+        'true'
+      );
+      const first = column(view, 1);
+      const last = column(view, number);
+      first.focus();
+      press(first, { key: String(number) });
+      expect(last).toHaveFocus();
+      expect(last.querySelector('[data-column-number]')?.textContent).toBe(
+        String(number)
+      );
+      expect(last.getAttribute('aria-keyshortcuts')?.split(' ')).toContain(
+        String(number)
+      );
+      expect(last).toHaveAttribute('data-previewed', 'true');
+      expect(view.drops).toEqual([]);
+      click(last);
+      flush();
+      expect(prompt(view)).toBe(`Select column ${number} again to drop`);
+      expect(view.drops).toEqual([]);
+      click(last);
+      expect(view.drops).toEqual([number - 1]);
+      view.unmount();
+    }
+  });
+
+  test('modified, composing and out-of-range numbers leave the keyboard destination alone', async () => {
+    const view = board({});
+    await settled();
+    const first = column(view, 1);
+    first.focus();
+    for (const init of [
+      { key: '0' },
+      { key: '8' },
+      { key: '9' },
+      { key: '2', ctrlKey: true },
+      { key: '3', altKey: true },
+      { key: '4', metaKey: true },
+      { key: '5', shiftKey: true },
+      { key: '6', isComposing: true },
+    ]) {
+      expect(press(first, init)).toBe(true);
+      expect(first).toHaveFocus();
+    }
+    expect(view.drops).toEqual([]);
+    view.unmount();
+  });
+
+  test('numbers inspect a full column and a spectator board without offering a drop', async () => {
+    const position = encodeConnectFour(replayConnectFour([1, 1, 1, 1, 1, 1]));
+    for (const interactive of [true, false]) {
+      const view = board({}, { position, interactive });
+      await settled();
+      const first = column(view, 1);
+      const second = column(view, 2);
+      first.focus();
+      press(first, { key: '2' });
+      expect(second).toHaveFocus();
+      expect(second.getAttribute('aria-keyshortcuts')).not.toContain('Enter');
+      expect(second).toHaveAttribute('aria-disabled', 'true');
+      expect(second).toHaveAttribute('data-previewed', 'false');
+      click(second);
+      expect(view.drops).toEqual([]);
+      view.unmount();
+    }
+  });
+});
+
 describe('confirm before dropping', () => {
   test('is off by default: one selection drops the disc at once', async () => {
     const view = board({});
@@ -89,7 +177,7 @@ describe('confirm before dropping', () => {
   test('on: the first selection only chooses the column, the second drops', async () => {
     const view = board({ confirmDrop: true });
     await settled();
-    expect(prompt(view)).toBe('Pick a column, then select it again to drop');
+    expect(prompt(view)).toBe('Select a column twice to drop');
     click(column(view, 5));
     flush();
     expect(view.drops).toEqual([]);
@@ -154,10 +242,10 @@ describe('what the board shows the eye before a drop', () => {
   const notice = (view: { getByTestId: (id: string) => HTMLElement }) =>
     view.getByTestId('board-prompt').getAttribute('data-notice');
 
-  test('a chosen column says over the rack that it waits for a second selection', async () => {
+  test('the confirmation row stays in place while choosing and confirming a column', async () => {
     const view = board({ confirmDrop: true });
     await settled();
-    expect(notice(view)).toBe('false');
+    expect(notice(view)).toBe('true');
     click(column(view, 5));
     flush();
     expect(notice(view)).toBe('true');
@@ -165,7 +253,7 @@ describe('what the board shows the eye before a drop', () => {
     click(column(view, 5));
     flush();
     expect(view.drops).toEqual([4]);
-    expect(notice(view)).toBe('false');
+    expect(notice(view)).toBe('true');
     view.unmount();
   });
 

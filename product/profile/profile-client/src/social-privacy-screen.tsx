@@ -286,7 +286,7 @@ export function SocialPrivacyScreen(): JSX.Element {
     <SocialPrivacyScreenView
       loading={isLoading()}
       settings={settings()}
-      onPatch={(partial) => savePrivacy({ ...settings(), ...partial })}
+      onPatch={savePrivacy}
       onOpenAccountPrivacy={router.push}
     />
   );

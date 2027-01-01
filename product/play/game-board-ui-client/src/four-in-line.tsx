@@ -52,9 +52,9 @@ function boardPrompt(
   if (finished || !interactive) return '';
   if (options.popMode)
     return options.confirming
-      ? t`Pick a column, then select it again to pop`
+      ? t`Select a column twice to pop`
       : t`Pick a column to pop your bottom disc`;
-  if (options.confirming) return t`Pick a column, then select it again to drop`;
+  if (options.confirming) return t`Select a column twice to drop`;
   return options.drawToAnswer
     ? t`Drop a disc to decline and play on`
     : t`Pick a column to drop your disc`;
@@ -81,14 +81,15 @@ function previewPromptText(
 function keyboardHelpText(
   playable: boolean,
   popMode: boolean,
-  confirming: boolean
+  confirming: boolean,
+  columns: number
 ): string {
-  if (!playable) return t`Left/Right to inspect columns`;
+  if (!playable) return t`1–${columns} or arrows to inspect columns`;
   if (confirming)
-    return t`Left/Right to choose · Enter or Space twice to confirm`;
+    return t`1–${columns} or arrows · Enter or Space twice to confirm`;
   return popMode
-    ? t`Left/Right to choose · Enter or Space pops`
-    : t`Left/Right to choose · Enter or Space drops`;
+    ? t`1–${columns} or arrows · Enter or Space pops`
+    : t`1–${columns} or arrows · Enter or Space drops`;
 }
 
 function cellLabelText(
@@ -222,7 +223,12 @@ function createTurn(props: TurnProps) {
     playable,
     choice,
     columnLabel,
-    keyboardHelp: () => keyboardHelpText(playable(), popMode(), confirming()),
+    fullColumnPrompt: (column: number) =>
+      popMode()
+        ? t`Column ${column + 1} has none of your discs at the bottom.`
+        : t`Column ${column + 1} is full. Choose another column.`,
+    keyboardHelp: () =>
+      keyboardHelpText(playable(), popMode(), confirming(), columns()),
   };
 }
 
@@ -247,8 +253,9 @@ export function FourInLine(props: TurnProps): JSX.Element {
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
       chosen={choice.chosen() ?? suggestion()}
-      confirming={choice.chosen() !== null}
+      confirming={view.confirming() && view.playable()}
       dropMarkers={props.dropMarkers}
+      numbered
       reviewColumn={props.control.kind === 'observe' ? suggestion() : undefined}
       animated={props.preferences.followDrops}
       interactive={view.playable()}
@@ -272,11 +279,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
           view.popMode()
         )
       }
-      fullColumnPrompt={(column) =>
-        view.popMode()
-          ? t`Column ${column + 1} has none of your discs at the bottom.`
-          : t`Column ${column + 1} is full. Choose another column.`
-      }
+      fullColumnPrompt={view.fullColumnPrompt}
       keyboardHelp={view.keyboardHelp()}
       cellLabel={(column, row, disc) =>
         cellLabelText(game(), column, row, disc)

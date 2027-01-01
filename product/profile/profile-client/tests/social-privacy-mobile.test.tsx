@@ -1,16 +1,31 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
+import {
+  createSecureStorageStore,
+  SecureStorageStoreProvider,
+} from '@platform/secure-storage-client/solid';
+import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { SocialPrivacyScreenView } from '@product/profile-client/social-privacy-screen';
+import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
+import {
+  SocialPrivacyScreen,
+  SocialPrivacyScreenView,
+} from '@product/profile-client/social-privacy-screen';
 import {
   DEFAULT_SOCIAL_PRIVACY,
   type SocialPrivacySettings,
 } from '@product/profile-shared/social-types';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { fakeSyncEngine } from './fake-sync-engine';
+import { STILL_CLOCK } from './still-clock';
 
 afterEach(cleanup);
 
@@ -23,15 +38,21 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-const STILL = {
-  clock: { now: () => Date.parse('2024-01-01T00:00:00.000Z') },
-  timers: {
-    setTimeout: () => 0,
-    clearTimeout: () => undefined,
-    setInterval: () => 0,
-    clearInterval: () => undefined,
-  },
-};
+function renderPrivacyPage(page: () => JSX.Element, viewport = PHONE) {
+  const { container } = renderWithI18n(() => (
+    <ClockProvider clock={STILL_CLOCK.clock} timers={STILL_CLOCK.timers}>
+      <TaskContext
+        viewport={viewport}
+        destination={router}
+        collection={viewport}
+      >
+        {page()}
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  return container;
+}
 
 function mountSocialPrivacy(
   viewport = PHONE,
@@ -39,25 +60,112 @@ function mountSocialPrivacy(
     Promise.resolve(),
   loading: () => boolean = () => false
 ): HTMLElement {
-  const { container } = renderWithI18n(() => (
-    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
-      <TaskContext
-        viewport={viewport}
-        destination={router}
-        collection={viewport}
-      >
-        <SocialPrivacyScreenView
-          loading={loading()}
-          settings={DEFAULT_SOCIAL_PRIVACY}
-          onPatch={onPatch}
-          onOpenAccountPrivacy={() => undefined}
-        />
-      </TaskContext>
-    </ClockProvider>
-  ));
-
-  return container;
+  return renderPrivacyPage(
+    () => (
+      <SocialPrivacyScreenView
+        loading={loading()}
+        settings={DEFAULT_SOCIAL_PRIVACY}
+        onPatch={onPatch}
+        onOpenAccountPrivacy={() => undefined}
+      />
+    ),
+    viewport
+  );
 }
+
+async function mountConnectedPrivacy(mutate: MutationClient['mutate']) {
+  const store = createSecureStorageStore({
+    getItem: async () => '08ec5255-3ed5-4d8c-9ad9-bd183cb34448',
+    setItem: async () => undefined,
+    deleteItem: async () => undefined,
+  });
+  await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
+  const empty = [] as const;
+  const engine = fakeSyncEngine({
+    watch: () => ({
+      getSnapshot: () => empty,
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+  });
+  const client: MutationClient = {
+    query: async () => [],
+    mutate,
+    drain: async () => undefined,
+  };
+  renderPrivacyPage(() => (
+    <SecureStorageStoreProvider value={store}>
+      <SyncEngineProvider value={engine}>
+        <MutationClientContext value={client}>
+          <SocialPrivacyScreen />
+        </MutationClientContext>
+      </SyncEngineProvider>
+    </SecureStorageStoreProvider>
+  ));
+  return store;
+}
+
+test('two quick privacy edits send only their fields and a refusal rolls back just that switch', async () => {
+  const first = Promise.withResolvers<MutateResult>();
+  const second = Promise.withResolvers<MutateResult>();
+  const changes: unknown[] = [];
+  await mountConnectedPrivacy((mutation, args) => {
+    changes.push({ name: mutation.name, args });
+    return changes.length === 1 ? first.promise : second.promise;
+  });
+  const privateAccount = screen.getByRole('switch', {
+    name: 'Private account',
+  });
+  const search = screen.getByRole('switch', { name: 'Discoverable in search' });
+  privateAccount.click();
+  search.click();
+  flush();
+  expect(changes).toEqual([
+    { name: 'updatePrivacySettings', args: { accountPrivate: true } },
+    { name: 'updatePrivacySettings', args: { discoverableInSearch: false } },
+  ]);
+  expect(privateAccount).toHaveAttribute('aria-checked', 'true');
+  expect(search).toHaveAttribute('aria-checked', 'false');
+  expect(screen.getByText(/Your account is private/)).toBeTruthy();
+  first.resolve({ ok: true, mutationId: 'private' });
+  second.resolve({ ok: false, failures: [] });
+  await waitFor(() => {
+    flush();
+    expect(search).toHaveAttribute('aria-checked', 'true');
+  });
+  expect(privateAccount).toHaveAttribute('aria-checked', 'true');
+});
+
+test('accepted and pending privacy edits stay with their owner when accounts change', async () => {
+  const first = Promise.withResolvers<MutateResult>();
+  const second = Promise.withResolvers<MutateResult>();
+  let calls = 0;
+  const store = await mountConnectedPrivacy(() =>
+    ++calls === 1 ? first.promise : second.promise
+  );
+  const privateAccount = screen.getByRole('switch', {
+    name: 'Private account',
+  });
+  const search = screen.getByRole('switch', { name: 'Discoverable in search' });
+  privateAccount.click();
+  search.click();
+  first.resolve({ ok: true, mutationId: 'private' });
+  await first.promise;
+  flush();
+  expect(privateAccount).toHaveAttribute('aria-checked', 'true');
+  expect(search).toHaveAttribute('aria-checked', 'false');
+  store.setValue(
+    LAST_LOCAL_ACCOUNT_ID_KEY,
+    '66acc2b0-2304-46d9-8edc-482c8107a6a0'
+  );
+  flush();
+  expect(privateAccount).toHaveAttribute('aria-checked', 'false');
+  expect(search).toHaveAttribute('aria-checked', 'true');
+  second.resolve({ ok: true, mutationId: 'search' });
+  await second.promise;
+  flush();
+  expect(search).toHaveAttribute('aria-checked', 'true');
+});
 
 test('privacy controls wait for the saved settings before allowing edits', () => {
   const [loading, setLoading] = createSignal(true);

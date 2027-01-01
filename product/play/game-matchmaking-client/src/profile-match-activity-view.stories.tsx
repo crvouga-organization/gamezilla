@@ -7,7 +7,7 @@ import {
   storyActivityItem,
 } from '@product/profile-client/profile-social-story.example';
 import { SocialActivityFeedView } from '@product/profile-client/social-activity-feed-view';
-import { fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import {
   createJSXDecorator,
   type Meta,
@@ -42,26 +42,66 @@ export const RecentMatches: Story = {};
 export const Empty: Story = { args: { state: EMPTY_ACTIVITY } };
 export const Offline: Story = { args: { state: OFFLINE_ACTIVITY } };
 export const Downloading: Story = {
-  args: { state: { kind: 'not_downloaded', sync: 'downloading' } },
+  args: {
+    state: {
+      stats: { kind: 'not_downloaded', sync: 'downloading' },
+      history: { kind: 'not_downloaded', sync: 'downloading' },
+    },
+  },
 };
 export const NotOnThisDevice: Story = {
-  args: { state: { kind: 'not_downloaded', sync: 'offline' } },
+  args: {
+    state: {
+      stats: { kind: 'not_downloaded', sync: 'offline' },
+      history: { kind: 'not_downloaded', sync: 'offline' },
+    },
+  },
 };
 export const Failed: Story = {
-  args: { state: { kind: 'not_downloaded', sync: 'failed' } },
+  args: {
+    state: {
+      stats: { kind: 'not_downloaded', sync: 'failed' },
+      history: { kind: 'not_downloaded', sync: 'failed' },
+    },
+  },
 };
-export const Denied: Story = { args: { state: { kind: 'denied' } } };
+export const Denied: Story = {
+  args: { state: { stats: { kind: 'denied' }, history: { kind: 'denied' } } },
+};
 
-/** Refreshing failed: the results saved earlier, and that they could not be refreshed. */
+export const PrivateStats: Story = {
+  args: { state: { ...POPULATED_ACTIVITY, stats: { kind: 'denied' } } },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText('Stats are private')).toBeVisible();
+    await expect(page.queryByTestId('profile-matches-finished')).toBeNull();
+    await expect(
+      page.getByTestId('profile-match-activity-feed')
+    ).toHaveTextContent('Battleship');
+  },
+};
+
+export const PrivateHistory: Story = {
+  args: { state: { ...POPULATED_ACTIVITY, history: { kind: 'denied' } } },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText('Match history is private')).toBeVisible();
+    await expect(page.queryByTestId('profile-match-activity-feed')).toBeNull();
+    await expect(
+      page.getByTestId('profile-matches-finished')
+    ).toHaveTextContent('12');
+  },
+};
+
 export const RefreshFailed: Story = {
   args: {
-    state:
-      POPULATED_ACTIVITY.kind === 'ready'
-        ? {
-            ...POPULATED_ACTIVITY,
-            notice: { kind: 'failed', validatedAt: '2026-11-30T07:30:00Z' },
-          }
-        : POPULATED_ACTIVITY,
+    state: {
+      ...POPULATED_ACTIVITY,
+      history: {
+        ...POPULATED_ACTIVITY.history,
+        notice: { kind: 'failed', validatedAt: '2026-11-30T07:30:00Z' },
+      },
+    },
   },
 };
 

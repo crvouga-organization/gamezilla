@@ -6,7 +6,7 @@ import { blank, mountDetailsScreen, OWNER_ID } from './mount-profile-details';
 
 afterEach(cleanup);
 
-test('rehydrates coordinates-only profile details and preserves them on save', async () => {
+test('shows the removal option for a coordinates-only profile without resending coordinates', async () => {
   const { calls } = await mountDetailsScreen({
     id: OWNER_ID,
     owner_id: OWNER_ID,
@@ -24,7 +24,7 @@ test('rehydrates coordinates-only profile details and preserves them on save', a
 
   await waitFor(() => {
     expect(
-      screen.getByRole('button', { name: 'Stop using my location' })
+      screen.getByRole('button', { name: 'Remove saved device location' })
     ).toBeDefined();
   });
 
@@ -38,8 +38,6 @@ test('rehydrates coordinates-only profile details and preserves them on save', a
       region: null,
       country: null,
       timezone: 'America/Los_Angeles',
-      latitudeMicros: 45_517_000,
-      longitudeMicros: -122_650_000,
       playStyle: null,
     },
   });
@@ -77,8 +75,7 @@ test('rehydrates region-only profile details and preserves region on save', asyn
     city: null,
     region: 'Oregon',
     country: null,
-    latitudeMicros: null,
-    longitudeMicros: null,
+    timezone: null,
     playStyle: null,
   });
 });
@@ -152,43 +149,39 @@ test('a late profile snapshot fills untouched fields and keeps local edits', asy
 });
 
 test('changing language updates both profile actions without remounting', async () => {
-  const { i18n } = await mountDetailsScreen(blank, true, {
-    getCurrentPosition: () => Promise.reject(new Error('unused')),
+  const { i18n } = await mountDetailsScreen({
+    ...blank,
+    latitude_micros: 0,
+    longitude_micros: 0,
   });
   expect(screen.getByRole('button', { name: 'Save details' })).toBeTruthy();
   i18n.loadAndActivate({
     locale: 'fr',
-    messages: { XoFjKH: ['Enregistrer'], lIngw8: ['Localiser'] },
+    messages: { XoFjKH: ['Enregistrer'], ysNllr: ['Supprimer la position enregistrée'] },
   });
   flush();
   expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Localiser' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Supprimer la position enregistrée' })).toBeTruthy();
 });
 
 test('a partial draft cannot erase unseen values while the profile is loading', async () => {
   const { calls, publish } = await mountDetailsScreen(blank, false);
   expect(screen.queryByTestId('profile-location-audience')).toBeNull();
-  expect(screen.queryByTestId('profile-nearby-status')).toBeNull();
+  expect(screen.queryByTestId('profile-stop-geolocation')).toBeNull();
   screen.getByTestId('profile-details-save').click();
   flush();
   expect(calls).toHaveLength(0);
   publish({ ...blank, latitude_micros: 1200000, longitude_micros: 3400000 });
   await waitFor(() =>
     expect(
-      screen.getByRole('button', { name: 'Stop using my location' })
+      screen.getByRole('button', { name: 'Remove saved device location' })
     ).toBeTruthy()
   );
   expect(screen.getByTestId('profile-location-audience')).toBeTruthy();
-  expect(screen.getByTestId('profile-nearby-status').textContent).toContain(
-    'On.'
-  );
   screen.getByTestId('profile-details-save').click();
-  await waitFor(() =>
-    expect(calls[0]?.args).toMatchObject({
-      latitudeMicros: 1200000,
-      longitudeMicros: 3400000,
-    })
-  );
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]?.args).not.toHaveProperty('latitudeMicros');
+  expect(calls[0]?.args).not.toHaveProperty('longitudeMicros');
 });
 
 // regression: profile-details-buttons-drop-when-read
@@ -201,7 +194,7 @@ test('the buttons under the form wait until the saved details are in it', async 
   expect(waiting()).toBe(true);
   publish({ ...blank, city: 'Eugene' });
   await waitFor(() =>
-    expect(screen.getByTestId('profile-nearby-status')).toBeTruthy()
+    expect(screen.getByDisplayValue('Eugene')).toBeTruthy()
   );
   expect(waiting()).toBe(false);
 });
@@ -222,27 +215,5 @@ test('an account change retires the previous draft before the next save', async 
   screen.getByTestId('profile-details-save').click();
   await waitFor(() =>
     expect(calls[0]?.args).toMatchObject({ city: 'Seattle' })
-  );
-});
-
-test('saved coordinates can be removed on a device without location access', async () => {
-  const { calls } = await mountDetailsScreen({
-    ...blank,
-    latitude_micros: 4000000,
-    longitude_micros: 6000000,
-  });
-  const stop = await screen.findByRole('button', {
-    name: 'Stop using my location',
-  });
-  expect(screen.queryByTestId('profile-use-geolocation')).toBeNull();
-  fireEvent.click(stop);
-  flush();
-  expect(screen.getByTestId('profile-nearby-unsupported')).toBeTruthy();
-  fireEvent.click(screen.getByTestId('profile-details-save'));
-  await waitFor(() =>
-    expect(calls[0]?.args).toMatchObject({
-      latitudeMicros: null,
-      longitudeMicros: null,
-    })
   );
 });

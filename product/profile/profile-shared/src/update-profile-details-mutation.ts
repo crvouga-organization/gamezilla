@@ -22,27 +22,20 @@ const updateProfileDetailsArgs = z.strictObject({
     .nullable()
     .optional()
     .transform((v) => (isTimeZone(v) ? v : null)),
-  latitudeMicros: z
-    .number()
-    .int()
-    .min(-90_000_000)
-    .max(90_000_000)
-    .nullable()
-    .optional()
-    .transform((v) => v ?? null),
-  longitudeMicros: z
-    .number()
-    .int()
-    .min(-180_000_000)
-    .max(180_000_000)
-    .nullable()
-    .optional()
-    .transform((v) => v ?? null),
+  latitudeMicros: z.number().int().min(-90_000_000).max(90_000_000).nullish(),
+  longitudeMicros: z.number().int().min(-180_000_000).max(180_000_000).nullish(),
   playStyle: playStyleSchema
     .nullable()
     .optional()
     .transform((v) => v ?? null),
-});
+}).transform(({ latitudeMicros, longitudeMicros, ...details }) => ({
+  ...details,
+  // Older clients queued coordinates with other edits. Keep those edits,
+  // but only forward an explicit request to remove both coordinates.
+  ...(latitudeMicros === null && longitudeMicros === null
+    ? { latitudeMicros, longitudeMicros }
+    : {}),
+}));
 
 export type UpdateProfileDetailsInput = z.output<
   typeof updateProfileDetailsArgs
@@ -70,22 +63,23 @@ export const updateProfileDetailsMutation = defineMutation({
       `);
       return;
     }
+    const clearLocation =
+      args.latitudeMicros === null && args.longitudeMicros === null
+        ? sql`latitude_micros = NULL, longitude_micros = NULL,`
+        : sql``;
     await tx.run(sql`
       INSERT INTO profile_details (
-        id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style, deleted_at
+        id, owner_id, city, region, country, timezone, play_style, deleted_at
       ) VALUES (
         ${id}, ${id}, ${args.city}, ${args.region}, ${args.country},
-        ${args.timezone}, ${args.latitudeMicros}, ${args.longitudeMicros},
-        ${args.playStyle}, NULL
+        ${args.timezone}, ${args.playStyle}, NULL
       )
       ON CONFLICT (owner_id) DO UPDATE SET
         city = EXCLUDED.city,
         region = EXCLUDED.region,
         country = EXCLUDED.country,
         timezone = EXCLUDED.timezone,
-        latitude_micros = EXCLUDED.latitude_micros,
-        longitude_micros = EXCLUDED.longitude_micros,
+        ${clearLocation}
         play_style = EXCLUDED.play_style,
         deleted_at = NULL
     `);

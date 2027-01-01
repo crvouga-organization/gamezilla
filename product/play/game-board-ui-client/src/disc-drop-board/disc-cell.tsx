@@ -64,3 +64,24 @@ export function DiscCell(props: {
 function discMark(disc: number): string {
   return disc === 1 ? '●' : disc === 2 ? '◆' : '';
 }
+
+export function DropMarker(props: {
+  board: DiscDropBoardProps;
+  column: number;
+  previewed: boolean;
+}): JSX.Element {
+  return (
+    <span
+      class={
+        props.board.numbered
+          ? `${styles['number']} text textCaption`
+          : styles['drop']
+      }
+      data-column-number={props.board.numbered ? props.column + 1 : undefined}
+      data-disc={props.previewed ? props.board.active : 0}
+      aria-hidden="true"
+    >
+      <span>{props.column + 1}</span>
+    </span>
+  );
+}

@@ -21,9 +21,10 @@ export type SpacesScreenViewProps = {
   readonly hostedCount: number;
   /** Spaces to show, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected filter chip (`Active`, `Discover`). */
+  /** Selected lobby tab. */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
+  readonly renderGames?: (() => JSX.Element) | undefined;
   readonly showDiscover?: boolean | undefined;
   /** A refused start / stop / leave, floated over the lobby. */
   readonly notice?: JSX.Element;
@@ -69,6 +70,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       spaces={props.spaces}
       filter={props.filter}
       onFilterChange={props.onFilterChange}
+      renderGames={props.renderGames}
       showDiscover={props.showDiscover}
       recommended={props.recommended}
       accountAction={props.accountAction}

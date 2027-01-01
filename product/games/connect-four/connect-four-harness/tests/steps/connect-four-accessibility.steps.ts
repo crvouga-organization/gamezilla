@@ -41,6 +41,13 @@ Then('the Connect Four board has no played discs', async (w) => {
   expect((await four(w)).game.moves).toHaveLength(0);
 });
 Then(
+  'Connect Four column {int} announces its number as a keyboard shortcut',
+  async (w, column: number) => {
+    const view = await w.s.read(connectFourColumn, 'alice', column - 1);
+    expect(view.shortcuts?.split(' ')).toContain(String(column));
+  }
+);
+Then(
   'Connect Four column {int} is identified as full and unavailable',
   async (w, column: number) => {
     const view = await w.s.read(connectFourColumn, 'alice', column - 1);

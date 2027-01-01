@@ -5,11 +5,13 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
+import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
@@ -25,6 +27,12 @@ import { useSpaceLink } from './use-space-link';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
+
+const LobbyGames = deferredComponent(() => import('./lobby-games'), {
+  fallback: () => (
+    <Loading scope="page" caption={<Trans>Loading games…</Trans>} />
+  ),
+});
 
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
@@ -111,6 +119,8 @@ export function SpacesScreen(): JSX.Element {
   const startSpace = useOpenNewSpace();
   const listReady = useSpacesListReady();
   const lobby = useSpacesLobby();
+  const games = useQuickPlayGames();
+  const renderGames = () => <LobbyGames games={games()} />;
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
@@ -130,6 +140,7 @@ export function SpacesScreen(): JSX.Element {
         spaces={lobby.spaces()}
         filter={filter()}
         onFilterChange={setFilter}
+        renderGames={games().length > 0 ? renderGames : undefined}
         accountAction={
           filter() === 'active' ? (
             <LobbyAccountAction
@@ -150,9 +161,7 @@ export function SpacesScreen(): JSX.Element {
         onOpenSpace={openSpace}
         onPlayNow={playNow}
         cardActions={cardActions}
-        wrapLobby={(renderLobby) => (
-          <DeferredLobby>{renderLobby}</DeferredLobby>
-        )}
+        wrapLobby={(render) => <DeferredLobby>{render}</DeferredLobby>}
       />
       <Show when={lastRenamingSpaceId() !== ''}>
         <RenameSpaceModal

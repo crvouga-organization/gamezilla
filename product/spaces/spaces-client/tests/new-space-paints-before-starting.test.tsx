@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -21,6 +21,11 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
+import {
+  type QuickPlayGame,
+  QuickPlayGamesContext,
+} from '@product/quick-play-client/quick-play-games';
+import { EnsureGamesLoadedContext } from '@product/spaces-client/game-registry-source';
 import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
 import { SpacesScreen } from '@product/spaces-client/spaces-screen';
@@ -40,6 +45,15 @@ beforeAll(preloadStartSpaceMutation);
 afterEach(cleanup);
 
 const ME = '0b8f6c52-6a0b-4d9e-9c3e-2f1f5d0a7c11';
+const GAMES: readonly QuickPlayGame[] = [
+  {
+    id: 'draughts',
+    name: 'Draughts',
+    alsoCalled: 'checkers',
+    goal: 'Capture the other pieces.',
+    kinds: ['computer', 'person', 'puzzle'],
+  },
+];
 
 function paintedScreen() {
   const waiting = new Map<number, (at: number) => void>();
@@ -117,14 +131,25 @@ function createLobbyEnvironment(mutations: string[]) {
     setItem: async () => undefined,
     deleteItem: async () => undefined,
   });
+  const history = memoryHistory();
+  const loadGames = mock();
   const Router = createRouter({
-    history: memoryHistory(),
+    history,
     routes: [
-      { path: '/', component: () => <SpacesScreen /> },
+      {
+        path: '/',
+        component: () => (
+          <QuickPlayGamesContext value={() => GAMES}>
+            <EnsureGamesLoadedContext value={loadGames}>
+              <SpacesScreen />
+            </EnsureGamesLoadedContext>
+          </QuickPlayGamesContext>
+        ),
+      },
       { path: '/space/:spaceId', component: () => null },
     ],
   });
-  return { mutationClient, engine, storage, Router };
+  return { mutationClient, engine, storage, Router, history, loadGames };
 }
 
 function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
@@ -133,7 +158,7 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
   const mutations: string[] = [];
   const env = createLobbyEnvironment(mutations);
   const frame = options.synchronized === false ? undefined : painted.port;
-  const view = renderWithI18n(() => (
+  const { unmount } = renderWithI18n(() => (
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <ClockProvider clock={clock} timers={timers} frame={frame}>
         <SecureStorageStoreProvider value={env.storage}>
@@ -182,7 +207,8 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
     await flushAsync();
   };
 
-  return { mutations, paintThenRun, unmount: view.unmount };
+  const { history, loadGames } = env;
+  return { mutations, paintThenRun, unmount, history, loadGames };
 }
 
 const MOST_TURNS_BEFORE_IT_SETTLES = 100;
@@ -208,6 +234,46 @@ test('tapping New space paints before starting the space mutation', async () => 
   await flushAsync();
 
   expect(rig.mutations).toEqual(['startSpace']);
+});
+
+test.each([
+  ['Bots', 'computer'],
+  ['Online', 'person'],
+  ['Puzzles', 'puzzle'],
+] as const)(
+  'Games waits for the first %s choice and one paint before starting exactly one space',
+  async (label, kind) => {
+    const rig = mountSpacesScreen();
+    await rig.paintThenRun();
+    fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+    fireEvent.click(await screen.findByText(label));
+    await rig.paintThenRun();
+    expect(rig.loadGames).not.toHaveBeenCalled();
+    expect(rig.mutations).toEqual([]);
+    const game = screen.getByTestId('browse-game-draughts');
+    fireEvent.click(game);
+    fireEvent.click(game);
+    await flushAsync();
+    expect(rig.loadGames).not.toHaveBeenCalled();
+    expect(rig.mutations).toEqual([]);
+    await rig.paintThenRun();
+    expect(rig.loadGames).toHaveBeenCalledTimes(1);
+    expect(rig.mutations).toEqual(['startSpace']);
+    await rig.paintThenRun();
+    expect(rig.history.get()).toBe(`/space/space-1?game=draughts&play=${kind}`);
+  }
+);
+
+test('leaving Games before paint cancels the pending choice', async () => {
+  const rig = mountSpacesScreen();
+  await rig.paintThenRun();
+  fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+  fireEvent.click(await screen.findByTestId('browse-game-draughts'));
+  fireEvent.click(screen.getByTestId(Handles.spacesActiveTab));
+  await rig.paintThenRun();
+  expect(rig.loadGames).not.toHaveBeenCalled();
+  expect(rig.mutations).toEqual([]);
+  expect(screen.getByTestId(Handles.playNow)).toBeVisible();
 });
 
 test('leaving the lobby before paint cancels a deferred New space start', async () => {

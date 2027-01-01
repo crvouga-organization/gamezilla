@@ -1,6 +1,11 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { PracticeJourney } from '@product/game-menu-client/game-menu-catalog.example';
+import {
+  boardArgs,
+  renderGameTable,
+} from '@product/game-session-client/game-frame-table.example';
 import { PongBoard } from '@product/pong-client/pong-board';
 import { pongGameClient } from '@product/pong-client/pong-game-client';
 import { pongConfig } from '@product/pong-shared/pong-config';
@@ -9,6 +14,7 @@ import { initialPongState } from '@product/pong-shared/pong-state';
 import { createPongStep } from '@product/pong-shared/pong-step';
 import { configurePong } from '@product/pong-shared/pong-variant';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { Loading } from 'solid-js';
 import { renderOnDevice } from './render';
 
 afterEach(cleanup);
@@ -126,4 +132,44 @@ test('no drill follows an unfinished court or covers a history replay', () => {
   cleanup();
   mount(ending('serve'), true);
   expect(screen.queryByTestId('result-practice')).toBeNull();
+});
+
+test('a completed table keeps its dismissed result and returns focus to the drill', async () => {
+  const args = boardArgs(ending('serve'));
+  renderOnDevice(() => (
+    <TaskContext scope="application" viewport={{ width: 320, height: 568 }}>
+      <Loading fallback={null}>
+        <PracticeJourney game={pongGameClient}>
+          {renderGameTable(
+            {
+              gameId: pongGameClient.id,
+              presentation: pongGameClient.presentation,
+            },
+            TWO_PLAYER_SIDES,
+            args,
+            {
+              parameters: {
+                table: {
+                  turns: false,
+                  ending: { winner: 'black', reason: 'score target' },
+                },
+              },
+            }
+          )}
+        </PracticeJourney>
+      </Loading>
+    </TaskContext>
+  ));
+  (await screen.findByTestId('game-result-close')).click();
+  const drill = await screen.findByRole('button', {
+    name: 'Practice angled returns',
+  });
+  drill.click();
+  (await screen.findByRole('button', { name: 'Back to results' })).click();
+  const resumed = await screen.findByRole('button', {
+    name: 'Practice angled returns',
+  });
+  expect(resumed).toBe(drill);
+  expect(screen.queryByTestId('game-result-close')).toBeNull();
+  expect(document.activeElement).toBe(resumed);
 });

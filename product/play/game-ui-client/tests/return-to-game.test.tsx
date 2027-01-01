@@ -1,8 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
+import { GameMenuScreen } from '@product/game-ui-client/game-menu-screen';
 import { ResumeGame } from '@product/game-ui-client/return-to-game';
-import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -73,4 +76,49 @@ test('compact matchmaking keeps a short return command and names the matched gam
     view.getByRole('button', { name: 'Return to your matched game' })
       .textContent
   ).toBe('Return to your match');
+});
+
+test('a late space return card only reserves room in the menu while it is showing', async () => {
+  const [waiting, setWaiting] = createSignal(false);
+  const view = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 320, height: 568 }}>
+      <Show when={waiting()}>
+        <ResumeGame
+          scope="space"
+          required={false}
+          kind="custom"
+          onReturn={() => undefined}
+        />
+      </Show>
+      <GameMenuScreen
+        screenId="game-home"
+        gameId="chess"
+        title="Chess"
+        choices={[]}
+        dataSet={{ testid: 'menu' }}
+      />
+    </ThemeProvider>
+  ));
+  const menu = view.getByTestId('menu');
+  const scroll = present(
+    menu.querySelector<HTMLElement>('[data-component="ScrollView"]'),
+    'game menu scroller'
+  );
+  menu.getBoundingClientRect = () => new DOMRect(0, 57, 320, 511);
+  expect(scroll.style.marginBlockEnd).toBe('');
+  setWaiting(true);
+  flush();
+  const stack = present(
+    document.querySelector('[data-component="ToastStack"]'),
+    'space return alert'
+  );
+  stack.getBoundingClientRect = () => new DOMRect(16, 436, 288, 116);
+  await waitFor(() => {
+    expect(Number.parseFloat(scroll.style.marginBlockEnd)).toBeGreaterThanOrEqual(
+      568 - 436
+    );
+  });
+  setWaiting(false);
+  flush();
+  await waitFor(() => expect(scroll.style.marginBlockEnd).toBe(''));
 });

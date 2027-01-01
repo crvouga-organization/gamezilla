@@ -24,32 +24,38 @@ export function MatchSection(props: {
   );
 }
 
+export function MatchStatsPlaceholder(): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Summary
+      state="pending"
+      label={t`Match stats`}
+      figures={[
+        { label: <Trans>Finished</Trans> },
+        { label: <Trans>Wins</Trans> },
+        { label: <Trans>Draws</Trans> },
+      ]}
+    />
+  );
+}
+
+export function MatchHistoryPlaceholder(): JSX.Element {
+  return (
+    <Section purpose="results">
+      <ResultRowsPlaceholder />
+    </Section>
+  );
+}
+
 /** The stats and the recent activity, held at the size they fill once the results arrive. */
 export function MatchActivityPlaceholder(): JSX.Element {
-  const { t } = useLingui();
   return (
     <Section purpose="directory">
       <MatchSection title={<Trans>Match stats</Trans>}>
-        <Summary
-          state="pending"
-          label={t`Match stats`}
-          figures={[
-            {
-              label: <Trans>Finished</Trans>,
-            },
-            {
-              label: <Trans>Wins</Trans>,
-            },
-            {
-              label: <Trans>Draws</Trans>,
-            },
-          ]}
-        />
+        <MatchStatsPlaceholder />
       </MatchSection>
       <MatchSection title={<Trans>Recent match activity</Trans>}>
-        <Section purpose="results">
-          <ResultRowsPlaceholder />
-        </Section>
+        <MatchHistoryPlaceholder />
       </MatchSection>
     </Section>
   );

@@ -77,6 +77,16 @@ async function world() {
     sql`CREATE TABLE game_finished_sessions AS SELECT * FROM chess_multiplayer_games`
   );
   await db.run(sql`
+    CREATE TABLE match_history (
+      id TEXT, white_id TEXT, black_id TEXT, meta INTEGER, deleted_at TEXT
+    )
+  `);
+  await db.run(sql`
+    CREATE TABLE match_history_extra_seats (
+      match_id TEXT, owner_id TEXT, seat INTEGER, deleted_at TEXT
+    )
+  `);
+  await db.run(sql`
     INSERT INTO profile (id, username, created_at) VALUES ('alice', 'alice', ${new Date(START).toISOString()})
   `);
   return {
@@ -193,6 +203,34 @@ test('another account cannot enable or clear these choices and a private or bloc
   expect(await w.view()).toMatchObject({
     canViewProfile: false,
     ...DEFAULT_PROFILE_APPEARANCE,
+  });
+});
+
+test('turning off search after making a profile private keeps its appearance hidden from strangers', async () => {
+  await using w = await world();
+  await subscribe(w.db, 'alice');
+  await w.save({ showBadge: true });
+  const ctx = { tx: w.db, env: actor('alice') };
+  await updatePrivacySettingsMutation.run(ctx, { statsVisibility: 'nobody' });
+  await updatePrivacySettingsMutation.run(ctx, { accountPrivate: true });
+  await updatePrivacySettingsMutation.run(ctx, { discoverableInSearch: false });
+  expect(await w.view()).toMatchObject({
+    isPrivateAccount: true,
+    canViewProfile: false,
+    showBadge: false,
+  });
+  expect(await w.view(START, 'alice')).toMatchObject({
+    canViewProfile: true,
+    canViewStats: true,
+    showBadge: true,
+  });
+  await w.db.run(
+    sql`INSERT INTO friends_friendships (id, user_low, user_high) VALUES ('both', 'alice', 'bob')`
+  );
+  expect(await w.view()).toMatchObject({
+    canViewProfile: true,
+    canViewStats: false,
+    showBadge: true,
   });
 });
 
