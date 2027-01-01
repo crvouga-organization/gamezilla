@@ -19,6 +19,7 @@ const CONNECT_FOUR_PREFIX = 'c4:1:';
 const CONNECT_FOUR_V2_PREFIX = 'c4:2:';
 export type Disc = 1 | 2;
 type Cell = 0 | Disc;
+type PopAlignment = 'mover' | 'opponent' | 'both';
 export type ConnectFour = {
   readonly config: ConnectFourConfig;
   readonly columns: number;
@@ -30,6 +31,7 @@ export type ConnectFour = {
   readonly turn: Disc;
   readonly result: 0 | Disc | 3;
   readonly winning: readonly number[];
+  readonly lastPopAlignment: PopAlignment | null;
   readonly scores: readonly [number, number];
   readonly round: number;
   readonly roundMoves: number;
@@ -59,6 +61,7 @@ export function newConnectFour(
     turn: 1,
     result: 0,
     winning: [],
+    lastPopAlignment: null,
     scores: [0, 0],
     round: 1,
     roundMoves: 0,
@@ -222,7 +225,16 @@ function updatedScores(
 type RoundOutcome = {
   readonly winner: 0 | Disc | 3;
   readonly winning: readonly number[];
+  readonly popAlignment?: PopAlignment;
 };
+
+function boardResult(outcome: RoundOutcome) {
+  return {
+    result: outcome.winner,
+    winning: outcome.winning,
+    lastPopAlignment: outcome.popAlignment ?? null,
+  };
+}
 
 function advanceSeries(
   game: ConnectFour,
@@ -249,8 +261,7 @@ function advanceSeries(
       moves,
       steps,
       turn: nextTurn,
-      result: clinched ? outcome.winner : 3,
-      winning: clinched ? outcome.winning : [],
+      ...boardResult(clinched ? outcome : { winner: 3, winning: [] }),
       scores,
       roundMoves,
     };
@@ -264,6 +275,7 @@ function advanceSeries(
     turn: nextRound % 2 === 1 ? 1 : 2,
     result: 0,
     winning: [],
+    lastPopAlignment: null,
     scores,
     round: nextRound,
     roundMoves: 0,
@@ -284,8 +296,7 @@ function finalizeStep(
     moves: [...game.moves, step.column],
     steps: [...game.steps, step],
     turn: game.turn === 1 ? 2 : 1,
-    result: outcome.winner,
-    winning: outcome.winning,
+    ...boardResult(outcome),
     roundMoves: game.roundMoves + 1,
   };
 }
@@ -348,11 +359,16 @@ function popOutcome(
   player: Disc
 ): RoundOutcome {
   const ownWin = winningCells(board, player, game);
-  if (ownWin.length >= game.connect) return { winner: player, winning: ownWin };
   const opponent: Disc = player === 1 ? 2 : 1;
   const oppWin = winningCells(board, opponent, game);
+  if (ownWin.length >= game.connect)
+    return {
+      winner: player,
+      winning: ownWin,
+      popAlignment: oppWin.length >= game.connect ? 'both' : 'mover',
+    };
   if (oppWin.length >= game.connect)
-    return { winner: opponent, winning: oppWin };
+    return { winner: opponent, winning: oppWin, popAlignment: 'opponent' };
   const drawn = game.roundMoves + 1 >= maxMovesPerRound(game);
   return { winner: drawn ? 3 : 0, winning: [] };
 }
