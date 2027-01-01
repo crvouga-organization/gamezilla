@@ -395,6 +395,36 @@ export const DiamondDeck: Story = {
     ),
 };
 
+const moonHistory = heartsRules.moves('', '', [
+  'pass:white',
+  ...'2C AC 3C 4C KC 5C 6C 7C QC 8C 9C TC JC 2D 3D 4D AD 5D 6D 7D KD 8D 9D TD QD JD 2S 3S AS 4S 5S 6S KS 7S 8S 9S QS TS JS 2H TH 3H 4H 5H AH 6H 7H 8H KH 9H QH JH+deal'.split(
+    ' '
+  ),
+]);
+
+export const MoonDefenseReview: Story = {
+  args: {
+    position: 'hearts:2:pass:26,0,26,26:-::26,0,26,26',
+    orientation: 'white',
+    replay: true,
+    interactive: false,
+    hand: null,
+    replayMoves: moonHistory,
+    playedMoves: moonHistory,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const summary = await canvas.findByText('Score progression', {
+      selector: 'summary',
+    });
+    summary.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(
+      await canvas.findByText(/Trick 11 · South played 5♥ last/)
+    ).toHaveTextContent('J♥ would take 4 penalty points and stop West’s moon.');
+  },
+};
+
 export const MissedSweep: Story = {
   args: {
     position: 'hearts:2:pass:25,1,0,0:-::25,1,0,0',
