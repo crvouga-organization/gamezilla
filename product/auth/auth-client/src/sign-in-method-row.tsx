@@ -9,7 +9,7 @@ import { Show } from 'solid-js';
 import { providerName } from './auth-flow-messages';
 import type { LinkedIdentity } from './use-linked-identities';
 
-function AddressCaption(props: {
+export function AddressCaption(props: {
   readonly identity: LinkedIdentity;
 }): JSX.Element {
   return (
