@@ -491,9 +491,14 @@ export const PowerUpDrops: Story = {
   },
 };
 
-/** Likely ship spots shown: larger dots mark the water that fits more of the ships still afloat. */
+const isolatedCorner = after([...VOLLEYS, 'b1', 'j10', 'a2', 'j9']);
+
+/** Larger dots mark stronger targets. Two misses leave A1 too small for any remaining ship. */
 export const LikelySpots: Story = {
-  ...YourTurn,
+  args: { position: isolatedCorner },
+  parameters: {
+    table: { moves: recorded(isolatedCorner) } satisfies GameTableStory,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -504,6 +509,9 @@ export const LikelySpots: Story = {
     ).toBeVisible();
     await expect(
       canvas.getByTestId('game-session-board-target-e6')
-    ).toHaveAccessibleName(/likely ship spot, level \d of 4/);
+    ).toHaveAccessibleName(/likely ship spot, level [1-4] of 4/);
+    await expect(
+      canvas.getByTestId('game-session-board-target-a1')
+    ).toHaveAccessibleName(/no remaining ship fits here/);
   },
 };

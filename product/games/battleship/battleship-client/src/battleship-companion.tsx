@@ -146,9 +146,11 @@ function densityGrid(
       cell.salvoOrder !== undefined
     )
       return cell;
-    const score = scores.get(cell.id) ?? 0;
-    const level = Math.ceil(4 * (score / peak) ** 2);
+    const score = scores.get(cell.id);
     const label = cell.label;
+    if (score === undefined)
+      return { ...cell, label: t`${label}, no remaining ship fits here` };
+    const level = Math.ceil(4 * (score / peak) ** 2);
     return {
       ...cell,
       density: level,
