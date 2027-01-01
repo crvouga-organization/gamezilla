@@ -343,6 +343,8 @@ test('the pack overview shows a retry toast only for a non-empty failure', () =>
       <PuzzlePackOverviewView
         pack={{
           items: [puzzle],
+          steps: [{ revisionId: puzzle.revisionId, completed: false }],
+          current: puzzle.revisionId,
           completedCount: 0,
           total: 1,
           complete: false,

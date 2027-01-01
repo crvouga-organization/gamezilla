@@ -15,6 +15,12 @@ export type PackPuzzleProgress = {
   readonly attemptId: string | null;
 };
 
+/** One place in a pack, known before the puzzle that fills it has arrived. */
+export type PackStep = {
+  readonly revisionId: string | null;
+  readonly completed: boolean;
+};
+
 function keepNewest(
   index: Map<string, ContentAttempt>,
   key: string,
@@ -114,6 +120,16 @@ function isSolved(
   return item.revisionId !== null && completed.has(item.revisionId);
 }
 
+/** Where the player stands in the pack: what they have open, or the first unsolved. */
+function currentStep(
+  steps: readonly PackStep[],
+  active: string | undefined
+): string | null {
+  const open = steps.filter((step) => !step.completed);
+  const step = open.find((entry) => entry.revisionId === active) ?? open[0];
+  return step?.revisionId ?? null;
+}
+
 export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   const { revisions, completed, latestBySource } = index;
   const pack = revisions.get(packRevisionId);
@@ -141,9 +157,12 @@ export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   }
   const items: PackPuzzleProgress[] = [];
   let next: PackPuzzleProgress | null = null;
-  let completedCount = 0;
+  const steps = definition.items.map((item) => ({
+    revisionId: item.revisionId,
+    completed: isSolved(completed, item),
+  }));
+  const completedCount = steps.filter((step) => step.completed).length;
   for (const item of definition.items) {
-    if (isSolved(completed, item)) completedCount++;
     const puzzle = progressOf(item);
     if (!puzzle) continue;
     items.push(puzzle);
@@ -152,6 +171,8 @@ export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   }
   return {
     items,
+    steps,
+    current: currentStep(steps, active?.source_id),
     completedCount,
     total: definition.items.length,
     complete:

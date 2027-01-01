@@ -17,7 +17,7 @@ import {
   indexedPackProgress,
   indexPacks,
   type PackIndex,
-  type PackPuzzleProgress,
+  type PackStep,
   packDefinition,
 } from '@product/game-puzzle-shared/puzzle-pack-progress';
 import {
@@ -147,16 +147,15 @@ export function recentPackPuzzle(
   return recent;
 }
 
+/** Drawn from the pack's own list, so it never waits for the puzzles in it. */
 export function packSegments(pack: {
-  items: readonly Pick<PackPuzzleProgress, 'status' | 'revisionId'>[];
-  total: number;
-  next: Pick<PackPuzzleProgress, 'revisionId'> | null;
+  readonly steps: readonly PackStep[];
+  readonly current: string | null;
 }) {
-  if (pack.items.length !== pack.total) return undefined;
-  return pack.items.map((item) =>
-    item.status === 'completed'
+  return pack.steps.map((step) =>
+    step.completed
       ? ('done' as const)
-      : item.revisionId === pack.next?.revisionId
+      : step.revisionId !== null && step.revisionId === pack.current
         ? ('current' as const)
         : ('open' as const)
   );
