@@ -13,6 +13,7 @@ import { evidence } from './evidence';
 import type { FactoryConfig } from './factory-config';
 import { gitCommand, gitSource } from './git-source';
 import {
+  type Api,
   context,
   eligible,
   getIssue,
@@ -21,11 +22,11 @@ import {
   labelled,
 } from './github';
 import { send } from './http-send';
-import { current } from './lease';
+import { current, RepairReleased, whileClaimed } from './lease';
 import { systemClock } from './system-clock';
 
 const { env } = process;
-function modelWorker(config: FactoryConfig) {
+function modelWorker(config: FactoryConfig, api: Api, id: number) {
   const sandbox = dockerSandbox(
     {
       root: process.cwd(),
@@ -52,7 +53,7 @@ function modelWorker(config: FactoryConfig) {
   );
   return worker({
     source: gitSource(gitCommand(spawn), config.searchRoots),
-    model,
+    model: whileClaimed(model, api, id, systemClock.now),
     sandbox,
     rules: { ...config.agent, allow: config.allow },
     wait: systemClock.sleep,
@@ -96,9 +97,10 @@ export async function workProgram(config: FactoryConfig) {
       restricted: true,
     };
   try {
-    const changes = await modelWorker(config)(item, previous);
+    const changes = await modelWorker(config, api, id)(item, previous);
     return { changes };
   } catch (error) {
+    if (error instanceof RepairReleased) return { skip: true };
     if (error instanceof InferenceBusy) {
       process.stdout.write(
         '::warning::Inference capacity exhausted. Releasing the issue for retry.\n'

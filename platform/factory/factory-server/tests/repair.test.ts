@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { assign, assignCI, expired, pending, priority } from '../src/assign';
 import { evidence } from '../src/evidence';
 import { type Api, eligible, history, type Issue } from '../src/github';
-import { lease } from '../src/lease';
+import { lease, RepairReleased, whileClaimed } from '../src/lease';
 import { publish } from '../src/publish';
 
 const now = Date.parse('2025-08-05T00:00:00Z');
@@ -324,4 +324,27 @@ test('deferred work releases the lease without spending a repair attempt', async
   };
   await publish(api, api, options, { skip: true });
   expect(writes).toEqual(['DELETE issues/2/labels/claimed']);
+});
+
+test('a verified issue holds its slot until the worker stops requesting inference', async () => {
+  const closed = { ...claimed, state: 'closed' };
+  let time = now;
+  let calls = 0;
+  const api: Api = async (path) => {
+    if (path.startsWith('issues?state=all&labels=claimed')) return [closed];
+    if (path.startsWith('issues/2/comments')) return [comment(lease(run))];
+    if (path === 'issues/2') return closed;
+    throw new Error(path);
+  };
+  expect(await assign(api, run, now, 1)).toEqual([]);
+  const guarded = whileClaimed(
+    async () => String(++calls),
+    api,
+    2,
+    () => time
+  );
+  expect(await guarded([])).toBe('1');
+  time += 120_000;
+  await expect(guarded([])).rejects.toBeInstanceOf(RepairReleased);
+  expect(calls).toBe(1);
 });

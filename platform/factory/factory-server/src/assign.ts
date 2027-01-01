@@ -109,7 +109,7 @@ async function available(api: Api, issue: Issue, notes: History, now: number) {
 }
 async function activeCount(api: Api, now: number) {
   let active = 0;
-  for (const item of await issues(api, 'claimed')) {
+  for (const item of await issues(api, 'claimed', 'all')) {
     if (item.pull_request) continue;
     const notes = await history(api, item.number);
     if (!notes.length) continue;
