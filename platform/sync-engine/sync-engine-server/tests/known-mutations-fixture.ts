@@ -44,13 +44,15 @@ function syncApp(db: SqlClientImplEmulatesSqlite, state: Server) {
       state.effects.push(change);
     },
   });
+  const authOf = (request: Request) => ({
+    actorId: 'alice',
+    deviceId: request.headers.get('x-device') ?? 'phone',
+    accountId: 'alice',
+    isAnon: false,
+  });
   return createSyncApp({
-    resolveAuth: async (request) => ({
-      actorId: 'alice',
-      deviceId: request.headers.get('x-device') ?? 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: async (request) => authOf(request),
+    resolveAuthHint: authOf,
     getSql: () => db,
     queries: {},
     mutations: mutationRegistry([save]),
