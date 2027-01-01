@@ -83,6 +83,13 @@ async function available(api: Api, issue: Issue, notes: History, now: number) {
     );
     return false;
   }
+  if (
+    labelled(issue, 'ci-failure') &&
+    issue.title.endsWith(' · workflow execution') &&
+    issue.body?.startsWith('`workflow execution` · cancelled') &&
+    now - Date.parse(issue.created_at) < hour / 2
+  )
+    return false;
   if (await pending(api, issue, notes, now)) return false;
   const count = notes
     .slice(
@@ -133,20 +140,18 @@ export async function assign(
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 16)
     throw new Error('AGENT_CONCURRENCY must be 1 through 16');
   const slots = limit - (await activeCount(api, now));
-  const result: number[] = [];
-  if (slots <= 0) return result;
+  if (slots <= 0) return [];
   const candidates = await candidatesByPriority(api, now);
-  if (!candidates.length) return result;
+  if (!candidates.length) return [];
   const covered = await coveredIssues(api);
   for (const issue of candidates) {
-    if (result.length >= slots) break;
     const id = issue.number;
     if (covered.has(id)) continue;
     if (!(await available(api, issue, await history(api, id), now))) continue;
     await claim(api, id, run, now);
-    result.push(id);
+    return [id];
   }
-  return result;
+  return [];
 }
 
 async function claim(api: Api, id: number, run: string, now: number) {
