@@ -30,6 +30,7 @@ function mount(args: {
         onSuccess={args.onSuccess}
         onPhaseChange={args.onPhaseChange}
         title="Stop space?"
+        subject="Friday games"
         message="Everyone will leave."
         submitLabel="Stop space"
         variant="destructive"
@@ -227,11 +228,23 @@ function registerQuickAnswers(): void {
     expect(await screen.findByText(UNEXPLAINED)).toBeInTheDocument();
     expect(phaseDialog('error')).not.toBeNull();
 
-    fireEvent.click(screen.getByTestId('submit'));
+    const retry = screen.getByTestId('submit');
+    expect(retry).toHaveTextContent('Stop space');
+    expect(retry).toHaveAttribute('data-intent', 'danger');
+    expect(retry).toHaveAttribute('data-agent-confirm', 'Stop space');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Friday games');
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(
+      true
+    );
+    expect(retry).not.toHaveFocus();
+    fireEvent.click(retry);
+    expect(retry).toBeDisabled();
+    fireEvent.click(retry);
+    expect(attempt).toBe(2);
     expect(phaseDialog('error')).not.toBeNull();
     expect(phaseDialog('loading')).toBeNull();
     expect(screen.getByText(UNEXPLAINED)).toBeInTheDocument();
-    expect(screen.queryByText('Everyone will leave.')).toBeNull();
+    expect(screen.getByText('Everyone will leave.')).toBeInTheDocument();
     r.clock.advance(LOADING_FACE_DELAY_MS - 100);
     expect(await screen.findByTestId('success')).toBeInTheDocument();
     expect(phaseDialog('success')).not.toBeNull();
@@ -389,25 +402,40 @@ function registerPhoneLayout(): void {
 }
 
 function registerErrorBody(): void {
-  test('a failure says what the caller wrote instead of the error text', async () => {
+  test('a refused removal keeps the reason, the form and current permissions', async () => {
+    const [allowed, setAllowed] = createSignal(true);
+    const operation = mock(() => Promise.reject(new Error('Forbidden')));
     renderUi(() => (
       <SurfaceStackProvider>
         <MutationModal
           visible
           onClose={() => {}}
+          onError={() => setAllowed(false)}
           title="Remove?"
           submitLabel="Remove"
-          operation={() => Promise.reject(new Error('Forbidden'))}
+          submitDisabled={!allowed()}
+          submitDescribedBy="removal-scope"
+          variant="destructive"
+          cancelLabel="Keep player"
+          operation={operation}
           successTitle="Removed"
           errorTitle="Could not remove them"
           errorBody="Only the host can remove people."
-        />
+        >
+          <p id="removal-scope">Alex will leave this game.</p>
+        </MutationModal>
       </SurfaceStackProvider>
     ));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Only the host can remove people.');
     expect(alert).not.toHaveTextContent('Forbidden');
+    const retry = screen.getByRole('button', { name: 'Remove' });
+    expect(retry).toBeDisabled();
+    expect(retry).toHaveAccessibleDescription('Alex will leave this game.');
+    fireEvent.click(retry);
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Keep player' })).toBeEnabled();
   });
 }
 

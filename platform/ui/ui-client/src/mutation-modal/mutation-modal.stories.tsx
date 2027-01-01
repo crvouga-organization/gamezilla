@@ -92,22 +92,29 @@ export const Error: StoryObj<MutationArgs> = {
     ).toHaveTextContent(
       "This didn't go through. Check your connection and try again."
     );
-    await expect(
-      within(context.canvasElement).getByRole('button', {
-        name: 'Try again',
+    const canvas = within(
+      await within(context.canvasElement).findByRole('dialog', {
+        name: 'Stop space?',
       })
+    );
+    await expect(
+      canvas.getByText('Everyone will leave this space. This cannot be undone.')
     ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Stop space' })
+    ).toHaveAttribute('data-intent', 'danger');
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeEnabled();
   },
 };
 
-/** Retry a refused operation from its error dialog without repeating the confirmation. */
+/** Confirm the destructive action again after a refusal. */
 export const Recovery: StoryObj<MutationArgs> = {
   ...Error,
   play: async (context) => {
     await Error.play?.(context);
     const canvas = within(context.canvasElement);
     await context.step('Retry the refused operation', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Stop space' }));
       outlastLoadingDelay(context.canvasElement);
       await expect(await canvas.findByText('Stopping space…')).toBeVisible();
       await expect(context.args.onOperation).toHaveBeenLastCalledWith(2);
