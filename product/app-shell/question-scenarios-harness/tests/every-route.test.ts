@@ -15,6 +15,7 @@ import {
   startingPoint,
 } from '@product/product-server-harness/starting-point';
 import { questionsTarget } from '../src/question-target';
+import { questionNamed, recipeOf } from '../src/questions';
 
 const NOT_ASKED_HERE: Readonly<Record<string, string>> = {
   'ALL /api/auth/*': 'services/sign-in explores the provider behind it',
@@ -100,4 +101,10 @@ test('every address of the server is asked by an exploration, or says why not', 
     (route) => !asked.some((request) => isAt(route, request))
   );
   expect(unasked).toEqual(Object.keys(NOT_ASKED_HERE).toSorted());
+});
+
+test('the moderator puzzle screen draws a page below the exclusive upper bound', () => {
+  const question = questionNamed('chessPuzzlePool');
+  const recipe = recipeOf(question, createRng('chessPuzzlePool 0'));
+  expect(question.isValid(recipe)).toBe(true);
 });
