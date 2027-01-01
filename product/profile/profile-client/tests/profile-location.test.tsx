@@ -139,19 +139,30 @@ test('a failed save keeps removal ready to retry and cannot change it mid-save',
   const { client, calls } = await mountDetailsScreen(saved);
   const pending = Promise.withResolvers<never>();
   spyOn(client, 'mutate').mockImplementationOnce(() => pending.promise);
+  const city = screen.getByRole('textbox', { name: 'City' });
+  fireEvent.input(city, { target: { value: 'Eugene' } });
   removeLocation();
   const save = screen.getByRole('button', { name: 'Save details' });
   save.click();
   flush();
   expect(screen.getByRole('button', { name: 'Undo removal' })).toBeDisabled();
+  expect(screen.queryByText(/Save details to remove/)).toBeNull();
+  expect(screen.getByDisplayValue('Eugene')).toBe(city);
+  fireEvent.input(city, { target: { value: 'Salem' } });
   pending.reject(new Error('offline'));
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    "Couldn't save your details"
+  expect(await screen.findByRole('alert')).toHaveTextContent(/reconnect/i);
+  expect(screen.getByTestId('profile-location-feedback')).toHaveTextContent(
+    /device location is still saved/i
   );
+  expect(screen.queryByText(/Save details to remove/)).toBeNull();
+  expect(screen.getByDisplayValue('Salem')).toBe(city);
   expect(screen.getByRole('button', { name: 'Undo removal' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Retry save' })).toBe(save);
   save.click();
   await waitFor(() => expect(calls).toHaveLength(1));
   expect(calls[0]?.args).toMatchObject({
+    city: 'Salem',
+    playStyle: 'social',
     latitudeMicros: null,
     longitudeMicros: null,
   });

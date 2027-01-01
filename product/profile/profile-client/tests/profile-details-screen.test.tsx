@@ -104,14 +104,44 @@ test('keyboard submission reports a failed save inline and retries with the same
   fireEvent.submit(form);
   const error = await screen.findByRole('alert');
   expect(form.contains(error)).toBe(true);
-  expect(error.textContent).toContain("Couldn't save your details");
+  expect(error).toHaveTextContent(/reconnect/i);
+  expect(error).toHaveTextContent(/profile is unchanged/i);
   expect(screen.getByDisplayValue('Portland')).toBe(city);
+  expect(screen.getByRole('button', { name: 'Retry save' })).toBe(save);
   save.click();
   await waitFor(() =>
     expect(calls[0]?.args).toMatchObject({ city: 'Portland' })
   );
   expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Save details' })).toBe(save);
 });
+
+test.each([
+  ['not_granted', /permission/i],
+  ['FORBIDDEN', /permission/i],
+  ['OFFLINE', /reconnect/i],
+  ['requires_connection', /reconnect/i],
+  ['unexpected', /profile is unchanged/i],
+] as const)(
+  'details recovery explains %s without exposing raw errors',
+  async (code, reason) => {
+    const { client } = await mountDetailsScreen({ ...blank, city: 'Eugene' });
+    spyOn(client, 'mutate').mockResolvedValueOnce({
+      ok: false,
+      failures: [
+        { rule: 'updateProfileDetails', code, message: 'internal detail' },
+      ],
+    });
+    screen.getByTestId('profile-details-save').click();
+    const error = await screen.findByRole('alert');
+    expect(error).toHaveTextContent(reason);
+    expect(error).not.toHaveTextContent('internal detail');
+    if (code !== 'unexpected')
+      expect(error.closest('[data-unexplained]')).toBeNull();
+    expect(screen.getByDisplayValue('Eugene')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Retry save' })).toBeEnabled();
+  }
+);
 
 // regression: a-refused-place-name-gave-no-reason
 test('a place name that is refused says so', async () => {
