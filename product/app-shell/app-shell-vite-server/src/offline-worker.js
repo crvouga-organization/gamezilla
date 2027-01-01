@@ -45,12 +45,28 @@ function retryDelayMs(attempt, response) {
   return Math.min(ASSET_RETRY_BASE_MS * 3 ** attempt, ASSET_RETRY_MAX_MS);
 }
 
-async function fetchAssetWithRetry(request) {
+function checkScript(path, response) {
+  if (!path.endsWith('.js') || !response.ok) return;
+  const type = response.headers.get('Content-Type') ?? '';
+  if (!/^(?:text|application)\/(?:java|ecma)script\s*(?:;|$)/i.test(type)) {
+    throw new TypeError('Expected a JavaScript module');
+  }
+}
+
+async function fetchAssetWithRetry(request, path, onDemand = false) {
   let lastError;
   let lastResponse;
   for (let attempt = 0; attempt < ASSET_FETCH_ATTEMPTS; attempt += 1) {
     try {
-      const response = await fetch(request);
+      const response = await fetch(
+        attempt === 0 ? request : new Request(request, { cache: 'reload' })
+      );
+      checkScript(path, response);
+      // Fetch resolves at headers. Keep an interrupted module inside the
+      // retry loop before the browser records a failed import for this URL.
+      if (onDemand && response.ok && path.endsWith('.js')) {
+        await response.clone().arrayBuffer();
+      }
       if (response.status < 500 || attempt === ASSET_FETCH_ATTEMPTS - 1) {
         return response;
       }
@@ -67,7 +83,7 @@ async function fetchAssetWithRetry(request) {
 }
 
 async function cacheAsset(cache, path) {
-  const response = await fetchAssetWithRetry(assetRequest(path));
+  const response = await fetchAssetWithRetry(assetRequest(path), path);
   if (!response.ok) throw new Error('Unavailable offline asset');
   await cache.put(path, response);
 }
@@ -148,6 +164,7 @@ async function cached(path) {
     ignoreVary: true,
   });
   if (!response) throw new Error('Offline file unavailable');
+  checkScript(path, response);
   return response;
 }
 
@@ -188,7 +205,7 @@ async function cachedOrFetchAsset(path, event) {
   try {
     return await cached(path);
   } catch {
-    const response = await fetchAssetWithRetry(event.request);
+    const response = await fetchAssetWithRetry(event.request, path, true);
     if (response.ok && path.startsWith('/assets/')) {
       event.waitUntil(
         storeAssetInCache(path, response.clone()).catch(() => undefined)
