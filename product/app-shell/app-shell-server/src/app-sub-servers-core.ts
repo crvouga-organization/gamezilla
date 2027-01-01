@@ -21,6 +21,7 @@ import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
 import { gameSessionPrivacy } from '@product/game-session-app-module-shared/account-privacy';
+import { registerChessHistoryCodecLoader } from '@product/match-history-shared/match-history-codec-registry';
 import { createNotificationsServer } from '@product/notifications-server/sub-server';
 import { NOTIFICATIONS_PRIVACY } from '@product/notifications-shared/account-privacy';
 import { createObservatoryServer } from '@product/observatory-server/observatory-server';
@@ -49,6 +50,9 @@ export type AppSubServerDeps = {
   readonly push?: Parameters<typeof createNotificationsServer>[0] | undefined;
 };
 
+const loadChessHistoryCodecLazy = () =>
+  loadBootGamePlugins().then((loaded) => loaded.loadChessHistoryCodec());
+
 export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   AUTH_PRIVACY,
   PROFILE_PRIVACY,
@@ -59,8 +63,7 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   gameSessionPrivacy(
     () => loadBootGamePlugins().then((loaded) => loaded.turnGames),
     {
-      loadChessCodec: () =>
-        loadBootGamePlugins().then((loaded) => loaded.loadChessHistoryCodec()),
+      loadChessCodec: loadChessHistoryCodecLazy,
     }
   ),
   BILLING_PRIVACY,
@@ -98,6 +101,7 @@ function withServerQueryOptimizations(queries: QueryRegistry): QueryRegistry {
 }
 
 export function productServerApp<T extends ComposedSubs>(boot: T): T {
+  registerChessHistoryCodecLoader(loadChessHistoryCodecLazy);
   return {
     ...boot,
     queries: withServerQueryOptimizations(boot.queries),
