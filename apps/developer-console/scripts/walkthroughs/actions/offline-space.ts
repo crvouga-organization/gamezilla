@@ -52,6 +52,19 @@ export async function offlineSpace(d: Director) {
   if (!id) throw Error('The offline space has no address');
   const card = H.spaceLobbyCard(id);
   await d.step(
+    ['prepare', 'Devices', 'A'],
+    'Prepare the space link while offline',
+    'The space stays off the second device until the host reconnects',
+    async () => {
+      await a.hit(H.spaceMembersButton, H.spaceInviteFriends);
+      await a.see(H.spaceCopyLink, 'Prepare link');
+      await a.hit(H.spaceCopyLink);
+      await a.hit(H.spaceShareClose, H.spaceMembersClose);
+      await a.see(H.statusConnectionMissing);
+      await b.absent(card);
+    }
+  );
+  await d.step(
     ['online', 'Connection', 'A'],
     'Restore the hosting connection',
     'The same space appears in the other lobby',
