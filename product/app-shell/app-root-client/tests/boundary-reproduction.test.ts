@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -15,11 +15,14 @@ import {
   reportSolidBoundaryError,
 } from '@product/app-env-client/browser-boundaries';
 
-afterEach(() => {
+function resetTelemetry() {
   trace.disable();
   context.disable();
   propagation.disable();
-});
+}
+
+beforeAll(resetTelemetry);
+afterEach(resetTelemetry);
 
 test('the existing browser root error keeps a replay diagnostic on its returned trace', async () => {
   const exporter = new InMemorySpanExporter();

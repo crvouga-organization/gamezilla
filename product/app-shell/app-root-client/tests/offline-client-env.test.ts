@@ -3,6 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import type { PubSubMux } from '@platform/pubsub-shared/interface';
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
 import { createOfflineClientEnv } from '@product/app-root-client/offline-client-env';
@@ -166,4 +167,50 @@ test('a missing live-update address stays unavailable until its address hydrates
   ]);
   present(push, 'push').close();
   expect(closed).toBe(2);
+});
+
+test('the app exposes only the current session socket through the offline wrapper', async () => {
+  const offline = createOfflineNetworkController(
+    new KvImplInMemory(),
+    silentOfflineLogger
+  );
+  await offline.ready();
+  let opens = 0;
+  const socket = (): PubSubMux => ({
+    isEnabled: () => true,
+    syncRequest: async () => {
+      throw new Error('unused');
+    },
+    sendObs: () => true,
+    rebindAuth: () => true,
+    onObsFull: () => () => {},
+    onAuthRevoked: () => () => {},
+  });
+  const first = socket();
+  const second = socket();
+  let loaded = false;
+  const source = networkEnv({
+    createPubSub: () => {
+      const mux = ++opens === 1 ? first : second;
+      const live = createInMemoryPubSub({ logger: createNoopLogger() });
+      return Object.defineProperty(live, 'mux', {
+        get: () => (loaded ? mux : undefined),
+      });
+    },
+  });
+  const { env } = createOfflineClientEnv(source, offline);
+  const push = env.directMessages.heardFrom(
+    env.createPubSub(clientPubSubArgs('wss://app.example.test/api/pubsub'))
+  );
+  expect(env.directMessages.mux).toBeUndefined();
+  loaded = true;
+  expect(env.directMessages.mux).toBe(first);
+  offline.setOffline(true);
+  expect(env.directMessages.mux).toBeUndefined();
+  expect(opens).toBe(1);
+  offline.setOffline(false);
+  expect(env.directMessages.mux).toBe(second);
+  push?.close();
+  expect(env.directMessages.mux).toBeUndefined();
+  expect(opens).toBe(2);
 });
