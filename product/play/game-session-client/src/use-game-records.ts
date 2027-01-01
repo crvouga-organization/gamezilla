@@ -38,7 +38,10 @@ import {
   type TurnTime,
 } from '@product/game-session-shared/game-session-times';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
-import { useTurnGames } from '@product/turn-game-client/turn-games-context';
+import {
+  useTurnGames,
+  useTurnRules,
+} from '@product/turn-game-client/turn-games-context';
 import { createMemo, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 import { sameEntries, sameItems } from './history-identity';
@@ -286,6 +289,7 @@ function useRecords(gameId: () => string, deviceOnly: boolean) {
     createQuery
   );
   const selected = () => rules.byId(gameId());
+  const catalogue = useTurnRules();
   const privateData = usePrivateMatchData(
     myId,
     deviceOnly ? () => [] : matches.rows
@@ -294,13 +298,13 @@ function useRecords(gameId: () => string, deviceOnly: boolean) {
   const sessions = createMemo(() =>
     withKeptSessions(finishedSessions(space.spaceGames()), kept.rows())
   );
-  const local = useHistoryReplays(() => sessions().games, selected, rules);
+  const local = useHistoryReplays(() => sessions().games, selected, catalogue);
   const owned = createMemo(
     () =>
       localRecords(local.replays(), sessions().elsewhere, space.spaceRecord),
     { equals: sameItems }
   );
-  const matched = useHistoryReplays(matches.rows, selected, rules);
+  const matched = useHistoryReplays(matches.rows, selected, catalogue);
   const project = matchedRecords();
   const remote = createMemo(
     () => project(matched.replays(), myId(), privateData.byGame()),

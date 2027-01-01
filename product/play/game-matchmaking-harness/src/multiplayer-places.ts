@@ -124,6 +124,7 @@ async function follow(
   const ui = await actorUi(s, actor);
   for (const row of way) {
     if (!(await ui.get(row).isVisible())) return false;
+    if ((await ui.get(row).attribute('disabled')) !== null) return false;
     try {
       if (press === 'enter') await ui.get(row).key('enter');
       else await ui.get(row).tap();
