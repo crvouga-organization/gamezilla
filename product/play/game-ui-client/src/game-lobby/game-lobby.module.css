@@ -245,6 +245,9 @@
       width: auto;
       max-width: 100%;
       flex: 1 1 max-content;
+      @media (width < 22.5rem) {
+        padding-inline: var(--ui-space-2);
+      }
     }
   }
 }

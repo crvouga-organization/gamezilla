@@ -203,6 +203,20 @@
   margin-inline-end: auto;
 }
 
+@media (width < 25rem) {
+  .seatDetails {
+    gap: var(--ui-space-1);
+    & > .slotLabel {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      @media (width < 22.5rem) {
+        font-size: var(--ui-font-size-xs);
+        line-height: var(--ui-leading-xs);
+      }
+    }
+  }
+}
+
 .item:has(.presets) {
   flex-direction: column;
   gap: var(--ui-space-1);
