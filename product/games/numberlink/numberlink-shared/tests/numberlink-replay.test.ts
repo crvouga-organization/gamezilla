@@ -47,6 +47,7 @@ test('step, isolate and rewind preserve saved order and drawing direction', () =
     cells: path.cells.toReversed(),
   }));
   const replay = numberlinkReplay(definition, JSON.stringify({ paths }));
+  expect(replay?.practice(1)?.entryCell).toBe(5);
   if (!replay) throw new Error('Missing replay');
   expect(replay.frame(1)).toEqual({
     joined: ['second'],
@@ -71,6 +72,7 @@ test('practice removes only the chosen path and protects every other route', () 
   const drill = replay.practice(1);
   const [first, second] = TWO_ROWS_SOLUTION.paths;
   if (!drill || !first || !second) throw new Error('Missing practice route');
+  expect(drill.entryCell).toBe(0);
   expect(drill.pair).toEqual({ label: '1', from: 'A1', to: 'C1' });
   expect(drill.start).toEqual({ paths: [second] });
   expect(drill.attempt(second)).toEqual({ kind: 'other' });

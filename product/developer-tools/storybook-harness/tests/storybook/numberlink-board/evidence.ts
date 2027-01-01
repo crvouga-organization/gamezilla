@@ -155,12 +155,20 @@ export async function touchPath(
     type: 'touchStart',
     touchPoints: [{ ...start, id: 1 }],
   });
-  for (const cell of cells.slice(1)) {
+  let previous = start;
+  for (const [index, cell] of cells.slice(1).entries()) {
     const point = await center(scope, cell);
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ ...point, id: 1 }],
-    });
+    const steps = index === cells.length - 2 ? 8 : 1;
+    for (let step = 1; step <= steps; step++) {
+      const progress = 1 - (1 - step / steps) ** 3;
+      const x = previous.x + progress * (point.x - previous.x);
+      const y = previous.y + progress * (point.y - previous.y);
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y, id: 1 }],
+      });
+    }
+    previous = point;
   }
   await session.send('Input.dispatchTouchEvent', {
     type: 'touchEnd',

@@ -30,6 +30,9 @@ function practicePair() {
   click('Next path');
   click('Show only the current path');
   click('Practice this path');
+  expect(document.activeElement).toBe(
+    view.getByTestId('numberlink-board-cell-0')
+  );
   expect(joined()).toHaveLength(8);
   return { view, button, click, joined };
 }
@@ -66,10 +69,14 @@ test('a replay drill keeps the other routes fixed and returns to the isolated st
     expect(board).not.toHaveAttribute('data-swipe-ignore');
     expect(joined()).toHaveLength(10);
     click('Try again');
+    expect(document.activeElement).toBe(
+      view.getByTestId('numberlink-board-cell-0')
+    );
     expect(board).toHaveAttribute('data-swipe-ignore');
     expect(joined()).toHaveLength(8);
     expect(button('Clear path')).toBeDisabled();
     click('Back to review');
+    expect(document.activeElement).toBe(button('Practice this path'));
     expect(view.getByRole('status').textContent).toContain('Path 1 of 5');
     expect(joined()).toHaveLength(2);
     click('Show paths together');
@@ -96,6 +103,7 @@ test('keyboard practice can stop, clear and finish a path before reopening the s
     activate(1);
     expect(view.getByRole('status').textContent).toContain('loose end');
     click('Clear path');
+    expect(document.activeElement).toBe(cell(0));
     expect(joined()).toHaveLength(8);
     activate(0);
     for (const index of [0, 1, 2]) trace(index, 'ArrowRight');
