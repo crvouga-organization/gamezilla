@@ -17,6 +17,22 @@ Feature: Watch someone live
       When Bob opens Settings
       Then Alice sees Bob's place in the app is Settings within 5 seconds
 
+    Scenario: An update keeps the last known place until a new report arrives
+      Given Alice is watching Bob live
+      When Alice requests an update after 5 seconds
+      Then Alice still sees the last place with no newer report after 5 seconds
+      When Bob opens Settings
+      Then Alice sees a new report within 5 seconds
+      And Alice sees Bob's place in the app is Settings within 5 seconds
+
+    Scenario: A fresh report can confirm that someone stayed in the same place
+      Given Alice is watching Bob live
+      And Bob looks at his sign-in methods
+      And Alice sees Bob's place in the app is his sign-in methods within 5 seconds
+      When Alice requests an update after 10 minutes
+      Then Alice sees a new report within 5 seconds
+      And Alice sees Bob's place in the app is his sign-in methods within 5 seconds
+
     Scenario: A person without permission cannot watch someone live
       Given Bob is not authorized to watch someone live
       And Carol is using the app now
