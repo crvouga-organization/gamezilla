@@ -84,3 +84,18 @@ test.each<[string, SyncEngineStatus, string]>([
     expect(await answerTo('sync-retry')).toContain(answer);
   }
 );
+
+test('a failed update check never reports a connection or exposes the server response', async () => {
+  renderWithNotices(() => (
+    <SyncScreenView
+      status={SYNCED}
+      refusedCount={1}
+      onRetry={() => Promise.reject(new Error('private diagnostic'))}
+    />
+  ));
+  expect(await answerTo('sync-retry')).toContain('Sync hit a problem');
+  expect(screen.getByTestId('sync-summary').textContent).toContain(
+    '1 change wasn’t saved'
+  );
+  expect(document.body.textContent).not.toContain('private diagnostic');
+});
