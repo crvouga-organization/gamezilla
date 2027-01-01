@@ -545,10 +545,14 @@ export const RouteHistory: Story = {
   render: renderClassicJourney,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('compare-routes'));
-    const chart = canvas.getByTestId('route-chart');
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = await canvas.findByTestId('compare-routes');
+    await userEvent.click(trigger);
+    const chart = await page.findByTestId('route-chart');
     await expect(chart).toHaveAccessibleName(/South red circle/);
-    await userEvent.click(canvas.getByTestId('route-1'));
+    await userEvent.click(page.getByTestId('route-1'));
     await expect(chart).toHaveAccessibleName(/North gold diamond/);
+    await userEvent.click(page.getByTestId('show-route'));
+    await expect(trigger).toHaveAccessibleName(/North gold diamond/);
   },
 };

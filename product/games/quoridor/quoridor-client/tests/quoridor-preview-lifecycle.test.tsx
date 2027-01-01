@@ -22,7 +22,7 @@ function mountBoard(mode: 'classic' | 'hill') {
   const actions: string[] = [];
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <TaskContext scope="content">
+      <TaskContext>
         {createQuoridorBoard({
           get position() {
             news();
@@ -144,6 +144,27 @@ test('changing wall orientation preserves the focused tool button in both varian
     ).toBe('true');
     view.unmount();
   }
+});
+
+test('comparing routes keeps the wall pending until the player places or cancels it', () => {
+  const { view, anchor, actions } = mountBoard('classic');
+  const press = (target: string) => fireEvent.click(view.getByTestId(target));
+  const trigger = view.getByTestId('compare-routes');
+  press('compare-routes');
+  press('route-1');
+  press('show-route');
+  expect(trigger).toHaveAccessibleName(/North gold diamond/);
+  expect(anchor()).toHaveAttribute('data-preview-edge-top', 'true');
+  press('compare-routes');
+  expect(view.getByTestId('route-1')).toHaveAttribute('aria-pressed', 'true');
+  press('hide-route');
+  expect(trigger).toHaveAccessibleName('Compare routes');
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(anchor()).toHaveAttribute('data-preview-edge-top', 'true');
+  expect(actions).toEqual([]);
+  press('lifecycle-wall-commit');
+  expect(actions).toEqual(['d4h']);
+  view.unmount();
 });
 
 test('wall history restores anchors and directions locally and commits only the final plan', () => {
