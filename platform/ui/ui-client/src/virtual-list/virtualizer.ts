@@ -93,12 +93,16 @@ function focusIndex(
 
 function useFocusedRow(options: Accessor<ListVirtualizerOptions>) {
   const [row, setRow] = createSignal<FocusedRow | null>(null);
+  let revision = 0;
   const focus = (index: number | null): void => {
-    setRow(
-      index === null
-        ? null
-        : { index, key: options().getItemKey?.(index) ?? index }
-    );
+    const current = ++revision;
+    if (index !== null) {
+      setRow({ index, key: options().getItemKey?.(index) ?? index });
+      return;
+    }
+    queueMicrotask(() => {
+      if (revision === current) setRow(null);
+    });
   };
   const focused = createMemo<number | null>((previous) =>
     focusIndex(options(), row(), previous)
