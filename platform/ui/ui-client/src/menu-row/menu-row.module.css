@@ -73,6 +73,11 @@
   --row-icon-tone: var(--ui-color-destructive);
   --row-icon-tile: var(--ui-color-destructive-surface);
 }
+.leading > [data-icon-family="artwork"] {
+  width: var(--ui-control-size-sm);
+  height: var(--ui-control-size-sm);
+  object-fit: contain;
+}
 .leading > [data-icon-family="system"] {
   --ui-on-icon: var(--row-icon-tone);
 }

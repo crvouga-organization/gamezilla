@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { SmartphoneIcon } from '@platform/ui-client/icons';
+import { HapticsArt } from '@platform/ui-client/illustration';
 import { MenuRow, type MenuRowIconTone } from '@platform/ui-client/menu-row';
 import { Switch } from '@platform/ui-client/switch';
 import type { Tracking } from '@platform/ui-semantic-client/semantic-page';
@@ -74,7 +74,7 @@ export function HapticsPreferenceRow(
       title={t`Haptic feedback`}
       caption={t`Tactile feedback for controls and gameplay`}
       iconTone="brand"
-      leading={<SmartphoneIcon />}
+      leading={<HapticsArt />}
       value={prefs.enabled()}
       onChange={prefs.setEnabled}
       switchDataSet={{ testid: 'haptics-switch', ...props.switchDataSet }}

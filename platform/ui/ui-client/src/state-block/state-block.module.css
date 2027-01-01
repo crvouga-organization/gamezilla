@@ -42,23 +42,9 @@
 }
 
 .message > .icon:has(> [data-game-table]) {
-  position: relative;
   width: min(100%, clamp(8rem, 50dvh - 8rem, 17rem));
   height: auto;
   aspect-ratio: 264 / 164;
-}
-
-.icon > [data-game-table] {
-  width: 100%;
-  height: auto;
-}
-
-.icon > [data-game-table] + img {
-  position: absolute;
-  left: 35.5%;
-  top: -7.5%;
-  width: 38%;
-  height: auto;
 }
 
 @media (max-height: 42rem) {

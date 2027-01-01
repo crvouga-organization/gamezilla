@@ -200,3 +200,20 @@ test('report action stays distinct from a plain block in keyed menus', () => {
   expect(report.icon).not.toBe(block.icon);
   expect(report.tone).toBe('destructive');
 });
+
+test('billing and usage keep their menu identities and grouping with distinct art', () => {
+  const run = () => undefined;
+  const billing: Option = { task: 'billing', label: 'Billing', run };
+  const usage: Option = { task: 'usage', label: 'Usage', run };
+  const generic = optionPolicy(
+    { task: 'open', panel: 'inspect', label: 'Inspect', run },
+    undefined
+  );
+  const payment = optionPolicy(billing, usage);
+  const activity = optionPolicy(usage, { task: 'dark', label: 'Dark', run });
+  expect(payment.id).toBe('billing');
+  expect(activity.id).toBe('usage');
+  expect(payment.endsGroup).toBe(false);
+  expect(activity.endsGroup).toBe(true);
+  expect(new Set([payment.icon, activity.icon, generic.icon]).size).toBe(3);
+});

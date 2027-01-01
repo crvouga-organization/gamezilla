@@ -1,32 +1,12 @@
-import { createArrival } from '@platform/async-client/live-read';
-import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
-import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
 import { PlacedHeading } from '@platform/ui-client/heading';
-import {
-  CircleAlertIcon,
-  ClockIcon,
-  HouseIcon,
-  InfoIcon,
-  KeyRoundIcon,
-  LockIcon,
-  WifiOffIcon,
-} from '@platform/ui-client/icons';
 import { GamesArt } from '@platform/ui-client/illustration-nav';
 import { NameText } from '@platform/ui-client/name-text';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import { P, Text, type TextProps } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
-import {
-  type Component,
-  createMemo,
-  dynamicComponent,
-  For,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import {
   type Audience,
   headingPolicy,
@@ -34,6 +14,7 @@ import {
   peoplePolicy,
   portraitPolicy,
 } from './content-policy';
+import { art } from './illustration';
 
 const identities = {
   mention: { variant: 'inherit' },
@@ -260,49 +241,19 @@ export function Emblem(
   );
 }
 
-type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
-type IllustrationComponent = Component<IllustrationProps>;
-
-/** Keeps a picture's room until its module has loaded. Style rules that size the picture size this too. */
-export function ArtPlaceholder(props: IllustrationProps): JSX.Element {
-  const edge = (): number => iconEdge(props.size ?? 'xl');
-  return (
-    <svg
-      data-icon-family="artwork"
-      aria-hidden="true"
-      width={edge()}
-      height={edge()}
-      class="shrink-0"
-    />
-  );
-}
-
-type IllustrationModule = typeof import('@platform/ui-client/illustration');
-type IllustrationName = {
-  [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
-    ? K
-    : never;
-}[keyof IllustrationModule];
-
-const ILLUSTRATION_MODULE = deferredModule(
-  () => import('@platform/ui-client/illustration')
-);
-
-const art = (name: IllustrationName): IllustrationComponent =>
-  function DeferredArt(props: IllustrationProps): JSX.Element {
-    const illustrations = createArrival(ILLUSTRATION_MODULE);
-    const Mark = dynamicComponent(
-      () => illustrations()?.[name] ?? ArtPlaceholder
-    );
-    return <Mark {...props} />;
-  };
+export { ArtPlaceholder } from './illustration';
 
 const SearchArt = art('SearchArt');
 
 export const topics = {
-  home: HouseIcon,
+  home: art('HomeArt'),
   friends: art('FriendsArt'),
   games: GamesArt,
+  play: art('DiceArt'),
+  study: art('NotebookArt'),
+  create: art('IdeaArt'),
+  findPlayers: art('MagnetArt'),
+  survival: art('HeartArt'),
   device: art('DeviceArt'),
   history: art('HistoryArt'),
   profile: art('ProfileArt'),
@@ -323,11 +274,11 @@ export const topics = {
   theme: art('ThemeArt'),
   rules: art('RulesArt'),
   'time-control': art('TimeControlArt'),
-  locked: LockIcon,
-  private: LockIcon,
-  offline: WifiOffIcon,
-  information: InfoIcon,
-  permission: KeyRoundIcon,
-  quota: ClockIcon,
-  failure: CircleAlertIcon,
+  locked: art('LockArt'),
+  private: art('LockArt'),
+  offline: art('OfflineArt'),
+  information: art('InfoArt'),
+  permission: art('KeyArt'),
+  quota: art('HourglassArt'),
+  failure: art('CrossArt'),
 } as const;

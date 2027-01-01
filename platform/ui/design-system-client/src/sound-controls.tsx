@@ -1,5 +1,14 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Volume2Icon, VolumeXIcon } from '@platform/ui-client/icons';
+import {
+  BoltArt,
+  HeadphonesArt,
+  MicrophoneArt,
+  MixerArt,
+  MusicArt,
+  MutedArt,
+  PointerArt,
+  SoundArt,
+} from '@platform/ui-client/illustration';
 import { MenuRow } from '@platform/ui-client/menu-row';
 import { RangeControl } from '@platform/ui-client/range-control';
 import { SwapText } from '@platform/ui-client/text';
@@ -34,6 +43,7 @@ export type SoundPreferenceRowsProps = {
 };
 
 function BusToggleRow(props: {
+  readonly icon: JSX.Element;
   readonly title: string;
   readonly caption: string;
   readonly muted: () => boolean;
@@ -49,8 +59,8 @@ function BusToggleRow(props: {
       iconTone="success"
       caption={props.caption}
       leading={
-        <Show when={props.muted()} fallback={<Volume2Icon />}>
-          <VolumeXIcon />
+        <Show when={props.muted()} fallback={props.icon}>
+          <MutedArt />
         </Show>
       }
       value={!props.muted()}
@@ -87,9 +97,9 @@ function VolumeRow(props: {
       leading={
         <Show
           when={props.prefs.muted() || volume() === 0}
-          fallback={<Volume2Icon />}
+          fallback={<MixerArt />}
         >
-          <VolumeXIcon />
+          <MutedArt />
         </Show>
       }
       caption={
@@ -120,6 +130,7 @@ function BusToggleRows(props: {
   return (
     <>
       <BusToggleRow
+        icon={<PointerArt />}
         title={t`Interface sounds`}
         caption={t`Quiet tactile clicks for controls`}
         muted={props.prefs.interfaceMuted}
@@ -128,6 +139,7 @@ function BusToggleRows(props: {
         switchTestId="settings-interface-sounds-switch"
       />
       <BusToggleRow
+        icon={<BoltArt />}
         title={t`Gameplay effects`}
         caption={t`Board moves, captures, and match cues`}
         muted={props.prefs.effectsMuted}
@@ -136,6 +148,7 @@ function BusToggleRows(props: {
         switchTestId="settings-gameplay-effects-switch"
       />
       <BusToggleRow
+        icon={<MicrophoneArt />}
         title={t`Companion voice`}
         caption={t`Spoken commentary during play`}
         muted={props.prefs.speechMuted}
@@ -144,6 +157,7 @@ function BusToggleRows(props: {
         switchTestId="settings-companion-speech-switch"
       />
       <BusToggleRow
+        icon={<MusicArt />}
         title={t`Game music`}
         caption={t`Allow music in games that support it`}
         muted={props.prefs.musicMuted}
@@ -181,7 +195,7 @@ function DisclosedBusToggleRows(props: {
       <MenuRow
         title={t`Kinds of sound`}
         iconTone="success"
-        leading={<Volume2Icon />}
+        leading={<HeadphonesArt />}
         value={<SwapText>{summary()}</SwapText>}
         expanded={open()}
         onClick={() => setOpen((shown) => !shown)}
@@ -210,8 +224,8 @@ export function SoundPreferenceRows(
         title={t`Sound`}
         iconTone="info"
         leading={
-          <Show when={prefs.muted()} fallback={<Volume2Icon />}>
-            <VolumeXIcon />
+          <Show when={prefs.muted()} fallback={<SoundArt />}>
+            <MutedArt />
           </Show>
         }
         value={!prefs.muted()}

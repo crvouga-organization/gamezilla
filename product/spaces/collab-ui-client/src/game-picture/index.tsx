@@ -23,7 +23,7 @@ export function useGamePicture(game: () => string | null | undefined) {
   return {
     loading: (): boolean => pictures() === undefined,
     motif: (): GameTileMotif | undefined => pictures()?.gameMotif(game() ?? ''),
-    Tile: dynamicComponent(() => pictures()?.GameTile),
+    Tile: dynamicComponent(() => pictures()?.GameEmblem),
   };
 }
 

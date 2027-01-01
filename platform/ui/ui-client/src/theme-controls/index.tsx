@@ -2,7 +2,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Switch } from 'solid-js';
-import { MonitorIcon, MoonIcon, SunIcon } from '../icons';
+import { MonitorArt, MoonArt, SunArt } from '../illustration';
 import { MenuRow } from '../menu-row/index';
 import { SegmentedControl } from '../segmented-control/index';
 import { useThemePreference } from '../theme-context/index';
@@ -16,12 +16,12 @@ function AppearanceLeadingIcon(props: {
   readonly preference: 'dark' | 'light' | 'system';
 }): JSX.Element {
   return (
-    <Switch fallback={<MoonIcon />}>
+    <Switch fallback={<MoonArt />}>
       <Match when={props.preference === 'system'}>
-        <MonitorIcon />
+        <MonitorArt />
       </Match>
       <Match when={props.preference === 'light'}>
-        <SunIcon />
+        <SunArt />
       </Match>
     </Switch>
   );

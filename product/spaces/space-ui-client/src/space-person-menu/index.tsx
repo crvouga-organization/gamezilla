@@ -6,24 +6,20 @@ import type {
   FloatingMenuItemRow,
 } from '@platform/ui-client/floating-menu-content';
 import {
-  ArrowLeftRightIcon,
-  CircleCheckIcon,
-  CrownIcon,
-  Gamepad2Icon,
-  LogOutIcon,
-  MicOffIcon,
-  SendIcon,
-  SlidersHorizontalIcon,
-  Trash2Icon,
-  UserIcon,
-  VolumeXIcon,
-  XIcon,
-} from '@platform/ui-client/icons';
-import {
   AutomationArt,
+  CheckArt,
+  CrossArt,
+  CrownArt,
+  DiceArt,
+  ExchangeArt,
   FriendsArt,
-  GamesArt,
+  LeaveArt,
+  MicOffArt,
+  MutedArt,
+  ProfileArt,
   RemoveArt,
+  SendArt,
+  SlidersArt,
 } from '@platform/ui-client/illustration';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -68,20 +64,20 @@ export type SpacePersonMenuProps = {
 };
 
 const ACTION_ICON: Readonly<Record<SpacePersonActionId, IconComponent>> = {
-  readyUp: CircleCheckIcon,
-  notReady: XIcon,
-  muteMic: MicOffIcon,
-  mute: VolumeXIcon,
-  seeMyDetails: UserIcon,
-  leaveSeat: LogOutIcon,
-  sendMessage: SendIcon,
-  seeDetails: UserIcon,
-  makeHost: CrownIcon,
-  removeFromSpace: Trash2Icon,
-  changeDifficulty: SlidersHorizontalIcon,
-  swapForPerson: ArrowLeftRightIcon,
-  removeBot: Trash2Icon,
-  removeSeat: Trash2Icon,
+  readyUp: CheckArt,
+  notReady: CrossArt,
+  muteMic: MicOffArt,
+  mute: MutedArt,
+  seeMyDetails: ProfileArt,
+  leaveSeat: LeaveArt,
+  sendMessage: SendArt,
+  seeDetails: ProfileArt,
+  makeHost: CrownArt,
+  removeFromSpace: RemoveArt,
+  changeDifficulty: SlidersArt,
+  swapForPerson: ExchangeArt,
+  removeBot: RemoveArt,
+  removeSeat: RemoveArt,
   inviteFriend: FriendsArt,
   addBot: AutomationArt,
 };
@@ -116,12 +112,12 @@ function useActionLabel(): (
 
 type GameEntry = Extract<SpacePersonActionEntry, { source: 'game' }>;
 
-function gameRow(entry: GameEntry, person: SpacePerson): FloatingMenuItemRow {
+function gameRow(entry: GameEntry): FloatingMenuItemRow {
   return {
     type: 'item',
     id: `game:${entry.action.id}`,
     label: entry.action.label,
-    icon: person.kind === 'openSeat' ? GamesArt : Gamepad2Icon,
+    icon: DiceArt,
     tone: entry.destructive ? 'destructive' : 'default',
     disabled: entry.action.disabled === true,
     onClick: () => entry.action.onPress(),
@@ -138,16 +134,13 @@ export function SpacePersonMenu(props: SpacePersonMenuProps): JSX.Element {
     entry: SpacePersonActionEntry,
     person: SpacePerson
   ): FloatingMenuItemRow => {
-    if (entry.source === 'game') return gameRow(entry, person);
+    if (entry.source === 'game') return gameRow(entry);
     return {
       type: 'item',
       id: entry.id,
       label: label(entry.id, person),
       subtitle: entry.on === undefined ? undefined : entry.on ? t`On` : t`Off`,
-      icon:
-        person.kind === 'openSeat' && entry.id === 'removeSeat'
-          ? RemoveArt
-          : ACTION_ICON[entry.id],
+      icon: ACTION_ICON[entry.id],
       tone: entry.destructive ? 'destructive' : 'default',
       onClick: () => props.onAction(person.id, entry.id),
       dataSet: { action: entry.id },
