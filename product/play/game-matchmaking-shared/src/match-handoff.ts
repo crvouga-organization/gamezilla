@@ -101,7 +101,8 @@ async function readAcceptanceFacts(
     tx.query(
       sql<{
         id: string;
-      }>`SELECT id FROM chess_multiplayer_games WHERE match_id = ${fact.matchId}`
+      }>`SELECT id FROM chess_multiplayer_games WHERE match_id = ${fact.matchId}
+        OR (match_id IS NULL AND id = ${fact.matchId})`
     ),
     games.matchmakingFacts(ownerIds),
     readShownRatings(tx, ownerIds, timeControl),

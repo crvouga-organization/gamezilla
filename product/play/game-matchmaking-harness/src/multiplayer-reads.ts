@@ -289,7 +289,7 @@ export async function storedMultiplayerSnapshot(s: ProductHarness) {
   return s.harness.serverSql.sqlClient.transaction(async (tx) => ({
     games: await tx.query(sql<
       MultiplayerGame & { match_id: string }
-    >`SELECT g.match_id, ${GAME_COLUMNS}
+    >`SELECT COALESCE(g.match_id, g.id) AS match_id, ${GAME_COLUMNS}
       FROM chess_multiplayer_games AS g WHERE g.deleted_at IS NULL ORDER BY g.id`),
     current: await tx.query(sql<{ owner_id: string; game_id: string }>`
       SELECT owner_id, game_id FROM chess_multiplayer_players
