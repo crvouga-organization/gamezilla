@@ -14,9 +14,11 @@ import type {
   Shot,
 } from '@product/battleship-shared/battleship-position';
 import {
+  type Launch,
   lastRound,
   shotBreakdown,
 } from '@product/battleship-shared/battleship-review';
+import { parseRound } from '@product/battleship-shared/shot-codec';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { shipName, sideName } from './battleship-copy';
 import { roundName } from './battleship-target-grid';
@@ -55,19 +57,41 @@ function outcome(shot: Shot) {
   return shot.outcome === 'hit' ? t`${at} hit` : t`${at} miss`;
 }
 
-function latestRound(battle: BattleshipPosition) {
-  const round = lastRound(battle);
+type Comparison = {
+  readonly battle: BattleshipPosition;
+  readonly through: readonly Launch[] | null;
+};
+
+function shownRound({ battle, through }: Comparison) {
+  if (!through) {
+    const last = lastRound(battle);
+    return last && { ...last, number: battle.actions.length };
+  }
+  const latest = through.at(-1);
+  if (!latest) return null;
+  const action = battle.actions[latest.roundIndex];
+  const round = action && parseRound(action);
   if (!round) return null;
+  return {
+    number: latest.roundIndex + 1,
+    shooter: latest.side,
+    round: round.round,
+    shots: through
+      .filter((entry) => entry.roundIndex === latest.roundIndex)
+      .map((entry) => entry.shot),
+  };
+}
+
+function latestRound(comparison: Comparison) {
+  const round = shownRound(comparison);
+  if (!round) return t`Before the first shot`;
   const shooter = sideName(round.shooter);
   const name = roundName(round.round);
   const results = round.shots.map(outcome).join(' · ');
-  return t`Round ${battle.actions.length} · ${shooter} · ${name} · ${results}`;
+  return t`Round ${round.number} · ${shooter} · ${name} · ${results}`;
 }
 
-export function ShotReview(props: {
-  battle: BattleshipPosition;
-  testId: string;
-}) {
+export function ShotReview(props: Comparison & { readonly testId: string }) {
   const [open, setOpen] = createSignal(false);
   return (
     <>
@@ -96,7 +120,7 @@ export function ShotReview(props: {
             {t`Each targeted square counts once. A shot that sinks a ship counts as a hit.`}
           </Narrative>
           <Narrative purpose="instruction" update="event">
-            {latestRound(props.battle)}
+            {latestRound(props)}
           </Narrative>
         </Section>
       </Surface>
