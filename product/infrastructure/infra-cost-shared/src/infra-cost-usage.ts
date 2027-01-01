@@ -14,6 +14,9 @@ export const HOURS_PER_MONTH = DAYS_PER_MONTH * 24;
 export const MEASURED_COST_DAYS = 7;
 export const PRODUCTION_DATABASE_TIER: PlanetScaleTierId = 'PS_DEV_AWS_ARM';
 export const PRODUCTION_DATABASE_CONNECTIONS = 10;
+// Production runs PS_DEV_AWS_ARM ($5/mo fixed). $50/mo leaves headroom for
+// temporary dev/test branches and load tests while alerting loudly on runaway spend.
+export const PLANETSCALE_MONTHLY_SPEND_LIMIT_USD = 50;
 
 export const MEASURED_COST_LIMITS = {
   monthlyOverageUsd: 1,
@@ -377,6 +380,76 @@ export function judgeHourlyCost(
     passed: checks.every((check) => check.passed),
     projectedMonthlyOverageUsd: bill.meteredUsd,
     hourlyOverageRunRateUsd: bill.meteredUsd / HOURS_PER_MONTH,
+    checks,
+  };
+}
+
+export type PlanetScaleBillingUsage = {
+  readonly currentPeriodSpendUsd: number;
+  readonly unpaidSpendUsd: number;
+  readonly overdueInvoiceCount: number;
+  readonly invoiceCount: number;
+};
+
+export type PlanetScaleCostLimits = {
+  readonly monthlySpendUsd: number;
+  readonly maxOverdueInvoices: number;
+};
+
+export const PLANETSCALE_COST_LIMITS: PlanetScaleCostLimits = {
+  monthlySpendUsd: PLANETSCALE_MONTHLY_SPEND_LIMIT_USD,
+  maxOverdueInvoices: 0,
+};
+
+export type PlanetScaleCost = {
+  readonly passed: boolean;
+  readonly checks: readonly MeasuredCostCheck[];
+};
+
+function assertNonNegativeInteger(name: string, value: number): void {
+  assert.ok(
+    Number.isInteger(value) && value >= 0,
+    `${name} must be a non-negative integer`
+  );
+}
+
+export function judgePlanetScaleCost(
+  usage: PlanetScaleBillingUsage,
+  limits: PlanetScaleCostLimits = PLANETSCALE_COST_LIMITS
+): PlanetScaleCost {
+  assertMeasured(usage);
+  assertNonNegativeInteger(
+    'PlanetScale overdueInvoiceCount',
+    usage.overdueInvoiceCount
+  );
+  assertNonNegativeInteger('PlanetScale invoiceCount', usage.invoiceCount);
+  assert.ok(
+    Number.isFinite(limits.monthlySpendUsd) && limits.monthlySpendUsd >= 0,
+    'PlanetScale monthlySpendUsd limit must be a non-negative number'
+  );
+  assertNonNegativeInteger(
+    'PlanetScale maxOverdueInvoices limit',
+    limits.maxOverdueInvoices
+  );
+  const checks: readonly MeasuredCostCheck[] = [
+    atMost(
+      'PlanetScale current-period invoice spend (USD)',
+      usage.currentPeriodSpendUsd,
+      limits.monthlySpendUsd
+    ),
+    atMost(
+      'PlanetScale unpaid invoice spend (USD)',
+      usage.unpaidSpendUsd,
+      limits.monthlySpendUsd
+    ),
+    atMost(
+      'PlanetScale overdue invoices',
+      usage.overdueInvoiceCount,
+      limits.maxOverdueInvoices
+    ),
+  ];
+  return {
+    passed: checks.every((check) => check.passed),
     checks,
   };
 }

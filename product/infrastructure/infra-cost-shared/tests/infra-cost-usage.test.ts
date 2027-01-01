@@ -6,8 +6,11 @@ import {
   type HourlyUsage,
   judgeHourlyCost,
   judgeMeasuredCost,
+  judgePlanetScaleCost,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
+  PLANETSCALE_COST_LIMITS,
+  PLANETSCALE_MONTHLY_SPEND_LIMIT_USD,
 } from '@product/infra-cost-shared/infra-cost-usage';
 
 const quiet: MeasuredUsage = {
@@ -339,4 +342,105 @@ test('invalid hourly usage or limits are refused', () => {
       databaseBusyShare: 1.1,
     })
   ).toThrow('databaseBusyShare');
+});
+
+test('PlanetScale monthly cost checks enforce spend limit and zero overdue invoices', () => {
+  const zero = judgePlanetScaleCost({
+    currentPeriodSpendUsd: 0,
+    unpaidSpendUsd: 0,
+    overdueInvoiceCount: 0,
+    invoiceCount: 0,
+  });
+  expect(zero.passed).toBe(true);
+
+  const exact = judgePlanetScaleCost({
+    currentPeriodSpendUsd: PLANETSCALE_MONTHLY_SPEND_LIMIT_USD,
+    unpaidSpendUsd: PLANETSCALE_MONTHLY_SPEND_LIMIT_USD,
+    overdueInvoiceCount: 0,
+    invoiceCount: 1,
+  });
+  expect(exact.passed).toBe(true);
+
+  const over = judgePlanetScaleCost({
+    currentPeriodSpendUsd: PLANETSCALE_MONTHLY_SPEND_LIMIT_USD + 0.01,
+    unpaidSpendUsd: 5,
+    overdueInvoiceCount: 0,
+    invoiceCount: 1,
+  });
+  expect(
+    over.checks.filter((check) => !check.passed).map((c) => c.name)
+  ).toEqual(['PlanetScale current-period invoice spend (USD)']);
+
+  const unpaidOver = judgePlanetScaleCost({
+    currentPeriodSpendUsd: 0,
+    unpaidSpendUsd: PLANETSCALE_MONTHLY_SPEND_LIMIT_USD + 1,
+    overdueInvoiceCount: 0,
+    invoiceCount: 1,
+  });
+  expect(
+    unpaidOver.checks.filter((check) => !check.passed).map((c) => c.name)
+  ).toEqual(['PlanetScale unpaid invoice spend (USD)']);
+
+  const overdue = judgePlanetScaleCost({
+    currentPeriodSpendUsd: 5,
+    unpaidSpendUsd: 5,
+    overdueInvoiceCount: 1,
+    invoiceCount: 1,
+  });
+  expect(
+    overdue.checks.filter((check) => !check.passed).map((c) => c.name)
+  ).toEqual(['PlanetScale overdue invoices']);
+
+  expect(
+    judgePlanetScaleCost(
+      {
+        currentPeriodSpendUsd: 10,
+        unpaidSpendUsd: 10,
+        overdueInvoiceCount: 0,
+        invoiceCount: 1,
+      },
+      { ...PLANETSCALE_COST_LIMITS, monthlySpendUsd: 9 }
+    ).passed
+  ).toBe(false);
+});
+
+test('invalid PlanetScale billing usage or limits are refused', () => {
+  expect(() =>
+    judgePlanetScaleCost({
+      currentPeriodSpendUsd: NaN,
+      unpaidSpendUsd: 0,
+      overdueInvoiceCount: 0,
+      invoiceCount: 0,
+    })
+  ).toThrow('currentPeriodSpendUsd');
+  expect(() =>
+    judgePlanetScaleCost({
+      currentPeriodSpendUsd: 0,
+      unpaidSpendUsd: 0,
+      overdueInvoiceCount: 0.5,
+      invoiceCount: 1,
+    })
+  ).toThrow('overdueInvoiceCount');
+  expect(() =>
+    judgePlanetScaleCost(
+      {
+        currentPeriodSpendUsd: 0,
+        unpaidSpendUsd: 0,
+        overdueInvoiceCount: 0,
+        invoiceCount: 0,
+      },
+      { ...PLANETSCALE_COST_LIMITS, monthlySpendUsd: -1 }
+    )
+  ).toThrow('monthlySpendUsd');
+  expect(() =>
+    judgePlanetScaleCost(
+      {
+        currentPeriodSpendUsd: 0,
+        unpaidSpendUsd: 0,
+        overdueInvoiceCount: 0,
+        invoiceCount: 0,
+      },
+      { ...PLANETSCALE_COST_LIMITS, maxOverdueInvoices: 0.5 }
+    )
+  ).toThrow('maxOverdueInvoices');
 });
