@@ -1,5 +1,9 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import {
+  createSteadyMemo,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
@@ -39,6 +43,7 @@ import {
   seatOfSide,
   sideOfSeat,
 } from '@product/hearts-shared/seating';
+import { createMemo } from 'solid-js';
 import { cardName, heartsSeatName } from './hearts-copy';
 import { passNotes } from './hearts-guide';
 
@@ -101,6 +106,51 @@ function verifiedBefore(move: RecordedMove, expected: string) {
   const step = before && stepHearts(before, move.action);
   return step && encodeHearts(step.position) === expected ? before : null;
 }
+
+type ReviewBoard = Pick<GameBoardProps, 'position' | 'playedMoves'>;
+
+function verifiedPreviousDeal(board: ReviewBoard): HeartsPosition | null {
+  const moves = board.playedMoves ?? [];
+  let expected = board.position;
+  for (let i = moves.length - 1; i >= 0; i--) {
+    const move = moves[i];
+    if (!move || !verifiedBefore(move, expected)) return null;
+    const complete = settledDeal(move);
+    if (complete) return complete;
+    expected = move.before;
+  }
+  return null;
+}
+
+export function useReviewDeal(board: ReviewBoard) {
+  const live = createSteadyMemo(() => decodeHearts(board.position));
+  const previous = createSteadyMemo(() => {
+    const current = live();
+    return current?.last && current.plays.length < 4
+      ? verifiedPreviousDeal(board)
+      : null;
+  });
+  const deal = () => previous() ?? live();
+  const label = () => {
+    const number = previous()?.deal;
+    return number ? t`Review deal ${number}` : t`Review tricks`;
+  };
+  const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
+  const [cursor, setCursor] = createSteadySignal(
+    () => [live(), previous()],
+    () => 0
+  );
+  const reviewing = createMemo(() => cursor() > 0);
+  function line() {
+    const number = reviewing() ? deal()?.deal : undefined;
+    return number === undefined ? null : t`Reviewing deal ${number}`;
+  }
+  return { live, deal, label, count, cursor, setCursor, reviewing, line };
+}
+
+export type ReviewableHeartsBoard = GameBoardProps & {
+  readonly reviewDeal?: ReturnType<typeof useReviewDeal>;
+};
 
 function recordedDeal(game: HeartsPosition, moves: readonly RecordedMove[]) {
   if (!moves.length || !distinctCards(game.plays)) return false;

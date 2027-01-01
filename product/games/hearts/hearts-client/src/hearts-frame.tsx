@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
-  boardOnly,
   fixedPlayers,
   type GameFrame,
   standingsByScore,
@@ -20,7 +19,9 @@ import {
 } from '@product/hearts-shared/hearts-variants';
 import { passDirection, seatOfSide } from '@product/hearts-shared/seating';
 import type { JSX } from '@solidjs/web';
+import { merge } from 'solid-js';
 import { passHeading } from './hearts-copy';
+import { useReviewDeal } from './hearts-scorebook';
 import { tableCenter } from './hearts-table-view';
 
 const HeartsBoard = deferredComponent(
@@ -282,7 +283,15 @@ export const heartsFrame: GameFrame<JSX.Element> = {
     facts: () => [],
     out: () => false,
   },
-  createBoard: boardOnly(HeartsBoard),
+  createBoard: (props) => {
+    const reviewDeal = useReviewDeal(props);
+    const board = merge(props, { reviewDeal });
+    return {
+      Board: () => HeartsBoard(board),
+      actions: () => [],
+      line: reviewDeal.line,
+    };
+  },
   turnStatus: (position, viewer, committed, nameOf) => {
     const decoded = decodeHearts(position);
     return decoded?.phase === 'pass'

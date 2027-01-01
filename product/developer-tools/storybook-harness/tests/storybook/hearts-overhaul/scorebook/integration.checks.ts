@@ -1,7 +1,21 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../storybook/browser-test';
 import { openHearts } from '../evidence';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+async function expectTableContext(page: Page, reviewing: boolean) {
+  const seat = page.getByTestId('game-session-board-seat-white');
+  const status = page.getByRole('status').filter({ hasText: 'South: avery.' });
+  const prompt = 'Passing to the right';
+  const review = 'Reviewing deal 1';
+  await expect(seat.locator('[data-seat-facts]')).toContainText(
+    reviewing ? 'Score 0' : 'Score 26'
+  );
+  await expect(status).toBeVisible();
+  await expect(status).toContainText(reviewing ? review : prompt);
+  await expect(status).not.toContainText(reviewing ? prompt : review);
+}
 
 test('storybook integration: Hearts opens the exact scored trick and lets the player replay every card and return', async ({
   page,
@@ -29,6 +43,7 @@ test('storybook integration: Hearts opens the exact scored trick and lets the pl
     await expect(scores.getByRole('table')).toBeHidden();
     await expect(back).toBeFocused();
     await expect(back).toHaveAccessibleName('Back to table');
+    await expectTableContext(page, true);
     await expect(caption).toContainText(
       'Trick 11 of 13 · avery played Five of hearts.'
     );
@@ -37,6 +52,7 @@ test('storybook integration: Hearts opens the exact scored trick and lets the pl
     for (const count of [1, 2, 3, 4]) {
       if (touch) await step.tap();
       else await step.press('Enter');
+      await expectTableContext(page, true);
       await expect(step).toHaveAccessibleName(
         count === 4 ? 'Replay trick' : 'Next card'
       );
@@ -49,6 +65,7 @@ test('storybook integration: Hearts opens the exact scored trick and lets the pl
     await expect(caption).toHaveCount(0);
     await expect(board).toHaveAttribute('data-position', initial);
     await expect(back).toHaveAccessibleName('13 · Review deal 1');
+    await expectTableContext(page, false);
   }
 });
 
