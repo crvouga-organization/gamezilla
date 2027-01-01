@@ -69,6 +69,8 @@ export const HostingASpace: Story = {
       () => expect(canvas.getByRole('button', { name: 'Join' })).toBeVisible(),
       LOADED
     );
+    await expect(canvas.queryByText('Checking availability…')).toBeNull();
+    await expect(canvas.queryByTestId(Handles.friendPlay)).toBeNull();
   },
 };
 
@@ -84,12 +86,22 @@ export const FreeToPlay: Story = {
         ).toBeEnabled(),
       LOADED
     );
+    await expect(canvas.queryByText('Checking availability…')).toBeNull();
+    await expect(canvas.getByText('Play sends an invite.')).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Join' })).toBeNull();
   },
 };
 
 /** The page is ready, and Play waits, while it is still asking if the friend's space is open. */
 export const CheckingTheirSpace: Story = {
-  render: () => friendsApp({ path: PATH, answers: HOSTS_UNANSWERED })(),
+  render: () =>
+    friendsApp({
+      path: PATH,
+      answers: {
+        ...HOSTS_UNANSWERED,
+        userProfileView: FREE_TO_PLAY.userProfileView,
+      },
+    })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(
@@ -99,7 +111,13 @@ export const CheckingTheirSpace: Story = {
         ).toBeDisabled(),
       LOADED
     );
-    await expect(canvas.getAllByText('@jordan_plays')[0]).toBeVisible();
+    await expect(
+      canvas.getByRole('heading', { level: 2, name: '@jordan_plays' })
+    ).toBeVisible();
+    await expect(canvas.getByText('Checking availability…')).toHaveAttribute(
+      'role',
+      'status'
+    );
     await expect(canvas.queryByRole('button', { name: 'Join' })).toBeNull();
   },
 };

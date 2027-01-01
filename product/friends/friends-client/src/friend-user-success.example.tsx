@@ -1,5 +1,7 @@
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import { Handles } from '@product/test-ids-shared/handles';
 import { createSignal } from 'solid-js';
+import { expect, within } from 'storybook/test';
 import {
   FriendUserScreenView,
   type FriendUserScreenViewProps,
@@ -73,4 +75,41 @@ export function FriendUserScenario(input: {
       onCancelConfirm={decisions.onCancelConfirm}
     />
   );
+}
+
+type ProfileCanvas = { readonly canvasElement: HTMLElement };
+
+export async function checkLongName({ canvasElement }: ProfileCanvas) {
+  const canvas = within(canvasElement);
+  const handle = `@${'w'.repeat(32)}`;
+  const title = canvas.getByRole('heading', { level: 1, name: 'Player' });
+  const heading = await canvas.findByRole('heading', { name: handle });
+  await expect(heading).toHaveAttribute(
+    'data-testid',
+    Handles.friendUserUsername
+  );
+  await canvasElement.ownerDocument.fonts.ready;
+  await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+  await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+  await expect(heading.scrollHeight).toBeLessThanOrEqual(heading.clientHeight);
+}
+
+export function checkFriendsList(state: 'visible' | 'private' | 'empty') {
+  return async ({ canvasElement }: ProfileCanvas) => {
+    const canvas = within(canvasElement);
+    if (state === 'visible') {
+      await expect(
+        await canvas.findByRole('link', { name: /^@jordan_plays/ })
+      ).toBeVisible();
+      return;
+    }
+    const hidden = state === 'private';
+    const title = hidden ? 'Friends list is private' : 'No visible friends';
+    const other = hidden ? 'No visible friends' : 'Friends list is private';
+    await expect(await canvas.findByText(title)).toBeVisible();
+    await expect(canvas.queryByText(other)).toBeNull();
+    await expect(canvas.queryByText('No friends yet')).toBeNull();
+    await expect(canvas.queryAllByRole('link', { name: /^@/ })).toHaveLength(0);
+    if (!hidden) await expect(canvas.queryByText(/mutual friend/i)).toBeNull();
+  };
 }
