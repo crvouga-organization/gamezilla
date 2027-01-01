@@ -1,6 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useStepNavigation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Transfer } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -81,7 +84,12 @@ function ReviewTitle(props: {
   );
 }
 
-function ReviewStart(props: { readonly match: StepsProps }): JSX.Element {
+type ReviewStepProps = {
+  readonly match: StepsProps;
+  readonly steps: ReturnType<typeof useStepNavigation>;
+};
+
+function ReviewStart(props: ReviewStepProps): JSX.Element {
   return (
     <Action
       scope="item"
@@ -93,13 +101,13 @@ function ReviewStart(props: { readonly match: StepsProps }): JSX.Element {
       }
       task="first"
       disabled={props.match.moves.shownPly === 0}
-      run={props.match.commands.goToStart}
+      run={() => props.steps.goTo(0, props.match.commands.goToStart)}
       dataSet={{ testid: 'multiplayer-review-start' }}
     />
   );
 }
 
-function ReviewCurrent(props: { readonly match: StepsProps }): JSX.Element {
+function ReviewCurrent(props: ReviewStepProps): JSX.Element {
   return (
     <Action
       scope="item"
@@ -115,13 +123,18 @@ function ReviewCurrent(props: { readonly match: StepsProps }): JSX.Element {
       }
       task="jump"
       disabled={props.match.moves.reviewing === null}
-      run={props.match.commands.returnToCurrent}
+      run={() =>
+        props.steps.goTo(
+          props.match.moves.moves.length,
+          props.match.commands.returnToCurrent
+        )
+      }
       dataSet={{ testid: 'multiplayer-return-to-current' }}
     />
   );
 }
 
-function ReviewSteps(props: { readonly match: StepsProps }): JSX.Element {
+function ReviewSteps(props: ReviewStepProps): JSX.Element {
   return (
     <>
       <Action
@@ -134,7 +147,13 @@ function ReviewSteps(props: { readonly match: StepsProps }): JSX.Element {
         }
         task="previous"
         disabled={props.match.moves.shownPly === 0}
-        run={props.match.commands.stepBack}
+        continuation={props.steps.previous}
+        run={() =>
+          props.steps.goTo(
+            props.match.moves.shownPly - 1,
+            props.match.commands.stepBack
+          )
+        }
         dataSet={{ testid: 'multiplayer-review-back' }}
       />
       <Action
@@ -147,7 +166,13 @@ function ReviewSteps(props: { readonly match: StepsProps }): JSX.Element {
         }
         task="next"
         disabled={props.match.moves.reviewing === null}
-        run={props.match.commands.stepForward}
+        continuation={props.steps.next}
+        run={() =>
+          props.steps.goTo(
+            props.match.moves.shownPly + 1,
+            props.match.commands.stepForward
+          )
+        }
         dataSet={{ testid: 'multiplayer-review-forward' }}
       />
     </>
@@ -184,6 +209,7 @@ function GameRecord(props: {
 }
 
 function MoveSteps(props: StepsProps): JSX.Element {
+  const steps = useStepNavigation(() => props.moves.moves.length + 1);
   return (
     <TurnActions
       scope="review"
@@ -191,9 +217,9 @@ function MoveSteps(props: StepsProps): JSX.Element {
       previous={props.commands.stepBack}
       next={props.commands.stepForward}
     >
-      <ReviewStart match={props} />
-      <ReviewSteps match={props} />
-      <ReviewCurrent match={props} />
+      <ReviewStart match={props} steps={steps} />
+      <ReviewSteps match={props} steps={steps} />
+      <ReviewCurrent match={props} steps={steps} />
     </TurnActions>
   );
 }

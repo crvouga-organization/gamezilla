@@ -1,7 +1,10 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { createSteadySignal } from '@platform/clock-client/steady';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useStepNavigation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
@@ -428,6 +431,7 @@ function WallExplorer(props: {
   testId: string;
 }) {
   const [index, setIndex] = createSignal(0);
+  const steps = useStepNavigation(() => props.changes.length);
   const wall = () => present(props.changes[index()], 'reviewed wall');
   const description = () => {
     const { before, after, action } = wall();
@@ -443,14 +447,16 @@ function WallExplorer(props: {
             purpose="alternative"
             label={t`Previous wall`}
             disabled={index() === 0}
-            run={() => setIndex(index() - 1)}
+            continuation={steps.previous}
+            run={() => steps.goTo(index() - 1, setIndex)}
           />
           <Action
             task="next"
             purpose="alternative"
             label={t`Next wall`}
             disabled={index() === props.changes.length - 1}
-            run={() => setIndex(index() + 1)}
+            continuation={steps.next}
+            run={() => steps.goTo(index() + 1, setIndex)}
           />
         </Section>
       </Show>

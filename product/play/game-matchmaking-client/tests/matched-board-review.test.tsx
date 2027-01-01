@@ -163,6 +163,28 @@ test('the stage example updates its board selection while reviewing moves', () =
   );
 });
 
+test('reaching either end of the move record leaves the reverse action focused', () => {
+  const story = renderStory({ announcement: { title: 'Your turn.' } });
+  mountBoard(() =>
+    story({ ...storyArgs(), stage: 'playing', game: STORY_GAME })
+  );
+  const reach = (action: string, reverse: string) => {
+    screen.getByTestId(action).focus();
+    press(action);
+    expect(screen.getByTestId(action)).toBeDisabled();
+    expect(screen.getByTestId(reverse)).toHaveFocus();
+  };
+  const previous = 'multiplayer-review-back';
+  const next = 'multiplayer-review-forward';
+  press('board-moves');
+  press('multiplayer-move-1');
+  reach(previous, next);
+  reach('multiplayer-return-to-current', previous);
+  press(previous);
+  reach(next, previous);
+  reach('multiplayer-review-start', next);
+});
+
 test('a finished game keeps its board and record available and returns to the result', () => {
   const mounted = mountScreen({ stage: 'finished', props: { game: FINISHED } });
   const review = () =>

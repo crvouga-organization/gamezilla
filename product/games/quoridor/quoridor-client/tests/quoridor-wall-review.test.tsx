@@ -119,7 +119,10 @@ test('Classic switches the selected route and board before and after a wall', ()
     'Move 2 · North gold diamond · Wall starts above e6'
   );
   expect(dialog()).toContain('South red circle · After wall');
+  view.getByRole('button', { name: 'Previous wall' }).focus();
   click('Previous wall');
+  expect(view.getByRole('button', { name: 'Previous wall' })).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Next wall' })).toHaveFocus();
   expect(dialog()).toContain('Move 1');
   expect(sent).toEqual([]);
   view.unmount();
@@ -224,7 +227,12 @@ test('Classic retries the recorded move, accepts an alternate jump and closes on
   fireEvent.click(view.getByTestId('race-retry-action-f9'));
   flush();
   expect(dialog()).toContain('reached the opposite row on f9');
+  view.getByRole('button', { name: 'Previous position' }).focus();
   click('Previous position');
+  expect(
+    view.getByRole('button', { name: 'Previous position' })
+  ).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Next position' })).toHaveFocus();
   expect(dialog()).toContain('from e8 to d9');
   seek(18);
   flush();
