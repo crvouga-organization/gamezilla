@@ -12,6 +12,7 @@ import {
 import { rememberedUsername } from '@product/profile-harness/remembered-username';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
+import { cutConnection } from '@product/test-world-harness/platform';
 
 const SECOND_MS = 1_000;
 
@@ -48,9 +49,11 @@ When(
 );
 
 Given(
-  "{actor} has tried to decline {actor}'s friend request in the inbox",
+  "{actor} has tried to decline {actor}'s friend request offline in the inbox",
   async (w, actor: Actor, from: Actor) => {
     const username = rememberedUsername(w, from);
+    await w.s.until((s) => friendRequestCardVisible(s, actor, username));
+    await cutConnection(w, actor);
     await w.s.apply(declineFromInbox, actor, username, 'card');
     await w.s.until((s) => declineRetryOffered(s, actor, username));
   }

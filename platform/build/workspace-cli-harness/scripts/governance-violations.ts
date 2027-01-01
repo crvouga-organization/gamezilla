@@ -103,16 +103,64 @@ function signingPermissions(
   );
 }
 
-function mobileAccess(id: string, job: unknown): boolean {
+function verifiesDistribution(verify: unknown): boolean {
+  return (
+    isRecord(verify) &&
+    verify['run'] ===
+      'node .github/actions/mobile-release/upload-ios.mjs verify' &&
+    isRecord(verify['env']) &&
+    verify['env']['ASC_KEY_P8_B64'] === '${{ secrets.ASC_KEY_P8_B64 }}' &&
+    !readsSecrets([
+      {
+        ...verify,
+        env: { ...verify['env'], ASC_KEY_P8_B64: undefined },
+      },
+    ])
+  );
+}
+
+function internalVerification(job: Readonly<Record<string, unknown>>): boolean {
+  return (
+    job['needs'] === 'mobile-testflight' &&
+    job['if'] === undefined &&
+    job['environment'] === 'mobile-internal' &&
+    job['permissions'] === undefined
+  );
+}
+
+function availabilityAccess(
+  job: Readonly<Record<string, unknown>>,
+  parent: unknown
+): boolean {
+  if (!isRecord(parent) || parent['if'] !== INTERNAL_SIGNING) return false;
+  if (!internalVerification(job)) return false;
+  const signedSteps = parent['steps'];
+  if (!Array.isArray(signedSteps)) return false;
+  const steps = job['steps'];
+  if (!Array.isArray(steps) || steps.length !== 3) return false;
+  const [checkout, number, verify]: unknown[] = steps;
+  return (
+    JSON.stringify(steps.slice(0, 2)) ===
+      JSON.stringify(signedSteps.slice(0, 2)) &&
+    !readsSecrets([checkout, number, { ...job, steps: [] }]) &&
+    verifiesDistribution(verify)
+  );
+}
+
+function productionAccess(job: Readonly<Record<string, unknown>>): boolean {
+  return (
+    job['environment'] === 'mobile-production' &&
+    job['if'] === PRODUCTION_SIGNING &&
+    signingPermissions(job['permissions'], ['id-token']) &&
+    !readsSecrets(job)
+  );
+}
+
+function mobileAccess(id: string, job: unknown, parent: unknown): boolean {
   if (!isRecord(job)) return false;
   const permissions = job['permissions'];
-  if (id === 'mobile-play-promote')
-    return (
-      job['environment'] === 'mobile-production' &&
-      job['if'] === PRODUCTION_SIGNING &&
-      signingPermissions(permissions, ['id-token']) &&
-      !readsSecrets(job)
-    );
+  if (id === 'testflight-availability') return availabilityAccess(job, parent);
+  if (id === 'mobile-play-promote') return productionAccess(job);
   if (['mobile-play', 'mobile-testflight'].includes(id))
     return (
       job['environment'] === 'mobile-internal' &&
@@ -144,7 +192,7 @@ function mobilePolicy(
   )
     return ['Unexpected mobile triggers or missing jobs'];
   return Object.entries(jobs)
-    .filter(([id, job]) => !mobileAccess(id, job))
+    .filter(([id, job]) => !mobileAccess(id, job, jobs['mobile-testflight']))
     .map(([id]) => 'Unauthorized mobile job access: ' + id);
 }
 

@@ -161,7 +161,6 @@ test('a missing, linked, corrupt, truncated, tiny or mislabeled image stops publ
     symlinkSync('valid.png', path);
     await expect(fixture.check()).rejects.toThrow(invalid);
     unlinkSync(path);
-    // Leave a valid header and trailer around a damaged image data stream.
     const corrupt = Buffer.from(valid);
     corrupt.fill(0, corrupt.indexOf('IDAT') + 4, corrupt.length - 12);
     for (const bytes of [

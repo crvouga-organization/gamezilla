@@ -44,7 +44,6 @@ const manifest = z.array(
   })
 );
 
-// XCTest can export the literal name or add an ordinal, a UUID and an image extension.
 const labelPattern =
   /^([a-z-]+)(?:_\d+_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})?(?:\.(png|jpe?g|heic))?$/i;
 const filePattern = /^[a-z0-9_-]+\.(png|jpe?g|heic)$/i;
@@ -95,7 +94,6 @@ export function guestLessonScreenshots(report: unknown, attachments: unknown) {
   return screenshots;
 }
 
-// libpng can return all pixels from a file truncated just before IEND.
 const pngEnd = Buffer.from('0000000049454e44ae426082', 'hex');
 const jpegEnd = Buffer.from([0xff, 0xd9]);
 
@@ -122,7 +120,6 @@ async function visibleFrame(path: string) {
     throw new Error('Expected a single image matching the file extension');
   if (image.width < 320 || image.height < 640)
     throw new Error('Expected an iPhone screenshot');
-  // Normalize the decoded pixels and ignore transparent data, the status bar and the home indicator.
   const pixels = await source
     .flatten({ background: '#fff' })
     .resize(64, 128, { fit: 'fill', fastShrinkOnLoad: false })
@@ -133,7 +130,6 @@ async function visibleFrame(path: string) {
 }
 
 function distinct(frame: Buffer, other: Buffer) {
-  // At least 0.25% of the interior must change by eight or more gray levels.
   let changes = 0;
   for (const [i, value] of frame.entries()) {
     if (Math.abs(value - other.readUInt8(i)) >= 8) changes++;

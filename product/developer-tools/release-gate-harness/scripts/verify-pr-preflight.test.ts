@@ -184,6 +184,16 @@ test('a git failure cannot turn local preflight into an empty diff', () => {
 
 function mobileChanges(mobile: string): string[] {
   return [
+    mobile.replace(
+      'env: *app-store-connect',
+      'env: { KEY: ${{ secrets.OTHER }} }'
+    ),
+    mobile.replace('needs: mobile-testflight', 'needs: mobile-android'),
+    mobile.replace('upload-ios.mjs verify', 'upload-ios.mjs'),
+    mobile.replace(
+      'testflight-availability:',
+      'testflight-availability:\n    if: always()'
+    ),
     mobile.replace('mobile-internal', 'unprotected'),
     mobile.replace('mobile-production', 'unprotected'),
     mobile.replace('mobile-android:', 'mobile-android:\n    secrets: inherit'),

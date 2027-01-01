@@ -29,7 +29,6 @@ function script(id: string) {
 }
 
 test('guest dispatch is isolated from scheduled mobile checks and their recovery', () => {
-  // The recovery and reconciliation tooling requires a null dispatch beside the schedule.
   expect(valueAt(regular, 'on', 'workflow_dispatch')).toBeNull();
   expect(valueAt(regular, 'on', 'schedule')).toBeArrayOfSize(1);
   expect(JSON.stringify(regular)).not.toMatch(/guest[-_]lessons/i);
