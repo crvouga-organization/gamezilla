@@ -52,7 +52,7 @@ export const MEASURED_ACTIONS = {
   openAfterPlay: {
     name: 'Opening the app after a match',
     before: [12, 75, 0, 367_794, 2, 1, 7, 0, 0, 0, 0, 0, 0],
-    now: [3, 4, 14, 7663, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [3, 4, 14, 7663, 0, 0, 0, 1, 0, 0, 0, 0, 0],
   },
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
@@ -67,7 +67,7 @@ export const MEASURED_ACTIONS = {
   openAfterFriend: {
     name: 'Opening the app after a game with a friend',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [2, 8, 10, 4967, 2, 2, 5, 0, 4, 0, 0, 0, 0],
+    now: [2, 8, 10, 4967, 1, 1, 6, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
     name: 'Reopening a solo space',
@@ -77,7 +77,7 @@ export const MEASURED_ACTIONS = {
   openSharedAgain: {
     name: 'Reopening a shared space',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [2, 8, 8, 4679, 2, 2, 6, 0, 5, 0, 0, 0, 0],
+    now: [2, 8, 8, 4679, 1, 1, 6, 0, 4, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -112,17 +112,17 @@ export const MEASURED_ACTIONS = {
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [2.5, 39, 1, 22_956, 1, 6.5, 7.5, 6, 5, 728.5, 3927, 430, 0],
+    now: [2.5, 39, 1, 22_956, 1, 3.5, 6, 3, 3, 520, 4360, 428, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
     before: [11, 59, 0, 257_098, 3, 2, 7, 2, 0, 1175, 0, 1777, 0],
-    now: [9, 28, 1, 16_656, 3, 2, 10, 2, 5, 760, 1308, 215, 0],
+    now: [9, 28, 1, 16_656, 2, 2, 8, 2, 5, 808, 1378, 214, 0],
   },
   friendGame: {
     name: 'A game with a friend, per person',
     before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 2849, 0, 759, 0],
-    now: [6.5, 24.5, 9, 12_769.5, 2, 2.5, 14, 2, 10, 2060, 298.5, 322.5, 0],
+    now: [6.5, 24.5, 9, 12_769.5, 2, 3, 14.5, 2, 10, 1320.5, 207, 214, 0],
   },
 } as const satisfies Readonly<Record<string, MeasuredAction>>;
 
