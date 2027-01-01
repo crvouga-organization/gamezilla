@@ -15,6 +15,8 @@ Feature: What each Battleship player sees
       And Alice's own board shows all five of her ships
 
   Rule: During play the other player's fleet stays hidden except what each shot shows
+    Practice hints use the same evidence. They narrow the search to squares where
+    ships fit and can point to either open end of a line of unsunk hits.
 
     Scenario: A miss shows only that its cell is empty
       When Alice shoots at H8
