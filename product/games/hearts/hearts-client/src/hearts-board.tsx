@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import {
   createSteadyEffect,
   createSteadySignal,
@@ -45,6 +45,7 @@ import { heartsPreferences } from './hearts-preferences';
 import { useTrickReview } from './hearts-review';
 import { scorebook } from './hearts-scorebook';
 import {
+  claimStatus,
   moonPrompt,
   sweepResult,
   useDeferredHeartsAction,
@@ -362,18 +363,16 @@ function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
 function claimControl(board: GameBoardProps): DealAction | undefined {
   if (!board.interactive || !board.hand) return undefined;
   const game = decodeHearts(board.position);
-  if (
-    !game ||
-    !canClaimRemainingTricks(
-      game,
-      seatOfSide(board.orientation),
-      parseCards(board.hand) ?? []
-    )
-  )
+  const hand = parseCards(board.hand);
+  const seat = seatOfSide(board.orientation);
+  if (!game || !hand || !canClaimRemainingTricks(game, seat, hand))
     return undefined;
   return {
-    label: t`Claim remaining tricks`,
-    status: t`You can win every remaining trick and take all remaining points.`,
+    label: plural(hand.length, {
+      one: 'Claim # trick',
+      other: 'Claim # tricks',
+    }),
+    status: claimStatus(game, seat),
     enabled: true,
     testId: board.testId + '-claim',
     onActivate: () => board.onAction('claim'),

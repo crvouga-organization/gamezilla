@@ -2,6 +2,7 @@
 Feature: Play tricks
   When the cards are passed, each player wants every trick played in turn by the same rules, so the highest card of the suit led fairly takes it.
   These examples use the two of clubs opening. With a rotating lead, South opens first and the opening seat moves clockwise each deal. A leader may claim if every remaining card in their hand beats every outstanding opponent card of its suit.
+  Before claiming, the leader sees how many tricks they will take and whether that shoots the sun, shoots the moon or awards the remaining cards’ net points under the table rules.
 
   Background:
     Given Alice, Bob, Carol and Dave are playing Hearts as South, West, North and East
