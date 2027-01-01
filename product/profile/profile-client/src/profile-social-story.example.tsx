@@ -200,6 +200,7 @@ export function StorySocialTabs(props: StorySocialTabsProps): JSX.Element {
     );
   return (
     <SocialProfileTabsView
+      isOwnProfile={props.isOwnProfile}
       showBadges={
         (props.isOwnProfile || props.isFriend === true) &&
         props.profileView?.canViewProfile &&

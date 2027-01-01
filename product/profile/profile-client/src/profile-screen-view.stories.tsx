@@ -510,7 +510,7 @@ export const AchievementGoals: Story = {
   play: visitBadges('new'),
 };
 
-/** A profile composed without standings shows the totals in the Stats tab instead. */
+/** Without standings the totals stay in the summary and Stats explains the gap. */
 export const SocialStatsTabTotalsOnly: Story = {
   args: SOCIAL_ARGS,
   render: (args) => (
@@ -522,7 +522,13 @@ export const SocialStatsTabTotalsOnly: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expectProfileTab(canvasElement, 'Stats');
+    await expect(canvas.getAllByText('Win rate')).toHaveLength(1);
+    await expect(canvas.getAllByText('Wins')).toHaveLength(1);
+    await expect(
+      canvas.getByText('Standings are unavailable for this profile.')
+    ).toBeVisible();
   },
 };
 
