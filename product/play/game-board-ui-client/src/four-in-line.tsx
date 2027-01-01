@@ -256,11 +256,11 @@ export function FourInLine(props: TurnProps): JSX.Element {
       popMode={view.popMode()}
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
-      chosen={choice.chosen() ?? suggestion()}
+      chosen={choice.chosen()}
       confirming={view.confirming() && view.playable()}
       dropMarkers={props.dropMarkers}
       numbered
-      reviewColumn={props.control.kind === 'observe' ? suggestion() : undefined}
+      reviewColumn={suggestion()}
       animated={props.preferences.followDrops}
       interactive={view.playable()}
       finished={game().result !== 0}

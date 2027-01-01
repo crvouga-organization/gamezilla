@@ -51,7 +51,7 @@ export type DiscDropBoardProps = {
   readonly dropMarkers?: boolean | undefined;
   /** Show one-based column numbers. A digit moves focus without playing. */
   readonly numbered?: boolean | undefined;
-  /** An explicit companion recommendation on a read-only position. */
+  /** A companion recommendation to preview until the player aims or chooses. */
   readonly reviewColumn?: number | undefined;
   readonly animated?: boolean | undefined;
   readonly label: string;
@@ -288,7 +288,7 @@ function createBoardInput(
   const target = createMemo(() => {
     if (thumbnail() || props.finished) return null;
     const column = props.interactive
-      ? (preview() ?? focused() ?? props.chosen)
+      ? (preview() ?? focused() ?? props.chosen ?? props.reviewColumn)
       : props.reviewColumn;
     return column != null && column >= 0 && column < props.columns
       ? landing(props, column)
