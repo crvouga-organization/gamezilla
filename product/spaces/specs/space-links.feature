@@ -42,6 +42,12 @@ Feature: What a space's link leads to
     A guest's space starts on the device alone. Following its link rings at
     that device, which then lets that person in.
 
+    Opening People or the space menu keeps the space on the host's device.
+    The host can choose Prepare link. A refusal or a wait for confirmation
+    leaves the clipboard untouched and the share sheet closed. Once the
+    space is ready, the host can choose Copy link or Share link. An already
+    shared space offers that choice immediately.
+
     Scenario: A person gets in while the host waits at their space
       Given Alice is a guest
       And Alice has started a space without sharing it

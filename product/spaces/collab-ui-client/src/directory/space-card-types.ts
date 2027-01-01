@@ -33,6 +33,9 @@ export type SpaceCardQuickActions = {
   readonly onStop?: ((spaceId: string) => void) | undefined;
   readonly onLeave?: ((spaceId: string) => void) | undefined;
   readonly onRename?: ((spaceId: string) => void) | undefined;
+  readonly prepareCopyLink?:
+    | ((spaceId: string) => (() => Promise<void>) | undefined)
+    | undefined;
   readonly onCopyLink?: ((spaceId: string) => Promise<void> | void) | undefined;
 };
 

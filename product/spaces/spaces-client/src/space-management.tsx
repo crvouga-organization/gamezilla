@@ -1,10 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
-import {
-  useLiveSocket,
-  useServerNeed,
-} from '@product/app-env-client/server-need';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -49,6 +47,7 @@ function SpacePeopleActions(props: {
     PERMISSION.spacesManageMembers
   );
   const discovery = useSpaceDiscovery(() => props.spaceId);
+  const prepare = () => link.prepare(props.spaceId, 'share-link');
   const onShare = (): Promise<void> => {
     const trimmed = props.spaceName.trim();
     return link.share(props.spaceId, 'share-link', {
@@ -62,6 +61,7 @@ function SpacePeopleActions(props: {
       when={canManageMembers()}
       fallback={
         <SpaceSharingPanel
+          onPrepare={prepare()}
           onShare={onShare}
           shareMode={link.isNative() ? 'native' : 'copy'}
           canManage={false}
@@ -72,6 +72,7 @@ function SpacePeopleActions(props: {
       <SpaceShareAddPeople spaceId={props.spaceId} listedIds={props.listedIds}>
         {(parts) => (
           <SpaceSharingPanel
+            onPrepare={prepare()}
             onShare={onShare}
             shareMode={link.isNative() ? 'native' : 'copy'}
             canManage
@@ -87,23 +88,20 @@ function SpacePeopleActions(props: {
 }
 
 function useSpacePeopleNeed(
-  props: Pick<Props, 'visible' | 'spaceId'>,
-  showsPeople: () => boolean
-): void {
+  props: Pick<Props, 'visible' | 'page' | 'spaceId'>
+) {
   const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const active = useScreenActive();
+  const visible = () =>
+    active() && props.visible !== false && props.page.tab === 'people';
   useServerNeed(
     'space-people',
-    () => props.visible !== false && showsPeople(),
-    { liveSocket: false }
-  );
-  useLiveSocket(
-    'space-people',
     () =>
-      props.visible !== false &&
-      showsPeople() &&
+      visible() &&
       (localSoloSpaces === null ||
         (localSoloSpaces.ready() && !localSoloSpaces.isLocal(props.spaceId)))
   );
+  return visible;
 }
 
 /**
@@ -113,8 +111,7 @@ function useSpacePeopleNeed(
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
-  const showsPeople = () => props.page.tab === 'people';
-  useSpacePeopleNeed(props, showsPeople);
+  const showsPeople = useSpacePeopleNeed(props);
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -146,11 +143,13 @@ export function SpaceManagement(props: Props): JSX.Element {
               session?.readOnly ? undefined : (person) => setRemoving(person)
             }
             actions={
-              <SpacePeopleActions
-                spaceId={props.spaceId}
-                spaceName={props.spaceName}
-                listedIds={listedIds()}
-              />
+              <Show when={showsPeople()}>
+                <SpacePeopleActions
+                  spaceId={props.spaceId}
+                  spaceName={props.spaceName}
+                  listedIds={listedIds()}
+                />
+              </Show>
             }
           />
         }
