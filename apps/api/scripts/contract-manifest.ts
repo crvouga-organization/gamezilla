@@ -27,6 +27,24 @@ export function readCommittedContractManifest(): ReleaseManifest {
   return published;
 }
 
+export async function assertWorkerContracts(
+  manifest: ReleaseManifest = published
+): Promise<void> {
+  const { productServerApp } = await import(
+    '@product/app-shell-server/app-sub-servers-core'
+  );
+  const { APP: boot } = await import('@product/app-shell-shared/app-subs-boot');
+  const app = productServerApp(boot);
+  assertRetainedContracts(
+    manifest,
+    publishedContracts(await app.mutations(), app.queries)
+  );
+  const { TURN_GAMES } = await import(
+    '@product/app-shell-server/app-sub-servers'
+  );
+  requireEditions(manifest.editions, readerInventory(TURN_GAMES));
+}
+
 export function missingNames(
   from: ContractManifest,
   to: ContractManifest
