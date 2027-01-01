@@ -49,7 +49,7 @@ export function ConfirmSlot(props: { action: CardTableAction }) {
       disabled={!props.action.enabled}
       onClick={props.action.onActivate}
     >
-      {props.action.enabled ? '✓' : null}
+      {props.action.enabled ? props.action.label : null}
     </SdkButton>
   );
 }

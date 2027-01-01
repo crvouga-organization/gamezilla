@@ -340,6 +340,11 @@
 @container arena-room (width < 31.5rem) and (height < 19rem) {
   [data-game-fixed="true"]
     [data-hearts-table]:has([data-trick="true"], [data-passed="true"]) {
+    & [data-table-felt][role="group"] [data-confirm-slot]:enabled {
+      translate: -50% calc(-50% + var(--ui-space-1) / 2);
+      width: var(--ui-space-12);
+      height: var(--ui-space-12);
+    }
     & [data-table-felt][role="group"] {
       --felt-edge: calc((100cqb - 17.25rem) / 2);
       padding-block: clamp(0px, var(--felt-edge), var(--ui-space-1));

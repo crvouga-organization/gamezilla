@@ -437,9 +437,17 @@
   outline-offset: calc(-1 * var(--ui-ring-edge));
 }
 [data-hearts-viewport] [data-confirm-slot]:enabled {
-  background: var(--deck-rail);
-  color: var(--deck-trim);
-  font-size: var(--ui-font-size-xl);
+  background: var(--deck-trim);
+  color: var(--deck-rail);
+  font-size: clamp(
+    var(--ui-font-size-sm),
+    var(--card-w) /
+    3,
+    var(--ui-font-size-xl)
+  );
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-line-height-compact);
+  text-wrap: balance;
 }
 [data-hearts-viewport] [data-confirm-slot]:disabled {
   pointer-events: none;
