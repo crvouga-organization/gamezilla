@@ -95,12 +95,17 @@ test('permission changing during a request retains its failure and retry outcome
   rejectRequest?.(
     explained('The request was refused. Sign in, then try again.')
   );
-  await waitFor(() => expect(screen.getByTestId('toast-retry')).toBeDefined());
-  expect(screen.getByTestId('toast').textContent).toContain(
-    'The request was refused. Sign in, then try again.'
+  await waitFor(() =>
+    expect(screen.getByTestId('privacy-export-error')).toHaveTextContent(
+      'The request was refused. Sign in, then try again.'
+    )
   );
+  expect(screen.queryByTestId('toast-retry')).toBeNull();
   expect(screen.queryByTestId('privacy-export-request')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
+  setAccess(allowed);
+  flush();
+  expect(screen.getByTestId('privacy-export-request')).toBeEnabled();
   expect(requests).toBe(1);
 });
 

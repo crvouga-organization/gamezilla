@@ -76,6 +76,59 @@ const requestButton = () => screen.getByTestId('privacy-export-request');
 const confirmButton = () =>
   screen.getByTestId('privacy-export-replace-confirm');
 
+test('a failed export keeps one named request and one inline explanation until it succeeds', async () => {
+  const retry = Promise.withResolvers<void>();
+  let attempts = 0;
+  const { onRequest } = mount(null, async () => {
+    if (++attempts === 1) throw new Error('503 internal detail');
+    await retry.promise;
+  });
+  fireEvent.click(requestButton());
+  const error = await screen.findByTestId('privacy-export-error');
+  expect(error).toHaveTextContent("Couldn't request the export");
+  expect(requestButton()).toHaveAccessibleDescription(error.textContent ?? '');
+  expect(error).not.toHaveTextContent('503');
+  expect(screen.queryByTestId('toast-retry')).toBeNull();
+  expect(
+    screen.getAllByRole('button', { name: 'Request data export' })
+  ).toHaveLength(1);
+  fireEvent.click(requestButton());
+  fireEvent.click(requestButton());
+  expect(requestButton()).toBeDisabled();
+  expect(onRequest).toHaveBeenCalledTimes(2);
+  expect(error).toBeVisible();
+  retry.resolve();
+  await waitFor(() =>
+    expect(screen.queryByTestId('privacy-export-error')).toBeNull()
+  );
+  expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
+test('an arriving file cannot convert a pending request into a second submission', async () => {
+  const pending = Promise.withResolvers<void>();
+  let attempts = 0;
+  const { onRequest, setRow } = mount(null, async () => {
+    if (++attempts === 1) await pending.promise;
+  });
+  fireEvent.click(requestButton());
+  setRow(ready);
+  flush();
+  expect(requestButton()).toBeDisabled();
+  fireEvent.click(requestButton());
+  expect(screen.queryByRole('dialog')).toBeNull();
+  pending.reject(explained('The export could not be requested.'));
+  await screen.findByTestId('privacy-export-error');
+  fireEvent.click(requestButton());
+  expect(screen.getByRole('dialog')).toHaveTextContent(
+    'Replace your ready export?'
+  );
+  expect(onRequest).toHaveBeenCalledTimes(1);
+  fireEvent.click(confirmButton());
+  fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
+  expect(screen.queryByTestId('privacy-export-error')).toBeNull();
+  expect(onRequest).toHaveBeenCalledTimes(2);
+});
+
 test('replacement consent is specific to the ready file under review', async () => {
   const { onRequest, setRow } = mount(ready, async () => undefined);
   fireEvent.click(requestButton());

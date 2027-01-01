@@ -15,7 +15,13 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Show,
+  untrack,
+} from 'solid-js';
 import type { PrivacyActionAccess } from './privacy-action-access';
 import { createPrivacyConfirmation } from './privacy-confirmation';
 import { exportReadyByMs, formatPrivacyMoment } from './privacy-dates';
@@ -101,6 +107,7 @@ function ExportRequestControl(props: {
   readonly request: ReturnType<typeof useOperation>;
   readonly label: string;
   readonly pending: boolean;
+  readonly describedBy: string | undefined;
 }): JSX.Element {
   return (
     <Section purpose="request">
@@ -113,6 +120,7 @@ function ExportRequestControl(props: {
               UNDERWAY.has(props.choice.phase) ? 'alternative' : 'primary'
             }
             operation={props.request}
+            describedBy={props.describedBy}
             disabled={props.pending}
             pending={props.pending && props.request.phase() !== 'loading'}
             dataSet={{ testid: 'privacy-export-request' }}
@@ -123,6 +131,7 @@ function ExportRequestControl(props: {
           scope="workflow"
           purpose="alternative"
           label={props.label}
+          describedBy={props.describedBy}
           run={() => props.choice.onReviewReplace()}
           dataSet={{ testid: 'privacy-export-request' }}
         />
@@ -131,7 +140,11 @@ function ExportRequestControl(props: {
   );
 }
 
-function useReplacement(props: ExportChoiceProps, allowed: () => boolean) {
+function useReplacement(
+  props: ExportChoiceProps,
+  allowed: () => boolean,
+  onReplaced: () => void
+) {
   const { t } = useLingui();
   const file = createSteadyMemo(() => ({
     owner: props.row?.owner_id,
@@ -144,7 +157,10 @@ function useReplacement(props: ExportChoiceProps, allowed: () => boolean) {
     allowed: () =>
       allowed() && props.phase === 'readyToReplace' && reviewed() === file(),
     cancel: () => props.onCancelReplace(),
-    submit: () => props.onRequest(),
+    submit: async () => {
+      await props.onRequest();
+      onReplaced();
+    },
     unavailable: () => t`Review the current export before replacing it.`,
   });
 }
@@ -158,10 +174,12 @@ function useExportAction(props: ExportChoiceProps) {
   const [requesting, setRequesting] = createSignal(false);
   const replacement = useReplacement(
     props,
-    () => !restriction() && !requesting()
+    () => !restriction() && !requesting(),
+    () => request.reset()
   );
   const pending = () => requesting() || replacement.pending();
   const request = useOperation({
+    inlineError: true,
     operation: async () => {
       if (restriction() || pending() || props.phase === 'readyToReplace')
         return 'declined' as const;
@@ -181,11 +199,14 @@ function useExportAction(props: ExportChoiceProps) {
         idle: label(),
         loading: t`Requesting…`,
         success: t`Export requested`,
-        error: t`Couldn't request the export`,
+        error: t`Couldn't request the export. Check your connection and try again.`,
       };
     },
   });
-  return { request, replacement, label, restriction, pending };
+  const failure = createMemo<string | undefined>((previous) =>
+    request.phase() === 'loading' ? previous : request.failureMessage()
+  );
+  return { request, replacement, label, restriction, pending, failure };
 }
 
 function ExportRestriction(props: {
@@ -213,7 +234,8 @@ function ExportRestriction(props: {
 
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
-  const { request, replacement, label, restriction, pending } =
+  const errorId = `export-error-${createUniqueId()}`;
+  const { request, replacement, label, restriction, pending, failure } =
     useExportAction(props);
   return (
     <Section purpose="form">
@@ -230,7 +252,21 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
           request={request}
           label={label()}
           pending={pending()}
+          describedBy={failure() ? errorId : undefined}
         />
+      </Show>
+      <Show when={failure()}>
+        {(message) => (
+          <Narrative
+            purpose="body"
+            update="urgent"
+            meaning="failure"
+            id={errorId}
+            testId="privacy-export-error"
+          >
+            {message()}
+          </Narrative>
+        )}
       </Show>
       <Change
         consequence="change"
