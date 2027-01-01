@@ -157,7 +157,7 @@ function FrameConnectionWords(props: {
         </Trans>
       </Match>
       <Match when={props.beforeGame === true}>
-        <Trans>This game starts when the connection returns.</Trans>
+        <Trans>This game needs a connection to start.</Trans>
       </Match>
       <Match when={props.connection === 'waiting'}>
         <Trans>Your move will be played when the connection returns.</Trans>

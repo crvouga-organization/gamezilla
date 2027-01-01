@@ -26,13 +26,14 @@ export type SharingExampleProps = SpaceSharingPanelProps & {
   readonly onRemovePerson: (person: SpacePerson) => void;
   readonly onClose: () => void;
   readonly anyoneCanFind?: boolean | undefined;
+  readonly initialPage?: SpaceManagementPage | undefined;
 };
 
 function useDiscoveryExample(
   initial: () => boolean = () => false
 ): Accessor<SpaceDiscovery> {
   const [anyone, change] = createSignal<boolean>(() => initial());
-  return () => ({ anyone: anyone(), change: (next) => void change(next) });
+  return () => ({ visibility: 'public', anyone: anyone(), change: (next) => void change(next) });
 }
 
 function accessRows(props: {
@@ -61,10 +62,9 @@ function accessRows(props: {
 }
 
 export function SharingExample(props: SharingExampleProps): JSX.Element {
-  const [page, navigate] = createSignal<SpaceManagementPage>({
-    area: 'people',
-    tab: 'people',
-  });
+  const [page, navigate] = createSignal<SpaceManagementPage>(
+    () => props.initialPage ?? { area: 'people', tab: 'people' }
+  );
   const discovery = useDiscoveryExample(() => props.anyoneCanFind === true);
   return (
     <SpaceManagementView
@@ -72,6 +72,20 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
       onNavigate={(next) => navigate(next)}
       onClose={() => props.onClose()}
       spaceName={HOSTED_SPACE.title}
+      canManage={props.canManage}
+      discovery={props.canManage ? discovery() : undefined}
+      invitation={() => (
+        <SpaceSharingPanel
+          onPrepare={props.onPrepare}
+          onShare={props.onShare}
+          shareMode={props.shareMode}
+          canManage={props.canManage}
+          addPeople={props.addPeople}
+          addPeopleFeedback={props.addPeopleFeedback}
+          youHost={props.viewerId !== undefined && props.viewerId === props.hostId}
+          audience={props.audience ?? discovery()}
+        />
+      )}
       people={
         <SpaceMemberRosterView
           loading={props.peopleStatus === 'loading'}
@@ -81,19 +95,7 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
             viewerId: props.viewerId,
           })}
           onRemove={props.canManage ? props.onRemovePerson : undefined}
-          actions={
-            <SpaceSharingPanel
-              onShare={props.onShare}
-              shareMode={props.shareMode}
-              canManage={props.canManage}
-              addPeople={props.addPeople}
-              addPeopleFeedback={props.addPeopleFeedback}
-              youHost={
-                props.viewerId !== undefined && props.viewerId === props.hostId
-              }
-              discovery={props.canManage ? discovery() : undefined}
-            />
-          }
+          canInvite
         />
       }
     />
@@ -102,6 +104,8 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
 
 type PeopleExampleProps = SpaceMemberRosterViewProps & {
   readonly onClose: () => void;
+  readonly onShare?: (() => void) | undefined;
+  readonly onActivity?: (() => void) | undefined;
   readonly settings?: boolean | undefined;
   readonly guest?: boolean | undefined;
   readonly presenceOnly?: boolean | undefined;
@@ -126,7 +130,20 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
       spaceName={HOSTED_SPACE.title}
       onRename={props.onRename}
       canManage={settingsManager()}
+      discovery={settingsManager() ? discovery() : undefined}
       presenceOnly={props.presenceOnly}
+      onActivity={props.onActivity}
+      invitation={() => (
+        <SpaceSharingPanel
+          canManage={manages()}
+          youHost={manages()}
+          audience={discovery()}
+          onShare={() => {
+            props.onShare?.();
+            return Promise.resolve();
+          }}
+        />
+      )}
       people={
         <SpaceMemberRosterView
           onInvited={props.presenceOnly ? undefined : props.onClose}
@@ -136,19 +153,7 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
           onRemove={
             props.presenceOnly || props.guest ? undefined : props.onRemove
           }
-          actions={
-            props.presenceOnly ? undefined : (
-              <SpaceSharingPanel
-                canManage={manages()}
-                youHost={manages()}
-                discovery={manages() ? discovery() : undefined}
-                onShare={() => {
-                  props.onShare?.();
-                  return Promise.resolve();
-                }}
-              />
-            )
-          }
+          canInvite={!props.presenceOnly}
         />
       }
     />

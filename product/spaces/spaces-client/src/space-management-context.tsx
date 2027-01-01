@@ -11,7 +11,7 @@ import {
 } from 'solid-js';
 
 export type SpaceManagementPage =
-  | { readonly area: 'people'; readonly tab: 'people' }
+  | { readonly area: 'people' | 'invite'; readonly tab: 'people' }
   | {
       readonly area: 'settings';
       readonly tab: 'general' | 'sound' | 'people';

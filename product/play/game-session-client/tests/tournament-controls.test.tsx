@@ -195,7 +195,7 @@ function expectFlatRegistrationLayout() {
     'tournament-registration',
     'tournament-start',
     'tournament-leave',
-    'tournament-close',
+    'tournament-manage',
   ]) {
     expect(
       screen.getByTestId(id).closest('[data-component="Surface"]')
@@ -241,6 +241,8 @@ test('registration, close, and live fixture controls render as solid or outlined
     'data-face',
     'primary'
   );
+  fireEvent.click(screen.getByTestId('tournament-manage'));
+  flush();
   expect(screen.getByTestId('tournament-close')).toHaveAttribute(
     'data-face',
     'danger-outline'
@@ -388,11 +390,16 @@ const waitingCup: Tournament = {
 test('Back dismisses cancellation before leaving registration', () => {
   const { back, opened, sent } = renderTournament({ entries: [waitingCup] });
   expect(screen.getByText('Waiting for one more player.')).toBeVisible();
+  fireEvent.click(screen.getByTestId('tournament-manage'));
+  flush();
   fireEvent.click(screen.getByTestId('tournament-close'));
   flush();
+  expect(screen.getByTestId('tournament-confirm')).toBeVisible();
   back();
   flush();
   expect(screen.queryByTestId('tournament-confirm')).toBeNull();
+  expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  expect(screen.getByTestId('tournament-leave')).toBeEnabled();
   expect(opened).toEqual([]);
   expect(sent).toEqual([]);
   back();

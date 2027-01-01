@@ -58,6 +58,30 @@ test("the viewer's own seat says You, for the host as for a guest", () => {
   expect(screen.queryByTestId('game-session-black-you')).toBeNull();
 });
 
+test('reconnecting before the host presses Start leaves the table in setup', () => {
+  const [connected, setConnected] = createSignal(false);
+  const choices: string[] = [];
+  mountFrame(() =>
+    setupProps({
+      connection: connected() ? 'online' : 'needed',
+      onChoose: async (choice) => {
+        choices.push(choice.operation);
+      },
+    })
+  );
+  const notice = () => screen.queryByTestId('game-session-connection-needed');
+  expect(notice()).toHaveTextContent('This game needs a connection to start.');
+  expect(
+    screen.getByRole('button', { name: 'Start when back online' })
+  ).toBeEnabled();
+  setConnected(true);
+  flush();
+  expect(notice()).toBeNull();
+  expect(choices).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+  expect(choices).toEqual(['start']);
+});
+
 test('lobby readiness stays available without a pre-game private setup board', () => {
   mountFrame(() =>
     setupProps({

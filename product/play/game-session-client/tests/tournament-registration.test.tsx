@@ -50,6 +50,44 @@ function registration(options: readonly string[] | undefined, host = true) {
   return { entry, sent };
 }
 
+function openCancellation() {
+  const manage = screen.getByRole('button', { name: 'Manage registration' });
+  expect(manage).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(manage);
+  flush();
+  const cancel = screen.getByRole('button', { name: 'Cancel registration' });
+  expect(cancel).toHaveAttribute('aria-haspopup', 'dialog');
+  cancel.focus();
+  fireEvent.click(cancel);
+  flush();
+  expect(
+    screen.getByRole('dialog', { name: 'Cancel registration for everyone?' })
+  ).toHaveTextContent('Everyone loses their place.');
+  return cancel;
+}
+
+test('only the cancellation decision is actionable until the host goes back', () => {
+  const { sent } = registration(['target-5']);
+  const start = screen.getByTestId('tournament-start');
+  const leave = screen.getByTestId('tournament-leave');
+  const invite = screen.getByTestId('tournament-share');
+  expect(start).toBeEnabled();
+  const cancel = openCancellation();
+  expect(start).toBeDisabled();
+  expect(leave).toBeDisabled();
+  expect(invite).toBeDisabled();
+  fireEvent.click(start);
+  fireEvent.click(leave);
+  fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(cancel).toHaveFocus();
+  expect(start).toBeEnabled();
+  expect(leave).toBeEnabled();
+  expect(invite).toBeEnabled();
+  expect(sent).toEqual([]);
+});
+
 test('a host can leave and cancel an obsolete Arena but cannot start its clock', () => {
   const { entry, sent } = registration(['target-9']);
   expect(screen.getByTestId('tournament-start')).toBeDisabled();
@@ -60,9 +98,8 @@ test('a host can leave and cancel an obsolete Arena but cannot start its clock',
   expect(screen.queryByTestId('tournament-share')).toBeNull();
   fireEvent.click(screen.getByTestId('tournament-start'));
   fireEvent.click(screen.getByTestId('tournament-leave'));
-  fireEvent.click(screen.getByTestId('tournament-close'));
-  flush();
-  fireEvent.click(screen.getByTestId('tournament-confirm'));
+  openCancellation();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel for everyone' }));
   expect(sent).toEqual([
     { operation: 'leave', id: entry.id },
     { operation: 'close', id: entry.id, expected: tournamentRevision(entry) },
@@ -93,6 +130,8 @@ test.each([{ options: undefined }, { options: [] }, { options: ['target-5'] }])(
 
 test('guests can join a playable fixed variant', () => {
   const { entry, sent } = registration(['target-5'], false);
+  expect(screen.queryByTestId('tournament-manage')).toBeNull();
+  expect(screen.queryByTestId('tournament-start')).toBeNull();
   fireEvent.click(screen.getByTestId('tournament-join'));
   expect(sent).toEqual([{ operation: 'join', id: entry.id }]);
 });

@@ -1,10 +1,11 @@
-import { plural } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';
@@ -15,7 +16,7 @@ import {
   variationPreview,
 } from './companion-analysis';
 
-import { NotebookNotes } from './notebook-notes';
+import { CurrentNote, NotebookNotes } from './notebook-notes';
 import {
   type Notebook,
   NotebookProgress,
@@ -193,37 +194,22 @@ export function NotebookError(props: { book: Notebook }) {
   );
 }
 
-function SaveLine(props: Pick<Props, 'book' | 'line'>) {
+function SaveLine(props: { book: PracticeBook }) {
   return (
-    <Show when={props.book.ready() && props.book.current().actions.length > 0}>
-      <Show
-        when={props.book.saved()}
-        fallback={
-          <Action
-            purpose="alternative"
-            disabled={props.book.pending()}
-            label={<Trans>Save line on this device</Trans>}
-            run={() => props.book.save(props.book.current())}
-            dataSet={{ testid: 'companion-line-save' }}
-          />
-        }
-      >
-        {(entry) => (
-          <>
-            <Narrative purpose="metadata" update="event">
-              <Trans>
-                Line saved on this device. Rehearse a side to schedule reviews.
-              </Trans>
-            </Narrative>
-            <NotebookNotes
-              book={props.book}
-              entry={entry()}
-              line={props.line}
-            />
-            <NotebookProgress entry={entry()} line={props.line} />
-          </>
-        )}
-      </Show>
+    <Show
+      when={
+        props.book.ready() &&
+        props.book.current().actions.length &&
+        !props.book.saved()
+      }
+    >
+      <Action
+        purpose="alternative"
+        disabled={props.book.pending()}
+        label={<Trans>Save line on this device</Trans>}
+        run={() => props.book.save(props.book.current())}
+        dataSet={{ testid: 'companion-line-save' }}
+      />
     </Show>
   );
 }
@@ -242,56 +228,128 @@ function dueLines(entries: readonly SavedVariation[], now: number) {
   return { due, next };
 }
 
-function SavedLines(props: {
-  book: Notebook;
-  line: AnalysisLine;
-  restore: Props['restore'];
-}) {
-  const [mode, change] = createSignal<'closed' | 'all' | 'due'>('closed');
+function useSavedFilters(book: Notebook) {
+  const [due, showDue] = createSignal(false);
+  const [query, edit] = createSignal('');
   const reviews = createDisplayTimedValue(
-    (now) => dueLines(props.book.entries(), now),
+    (now) => dueLines(book.entries(), now),
     ({ next }, now) =>
       Number.isFinite(next) ? Math.min(next, now + 86_400_000) : null
   );
   const count = () => reviews().due.length;
   createSteadyEffect(count, (remaining) => {
-    if (!remaining) change((current) => (current === 'due' ? 'all' : current));
+    if (!remaining) showDue(false);
   });
-  const entries = () =>
-    mode() === 'due' ? reviews().due : props.book.entries();
+  const entries = () => (due() ? reviews().due : book.entries());
+  return { query, edit, due, showDue, count, entries };
+}
+
+type NotebookProps = Props & {
+  filters: ReturnType<typeof useSavedFilters>;
+  close: () => void;
+};
+
+function NotebookContents(props: NotebookProps) {
+  const restore = (entry: VariationEntry) => {
+    if (!props.restore(entry)) return false;
+    props.close();
+    return true;
+  };
+  const filters = props.filters;
   return (
-    <>
+    <Section purpose="workflow">
+      <Show when={props.book.saved()}>
+        {(entry) => (
+          <NotebookNotes
+            book={props.book}
+            entry={entry()}
+            line={props.line}
+            close={props.close}
+          />
+        )}
+      </Show>
+      <NotebookError book={props.book} />
       <Section purpose="commands">
         <Action
           purpose="alternative"
           scope="command"
-          expanded={mode() !== 'closed'}
-          label={<Trans>Saved lines ({props.book.entries().length})</Trans>}
-          run={() => change(mode() === 'closed' ? 'all' : 'closed')}
-          dataSet={{ testid: 'companion-line-saved' }}
+          selected={!filters.due()}
+          label={<Trans>All lines ({props.book.entries().length})</Trans>}
+          run={() => filters.showDue(false)}
         />
         <Action
           purpose="alternative"
           scope="command"
-          selected={mode() === 'due'}
-          disabled={count() === 0}
-          label={<Trans>Due now ({count()})</Trans>}
-          run={() => change(mode() === 'due' ? 'all' : 'due')}
+          selected={filters.due()}
+          disabled={filters.count() === 0}
+          label={<Trans>Due now ({filters.count()})</Trans>}
+          run={() => filters.showDue(!filters.due())}
           dataSet={{ testid: 'companion-line-due' }}
         />
       </Section>
-      <Show when={mode() !== 'closed'}>
-        <NotebookSearch entries={entries()} line={props.line}>
+      <NotebookSearch
+        entries={filters.entries()}
+        line={props.line}
+        query={filters.query()}
+        edit={filters.edit}
+      >
+        {(entry) => (
+          <SavedRow
+            line={props.line}
+            entry={entry}
+            book={props.book}
+            restore={restore}
+          />
+        )}
+      </NotebookSearch>
+    </Section>
+  );
+}
+
+function SavedLines(props: Props) {
+  const [visible, show] = createSignal(false);
+  const close = () => show(false);
+  const filters = useSavedFilters(props.book);
+  const count = () => props.book.entries().length;
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={<Trans>Saved lines ({count()})</Trans>}
+        name={t`Saved lines (${count()}) · Notebook`}
+        opens="dialog"
+        run={() => show(true)}
+        dataSet={{ testid: 'companion-line-saved' }}
+      />
+      <Show when={!visible()}>
+        <Show when={props.book.saved()}>
           {(entry) => (
-            <SavedRow
-              line={props.line}
-              entry={entry}
-              book={props.book}
-              restore={props.restore}
-            />
+            <>
+              <Narrative purpose="metadata" update="event">
+                <Trans>Line saved on this device.</Trans>
+              </Narrative>
+              <CurrentNote line={props.line} entry={entry()} />
+              <NotebookProgress entry={entry()} line={props.line} />
+            </>
           )}
-        </NotebookSearch>
+        </Show>
+        <NotebookError book={props.book} />
       </Show>
+      <Surface
+        purpose="review"
+        visible={visible()}
+        title={<Trans>Notebook</Trans>}
+        onClose={close}
+        closeDataSet={{ testid: 'companion-line-saved-close' }}
+      >
+        <NotebookContents
+          book={props.book}
+          line={props.line}
+          filters={filters}
+          restore={props.restore}
+          close={close}
+        />
+      </Surface>
     </>
   );
 }
@@ -299,9 +357,11 @@ function SavedLines(props: {
 export function AnalysisNotebook(props: Props): JSX.Element {
   return (
     <>
-      <SaveLine book={props.book} line={props.line} />
-      <NotebookError book={props.book} />
-      <Show when={props.book.entries().length}>
+      <SaveLine book={props.book} />
+      <Show
+        when={props.book.entries().length}
+        fallback={<NotebookError book={props.book} />}
+      >
         <SavedLines
           book={props.book}
           line={props.line}

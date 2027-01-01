@@ -33,6 +33,7 @@ type NotificationsListProps = {
    * list's first heading, beside the notifications it clears.
    */
   readonly markAllRead?: MarkAllRead | undefined;
+  readonly onSettings?: (() => void) | undefined;
 };
 
 export type ListRow =
@@ -55,7 +56,12 @@ export type ListRow =
       readonly key: string;
       readonly interaction: NotificationSection['items'][number];
     }
-  | { readonly kind: 'loading'; readonly key: 'loading' };
+  | { readonly kind: 'loading'; readonly key: 'loading' }
+  | {
+      readonly kind: 'settings';
+      readonly key: 'settings';
+      readonly open: () => void;
+    };
 
 function pushItems(
   out: ListRow[],
@@ -84,7 +90,8 @@ export function notificationRows(
   sections: readonly NotificationSection[],
   activityTitle: JSX.Element,
   previous?: readonly ListRow[],
-  items = new WeakMap<Notification, ListRow>()
+  items = new WeakMap<Notification, ListRow>(),
+  onSettings?: () => void
 ): ListRow[] {
   const out: ListRow[] = [];
   function heading(next: HeadingRow) {
@@ -106,6 +113,9 @@ export function notificationRows(
         leading: out.length === 0,
       });
       pushItems(out, section, items);
+      if (onSettings) {
+        out.push({ kind: 'settings', key: 'settings', open: onSettings });
+      }
       continue;
     }
     const opensActivity = grouped && !activityOpen;
@@ -222,6 +232,17 @@ function renderListRow(
   if (row.kind === 'loading') {
     return <Loading scope="item" />;
   }
+  if (row.kind === 'settings') {
+    return (
+      <Action
+        scope="item"
+        purpose="support"
+        label={<Trans>Notification settings</Trans>}
+        opens="dialog"
+        run={row.open}
+      />
+    );
+  }
   if (row.kind === 'item') {
     return (
       <Section purpose="contained">{list.renderCard(row.interaction)}</Section>
@@ -258,7 +279,8 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
       props.sections,
       <Trans>Activity</Trans>,
       previous,
-      items
+      items,
+      props.onSettings
     );
     if (props.isLoading) {
       out.push({ kind: 'loading', key: 'loading' });

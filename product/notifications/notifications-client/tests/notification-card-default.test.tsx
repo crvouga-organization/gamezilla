@@ -14,6 +14,9 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
+import type { PushSwitch } from '@product/notifications-client/push-switch';
+import { PushSwitchContext } from '@product/notifications-client/push-switch-context';
+import { storyPush } from '@product/notifications-client/push-switch-row.example';
 import type { TurnClock } from '@product/notifications-client/turn-reminder';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationAction } from '@product/notifications-shared/notification-action';
@@ -63,12 +66,14 @@ function invite(actions: readonly NotificationAction[]): Notification {
 function mountCard(
   interaction: Notification | Accessor<Notification>,
   time: ClockContextValue = STILL,
-  turnClock?: Accessor<TurnClock>
+  turnClock?: Accessor<TurnClock>,
+  push: PushSwitch | null = null
 ) {
   const actions = {
     performAction: mock(() => Promise.resolve()),
     markRead: mock(() => Promise.resolve()),
     archive: mock((_id: string) => Promise.resolve()),
+    muteTurn: mock((_id: string, _muted: boolean) => Promise.resolve()),
   };
   let language: I18nContext | undefined;
   renderWithI18n(() => {
@@ -77,16 +82,20 @@ function mountCard(
       <ClockProvider clock={time.clock} timers={time.timers}>
         <TaskContext>
           <ModerationProvider rules={shippedModerationRules()}>
-            <NotificationCardDefault
-              interaction={
-                typeof interaction === 'function' ? interaction() : interaction
-              }
-              turnClock={turnClock?.()}
-              actions={actions}
-              onOpen={() => undefined}
-              testID={CARD}
-              actionTestID={(action) => `${CARD}-${action.id}`}
-            />
+            <PushSwitchContext value={() => push}>
+              <NotificationCardDefault
+                interaction={
+                  typeof interaction === 'function'
+                    ? interaction()
+                    : interaction
+                }
+                turnClock={turnClock?.()}
+                actions={actions}
+                onOpen={() => undefined}
+                testID={CARD}
+                actionTestID={(action) => `${CARD}-${action.id}`}
+              />
+            </PushSwitchContext>
           </ModerationProvider>
         </TaskContext>
       </ClockProvider>
@@ -273,6 +282,56 @@ function reminder(): Notification {
     isUnread: false,
   };
 }
+
+test('More mutes and unmutes only this turn without opening or archiving the board', () => {
+  const [item, setItem] = createSignal(reminder());
+  const actions = mountCard(item, STILL, undefined, storyPush('on'));
+  expect(screen.getByRole('button', { name: 'Open board' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: /Mute turns/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
+  expect(screen.getByRole('menuitem', { name: 'Archive' })).toBeEnabled();
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: 'Mute turns for this game' })
+  );
+  expect(actions.muteTurn.mock.calls).toEqual([[item().id, true]]);
+  setItem({ ...item(), pushMuted: true, isArchived: true });
+  flush();
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
+  expect(screen.queryByRole('menuitem', { name: 'Archive' })).toBeNull();
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: 'Unmute turns for this game' })
+  );
+  expect(actions.muteTurn.mock.calls).toEqual([
+    [item().id, true],
+    [item().id, false],
+  ]);
+  expect(actions.markRead).not.toHaveBeenCalled();
+  expect(actions.archive).not.toHaveBeenCalled();
+  expect(actions.performAction).not.toHaveBeenCalled();
+});
+
+test('More respects other devices, existing mutes, and unavailable push', () => {
+  const off = storyPush('off');
+  for (const [push, interaction, label] of [
+    [
+      { ...off, otherDevices: () => true },
+      reminder(),
+      'Mute turns for this game',
+    ],
+    [off, { ...reminder(), pushMuted: true }, 'Unmute turns for this game'],
+    [off, reminder(), null],
+    [null, { ...reminder(), pushMuted: true }, null],
+    [storyPush('on'), invite([]), null],
+  ] as const) {
+    mountCard(interaction, STILL, undefined, push);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(
+      screen.queryByRole('menuitem', { name: /mute turns/i })?.textContent ??
+        null
+    ).toBe(label);
+    cleanup();
+  }
+});
 
 test('an open inbox counts down the same read reminder and shows when its deadline passed', () => {
   const time = createHarnessClock({ startMs: NOW_MS });

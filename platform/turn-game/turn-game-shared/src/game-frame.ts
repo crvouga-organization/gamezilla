@@ -15,10 +15,10 @@ type GameOptionChoice<View> = {
   readonly preview?: (position: string) => readonly View[];
   readonly art?: { readonly lines: string; readonly accent: string };
   readonly value: string;
-  readonly label: () => string;
+  readonly label: (position?: string) => string;
 };
 
-export type GameOptionGroup<View = never> =
+type GameOptionField<View> =
   | {
       readonly kind: 'choice';
       readonly id: string;
@@ -39,6 +39,17 @@ export type GameOptionGroup<View = never> =
       readonly read: (position: string) => number;
       readonly encode: (value: number) => string;
     };
+
+export type GameOptionGroup<View = never> = GameOptionField<View> & {
+  /** Optional fields stay behind one disclosure. Describe only departures from the chosen preset. */
+  readonly custom?: {
+    readonly section: () => string;
+    readonly change: (position: string) => string | undefined;
+    readonly visible?: (position: string) => boolean;
+    /** Override the field default when restoring it depends on the preset. */
+    readonly restore?: (position: string) => string;
+  };
+};
 
 export type GameSeatStat = { readonly label: string; readonly value: string };
 

@@ -1,23 +1,29 @@
 import { Preferences } from '@platform/design-system-client/preferences';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Heading,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
+import { Region, Section, Topics } from '@platform/ui-semantic-client/semantic-section';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
+import type { SpaceDiscovery } from './use-space-discovery';
+
 export type SpaceManagementViewProps = {
   readonly visible?: boolean | undefined;
   readonly page: SpaceManagementPage;
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
   readonly people: JSX.Element;
+  readonly invitation?: (() => JSX.Element) | undefined;
+  readonly discovery?: SpaceDiscovery | undefined;
   readonly onActivity?: (() => void) | undefined;
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
@@ -60,99 +66,151 @@ function GeneralSettings(props: {
   );
 }
 
-function ManagementTabBody(props: {
-  readonly tab: ManagementTab;
-  readonly spaceName: string;
-  readonly onRename?: (() => void) | undefined;
-  readonly people: JSX.Element;
-}): JSX.Element {
+function Discoverability(props: { readonly discovery: SpaceDiscovery }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <Section purpose="members">
-      <Switch>
-        <Match when={props.tab === 'general'}>
-          <GeneralSettings
-            spaceName={props.spaceName}
-            onRename={props.onRename}
-          />
-        </Match>
-        <Match when={props.tab === 'sound'}>
-          <Preferences scope="space" />
-        </Match>
-        <Match when={props.tab === 'people'}>{props.people}</Match>
-      </Switch>
-    </Section>
+    <Collection scope="topic">
+      <PreferenceToggle
+        title={t`Let anyone find this space`}
+        description={
+          props.discovery.visibility === 'public'
+            ? t`When this is on, people you don't know see it under Discover and can join. Your friends can always see it.`
+            : t`This controls who can find the space in Discover. It doesn't change who can join.`
+        }
+        value={props.discovery.anyone === true}
+        disabled={props.discovery.anyone === undefined}
+        change={(anyone) => props.discovery.change(anyone)}
+        switchDataSet={{ testid: Handles.spaceLetAnyoneFind }}
+      />
+    </Collection>
   );
 }
 
-function PeoplePanel(
-  props: Pick<SpaceManagementViewProps, 'people' | 'onActivity'>
-): JSX.Element {
+function PeoplePanel(props: {
+  readonly people: JSX.Element;
+  readonly onActivity?: (() => void) | undefined;
+  readonly onInvite?: (() => void) | undefined;
+}): JSX.Element {
   return (
     <Section purpose="members">
       <Show when={props.onActivity} keyed>
         {(open) => (
+          <Section purpose="bar">
+            <Action
+              purpose="support"
+              task="history"
+              label={<Trans>See activity</Trans>}
+              opens="dialog"
+              run={open}
+              dataSet={{ testid: Handles.spaceActivityButton }}
+            />
+          </Section>
+        )}
+      </Show>
+      <Region purpose="switcher">{props.people}</Region>
+      <Show when={props.onInvite} keyed>
+        {(open) => (
           <Action
-            purpose="alternative"
-            label={<Trans>See activity</Trans>}
+            purpose="primary"
+            task="invite"
+            label={<Trans>Invite people</Trans>}
+            opens="dialog"
             run={open}
-            dataSet={{ testid: Handles.spaceActivityButton }}
+            dataSet={{ testid: Handles.spaceInviteFriends }}
           />
         )}
       </Show>
-      {props.people}
     </Section>
   );
 }
 
-/** Shows a space’s people, sharing and settings. */
-export function SpaceManagementView(
-  props: SpaceManagementViewProps
-): JSX.Element {
+function Settings(props: {
+  readonly view: SpaceManagementViewProps;
+  readonly onInvite?: (() => void) | undefined;
+}): JSX.Element {
   const { t } = useLingui();
-  const settings = () => props.page.area === 'settings';
   const tabs = (): { value: ManagementTab; label: string }[] => [
-    ...(props.canManage === true
+    ...(props.view.canManage === true
       ? [{ value: 'general' as const, label: t`General` }]
       : []),
     { value: 'sound' as const, label: t`Sound` },
     { value: 'people' as const, label: t`People` },
   ];
-  const navigateTab = (tab: ManagementTab): void => {
-    if (settings()) props.onNavigate({ area: 'settings', tab });
-  };
   return (
-    <Surface
-      purpose={settings() ? 'settings' : 'activity'}
-      visible={props.visible ?? true}
-      title={settings() ? t`Space settings` : t`People in this space`}
-      onClose={() => props.onClose()}
-      closeDataSet={{ testid: Handles.spaceMembersClose }}
+    <Topics
+      purpose="sections"
+      label={t`Space settings`}
+      testId={Handles.spaceManagementTabs}
+      topics={tabs()}
+      current={props.view.page.tab}
+      choose={(tab) => props.view.onNavigate({ area: 'settings', tab })}
+      keepMounted
     >
-      <Show
-        when={settings()}
-        fallback={
-          <PeoplePanel people={props.people} onActivity={props.onActivity} />
-        }
+      {(tab) => (
+        <Switch>
+          <Match when={tab === 'general' && props.view.canManage}>
+            <Section purpose="members">
+              <GeneralSettings
+                spaceName={props.view.spaceName}
+                onRename={props.view.onRename}
+              />
+              <Show when={!props.view.presenceOnly && props.view.discovery}>
+                {(discovery) => <Discoverability discovery={discovery()} />}
+              </Show>
+            </Section>
+          </Match>
+          <Match when={tab === 'sound'}>
+            <Section purpose="members">
+              <Preferences scope="space" />
+            </Section>
+          </Match>
+          <Match when={tab === 'people'}>
+            <PeoplePanel people={props.view.people} onInvite={props.onInvite} />
+          </Match>
+        </Switch>
+      )}
+    </Topics>
+  );
+}
+
+/** A direct invitation closes to the room. Inviting from People keeps the list in place. */
+export function SpaceManagementView(
+  props: SpaceManagementViewProps
+): JSX.Element {
+  const { t } = useLingui();
+  const [inviting, setInviting] = createSignal(false);
+  const settings = () => props.page.area === 'settings';
+  const invite = () => props.presenceOnly ? undefined : props.invitation;
+  const direct = () => props.page.area === 'invite' && !!invite();
+  const open = () => setInviting(true);
+  const onInvite = () => invite() ? open : undefined;
+  return (
+    <>
+      <Surface
+        purpose={settings() ? 'settings' : 'activity'}
+        visible={props.visible !== false && !direct()}
+        title={settings() ? t`Space settings` : t`People in this space`}
+        onClose={props.onClose}
+        closeDataSet={{ testid: Handles.spaceMembersClose }}
       >
-        <Topics
-          purpose="sections"
-          label={t`Space settings`}
-          testId={Handles.spaceManagementTabs}
-          topics={tabs()}
-          current={props.page.tab}
-          choose={navigateTab}
-          keepMounted
+        <Show
+          when={settings()}
+          fallback={
+            <PeoplePanel people={props.people} onActivity={props.onActivity} onInvite={onInvite()} />
+          }
         >
-          {(tab) => (
-            <ManagementTabBody
-              tab={tab}
-              spaceName={props.spaceName}
-              onRename={props.onRename}
-              people={props.people}
-            />
-          )}
-        </Topics>
-      </Show>
-    </Surface>
+          <Settings view={props} onInvite={onInvite()} />
+        </Show>
+      </Surface>
+      <Surface
+        purpose="form"
+        visible={props.visible !== false && props.page.tab === 'people' && !!invite() && (direct() || inviting())}
+        title={t`Invite people`}
+        onClose={() => direct() ? props.onClose() : setInviting(false)}
+        closeDataSet={{ testid: Handles.spaceShareClose }}
+      >
+        {invite()?.()}
+      </Surface>
+    </>
   );
 }

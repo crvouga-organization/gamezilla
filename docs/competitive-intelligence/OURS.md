@@ -488,13 +488,13 @@ Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.ts
 
 partial · 2/5
 
-Matchmaking offers 1, 3 or 7 days per turn for games with a clock. A turn notice and one reminder, 6 hours before the deadline for 1 day and 24 hours before for longer clocks, arrive in the in-app inbox. Only one unfinished matched game is allowed at a time, and friends cannot play at this pace.
+Matchmaking offers 1, 3 or 7 days per move in games with daily clocks. The turn notice becomes a reminder with 6 hours left on a one-day clock or 24 hours on longer clocks. It calculates time left or overdue from the saved deadline and labels offline estimates. Retrying a reminder preserves its read state. A result notice opens that match on a read-only board, even if another match has started.
 
-**Why.** One slow game that blocks all other matched play, with no message outside the app, defeats the purpose of correspondence play.
+**Why.** The reminder catches up when the player reconnects. One unfinished match still blocks starting another, and private games have no daily clock.
 
-**Limits.** Guests get no notices because the inbox needs an account.
+**Limits.** Guests have no inbox. A result link needs an accessible record for that player. A missing record shows an unavailable result. Production Web Push is off. Low-time reminders stay in the inbox.
 
-Proof: [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/permissions/permissions-shared/src/unfinished-games-permission.ts), [test](../../product/play/game-session-server/tests/turn-reminder-delivery.test.ts), [spec](../../product/play/specs/matched-game-daily.feature), [spec](../../product/play/specs/unfinished-game-limit.dmn)
+Proof: [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/permissions/permissions-shared/src/unfinished-games-permission.ts), [test](../../product/play/game-session-server/tests/turn-reminder-delivery.test.ts), [spec](../../product/play/specs/matched-game-daily.feature), [spec](../../product/play/specs/unfinished-game-limit.dmn), [source](../../product/notifications/notifications-client/src/turn-reminder.tsx), [test](../../product/play/game-session-server/tests/turn-reminder-too-late.test.ts), [spec](../../product/play/specs/matched-game-turn-reminders.feature), [spec](../../product/play/specs/matched-game-result-notices.feature), [source](../../product/play/game-matchmaking-client/src/multiplayer-result-link.tsx), [source](../../apps/stack/wrangler.toml)
 
 #### ours.correspondence-play.hearts
 
@@ -652,7 +652,7 @@ Proof: [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-
 
 present · 4/5
 
-In a live two-player game with turns, the player who stays sees who is away and a countdown as soon as the server reports the absence. After the first minute they may claim the win or keep waiting. In a matched game they may also choose a draw. A side that cannot win gets a draw. Previous waits count against a 120-second allowance for each player. Each new wait lasts between 15 and 60 seconds. The disconnected device estimates the time left to return. Coming back on any device before a claim lets play continue. In spaces with three or more players a computer fills the empty seat after 60 seconds.
+In a live two-player game with turns, the player who stays sees who is away and a countdown as soon as the server reports the absence. After the first minute they may claim the win or keep waiting. In a matched game they may also choose a draw. A side that cannot win gets a draw. Previous waits count against a 120-second allowance for each player. Each new wait lasts between 15 and 60 seconds. The disconnected device estimates the time left to return. Coming back on any device before a claim lets play continue. In a space, turn games with three or more seats and bot support can give an absent player a stand-in after 60 seconds. The timer pauses while the host is away or no other person is playing.
 
 **Why.** The server checks the claim against the connections it sees. Time spent waiting alone shortens later waits. The countdown warns both players, but a silent connection failure can delay detection.
 
@@ -664,11 +664,11 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/game-decisions.ts
 
 present · 4/5
 
-A matched Hearts game gives each player 30 seconds to play a card, counted down on the table. When the time runs out a computer player takes the seat and the other three play on. The player who left can reclaim the seat before the game ends. If they stay away, only they lose rating. In a space a computer player takes over after 60 seconds.
+A matched Hearts game gives each player 30 seconds to play a card, counted down on the table. When the time runs out a computer player takes the seat and the other three play on. A returning player can reclaim the seat before the game ends unless they are looking for another match. Only those who stay away are penalized for leaving. In a space, a stand-in takes over after 60 seconds of absence with the host present and another person playing.
 
 **Why.** The three who stayed wait at most one turn and can finish the rated game. Only the player who left is scored as having left.
 
-Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/play/game-matchmaking-shared/src/match-turn-limit.ts), [source](../../product/play/game-matchmaking-shared/src/match-stand-in.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/games/hearts/specs/hearts-matched-turn-limit.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
+Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/play/game-matchmaking-shared/src/match-turn-limit.ts), [source](../../product/play/game-matchmaking-shared/src/match-stand-in.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/games/hearts/specs/hearts-matched-turn-limit.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature), [test](../../product/play/game-session-shared/tests/stand-ins.test.ts), [spec](../../product/games/hearts/specs/hearts-away.feature)
 
 #### ours.disconnect-handling.light-cycles
 
@@ -818,11 +818,11 @@ Proof: [source](../../product/play/quick-play-client/src/browse-games.tsx), [sou
 
 present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Players can download a single replay or all their games for the current game and mode on this device. Chess uses PGN and other games use documented JSON Lines. Chess History separately opens device copies of public Lichess games for replay and analysis.
+Finished matches and games with friends follow the players’ accounts, even after a space closes. History loads matches in pages of 100 and games from spaces in pages of 50. Search and totals cover loaded games. When a filter such as “With takebacks” finds nothing, players can keep it on while loading older games. A record with moves opens a replay. A final board without moves opens a result. My games and stats combines games available on this device. Players can download a single record or all local records for the current game and mode as chess PGN or JSON Lines for other games. Chess History also opens local copies of public Lichess games.
 
-**Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
+**Why.** Players can search across games offline. A filter that finds nothing on the first page still gives them a way to reach older games.
 
-**Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
+**Limits.** Games against bots and games played together on one device stay in their original space. Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
 Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
@@ -928,13 +928,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 4/5
 
-Search finds games to start and people by public profile details. My games and stats searches finished games on this device by player, game, result, local date, clock and named opening. Combine terms offline without sending them to people search or saving them in recent searches.
+Search finds people by public profile details and games by name or alias, including group variants of Quoridor, Light Cycles and Word Tiles. Players can open a puzzle for supported games. Typing or clearing a name keeps the selected mode. Online shows player count and pace. Returning from My games and stats restores the query, mode, scroll position and focus. Recent searches stay with the active account.
 
-**Why.** One place covers starting a game, finding a friend and looking up past results. A separate field keeps private history searches local.
+**Why.** One search reaches people, games and puzzle modes. A separate history field combines player, game, result, date, clock and opening terms offline without sending them to people search or adding them to recent searches.
 
-**Limits.** Single puzzles and spaces have their own screens. Only records and names already on this device are searchable.
+**Limits.** My games and stats can search only records and names available on this device. Search finds puzzle modes by game. Individual puzzles and spaces have separate screens.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/app-shell/app-shell-client/tests/search-return.test.tsx)
 
 #### ours.guest-play
 
@@ -1114,25 +1114,25 @@ Proof: [source](../../product/play/game-matchmaking-client/src/match-reactions.t
 
 partial · 2/5
 
-Hosts share a space link. A guest can enter a public space with the link, while a private space checks access separately. The host must be online. Stopping the space disables the link.
+For a space still on the host’s device, Prepare link waits for hosting confirmation without copying or sharing anything. The host then presses Copy link or, where supported, Share link to open the device’s share sheet. An already shared space skips preparation. A guest with the link can join a public space when both people are online. A private space checks access separately. Stopping the space disables joining.
 
-**Why.** A copied link brings friends to the room. It cannot reserve a seat or start the game, and a person who follows it while the host is away has to come back.
+**Why.** If the host returns while the join screen is open, it can offer Join without making the visitor reopen the link. The guest still depends on the host being online.
 
-**Limits.** The link opens a room and not a particular seat or game. The panel shows only a copy button: no visible address, code or scannable picture.
+**Limits.** A space link opens the room. Seats and game setup are separate. The panel offers no visible address, join code or scannable image.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-sharing-copy-link.test.tsx), [spec](../../product/spaces/specs/space-links.feature), [spec](../../product/play/specs/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx)
+Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-sharing-copy-link.test.tsx), [spec](../../product/spaces/specs/space-links.feature), [spec](../../product/play/specs/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx), [source](../../product/spaces/spaces-client/src/space-join-prompt.tsx), [spec](../../product/spaces/specs/space-guest-link-join.feature), [test](../../product/spaces/spaces-client/tests/space-link-of-a-refused-share.test.ts)
 
 #### ours.invite-without-account
 
 present · 3/5
 
-A person who opens a space link gets a guest identity and can play on the web without an account or installation. After Join space they accept the invitation to the game, which also marks them as ready, and then the host starts.
+A guest can follow a space link and play on the web without signing up or installing anything. After joining, they can claim an open seat or answer a separate game invitation. The invitation names the inviter and the offered seat. If the host changes the terms while the invitation is open, the guest reviews the changes before accepting or declining. Accepting marks the guest ready for the host to start.
 
-**Why.** An invited guest can play on the web. Joining the space and accepting the game are separate steps, then the guest waits for the host to start.
+**Why.** An unchanged offer takes one press to accept. An old answer cannot ready a different seat. Joining the space and agreeing to play are separate steps.
 
-**Limits.** A link alone does not grant access to a private space.
+**Limits.** A link alone does not grant access to a private space. Answering a game invitation requires a connection.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [spec](../../product/spaces/specs/space-guest-link-join.feature), [spec](../../product/play/specs/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx)
+Proof: [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [spec](../../product/spaces/specs/space-guest-link-join.feature), [spec](../../product/play/specs/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx), [source](../../product/play/game-session-client/src/friend-invitation.tsx), [test](../../product/play/game-session-client/tests/friend-invitation-review.test.tsx), [spec](../../product/play/specs/game-session-invitations.feature)
 
 #### ours.keyboard-play
 
@@ -1544,13 +1544,13 @@ Proof: [source](../../product/games/connect-four/connect-four-client/src/connect
 
 absent · 2/5
 
-Hearts shows general tips and an optional table guide that counts hearts and missing suits. It never suggests a card, and a played card cannot be taken back.
+Hearts has no on-demand move hint or takeback. Against bots, automatic tips can name a legal discard, a safe high card or a card that wins the jack of diamonds bonus. The optional table guide tracks points and missing suits.
 
-**Why.** The counting guide is helpful, but newcomers get no advice on which card to pass or play.
+**Why.** A tip can explain a choice using the player’s actual hand. Players cannot ask for a recommendation whenever they get stuck or undo a played card.
 
-**Limits.** Searched the Hearts companion and take-back rules; it has no suggestion function and no local players.
+**Limits.** During live play, these tips are limited to bot games. Without the hand, the companion can describe the trick but cannot pick a card.
 
-Proof: [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/hearts/hearts-client/tests/hearts-companion.test.ts)
+Proof: [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/hearts/hearts-client/tests/hearts-companion.test.ts), [source](../../product/games/hearts/hearts-client/src/hearts-companion.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-presentation.tsx), [source](../../product/play/game-session-client/src/game-session-screen.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [source](../../product/play/game-session-client/src/use-loaded-companion.ts)
 
 #### ours.move-help-in-play.quoridor
 
@@ -1894,7 +1894,7 @@ A seated player can queue up to five moves locally, cancel them with Escape or t
 
 **Limits.** No conditional move lines for daily games were found.
 
-Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/premove-controller.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/performance.contract.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
+Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/interaction.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/performance.contract.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
 
 #### ours.premove-or-queue.connect-four
 
@@ -2122,11 +2122,13 @@ Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-
 
 partial · 3/5
 
-Trials show a written prompt after a miss, and a worked example can be stepped through. There is no puzzle hint system because there are no puzzles.
+Trials give feedback after a miss and let players step through an example. On a practice retry, the first hint marks an area. The next points to a pawn or wall intersection. Show move reveals the suggested play. A forced pass needs only one clue. Try again clears the marks.
 
-**Why.** Suits the seven trials: a clue first, then the full example.
+**Why.** Players can ask for help before committing a move. Only a correct first attempt without a hint records a solve, and resetting gives another chance.
 
-Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-trials.tsx), [source](../../product/games/quoridor/quoridor-client/src/quoridor-routes.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-trials.test.tsx)
+**Limits.** These hints belong to practice retries. Quoridor has no standalone puzzle library.
+
+Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-trials.tsx), [source](../../product/games/quoridor/quoridor-client/src/quoridor-routes.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-trials.test.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-study.test.tsx), [spec](../../product/games/quoridor/specs/learning-quoridor.feature)
 
 #### ours.puzzle-hints.sokoban
 
@@ -2272,11 +2274,13 @@ Proof: [source](../../product/games/pong/pong-shared/src/pong-config.ts), [sourc
 
 present · 4/5
 
-After a reload or dropped connection the app restores the accepted position, turn and clocks, and keeps the last known board while offline. A move made offline in a matched game is refused rather than sent later. A room pauses while its host is away.
+After a reload or dropped connection, a matched game restores the accepted position, turn and clocks or shows the result reached while away. Offline players keep their last known board and cannot queue a move. In a space, a timed game can end while the host is away. Light Cycles can keep running for the remaining riders even if the host disconnects.
 
-**Why.** The rules never invent or lose a move, and dedicated specifications cover the return; friends still depend on the host coming back.
+**Why.** A returning player sees the opponent’s move or resignation. Losing the connection does not stop the clock.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts), [test](../../product/play/game-matchmaking-client/tests/multiplayer-reconnect.test.tsx), [test](../../product/play/game-matchmaking-client/tests/live-result-recovery.test.tsx), [spec](../../product/play/specs/matched-game-recovery.feature), [spec](../../product/spaces/specs/space-disconnect-reconnect.feature), [spec](../../product/app-shell/specs/session-return.feature), [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload)
+**Limits.** A guest returning to a stopped space cannot rejoin it.
+
+Proof: [source](../../product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts), [test](../../product/play/game-matchmaking-client/tests/multiplayer-reconnect.test.tsx), [test](../../product/play/game-matchmaking-client/tests/live-result-recovery.test.tsx), [spec](../../product/play/specs/matched-game-recovery.feature), [spec](../../product/spaces/specs/space-disconnect-reconnect.feature), [spec](../../product/app-shell/specs/session-return.feature), [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload), [spec](../../product/play/specs/game-session-away.feature), [test](../../product/play/game-session-shared/tests/game-session-lazy-clock.test.ts), [source](../../product/games/light-cycles/light-cycles-shared/src/light-cycles-game.ts), [test](../../product/play/game-session-shared/tests/simulation-host-absence.contract.test.ts), [spec](../../product/play/specs/matched-game-interruption.feature)
 
 #### ours.reduced-motion
 
@@ -2302,43 +2306,47 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-remat
 
 present · 4/5
 
-Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them. Guests can open local game files or pasted PGN, choose a game in an archive and review it without adding it to their account.
+History offers Replay for records with moves. Players can step through the moves with buttons or the keyboard, use autoplay and save a bookmark. Review from a result also supports arrow keys. Move times, verdicts and the option to study a position depend on the record and game. Guests can open a local game file or paste chess PGN, choose a game and review it without adding it to their account.
 
-**Why.** The replay is deep, the same across six turn games and one press away from the result; only games against bots are lost with their space.
+**Why.** Keyboard controls and playback make a long move list easier to follow. Records with no moves open as Game result, with the final position and no playback controls.
 
-Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+**Limits.** Games against bots stay in their space. A friend game opened from another space omits private hands, setups and individual move times.
+
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-session-client/src/game-history.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
 partial · 3/5
 
-After a round the arena can be scrubbed over its last 5 seconds on the device that showed it. The saved history keeps only scores, rounds and rules, so an old game cannot be replayed.
+After a round, players can scrub through up to five seconds of recent play on the device that showed it. View result reopens the saved final board with round wins and a review of the deciding round. The review can identify a crash cause and the rider’s last cell.
 
-**Why.** Seeing the last seconds explains a crash well, though the match itself is not kept.
+**Why.** Players can understand a crash from the saved board after the short local replay is gone.
 
-Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-board-view.tsx), [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-review.tsx), [source](../../product/games/light-cycles/light-cycles-shared/src/light-cycles-game.ts), [test](../../product/games/light-cycles/light-cycles-client/tests/light-cycles-board.test.tsx), [ours.light-cycles-phone.board](OURS.md#ourslight-cycles-phoneboard)
+**Limits.** The saved result has no timeline for replaying the ride. The local frame history clears when a new round starts.
+
+Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-board-view.tsx), [source](../../product/games/light-cycles/light-cycles-client/src/light-cycles-review.tsx), [source](../../product/games/light-cycles/light-cycles-shared/src/light-cycles-game.ts), [test](../../product/games/light-cycles/light-cycles-client/tests/light-cycles-board.test.tsx), [ours.light-cycles-phone.board](OURS.md#ourslight-cycles-phoneboard), [test](../../product/game-catalog/game-plugins-harness/tests/simulation-report.test.ts), [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts)
 
 #### ours.replay-viewer.pong
 
 partial · 2/5
 
-A saved Pong game stores only the players, score, rules and rally statistics as a summary. History therefore opens on a final position with no rally to step through.
+View result reopens the saved final board with the score, returns in the last rally, total returns and best rally length. Endless rally shows joint returns and a team result. Weekly standings and tournament fixtures also open the scored result.
 
-**Why.** The best rally of the match is gone as soon as it ends.
+**Why.** Players can see how long their best rally lasted but cannot watch how the point was won.
 
-**Limits.** Judged from the saved record format and the replay screen, and not from a running replay.
+**Limits.** The saved board has no rally playback or paddle controls.
 
-Proof: [source](../../product/games/pong/pong-shared/src/pong-game.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/games/pong/pong-client/tests/history-variant.test.ts)
+Proof: [source](../../product/games/pong/pong-shared/src/pong-game.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/games/pong/pong-client/tests/history-variant.test.ts), [test](../../product/game-catalog/game-plugins-harness/tests/simulation-report.test.ts)
 
 #### ours.resume-prompt
 
 present · 4/5
 
-Any open game, including one against the computer, is offered back from other pages by a bar with a return button, by the card of the space and by a shortcut in the top bar. Starting another search during a matched game is refused with a way back, and a puzzle pack resumes at the saved position.
+Players can return to an unfinished game in a space, including a game against a bot. A matched game stays reachable while watching a friend, even when both are playing the same game. Choosing to return leaves the friend’s board unchanged. A refused search offers a way back, and a puzzle pack resumes at the saved position.
 
-**Why.** The offer follows the player across pages without an account and restores the position without a question. The card of the space names the game, but the bar says neither the game nor whose turn it is.
+**Why.** A match preview names the game and can show whose turn it is. Daily previews can include the last move and score. The return prompt for a game in a space is more general.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/return-to-active-game-dock.tsx), [source](../../product/play/game-matchmaking-client/src/return-to-game-offer.tsx), [source](../../product/play/game-matchmaking-client/src/use-unfinished-game.ts), [test](../../product/play/game-matchmaking-client/tests/daily-return-card.test.tsx), [spec](../../product/play/specs/unfinished-game-return.feature), [spec](../../product/play/specs/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed), [test](../../product/play/game-matchmaking-client/tests/return-to-space-game.test.tsx)
+Proof: [source](../../product/play/game-matchmaking-client/src/return-to-active-game-dock.tsx), [source](../../product/play/game-matchmaking-client/src/return-to-game-offer.tsx), [source](../../product/play/game-matchmaking-client/src/use-unfinished-game.ts), [test](../../product/play/game-matchmaking-client/tests/daily-return-card.test.tsx), [spec](../../product/play/specs/unfinished-game-return.feature), [spec](../../product/play/specs/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed), [test](../../product/play/game-matchmaking-client/tests/return-to-space-game.test.tsx), [test](../../product/play/game-matchmaking-client/tests/return-while-watching.test.tsx), [source](../../product/play/game-ui-client/src/return-to-game/index.tsx)
 
 #### ours.room-presence
 
@@ -2568,11 +2576,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 3/5
 
-Players can block or privately report someone from a profile, match seat or space roster. Reasons cover offensive content, harassment, spam and suspected cheating. Blocks exclude opponents from pairing, space invitations and standings. A separate unfair play report after a matched game is limited to ten per day. A script helps moderators review reports and unusual timing in rated matches. Moderators decide whether to act. Players can also report space content, and the server checks names.
+Players can block or privately report someone from a profile, match seat or space roster. Blocks prevent future pairings and invitations and hide players in standings. After a match, Suspected cheating on a seat attaches the exact game and opponent for human review. The result screen names the selected opponent and keeps the choice through a disconnect. If that opponent disappears, players must choose again. General reports and blocking remain separate. Players can also report space content, and the server checks names.
 
-**Why.** Tests cover report privacy, delayed invitations, space access and standings. Time to human review is unmeasured. Engine agreement runs only in a script, and there is no place to record a fair play decision or appeal.
+**Why.** The report explains when a player must choose an opponent or reconnect. Reports alone impose no penalty. A review tool groups reports and unusual timing in rated matches.
 
-Proof: [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature), [source](../../product/spaces/spaces-client/src/player-safety.tsx), [test](../../product/spaces/spaces-harness/tests/space-room-rights-one-read.test.ts), [test](../../product/play/game-session-server/tests/profile-match-runners.test.ts), [source](../../product/play/game-matchmaking-client/src/report-opponent-view.tsx), [source](../../product/play/fair-play-server/src/fair-play-queue.ts), [test](../../product/games/chess/chess-fair-play-shared/tests/engine-agreement.test.ts), [spec](../../product/play/specs/matched-game-report.feature)
+**Limits.** Match reports require a connection and are limited to ten per participant per day. Aborted games are ineligible. Blocking does not end a match in progress. Review time is unmeasured. Engine agreement runs in a script. No fair play decision or appeal screen was verified.
+
+Proof: [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [test](../../product/play/game-matchmaking-client/tests/match-seat-report.test.tsx), [spec](../../product/play/specs/matched-game-blocking.feature), [test](../../product/play/game-matchmaking-client/tests/report-opponent.test.tsx), [test](../../product/spaces/spaces-harness/tests/space-room-rights-one-read.test.ts), [test](../../product/play/game-session-server/tests/profile-match-runners.test.ts), [source](../../product/play/game-matchmaking-client/src/report-opponent-view.tsx), [source](../../product/play/fair-play-server/src/fair-play-queue.ts), [test](../../product/games/chess/chess-fair-play-shared/tests/engine-agreement.test.ts), [spec](../../product/play/specs/matched-game-report.feature)
 
 #### ours.scheduled-tournaments
 
@@ -2590,13 +2600,13 @@ Proof: [source](../../product/play/game-session-client/src/tournament-schedule.t
 
 partial · 3/5
 
-Chess players can type moves, follow named squares in a grid, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have spoken names. Battleship announces hits, sunk ships and turns.
+Chess players can type moves, navigate named squares, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have accessible names. Battleship announces hits, sunk ships and turns. Connect Four describes the active column keys and distinguishes inspecting a column from dropping a disc. Offline matchmaking and private setup controls explain when to reconnect.
 
-**Why.** Keyboard tests cover a chess game through checkmate. Pong and Light Cycles still lack enough information to play by ear, and a blind player has yet to evaluate the experience.
+**Why.** Keyboard tests cover a chess game through checkmate. Pong labels the paddles and scores. Light Cycles describes rider positions, queued turns and clear cells, but neither game has been verified end to end by ear.
 
-**Limits.** The tests inspect accessible names and live messages. Speech with a real screen reader and a comparison by a blind player remain unverified. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
+**Limits.** Tests check accessible names, descriptions and live messages. Speech with a real screen reader and evaluation by a blind player remain unverified. In spaces with fewer than five members, the host’s invitee list relies on live profile names because the separate lookup for plain names is skipped.
 
-Proof: [test](../../product/developer-tools/storybook-harness/tests/storybook/chess/integration.checks.ts), [spec](../../product/app-shell/specs/screen-reader-play.feature), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
+Proof: [test](../../product/games/connect-four/connect-four-client/tests/connect-four-preferences.test.tsx), [spec](../../product/app-shell/specs/screen-reader-play.feature), [test](../../product/play/game-session-client/tests/private-setup-dock.test.tsx), [test](../../product/games/pong/pong-client/tests/pong-board-layout.test.tsx), [test](../../product/games/light-cycles/light-cycles-client/tests/light-cycles-board.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-offline-dock.test.tsx), [source](../../product/play/game-session-client/src/game-frame-people.tsx), [source](../../product/play/game-session-client/src/use-game-session-screen.ts), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.setup-presets
 
@@ -2704,25 +2714,25 @@ Proof: [source](../../product/play/game-puzzle-shared/src/attempt-history.ts), [
 
 partial · 2/5
 
-Up to three stars are awarded, reduced only by hints and replays. Pairs joined and percent filled are shown while solving. Moves, time and best results are not compared.
+A pack puzzle targets one move per pair. Redrawing a path counts as another move. Finishing at the target without hints earns three stars and a Perfect result. Extra moves and hints can cost stars. The result shows moves, active time and the fewest moves possible alongside personal bests for moves and time.
 
-**Why.** Once a board is filled there is nothing to improve: no move count, time or record.
+**Why.** The two personal records can come from different solves. The scorecard gives a target for a replay but no comparison with a friend’s solve.
 
-**Limits.** The numberlink rules define no move target; searched time and elapsed in its play screen.
+**Limits.** Time does not affect stars. Older attempts without a recorded duration have no time to compare.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-content-frame.tsx), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts)
+Proof: [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-content-frame.tsx), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts), [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [test](../../product/games/numberlink/numberlink-shared/tests/routes.test.ts), [source](../../product/play/game-puzzle-shared/src/attempt-completion.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-scorecard.tsx), [test](../../product/play/game-puzzle-shared/tests/pack-personal-bests.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx)
 
 #### ours.solution-scoring.sokoban
 
 present · 3/5
 
-Moves and pushes are counted live. Three stars need the best known number of moves, two allow about 25 percent more, and hints cost a star.
+Sokoban counts moves and pushes. On a board with a move target, reaching it without hints earns three stars. Extra moves and hints can cost stars. The result shows the target and compares moves and active time with the player’s best figures for that puzzle.
 
-**Why.** Clear target, but scored on moves only: no push record, no best solution kept to beat and no comparison with others.
+**Why.** Best time and fewest moves are saved independently. The scorecard has no separate best for pushes or comparison with friends.
 
-**Limits.** The best number comes from shipped data or a limited solver, so large custom boards may have no target.
+**Limits.** Large custom boards may have no move target. The scorecard then omits the move comparison. Time and pushes do not affect stars.
 
-Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/sokoban-move-solver.test.ts)
+Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-packs.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-stars.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/sokoban-move-solver.test.ts), [source](../../product/play/game-puzzle-shared/src/attempt-completion.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-scorecard.tsx), [test](../../product/play/game-puzzle-shared/tests/pack-personal-bests.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx)
 
 #### ours.sound-and-haptics
 

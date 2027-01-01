@@ -44,6 +44,9 @@
 .board[data-enlarged="false"] {
   --axis-size: var(--ui-space-4);
 }
+.board[data-enlarged="false"] :is(.axis, .axis-corner) {
+  display: none;
+}
 .coordinate {
   position: absolute;
   display: grid;
@@ -254,6 +257,66 @@
 }
 .precision:has(> .viewport[data-enlarged="true"]) {
   gap: 0;
+}
+.readout {
+  display: contents;
+}
+.precision[data-adjustable] {
+  --word-tile-cell-size: var(--ui-control-size-md);
+  --word-tile-view-height: calc(
+    min(100cqb, 100dvh) -
+    var(--ui-control-size-md)
+  );
+  --word-tile-fitted-size: min(100cqi, var(--word-tile-view-height));
+  --word-tile-fitted-margin: auto;
+  gap: 0;
+}
+.precision[data-adjustable] > .viewport {
+  height: var(--word-tile-view-height);
+  max-height: var(--word-tile-view-height);
+  min-height: 0;
+}
+.precision[data-adjustable] > .viewport[data-enlarged="false"] {
+  display: grid;
+  align-items: center;
+}
+.precision[data-adjustable] .readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ui-control-size-md);
+}
+:global([data-word-tile-workspace])
+  .precision[data-adjustable]
+  .readout
+  [data-square-details] {
+  padding-inline: var(--ui-space-1);
+  min-width: 0;
+  max-height: 2lh;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 14rem) {
+  .precision[data-adjustable] .readout [data-square-details] {
+    font-size: var(--ui-font-size-xs);
+  }
+  .precision[data-adjustable] .coordinate {
+    font-size: min(var(--ui-font-size-xs), var(--word-tile-cell-inline));
+  }
+}
+@container (max-width: 10rem) {
+  .precision[data-adjustable] .board[data-enlarged="true"] {
+    grid-template-columns: var(--ui-space-5) repeat(
+        var(--word-tile-columns),
+        var(--word-tile-cell-size)
+      );
+  }
+  .precision[data-adjustable] .viewport[data-enlarged="true"] {
+    scroll-padding-inline-start: calc(
+      var(--ui-space-5) +
+      var(--ui-space-hairline)
+    );
+  }
 }
 .board[data-measure="compact"][data-enlarged="false"] {
   max-width: var(--word-tile-fitted-size, 25rem);

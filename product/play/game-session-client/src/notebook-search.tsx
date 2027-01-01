@@ -4,7 +4,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';
 import { type AnalysisLine, variationPreview } from './companion-analysis';
 
@@ -29,10 +29,11 @@ function searchText(line: AnalysisLine, entry: SavedVariation) {
 export function NotebookSearch(props: {
   entries: readonly SavedVariation[];
   line: AnalysisLine;
+  query: string;
+  edit: (query: string) => void;
   children: (entry: SavedVariation) => JSX.Element;
 }) {
-  const [query, edit] = createSignal('');
-  const term = createMemo(() => folded(query()));
+  const term = createMemo(() => folded(props.query));
   const searching = createMemo(() => !!term());
   const index = createMemo(() =>
     searching()
@@ -52,16 +53,16 @@ export function NotebookSearch(props: {
         meaning="search"
         accessibleName={t`Search saved lines`}
         placeholder={t`Moves or private notes`}
-        value={query()}
-        onEdit={edit}
+        value={props.query}
+        onEdit={props.edit}
         dataSet={{ testid: 'companion-line-search', sensitive: 'true' }}
       />
-      <Show when={query()}>
+      <Show when={props.query}>
         <Action
           scope="item"
           purpose="support"
           label={t`Clear search`}
-          run={() => edit('')}
+          run={() => props.edit('')}
           dataSet={{ testid: 'companion-line-search-clear' }}
         />
       </Show>

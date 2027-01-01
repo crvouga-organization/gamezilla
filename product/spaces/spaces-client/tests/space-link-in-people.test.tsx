@@ -111,6 +111,8 @@ async function openPeople(
 test('opening People leaves a space on the device until the host asks for a link', async () => {
   const response = Promise.withResolvers<'confirmed'>();
   const { id, need, calls } = await openPeople(() => response.promise);
+  expect(screen.queryByRole('button', { name: 'Prepare link' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Invite people' }));
   const prepare = screen.getByRole('button', { name: 'Prepare link' });
   expect(need).not.toHaveBeenCalled();
   expect(calls).toEqual([]);
@@ -131,6 +133,7 @@ test('a refused start in Settings keeps the link private until a successful retr
     async () => (refused ? 'rejected' : 'confirmed'),
     'settings'
   );
+  fireEvent.click(screen.getByRole('button', { name: 'Invite people' }));
   fireEvent.click(screen.getByRole('button', { name: 'Prepare link' }));
   expect((await screen.findByTestId('toast')).textContent).toContain(
     "Couldn't prepare"
@@ -151,6 +154,7 @@ test('retrying a slow start checks the same admission instead of starting twice'
   const { clock, calls, admissions, id } = await openPeople(async () =>
     waiting ? 'pending' : 'confirmed'
   );
+  fireEvent.click(screen.getByRole('button', { name: 'Invite people' }));
   fireEvent.click(screen.getByRole('button', { name: 'Prepare link' }));
   await waitFor(() => expect(admissions.get(id)).toBe('mut-1'));
   for (let turn = 0; turn < 41; turn++) {

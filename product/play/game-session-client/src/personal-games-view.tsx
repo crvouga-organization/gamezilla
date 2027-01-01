@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
-import { Plural, Trans } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action, useContinuation } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
@@ -11,25 +12,18 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
-import {
-  Records,
-  Related,
-  Section,
-} from '@platform/ui-semantic-client/semantic-section';
+import { Records, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { RatingHistory } from '@product/game-companion-client/review';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { groupName, PersonalComparison, type Selection } from './personal-comparison';
 import {
-  type Dimension,
   findGames,
   localDate,
-  matchingScore,
   type PersonalGame,
   type PersonalHistory,
-  ratingTrend,
-  type Score,
 } from './personal-history';
 
 type Props = {
@@ -37,122 +31,37 @@ type Props = {
   readonly names: ReadonlyMap<string, string>;
   readonly friends: ReadonlySet<string>;
   readonly onBack: () => void;
+  readonly position?: ((game: PersonalGame) => JSX.Element) | undefined;
 };
-type Selection = { by: Dimension; key: string };
 
-function ScoreLine(props: { score: Score }) {
-  const extra = () =>
-    props.score.played - props.score.won - props.score.lost - props.score.draw;
-  return (
-    <>
-      <Plural value={props.score.won} one="# win" other="# wins" /> ·{' '}
-      <Plural value={props.score.draw} one="# draw" other="# draws" /> ·{' '}
-      <Plural value={props.score.lost} one="# loss" other="# losses" />
-      <Show when={extra()}>
-        {' '}
-        · <Trans>{extra()} unscored</Trans>
-      </Show>
-      <Show when={props.score.flags}>
-        {' '}
-        · <Trans>{props.score.flags} lost on time</Trans>
-      </Show>
-      <Show when={props.score.imported}>
-        {' '}
-        · <Trans>{props.score.imported} imported</Trans>
-      </Show>
-    </>
-  );
-}
+type ResultProps = { game: PersonalGame; names: Props['names'] };
 
-function groupName(by: Dimension, key: string, names: Props['names']) {
-  if (by === 'people') return names.get(key) ?? t`Player`;
-  if (by === 'colour') return key === 'white' ? t`White` : t`Black`;
-  if (by === 'strength')
-    return key === 'stronger'
-      ? t`Higher rated`
-      : key === 'weaker'
-        ? t`Lower rated`
-        : t`Same rating`;
-  return key;
-}
-
-type GroupProps = {
-  groups: ReadonlyMap<string, Score>;
-  by: Dimension;
-  names: Props['names'];
-  friends: Props['friends'];
-  pick?: (selection: Selection) => void;
-};
-function sortedGroups(props: GroupProps) {
-  return Array.from(props.groups)
-    .filter(([key]) => props.by !== 'people' || props.friends.has(key))
-    .sort((a, b) => b[1].played - a[1].played);
-}
-function GroupRows(props: GroupProps) {
-  const rows = createMemo(() => sortedGroups(props));
-  const [limit, more] = createSignal(8);
-  return (
-    <Section purpose="sequence">
-      <Show when={!rows().length}>
-        <Narrative purpose="annotation">
-          <Trans>No games with friends on this device yet.</Trans>
-        </Narrative>
-      </Show>
-      <Collection scope="sequence">
-        <For each={rows().slice(0, limit())}>
-          {([key, score]) => {
-            const title = () => groupName(props.by, key, props.names);
-            const value = () => (
-              <Plural value={score.played} one="# game" other="# games" />
-            );
-            return (
-              <Show
-                when={props.pick}
-                fallback={
-                  <Entry
-                    behavior="read"
-                    title={title()}
-                    value={value()}
-                    description={<ScoreLine score={score} />}
-                  />
-                }
-              >
-                {(pick) => (
-                  <Entry
-                    behavior="open"
-                    title={title()}
-                    description={<ScoreLine score={score} />}
-                    value={value()}
-                    run={() => pick()({ by: props.by, key })}
-                    dataSet={{ testid: 'personal-group', sensitive: 'true' }}
-                  />
-                )}
-              </Show>
-            );
-          }}
-        </For>
-      </Collection>
-      <Show when={rows().length > limit()}>
-        <Action
-          scope="task"
-          purpose="support"
-          label={t`Show more results`}
-          run={() => more((n) => n + 16)}
-        />
-      </Show>
-    </Section>
-  );
-}
-
-function Result(props: { game: PersonalGame; names: Props['names'] }) {
+function Outcome(props: { game: PersonalGame }) {
   const labels = {
     won: t`Won`,
     lost: t`Lost`,
     draw: t`Draw`,
     unscored: t`Unscored`,
   };
-  const people = () =>
-    props.game.people.map((id) => props.names.get(id) ?? t`Player`).join(', ');
+  return (
+    <Status
+      meaning={
+        props.game.result === 'won'
+          ? 'success'
+          : props.game.result === 'lost'
+            ? 'destructive'
+            : 'neutral'
+      }
+      label={props.game.timedOut ? t`Lost on time` : labels[props.game.result]}
+    />
+  );
+}
+
+function people(props: ResultProps) {
+  return props.game.people.map((id) => props.names.get(id) ?? t`Player`).join(', ');
+}
+
+function Result(props: ResultProps & { open: (id: string) => void }) {
   const details = createMemo(() => {
     const game = props.game;
     return [
@@ -170,53 +79,77 @@ function Result(props: { game: PersonalGame; names: Props['names'] }) {
   });
   return (
     <Entry
-      behavior="read"
-      title={[props.game.game, people()].filter(Boolean).join(' · ')}
+      behavior="open"
+      title={[props.game.game, people(props)].filter(Boolean).join(' · ')}
       description={details()}
-      value={
-        <Status
-          meaning={
-            props.game.result === 'won'
-              ? 'success'
-              : props.game.result === 'lost'
-                ? 'destructive'
-                : 'neutral'
-          }
-          label={
-            props.game.timedOut ? t`Lost on time` : labels[props.game.result]
-          }
-        />
-      }
+      value={<Outcome game={props.game} />}
+      run={() => props.open(props.game.id)}
       dataSet={{ testid: 'personal-result', sensitive: 'true' }}
     />
   );
 }
 
-function Results(props: {
+function GameDetails(props: ResultProps & Pick<Props, 'position'>) {
+  const { i18n } = useLingui();
+  const facts = createMemo(() => {
+    const game = props.game;
+    const rating = game.rating;
+    return [
+      { label: t`Played with`, value: people(props) },
+      { label: t`Finished`, value: localDate(game.at) && dateTimeFormat(i18n().locale, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(game.at) },
+      { label: t`Source`, value: game.imported && t`Imported` },
+      { label: t`Clock`, value: game.clock },
+      { label: t`Colour`, value: game.colour && groupName('colour', game.colour, props.names) },
+      { label: t`Opening`, value: game.opening },
+      { label: t`Variant`, value: game.variant },
+      { label: t`Opponent`, value: game.strength && groupName('strength', game.strength, props.names) },
+      { label: rating?.pool, value: rating && `${rating.start} → ${rating.start + rating.delta}` },
+    ];
+  });
+  return (
+    <Section purpose="workflow" dataSet={{ sensitive: 'true' }}>
+      <Section purpose="collectionTitle">
+        <Heading purpose="section">{props.game.game}</Heading>
+        <Outcome game={props.game} />
+      </Section>
+      {props.position?.(props.game)}
+      <Collection scope="sequence">
+        <For each={facts()}>
+          {(fact) => (
+            <Show when={fact.value}>
+              <Entry behavior="read" title={fact.label} value={fact.value} />
+            </Show>
+          )}
+        </For>
+      </Collection>
+    </Section>
+  );
+}
+
+function Results(props: Pick<Props, 'names' | 'position'> & {
   rows: readonly PersonalGame[];
-  filtered: boolean;
-  names: Props['names'];
+  reset: () => void;
 }) {
   const [limit, more] = createSignal(8);
+  const [opened, open] = createSignal<string>();
+  const game = createMemo(() => {
+    const id = opened();
+    return id && props.rows.find((row) => row.id === id);
+  });
   return (
-    <Section purpose="sequence">
-      <Heading purpose="section">
-        <Show when={props.filtered} fallback={<Trans>Latest games</Trans>}>
-          <Plural
-            value={props.rows.length}
-            one="# matching game"
-            other="# matching games"
-          />
-        </Show>
-      </Heading>
+    <>
       <Show when={!props.rows.length}>
         <Narrative purpose="annotation">
           <Trans>Try another player, opening or date.</Trans>
         </Narrative>
+        <Action purpose="support" label={t`Show all games`} run={props.reset} />
       </Show>
       <Collection scope="sequence">
-        <For keyed={false} each={props.rows.slice(0, limit())}>
-          {(row) => <Result game={row()} names={props.names} />}
+        <For each={props.rows.slice(0, limit())}>
+          {(row) => <Result game={row} names={props.names} open={open} />}
         </For>
       </Collection>
       <Show when={props.rows.length > limit()}>
@@ -227,191 +160,121 @@ function Results(props: {
           run={() => more((n) => n + 24)}
         />
       </Show>
-    </Section>
+      <Surface
+        purpose="history"
+        title={t`Game result`}
+        visible={opened() !== undefined}
+        onClose={() => open(undefined)}
+        closeDataSet={{ testid: 'personal-result-close' }}
+        dataSet={{ testid: 'personal-game', sensitive: 'true' }}
+      >
+        <Show
+          when={game()}
+          fallback={<Narrative purpose="metadata"><Trans>This result is no longer available.</Trans></Narrative>}
+        >
+          {(current) => <GameDetails game={current()} names={props.names} position={props.position} />}
+        </Show>
+      </Surface>
+    </>
   );
 }
 
-function Trend(props: { pool: string; rows: readonly PersonalGame[] }) {
-  const trend = createMemo(() => ratingTrend(props.rows, props.pool));
+type Filter = 'all' | 'won' | 'lost' | 'draw' | 'imported';
+function filters(hasImports: boolean) {
+  const options: { key: Filter; label: string }[] = [
+    { key: 'all', label: t`All` },
+    { key: 'won', label: t`Won` },
+    { key: 'lost', label: t`Lost` },
+    { key: 'draw', label: t`Draws` },
+  ];
+  if (hasImports) options.push({ key: 'imported', label: t`Imported` });
+  return options;
+}
+
+function Browse(props: Pick<Props, 'names' | 'friends' | 'position'> & {
+  history: PersonalHistory;
+  query: string;
+  clear: () => void;
+}) {
+  const [filter, setFilter] = createSignal<Filter>('all');
+  const [selection, pick] = createSignal<Selection>();
+  const [comparing, compare] = createSignal(false);
+  const launcher = useContinuation();
+  const term = () => [props.query, filter() === 'all' ? '' : filter()].join(' ').trim();
+  const matches = createMemo(() => findGames(props.history, term(), props.names, selection()));
+  const close = () => {
+    compare(false);
+    launcher.resume();
+  };
+  const reset = () => {
+    setFilter('all');
+    pick(undefined);
+    props.clear();
+  };
   return (
     <Section purpose="sequence">
-      <RatingHistory
-        label={<Trans>Latest starting rating</Trans>}
-        rating={String(trend().values.at(-1) ?? '')}
-        values={trend().values}
-        showChange={false}
-      />
-      <Narrative purpose="metadata">
-        <Trans>Starting ratings, oldest first. Net change {trend().net}.</Trans>
-      </Narrative>
-    </Section>
-  );
-}
-
-type Loaded = Pick<Props, 'names' | 'friends'> & { history: PersonalHistory };
-
-function choicesFor(history: PersonalHistory) {
-  const choices: { key: Dimension; label: string }[] = [
-    { key: 'game', label: t`Game` },
-    { key: 'people', label: t`Friends` },
-    { key: 'colour', label: t`Colour` },
-    { key: 'opening', label: t`Opening` },
-    { key: 'clock', label: t`Clock` },
-    { key: 'strength', label: t`Opponent` },
-    { key: 'pool', label: t`Rating` },
-  ];
-  return choices.filter(
-    ({ key }) => key === 'people' || history.groups[key].size > 0
-  );
-}
-
-function Overview(
-  props: Loaded & {
-    by: Dimension;
-    change: (by: Dimension) => void;
-    pick: (value: Selection) => void;
-  }
-) {
-  return (
-    <>
-      <Heading purpose="section">
-        <Plural
-          value={props.history.total.played}
-          one="# game"
-          other="# games"
-        />
-      </Heading>
-      <Narrative purpose="metadata">
-        <ScoreLine score={props.history.total} />
-      </Narrative>
-      <Choice<Dimension>
+      <Choice<Filter>
         purpose="classification"
-        accessibleName={t`Compare results by`}
-        options={choicesFor(props.history)}
-        value={props.by}
-        change={props.change}
-        dataSet={{ testid: 'personal-by' }}
+        accessibleName={t`Filter my games`}
+        labelledByHeading
+        options={filters(props.history.total.imported > 0 || filter() === 'imported')}
+        value={filter()}
+        change={setFilter}
+        dataSet={{ testid: 'personal-filter' }}
       />
-      <Show when={props.by === 'strength'}>
-        <Narrative purpose="annotation">
-          <Trans>
-            Compared with the highest rated opponent at the start. Games without
-            ratings are left out.
-          </Trans>
-        </Narrative>
+      <Show when={selection()}>
+        {(current) => (
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Clear filter · ${groupName(current().by, current().key, props.names)}`}
+            run={() => pick(undefined)}
+            dataSet={{ testid: 'personal-clear-group', sensitive: 'true' }}
+          />
+        )}
       </Show>
-      <GroupRows
-        by={props.by}
-        names={props.names}
-        friends={props.friends}
-        groups={props.history.groups[props.by]}
-        pick={props.pick}
-      />
-    </>
-  );
-}
-
-function Breakdown(
-  props: Loaded & { selection: Selection; matches: readonly PersonalGame[] }
-) {
-  const detail = createMemo(() => ({
-    score: props.history.groups[props.selection.by].get(props.selection.key),
-    games: props.history.together.get(props.selection.key),
-  }));
-  return (
-    <>
-      <Heading purpose="section">
-        {groupName(props.selection.by, props.selection.key, props.names)}
-      </Heading>
-      <Show when={detail().score !== undefined}>
-        <Narrative purpose="metadata">
-          <ScoreLine score={detail().score ?? matchingScore(props.matches)} />
-        </Narrative>
-      </Show>
-      <Show
-        when={props.selection.by === 'people' && detail().games !== undefined}
-      >
-        <GroupRows
-          groups={detail().games ?? new Map()}
-          by="game"
-          names={props.names}
-          friends={props.friends}
-        />
-      </Show>
-      <Show when={props.selection.by === 'pool'}>
-        <Trend pool={props.selection.key} rows={props.matches} />
-      </Show>
-    </>
-  );
-}
-
-function MatchSummary(props: { score: Score }) {
-  return (
-    <>
-      <Heading purpose="section">
-        <Trans>Search results</Trans>
-      </Heading>
-      <Narrative purpose="metadata">
-        <ScoreLine score={props.score} />
-      </Narrative>
-    </>
-  );
-}
-function Browse(props: Loaded & { query: string }) {
-  const [by, change] = createSignal<Dimension>('game');
-  const [selection, pick] = createSignal<Selection>();
-  const matches = createMemo(() =>
-    findGames(props.history, props.query, props.names, selection())
-  );
-  const score = createMemo(() => matchingScore(matches()), { lazy: true });
-  return (
-    <Related relationship="observer">
-      <Section purpose="sequence">
-        <Show
-          when={!props.query.trim()}
-          fallback={<MatchSummary score={score()} />}
-        >
-          <Show
-            when={selection()}
-            fallback={
-              <Overview
-                history={props.history}
-                friends={props.friends}
-                names={props.names}
-                by={by()}
-                change={change}
-                pick={pick}
-              />
-            }
-          >
-            {(selected) => (
-              <Breakdown
-                history={props.history}
-                names={props.names}
-                friends={props.friends}
-                selection={selected()}
-                matches={matches()}
-              />
-            )}
+      <Section purpose="collectionTitle">
+        <Heading purpose="section">
+          <Show when={term() || selection()} fallback={<Trans>Latest games · {matches().length}</Trans>}>
+            <Plural value={matches().length} one="# matching game" other="# matching games" />
           </Show>
-        </Show>
-        <Show when={selection()}>
-          {(current) => (
-            <Action
-              scope="task"
-              purpose="support"
-              label={t`Clear filter · ${groupName(current().by, current().key, props.names)}`}
-              run={() => pick(undefined)}
-            />
-          )}
-        </Show>
+        </Heading>
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Compare`}
+          opens="dialog"
+          expanded={comparing()}
+          continuation={launcher}
+          run={() => compare(true)}
+          disabled={!matches().length}
+          dataSet={{ testid: 'personal-compare' }}
+        />
       </Section>
-      <Results
-        filtered={!!props.query.trim() || !!selection()}
-        rows={matches()}
-        names={props.names}
-      />
-    </Related>
+      <Results rows={matches()} names={props.names} position={props.position} reset={reset} />
+      <Surface
+        purpose="activity"
+        visible={comparing()}
+        onClose={close}
+        title={t`Compare results`}
+        closeDataSet={{ testid: 'personal-compare-close' }}
+        dataSet={{ testid: 'personal-comparison', sensitive: 'true' }}
+      >
+        <Show when={comparing()}>
+          <PersonalComparison
+            names={props.names}
+            friends={props.friends}
+            history={props.history}
+            query={term()}
+            initial={selection()}
+            apply={(group) => {
+              pick(group);
+              close();
+            }}
+          />
+        </Show>
+      </Surface>
+    </Section>
   );
 }
 
@@ -425,7 +288,7 @@ function EmptyHistory() {
   );
 }
 
-/** Search past games, compare results and open a game for review. */
+/** Find and reopen a finished game without leaving the personal archive. */
 export function PersonalGamesView(props: Props): JSX.Element {
   const [query, setQuery] = createSignal('');
   return (
@@ -440,7 +303,8 @@ export function PersonalGamesView(props: Props): JSX.Element {
           meaning="search"
           name="my-games"
           accessibleName={t`Search my games`}
-          placeholder={t`Player, result, opening, date or game`}
+          placeholder={t`Player, game, opening or date`}
+          help={props.history?.rows.length ? t`Finished games on this device. Try “timeout” or “2026-04”.` : undefined}
           value={query()}
           onEdit={setQuery}
           dataSet={{ testid: 'personal-search', sensitive: 'true' }}
@@ -458,17 +322,13 @@ export function PersonalGamesView(props: Props): JSX.Element {
         >
           {(history) => (
             <Show when={history().rows.length} fallback={<EmptyHistory />}>
-              <Narrative purpose="annotation">
-                <Trans>
-                  Finished games on this device. Try “won”, “timeout” or a month
-                  like 2026-04.
-                </Trans>
-              </Narrative>
               <Browse
                 friends={props.friends}
                 names={props.names}
                 history={history()}
                 query={query()}
+                clear={() => setQuery('')}
+                position={props.position}
               />
             </Show>
           )}

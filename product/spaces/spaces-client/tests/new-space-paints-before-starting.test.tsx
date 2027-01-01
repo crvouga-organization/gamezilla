@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppLifecycleProvider } from '@platform/device-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -12,6 +13,7 @@ import { ScreenActivityContext } from '@platform/solid-context-client/screen-act
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -29,13 +31,17 @@ import {
 import { EnsureGamesLoadedContext } from '@product/spaces-client/game-registry-source';
 import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
+import {
+  createQuickMatchVisit,
+  QuickMatchContext,
+} from '@product/spaces-client/quick-match-visit';
 import { SpacesScreen } from '@product/spaces-client/spaces-screen';
 import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
 import { preloadStartSpaceMutation } from '@product/spaces-client/use-start-space';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, type ParentProps } from 'solid-js';
 import { paintedFrame } from './painted-frame';
 import {
   answeredEmpty,
@@ -56,7 +62,24 @@ const GAMES: readonly QuickPlayGame[] = [
     goal: 'Capture the other pieces.',
     kinds: ['computer', 'person', 'puzzle'],
   },
+  {
+    id: 'connect-four',
+    name: 'Connect Four',
+    alsoCalled: 'connect 4',
+    goal: 'Line up four discs.',
+    kinds: ['computer', 'person'],
+    online: { players: 2, pace: 'clock' },
+  },
 ];
+
+function MatchVisits(props: ParentProps) {
+  const visit = createQuickMatchVisit();
+  return (
+    <AppLifecycleProvider value={alwaysOnLifecycle()}>
+      <QuickMatchContext value={visit}>{props.children}</QuickMatchContext>
+    </AppLifecycleProvider>
+  );
+}
 
 function fakeAuthPort(): AuthClientPort {
   const unused = (): never => {
@@ -184,19 +207,21 @@ function mountSpacesScreen(options: LobbyOptions = {}) {
                         recoveryCodeDialog={() => null}
                         usePasskeyLabel={() => () => ''}
                       >
-                        <env.Router>
-                          {(page) => (
-                            <Journey history="local">
-                              <HostingAccount>
-                                <StopSpaceModalProvider>
-                                  <LeaveSpaceModalProvider>
-                                    {page.children}
-                                  </LeaveSpaceModalProvider>
-                                </StopSpaceModalProvider>
-                              </HostingAccount>
-                            </Journey>
-                          )}
-                        </env.Router>
+                        <MatchVisits>
+                          <env.Router>
+                            {(page) => (
+                              <Journey history="local">
+                                <HostingAccount>
+                                  <StopSpaceModalProvider>
+                                    <LeaveSpaceModalProvider>
+                                      {page.children}
+                                    </LeaveSpaceModalProvider>
+                                  </StopSpaceModalProvider>
+                                </HostingAccount>
+                              </Journey>
+                            )}
+                          </env.Router>
+                        </MatchVisits>
                       </AuthModalsProviderCore>
                     </ConfigServiceProvider>
                   </LoggerProvider>
@@ -294,6 +319,79 @@ test.each([
     expect(rig.history.get()).toBe(`/space/space-1?game=draughts&play=${kind}`);
   }
 );
+
+test.each(['Settings', 'Bots', 'Filter only', 'Repeat'] as const)(
+  'honors %s during space creation without starting two spaces',
+  async (choice) => {
+    const created = Promise.withResolvers<void>();
+    const rig = mountSpacesScreen({ created: created.promise });
+    await rig.paintThenRun();
+    fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+    fireEvent.click(await screen.findByText('Online'));
+    await rig.paintThenRun();
+    const play = () => screen.getByTestId('browse-game-connect-four');
+    fireEvent.click(play());
+    await rig.paintThenRun();
+    expect(rig.mutations).toEqual(['startSpace']);
+    if (choice === 'Bots' || choice === 'Filter only')
+      fireEvent.click(await screen.findByText('Bots'));
+    if (choice === 'Settings')
+      fireEvent.click(screen.getByTestId('match-settings-connect-four'));
+    if (choice === 'Bots' || choice === 'Repeat') fireEvent.click(play());
+    await rig.paintThenRun();
+    created.resolve();
+    await rig.paintThenRun();
+    await rig.paintThenRun();
+    expect(rig.mutations).toEqual(['startSpace']);
+    const destination = '/space/space-1?game=connect-four&play=';
+    if (choice === 'Filter only') expect(rig.history.get()).toBe('/');
+    else if (choice === 'Repeat')
+      expect(rig.history.get()).toStartWith(destination + 'person&visit=');
+    else
+      expect(rig.history.get()).toBe(
+        destination + (choice === 'Bots' ? 'computer' : 'person')
+      );
+  }
+);
+
+test('a slow space handoff explains expiry and a fresh tap can still use the pending space', async () => {
+  const created = Promise.withResolvers<void>();
+  const rig = mountSpacesScreen({ created: created.promise });
+  await rig.paintThenRun();
+  fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+  fireEvent.click(await screen.findByText('Online'));
+  await rig.paintThenRun();
+  const play = () => screen.getByTestId('browse-game-connect-four');
+  fireEvent.click(play());
+  await rig.paintThenRun();
+  rig.clock.advance(15_000);
+  await rig.paintThenRun();
+  expect(screen.getByText("Search didn't start in time. Choose a game to try again.")).toBeVisible();
+  expect(rig.history.get()).toBe('/');
+  fireEvent.click(play());
+  await rig.paintThenRun();
+  created.resolve();
+  await rig.paintThenRun();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual(['startSpace']);
+  expect(rig.history.get()).toStartWith('/space/space-1?game=connect-four&play=person&visit=');
+});
+
+test('an expired Online choice cannot open manual settings after a slow handoff', async () => {
+  const rig = mountSpacesScreen({ readingHostedSpace: true });
+  await rig.paintThenRun();
+  fireEvent.click(await screen.findByTestId(Handles.spacesGamesTab));
+  fireEvent.click(await screen.findByText('Online'));
+  await rig.paintThenRun();
+  fireEvent.click(screen.getByTestId('browse-game-connect-four'));
+  await rig.paintThenRun();
+  rig.clock.advance(15_000);
+  rig.setHostedReady(true);
+  await rig.paintThenRun();
+  await rig.paintThenRun();
+  expect(rig.mutations).toEqual([]);
+  expect(rig.history.get()).toBe('/');
+});
 
 test('leaving Games before paint cancels the pending choice', async () => {
   const rig = mountSpacesScreen();

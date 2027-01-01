@@ -296,9 +296,45 @@ export const ElapsedTurnReminder: Story = {
   },
 };
 
-/** A device that was never asked is offered these outside the app as well. */
-export const OffersPush: Story = { args: { pushOffer: storyPush('off') } };
+/** Pending turns and requests come before the entry to device settings. */
+export const OffersPush: Story = {
+  args: { pushOffer: storyPush('off') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const board = await canvas.findByRole('button', {
+      name: 'Open board Daily game against @sam',
+    });
+    const settings = await canvas.findByRole('button', {
+      name: 'Notification settings',
+    });
+    await expect(
+      board.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(canvas.queryByRole('switch')).toBeNull();
+  },
+};
 
+export const DeviceSettings: Story = {
+  args: { pushOffer: storyPush('off') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Notification settings' })
+    );
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+        name: 'Notification settings',
+      })
+    );
+    await expect(
+      dialog.getByRole('switch', { name: 'Notify me on this device' })
+    ).toHaveAttribute('aria-checked', 'false');
+  },
+};
+
+const muteTurn = fn((_id: string, _muted: boolean) =>
+  Promise.resolve()
+).mockName('muteTurn');
 export const YourTurn: Story = {
   args: {
     filter: 'turns',
@@ -307,7 +343,7 @@ export const YourTurn: Story = {
     ],
     renderCard: storyDefaultCard({
       ...storyCardActions(),
-      muteTurn: fn(() => Promise.resolve()).mockName('muteTurn'),
+      muteTurn,
     }),
   },
   decorators: [
@@ -326,9 +362,27 @@ export const YourTurn: Story = {
       await canvas.findByRole('tab', { name: 'Your turn' })
     ).toHaveAttribute('aria-selected', 'true');
     await expect(
-      canvas.getAllByRole('button', { name: 'Mute turns for this game' })
+      canvas.getAllByRole('button', { name: /^Open board/ })
     ).toHaveLength(2);
+    await expect(canvas.queryByText(/Mute turns/)).toBeNull();
     await expect(canvas.queryByText('Accept')).toBeNull();
+  },
+};
+
+export const TurnMenuOpen: Story = {
+  ...YourTurn,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'More for Daily game against @sam',
+      })
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByRole('menuitem', { name: 'Mute turns for this game' })
+    ).toBeEnabled();
+    await expect(body.getByRole('menuitem', { name: 'Archive' })).toBeEnabled();
   },
 };
 
@@ -336,6 +390,11 @@ export const YourTurn: Story = {
 export const OffersPushWhileEmpty: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('switch')).toBeNull();
+    await expect(
+      within(canvasElement).queryByRole('button', {
+        name: 'Notification settings',
+      })
+    ).toBeNull();
   },
   args: { pushOffer: storyPush('off'), sections: [] },
 };

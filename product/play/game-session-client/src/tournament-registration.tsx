@@ -1,7 +1,11 @@
 import { t } from '@lingui/core/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Tournament,
   tournamentRevision,
@@ -14,8 +18,9 @@ import {
 } from '@product/game-ui-client/game-menu-screen';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { usePersonName } from './game-session-status';
 import { Schedule, useStartReady } from './tournament-schedule';
 import type { Actions } from './use-tournament-actions';
@@ -51,6 +56,98 @@ type RegistrationProps = {
   me: string;
   actions: Actions;
 };
+
+export function useRegistrationCancellation(
+  entry: () => Tournament | undefined,
+  actions: Actions
+) {
+  const revision = createMemo(() => {
+    const current = entry();
+    if (!actions.host() || current?.first !== null || current.limit !== null)
+      return;
+    return JSON.stringify([current.id, tournamentRevision(current)]);
+  });
+  // A different roster or a change of host needs a fresh decision.
+  const [open, setOpen] = createSignal<boolean>(() => {
+    revision();
+    return false;
+  });
+  return { open, ask: () => setOpen(true), dismiss: () => setOpen(false) };
+}
+
+type Cancellation = ReturnType<typeof useRegistrationCancellation>;
+
+function ManageRegistration(props: {
+  entry: Tournament;
+  actions: Actions;
+  cancellation: Cancellation;
+}) {
+  const { actions, cancellation } = props;
+  const blocked = () => actions.disabled() || actions.playing();
+  const cancel = () => {
+    if (!cancellation.open() || blocked()) return;
+    cancellation.dismiss();
+    void actions.send({
+      operation: 'close',
+      id: props.entry.id,
+      expected: tournamentRevision(props.entry),
+    });
+  };
+  return (
+    <Show when={actions.host() && props.entry.limit === null}>
+      <Show when={actions.playing()}>
+        <Narrative purpose="metadata">
+          {t`Finish the current game before changing the tournament.`}
+        </Narrative>
+      </Show>
+      <Details
+        purpose="alternatives"
+        title={t`Manage registration`}
+        toggleTestId="tournament-manage"
+      >
+        <Action
+          purpose="request-removal"
+          scope="task"
+          label={t`Cancel registration`}
+          opens="dialog"
+          dataSet={{ testid: 'tournament-close' }}
+          disabled={blocked()}
+          run={cancellation.ask}
+        />
+      </Details>
+      <Show when={cancellation.open()}>
+        <DefineBackButton
+          label={t`Tournaments`}
+          onPress={cancellation.dismiss}
+        />
+        <Surface
+          purpose="decision"
+          visible
+          title={t`Cancel registration for everyone?`}
+          onClose={cancellation.dismiss}
+        >
+          <Section purpose="workflow">
+            <Narrative purpose="body">
+              {t`Everyone loses their place. To play, you’ll need to create a new tournament.`}
+            </Narrative>
+            <Action
+              purpose="request-removal"
+              label={t`Cancel for everyone`}
+              dataSet={{ testid: 'tournament-confirm' }}
+              disabled={blocked()}
+              run={cancel}
+            />
+            <Action
+              purpose="alternative"
+              label={t`Go back`}
+              run={cancellation.dismiss}
+            />
+          </Section>
+        </Surface>
+      </Show>
+    </Show>
+  );
+}
 
 function useRulesAvailable(props: { entry: Tournament }) {
   const rules = useTurnGames();
@@ -92,7 +189,9 @@ function useRegistration(props: RegistrationProps) {
 }
 
 /** Where registration stands, over starting the tournament and taking or giving up a place. */
-export function RegistrationStep(props: RegistrationProps) {
+export function RegistrationStep(
+  props: RegistrationProps & { cancelling: boolean }
+) {
   const { joined, canJoin, joinFirst, startDisabled, waiting } =
     useRegistration(props);
   return (
@@ -114,7 +213,11 @@ export function RegistrationStep(props: RegistrationProps) {
           dataSet={{
             testid: joined() ? 'tournament-leave' : 'tournament-join',
           }}
-          disabled={props.actions.disabled() || (!joined() && !canJoin())}
+          disabled={
+            props.cancelling ||
+            props.actions.disabled() ||
+            (!joined() && !canJoin())
+          }
           run={() =>
             void props.actions.send({
               operation: joined() ? 'leave' : 'join',
@@ -131,7 +234,7 @@ export function RegistrationStep(props: RegistrationProps) {
           task="play"
           label={t`Start tournament`}
           dataSet={{ testid: 'tournament-start' }}
-          disabled={startDisabled()}
+          disabled={props.cancelling || startDisabled()}
           run={() =>
             void props.actions.send({
               operation: 'start',
@@ -146,7 +249,7 @@ export function RegistrationStep(props: RegistrationProps) {
 }
 
 export function Registration(
-  props: Omit<RegistrationProps, 'actions'> & { share: () => void }
+  props: RegistrationProps & { cancellation: Cancellation }
 ) {
   const available = useRulesAvailable(props);
   const ready = useStartReady(() => props.entry.startsAt);
@@ -175,10 +278,16 @@ export function Registration(
             task="share"
             label={t`Invite friends by link`}
             dataSet={{ testid: 'tournament-share' }}
-            run={props.share}
+            disabled={props.cancellation.open()}
+            run={props.actions.share}
           />
         </Section>
       </Show>
+      <ManageRegistration
+        entry={props.entry}
+        actions={props.actions}
+        cancellation={props.cancellation}
+      />
     </Section>
   );
 }

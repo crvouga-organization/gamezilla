@@ -154,11 +154,8 @@ export const FirstVisit: Story = {
       page.queryByRole('heading', { name: 'Quick actions' })
     ).toBeNull();
     const stats = page.getByRole('heading', { name: 'Match stats' });
-    for (const name of [
-      'Customize your dinosaur',
-      'Dinosaur studio',
-      'Edit profile',
-    ]) {
+    await expect(page.queryByRole('button', { name: 'Dinosaur studio' })).toBeNull();
+    for (const name of ['Customize your dinosaur', 'Edit profile']) {
       const action = page.getByRole('button', { name });
       await expect(action).toBeEnabled();
       await expect(action.getBoundingClientRect().bottom).toBeLessThanOrEqual(

@@ -17,7 +17,7 @@ import type { SpacePerson } from './space-person-view';
 import { SpaceShareAddPeople } from './space-share-add-people';
 import { SpaceSharingPanel } from './space-sharing-panel';
 import { useSpaceCan } from './use-space-can';
-import { useSpaceDiscovery } from './use-space-discovery';
+import { type SpaceAudience, useSpaceDiscovery } from './use-space-discovery';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpaceLink } from './use-space-link';
 import { useSpacePeople } from './use-space-people';
@@ -39,6 +39,7 @@ function SpacePeopleActions(props: {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly listedIds: ReadonlySet<string>;
+  readonly audience: SpaceAudience;
 }): JSX.Element {
   const { t } = useLingui();
   const link = useSpaceLink();
@@ -46,7 +47,6 @@ function SpacePeopleActions(props: {
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
-  const discovery = useSpaceDiscovery(() => props.spaceId);
   const prepare = () => link.prepare(props.spaceId, 'share-link');
   const onShare = (): Promise<void> => {
     const trimmed = props.spaceName.trim();
@@ -65,7 +65,7 @@ function SpacePeopleActions(props: {
           onShare={onShare}
           shareMode={link.isNative() ? 'native' : 'copy'}
           canManage={false}
-          youHost={canManageMembers()}
+          audience={props.audience}
         />
       }
     >
@@ -78,8 +78,8 @@ function SpacePeopleActions(props: {
             canManage
             addPeople={parts.trigger}
             addPeopleFeedback={parts.feedback}
-            youHost={canManageMembers()}
-            discovery={discovery()}
+            youHost
+            audience={props.audience}
           />
         )}
       </SpaceShareAddPeople>
@@ -112,6 +112,7 @@ export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
   const showsPeople = useSpacePeopleNeed(props);
+  const discovery = useSpaceDiscovery(() => props.spaceId);
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -128,6 +129,16 @@ export function SpaceManagement(props: Props): JSX.Element {
         onRename={props.onRename}
         onActivity={props.onActivity}
         canManage={props.canManage}
+        discovery={props.canManage ? discovery() : undefined}
+        presenceOnly={presenceOnly()}
+        invitation={() => (
+          <SpacePeopleActions
+            spaceId={props.spaceId}
+            spaceName={props.spaceName}
+            listedIds={listedIds()}
+            audience={discovery()}
+          />
+        )}
         people={
           <SpaceMemberRoster
             onInvited={props.onClose}
@@ -141,15 +152,6 @@ export function SpaceManagement(props: Props): JSX.Element {
             presenceOnly={presenceOnly()}
             onRemove={
               session?.readOnly ? undefined : (person) => setRemoving(person)
-            }
-            actions={
-              <Show when={showsPeople()}>
-                <SpacePeopleActions
-                  spaceId={props.spaceId}
-                  spaceName={props.spaceName}
-                  listedIds={listedIds()}
-                />
-              </Show>
             }
           />
         }

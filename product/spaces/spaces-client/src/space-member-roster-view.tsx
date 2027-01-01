@@ -55,10 +55,8 @@ export type SpaceMemberRosterViewProps = {
   /** Whether the people list is still loading with no rows yet. */
   readonly loading?: boolean | undefined;
   readonly onInvited?: (() => void) | undefined;
-  /** Action bar shown below the people list (Add person and Share). */
-  readonly actions?: JSX.Element;
-  /** Opens Share, right under the empty list's invitation when no action bar is shown. */
-  readonly onShare?: (() => void) | undefined;
+  /** The surrounding People sheet offers an invitation under the roster. */
+  readonly canInvite?: boolean | undefined;
   /**
    * The host removes a guest from here: when given, each guest's row
    * (never the host's or the viewer's own) offers Remove.
@@ -385,33 +383,24 @@ function rosterRow(args: RosterRowArgs): PresenceEntry {
   };
 }
 
-function RosterEmpty(props: {
-  readonly hasActions: boolean;
-  readonly onShare?: (() => void) | undefined;
-}): JSX.Element {
-  const canInvite = () => props.hasActions || props.onShare !== undefined;
+function RosterEmpty(props: { readonly canInvite: boolean }): JSX.Element {
   return (
     <Empty
       scope="section"
       subject="friends"
       title={
-        canInvite() ? (
+        props.canInvite ? (
           <Trans>No one else is here yet</Trans>
         ) : (
           <Trans>Can’t see who’s here</Trans>
         )
       }
       body={
-        canInvite() ? (
-          <Trans>Send the space link to invite people.</Trans>
+        props.canInvite ? (
+          <Trans>Invite someone to join this space.</Trans>
         ) : (
           <Trans>Waiting for the space to reconnect.</Trans>
         )
-      }
-      action={
-        props.hasActions || props.onShare === undefined
-          ? undefined
-          : { label: <Trans>Invite people</Trans>, onClick: props.onShare }
       }
     />
   );
@@ -474,7 +463,6 @@ export function SpaceMemberRosterView(
   const { rows, personOf, search } = useStableRosterRows(props);
   return (
     <Section purpose="workflow">
-      {props.actions}
       <Show when={search.searchable()}>
         <Field
           meaning="search"
@@ -487,10 +475,7 @@ export function SpaceMemberRosterView(
       </Show>
       <Switch
         fallback={
-          <RosterEmpty
-            hasActions={props.actions !== undefined}
-            onShare={props.onShare}
-          />
+          <RosterEmpty canInvite={props.canInvite === true} />
         }
       >
         <Match when={search.query() && rows().length === 0}>

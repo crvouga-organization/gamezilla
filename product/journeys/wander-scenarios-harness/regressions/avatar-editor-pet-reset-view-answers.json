@@ -25,7 +25,7 @@
       "steps": [
         {
           "action": "tap",
-          "args": ["bob", "profile-dinosaur-studio"]
+          "args": ["bob", "profile-change-avatar"]
         },
         {
           "action": "tap",
