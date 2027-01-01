@@ -23,6 +23,7 @@ import {
   summarizeTraceHits,
   type TraceQuery,
 } from './production-diagnostics';
+import { slowTapQueries, summarizeTaps } from './slow-tap-diagnostics';
 import {
   recentStorageTraceIds,
   storageQueries,
@@ -280,6 +281,22 @@ async function storageTraceDiagnostics(
   return { windows, traces: sampled };
 }
 
+async function slowTapDiagnostics(options: DiagnosticsOptions, end: number) {
+  const traces = archiveTraces(options);
+  return Promise.all(
+    slowTapQueries(end).map(async ({ source, seconds, ...query }) => {
+      const { capped, traces: hits } = await sampleTraces(traces, query);
+      const taps = await Promise.all(
+        slowestTraceIds(hits).map(async (id) => ({
+          id,
+          spans: summarizeTaps(await spansOf(traces, id, query.window)),
+        }))
+      );
+      return { source, seconds, capped, found: hits.length, taps };
+    })
+  );
+}
+
 function windowEnd(options: DiagnosticsOptions): number {
   return diagnosticsEnd(
     options.env['DIAGNOSTICS_WINDOW_END'] ?? '',
@@ -342,6 +359,13 @@ export async function collectProductionDiagnostics(
       return {
         endUtc: new Date(end * 1000).toISOString(),
         ...(await storageTraceDiagnostics(options, end)),
+      };
+    }),
+    report('Slow-tap trace samples', async () => {
+      const end = windowEnd(options);
+      return {
+        endUtc: new Date(end * 1000).toISOString(),
+        windows: await slowTapDiagnostics(options, end),
       };
     }),
   ]);
