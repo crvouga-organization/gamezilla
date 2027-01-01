@@ -28,6 +28,16 @@ function begins(words: readonly string[], typed: readonly string[]): boolean {
   return typed.every((part) => words.some((word) => word.startsWith(part)));
 }
 
+function namedModes(game: QuickPlayGame, query: readonly string[]) {
+  const words = wordsOf(`${game.name} ${game.alsoCalled}`);
+  if (begins(words, query)) return [game];
+  return (
+    game.variants?.filter((variant) =>
+      begins(wordsOf(`${variant.name} ${variant.alsoCalled}`), query)
+    ) ?? []
+  );
+}
+
 function gamesFound(
   query: string,
   games: readonly QuickPlayGame[],
@@ -42,7 +52,7 @@ function gamesFound(
   const puzzle = puzzleWord !== '' && typed.some(asksPuzzle);
   const named = puzzle ? typed.filter((part) => !asksPuzzle(part)) : typed;
   return games
-    .filter((game) => begins(wordsOf(`${game.name} ${game.alsoCalled}`), named))
+    .flatMap((game) => namedModes(game, named))
     .flatMap((game) => {
       const starts = puzzle
         ? game.kinds.find((kind) => kind === 'puzzle')

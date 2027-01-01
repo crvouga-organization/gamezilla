@@ -13,8 +13,49 @@ const HEARTS = { players: 4, pace: { turnSeconds: 30 } } as const;
 const OPPONENTS_AND_PUZZLES = ['computer', 'person', 'puzzle'] as const;
 const PUZZLES = ['puzzle'] as const;
 
+function useGroupGames() {
+  const { t } = useLingui();
+  const tiles = (players: 3 | 4): QuickPlayGame => ({
+    id: `word-tiles-${players}`,
+    name: players === 3 ? t`Word Tiles for three` : t`Word Tiles for four`,
+    online: { ...TIMED, players },
+    alsoCalled: t`words letters spelling ${players}`,
+    goal: t`Build high-scoring words on a shared board.`,
+    kinds: OPPONENTS,
+  });
+  const cycles = (players: 3 | 4): QuickPlayGame => ({
+    id: `light-cycles-${players}`,
+    name: players === 3 ? t`Light Cycles Trio` : t`Light Cycles Quad`,
+    online: { ...REAL_TIME, players },
+    alsoCalled:
+      players === 3 ? t`bikes trails three 3` : t`bikes trails four 4`,
+    goal: t`Steer clear of trails and outlast your rivals.`,
+    kinds: OPPONENTS,
+  });
+  const races = (): readonly QuickPlayGame[] => [
+    {
+      id: 'quoridor-four',
+      name: t`Four-Player Quoridor`,
+      online: { ...TIMED, players: 4 },
+      alsoCalled: t`walls maze 4`,
+      goal: t`Race to the opposite side and block with walls.`,
+      kinds: OPPONENTS,
+    },
+    {
+      id: 'quoridor-hill',
+      name: t`Quoridor: King of the Hill`,
+      online: { ...TIMED, players: 4 },
+      alsoCalled: t`walls maze summit`,
+      goal: t`Reach the central hill first. Walls slow the others down.`,
+      kinds: OPPONENTS,
+    },
+  ];
+  return { tiles, cycles, races };
+}
+
 function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
   const { t } = useLingui();
+  const { tiles, races } = useGroupGames();
   return createMemo(() => [
     {
       id: 'chess',
@@ -50,6 +91,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'word-tiles',
+      variants: [tiles(3), tiles(4)],
       online: TIMED,
       name: t`Word Tiles`,
       goal: t`Build high-scoring words on a shared board.`,
@@ -58,10 +100,11 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'quoridor',
+      variants: races(),
       online: TIMED,
       name: t`Quoridor`,
       goal: t`Race to the opposite side and block with walls.`,
-      alsoCalled: t`walls maze`,
+      alsoCalled: t`classic walls maze`,
       kinds: OPPONENTS,
     },
   ]);
@@ -69,6 +112,7 @@ function useOpponentGames(): Accessor<readonly QuickPlayGame[]> {
 
 function useArcadeAndPuzzleGames(): Accessor<readonly QuickPlayGame[]> {
   const { t } = useLingui();
+  const { cycles } = useGroupGames();
   return createMemo(() => [
     {
       id: 'pong',
@@ -80,10 +124,11 @@ function useArcadeAndPuzzleGames(): Accessor<readonly QuickPlayGame[]> {
     },
     {
       id: 'light-cycles',
+      variants: [cycles(3), cycles(4)],
       online: REAL_TIME,
       name: t`Light Cycles`,
       goal: t`Steer clear of trails and outlast your rivals.`,
-      alsoCalled: t`bikes trails`,
+      alsoCalled: t`duel bikes trails`,
       kinds: OPPONENTS,
     },
     {
