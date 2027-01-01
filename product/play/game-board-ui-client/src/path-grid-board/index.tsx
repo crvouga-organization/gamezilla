@@ -408,6 +408,7 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
       }
       data-testid={props.testId}
       data-tracing={String(surface.tracing())}
+      data-swipe-ignore={surface.tracing() ? '' : undefined}
       data-editing={props.editing ? '' : undefined}
       data-input={surface.input()}
       {...dataAttrs({ component: 'PathGridBoard' })}
