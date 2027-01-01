@@ -55,8 +55,9 @@ function mountInvitations(watch?: SyncEngine['watch']) {
   const lifecycle = createControllableLifecycle();
   const reads = invitationReads(watch);
   const [visible, setVisible] = createSignal(true);
+  let listening = () => false;
   function Lobby() {
-    useLobbyInvitations(() => (visible() ? account() : null));
+    listening = useLobbyInvitations(visible, account);
     return null;
   }
   const view = render(() => (
@@ -78,6 +79,7 @@ function mountInvitations(watch?: SyncEngine['watch']) {
     ...lifecycle,
     setAccount,
     setVisible,
+    listening: () => listening(),
     pass,
     leave: view.unmount,
   };
@@ -137,6 +139,89 @@ test('known spaces and seats that do not grant lobby access need no details', as
       ('f', 'old-friend', 'former', TRUE, NULL),
       ('g', 'unrelated', 'stranger', TRUE, NULL)`);
   expect(calls).toEqual(['mySpaceUsers']);
+});
+
+function chooseSpaces(lobby: ReturnType<typeof mountInvitations>) {
+  lobby.setVisible(false);
+  lobby.pass(0);
+  lobby.setVisible(true);
+  lobby.pass(300);
+}
+
+test('opening the default home and resuming it need no live invitation subscription', () => {
+  const lobby = mountInvitations();
+  lobby.pass(1_000);
+  expect(lobby.listening()).toBe(false);
+  lobby.setForeground(false);
+  lobby.pass(0);
+  lobby.setForeground(true);
+  lobby.pass(1_000);
+  expect(lobby.listening()).toBe(false);
+  expect(lobby.calls).toEqual(['mySpaceUsers', 'mySpaceUsers']);
+});
+
+test('the first membership check can deliver a pending invitation without a live connection', () => {
+  const lobby = mountInvitations();
+  chooseSpaces(lobby);
+  expect(lobby.calls).toEqual(['mySpaceUsers']);
+  expect(lobby.listening()).toBe(false);
+  lobby.setPending(true);
+  lobby.pass(0);
+  lobby.setPending(false);
+  lobby.pass(1_000);
+  expect(lobby.listening()).toBe(false);
+  expect(lobby.calls).toEqual(['mySpaceUsers', 'mySpaces']);
+  expect(lobby.released).toEqual(lobby.calls);
+});
+
+test('an invitation arriving after the first check reaches the open lobby without polling', () => {
+  const lobby = mountInvitations();
+  chooseSpaces(lobby);
+  const { calls, listening, pass, setPending } = lobby;
+  expect(listening()).toBe(false);
+  pass(300);
+  pass(5_000);
+  expect(calls).toEqual(['mySpaceUsers']);
+  expect(listening()).toBe(true);
+  setPending(true);
+  pass(0);
+  expect(calls).toEqual(['mySpaceUsers', 'mySpaces']);
+  setPending(false);
+  pass(9_999);
+  expect(listening()).toBe(true);
+  pass(1);
+  expect(listening()).toBe(false);
+  pass(60 * 60_000);
+  expect(calls).toEqual(['mySpaceUsers', 'mySpaces']);
+});
+
+test('only the current visible, online account listens for incoming invitations', () => {
+  const lobby = mountInvitations();
+  for (const change of [
+    lobby.setVisible,
+    lobby.setForeground,
+    lobby.setOnline,
+  ]) {
+    chooseSpaces(lobby);
+    lobby.pass(1_000);
+    expect(lobby.listening()).toBe(true);
+    change(false);
+    lobby.pass(0);
+    expect(lobby.listening()).toBe(false);
+    change(true);
+    lobby.pass(0);
+  }
+  chooseSpaces(lobby);
+  lobby.pass(1_000);
+  expect(lobby.listening()).toBe(true);
+  lobby.setAccount('someone-else');
+  lobby.pass(0);
+  expect(lobby.listening()).toBe(false);
+  lobby.pass(1_000);
+  expect(lobby.listening()).toBe(false);
+  lobby.setAccount(null);
+  lobby.pass(60_000);
+  expect(lobby.listening()).toBe(false);
 });
 
 test('a lobby visit checks membership once and only requests missing invitation details', () => {

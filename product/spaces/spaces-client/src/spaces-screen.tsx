@@ -126,13 +126,16 @@ function useLobbyView() {
   const hasAccount = useCan(PERMISSION.friendsUse);
   const accountId = useMyAccountId();
   const showingSpaces = () => active() && filter() === 'active';
-  useLobbyInvitations(() =>
-    showingSpaces() && hasAccount() ? accountId() : null
+  const waitingForInvitations = useLobbyInvitations(showingSpaces, () =>
+    hasAccount() ? accountId() : null
   );
   const lobby = useSpacesLobby();
   const visitingAnotherHost = () =>
     lobby.spaces().some((space) => space.active && !space.hostedByViewer);
-  useLiveSocket('shared-space', () => showingSpaces() && visitingAnotherHost());
+  useLiveSocket(
+    'shared-space',
+    () => showingSpaces() && (waitingForInvitations() || visitingAnotherHost())
+  );
   return { active, filter, setFilter, lobby };
 }
 
