@@ -52,7 +52,7 @@ import {
   mustReadSessionAtBoot,
   resolveWarmBootRefreshedAt,
 } from './auth-bridge-refresh';
-import { useAuthClientPort } from './auth-client-provider';
+import { useAuthClientPort, useSessionSave } from './auth-client-provider';
 import { useConfigService } from './config-service-context';
 import { SessionBearerTokenResolver } from './resolve-session-bearer-token';
 import {
@@ -295,6 +295,7 @@ type RevocationChannelProp =
 
 function useBridgeEnvironment() {
   return {
+    reportSessionSave: useSessionSave().report,
     apiUrl: useConfigService().getApiUrl(),
     port: useAuthClientPort(),
     store: useSecureStorageStore(),
@@ -356,6 +357,7 @@ function createBridgeDeps(args: {
     deviceId: env.deviceId(),
     fetchFn: env.fetchFn,
     store: env.store,
+    reportSessionSave: env.reportSessionSave,
     log: env.log,
     now: env.clock.now,
     timers: env.timers,

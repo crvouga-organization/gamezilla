@@ -35,12 +35,17 @@ const EMAIL_LINKS = deferredModule(() => import('./email-link-auth-client'));
 
 const SESSION_CAPTURE_RESUME_MS = 500;
 
-async function loadSessionState(args: {
-  readonly fetch: HttpFetch;
-  readonly baseURL: string;
-  readonly bearerStore: BearerTokenStore;
-}): Promise<AuthSessionState> {
-  const token = await args.bearerStore.read();
+function isSessionRefused(status: number): boolean {
+  return status === 401 || status === 403;
+}
+
+async function loadSessionState(
+  args: {
+    readonly fetch: HttpFetch;
+    readonly baseURL: string;
+  },
+  token: string | null
+): Promise<AuthSessionState | { readonly refusal: number }> {
   if (token === null) {
     return { session: null, isHydrated: true, error: null };
   }
@@ -49,12 +54,14 @@ async function loadSessionState(args: {
       method: 'GET',
       headers: { authorization: `Bearer ${token}` },
     });
-    if (!res.ok) {
-      await clearBearerOnUnauthorizedSession(args.bearerStore, res.status);
-      return { session: null, isHydrated: true, error: null };
+    if (isSessionRefused(res.status)) return { refusal: res.status };
+    if (!res.ok)
+      throw new Error(`Session check failed (${String(res.status)})`);
+    const session = toVerified(sessionBodyOf(await res.json()));
+    if (!session?.externalUserId.trim()) {
+      throw new Error('Session check returned no user');
     }
-    const sessionBody = sessionBodyOf(await res.json());
-    return { session: toVerified(sessionBody), isHydrated: true, error: null };
+    return { session, isHydrated: true, error: null };
   } catch (err) {
     return {
       session: null,
@@ -73,9 +80,11 @@ function createAuthSessionStore(args: {
   const { getSnapshot, subscribe, publish } =
     watchedValue<AuthSessionState>(AUTH_SESSION_INITIAL);
   let generation = 0;
+  let verifiedToken: string | null = null;
   return {
     fail(error) {
       generation += 1;
+      verifiedToken = null;
       publish({ session: null, isHydrated: true, error });
     },
     getSnapshot,
@@ -84,9 +93,20 @@ function createAuthSessionStore(args: {
       await args.beforeRefresh();
       generation += 1;
       const mine = generation;
-      const next = await loadSessionState(args);
-      if (mine !== generation) return;
-      if (next.error !== null && getSnapshot().session !== null) return;
+      const token = await args.bearerStore.read();
+      const next = await loadSessionState(args, token);
+      if (mine !== generation || args.bearerStore.peek() !== token) return;
+      if ('refusal' in next) {
+        await clearBearerOnUnauthorizedSession(args.bearerStore, next.refusal);
+        if (mine === generation && args.bearerStore.peek() === null) {
+          verifiedToken = null;
+          publish({ session: null, isHydrated: true, error: null });
+        }
+        return;
+      }
+      if (next.error !== null && token !== null && token === verifiedToken)
+        return;
+      verifiedToken = next.session === null ? null : token;
       publish(next);
     },
   };
@@ -96,7 +116,7 @@ export async function clearBearerOnUnauthorizedSession(
   bearerStore: BearerTokenStore,
   status: number
 ): Promise<void> {
-  if (status === 401 || status === 403) {
+  if (isSessionRefused(status)) {
     await bearerStore.clear();
   }
 }

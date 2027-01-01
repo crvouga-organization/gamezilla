@@ -10,15 +10,11 @@ import {
   usePathname,
 } from '@platform/ui-semantic-client/semantic-navigation';
 import {
-  authSessionError,
-  isAuthSessionSignedIn,
-} from '@product/auth-shared/session-snapshot';
-import {
   resolveSignInReturnHref,
   SignInPendingStore,
 } from '@product/auth-shared/sign-in-pending-parse';
 import { type Accessor, createSignal, untrack } from 'solid-js';
-import { useAuthClientPort } from './auth-client-provider';
+import { useAuthClientPort, useSessionSave } from './auth-client-provider';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 export type SignInPhase = 'idle' | 'loading' | 'success' | 'error';
@@ -67,36 +63,6 @@ function useResumePendingEffect(args: {
   );
 }
 
-function isSignedInHere(localToken: string | null): boolean {
-  return localToken !== null;
-}
-
-function resolveSignInOutcome(args: {
-  authState: AuthSessionState;
-  localToken: string | null;
-  store: SecureStorageStore;
-  onError: ((error: Error) => void) | undefined;
-  setAwaitingCallback: (value: boolean) => void;
-  setError: (error: Error | null) => void;
-  setPhase: (phase: SignInPhase) => void;
-}): void {
-  if (isSignedInHere(args.localToken)) {
-    args.setAwaitingCallback(false);
-    args.setPhase('success');
-    return;
-  }
-  if (isAuthSessionSignedIn(args.authState)) return;
-  const err = authSessionError(args.authState);
-  if (err !== null) {
-    args.setAwaitingCallback(false);
-    void new SignInPendingStore(args.store).clear();
-    args.onError?.(err);
-    args.setError(err);
-    args.setPhase('error');
-    return;
-  }
-}
-
 function useSignInOutcomeEffect(args: {
   phase: Accessor<SignInPhase>;
   awaitingCallback: Accessor<boolean>;
@@ -110,34 +76,31 @@ function useSignInOutcomeEffect(args: {
   setError: (error: Error | null) => void;
   setPhase: (phase: SignInPhase) => void;
 }): void {
+  const save = useSessionSave();
   createSteadyEffect(
     () => ({
       authState: args.authState(),
-      localToken: args.localToken(),
-      resumePending: args.resumePending(),
-      phase: args.phase(),
-      awaitingCallback: args.awaitingCallback(),
+      saved: save.state() === null && args.localToken() !== null,
+      resuming: args.resumePending() && args.phase() !== 'success',
+      waiting: args.phase() === 'loading' && args.awaitingCallback(),
+      saveState: save.state(),
     }),
-    ({ authState, localToken, resumePending, phase, awaitingCallback }) => {
-      if (!authState.isHydrated && localToken === null) return;
-      if (args.startInFlightRef.current) return;
-
-      if (resumePending && isSignedInHere(localToken) && phase !== 'success') {
+    ({ authState, saved, resuming, waiting, saveState }) => {
+      if (args.startInFlightRef.current || saveState === 'saving') return;
+      if (saved && (resuming || waiting)) {
         args.setAwaitingCallback(false);
         args.setPhase('success');
         return;
       }
-
-      if (phase !== 'loading' || !awaitingCallback) return;
-      resolveSignInOutcome({
-        authState,
-        localToken,
-        store: args.store,
-        onError: args.onError,
-        setAwaitingCallback: args.setAwaitingCallback,
-        setError: args.setError,
-        setPhase: args.setPhase,
-      });
+      if (!waiting || !authState.isHydrated) return;
+      const error = saveState ?? authState.error;
+      if (error === null) return;
+      args.setAwaitingCallback(false);
+      void new SignInPendingStore(args.store).clear();
+      args.onError?.(error);
+      args.setError(error);
+      args.setPhase('error');
+      save.report(null);
     }
   );
 }

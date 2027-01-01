@@ -152,13 +152,9 @@ function useSignInModalConnection(args: {
   const { pending, isHydrated } = useSignInPending();
   const resumePending = createMemo(() => isHydrated() && pending() !== null);
 
-  createSteadyEffect(
-    () => resumePending(),
-    (value) => {
-      if (value) args.openSignInModal();
-    },
-    { defer: true }
-  );
+  createSteadyEffect(resumePending, (value) => {
+    if (value) args.openSignInModal();
+  });
 
   const onError = (err: Error) => {
     signInLog.error('sign in failed', { error: err.message });

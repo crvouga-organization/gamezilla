@@ -3,23 +3,45 @@ import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-sta
 import { defineContext } from '@platform/solid-context-client/define-context';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import type { JSX } from '@solidjs/web';
-import { type ParentProps, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createSignal,
+  type ParentProps,
+  untrack,
+} from 'solid-js';
+import type { SessionSave } from './save-session';
 
-const AuthClientPortContext = defineContext<AuthClientPort>('AuthClientPort');
+type SessionSaveSignal = {
+  readonly state: Accessor<SessionSave>;
+  readonly report: (state: SessionSave) => void;
+};
+
+const AuthClientPortContext = defineContext<{
+  readonly port: AuthClientPort;
+  readonly save: SessionSaveSignal;
+}>('AuthClientPort');
 
 export function AuthClientProvider(
   props: ParentProps<{ readonly port: AuthClientPort }>
 ): JSX.Element {
-  const staticPort = untrack(() => props.port);
+  const [state, report] = createSignal<SessionSave>(null);
+  const value = {
+    port: untrack(() => props.port),
+    save: { state, report },
+  };
   return (
-    <AuthClientPortContext.Provider value={staticPort}>
+    <AuthClientPortContext.Provider value={value}>
       {props.children}
     </AuthClientPortContext.Provider>
   );
 }
 
 export function useAuthClientPort(): AuthClientPort {
-  return AuthClientPortContext.use();
+  return AuthClientPortContext.use().port;
+}
+
+export function useSessionSave(): SessionSaveSignal {
+  return AuthClientPortContext.use().save;
 }
 
 export function useAuth(): AuthSessionState {

@@ -3,10 +3,7 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
-import {
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-  SESSION_REFRESHED_AT_KEY,
-} from '@product/auth-shared/auth-storage-keys';
+import { SESSION_REFRESHED_AT_KEY } from '@product/auth-shared/auth-storage-keys';
 import { finishGuestIntroduction } from '@product/auth-shared/guest-introduction';
 import {
   isUnauthorizedRefreshError,
@@ -30,10 +27,12 @@ import {
   type GuestAccountRefs,
   readStoredAccountId,
 } from './guest-account';
+import { type SessionSave, saveSession } from './save-session';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
 
 export type AuthBridgeRefreshDeps = GuestAccountDeps & {
   timers: Timers;
+  reportSessionSave?: (state: SessionSave) => void;
   lastSyncedTokenRef: { current: string | null };
   lastSyncedAtRef?: { current: number | null };
   now?: () => number;
@@ -182,26 +181,13 @@ export class AuthBridgeRefresh {
     readonly expiresAt: string | null;
     readonly externalUserId: string | null;
   }): Promise<void> {
-    const { token, accountId, expiresAt, externalUserId } = args;
+    const { token } = args;
     if (this.wantedToken() !== token) return;
     this.deps.signingInTokenRef.current = null;
-    const session = this.session();
-    await Promise.all([
-      writeSecureStorageItem(
-        this.deps.store,
-        LAST_LOCAL_ACCOUNT_ID_KEY,
-        accountId
-      ),
-      session.write({ token, expiresAt, externalUserId }),
-    ]);
-    if (session.readToken() !== token) {
-      await writeSecureStorageItem(
-        this.deps.store,
-        LAST_LOCAL_ACCOUNT_ID_KEY,
-        null
-      );
+    if (
+      !(await saveSession(this.deps.store, args, this.deps.reportSessionSave))
+    )
       return;
-    }
     this.deps.lastSyncedTokenRef.current = token;
     this.deps.askAgain.forget();
     if (this.deps.now !== undefined) {
