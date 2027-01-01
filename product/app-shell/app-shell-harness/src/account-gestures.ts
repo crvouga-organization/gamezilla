@@ -50,6 +50,7 @@ export function tryDinosaur(): (ui: Driver) => Promise<void> {
     await openTab(ui, Handles.tabProfile);
     await tap(ui, Handles.profileEdit);
     await tap(ui, Handles.profileEditAvatar);
+    await tap(ui, 'pet-tools');
     await tap(ui, 'pet-next-look');
     await tap(ui, Handles.profileAvatarCancel);
     await tap(ui, Handles.profileAvatarDiscardConfirm);
