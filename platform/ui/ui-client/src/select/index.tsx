@@ -336,7 +336,10 @@ export function Select<T extends SelectValue = string>(
   return selectControl({
     props,
     open,
-    setOpen,
+    setOpen: (next) => {
+      if (next && !open()) props.onOpen?.();
+      setOpen(next);
+    },
     onPick: handlePick,
     name,
     title,
