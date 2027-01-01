@@ -171,3 +171,32 @@ test('storybook integration: the strip above a Pong court shows its numbers whol
       .toBeLessThanOrEqual(1);
   }
 });
+
+test('storybook integration: private Pong practice takes the first arrow on opening and after Try again', async ({
+  page,
+}) => {
+  await openStory(page, 'retry-last-missed-return', {
+    width: 1024,
+    height: 650,
+  });
+  const retry = page.getByTestId('pong-retry-open');
+  await expect(retry).toBeFocused();
+  const result = page.getByTestId('game-session-board-status');
+  await expect(result).toContainText('Final score 0–1');
+  const original = await result.innerText();
+  await page.keyboard.press('Enter');
+  const court = page.getByTestId('pong-retry');
+  const reset = page.getByRole('button', { name: 'Try again', exact: true });
+  await expect(court).toBeFocused();
+  await expect(reset).toBeDisabled();
+  await page.keyboard.press('ArrowDown');
+  await expect(reset).toBeEnabled();
+  await reset.press('Enter');
+  await expect(court).toBeFocused();
+  await expect(reset).toBeDisabled();
+  await page.keyboard.press('ArrowUp');
+  await expect(reset).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(retry).toBeFocused();
+  await expect(result).toHaveText(original, { useInnerText: true });
+});
