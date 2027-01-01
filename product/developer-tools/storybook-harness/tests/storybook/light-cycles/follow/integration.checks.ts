@@ -132,7 +132,7 @@ async function openFollowStory(
   );
 }
 
-test('light-cycles rider follow keeps keyboard focus on the visible field as the camera pans', async ({
+test('storybook integration: light-cycles rider follow keeps keyboard focus on the visible field as the camera pans', async ({
   page,
 }, info) => {
   await openFollowStory(page, true, true, true);
