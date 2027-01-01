@@ -17,6 +17,7 @@ import type {
   PuzzleFeedSettingsModel,
   PuzzleFeedThemes,
 } from './puzzle-feed-play-screen-model';
+import { puzzleSearch } from './puzzle-search';
 
 const NO_THEMES: PuzzleFeedThemes = { choices: [], label: (theme) => theme };
 
@@ -24,11 +25,10 @@ function matchingThemes(
   themes: PuzzleFeedThemes,
   query: string
 ): readonly string[] {
-  const needle = query.trim().toLowerCase();
-  if (needle.length === 0) return themes.choices;
-  return themes.choices.filter((theme) =>
-    themes.label(theme).toLowerCase().includes(needle)
-  );
+  const matches = puzzleSearch(query);
+  return matches
+    ? themes.choices.filter((theme) => matches(themes.label(theme)))
+    : themes.choices;
 }
 
 function mergeChosen(
@@ -49,6 +49,7 @@ function ThemeOptions(props: {
   readonly themes: Accessor<PuzzleFeedThemes>;
   readonly shown: Accessor<readonly string[]>;
   readonly chosen: Accessor<readonly string[]>;
+  readonly clearSearch: () => void;
 }): JSX.Element {
   return (
     <Show
@@ -57,8 +58,14 @@ function ThemeOptions(props: {
         <Empty
           scope="section"
           subject="search"
+          announce
           title={<Trans>No matching themes</Trans>}
           body={<Trans>Try another word.</Trans>}
+          action={
+            props.themes().choices.length > 0
+              ? { label: t`Clear search`, onClick: props.clearSearch }
+              : undefined
+          }
         />
       }
     >
@@ -129,6 +136,7 @@ export function PuzzleFeedThemesView(props: {
           themes={themes}
           shown={shown}
           chosen={chosen}
+          clearSearch={() => setQuery('')}
         />
       </Section>
     </PuzzleThemes>

@@ -41,6 +41,29 @@ export const Ready: Story = {
   },
 };
 
+/** A search miss can be cleared without resetting the selected theme. */
+export const SearchThemes: Story = {
+  args: {
+    feed: { ...STORY_FEED, config: { ...STORY_FEED_CONFIG, themes: ['fork'] } },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('puzzle-more-settings'));
+    await userEvent.click(await canvas.findByTestId('puzzle-theme-settings'));
+    const field = await canvas.findByRole('searchbox');
+    await userEvent.type(field, 'unlisted');
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Clear search' })
+    );
+    await expect(field).toHaveValue('');
+    await userEvent.type(field, 'attack discovered');
+    await userEvent.click(await canvas.findByText('Discovered attack'));
+    await expect(args.feed.onChange).toHaveBeenCalledWith({
+      themes: ['fork', 'discoveredAttack'],
+    });
+  },
+};
+
 /** A pick is pending: Start waits. */
 export const Loading: Story = { args: { stage: 'loading' } };
 
