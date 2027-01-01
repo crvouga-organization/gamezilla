@@ -218,20 +218,26 @@ export const Disabled: Story = {
   },
 };
 
-/**
- * A pack puzzle this app cannot open names the one way out the stage
- * already offers: Pack overview, under Progress.
- */
+const returnToPack = fn();
+
 export const Unreadable: Story = {
-  args: { definition: '{}' },
+  args: {
+    definition: '{}',
+    context: { kind: 'pack', shellOffersWayOn: true, onOpenPack: returnToPack },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByTestId('numberlink-unreadable')).toHaveTextContent(
-      'This puzzle cannot be opened. Choose another from Pack overview.'
-    );
+    const notice = canvas.getByTestId('numberlink-unreadable');
+    await expect(notice).toHaveTextContent('This puzzle cannot be opened.');
     await expect(
       canvas.queryByRole('button', { name: 'More puzzles' })
     ).toBeNull();
+    const overview = within(notice).getByRole('button', {
+      name: 'Pack overview',
+    });
+    returnToPack.mockClear();
+    await userEvent.click(overview);
+    await expect(returnToPack).toHaveBeenCalledTimes(1);
   },
 };
 
