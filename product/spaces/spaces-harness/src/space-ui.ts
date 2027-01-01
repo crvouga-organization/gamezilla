@@ -34,7 +34,11 @@ export async function showSpacesTab(
     await Promise.resolve(backToTabs.act(s, actorId));
   }
   await ui.get(Handles.tabSpaces).tap({ timeoutMs: SPACE_WAIT_MS });
-  await ui.get(Handles.spaceStart).expect.visible({ timeoutMs: SPACE_WAIT_MS });
+  if (!(await ui.get(Handles.spaceStart).isVisible())) {
+    await ui
+      .get(Handles.spacesListReady)
+      .expect.visible({ timeoutMs: SPACE_WAIT_MS });
+  }
 }
 
 export async function waitActiveSpace(
