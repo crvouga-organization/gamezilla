@@ -18,7 +18,13 @@ const LINK_REQUIRED = new AuthLinkRequiredError({
   provider: 'apple',
 });
 
-function withMethods(email: boolean) {
+function websiteClipboard(blocked: boolean) {
+  const copy = fn(async () => undefined);
+  if (blocked) copy.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+  return copy;
+}
+
+function withMethods(email: boolean, blocked = false) {
   return (args: SignInModalViewProps) => (
     <SignInCapabilitiesProvider
       value={{
@@ -26,7 +32,7 @@ function withMethods(email: boolean) {
         apple: args.providers.includes('apple'),
         email,
         ready: !args.methodsLoading,
-        copyAccountLink: fn(async () => undefined),
+        copyAccountLink: websiteClipboard(blocked),
       }}
     >
       <SignInModalView
@@ -120,6 +126,32 @@ export const NoPasskeysHere: Story = {
       body.getByRole('button', { name: 'Copy website link' })
     ).toBeEnabled();
     await expect(body.queryByTestId(Handles.authPasskeySignIn)).toBeNull();
+  },
+};
+
+/** The copy result stays inside the dialog so the next tab stop remains usable. */
+export const ClipboardRetry: Story = {
+  args: { passkeys: null },
+  render: withMethods(false, true),
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(await body.findByRole('dialog'));
+    const copy = await dialog.findByRole('button', {
+      name: 'Copy website link',
+    });
+    await userEvent.click(copy);
+    const retry = await dialog.findByRole('button', {
+      name: 'Copy failed. Retry',
+    });
+    await expect(retry).toBeVisible();
+    await userEvent.click(retry);
+    await expect(await dialog.findByText('Link copied')).toBeVisible();
+    await expect(dialog.queryByText('Copy failed. Retry')).toBeNull();
+    await userEvent.tab();
+    const exit = dialog.getByRole('button', { name: 'Not now' });
+    await expect(exit).toHaveFocus();
+    await userEvent.click(exit);
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
   },
 };
 
