@@ -91,6 +91,44 @@ export const EditEndpoints: Story = {
   render: (args) => renderInBuilder(args, true),
 };
 
+/** Keyboard users can reach the extra tools in the same radio group. */
+export const MoreTools: Story = {
+  ...EditEndpoints,
+  play: async ({ canvasElement }) => {
+    const tools = within(
+      within(canvasElement).getByTestId('numberlink-edit-area')
+    );
+    await userEvent.click(tools.getByRole('button', { name: 'More tools' }));
+    tools.getByRole('radio', { name: 'Move endpoints' }).focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    const wall = tools.getByRole('radio', { name: 'Wall' });
+    await expect(wall).toHaveFocus();
+    await expect(wall).toBeChecked();
+  },
+};
+
+/** The selected portal stays available beside the everyday tools. */
+export const PortalPair: Story = {
+  ...EditEndpoints,
+  args: {
+    definition: JSON.stringify({
+      ...FIVE_BY_FIVE,
+      pairs: FIVE_BY_FIVE.pairs.slice(0, 2),
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByRole('radio', { name: 'Portal pair' })
+    ).toBeNull();
+    await chooseTerrain(canvasElement, 'Portal pair');
+    await activate(canvas.getByTestId('numberlink-board-cell-1'));
+    await expect(
+      canvas.getByTestId('numberlink-placement-target')
+    ).toHaveTextContent('Pick an exit. B1 or Esc cancels.');
+  },
+};
+
 /** The selected endpoint stays identifiable independently of focus and pair color. */
 export const SelectedSecondEndpoint: Story = {
   ...FiveByFive,
