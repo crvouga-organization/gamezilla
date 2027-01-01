@@ -24,8 +24,12 @@ const version = installedLane();
 // updater settings. Stop updating those URLs on any further runtime change.
 export function previousLanes(runtime: string): readonly string[] {
   return runtime ===
-    '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146'
+    '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5'
     ? [
+        '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146',
+        '1.0.0-4c4c280a29faaca41d19e2562ad29552f529ce95ac40fe47e12b604d223d7a29',
+        '1.0.0-2d5e9049aaeb4507b50545b2f8af7e7ab51f107d66edcc23f1d3df93c08c481b',
+        '1.0.0-3f9229fd41e1b1d6d6f2b026e820a5dbd69a4675f8f601f5b216fab513b44074',
         '1.0.0',
         '1.0.0-071b4985c73df7ac6a9ec001b038d45f40bb55b9e6499e58a25c4a3b452e739a',
         '1.0.0-ca5c95a7e39e8d05a85bc9fef624f04a061f30f936cbb01fc0cbee3a0404a624',

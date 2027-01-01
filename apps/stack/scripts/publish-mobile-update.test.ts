@@ -249,7 +249,23 @@ test('one archive advances Android and TestFlight before the reconciled feed, ev
 
 test('the catch-up release only updates reviewed compatible installations', () => {
   const compatible =
-    '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146';
-  expect(previousLanes(compatible)).toHaveLength(4);
+    '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5';
+  expect(previousLanes(compatible)).toHaveLength(8);
   expect(previousLanes('1.0.0-' + 'f'.repeat(64))).toEqual([]);
+});
+
+test('launcher paint cannot strand installed clients, while Android runtime edits still isolate them', () => {
+  const tree = 'MainActivity.java AppDelegate.swift\n';
+  const resources = 'apps/client/android/app/src/main/res/';
+  for (const platform of [undefined, 'android', 'ios'] as const) {
+    for (const folder of ['values', 'values-night']) {
+      const path = resources + folder + '/colors.xml';
+      expect(nativeLane(tree + 'a\t' + path, platform)).toBe(
+        nativeLane(tree + 'b\t' + path, platform)
+      );
+    }
+  }
+  expect(
+    nativeLane(tree + 'a\t' + resources + 'values/strings.xml', 'android')
+  ).not.toBe(nativeLane(tree, 'android'));
 });
