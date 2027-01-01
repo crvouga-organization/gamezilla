@@ -1,6 +1,8 @@
+import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { AccountDevicesScreen } from '@product/auth-client/account-devices-screen';
 import type { JSX } from '@solidjs/web';
 
 export default function AccountDevicesRoute(): JSX.Element {
-  return <AccountDevicesScreen />;
+  const env = useClientEnv();
+  return <AccountDevicesScreen serverDemand={env.serverDemand} />;
 }

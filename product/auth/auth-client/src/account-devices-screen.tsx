@@ -1,7 +1,12 @@
-import { useClipboard } from '@platform/device-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useAppLifecycle, useClipboard } from '@platform/device-client/solid';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { useIsSignedIn } from './access-facts';
 import { AccountDevicesScreenView } from './account-devices-screen-view';
 import { useSignInModal } from './auth-modals-context';
@@ -10,8 +15,38 @@ import { useMyAccountId } from './use-current-user';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
+const DEVICE_QUERIES = ['ownDevices', 'ownAccountDevices'] as const;
+
+function useDeviceUpdates(
+  accountId: Accessor<string | null>,
+  demand: ServerDemand | undefined
+): void {
+  const sync = useSyncEngine();
+  const active = useScreenActive();
+  const lifecycle = useAppLifecycle();
+  const available = createSubscriptionSignal({
+    getSnapshot: () => lifecycle.isForeground() && lifecycle.isOnline(),
+    subscribe: lifecycle.subscribe,
+  });
+  const viewing = () =>
+    active() && available() && sync.paintReady() ? accountId() : null;
+  createSteadyEffect(viewing, (account) => {
+    if (account === null) return;
+    const release = demand?.holdLiveSocket('account-devices');
+    const lists = DEVICE_QUERIES.map((name) =>
+      sync.subscribeQuery(name, {}, { asksAgain: true })
+    );
+    return () => {
+      for (const list of lists) list.unsubscribe();
+      release?.();
+    };
+  });
+}
+
 /** `/more/account/devices`: wires `AccountDevicesScreenView` to sync. */
-export function AccountDevicesScreen(): JSX.Element {
+export function AccountDevicesScreen(
+  props: { readonly serverDemand?: ServerDemand | undefined } = {}
+): JSX.Element {
   const router = useRouter();
   const accountId = useMyAccountId();
   const signedIn = useIsSignedIn();
@@ -20,6 +55,7 @@ export function AccountDevicesScreen(): JSX.Element {
   const syncFailed = useFirstSyncFailed();
   const everywhere = useSignOutEverywhere();
   const scopedAccountId = createMemo(() => (signedIn() ? accountId() : null));
+  useDeviceUpdates(scopedAccountId, props.serverDemand);
   const devices = useAccountDevices(scopedAccountId);
   const status = () => {
     if (!signedIn() || accountId() === null) return 'signedOut';
