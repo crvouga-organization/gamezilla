@@ -176,6 +176,22 @@
   display: none;
 }
 
+@container game-column (width >= 550px) and (height < 350px) {
+  [data-screen="game-lesson"]
+    [data-game-fixed="true"]
+    [data-game-board-stage]
+    [data-quoridor-mode]:has(> [data-board-input]) {
+    --board-height: calc(100cqb - var(--ui-control-size-md));
+    row-gap: 0;
+    & > [data-quoridor-surface] {
+      inline-size: min(var(--surface-width), 100cqi - var(--rail-width));
+      & [data-board-theme="quoridor"][data-fill] {
+        row-gap: var(--ui-space-hairline);
+      }
+    }
+  }
+}
+
 [data-quoridor-routes]
   > div:has(> [data-quoridor-route-details])
   > button[aria-pressed] {

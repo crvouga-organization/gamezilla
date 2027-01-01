@@ -350,6 +350,38 @@ test.describe('landscape lesson commands', () => {
   });
 });
 
+test.describe('landscape lesson coordinates', () => {
+  test.use({ hasTouch: true, viewport: { width: 568, height: 320 } });
+  test('the coordinate board leaves the guide and picker unobstructed', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=screens-game-home-how-to-play--first-move&args=gameId:quoridor&viewMode=story'
+    );
+    await page.getByTestId('practice-syllabus').tap();
+    await page.getByTestId('practice-lesson-7').tap();
+    const board = (id: string) => page.getByTestId('practice-board-' + id);
+    await board('coordinates').tap();
+    const surface = page.locator('[data-quoridor-surface]');
+    const bounds = await surface.boundingBox();
+    const guide = await page
+      .locator('[data-game-slot="companion"]')
+      .boundingBox();
+    const picker = await board('precise-target').boundingBox();
+    if (!bounds || !guide || !picker) throw new Error('Missing lesson panels');
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(guide.x);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(picker.y);
+    expect(
+      (await board('action-e1').boundingBox())?.height
+    ).toBeGreaterThanOrEqual(24);
+    await board('mode-h').tap();
+    await board('action-e5h').tap();
+    await expect(board('wall-commit')).toBeInViewport({ ratio: 1 });
+    await expect(board('precise-target')).toBeInViewport({ ratio: 1 });
+    expect(await surface.boundingBox()).toEqual(bounds);
+  });
+});
+
 test.describe('touch wall release', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   test('a winning gap release cannot click through to the next lesson', async ({
