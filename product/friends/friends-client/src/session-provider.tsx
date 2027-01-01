@@ -1,7 +1,4 @@
-import {
-  deferredComponent,
-  expectSoon,
-} from '@platform/async-client/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { NotificationSourceProvider } from '@product/notifications-client/notification-sources';
 import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -11,7 +8,6 @@ import type { UserSearchResult } from '@product/user-search-shared/user-search-t
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 
-import { DeferredFriendRequests } from './deferred-friend-requests';
 import { DeferredFriendsCount } from './deferred-friends-count';
 import { FriendRequestDecisionProvider } from './friend-request-decision-state';
 import { createFriendsNotificationProvider } from './friends-notification-provider';
@@ -21,11 +17,6 @@ import { useFriendsProfileNavigation } from './use-friends-profile-chrome';
 
 const SILENT_FALLBACK = { fallback: () => null };
 
-const FriendRequestsAside = deferredComponent(
-  () => import('./friend-requests-aside'),
-  'FriendRequestsAside',
-  SILENT_FALLBACK
-);
 const ProfileFriendsPlaying = deferredComponent(
   () => import('./profile-friends-playing'),
   'ProfileFriendsPlaying',
@@ -54,15 +45,6 @@ const SEARCH_SLOTS = {
   userRow: (user: UserSearchResult, query: string) => (
     <SearchFriendResultRow user={user} query={query} />
   ),
-  aside: () => <FriendRequestsAside />,
-  requests: () => {
-    expectSoon(SearchFriendResultRow.preload);
-    return <DeferredFriendRequests />;
-  },
-  suggestions: () => {
-    expectSoon(SearchFriendResultRow.preload);
-    return <RecommendedFriendsSection />;
-  },
 };
 
 export default function FriendsSession(props: {
