@@ -36,6 +36,7 @@ type Props = {
   readonly pieces: SokobanPosition;
   readonly words: Words;
   readonly active: boolean;
+  readonly practiceAtStart?: boolean;
   readonly preference?: 'closer' | 'whole' | undefined;
   readonly refusal?: BoardRefusalProps | undefined;
   readonly tapEnabled?: boolean;
@@ -284,6 +285,21 @@ export function WarehouseRun(props: Props): JSX.Element {
   );
 }
 
+function usePracticeResetFocus(
+  props: Props,
+  board: () => HTMLElement | undefined
+) {
+  createSteadyEffect(
+    () => ({
+      atStart: props.practiceAtStart,
+      target: props.practiceAtStart && props.active ? board() : undefined,
+    }),
+    ({ target }, previous) => {
+      if (previous?.atStart === false) target?.focus({ preventScroll: true });
+    }
+  );
+}
+
 function useBoardCamera(props: Props) {
   const cue = useUiCue();
   const [chosen, setChosen] = createSignal<boolean | undefined>(undefined);
@@ -314,6 +330,7 @@ function useBoardCamera(props: Props) {
     tap,
   });
   const [element, setElement] = createSignal<HTMLElement>();
+  usePracticeResetFocus(props, element);
   function bind(board: HTMLElement) {
     gestures.bind(board);
     setElement(board);
