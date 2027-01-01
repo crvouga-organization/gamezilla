@@ -140,9 +140,10 @@
 }
 
 .board[data-board-theme="quoridor"] [data-corner] {
-  color: var(--ui-color-game-quoridor-muted);
-  font-weight: var(--ui-font-weight-semibold);
-  opacity: var(--ui-opacity-strong);
+  color: var(--quoridor-rail);
+  font-size: max(var(--ui-font-size-xs), 20cqw / var(--cell-grid-columns));
+  -webkit-text-stroke: var(--ui-ring-edge) var(--quoridor-bed);
+  paint-order: stroke fill;
 }
 
 .board[data-board-theme="quoridor"] [data-cell][data-wall] {
