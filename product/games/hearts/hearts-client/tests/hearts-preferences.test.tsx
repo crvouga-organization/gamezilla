@@ -214,10 +214,27 @@ test('guide reads only played cards for remaining hearts and voids', async () =>
   const notes = view.getByRole('region', { name: 'Table guide' });
   expect(notes.tabIndex).toBe(0);
   expect(notes.textContent).toContain('12 remaining');
+  expect(notes.textContent).not.toContain('is winning');
   expect(view.container.textContent).toContain('North is out of diamonds');
 });
 
 test('high cards first keeps suits together and sorts each suit', async () => {
   await board({ highFirst: true }, { hand: '2CACKSAS' });
   expect(handOrder()).toEqual(['AC', '2C', 'AS', 'KS']);
+});
+
+test('the table guide explains an unfinished trick using public cards only', async () => {
+  const view = await board(
+    { guide: true },
+    {
+      position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C6DJD2H:-:jd',
+      hand: null,
+      interactive: false,
+    }
+  );
+  fireEvent.click(view.getByText('Table guide'));
+  const notes = view.getByRole('region', { name: 'Table guide' });
+  expect(notes.textContent).toContain('Jack of diamonds is winning for South');
+  expect(notes.textContent).toContain('-9 points so far');
+  expect(notes.textContent).not.toContain('Queen of diamonds');
 });

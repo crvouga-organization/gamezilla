@@ -91,3 +91,34 @@ test('a tip without the hand stays true for every hand', () => {
       'Follow clubs if you can. 8♣ is winning so far.'
     );
 });
+
+function omnibus(cards: string, hand?: string, rules = 'jd') {
+  const position = `hearts:1:play:0,0,0,0:0:2C3C4C5C${cards}:-:${rules}`;
+  return heartsCompanionTip(position, 'red', hand)?.message;
+}
+
+test('last to play can take the diamond jack bonus after counting penalties', () => {
+  expect(omnibus('6DJD2H', '9DQD')).toContain('Queen of diamonds');
+  expect(omnibus('6DJD2H', '9DQD')).toContain('9 points off');
+  expect(omnibus('6DJD2H', '9DQD', 'spot.jd')).toContain('8 points off');
+  expect(omnibus('6DJD9H', '9DQD', 'spot.jd')).toContain('1 point off');
+  expect(omnibus('6D7D2H', 'JDQD')).toContain('Jack of diamonds');
+  expect(omnibus('6D7D2H', 'JDQD')).toContain('9 points off');
+});
+
+test('the diamond jack does not make a costly trick worth taking', () => {
+  expect(omnibus('6DJDKH', '9DQD', 'spot.jd')).toContain('taking 3 points');
+  expect(omnibus('6DJDKH', '9DQD', 'spot.jd')).not.toContain(
+    'Queen of diamonds'
+  );
+  expect(omnibus('6DJD2H', '9DAS')).not.toContain('points off your');
+  expect(omnibus('6DJD2H')).not.toContain('Queen of diamonds');
+  expect(omnibus('6DJDTH', '9DQD', 'spot.jd')).not.toContain('points off');
+});
+
+test('protects a bonus jack from a losing follow or discard unless forced', () => {
+  expect(omnibus('6D7DQD', '9DJD')).toContain('Keep the jack of diamonds');
+  expect(omnibus('6C7C8C', '9DJD')).toContain('Keep the jack of diamonds');
+  expect(omnibus('6C7C8C', 'JD')).toContain('only legal card');
+  expect(omnibus('6C7C8C', '9DJD', 'quick')).toContain('J♦ is a good card');
+});

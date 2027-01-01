@@ -21,7 +21,8 @@ export const heartsPreferences = {
   }),
   guide: hearts.toggle('guide', {
     title: () => t`Table guide`,
-    caption: () => t`Review your pass, count hearts and track missing suits.`,
+    caption: () =>
+      t`Review your pass, see who’s winning the trick and track points and missing suits.`,
     default: false,
   }),
   forced: hearts.toggle('forced', {

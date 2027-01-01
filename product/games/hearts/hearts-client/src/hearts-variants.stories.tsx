@@ -20,6 +20,7 @@ import {
 } from '@product/hearts-shared/hearts-position';
 import { heartsHands, heartsRules } from '@product/hearts-shared/hearts-rules';
 import { createSignal } from 'solid-js';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
 import { DEAL, heldBy, playing, seatToMove } from './hearts-deal.example';
@@ -215,6 +216,23 @@ export const TableGuide: Story = {
   render: (args, context) =>
     withPreferences({ guide: true }, () => renderHeartsTable(args, context)),
 };
+export const BonusTrickGuide: Story = {
+  ...TableGuide,
+  args: {
+    position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C6DJD2H:-:jd',
+    orientation: 'red',
+    hand: '6C7C8C9DQDAD2SQSAS3H4HKH',
+  },
+  parameters: { table: { turn: 'red' } satisfies GameTableStory },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Table guide'));
+    const notes = canvas.getByRole('region', { name: 'Table guide' });
+    await expect(notes).toHaveTextContent('Jack of diamonds is winning');
+    await expect(notes).toHaveTextContent('-9 points so far');
+  },
+};
+
 export const PassingGuide: Story = {
   render: (args, context) =>
     withPreferences({ guide: true }, () => renderHeartsTable(args, context)),

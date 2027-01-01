@@ -2,7 +2,12 @@ import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { cardLabel, QUEEN_OF_SPADES } from '@product/hearts-shared/card-values';
+import {
+  cardLabel,
+  cardPoints,
+  JACK_OF_DIAMONDS,
+  QUEEN_OF_SPADES,
+} from '@product/hearts-shared/card-values';
 import {
   type Card,
   parseCards,
@@ -18,14 +23,14 @@ import {
 } from '@product/hearts-shared/hearts-position';
 import { currentTrick, seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { legalCards } from '@product/hearts-shared/legal-play';
-import { trickPoints } from '@product/hearts-shared/scoring';
 import {
   passDirection,
   seatAfter,
   seatOfSide,
   sideOfSeat,
 } from '@product/hearts-shared/seating';
-import { heartsSeatName, suitName } from './hearts-copy';
+import { cardName, heartsSeatName, suitName } from './hearts-copy';
+import { type ActiveTrick, activeTrick } from './hearts-guide';
 
 function passing(game: HeartsPosition): string {
   const dir =
@@ -79,27 +84,6 @@ function leading(game: HeartsPosition): GameCompanionTip {
       game.plays.length === 0 && !positionRules(game).rotateLead
         ? t`Lead the two of clubs and watch who runs short.`
         : t`A low lead gives someone else a chance to take the trick.`,
-  };
-}
-
-type ActiveTrick = {
-  readonly suit: Suit;
-  readonly high: Card;
-  readonly points: number;
-  readonly last: boolean;
-};
-
-function activeTrick(
-  game: HeartsPosition,
-  cards: readonly Card[],
-  lead: Card
-): ActiveTrick {
-  const suit = suitOf(lead);
-  return {
-    suit,
-    high: highest(cards.filter((card) => suitOf(card) === suit)) ?? lead,
-    points: trickPoints(cards, positionRules(game)),
-    last: cards.length === 3,
   };
 }
 
@@ -161,10 +145,47 @@ function lastCardAdvice(high: Card, follow: readonly Card[]): string {
   return t`You play last and no points are down. ${safe} is a safe high card to use up.`;
 }
 
+function bonusTip(
+  trick: ActiveTrick,
+  legal: readonly Card[] | null
+): GameCompanionTip | null {
+  if (!trick.rules.jackOfDiamonds || !legal) return null;
+  const takes = (card: Card) =>
+    suitOf(card) === trick.suit && rankOf(card) > rankOf(trick.high);
+  const net = (card: Card) => trick.points + cardPoints(card, trick.rules);
+  if (legal.includes(JACK_OF_DIAMONDS) && !takes(JACK_OF_DIAMONDS)) {
+    const spare = legal.some(
+      (card) => card !== JACK_OF_DIAMONDS && (!takes(card) || net(card) <= 0)
+    );
+    if (spare || legal.length === 1)
+      return {
+        topic: 'heartsDiscard',
+        mood: 'thinking',
+        message: spare
+          ? t`Keep the jack of diamonds for a trick you can win. It would give another player the bonus here.`
+          : t`The jack of diamonds is your only legal card. The trick winner gets the bonus.`,
+      };
+  }
+  if (!trick.last) return null;
+  const best = legal
+    .filter((card) => takes(card) && net(card) < 0)
+    .sort((a, b) => net(a) - net(b) || rankOf(a) - rankOf(b))[0];
+  if (!best) return null;
+  const card = cardName(best);
+  const saving = plural(-net(best), { one: '# point', other: '# points' });
+  return {
+    topic: 'heartsLast',
+    mood: 'pleased',
+    message: t`${card} wins this trick and takes ${saving} off your score.`,
+  };
+}
+
 function following(
   trick: ActiveTrick,
   legal: readonly Card[] | null
 ): GameCompanionTip {
+  const bonus = bonusTip(trick, legal);
+  if (bonus) return bonus;
   const { suit, high, points, last } = trick;
   const follow = legal?.filter((card) => suitOf(card) === suit) ?? null;
   if (legal !== null && follow?.length === 0) return discarding(suit, legal);
@@ -212,9 +233,8 @@ export function heartsCompanionTip(
       message: passing(game),
     };
   if (seatToPlay(game) !== seatOfSide(viewer)) return null;
-  const cards = currentTrick(game)?.cards ?? [];
-  const lead = cards[0];
-  return lead === undefined || cards.length === 4
-    ? leading(game)
-    : following(activeTrick(game, cards, lead), legalFrom(game, viewer, hand));
+  const trick = activeTrick(game);
+  return trick
+    ? following(trick, legalFrom(game, viewer, hand))
+    : leading(game);
 }
