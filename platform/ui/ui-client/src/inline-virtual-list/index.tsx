@@ -1,5 +1,3 @@
-import { createSteadyEffect } from '@platform/clock-client/steady';
-import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
@@ -15,12 +13,14 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { focusedElement, moveFocus } from '../move-focus';
 import { useTestViewport } from '../test-viewport/index';
 import type { VirtualListPanelPlace } from '../virtual-list/index';
 import { VirtualRows } from '../virtual-list/index';
 import {
   createListVirtualizer,
   type ListVirtualizer,
+  type ListVirtualizerOptions,
   useActiveList,
 } from '../virtual-list/virtualizer';
 
@@ -82,6 +82,7 @@ type Host = {
   element: HTMLDivElement | undefined;
   scroller: HTMLElement | null;
   resolved: boolean;
+  onReflow?: ((margin: number) => void) | undefined;
 };
 
 function resolveScroller(host: Host): HTMLElement | null {
@@ -93,6 +94,117 @@ function resolveScroller(host: Host): HTMLElement | null {
   return host.scroller;
 }
 
+function keepRowFocus(host: Host, event: FocusEvent): void {
+  const { target, relatedTarget } = event;
+  const before = host.scroller;
+  if (
+    before === null ||
+    relatedTarget !== null ||
+    !(target instanceof HTMLElement)
+  )
+    return;
+  queueMicrotask(() => {
+    if (before.contains(target) || !host.element?.contains(target)) return;
+    const doc = target.ownerDocument;
+    const active = focusedElement(doc);
+    if (active === doc.body || active === null)
+      moveFocus(target, { preventScroll: true });
+  });
+}
+
+function createPageViewport(host: Host, fallback: VirtualListViewport) {
+  const [margin, setMargin] = createSignal(0, { equals: false });
+  const observeRect: NonNullable<
+    ListVirtualizerOptions['observeElementRect']
+  > = (instance, cb) => {
+    const { element, scroller } = host;
+    if (!element || !scroller) {
+      cb(fallback);
+      return undefined;
+    }
+    const measure = () => {
+      if (!element.isConnected || scroller !== host.scroller) return;
+      if (!scroller.contains(element)) {
+        instance.measureElement(null);
+        host.scroller = scrollingAncestor(element);
+      }
+      const next = host.scroller;
+      const offset = next === null ? 0 : offsetWithin(element, next);
+      if (scroller === next && untrack(margin) === offset) return;
+      if (scroller === next) host.onReflow?.(offset);
+      setMargin(offset);
+    };
+    const stop = observeElementRect(instance, (rect) => {
+      if (scroller !== host.scroller || !element.isConnected) return;
+      if (scroller.contains(element)) cb(rect);
+      else measure();
+    });
+    const content =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(measure);
+    content?.observe(scroller.firstElementChild ?? scroller);
+    measure();
+    return () => {
+      stop?.();
+      content?.disconnect();
+      if (host.scroller === scroller) host.resolved = false;
+    };
+  };
+  return { margin, observeRect };
+}
+
+function observePageOffset(
+  host: Host,
+  margin: Accessor<number>
+): NonNullable<ListVirtualizerOptions['observeElementOffset']> {
+  let owner: HTMLElement | null = null;
+  let top = 0;
+  let origin = 0;
+  return (instance, cb) => {
+    const { scroller } = host;
+    if (scroller === null) {
+      owner = null;
+      top = 0;
+      cb(0, false);
+      return undefined;
+    }
+    const next = untrack(margin);
+    if (owner !== scroller && top > 0) {
+      const offset = top - origin;
+      const focused = host.element?.contains(
+        focusedElement(scroller.ownerDocument)
+      );
+      if (focused || (offset >= 0 && offset < instance.getTotalSize()))
+        scroller.scrollTop = Math.max(0, next + offset);
+      else if (scroller.scrollTop === 0) scroller.scrollTop = top;
+    }
+    owner = scroller;
+    origin = next;
+    top = scroller.scrollTop;
+    cb(top, false);
+    host.onReflow = (offset) => {
+      const position = scroller.scrollTop;
+      if (position === top) return;
+      top = position;
+      origin = offset;
+      cb(position, false);
+    };
+    const stop = observeElementOffset(instance, (position, scrolling) => {
+      if (host.scroller !== scroller || !scroller.isConnected) return;
+      if (position !== top) {
+        top = position;
+        origin = instance.options.scrollMargin;
+      }
+      cb(position, scrolling);
+    });
+    return () => {
+      host.onReflow = undefined;
+      stop?.();
+    };
+  };
+}
+
 type InlineLocal<ItemT> = Pick<
   InlineVirtualListProps<ItemT>,
   'items' | 'keyExtractor' | 'estimateSize' | 'overscan'
@@ -101,11 +213,10 @@ type InlineLocal<ItemT> = Pick<
 function createInlineVirtualizer<ItemT>(
   local: InlineLocal<ItemT>,
   host: Host,
-  margin: () => number,
+  viewport: ReturnType<typeof createPageViewport>,
   testViewport: VirtualListViewport | null
 ): ListVirtualizer {
-  const fallback = testViewport ?? UNBOUNDED_VIEWPORT;
-  return createListVirtualizer(() => {
+  const options = createMemo<ListVirtualizerOptions>(() => {
     const items = local.items;
     const keyOf = local.keyExtractor;
     const sized = local.estimateSize;
@@ -126,40 +237,16 @@ function createInlineVirtualizer<ItemT>(
         const item = items[index];
         return item === undefined ? index : keyOf(item, index);
       },
-      scrollMargin: margin(),
       initialRect: untrack(() => initialViewport(testViewport)),
-      observeElementRect: (instance, cb) =>
-        host.scroller === null
-          ? cb(fallback)
-          : observeElementRect(instance, cb),
-      observeElementOffset: (instance, cb) => {
-        cb(host.scroller?.scrollTop ?? 0, false);
-        if (host.scroller !== null) return observeElementOffset(instance, cb);
-        return undefined;
-      },
+      observeElementRect: viewport.observeRect,
     };
   });
-}
-
-function createScrollMargin(host: Host): () => number {
-  const active = useScreenActive();
-  const [layout, setLayout] = createSignal(0);
-  createSteadyEffect(active, (visible) => {
-    if (!visible) return;
-    const scroller = resolveScroller(host);
-    setLayout((n) => n + 1);
-    if (scroller === null || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setLayout((n) => n + 1));
-    observer.observe(scroller.firstElementChild ?? scroller);
-    return () => observer.disconnect();
-  });
-  return createMemo(() => {
-    layout();
-    const scroller = host.scroller;
-    const element = host.element;
-    if (scroller === null || element === undefined) return 0;
-    return offsetWithin(element, scroller);
-  });
+  const observeOffset = observePageOffset(host, viewport.margin);
+  return createListVirtualizer(() => ({
+    ...options(),
+    scrollMargin: viewport.margin(),
+    observeElementOffset: observeOffset,
+  }));
 }
 
 /**
@@ -179,12 +266,12 @@ export function InlineVirtualList<ItemT>(
 ): JSX.Element {
   const props = useActiveList(input);
   const host: Host = { element: undefined, scroller: null, resolved: false };
-  const margin = createScrollMargin(host);
   const testViewport = useTestViewport();
+  const viewport = createPageViewport(host, testViewport ?? UNBOUNDED_VIEWPORT);
   const virtualizer = createInlineVirtualizer(
     props,
     host,
-    margin,
+    viewport,
     testViewport
   );
   return (
@@ -192,6 +279,7 @@ export function InlineVirtualList<ItemT>(
       ref={(el) => {
         host.element = el;
       }}
+      onFocusOut={(event) => keepRowFocus(host, event)}
       class="box min-w-0"
       {...componentDataAttrs('InlineVirtualList', props.dataSet)}
     >
@@ -202,7 +290,7 @@ export function InlineVirtualList<ItemT>(
           renderItem={props.renderItem}
           panel={props.panel === true}
           panelGroups={props.panelGroups}
-          origin={margin}
+          origin={viewport.margin}
         />
       </Show>
     </div>
