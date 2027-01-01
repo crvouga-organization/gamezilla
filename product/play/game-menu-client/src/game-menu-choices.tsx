@@ -25,23 +25,17 @@ import {
   DeferredDailyPuzzlePlay,
   DeferredPuzzleChallenge,
   DeferredPuzzleFeedPlay,
+  GameSettingsScreen,
   MultiplayerScreen,
   PlayBotsScreen,
   PlayFriendScreen,
+  PuzzlePacksExperience,
   SHARED_GAME_SCREEN,
 } from './shared-game-screens';
 
-const PuzzlePacksExperience = deferredComponent(
-  () => import('@product/game-puzzle-client/puzzle-packs-experience'),
-  'PuzzlePacksExperience'
-);
 const GameHistory = deferredComponent(
   () => import('@product/game-session-client/game-history'),
   'GameHistory'
-);
-const GameSettingsScreen = deferredComponent(
-  () => import('./game-settings-screen'),
-  'GameSettingsScreen'
 );
 const PuzzleReviewScreen = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-review-screen'),

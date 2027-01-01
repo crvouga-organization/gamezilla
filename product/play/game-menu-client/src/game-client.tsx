@@ -41,9 +41,13 @@ import { assertContentFrame, assertFrame } from './game-frame-contract';
 import { warmInTurn } from './game-menu-downloads';
 import { assertGameSettings, type GameSettings } from './game-settings';
 import {
+  DeferredDailyPuzzlePlay,
+  DeferredPuzzleChallenge,
+  DeferredPuzzleFeedPlay,
+  GameSettingsScreen,
   MultiplayerScreen,
+  PuzzlePacksExperience,
   preloadPlayScreens,
-  preloadPuzzleScreens,
 } from './shared-game-screens';
 
 export {
@@ -115,12 +119,24 @@ function fetchedAsPart(
     : { companion: deferredModule(companion).load };
 }
 
+function preloadPuzzleScreens(): Promise<unknown> {
+  return Promise.all([
+    DeferredPuzzleFeedPlay.preload(),
+    DeferredDailyPuzzlePlay.preload(),
+    DeferredPuzzleChallenge.preload(),
+  ]);
+}
+
 function createScreenWarmer(game: GameClient): () => Promise<void> {
   const plays = offersAny(game, ['vs-bot', 'vs-human']);
   const matches = offersAny(game, ['matchmaking']);
   return warmInTurn([
     [plays ? preloadPlayScreens : undefined, game.loadBoardAssets],
     [
+      game.settings === undefined ? undefined : GameSettingsScreen.preload,
+      game.puzzlePacks === undefined
+        ? undefined
+        : PuzzlePacksExperience.preload,
       matches ? () => MultiplayerScreen.preload() : undefined,
       game.puzzleFeed === undefined ? undefined : preloadPuzzleScreens,
     ],
