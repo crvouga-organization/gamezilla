@@ -124,6 +124,25 @@
   }
 }
 
+@container game-column (width < 550px) and (height < 480px) {
+  [data-game-column] > [data-game-fixed]:has(.columns[data-locked="false"]) {
+    --controls-room: calc(
+      var(--ui-control-size-md) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    & > [data-game-slot="controls"] {
+      padding-block: 0 env(safe-area-inset-bottom, 0px);
+    }
+    & [data-game-players] [data-chip-frame]:not([data-has-trailing]) {
+      grid-template-rows: repeat(2, var(--ui-space-5));
+      align-content: center;
+    }
+    & .columns > [data-board-fits="itself"] {
+      gap: 0;
+    }
+  }
+}
+
 @container game-column (width >= 550px) and (height < 440px) {
   .columns[data-locked="true"]
     > [data-scrolls="true"][data-board-fits="itself"] {

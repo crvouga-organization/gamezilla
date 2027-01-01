@@ -162,6 +162,29 @@ test('storybook integration: the fleet builder shows all ten rows on short phone
   }
 });
 
+test('storybook integration: Battleship keeps the last row clear of Ready throughout setup', async ({
+  page,
+}) => {
+  for (const [story, complete] of [
+    ['setup-screen-fleet-incomplete', false],
+    ['on-the-setup-screen', true],
+  ] as const) {
+    await show(page, `screens-games-battleship-setup--${story}`, [320, 454]);
+    const cells = page.locator(
+      '[data-component="BattleshipNavigableGrid"] [data-cell]'
+    );
+    await expect(cells).toHaveCount(100);
+    expect(await cells.evaluateAll(coveredCells)).toEqual([]);
+    const corner = page.getByTestId('game-session-setup-cell-j10');
+    await expect(corner).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(corner)).height).toBeGreaterThanOrEqual(24);
+    const ready = page.getByTestId('game-session-setup-choose');
+    await expect(ready).toBeEnabled({ enabled: complete });
+    await expect(ready).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(ready)).height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 // regression: hearts-table-shrinks-on-phones
 test('storybook integration: Hearts keeps full touch targets on phones while passing', async ({
   page,
