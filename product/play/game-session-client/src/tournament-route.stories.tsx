@@ -225,6 +225,14 @@ export const RegistrationStartDue: Story = {
     host: false,
     me: JORDAN.id,
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText(/Waiting for the host to start/)
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('tournament-start')).toBeNull();
+    await expect(canvas.getByTestId('tournament-leave')).toBeEnabled();
+  },
 };
 
 /** The rules a tournament was fixed to no longer exist in this version of the game. */
@@ -431,6 +439,11 @@ export const InviteFriends: Story = {
     ],
   },
   play: async ({ canvasElement, args }) => {
+    const start = await within(canvasElement).findByTestId('tournament-start');
+    await expect(start).toBeDisabled();
+    await expect(start).toHaveAccessibleDescription(
+      'Waiting for one more player.'
+    );
     await press(canvasElement, 'tournament-share');
     await expect(args.onShare).toHaveBeenCalled();
   },
