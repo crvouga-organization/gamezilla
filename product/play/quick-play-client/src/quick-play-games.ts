@@ -5,6 +5,7 @@ export type QuickPlayGame = {
   readonly id: string;
   readonly name: string;
   readonly alsoCalled: string;
+  readonly goal: string;
   readonly kinds: readonly QuickPlayKind[];
 };
 

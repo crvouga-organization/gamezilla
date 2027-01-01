@@ -50,8 +50,8 @@ export type SearchScreenViewProps = {
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
   /**
-   * The games the typed text names, from the sub that plays them, shown
-   * ahead of people. Absent when the text names no game.
+   * Browse games while idle, then show matching games ahead of people.
+   * Absent when the text names no game or the app has no games.
    */
   readonly games?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
@@ -390,7 +390,11 @@ function SearchAside(props: {
 function SearchIdle(
   props: Pick<
     SearchScreenViewProps,
-    'recentQueries' | 'suggestions' | 'onSelectRecent' | 'onClearRecent'
+    | 'recentQueries'
+    | 'suggestions'
+    | 'games'
+    | 'onSelectRecent'
+    | 'onClearRecent'
   >
 ): JSX.Element {
   const { t } = useLingui();
@@ -400,20 +404,21 @@ function SearchIdle(
       <Show
         when={props.recentQueries.length > 0}
         fallback={
-          <Section purpose="suggestions">
-            <Empty
-              scope="section"
-              subject="search"
-              title={<Trans>Play a game or find a friend</Trans>}
-              body={
-                <Trans>
-                  Enter a game title, try “{puzzle()}”, or look for friends by
-                  username or location.
-                </Trans>
-              }
-            />
-            {props.suggestions}
-          </Section>
+          <Show when={props.games === undefined}>
+            <Section purpose="suggestions">
+              <Empty
+                scope="section"
+                subject="search"
+                title={<Trans>Play a game or find a friend</Trans>}
+                body={
+                  <Trans>
+                    Enter a game title, try “{puzzle()}”, or look for friends by
+                    username or location.
+                  </Trans>
+                }
+              />
+            </Section>
+          </Show>
         }
       >
         <SearchRecentQueries
@@ -421,8 +426,9 @@ function SearchIdle(
           onSelect={(query) => props.onSelectRecent(query)}
           onClear={() => props.onClearRecent()}
         />
-        {props.suggestions}
       </Show>
+      {props.games}
+      {props.suggestions}
     </Records>
   );
 }
@@ -481,6 +487,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
     >
       <Show when={showRecent()}>
         <SearchIdle
+          games={games()}
           recentQueries={props.recentQueries}
           suggestions={props.suggestions}
           onSelectRecent={props.onSelectRecent}

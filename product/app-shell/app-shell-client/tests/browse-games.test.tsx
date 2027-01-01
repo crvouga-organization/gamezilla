@@ -1,0 +1,113 @@
+import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { QuickPlayGames } from '@product/app-shell-client/quick-play-games';
+import { useGamesNamed } from '@product/app-shell-client/search-with-games';
+import { SearchScreenView } from '@product/search-client/search-screen-view';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+
+afterEach(cleanup);
+
+function browse() {
+  const time = createHarnessClock();
+  const phone = { width: 320, height: 568 };
+  const plays: string[] = [];
+  const [query, setQuery] = createSignal('  ');
+  function Search() {
+    const games = useGamesNamed(query, (id, kind) =>
+      plays.push(`${id}:${kind}`)
+    );
+    return (
+      <SearchScreenView
+        query={query()}
+        recentQueries={['jordan']}
+        games={games()}
+        search={{
+          searching: false,
+          needsConnection: false,
+          failed: false,
+          results: [],
+        }}
+        renderUserRow={() => null}
+        onQueryChange={setQuery}
+        onSelectRecent={setQuery}
+        onClearRecent={() => undefined}
+      />
+    );
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={phone} collection={phone}>
+        <QuickPlayGames>
+          <Search />
+        </QuickPlayGames>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  return { plays, setQuery };
+}
+
+const games = () => screen.getAllByTestId(/^browse-game-/);
+function choose(label: string) {
+  fireEvent.click(screen.getByText(label));
+  flush();
+}
+
+test('a blank search explains all ten games without starting a space or losing recent people', () => {
+  const { plays } = browse();
+  expect(games()).toHaveLength(10);
+  expect(screen.getByTestId('browse-game-quoridor')).toHaveTextContent(
+    'Race to the opposite side'
+  );
+  expect(screen.getByTestId('browse-game-numberlink')).toHaveTextContent(
+    'Join matching numbers'
+  );
+  expect(screen.getByText('jordan')).toBeVisible();
+  expect(plays).toEqual([]);
+  fireEvent.click(screen.getByTestId('browse-game-sokoban'));
+  fireEvent.click(screen.getByTestId('browse-game-hearts'));
+  expect(plays).toEqual(['sokoban:puzzle', 'hearts:computer']);
+});
+
+test('every play filter shows only supported games and starts the chosen mode', () => {
+  const { plays } = browse();
+  choose('Online');
+  expect(games()).toHaveLength(8);
+  expect(screen.queryByTestId('browse-game-numberlink')).toBeNull();
+  fireEvent.click(screen.getByTestId('browse-game-light-cycles'));
+  choose('Puzzles');
+  expect(games()).toHaveLength(4);
+  expect(screen.queryByTestId('browse-game-battleship')).toBeNull();
+  fireEvent.click(screen.getByTestId('browse-game-word-tiles'));
+  choose('Bots');
+  expect(games()).toHaveLength(8);
+  expect(screen.queryByTestId('browse-game-sokoban')).toBeNull();
+  fireEvent.click(screen.getByTestId('browse-game-word-tiles'));
+  choose('All games');
+  expect(games()).toHaveLength(10);
+  expect(plays).toEqual([
+    'light-cycles:person',
+    'word-tiles:puzzle',
+    'word-tiles:computer',
+  ]);
+});
+
+test('typing replaces the catalogue and clearing the field restores it', () => {
+  const { setQuery, plays } = browse();
+  choose('Puzzles');
+  setQuery('pong');
+  flush();
+  expect(screen.queryByTestId('browse-games')).toBeNull();
+  expect(screen.getByTestId('game-found-pong')).toBeVisible();
+  setQuery('jordan');
+  flush();
+  expect(screen.queryByTestId('game-found')).toBeNull();
+  expect(screen.getByText('No people found')).toBeVisible();
+  setQuery('');
+  flush();
+  expect(games()).toHaveLength(10);
+  expect(plays).toEqual([]);
+});
