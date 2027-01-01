@@ -23,6 +23,7 @@ import { createSignal, flush } from 'solid-js';
 const accepted = () => mock(() => Promise.resolve());
 
 export const GAME: MultiplayerGameView = {
+  matchId: 'match-1',
   players: 2,
   leave: 'resign',
   seat: 'plain',

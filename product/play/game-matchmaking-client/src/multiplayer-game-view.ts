@@ -65,6 +65,7 @@ export type ReportableOpponent = {
 };
 
 export type MultiplayerGameView = {
+  readonly matchId: string;
   readonly watching?: boolean;
   readonly timeControl?: string | undefined;
   readonly target?: string | undefined;
