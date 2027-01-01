@@ -112,7 +112,10 @@
     }
     & > div {
       grid-area: 2 / 1 / 3 / -1;
-      justify-self: stretch;
+      justify-self: center;
+      inline-size: max-content;
+      min-inline-size: 100%;
+      max-inline-size: calc(100% + 2 * var(--ui-space-2));
       justify-content: space-between;
       gap: var(--ui-space-1);
       & > :first-child {
@@ -133,6 +136,7 @@
   @container puzzle-title (width < 21rem) {
     & > [data-game-facts] {
       display: contents;
+      overflow: visible;
     }
   }
   @container game-column (width < 880px) and (aspect-ratio > 0.58) and (
@@ -159,6 +163,16 @@
       & + [data-puzzle-attempt] {
         --rail-min: calc(5.5rem + var(--status-room) + var(--ui-space-12));
       }
+    }
+  }
+}
+@container game-column (width < 550px) {
+  [data-screen="puzzle-stage"] [data-component="PuzzleActions"] [data-outcome] {
+    & [data-command-part="primary"] {
+      min-inline-size: max-content;
+    }
+    & [data-component="GameCommandBar"] [data-command-part="row"] {
+      gap: var(--ui-space-1);
     }
   }
 }
@@ -231,6 +245,9 @@
     & :global(.btn) {
       min-width: var(--ui-control-size-md);
       padding-inline: 0;
+      &[data-companion-target="advance"] {
+        min-inline-size: max-content;
+      }
     }
   }
 }
