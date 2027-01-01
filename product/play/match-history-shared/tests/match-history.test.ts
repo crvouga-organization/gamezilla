@@ -4,12 +4,20 @@ import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import {
+  decodeArchivedPgnFromRow,
+  hydrateArchivedGameRowsAsync,
+} from '@product/match-history-shared/match-history-archive';
+import {
   base64UrlDecode,
   base64UrlEncode,
   decodeGenericHistoryPayload,
   decodeMatchHistoryPayload,
   encodeGenericHistoryPayload,
 } from '@product/match-history-shared/match-history-codec';
+import {
+  registerChessHistoryCodecLoader,
+  resetRegisteredChessHistoryCodecForTests,
+} from '@product/match-history-shared/match-history-codec-registry';
 import { exportMatchHistoryRecord } from '@product/match-history-shared/match-history-export';
 import {
   DELETED_ACCOUNT_LABEL,
@@ -351,4 +359,77 @@ test('a damaged or future replay never discards neighboring games or exposes raw
   });
   expect(exported).toMatchObject({ ratings: null, rated: false, moves: [] });
   expect(exported?.decodeError).toContain('unsupported-meta-version');
+});
+
+test('hydrateArchivedGameRowsAsync decodes generic rows, skips codec when unused, and always strips mh_* columns', async () => {
+  const genericMeta = MATCH_HISTORY_META.pack({
+    codecVersion: 1,
+    gameKind: 'custom',
+    timeControlId: 0,
+    outcome: 'white',
+    reasonCode: META_CODES.reason('completed'),
+    flags: 0,
+  });
+  const genericPayload = encodeGenericHistoryPayload({
+    v: 1,
+    g: 'custom',
+    m: ['1. e4 e5 1-0'],
+  });
+  let loads = 0;
+  registerChessHistoryCodecLoader(async () => {
+    loads += 1;
+    throw new Error('codec must not load for generic or ongoing rows');
+  });
+  try {
+    expect(
+      decodeArchivedPgnFromRow({
+        meta: genericMeta,
+        payload: genericPayload,
+        white_id: 'alice',
+        black_id: 'bob',
+      })
+    ).toBe('1. e4 e5 1-0');
+    const rows = await hydrateArchivedGameRowsAsync([
+      {
+        id: 'ongoing',
+        outcome: 'ongoing',
+        pgn: '',
+        mh_m: genericMeta,
+        mh_p: genericPayload,
+        mh_w: 'alice',
+        mh_b: 'bob',
+      },
+      {
+        id: 'missing',
+        outcome: 'white',
+        pgn: '',
+        mh_m: null,
+        mh_p: null,
+        mh_w: null,
+        mh_b: null,
+      },
+      {
+        id: 'generic',
+        outcome: 'white',
+        pgn: '',
+        mh_m: genericMeta,
+        mh_p: genericPayload,
+        mh_w: 'alice',
+        mh_b: 'bob',
+      },
+    ]);
+    expect(loads).toBe(0);
+    expect(rows.map((row) => [row['id'], row['pgn']])).toEqual([
+      ['ongoing', ''],
+      ['missing', ''],
+      ['generic', '1. e4 e5 1-0'],
+    ]);
+    for (const row of rows) {
+      for (const key of ['mh_m', 'mh_p', 'mh_w', 'mh_b']) {
+        expect(key in row).toBe(false);
+      }
+    }
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
+  }
 });

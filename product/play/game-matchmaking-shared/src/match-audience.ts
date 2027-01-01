@@ -3,8 +3,23 @@ import type { MultiplayerGame } from './game-state';
 
 const MATCH_WATCH_LIMIT = 8;
 
+const ARCHIVE_JOIN = sql`LEFT JOIN match_history AS mh ON mh.id = g.id AND g.outcome <> 'ongoing' AND g.pgn = ''`;
+const ARCHIVE_COLS = sql`mh.meta AS mh_m, mh.payload AS mh_p, mh.white_id AS mh_w, mh.black_id AS mh_b`;
+
+export type ArchivedJoinColumns = {
+  readonly mh_m?: unknown;
+  readonly mh_p?: unknown;
+  readonly mh_w?: unknown;
+  readonly mh_b?: unknown;
+};
+
 export function matchAudienceSql(spaceId: string, viewer: string) {
-  return audience<MultiplayerGame>(spaceId, viewer, sql`g.*`);
+  return audience<MultiplayerGame & ArchivedJoinColumns>(
+    spaceId,
+    viewer,
+    sql`g.*, ${ARCHIVE_COLS}`,
+    true
+  );
 }
 
 export function matchAdmissionSql(spaceId: string, viewer: string) {
@@ -14,7 +29,8 @@ export function matchAdmissionSql(spaceId: string, viewer: string) {
 function audience<T>(
   spaceId: string,
   viewer: string,
-  fields: ReturnType<typeof sql>
+  fields: ReturnType<typeof sql>,
+  withArchive = false
 ) {
   return sql<T & { admitted: number }>`
     WITH target AS (
@@ -64,6 +80,7 @@ function audience<T>(
     SELECT ${fields}, CASE WHEN v.person IS NULL THEN 0 ELSE 1 END AS admitted
     FROM target t
     JOIN chess_multiplayer_games g ON g.id = t.id
+    ${withArchive ? ARCHIVE_JOIN : sql``}
     LEFT JOIN admitted_people v ON v.person = ${viewer}`;
 }
 
@@ -76,8 +93,9 @@ ${hostJoin}
 ORDER BY p.id
 `,
     games: sql`
-SELECT g.* FROM chess_multiplayer_games AS g
+SELECT g.*, ${ARCHIVE_COLS} FROM chess_multiplayer_games AS g
 INNER JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+${ARCHIVE_JOIN}
 ${hostJoin}
 ORDER BY g.id
 `,

@@ -1,5 +1,8 @@
 import sql from '@platform/sql-shared/sql';
-import { decodeMatchHistoryPayload } from './match-history-codec';
+import {
+  type ChessHistoryCodecPort,
+  decodeMatchHistoryPayload,
+} from './match-history-codec';
 import {
   loadRegisteredChessHistoryCodec,
   type MinimalSqlWriter,
@@ -149,25 +152,19 @@ export async function readAndPrepareEnd(
   };
 }
 
-async function readArchivedPgn(
-  tx: MinimalSqlWriter,
-  gameId: string
-): Promise<string> {
-  const rows = await tx.query(
-    sql<{
-      readonly meta: unknown;
-      readonly payload: unknown;
-      readonly white_id: unknown;
-      readonly black_id: unknown;
-    }>`SELECT meta, payload, white_id, black_id FROM match_history WHERE id = ${gameId}`
-  );
-  const row = rows[0];
-  if (row === undefined) return '';
+type ArchivedPgnRow = {
+  readonly meta: unknown;
+  readonly payload: unknown;
+  readonly white_id: unknown;
+  readonly black_id: unknown;
+};
+
+export function decodeArchivedPgnFromRow(
+  row: ArchivedPgnRow,
+  codec?: ChessHistoryCodecPort
+): string {
   const meta = MATCH_HISTORY_META.unpack(row.meta);
   if (meta === null) return '';
-  const codec = hasMatchHistoryBinaryFlag(row.meta)
-    ? await loadRegisteredChessHistoryCodec()
-    : undefined;
   const decoded = decodeMatchHistoryPayload(row, codec);
   if (decoded.kind === 'chess') {
     const erased = META_FLAGS.erasedSeats(meta.flags);
@@ -188,6 +185,67 @@ async function readArchivedPgn(
   return decoded.kind === 'generic'
     ? (decoded.extras?.pg ?? decoded.moves[0] ?? '')
     : '';
+}
+
+function needsArchivedPgn(row: Readonly<Record<string, unknown>>): boolean {
+  return (
+    row['outcome'] !== 'ongoing' && row['pgn'] === '' && row['mh_p'] != null
+  );
+}
+
+function stripArchiveColumns(
+  row: Record<string, unknown>
+): Record<string, unknown> {
+  if (
+    !('mh_m' in row) &&
+    !('mh_p' in row) &&
+    !('mh_w' in row) &&
+    !('mh_b' in row)
+  ) {
+    return row;
+  }
+  const { mh_m: _m, mh_p: _p, mh_w: _w, mh_b: _b, ...clean } = row;
+  return clean;
+}
+
+export async function hydrateArchivedGameRowsAsync(
+  rows: readonly Record<string, unknown>[]
+): Promise<Record<string, unknown>[]> {
+  const needsBinaryCodec = rows.some(
+    (row) => needsArchivedPgn(row) && hasMatchHistoryBinaryFlag(row['mh_m'])
+  );
+  const codec = needsBinaryCodec
+    ? await loadRegisteredChessHistoryCodec()
+    : undefined;
+  return rows.map((row) => {
+    const clean = stripArchiveColumns(row);
+    if (!needsArchivedPgn(row)) return clean;
+    const pgn = decodeArchivedPgnFromRow(
+      {
+        meta: row['mh_m'],
+        payload: row['mh_p'],
+        white_id: row['mh_w'],
+        black_id: row['mh_b'],
+      },
+      codec
+    );
+    return pgn === '' ? clean : { ...clean, pgn };
+  });
+}
+
+async function readArchivedPgn(
+  tx: MinimalSqlWriter,
+  gameId: string
+): Promise<string> {
+  const rows = await tx.query(
+    sql<ArchivedPgnRow>`SELECT meta, payload, white_id, black_id FROM match_history WHERE id = ${gameId}`
+  );
+  const row = rows[0];
+  if (row === undefined) return '';
+  const codec = hasMatchHistoryBinaryFlag(row.meta)
+    ? await loadRegisteredChessHistoryCodec()
+    : undefined;
+  return decodeArchivedPgnFromRow(row, codec);
 }
 
 export async function hydrateSettledGamePgn<

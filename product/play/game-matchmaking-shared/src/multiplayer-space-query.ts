@@ -55,6 +55,21 @@ function currentOrDeleted(players: readonly Record<string, unknown>[]) {
     game['deleted_at'] != null || current.has(game['id']);
 }
 
+function stripArchiveColumns(
+  row: Record<string, unknown>
+): Record<string, unknown> {
+  if (
+    !('mh_m' in row) &&
+    !('mh_p' in row) &&
+    !('mh_w' in row) &&
+    !('mh_b' in row)
+  ) {
+    return row;
+  }
+  const { mh_m: _m, mh_p: _p, mh_w: _w, mh_b: _b, ...clean } = row;
+  return clean;
+}
+
 export const multiplayerSpaceQuery = defineQuery({
   hydrates: [
     'chess_multiplayer_games',
@@ -115,10 +130,22 @@ export const multiplayerSpaceQuery = defineQuery({
       ctx.db.query(queries.searches),
       ctx.db.query(queries.profiles),
     ]);
+    const kept = games.filter(currentOrDeleted(players));
+    const needsArchive = kept.some(
+      (game) =>
+        game['outcome'] !== 'ongoing' &&
+        game['pgn'] === '' &&
+        game['mh_p'] != null
+    );
+    const hydratedGames = needsArchive
+      ? await (
+          await import('@product/match-history-shared/match-history-archive')
+        ).hydrateArchivedGameRowsAsync(kept)
+      : kept.map(stripArchiveColumns);
     return {
       profile: profiles,
       chess_multiplayer_players: players,
-      chess_multiplayer_games: games.filter(currentOrDeleted(players)),
+      chess_multiplayer_games: hydratedGames,
       chess_opponent_searches: searches
         .filter(
           (row) =>

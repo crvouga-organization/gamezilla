@@ -14,6 +14,14 @@ import {
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
 import { watchedPosition } from '@product/game-session-server/watch-match';
+import {
+  base64UrlEncode,
+  STANDARD_START_FEN,
+} from '@product/match-history-shared/match-history-codec';
+import {
+  registerChessHistoryCodecLoader,
+  resetRegisteredChessHistoryCodecForTests,
+} from '@product/match-history-shared/match-history-codec-registry';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -399,6 +407,65 @@ test('multiplayerRoomGrants grants seated standalone players without spaces whil
     expect(await grantsFor('bob')).toEqual([]);
     expect(await grantsFor('alice')).toEqual([]);
   } finally {
+    await db.disconnect();
+  }
+});
+
+test('watchedPosition hydrates archived finished PGN and omits temporary archive columns', async () => {
+  const { db, watch } = await watchFixture();
+  const payload = 'AQYHJ2OEECI5iOdsXQ';
+  const meta = 70369285769745;
+  registerChessHistoryCodecLoader(async () => ({
+    version: 1,
+    encode: () => ({
+      ok: false,
+      error: { code: 'unused', message: 'unused' },
+    }),
+    decode: (bytes) => {
+      expect(base64UrlEncode(bytes)).toBe(payload);
+      return {
+        ok: true,
+        value: {
+          version: 1,
+          startFen: STANDARD_START_FEN,
+          finalFen: 'final-fen',
+          moves: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'].map(
+            (san) => ({
+              uci: san,
+              san,
+              beforeFen: STANDARD_START_FEN,
+              afterFen: 'final-fen',
+            })
+          ),
+          remainingClocksMs: null,
+          clockResolutionPolicy: 'replay-only',
+          moveByteLength: 4,
+          clockByteLength: 5,
+        },
+      };
+    },
+  }));
+  try {
+    const ongoing = await watch();
+    for (const key of ['mh_m', 'mh_p', 'mh_w', 'mh_b']) {
+      expect(key in (ongoing ?? {})).toBe(false);
+    }
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET outcome='white', pgn='', fen='final-fen' WHERE id='game-1'`
+    );
+    await db.run(
+      sql`INSERT INTO match_history (id, white_id, black_id, meta, payload, created_at, updated_at)
+        VALUES ('game-1', 'host-1', 'opponent', ${meta}, ${payload}, ${NOW_ISO}, ${NOW_ISO})`
+    );
+    const finished = await watch();
+    expect(finished?.pgn).toContain(
+      '1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'
+    );
+    for (const key of ['mh_m', 'mh_p', 'mh_w', 'mh_b']) {
+      expect(key in (finished ?? {})).toBe(false);
+    }
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
     await db.disconnect();
   }
 });
