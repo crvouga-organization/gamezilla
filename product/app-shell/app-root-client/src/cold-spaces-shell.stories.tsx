@@ -57,3 +57,21 @@ export const Opening: Story = {
     });
   },
 };
+
+/** A tap during startup selects Games immediately and waits for the live list. */
+export const LoadingGames: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const games = await canvas.findByRole('tab', { name: 'Games' });
+    await userEvent.click(games);
+    await expect(games).toHaveAttribute('aria-selected', 'true');
+    await expect(args.onIntent).toHaveBeenCalledWith({ kind: 'games' });
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Loading games…'
+    );
+    await expect(canvas.queryByRole('button', { name: 'Play now' })).toBeNull();
+    await expect(
+      canvas.getByRole('button', { name: 'New space' })
+    ).toBeVisible();
+  },
+};

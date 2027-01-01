@@ -33,13 +33,14 @@ import type { AppTabSpec } from './app-tabs';
 export { deferredModule } from '@platform/async-shared/deferred';
 export { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 
+type ColdTopic = 'active' | 'games' | 'discover';
+
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
   | { readonly kind: 'play'; readonly href: string }
   | { readonly kind: 'account-menu' }
   | { readonly kind: 'tab'; readonly href: string; readonly target: string }
-  | { readonly kind: 'active' }
-  | { readonly kind: 'discover' };
+  | { readonly kind: ColdTopic };
 
 export const coldSpacesTab: ColdSpacesIntent = {
   kind: 'tab',
@@ -57,6 +58,8 @@ export function coldActionTarget(intent: ColdSpacesIntent): string {
       return Handles.playNow;
     case 'account-menu':
       return Handles.statusCurrentUser;
+    case 'games':
+      return Handles.spacesGamesTab;
     case 'discover':
       return Handles.spacesDiscoverTab;
     case 'active':
@@ -93,7 +96,7 @@ export function prepareColdAction(
     commitNavigation(
       'within-page',
       () => {
-        if (intent?.kind === 'discover') {
+        if (intent?.kind === 'games' || intent?.kind === 'discover') {
           replacement.click();
         }
       },
@@ -171,13 +174,18 @@ function ColdAccountButton(props: {
 
 function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
   const { t } = useLingui();
-  const [topic, setTopic] = createSignal<'active' | 'discover'>('active');
+  const [topic, setTopic] = createSignal<ColdTopic>('active');
   const topics = createMemo((): readonly OpeningTopic[] => [
     {
       value: 'active',
       label: t`Active`,
       badge: 0,
       testId: Handles.spacesActiveTab,
+    },
+    {
+      value: 'games',
+      label: t`Games`,
+      testId: Handles.spacesGamesTab,
     },
     {
       value: 'discover',
@@ -187,11 +195,12 @@ function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
   ]);
   const select = (next: string) => {
     if (next === topic()) return;
-    if (next !== 'active' && next !== 'discover') return;
+    if (next !== 'active' && next !== 'games' && next !== 'discover') return;
     setTopic(next);
     props.onIntent({ kind: next });
   };
   const title = () => {
+    if (topic() === 'games') return t`Games`;
     return topic() === 'discover' ? t`Recommended spaces` : t`No spaces yet`;
   };
   const body = () =>
@@ -202,7 +211,9 @@ function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
       </Trans>
     ) : (
       <Phrase purpose="explanation" update="event">
-        {t`Looking for spaces you can join…`}
+        {topic() === 'games'
+          ? t`Loading games…`
+          : t`Looking for spaces you can join…`}
       </Phrase>
     );
   const play = () =>
