@@ -3,6 +3,8 @@ import type {
   HubMuxRebindOutcome,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
 import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
+import { skipLinkedSubscriptionPrefetch } from '@platform/sign-in-shared/linked-subscription-prefetch';
+import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
@@ -40,7 +42,9 @@ async function checkVerifiedSession(
   identity: HubMuxIdentity,
   token: string
 ): Promise<HubMuxRebindOutcome> {
-  const db = await env.openSqlClient({ connections: 1 });
+  const db = withScopedRequestCache(
+    await env.openSqlClient({ connections: 1 })
+  );
   try {
     const request = new Request('https://mux.internal/api/auth/rebind', {
       method: 'POST',
@@ -49,11 +53,13 @@ async function checkVerifiedSession(
         [ANON_ID_HEADER]: identity.deviceId,
       },
     });
+    skipLinkedSubscriptionPrefetch(db);
     const resolved = appAuth(
-      await sessionAuth.resolveAuthContext(db, request, false)
+      await sessionAuth.resolveAuthContext(db, request, true)
     );
     const matches =
       resolved !== null &&
+      resolved.myId === identity.actorId &&
       sessionAccountId(resolved) === identity.accountId &&
       resolved.deviceId === identity.deviceId;
     if (matches) return { kind: 'ok' };

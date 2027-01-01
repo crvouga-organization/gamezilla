@@ -14,6 +14,11 @@ import {
 import type { HubMuxIdentity } from '@platform/pubsub-websocket-server/hub-listen-only';
 import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
 import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
+import { skipsLinkedSubscriptionPrefetch } from '@platform/sign-in-shared/linked-subscription-prefetch';
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+} from '@platform/sql-client-shared/statement-cache';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
@@ -27,6 +32,7 @@ import {
   createAppMuxHandler,
   extractMuxBearerToken,
 } from '@product/app-root-server/mux-dispatch';
+import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -279,7 +285,24 @@ test('telemetry and full heartbeats precede revoked rebind', async () => {
   expect(f.tokens.has('c1')).toBe(false);
 });
 
-async function createTestAuthServer(db: SqlClientImplBunSqlite) {
+type SessionRead = {
+  readonly scope: RequestReadScope | undefined;
+  readonly skippedSubscriptions: boolean;
+};
+
+const ALICE_SESSION = {
+  externalUserId: 'ext-alice',
+  accountId: 'acct-alice',
+  email: null,
+  expiresAt: new Date(60_000),
+  authenticatedAt: new Date(1_000),
+  linkedAccount: { accountId: 'acct-alice', deleted: false },
+};
+
+async function createTestAuthServer(
+  db: SqlClientImplBunSqlite,
+  reads: SessionRead[] = []
+) {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   await seedAccounts(db);
   return createServer(
@@ -305,22 +328,19 @@ async function createTestAuthServer(db: SqlClientImplBunSqlite) {
       secrets: new RecordSecretStore({ AUTH_SECRET: 's'.repeat(48) }),
       auth: {
         provider: 'test',
-        create: async () => ({
+        create: async ({ getSql }) => ({
           signInMethods: [],
           revokeProviderToken: async () => 'unavailable',
           server: {
             provider: 'test',
-            verifySessionToken: async (token) =>
-              token === 'valid-alice'
-                ? {
-                    externalUserId: 'ext-alice',
-                    accountId: 'acct-alice',
-                    email: null,
-                    expiresAt: new Date(60_000),
-                    authenticatedAt: new Date(1_000),
-                    linkedAccount: { accountId: 'acct-alice', deleted: false },
-                  }
-                : null,
+            verifySessionToken: async (token, tx) => {
+              const client = tx ?? getSql();
+              reads.push({
+                scope: getRequestReadScope(client),
+                skippedSubscriptions: skipsLinkedSubscriptionPrefetch(client),
+              });
+              return token === 'valid-alice' ? ALICE_SESSION : null;
+            },
             getUser: async () => null,
             deleteUser: async () => undefined,
           },
@@ -338,14 +358,44 @@ async function createTestAuthServer(db: SqlClientImplBunSqlite) {
   );
 }
 
-test('verifyServerSession fails closed on revoked, deleted, anon-upgrade, and mismatched accounts', async () => {
+test('each live session refresh outside a request gets a fresh SQL scope without a subscription read', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  try {
+    const reads: SessionRead[] = [];
+    const server = await createTestAuthServer(db, reads);
+    expect(apiRequestAsyncLocalStorage.getStore()).toBeUndefined();
+    expect(await verifyServerSession(server, ALICE, 'valid-alice')).toEqual({
+      kind: 'ok',
+    });
+    expect(await verifyServerSession(server, ALICE, 'valid-alice')).toEqual({
+      kind: 'ok',
+    });
+    expect(reads.map((read) => read.skippedSubscriptions)).toEqual([
+      true,
+      true,
+    ]);
+    expect(reads[0]?.scope).toBeDefined();
+    expect(reads[1]?.scope).toBeDefined();
+    expect(reads[0]?.scope).not.toBe(reads[1]?.scope);
+    expect(apiRequestAsyncLocalStorage.getStore()).toBeUndefined();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('verifyServerSession fails closed on revoked, deleted, anon-upgrade, and mismatched identities', async () => {
   const db = SqlClientImplBunSqlite.openMemory();
   await db.connect();
   try {
     const server = await createTestAuthServer(db);
-    expect(await verifyServerSession(server, ALICE, 'valid-alice')).toEqual({
-      kind: 'ok',
-    });
+    expect(
+      await verifyServerSession(
+        server,
+        { ...ALICE, actorId: 'acct-bob' },
+        'valid-alice'
+      )
+    ).toEqual({ kind: 'revoked', reason: 'session_revoked', epoch: 0 });
     expect(
       await verifyServerSession(
         server,
