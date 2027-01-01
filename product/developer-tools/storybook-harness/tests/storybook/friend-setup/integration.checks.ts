@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-async function checkRoster(page: Page, story: string) {
+async function checkRoster(page: Page, story: string, group = 'setup') {
   await page.goto(
-    `/iframe.html?id=screens-game-sessions-setup--${story}&viewMode=story`
+    `/iframe.html?id=screens-game-sessions-${group}--${story}&viewMode=story`
   );
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -14,6 +14,37 @@ async function checkRoster(page: Page, story: string) {
     await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
   }
 }
+
+async function expectSideLabels(page: Page) {
+  const seats = page.getByTestId('game-session-setup-seats');
+  for (const side of ['Red circle', 'Yellow diamond']) {
+    const label = seats.getByText(side, { exact: true });
+    await expect(label).toBeInViewport({ ratio: 1 });
+    const shape = await label.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return {
+        clipped: element.scrollWidth > element.clientWidth,
+        lines: range.getClientRects().length,
+      };
+    });
+    expect(shape.clipped).toBe(false);
+    expect(shape.lines).toBeLessThanOrEqual(2);
+  }
+}
+
+test('both side names and the host invitation fit a timed lobby at 320×454', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await checkRoster(page, 'invite-to-timed-game', 'setup-details');
+  await expectSideLabels(page);
+  const invite = page.getByTestId('game-session-share-table');
+  const ready = page.getByTestId('game-session-ready');
+  await expect(invite).toBeInViewport({ ratio: 1 });
+  await expect(ready).toBeInViewport({ ratio: 1 });
+  expect((await invite.boundingBox())?.y).toBe((await ready.boundingBox())?.y);
+});
 
 for (const size of [
   { width: 375, height: 812 },
@@ -82,12 +113,14 @@ for (const size of [
   }) => {
     await page.setViewportSize(size);
     await checkRoster(page, 'invited-to-play');
+    await expectSideLabels(page);
     for (const word of ['invitation', 'accept', 'decline']) {
       await expect(
         page.getByTestId(`game-session-black-${word}`)
       ).toBeInViewport({ ratio: 1 });
     }
     await checkRoster(page, 'invitation-pending');
+    await expectSideLabels(page);
     await expect(page.getByTestId('game-session-startable')).toHaveText(
       'Waiting for the invited player to accept.'
     );

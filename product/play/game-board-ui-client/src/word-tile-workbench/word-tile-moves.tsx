@@ -48,10 +48,13 @@ function MoveTool(props: { action: MoveChoice }): JSX.Element {
   );
 }
 
-function CommitMove(props: { action: MoveChoice }): JSX.Element {
+function CommitMove(props: {
+  action: MoveChoice;
+  drawToAnswer: boolean;
+}): JSX.Element {
   return (
     <Action
-      purpose="primary"
+      purpose={props.drawToAnswer ? 'alternative' : 'primary'}
       scope="step"
       label={props.action.label}
       disabled={props.action.disabled}
@@ -202,6 +205,7 @@ function useMoreDisclosure(more: Continuation) {
 
 function MoveRow(props: {
   readonly actions: readonly MoveChoice[];
+  readonly drawToAnswer: boolean;
   readonly testId: string;
   readonly open: boolean;
   readonly more: Continuation;
@@ -229,7 +233,9 @@ function MoveRow(props: {
         <ActionList
           actions={props.actions}
           ids={props.actions.filter(isPrimary).map(({ id }) => id)}
-          render={(action) => <CommitMove action={action()} />}
+          render={(action) => (
+            <CommitMove action={action()} drawToAnswer={props.drawToAnswer} />
+          )}
         />
       </Section>
       <ActionList
@@ -257,6 +263,7 @@ function MoveRow(props: {
 export function MoveChoices(props: {
   readonly actions: readonly MoveChoice[];
   readonly testId: string;
+  readonly drawToAnswer?: boolean | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const more = useContinuation();
@@ -270,6 +277,7 @@ export function MoveChoices(props: {
       >
         <MoveRow
           actions={props.actions}
+          drawToAnswer={props.drawToAnswer === true}
           testId={props.testId}
           open={disclosure.open()}
           more={more}

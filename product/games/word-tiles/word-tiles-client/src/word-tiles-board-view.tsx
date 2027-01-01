@@ -455,7 +455,11 @@ function createLocalActions(props: {
   };
   const Commands = () => (
     <>
-      <MoveChoices testId={props.draft.props.testId} actions={actions()} />
+      <MoveChoices
+        testId={props.draft.props.testId}
+        actions={actions()}
+        drawToAnswer={props.draft.props.drawToAnswer}
+      />
       <Show when={bagOpen() ? bag() : null}>
         {(summary) => (
           <TileBagDrawer

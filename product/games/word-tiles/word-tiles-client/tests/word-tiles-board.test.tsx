@@ -27,6 +27,7 @@ function board(
   seats?: GameBoardProps['seats']
 ) {
   const [following, setFollowing] = createSignal(false);
+  const [drawToAnswer, offerDraw] = createSignal(false);
   const actions: string[] = [];
   const { clock, timers } = createHarnessClock();
   const view = render(() => (
@@ -39,6 +40,7 @@ function board(
               seats={seats}
               orientation="white"
               interactive={interactive}
+              drawToAnswer={drawToAnswer()}
               sound={false}
               syncKey={0}
               testId="wt"
@@ -53,8 +55,53 @@ function board(
       </IdProvider>
     </ClockProvider>
   ));
-  return { view, actions, setFollowing };
+  return { view, actions, setFollowing, offerDraw };
 }
+
+test('a draw offer gives the word button less emphasis without interrupting keyboard play', () => {
+  const { view, actions, offerDraw } = board('11,0,82,98,25,77,69');
+  const square = (id: string) => view.getByTestId('wt-cell-' + id);
+  fireEvent.click(square('g8'));
+  fireEvent.keyDown(square('g8'), { key: 'c' });
+  fireEvent.keyDown(square('h8'), { key: 'a' });
+  fireEvent.keyDown(square('i8'), { key: 't' });
+  const play = view.getByRole('button', { name: 'Play word' });
+  expect(play.dataset['variant']).toBe('solid');
+  const cursor = square('j8');
+  cursor.focus();
+  offerDraw(true);
+  flush();
+  expect(play.dataset['variant']).toBe('outline');
+  expect(play.dataset['intent']).toBe('neutral');
+  expect(play.dataset['size']).toBe('lg');
+  expect(play.hasAttribute('disabled')).toBe(false);
+  expect(document.activeElement === cursor).toBe(true);
+  expect(view.getByTestId('wt-status').textContent).toContain('10');
+  expect(actions).toEqual([]);
+  fireEvent.keyDown(cursor, { key: 'Enter' });
+  expect(actions).toEqual(['play:g8=11.h8=0.i8=82']);
+});
+
+test('an exchange stays available while the draw waits and regains emphasis after the offer clears', () => {
+  const { view, actions, offerDraw } = board('11,0,82,98,25,77,69');
+  offerDraw(true);
+  flush();
+  fireEvent.click(view.getByTestId('wt-more'));
+  fireEvent.click(view.getByTestId('wt-exchange'));
+  const exchange = view.getByTestId('wt-exchange-confirm');
+  expect(exchange.dataset['variant']).toBe('outline');
+  expect(exchange.hasAttribute('disabled')).toBe(true);
+  fireEvent.click(view.getByTestId('wt-rack-11'));
+  expect(exchange.hasAttribute('disabled')).toBe(false);
+  exchange.focus();
+  offerDraw(false);
+  flush();
+  expect(exchange.dataset['variant']).toBe('solid');
+  expect(document.activeElement === exchange).toBe(true);
+  expect(actions).toEqual([]);
+  fireEvent.click(exchange);
+  expect(actions).toEqual(['swap:11']);
+});
 
 test('placing tiles from the rack and playing sends one proposal', () => {
   const { view, actions } = board('11,0,82,98,25,77,69');
