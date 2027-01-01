@@ -206,6 +206,8 @@ function privacy(
         replacingExport={props.replacingExport ?? false}
         download={props.download ?? { kind: 'none' }}
         deletionConfirming={props.deletionConfirming ?? false}
+        deletionPending={props.deletionPending}
+        deletionFailure={props.deletionFailure}
         deletionReceipt={props.deletionReceipt ?? null}
         onRequestExport={onRequestExport}
         onReviewReplaceExport={done}
@@ -462,6 +464,10 @@ test('closing pending deletion keeps it visible and disabled until a late refusa
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   const review = screen.getByTestId('privacy-delete-review');
   expect(review).toBeDisabled();
+  expect(screen.queryByTestId('privacy-export-access')).toBeNull();
+  expect(screen.getByTestId('privacy-delete-pending')).toHaveTextContent(
+    /not confirmed yet/i
+  );
   fireEvent.click(review);
   expect(actions.onReviewDelete).not.toHaveBeenCalled();
   pending.reject(explained('Deletion was refused.'));
@@ -474,6 +480,50 @@ test('closing pending deletion keeps it visible and disabled until a late refusa
   expect(screen.getByTestId('privacy-delete-review')).toBeEnabled();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(onConfirmDelete).toHaveBeenCalledTimes(1);
+});
+
+test('a queued deletion supersedes the offline refusal across reconnect and cannot be confirmed twice', () => {
+  const offline = {
+    kind: 'denied',
+    denial: {
+      subject: 'permission',
+      title: 'Nothing is saved to send later',
+      dataSet: { testid: 'privacy-delete-access' },
+    },
+  } satisfies PrivacyActionAccess;
+  const [access, setAccess] = createSignal<PrivacyActionAccess>(offline);
+  const [pending, setPending] = createSignal(true);
+  const actions = privacy('delete', {
+    get deletionAccess() {
+      return access();
+    },
+    get deletionPending() {
+      return pending();
+    },
+    get deletionFailure() {
+      return pending() ? undefined : 'Your deletion request was refused.';
+    },
+  });
+  const status = screen.getByTestId('privacy-delete-pending');
+  expect(status).toHaveAttribute('role', 'status');
+  expect(status).toHaveTextContent(/not confirmed yet/i);
+  expect(status).toHaveTextContent(/automatically/i);
+  expect(screen.queryByTestId('privacy-delete-access')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  setAccess(allowed);
+  flush();
+  expect(screen.getByTestId('privacy-delete-pending')).toBeVisible();
+  expect(screen.getByTestId('privacy-delete-review')).toBeDisabled();
+  fireEvent.click(screen.getByTestId('privacy-delete-review'));
+  expect(actions.onReviewDelete).not.toHaveBeenCalled();
+  setPending(false);
+  flush();
+  expect(screen.queryByTestId('privacy-delete-pending')).toBeNull();
+  expect(screen.getByTestId('privacy-delete-failed')).toHaveTextContent(
+    'Your deletion request was refused.'
+  );
+  expect(screen.getByTestId('privacy-delete-review')).toBeEnabled();
+  expect(actions.onConfirmDelete).not.toHaveBeenCalled();
 });
 
 test('a refused deletion keeps the consequences and lets the owner cancel safely', async () => {

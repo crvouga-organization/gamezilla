@@ -7,6 +7,7 @@ import {
 import { createClient } from '@product/app-root-client/create-client';
 import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 import { APP } from '@product/app-shell-shared/app-subs';
+import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { Handles } from '@product/test-ids-shared/handles';
 import { memoryHistory } from '@solidjs/router';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
@@ -76,6 +77,35 @@ test('Matches has one history link and Back restores focus to it', async () => {
   await filter();
   expect(screen.getByRole('heading', label)).toHaveFocus();
   expect(screen.queryByRole('tab', { name: 'Matches' })).toBeNull();
+  const picker = await screen.findByRole(
+    'button',
+    { name: /Game history/ },
+    loading
+  );
+  picker.focus();
+  fireEvent.click(picker);
+  const games = screen.getAllByRole('option').map((item) => item.textContent);
+  expect(games).toHaveLength(PLAYABLE_GAME_DEFINITIONS.length);
+  for (const [index, game] of games.entries()) {
+    if (index) fireEvent.click(picker);
+    const option = screen.getAllByRole('option').at(index);
+    if (!option || !game) throw new Error('Missing a named history option');
+    fireEvent.click(option);
+    await app.settle();
+    expect(
+      screen.getByText(`No recent ${game} games were added from spaces.`)
+    ).toBeVisible();
+    expect(picker).toHaveFocus();
+  }
+  for (const { id } of PLAYABLE_GAME_DEFINITIONS) {
+    const sent = app.server.mock.calls.some(
+      ([, init]) =>
+        typeof init?.body === 'string' &&
+        init.body.includes('finishedGameSessions') &&
+        init.body.includes(`"gameId":"${id}"`)
+    );
+    expect(sent).toBe(true);
+  }
   const back = screen.getByTestId(Handles.navBack);
   back.focus();
   fireEvent.click(back);

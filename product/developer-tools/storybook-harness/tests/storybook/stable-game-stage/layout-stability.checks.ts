@@ -487,5 +487,10 @@ for (const [width, result, primary, secondary] of [
     await expectStable(page, observer);
     await report.press('Enter');
     await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(more).toBeFocused();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
   });
 }

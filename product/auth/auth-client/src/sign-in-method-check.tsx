@@ -1,9 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import {
   Action,
+  useContinuation,
   useOperation,
   useOutcome,
 } from '@platform/ui-semantic-client/semantic-action';
@@ -13,6 +15,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import {
   explained,
+  Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
@@ -53,7 +56,6 @@ export function useMethodConnection() {
             ? t`${name} is already connected to this account.`
             : t`That ${name} account already signs in to a different account here.`;
         setConflict({ method, message });
-        report({ result: 'failed', message });
         return;
       }
       report({
@@ -70,37 +72,45 @@ export function useMethodConnection() {
 }
 
 function SavedMethod(props: {
-  readonly identity: LinkedIdentity;
-  readonly conflict: Conflict | null;
+  readonly method: SignInMethodId;
+  readonly identity: LinkedIdentity | undefined;
+  readonly message?: string;
 }): JSX.Element {
   const { i18n } = useLingui();
-  const method = () => props.identity.provider;
   return (
     <Entry
       behavior="read"
-      title={providerName(i18n(), method())}
+      title={providerName(i18n(), props.method)}
       description={
         <>
-          <Show
-            when={method() !== 'passkey'}
-            fallback={<Trans>Fingerprint, face or screen lock</Trans>}
-          >
-            <AddressCaption identity={props.identity} />
+          <Show when={props.identity}>
+            {(identity) => (
+              <Show
+                when={props.method !== 'passkey'}
+                fallback={<Trans>Fingerprint, face or screen lock</Trans>}
+              >
+                <AddressCaption identity={identity()} />
+              </Show>
+            )}
           </Show>
-          <Show when={props.conflict?.method === method()}>
-            {props.conflict?.message}
+          <Show when={props.message}>
+            <Narrative purpose="annotation" meaning="failure" update="urgent">
+              {props.message}
+            </Narrative>
           </Show>
         </>
       }
       control={
-        <Status
-          meaning="neutral"
-          label={<Trans>Saved</Trans>}
-          dataSet={{ testid: Handles.accountUnlinkProvider(method()) }}
-        />
+        <Show when={props.identity}>
+          <Status
+            meaning="neutral"
+            label={<Trans>Saved</Trans>}
+            dataSet={{ testid: Handles.accountUnlinkProvider(props.method) }}
+          />
+        </Show>
       }
       dataSet={{
-        testid: Handles.accountSignInMethod(method()),
+        testid: Handles.accountSignInMethod(props.method),
         sensitive: 'true',
       }}
     />
@@ -113,30 +123,27 @@ type MethodsToCheckProps = {
 };
 
 function SavedMethods(props: MethodsToCheckProps): JSX.Element {
-  const { i18n } = useLingui();
-  const pending = () => {
-    const conflict = props.conflict;
-    return props.identities.some((row) => row.provider === conflict?.method)
-      ? null
-      : conflict;
-  };
+  // Keep the live message mounted when the refreshed identity arrives.
+  const otherMethods = () =>
+    props.identities.filter((row) => row.provider !== props.conflict?.method);
   return (
     <>
-      <For each={props.identities}>
-        {(identity) => (
-          <SavedMethod identity={identity} conflict={props.conflict} />
-        )}
-      </For>
-      <Show when={pending()}>
+      <Show when={props.conflict}>
         {(conflict) => (
-          <Entry
-            behavior="read"
-            title={providerName(i18n(), conflict().method)}
-            description={conflict().message}
-            dataSet={{ testid: Handles.accountSignInMethod(conflict().method) }}
+          <SavedMethod
+            method={conflict().method}
+            identity={props.identities.find(
+              (row) => row.provider === conflict().method
+            )}
+            message={conflict().message}
           />
         )}
       </Show>
+      <For each={otherMethods()}>
+        {(identity) => (
+          <SavedMethod method={identity.provider} identity={identity} />
+        )}
+      </For>
       <Show when={props.identities.length === 0 && !props.conflict}>
         <Entry
           behavior="read"
@@ -156,6 +163,7 @@ export function MethodsToCheck(
   props: MethodsToCheckProps & { readonly onRefresh: () => Promise<void> }
 ): JSX.Element {
   const { t } = useLingui();
+  const recovery = useContinuation({ reveal: true });
   const refresh = useOperation({
     inlineError: true,
     operation: () => props.onRefresh(),
@@ -167,6 +175,15 @@ export function MethodsToCheck(
       };
     },
   });
+  createSteadyEffect(
+    () =>
+      refresh.phase() === 'error' ||
+      (props.conflict !== null && refresh.phase() === 'idle'),
+    (recover) => {
+      if (recover && document.activeElement === document.body)
+        recovery.resume();
+    }
+  );
   const summary = () => {
     if (props.conflict) return t`Refresh before making more changes.`;
     return props.identities.length > 0
@@ -193,6 +210,7 @@ export function MethodsToCheck(
           name={t`Refresh sign-in methods`}
           task="refresh"
           operation={refresh}
+          continuation={recovery}
           dataSet={{ testid: `${Handles.accountSignInMethods}-refresh` }}
         />
       }

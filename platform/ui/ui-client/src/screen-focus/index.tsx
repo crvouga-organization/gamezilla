@@ -80,6 +80,13 @@ type LiveScreen = {
 type RememberedPlace = {
   readonly index: number;
   readonly ref?: WeakRef<Element> | undefined;
+  readonly control?: NamedControl | undefined;
+};
+
+type NamedControl = {
+  readonly tag: string;
+  readonly role: string | null;
+  readonly label: string;
 };
 
 type ScreenFocusMemory = {
@@ -228,6 +235,43 @@ function focusOrderThrough(
     .concat(ordinary);
 }
 
+function controlLabel(element: Element) {
+  return (
+    element.getAttribute('aria-label') ??
+    (element.getAttribute('role') === 'tab'
+      ? element.textContent?.trim()
+      : null)
+  );
+}
+
+function namedStop(root: HTMLElement, control: NamedControl) {
+  let match: Element | undefined;
+  const selector = control.role === 'tab' ? '[role="tab"]' : '[aria-label]';
+  for (const element of root.querySelectorAll(selector)) {
+    if (
+      element.localName !== control.tag ||
+      element.getAttribute('role') !== control.role ||
+      controlLabel(element) !== control.label ||
+      eligibleTabIndex(root, element, false) === undefined
+    )
+      continue;
+    if (match) return undefined;
+    match = element;
+  }
+  return match;
+}
+
+function rememberControl(root: HTMLElement, target: Element) {
+  const label = controlLabel(target);
+  if (!label) return undefined;
+  const control = {
+    tag: target.localName,
+    role: target.getAttribute('role'),
+    label,
+  };
+  return namedStop(root, control) === target ? control : undefined;
+}
+
 function resolveRememberedTarget(
   root: HTMLElement,
   place: RememberedPlace | undefined
@@ -242,6 +286,10 @@ function resolveRememberedTarget(
     !hiddenInside(root, saved)
   ) {
     return focusableElement(saved);
+  }
+  if (!saved?.isConnected && place.control) {
+    const replacement = namedStop(root, place.control);
+    if (replacement) return focusableElement(replacement);
   }
   return focusableElement(focusOrderThrough(root, place.index)[place.index]);
 }
@@ -261,7 +309,8 @@ function handOver(memory: ScreenFocusMemory): void {
   flushPendingSettle(screen.root.ownerDocument.defaultView);
   if (remembered !== undefined && place !== undefined) {
     screen.tracked.lastTarget = remembered;
-    screen.tracked.lastIndex = place.index;
+    screen.tracked.lastIndex =
+      remembered === place.ref?.deref() ? place.index : undefined;
   }
   target.focus({ preventScroll: true });
 }
@@ -276,7 +325,9 @@ function trackKeyboard(root: HTMLElement, tracked: Tracked): () => void {
   const onFocusIn = (event: FocusEvent): void => {
     tracked.holding = true;
     const target = event.target;
-    if (!(target instanceof Element) || (tabIndexOf(target) ?? -1) < 0) return;
+    if (!(target instanceof Element)) return;
+    if ((tabIndexOf(target) ?? -1) < 0 && target.getAttribute('role') !== 'tab')
+      return;
     if (tracked.lastTarget !== target) {
       tracked.lastTarget = target;
       tracked.lastIndex = undefined;
@@ -306,6 +357,7 @@ function rememberPlace(
   return {
     index,
     ref: typeof WeakRef === 'function' ? new WeakRef(target) : undefined,
+    control: rememberControl(root, target),
   };
 }
 

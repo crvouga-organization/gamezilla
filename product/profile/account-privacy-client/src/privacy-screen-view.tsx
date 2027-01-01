@@ -65,6 +65,9 @@ export type PrivacyScreenViewProps = {
   readonly download: ExportDownloadState;
   /** The permanent-deletion confirmation is open. */
   readonly deletionConfirming: boolean;
+  /** The device still has an unanswered confirmation, even after reopening. */
+  readonly deletionPending?: boolean | undefined;
+  readonly deletionFailure?: string | undefined;
   /** Why deletion was refused (e.g. a recent proof is required). */
   readonly deletionDenial?: DenialView | undefined;
   readonly deletionReceipt: DeletionReceipt | null;
@@ -260,7 +263,7 @@ function deletionRestriction(
 function DeletionSection(props: {
   readonly privacy: Pick<
     PrivacyScreenViewProps,
-    'deletionAccess' | 'onReviewDelete' | 'deletionDenial'
+    'deletionAccess' | 'onReviewDelete' | 'deletionDenial' | 'deletionFailure'
   >;
   readonly pending: boolean;
 }): JSX.Element {
@@ -268,15 +271,43 @@ function DeletionSection(props: {
   return (
     <Collection scope="directory">
       <Task dataSet={{ testid: 'privacy-deletion-task' }}>
-        <Show when={deletionRestriction(props.privacy)}>
-          {(denial) => <Restriction denial={denial()} scope="task" />}
+        <Show
+          when={!props.pending}
+          fallback={
+            <Narrative
+              purpose="body"
+              update="event"
+              testId="privacy-delete-pending"
+            >
+              <Trans>
+                Account deletion is not confirmed yet. This device will retry
+                automatically when it can connect. Closing this screen does not
+                cancel your request.
+              </Trans>
+            </Narrative>
+          }
+        >
+          <Show when={props.privacy.deletionFailure}>
+            {(failure) => (
+              <Narrative
+                purpose="body"
+                update="urgent"
+                testId="privacy-delete-failed"
+              >
+                {failure()}
+              </Narrative>
+            )}
+          </Show>
+          <Show when={deletionRestriction(props.privacy)}>
+            {(denial) => <Restriction denial={denial()} scope="task" />}
+          </Show>
+          <Narrative purpose="explanation">
+            <Trans>
+              Account deletion is permanent. Take an export first if you want a
+              copy of your personal data.
+            </Trans>
+          </Narrative>
         </Show>
-        <Narrative purpose="explanation">
-          <Trans>
-            Account deletion is permanent. Take an export first if you want a
-            copy of your personal data.
-          </Trans>
-        </Narrative>
         <Show when={!deletionRestriction(props.privacy) || props.pending}>
           <Section purpose="request">
             <Action
@@ -284,7 +315,7 @@ function DeletionSection(props: {
               purpose="request-removal"
               label={t`Delete account`}
               pending={props.pending}
-              pendingLabel={t`Deleting…`}
+              pendingLabel={t`Waiting for confirmation…`}
               run={() => props.privacy.onReviewDelete()}
               dataSet={{ testid: 'privacy-delete-review' }}
             />
@@ -314,7 +345,9 @@ function PrivacyContent(props: {
       <Match when={props.task === 'delete'}>
         <DeletionSection
           privacy={props.privacy}
-          pending={props.deletion.pending()}
+          pending={
+            props.deletion.pending() || props.privacy.deletionPending === true
+          }
         />
         <PrivacyExplanation
           legal={legalObligationOf(props.privacy.row)}
@@ -355,6 +388,7 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
     allowed: () =>
       task() === 'delete' &&
       props.status === 'ready' &&
+      !props.deletionPending &&
       !deletionRestriction(props),
     cancel: () => props.onCancelDelete(),
     submit: () => props.onConfirmDelete(),

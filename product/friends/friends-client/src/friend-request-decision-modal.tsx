@@ -346,7 +346,10 @@ function useRequestAnswer(props: FriendRequestDecisionModalProps) {
       : last?.error instanceof InboxAnswerUnconfirmed
         ? last
         : undefined;
-    if (waiting && !gone()) props.onLeaveAnswer?.(props.interaction, waiting);
+    if (last && requestIsGone(last.error))
+      props.onLeaveAnswer?.(props.interaction, last);
+    else if (waiting && !gone())
+      props.onLeaveAnswer?.(props.interaction, waiting);
     props.onClose();
   };
   return { decision, failed, setFailed, gone, failure, leave };

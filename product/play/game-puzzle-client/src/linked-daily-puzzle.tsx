@@ -27,6 +27,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { useDailyArchive } from './daily-archive-visit';
 import {
   DailyPuzzleProblem,
   useDailyPuzzleLoading,
@@ -94,7 +95,10 @@ function useLinkedDailyOpening(linkedDay: Accessor<number | null>) {
     if (rules.status() !== 'ready') rules.retry();
     loading.retry();
   };
-  const archive = () => router.replace(dailyPuzzleArchivePath(game.id));
+  const visit = useDailyArchive();
+  const archive = () => {
+    if (!visit?.back(game.id)) router.replace(dailyPuzzleArchivePath(game.id));
+  };
   return { issue, retry, archive };
 }
 

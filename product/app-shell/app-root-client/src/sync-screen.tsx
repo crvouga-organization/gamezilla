@@ -13,6 +13,8 @@ import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createConnectionCause } from './connection-copy';
+import { useOfflinePreference } from './offline-preference';
 import { SyncScreenView } from './sync-screen-view';
 import { useSyncStatus } from './sync-status-context';
 
@@ -238,6 +240,8 @@ function UnidentifiedChange(props: { readonly code: string }): JSX.Element {
 /** `/more/sync`: wires `SyncScreenView` to the sync engine. */
 export function SyncScreen(): JSX.Element {
   const status = useSyncStatus();
+  const cause = createConnectionCause();
+  const { setOffline } = useOfflinePreference();
   const engine = useSyncEngine();
   const unheard = createSubscriptionSignal(engine.unheardRefusals());
   const changes = createMemo(() =>
@@ -248,6 +252,8 @@ export function SyncScreen(): JSX.Element {
   useServerNeed('sync-screen');
   return (
     <SyncScreenView
+      cause={cause()}
+      onWorkOnline={() => setOffline(false)}
       status={status()}
       refusedCount={changes().length}
       refusedChanges={<ChangeReview changes={changes()} />}

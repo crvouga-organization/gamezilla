@@ -6,9 +6,13 @@ import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { DiscardFailed } from '@product/auth-client/sign-out-changes';
 import { SignOutConfirmationModal } from '@product/auth-client/sign-out-confirmation-modal';
 import { SignOutEverywhereConfirm } from '@product/auth-client/sign-out-everywhere';
-import { SignOutIntentContext } from '@product/auth-client/sign-out-intent';
+import {
+  type SignOutIntent,
+  SignOutIntentContext,
+} from '@product/auth-client/sign-out-intent';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -20,7 +24,10 @@ const ignoreAsync = () => Promise.resolve();
 const SCOPES = ['this device', 'every device'] as const;
 type Scope = (typeof SCOPES)[number];
 
-function session(countUnshared: () => Promise<number>) {
+function session(
+  countUnshared: () => Promise<number>,
+  prepareConfirmation?: SignOutIntent['prepareConfirmation']
+) {
   return {
     expect: ignore,
     cancel: ignore,
@@ -28,28 +35,31 @@ function session(countUnshared: () => Promise<number>) {
     becomeGuest: ignoreAsync,
     introduceGuest: ignore,
     countUnshared,
+    ...(prepareConfirmation && { prepareConfirmation }),
   };
 }
 
-function openDialog(scope: Scope, countUnshared: () => Promise<number>) {
+function dialogRouter(push: AppRouter['push']) {
+  return { push, replace: ignore, back: ignore, canGoBack: () => false };
+}
+
+function openDialog(
+  scope: Scope,
+  countUnshared: () => Promise<number>,
+  prepareConfirmation?: SignOutIntent['prepareConfirmation']
+) {
   const time = createHarnessClock();
+  const intent = session(countUnshared, prepareConfirmation);
   const [visible, setVisible] = createSignal(true);
-  const close = mock(() => {
-    setVisible(false);
-  });
+  const close = mock(() => setVisible(false));
   const signOut = mock(ignoreAsync);
   const push = mock<AppRouter['push']>(ignore);
-  const router = {
-    push,
-    replace: ignore,
-    back: ignore,
-    canGoBack: () => false,
-  };
+  const router = dialogRouter(push);
   const here = scope === 'this device';
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <LoggerProvider value={createNoopLogger()}>
-        <SignOutIntentContext value={session(countUnshared)}>
+        <SignOutIntentContext value={intent}>
           <TaskContext
             viewport={{ width: 320, height: 568 }}
             destination={router}
@@ -103,7 +113,7 @@ test.each(SCOPES)(
     const warning = await screen.findByRole('alert');
     expect(modal.submit()).toHaveAttribute('aria-describedby', warning.id);
     expect(warning).toHaveTextContent(
-      /changes that haven't synced.*will be lost/i
+      /removes pending changes from this device.*already sent may still reach your account/i
     );
     expect(warning.closest('[data-tone="warning"]')).toBeTruthy();
     const scopeText = screen.getByText(
@@ -127,7 +137,9 @@ test.each(SCOPES)(
     const modal = openDialog(scope, async () => 0);
     await waitFor(() => expect(modal.submit()).toBeEnabled());
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.queryByText(/will be lost|not be kept|discard/i)).toBeNull();
+    expect(
+      screen.queryByText(/will be lost|not be kept|discard|removes pending/i)
+    ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Review sync' })).toBeNull();
     expect(modal.submit()).toHaveTextContent(
       scope === 'this device' ? /^Sign out$/ : /^Sign out everywhere$/
@@ -170,6 +182,67 @@ test.each(SCOPES)(
   }
 );
 
+test.each(SCOPES)(
+  'a stale discard on %s names the account change and requires a fresh review',
+  async (scope) => {
+    let owner = 'first';
+    const modal = openDialog(
+      scope,
+      async () => 1,
+      () => {
+        const reviewed = owner;
+        return () => owner === reviewed;
+      }
+    );
+    await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+    owner = 'second';
+    fireEvent.click(modal.submit());
+    const retry = await screen.findByRole('button', { name: 'Check again' });
+    expect(screen.getByRole('alert')).toHaveTextContent(/account changed/i);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/couldn't check/i);
+    expect(modal.signOut).not.toHaveBeenCalled();
+    fireEvent.click(retry);
+    await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+    expect(modal.signOut).not.toHaveBeenCalled();
+    fireEvent.click(modal.submit());
+    await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());
+  }
+);
+
+test('a rejected count after an account switch explains the switch', async () => {
+  let current = true;
+  const pending = Promise.withResolvers<number>();
+  const modal = openDialog(
+    'every device',
+    () => pending.promise,
+    () => Object.assign(() => current, { current: () => current })
+  );
+  current = false;
+  pending.reject(new Error('old database closed'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    /account changed/i
+  );
+  expect(screen.queryByText(/couldn't check/i)).toBeNull();
+  expect(modal.signOut).not.toHaveBeenCalled();
+});
+
+test('a failed local discard explains the risk and requires an explicit retry', async () => {
+  const modal = openDialog('this device', async () => 1);
+  modal.signOut.mockRejectedValueOnce(new DiscardFailed('could not discard'));
+  await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+  fireEvent.click(modal.submit());
+  const retry = await screen.findByRole('button', { name: 'Check again' });
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    /couldn't confirm.*discarded.*still signed in/i
+  );
+  expect(screen.queryByTestId(Handles.authSignOutConfirm)).toBeNull();
+  fireEvent.click(retry);
+  await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
+  expect(modal.signOut).toHaveBeenCalledOnce();
+  fireEvent.click(modal.submit());
+  await waitFor(() => expect(modal.signOut).toHaveBeenCalledTimes(2));
+});
+
 test('a late count from a cancelled confirmation cannot enable a reopened one', async () => {
   const old = Promise.withResolvers<number>();
   const current = Promise.withResolvers<number>();
@@ -203,7 +276,10 @@ test('changes queued after the first check require a fresh decision', async () =
   fireEvent.click(modal.submit());
   await waitFor(() => expect(modal.submit()).toHaveTextContent(/discard/i));
   expect(screen.queryByText("Couldn't sign out")).toBeNull();
-  expect(screen.getByRole('alert')).toHaveTextContent(/will be lost/i);
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    /removes pending changes from this device/i
+  );
+  expect(screen.getByRole('alert')).not.toHaveTextContent(/will be lost/i);
   expect(modal.signOut).not.toHaveBeenCalled();
   fireEvent.click(modal.submit());
   await waitFor(() => expect(modal.signOut).toHaveBeenCalledOnce());

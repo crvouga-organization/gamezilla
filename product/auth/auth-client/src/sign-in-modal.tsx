@@ -5,18 +5,20 @@ import {
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
-import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-dialog';
+import { RecoveryCodeForm } from '@product/auth-passkey-client/recovery-code-dialog';
 import { usePasskeyAttempts } from '@product/auth-passkey-client/use-passkey-attempts';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show, untrack } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
-import { EmailSignInSurface } from './email-sign-in-surface';
+import { EmailSignInForm } from './email-sign-in-form';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
 import { linkRequiredOf, SignInModalView } from './sign-in-modal-view';
 import { useMyId } from './use-current-user';
+import { useEmailSignIn } from './use-email-sign-in';
 import type { SignInPhase } from './use-sign-in-modal-lifecycle';
 import {
   type UseSignInModalLifecycleResult,
@@ -61,22 +63,6 @@ function useResetOnClose(args: {
     },
     { defer: true }
   );
-}
-
-function useFollowUpSurface(args: {
-  visible: () => boolean;
-  start: (runner: () => Promise<void>) => Promise<void>;
-}) {
-  const [open, setOpen] = createSteadySignal(args.visible, () => false);
-  return {
-    visible: () => args.visible() && open(),
-    open: () => setOpen(true),
-    close: () => setOpen(false),
-    start: (runner: () => Promise<void>): Promise<void> => {
-      setOpen(false);
-      return args.start(runner);
-    },
-  };
 }
 
 function useModalPasskeys(start: UseSignInModalLifecycleResult['start']) {
@@ -126,6 +112,7 @@ function useSignInActions(
 
 function useSignedInToast(args: {
   phase: Accessor<SignInPhase>;
+  savingCode: Accessor<boolean>;
   finish: () => void;
 }): void {
   const { t } = useLingui();
@@ -141,62 +128,108 @@ function useSignedInToast(args: {
     if (phase !== 'success' || told) return;
     told = true;
     untrack(() => {
-      report({
-        result: 'completed',
-        message,
-        testId: Handles.authSignedInDone,
-      });
+      if (!args.savingCode()) {
+        report({
+          result: 'completed',
+          message,
+          testId: Handles.authSignedInDone,
+        });
+      }
       args.finish();
     });
   });
 }
 
-function RecoverySurface(props: {
-  readonly surface: ReturnType<typeof useFollowUpSurface>;
-}): JSX.Element {
+function useSignInForm(
+  props: SignInModalProps,
+  lifecycle: UseSignInModalLifecycleResult,
+  recover: UseSignInModalLifecycleResult['start']
+) {
+  const { t } = useLingui();
+  const capabilities = useSignInCapabilities();
   const port = useAuthClientPort();
-  return (
-    <Show when={props.surface.visible()}>
-      <RecoveryCodeSurface
-        visible={props.surface.visible()}
-        onClose={props.surface.close}
+  const [step, setStep] = createSteadySignal(
+    () => props.visible,
+    (): 'recovery' | 'email' | null => null
+  );
+  const back = () => setStep(null);
+  const recovery = {
+    get title() {
+      return t`Use a recovery code`;
+    },
+    back,
+    content: () => (
+      <RecoveryCodeForm
         onRecover={(code) => {
-          void props.surface.start(async () =>
+          back();
+          void recover(async () =>
             port.passkeys?.attempt({ purpose: 'recover', code })
           );
         }}
       />
-    </Show>
-  );
+    ),
+  };
+  const email = {
+    get title() {
+      return t`Continue with email`;
+    },
+    back,
+    content: () => {
+      const form = useEmailSignIn({
+        visible: () => step() === 'email',
+        pendingLink: () => linkRequiredOf(lifecycle.error())?.token ?? null,
+        start: (runner) => {
+          back();
+          return lifecycle.start(runner);
+        },
+      });
+      return <EmailSignInForm form={form} />;
+    },
+  };
+  return {
+    current: () => {
+      if (step() === 'recovery') return recovery;
+      if (step() === 'email' && capabilities.email) return email;
+      return null;
+    },
+    email: () => setStep('email'),
+    recovery: () => setStep('recovery'),
+  };
 }
 
 /** Signs a guest in to an account without leaving the screen they are on. */
 export function SignInModal(props: SignInModalProps): JSX.Element {
-  const capabilities = useSignInCapabilities();
   const lifecycle = useSignInModalLifecycle({
     resumePending: () => props.resumePending,
     onError: (error) => props.onError?.(error),
   });
+  const passkeys = useModalPasskeys(lifecycle.start);
+  const reset = () => {
+    passkeys.reset();
+    lifecycle.reset();
+  };
   useResetOnClose({
     visible: () => props.visible,
     phase: lifecycle.phase,
-    reset: lifecycle.reset,
+    reset,
   });
-  const passkeys = useModalPasskeys(lifecycle.start);
-  const recovery = useFollowUpSurface({
-    visible: () => props.visible,
-    start: passkeys.recovering,
-  });
-  const email = useFollowUpSurface({
-    visible: () => props.visible,
-    start: lifecycle.start,
-  });
+  const form = useSignInForm(props, lifecycle, passkeys.recovering);
   const actions = useSignInActions(props, lifecycle);
-  useSignedInToast({ phase: lifecycle.phase, finish: actions.dismissModal });
+  // The provider can publish the new code before the session finishes saving.
+  // Let its acknowledgement own the dialog while the lifecycle completes.
+  const unsaved = useAuthClientPort().passkeys?.unsavedRecoveryCode;
+  const code = unsaved && createSubscriptionSignal(unsaved);
+  const savingCode = () => Boolean(code?.());
+  useSignedInToast({
+    phase: lifecycle.phase,
+    savingCode,
+    finish: actions.dismissModal,
+  });
 
   return (
-    <>
+    <Show when={!savingCode()}>
       <SignInModalView
+        form={form.current()}
         visible={props.visible}
         phase={lifecycle.phase()}
         error={lifecycle.error()}
@@ -208,26 +241,17 @@ export function SignInModal(props: SignInModalProps): JSX.Element {
         onSignIn={(provider) => {
           actions.trigger(props.onSignIn, provider);
         }}
-        onRetry={lifecycle.reset}
+        onRetry={reset}
         onProveLink={(provider, token) => {
           actions.trigger(props.onSignIn, provider, { pendingLink: token });
         }}
         onSeparate={(token) => {
           actions.trigger(props.onCreateSeparate, token);
         }}
-        onContinueWithEmail={email.open}
+        onContinueWithEmail={form.email}
         passkeys={passkeys.choices}
-        onUseRecoveryCode={passkeys.triedToReturn() ? recovery.open : null}
+        onUseRecoveryCode={passkeys.triedToReturn() ? form.recovery : null}
       />
-      <RecoverySurface surface={recovery} />
-      <Show when={capabilities.email && email.visible()}>
-        <EmailSignInSurface
-          visible={email.visible()}
-          onClose={email.close}
-          start={email.start}
-          pendingLink={linkRequiredOf(lifecycle.error())?.token ?? null}
-        />
-      </Show>
-    </>
+    </Show>
   );
 }

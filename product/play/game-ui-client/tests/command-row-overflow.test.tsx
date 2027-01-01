@@ -161,6 +161,28 @@ test('keyboard users can enter the expanded commands and Escape returns to More'
   expect(more.getAttribute('aria-expanded')).toBe('false');
 });
 
+test('choosing a focused overflow command returns to More unless the action moved focus', async () => {
+  const pressed: string[] = [];
+  commandRow(pressed);
+  phoneRow(300);
+  const more = await screen.findByTestId('game-command-more');
+  const rotate = screen.getByRole('button', { name: 'Rotate' });
+  const undo = screen.getByRole('button', { name: 'Undo' });
+  for (const follow of [false, true]) {
+    more.focus();
+    fireEvent.click(more);
+    flush();
+    rotate.focus();
+    if (follow)
+      rotate.addEventListener('click', () => undo.focus(), { once: true });
+    fireEvent.click(rotate);
+    flush();
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(follow ? undo : more);
+  }
+  expect(pressed).toEqual(['rotate', 'rotate']);
+});
+
 test('a very narrow row never promotes the first destructive command over the primary action', async () => {
   commandRow();
   phoneRow(100);

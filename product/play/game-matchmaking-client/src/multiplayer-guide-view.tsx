@@ -12,10 +12,12 @@ import type { JSX } from '@solidjs/web';
 /** What a search does, available from setup. */
 export function MultiplayerGuideView(props: {
   children: JSX.Element;
+  readonly onOpen?: (() => void) | undefined;
 }): JSX.Element {
   return (
     <Details
       purpose="help"
+      onHelpOpen={props.onOpen}
       title={t`How it works`}
       toggleTestId="multiplayer-guide"
     >

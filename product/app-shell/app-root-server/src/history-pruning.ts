@@ -100,6 +100,43 @@ export async function pruneExpiredSearchPreparations(
   return pruned.length;
 }
 
+export async function pruneExpiredSearchWithdrawals(
+  db: Pick<SqlClient, 'query'>,
+  nowMs: number,
+  withdrawalLimit: number
+): Promise<number> {
+  assert.positiveInteger(
+    withdrawalLimit,
+    'withdrawal prune limit must be positive'
+  );
+  const cutoff = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
+  const tombstone = JSON.stringify({
+    outcome: 'unavailable',
+    participantId: null,
+  });
+  const pruned = await db.query(sql<{ kind: string }>`
+    DELETE FROM matchmaking_requests
+     WHERE matchmaking_requests.id IN (
+       WITH expired AS (
+         SELECT w.id, w.owner_id, w.created_at, w.result
+           FROM matchmaking_requests AS w
+          WHERE w.kind = 'withdraw' AND w.created_at < ${cutoff}
+          ORDER BY w.created_at, w.owner_id, w.request_id
+          LIMIT ${withdrawalLimit}
+       )
+       SELECT e.id FROM expired AS e
+       UNION ALL
+       SELECT b.id FROM expired AS e
+         LEFT JOIN matchmaking_requests AS b
+           ON b.id = json_extract(CAST(e.result AS text), '$.searchId')
+          AND b.owner_id = e.owner_id AND b.created_at = e.created_at
+          AND b.kind = 'begin' AND b.result = ${tombstone}
+     )
+    RETURNING matchmaking_requests.kind
+  `);
+  return pruned.filter(({ kind }) => kind === 'withdraw').length;
+}
+
 export async function pruneExpiredExports(
   db: Pick<SqlClient, 'query'>,
   nowMs: number,
@@ -226,6 +263,15 @@ function expiryHistories(
       name: 'search preparations',
       atMinute: EXPIRY_AT_MINUTE,
       prune: (nowMs, limit) => pruneExpiredSearchPreparations(db, nowMs, limit),
+    },
+    {
+      name: 'search withdrawals',
+      atMinute: EXPIRY_AT_MINUTE,
+      prune: async (nowMs, limit) => {
+        const pairs = Math.floor(limit / 2);
+        const count = await pruneExpiredSearchWithdrawals(db, nowMs, pairs);
+        return count === pairs ? limit : count;
+      },
     },
   ];
 }

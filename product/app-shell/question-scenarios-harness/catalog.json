@@ -108,6 +108,7 @@
         "patchAvatar",
         "performNotificationAction",
         "playMultiplayerMove",
+        "preparedOpponentSearch@v1",
         "publishAccessRules",
         "publishPuzzleContent",
         "ratePuzzleAttempt",
@@ -140,6 +141,7 @@
         "stopPuzzleImport",
         "stopSpace",
         "synchronizeLiveMatch",
+        "takeControlAndStopOpponentSearch@v1",
         "takeMultiplayerDeviceControl",
         "takeMultiplayerSeatBack",
         "toggleActivityReaction",
@@ -151,6 +153,7 @@
         "updateProfileDetails",
         "uploadCatalogueSource",
         "validatePuzzleContentDraft",
+        "withdrawPreparedOpponentSearch@v1",
         "withdrawPuzzleContent"
       ],
       "faults": ["nextQuestionLosesItsServer", "nextQuestionTakesTooLong"],

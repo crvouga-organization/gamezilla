@@ -132,11 +132,13 @@ test('Account reserves both captioned rows while the provider configuration sync
       .querySelectorAll('[data-component="MenuRow"]');
   const loading = Array.from(rows());
   expect(loading).toHaveLength(2);
-  expect(screen.getByText('Loading your sign-in methods…')).toBeTruthy();
-  expect(screen.getByText('Checking…')).toBeTruthy();
-  expect(loading[1]?.textContent?.trim()).toBe('');
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Checking sign-in methods…'
+  );
+  for (const row of loading) expect(row.textContent?.trim()).toBe('');
   setReady(true);
   flush();
+  expect(screen.queryByText(/Checking sign-in methods/)).toBeNull();
   expect(
     screen.getByTestId(Handles.accountSignInMethod('google'))
   ).toBeTruthy();

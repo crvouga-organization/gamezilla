@@ -104,6 +104,7 @@ describe('Pop Out variant rules', () => {
     if (popped === null) return;
     expect(popped.result).toBe(1);
     expect(popped.winning).toEqual([7, 8, 9, 10]);
+    expect(popped.otherLine).toEqual([3, 4, 5, 6]);
     expect(popped.board.slice(3, 7)).toEqual([2, 2, 2, 2]);
     expect(popped.lastPopAlignment).toBe('both');
     expect(decodeConnectFour(encodeConnectFour(popped))).toEqual(popped);
@@ -125,6 +126,16 @@ describe('Pop Out finishes', () => {
       const next = popDisc(game, column);
       if (next === null) throw new Error('expected legal pop');
       expect(next.lastPopAlignment).toBe(alignment);
+      if (alignment === 'both') {
+        expect(next.otherLine).toEqual(
+          Array.from({ length: game.connect }, (_, i) => column + i)
+        );
+        expect(
+          next.otherLine?.every(
+            (cell) => next.board[cell] === (game.turn === 1 ? 2 : 1)
+          )
+        ).toBe(true);
+      } else expect(next.otherLine).toBeUndefined();
       expect(decodeConnectFour(encodeConnectFour(next))).toEqual(next);
       expect(game).toEqual(original);
       const result = next.result;
@@ -133,18 +144,24 @@ describe('Pop Out finishes', () => {
       else expect(result).toBe(game.turn);
     }
   });
+});
 
+describe('Pop Out series finishes', () => {
   test('the next round clears both the alignment and the highlighted discs', () => {
     const setup = '2,0,0,1,1,4,3,3,3,5,2,6';
     const game = decodeConnectFour('c4:2:p72:' + setup);
-    expect(popDisc(game, 3)).toMatchObject({
+    const advanced = present(popDisc(game, 3), 'first round pop');
+    expect(advanced.otherLine).toBeUndefined();
+    expect(advanced).toMatchObject({
       round: 2,
       scores: [1, 0],
       winning: [],
       lastPopAlignment: null,
     });
     const record = 'c4:2:p72:' + '0,1,p0,p1,'.repeat(147) + setup + ',p3';
-    expect(decodeConnectFour(record)).toMatchObject({
+    const drawn = decodeConnectFour(record);
+    expect(drawn.otherLine).toBeUndefined();
+    expect(drawn).toMatchObject({
       result: 3,
       winning: [],
       lastPopAlignment: null,
@@ -162,11 +179,11 @@ describe('Pop Out finishes', () => {
       result: 1,
       scores: [2, 0],
       lastPopAlignment: 'both',
+      otherLine: [3, 4, 5, 6],
     });
-    expect(decodeConnectFour('c4:2:p71:3,0,4,1,6,2,4,3,5')).toMatchObject({
-      result: 1,
-      lastPopAlignment: null,
-    });
+    const dropped = decodeConnectFour('c4:2:p71:3,0,4,1,6,2,4,3,5');
+    expect(dropped.otherLine).toBeUndefined();
+    expect(dropped).toMatchObject({ result: 1, lastPopAlignment: null });
   });
 });
 

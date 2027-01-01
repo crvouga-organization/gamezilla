@@ -12,13 +12,36 @@ const names = new Map([
   ['c', 'Sam'],
 ]);
 const friends = new Set(['a', 'b']);
-const fromSpaces = {
-  games: [
-    { value: games.chess, label: 'Chess' },
-    { value: games.connectFour, label: 'Connect Four' },
-  ],
-  load: () => ({ ready: Promise.resolve(true), unsubscribe: fn() }),
-};
+const spaceGames = [
+  { value: games.chess, label: 'Chess' },
+  { value: games.connectFour, label: 'Connect Four' },
+  { value: games.battleship, label: 'Battleship' },
+  { value: games.hearts, label: 'Hearts' },
+  { value: games.wordTiles, label: 'Word Tiles' },
+  { value: games.wordTilesThree, label: 'Word Tiles for three' },
+  { value: games.wordTilesFour, label: 'Word Tiles for four' },
+  { value: games.quoridor, label: 'Quoridor' },
+  { value: games.quoridorFour, label: 'Four-Player Quoridor' },
+  { value: games.quoridorHill, label: 'Quoridor: King of the Hill' },
+  { value: games.pong, label: 'Pong' },
+  { value: games.lightCycles, label: 'Light Cycles' },
+  { value: games.lightCyclesTrio, label: 'Light Cycles Trio' },
+  { value: games.lightCyclesQuad, label: 'Light Cycles Quad' },
+];
+
+function spaceHistory(state: unknown) {
+  let first = true;
+  return {
+    games: spaceGames,
+    load: () => {
+      const outcome = first ? state : undefined;
+      first = false;
+      const { promise, resolve } = Promise.withResolvers<boolean>();
+      if (outcome !== 'pending') resolve(outcome !== 'failed');
+      return { ready: promise, unsubscribe: () => resolve(false) };
+    },
+  };
+}
 
 function boardDetails(i: number) {
   const white = i % 2 === 1;
@@ -63,6 +86,7 @@ const meta = {
     const size = Number(context.parameters['games'] ?? 36);
     const history =
       size < 0 ? undefined : createPersonalIndex().replace(records(size));
+    const fromSpaces = spaceHistory(context.parameters['load']);
     return (
       <PersonalGamesView
         history={history}
@@ -84,7 +108,18 @@ export const Overview: Story = {
     await expect(canvas.queryByTestId('personal-by')).toBeNull();
   },
 };
-export const Loading: Story = { parameters: { games: -1 } };
+export const Loading: Story = {
+  parameters: { games: -1 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('status')).toHaveTextContent(
+      'Loading games…'
+    );
+    await expect(
+      canvas.queryByRole('button', { name: /Game history/ })
+    ).toBeNull();
+  },
+};
 export const Empty: Story = {
   parameters: { games: 0 },
   play: async ({ canvasElement }) => {
@@ -105,6 +140,75 @@ export const Offline: Story = {
     await expect(
       canvas.queryByRole('button', { name: /Choose a game/ })
     ).toBeNull();
+  },
+};
+
+async function openHistory(canvas: HTMLElement) {
+  const page = within(canvas.ownerDocument.body);
+  const picker = await page.findByRole('button', { name: /Game history/ });
+  await userEvent.click(picker);
+  const list = within(
+    await page.findByRole('listbox', { name: 'Game history' })
+  );
+  return { picker, list };
+}
+
+export const ChooseGame: Story = {
+  parameters: { games: 0 },
+  play: async ({ canvasElement }) => {
+    const { list } = await openHistory(canvasElement);
+    await expect(list.getAllByRole('option')).toHaveLength(spaceGames.length);
+    await expect(list.getByRole('option', { name: 'Chess' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect(
+      list.getByRole('option', { name: 'Light Cycles Quad' })
+    ).toHaveFocus();
+  },
+};
+
+export const NoRecentGames: Story = {
+  parameters: { games: 0 },
+  play: async ({ canvasElement }) => {
+    const { picker, list } = await openHistory(canvasElement);
+    await userEvent.click(list.getByRole('option', { name: 'Connect Four' }));
+    await expect(
+      await within(canvasElement).findByText(/No recent Connect Four games/)
+    ).toBeVisible();
+    await waitFor(() => expect(picker).toHaveFocus());
+  },
+};
+
+export const LoadingHistory: Story = {
+  parameters: { games: 0, load: 'pending' },
+  play: async ({ canvasElement }) => {
+    const { picker, list } = await openHistory(canvasElement);
+    await userEvent.click(
+      list.getByRole('option', { name: 'Word Tiles for four' })
+    );
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText(/Looking for Word Tiles for four/)
+    ).toBeVisible();
+    await expect(picker).toBeDisabled();
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Stop loading' })).toHaveFocus()
+    );
+  },
+};
+
+export const HistoryUnavailable: Story = {
+  parameters: { games: 0, load: 'failed' },
+  play: async ({ canvasElement }) => {
+    const { picker, list } = await openHistory(canvasElement);
+    await userEvent.click(
+      list.getByRole('option', { name: 'Quoridor: King of the Hill' })
+    );
+    await expect(
+      await within(canvasElement).findByText(
+        /Couldn’t load Quoridor: King of the Hill/
+      )
+    ).toBeVisible();
+    await waitFor(() => expect(picker).toHaveFocus());
   },
 };
 export const Large: Story = { parameters: { games: 10000 } };

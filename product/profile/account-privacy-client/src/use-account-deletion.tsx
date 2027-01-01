@@ -3,6 +3,7 @@ import type { Decision } from '@platform/policy-shared/decision';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { confirmAccountDeletionMutation } from '@product/account-privacy-shared/confirm-account-deletion-mutation';
 import { useMyId } from '@product/auth-client/use-current-user';
@@ -68,6 +69,17 @@ export function useAccountDeletion(showReceipt: () => void) {
   const permissions = usePermissions();
   const myId = useMyId();
   const { receipt, receiptsLoading, receiptOwner } = useDeviceReceipt();
+  const feedback = useMutationFeedback(confirmAccountDeletionMutation.name);
+  const pending = () => feedback()?.status === 'pending';
+  const failure = () => {
+    const answer = feedback();
+    if (answer?.status !== 'rejected') return undefined;
+    return answer.code === 'account_deleted'
+      ? t`This account was already deleted. Sign in again to start a new account.`
+      : t`Account deletion was refused. Nothing was deleted.`;
+  };
+  const isLoading = () =>
+    receiptsLoading() || permissions.isLoading() || feedback() === undefined;
   const [reviewedOwner, setReviewedOwner] = createSignal<string | null>(null);
   const reviewReceipt = () => (receiptOwner() === myId() ? receipt() : null);
   const confirming = () =>
@@ -84,21 +96,24 @@ export function useAccountDeletion(showReceipt: () => void) {
   };
   const submit = useSubmitDeletion(showReceipt);
   return {
-    isLoading: () => receiptsLoading() || permissions.isLoading(),
+    isLoading,
+    feedback,
+    pending,
+    failure,
     receiptsLoading,
     receipt,
     reviewReceipt,
     confirming,
     denial: refusal.denial,
     review: () => {
-      if (receiptsLoading() || permissions.isLoading() || reviewReceipt())
-        return;
+      if (isLoading() || pending() || reviewReceipt()) return;
       const decision = access();
       if (decision.allowed) setReviewedOwner(myId());
       else refusal.begin()(decision);
     },
     cancel,
     confirm: async () => {
+      if (pending()) throw explained(t`Account deletion is not confirmed yet.`);
       const record = refusal.begin();
       const refuse = (decision: Decision): never => {
         record(decision);
@@ -107,7 +122,7 @@ export function useAccountDeletion(showReceipt: () => void) {
       const decision = access();
       if (!decision.allowed) refuse(decision);
       const owner = reviewedOwner();
-      if (!owner || owner !== myId() || reviewReceipt()) stop();
+      if (!owner || owner !== myId() || isLoading() || reviewReceipt()) stop();
       const refused = await submit(decision.policyVersion);
       if (refused !== null) refuse(refused);
     },

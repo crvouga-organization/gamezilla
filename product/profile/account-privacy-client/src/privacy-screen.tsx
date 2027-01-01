@@ -1,13 +1,16 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { useLiveSocket } from '@product/app-env-client/server-need';
+import { useSignOutIntent } from '@product/auth-client/sign-out-intent';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onCleanup, Show } from 'solid-js';
+import { createMemo, onCleanup, Show, untrack } from 'solid-js';
 import { usePrivacyActionAccess } from './privacy-action-access';
 import { type PrivacyRoute, privacyRoute } from './privacy-route';
 import { PrivacyScreenView } from './privacy-screen-view';
@@ -28,15 +31,37 @@ export function PrivacyScreen(): JSX.Element {
   );
 }
 
-function useDeletionWithReceipt(router: ReturnType<typeof useRouter>) {
+function useDeletionWithReceipt(
+  router: ReturnType<typeof useRouter>,
+  route: PrivacyRoute
+) {
   const active = useScreenActive();
+  const intent = useSignOutIntent();
   let mounted = true;
   onCleanup(() => {
     mounted = false;
   });
-  return useAccountDeletion(() => {
+  const showReceipt = () => {
     if (mounted && active()) router.replace('/profile/privacy?task=receipt');
-  });
+  };
+  const deletion = useAccountDeletion(showReceipt);
+  // A restored confirmation has no dialog promise to open the receipt.
+  createSteadyEffect(
+    () => (route.task === 'delete' && active() ? deletion.feedback() : null),
+    (answer, before) => {
+      if (
+        before?.status !== 'pending' ||
+        answer?.status !== 'confirmed' ||
+        before.mutationId !== answer.mutationId
+      )
+        return;
+      untrack(() => {
+        intent.expect();
+        showReceipt();
+      });
+    }
+  );
+  return deletion;
 }
 
 function usePrivacyUpdates(
@@ -45,6 +70,21 @@ function usePrivacyUpdates(
 ) {
   const active = useScreenActive();
   const myId = useMyId();
+  const sync = useSyncEngine();
+  createSteadyEffect(
+    () =>
+      route.task === 'delete' &&
+      active() &&
+      deletion.pending() &&
+      sync.status().online &&
+      sync.status().lastError !== null,
+    (unanswered) => {
+      if (!unanswered) return;
+      sync
+        .subscribeQuery('deletionReceipts', {}, { asksAgain: true })
+        .unsubscribe();
+    }
+  );
   useLiveSocket('account-privacy', () => {
     if (!active()) return false;
     if (route.task === 'export')
@@ -74,7 +114,7 @@ function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
     () => (props.route.task === 'export' ? exportChoice.phase() : 'none'),
     exportChoice.denial
   );
-  const deletion = useDeletionWithReceipt(router);
+  const deletion = useDeletionWithReceipt(router, props.route);
   usePrivacyUpdates(props.route, deletion);
   const deletionDenial = useOptionalDenialView(
     deletion.denial,
@@ -98,6 +138,8 @@ function PrivacyWorkflow(props: { readonly route: PrivacyRoute }): JSX.Element {
       replacingExport={exportChoice.replacing()}
       download={download()}
       deletionConfirming={deletion.confirming()}
+      deletionPending={deletion.pending()}
+      deletionFailure={deletion.failure()}
       deletionDenial={deletionDenial()}
       deletionReceipt={
         props.route.task === 'delete'

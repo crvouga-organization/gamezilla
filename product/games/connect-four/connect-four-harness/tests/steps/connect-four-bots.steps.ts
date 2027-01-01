@@ -93,6 +93,7 @@ When('Alice pops column 4 and reviews the finish', (w) => {
     from: moves.length - 1,
   });
   w.memo.set('pop-winner', result.winner);
+  w.memo.set('pop-rack', decodeConnectFour(result.position));
   w.memo.set('pop-message', review.next()?.message);
 });
 Then('the review explains that Alice wins because she made the pop', (w) => {
@@ -100,6 +101,12 @@ Then('the review explains that Alice wins because she made the pop', (w) => {
   expect(w.memo.get('pop-message')).toContain(
     'Both players make a line. The player who popped wins the round.'
   );
+});
+Then("the rack distinguishes Alice's winning line from the bot's line", (w) => {
+  expect(w.memo.get('pop-rack')).toMatchObject({
+    winning: [7, 8, 9, 10],
+    otherLine: [3, 4, 5, 6],
+  });
 });
 Then('the review explains why the bot wins without another turn', (w) => {
   expect(w.memo.get('pop-winner')).toBe('black');

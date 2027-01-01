@@ -2,6 +2,7 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
+  type Continuation,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 import { Entry } from '@platform/ui-semantic-client/semantic-collection';
@@ -17,6 +18,7 @@ export type PasskeyWays = {
 };
 
 export function PasskeySignIn(props: {
+  readonly continuation?: Continuation | undefined;
   readonly signIn: () => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -27,6 +29,7 @@ export function PasskeySignIn(props: {
       name={t`Use a saved passkey to sign in`}
       task="passkey"
       run={props.signIn}
+      continuation={props.continuation}
       dataSet={{ testid: Handles.authPasskeySignIn }}
     />
   );

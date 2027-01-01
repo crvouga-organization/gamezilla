@@ -367,6 +367,13 @@
   --disc-face: 0.72;
   scale: var(--disc-face);
 }
+.cell[data-other-line="true"] .disc::after {
+  content: "";
+  position: absolute;
+  inset: var(--disc-gap);
+  border: var(--ui-ring-focus) dashed currentColor;
+  border-radius: inherit;
+}
 .cell[data-arrived] .disc {
   --disc-distance: calc(
     -1 *

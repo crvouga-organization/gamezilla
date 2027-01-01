@@ -25,10 +25,13 @@ export type FollowedList = {
   readonly topics: ReadonlySet<Topic>;
 };
 
+type RowIds = readonly string[];
+
 export type OwnSave = {
   readonly numbers: Readonly<Record<Topic, string>>;
   readonly rows: RowsByTable<string> | null;
   readonly holds: (list: NamedList, table: string | null) => boolean;
+  readonly heldIds?: (list: FollowedList, table: string, ids: RowIds) => RowIds;
 };
 
 export type AppliedChange = {
@@ -40,17 +43,11 @@ export type AppliedChange = {
   readonly isComplete: (scope: string) => boolean;
 };
 
-export type Moment = {
-  readonly numbers: TopicNumbers;
-  readonly saves: number;
-};
+export type Moment = { readonly numbers: TopicNumbers; readonly saves: number };
 
 type Numbers = Map<Topic, string>;
 
-type Debt = {
-  readonly save: number;
-  readonly numbers: OwnSave['numbers'];
-};
+type Debt = { readonly save: number; readonly numbers: OwnSave['numbers'] };
 
 type List = {
   readonly name: string;
@@ -313,7 +310,7 @@ export class ListPositions {
     };
   }
 
-  private owe({ numbers, rows, holds }: OwnSave): void {
+  private owe({ numbers, rows, holds, heldIds }: OwnSave): void {
     assertBalanced(this.books);
     this.savesMade += 1;
     const debt: Debt = { save: this.savesMade, numbers };
@@ -327,9 +324,11 @@ export class ListPositions {
         this.changed(scope);
         continue;
       }
+      const holder = { name: list.name, topics: list.topics ?? NO_TOPICS };
       for (const [table, ids] of Object.entries(rows)) {
         if (ids.length === 0 || !holds(named, table)) continue;
-        for (const id of ids) list.owedRows.set(rowKey(table, id), debt);
+        const held = heldIds?.(holder, table, ids) ?? ids;
+        for (const id of held) list.owedRows.set(rowKey(table, id), debt);
         this.changed(scope);
       }
     }

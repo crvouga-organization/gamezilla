@@ -3,6 +3,7 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
+import { raceUntilAborted } from '@platform/sync-engine-snapshots-client/race-until-aborted';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   loadMutationModules,
@@ -34,9 +35,10 @@ import {
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import {
-  emptyLocalCache,
   initializeLocalSchema,
   mergeDeps,
+  prepareLocalClear,
+  replayAfterClear,
 } from './local-database';
 import { reapplyPendingAfterWipe } from './merge';
 import { mutationTraits } from './mutation-traits';
@@ -61,7 +63,7 @@ import type { QuerySubscription } from './subscription-runtime';
 import { SubscriptionRuntime } from './subscription-runtime';
 import { seedLastSyncedAt } from './subscription-runtime-sweep';
 import type {
-  ClearLocalDataReason,
+  ClearLocalDataOptions,
   CreateLocalSyncEngineOptions,
   SyncEngine,
 } from './sync-engine-port';
@@ -317,7 +319,10 @@ function createState(
   return state;
 }
 
-async function connectState(state: LocalEngineState): Promise<void> {
+async function connectState(
+  state: LocalEngineState,
+  current = () => true
+): Promise<void> {
   state.disposeConnectivity ??= bindSyncConnectivity(
     state.options.lifecycle,
     state.status,
@@ -355,6 +360,7 @@ async function connectState(state: LocalEngineState): Promise<void> {
   });
   await Promise.all([seeded, state.keeper.recall()]);
   if (!state.connected) return;
+  if (!current()) return disconnectState(state);
   startUploads(state);
   expectLiveUpdates(state);
   state.runtime.start();
@@ -364,7 +370,10 @@ async function connectState(state: LocalEngineState): Promise<void> {
   state.status.patch({ connection: needed ? 'syncing' : 'idle' });
 }
 
-async function stopSyncWork(state: LocalEngineState): Promise<void> {
+async function stopSyncWork(
+  state: LocalEngineState,
+  signal?: AbortSignal
+): Promise<void> {
   cancelBackgroundDetach(state);
   state.liveSocketBackgrounded = false;
   state.recovery.cancel();
@@ -373,7 +382,8 @@ async function stopSyncWork(state: LocalEngineState): Promise<void> {
   state.disposeConnectivity = null;
   state.connected = false;
   detachPush(state);
-  await Promise.all([...state.mutationDrains].map((drain) => drain()));
+  const drains = Promise.all([...state.mutationDrains].map((drain) => drain()));
+  await raceUntilAborted(drains, signal ?? null);
   await state.runtime.stopAndDrain();
   await state.uploadQueue.stop();
   await state.blobs.stop();
@@ -382,8 +392,11 @@ async function stopSyncWork(state: LocalEngineState): Promise<void> {
   stopMergePreparation(state.options.db);
 }
 
-async function disconnectState(state: LocalEngineState): Promise<void> {
-  await stopSyncWork(state);
+async function disconnectState(
+  state: LocalEngineState,
+  signal?: AbortSignal
+): Promise<void> {
+  await stopSyncWork(state, signal);
   state.status.patch({ connection: 'disconnected', hasSynced: false });
 }
 
@@ -400,34 +413,23 @@ async function revokeDatabase(state: LocalEngineState): Promise<void> {
 
 async function clearState(
   state: LocalEngineState,
-  reason: ClearLocalDataReason
+  options: ClearLocalDataOptions = {}
 ): Promise<void> {
-  if (reason === 'revoked') {
-    await revokeDatabase(state);
-    return;
+  if (options.reason === 'revoked') return revokeDatabase(state);
+  const pending = prepareLocalClear(state, options);
+  try {
+    await disconnectState(state, pending.signal);
+    const cleared = await pending.clear();
+    if (cleared === 'closed') return;
+    state.runtime.reset();
+    state.watches.clearWarm();
+    await replayAfterClear(state, cleared);
+  } catch (error) {
+    if (options.reason === 'signed-out' && pending.canResume())
+      await connectState(state, pending.canResume);
+    throw error;
   }
-  const reconnect = state.connected;
-  const generation = state.disconnectGeneration;
-  await disconnectState(state);
-  if (reason === 'replaced' && generation !== state.disconnectGeneration)
-    return;
-  const cleared =
-    reason === 'replaced' ? 'replaced' : await emptyLocalCache(state, reason);
-  if (cleared === 'closed') return;
-  state.runtime.reset();
-  state.watches.clearWarm();
-  state.bus.emit([
-    ...state.options.localSchema.cacheTableNames,
-    'sync_engine_scope_meta',
-    'sync_engine_write_rejections',
-  ]);
-  if (cleared !== 'replayed')
-    await reapplyPendingAfterWipe(
-      mergeDeps(state),
-      cleared === 'replaced' ? 'all' : 'marked'
-    );
-  if (reconnect && generation === state.disconnectGeneration)
-    await connectState(state);
+  if (pending.canResume()) await connectState(state, pending.canResume);
 }
 
 function subscribeQueryFor(
@@ -452,6 +454,7 @@ function toEngine(state: LocalEngineState): SyncEngine {
   });
   return {
     db: state.appDb,
+    postWithdrawal: state.options.postWithdrawal,
     watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
       state.watches.watch(query),
     openQuery: (def, params) => state.observers.open(def, params),
@@ -460,7 +463,7 @@ function toEngine(state: LocalEngineState): SyncEngine {
       state.disconnectGeneration += 1;
       return disconnectState(state);
     },
-    clearLocalData: (args) => clearState(state, args?.reason ?? 'cache'),
+    clearLocalData: (args) => clearState(state, args),
     waitForFirstSync: () =>
       Promise.all(state.sessionHandles.map((h) => h.waitForFirstSync())).then(
         () => undefined

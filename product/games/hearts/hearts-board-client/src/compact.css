@@ -384,3 +384,50 @@
     }
   }
 }
+
+@container arena-room (height < 20rem) and (width < 19rem) {
+  [data-game-fixed="true"] [data-game-board-content] [data-hearts-table] {
+    & [role="toolbar"] {
+      padding-block: 0;
+    }
+    &:has([data-trick="true"], [data-passed="true"]) {
+      & > :nth-child(2) {
+        --guide-h: var(--ui-space-5);
+      }
+      & [data-table-felt][role="group"] {
+        --card-w: calc(var(--ui-space-6) + var(--ui-space-1));
+        padding-block: 0;
+        row-gap: var(--ui-space-hairline);
+      }
+      & [data-trick-pile] {
+        inset-block-start: 0;
+      }
+    }
+    &:has([data-passed="false"]) {
+      & [data-table-felt][role="group"] {
+        --card-w: var(--ui-space-8);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 40%) minmax(0, 1fr);
+        row-gap: 0;
+        padding-block: 0;
+      }
+      & section[data-position="top"][data-player] {
+        width: 100%;
+        justify-self: center;
+      }
+      & [data-passed="false"] {
+        gap: var(--ui-space-1);
+        max-width: 100%;
+        & > span:first-child {
+          line-height: var(--ui-leading-xs);
+        }
+      }
+      & div:has(> p[aria-live] + button) {
+        min-height: var(--ui-control-size-md);
+        gap: var(--ui-space-1);
+        & > button {
+          min-height: var(--ui-control-size-md);
+        }
+      }
+    }
+  }
+}

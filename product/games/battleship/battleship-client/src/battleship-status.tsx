@@ -6,7 +6,10 @@ import {
   createSteadySignal,
 } from '@platform/clock-client/steady';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { BoardView } from '@product/battleship-board-client/encounter';
 import {
@@ -34,6 +37,7 @@ import {
   sideName,
   turnSentence,
 } from './battleship-copy';
+import { ShotNavigation } from './battleship-review';
 
 function ownTurn(again: boolean): string {
   return again ? t`Go again.` : t`Your turn.`;
@@ -146,23 +150,29 @@ function createReviewTools(
   jump: (n: number) => void
 ) {
   const [show, setShow] = createSignal(false);
-  const sinking = createMemo(() =>
+  const analysis = useContinuation({ reveal: true });
+  const nextSinking = (start: number) =>
     events().findIndex(
-      (event, i) => i >= cursor() && event.shot.outcome === 'sunk'
-    )
-  );
+      (event, i) => i >= start && event.shot.outcome === 'sunk'
+    );
+  const sinking = createMemo(() => nextSinking(cursor()));
   return (position: () => BattleshipPosition) => (
     <>
       <Action
         purpose="alternative"
         label={t`Next sinking`}
         disabled={sinking() < 0}
-        run={() => jump(sinking() + 1)}
+        run={() => {
+          const next = sinking() + 1;
+          jump(next);
+          if (nextSinking(next) < 0) analysis.resume();
+        }}
       />
       <Action
         purpose="alternative"
         label={show() ? t`Hide analysis` : t`Analyze shot`}
         dataSet={{ action: 'analyze-shot' }}
+        continuation={analysis}
         expanded={show()}
         run={() => setShow(!show())}
       />
@@ -209,32 +219,12 @@ export function useBattleReview(battle: () => BattleshipPosition) {
       : { ...end, shots: shotsThrough(events(), cursor()) };
   });
   const tools = createReviewTools(battle, events, cursor, setCursor);
-  const reset = () => setCursor(events().length);
   const steps = () => (
     <>
-      <Action
-        purpose="alternative"
-        label={t`First shot`}
-        disabled={cursor() <= 1}
-        run={() => setCursor(1)}
-      />
-      <Action
-        purpose="alternative"
-        label={t`Previous shot`}
-        disabled={cursor() === 0}
-        run={() => setCursor(Math.max(0, cursor() - 1))}
-      />
-      <Action
-        purpose="alternative"
-        label={t`Next shot`}
-        disabled={cursor() === events().length}
-        run={() => setCursor(Math.min(events().length, cursor() + 1))}
-      />
-      <Action
-        purpose="alternative"
-        label={t`Final position`}
-        disabled={cursor() === events().length}
-        run={reset}
+      <ShotNavigation
+        currentShot={cursor()}
+        total={events().length}
+        seek={setCursor}
       />
       {tools(position)}
     </>

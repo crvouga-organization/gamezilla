@@ -1,4 +1,6 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { SqlClientProvider } from '@platform/sql-context-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
@@ -13,6 +15,8 @@ import { exposeMutationsForTests } from '@product/app-root-shared/test-mutations
 import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
 import { AuthSyncBridge } from '@product/auth-client/auth-sync-bridge';
 import { MutationClientProvider } from '@product/auth-client/mutation-client-provider';
+import { useSignInCapabilities } from '@product/auth-client/sign-in-capabilities-context';
+import type { SignInModalProps } from '@product/auth-client/sign-in-modal';
 import { useSignedOutNotice } from '@product/auth-client/signed-out-notice';
 import { OpeningStep } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
@@ -23,6 +27,7 @@ import { AppUiProvider } from './app-ui-provider';
 import type { ReadySyncEngine } from './create-sync-engine-boot-state';
 import { DeviceEntityBootstrap } from './device-bootstrap';
 import { useAppHost } from './embedded-app-context';
+import { useLocalIdentity } from './identity-context';
 import { SyncLocalDataActions } from './local-data-actions';
 import { SyncStatusLiveBridge } from './sync-status-context';
 
@@ -52,12 +57,66 @@ const DeferredSignedOutNoticeBanner = deferredComponent(
   { fallback: () => null }
 );
 
-function SignedOutNoticeBannerGate(): JSX.Element {
+export function useBootSignIn() {
+  const identity = useLocalIdentity();
   const { notice } = useSignedOutNotice();
+  // Only the public provider switches survive an account change. Never keep
+  // the old engine, its label reader, or any of the previous player's data.
+  let methods = { google: false, apple: false };
+  return {
+    methods: () => methods,
+    remember: (known: typeof methods | null) => {
+      if (known !== null) methods = known;
+    },
+    signedOut: () => identity.sessionToken() === null && notice() !== null,
+  };
+}
+
+export type BootSignIn = ReturnType<typeof useBootSignIn>;
+
+function OpeningSignInModal(props: SignInModalProps): JSX.Element {
+  const { t } = useLingui();
   return (
-    <Show when={notice() !== null}>
-      <DeferredSignedOutNoticeBanner />
-    </Show>
+    <DeferredSignInModal
+      {...props}
+      signInUnavailableReason={
+        props.signInUnavailableReason === null
+          ? null
+          : t`Couldn’t load sign-in methods. Close this dialog and reload the app to try again.`
+      }
+    />
+  );
+}
+
+export function EngineDialogs(props: {
+  readonly signIn: BootSignIn;
+  readonly opening?: boolean;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const { useOwnName } = useAppSubs();
+  const capabilities = useSignInCapabilities();
+  const opening = untrack(() => props.opening);
+  if (!opening) {
+    createSteadyEffect(
+      () =>
+        capabilities.ready
+          ? { google: capabilities.google, apple: capabilities.apple }
+          : null,
+      (known) => props.signIn.remember(known)
+    );
+  }
+  return (
+    <AuthModalsProviderCore
+      signInModal={opening ? OpeningSignInModal : DeferredSignInModal}
+      recoveryCodeDialog={DeferredRecoveryCodeDialog}
+      signOutModal={DeferredSignOutConfirmationModal}
+      usePasskeyLabel={opening ? () => () => '' : useOwnName}
+    >
+      <Show when={props.signIn.signedOut()}>
+        <DeferredSignedOutNoticeBanner />
+      </Show>
+      {props.children}
+    </AuthModalsProviderCore>
   );
 }
 
@@ -104,6 +163,7 @@ function SessionSubProviders(props: {
 
 export type ReadyEngineTreeProps = {
   readonly ready: ReadySyncEngine;
+  readonly signIn?: BootSignIn | undefined;
   readonly userId: string;
   readonly deviceId: string;
   readonly paintReady: () => boolean;
@@ -115,7 +175,7 @@ export default function ReadyEngineTree(
   props: ReadyEngineTreeProps
 ): JSX.Element {
   const ready = untrack(() => props.ready);
-  const { useOwnName } = useAppSubs();
+  const signIn = untrack(() => props.signIn) ?? useBootSignIn();
   const env = useClientEnv();
   const dbReady = untrack(() => props.localDbReady ?? (() => true));
   return (
@@ -132,19 +192,13 @@ export default function ReadyEngineTree(
                   <MutationsTestHook ready={ready} />
                   <AppClientConfig>
                     <AppUiProvider>
-                      <AuthModalsProviderCore
-                        signInModal={DeferredSignInModal}
-                        recoveryCodeDialog={DeferredRecoveryCodeDialog}
-                        signOutModal={DeferredSignOutConfirmationModal}
-                        usePasskeyLabel={useOwnName}
-                      >
-                        <SignedOutNoticeBannerGate />
+                      <EngineDialogs signIn={signIn}>
                         <OpeningStep afterReveal>
                           <SessionSubProviders>
                             {props.children}
                           </SessionSubProviders>
                         </OpeningStep>
-                      </AuthModalsProviderCore>
+                      </EngineDialogs>
                     </AppUiProvider>
                   </AppClientConfig>
                 </MutationClientProvider>

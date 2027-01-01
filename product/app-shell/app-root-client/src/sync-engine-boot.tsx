@@ -26,7 +26,11 @@ import {
   hasPriorLocalDatabase,
   markLocalDatabaseReady,
 } from './local-db-boot-marker';
-import ReadyEngineTree from './sync-engine-ready-tree';
+import { SignedOutBoot } from './signed-out-boot';
+import ReadyEngineTree, {
+  type BootSignIn,
+  useBootSignIn,
+} from './sync-engine-ready-tree';
 import { behindNextPaint } from './turn-gap';
 import { useSyncEngineBootViews } from './use-sync-engine-boot-views';
 
@@ -77,12 +81,17 @@ function SyncEngineBootTrigger(props: {
 function SyncEngineBootWithUser(props: {
   readonly userId: string;
   readonly deviceId: string;
+  readonly signIn: BootSignIn;
   readonly children: JSX.Element;
 }): JSX.Element {
   const host = useAppHost();
   const immediateFreshPaint = untrack(
-    () => host.opensDatabaseBehindScreen && !hasPriorLocalDatabase(props.userId)
+    () =>
+      host.opensDatabaseBehindScreen &&
+      !props.signIn.signedOut() &&
+      !hasPriorLocalDatabase(props.userId)
   );
+  const [signingIn, setSigningIn] = createSignal(false);
   const [bootEnabled, setBootEnabled] = createSignal(!immediateFreshPaint);
   const deferred = immediateFreshPaint ? createDeferredSyncEngine() : null;
   const views = useSyncEngineBootViews({
@@ -90,6 +99,7 @@ function SyncEngineBootWithUser(props: {
     enabled: bootEnabled,
   });
 
+  const failure = () => views.bootError() ?? views.stuckError();
   const temporary = () => views.ready()?.engine.temporaryStorage === true;
   if (deferred !== null) {
     wireDeferredSyncLifecycle({
@@ -110,16 +120,25 @@ function SyncEngineBootWithUser(props: {
         onOpen={() => setBootEnabled(true)}
       />
       <Switch fallback={<BootLoadingShell />}>
-        <Match when={views.bootError()} keyed>
-          {(error) => <LocalDatabaseBootErrorScreen error={error} />}
+        <Match
+          when={
+            props.signIn.signedOut() && (views.ready() === null || signingIn())
+          }
+        >
+          <SignedOutBoot
+            signIn={props.signIn}
+            failed={failure() !== null}
+            onSigningIn={setSigningIn}
+          />
         </Match>
-        <Match when={views.stuckError()} keyed>
+        <Match when={failure()} keyed>
           {(error) => <LocalDatabaseBootErrorScreen error={error} />}
         </Match>
         <Match when={deferred !== null ? deferred.ready : views.ready()} keyed>
           {(value) => (
             <ReadyEngineTree
               ready={value}
+              signIn={props.signIn}
               userId={props.userId}
               deviceId={props.deviceId}
               paintReady={() => deferred !== null || views.ready() === value}
@@ -139,6 +158,7 @@ export function SyncEngineBoot(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const identity = useLocalIdentity();
+  const signIn = useBootSignIn();
   const bound = createMemo(() => {
     const userId = identity.userId();
     const deviceId = identity.deviceId();
@@ -147,7 +167,11 @@ export function SyncEngineBoot(props: {
   return (
     <Show when={bound()} fallback={<IdentityBootPending />} keyed>
       {(ids) => (
-        <SyncEngineBootWithUser userId={ids.userId} deviceId={ids.deviceId}>
+        <SyncEngineBootWithUser
+          userId={ids.userId}
+          deviceId={ids.deviceId}
+          signIn={signIn}
+        >
           {props.children}
         </SyncEngineBootWithUser>
       )}

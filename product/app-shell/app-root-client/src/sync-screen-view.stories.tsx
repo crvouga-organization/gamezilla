@@ -20,7 +20,11 @@ const meta = {
     appRouter: true,
     controls: { exclude: ['status', 'refusedCount', 'refusedChanges'] },
   },
-  args: { status: CONNECTED, onRetry: fn(async () => CONNECTED) },
+  args: {
+    cause: 'connected',
+    status: CONNECTED,
+    onRetry: fn(async () => CONNECTED),
+  },
 } satisfies Meta<typeof SyncScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -56,12 +60,29 @@ export const NeverSynced: Story = { args: { status: INITIAL_SYNC_STATUS } };
 /** The device is offline after syncing before: changes wait on this device. */
 export const Disconnected: Story = {
   args: {
+    cause: 'deviceOffline',
     status: {
       ...CONNECTED,
       connection: 'disconnected',
       online: false,
       hasSynced: false,
     },
+  },
+};
+
+/** A prior successful session does not override a failed service check. */
+export const ServiceUnavailable: Story = {
+  args: { cause: 'unreachable', status: { ...CONNECTED, online: false } },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByTestId('sync-server')).toHaveTextContent(
+      'Unavailable'
+    );
+    await expect(page.getByTestId('sync-online')).toHaveTextContent('Yes');
+    await expect(page.getByTestId('sync-has-synced')).toHaveTextContent('Yes');
+    await userEvent.click(page.getByRole('button', { name: 'Sync now' }));
+    const answer = await screen.findByTestId('toast');
+    await expect(answer).toHaveTextContent('Can’t reach');
   },
 };
 

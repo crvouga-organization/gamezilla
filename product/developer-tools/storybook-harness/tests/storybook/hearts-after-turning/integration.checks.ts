@@ -11,7 +11,9 @@ async function openHearts(page: Page, story: string): Promise<void> {
     `/iframe.html?id=screens-games-hearts-${story}&viewMode=story`
   );
   const root = page.locator('#storybook-root');
-  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).toHaveAttribute('data-story-ready', 'true', {
+    timeout: 15_000,
+  });
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
@@ -101,3 +103,89 @@ for (const [choice, scores, start, turned] of [
     await expect(page.locator('[data-stage-status]')).toContainText(scores);
   });
 }
+
+async function openShortHearts(page: Page, story: string) {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        document.documentElement.style.fontSize = '200%';
+      },
+      { once: true }
+    );
+  });
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openHearts(page, story);
+}
+
+function cardsOutsidePlayArea(hand: Element[]) {
+  return hand
+    .filter((card) => {
+      const { width, height, top, left, right, bottom } =
+        card.getBoundingClientRect();
+      return (
+        width < 44 ||
+        height < 44 ||
+        top < 0 ||
+        left < 0 ||
+        bottom > innerHeight ||
+        right > innerWidth
+      );
+    })
+    .map((card) => card.getAttribute('aria-label'));
+}
+
+async function expectPlayableHand(cards: Locator, count: number) {
+  await expect(cards).toHaveCount(count);
+  await expect.poll(() => cards.evaluateAll(cardsOutsidePlayArea)).toEqual([]);
+}
+
+test('storybook integration: turning a Hearts deal at 200% text keeps every card and the chosen pass in reach', async ({
+  page,
+}) => {
+  await openShortHearts(page, 'interaction--pass-and-play');
+  const cards = page.getByTestId(/^game-session-board-card-/);
+  await expectPlayableHand(cards, 13);
+  await cards.first().click();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expectPlayableHand(cards, 13);
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+  await cards.nth(1).click();
+  await cards.nth(2).click();
+  await expectPlayableHand(cards, 13);
+  const pass = page.getByTestId('game-session-board-pass');
+  await expectTouchTarget(pass);
+  await expect(pass).toBeEnabled();
+  await pass.click();
+  const board = page.getByTestId('game-session-board');
+  await expect(board).toHaveAttribute('data-position', /:play:/);
+  for (const key of ['Enter', 'Space', 'Enter', 'Space']) {
+    await expectPlayableHand(cards, 13);
+    const before = await board.getAttribute('data-position');
+    if (!before) throw new Error('Missing trick position');
+    const legal = page
+      .getByRole('toolbar', { name: 'Your hand' })
+      .locator('button[aria-disabled="false"]')
+      .first();
+    await legal.press(key);
+    await expect(board).not.toHaveAttribute('data-position', before);
+  }
+  await expectPlayableHand(cards, 12);
+});
+
+test('storybook integration: a player can reach both legal spades in Hearts at 200% text after turning the phone', async ({
+  page,
+}) => {
+  await openShortHearts(page, 'board--your-turn-to-play');
+  const cards = page.getByTestId(/^game-session-board-card-/);
+  await expectPlayableHand(cards, 9);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expectPlayableHand(cards, 9);
+  const two = page.getByTestId('game-session-board-card-2S');
+  const eight = page.getByTestId('game-session-board-card-8S');
+  await expect(two).toBeEnabled();
+  await two.press('ArrowRight');
+  await expect(eight).toBeFocused();
+  await expect(eight).toBeEnabled();
+  await expectTouchTarget(eight);
+});

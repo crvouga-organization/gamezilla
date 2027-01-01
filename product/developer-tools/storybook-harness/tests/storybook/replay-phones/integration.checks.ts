@@ -71,6 +71,7 @@ test('storybook integration: phone replay keeps the chosen turn and controls rea
     [320, 568, '100%'],
     [375, 553, '200%'],
     [320, 454, '200%'],
+    [768, 512, '200%'],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.evaluate((size) => {
@@ -142,6 +143,36 @@ test('storybook integration: the companion keeps its words beside the clock of a
   }
 });
 
+test('storybook integration: Word Tiles replays use the empty rack area for the full board', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 879, height: 720 });
+  await page.goto(
+    '/iframe.html?id=screens-games-word-tiles-review--review-bingo-turn&viewMode=story'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true',
+    { timeout: 15_000 }
+  );
+  const stage = page.locator('[data-game-board]');
+  const board = page.getByTestId('game-replay-board');
+  for (const height of [720, 512, 497]) {
+    await page.setViewportSize({ width: 879, height });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(board.locator('[data-cell="o15"]')).toBeInViewport({
+      ratio: 1,
+    });
+    await expect
+      .poll(async () => {
+        const available = await stage.boundingBox();
+        const drawn = await board.boundingBox();
+        return available && drawn ? drawn.height / available.height : 0;
+      })
+      .toBeGreaterThan(0.85);
+  }
+});
+
 for (const story of [
   'word-tiles-review--review-bingo-turn',
   'chess-review--slip',
@@ -171,6 +202,78 @@ for (const story of [
       await expect(explanation).not.toBeEmpty();
       await expect(card).toBeInViewport({ ratio: 0.99 });
       await expect(explanation).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+}
+
+async function expectReplayArea(page: Page) {
+  const board = page.locator('[data-game-board]');
+  for (const area of [
+    page.locator('[data-speech-card]'),
+    page.locator('[data-speech-room] p'),
+    page.locator('[data-player-rail]'),
+    page.locator('[data-game-information]'),
+    board,
+    page.locator('[data-game-slot="controls"]'),
+  ]) {
+    await expect(area).toBeInViewport({ ratio: 0.99 });
+  }
+  await expect
+    .poll(async () => (await board.boundingBox())?.height)
+    .toBeGreaterThan(240);
+}
+
+for (const story of [
+  'screens-games-word-tiles-review--review-bingo-turn',
+  'screens-games-chess-review--slip',
+  'screens-games-battleship-review--recorded-game',
+  'screens-history-replay--timed-game',
+]) {
+  test(`storybook integration: ${story} keeps replay guidance, scores and controls visible across short tablet sizes`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 550, height: 497 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true',
+      { timeout: 15_000 }
+    );
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [550, 497],
+      [768, 512],
+      [879, 720],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expectReplayArea(page);
+      if (story === 'screens-games-battleship-review--recorded-game')
+        await expect(
+          page.getByRole('button', { name: 'Review shots' })
+        ).toBeInViewport({ ratio: 0.99 });
+    }
+    await page.addInitScript(() => {
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          document.documentElement.dir = 'rtl';
+          document.documentElement.style.fontSize = '200%';
+        },
+        { once: true }
+      );
+    });
+    await page.setViewportSize({ width: 768, height: 512 });
+    await page.reload();
+    await expect(page.locator('#storybook-root')).toHaveAttribute(
+      'data-story-ready',
+      'true',
+      { timeout: 15_000 }
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await expectReplayArea(page);
+    if (story === 'screens-history-replay--timed-game') {
+      const clock = page.getByTestId('game-history-move-clock');
+      await expect(clock).toBeInViewport({ ratio: 0.99 });
     }
   });
 }

@@ -73,19 +73,18 @@ function slowLocalDatabase() {
   let hydrated = false;
   let asked = false;
   const listeners = new Set<() => void>();
-  const engine = fakeSyncEngine({
-    watch: () => {
-      asked = true;
-      return {
-        getSnapshot: () => [],
-        getHydrated: () => hydrated,
-        subscribe: (listener: () => void) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-      };
-    },
-  });
+  const watch = () => {
+    asked = true;
+    return {
+      getSnapshot: () => [],
+      getHydrated: () => hydrated,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+  };
+  const engine = fakeSyncEngine({ watch, mutationFeedback: watch });
   return {
     engine,
     asked: () => asked,

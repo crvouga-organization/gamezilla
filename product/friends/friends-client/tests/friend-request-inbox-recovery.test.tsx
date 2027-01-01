@@ -1,24 +1,14 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
-import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { FriendRequestDecisionProvider } from '@product/friends-client/friend-request-decision-state';
-import { FriendRequestNotificationCard } from '@product/friends-client/friend-request-notification-card';
-import { ModerationProvider } from '@product/moderation-client/moderation-context';
-import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import {
   InboxChoiceRefused,
   inboxConnectionLost,
 } from '@product/notifications-client/inbox-choice-failure';
-import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import {
   createNotificationsActions,
   InboxAnswerUnconfirmed,
 } from '@product/notifications-client/use-notifications-actions';
-import type { Notification } from '@product/notifications-shared/notification';
-import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   cleanup,
@@ -27,103 +17,80 @@ import {
   waitFor,
   within,
 } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+
+import { cardId, REQUEST, showInbox } from './friend-request-inbox-fixture';
 
 beforeAll(prefetchDeferred);
 afterEach(cleanup);
-
-const REQUEST: Notification = {
-  id: 'alex-request',
-  sourceNamespace: 'friends',
-  sourceType: 'friend-request',
-  sourceId: 'request-1',
-  category: 'action_required',
-  title: '@alex sent a friend request',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  priority: 10,
-  actions: [
-    { id: 'accept', label: 'Accept', variant: 'solid' },
-    { id: 'decline', label: 'Decline', variant: 'ghost' },
-  ],
-  payload: { fromUsername: 'alex', fromUserId: 'alex', requestId: 'request-1' },
-  deepLink: { path: '/profile/user/alex' },
-  isUnread: true,
-  isArchived: false,
-  isDismissed: false,
-  isActive: true,
-};
-const cardId = Handles.notificationsFriendRequestCard('alex');
-const size = { width: 390, height: 844 };
-const router = {
-  push: () => {},
-  replace: () => {},
-  back: () => {},
-  canGoBack: () => false,
-};
-
-function showInbox(
-  perform: () => Promise<void>,
-  harness = createHarnessClock()
-) {
-  const [items, setItems] = createSignal<readonly Notification[]>([REQUEST]);
-  const calls: string[] = [];
-  const actions: NotificationCardActions = {
-    markRead: async () => {},
-    archive: async () => {},
-    performAction: (id, action) => {
-      calls.push(`${id} ${action}`);
-      return perform();
-    },
-  };
-  renderWithI18n(() => (
-    <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <TaskContext
-        scope="conversation"
-        viewport={size}
-        collection={size}
-        destination={router}
-      >
-        <ModerationProvider rules={shippedModerationRules()}>
-          <FriendRequestDecisionProvider>
-            <NotificationsScreenView
-              sections={[
-                { key: 'needs_you', title: 'Needs you', items: items() },
-              ]}
-              filter="all"
-              isLoading={false}
-              markingAllRead={false}
-              failure={null}
-              onFilterChange={() => {}}
-              onMarkAllRead={() => {}}
-              renderCard={(item) => (
-                <FriendRequestNotificationCard
-                  interaction={item}
-                  actions={actions}
-                />
-              )}
-            />
-          </FriendRequestDecisionProvider>
-        </ModerationProvider>
-      </TaskContext>
-    </ClockProvider>
-  ));
-  return {
-    calls,
-    advance: (ms: number) => {
-      harness.clock.advance(ms);
-      flush();
-    },
-    update: (...next: Notification[]) => {
-      setItems(next);
-      flush();
-    },
-  };
-}
 
 async function openRequest() {
   fireEvent.click(screen.getByTestId(cardId));
   return within(await screen.findByRole('dialog', { name: 'Friend request' }));
 }
+
+test.each(['Accept', 'Decline'])(
+  'a pending %s returns to the current requester after reflow and a read update',
+  async (choice) => {
+    const pending = Promise.withResolvers<void>();
+    const inbox = showInbox(() => pending.promise);
+    inbox.resize(1023);
+    const first = screen.getByTestId(cardId);
+    first.focus();
+    const dialog = await openRequest();
+    fireEvent.click(dialog.getByRole('button', { name: choice }));
+    inbox.advance(16_000);
+    inbox.resize(1024);
+    expect(first.isConnected).toBe(false);
+    inbox.update({ ...REQUEST, isUnread: false });
+    const back = dialog.getByRole('button', { name: 'Back to inbox' });
+    expect(back).toHaveFocus();
+    fireEvent.click(back);
+    expect(screen.getByTestId(cardId)).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting');
+    inbox.resize(1023);
+    expect(screen.getByTestId(cardId)).toHaveFocus();
+    expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+    expect(screen.queryByTestId(`${cardId}-decline`)).toBeNull();
+    fireEvent.click(screen.getByTestId(cardId));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    pending.reject(new Error('offline'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Review answer' })
+    );
+    expect(
+      await screen.findByRole('button', {
+        name: 'Retry ' + choice.toLowerCase(),
+      })
+    ).toHaveFocus();
+    expect(inbox.calls).toEqual(['alex-request ' + choice.toLowerCase()]);
+  }
+);
+
+test('an unconfirmed decline restores the request after Back and after Check answer removes Review', async () => {
+  const inbox = showInbox(async () => {
+    throw new InboxAnswerUnconfirmed(async () => {});
+  });
+  const decline = screen.getByTestId(`${cardId}-decline`);
+  decline.focus();
+  fireEvent.click(decline);
+  const check = await screen.findByRole('button', { name: 'Check answer' });
+  inbox.resize(1024);
+  expect(check).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to inbox' }));
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  const review = screen.getByRole('button', { name: 'Review answer' });
+  review.focus();
+  fireEvent.click(review);
+  const answer = await screen.findByRole('button', { name: 'Check answer' });
+  inbox.resize(390);
+  expect(answer).toHaveFocus();
+  fireEvent.click(answer);
+  await screen.findByText('Answer confirmed.');
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  expect(inbox.calls).toEqual(['alex-request decline']);
+});
 
 test.each(['Accept', 'Decline'])(
   'a slow %s can be left without making a second answer available',
@@ -231,14 +198,57 @@ test('a check that confirms an answer locks the old request until it updates', a
   expect(inbox.calls).toEqual(['alex-request decline']);
 });
 
-async function openOtherRequest(inbox: ReturnType<typeof showInbox>) {
-  inbox.update(REQUEST, {
-    ...REQUEST,
-    id: 'request-sam',
-    sourceId: 'request-2',
-    title: '@sam sent a friend request',
-    payload: { fromUsername: 'sam', fromUserId: 'sam', requestId: 'request-2' },
+const SAM = {
+  ...REQUEST,
+  id: 'request-sam',
+  sourceId: 'request-2',
+  title: '@sam sent a friend request',
+  payload: { fromUsername: 'sam', fromUserId: 'sam', requestId: 'request-2' },
+};
+
+test('a confirmed answer hands off to the next request when the receipt leaves the inbox', async () => {
+  const inbox = showInbox(async () => {
+    throw new InboxAnswerUnconfirmed(async () => {});
   });
+  inbox.update(REQUEST, SAM);
+  const dialog = await openRequest();
+  fireEvent.click(dialog.getByRole('button', { name: 'Decline' }));
+  fireEvent.click(await dialog.findByRole('button', { name: 'Check answer' }));
+  await screen.findByText('Answer confirmed.');
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  inbox.update(SAM);
+  expect(
+    screen.getByTestId(Handles.notificationsFriendRequestCard('sam'))
+  ).toHaveFocus();
+  expect(inbox.calls).toEqual(['alex-request decline']);
+});
+
+test('returning from an unavailable request retires the stale answer while read updates keep arriving', async () => {
+  const inbox = showInbox(async () => {
+    throw new InboxChoiceRefused('NOTIFICATIONS_NOT_FOUND', 'private reason');
+  });
+  const accept = screen.getByTestId(`${cardId}-accept`);
+  accept.focus();
+  fireEvent.click(accept);
+  const back = await screen.findByRole('button', { name: 'Back to inbox' });
+  fireEvent.click(back);
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-accept`)).toBeNull();
+  inbox.update({ ...REQUEST, isUnread: false });
+  expect(screen.getByTestId(cardId)).toHaveFocus();
+  expect(screen.queryByTestId(`${cardId}-decline`)).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent('no longer available');
+  expect(screen.queryByText('private reason')).toBeNull();
+  const review = await openRequest();
+  expect(review.getByRole('button', { name: 'Back to inbox' })).toHaveFocus();
+  expect(
+    review.queryByRole('button', { name: /Accept|Decline|Retry/ })
+  ).toBeNull();
+  expect(inbox.calls).toEqual(['alex-request accept']);
+});
+
+async function openOtherRequest(inbox: ReturnType<typeof showInbox>) {
+  inbox.update(REQUEST, SAM);
   fireEvent.click(
     screen.getByTestId(Handles.notificationsFriendRequestCard('sam'))
   );
@@ -319,7 +329,9 @@ test('a read update keeps the failed decline, but a withdrawn request cannot be 
   fireEvent.click(retry);
   expect(inbox.calls).toEqual(['alex-request decline']);
   fireEvent.click(back);
+  await Promise.resolve();
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'All' })).toHaveFocus();
   expect(inbox.calls).toEqual(['alex-request decline']);
 });
 

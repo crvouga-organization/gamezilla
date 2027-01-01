@@ -514,3 +514,33 @@ export const DeletionAccessNeedsProof: Story = {
 export const DeletionAccessOffline: Story = {
   args: { ...AccessOffline.args, task: 'delete' },
 };
+
+/** The confirmation was queued while online, before the connection failed. */
+export const DeletionPending: Story = {
+  args: { ...DeletionAccessOffline.args, deletionPending: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('privacy-delete-pending')
+    ).toHaveTextContent('will retry automatically');
+    await expect(canvas.queryByTestId('privacy-delete-access')).toBeNull();
+    await expect(canvas.getByTestId('privacy-delete-review')).toBeDisabled();
+    await expect(args.onConfirmDelete).not.toHaveBeenCalled();
+  },
+};
+
+/** The server refused the request after its confirmation dialog was closed. */
+export const DeletionRefused: Story = {
+  args: {
+    ...DeletionAccessNeedsProof.args,
+    deletionFailure: 'Account deletion was refused. Nothing was deleted.',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('privacy-delete-failed')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('privacy-delete-access')).toBeVisible();
+    await expect(canvas.queryByTestId('privacy-delete-review')).toBeNull();
+  },
+};

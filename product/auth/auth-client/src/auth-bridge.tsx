@@ -287,7 +287,8 @@ function useReconcileAuthSession(args: {
 }
 
 type CountUnshared = (accountId: string) => Promise<number | null>;
-type ForgetUnshared = (accountId: string) => Promise<void>;
+type ForgetUnshared = NonNullable<AuthBridgeRefreshDeps['forgetUnshared']>;
+type ReviewUnshared = NonNullable<AuthBridgeRefreshDeps['reviewUnshared']>;
 
 type RevocationChannelProp =
   | AuthRevocationSubscriber
@@ -346,6 +347,7 @@ function createBridgeDeps(args: {
   refs: AuthBridgeRefs;
   props: {
     readonly countUnshared?: CountUnshared | undefined;
+    readonly reviewUnshared?: ReviewUnshared | undefined;
     readonly forgetUnshared?: ForgetUnshared | undefined;
     readonly serverDemand?: ServerDemand | undefined;
   };
@@ -364,6 +366,7 @@ function createBridgeDeps(args: {
     createId: env.createId,
     ...refs,
     countUnshared: props.countUnshared,
+    reviewUnshared: props.reviewUnshared,
     forgetUnshared: props.forgetUnshared,
     serverDemand: props.serverDemand,
     ...(origin?.kind === 'health'
@@ -451,6 +454,7 @@ export function AuthBridge(
   props: ParentProps<{
     /** See {@link AuthBridgeRefreshDeps.countUnshared}. */
     readonly countUnshared?: CountUnshared;
+    readonly reviewUnshared?: ReviewUnshared;
     /** See {@link AuthBridgeRefreshDeps.forgetUnshared}. */
     readonly forgetUnshared?: ForgetUnshared;
     /** Lets a new guest stay on the device until something needs the server. */

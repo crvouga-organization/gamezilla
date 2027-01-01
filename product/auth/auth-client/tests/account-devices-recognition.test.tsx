@@ -13,6 +13,7 @@ import { AccountDevicesScreenView } from '@product/auth-client/account-devices-s
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -31,15 +32,23 @@ function mountDevices(
   const refresh = mock(() => {});
   const open = mock(() => {});
   const signOut = mock(() => {});
+  const [account, setAccount] = createSignal(
+    '3c9d2f10-0000-4000-8000-0000000000aa'
+  );
+  const [list, setList] = createSignal({ devices, syncFailed });
+  const synced = (next = [PHONE, WEB]) => {
+    setList({ devices: next, syncFailed: false });
+    flush();
+  };
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
         <AccountDevicesScreenView
           status="ready"
-          devices={devices}
-          accountId="3c9d2f10-0000-4000-8000-0000000000aa"
-          syncFailed={syncFailed}
+          devices={list().devices}
+          accountId={account()}
+          syncFailed={list().syncFailed}
           onRefresh={connected ? refresh : undefined}
           onSignIn={() => undefined}
           onOpenDevice={open}
@@ -52,7 +61,7 @@ function mountDevices(
       </TaskContext>
     </ClockProvider>
   ));
-  return { refresh, open, signOut };
+  return { refresh, open, signOut, synced, setAccount };
 }
 
 function rowText(deviceId: string): string {
@@ -81,6 +90,15 @@ test('a signed-in device this one cannot see into is not called inactive', () =>
   expect(screen.queryByText(/No active session/)).toBeNull();
   expect(rowText(WEB.id)).toContain('Last active');
   expect(rowText(PHONE.id)).toContain('Signed in until');
+});
+
+test('each activity or expiry date can wrap independently of the hardware description', () => {
+  mountDevices();
+  for (const stamp of [/Signed in until/, /Last active/, /Added /]) {
+    const line = screen.getByText(stamp);
+    expect(line).not.toHaveClass('truncate');
+    expect(line).toHaveTextContent(/2026/);
+  }
 });
 
 test('the list offers the remedy for a device that is not recognised', () => {
@@ -121,8 +139,61 @@ test('an incomplete list lets me recheck before the saved rows without opening o
 test('a device that has no saved rows can request the missing list', () => {
   const controls = mountDevices([], true);
   expect(screen.queryByText(/when you reconnect/i)).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Refresh devices' }));
+  const check = screen.getByRole('button', { name: 'Refresh devices' });
+  check.focus();
+  fireEvent.click(check);
   expect(controls.refresh).toHaveBeenCalledOnce();
+  controls.synced([]);
+  expect(screen.getByText('No devices to show yet')).toHaveFocus();
+});
+
+test.each([true, false])(
+  'refresh hands focus to the updated count with a saved device = %p',
+  (saved) => {
+    const controls = mountDevices(saved ? [PHONE] : [], true);
+    const check = screen.getByRole('button', { name: 'Refresh devices' });
+    check.focus();
+    fireEvent.click(check);
+    expect(controls.refresh).toHaveBeenCalledOnce();
+    expect(check).toHaveFocus();
+    controls.synced();
+    expect(screen.queryByText('Refresh devices')).toBeNull();
+    expect(screen.getByRole('heading', { name: '2 devices' })).toHaveFocus();
+    expect(rowText(PHONE.id)).toContain('This device');
+    expect(rowText(WEB.id)).toContain('Last active');
+    expect(controls.open).not.toHaveBeenCalled();
+    expect(controls.signOut).not.toHaveBeenCalled();
+  }
+);
+
+test('an updated copy of the retained device keeps focus where the reader moved it', () => {
+  const controls = mountDevices([PHONE], true);
+  const check = screen.getByRole('button', { name: 'Refresh devices' });
+  check.focus();
+  fireEvent.click(check);
+  const phone = screen.getByTestId(Handles.accountDevice(PHONE.id));
+  phone.focus();
+  controls.synced([{ ...PHONE, osVersion: '18.5' }, WEB]);
+  expect(screen.getByTestId(Handles.accountDevice(PHONE.id))).toBe(phone);
+  expect(phone).toHaveTextContent('18.5');
+  expect(phone).toHaveFocus();
+});
+
+test('a background recovery does not take focus', () => {
+  const controls = mountDevices([PHONE], true);
+  controls.synced();
+  expect(screen.getByRole('heading', { name: '2 devices' })).not.toHaveFocus();
+});
+
+test('a pending refresh does not follow the user to a different account', () => {
+  const controls = mountDevices([PHONE], true);
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh devices' }));
+  expect(screen.getByText(/refresh requested/i)).toBeTruthy();
+  controls.setAccount('3c9d2f10-0000-4000-8000-0000000000bb');
+  flush();
+  expect(screen.queryByText(/refresh requested/i)).toBeNull();
+  controls.synced();
+  expect(screen.getByRole('heading', { name: '2 devices' })).not.toHaveFocus();
 });
 
 test('while offline the list says when it will recheck and keeps the saved device accessible', () => {
