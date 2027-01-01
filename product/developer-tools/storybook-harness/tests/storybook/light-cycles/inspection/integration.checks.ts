@@ -6,10 +6,8 @@ test.use({
   video: { mode: 'retain-on-failure', size: { width: 1440, height: 900 } },
 });
 
-async function open(page: Page, story: string) {
-  await page.goto(
-    `/iframe.html?id=${story}&viewMode=story&globals=motion:system`
-  );
+async function open(page: Page, story: string, globals = 'motion:system') {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=${globals}`);
   const arena = page.getByTestId('game-session-board-arena');
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -17,6 +15,111 @@ async function open(page: Page, story: string) {
   );
   await page.evaluate(() => document.fonts.ready);
   return arena;
+}
+
+async function expectSeparate(first: Locator, second: Locator) {
+  const a = await first.boundingBox();
+  const b = await second.boundingBox();
+  if (!a || !b) throw new Error('Missing Light Cycles session content');
+  expect(
+    a.y + a.height <= b.y + 1 ||
+      b.y + b.height <= a.y + 1 ||
+      a.x + a.width <= b.x + 1 ||
+      b.x + b.width <= a.x + 1,
+    `Overlapping Light Cycles regions ${JSON.stringify([a, b])}`
+  ).toBe(true);
+}
+
+test('storybook integration: light-cycles host notice clears the arena, players and heading after resize', async ({
+  page,
+}) => {
+  const arena = await open(
+    page,
+    'screens-games-light-cycles-stage--riding',
+    'spaceGame:light-cycles;spaceViewpoint:guestHostOffline'
+  );
+  const toast = page.locator('[data-component="SpaceSessionNotice"]');
+  const players = page.locator('[data-game-players]');
+  const heading = page.locator('[data-game-heading]');
+  const drawing = arena.getByTestId('game-session-board-arena-drawing');
+  for (const [width, height] of [
+    [1024, 590],
+    [1024, 576],
+    [1024, 600],
+    [520, 320],
+    [480, 320],
+    [1024, 590],
+  ] as const) {
+    await test.step(`${width}×${height}`, async () => {
+      await page.setViewportSize({ width, height });
+      await expect(toast).toBeInViewport({ ratio: 1 });
+      await expect(drawing).toBeInViewport({ ratio: 0.998 });
+      expect((await drawing.boundingBox())?.height).toBeGreaterThan(100);
+      await expectSeparate(toast, drawing);
+      await expectSeparate(toast, heading);
+      await expectSeparate(toast, players);
+      await expectSeparate(heading, players);
+      expect(
+        await players.evaluate((rail) =>
+          Math.max(
+            rail.scrollHeight - rail.clientHeight,
+            rail.scrollWidth - rail.clientWidth
+          )
+        )
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+  const focus = page.getByTestId('space-focus-board');
+  for (const height of [590, 320]) {
+    await page.setViewportSize({ width: 1024, height });
+    await expectSeparate(toast, focus);
+    await focus.click();
+    await expect(focus).toHaveAttribute('aria-pressed', 'true');
+    await expectSeparate(toast, drawing);
+    await focus.click();
+    await expect(focus).toHaveAttribute('aria-pressed', 'false');
+    await expectSeparate(toast, drawing);
+  }
+});
+
+for (const [story, globals] of [
+  ['riding', 'spaceGame:light-cycles;spaceViewpoint:guestHostOffline'],
+  ['reconnecting', 'motion:system'],
+] as const) {
+  test(`storybook integration: light-cycles reconnect notice leaves the arena visible (${story})`, async ({
+    page,
+  }) => {
+    const arena = await open(
+      page,
+      `screens-games-light-cycles-stage--${story}`,
+      globals
+    );
+    const notice = arena
+      .getByTestId('game-session-board-arena-overlay')
+      .locator(':scope > *');
+    const drawing = arena.getByTestId('game-session-board-arena-drawing');
+    await expect(arena).toHaveAttribute('data-interactive', 'false');
+    await expect(notice).toContainText('Reconnecting');
+    await expect(notice).toContainText('Steering');
+    for (const [width, height] of [
+      [568, 320],
+      [480, 320],
+      [320, 454],
+      [320, 568],
+      [360, 640],
+      [390, 844],
+      [844, 390],
+      [932, 430],
+      [1024, 590],
+    ] as const) {
+      await test.step(`${width}×${height}`, async () => {
+        await page.setViewportSize({ width, height });
+        await expect(notice).toBeInViewport({ ratio: 1 });
+        await expect(drawing).toBeInViewport({ ratio: 0.998 });
+        await expectSeparate(notice, drawing);
+      });
+    }
+  });
 }
 
 async function record(arena: Locator, info: TestInfo, name: string) {

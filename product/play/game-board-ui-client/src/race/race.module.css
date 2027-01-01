@@ -37,6 +37,83 @@
   flex: 1;
 }
 
+@container arena-room (height > 0px) {
+  [data-dimmed="true"] + .hint:has(> span:only-child) {
+    display: contents;
+  }
+}
+
+:global(body):has(
+  [data-space-session][data-layout="wide"]
+    [data-game-fixed]
+    .race
+    [data-dimmed="true"]
+) {
+  & [data-space-session] > [data-component="ToastStackReserve"] {
+    display: block;
+  }
+  & [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+    top: calc(var(--ui-bar-height) + var(--ui-space-6));
+  }
+  @supports (position-anchor: --cycle-players) {
+    &:has([data-action="focus-board"][aria-pressed="false"]) {
+      & [data-space-session] > [data-component="ToastStackReserve"] {
+        display: none;
+      }
+      & [data-game-players] {
+        anchor-name: --cycle-players;
+      }
+      & [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+        position-anchor: --cycle-players;
+        inset: calc(anchor(bottom) + var(--ui-space-2))
+          calc(anchor(right) + var(--ui-space-2)) auto
+          calc(anchor(left) + var(--ui-space-2));
+        width: auto;
+      }
+    }
+  }
+}
+
+@media (440px <= width < 550px) and (height <= 440px) {
+  [data-space-session][data-layout="compact"]:has(> [data-view-actions])
+    [data-game-column]:has([data-seat-count="3"] .race [data-dimmed="true"]) {
+    --race-panel: min(18rem, 64%);
+    & > [data-game-fixed] {
+      grid-template-columns: minmax(0, 1fr) var(--race-panel);
+    }
+    & > [data-game-heading]:first-child {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      inline-size: var(--race-panel);
+      block-size: 3rem;
+      padding-inline: var(--ui-space-2);
+      z-index: 1;
+    }
+    & [data-player-rail] {
+      display: grid;
+      grid-template-columns: auto auto;
+    }
+    & [data-chip-frame] {
+      padding-inline: var(--ui-space-1);
+      gap: var(--ui-space-1);
+    }
+  }
+
+  [data-space-session]:not(:has(> [data-view-actions]))
+    [data-game-column]:has([data-seat-count="3"] .race [data-dimmed="true"]) {
+    & > [data-game-heading] {
+      --game-heading-room: var(--ui-control-size-md);
+    }
+    & [data-player-rail] {
+      flex-wrap: nowrap;
+      & > [data-seat-item] {
+        flex-basis: 0;
+      }
+    }
+  }
+}
+
 @container arena-room (width < 360px) {
   .race {
     --race-hint-room: max(
