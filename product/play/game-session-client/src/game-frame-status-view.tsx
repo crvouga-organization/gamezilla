@@ -208,13 +208,32 @@ export function FrameErrorView(props: {
 export function FrameDrawOfferLine(props: {
   readonly play: FramePlay;
   readonly people?: FramePeople | undefined;
+  readonly turns?: boolean;
 }): JSX.Element {
   return (
     <TurnUpdate
       event="offer"
       answerRequired={props.play.canAnswerDraw}
       testId="game-session-draw-offer"
-      title={<FrameDrawOfferWords play={props.play} people={props.people} />}
+      title={
+        <>
+          <FrameDrawOfferWords play={props.play} people={props.people} />
+          <Show when={props.play.drawVotes}>
+            {(votes) => (
+              <>
+                {' '}
+                <Trans>
+                  {votes().agreed}/{votes().total} agreed.
+                </Trans>
+              </>
+            )}
+          </Show>
+          <Show when={props.turns}>
+            {' '}
+            <Trans>A move cancels the offer.</Trans>
+          </Show>
+        </>
+      }
     />
   );
 }
@@ -224,28 +243,33 @@ function FrameDrawOfferWords(props: {
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   return (
-    <>
-      <Show
-        when={props.play.canAnswerDraw}
-        fallback={<Trans>A draw is offered. Waiting for an answer.</Trans>}
-      >
+    <Show
+      when={props.play.drawOfferer}
+      fallback={
         <Show
-          when={props.play.drawOfferer}
-          fallback={<Trans>You were offered a draw.</Trans>}
+          when={props.play.canAnswerDraw}
+          fallback={<Trans>You offered a draw.</Trans>}
         >
-          {(offerer) => (
-            <>
-              <FramePersonName
-                person={offerer().person}
-                plainName={offerer().plainName}
-                people={props.people}
-              />{' '}
-              <Trans>offered you a draw.</Trans>
-            </>
-          )}
+          <Trans>You were offered a draw.</Trans>
         </Show>
-      </Show>
-    </>
+      }
+    >
+      {(offerer) => (
+        <>
+          <FramePersonName
+            person={offerer().person}
+            plainName={offerer().plainName}
+            people={props.people}
+          />{' '}
+          <Show
+            when={props.play.canAnswerDraw}
+            fallback={<Trans>offered a draw.</Trans>}
+          >
+            <Trans>offered you a draw.</Trans>
+          </Show>
+        </>
+      )}
+    </Show>
   );
 }
 

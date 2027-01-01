@@ -84,6 +84,12 @@ function drawFacts(
   const offerable = drawOffers && playing && takesDrawOffer(game);
   return {
     drawOffered: offer !== '',
+    drawVotes: offer
+      ? {
+          agreed: new Set([offer, ...game.drawAcceptedBy]).size,
+          total: game.sides.length,
+        }
+      : undefined,
     offerAgainLater: offerable && declined,
     canOfferDraw: offerable && !declined && !frameViewerHeld(model),
     heldOfferDraw: offerable && !declined && frameViewerHeld(model),

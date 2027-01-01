@@ -133,6 +133,7 @@ export function FramePlayLine(props: { session: FramePlayProps }): JSX.Element {
         <FrameDrawOfferLine
           play={props.session.play}
           people={props.session.people}
+          turns={props.session.record?.turns !== false}
         />
       </Match>
     </Switch>
