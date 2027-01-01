@@ -416,11 +416,7 @@ test('a fresh change after a year of play returns no unrelated monthly keys', as
       hintAuth: AUTH_BOB,
     });
     expect(await settle(AUTH_ALICE)).toBe(true);
-    expect(h.replyBytes).toEqual([
-      2,
-      JSON.stringify([{ ok: 1 }]).length,
-      2,
-    ]);
+    expect(h.replyBytes).toEqual([2, JSON.stringify([{ ok: 1 }]).length, 2]);
   } finally {
     await h.raw.disconnect();
   }
