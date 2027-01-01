@@ -59,6 +59,9 @@ Turbo tasks on main. Run a scope locally with `mise run verify-source -- 'Contra
 [Resume Verification](../.github/workflows/ops-resume-verification.yml) recovers
 missed source runs. Secret scanning covers intervening commits. Live probes
 and randomized discovery keep sampling even when source is unchanged.
+Each [Verify Availability](../.github/workflows/verify-availability.yml) run
+starts the next one after the five-minute `factory-clock` wait, because GitHub
+drops scheduled runs. Dispatch it once if the chain ever breaks.
 
 ## Failure reporting
 

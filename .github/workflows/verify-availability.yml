@@ -45,3 +45,38 @@ jobs:
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: bun run product/infrastructure/infra-observability-server/scripts/outside-probes.ts --env prd
+
+  # GitHub drops most scheduled starts, which leaves the probes' slices without evidence.
+  monitors-next-round:
+    name: monitors:next-round
+    needs: monitors-outside-probes
+    if: "!cancelled() && github.ref == 'refs/heads/main'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: factory-clock
+      deployment: false
+    permissions:
+      actions: write # start the next probe round
+    steps:
+      - name: Start the next round unless a newer run keeps the cadence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          started=$(gh run view "$RUN_ID" --json createdAt --jq '.createdAt | fromdateiso8601')
+          rest=$((started + 300 - $(date +%s)))
+          if ((rest > 0)); then sleep "$rest"; fi
+          newest=$(gh run list --workflow verify-availability.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+          if ((newest > RUN_ID)); then
+            echo "Run $newest keeps the cadence."
+            exit 0
+          fi
+          for pause in 5 20 60 0; do
+            if gh workflow run verify-availability.yml --ref main; then exit 0; fi
+            sleep "$pause"
+          done
+          echo "::error::The next probe round could not be started"
+          exit 1

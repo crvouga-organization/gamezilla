@@ -1,0 +1,4 @@
+{
+  "summary": "Outside probes stopped for hours when GitHub fired no scheduled runs. Each Verify Availability round now starts the next one.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/workflow-remote.test.ts"
+}
