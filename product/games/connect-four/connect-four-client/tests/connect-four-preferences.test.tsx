@@ -225,7 +225,13 @@ test('Pop Out names the chosen action and never marks a disc that left the rack'
   expect(caption).toHaveTextContent('Select twice to pop');
   click(column(playing, 1));
   flush();
-  expect(caption).toHaveTextContent('Confirm pop · Column 1');
+  expect(caption).toHaveTextContent('Select 1 again to pop');
+  expect(playing.getByTestId('board-keyboard-help')).toHaveTextContent(
+    'Enter to pop from 1'
+  );
+  expect(playing.getByTestId('board')).toHaveAccessibleDescription(
+    /Select column 1 again to pop Enter or Space to confirm/
+  );
   expect(playing.drops).toEqual([]);
   playing.unmount();
   const popped = replaySteps(rules, [...drops, { kind: 'pop', column: 0 }]);
@@ -303,6 +309,9 @@ describe('confirm before dropping', () => {
     expect(view.drops).toEqual([]);
     expect(column(view, 2).getAttribute('data-previewed')).toBe('true');
     expect(column(view, 5).getAttribute('data-previewed')).toBe('false');
+    expect(view.getByTestId('board-rack-caption')).toHaveTextContent(
+      'Select 2 again to drop'
+    );
     click(column(view, 2));
     flush();
     expect(view.drops).toEqual([1]);
@@ -349,12 +358,22 @@ describe('what the board shows the eye before a drop', () => {
     click(column(view, 5));
     flush();
     expect(notice(view)).toBe('true');
-    expect(guide).toHaveTextContent('Confirm drop · Column 5');
+    expect(guide).toHaveTextContent('Select 5 again to drop');
+    expect(view.getByTestId('board-keyboard-help')).toHaveTextContent(
+      'Enter to drop in 5'
+    );
+    expect(view.getByTestId('board')).toHaveAccessibleDescription(
+      'Select column 5 again to drop Enter or Space to confirm. Choose another column to change your selection.'
+    );
     expect(prompt(view)).toBe('Select column 5 again to drop');
     click(column(view, 5));
     flush();
     expect(view.drops).toEqual([4]);
     expect(notice(view)).toBe('true');
+    expect(guide).toHaveTextContent('Select twice to drop');
+    expect(view.getByTestId('board')).toHaveAccessibleDescription(
+      /Enter or Space twice to confirm/
+    );
     view.unmount();
   });
 

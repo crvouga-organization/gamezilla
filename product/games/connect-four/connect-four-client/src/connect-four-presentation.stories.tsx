@@ -379,6 +379,9 @@ export const ColumnChosen: Story = {
     await expect(column).toHaveAttribute('data-previewed', 'true');
     const prompt = canvas.getByTestId('game-session-board-prompt');
     await expect(prompt).toHaveTextContent('Select column 6 again to drop');
+    await expect(
+      canvas.getByTestId('game-session-board-rack-caption')
+    ).toHaveTextContent('Select 6 again to drop');
     const number = within(column).getByText('6');
     await expect(number).toBeVisible();
     await expect(prompt.getBoundingClientRect().bottom).toBeLessThanOrEqual(

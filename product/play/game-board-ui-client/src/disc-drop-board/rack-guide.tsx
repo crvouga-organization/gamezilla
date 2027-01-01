@@ -22,8 +22,8 @@ function confirmation(
   const column = selectedColumn(board, target);
   if (column !== undefined) {
     return board.popMode
-      ? t`Confirm pop · Column ${column}`
-      : t`Confirm drop · Column ${column}`;
+      ? t`Select ${column} again to pop`
+      : t`Select ${column} again to drop`;
   }
   return board.popMode ? t`Select twice to pop` : t`Select twice to drop`;
 }
@@ -45,7 +45,10 @@ function rackKeys(board: DiscDropBoardProps, target: number | null): string {
   if (!board.interactive) return t`Inspect · 1–${columns} or ← →`;
   if (board.confirming) {
     const column = selectedColumn(board, target);
-    if (column !== undefined) return t`Enter to confirm · ${column}`;
+    if (column !== undefined)
+      return board.popMode
+        ? t`Enter to pop from ${column}`
+        : t`Enter to drop in ${column}`;
     return t`1–${columns} or ← → · Enter twice`;
   }
   return board.popMode
@@ -65,8 +68,15 @@ export function RackGuide(props: {
       ? rackCaption(props.board, props.target)
       : undefined
   );
-  const description = (line: string, keys: string): string =>
-    props.board.interactive ? keys : t`${line}. ${keys}`;
+  const description = (line: string, keys: string): string => {
+    if (!props.board.interactive) return t`${line}. ${keys}`;
+    if (
+      props.board.confirming &&
+      selectedColumn(props.board, props.target) !== undefined
+    )
+      return t`Enter or Space to confirm. Choose another column to change your selection.`;
+    return keys;
+  };
   const testId = () => `${props.board.testId}-keyboard-help`;
   return (
     <Show when={props.text} keyed>
