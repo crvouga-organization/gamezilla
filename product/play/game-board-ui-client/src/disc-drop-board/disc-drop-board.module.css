@@ -126,9 +126,14 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.number:not([data-disc="0"]) > span {
-  padding-inline: var(--ui-space-2);
+.number > span {
+  display: grid;
+  place-items: center;
+  width: var(--ui-space-5);
+  max-width: 100%;
   border-radius: var(--ui-radius-full);
+}
+.number:not([data-disc="0"]) > span {
   background: var(--disc-hole);
 }
 .column:focus-visible {
@@ -192,6 +197,29 @@
 }
 .board[data-numbered="true"] .viewport {
   grid-row: 2;
+}
+.board:has(.rackGuide) .prompt[data-notice="true"] {
+  display: none;
+}
+.rackGuide {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  padding-inline: var(--ui-space-1);
+  border-radius: var(--ui-radius-control);
+  background: var(--disc-hole);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-space-4);
+  text-align: center;
+}
+.rackGuide > span {
+  grid-area: 1 / 1;
+}
+.board[data-keyboard-help="true"] .rackGuide > :first-child,
+.board[data-keyboard-help="false"] .rackGuide > :last-child {
+  visibility: hidden;
 }
 .cell {
   display: grid;

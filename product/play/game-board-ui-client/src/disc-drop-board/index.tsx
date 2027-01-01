@@ -18,6 +18,7 @@ import {
 import { DiscCell, DropMarker } from './disc-cell';
 import styles from './disc-drop-board.module.css';
 import { RackViewport } from './rack-gestures';
+import { RackGuide } from './rack-guide';
 import { WinningLine } from './winning-line';
 export type DiscDropBoardProps = {
   readonly cells: readonly number[];
@@ -147,10 +148,11 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
           dataSet={{ testid: `${props.testId}-refusal` }}
         />
       </Show>
-      <KeyboardHelp
+      <RackGuide
         id={keyboardHelpId}
+        target={input.target()}
+        board={props}
         text={thumbnail() ? undefined : props.keyboardHelp}
-        testId={props.testId}
       />
       <DiscColumns board={props} input={input} thumbnail={thumbnail()} />
     </div>
@@ -323,26 +325,6 @@ function createBoardInput(
     promptText,
     navigate,
   };
-}
-
-function KeyboardHelp(props: {
-  id: string;
-  text: string | undefined;
-  testId: string;
-}): JSX.Element {
-  return (
-    <Show when={props.text} keyed>
-      {(text) => (
-        <p
-          id={props.id}
-          class={`${styles['keyboardHelp']} text textCaption`}
-          data-testid={`${props.testId}-keyboard-help`}
-        >
-          {text}
-        </p>
-      )}
-    </Show>
-  );
 }
 
 function describedBy(...ids: (string | undefined)[]): string | undefined {

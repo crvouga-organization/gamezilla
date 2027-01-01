@@ -4,6 +4,71 @@ import { boardContext } from './matrix';
 
 test.use(boardContext(390));
 
+test('storybook integration: connect-four inspection keeps the winning line in view on a short phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await openBoard(page, 'lost');
+  await page.getByTestId('game-result-close').click();
+  const rack = page.getByTestId('game-session-board');
+  const caption = page.getByTestId('game-session-board-rack-caption');
+  await expect(caption).toHaveText('Last move · Column 4');
+  await expect(caption).toBeVisible();
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  const before = await rack.boundingBox();
+  await page.getByTestId('game-show-result').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('game-session-board-column-1')).toBeFocused();
+  await expect(
+    page.getByTestId('game-session-board-keyboard-help')
+  ).toBeVisible();
+  await page.keyboard.press('7');
+  await expect(page.getByTestId('game-session-board-column-7')).toBeFocused();
+  await expect(rack).toBeInViewport({ ratio: 1 });
+  expect(await rack.boundingBox()).toEqual(before);
+  await page.keyboard.press('Shift+Tab');
+  await expect(caption).toBeVisible();
+  expect(await rack.boundingBox()).toEqual(before);
+});
+
+for (const [story, keys] of [
+  ['drop-a-disc', '1–7 or ← → · Enter drops'],
+  ['confirm-before-dropping', '1–7 or ← → · Enter twice'],
+  ['watching', 'Inspect · 1–7 or ← →'],
+] as const) {
+  test(`storybook integration: connect-four keeps a steady short-phone rack for ${story}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openBoard(page, story);
+    const rack = page.getByTestId('game-session-board');
+    const column = page.getByTestId('game-session-board-column-7');
+    const guide = page.getByTestId('game-session-board-keyboard-help');
+    await expect(guide).toBeHidden();
+    const before = await rack.boundingBox();
+    const cells = await rack.getAttribute('data-cells');
+    await page.getByTestId('game-session-board-column-1').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(guide).toBeVisible();
+    await expect(guide).toHaveText(keys);
+    await page.keyboard.press('7');
+    await expect(column).toBeFocused();
+    if (story === 'confirm-before-dropping') {
+      await page.keyboard.press('Enter');
+      await expect(guide).toHaveText('Enter to confirm · 7');
+      await expect(column).toHaveAccessibleName(/Drop in column 7 to confirm/);
+    }
+    await expect(rack).toHaveAttribute('data-cells', cells ?? '');
+    await expect(rack).toBeInViewport({ ratio: 1 });
+    expect(await rack.boundingBox()).toEqual(before);
+    expect((await column.boundingBox())?.width).toBeGreaterThanOrEqual(24);
+    await page.keyboard.press('Shift+Tab');
+    await expect(guide).toBeHidden();
+    expect(await rack.boundingBox()).toEqual(before);
+  });
+}
+
 // regression: connect-four-evidence-waits-for-spectator-enable
 test('storybook integration: connect-four spectator native touch remains inert', async ({
   page,
