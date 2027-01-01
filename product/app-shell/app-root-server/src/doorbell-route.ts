@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { PubSub } from '@platform/pubsub-shared/interface';
-import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-ring';
+import { hubUpgradeRequest } from '@platform/pubsub-websocket-server/hub-upgrade';
 import {
   askedDoor,
   doorbellHubName,

@@ -3,6 +3,7 @@ import type {
   StoredObject,
 } from '@platform/object-store-shared/interface';
 import type { EdgeCache } from '@product/app-root-shared/server-env';
+import { retainedAssetKey } from './retained-asset-key';
 
 const RETAINED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const RETAINED_MISS_TTL_SECONDS = 5;
@@ -32,17 +33,6 @@ function archivedCopies(key: string, nowMs: number): readonly string[] {
     archiveKey(key, nowMs - age * DAY_MS)
   );
   return [...copies, key];
-}
-
-export function retainedAssetKey(pathname: string): string | null {
-  if (
-    !/^\/assets\/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(
-      pathname
-    ) ||
-    pathname.includes('..')
-  )
-    return null;
-  return pathname.slice('/assets/'.length);
 }
 
 export function retainedLookupUrl(request: Request, key: string): string {

@@ -7,10 +7,8 @@ import {
   type HubNamespace,
   type HubPublisherOptions,
 } from '@platform/pubsub-websocket-server/hub-publisher';
-import {
-  connectAtHome,
-  createHubRing,
-} from '@platform/pubsub-websocket-server/hub-ring';
+import { createHubRing } from '@platform/pubsub-websocket-server/hub-ring';
+import { connectAtHome } from '@platform/pubsub-websocket-server/hub-upgrade';
 import {
   encodeFrame,
   parseHubFrame,

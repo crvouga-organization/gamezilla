@@ -12,9 +12,11 @@ import type {
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import type { HubMuxHandler } from '@platform/pubsub-websocket-server/hub';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
-import { isFeatureFlagEnabled } from '@product/app-config-shared/feature-flags';
+import {
+  isFeatureFlagEnabled,
+  parseFeatureFlagOverrides,
+} from '@product/app-config-shared/feature-flags';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
-import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import {
   createRoomAuthorityStore,
   isRoomAuthorityPath,
@@ -71,7 +73,9 @@ export class PubSubHub {
   }
 
   private muxHandler(): HubMuxHandler | undefined {
-    const overrides = readFeatureFlagOverrides(this.env);
+    const overrides = parseFeatureFlagOverrides(
+      this.env.FEATURE_FLAG_OVERRIDES
+    );
     if (!isFeatureFlagEnabled('mux_session_ws', { overrides })) {
       return undefined;
     }
