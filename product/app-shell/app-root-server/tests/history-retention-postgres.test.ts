@@ -25,7 +25,7 @@ type OutboxEnv = ConstructorParameters<typeof Outbox>[0]['env'];
 const DAY_MS = 86_400_000;
 const TRAIL_DAYS = 30;
 const WORK_DAYS = 1;
-const RECEIPT_DAYS = 2;
+const RECEIPT_DAYS = 7;
 const ALLOWANCE_DAYS = 100;
 const START = Date.parse('2026-11-29T12:00:00.000Z');
 
@@ -297,7 +297,7 @@ test('a kind of record that cannot be deleted leaves the others their turn', asy
   }
 });
 
-test('receipts of saved changes shrink to a mark each after two days', async () => {
+test('receipts of saved changes shrink to a mark each after a week', async () => {
   const h = await openHistory();
   try {
     await h.round();

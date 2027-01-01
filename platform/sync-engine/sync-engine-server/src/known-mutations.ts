@@ -10,10 +10,7 @@ const DAY_MS = 86_400_000;
 const CLOCK_SLACK_MS = 5 * 60_000;
 const LONGEST_CLOCK_LEAD_MS = 400 * DAY_MS;
 
-// Safe at 48h: leaves a full 24h buffer above mayOutliveItsReceipt's 24h fast
-// path (plus 5m clock slack), keeps write rejections 48h, and preserves applied
-// mutation idempotency for 13 months in sync_engine_known_mutations.
-export const RECEIPT_KEPT_MS = 2 * DAY_MS;
+export const RECEIPT_KEPT_MS = 7 * DAY_MS;
 const MONTHS_KNOWN = 13;
 export const CHANGES_KNOWN_PER_MONTH = 20_000;
 
