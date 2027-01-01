@@ -22,6 +22,7 @@ function Dinosaur(): JSX.Element {
   );
 }
 
+/** Draws the square product logo at the requested size in pixels. */
 export function ProductMark(props: { size: number }): JSX.Element {
   return (
     <svg
@@ -58,6 +59,7 @@ function Pawn(props: { x: number; color: string }): JSX.Element {
   );
 }
 
+/** Decorative game table for menus. The surrounding control supplies its accessible name. */
 export function GameTableArt(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {
