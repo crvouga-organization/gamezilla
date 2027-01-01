@@ -26,7 +26,11 @@ import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendUserScreenView } from './friend-user-screen-view';
-import { FriendUserScenario } from './friend-user-success.example';
+import {
+  checkFriendsList,
+  checkLongName,
+  FriendUserScenario,
+} from './friend-user-success.example';
 
 const MORGAN_ID = '5a1e0000-0000-4000-8000-000000000003';
 
@@ -321,16 +325,7 @@ export const LongName: Story = {
       username: markWritten('username', 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'),
     },
   },
-  play: async ({ canvasElement }) => {
-    const heading = await within(canvasElement).findByTestId(
-      Handles.friendUserUsername
-    );
-    await canvasElement.ownerDocument.fonts.ready;
-    await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
-    await expect(heading.scrollHeight).toBeLessThanOrEqual(
-      heading.clientHeight
-    );
-  },
+  play: checkLongName,
 };
 
 /** Their username is no longer allowed: the profile shows their stable stand-in name. */
@@ -533,6 +528,7 @@ export const SocialFriendsTab: Story = {
   render: (args) => (
     <SocialFriendUser args={args} view={MORGAN_VIEW} tab="friends" />
   ),
+  play: checkFriendsList('visible'),
 };
 
 /** Their friends list is private. */
@@ -545,18 +541,20 @@ export const SocialFriendsTabPrivate: Story = {
       friends={{ data: { restricted: true, total: 0, friends: [] } }}
     />
   ),
+  play: checkFriendsList('private'),
 };
 
-/** They have no friends anyone may see. */
+/** The visitor has no visible friends to browse. */
 export const SocialFriendsTabEmpty: Story = {
   render: (args) => (
     <SocialFriendUser
       args={args}
-      view={MORGAN_VIEW}
+      view={{ ...MORGAN_VIEW, friendsCount: 0, mutualFriendsCount: 0 }}
       tab="friends"
       friends={{ data: { restricted: false, total: 0, friends: [] } }}
     />
   ),
+  play: checkFriendsList('empty'),
 };
 
 /** Their match history is private. */

@@ -102,6 +102,7 @@ function requestEngine() {
 }
 
 function OutgoingProfile(props: {
+  readonly username: string;
   readonly requestId: () => string | null;
   readonly status: FriendshipStatus;
   readonly view: UserProfileViewResult | null;
@@ -119,7 +120,7 @@ function OutgoingProfile(props: {
       presence="shown"
       profile={{
         userId: MORGAN,
-        username: markWritten('username', 'morgan'),
+        username: markWritten('username', props.username),
         avatarConfig: null,
       }}
       requestOutcome={outcome()}
@@ -151,7 +152,7 @@ function OutgoingProfile(props: {
   );
 }
 
-function renderOutgoingRequest() {
+function renderOutgoingRequest(username = 'morgan', width = 390) {
   const harness = createHarnessClock();
   const fixture = requestEngine();
   const [requestId, setRequestId] = createSignal<string | null>('current');
@@ -161,10 +162,11 @@ function renderOutgoingRequest() {
   const cancelRequest = mock(() => Promise.resolve());
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
-      <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
+      <TaskContext viewport={{ width, height: 844 }} destination={router}>
         <ModerationProvider rules={shippedModerationRules()}>
           <SyncEngineProvider value={fixture.engine}>
             <OutgoingProfile
+              username={username}
               requestId={requestId}
               status={requestId() ? 'pending_outgoing' : status()}
               view={view()}
@@ -299,30 +301,34 @@ test('a new outgoing request does not inherit an older confirmation or refusal',
   expect(screen.queryByText('Request sent')).toBeNull();
 });
 
-test('the primary profile identity exposes the complete valid 32-character username', () => {
-  // regression: friend-profile-valid-username-clipped
-  const username = 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww';
-  renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <ModerationProvider rules={shippedModerationRules()}>
-        <FriendProfileHeader
-          profile={{
-            userId: '5a1e0000-0000-4000-8000-000000000003',
-            username: markWritten('username', username),
-            avatarConfig: null,
-          }}
-          joinedAt={null}
-        />
-      </ModerationProvider>
-    </TaskContext>
-  ));
-  const identity = screen.getByRole('heading', {
-    level: 2,
-    name: `@${username}`,
-  });
-  expect(identity).toHaveTextContent(`@${username}`);
-  expect(identity).not.toHaveClass('truncate');
-});
+test.each([12, 32])(
+  'the profile shows a complete %i-character username once, under a short title',
+  (length) => {
+    // regression: friend-profile-valid-username-clipped
+    const username = 'w'.repeat(length);
+    const { setView } = renderOutgoingRequest(username, 320);
+    setView({
+      ...PRIVATE_PROFILE,
+      username: markWritten('username', username),
+    });
+    flush();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Player'
+    );
+    expect(
+      screen.getAllByRole('heading', { name: `@${username}` })
+    ).toHaveLength(1);
+    const identity = screen.getByRole('heading', {
+      level: 2,
+      name: `@${username}`,
+    });
+    expect(identity).toHaveTextContent(`@${username}`);
+    expect(identity).not.toHaveClass('truncate');
+    const joined = screen.getByText('Joined November 2023');
+    expect(joined).toBeVisible();
+    expect(joined.closest('[data-kind="profile-facts"]')).toBeInTheDocument();
+  }
+);
 
 test('the line for the joining date is there before the date is', () => {
   const [joinedAt, setJoinedAt] = createSignal<string | null | undefined>(
@@ -353,17 +359,22 @@ test('the line for the joining date is there before the date is', () => {
   expect(lines()).toEqual([]);
 });
 
-test('a profile holds the words beside the picture and its sections until their reads land', () => {
-  const { setHeld } = renderOutgoingRequest();
+test('a friend stays named while availability and profile sections are pending', () => {
+  const { setHeld, setRequestId, setStatus } = renderOutgoingRequest();
+  setRequestId(null);
+  setStatus('friends');
   setHeld(true);
   flush();
-  expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+  const name = screen.getByRole('heading', { level: 2, name: '@morgan' });
+  expect(name).toBeVisible();
+  const checking = screen.getByText('Checking availability…');
+  expect(checking).toHaveAttribute('role', 'status');
+  expect(checking).toHaveAttribute('aria-live', 'polite');
   expect(screen.queryByText('Played with @morgan')).toBeNull();
   setHeld(false);
   flush();
-  expect(
-    screen.getByRole('heading', { level: 2, name: '@morgan' })
-  ).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: '@morgan' })).toBe(name);
+  expect(screen.queryByText('Checking availability…')).toBeNull();
   expect(screen.getByText('Played with @morgan')).toBeVisible();
 });
 

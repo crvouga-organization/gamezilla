@@ -264,23 +264,7 @@ test('storybook integration: literal account retry label stays readable on a pho
   await assertAccountRetry(page, 390);
 });
 
-async function assertFriendName(page: Page, width: number) {
-  await open(page, 'screens-friends-user--long-name', width);
-  const name = page.getByTestId('friend-user-username');
-  await expect(name).toHaveText('@wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww');
-  const headings = page.getByRole('heading');
-  const failures = await headings.evaluateAll((elements) =>
-    elements.flatMap((element) => {
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      const fits = rect.left >= 0 && rect.right <= innerWidth;
-      const overflowIsReadable =
-        element.scrollWidth <= element.clientWidth ||
-        (style.overflowX === 'hidden' && style.textOverflow === 'ellipsis');
-      return fits && overflowIsReadable ? [] : [element.textContent];
-    })
-  );
-  expect(failures).toEqual([]);
+async function assertFriendTitleBeforeMenu(page: Page) {
   const title = await page.getByRole('heading', { level: 1 }).boundingBox();
   const menu = await page
     .locator('header [aria-haspopup="menu"]')
@@ -290,39 +274,68 @@ async function assertFriendName(page: Page, width: number) {
   expect(menu).not.toBeNull();
   if (title === null || menu === null)
     throw new Error('Profile header controls are missing');
-  const headerGeometry = await page
-    .locator('header')
-    .first()
-    .evaluate((header) =>
-      Array.from(
-        header.querySelectorAll(
-          '[data-component="ActionBar"], [data-component="ActionBar"] > div, h1, button'
-        )
-      ).map((element) => {
-        const rect = element.getBoundingClientRect();
-        const css = getComputedStyle(element);
-        return {
-          name: element.getAttribute('aria-label') ?? element.textContent,
-          component: element.getAttribute('data-component'),
-          left: rect.left,
-          right: rect.right,
-          width: rect.width,
-          minWidth: css.minWidth,
-          shrink: css.flexShrink,
-        };
-      })
-    );
+  expect(title.x + title.width).toBeLessThanOrEqual(menu.x);
+}
+
+async function assertFriendName(page: Page, width: number) {
+  await open(page, 'screens-friends-user--long-name', width);
+  const name = page.getByTestId('friend-user-username');
+  const handle = `@${'w'.repeat(32)}`;
+  await expect(name).toHaveText(handle);
+  await expect(page.getByRole('heading', { name: handle })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Player');
+  await expect(name.getByText(handle)).toHaveCSS('user-select', 'text');
+  const portrait = page.locator(
+    '[data-component="ProfileIdentity"] [data-component="Avatar"]'
+  );
+  const image = await portrait.boundingBox();
+  const heading = await name.boundingBox();
+  if (!image || !heading) throw new Error('Profile identity is missing');
+  if (width <= 390)
+    expect(heading.y).toBeGreaterThanOrEqual(image.y + image.height);
+  else expect(heading.x).toBeGreaterThanOrEqual(image.x + image.width);
+  const lines = (element: HTMLElement | SVGElement) =>
+    element.getBoundingClientRect().height /
+    Number.parseFloat(getComputedStyle(element).lineHeight);
+  expect(await name.evaluate(lines)).toBeLessThanOrEqual(3);
   expect(
-    title.x + title.width,
-    JSON.stringify(headerGeometry)
-  ).toBeLessThanOrEqual(menu.x);
+    await page.getByText('Joined November 2023').evaluate(lines)
+  ).toBeLessThanOrEqual(1);
+  const headings = page.getByRole('heading');
+  const failures = await headings.evaluateAll((elements) =>
+    elements.flatMap((element) => {
+      const rect = element.getBoundingClientRect();
+      const fits = rect.left >= 0 && rect.right <= innerWidth;
+      return fits && element.scrollWidth <= element.clientWidth
+        ? []
+        : [element.textContent];
+    })
+  );
+  expect(failures).toEqual([]);
+  await assertFriendTitleBeforeMenu(page);
+  if (width > 390) return;
+  const size = await name.evaluate(
+    (heading) => 2 * Number.parseFloat(getComputedStyle(heading).fontSize)
+  );
+  await page.addInitScript((px) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      `[data-testid="friend-user-username"] { font-size: ${px}px; line-height: 1.4; }`
+    );
+    document.adoptedStyleSheets.push(sheet);
+  }, size);
+  await open(page, 'screens-friends-user--long-name', width);
+  await expect(name).toHaveCSS('font-size', `${size}px`);
+  await expect(name).toHaveAccessibleName(handle);
+  expect(await textBounds(name)).toEqual([]);
+  expect(await name.evaluate(lines)).toBeLessThanOrEqual(6);
 }
 
 // regression: friend-long-name-escapes-profile
 test('storybook integration: literal a long friend name stays inside its profile on a phone', async ({
   page,
 }) => {
-  await assertFriendName(page, 390);
+  await assertFriendName(page, 320);
 });
 
 // regression: friend-profile-unavailable-recovery-missing
