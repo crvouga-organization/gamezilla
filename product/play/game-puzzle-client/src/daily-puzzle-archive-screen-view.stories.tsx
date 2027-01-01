@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { DailyPuzzleArchiveScreenView } from './daily-puzzle-archive-screen-view';
 
@@ -43,10 +43,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Every day so far, newest first, with how each one went. */
-export const Days: Story = {};
+export const Days: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('nav-back')).toBeVisible();
+    await userEvent.click(await canvas.findByTestId('daily-puzzle-day-21'));
+    await expect(args.navigate).toHaveBeenCalledWith('/daily/example-game/21');
+  },
+};
 
 /** More days than one page: the rest come on request. */
 export const MoreDays: Story = { args: { onMore: fn() } };
 
 /** A link to a game without a daily puzzle. */
-export const UnknownGame: Story = { args: { game: null, days: [] } };
+export const UnknownGame: Story = {
+  args: { game: null, days: [] },
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', {
+        name: 'See daily puzzles',
+      })
+    );
+    await expect(args.navigate).toHaveBeenCalledWith('/daily');
+  },
+};
