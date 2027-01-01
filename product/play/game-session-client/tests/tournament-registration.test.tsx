@@ -97,6 +97,14 @@ test('a short roster explains why the host cannot start after the scheduled time
   expect(screen.getByTestId('tournament-share')).toBeEnabled();
 });
 
+test('the host can invite the first entrant while keeping every seat free', () => {
+  const { sent } = registration([], true, 390, { players: [] });
+  expect(screen.getByTestId('tournament-join')).toBeEnabled();
+  expect(screen.getByTestId('tournament-share')).toBeEnabled();
+  expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  expect(sent).toEqual([]);
+});
+
 test('registered guests wait for the host once the scheduled start arrives', () => {
   const { clock } = registration([], false, 1440, {
     players: [AVERY.id, SAM.id],
@@ -216,6 +224,7 @@ test('a changed roster invalidates cancellation even if the same people rejoin',
 test('a host can leave and cancel an obsolete Arena but cannot start its clock', () => {
   const { entry, sent } = registration(['target-9']);
   expect(screen.getByTestId('tournament-start')).toBeDisabled();
+  expect(screen.queryByTestId('tournament-share')).toBeNull();
   expect(screen.getByRole('contentinfo')).toHaveTextContent(
     /rules are unavailable/i
   );
@@ -257,6 +266,7 @@ test.each([{ options: undefined }, { options: [] }, { options: ['target-5'] }])(
 test('guests can join a playable fixed variant', () => {
   const { entry, sent } = registration(['target-5'], false);
   expect(screen.queryByTestId('tournament-manage')).toBeNull();
+  expect(screen.queryByTestId('tournament-share')).toBeNull();
   expect(screen.queryByTestId('tournament-start')).toBeNull();
   fireEvent.click(screen.getByTestId('tournament-join'));
   expect(sent).toEqual([{ operation: 'join', id: entry.id }]);
