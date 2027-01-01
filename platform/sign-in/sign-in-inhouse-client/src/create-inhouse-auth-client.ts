@@ -71,18 +71,22 @@ async function loadSessionState(
   }
 }
 
+type InhouseSessionStore = AuthSessionStore & {
+  reset(error: Error | null): void;
+};
+
 function createAuthSessionStore(args: {
   readonly fetch: HttpFetch;
   readonly baseURL: string;
   readonly bearerStore: BearerTokenStore;
   readonly beforeRefresh: () => Promise<void>;
-}): AuthSessionStore & { fail(error: Error): void } {
+}): InhouseSessionStore {
   const { getSnapshot, subscribe, publish } =
     watchedValue<AuthSessionState>(AUTH_SESSION_INITIAL);
   let generation = 0;
   let verifiedToken: string | null = null;
   return {
-    fail(error) {
+    reset(error) {
       generation += 1;
       verifiedToken = null;
       publish({ session: null, isHydrated: true, error });
@@ -123,32 +127,43 @@ export async function clearBearerOnUnauthorizedSession(
 
 function createSignOut(args: {
   readonly bearerStore: BearerTokenStore;
-  readonly session: AuthSessionStore;
+  readonly session: InhouseSessionStore;
   readonly revocations: SignOutRevocations;
   readonly timers: Timers;
-}): () => Promise<void> {
+  readonly linkingOps: () => Promise<LinkingOps>;
+}): Pick<AuthClientPort, 'signOut' | 'signOutEverywhere'> {
   const { bearerStore, session, revocations, timers } = args;
-  return async () => {
+  let generation = 0;
+  const clearLocal = async (token: string | null): Promise<void> => {
+    if (bearerStore.peek() !== token) return;
+    const mine = ++generation;
     bearerStore.setSuppressCapture(true);
-    const token = await bearerStore.read();
-    if (token !== null) await bearerStore.holdRevocation(token);
-    bearerStore.clearSync();
-    await session.refresh();
-    try {
+    timers.setTimeout(() => {
+      if (mine === generation) bearerStore.setSuppressCapture(false);
+    }, SESSION_CAPTURE_RESUME_MS);
+    await bearerStore.clear();
+    if (mine === generation && bearerStore.peek() === null) session.reset(null);
+  };
+  return {
+    async signOut() {
+      const token = await bearerStore.read();
+      if (token !== null) await bearerStore.holdRevocation(token);
+      await clearLocal(token);
       await revocations.flush();
-    } finally {
-      await bearerStore.clear();
-      await session.refresh();
-      timers.setTimeout(() => {
-        bearerStore.setSuppressCapture(false);
-      }, SESSION_CAPTURE_RESUME_MS);
-    }
-    if (
-      token !== null &&
-      (await bearerStore.pendingRevocations()).includes(token)
-    ) {
-      throw new Error(SIGN_OUT_UNCONFIRMED_ERROR);
-    }
+      if (
+        token !== null &&
+        (await bearerStore.pendingRevocations()).includes(token)
+      ) {
+        throw new Error(SIGN_OUT_UNCONFIRMED_ERROR);
+      }
+    },
+    async signOutEverywhere() {
+      const token = await bearerStore.read();
+      const linking = await args.linkingOps();
+      if (bearerStore.peek() !== token) return;
+      await linking.signOutEverywhere();
+      await clearLocal(token);
+    },
   };
 }
 
@@ -172,7 +187,7 @@ async function completeRedirect(ctx: SignInCtx, href: string): Promise<void> {
 
 async function completeHostedRedirect(
   ctx: SignInCtx,
-  session: AuthSessionStore & { fail(error: Error): void },
+  session: InhouseSessionStore,
   href?: string
 ): Promise<void> {
   const target =
@@ -185,7 +200,7 @@ async function completeHostedRedirect(
     await completeRedirect(ctx, target);
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
-    session.fail(error);
+    session.reset(error);
     throw error;
   }
 }
@@ -222,6 +237,7 @@ export function createInhouseAuthClient(
     session,
     revocations,
     timers: config.timers,
+    linkingOps,
   });
 
   return {
@@ -235,11 +251,7 @@ export function createInhouseAuthClient(
     async signIn(provider, options) {
       await signInOauth(ctx, provider, options);
     },
-    signOut,
-    async signOutEverywhere() {
-      await (await linkingOps()).signOutEverywhere();
-      await signOut();
-    },
+    ...signOut,
     listIdentities: async () => (await linkingOps()).listIdentities(),
     prepareLink: async () => (await linkingOps()).prepareLink(),
     linkProvider: async (provider) =>
