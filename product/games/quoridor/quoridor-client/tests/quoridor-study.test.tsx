@@ -12,13 +12,17 @@ import { fireEvent } from '@solidjs/testing-library';
 import { Loading } from 'solid-js';
 import { QuoridorStudy } from '../src/quoridor-trials';
 
-function practice(game = trialStart('classic', 'jump'), answer = 'd8') {
+function practice(
+  game = trialStart('classic', 'jump'),
+  answer = 'd8',
+  explanation = 'The wall opens a diagonal from d8.'
+) {
   let solved = 0;
   const exercise = {
     position: encodeQuoridor(game),
     title: 'Set up a jump',
     actions: [answer],
-    explanation: 'The wall opens a diagonal from d8.',
+    explanation,
     onSolved: () => {
       solved++;
     },
@@ -159,11 +163,42 @@ test('an equally ranked setup earns credit and describes the move actually playe
     expect(await view.findByText(/e7 also works/)).toBeDefined();
     expect(view.container.textContent).not.toContain('diagonal from d8');
     expect(view.queryByRole('button', { name: 'Show hint' })).toBeNull();
+    expect(view.container.textContent).not.toContain('Waiting for');
+    expect(view.queryByRole('button', { name: 'Move pawn' })).toBeNull();
     expect(solved()).toBe(1);
   } finally {
     view.unmount();
   }
 });
+
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(
+    mode + ' keeps a winning practice move in the exercise until retry',
+    async () => {
+      const answer = mode === 'hill' ? 'e5' : 'e9';
+      const explanation = 'You jumped to the goal.';
+      const { view, move, click, solved } = practice(
+        trialStart(mode, 'finish'),
+        answer,
+        explanation
+      );
+      try {
+        await move(answer);
+        expect(await view.findByText(explanation)).toBeDefined();
+        expect(solved()).toBe(1);
+        expect(view.container.textContent).not.toContain('moves list');
+        expect(view.queryByTestId('study-board-wall-status')).toBeNull();
+        click('Try again');
+        expect(view.getByRole('button', { name: 'Show hint' })).toBeDefined();
+        expect(view.getByTestId('study-board-wall-status')).toBeDefined();
+        await move(answer);
+        expect(solved()).toBe(2);
+      } finally {
+        view.unmount();
+      }
+    }
+  );
+}
 
 test('only a clean attempt records the solve, and resetting allows another try', async () => {
   const { view, move, click, solved } = practice();
