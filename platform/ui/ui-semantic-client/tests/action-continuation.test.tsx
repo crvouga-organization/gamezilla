@@ -1,0 +1,83 @@
+import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createSignal, flush, Show } from 'solid-js';
+import { Action, useContinuation } from '../src/semantic-action';
+import { TaskContext } from './task-context';
+
+function exercise(reveal: boolean) {
+  const [shown, show] = createSignal(true);
+  const view = renderWithI18n(() => {
+    const back = useContinuation(reveal ? { reveal: true } : undefined);
+    return (
+      <TaskContext scope="content" viewport={{ width: 320, height: 454 }}>
+        <Action purpose="alternative" label="Return" run={back.resume} />
+        <Action purpose="alternative" label="Other" run={() => undefined} />
+        <Show when={shown()}>
+          <Action
+            purpose="primary"
+            label="Practice"
+            run={() => show(false)}
+            continuation={back}
+          />
+        </Show>
+      </TaskContext>
+    );
+  });
+  const action = (name: string) => view.getByRole('button', { name });
+  return { action, show, view };
+}
+
+test.each([true, false])(
+  'a continuation only reveals a clipped action when requested (reveal %s)',
+  (reveal) => {
+    const { action, view } = exercise(reveal);
+    const practice = action('Practice');
+    const scroller = view.container;
+    scroller.style.overflowY = 'auto';
+    Object.defineProperty(scroller, 'clientHeight', { value: 200 });
+    Object.defineProperty(scroller, 'scrollHeight', { value: 500 });
+    scroller.getBoundingClientRect = () => new DOMRect(0, 0, 320, 200);
+    const scrolls: ScrollToOptions[] = [];
+    scroller.scrollTo = (options) => {
+      if (typeof options === 'object') scrolls.push(options);
+    };
+    let top = 185;
+    practice.getBoundingClientRect = () => new DOMRect(0, top, 200, 44);
+    try {
+      action('Return').click();
+      flush();
+      expect(document.activeElement).toBe(practice);
+      expect(scrolls).toEqual(reveal ? [{ top: 29, behavior: 'instant' }] : []);
+      top = 40;
+      action('Return').click();
+      flush();
+      expect(scrolls.length).toBe(reveal ? 1 : 0);
+    } finally {
+      view.unmount();
+    }
+  }
+);
+
+test('a late return target yields to a player who has moved focus elsewhere', () => {
+  const { action, show, view } = exercise(true);
+  try {
+    action('Practice').click();
+    flush();
+    const back = action('Return');
+    back.focus();
+    back.click();
+    flush();
+    action('Other').focus();
+    show(true);
+    flush();
+    expect(document.activeElement).toBe(action('Other'));
+    action('Other').blur();
+    show(false);
+    flush();
+    show(true);
+    flush();
+    expect(document.activeElement).not.toBe(action('Practice'));
+  } finally {
+    view.unmount();
+  }
+});

@@ -73,7 +73,7 @@ function alignedOffset(
   return null;
 }
 
-function revealInScroller(
+export function revealInScroller(
   element: HTMLElement,
   options: ScrollIntoViewOptions | undefined
 ): void {

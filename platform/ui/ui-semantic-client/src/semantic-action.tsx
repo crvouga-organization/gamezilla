@@ -1,7 +1,9 @@
-import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
-import { createFocusTarget, type FocusTarget } from '@platform/ui-client/focus';
+import {
+  createFocusContinuation,
+  type FocusTarget,
+} from '@platform/ui-client/focus';
 import { Icon } from '@platform/ui-client/icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
@@ -69,7 +71,7 @@ import {
 } from '@platform/ui-client/use-mutation-button';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
-import { createSignal, untrack } from 'solid-js';
+import { untrack } from 'solid-js';
 import {
   type ActionPurpose,
   type ActionScope,
@@ -147,20 +149,16 @@ export type Continuation = {
   readonly resume: () => void;
 };
 
-export function useContinuation(): Continuation {
-  return createContinuation('idle');
+export function useContinuation(options?: { reveal: true }): Continuation {
+  return createContinuation('idle', options?.reveal);
 }
 
-function createContinuation(initial: 'idle' | 'pending'): Continuation {
-  const entry = createFocusTarget();
-  const [waiting, request] = createSignal(initial === 'pending');
-  createSteadyEffect(
-    () => waiting() && entry.mounted(),
-    (ready) => {
-      if (ready && entry.focus({ preventScroll: true })) request(false);
-    }
-  );
-  return { [destination]: entry.target, resume: () => request(true) };
+function createContinuation(
+  initial: 'idle' | 'pending',
+  reveal = false
+): Continuation {
+  const entry = createFocusContinuation(initial, reveal);
+  return { [destination]: entry.target, resume: entry.resume };
 }
 
 function actionContinuation(props: ActionProps) {
