@@ -283,6 +283,7 @@ export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
           place={props.place}
           subject={props.subject}
           client={props.client}
+          hint={props.hint}
           open={props.open}
         >
           {props.children}
