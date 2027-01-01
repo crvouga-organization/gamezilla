@@ -57,6 +57,7 @@ function raceFreshToken(
 export type UseSpaceRoomConnectionArgs = {
   bootstrap: Accessor<SpaceRoomConnectionBootstrap | null>;
   clientId: Accessor<string>;
+  belongs?: Accessor<boolean>;
   configService: ConfigService;
   kv: Kv;
   sessionToken: Accessor<string | null>;
@@ -188,6 +189,7 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
         module: deps.module,
         transport,
         clientId: activeClientId,
+        ...(args.belongs === undefined ? {} : { belongs: args.belongs }),
         onStorageUnavailable: (cause) => {
           deps.logger.warn('Space state could not be saved on this device', {
             spaceId: session.spaceId,

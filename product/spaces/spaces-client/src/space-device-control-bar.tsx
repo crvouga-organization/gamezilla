@@ -43,6 +43,7 @@ export function SpaceDeviceControlProvider(props: {
         (props.checking || !control.online())
       }
       following={control.following()}
+      roomOpen={control.roomOpen()}
       online={control.online()}
       controllerAbsent={control.controllerAbsent()}
       hostWaiting={control.hostWaiting()}

@@ -41,6 +41,8 @@ export type CreateSpaceRoomParams = {
   hostsSpace: boolean;
   transport: ClientTransport;
   clientId?: () => string;
+  /** The person already belongs to the space, so another device may hold control. */
+  belongs?: () => boolean;
   onError?: (error: RoomError | Error) => void;
   onStorageUnavailable?: (cause: unknown) => void;
 };
@@ -92,7 +94,8 @@ export class SpaceRoomFactory {
           const empty = initialDeviceState(
             module.initial(),
             myId,
-            clientId?.()
+            clientId?.(),
+            untrack(() => params.belongs?.() === true)
           );
           return hostsSpace
             ? withHostSeat(empty, myId, () => this.clock.now())
@@ -142,13 +145,23 @@ function deviceCommand(memberId: string, clientId: (() => string) | undefined) {
         });
 }
 
-function initialDeviceState(
+export function initialDeviceState(
   state: RoomState,
   memberId: string,
-  clientId: string | undefined
+  clientId: string | undefined,
+  belongs: boolean
 ): RoomState {
   if (clientId === undefined) return state;
   const viewingId = clientId.replace(/^away:/, '');
+  const roster = SpaceDeviceControlAttr.roster([
+    { id: memberId, clientId: viewingId },
+  ]);
+  if (belongs)
+    return {
+      ...state,
+      ...SpaceDeviceControlAttr.initialized([memberId]),
+      ...roster,
+    };
   return {
     ...state,
     ...SpaceDeviceControlAttr.controls({
@@ -157,7 +170,7 @@ function initialDeviceState(
         token: initialSpaceDeviceToken(viewingId),
       },
     }),
-    ...SpaceDeviceControlAttr.roster([{ id: memberId, clientId: viewingId }]),
+    ...roster,
   };
 }
 

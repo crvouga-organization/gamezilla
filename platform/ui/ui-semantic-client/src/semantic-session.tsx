@@ -24,6 +24,7 @@ import {
 export type SpaceSessionStatus = {
   readonly toolbar?: JSX.Element;
   readonly following?: boolean;
+  readonly spectating?: boolean;
   readonly paused?: boolean;
   readonly connecting?: boolean;
   readonly content: JSX.Element;
@@ -39,6 +40,7 @@ function createMemoizedSessionStatus(
   props: SpaceSessionStatus
 ): SpaceSessionStatus {
   const following = createMemo(() => props.following === true);
+  const spectating = createMemo(() => props.spectating === true);
   const paused = createMemo(() => props.paused === true);
   const connecting = createMemo(() => props.connecting === true);
   const readOnly = createMemo(() => props.readOnly);
@@ -54,6 +56,9 @@ function createMemoizedSessionStatus(
     },
     get following() {
       return following();
+    },
+    get spectating() {
+      return spectating();
     },
     get paused() {
       return paused();

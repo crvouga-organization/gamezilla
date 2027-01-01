@@ -22,6 +22,8 @@ import {
   type DeviceControlProps,
   devicePlan,
   disconnected,
+  settledInControl,
+  spectating,
   syncing,
   waiting,
 } from './device-policy';
@@ -305,17 +307,21 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
   );
 }
 
-function DeviceToolbar(props: ControlStatusProps) {
+function DeviceToolbar(
+  props: ControlStatusProps & { readonly floats: boolean }
+) {
   const copy = useControlCopy(() => props.device);
   return (
     <Show when={props.plan().status === 'toolbar'}>
       <Show
-        when={props.device.following && !waiting(props.device)}
+        when={spectating(props.device)}
         fallback={<DeviceControlStatus {...props} />}
       >
         <SpectatorBanner
           pending={props.device.pending === true}
-          notice={copy.detail()}
+          syncing={syncing(props.device)}
+          floats={props.floats}
+          notice={syncing(props.device) ? '' : copy.detail()}
           onTakeControl={props.device.onTakeControl}
         />
       </Show>
@@ -344,6 +350,9 @@ export function SessionControl(props: {
     })
   );
   const locked = () => props.access !== 'play';
+  const controlledHere = createMemo<boolean>(
+    (before) => before === true || settledInControl(props.device)
+  );
   const reached = createMemo<boolean>(
     (before) => before === true || !waiting(props.device)
   );
@@ -363,6 +372,7 @@ export function SessionControl(props: {
   return (
     <SpaceSessionStatusProvider
       following={props.device.following}
+      spectating={spectating(props.device)}
       paused={locked() && waiting(props.device)}
       connecting={locked() && syncing(props.device) && !reached()}
       readOnly={locked()}
@@ -370,7 +380,12 @@ export function SessionControl(props: {
       liveReadOnly={props.access === 'watch'}
       transientNotice={transient()}
       toolbar={
-        <DeviceToolbar device={props.device} plan={plan} locked={locked()} />
+        <DeviceToolbar
+          device={props.device}
+          plan={plan}
+          locked={locked()}
+          floats={controlledHere()}
+        />
       }
       content={
         <DeviceNotice device={props.device} plan={plan} locked={locked()} />

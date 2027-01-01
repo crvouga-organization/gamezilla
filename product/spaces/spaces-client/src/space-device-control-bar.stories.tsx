@@ -15,7 +15,7 @@ import { LAUNCHER_GAMES, MORGAN } from './spaces-story.example';
 
 function TransitionStory(props: {
   session: SessionArgs;
-  readonly event: 'return' | 'handoff';
+  readonly event: 'return' | 'handoff' | 'sync';
   readonly stage?: JSX.Element;
 }) {
   const timers = useTimers();
@@ -30,8 +30,13 @@ function TransitionStory(props: {
   return (
     <SessionStory
       session={props.session}
-      following={props.event === 'handoff' && changed()}
+      following={
+        props.event === 'sync' || (props.event === 'handoff' && changed())
+      }
       hostOffline={props.event === 'return' && !changed()}
+      {...(props.event === 'sync'
+        ? { checking: !changed(), controllerAbsent: changed() }
+        : {})}
       stage={props.stage}
     />
   );
@@ -265,5 +270,22 @@ export const Viewpoint: Story = {
     });
     if (!viewpoint.runsRoom) await expect(stop).toBeNull();
     else await expect(stop).toBeEnabled();
+  },
+};
+
+/** Opened while another device holds control: Spectating shows from the start and keeps its height once synced. */
+export const OpenedWhileAnotherDeviceControls: Story = {
+  render: (args) => (
+    <TransitionStory session={args} event="sync" stage={<HistoryPage />} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const takeOver = await canvas.findByTestId('space-use-this-device');
+    await expect(takeOver).toBeDisabled();
+    advanceStoryTime(canvasElement, 600);
+    await waitFor(() => expect(takeOver).toBeEnabled());
+    await expect(
+      await canvas.findByText('Your other device is disconnected.')
+    ).toBeVisible();
   },
 };

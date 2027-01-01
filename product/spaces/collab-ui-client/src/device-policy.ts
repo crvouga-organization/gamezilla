@@ -18,6 +18,7 @@ export type DeviceControlProps = {
   readonly hostOffline?: boolean;
   readonly hostWaiting?: boolean;
   readonly checking?: boolean;
+  readonly roomOpen?: boolean;
   readonly following: boolean;
   readonly online: boolean;
   readonly controllerAbsent?: boolean;
@@ -37,4 +38,12 @@ export function syncing(state: DeviceControlProps) {
 
 export function disconnected(state: DeviceControlProps) {
   return state.hostOffline === true || (!state.checking && !state.online);
+}
+
+export function spectating(state: DeviceControlProps) {
+  return state.following && !disconnected(state);
+}
+
+export function settledInControl(state: DeviceControlProps) {
+  return state.roomOpen !== false && !state.following && !syncing(state);
 }

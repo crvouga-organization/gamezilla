@@ -35,6 +35,8 @@ export function SessionStory(input: {
   singleDevice?: boolean;
   following?: boolean;
   hostOffline?: boolean;
+  checking?: boolean;
+  controllerAbsent?: boolean;
   onTakeControl?: SessionArgs['onTakeControl'];
   stage?: JSX.Element;
 }) {

@@ -39,6 +39,7 @@ import {
   type SpaceSessionStatus,
   useSpaceSessionStatus,
 } from '@platform/ui-semantic-client/semantic-session';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { OwnReview, ReplayHost } from '@product/game-ui-client/game-watching';
@@ -545,6 +546,8 @@ function Where(props: SpaceBarProps): JSX.Element {
 
 export function SpectatorBanner(props: {
   readonly pending: boolean;
+  readonly syncing?: boolean;
+  readonly floats?: boolean;
   readonly notice: string;
   readonly onTakeControl: () => void;
 }): JSX.Element {
@@ -553,6 +556,7 @@ export function SpectatorBanner(props: {
     <div
       class={styles['spectatorBanner']}
       data-control="following"
+      data-placement={props.floats === true ? 'float' : 'row'}
       data-testid="space-device-control-status"
     >
       <span class={styles['spectatorLabel']} role="status">
@@ -571,12 +575,25 @@ export function SpectatorBanner(props: {
           </span>
         }
       >
-        <span
-          class={styles['spectatorReason']}
-          data-testid="space-device-reason"
+        <Show
+          when={props.syncing !== true}
+          fallback={
+            <span class={styles['spectatorReason']}>
+              <Loading
+                scope="sync"
+                label={t`Waiting for the space to sync…`}
+                dataSet={{ testid: 'space-sync-indicator' }}
+              />
+            </span>
+          }
         >
-          {t`Another device is in control.`}
-        </span>
+          <span
+            class={styles['spectatorReason']}
+            data-testid="space-device-reason"
+          >
+            {t`Another device is in control.`}
+          </span>
+        </Show>
       </Show>
       <Button
         size="sm"
@@ -584,7 +601,7 @@ export function SpectatorBanner(props: {
         title={props.pending ? t`Switching…` : t`Take over`}
         aria-label={props.pending ? t`Switching…` : t`Take over on this device`}
         endIcon={<ArrowRightIcon size="sm" />}
-        disabled={props.pending}
+        disabled={props.pending || props.syncing === true}
         onClick={props.onTakeControl}
         dataSet={{ testid: 'space-use-this-device' }}
       />
@@ -600,7 +617,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
   const watching = useOnlyWatching(session);
-  const banner = () => following() && !session?.paused;
+  const banner = () => session?.spectating === true;
   return (
     <Bar
       as="header"

@@ -111,6 +111,7 @@ export function useSpaceDeviceControl() {
     pending: takeover.pending,
     failed: takeover.failed,
     following,
+    roomOpen: viewing,
     online,
     network,
     ...useGuestConnections(online),

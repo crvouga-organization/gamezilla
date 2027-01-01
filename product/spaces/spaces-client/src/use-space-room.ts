@@ -26,6 +26,7 @@ import {
 } from '@product/spaces-device-shared/space-presence-client-id';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, createMemo } from 'solid-js';
+import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { isSpaceDetailHref } from './space-routes';
 import { useRoomQueryRefresh } from './use-room-query-refresh';
@@ -144,6 +145,10 @@ export function useSpaceRoom(
     resolveId(spaceId)
   );
   const hostsSpace = useCan(PERMISSION.spacesRunRoom, scope);
+  const admissions = useSpaceAdmissionsInFlight();
+  const belongs = () =>
+    scope().spacePresence !== null &&
+    admissions?.admittedHere(resolveId(spaceId)) !== true;
   const configService = useConfigService();
   const kv = useKv();
   const sessionToken = useFreshAuthToken();
@@ -158,6 +163,7 @@ export function useSpaceRoom(
     useSpaceRoomConnection({
       bootstrap,
       clientId,
+      belongs,
       configService,
       kv,
       sessionToken,

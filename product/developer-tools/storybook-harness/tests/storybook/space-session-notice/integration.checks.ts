@@ -128,23 +128,30 @@ test('storybook integration: the bar of a space stays as it is when a phone goes
 });
 
 // regression: spectating-bar-pushes-the-space-down
-for (const width of [...PHONES, 1440])
-  test(`storybook integration: control moving to another device leaves the page in place at ${width} px`, async ({
-    page,
-  }) => {
-    await openSpace(page, `${DEVICE}control-moved-over-a-page`, width);
-    await page
-      .locator('#storybook-root')
-      .evaluate((node) =>
-        node.dispatchEvent(
-          new CustomEvent('advance-story-time', { detail: 600 })
-        )
-      );
-    await expect(page.getByTestId('space-use-this-device')).toBeVisible();
-    await expect(page.getByTestId('space-use-this-device')).toBeInViewport({
-      ratio: 1,
+for (const [moment, story] of [
+  ['control moving to another device', 'control-moved-over-a-page'],
+  ['a following device syncing', 'opened-while-another-device-controls'],
+] as const)
+  for (const width of [...PHONES, 1440])
+    test(`storybook integration: ${moment} leaves the page in place at ${width} px`, async ({
+      page,
+    }) => {
+      await openSpace(page, `${DEVICE}${story}`, width);
+      const heading = page.getByRole('heading', { name: 'Game history' });
+      const before = await heading.boundingBox();
+      await page
+        .locator('#storybook-root')
+        .evaluate((node) =>
+          node.dispatchEvent(
+            new CustomEvent('advance-story-time', { detail: 600 })
+          )
+        );
+      await expect(page.getByTestId('space-use-this-device')).toBeEnabled();
+      await expect(page.getByTestId('space-use-this-device')).toBeInViewport({
+        ratio: 1,
+      });
+      expect(await heading.boundingBox()).toEqual(before);
     });
-  });
 
 // regression: offline-mark-covers-the-settings-button
 test('storybook integration: work offline keeps the mark clear of the buttons on a phone', async ({

@@ -11,13 +11,16 @@ export type SpaceAdmissionsInFlight = {
   readonly recordStart: (spaceId: string, mutationId: string) => void;
   readonly recordLocalStart: (spaceId: string) => void;
   readonly startedHere: (spaceId: string) => boolean;
+  readonly admittedHere: (spaceId: string) => boolean;
 };
 
 export function createSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight {
   const inFlight = new Map<string, string>();
   const started = new Set<string>();
+  const admitted = new Set<string>();
   return {
     record: (spaceId, mutationId) => {
+      admitted.add(spaceId);
       inFlight.set(spaceId, mutationId);
     },
     recordStart: (spaceId, mutationId) => {
@@ -28,6 +31,7 @@ export function createSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight {
       started.add(spaceId);
     },
     startedHere: (spaceId) => started.has(spaceId),
+    admittedHere: (spaceId) => started.has(spaceId) || admitted.has(spaceId),
     get: (spaceId) => inFlight.get(spaceId) ?? null,
     forget: (spaceId) => {
       inFlight.delete(spaceId);
