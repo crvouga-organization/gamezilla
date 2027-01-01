@@ -1,23 +1,32 @@
-import { DINOSAUR } from '@platform/ui-shared/app-icon';
+import { DINOSAUR, dinosaurFrame } from '@platform/ui-shared/app-icon';
 import { ART, ART_STYLE } from '@platform/ui-shared/artwork';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { createUniqueId, For } from 'solid-js';
 import type { IconProps } from '../create-icon/index';
 import { illustration } from './frame';
 
-function Dinosaur(): JSX.Element {
+function Dinosaur(props: { shape: 'round' | 'rounded' }): JSX.Element {
+  const clipId = `dinosaur-${createUniqueId()}`;
+  const size = ART_STYLE.logoSize;
   return (
-    <g stroke-linejoin="round" stroke-width={ART_STYLE.logoWeight}>
-      <For each={DINOSAUR}>
-        {(layer) => (
-          <path
-            d={layer.d}
-            fill={layer.fill}
-            stroke={layer.detail ? 'none' : ART_STYLE.stroke}
-          />
-        )}
-      </For>
+    <g stroke="none">
+      <defs>
+        <clipPath id={clipId}>
+          <rect {...dinosaurFrame(props.shape)} />
+        </clipPath>
+      </defs>
+      <rect
+        width={size}
+        height={size}
+        rx={props.shape === 'round' ? size / 2 : ART_STYLE.tileRadius}
+        fill={ART_STYLE.tile}
+      />
+      <g clip-path={`url(#${clipId})`}>
+        <For each={DINOSAUR}>
+          {(layer) => <path d={layer.d} fill={layer.fill} />}
+        </For>
+      </g>
     </g>
   );
 }
@@ -31,21 +40,15 @@ export function ProductMark(props: { size: number }): JSX.Element {
       viewBox={ART_STYLE.logoViewBox}
       aria-hidden="true"
     >
-      <rect
-        width="100%"
-        height="100%"
-        rx={ART_STYLE.tileRadius}
-        fill={ART_STYLE.tile}
-      />
-      <Dinosaur />
+      <Dinosaur shape="rounded" />
     </svg>
   );
 }
 
 export const GamesArt = /* @__PURE__ */ illustration('dinosaur', () => (
-  <g transform="translate(-1 -1) scale(.5)">
-    <Dinosaur />
-  </g>
+  <svg width="100%" height="100%" viewBox={ART_STYLE.logoViewBox}>
+    <Dinosaur shape="round" />
+  </svg>
 ));
 
 function Leaves() {
@@ -84,8 +87,8 @@ export function BrandScene(
         <circle cx="64" cy="19" r="5" fill={ART.accent} />
         <circle cx="211" cy="32" r="6" fill={ART.orange} />
       </g>
-      <g transform="translate(52 -3) scale(1.6)">
-        <Dinosaur />
+      <g transform="translate(63 6) scale(1.38)">
+        <Dinosaur shape="round" />
       </g>
     </svg>
   );
