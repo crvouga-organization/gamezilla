@@ -36,14 +36,23 @@ export const SpacesCurrent: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const navigation = canvas.getByRole('navigation', { name: 'Navigation' });
-    for (const name of ['Spaces', 'Search', 'Notifications', 'Profile']) {
+    const illustrations = {
+      Spaces: 'dinosaur',
+      Search: 'magnifier',
+      Notifications: 'bell',
+      Profile: 'profile-card',
+    };
+    for (const [name, drawing] of Object.entries(illustrations)) {
       const tab = canvas.getByRole('button', { name });
-      const art = tab.querySelector('img');
-      if (art === null) throw new Error(`Missing illustration for ${name}`);
-      await art.decode();
-      await expect(art.naturalWidth).toBeGreaterThan(0);
-      await expect(art).toHaveAttribute('alt', '');
+      const art = tab.querySelector<SVGSVGElement>(
+        'svg[data-icon-family="artwork"]'
+      );
+      if (!art) throw new Error(`Missing illustration for ${name}`);
+      await expect(art).toHaveAttribute('data-art', drawing);
       await expect(art).toHaveAttribute('aria-hidden', 'true');
+      const ink = art.getBBox();
+      await expect(ink.width).toBeGreaterThan(0);
+      await expect(ink.height).toBeGreaterThan(0);
       const picture = art.getBoundingClientRect();
       const target = tab.getBoundingClientRect();
       await expect(picture.width).toBe(28);
