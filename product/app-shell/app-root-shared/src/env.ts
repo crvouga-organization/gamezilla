@@ -1,7 +1,7 @@
 import { crash } from '@platform/assert-shared/crash';
 import type { RateLimiterBinding } from '@product/auth-shared/api-worker-bindings';
 
-export type RoomNamespaceGetOptions = {
+type RoomNamespaceGetOptions = {
   readonly locationHint?: string;
 };
 

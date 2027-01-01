@@ -16,7 +16,7 @@ export type HubMuxIdentity = {
   readonly accountId: string | null;
 };
 
-export type HubMuxRevoked = {
+type HubMuxRevoked = {
   readonly kind: 'revoked';
   readonly reason: string;
   readonly epoch: number;

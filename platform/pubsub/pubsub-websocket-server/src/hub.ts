@@ -12,10 +12,6 @@ import {
 import {
   type HubMuxHandler,
   type HubMuxIdentity,
-  type HubMuxObsOutcome,
-  type HubMuxRebindOutcome,
-  type HubMuxRevoked,
-  type HubMuxSyncOutcome,
   type LoadedConnection,
   type RevocationNotice,
   readLoadedConnection,
@@ -26,7 +22,6 @@ import {
 } from './hub-listen-only';
 import { isMuxFrame, muxByteLimitOf, runMuxHandler } from './mux-dispatch';
 import {
-  DEFAULT_MAX_CONCURRENT_MUX,
   frameBytesAtMost,
   MAX_CLIENT_FRAME_BYTES,
   MAX_CONCURRENT_MUX_LIMIT,
@@ -40,13 +35,8 @@ import { MuxRebindBarrier, type RebindWait } from './mux-rebind-barrier';
 import { type PositionsSource, SharedReading } from './shared-reading';
 
 export {
-  DEFAULT_MAX_CONCURRENT_MUX,
   type HubMuxHandler,
   type HubMuxIdentity,
-  type HubMuxObsOutcome,
-  type HubMuxRebindOutcome,
-  type HubMuxRevoked,
-  type HubMuxSyncOutcome,
   MAX_CLIENT_FRAME_BYTES,
   MAX_CONCURRENT_MUX_LIMIT,
   MAX_MUX_REBIND_BYTES,

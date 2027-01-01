@@ -279,7 +279,7 @@ export function updatedEvidence(current: string, change: Change) {
     : marked;
 }
 
-export function identity(body: string) {
+function identity(body: string) {
   const marker = body.match(metadata)?.[0];
   if (!marker) throw new Error('Missing result identity');
   return marker;

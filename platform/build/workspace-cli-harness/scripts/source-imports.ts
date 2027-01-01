@@ -2,7 +2,6 @@ import ts from 'typescript';
 
 import { boundedTreeWalk, syntaxChildren } from './bounded-walk';
 
-export { syntaxChildren } from './bounded-walk';
 export function walkSyntaxTree(
   root: ts.Node,
   visit: (node: ts.Node) => void,

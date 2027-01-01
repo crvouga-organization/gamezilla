@@ -20,8 +20,8 @@ import {
 } from './backfill-r2-to-postgres-ops';
 
 export { isBinaryAssetKey };
-export type BackfillMode = 'copy' | 'verify' | 'delete-verified';
-export type BackfillPrefix = 'rooms' | 'bug-reports' | 'all';
+type BackfillMode = 'copy' | 'verify' | 'delete-verified';
+type BackfillPrefix = 'rooms' | 'bug-reports' | 'all';
 
 export type BackfillSummary = {
   readonly mode: BackfillMode;
