@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   type GameLesson,
   practiceBoard,
@@ -11,12 +10,8 @@ import {
   quoridorHillRules,
   quoridorRules,
 } from '@product/quoridor-shared/quoridor-rules';
+import { DeferredQuoridorBoard } from './quoridor-frame';
 import { routeTrial } from './quoridor-trials';
-
-const QuoridorBoard = deferredComponent(
-  () => import('./quoridor-board'),
-  'QuoridorBoard'
-);
 
 type LessonRules = typeof quoridorRules;
 type LessonBoard = ReturnType<typeof practiceBoard>;
@@ -282,7 +277,7 @@ export function quoridorLesson(modeOrHill: QuoridorMode | boolean): GameLesson {
         ? quoridorFourRules
         : quoridorRules;
   const fourPlayer = mode !== 'classic';
-  const board = practiceBoard(QuoridorBoard);
+  const board = practiceBoard(DeferredQuoridorBoard);
   return [
     advanceStep(rules, board),
     blockStep(rules, board, fourPlayer),
