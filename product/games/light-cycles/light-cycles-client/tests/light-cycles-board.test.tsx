@@ -197,7 +197,8 @@ test('a crashed rider, a round result and a lost connection each refuse steering
   const crashed = until(start, (state) => state.crashes.length > 0);
   const seat = present(crashed.crashes[0], 'the first crash').seat;
   const view = board([seat], crashed);
-  expect(view.getByTestId('arena-status').dataset['steering']).toBe('crashed');
+  const status = view.getByTestId('arena-status');
+  expect(status.dataset['steering']).toBe('crashed');
   // regression: light-cycles-crash-pad-and-obscured-result
   expect(view.queryByRole('button', { name: /Steer/ })).toBeNull();
   expect(view.inputs).toEqual([]);
@@ -205,23 +206,17 @@ test('a crashed rider, a round result and a lost connection each refuse steering
   expect(view.inputs).toEqual([]);
   const over = until(crashed, (state) => state.phase === 'round-over');
   view.set(over);
-  expect(view.getByTestId('arena-status').dataset['steering']).toBe(
-    'round-over'
-  );
+  expect(status.dataset['steering']).toBe('round-over');
   expect(view.getByTestId('arena-arena-overlay').dataset['open']).toBe('false');
   // regression: light-cycles-round-result-fragmented
-  expect(
-    view.getByTestId('arena-status').contains(view.getByTestId('arena-result'))
-  ).toBe(true);
+  expect(status.contains(view.getByTestId('arena-result'))).toBe(true);
   // regression: light-cycles-round-over-no-countdown
   const config = lightCyclesConfig();
   const seconds = Math.ceil(
     (config.roundOverTicks - over.phaseTick + config.countdownTicks) /
       config.tickRate
   );
-  expect(view.getByTestId('arena-status').textContent).toContain(
-    `Next round in ${seconds} s.`
-  );
+  expect(status.textContent).toContain(`Next round in ${seconds} s.`);
   expect(view.queryByText(/The round result is showing/)).toBeNull();
   expect(view.getByTestId('arena-result').textContent).toContain(
     'wins the round'
@@ -234,15 +229,19 @@ test('a crashed rider, a round result and a lost connection each refuse steering
   view.set(running(start));
   view.setStale(true);
   flush();
-  expect(view.getByTestId('arena-status').dataset['steering']).toBe('away');
+  expect(status.dataset['steering']).toBe('away');
   // regression: light-cycles-reconnecting-arena-looks-live
   expect(view.getByTestId('arena-arena').dataset['dimmed']).toBe('true');
   const overlay = view.getByTestId('arena-arena-overlay');
   expect(overlay.dataset['open']).toBe('true');
   expect(overlay.textContent).toContain('Reconnecting');
+  expect(overlay.textContent).toContain('Steering paused.');
+  expect(status.textContent).toContain(
+    'Steering is unavailable until the arena syncs.'
+  );
   view.set(over);
   expect(view.queryByTestId('arena-result')).toBeNull();
-  expect(view.getByTestId('arena-status').dataset['steering']).toBe('away');
+  expect(status.dataset['steering']).toBe('away');
   view.setStale(false);
   flush();
   expect(view.getByTestId('arena-result')).toBeTruthy();

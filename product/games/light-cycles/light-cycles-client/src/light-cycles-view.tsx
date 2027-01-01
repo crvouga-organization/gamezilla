@@ -218,7 +218,7 @@ function nextRoundSeconds(state: LightCyclesState): number {
 export function awayReport(): RoundReport {
   return {
     title: t`Reconnecting`,
-    detail: t`Steering is unavailable until the arena syncs.`,
+    detail: t`Steering paused.`,
   };
 }
 
