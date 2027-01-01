@@ -13,6 +13,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { finishSignIn } from './actions/account-actions';
 import { opening } from './actions/matches';
 import { accounts, friends, open } from './actions/people';
 import { host } from './actions/play';
@@ -359,7 +360,6 @@ async function accountChoice(p: Player, retry = false) {
   if (retry) {
     await consent.or(done).first().waitFor();
     if (await consent.isVisible()) await p.hit('oauth-mock-allow');
-    await p.see(H.authSignedInDone);
     return;
   }
   await p.see('oauth-mock-allow');
@@ -426,7 +426,7 @@ async function providerRecovery(d: Director) {
     () =>
       d.together(d.all, async (p) => {
         await accountChoice(p, true);
-        await p.hit(H.authSignedInDone);
+        await finishSignIn(p, d.stack.web);
         await p.see(H.accountSignOut);
         await p.see(
           H.accountSignInMethod(p.id === 'A' ? 'google' : 'apple'),
