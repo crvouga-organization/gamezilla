@@ -1,5 +1,8 @@
 import { expect } from '@playwright/test';
-import { battleshipFleetsSeenBeyondShots } from '@product/app-shell-harness/battleship-journey';
+import {
+  battleshipFleetsSeenBeyondShots,
+  fireBattleshipShot,
+} from '@product/app-shell-harness/battleship-journey';
 import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   createPongJourneyGuide,
@@ -151,6 +154,11 @@ async function privacy(d: Director) {
       '[data-testid^="multiplayer-board-own-"][aria-label*=": your "]'
     );
     await expect(own).toHaveCount(17, { timeout: 12000 });
+    // A phone defers mounting the other grid until after the first paint.
+    const target = p.page.locator(
+      '[data-testid^="multiplayer-board-target-"][data-cell]'
+    );
+    await expect(target).toHaveCount(100, { timeout: 12000 });
   });
   const seen = await battleshipFleetsSeenBeyondShots({
     act: (_, read) => read(a.ui),
@@ -194,7 +202,9 @@ export async function fleets(d: Director, openingShots = true) {
       const a = d.actor('A');
       await a.hit('multiplayer-setup-choose');
       await a.absent('multiplayer-setup-choose');
-      await d.actor('B').see('multiplayer-setup-choose');
+      const b = d.actor('B');
+      await b.see('multiplayer-setup-choose');
+      await expect(b.loc('multiplayer-setup-choose')).toBeEnabled();
     }
   );
   await d.step(
@@ -202,7 +212,9 @@ export async function fleets(d: Director, openingShots = true) {
     'Lock in the other fleet',
     'Both captains see their own ships and no hidden enemy ships',
     async () => {
-      await d.actor('B').hit('multiplayer-setup-choose');
+      const b = d.actor('B');
+      await b.hit('multiplayer-setup-choose');
+      await b.absent('multiplayer-setup-choose');
       await d.together(d.all, (p) => p.see('multiplayer-board'));
       await privacy(d);
     }
@@ -215,11 +227,9 @@ export async function fleets(d: Director, openingShots = true) {
       'Fire at ' + cell.toUpperCase(),
       'Both move lists update without revealing unhit ships',
       async () => {
-        const target = p.loc(board + 'target-' + cell);
-        await target.press('Enter');
-        if (await p.loc(board + 'patterns').isVisible())
-          await target.press('Enter');
+        await fireBattleshipShot(p.ui, cell);
         await turn(d, i + 1);
+        expect((await mover(d)).id).not.toBe(p.id);
         await privacy(d);
       }
     );
