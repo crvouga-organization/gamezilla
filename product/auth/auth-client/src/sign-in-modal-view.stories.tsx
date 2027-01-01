@@ -142,9 +142,30 @@ export const MethodsLoading: Story = {
   },
 };
 
-/** The server enables no sign-in method: the dialog says why. */
+/** No provider, email or passkey is available. The guest can leave. */
 export const NoMethods: Story = {
-  args: { providers: [], signInUnavailableReason: NO_SIGN_IN_METHODS_REASON },
+  args: {
+    providers: [],
+    passkeys: null,
+    signInUnavailableReason: NO_SIGN_IN_METHODS_REASON,
+  },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByText(/No sign-in methods are available here/)
+    ).toBeVisible();
+    for (const testId of [
+      Handles.authPasskeyCreate,
+      Handles.authPasskeySignIn,
+      Handles.authMethodGoogle,
+      Handles.authMethodApple,
+      Handles.authMethodEmail,
+    ]) {
+      await expect(body.queryByTestId(testId)).toBeNull();
+    }
+    await userEvent.click(body.getByText('Close'));
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+  },
 };
 
 /** A method was chosen: the dialog waits while the provider signs in. */
