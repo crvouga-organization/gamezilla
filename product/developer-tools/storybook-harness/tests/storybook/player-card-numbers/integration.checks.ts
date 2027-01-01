@@ -38,10 +38,15 @@ function shownInCards(page: Page, part: string): Promise<Shown[]> {
         const row = element
           .closest('[data-has-facts]')
           ?.getBoundingClientRect();
-        const end = Math.min(own.right, row?.right ?? 0);
+        const rowEnd = row?.right ?? 0;
+        const end = Math.min(own.right, rowEnd);
         return {
           text: element.textContent.trim(),
-          cut: Math.max(0, Math.round(drawn.right - end)),
+          cut: Math.max(
+            0,
+            Math.round(drawn.right - end),
+            Math.round(own.right - rowEnd)
+          ),
         };
       })
     );
@@ -85,7 +90,10 @@ test('storybook integration: a player card says in full how many tiles the other
 }) => {
   const visits = [
     ...PHONES.map((phone) => ({ phone, story: 'late-in-the-game' })),
-    ...UPRIGHT.map((phone) => ({ phone, story: 'late-in-a-timed-game' })),
+    ...[...UPRIGHT, ...SHORT].map((phone) => ({
+      phone,
+      story: 'late-in-a-timed-game',
+    })),
     ...SHORT.map((phone) => ({ phone, story: 'late-against-a-bot' })),
   ];
   for (const { phone, story } of visits) {

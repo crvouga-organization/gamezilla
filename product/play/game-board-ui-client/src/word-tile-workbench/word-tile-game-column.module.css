@@ -1,3 +1,13 @@
+@container game-column (max-width: 372px) {
+  [data-game-column]:has(.layout[data-task="match"])
+    [data-player-rail][data-paired="true"][data-has-trailing] {
+    padding-inline: var(--ui-space-1);
+    & [data-chip-frame] {
+      padding-inline: calc(var(--ui-space-1) / 2);
+    }
+  }
+}
+
 @container game-column (width < 360px) and (height < 45rem) {
   [data-game-column]:has(> [data-game-fixed] .layout)
     > [data-game-heading]:first-child {
