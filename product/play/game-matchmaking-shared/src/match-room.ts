@@ -11,9 +11,9 @@ import type {
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
+import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import * as z from 'zod';
 import { bothHaveMoved } from './game-state';
-import { stakesOf } from './match-choice';
 import {
   applyPgnDelta,
   MATCH_NOT_IN_ROOM,
@@ -27,14 +27,16 @@ import {
   notedPresence,
   restartedAbsences,
 } from './match-presence';
+import { isStaleUpdate, keepRoomFacts } from './match-room-guards';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
-import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './settled-fields';
 import {
   applySeatControlChanged,
   decideSeatControlChanged,
+  decideSeatControlsChanged,
   SeatControlChanged,
   SubmitMatchDecision,
+  seatControlChangedSchema,
   simulationExecutionSchema,
 } from './simulation-execution';
 import { isDailyTimeControl } from './time-control';
@@ -111,6 +113,25 @@ export const MultiplayerGameChanged = matchRoomMessages(
     matchRoomGameSchema.safeParse(value).success
 );
 
+const seedMatchRoomSchema = z
+  .object({
+    game: matchRoomGameSchema,
+    controls: z.array(seatControlChangedSchema).min(1).max(GAME_SIDES.length),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      new Set(value.controls.map((control) => control.ownerId)).size ===
+      value.controls.length,
+    'duplicate seat control owner'
+  );
+export type SeedMatchRoomPayload = z.infer<typeof seedMatchRoomSchema>;
+export const SeedMatchRoom = matchRoomMessages(
+  'seed-match-room',
+  (value): value is SeedMatchRoomPayload =>
+    seedMatchRoomSchema.safeParse(value).success
+);
+
 const submitMatchMoveSchema = z.object({
   gameId: z.string().min(1),
   revision: z.number().int().nonnegative(),
@@ -167,98 +188,6 @@ const MatchPresenceChanged = matchRoomMessages(
 export function matchRoomGame(state: RoomState): MatchRoomGame | null {
   const parsed = matchRoomGameSchema.safeParse(state[MATCH_GAME_KEY]);
   return parsed.success ? parsed.data : null;
-}
-
-type SetupSnapshot = Pick<MatchRoomGame, 'revision' | 'setup_ready'>;
-
-export function readinessWithdrawn(
-  current: SetupSnapshot,
-  game: SetupSnapshot
-): boolean {
-  const sides = (g: SetupSnapshot) =>
-    (g.setup_ready ?? '').split(',').filter((side) => side !== '').length;
-  return current.revision === game.revision && sides(current) > sides(game);
-}
-
-function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
-  return (
-    current.revision === game.revision &&
-    (game.seat_changes ?? 0) < (current.seat_changes ?? 0)
-  );
-}
-
-const SEAT_KEYS = [
-  ['white', 'white_id'],
-  ['black', 'black_id'],
-  ['red', 'red_id'],
-  ['blue', 'blue_id'],
-] as const;
-
-function ratingDiffChanged(
-  current: MatchRoomGame,
-  game: MatchRoomGame
-): boolean {
-  const allowFirstDiff = stakesOf(current) === 'rated';
-  return RATING_DIFF_KEYS.some((key) => {
-    const before = current[key] ?? null;
-    const after = game[key] ?? null;
-    if (before === after) return false;
-    return before !== null || !allowFirstDiff;
-  });
-}
-
-function settledCoreChanged(
-  current: MatchRoomGame,
-  game: MatchRoomGame
-): boolean {
-  const immutableDiff = SETTLED_IMMUTABLE_KEYS.some(
-    (key) => (current[key] ?? null) !== (game[key] ?? null)
-  );
-  if (
-    immutableDiff ||
-    stakesOf(current) !== stakesOf(game) ||
-    ratingDiffChanged(current, game)
-  )
-    return true;
-  return SEAT_KEYS.some(([side, key]) => {
-    const before = current[key] ?? null;
-    const after = game[key] ?? null;
-    return before !== after && after !== `deleted:${current.id}:${side}`;
-  });
-}
-
-function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
-  return (
-    current.id !== game.id ||
-    positionEdition(current.fen) !== positionEdition(game.fen) ||
-    current.revision > game.revision ||
-    (current.outcome !== 'ongoing' && settledCoreChanged(current, game)) ||
-    readinessWithdrawn(current, game) ||
-    seatChangesLost(current, game)
-  );
-}
-
-function keepRoomFacts(
-  current: MatchRoomGame,
-  game: MatchRoomGame
-): MatchRoomGame {
-  const turnTimes = game.turn_times ?? current.turn_times;
-  return {
-    ...game,
-    ...(turnTimes == null ? {} : { turn_times: turnTimes }),
-    white_id: current.white_id.startsWith('deleted:')
-      ? current.white_id
-      : game.white_id,
-    ...(current.red_id?.startsWith('deleted:')
-      ? { red_id: current.red_id }
-      : {}),
-    ...(current.blue_id?.startsWith('deleted:')
-      ? { blue_id: current.blue_id }
-      : {}),
-    black_id: current.black_id.startsWith('deleted:')
-      ? current.black_id
-      : game.black_id,
-  };
 }
 
 function turnTimesAfterMove(
@@ -434,6 +363,17 @@ function invalidMatchCommand() {
   };
 }
 
+function decideSeedMatchRoom(state: RoomState, payload: SeedMatchRoomPayload) {
+  const current = matchRoomGame(state);
+  const roster = new Set(multiplayerPeople(rosterOf(current ?? payload.game)));
+  if (payload.controls.some((control) => !roster.has(control.ownerId)))
+    return invalidMatchCommand();
+  const gameEvents =
+    current === null ? [MultiplayerGameChanged(payload.game)] : [];
+  const controlEvents = decideSeatControlsChanged(state, payload.controls);
+  return { ok: true as const, events: [...gameEvents, ...controlEvents] };
+}
+
 function decideServiceCommand(
   state: RoomState,
   payload: Message,
@@ -441,6 +381,8 @@ function decideServiceCommand(
 ) {
   if (SeatControlChanged.is(payload))
     return decideSeatControlChanged(state, payload.payload);
+  if (SeedMatchRoom.is(payload))
+    return decideSeedMatchRoom(state, payload.payload);
   if (!MultiplayerGameChanged.is(payload)) return invalidMatchCommand();
   const game = payload.payload;
   const current = matchRoomGame(state);

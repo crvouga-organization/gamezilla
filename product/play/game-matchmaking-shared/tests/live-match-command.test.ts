@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
@@ -13,6 +14,7 @@ import {
   MATCH_GAME_KEY,
   MultiplayerGameChanged,
   matchRoomModule,
+  SeedMatchRoom,
 } from '@product/game-matchmaking-shared/match-room';
 import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
@@ -277,42 +279,7 @@ test('only a later state of the same game counts as progress', () => {
   expect(at({ id: 'game-live-2', revision: 9 })).toBe(false);
 });
 
-test('cold DO restart recovery re-seeds standalone seatControls from Postgres', async () => {
-  const bobHash = await hashControlToken('bob-tab2');
-  const { rooms, sentMessages, state } = restartingRoom();
-  await runLiveMatchCommand(
-    {
-      rooms,
-      games: { byId: async () => ONGOING },
-      readSeatControls: async () => [
-        { ownerId: 'bob', clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
-      ],
-    },
-    ONGOING,
-    RESIGN,
-    'req-cold-restart'
-  );
-  expect(
-    sentMessages.filter((call) => call.type === SeatControlChanged.type)
-  ).toEqual([
-    {
-      id: `chess.seat-control:${JSON.stringify(['bob', 4])}`,
-      type: SeatControlChanged.type,
-      payload: {
-        ownerId: 'bob',
-        clientId: 'tab-2',
-        tokenHash: bobHash,
-        epoch: 4,
-      },
-      mayBegin: false,
-    },
-  ]);
-  expect(readMatchSeatControls(state())).toEqual({
-    bob: { clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
-  });
-});
-
-function restartingRoom() {
+function makeSeedingRooms() {
   let seeded = false;
   const sentMessages: Array<{
     readonly id: string;
@@ -335,16 +302,21 @@ function restartingRoom() {
         payload: payload.payload,
         mayBegin: options?.mayBegin,
       });
-      if (MultiplayerGameChanged.is(payload)) {
+      if (SeedMatchRoom.is(payload)) {
+        const decided = matchRoomModule.decide(
+          roomState,
+          { id, ts: 1_000, payload },
+          ROOM_SERVICE_IDENTITY
+        );
+        if (!decided.ok) return decided;
         seeded = true;
-        roomState = { ...roomState, [MATCH_GAME_KEY]: payload.payload };
+        roomState = decided.events.reduce(
+          (acc, event) => matchRoomModule.reduce(acc, event),
+          roomState
+        );
         return { ok: true, state: roomState };
       }
-      if (SeatControlChanged.is(payload)) {
-        roomState = matchRoomModule.reduce(roomState, payload);
-        return { ok: true, state: roomState };
-      }
-      if (!seeded) {
+      if (!seeded)
         return {
           ok: false,
           error: {
@@ -353,9 +325,54 @@ function restartingRoom() {
             reason: 'this game is unavailable',
           },
         };
-      }
       return { ok: true, state: roomState };
     },
   };
   return { rooms, sentMessages, state: () => roomState };
 }
+
+test('cold DO restart recovery atomically seeds game and standalone seatControls in one call', async () => {
+  const aliceHash = await hashControlToken('alice-tab1');
+  const bobHash = await hashControlToken('bob-tab2');
+  const alice = {
+    ownerId: 'alice',
+    clientId: 'tab-1',
+    tokenHash: aliceHash,
+    epoch: 2,
+  };
+  const bob = {
+    ownerId: 'bob',
+    clientId: 'tab-2',
+    tokenHash: bobHash,
+    epoch: 4,
+  };
+  const { rooms, sentMessages, state } = makeSeedingRooms();
+  await runLiveMatchCommand(
+    {
+      rooms,
+      games: { byId: async () => ONGOING },
+      readSeatControls: async () => [alice, bob],
+    },
+    ONGOING,
+    RESIGN,
+    'req-cold-restart'
+  );
+  expect(
+    sentMessages.filter((call) => call.type === SeedMatchRoom.type)
+  ).toEqual([
+    {
+      id: `match:${ONGOING.id}:initial`,
+      type: SeedMatchRoom.type,
+      payload: { game: ONGOING, controls: [alice, bob] },
+      mayBegin: true,
+    },
+  ]);
+  expect(
+    sentMessages.filter((call) => call.type === SeatControlChanged.type)
+  ).toEqual([]);
+  expect(sentMessages).toHaveLength(3);
+  expect(readMatchSeatControls(state())).toEqual({
+    alice: { clientId: 'tab-1', tokenHash: aliceHash, epoch: 2 },
+    bob: { clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
+  });
+});

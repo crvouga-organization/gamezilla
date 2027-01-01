@@ -21,6 +21,7 @@ import {
   type TakenBack,
   type UnsavedStore,
 } from '@platform/room-shared/unsaved';
+import { DedupOutcomeCache } from './dedup-cache';
 import {
   emptyDedupRows,
   encodeEventBatch,
@@ -28,7 +29,6 @@ import {
   mergedStoredEntries,
   type StoredEventRow,
   type StoredLogEntry,
-  stripStoredCid,
   unpackStoredRow,
 } from './event-rows';
 import { PackedStorage } from './packed-storage';
@@ -71,7 +71,7 @@ export class DurableObjectRoomStorage
 {
   private readonly kv: PackedStorage;
   private readonly ns: RoomDoKeyNs;
-  private readonly dedupCache = new Map<string, CommandDedupOutcome>();
+  private readonly dedup = new DedupOutcomeCache();
   private migratePromise: Promise<void> | null = null;
   private migrated = false;
   private hydratedEventDedup = false;
@@ -198,16 +198,7 @@ export class DurableObjectRoomStorage
   }
 
   private noteDecided(stored: StoredLogEntry): LogEntry {
-    const { entry, commandId } = stripStoredCid(stored);
-    if (commandId === undefined) return entry;
-    const known = this.dedupCache.get(commandId);
-    const earlier = known?.kind === 'committed' ? known.entries : [];
-    if (entry.seq > (earlier.at(-1)?.seq ?? 0))
-      this.dedupCache.set(commandId, {
-        kind: 'committed',
-        entries: [...earlier, entry],
-      });
-    return entry;
+    return this.dedup.noteCommitted(stored);
   }
 
   private collectEntries(
@@ -316,7 +307,7 @@ export class DurableObjectRoomStorage
         clearMissingSince: this.tail.isMissing,
       })
     );
-    this.dedupCache.clear();
+    this.dedup.clear();
     this.hydratedEventDedup = false;
     if (erased) this.legacyRowsPresent = false;
     this.lastSeq = null;
@@ -331,7 +322,7 @@ export class DurableObjectRoomStorage
       this.lastSeq = null;
       await this.kv.deleteAllOf(this.ns.everything);
       this.tail.saved(0, null);
-      this.dedupCache.clear();
+      this.dedup.clear();
       this.lastSeq = 0;
     });
   }
@@ -398,7 +389,7 @@ export class DurableObjectRoomStorage
       );
     this.lastSeq = last;
     for (const { commandId, entries } of open)
-      this.dedupCache.set(commandId, { kind: 'committed', entries });
+      this.dedup.set(commandId, { kind: 'committed', entries });
   }
 
   private async saveRows(
@@ -419,6 +410,7 @@ export class DurableObjectRoomStorage
       assert.nonNegativeInteger(last, 'a failed save leaves the log as it was');
       this.lastSeq = null;
       this.hydratedEventDedup = false;
+      this.dedup.clearAbsent();
       throw error;
     }
     if (!this.tail.saved(last, moreKey)) await this.nothingFollows(last);
@@ -474,6 +466,7 @@ export class DurableObjectRoomStorage
     this.tail.returned(last.seq);
     this.lastSeq = last.seq;
     this.hydratedEventDedup = false;
+    this.dedup.clearAbsent();
     return 'restored';
   }
 
@@ -482,15 +475,17 @@ export class DurableObjectRoomStorage
     commandId: string
   ): Promise<CommandDedupOutcome | null> {
     await this.ensureV3();
-    const cached = this.dedupCache.get(commandId);
+    const cached = this.dedup.get(commandId);
     if (cached !== undefined) return cached;
     await this.hydrateInlineDedup();
-    const afterHydrate = this.dedupCache.get(commandId);
+    const afterHydrate = this.dedup.get(commandId);
     if (afterHydrate !== undefined) return afterHydrate;
+    if (this.dedup.hasAbsent(commandId)) return null;
     const outcome = await this.kv.get<CommandDedupOutcome>(
       dedupKey(this.ns, commandId)
     );
-    if (outcome !== undefined) this.dedupCache.set(commandId, outcome);
+    if (outcome !== undefined) this.dedup.set(commandId, outcome);
+    else this.dedup.noteAbsent(commandId);
     return outcome ?? null;
   }
 
@@ -502,6 +497,7 @@ export class DurableObjectRoomStorage
     await this.ensureV3();
     await this.flush();
     if ((await this.getDedupOutcome(_topic, commandId)) !== null) return;
+    this.dedup.forgetAbsent(commandId);
     const expected = await this.readLastSeq();
     const key = dedupKey(this.ns, commandId);
     const saved = await this.kv.transaction(async (tx) => {
@@ -511,7 +507,7 @@ export class DurableObjectRoomStorage
       await tx.put(key, outcome);
       return outcome;
     });
-    this.dedupCache.set(commandId, saved);
+    this.dedup.set(commandId, saved);
   }
 
   private async readLastSeq(): Promise<number> {
