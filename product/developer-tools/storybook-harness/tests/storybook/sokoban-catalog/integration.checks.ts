@@ -52,6 +52,40 @@ async function swipeFrom(source: Locator, dx: number, dy: number) {
   }
 }
 
+test('storybook integration: Sokoban keyboard practice returns to the selected push without changing the solve', async ({
+  page,
+}) => {
+  await openSokoban(page, 'puzzle--shorter-walk');
+  const opener = page.getByRole('button', { name: 'Review moves' });
+  await opener.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Your solution' });
+  const button = (name: string) => dialog.getByRole('button', { name });
+  const launch = button('Practice this push');
+  await button('Show push 3').press('Enter');
+  await launch.press('Enter');
+  const board = dialog.getByTestId('sokoban-practice-board');
+  await expect(board).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.getByTestId('sokoban-practice-status')).toContainText(
+    'Moves 1'
+  );
+  await button('Back to review').press('Enter');
+  await expect(launch).toBeFocused();
+  await expect(launch).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByTestId('sokoban-review-move')).toContainText(
+    'Move 8 of 9 · Pushes 3 of 4'
+  );
+  await page.keyboard.press('Enter');
+  await expect(board).toBeFocused();
+  await expect(dialog.getByTestId('sokoban-practice-status')).toContainText(
+    'Moves 0'
+  );
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await counts(page, 9, 4);
+});
+
 test.describe('Sokoban saved solution', () => {
   test.use({ hasTouch: true });
 
