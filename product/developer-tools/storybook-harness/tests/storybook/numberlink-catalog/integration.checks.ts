@@ -12,6 +12,74 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 const STORY = 'screens-games-numberlink-catalog';
 
+test.describe('Numberlink board symbols', () => {
+  test.use({ hasTouch: true });
+  test('storybook integration: Board symbols teaches the portal jump and preserves a Numberlink route on rotation', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openStory(page, 'screens-games-numberlink-puzzle--double-jump');
+    const board = page.getByTestId('numberlink-board');
+    const cell = (index: number) =>
+      page.getByTestId(`numberlink-board-cell-${index}`);
+    const guide = page.getByRole('button', { name: 'Board symbols' });
+    const dialog = page.getByRole('dialog', { name: 'Board symbols' });
+    await expect(guide).toHaveAccessibleDescription(
+      'Matching letters are portals.'
+    );
+    await expect(guide).toBeInViewport({ ratio: 1 });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    const before = await board.boundingBox();
+    await guide.press('Enter');
+    await expect(dialog).toContainText(
+      'Enter a lettered ring to jump to its twin.'
+    );
+    await expect(dialog).toContainText('Left and right edges connect.');
+    await expect(dialog).not.toContainText('diamond');
+    await page.keyboard.press('Escape');
+    await expect(guide).toBeFocused();
+    expect(await board.boundingBox()).toEqual(before);
+    await expectConnectedPairs(page, 0);
+    await cell(2).press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await expect(cell(10)).toBeFocused();
+    await expect(cell(10)).toHaveAccessibleName(/Portal A to B1/);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+    await expectConnectedPairs(page, 1);
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(guide).toBeInViewport({ ratio: 1 });
+    await guide.tap();
+    await expect(dialog).toContainText(
+      'Keyboard focus jumps there automatically.'
+    );
+    await page.keyboard.press('Escape');
+    await expectConnectedPairs(page, 1);
+    await expect(cell(7)).toHaveAccessibleName(/endpoint 1, connected/);
+  });
+});
+
+for (const [story, detail] of [
+  ['westbound', 'Enter and leave a gate in the direction its arrow points.'],
+  ['three-diamonds', 'follow them in order from either end.'],
+  ['two-lanes', 'They cross without joining.'],
+  ['first-slant', 'Move in any of six directions.'],
+  ['hourglass', 'Missing tiles are outside the puzzle.'],
+] as const) {
+  test(`storybook integration: Numberlink explains just the symbols for ${story}`, async ({
+    page,
+  }) => {
+    await openStory(page, `screens-games-numberlink-puzzle--${story}`);
+    await page.getByRole('button', { name: 'Board symbols' }).click();
+    const guide = page.getByRole('dialog', { name: 'Board symbols' });
+    await expect(guide).toContainText(detail);
+    await expect(guide).not.toContainText('portals');
+    await page.keyboard.press('Escape');
+    await expectConnectedPairs(page, 0);
+  });
+}
+
 test.describe('Numberlink gap redraw', () => {
   test.use({ hasTouch: true });
 
