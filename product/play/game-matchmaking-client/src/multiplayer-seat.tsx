@@ -31,6 +31,7 @@ import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label'
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { SeatClock } from './multiplayer-clocks';
+import { useSeatReport } from './report-opponent-view';
 import { shownProfileId } from './use-shown-name';
 
 export type MultiplayerViewer = {
@@ -165,14 +166,25 @@ function SeatTags(
   props: { readonly match: SeatProps } & { readonly profileId: string }
 ): JSX.Element {
   const frame = () => useGamePresentation()(props.match.game.fen).frame;
+  const report = useSeatReport();
   return (
     <>
-      <Show when={props.profileId !== props.match.viewer.myId}>
+      <Show
+        when={
+          props.profileId !== props.match.viewer.myId && props.match.game.id
+        }
+        keyed
+      >
         <PlayerSafety
           compact
           userId={props.profileId}
           name={props.match.seatName || t`Player`}
           submit={props.match.onSafety}
+          matchReport={report(
+            props.profileId,
+            props.match.viewer.participant,
+            props.match.game.outcome
+          )}
         />
       </Show>
       <Show when={awaitingSetups(props.match.game)}>

@@ -1,7 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  explained,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type Alternative,
@@ -67,6 +70,13 @@ type SafetyProps = {
   name: string;
   submit: SafetySubmission | undefined;
   compact?: boolean;
+  /** In a match, cheating is never a general player report. */
+  matchReport?:
+    | {
+        readonly explanation: string;
+        readonly send?: (userId: string) => Promise<void>;
+      }
+    | undefined;
 };
 type SelectedPlayer = { id: string; name: string };
 
@@ -100,6 +110,7 @@ export function PlayerSafety(props: SafetyProps) {
             userId={props.userId}
             player={player()}
             submit={props.submit}
+            matchReport={props.matchReport}
             close={() => setSelected(null)}
           />
         )}
@@ -108,30 +119,64 @@ export function PlayerSafety(props: SafetyProps) {
   );
 }
 
-type DialogProps = Pick<SafetyProps, 'userId' | 'submit'> & {
+type DialogProps = Pick<SafetyProps, 'userId' | 'submit' | 'matchReport'> & {
   player: SelectedPlayer;
   close: () => void;
 };
+
+function useSafetyAction(props: DialogProps, choice: () => SafetyChoice) {
+  const { t } = useLingui();
+  const matchReport = createMemo(() =>
+    choice() === 'cheating' ? props.matchReport : undefined
+  );
+  const labels = createMemo(() => {
+    if (choice() === 'block')
+      return {
+        submit: t`Block`,
+        loading: t`Blocking…`,
+        success: t`Block queued`,
+      };
+    if (matchReport())
+      return {
+        submit: t`Send match report`,
+        loading: t`Sending…`,
+        success: t`Report sent`,
+      };
+    return {
+      submit: t`Send report`,
+      loading: t`Queuing report…`,
+      success: t`Report queued`,
+    };
+  });
+  const send = async () => {
+    const player = props.player;
+    if (props.userId !== player.id || !props.submit)
+      throw new Error('Player unavailable');
+    const report = matchReport();
+    if (report) {
+      if (!report.send) throw explained(report.explanation);
+      return report.send(player.id);
+    }
+    await props.submit(player.id, choice());
+  };
+  return { matchReport, labels, send };
+}
 
 function PlayerSafetyDialog(props: DialogProps) {
   const { t } = useLingui();
   const [choice, setChoice] = createSignal<SafetyChoice>('block');
   const reasons = useReportReasonOptions();
   const blocking = () => choice() === 'block';
-  const send = async () => {
-    const player = props.player;
-    if (props.userId !== player.id || !props.submit)
-      throw new Error('Player unavailable');
-    await props.submit(player.id, choice());
-  };
+  const { matchReport, labels, send } = useSafetyAction(props, choice);
   return (
     <Change
       visible={true}
-      consequence="destructive"
+      consequence={matchReport() ? 'change' : 'destructive'}
       title={<Trans>Block or report {props.player.name}?</Trans>}
-      submitLabel={blocking() ? t`Block` : t`Send report`}
-      loadingLabel={blocking() ? t`Blocking…` : t`Queuing report…`}
-      successTitle={blocking() ? t`Block queued` : t`Report queued`}
+      submitLabel={labels().submit}
+      submitDisabled={!!matchReport() && !matchReport()?.send}
+      loadingLabel={labels().loading}
+      successTitle={labels().success}
       errorTitle={
         blocking()
           ? t`Couldn't block this player`
@@ -159,10 +204,12 @@ function PlayerSafetyDialog(props: DialogProps) {
               together. You can unblock later.
             </Trans>
           ) : (
-            <Trans>
-              Only the review team sees your report. Reporting won’t block this
-              player or automatically penalize them.
-            </Trans>
+            (matchReport()?.explanation ?? (
+              <Trans>
+                Only the review team sees your report. Reporting won’t block
+                this player or automatically penalize them.
+              </Trans>
+            ))
           )}
         </Narrative>
       </Section>

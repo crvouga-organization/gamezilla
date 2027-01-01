@@ -6,8 +6,9 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
+import type { MultiplayerOutcome } from '@product/game-matchmaking-shared/game-state';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createContext, createSignal, Show, useContext } from 'solid-js';
 import type { ReportableOpponent } from './multiplayer-game-view';
 
 type ReportOpponentProps = {
@@ -18,16 +19,55 @@ type ReportOpponentProps = {
   readonly onClose: () => void;
 };
 
-function WhatHappensNext(): JSX.Element {
+type SeatReport = Pick<
+  ReportOpponentProps,
+  'opponents' | 'online' | 'onReport'
+> & {
+  readonly devicePending: boolean;
+};
+
+export const SeatReportContext = createContext<() => SeatReport | null>(
+  () => null
+);
+
+function useReportExplanation() {
+  const { t } = useLingui();
+  return () =>
+    t`Your report includes this match. A person reviews it for possible computer assistance. Until then nothing changes for the player, and they aren't told about your report.`;
+}
+
+export function useSeatReport() {
+  const { t } = useLingui();
+  const source = useContext(SeatReportContext);
+  const explanation = useReportExplanation();
   return (
-    <Narrative purpose="explanation">
-      <Trans>
-        Report somebody you think had help from a computer. A person looks at
-        the match and decides. Until then nothing changes for the player, and
-        they aren't told about your report.
-      </Trans>
-    </Narrative>
-  );
+    userId: string,
+    participant: boolean,
+    outcome: MultiplayerOutcome
+  ) => {
+    if (!participant)
+      return {
+        explanation: t`Only players in this match can report unfair play.`,
+      };
+    if (outcome === 'ongoing')
+      return {
+        explanation: t`Once this match has a result, choose Report on the Game over screen to send the match for review.`,
+      };
+    if (outcome === 'aborted')
+      return {
+        explanation: t`This match was aborted. There is no result to report.`,
+      };
+    const match = source();
+    if (!match?.opponents.some((opponent) => opponent.id === userId))
+      return { explanation: t`You can’t report this player for this match.` };
+    if (!match.online)
+      return { explanation: t`Reconnect to report this match.` };
+    if (match.devicePending)
+      return {
+        explanation: t`This device needs control of the space to report this match.`,
+      };
+    return { explanation: explanation(), send: match.onReport };
+  };
 }
 
 function WhoToReport(props: {
@@ -52,17 +92,20 @@ function WhoToReport(props: {
 
 export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
   const { t } = useLingui();
+  const explanation = useReportExplanation();
   const [asked, setAsked] = createSignal<string | null>(null);
   const only = () =>
     props.opponents.length === 1 ? props.opponents[0] : undefined;
-  const chosen = () => only()?.id ?? asked();
+  const chosen = () =>
+    only()?.id ?? props.opponents.find(({ id }) => id === asked())?.id ?? null;
   const close = () => {
     setAsked(null);
     props.onClose();
   };
   const send = async () => {
     const userId = chosen();
-    if (userId === null) throw explained(t`Choose a player to report.`);
+    if (!userId) throw explained(t`Choose a player to report.`);
+    if (!props.online) throw explained(t`Reconnect to report this match.`);
     await props.onReport(userId);
   };
   return (
@@ -90,7 +133,7 @@ export function ReportOpponentView(props: ReportOpponentProps): JSX.Element {
       onClose={close}
     >
       <Section purpose="form">
-        <WhatHappensNext />
+        <Narrative purpose="explanation">{explanation()}</Narrative>
         <Show when={props.opponents.length > 1}>
           <WhoToReport
             opponents={props.opponents}

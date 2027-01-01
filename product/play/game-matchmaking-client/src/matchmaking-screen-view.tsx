@@ -43,7 +43,7 @@ import type {
   MultiplayerSearchView,
   MultiplayerSearchYou,
 } from './multiplayer-waiting';
-import { ReportOpponentView } from './report-opponent-view';
+import { ReportOpponentView, SeatReportContext } from './report-opponent-view';
 import {
   type MultiplayerStage,
   multiplayerPlaying,
@@ -614,7 +614,20 @@ export function MatchmakingPlayView(props: {
         </Match>
         <Match when={props.match.game}>
           {(game) => (
-            <MatchedPlace match={props.match} game={game()} reveal={reveal()} />
+            <SeatReportContext
+              value={() => ({
+                opponents: game().reportable,
+                online: props.match.online,
+                devicePending: !!props.match.devicePending,
+                onReport: props.match.commands.report,
+              })}
+            >
+              <MatchedPlace
+                match={props.match}
+                game={game()}
+                reveal={reveal()}
+              />
+            </SeatReportContext>
           )}
         </Match>
       </Switch>
