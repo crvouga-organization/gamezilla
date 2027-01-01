@@ -32,6 +32,7 @@ import {
   untrack,
 } from 'solid-js';
 import { browsePly } from './browse-ply';
+import { ConfirmedSimulationProvider } from './confirmed-simulation';
 import { frameTable } from './game-frame-table';
 import type { FrameStatus } from './game-frame-view-types';
 import { gameSessionCanMove, livePlayerSide } from './game-session-can-move';
@@ -44,13 +45,15 @@ import type {
 
 export const BOARD_TEST_ID = 'game-session-board';
 
+type SimulationSource = GameSessionScreenModel['simulation']['confirmed'];
+
 type FrameBoardModel = GameSessionFrameModel &
   Pick<GameSessionScreenModel, 'ownHand' | 'ownCommitment' | 'choose'> & {
     readonly privateSetup: Pick<GameSessionScreenModel['privateSetup'], 'own'>;
     readonly simulation: Pick<
       GameSessionScreenModel['simulation'],
       'active' | 'controls' | 'position'
-    >;
+    > & { readonly confirmed?: SimulationSource };
   };
 
 function gestureChoice(
@@ -78,6 +81,7 @@ export function gameSessionDrawToAnswer(model: GameSessionFrameModel): boolean {
 }
 
 export type FrameBoard = {
+  readonly confirmed?: Accessor<SimulationSource | undefined>;
   readonly session: Accessor<GameFrameBoardSession<JSX.Element> | null>;
   readonly position: Accessor<string>;
   readonly interactive: Accessor<boolean>;
@@ -336,7 +340,9 @@ export function useFrameBoard(
     const current = frame();
     return current === null ? null : untrack(() => current.createBoard(props));
   });
-  return { session, position, interactive, orientation };
+  const confirmed = () =>
+    review.live() && model.mySide() !== null ? simulation.confirmed : undefined;
+  return { session, position, interactive, orientation, confirmed };
 }
 
 export function frameActionItems(
@@ -385,7 +391,9 @@ export function FrameBoardMount(props: { board: FrameBoard }): JSX.Element {
     <Show when={props.board.session()} keyed>
       {(session) => (
         <>
-          <session.Board />
+          <ConfirmedSimulationProvider source={props.board.confirmed?.()}>
+            <session.Board />
+          </ConfirmedSimulationProvider>
           <Show when={!device?.readOnly && session.controls} keyed>
             {(Controls) => <Controls />}
           </Show>

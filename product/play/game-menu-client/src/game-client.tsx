@@ -46,6 +46,11 @@ import {
   preloadPuzzleScreens,
 } from './shared-game-screens';
 
+export {
+  type ConfirmedSimulationFrame,
+  useConfirmedSimulation,
+} from '@product/game-session-client/confirmed-simulation';
+
 const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-frame'),
