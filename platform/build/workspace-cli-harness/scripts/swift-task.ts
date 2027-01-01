@@ -24,10 +24,11 @@ function scratchPath(swift: string): string {
 }
 
 export function countTestCases(reports: readonly string[]): number {
-  return reports.reduce(
-    (total, report) => total + (report.match(/<testcase\b/g)?.length ?? 0),
-    0
-  );
+  return reports.reduce((total, report) => {
+    const cases = report.match(/<testcase\b/g)?.length ?? 0;
+    const skipped = report.match(/<skipped\b/g)?.length ?? 0;
+    return total + Math.max(0, cases - skipped);
+  }, 0);
 }
 
 export function spawnInherit(

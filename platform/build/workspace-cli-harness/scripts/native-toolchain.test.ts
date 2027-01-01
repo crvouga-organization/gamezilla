@@ -102,6 +102,20 @@ describe('a native test run that ran nothing is not a pass', () => {
     ).toBe(3);
   });
 
+  test('SwiftPM excludes disabled test cases from the executed count', () => {
+    const skipped =
+      '<testcase name="disabled()"><skipped>disabled</skipped></testcase>';
+    expect(countTestCases(['<testsuite>' + skipped + '</testsuite>'])).toBe(0);
+    expect(
+      countTestCases([
+        '<testsuite tests="1" skipped="1">' +
+          skipped +
+          '<testcase name="passed()" /></testsuite>',
+        '<testsuite><testcase name="ignored"><skipped /></testcase></testsuite>',
+      ])
+    ).toBe(1);
+  });
+
   test('Xcode: the result bundle records passed tests and no failure', () => {
     expect(
       summaryProblem({
