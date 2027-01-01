@@ -1,6 +1,14 @@
+import { useTimers } from '@platform/clock-client/solid';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import {
+  useSyncEngine,
+  useSyncEngineInstance,
+} from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
+import {
+  FINISHED_SESSIONS_START,
+  finishedSessionsQuery,
+} from '@product/game-session-app-module-shared/finished-sessions-query';
 import { useQuickPlayGames } from '@product/quick-play-client/quick-play-games';
 import { useSpaceNames } from '@product/spaces-client/use-space-people';
 import { createContext, createMemo, Show, useContext } from 'solid-js';
@@ -35,11 +43,49 @@ const retained = new WeakMap<
   { scope: string; read: ReturnType<typeof personalRecordsIndex> }
 >();
 
+const HISTORY_WAIT_MS = 15_000;
+
+function useArchiveGames() {
+  const sync = useSyncEngine();
+  const timers = useTimers();
+  const catalog = useQuickPlayGames();
+  const titles = createMemo(() =>
+    catalog().flatMap((game) => [game, ...(game.variants ?? [])])
+  );
+  const games = createMemo(() =>
+    titles()
+      .filter((game) => game.kinds.includes('person'))
+      .map((game) => ({ value: game.id, label: game.name }))
+  );
+  const load = (gameId: string) => {
+    const request = sync.subscribeQueries([
+      {
+        name: finishedSessionsQuery.name,
+        params: { gameId, ...FINISHED_SESSIONS_START },
+      },
+    ]);
+    const timeout = timers.setTimeout(request.unsubscribe, HISTORY_WAIT_MS);
+    return {
+      ready: request.ready,
+      unsubscribe() {
+        timers.clearTimeout(timeout);
+        request.unsubscribe();
+      },
+    };
+  };
+  const fromSpaces = () => {
+    if (!games().length) return undefined;
+    if (!sync.status().online) return 'offline' as const;
+    return { games: games(), load };
+  };
+  return { titles, fromSpaces };
+}
+
 function OwnedGames(props: Source & { owner: string }) {
   const engine = useSyncEngineInstance();
   const source = useContext(ImportedHistory);
   const imported = createMemo(() => source(props.owner));
-  const titles = useQuickPlayGames();
+  const { titles, fromSpaces } = useArchiveGames();
   const query = createQuery(() => personalRecords(props.owner));
   const index = createMemo(() => {
     const names = new Map(titles().map((game) => [game.id, game.name]));
@@ -68,6 +114,7 @@ function OwnedGames(props: Source & { owner: string }) {
   return (
     <PersonalGamesView
       history={view()}
+      fromSpaces={fromSpaces()}
       friends={props.friends}
       names={names()}
       position={(game) =>

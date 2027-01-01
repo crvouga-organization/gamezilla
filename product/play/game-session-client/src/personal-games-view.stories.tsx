@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PersonalGamesView } from './personal-games-view';
@@ -11,6 +12,14 @@ const names = new Map([
   ['c', 'Sam'],
 ]);
 const friends = new Set(['a', 'b']);
+const fromSpaces = {
+  games: [
+    { value: games.chess, label: 'Chess' },
+    { value: games.connectFour, label: 'Connect Four' },
+  ],
+  load: () => ({ ready: Promise.resolve(true), unsubscribe: fn() }),
+};
+
 function boardDetails(i: number) {
   const white = i % 2 === 1;
   return {
@@ -57,6 +66,7 @@ const meta = {
     return (
       <PersonalGamesView
         history={history}
+        fromSpaces={context.parameters['offline'] ? 'offline' : fromSpaces}
         names={names}
         friends={friends}
         onBack={args.onBack}
@@ -75,7 +85,28 @@ export const Overview: Story = {
   },
 };
 export const Loading: Story = { parameters: { games: -1 } };
-export const Empty: Story = { parameters: { games: 0 } };
+export const Empty: Story = {
+  parameters: { games: 0 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('No finished games on this device')
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: /Choose a game/ })
+    ).toBeEnabled();
+  },
+};
+export const Offline: Story = {
+  parameters: { games: 0, offline: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/You’re offline/)).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: /Choose a game/ })
+    ).toBeNull();
+  },
+};
 export const Large: Story = { parameters: { games: 10000 } };
 async function compare(canvas: HTMLElement) {
   const page = within(canvas.ownerDocument.body);
@@ -87,26 +118,51 @@ export const CompareResults: Story = {
   play: async ({ canvasElement }) => {
     const sheet = await compare(canvasElement);
     await expect(await sheet.findByText('Compare results by')).toBeVisible();
+    await expect(sheet.getByText('22 wins · 5 draws · 9 losses')).toBeVisible();
+    await expect(
+      sheet.getAllByText('Includes 4 losses on time. 2 games imported.')
+    ).toHaveLength(2);
     await expect(sheet.getByText('Rating')).toBeVisible();
   },
 };
 
+async function openComparison(canvas: HTMLElement, by: string, name: RegExp) {
+  const sheet = await compare(canvas);
+  await userEvent.click(await sheet.findByText(by));
+  const group = await sheet.findByRole('button', { name });
+  await userEvent.tab();
+  await expect(group).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  const back = await sheet.findByRole('button', { name: 'All comparisons' });
+  await expect(back).toHaveFocus();
+  return sheet;
+}
+
 export const HeadToHead: Story = {
   play: async ({ canvasElement }) => {
-    const sheet = await compare(canvasElement);
-    await userEvent.click(await sheet.findByText('Friends'));
-    await userEvent.click(await sheet.findByText('Jordan'));
+    const sheet = await openComparison(canvasElement, 'Friends', /^Jordan\b/);
+    await userEvent.keyboard('{Enter}');
+    await expect(
+      await sheet.findByRole('button', { name: /^Jordan\b/ })
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     await expect(await sheet.findByText('Connect Four')).toBeVisible();
+    await expect(sheet.getByText('15 wins · 4 draws · 6 losses')).toBeVisible();
     await expect(sheet.getByText('Show games')).toBeVisible();
   },
 };
 
 export const RatingTrend: Story = {
   play: async ({ canvasElement }) => {
-    const sheet = await compare(canvasElement);
-    await userEvent.click(await sheet.findByText('Rating'));
-    await userEvent.click(await sheet.findByText('Chess · blitz'));
-    await expect(await sheet.findByText(/Net change/)).toBeVisible();
+    const sheet = await openComparison(
+      canvasElement,
+      'Rating',
+      /^Chess · blitz\b/
+    );
+    await expect(await sheet.findByText('+70')).toBeVisible();
+    await expect(
+      sheet.getByText(/Starting ratings from 1410 to 1480/)
+    ).toBeVisible();
   },
 };
 
