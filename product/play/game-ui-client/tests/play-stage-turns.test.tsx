@@ -16,6 +16,7 @@ import { GuidedPlay, Playfield } from '../src/game-activity';
 import { KeepBoardInView } from '../src/game-result/completion';
 import {
   GameBoardTemplate,
+  PuzzleGuidance,
   useCompanionTurn,
 } from '../src/game-session-layout/index';
 
@@ -243,6 +244,56 @@ test('a puzzle shows its companion together with the board and the history that 
   stage.paint();
   expect(drawn()).toEqual(['board', 'resign', 'portrait']);
   expect(screen.getByTestId('history')).toBeInTheDocument();
+});
+
+test('puzzle guidance uses only a vacant information area without replacing the puzzle board', () => {
+  const [occupied, setOccupied] = createSignal<'history' | 'status' | 'empty'>(
+    'empty'
+  );
+  const stage = paintedStage(() => (
+    <GameBoardTemplate
+      activity={occupied() === 'status' ? 'play' : 'puzzle'}
+      history={
+        <Show when={occupied() === 'history'}>
+          <span data-testid="past" />
+        </Show>
+      }
+      status={
+        <Show when={occupied() === 'status'}>
+          <span data-testid="turn" />
+        </Show>
+      }
+      actions={undefined}
+    >
+      <Playfield source="puzzle" rules={null}>
+        <div data-testid="board" />
+        <PuzzleGuidance fallback={<span data-testid="fallback" />}>
+          <button type="button" data-testid="guidance">
+            Explain
+          </button>
+        </PuzzleGuidance>
+      </Playfield>
+    </GameBoardTemplate>
+  ));
+  stage.paint();
+  const board = screen.getByTestId('board');
+  const information = document.querySelector('[data-game-information]');
+  expect(information).toContainElement(screen.getByTestId('guidance'));
+  expect(screen.queryByTestId('fallback')).toBeNull();
+  for (const state of ['history', 'status'] as const) {
+    setOccupied(state);
+    flush();
+    expect(information).toContainElement(
+      screen.getByTestId(state === 'history' ? 'past' : 'turn')
+    );
+    expect(screen.queryByTestId('guidance')).toBeNull();
+    expect(screen.getByTestId('fallback')).toBeInTheDocument();
+    setOccupied('empty');
+    flush();
+    expect(information).toContainElement(screen.getByTestId('guidance'));
+    expect(screen.queryByTestId('fallback')).toBeNull();
+    expect(screen.getByTestId('board')).toBe(board);
+  }
 });
 
 // regression: chess-study-mounts-in-one-frame

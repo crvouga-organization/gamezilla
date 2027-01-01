@@ -14,6 +14,7 @@ export {
   GameBoardTemplate,
   useCompanionTurn,
 } from './fixed-game-session';
+export { PuzzleGuidance } from './game-stage-guidance';
 
 export type GameSessionLayoutProps = {
   /** The title row: a `GameSessionHeader` (watchers, change game). */
