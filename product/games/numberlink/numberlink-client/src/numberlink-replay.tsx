@@ -12,6 +12,7 @@ import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { PathPuzzle } from '@product/game-board-ui-client/paths';
 import type { PuzzlePackPlayerProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
+  numberlinkRedraw,
   type numberlinkReplay,
   numberlinkReview,
 } from '@product/numberlink-shared/numberlink-replay';
@@ -57,6 +58,7 @@ function practiceMessage(pair: Practice['pair'], result: Attempt | null) {
 function PracticeBoard(props: {
   definition: Replay['definition'];
   entryCell: number | undefined;
+  selectedCell: number | undefined;
   state: Practice['start'];
   disabled: boolean;
   onAction: (action: NumberlinkAction) => void;
@@ -78,6 +80,8 @@ function PracticeBoard(props: {
     <PathPuzzle
       task="solve"
       entryCell={props.entryCell}
+      selectedCell={props.disabled ? undefined : props.selectedCell}
+      tapPath={drawing.gesture}
       definition={props.definition}
       liveStroke={drawing.liveStroke}
       labelState={drawing.labelState()}
@@ -100,21 +104,39 @@ function PracticeBoard(props: {
   );
 }
 
-function PathPractice(props: {
+type ApplyPath = ((action: NumberlinkAction) => void) | undefined;
+
+type PathPracticeProps = {
   definition: Replay['definition'];
   practice: Practice;
   back: () => void;
-}) {
+  markedCell?: number | undefined;
+  apply?: ApplyPath;
+};
+
+function PathPractice(props: PathPracticeProps) {
   const { t } = useLingui();
   const [result, setResult] = createSignal<Attempt | null>(null);
   const [state, setState] = createSignal(untrack(() => props.practice.start));
-  const complete = () => result()?.kind === 'complete';
+  const [finished, setFinished] = createSignal<NumberlinkAction | null>(null);
+  const accept = () => finished() && props.apply;
+  const primary = () => {
+    const action = finished();
+    if (action && props.apply) {
+      props.apply(action);
+      return;
+    }
+    setResult(null);
+    setFinished(null);
+    setState(props.practice.start);
+  };
   return (
     <>
       <Narrative purpose="instruction" update="event">
         {practiceMessage(props.practice.pair, result())}
       </Narrative>
       <PracticeBoard
+        selectedCell={props.markedCell}
         entryCell={
           state() === props.practice.start
             ? props.practice.entryCell
@@ -122,26 +144,30 @@ function PathPractice(props: {
         }
         definition={props.definition}
         state={state()}
-        disabled={complete()}
+        disabled={finished() !== null}
         onAction={(action) => {
           const next = props.practice.attempt(action);
+          if (next.kind === 'complete') setFinished(action);
           if ('state' in next) setState(next.state);
           setResult(next);
         }}
       />
       <Section purpose="navigation">
         <Action
-          purpose="alternative"
-          label={complete() ? t`Try again` : t`Clear path`}
+          purpose={accept() ? 'primary' : 'alternative'}
+          label={
+            accept()
+              ? t`Use this path`
+              : finished()
+                ? t`Try again`
+                : t`Clear path`
+          }
           disabled={state() === props.practice.start}
-          run={() => {
-            setResult(null);
-            setState(props.practice.start);
-          }}
+          run={primary}
         />
         <Action
           purpose="alternative"
-          label={t`Back to review`}
+          label={props.apply ? t`Cancel` : t`Back to review`}
           run={props.back}
         />
       </Section>
@@ -303,8 +329,9 @@ function PathFeedback(props: { result: NumberlinkPathCheckResult | null }) {
   );
 }
 
-function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
-  const { t } = useLingui();
+type PathCheck = Extract<Review, { kind: 'check' }>;
+
+function usePathCheck(review: () => PathCheck) {
   const [attempt, setAttempt] = createSignal(0);
   const [result, setResult] = createSignal<NumberlinkPathCheckResult | null>(
     null
@@ -316,42 +343,109 @@ function CheckPaths(props: { review: Extract<Review, { kind: 'check' }> }) {
     return undefined;
   };
   createSteadyEffect(
-    () => [props.review.definition, props.review.state, attempt()] as const,
+    () => [review().definition, review().state, attempt()] as const,
     ([definition, state]) => {
       setResult(null);
       return requestNumberlinkPathCheck(definition, state, setResult);
     }
   );
+  const redraw = createMemo(() => {
+    const feedback = result();
+    if (feedback?.kind !== 'gap' || !feedback.redraw) return null;
+    return numberlinkRedraw(
+      review().definition,
+      review().state,
+      feedback.redraw.from
+    );
+  });
+  return {
+    result,
+    selectedCell,
+    redraw,
+    retry: () => setAttempt((count) => count + 1),
+  };
+}
+
+function CheckPaths(props: { review: PathCheck; apply: ApplyPath }) {
+  const { t } = useLingui();
+  const check = usePathCheck(() => props.review);
+  const launcher = useContinuation();
+  const [retrying, setRetrying] = createSignal<Practice | null>(null);
   return (
     <Section purpose="sequence">
-      <PathFeedback result={result()} />
-      <Show when={result()?.kind === 'unavailable'}>
-        <Action
-          purpose="primary"
-          label={t`Try again`}
-          run={() => setAttempt((count) => count + 1)}
-        />
+      <Show
+        when={retrying()}
+        keyed
+        fallback={
+          <>
+            <PathFeedback result={check.result()} />
+            <Show when={check.result()?.kind === 'unavailable'}>
+              <Action
+                purpose="primary"
+                label={t`Try again`}
+                run={check.retry}
+              />
+            </Show>
+            <PathPuzzle
+              task="inspect"
+              definition={props.review.definition}
+              selectedCell={check.selectedCell()}
+              state={props.review.state}
+              joined={connectedPairs(
+                props.review.definition,
+                props.review.state
+              )}
+            />
+            <Show when={props.apply && check.redraw()}>
+              {(practice) => (
+                <Action
+                  purpose="primary"
+                  continuation={launcher}
+                  label={t`Redraw path ${practice().pair.label}`}
+                  run={() => setRetrying(practice())}
+                />
+              )}
+            </Show>
+          </>
+        }
+      >
+        {(practice) => (
+          <PathPractice
+            definition={props.review.definition}
+            practice={practice}
+            markedCell={check.selectedCell()}
+            apply={props.apply}
+            back={() => {
+              setRetrying(null);
+              launcher.resume();
+            }}
+          />
+        )}
       </Show>
-      <PathPuzzle
-        task="inspect"
-        definition={props.review.definition}
-        selectedCell={selectedCell()}
-        state={props.review.state}
-        joined={connectedPairs(props.review.definition, props.review.state)}
-      />
     </Section>
   );
 }
 
-function ReviewButton(props: { review: Review }) {
+function ReviewButton(props: {
+  review: Review;
+  onAction: PuzzlePackPlayerProps['onAction'] | undefined;
+}) {
   const { t } = useLingui();
   const [open, setOpen] = createSignal(false);
   const solved = () => props.review.kind === 'solution';
+  const apply = (action: NumberlinkAction) => {
+    if (!open() || !props.onAction) return;
+    setOpen(false);
+    props.onAction(JSON.stringify(action));
+  };
   const content = () =>
     props.review.kind === 'solution' ? (
       <PathReview replay={props.review.replay} />
     ) : (
-      <CheckPaths review={props.review} />
+      <CheckPaths
+        review={props.review}
+        apply={props.onAction ? apply : undefined}
+      />
     );
   return (
     <>
@@ -377,14 +471,23 @@ function ReviewButton(props: { review: Review }) {
 }
 
 export function NumberlinkReview(
-  props: Pick<PuzzlePackPlayerProps, 'definition' | 'state' | 'disabled'>
+  props: Pick<
+    PuzzlePackPlayerProps,
+    'definition' | 'state' | 'disabled' | 'readOnly'
+  > &
+    Partial<Pick<PuzzlePackPlayerProps, 'onAction'>>
 ) {
   const review = createMemo(() =>
     props.disabled ? null : numberlinkReview(props.definition, props.state)
   );
   return (
     <Show when={review()} keyed>
-      {(current) => <ReviewButton review={current} />}
+      {(current) => (
+        <ReviewButton
+          review={current}
+          onAction={props.readOnly ? undefined : props.onAction}
+        />
+      )}
     </Show>
   );
 }

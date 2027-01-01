@@ -73,6 +73,7 @@ function CatalogAttempt(
           definition={props.definition}
           state={state()}
           disabled={props.disabled}
+          onAction={onAction}
         />
       }
       next={
@@ -240,6 +241,13 @@ export const CheckGaps: Story = {
     await expect(feedback).toHaveTextContent(
       /Try redrawing just path 1 from A1 to B4/
     );
+    const redraw = dialog.getByRole('button', { name: 'Redraw path 1' });
+    await userEvent.click(redraw);
+    await expect(dialog.getByTestId('numberlink-board-cell-0')).toHaveFocus();
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await expect(
+      dialog.getByRole('button', { name: 'Redraw path 1' })
+    ).toHaveFocus();
     await expect(args.onAction).not.toHaveBeenCalled();
   },
 };
