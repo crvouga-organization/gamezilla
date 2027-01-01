@@ -124,11 +124,26 @@ export function awaitsMatchRoom(
   );
 }
 
+function settledRoomRow(
+  row: MultiplayerGame,
+  candidate: MatchRoomGame | null
+): MultiplayerGame {
+  if (
+    row.pgn === '' &&
+    candidate !== null &&
+    candidate.id === row.id &&
+    candidate.pgn !== ''
+  ) {
+    return { ...row, pgn: candidate.pgn };
+  }
+  return row;
+}
+
 export function withRoom(
   row: MultiplayerGame,
   candidate: MatchRoomGame | null
 ): MultiplayerGame {
-  if (row.outcome !== 'ongoing') return row;
+  if (row.outcome !== 'ongoing') return settledRoomRow(row, candidate);
   const room = matchingMultiplayerRoomGame(row, candidate);
   if (room === null) return row;
   const defined = Object.fromEntries(

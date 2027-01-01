@@ -225,6 +225,31 @@ test('a saved result stands as it was saved, whatever its room still shows', () 
   });
 });
 
+test('a settled row with empty PGN recovers PGN from its matching room candidate only', () => {
+  const settled = {
+    ...MATCH,
+    outcome: 'white' as const,
+    pgn: '',
+    reason: 'checkmate',
+  };
+  const roomWithPgn = {
+    ...liveRoom(settled.id, settled.revision),
+    outcome: 'white' as const,
+    pgn: '1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0',
+  };
+  expect(withRoom(settled, roomWithPgn)).toEqual({
+    ...settled,
+    pgn: roomWithPgn.pgn,
+  });
+  expect(withRoom(settled, null)).toBe(settled);
+  expect(withRoom(settled, { ...roomWithPgn, id: 'other-match' })).toBe(
+    settled
+  );
+  expect(withRoom(settled, { ...roomWithPgn, pgn: '' })).toBe(settled);
+  const withExisting = { ...settled, pgn: '1. e4 e5 *' };
+  expect(withRoom(withExisting, roomWithPgn)).toBe(withExisting);
+});
+
 test('the board keeps its last position when the room of its match falls silent', () => {
   const room = liveRoom('match', 12);
   const shown = lastShownInRoom(room, null, 'match');

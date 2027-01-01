@@ -68,7 +68,16 @@ export async function watchedPosition(
     multiplayerSideOf(saved, viewer) !== null
   )
     return null;
-  if (saved.outcome !== 'ongoing') return publicBoard.parse(saved);
+  if (saved.outcome !== 'ongoing') {
+    if (saved.pgn === '' && saved.mh_p != null) {
+      const { hydrateArchivedGameRowsAsync } = await import(
+        '@product/match-history-shared/match-history-archive'
+      );
+      const [hydrated] = await hydrateArchivedGameRowsAsync([saved]);
+      return publicBoard.parse(hydrated);
+    }
+    return publicBoard.parse(saved);
+  }
   const current = matchRoomGame(await rooms.read(matchRoomTopic(saved.id)));
   return publicBoard.parse(
     current?.id === saved.id && current.revision >= saved.revision

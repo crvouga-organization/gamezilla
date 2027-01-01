@@ -41,11 +41,13 @@ function namedGamesSql(actor: string, ids: readonly string[]) {
   WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
 }
 
+const NOT_ARCHIVED = sql`AND NOT EXISTS (SELECT 1 FROM match_history AS mh_arch WHERE mh_arch.id = chess_multiplayer_games.id)`;
+
 function namedGameIdsSql(actor: string, ids: readonly string[]) {
   if (ids.length === 0) return sql``;
   return sql`UNION
   SELECT id FROM chess_multiplayer_games
-  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
+  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id) ${NOT_ARCHIVED}`;
 }
 
 const MH_EXTRA_JOINS = sql`LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
@@ -96,8 +98,6 @@ function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
   ${mhNamedViewSql(actor, bookmark?.open ?? [])}`;
 }
 
-const NOT_ARCHIVED = sql`AND NOT EXISTS (SELECT 1 FROM match_history AS mh_arch WHERE mh_arch.id = chess_multiplayer_games.id)`;
-
 function legacyGameIdsSql(actor: string, bookmark: Bookmark | undefined) {
   return sql`
   SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)} ${NOT_ARCHIVED}
@@ -123,13 +123,13 @@ function withDeletedPlayerSql() {
 
 function gamesWithDeletedPlayersSql(actor: string) {
   return sql`UNION
-  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}
   UNION
-  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}`;
+  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()} ${NOT_ARCHIVED}`;
 }
 
 function mhErasedIdsSql(actor: string) {

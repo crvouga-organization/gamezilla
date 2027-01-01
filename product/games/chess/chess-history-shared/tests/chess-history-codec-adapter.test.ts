@@ -1,10 +1,19 @@
 import { expect, test } from 'bun:test';
 import { chessHistoryCodecAdapter } from '@product/chess-history-shared/chess-history-codec-adapter';
+import { chessRules } from '@product/chess-match-shared/chess-rules';
+import {
+  decodeArchivedPgnFromRow,
+  hydrateArchivedGameRowsAsync,
+} from '@product/match-history-shared/match-history-archive';
 import {
   base64UrlDecode,
   decodeMatchHistoryPayload,
   encodeChessHistoryPayloadText,
 } from '@product/match-history-shared/match-history-codec';
+import {
+  registerChessHistoryCodecLoader,
+  resetRegisteredChessHistoryCodecForTests,
+} from '@product/match-history-shared/match-history-codec-registry';
 import { exportMatchHistoryRecord } from '@product/match-history-shared/match-history-export';
 import {
   DELETED_ACCOUNT_LABEL,
@@ -197,5 +206,51 @@ test('a decoder failure affects only its game and leaves the v1 replay intact af
       expect(exported?.moves).toEqual(SCHOLARS_MATE);
       expect(exported?.pgn).toContain('4. Qxf7# 1-0');
     }
+  }
+});
+
+test('archived Scholar’s Mate PGN hydrates cleanly and replays all 7 moves via chessRules.moves', async () => {
+  const archivedMeta = 70369285769745n;
+  const archivedPayload = 'AQYHJ2OEECI5iOdsXQ';
+  const finalFen =
+    'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4';
+  const directPgn = decodeArchivedPgnFromRow(
+    {
+      meta: archivedMeta,
+      payload: archivedPayload,
+      white_id: 'alice',
+      black_id: 'bob',
+    },
+    chessHistoryCodecAdapter
+  );
+  expect(directPgn).toBe(
+    '[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'
+  );
+  expect(
+    chessRules.moves(finalFen, directPgn, []).map((move) => move.label)
+  ).toEqual(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']);
+
+  registerChessHistoryCodecLoader(() =>
+    Promise.resolve(chessHistoryCodecAdapter)
+  );
+  try {
+    const [hydrated] = await hydrateArchivedGameRowsAsync([
+      {
+        id: 'scholars',
+        outcome: 'white',
+        fen: finalFen,
+        pgn: '',
+        mh_m: archivedMeta,
+        mh_p: archivedPayload,
+        mh_w: 'alice',
+        mh_b: 'bob',
+      },
+    ]);
+    expect(hydrated?.['pgn']).toBe(directPgn);
+    for (const key of ['mh_m', 'mh_p', 'mh_w', 'mh_b']) {
+      expect(key in (hydrated ?? {})).toBe(false);
+    }
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
   }
 });
