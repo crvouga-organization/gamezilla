@@ -7,7 +7,7 @@ const meta = {
   title: 'Screens/Shell/Crash',
   component: CrashScreenView,
   tags: ['autodocs'],
-  parameters: { appRouter: true },
+  parameters: { appRouter: true, appFrame: false },
   args: {
     recovery: 'retry',
     message:
@@ -23,8 +23,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+async function openMoreHelp(canvasElement: HTMLElement): Promise<void> {
+  const canvas = within(canvasElement);
+  const help = await canvas.findByRole('button', { name: 'More help' });
+  await userEvent.click(help);
+  const copy = await canvas.findByRole('button', { name: 'Copy error' });
+  await waitFor(() => expect(copy).toBeVisible());
+}
+
 /** A screen crashed before telemetry answered: recovery first, no reference. */
-export const Crashed: Story = {};
+export const Crashed: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const retry = await canvas.findByRole('button', { name: 'Try again' });
+    await expect(
+      canvas.queryByRole('button', { name: 'Reload app' })
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole('button', { name: 'Copy error' })
+    ).toBeNull();
+    await expect(
+      canvas.getByRole('button', { name: 'More help' })
+    ).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(retry);
+    await expect(args.onTryAgain).toHaveBeenCalledOnce();
+    await expect(args.onReload).not.toHaveBeenCalled();
+  },
+};
 
 /** A failed route download needs a fresh document, once connectivity returns. */
 export const ModuleDownloadFailed: Story = {
@@ -45,9 +70,30 @@ export const ModuleDownloadFailed: Story = {
   },
 };
 
-/** Telemetry reported the crash: its reference is shown and copied. */
+/** A reported crash can be inspected and copied using the keyboard. */
 export const WithReference: Story = {
   args: { reference: '4bf92f3577b34da6a3ce929d0e0e4736' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const help = await canvas.findByRole('button', { name: 'More help' });
+    await expect(canvas.queryByText(/^Reference:/)).toBeNull();
+    help.focus();
+    await userEvent.keyboard('{Enter}');
+    const reference = await canvas.findByText(`Reference: ${args.reference}`);
+    await waitFor(() => expect(reference).toBeVisible());
+    await expect(canvas.queryByText(args.message)).toBeNull();
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole('button', { name: 'Reload app' })
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole('button', { name: 'Copy error' })
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onCopy).toHaveBeenCalledOnce();
+    await expect(args.onReload).not.toHaveBeenCalled();
+  },
 };
 
 /** The clipboard write is in flight; Copy error is disabled meanwhile. */
@@ -55,6 +101,7 @@ export const Copying: Story = {
   args: { copying: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await openMoreHelp(canvasElement);
     const copy = canvas.getByRole('button', { name: 'Copy error' });
     await expect(copy).toBeDisabled();
     await expect(copy).toHaveAttribute('aria-busy', 'true');
@@ -71,6 +118,7 @@ export const LongMessageDetails: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await openMoreHelp(canvasElement);
     const disclosure = await canvas.findByRole('button', {
       name: 'Error details',
     });

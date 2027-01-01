@@ -123,10 +123,9 @@ test('an ordinary screen load error can be retried in place', async () => {
   app.open('/space/s1');
   await waitFor(() => expect(space.attempts()).toBe(1));
   space.fail(new Error('Screen data unavailable'));
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Reload app' })).toBeTruthy()
-  );
-  screen.getByRole('button', { name: 'Try again' }).click();
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(screen.queryByRole('button', { name: 'Reload app' })).toBeNull();
+  retry.click();
   await waitFor(() => expect(space.attempts()).toBe(2));
   space.arrive();
   await waitFor(() => expect(visible()).toBe('Space'));
@@ -156,6 +155,9 @@ test('a failed board download waits for an explicit reload and keeps saved data'
     expect(screen.getByRole('alert').textContent).toContain(
       'Check your connection'
     );
+    screen.getByRole('button', { name: 'More help' }).click();
+    expect(screen.getByRole('button', { name: 'Reload app' })).toBe(primary);
+    expect(screen.getByRole('button', { name: 'Copy error' })).toBeEnabled();
     expect(reload).not.toHaveBeenCalled();
     primary.click();
     expect(reload).toHaveBeenCalledTimes(1);
