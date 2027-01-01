@@ -2,6 +2,14 @@
 import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
 import { maybeMissing } from './maybe-missing';
 
+function isQuotaError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const name = (error as { name?: unknown }).name;
+  if (name === 'QuotaExceededError') return true;
+  const code = (error as { code?: unknown }).code;
+  return code === 22 || code === 1014;
+}
+
 export function webStorageArea(
   reach: () => Storage | null | undefined
 ): StorageAreaPort {
@@ -19,7 +27,20 @@ export function webStorageArea(
       }
     },
     get: (key) => open().getItem(key),
-    set: (key, value) => open().setItem(key, value),
+    set: (key, value) => {
+      try {
+        open().setItem(key, value);
+      } catch (error) {
+        if (!isQuotaError(error)) throw error;
+        const area = open();
+        for (const other of area.keys()) if (other !== key) area.remove(other);
+        try {
+          area.setItem(key, value);
+        } catch {
+          // Storage stays full even after eviction; keep the page alive.
+        }
+      }
+    },
     remove: (key) => open().removeItem(key),
     keys: () => {
       const area = open();
