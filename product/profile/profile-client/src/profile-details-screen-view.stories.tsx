@@ -157,7 +157,6 @@ export const LongContent: Story = {
   },
 };
 
-// Preserve the story URLs used by the form layout checks across screen sizes.
 /** Removal stays in the draft until the player saves. */
 export const LocationCaptured: Story = {
   name: 'Device location removal pending',
