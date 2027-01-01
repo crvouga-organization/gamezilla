@@ -24,7 +24,6 @@ import {
   NotificationActionButton,
   primaryNotificationActionId,
 } from './notification-action-button';
-import { usePushSwitch } from './push-switch-context';
 import { type TurnClock, useTurnReminder } from './turn-reminder';
 
 function DefaultLeading(props: {
@@ -149,29 +148,6 @@ function CardResponse(props: {
   );
 }
 
-function CardMenu(props: {
-  readonly interaction: Notification;
-  readonly target: string | undefined;
-  readonly actions: NotificationCardActions;
-  readonly cardTestID: string | undefined;
-}): JSX.Element {
-  return (
-    <Show when={!props.interaction.isArchived && props.cardTestID} keyed>
-      {(cardTestID) => (
-        <Section purpose="unit">
-          <InboxCardMenu
-            cardTestId={cardTestID}
-            target={props.target}
-            onArchive={() => {
-              void props.actions.archive(props.interaction.id);
-            }}
-          />
-        </Section>
-      )}
-    </Show>
-  );
-}
-
 export type NotificationCardDefaultProps = {
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
@@ -201,43 +177,6 @@ export type NotificationCardDefaultProps = {
    */
   readonly answers?: JSX.Element | undefined;
 };
-
-function TurnMute(props: {
-  readonly interaction: Notification;
-  readonly actions: NotificationCardActions;
-}): JSX.Element {
-  const { t } = useLingui();
-  const push = usePushSwitch();
-  return (
-    <Show
-      when={
-        props.interaction.sourceType === TURN_NOTICE &&
-        push() &&
-        (push()?.on() ||
-          push()?.otherDevices?.() ||
-          props.interaction.pushMuted) &&
-        props.actions.muteTurn
-      }
-      keyed
-    >
-      {(mute) => (
-        <Action
-          scope="item"
-          purpose="support"
-          label={props.interaction.pushMuted ? t`Unmute turns` : t`Mute turns`}
-          name={
-            props.interaction.pushMuted
-              ? t`Unmute turns for this game`
-              : t`Mute turns for this game`
-          }
-          run={() =>
-            void mute(props.interaction.id, !props.interaction.pushMuted)
-          }
-        />
-      )}
-    </Show>
-  );
-}
 
 function cardResponse(props: NotificationCardDefaultProps) {
   const { t } = useLingui();
@@ -292,26 +231,20 @@ export function NotificationCardDefault(
             />
           }
           next={
-            <>
-              <CardOpenAnswer
-                label={nextStep()}
-                target={target()}
-                onOpen={open()}
-              />
-              <TurnMute
-                interaction={props.interaction}
-                actions={props.actions}
-              />
-            </>
+            <CardOpenAnswer
+              label={nextStep()}
+              target={target()}
+              onOpen={open()}
+            />
           }
         />
       }
       history={
-        <CardMenu
+        <InboxCardMenu
           interaction={props.interaction}
           target={target()}
           actions={props.actions}
-          cardTestID={props.testID}
+          cardTestId={props.testID}
         />
       }
     />
