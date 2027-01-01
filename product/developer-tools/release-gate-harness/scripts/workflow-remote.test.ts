@@ -321,3 +321,28 @@ test('a finished probe round starts the next one without a GitHub schedule', () 
   );
   expect(nextRound('21')).toBe('Run 21 keeps the cadence.');
 });
+
+test('scheduled and dispatched probe rounds resume idle sweeps independently of the next probe', () => {
+  const workflow = readYamlFixture(join(WORKFLOWS, 'verify-availability.yml'));
+  const step = stepsOf(workflow, NEXT_ROUND).find(
+    (entry) =>
+      entry['name'] ===
+      'Resume overdue failure reporting and verification sweeps'
+  );
+  expect(step?.['if']).toBe('!cancelled()');
+  const script = jsonString(step?.['run']);
+  const commands = `
+gh() {
+  case "$1 $2 $4" in
+    'run list ops-failure-reconciliation.yml') echo true ;;
+    'run list ops-resume-verification.yml') echo false ;;
+    *) echo "$*" ;;
+  esac
+}
+`;
+  const ran = Bun.spawnSync(['bash', '-c', commands + script]);
+  expect(ran.exitCode).toBe(0);
+  expect(ran.stdout.toString().trim()).toBe(
+    'workflow run ops-failure-reconciliation.yml --ref main'
+  );
+});

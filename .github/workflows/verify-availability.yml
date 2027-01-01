@@ -80,14 +80,14 @@ jobs:
           echo "::error::The next probe round could not be started"
           exit 1
       - name: Resume overdue failure reporting and verification sweeps
-        if: github.event_name == 'workflow_dispatch'
+        if: '!cancelled()'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           for file in ops-failure-reconciliation.yml ops-resume-verification.yml; do
-            due=$(gh run list --workflow "$file" --branch main --limit 1 --json createdAt,status --jq '.[0] | .status == "completed" and (now - (.createdAt | fromdateiso8601) >= 900)')
+            due=$(gh run list --workflow "$file" --branch main --limit 1 --json createdAt,status --jq 'length == 0 or (.[0] | .status == "completed" and (now - (.createdAt | fromdateiso8601) >= 900))')
             if [[ "$due" == true ]]; then
               gh workflow run "$file" --ref main
             fi

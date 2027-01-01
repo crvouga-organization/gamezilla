@@ -87,8 +87,9 @@ two overdue scheduled checks from an explicit list, oldest first. These
 checks must accept a dispatch without inputs. For active workflows with no
 runs, the first deadline is measured from workflow creation. A pending or
 running check is left alone.
-The availability clock restarts idle assignment, reporting and verification
-sweeps after 15 minutes. Secret scanning and schema
+Each availability round starts reporting and verification sweeps if they have
+never run or if the last run finished and started at least 15 minutes ago.
+Secret scanning and schema
 evolution each cover intervening commits from their own last success.
 Without a usable checkpoint, secrets scan the full history and schema checks
 start just before the schema workflow was introduced.
