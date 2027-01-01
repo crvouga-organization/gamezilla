@@ -117,7 +117,12 @@ test.describe('Sokoban saved solution', () => {
     await page.setViewportSize({ width: 568, height: 320 });
     await expect(board).toBeInViewport({ ratio: 1 });
     expect((await board.boundingBox())?.height).toBeGreaterThanOrEqual(170);
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await expect(button('Reset push')).toBeInViewport({ ratio: 1 });
     await expect(button('Back to review')).toBeInViewport({ ratio: 1 });
+    expect((await button('Reset push').boundingBox())?.x).toBeGreaterThan(
+      await board.evaluate((grid) => grid.getBoundingClientRect().right)
+    );
     await swipeFrom(floor('D2'), -58, 0);
     await swipeFrom(floor('D2'), -58, 0);
     await swipeFrom(floor('D5'), 0, -58);
