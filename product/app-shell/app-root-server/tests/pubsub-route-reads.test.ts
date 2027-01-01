@@ -71,14 +71,42 @@ test('pubsub WebSocket upgrade does not read client_config', async () => {
   expect(statements.some((stmt) => stmt.includes('client_config'))).toBe(false);
 });
 
-test('mux_session_ws defaults off, strips spoofed client mux headers, and forwards identity when enabled', async () => {
+test('mux_session_ws is rolled out to 100%, strips spoofed client mux headers, and honors override off', async () => {
   const time = createHarnessAdapters({ seed: 2, startMs: 2_000 });
   const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
   const store = requestStore(time, recordingSql([]), auth);
   const hub = recordingRoomHost();
   const app = createPubSubApp(composeSubServers([]));
   const url = muxUrl();
-  const offRes = await apiRequestAsyncLocalStorage.run(store, () =>
+
+  const defaultOnRes = await apiRequestAsyncLocalStorage.run(store, () =>
+    app.request(
+      url,
+      {
+        headers: {
+          upgrade: 'websocket',
+          [HUB_MUX_IDENTITY_HEADER]: JSON.stringify({
+            a: 'spoofed',
+            d: 'spoofed',
+            u: 'victim',
+          }),
+        },
+      },
+      { PUBSUB_HUB: hub.ROOM }
+    )
+  );
+  expect(defaultOnRes.status).toBe(200);
+  expect(
+    decodeHubMux(hub.forwarded[0]?.headers.get(HUB_MUX_HEADER) ?? null)
+  ).toBe(true);
+  const identity = decodeHubMuxIdentity(
+    hub.forwarded[0]?.headers.get(HUB_MUX_IDENTITY_HEADER) ?? null
+  );
+  expect(identity).not.toBeNull();
+  expect(identity?.actorId).not.toBe('spoofed');
+  expect(identity?.accountId).not.toBe('victim');
+
+  const overrideOffRes = await apiRequestAsyncLocalStorage.run(store, () =>
     app.request(
       url,
       {
@@ -92,42 +120,15 @@ test('mux_session_ws defaults off, strips spoofed client mux headers, and forwar
           }),
         },
       },
-      { PUBSUB_HUB: hub.ROOM }
-    )
-  );
-  expect(offRes.status).toBe(200);
-  expect(hub.forwarded[0]?.headers.get(HUB_MUX_HEADER)).toBeNull();
-  expect(hub.forwarded[0]?.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
-
-  const onRes = await apiRequestAsyncLocalStorage.run(store, () =>
-    app.request(
-      url,
-      {
-        headers: {
-          upgrade: 'websocket',
-          [HUB_MUX_IDENTITY_HEADER]: JSON.stringify({
-            a: 'spoofed',
-            d: 'spoofed',
-            u: 'victim',
-          }),
-        },
-      },
       {
         PUBSUB_HUB: hub.ROOM,
-        FEATURE_FLAG_OVERRIDES: JSON.stringify({ mux_session_ws: true }),
+        FEATURE_FLAG_OVERRIDES: JSON.stringify({ mux_session_ws: false }),
       }
     )
   );
-  expect(onRes.status).toBe(200);
-  expect(
-    decodeHubMux(hub.forwarded[1]?.headers.get(HUB_MUX_HEADER) ?? null)
-  ).toBe(true);
-  const identity = decodeHubMuxIdentity(
-    hub.forwarded[1]?.headers.get(HUB_MUX_IDENTITY_HEADER) ?? null
-  );
-  expect(identity).not.toBeNull();
-  expect(identity?.actorId).not.toBe('spoofed');
-  expect(identity?.accountId).not.toBe('victim');
+  expect(overrideOffRes.status).toBe(200);
+  expect(hub.forwarded[1]?.headers.get(HUB_MUX_HEADER)).toBeNull();
+  expect(hub.forwarded[1]?.headers.get(HUB_MUX_IDENTITY_HEADER)).toBeNull();
 });
 
 function muxUrl() {

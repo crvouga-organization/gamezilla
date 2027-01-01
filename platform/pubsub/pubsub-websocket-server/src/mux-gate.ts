@@ -57,9 +57,10 @@ export class MuxGate {
   tryAcquire(connId: string, frame: MuxClientFrame): boolean {
     crash(connId.length > 0, 'mux gate connection id');
     if (!this.allowRate(connId, rateBucketOf(frame))) return false;
-    if (this.inFlight >= this.maxConcurrent) return false;
+    const headroom = frame.op === 'auth.rebind' ? 1 : 0;
+    if (this.inFlight >= this.maxConcurrent + headroom) return false;
     const current = this.socketInFlight.get(connId) ?? 0;
-    if (current >= MAX_SOCKET_MUX_IN_FLIGHT) return false;
+    if (current >= MAX_SOCKET_MUX_IN_FLIGHT + headroom) return false;
     this.inFlight += 1;
     this.socketInFlight.set(connId, current + 1);
     return true;

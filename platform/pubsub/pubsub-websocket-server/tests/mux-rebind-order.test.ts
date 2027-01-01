@@ -41,7 +41,7 @@ function createFakeSocket(): FakeSocket {
   };
 }
 
-function hubFixture(mux: HubMuxHandler) {
+function hubFixture(mux: HubMuxHandler, maxConcurrentMux?: number) {
   const time = createHarnessClock({ startMs: 1_000 });
   const sockets = new Map<string, FakeSocket>();
   const hub = new PubSubHub({
@@ -50,6 +50,7 @@ function hubFixture(mux: HubMuxHandler) {
     logger: createNoopLogger(),
     now: time.clock.now,
     mux,
+    ...(maxConcurrentMux === undefined ? {} : { maxConcurrentMux }),
   });
   const connect = async (connId: string, identity: HubMuxIdentity) => {
     const ws = createFakeSocket();
@@ -60,10 +61,10 @@ function hubFixture(mux: HubMuxHandler) {
     });
     return ws;
   };
-  return { hub, connect };
+  return { hub, clock: time.clock, connect };
 }
 
-test('auth.rebind serializes before subsequent mux frames per connection without blocking siblings', async () => {
+function orderedRebindFixture() {
   const rebind1 = Promise.withResolvers<void>();
   const events: string[] = [];
   const tokens = new Map<string, string>();
@@ -89,6 +90,11 @@ test('auth.rebind serializes before subsequent mux frames per connection without
       return { kind: 'ok', status: 200, results: {} };
     },
   });
+  return { f, events, rebind1 };
+}
+
+test('auth.rebind serializes before subsequent mux frames per connection without blocking siblings', async () => {
+  const { f, events, rebind1 } = orderedRebindFixture();
   const alice = await f.connect('c-alice', ALICE);
   const bob = await f.connect('c-bob', BOB);
 
@@ -173,4 +179,98 @@ test('queued mux frames skip execution when preceding auth.rebind is revoked or 
   gate.resolve();
   await Promise.all([slow, queued]);
   expect(mutateCalls).toBe(0);
+});
+
+function createSaturatedFixture() {
+  const syncGate = Promise.withResolvers<void>();
+  const rebind1Gate = Promise.withResolvers<void>();
+  const saturated = Promise.withResolvers<void>();
+  let activeSync = 0;
+  const rebindTokens: string[] = [];
+  const holdSync = async (
+    _id: HubMuxIdentity,
+    req: { readonly id: string }
+  ) => {
+    activeSync += 1;
+    if (activeSync === 8) saturated.resolve();
+    await syncGate.promise;
+    return { kind: 'ok' as const, status: 200, results: [{ id: req.id }] };
+  };
+  const f = hubFixture(
+    {
+      obsBeat: async () => ({ kind: 'ok' }),
+      obsEnd: async () => ({ kind: 'ok' }),
+      obsTelemetry: async () => ({ kind: 'ok' }),
+      syncQuery: holdSync,
+      syncMutate: holdSync,
+      authRebind: async (_id, token) => {
+        rebindTokens.push(token);
+        if (token === 't1') await rebind1Gate.promise;
+        return { kind: 'ok' };
+      },
+    },
+    8
+  );
+  return { ...f, syncGate, rebind1Gate, saturated, rebindTokens };
+}
+
+test('auth.rebind uses dedicated +1 slot while socket and shard are saturated, and stays rate-limited', async () => {
+  const f = createSaturatedFixture();
+  const alice = await f.connect('c-alice', ALICE);
+  await f.connect('c-bob', BOB);
+
+  const inFlightWork = [
+    ...['aq1', 'aq2'].map((id) =>
+      f.hub.message('c-alice', encodeFrame({ op: 'sync.q', id, batch: {} }))
+    ),
+    ...['am1', 'am2'].map((id) =>
+      f.hub.message('c-alice', encodeFrame({ op: 'sync.m', id, batch: {} }))
+    ),
+    ...['bq1', 'bq2', 'bq3', 'bq4'].map((id) =>
+      f.hub.message('c-bob', encodeFrame({ op: 'sync.q', id, batch: {} }))
+    ),
+  ];
+  await f.saturated.promise;
+
+  await f.hub.message(
+    'c-alice',
+    encodeFrame({ op: 'sync.q', id: 'aq-shed', batch: {} })
+  );
+  await f.hub.message(
+    'c-alice',
+    encodeFrame({ op: 'sync.m', id: 'am-shed', batch: {} })
+  );
+  expect(alice.frames().slice(1)).toEqual([
+    { op: 'sync.http', id: 'aq-shed', reason: 'busy' },
+    { op: 'sync.http', id: 'am-shed', reason: 'busy' },
+  ]);
+
+  const t1 = f.hub.message(
+    'c-alice',
+    encodeFrame({ op: 'auth.rebind', token: 't1' })
+  );
+  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+  expect(f.rebindTokens).toEqual(['t1']);
+  f.rebind1Gate.resolve();
+  await t1;
+
+  for (const token of ['t2', 't3', 't4', 't5-limited']) {
+    await f.hub.message('c-alice', encodeFrame({ op: 'auth.rebind', token }));
+  }
+  expect(f.rebindTokens).toEqual(['t1', 't2', 't3', 't4']);
+
+  f.syncGate.resolve();
+  await Promise.all(inFlightWork);
+  await f.hub.message(
+    'c-alice',
+    encodeFrame({ op: 'auth.rebind', token: 't5-still-limited' })
+  );
+  expect(f.rebindTokens).toEqual(['t1', 't2', 't3', 't4']);
+
+  f.clock.advance(60_000);
+  await f.hub.message(
+    'c-alice',
+    encodeFrame({ op: 'auth.rebind', token: 't6-after-window' })
+  );
+  expect(f.rebindTokens).toEqual(['t1', 't2', 't3', 't4', 't6-after-window']);
 });

@@ -16,7 +16,7 @@ export type RebindWait =
       readonly chain: RebindChain;
     };
 
-export class MuxRebindBarrier {
+export class HubRebindBarrier {
   private readonly chains = new Map<string, RebindChain>();
 
   enqueue(connId: string, isRebind: boolean): RebindWait | undefined {
