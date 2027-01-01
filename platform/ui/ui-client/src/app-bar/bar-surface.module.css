@@ -1,4 +1,6 @@
 .topBar {
+  container: top-bar / inline-size;
+  font-size: var(--ui-text-title-size);
   background-color: var(--ui-color-surface);
   transition:
     background-color var(--ui-duration-fast) var(--ui-easing-standard),
@@ -16,9 +18,49 @@
 }
 
 @media (width < 22.5rem) {
-  .topBar[data-component="ScreenBaseHeader"] > :first-child {
+  .topBar[data-component="ScreenBaseHeader"] > .topBarRow {
     padding-inline: var(--ui-space-2);
-    gap: var(--ui-space-1);
+    column-gap: var(--ui-space-1);
+  }
+}
+
+.topBarCenter > :global(.textTitle) {
+  font-size: clamp(var(--ui-font-size-xl), 14cqi, var(--ui-text-display-size));
+  line-height: clamp(
+    var(--ui-leading-xl),
+    17cqi,
+    var(--ui-text-display-leading)
+  );
+  overflow-wrap: break-word;
+}
+
+.topBarRow:has(> .topBarCenter:first-child > h1) {
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  row-gap: 0;
+}
+
+.topBarCenter:first-child:has(> h1) {
+  flex-basis: min-content;
+}
+
+@container top-bar (width < 16em) {
+  .topBarRow:has(> .topBarCenter:not(:first-child) > h1) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .topBarCenter:not(:first-child):has(> h1) {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .topBarLeading:has(+ .topBarCenter > h1) {
+    margin-inline-end: auto;
+  }
+
+  .topBarCenter:has(> h1) ~ :global(.box) {
+    min-height: var(--ui-control-size-md);
   }
 }
 
@@ -409,12 +451,56 @@
   padding-bottom: var(--ui-space-xs);
 }
 
+[data-tab-viewport]:has(~ .tabBarDock):has(
+  [data-component="CollectionControls"] input
+) {
+  container: tab-pane / size;
+}
+
+@container tab-pane (height < 18rem) {
+  [data-component="ScreenBody"] {
+    overflow-y: auto;
+    padding-block: var(--ui-space-xs);
+  }
+  [data-component="CollectionScreen"] [data-component="CollectionControls"] {
+    overflow: clip;
+  }
+  [data-component="CollectionScreen"] [data-component="CollectionBody"] {
+    min-block-size: var(--ui-control-size-md);
+    scroll-snap-align: end;
+  }
+  [data-component="ScreenBody"]:has(
+    [data-component="CollectionControls"] input:focus
+  ) {
+    scroll-snap-type: y mandatory;
+  }
+  [data-component="CollectionControls"] input:focus {
+    scroll-snap-align: center;
+  }
+}
+
+@container tab-pane (height < 8rem) {
+  [data-component="CollectionScreen"] {
+    overflow-y: auto;
+  }
+  [data-component="ScreenBody"] {
+    overflow: visible;
+  }
+  [data-component="CollectionScreen"]:has(
+    [data-component="CollectionControls"] input:focus
+  ) {
+    scroll-snap-type: y mandatory;
+  }
+}
+
 .tabBarDock {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-sm);
   flex: none;
+  container: destinations / inline-size;
+  font-size: var(--ui-font-size-xs);
   contain: layout style;
   padding-top: var(--ui-space-xs);
   padding-inline: var(--ui-space-sm);
@@ -427,98 +513,8 @@
   background: var(--ui-finish-bar-accent) var(--ui-color-surface);
 }
 
-.tabBarItems {
-  display: flex;
-  align-items: stretch;
-  flex: 1;
-  min-width: 0;
-  container: destinations / inline-size;
-}
-
-@container destinations (max-width: 26rem) {
-  .tabBarItem {
-    flex: 1 1 max-content;
-    min-inline-size: var(--ui-control-size-md);
-  }
-}
-
-.tabBarItem:focus-visible {
-  border-radius: var(--ui-radius-control);
-  outline-offset: calc(-1 * var(--ui-ring-edge));
-}
-
-.tabBarItems [data-slot="label"] {
-  font-size: var(--ui-font-size-xs);
-  line-height: var(--ui-leading-xs);
-  letter-spacing: var(--ui-tracking-caption);
-  width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.tabBarItems [data-slot="label"] > *,
-.tabBarItems [data-slot="label"]::after {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow-wrap: normal;
-}
-
-.tabBarItems [data-slot="label"] > span {
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.tabBarItems [data-slot="label"]::after,
-.tabBarItem[aria-current="page"] [data-slot="label"] > span {
-  font-weight: var(--ui-font-weight-bold);
-}
-
-.tabBarIndicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--ui-space-8);
-  width: var(--ui-space-3xl);
-  max-width: 100%;
-  border-radius: var(--ui-radius-full);
-  transition:
-    transform var(--ui-duration-fast) var(--ui-easing-spring),
-    background-color var(--ui-duration-fast) var(--ui-easing-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tabBarItem:hover .tabBarIndicator[data-current="false"] {
-    background-color: var(--ui-color-interactive-hover);
-  }
-}
-
-.tabBarItem:active .tabBarIndicator[data-current="false"] {
-  background-color: var(--ui-color-interactive-press);
-}
-
-.tabBarIndicator[data-current="true"] {
-  background: var(--ui-finish-piece) var(--ui-color-banner-accent);
-  box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-primary);
-}
-
-.tabBarItem[aria-current="page"] [data-slot="label"] > span {
-  color: var(--ui-color-primary-strong);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tabBarItem:active .tabBarIndicator {
-    transform: var(--ui-motion-nudge);
-  }
-  .tabBarIndicator[data-current="true"] {
-    animation: tab-settle var(--ui-duration-normal) var(--ui-easing-spring);
-  }
-}
-
 [data-reduced-motion="true"] .appBarItem[aria-current="page"]:active,
-[data-reduced-motion="true"] .livePill:is(:hover, :active),
-[data-reduced-motion="true"] .tabBarItem:active .tabBarIndicator {
+[data-reduced-motion="true"] .livePill:is(:hover, :active) {
   transform: none;
 }
 
@@ -529,19 +525,5 @@
     box-shadow: none;
     outline-color: CanvasText;
     forced-color-adjust: none;
-  }
-
-  .tabBarIndicator[data-current="true"] {
-    outline: var(--ui-ring-focus) solid Highlight;
-    outline-offset: calc(-1 * var(--ui-ring-focus));
-  }
-}
-
-@keyframes tab-settle {
-  from {
-    transform: scale(0.85);
-  }
-  to {
-    transform: scale(1);
   }
 }

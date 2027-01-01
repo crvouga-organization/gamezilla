@@ -1,4 +1,8 @@
-.strip [data-component="ScrollViewContent"]:has(button[aria-pressed]) {
+.strip
+  [data-component="ScrollViewContent"]:has(
+    > button[aria-pressed],
+    > :where(:global(.box)) > button[aria-pressed]
+  ) {
   min-inline-size: max-content;
 }
 

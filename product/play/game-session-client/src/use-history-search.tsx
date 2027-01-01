@@ -26,7 +26,7 @@ function searchablePlayers(
   const players = record.players.map((player) => {
     if (player.person !== '')
       return names?.get(player.person) ?? player.plainName;
-    if (player.bot) return t`Bot`;
+    if (player.bot) return player.plainName || t`Bot`;
     return player.local ? t`Player on this device` : '';
   });
   return players.map((name) => name.normalize('NFC').toLowerCase());

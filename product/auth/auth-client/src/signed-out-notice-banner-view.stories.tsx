@@ -29,16 +29,16 @@ type Story = StoryObj<typeof meta>;
 /** Signed out from another device (or the sign-in ran out); nothing was lost. */
 export const SignedOut: Story = {};
 
-/** Signed out with changes that had not been shared: they were not kept. */
+/** Pending changes were removed locally. Some may have reached the account. */
 export const ChangesNotKept: Story = {
   args: { unshared: 3 },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByText('Unsent changes were lost')
+      await body.findByText('Pending changes removed from this device')
     ).toBeVisible();
     await expect(body.getByRole('alert')).toHaveTextContent(
-      /signing in again won't restore/i
+      /changes already sent may have reached your account/i
     );
   },
 };

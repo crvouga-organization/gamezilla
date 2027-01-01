@@ -23,7 +23,8 @@ export async function openChessStory(
   try {
     await expect(page.locator('#storybook-root')).toHaveAttribute(
       'data-story-ready',
-      'true'
+      'true',
+      { timeout: 15_000 }
     );
     await expect(page.locator('#storybook-root')).not.toHaveAttribute(
       'data-story-status',

@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createInMemoryNetworkStatePort } from '@platform/device-shared/network-state';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
@@ -16,6 +17,8 @@ import {
   RefusedChangeCard,
   RefusedChangeNotice,
 } from '@product/app-env-client/refused-change-notice';
+import { DevicePortsProvider } from '@product/app-root-client/device-ports-context';
+import { OfflinePreferenceProvider } from '@product/app-root-client/offline-preference';
 import { SyncScreen } from '@product/app-root-client/sync-screen';
 import {
   SyncStatusLiveBridge,
@@ -172,7 +175,22 @@ function renderConnectedSync(
         <SyncStatusRoot>
           <SyncStatusLiveBridge status={() => engine.status.getSnapshot()}>
             <TaskSession scope="application" destination={router}>
-              <SyncScreen />
+              <DevicePortsProvider
+                network={createInMemoryNetworkStatePort()}
+                devMenu={{ registerItems: async () => undefined }}
+              >
+                <OfflinePreferenceProvider
+                  controller={{
+                    isOffline: () => false,
+                    setOffline: () => undefined,
+                    subscribe: () => () => undefined,
+                    ready: async () => undefined,
+                    persisted: async () => undefined,
+                  }}
+                >
+                  <SyncScreen />
+                </OfflinePreferenceProvider>
+              </DevicePortsProvider>
             </TaskSession>
           </SyncStatusLiveBridge>
         </SyncStatusRoot>

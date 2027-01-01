@@ -8,9 +8,13 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { Credential } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
   PasskeyMethodRow,
   RecoveryCodeRow,
@@ -18,6 +22,7 @@ import {
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
+import { useAccountRefreshHeading } from './account-refresh-heading';
 import { providerName } from './auth-flow-messages';
 import { MethodsToCheck, useMethodConnection } from './sign-in-method-check';
 import { SignInMethodRow } from './sign-in-method-row';
@@ -55,6 +60,18 @@ export function SignInMethodsSection(
   const connection = useMethodConnection();
   const uncertain = () =>
     props.methods.syncFailed || connection.conflict() !== null;
+  const heading = useAccountRefreshHeading(
+    () => props.methods.status === 'ready' && !uncertain()
+  );
+  const refresh = async () => {
+    heading.request();
+    try {
+      await connection.refresh(props.onRefresh);
+    } catch (error) {
+      heading.cancel();
+      throw error;
+    }
+  };
   return (
     <Section purpose="form" testId={Handles.accountSignInMethods}>
       <Show
@@ -72,11 +89,12 @@ export function SignInMethodsSection(
             <MethodsToCheck
               identities={props.methods.identities}
               conflict={connection.conflict()}
-              onRefresh={() => connection.refresh(props.onRefresh)}
+              onRefresh={refresh}
             />
           }
         >
           <MethodsReady
+            headingId={heading.id}
             methods={props.methods}
             onConnect={(provider) =>
               connection.attempt(provider, props.onConnect)
@@ -99,22 +117,6 @@ export function SignInMethodsSection(
         onConfirm={props.onConfirmRemove}
       />
     </Section>
-  );
-}
-
-function NoMethodsYet(): JSX.Element {
-  return (
-    <Collection
-      scope="topic"
-      title={<Trans>Sign-in methods</Trans>}
-      summary={<Trans>How you sign in</Trans>}
-    >
-      <Entry
-        behavior="read"
-        title={<Trans>No sign-in methods to show yet</Trans>}
-        description={<Trans>They appear once this device has synced.</Trans>}
-      />
-    </Collection>
   );
 }
 
@@ -153,7 +155,7 @@ function MethodsReady(
     | 'onRemove'
     | 'onConnectPasskey'
     | 'onRenewRecoveryCode'
-  >
+  > & { readonly headingId: string }
 ): JSX.Element {
   const identities = () => props.methods.identities;
   const removable = () => identities().length > 1;
@@ -164,43 +166,52 @@ function MethodsReady(
     props.methods.providers.length === 0 &&
     !props.methods.passkeysOffered;
   return (
-    <Show when={!nothingKnown()} fallback={<NoMethodsYet />}>
-      <Collection
-        scope="topic"
-        title={<Trans>Sign-in methods</Trans>}
-        summary={<Trans>How you sign in</Trans>}
-        requirement={<RemoveMethodFooter count={identities().length} />}
-      >
-        <PasskeyRows
-          offered={props.methods.passkeysOffered}
-          linked={linked('passkey') !== null}
-          removable={removable()}
-          onConnect={props.onConnectPasskey}
-          onRemove={() => props.onRemove('passkey')}
-          onRenewRecoveryCode={props.onRenewRecoveryCode}
+    <Collection
+      scope="topic"
+      title={
+        <Phrase purpose="citation" id={props.headingId}>
+          <Trans>Sign-in methods</Trans>
+        </Phrase>
+      }
+      summary={<Trans>How you sign in</Trans>}
+      requirement={<RemoveMethodFooter count={identities().length} />}
+    >
+      <Show when={nothingKnown()}>
+        <Entry
+          behavior="read"
+          title={<Trans>No sign-in methods to show yet</Trans>}
+          description={<Trans>They appear once this device has synced.</Trans>}
         />
-        <Show when={linked('email')}>
-          {(email) => (
-            <EmailMethodRow
-              identity={email()}
-              removable={removable()}
-              onRemove={() => props.onRemove('email')}
-            />
-          )}
-        </Show>
-        <For each={props.methods.providers}>
-          {(provider) => (
-            <SignInMethodRow
-              provider={provider}
-              identity={linked(provider)}
-              removable={removable()}
-              onRemove={props.onRemove}
-              onConnect={props.onConnect}
-            />
-          )}
-        </For>
-      </Collection>
-    </Show>
+      </Show>
+      <PasskeyRows
+        offered={props.methods.passkeysOffered}
+        linked={linked('passkey') !== null}
+        removable={removable()}
+        onConnect={props.onConnectPasskey}
+        onRemove={() => props.onRemove('passkey')}
+        onRenewRecoveryCode={props.onRenewRecoveryCode}
+      />
+      <Show when={linked('email')}>
+        {(email) => (
+          <EmailMethodRow
+            identity={email()}
+            removable={removable()}
+            onRemove={() => props.onRemove('email')}
+          />
+        )}
+      </Show>
+      <For each={props.methods.providers}>
+        {(provider) => (
+          <SignInMethodRow
+            provider={provider}
+            identity={linked(provider)}
+            removable={removable()}
+            onRemove={props.onRemove}
+            onConnect={props.onConnect}
+          />
+        )}
+      </For>
+    </Collection>
   );
 }
 
@@ -208,41 +219,29 @@ function MethodsArriving(props: {
   readonly passkeysOffered: boolean;
   readonly providers: readonly OauthProviderId[];
 }): JSX.Element {
-  const { i18n } = useLingui();
+  const providers = () =>
+    props.providers.length === 0 ? OAUTH_PROVIDER_IDS : props.providers;
   return (
     <Collection
-      scope="topic"
+      scope="directory"
       title={<Trans>Sign-in methods</Trans>}
-      summary={<Trans>Checking sign-in methods…</Trans>}
+      help={<Loading scope="sync" announcedByParent />}
+      summary={
+        <Phrase purpose="citation" update="event">
+          <Trans>Checking sign-in methods…</Trans>
+        </Phrase>
+      }
     >
-      <Show when={props.passkeysOffered}>
-        <Entry
-          behavior="read"
-          title={providerName(i18n(), 'passkey')}
-          description={<Trans>Checking…</Trans>}
-        />
-      </Show>
-      <For each={props.providers}>
-        {(method) => (
-          <Entry
-            behavior="read"
-            title={providerName(i18n(), method)}
-            description={<Trans>Checking…</Trans>}
-          />
-        )}
-      </For>
-      <Show when={props.providers.length === 0}>
-        <Entry
-          behavior="read"
-          title={<Trans>Loading your sign-in methods…</Trans>}
-          description={<Trans>Checking…</Trans>}
-        />
-        <For each={OAUTH_PROVIDER_IDS.slice(1)}>
+      <Collection scope="sequence" withheld>
+        <Show when={props.passkeysOffered}>
+          <Entry behavior="read" title={'\u00a0'} description={'\u00a0'} />
+        </Show>
+        <For each={providers()}>
           {() => (
             <Entry behavior="read" title={'\u00a0'} description={'\u00a0'} />
           )}
         </For>
-      </Show>
+      </Collection>
     </Collection>
   );
 }

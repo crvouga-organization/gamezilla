@@ -101,6 +101,40 @@ test('a control removed before navigation needs no search for its old index', as
   }
 });
 
+test('a screen slot moved into the new layout before cleanup keeps its original tab', async () => {
+  const [root, setRoot] = createSignal<HTMLElement>();
+  function ResponsiveScreen() {
+    useScreenFocus(root, () => 'profile');
+    return (
+      <>
+        <div ref={setRoot} data-testid="compact">
+          <h1>Profile</h1>
+          <button type="button" role="tab">
+            Stats
+          </button>
+        </div>
+        <div data-testid="wide">
+          <h1>Profile</h1>
+        </div>
+      </>
+    );
+  }
+  const view = render(() => (
+    <ScreenFocusProvider>
+      <ResponsiveScreen />
+    </ScreenFocusProvider>
+  ));
+  const tab = view.getByRole('tab');
+  const wide = view.getByTestId('wide');
+  tab.focus();
+  tab.blur();
+  wide.append(tab);
+  setRoot(wide);
+  flush();
+  await Promise.resolve();
+  expect(document.activeElement).toBe(tab);
+});
+
 test('a lasting tab keeps the keyboard while the screen remembers its last control', async () => {
   const { button, go, tab, back } = mount();
   const target = button();
@@ -111,6 +145,68 @@ test('a lasting tab keeps the keyboard while the screen remembers its last contr
   back.focus();
   await go('home');
   expect(document.activeElement).toBe(target);
+});
+
+test('a named setting keeps its identity when the new layout has fewer stops before it', async () => {
+  const { button, go } = mount();
+  const back = button();
+  const setting = button();
+  setting.setAttribute('role', 'switch');
+  setting.setAttribute('aria-label', 'Discoverable in search');
+  setting.focus();
+  await go('away');
+  back.remove();
+  setting.remove();
+  const replacement = button();
+  replacement.setAttribute('role', 'switch');
+  replacement.setAttribute('aria-label', 'Discoverable in search');
+  const next = button();
+  next.setAttribute('aria-label', 'Profile details');
+  await go('home');
+  expect(document.activeElement).toBe(replacement);
+  await go('away');
+  replacement.remove();
+  await go('home');
+  expect(document.activeElement).toBe(next);
+});
+
+test('a roving tab focused before selection survives a wider layout with different stops', async () => {
+  const { button, go } = mount();
+  const back = button();
+  const all = button();
+  all.setAttribute('role', 'tab');
+  const archived = button();
+  archived.setAttribute('role', 'tab');
+  archived.textContent = 'Archived';
+  archived.tabIndex = -1;
+  all.focus();
+  archived.focus();
+  all.tabIndex = -1;
+  archived.tabIndex = 0;
+  await go('away');
+  back.remove();
+  all.remove();
+  archived.remove();
+  const replacement = button();
+  replacement.setAttribute('role', 'tab');
+  replacement.textContent = 'Archived';
+  button();
+  await go('home');
+  expect(document.activeElement).toBe(replacement);
+});
+
+test('repeated labels do not redirect the keyboard to an arbitrary row', async () => {
+  const { button, go } = mount();
+  const previous = button();
+  previous.setAttribute('aria-label', 'Retry');
+  previous.focus();
+  await go('away');
+  previous.remove();
+  const samePlace = button();
+  button().setAttribute('aria-label', 'Retry');
+  button().setAttribute('aria-label', 'Retry');
+  await go('home');
+  expect(document.activeElement).toBe(samePlace);
 });
 
 test('disabled targets fall back by keyboard order, including later positive tab indexes', async () => {

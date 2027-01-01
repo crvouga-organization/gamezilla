@@ -11,7 +11,7 @@ export type InboxItemFailure = {
   readonly retry: () => Promise<void>;
 };
 
-function sameItem(current: Notification, original: Notification) {
+export function sameItem(current: Notification, original: Notification) {
   return (
     current.id === original.id &&
     current.sourceId === original.sourceId &&

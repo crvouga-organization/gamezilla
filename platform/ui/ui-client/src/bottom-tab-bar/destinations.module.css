@@ -1,0 +1,130 @@
+.tabBarItems {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+}
+
+@container destinations (width < 35em) {
+  .tabBarItem {
+    flex: 1 1 max-content;
+    min-inline-size: var(--ui-control-size-md);
+  }
+}
+
+.tabBarItem:focus-visible {
+  border-radius: var(--ui-radius-control);
+  outline-offset: calc(-1 * var(--ui-ring-edge));
+}
+
+.tabBarItems [data-slot="label"] {
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-leading-xs);
+  letter-spacing: var(--ui-tracking-caption);
+  width: 100%;
+  text-wrap: balance;
+}
+
+.tabBarItems [data-slot="label"] > span {
+  font-size: inherit;
+  line-height: inherit;
+  text-wrap: balance;
+}
+
+.tabBarItems [data-slot="label"]::after,
+.tabBarItem[aria-current="page"] [data-slot="label"] > span {
+  font-weight: var(--ui-font-weight-bold);
+}
+
+.tabBarIndicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ui-space-8);
+  width: var(--ui-space-3xl);
+  max-width: 100%;
+  border-radius: var(--ui-radius-full);
+  transition:
+    transform var(--ui-duration-fast) var(--ui-easing-spring),
+    background-color var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+@container destinations (width < 19em) {
+  .tabBarItems:has(> .tabBarItem + .tabBarItem + .tabBarItem) {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: var(--ui-space-sm);
+    margin-inline: calc(-1 * var(--ui-space-xs));
+
+    & .tabBarItem {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: start;
+      row-gap: 0;
+      min-block-size: var(--ui-control-size-md);
+      padding-inline: 0;
+    }
+
+    & [data-slot="label"] {
+      width: auto;
+    }
+
+    & .tabBarIndicator {
+      width: var(--ui-space-8);
+    }
+
+    & .tabBarIndicator:has([data-component="Badge"]) {
+      width: var(--ui-space-3xl);
+      margin-inline: var(--ui-space-lg);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabBarItem:hover .tabBarIndicator[data-current="false"] {
+    background-color: var(--ui-color-interactive-hover);
+  }
+}
+
+.tabBarItem:active .tabBarIndicator[data-current="false"] {
+  background-color: var(--ui-color-interactive-press);
+}
+
+.tabBarIndicator[data-current="true"] {
+  background: var(--ui-finish-piece) var(--ui-color-banner-accent);
+  box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-primary);
+}
+
+.tabBarItem[aria-current="page"] [data-slot="label"] > span {
+  color: var(--ui-color-primary-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabBarItem:active .tabBarIndicator {
+    transform: var(--ui-motion-nudge);
+  }
+  .tabBarIndicator[data-current="true"] {
+    animation: tab-settle var(--ui-duration-normal) var(--ui-easing-spring);
+  }
+}
+
+[data-reduced-motion="true"] .tabBarItem:active .tabBarIndicator {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .tabBarIndicator[data-current="true"] {
+    outline: var(--ui-ring-focus) solid Highlight;
+    outline-offset: calc(-1 * var(--ui-ring-focus));
+  }
+}
+
+@keyframes tab-settle {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1);
+  }
+}

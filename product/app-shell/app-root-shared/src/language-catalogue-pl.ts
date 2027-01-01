@@ -3,7 +3,7 @@ export const machineDraft = {
   j4TUKm: 'Włączono {0} z {CHANNEL_COUNT}',
   KiBpyt:
     '{count, plural, one {# opinia czeka na wysłanie} few {# opinie czekają na wysłanie} many {# opinii czeka na wysłanie} other {# opinii czeka na wysłanie}}',
-  SFqS99: 'Połączono z {productName}. Inni widzą Twoje działania.',
+  LiRh3S: 'Połączono z {productName}.',
   DVAyra: 'Zgłoś błąd lub pomysł. Dołączymy zrzut ekranu i dane diagnostyczne.',
   wgmOJ2:
     'Tłumaczenia na polski i arabski są automatyczne. Czekają na sprawdzenie przez rodzimych użytkowników tych języków.',

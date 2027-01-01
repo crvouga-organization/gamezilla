@@ -109,6 +109,42 @@ type Story = StoryObj<Omit<typeof meta, 'component'>>;
 /** Finished games, newest first, under the person's wins, losses and draws. */
 export const Populated: Story = {};
 
+export const BotLevels: Story = {
+  args: {
+    records: [
+      {
+        id: 'earlier-hard-game',
+        players: [{ ...BOT, plainName: 'Bot (hard)' }],
+        outcome: 'lost',
+        label: 'By four in a row',
+        endedAt: ago(2),
+      },
+      {
+        id: 'earlier-easy-game',
+        players: [{ ...BOT, plainName: 'Bot (easy)' }],
+        outcome: 'won',
+        label: 'By four in a row',
+        endedAt: ago(26),
+      },
+    ],
+    statistics: { wins: 1, losses: 1, draws: 0 },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const search = inputWithin(
+      await canvas.findByTestId('game-history-search')
+    );
+    await userEvent.type(search, '@hard');
+    await expect(
+      await canvas.findByTestId('game-history-record')
+    ).toHaveTextContent('Bot (hard)');
+    await userEvent.clear(search);
+    await expect(
+      await canvas.findAllByTestId('game-history-record')
+    ).toHaveLength(2);
+  },
+};
+
 /** The first read has not finished and nothing is known yet. */
 export const Loading: Story = {
   args: {

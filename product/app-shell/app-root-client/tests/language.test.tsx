@@ -127,11 +127,7 @@ test('the retained Settings page restores Polish after leaving Connection and En
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(syncedAt));
-  const polish =
-    'Połączono z ' +
-    isolateName(PRODUCT_NAME) +
-    '. Inni widzą Twoje działania. ' +
-    date;
+  const polish = 'Połączono z ' + isolateName(PRODUCT_NAME) + '. ' + date;
   await screen.findByText(polish);
   visit('connection');
   flush();

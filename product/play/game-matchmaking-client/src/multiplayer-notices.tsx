@@ -1,5 +1,8 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@platform/ui-semantic-client/semantic-content';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
@@ -9,6 +12,20 @@ import { AbsenceWait } from '@product/game-ui-client/return-to-game';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { MatchAbsence } from './multiplayer-game-view';
+
+export function MoveFeedback(props: {
+  readonly error: string | null;
+}): JSX.Element {
+  return (
+    <Show when={props.error}>
+      {(reason) => (
+        <Narrative purpose="metadata" update="event" testId="multiplayer-error">
+          <Trans>That didn't go through.</Trans> {reason()}
+        </Narrative>
+      )}
+    </Show>
+  );
+}
 
 function OfflineNotice(): JSX.Element {
   return (

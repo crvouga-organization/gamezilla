@@ -444,3 +444,30 @@ test('resizing Friends switches between the request sheet and the desktop column
   fireEvent.click(screen.getByText('@quinn'));
   expect(opened).toEqual(['quinn']);
 });
+
+test('the focused older request moves between the sheet and column exactly once', async () => {
+  const [width, resize] = createSignal(1023);
+  renderFriends({
+    get width() {
+      return width();
+    },
+    height: 768,
+  }, [...ASKERS, 'riley', 'ren', 'imani']);
+  fireEvent.click(phoneEntry());
+  const more = screen.getByRole('button', { name: /Show more requests/ });
+  more.focus();
+  fireEvent.click(more);
+  flush();
+  const imani = () => screen.getByRole('link', { name: /@imani/ });
+  expect(imani()).toHaveFocus();
+
+  for (const next of [1024, 1023]) {
+    resize(next);
+    flush();
+    await Promise.resolve();
+    expect(screen.getAllByText('@imani')).toHaveLength(1);
+    expect(screen.getByRole(next === 1024 ? 'complementary' : 'dialog')).toContainElement(imani());
+    expect(screen.queryByRole('button', { name: /Show more requests/ })).toBeNull();
+    expect(imani()).toHaveFocus();
+  }
+});

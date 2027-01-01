@@ -5,6 +5,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
+import type { QueryWatchOptions } from '@platform/sync-engine-snapshots-client/query-state';
 import type { SyncStatusSubscription } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { ReadySyncEngine } from './create-sync-engine-boot-state';
@@ -26,7 +27,10 @@ export function localDbReadiness(
 type AttachHook = (engine: SyncEngine) => void;
 type SnapshotSource<T> = {
   readonly getSnapshot: () => T;
-  readonly subscribe: (listener: () => void) => () => void;
+  readonly subscribe: (
+    listener: () => void,
+    options?: QueryWatchOptions
+  ) => () => void;
 };
 
 type Bridge = {
@@ -183,12 +187,12 @@ function deferredSource<T, Sub extends SnapshotSource<T>>(args: {
     if (active === null && engine !== null) active = args.bind(engine);
     return active;
   };
-  const listen = (): (() => void) => {
+  const listen = (options?: QueryWatchOptions): (() => void) => {
     const open = readActive();
-    if (open !== null) return open.subscribe(forward);
+    if (open !== null) return open.subscribe(forward, options);
     return args.bridge.onAttach(() => {
       const opened = present(readActive(), 'read of the attached engine');
-      stopListening = opened.subscribe(forward);
+      stopListening = opened.subscribe(forward, options);
       if (hasChanged(args.initial, opened.getSnapshot())) forward();
     });
   };
@@ -198,9 +202,9 @@ function deferredSource<T, Sub extends SnapshotSource<T>>(args: {
       const open = readActive();
       return open !== null ? open.getSnapshot() : args.initial;
     },
-    subscribe: (listener: () => void) => {
+    subscribe: (listener, options) => {
       listeners.add(listener);
-      stopListening ??= listen();
+      stopListening ??= listen(options);
       return () => {
         listeners.delete(listener);
         if (listeners.size > 0) return;
@@ -319,12 +323,25 @@ function createQueryAndOperationForwarders(bridge: Bridge) {
   return { openQuery, openOperation };
 }
 
+function forwardWithdrawal(
+  bridge: Bridge
+): NonNullable<SyncEngine['postWithdrawal']> {
+  return async (request, signal) => {
+    signal.throwIfAborted();
+    const engine = bridge.getCurrent();
+    if (!engine?.postWithdrawal)
+      throw new Error('Cancellation is not available on this device.');
+    return engine.postWithdrawal(request, signal);
+  };
+}
+
 function createEngineMethods(
   bridge: ReturnType<typeof createBridge>,
   status: SyncStatusSubscription
 ): SyncEngine {
   return {
     db: createDeferredSqlClient(bridge),
+    postWithdrawal: forwardWithdrawal(bridge),
     watch: <T extends Record<string, unknown>>(query: Sql<T>) =>
       deferredWatch<readonly T[]>(bridge, [], (real) => real.watch(query)),
     ...createQueryAndOperationForwarders(bridge),

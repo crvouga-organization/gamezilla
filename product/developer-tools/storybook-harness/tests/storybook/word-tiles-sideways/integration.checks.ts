@@ -16,6 +16,13 @@ async function openStory(
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
 
+async function moveBetweenScoringPlays(step: Locator, reverse: Locator) {
+  await step.press('Enter');
+  await expect(step).toBeDisabled();
+  await expect(reverse).toBeFocused();
+  await expect(reverse).toBeInViewport({ ratio: 1 });
+}
+
 test('storybook integration: Word Tiles keyboard practice starts on a tile and returns to the selected scoring play', async ({
   page,
 }) => {
@@ -55,8 +62,7 @@ test('storybook integration: Word Tiles keyboard practice starts on a tile and r
   const previous = button('Previous');
   const next = button('Next');
   await expect(previous).toBeDisabled();
-  await next.press('Enter');
-  await expect(next).toBeDisabled();
+  await moveBetweenScoringPlays(next, previous);
   await practice.press('Enter');
   await expect(button('I, 1 point')).toBeFocused();
   await expect(button('I, 1 point')).toBeInViewport({ ratio: 1 });
@@ -67,8 +73,7 @@ test('storybook integration: Word Tiles keyboard practice starts on a tile and r
   await expect(
     dialog.getByTestId('game-session-board-review-cell-i9')
   ).toHaveAttribute('data-state', 'recent');
-  await previous.press('Enter');
-  await expect(previous).toBeDisabled();
+  await moveBetweenScoringPlays(previous, next);
   await expect(dialog.getByText(/^Turn 1 · .* · 20 points/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

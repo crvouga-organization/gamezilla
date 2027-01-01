@@ -4,6 +4,7 @@ import type { ResultQueryDef } from '@platform/sync-engine-shared/result-query';
 import {
   createEngineObservers,
   type ObserverDeps,
+  type ScopeSubscriptionSpec,
 } from '@platform/sync-engine-snapshots-client/query-observer';
 import type { SnapshotRow } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
@@ -75,6 +76,7 @@ export function openScreen(definition: PolledQuery, startMs = 0) {
   const { clock, timers } = createHarnessClock({ startMs });
   const { watch, store } = storedAnswers();
   const asks: number[] = [];
+  const subscriptions: ScopeSubscriptionSpec[] = [];
   const periods: (string | undefined)[] = [];
   let clockIsOffByMs = 0;
   const now = (): number => clock.now() + clockIsOffByMs;
@@ -90,8 +92,9 @@ export function openScreen(definition: PolledQuery, startMs = 0) {
   const screen = createEngineObservers({
     db: { run: async () => ({ changes: 0, lastInsertRowid: 0 }) },
     runtime: {
-      subscribe: ({ period }) => {
-        periods.push(period);
+      subscribe: (spec) => {
+        subscriptions.push(spec);
+        periods.push(spec.period);
         ask();
         return { unsubscribe: () => undefined };
       },
@@ -113,6 +116,7 @@ export function openScreen(definition: PolledQuery, startMs = 0) {
 
   return {
     asks,
+    subscriptions,
     periods,
     ask,
     screen,

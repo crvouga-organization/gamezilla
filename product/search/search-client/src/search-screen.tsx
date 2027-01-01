@@ -1,10 +1,9 @@
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
-  useDebouncedUserSearchEffect,
   useUserSearchDenial,
+  useUserSearchField,
 } from '@product/user-search-client/use-user-search';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
 import { useSearchGames } from './search-games';
 import { SearchScreenView } from './search-screen-view';
 import { SearchUserResultRow } from './search-user-result-row';
@@ -14,11 +13,7 @@ import { useSearchHistory } from './use-search-history';
 export function SearchScreen(): JSX.Element {
   const history = useSearchHistory();
   const active = useScreenActive();
-  const [query, setQuery] = createSignal('');
-  const state = useDebouncedUserSearchEffect(
-    () => (active() ? query() : ''),
-    history.touch
-  );
+  const { query, setQuery, state } = useUserSearchField(active, history.touch);
   const denial = useUserSearchDenial();
   const games = useSearchGames(query);
   return (

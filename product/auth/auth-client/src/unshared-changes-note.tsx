@@ -12,30 +12,58 @@ import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Prompt, Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createUniqueId, Show, untrack } from 'solid-js';
-import { useSignOutIntent } from './sign-out-intent';
+import { DiscardFailed } from './sign-out-changes';
+import { type ConfirmSignOut, useSignOutIntent } from './sign-out-intent';
 
-type Check = 'checking' | 'failed' | 'clear' | 'unshared';
+type Check =
+  | 'checking'
+  | 'failed'
+  | 'changed'
+  | 'discard-failed'
+  | 'clear'
+  | 'unshared';
+
+function useAccountReview() {
+  const intent = useSignOutIntent();
+  let confirmAccount: ConfirmSignOut | undefined;
+  const changed = () => confirmAccount?.current?.() === false;
+  const read = async (beginReview = false): Promise<Check> => {
+    try {
+      if (beginReview) confirmAccount = intent.prepareConfirmation?.();
+      if (changed()) return 'changed';
+      const count = await (confirmAccount?.read ?? intent.countUnshared)();
+      if (changed()) return 'changed';
+      return count > 0 ? 'unshared' : 'clear';
+    } catch {
+      return changed() ? 'changed' : 'failed';
+    }
+  };
+  return {
+    read,
+    reset: () => {
+      confirmAccount = undefined;
+    },
+    approve: (discard: boolean) => confirmAccount?.(discard) ?? true,
+    failure: (error: unknown): Check | null => {
+      if (changed()) return 'changed';
+      return error instanceof DiscardFailed ? 'discard-failed' : null;
+    },
+  };
+}
 
 function useSignOutCheck(visible: Accessor<boolean>) {
   const { t } = useLingui();
-  const intent = useSignOutIntent();
+  const review = useAccountReview();
   const warningId = createUniqueId();
   const [state, setState] = createSteadySignal(
     visible,
     (): Check => 'checking'
   );
   let revision = 0;
-  const read = async (): Promise<Check> => {
-    try {
-      return (await intent.countUnshared()) > 0 ? 'unshared' : 'clear';
-    } catch {
-      return 'failed';
-    }
-  };
   const retry = async () => {
     const request = ++revision;
     setState('checking');
-    const result = await read();
+    const result = await review.read(true);
     if (request === revision) setState(result);
   };
   createSteadyEffect(visible, (open) => {
@@ -43,6 +71,7 @@ function useSignOutCheck(visible: Accessor<boolean>) {
     void untrack(retry);
     return () => {
       revision++;
+      review.reset();
     };
   });
   const loss = () => state() === 'unshared';
@@ -50,11 +79,16 @@ function useSignOutCheck(visible: Accessor<boolean>) {
     const current = state();
     return current === 'clear' || current === 'unshared' ? current : null;
   };
+  const reportFailure = (error: unknown, request: number) => {
+    if (request !== revision || !visible()) return;
+    const result = review.failure(error);
+    if (result !== null) setState(result);
+  };
   const confirm = async (signOut: () => Promise<void>) => {
     if (!visible() || !decision()) throw explained(t`Sign-out was cancelled.`);
+    const request = revision;
     if (!loss()) {
-      const request = revision;
-      const latest = await read();
+      const latest = await review.read();
       if (request !== revision || !visible())
         throw explained(t`Sign-out was cancelled.`);
       if (latest !== 'clear') {
@@ -62,7 +96,16 @@ function useSignOutCheck(visible: Accessor<boolean>) {
         throw explained(t`Review your changes before signing out.`);
       }
     }
-    await signOut();
+    if (!review.approve(loss())) {
+      setState('changed');
+      throw explained(t`The account changed. Check again before signing out.`);
+    }
+    try {
+      await signOut();
+    } catch (error) {
+      reportFailure(error, request);
+      throw error;
+    }
   };
   return { state, decision, loss, confirm, retry, warningId };
 }
@@ -93,7 +136,7 @@ export function SignOutReview(props: {
             label={<Trans>Cancel</Trans>}
           >
             <Show
-              when={check.state() === 'failed'}
+              when={check.state() !== 'checking'}
               fallback={
                 <Narrative purpose="annotation" update="event">
                   <Trans>Checking for unsent changes…</Trans>
@@ -112,9 +155,11 @@ export function SignOutReview(props: {
                   meaning="warning"
                   update="urgent"
                 >
-                  <Trans>
-                    Couldn't check for unsent changes. You're still signed in.
-                  </Trans>
+                  {check.state() === 'changed'
+                    ? t`The account changed. Check again before signing out.`
+                    : check.state() === 'discard-failed'
+                      ? t`Couldn't confirm your unsent changes were discarded. You're still signed in. Check again before signing out.`
+                      : t`Couldn't check for unsent changes. You're still signed in.`}
                 </Narrative>
               </Alert>
             </Show>
@@ -154,8 +199,8 @@ export function UnsharedChangesNote(props: {
           id={props.check.warningId}
         >
           <Trans>
-            Changes that haven't synced from this device will be lost if you
-            sign out.
+            Signing out removes pending changes from this device. Changes
+            already sent may still reach your account.
           </Trans>
         </Narrative>
         <Trans>Stay signed in until they sync.</Trans>

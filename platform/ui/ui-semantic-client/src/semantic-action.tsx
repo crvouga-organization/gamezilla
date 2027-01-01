@@ -1,9 +1,5 @@
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
-import {
-  createFocusContinuation,
-  type FocusTarget,
-} from '@platform/ui-client/focus';
 import { Icon } from '@platform/ui-client/icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
@@ -72,6 +68,11 @@ import {
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
+import {
+  type Continuation,
+  createContinuation,
+  destination,
+} from './action-continuation';
 import {
   type ActionPurpose,
   type ActionScope,
@@ -143,23 +144,11 @@ export function useOperation(params: OperationRequest): Operation {
   };
 }
 
-const destination = Symbol('continuation');
-export type Continuation = {
-  readonly [destination]: FocusTarget;
-  readonly resume: () => void;
-};
-
-export function useContinuation(options?: { reveal: true }): Continuation {
-  return createContinuation('idle', options?.reveal);
-}
-
-function createContinuation(
-  initial: 'idle' | 'pending',
-  reveal = false
-): Continuation {
-  const entry = createFocusContinuation(initial, reveal);
-  return { [destination]: entry.target, resume: entry.resume };
-}
+export {
+  type Continuation,
+  useContinuation,
+  useStepNavigation,
+} from './action-continuation';
 
 function actionContinuation(props: ActionProps) {
   if (untrack(() => props.task === 'continue-lesson')) {

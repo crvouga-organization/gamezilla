@@ -23,6 +23,7 @@ import {
 } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { FriendRequestRows, useRequestAnswer } from './friend-request-rows';
+import { useRequestPanel } from './friend-request-visit';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useCancelFriendRequest } from './use-cancel-friend-request';
 import { useDeclineFriendRequest } from './use-decline-friend-request';
@@ -167,11 +168,12 @@ export function FriendRequestsAsideView(props: {
   /** One asker's row ({@link FriendRequestRow}). */
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
+  const panel = useRequestPanel();
   return (
     <Show when={props.incomingIds.length > 0 || props.outgoingCount > 0}>
       <Collection
         scope="topic"
-        dataSet={{ 'panel-id': 'friend-requests' }}
+        dataSet={panel.dataSet}
         title={
           <>
             <Trans>Friend requests</Trans>

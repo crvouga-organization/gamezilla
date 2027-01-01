@@ -5,9 +5,8 @@ import { commitNavigation } from '@platform/ui-semantic-client/semantic-navigati
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, onCleanup, Show } from 'solid-js';
-
-const REQUESTS_SHOWN = 4;
+import { For, onCleanup, Show } from 'solid-js';
+import { REQUESTS_SHOWN, useRequestLimit } from './friend-request-visit';
 
 function firstFriendOrFind(page: Document) {
   const directory = page.querySelector('[data-screen="friends-list"]');
@@ -69,7 +68,7 @@ export function FriendRequestRows(props: {
   readonly request: (userId: string) => JSX.Element;
   readonly outgoing?: boolean;
 }): JSX.Element {
-  const [limit, setLimit] = createSignal(REQUESTS_SHOWN);
+  const [limit, setLimit] = useRequestLimit(props.outgoing === true);
   const visible = () => props.ids.slice(0, limit());
   const remaining = () => props.ids.length - limit();
   let resume: (() => void) | undefined;

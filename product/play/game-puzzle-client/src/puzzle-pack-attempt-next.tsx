@@ -68,7 +68,7 @@ export function DailyPuzzleDone(): JSX.Element {
     <Action
       purpose="primary"
       label={t`Done`}
-      run={() => game.open({ kind: 'library' })}
+      run={game.back}
       dataSet={{ testid: 'puzzle-pack-daily-done' }}
     />
   );

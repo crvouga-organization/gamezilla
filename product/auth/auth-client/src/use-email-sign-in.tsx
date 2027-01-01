@@ -113,8 +113,10 @@ export function useEmailLinkRequest(
     get disabled() {
       return disabled();
     },
-    operation: async () => {
+    operation: async (allowDeparture) => {
       if (disabled()) return 'declined';
+      // Leaving this step cannot unsend the email. Keep Escape and Back equivalent.
+      allowDeparture();
       const current = form();
       const recipient = current.address().trim();
       const pendingLink = current.pendingLink();

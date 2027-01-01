@@ -171,6 +171,28 @@ test('large archive searches reuse the mirror and return exact positions and sta
   expect(data.counts.closed).toBe(1);
 });
 
+test('large archives find the recorded bot level and retain unnamed bot matches', async () => {
+  const data = fixture('@hard');
+  try {
+    const opponent = (id: number, plainName: string) => ({
+      ...game(id),
+      players: [{ person: '', bot: true, local: false, plainName }],
+    });
+    const hard = opponent(1, 'Bot (hard)');
+    const unnamed = opponent(2, '');
+    data.replace([hard, unnamed, ...data.rows.slice(2)]);
+    flush();
+    await data.settle();
+    expect(data.counts.opened).toBe(1);
+    expect(data.matches()).toEqual([hard]);
+    data.query('@bot');
+    await data.settle();
+    expect(data.matches()).toEqual([hard, unnamed]);
+  } finally {
+    data.close();
+  }
+});
+
 test('the same games under new objects keep the finished search', async () => {
   const data = fixture();
   try {

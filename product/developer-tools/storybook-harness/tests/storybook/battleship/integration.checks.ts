@@ -9,6 +9,50 @@ test.use({
   hasTouch: true,
 });
 
+test('storybook integration: Battleship keeps dual fleets and shot analysis visible on a short tablet', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 879, height: 720 });
+  await openBattleStory(page, 'screens-games-battleship-review--recorded-game');
+  const grids = page.locator('[data-panel] [data-board-theme="battleship"]');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  const compare = button('Review shots');
+  const expectFleets = async () => {
+    await expect(grids).toHaveCount(2);
+    for (const grid of await grids.all()) {
+      await expect(grid).toBeInViewport({ ratio: 1 });
+      const rect = await grid.boundingBox();
+      expect(rect?.width).toBeGreaterThan(230);
+      expect(rect?.height).toEqual(rect?.width);
+    }
+    await expect(compare).toBeInViewport({ ratio: 1 });
+    expect((await compare.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  };
+  await expectFleets();
+  await page.getByTestId('game-history-review-last').press('Enter');
+  await expectFleets();
+  await button('First shot').tap();
+  await button('Analyze shot').tap();
+  for (const [width, height] of [
+    [879, 720],
+    [768, 768],
+    [879, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByText(/Relative density/)).toBeInViewport({
+      ratio: 1,
+    });
+    await expectFleets();
+  }
+  await compare.tap();
+  const dialog = page.getByRole('dialog', { name: 'Shot comparison' });
+  await expect(dialog).toContainText('Round 1 · Blue fleet · Single · F2 hit');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expectFleets();
+});
+
 for (const height of [650, 768]) {
   test(`storybook integration: Battleship replay keeps the board and shot controls together at 1024×${height}`, async ({
     page,

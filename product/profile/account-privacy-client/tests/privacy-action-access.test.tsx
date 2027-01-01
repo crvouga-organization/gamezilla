@@ -462,6 +462,11 @@ test('closing pending deletion keeps it visible and disabled until a late refusa
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   const review = screen.getByTestId('privacy-delete-review');
   expect(review).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  const status = screen.getByTestId('privacy-delete-pending');
+  expect(status).toHaveAttribute('role', 'status');
+  expect(status).toHaveTextContent(/not confirmed yet/i);
+  expect(status).toHaveTextContent(/retry automatically/i);
   fireEvent.click(review);
   expect(actions.onReviewDelete).not.toHaveBeenCalled();
   pending.reject(explained('Deletion was refused.'));

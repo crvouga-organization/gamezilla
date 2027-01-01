@@ -17,6 +17,10 @@ export class GameScreenHistory {
     visit.enter(game, screen);
   }
 
+  startSetup(space: string, game: string, screen: string): void {
+    this.space(space).enter(game, screen, true);
+  }
+
   openLinked(space: string, game: string, screen: string): void {
     this.space(space).openLinked(game, screen);
   }

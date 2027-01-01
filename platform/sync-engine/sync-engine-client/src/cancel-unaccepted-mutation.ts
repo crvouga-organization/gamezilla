@@ -60,19 +60,41 @@ async function withdrawQueuedServerMutation(
   });
 }
 
+function pendingChanges(db: SqlClient, clientId: string) {
+  return db.query(sql<{ id: string; args: string }>`
+    SELECT id, args FROM sync_engine_mutations
+    WHERE client_id = ${clientId} AND deleted_at IS NULL
+    ORDER BY seq ASC, id ASC
+  `);
+}
+
+export async function reviewPendingMutations(
+  db: SqlClient,
+  clientId: string
+): Promise<ReadonlyMap<string, string>> {
+  const rows = await pendingChanges(db, clientId);
+  return new Map(rows.map(({ id, args }) => [id, args]));
+}
+
 export function withdrawPendingMutations(
   db: SqlClient,
   clientId: string,
-  nowIso: string
+  nowIso: string,
+  guard?: {
+    readonly check: () => void;
+    readonly reviewed?: ReadonlyMap<string, string> | undefined;
+  }
 ): Promise<readonly string[]> {
   return db.transaction(async (tx) => {
-    const rows = await tx.query(sql<{ id: string }>`
-      SELECT id FROM sync_engine_mutations
-      WHERE client_id = ${clientId} AND deleted_at IS NULL
-      ORDER BY seq ASC, id ASC
-    `);
-    const ids = rows.map((row) => row.id);
+    guard?.check();
+    const reviewed = guard?.reviewed;
+    const rows = await pendingChanges(tx, clientId);
+    const ids = rows
+      .filter(({ id, args }) => !reviewed || reviewed.get(id) === args)
+      .map((row) => row.id);
+    guard?.check();
     await markMutationsDeleted(tx, ids, nowIso);
+    guard?.check();
     return ids;
   });
 }

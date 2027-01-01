@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { MutationUploadRow } from '@platform/sync-engine-client/mutation-upload-queue';
 import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
 import { postMutationBatch } from '@product/app-env-client/sync-api';
+import { RESERVE_OPPONENT_SEARCH } from '@product/app-root-shared/live-requests';
 
 const RENAME = {
   id: 'write-1',
@@ -17,12 +19,13 @@ type Identity = { account: string; token: string | null };
 
 function phone(
   answer: (sent: number) => Response,
-  socket?: () => Response | null
+  socket?: () => Response | null,
+  supportsLiveRequest?: (name: string) => boolean
 ) {
   const { clock, timers } = createHarnessClock();
   const identity: Identity = { account: 'alice', token: 'alice-token' };
   const sent: (string | null)[] = [];
-  const upload = () =>
+  const upload = (mutations: readonly MutationUploadRow[] = [RENAME]) =>
     postMutationBatch({
       config: { getApiUrl: () => 'http://api.test' },
       fetchFn: async (_input, init) => {
@@ -35,6 +38,7 @@ function phone(
         getSessionToken: () => identity.token,
       },
       getFreshAuthToken: async () => identity.token,
+      supportsLiveRequest,
       getMux: () =>
         socket === undefined
           ? undefined
@@ -52,7 +56,7 @@ function phone(
       userId: 'alice',
       clock,
       timers,
-      mutations: [RENAME],
+      mutations,
     });
   return { identity, sent, upload };
 }
@@ -124,5 +128,51 @@ test('an upload cannot start with a different account token even if the owner re
   identity.account = 'alice';
   identity.token = 'alice-token';
   await expect(pending).rejects.toBeInstanceOf(SyncApiAuthError);
+  expect(sent).toEqual([]);
+});
+
+test.each([
+  ['preparedOpponentSearch@v1', { phase: 'prepare' }],
+  ['preparedOpponentSearch@v1', { phase: 'activate' }],
+  ['takeControlAndStopOpponentSearch@v1', { searchId: 'waiting' }],
+  ['stopFindingChessOpponent', { searchId: 'waiting', pendingFind: 'start' }],
+  ['withdrawPreparedOpponentSearch@v1', { pendingFind: 'start' }],
+] as const)(
+  '%s uses the capabilities of the link at upload time for %j',
+  async (name, args) => {
+    let advertised = false;
+    let frames = 0;
+    const { upload, sent } = phone(
+      accepted,
+      () => {
+        frames++;
+        return accepted();
+      },
+      (request) => advertised && request === RESERVE_OPPONENT_SEARCH
+    );
+    const mutation = { ...RENAME, name, args: JSON.stringify(args) };
+    await upload([mutation]);
+    expect(frames).toBe(0);
+    expect(sent).toEqual(['Bearer alice-token']);
+    advertised = true;
+    await upload([mutation]);
+    expect(frames).toBe(1);
+    const queued = upload([RENAME, { ...mutation, id: 'write-2', seq: 2 }]);
+    advertised = false;
+    await queued;
+    expect(frames).toBe(1);
+    expect(sent).toEqual(['Bearer alice-token', 'Bearer alice-token']);
+  }
+);
+
+test('a hub without live requests still receives ordinary device control and renewals', async () => {
+  let frames = 0;
+  const { upload, sent } = phone(accepted, () => {
+    frames++;
+    return accepted();
+  });
+  for (const name of ['takeMultiplayerDeviceControl', 'renewOpponentSearch'])
+    await upload([{ ...RENAME, name }]);
+  expect(frames).toBe(2);
   expect(sent).toEqual([]);
 });

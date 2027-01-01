@@ -1,6 +1,7 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
+  type BotDifficulty,
   type GamePositionRules,
   type GameRecordMetadata,
   type GameSide,
@@ -75,6 +76,7 @@ export type GameHistoryRecord = {
     readonly rating?: string | null | undefined;
     readonly ratingChange?: number | null | undefined;
     readonly bot: boolean;
+    readonly botLevel?: BotDifficulty;
     readonly local: boolean;
   }[];
   readonly result: 'won' | 'draw' | 'aborted';
@@ -126,6 +128,7 @@ function useFinishedSessions() {
 
 function localRecord(
   replay: HistoryReplay<GameSession>,
+  showBotLevels: boolean,
   data: Pick<
     GameHistoryRecord,
     'spaceId' | 'setup' | 'hand' | 'privateChoices' | 'turnTimes'
@@ -140,6 +143,9 @@ function localRecord(
       person: g[side].person,
       remainingMs: g.remaining[side],
       bot: g[side].kind === 'bot',
+      ...(showBotLevels && g[side].kind === 'bot'
+        ? { botLevel: g.difficulty[side] }
+        : {}),
       local: g[side].kind === 'local',
     })),
     ...customResult(g),
@@ -198,7 +204,8 @@ function useSpaceRecords(gameId: () => string) {
       sameEntries(previous.record.turnTimes, turnTimes)
     )
       return previous.record;
-    const record = localRecord(replay, {
+    const levels = rules.capability(gameId(), 'vs-bot')?.bots.difficulties;
+    const record = localRecord(replay, (levels?.length ?? 0) > 1, {
       spaceId,
       setup,
       hand,

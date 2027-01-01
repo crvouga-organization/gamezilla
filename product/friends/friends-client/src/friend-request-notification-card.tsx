@@ -5,6 +5,7 @@ import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';
 import { storedText } from '@product/moderation-shared/user-written';
 import { InboxCards } from '@product/notifications-client/inbox-card-display';
+import { rememberInboxItem } from '@product/notifications-client/inbox-return';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
@@ -22,7 +23,7 @@ import {
   useFriendRequestDecisionOptional,
 } from './friend-request-decision-state';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
-import { useAnswerFromInbox } from './use-accept-friend-request';
+import { requestIsGone, useAnswerFromInbox } from './use-accept-friend-request';
 import { canAnswerRequest, sameRequest } from './use-friend-request-decision';
 
 type FriendRequestNotificationCardProps = {
@@ -61,6 +62,11 @@ function InPlaceAnswers(props: {
           <Trans>Answer confirmed.</Trans>
         </Narrative>
       </Match>
+      <Match when={props.request.unavailable()}>
+        <Narrative purpose="annotation" update="event">
+          <Trans>This friend request is no longer available.</Trans>
+        </Narrative>
+      </Match>
       <Match when={props.request.saved()}>
         <Action
           scope="item"
@@ -88,13 +94,21 @@ function useRequestLook(props: FriendRequestNotificationCardProps) {
         ? item
         : { ...original, isActive: false };
     };
-    return { current, actions: props.actions };
+    return {
+      current,
+      actions: props.actions,
+      restoreFocus: rememberInboxItem(original.id),
+    };
   };
   return {
     shared: shared !== null,
     local: decision.shown,
     keep: decision.keep,
     saved: () => decision.saved(props.interaction),
+    unavailable: () => {
+      const last = decision.saved(props.interaction);
+      return typeof last === 'object' && requestIsGone(last.error);
+    },
     available: (choice: FailedAnswer['choice']) =>
       !decision.busy(props.interaction) &&
       canAnswerRequest(props.interaction, choice),

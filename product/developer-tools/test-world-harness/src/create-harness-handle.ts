@@ -26,6 +26,7 @@ async function disposeHarness(args: {
   kernel.deviceDataDelays.stop();
   for (const live of args.liveClients.values()) await live.close();
   args.liveClients.clear();
+  await kernel.inProcessPubSub?.dispose();
   await kernel.servers.drainAll();
   kernel.disposed.value = true;
   kernel.servers.stopAll();

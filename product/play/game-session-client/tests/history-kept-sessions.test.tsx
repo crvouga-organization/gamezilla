@@ -2,6 +2,7 @@ import { afterEach, expect, onTestFinished, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { ClipboardProvider } from '@platform/device-client/solid';
 import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import sql, { bulk } from '@platform/sql-shared/sql';
@@ -192,7 +193,9 @@ async function showHistory(setting: Setting & { matches?: number }) {
       <TaskContext scope="content" viewport={phone} collection={phone}>
         <ModerationProvider rules={shippedModerationRules()}>
           <SpacesNavProvider>
-            <GameHistory gameId={fixtureRules.id} onBack={() => undefined} />
+            <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
+              <GameHistory gameId={fixtureRules.id} onBack={() => undefined} />
+            </ClipboardProvider>
           </SpacesNavProvider>
         </ModerationProvider>
       </TaskContext>
@@ -355,6 +358,30 @@ test('a cooperative game can have its first Team result on an older page', async
   expect(screen.getByTestId('game-history-outcome')).toHaveTextContent('Draw');
   click(screen.getByRole('radio', { name: /^Won/ }));
   expect(totals()).toHaveAttribute('data-wins', String(FINISHED_SESSIONS_PAGE));
+});
+
+test('a saved bot opponent retains the selected level when opening the game', async () => {
+  const rules = createTurnGames([
+    {
+      rules: { ...fixtureRules, sides: ['white', 'black', 'red'] },
+      capabilities: {
+        'vs-bot': { bots: { difficulties: ['easy', 'medium', 'hard'] } },
+      },
+    },
+  ]);
+  const game = won('practice', 1);
+  game.sides = ['white', 'black', 'red'];
+  game.red = BOT_GAME_SESSION_SIDE;
+  game.difficulty.red = 'hard';
+  const refresh = await showHistory({ rules, kept: { kitchen: [game] } });
+  const row = screen.getByTestId('game-history-record');
+  expect(row).toHaveTextContent('Bot (hard)');
+  const viewer = spyOn(user, 'useMyId').mockReturnValue(() => 'alice');
+  onTestFinished(() => viewer.mockRestore());
+  click(row);
+  await refresh();
+  expect(screen.queryByTestId('game-history-record')).toBeNull();
+  expect(screen.getByRole('heading', { name: /Bot \(hard\)/ })).toBeVisible();
 });
 
 test('a victory over a friend is in the history of every other space', async () => {

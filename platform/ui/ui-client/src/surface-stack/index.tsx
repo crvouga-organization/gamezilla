@@ -1,4 +1,7 @@
-import { createSteadyRenderEffect } from '@platform/clock-client/steady';
+import {
+  createSteadyEffect,
+  createSteadyRenderEffect,
+} from '@platform/clock-client/steady';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { SURFACE_STACK_BASE } from '@platform/ui-shared/layers';
 import type {
@@ -14,6 +17,7 @@ import {
   Show,
   useContext,
 } from 'solid-js';
+import { watchFocusReflow } from '../focus-reflow';
 import type { PortalHostFrame } from '../portal-host-frame';
 import { createHostFrame, ZERO_PORTAL_HOST_FRAME } from '../portal-host-frame';
 
@@ -42,6 +46,7 @@ export function SurfaceStackProvider(
   const store = createSurfaceStackStore();
   const [root, setRoot] = createSignal<HTMLElement>();
   const [host, setHost] = createSignal<HTMLElement>();
+  createSteadyEffect(root, (element) => element && watchFocusReflow(element));
   const api: SurfaceStackApi = {
     store,
     snapshot: createSubscriptionSignal(store),

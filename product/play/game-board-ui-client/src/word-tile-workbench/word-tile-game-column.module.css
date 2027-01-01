@@ -1,6 +1,6 @@
 [data-game-replay]
-  [data-game-board-content]
-  > fieldset:has([data-action="practice-bonus"]) {
+  [data-game-board-content]:has(> fieldset [data-action="practice-bonus"])
+  > fieldset {
   display: flex;
   flex-direction: column;
   block-size: 100%;
@@ -281,7 +281,10 @@
   [data-game-fixed]:not([data-game-replay])
     .layout[data-task="match"][data-fill="true"][data-has-rack="true"][data-letters="beside"] {
     --beside-width: min(9rem, 4 * var(--ui-control-size-md));
-    --readout-height: calc(var(--ui-control-size-md) + var(--ui-space-5));
+    --word-tile-readout-height: calc(
+      var(--ui-control-size-md) +
+      var(--ui-space-5)
+    );
     & [data-rack-tile] {
       max-width: var(--ui-control-size-md);
     }
@@ -291,19 +294,19 @@
     & [data-adjustable] {
       --word-tile-view-height: calc(
         min(100cqb, 100dvh) -
-        var(--readout-height)
+        var(--word-tile-readout-height)
       );
-      & > :has(> [data-square-details]) {
-        height: var(--readout-height);
-      }
     }
     & [data-square-details] {
-      max-height: var(--readout-height);
+      max-height: var(--word-tile-readout-height);
       line-height: var(--ui-leading-xs);
       overflow-y: auto;
     }
     & .board > * {
-      --word-tile-enlarged-height: calc(100cqb - var(--readout-height));
+      --word-tile-enlarged-height: calc(
+        100cqb -
+        var(--word-tile-readout-height)
+      );
     }
     & .board > *,
     & [data-adjustable] {

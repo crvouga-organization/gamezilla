@@ -20,6 +20,7 @@ export function AccountDeviceIdField(
     <CollectionContext>
       <Transfer
         purpose="identifier"
+        dataSet={{ testid: 'account-device-id' }}
         label={<Trans>Device ID</Trans>}
         value={props.deviceId}
         copy={(text) => props.copy(text)}
