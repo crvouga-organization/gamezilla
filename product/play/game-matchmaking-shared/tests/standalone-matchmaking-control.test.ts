@@ -412,3 +412,57 @@ test('cached pre-PR3 space-bound client paired against new standalone client pla
     await f.db.disconnect();
   }
 });
+
+// regression: a-second-device-could-not-search
+test('a second device can search once nothing is running, and the first one can search again later', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.db.run(sql`UPDATE chess_multiplayer_games SET outcome = 'aborted'`);
+    for (const [turn, control] of [
+      OLD_CONTROL,
+      CURRENT_CONTROL,
+      OLD_CONTROL,
+    ].entries()) {
+      await f.run(findOpponentMutation, {
+        requestId: `find-${String(turn)}`,
+        timeControl: 'four-seat-reference/5+0',
+        spaceControl: control,
+      });
+      await f.run(stopFindingOpponentMutation, {
+        requestId: `stop-${String(turn)}`,
+        searchId: await readStandaloneSearchId(f),
+        spaceControl: control,
+      });
+    }
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('a second device cannot take over by searching while a search or a game is running', async () => {
+  const f = await deviceControlFixture();
+  const find = (requestId: string, spaceControl: typeof OLD_CONTROL) =>
+    f.run(findOpponentMutation, {
+      requestId,
+      timeControl: 'four-seat-reference/5+0',
+      spaceControl,
+    });
+  try {
+    await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);
+    await expect(find('during-game', CURRENT_CONTROL)).rejects.toThrow();
+    await f.run(playMultiplayerMoveMutation, {
+      ...MOVE,
+      spaceControl: OLD_CONTROL,
+    });
+    await f.db.run(sql`UPDATE chess_multiplayer_games SET outcome = 'aborted'`);
+    await find('first', OLD_CONTROL);
+    await expect(find('during-search', CURRENT_CONTROL)).rejects.toThrow();
+    await f.run(stopFindingOpponentMutation, {
+      requestId: 'stop',
+      searchId: await readStandaloneSearchId(f),
+      spaceControl: OLD_CONTROL,
+    });
+  } finally {
+    await f.db.disconnect();
+  }
+});

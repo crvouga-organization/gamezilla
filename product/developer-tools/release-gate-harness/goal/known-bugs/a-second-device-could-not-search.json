@@ -1,0 +1,4 @@
+{
+  "summary": "Once somebody had searched for an opponent on one device, every other device of theirs was refused, and so was the same device after its browser data was cleared.",
+  "regressionTest": "product/play/game-matchmaking-shared/tests/standalone-matchmaking-control.test.ts"
+}

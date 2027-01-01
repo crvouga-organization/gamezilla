@@ -249,7 +249,7 @@ export async function hashControlToken(token: string): Promise<string> {
   return bytesToLowerHex(new Uint8Array(digest, 0, digest.byteLength));
 }
 
-export async function claimOrVerifyStandaloneDeviceControl(
+export async function claimStandaloneDeviceControl(
   ctx: MutationCtx,
   control: z.infer<typeof multiplayerSpaceControl>
 ): Promise<void> {
@@ -264,7 +264,16 @@ export async function claimOrVerifyStandaloneDeviceControl(
       (id, owner_id, client_id, token_hash, epoch, created_at, updated_at, deleted_at)
     VALUES
       (${ownerId}, ${ownerId}, ${control.clientId}, ${tokenHash}, ${1}, ${iso}, ${iso}, ${null})
-    ON CONFLICT (id) DO NOTHING`);
+    ON CONFLICT (id) DO UPDATE SET
+      client_id = ${control.clientId},
+      token_hash = ${tokenHash},
+      epoch = chess_multiplayer_device_control.epoch + 1,
+      updated_at = ${iso}
+    WHERE chess_multiplayer_device_control.deleted_at IS NULL
+      AND (chess_multiplayer_device_control.client_id IS NULL
+        OR chess_multiplayer_device_control.client_id <> ${control.clientId}
+        OR chess_multiplayer_device_control.token_hash IS NULL
+        OR chess_multiplayer_device_control.token_hash <> ${tokenHash})`);
   const rows = await ctx.tx.query(sql<{
     client_id: string | null;
     token_hash: string | null;

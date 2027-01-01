@@ -6,7 +6,7 @@ import {
 } from '@product/game-matchmaking-shared/account-privacy';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import {
-  claimOrVerifyStandaloneDeviceControl,
+  claimStandaloneDeviceControl,
   hashControlToken,
   takeMultiplayerDeviceControlMutation,
 } from '@product/game-matchmaking-shared/multiplayer-device-control';
@@ -322,11 +322,11 @@ function withoutServerNow(
   return clientEnv;
 }
 
-test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mismatches or deleted rows', async () => {
+test('claimStandaloneDeviceControl claims once at epoch 1, moves to another device and refuses deleted rows', async () => {
   const f = await deviceControlFixture();
   try {
     await f.db.transaction((tx) =>
-      claimOrVerifyStandaloneDeviceControl(
+      claimStandaloneDeviceControl(
         { tx, env: withoutServerNow(f.env) },
         OLD_CONTROL
       )
@@ -334,17 +334,17 @@ test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mi
     expect(await readStandaloneControl(f)).toBeUndefined();
     await expect(
       f.db.transaction((tx) =>
-        claimOrVerifyStandaloneDeviceControl(
+        claimStandaloneDeviceControl(
           { tx, env: f.env },
           { clientId: '', token: 't' }
         )
       )
     ).rejects.toThrow(REFUSED);
     await f.db.transaction((tx) =>
-      claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+      claimStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
     );
     await f.db.transaction((tx) =>
-      claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+      claimStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
     );
     const claimed = await readStandaloneControl(f);
     expect(claimed).toMatchObject({
@@ -355,23 +355,21 @@ test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mi
       deleted_at: null,
     });
     expect(claimed?.token_hash).not.toBe(OLD_CONTROL.token);
-    for (const wrong of [
-      { ...OLD_CONTROL, clientId: 'tablet' },
-      { ...OLD_CONTROL, token: 'wrong' },
-    ]) {
-      await expect(
-        f.db.transaction((tx) =>
-          claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, wrong)
-        )
-      ).rejects.toThrow(REFUSED);
-    }
+    await f.db.transaction((tx) =>
+      claimStandaloneDeviceControl({ tx, env: f.env }, CURRENT_CONTROL)
+    );
+    expect(await readStandaloneControl(f)).toMatchObject({
+      client_id: CURRENT_CONTROL.clientId,
+      token_hash: await hashControlToken(CURRENT_CONTROL.token),
+      epoch: 2,
+    });
     await f.db.run(sql`
       UPDATE chess_multiplayer_device_control
       SET deleted_at = '2026-12-31T00:00:00.000Z'
       WHERE chess_multiplayer_device_control.owner_id = ${f.env.actorId}`);
     await expect(
       f.db.transaction((tx) =>
-        claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+        claimStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
       )
     ).rejects.toThrow(REFUSED);
   } finally {
