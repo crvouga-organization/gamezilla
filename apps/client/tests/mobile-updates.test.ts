@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { watchMobileUpdates } from '../src/mobile-updates';
+import { watchMobileUpdates } from '../src/load-platform-ports';
 
 test('active installs check every minute, recover from a failed check and stop on disposal', async () => {
   let tick: (() => void) | undefined;

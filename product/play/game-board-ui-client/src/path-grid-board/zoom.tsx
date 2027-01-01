@@ -123,6 +123,7 @@ function PathActions(props: { zoom: Zoom }) {
   );
 }
 
+/** Wraps a zoomable path board and centers its first open cell when enlarged. Without zoom, renders the board directly. */
 export function PathWorkspace(props: { zoom: Zoom; children: JSX.Element }) {
   let viewport: HTMLDivElement | undefined;
   createSteadyEffect(

@@ -1,4 +1,6 @@
 // @io-wall-ok build dynamic
+import type { Timers } from '@platform/clock-shared/types';
+
 export async function loadPlatformPorts() {
   if (import.meta.env.MODE !== 'mobile') return undefined;
   return (await import('./wall-capacitor')).createPlatformPorts();
@@ -17,4 +19,15 @@ export function revealNativeSplash(): void {
       () => undefined
     );
   }
+}
+
+export function watchMobileUpdates(
+  timers: Pick<Timers, 'setInterval' | 'clearInterval'>,
+  active: () => boolean,
+  check: () => Promise<unknown>
+): () => void {
+  const interval = timers.setInterval(() => {
+    if (active()) void check().catch(() => undefined);
+  }, 60_000);
+  return () => timers.clearInterval(interval);
 }

@@ -42,7 +42,6 @@ export const openPrivacy = scenarioAction({
       }[task]
     );
     if (task === 'receipt' || (await signedInAccountOf(s, actor)) === null) {
-      // A receipt must be reachable again, even after sign-out and a reload.
       await handle.openLink('/profile/privacy');
       await handle.ui.get(`privacy-open-${task}`).tap();
     } else if (

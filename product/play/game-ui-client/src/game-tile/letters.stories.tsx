@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { GameTile } from './index';
+import { GameEmblem } from './index';
 
 const meta = {
   parameters: { layout: 'padded' },
   id: 'games-word-tiles-artwork',
   title: 'Organisms/Games/Word Tiles/Artwork',
-  component: GameTile,
+  component: GameEmblem,
   args: { motif: 'letters' },
   tags: ['autodocs'],
-} satisfies Meta<typeof GameTile>;
+} satisfies Meta<typeof GameEmblem>;
 export default meta;
 
 export const Row: StoryObj<typeof meta> = { args: { size: 'md' } };

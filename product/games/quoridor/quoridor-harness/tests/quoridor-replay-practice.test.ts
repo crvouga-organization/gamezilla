@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
-import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { goBackInGame } from '@product/game-session-harness/game-navigation';
-import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
+import {
+  gameHistoryReviewPosition,
+  reviewLatestGameSession,
+} from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { QUORIDOR_FOUR_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
 import {

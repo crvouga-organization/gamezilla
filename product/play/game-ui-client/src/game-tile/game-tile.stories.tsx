@@ -1,12 +1,12 @@
 import { StackHorizontal } from '@platform/ui-client/stack';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import Example from './game-tile.example';
-import { GameTile } from './index';
+import { GameEmblem } from './index';
 
 const meta = {
   id: 'games-shared-game-tile',
   title: 'Organisms/Games/Shared/GameTile',
-  component: GameTile,
+  component: GameEmblem,
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;
@@ -40,11 +40,11 @@ export const HeartsRowIcon: StoryObj<typeof meta> = {
 export const ChessIcon: StoryObj = {
   parameters: { layout: 'padded' },
   tags: ['viewport-responsive'],
-  render: () => <GameTile motif="checkered" size="hero" />,
+  render: () => <GameEmblem motif="checkered" size="hero" />,
 };
 export const ChessRow: StoryObj = {
   parameters: { layout: 'padded' },
-  render: () => <GameTile motif="checkered" size="md" />,
+  render: () => <GameEmblem motif="checkered" size="md" />,
 };
 
 /** Connect Four at hero size. */
@@ -59,7 +59,7 @@ export const Sokoban: StoryObj = {
   parameters: { layout: 'padded' },
   tags: ['viewport-responsive'],
   args: { motif: 'crates', size: 'hero' },
-  render: (args) => <GameTile {...args} motif="crates" />,
+  render: (args) => <GameEmblem {...args} motif="crates" />,
 };
 
 /** Sand and timber artwork at navigation and menu sizes. */
@@ -68,8 +68,8 @@ export const QuoridorIcon: StoryObj = {
   tags: ['viewport-responsive'],
   render: () => (
     <StackHorizontal gap="lg" align="center">
-      <GameTile motif="walls" size="md" />
-      <GameTile motif="walls" size="hero" />
+      <GameEmblem motif="walls" size="md" />
+      <GameEmblem motif="walls" size="hero" />
     </StackHorizontal>
   ),
 };
@@ -81,10 +81,10 @@ export const LightCyclesArtwork: StoryObj<typeof meta> = {
   tags: ['viewport-responsive'],
   render: () => (
     <StackHorizontal gap="xl" align="center" wrap>
-      <GameTile motif="trails" />
-      <GameTile motif="trails" size="lg" />
-      <GameTile motif="trails" size="xl" />
-      <GameTile motif="trails" size="hero" />
+      <GameEmblem motif="trails" />
+      <GameEmblem motif="trails" size="lg" />
+      <GameEmblem motif="trails" size="xl" />
+      <GameEmblem motif="trails" size="hero" />
     </StackHorizontal>
   ),
 };
@@ -94,8 +94,8 @@ export const LinkedPaths: StoryObj = {
   parameters: { layout: 'padded' },
   render: () => (
     <>
-      <GameTile motif="paths" size="md" />
-      <GameTile motif="paths" size="hero" />
+      <GameEmblem motif="paths" size="md" />
+      <GameEmblem motif="paths" size="hero" />
     </>
   ),
 };
@@ -103,9 +103,9 @@ export const LinkedPaths: StoryObj = {
 export const PongAppIcon: StoryObj = {
   parameters: { layout: 'padded' },
   tags: ['viewport-responsive'],
-  render: () => <GameTile motif="court" size="hero" />,
+  render: () => <GameEmblem motif="court" size="hero" />,
 };
 export const PongRowIcon: StoryObj = {
   parameters: { layout: 'padded' },
-  render: () => <GameTile motif="court" size="md" />,
+  render: () => <GameEmblem motif="court" size="md" />,
 };

@@ -3,14 +3,14 @@ import { CONNECT_FOUR_PLAYABLE } from '@product/connect-four-harness/connect-fou
 import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@product/game-session-harness/game-history-review';
-import {
   goBackInGame,
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import {
+  gameHistoryReviewPosition,
+  openGameHistoryRecord,
+} from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { leaveToGameChoice } from '@product/game-session-harness/space-game-choice';
 import { actorUi } from '@product/test-world-harness/actor-ui';
