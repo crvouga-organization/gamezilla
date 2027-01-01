@@ -1,7 +1,11 @@
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import type { PushState, PushSwitch } from './push-switch';
+import {
+  createPushSwitch,
+  type PushState,
+  type PushSwitch,
+} from './push-switch';
 import { PushSwitchRow } from './push-switch-row';
 
 export function storyPush(start: PushState, failed = false): PushSwitch {
@@ -24,6 +28,34 @@ export function storyPush(start: PushState, failed = false): PushSwitch {
     },
     look: () => Promise.resolve(),
   };
+}
+
+export function storyOtherDevices(
+  consent: 'default' | 'denied',
+  turnOff: (everywhere: boolean) => Promise<void>
+): PushSwitch {
+  const [otherDevices, setOtherDevices] = createSignal(true);
+  const device = createPushSwitch({
+    port: {
+      needsInstall: false,
+      consent: () => consent,
+      askConsent: async () => consent,
+      held: async () => null,
+      take: async () => {
+        throw new Error('This browser has no notification permission.');
+      },
+      release: async () => undefined,
+      onOpened: () => () => undefined,
+    },
+    setup: () => ({ serverKey: 'example', endpoint: null, turnedOn: false }),
+    upToDate: () => true,
+    turnOn: async () => undefined,
+    turnOff: async (everywhere) => {
+      await turnOff(everywhere);
+      if (everywhere) setOtherDevices(false);
+    },
+  });
+  return { ...device, otherDevices };
 }
 
 export default function Example(): JSX.Element {

@@ -103,7 +103,8 @@ function openSwitch(
         tellServer(
           `server ${renewal ? 'renews' : 'on'} ${endpoint.split('/').at(-1) ?? ''}`
         ),
-      turnOff: async () => tellServer('server off'),
+      turnOff: async (everywhere) =>
+        tellServer(everywhere ? 'server off everywhere' : 'server off'),
     });
     return { push, setSetup, setUpToDate, dispose };
   });
@@ -231,6 +232,8 @@ describe('the switch for notices outside the app', () => {
     await device.flip(false);
     expect(device.asked).toEqual(['server off']);
     expect(device.see()).toEqual({ state: 'on', on: true });
+    expect(device.push.failed()).toBe(true);
+    expect(device.push.failedEverywhere?.()).toBe(false);
   });
 
   test('turns off by itself when the server no longer knows the device', async () => {
@@ -260,6 +263,86 @@ describe('the switch for notices outside the app', () => {
     ['needs-install', { needsInstall: true }],
   ] as const)('is %s when it is %p', async (state, start) => {
     expect((await openDevice(start)).see()).toEqual({ state, on: false });
+  });
+});
+
+describe('turning off notices on all devices', () => {
+  test.each([
+    ['off', { consent: 'default' }],
+    ['blocked', { consent: 'denied' }],
+    ['needs-install', { needsInstall: true }],
+    ['on', { consent: 'granted', held: PHONE, recorded: PHONE.endpoint }],
+  ] as const)(
+    'a refusal leaves this device %s and allows a retry',
+    async (state, start) => {
+      const device = await openDevice(start);
+      const neverAsked = device.push.neverAsked();
+      device.problems.add('server');
+      const first = device.push.change(false, true);
+      void device.push.change(false, true);
+      flush();
+      expect(device.push.pending?.()).toBe('everywhere');
+      expect(device.see()).toEqual({ state, on: state === 'on' });
+      void device.push.change(true);
+      await first;
+      await device.settle();
+      expect(device.asked).toEqual(['server off everywhere']);
+      expect(device.see()).toEqual({ state, on: state === 'on' });
+      expect(device.push.pending?.()).toBeNull();
+      expect(device.push.failedEverywhere?.()).toBe(true);
+      expect(device.push.failed()).toBe(false);
+
+      device.problems.clear();
+      const retry = device.push.change(false, true);
+      flush();
+      expect(device.push.pending?.()).toBe('everywhere');
+      expect(device.push.failedEverywhere?.()).toBe(false);
+      await retry;
+      await device.settle();
+      expect(device.asked).toEqual([
+        'server off everywhere',
+        'server off everywhere',
+        'release',
+      ]);
+      expect(device.see()).toEqual({
+        state: state === 'on' ? 'off' : state,
+        on: false,
+      });
+      expect(device.push.pending?.()).toBeNull();
+      expect(device.push.failedEverywhere?.()).toBe(false);
+      expect(device.push.neverAsked()).toBe(neverAsked);
+    }
+  );
+});
+
+describe('local changes alongside the all-device action', () => {
+  test('changing this device does not dismiss an all-device failure', async () => {
+    const device = await openDevice();
+    device.problems.add('server');
+    await device.push.change(false, true);
+    await device.settle();
+    device.problems.clear();
+    await device.flip(true);
+    expect(device.see()).toEqual({ state: 'on', on: true });
+    expect(device.push.failed()).toBe(false);
+    expect(device.push.failedEverywhere?.()).toBe(true);
+  });
+
+  test('a refused request does not cancel the initial device check', async () => {
+    const start = {
+      consent: 'granted',
+      held: PHONE,
+      recorded: PHONE.endpoint,
+    } as const;
+    const { port } = pretendBrowser(start, [], () => undefined);
+    const { push, dispose } = openSwitch(start, port, () => {
+      throw new Error('Change refused');
+    });
+    await push.change(false, true);
+    await settle();
+    expect(push.state()).toBe('on');
+    expect(push.failedEverywhere?.()).toBe(true);
+    dispose();
   });
 });
 
