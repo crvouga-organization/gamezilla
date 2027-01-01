@@ -207,6 +207,28 @@ test('a previous profile response cannot mark the next profile unavailable', asy
   expect(probe.subscriptions.every((item) => item.closed)).toBe(true);
 });
 
+test('a cached row cannot name a different person while their profile opens offline', () => {
+  const probe = profileProbe({ online: false });
+  probe.setRows([
+    {
+      id: 'alice',
+      username: markWritten('username', 'alice_plays'),
+      avatar_config: 'avatar-alice',
+      created_at: null,
+      username_changed_at: null,
+      account_kind: null,
+    },
+  ]);
+  expect(storedText(probe.state.profile().username)).toBe('alice_plays');
+  probe.setId('bob');
+  expect(probe.state.profile()).toEqual({
+    userId: 'bob',
+    username: markWritten('username', ''),
+    avatarConfig: null,
+  });
+  expect(probe.state.unreachable()).toBe(true);
+});
+
 test('a profile returned by the first response becomes available and survives disconnection', async () => {
   // regression: friend-profile-empty-before-sync
   const probe = profileProbe();
