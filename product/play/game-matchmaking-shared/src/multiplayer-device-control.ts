@@ -24,6 +24,7 @@ import { multiplayerSpaceScope } from './multiplayer-space-access';
 import {
   SeatControlChanged,
   type SeatControlChangedPayload,
+  seatControlChangedSchema,
 } from './simulation-execution';
 
 export const multiplayerSpaceControl = z.object({
@@ -133,12 +134,30 @@ function activeControls(ownerIds: readonly string[]) {
       AND chess_multiplayer_device_control.epoch > 0`;
 }
 
-export async function readStandaloneSeatControls(
+async function querySeatControls(
   tx: SqlTx,
   ownerIds: readonly string[]
 ): Promise<SeatControlChangedPayload[]> {
   if (ownerIds.length === 0) return [];
   return seatControls(await tx.query(activeControls(ownerIds)));
+}
+
+export function readStandaloneSeatControls(
+  tx: SqlTx,
+  ownerIds: readonly string[],
+  mode: 'fresh' | 'retry' = 'fresh'
+): Promise<SeatControlChangedPayload[]> {
+  if (mode === 'fresh') return querySeatControls(tx, ownerIds);
+  return rememberRead(
+    tx,
+    `room-seat-controls:${JSON.stringify(ownerIds)}`,
+    () => querySeatControls(tx, ownerIds),
+    (value): value is SeatControlChangedPayload[] =>
+      Array.isArray(value) &&
+      value.every(
+        (item: unknown) => seatControlChangedSchema.safeParse(item).success
+      )
+  );
 }
 
 export async function readOpeningSeatControls(

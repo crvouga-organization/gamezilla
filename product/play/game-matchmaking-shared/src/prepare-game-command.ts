@@ -8,6 +8,7 @@ import {
 import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { GameCommandInput } from './game-command-input';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {
@@ -26,37 +27,14 @@ import { matchRoomGame, matchRoomTopic } from './match-room';
 import { computerPlays } from './match-turn-limit';
 import { settleMultiplayerClock } from './multiplayer-clock';
 import {
-  type MultiplayerControlArgs,
   readStandaloneSeatControls,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
+import { multiplayerPeople } from './multiplayer-roster';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import { requireMultiplayerParticipantGame } from './multiplayer-space-access';
 
-type GameCommandBaseArgs = {
-  readonly spaceId?: string | undefined;
-  readonly gameId: string;
-  readonly requestId: string;
-  readonly spaceControl?: MultiplayerControlArgs['spaceControl'];
-};
-
-export type GameCommandInput = GameCommandBaseArgs &
-  (
-    | { readonly kind: 'move'; readonly revision: number; readonly uci: string }
-    | {
-        readonly kind:
-          | 'setup'
-          | 'abort'
-          | 'resign'
-          | 'offer-draw'
-          | 'accept-draw'
-          | 'decline-draw'
-          | 'claim-win'
-          | 'claim-draw'
-          | 'take-seat-back'
-          | 'settle';
-      }
-  );
+export type { GameCommandInput } from './game-command-input';
 
 export type GameDecision = (
   game: MultiplayerGame,
@@ -85,6 +63,7 @@ type PreparedRoomDecision =
 export type PreparedGameCommand = {
   readonly deviceControl: DeviceControlResult | undefined;
   readonly roomDecision?: PreparedRoomDecision;
+  readonly retryOwners?: readonly string[];
 };
 
 const SEATED_COMMANDS: ReadonlySet<GameCommandInput['kind']> = new Set<
@@ -168,12 +147,17 @@ async function askRoom(
   const isOver = stored.outcome !== 'ongoing';
   const ask = isOver ? replayEndedLiveMatchCommand : runLiveMatchCommand;
   const intent = await liveIntent(ctx, args, stored);
+  const retry = readPreparedGameCommand(ctx.prepared)?.retryOwners;
   const decided = await ask(
     {
       rooms,
       games,
       readSeatControls: (ownerIds) =>
-        readStandaloneSeatControls(ctx.tx, ownerIds),
+        readStandaloneSeatControls(
+          ctx.tx,
+          ownerIds,
+          retry === undefined ? 'fresh' : 'retry'
+        ),
     },
     stored,
     intent,
@@ -282,12 +266,14 @@ export function readPreparedGameCommand(
 
 function preparedResult(
   deviceControl: DeviceControlResult | undefined,
-  roomDecision?: PreparedRoomDecision
+  roomDecision?: PreparedRoomDecision,
+  retryOwners?: readonly string[]
 ): object {
   const token = {};
   PREPARED_COMMANDS.set(token, {
     deviceControl,
     ...(roomDecision === undefined ? {} : { roomDecision }),
+    ...(retryOwners === undefined ? {} : { retryOwners }),
   });
   return token;
 }
@@ -361,6 +347,17 @@ function isPlayableForPrepare(
   return !(SEATED_COMMANDS.has(args.kind) && computerPlays(stored, actorId));
 }
 
+function missingRoomOwners(
+  stored: MultiplayerGame,
+  args: GameCommandInput,
+  rules: TurnGames
+) {
+  return stored.outcome === 'ongoing' &&
+    isDoTurnCommand(stored, rules, commandKind(args))
+    ? multiplayerPeople(stored)
+    : undefined;
+}
+
 export async function prepareGameCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -388,7 +385,11 @@ export async function prepareGameCommand(
     stored,
     serverNow().getTime()
   );
-  return preparedResult(deviceControl, roomDecision);
+  const retryOwners =
+    roomDecision === undefined
+      ? missingRoomOwners(stored, args, requireTurnGames(ctx.env))
+      : undefined;
+  return preparedResult(deviceControl, roomDecision, retryOwners);
 }
 
 export async function decideLiveRoomCommand(
