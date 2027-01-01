@@ -15,6 +15,7 @@ import {
   Subject,
 } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { spacing } from '@platform/ui-shared/scale';
@@ -27,6 +28,7 @@ export { FinalPosition, ResultAction } from '../game-result/index';
 
 const destinations = {
   puzzles: { subject: 'puzzle', activity: 'play' },
+  puzzleModes: { subject: 'fire', activity: 'play' },
   puzzlePacks: { subject: 'archive', activity: 'play' },
   dailyPuzzle: { subject: 'calendar', activity: 'play' },
   puzzleSprint: { subject: 'time-control', activity: 'play' },
@@ -63,6 +65,7 @@ export type GameMenuChoice = Pick<
       }[]
     | undefined;
   status?: JSX.Element | undefined;
+  opens?: 'dialog';
   onClick: () => void;
 };
 
@@ -82,6 +85,14 @@ export type GameMenuScreenProps = {
    * title; it is left out while nothing is, never a standing description.
    */
   choices: readonly GameMenuChoice[];
+  chooser?:
+    | {
+        title: string;
+        visible: boolean;
+        close: () => void;
+        choices: readonly GameMenuChoice[];
+      }
+    | undefined;
   /** The `key` of the choice on its way open, marked busy until it shows. */
   opening?: string | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -93,17 +104,22 @@ function ChoiceTile(props: {
 }): JSX.Element {
   const confirmNavigation = useConfirmNavigation();
   const cue = useUiCue();
-
+  const caption = () =>
+    props.choice()?.opens ? props.choice()?.caption : props.choice()?.status;
   return (
     <SdkButton
       type="button"
       class={`${styles['tile']} clickable clickableTint`}
       aria-busy={props.opening ? 'true' : undefined}
+      aria-haspopup={props.choice()?.opens}
       onClick={() => {
         const current = props.choice();
         if (current === undefined) return;
-        cue('forward');
-        confirmNavigation(current.onClick);
+        if (current.opens) current.onClick();
+        else {
+          cue('forward');
+          confirmNavigation(current.onClick);
+        }
       }}
       {...dataAttrs({
         component: 'GameMenuChoice',
@@ -120,8 +136,8 @@ function ChoiceTile(props: {
       </Show>
       <span class={styles['words']}>
         <span class="text textHeading">{props.choice()?.title}</span>
-        <span class={styles['statusSlot']}>
-          <Show when={props.choice()?.status}>
+        <span class={props.choice()?.opens ? undefined : styles['statusSlot']}>
+          <Show when={caption()}>
             {(status) => (
               <span class={`${styles['status']} text textCaption`}>
                 {status()}
@@ -255,6 +271,18 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         eyebrow={undefined}
       />
       <GameMenuChoices choices={props.choices} opening={props.opening} />
+      <Show when={props.chooser}>
+        {(chooser) => (
+          <Surface
+            purpose="commands"
+            visible={chooser().visible}
+            title={chooser().title}
+            onClose={chooser().close}
+          >
+            <GameMenuChoices choices={chooser().choices} />
+          </Surface>
+        )}
+      </Show>
     </GameLobbyScreen>
   );
 }

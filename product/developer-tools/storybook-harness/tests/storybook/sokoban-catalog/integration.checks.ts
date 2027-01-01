@@ -1,7 +1,86 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { capture, counts, openSokoban } from '../sokoban-overhaul/evidence';
 
 test.use({ viewport: { width: 390, height: 844 } });
+
+async function swipeFrom(source: Locator, dx: number, dy: number) {
+  const page = source.page();
+  const box = await source.boundingBox();
+  if (!box) throw new Error('Swipe origin is hidden');
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const input = await page.context().newCDPSession(page);
+  try {
+    await input.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y, id: 1 }],
+    });
+    for (const factor of [0.5, 1]) {
+      await input.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + factor * dx, y: y + factor * dy, id: 1 }],
+      });
+    }
+    await input.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  } finally {
+    await input.detach();
+  }
+}
+
+test.describe('Sokoban saved solution', () => {
+  test.use({ hasTouch: true });
+
+  test('storybook integration: a Sokoban push can be practiced by touch after rotating a short phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 454 });
+    await openSokoban(page, 'puzzle--shorter-walk');
+    await page.getByRole('button', { name: 'Review moves' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Your solution' });
+    const button = (name: string) => dialog.getByRole('button', { name });
+    const preview = dialog.getByTestId('sokoban-preview');
+    const practice = button('Practice this push');
+    await expect(practice).toHaveCount(0);
+    await button('Show push 3').tap();
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    expect((await preview.boundingBox())?.height).toBeGreaterThanOrEqual(120);
+    await expect(practice).toBeInViewport({ ratio: 1 });
+    await practice.tap();
+    const board = dialog.getByTestId('sokoban-practice-board');
+    const status = dialog.getByTestId('sokoban-practice-status');
+    const floor = (cell: string) =>
+      board.getByRole('img', { name: `${cell}: floor`, exact: true });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await swipeFrom(floor('D2'), 0, 145);
+    await expect(status).toContainText('Moves 1');
+    await button('Reset push').tap();
+    await expect(status).toContainText('Moves 0');
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    expect((await board.boundingBox())?.height).toBeGreaterThanOrEqual(170);
+    await expect(button('Back to review')).toBeInViewport({ ratio: 1 });
+    await swipeFrom(floor('D2'), -58, 0);
+    await swipeFrom(floor('D2'), -58, 0);
+    await swipeFrom(floor('D5'), 0, -58);
+    await swipeFrom(floor('D2'), 58, 0);
+    await expect(status).toContainText(
+      'Shortest route! Down from 6 moves to 4.'
+    );
+    await expect(button('Try again')).toBeInViewport({ ratio: 1 });
+    await button('Back to review').tap();
+    await expect(dialog.getByTestId('sokoban-review-move')).toContainText(
+      'Move 8 of 9 · Pushes 3 of 4'
+    );
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    await swipeFrom(dialog.getByText('Your solution', { exact: true }), 0, 180);
+    await expect(dialog).toBeHidden();
+    await counts(page, 9, 4);
+  });
+});
 
 test('storybook integration: play Sokoban catalog from Receiving dock', async ({
   page,

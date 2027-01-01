@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { type I18n, setupI18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -28,7 +28,13 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { BENEFITS, DAY, inputFor, NOW, PAST_END, row } from './billing-matrix';
 
@@ -48,6 +54,8 @@ const STILL_ROUTER: AppRouter = {
 
 type Rendering = {
   readonly whole?: boolean;
+  readonly width?: number;
+  readonly actions?: BillingActions;
   readonly benefits?: typeof BENEFITS;
   readonly i18n?: I18n;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
@@ -66,7 +74,7 @@ function renderView(view: BillingView, rendering: Rendering = {}) {
       <I18nProvider i18n={i18n}>
         <ClockProvider clock={harness.clock} timers={harness.timers}>
           <TaskContext
-            viewport={{ width: 390, height: 844 }}
+            viewport={{ width: rendering.width ?? 390, height: 844 }}
             destination={STILL_ROUTER}
           >
             <Screen
@@ -75,7 +83,7 @@ function renderView(view: BillingView, rendering: Rendering = {}) {
               offer={SUBSCRIPTION_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
-              actions={NO_ACTIONS}
+              actions={rendering.actions ?? NO_ACTIONS}
               storePrices={rendering.storePrices ?? native.prices()}
               storePricesLoading={native.loading()}
               storePricesError={native.error()}
@@ -100,9 +108,35 @@ function priceRow(key: string): HTMLElement {
   return screen.getByTestId(Handles.billingPrice(key));
 }
 
-afterEach(() => {
-  cleanup();
-});
+const PREVIEW = { name: 'Preview dinosaur' };
+
+function openPreview() {
+  expect(screen.queryByTestId('pet-preview')).toBeNull();
+  const trigger = screen.getByRole('button', PREVIEW);
+  expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+  trigger.focus();
+  fireEvent.click(trigger);
+  flush();
+  const dialog = screen.getByRole('dialog', { name: 'Dinosaur preview' });
+  expect(dialog).toHaveAttribute('aria-modal', 'true');
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  return { trigger, preview: within(dialog) };
+}
+
+function trySpecies(species: string) {
+  const { trigger, preview } = openPreview();
+  fireEvent.click(preview.getByTestId('pet-part-species'));
+  flush();
+  fireEvent.click(preview.getByTestId(`pet-species-${species}`));
+  flush();
+  expect(preview.getByTestId('pet-preview')).toHaveAttribute(
+    'data-species',
+    species
+  );
+  return { trigger, preview };
+}
+
+afterEach(cleanup);
 
 test('an offer with no exclusive benefits keeps its message and permitted checkout', () => {
   const view = buildBillingView(account({ trialEligible: false }));
@@ -111,27 +145,57 @@ test('an offer with no exclusive benefits keeps its message and permitted checko
   expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
   expect(screen.getByText(SUBSCRIPTION_OFFER.product.description)).toBeTruthy();
   expect(screen.queryByTestId('pet-preview')).toBeNull();
+  expect(screen.queryByRole('button', PREVIEW)).toBeNull();
 });
 
 test('previewing a dinosaur leaves the price and trial unchanged', () => {
+  const subscribe = mock(NO_ACTIONS.subscribe);
   renderView(buildBillingView(account({})), {
     benefits: [PERMISSION.profileCustomizePet],
+    actions: { ...NO_ACTIONS, subscribe },
   });
   fireEvent.click(priceRow('subscription_yearly'));
   flush();
   const terms = textOf(Handles.billingSubscribeTerms);
   expect(terms).toContain('$60.00 per year');
-  fireEvent.click(screen.getByTestId('pet-part-species'));
+  const { trigger, preview } = trySpecies('stegosaurus');
+  expect(preview.getByText(/Preview only.*won't be charged/)).toBeVisible();
+  expect(preview.queryByTestId(Handles.billingSubscribe)).toBeNull();
+  expect(preview.queryByTestId(Handles.billingManage)).toBeNull();
+  expect(screen.queryByTestId('profile-save-pet')).toBeNull();
+  fireEvent.click(preview.getByRole('button', { name: 'Back to billing' }));
   flush();
-  fireEvent.click(screen.getByTestId('pet-species-stegosaurus'));
-  flush();
-  expect(screen.getByTestId('pet-preview')).toHaveAttribute(
-    'data-species',
-    'stegosaurus'
-  );
+  expect(screen.queryByTestId('pet-preview')).toBeNull();
+  expect(document.activeElement).toBe(trigger);
   expect(textOf(Handles.billingSubscribeTerms)).toBe(terms);
   expect(textOf(Handles.billingSubscribe)).toContain('7-day free trial');
-  expect(screen.queryByTestId('profile-save-pet')).toBeNull();
+  expect(subscribe).not.toHaveBeenCalled();
+});
+
+test('the wide preview traps Tab, closes with Escape and discards the look', () => {
+  renderView(buildBillingView(account({})), { width: 1440 });
+  const { trigger, preview } = openPreview();
+  const close = preview.getByRole('button', { name: 'Close' });
+  const back = preview.getByRole('button', { name: 'Back to billing' });
+  close.focus();
+  fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+  expect(document.activeElement).toBe(back);
+  fireEvent.keyDown(back, { key: 'Tab' });
+  expect(document.activeElement).toBe(close);
+  fireEvent.click(preview.getByTestId('pet-next-look'));
+  flush();
+  const changed = preview.getByTestId('pet-preview').getAttribute('aria-label');
+  fireEvent.keyDown(close, { key: 'Escape' });
+  flush();
+  expect(document.activeElement).toBe(trigger);
+  const reopened = openPreview().preview;
+  expect(
+    reopened.getByTestId('pet-preview').getAttribute('aria-label')
+  ).not.toBe(changed);
+  fireEvent.click(reopened.getByRole('button', { name: 'Close' }));
+  flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(trigger);
 });
 
 test('a live subscription points to the profile editor', () => {
@@ -142,6 +206,7 @@ test('a live subscription points to the profile editor', () => {
     screen.getByRole('link', { name: 'Open dinosaur studio' })
   ).toHaveAttribute('href', '/profile/avatar');
   expect(screen.queryByTestId('pet-preview')).toBeNull();
+  expect(screen.queryByRole('button', PREVIEW)).toBeNull();
 });
 
 test('an offer with only the badge never advertises a dinosaur', () => {
@@ -150,20 +215,18 @@ test('an offer with only the badge never advertises a dinosaur', () => {
   });
   expect(textOf(Handles.billingBenefits)).toContain('optional profile badge');
   expect(screen.queryByTestId('pet-preview')).toBeNull();
+  expect(screen.queryByRole('button', PREVIEW)).toBeNull();
 });
 
 test('a guest can try a dinosaur before signing in', () => {
+  const unlock = mock(NO_ACTIONS.unlock);
   renderView(buildBillingView(inputFor('guest', 'none', true, false)), {
     benefits: [PERMISSION.profileCustomizePet],
+    actions: { ...NO_ACTIONS, unlock },
   });
-  fireEvent.click(screen.getByTestId('pet-part-species'));
-  flush();
-  fireEvent.click(screen.getByTestId('pet-species-triceratops'));
-  flush();
-  expect(screen.getByTestId('pet-preview')).toHaveAttribute(
-    'data-species',
-    'triceratops'
-  );
+  const { preview } = trySpecies('triceratops');
+  expect(preview.queryByTestId(Handles.billingUnlock)).toBeNull();
+  expect(unlock).not.toHaveBeenCalled();
   expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
 });
 

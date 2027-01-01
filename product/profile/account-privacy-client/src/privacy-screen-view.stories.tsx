@@ -66,6 +66,8 @@ const meta = {
     },
   },
   args: {
+    task: 'export',
+    onNavigate: fn(),
     status: 'ready',
     exportAccess: { kind: 'allowed' },
     deletionAccess: { kind: 'allowed' },
@@ -86,7 +88,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No export yet: the export request, Delete, then what deletion changes in three short groups. */
+/** The original Profile link offers two destinations without starting either task. */
+export const PrivacyChoices: Story = {
+  args: { task: 'privacy' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('privacy-open-export'));
+    await expect(args.onNavigate).toHaveBeenCalledWith(
+      '/profile/privacy?task=export'
+    );
+    await userEvent.click(await canvas.findByTestId('privacy-open-delete'));
+    await expect(args.onNavigate).toHaveBeenCalledWith(
+      '/profile/privacy?task=delete'
+    );
+    await expect(args.onRequestExport).not.toHaveBeenCalled();
+    await expect(args.onConfirmDelete).not.toHaveBeenCalled();
+  },
+};
+
+/** No export yet. The request is the only task on this page. */
 export const NoExport: Story = {};
 
 /** The privacy row is still being read; the export area waits. */
@@ -226,6 +246,7 @@ export const ExportOffline: Story = {
 /** A legal preservation obligation is disclosed with its end condition. */
 export const LegalObligation: Story = {
   args: {
+    task: 'delete',
     row: row({
       legal_purpose: 'Tax audit for fiscal year 2025',
       legal_end_condition: 'until the audit closes or by 2027-06-30',
@@ -233,12 +254,20 @@ export const LegalObligation: Story = {
   },
 };
 
+/** Opening deletion from Account leaves confirmation closed. */
+export const DeleteAccount: Story = {
+  args: { task: 'delete', fromAccount: true },
+};
+
 /** Delete account opens a destructive, confirm-first dialog. */
-export const ConfirmDeletion: Story = { args: { deletionConfirming: true } };
+export const ConfirmDeletion: Story = {
+  args: { task: 'delete', deletionConfirming: true },
+};
 
 /** Confirming deletion failed: the dialog says why; nothing was deleted. */
 export const DeletionFailed: Story = {
   args: {
+    task: 'delete',
     deletionConfirming: true,
     onConfirmDelete: fn(async () => {
       throw new Error('500 upstream unavailable');
@@ -256,6 +285,7 @@ export const DeletionFailed: Story = {
 /** Deletion was refused: it needs a recent sign-in. */
 export const DeletionNeedsProof: Story = {
   args: {
+    task: 'delete',
     deletionDenial: {
       ...PROOF_REQUIRED,
       dataSet: {
@@ -269,6 +299,7 @@ export const DeletionNeedsProof: Story = {
 /** Deletion offline is refused: nothing is deleted later by surprise. */
 export const DeletionOffline: Story = {
   args: {
+    task: 'delete',
     deletionDenial: {
       ...OFFLINE,
       dataSet: {
@@ -282,6 +313,7 @@ export const DeletionOffline: Story = {
 /** Deletion confirmed; the subscription's cancellation is still pending. */
 export const DeletionConfirmed: Story = {
   args: {
+    task: 'receipt',
     deletionReceipt: {
       eraseBy: '2026-12-02T12:00:00.000Z',
       cancellationComplete: false,
@@ -292,6 +324,7 @@ export const DeletionConfirmed: Story = {
 /** Deletion confirmed and the payment provider confirmed the cancellation. */
 export const DeletionConfirmedCancellationComplete: Story = {
   args: {
+    task: 'receipt',
     deletionReceipt: {
       eraseBy: '2026-12-02T12:00:00.000Z',
       cancellationComplete: true,
@@ -301,6 +334,7 @@ export const DeletionConfirmedCancellationComplete: Story = {
 
 /** Pressing Delete account asks the container to review the deletion. */
 export const ReviewDeletion: Story = {
+  args: { task: 'delete' },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('privacy-delete-review'));
@@ -308,9 +342,14 @@ export const ReviewDeletion: Story = {
   },
 };
 
-/** The persisted device receipt is not evidence that a later account has no actions. */
+/** A past receipt can be opened separately from a later account's choices. */
 export const ReceiptWithCurrentAccountActions: Story = {
-  args: { ...ReadyToDownload.args, ...DeletionConfirmed.args },
+  args: { ...DeletionConfirmed.args, task: 'privacy' },
+};
+
+/** A receipt from a previous account never conceals the current account's export. */
+export const ExportWithPreviousReceipt: Story = {
+  args: { ...ReadyToDownload.args, ...DeletionConfirmed.args, task: 'export' },
 };
 
 /** Receipt updates must not remount or prematurely dismiss the deletion confirmation. */
@@ -323,6 +362,8 @@ export const ConfirmThenReceipt: Story = {
     });
     return (
       <PrivacyScreenView
+        task="delete"
+        onNavigate={args.onNavigate}
         status={args.status}
         row={args.row}
         exportPhase={args.exportPhase}
@@ -364,7 +405,7 @@ export const ConfirmThenReceipt: Story = {
   },
 };
 
-/** Live permission denial after deletion/sign-out; receipt is history, not the gate. */
+/** The receipt remains readable after sign-out without prompting for proof. */
 export const ReceiptWithUnavailableActions: Story = {
   args: {
     ...DeletionConfirmed.args,
@@ -427,4 +468,12 @@ export const AccessOffline: Story = {
       denial: { ...OFFLINE, dataSet: { testid: 'privacy-delete-access' } },
     },
   },
+};
+
+export const DeletionAccessNeedsProof: Story = {
+  args: { ...AccessNeedsProof.args, task: 'delete' },
+};
+
+export const DeletionAccessOffline: Story = {
+  args: { ...AccessOffline.args, task: 'delete' },
 };

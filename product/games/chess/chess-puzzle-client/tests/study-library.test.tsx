@@ -20,9 +20,9 @@ async function library(entries: Entry[], result?: Entry) {
   flush();
   seed.close();
   const current = controls(kv);
-  const { view, details, click } = current;
+  const { view, details } = current;
   await details();
-  click('Saved lines (' + (entries.length + Number(!!result)) + ')');
+
   const search = (value: string) => {
     fireEvent.input(
       view.getByRole('searchbox', { name: 'Search saved lines' }),
@@ -57,6 +57,9 @@ test('search past the first page by name or SAN, reset empty results and keep pr
     expect(view.getByRole('searchbox')).toHaveValue('');
     click('Show more');
     expect(view.getByText('Bishop attack')).toBeTruthy();
+    view.getByTestId('study-lines-close').click();
+    flush();
+    await view.openTools('Train');
     click('Play as White');
     expect(view.getByText('0 of 5 variations mastered')).toBeTruthy();
   } finally {
@@ -122,7 +125,7 @@ test('unfinished lines respect color, exclude one-move replies and narrow a SAN 
     reply();
     click('Analyze');
     await details();
-    click('Saved lines (4)');
+
     click('Unfinished');
     expect(view.getByText('4 of 4 saved lines')).toBeTruthy();
     click('Black');
@@ -145,6 +148,9 @@ test('filtered reviews update when due and keep the hidden schedule and notes in
     other,
   ]);
   try {
+    view.getByTestId('study-lines-close').click();
+    flush();
+    await view.openTools('Train');
     click('Play as White');
     move('e2e4');
     reply();
@@ -155,7 +161,7 @@ test('filtered reviews update when due and keep the hidden schedule and notes in
     move('f1c4');
     click('Analyze');
     await details();
-    click('Saved lines (2)');
+
     search('open');
     click('Due for review');
     expect(view.getByText('0 of 2 saved lines')).toBeTruthy();
@@ -197,11 +203,18 @@ test('all pages of matches enter the run while PGN export keeps the whole study'
     expect(view.getByText('5 of 6 saved lines')).toBeTruthy();
     expect(view.getByText('Show more')).toBeTruthy();
     expect(view.queryByText('e4 c6')).toBeNull();
+    view.getByTestId('study-lines-close').click();
+    flush();
+    await view.openTools('Import/export');
     click('Import or export PGN');
     click('Export entire study');
     expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(
       exportStudy(entries)
     );
+    view.closeTools();
+    view.getByTestId('study-lines').click();
+    flush();
+    expect(view.getByRole('searchbox')).toHaveValue('e4');
     click('Play as Black');
     expect(view.getByText('0 of 5 variations mastered')).toBeTruthy();
     move('c7c6');

@@ -153,10 +153,8 @@
       --action-direction: column;
       --action-gap: var(--ui-space-0);
     }
-    @container game-column (height >= 440px) and (aspect-ratio > 0.58) {
-      & [data-phase="rematch-available"] [data-companion-target="accept"] {
-        --control-icon-display: none;
-      }
+    & [data-phase="rematch-available"] [data-companion-target="accept"] {
+      --control-icon-display: none;
     }
     &
       :global([data-phase])

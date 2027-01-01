@@ -64,7 +64,7 @@ async function reviewed(w: HarnessWorld, actor: Actor) {
     signedInAccountKey(actor),
     await w.s.read(signedInAccountOf, actor)
   );
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'delete');
 }
 
 Given('{actor} has a recently proven account', recentAccount);
@@ -101,10 +101,10 @@ When('{actor} asks for account deletion', async (w, actor: Actor) => {
   await w.s.apply(reviewDeletion, actor);
 });
 When('{actor} reviews account deletion', async (w, actor: Actor) => {
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'delete');
 });
 When('{actor} opens the retention explanation', async (w, actor: Actor) => {
-  await w.s.apply(openPrivacy, actor);
+  await w.s.apply(openPrivacy, actor, 'delete');
 });
 When('{actor} asks for a personal-data export', async (w, actor: Actor) => {
   await w.s.apply(askForExport, actor);
@@ -113,7 +113,7 @@ When('{actor} asks for a personal-data export', async (w, actor: Actor) => {
 Then(
   "{actor}'s account deletion is acknowledged with its completion deadline",
   async (w, actor: Actor) => {
-    await w.s.apply(openPrivacy, actor);
+    await w.s.apply(openPrivacy, actor, 'receipt');
     const outcome = await w.s.until(
       (s) => privacyText(s, actor, 'privacy-deletion-outcome'),
       { pred: (text) => text !== null }
@@ -126,6 +126,23 @@ Then(
       String(recall(w, signedInAccountKey(actor)))
     );
     expect(state.eraseBy).not.toBeNull();
+  }
+);
+Then(
+  "{actor}'s receipt offers neither another deletion nor an export",
+  async (w, actor: Actor) => {
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-deletion-outcome')
+    ).toContain('confirmed');
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-deletion-task')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-export-task')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-consequences')
+    ).toBeNull();
   }
 );
 Then(
@@ -244,6 +261,20 @@ Then(
     const text = await w.s.read(privacyText, actor, 'privacy-consequences');
     expect(text).toContain('personal-data export');
     expect(text).toContain('7 years');
+  }
+);
+Then(
+  '{actor} can visit export without starting it or confirming deletion',
+  async (w, actor: Actor) => {
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-export-first')
+    ).toContain('Export your data');
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-export-task')
+    ).toBeNull();
+    expect(
+      await w.s.read(privacyText, actor, 'privacy-delete-modal')
+    ).toBeNull();
   }
 );
 Then(

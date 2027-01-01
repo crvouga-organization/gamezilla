@@ -135,6 +135,7 @@ function puzzleActivities(
         tap={props.tap}
         repeat={props.repeat}
         close={editor.close}
+        registerClose={editor.registerClose}
       />
     ),
   };
@@ -233,12 +234,18 @@ function roomActions(
   };
 }
 
-function PuzzleEditor(props: RelayProps & { close: () => void }) {
+function PuzzleEditor(
+  props: RelayProps & {
+    close: () => void;
+    registerClose: ((request: () => void) => void) | undefined;
+  }
+) {
   return (
     <RelayEditor
       initial={relayRows(props.run)}
       disabled={props.disabled || !props.run.players.includes(props.identity)}
       cancel={props.close}
+      registerClose={props.registerClose}
       save={(rows) => {
         props.send({ type: 'publish', rows });
         props.close();

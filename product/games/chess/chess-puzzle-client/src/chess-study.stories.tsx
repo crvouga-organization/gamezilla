@@ -28,18 +28,18 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-/** A saved opening: its moves to jump to, the replies it branches into, and what is due. */
+/** A saved opening: its moves to jump to, the replies it branches into, and the annotations at the selected move. */
 export const SavedOpening: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools } = studyPage(canvasElement);
+    await openTools('Analysis');
     await press('1. e4');
     await expect(
       await page.findByText('Jump to a move in Italian Game')
     ).toBeInTheDocument();
     await expect(page.getByText('Saved continuations')).toBeInTheDocument();
     await expect(
-      page.getByRole('button', { name: 'Review as White' })
+      page.getByRole('textbox', { name: 'Comment on 1. e4' })
     ).toBeInTheDocument();
   },
 };
@@ -47,8 +47,8 @@ export const SavedOpening: Story = {
 /** A move with its comment, its symbol and the arrow and square marked on the board. */
 export const MoveNotes: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, choose, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, choose, openTools } = studyPage(canvasElement);
+    await openTools('Analysis');
     await press(/^3\. Bc4/);
     await press('Board markings');
     await choose('Arrow');
@@ -70,9 +70,17 @@ export const MoveNotes: Story = {
 /** The lines kept on this device, each with how practice went and when it is due. */
 export const SavedLines: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
+    const { page, openLines } = studyPage(canvasElement);
     await openLines();
-    await press('Saved lines (6)');
+    await expect(
+      await page.findByRole('searchbox', { name: 'Search saved lines' })
+    ).toBeVisible();
+    await expect(
+      page.queryByRole('button', { name: 'Show engine' })
+    ).toBeNull();
+    await expect(
+      page.queryByRole('button', { name: 'Import or export PGN' })
+    ).toBeNull();
     await expect(
       await page.findByRole('button', { name: 'Resume Italian Game' })
     ).toBeInTheDocument();
@@ -83,12 +91,23 @@ export const SavedLines: Story = {
   },
 };
 
+export const EmptyLibrary: Story = {
+  render: () => <StoryStudy kv={studyKv()} fen={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, openLines } = studyPage(canvasElement);
+    await openLines();
+    await expect(await page.findByText('No saved lines yet')).toBeVisible();
+    await expect(
+      page.getByText(/Make a move on the analysis board/)
+    ).toBeVisible();
+  },
+};
+
 /** The lines due for review as White, with one practice run over all of them. */
 export const DueLines: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, choose, openLines } = studyPage(canvasElement);
+    const { page, choose, openLines } = studyPage(canvasElement);
     await openLines();
-    await press('Saved lines (6)');
     await choose('Due for review');
     await expect(
       await page.findByText('1 of 6 saved lines')
@@ -105,9 +124,8 @@ export const DueLines: Story = {
 /** A search that matches no saved line says so and offers to reset it. */
 export const NoMatchingLines: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, paste, openLines } = studyPage(canvasElement);
+    const { page, paste, openLines } = studyPage(canvasElement);
     await openLines();
-    await press('Saved lines (6)');
     await paste('Search saved lines', 'Benoni');
     await expect(
       await page.findByText('No saved lines match these filters.')
@@ -123,7 +141,6 @@ export const RenameLine: Story = {
   play: async ({ canvasElement }) => {
     const { page, press, openLines } = studyPage(canvasElement);
     await openLines();
-    await press('Saved lines (6)');
     await press('Rename Italian Game');
     await expect(
       await page.findByRole('textbox', { name: 'Line name' })
@@ -137,7 +154,6 @@ export const ConfirmRemoval: Story = {
   play: async ({ canvasElement }) => {
     const { page, press, openLines } = studyPage(canvasElement);
     await openLines();
-    await press('Saved lines (6)');
     await press('Remove line Italian Game');
     await expect(
       await page.findByRole('button', { name: 'Confirm removal' })
@@ -164,8 +180,8 @@ export const RemovalUndo: Story = {
 export const VariationMastered: Story = {
   render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} fen={START} />,
   play: async ({ canvasElement }) => {
-    const { page, press, move, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, move, openTools } = studyPage(canvasElement);
+    await openTools('Train');
     await press('Play as Black');
     await move('e7', 'e5');
     await expect(
@@ -179,8 +195,8 @@ export const VariationMastered: Story = {
 export const VariationWithHint: Story = {
   render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} fen={START} />,
   play: async ({ canvasElement }) => {
-    const { page, press, move, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, move, openTools } = studyPage(canvasElement);
+    await openTools('Train');
     await press('Play as Black');
     await press('Hint');
     await move('e7', 'e5');
@@ -200,8 +216,8 @@ export const NothingToPractice: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools } = studyPage(canvasElement);
+    await openTools('Train');
     await press('Play as White');
     await expect(
       await page.findByText('No playable variations for this side.')
@@ -213,14 +229,14 @@ export const NothingToPractice: Story = {
 export const TacticSolved: Story = {
   render: () => <StoryStudy kv={studyKv()} />,
   play: async ({ canvasElement }) => {
-    const { page, press, move, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, move, openTools } = studyPage(canvasElement);
+    await openTools('Train');
     await press('Back rank');
     await move('e1', 'e8');
     await expect(
       await page.findByRole('button', { name: 'Next tactic' })
     ).toBeVisible();
-    await openLines();
+    await openTools('Train');
     await expect(
       await page.findByRole('button', { name: '✓ Back rank' })
     ).toBeInTheDocument();
@@ -231,8 +247,8 @@ export const TacticSolved: Story = {
 export const DailyTacticSolved: Story = {
   render: () => <StoryStudy kv={challengedStudyKv()} />,
   play: async ({ canvasElement }) => {
-    const { page, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, openTools } = studyPage(canvasElement);
+    await openTools('Train');
     await expect(
       await page.findByText('Daily tactic solved')
     ).toBeInTheDocument();
@@ -246,8 +262,8 @@ export const DailyTacticSolved: Story = {
 export const PuzzleSurvivalRules: Story = {
   render: () => <StoryStudy kv={studyKv()} />,
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools, openLines } = studyPage(canvasElement);
+    await openTools('Train');
     await press('Survival');
     await openLines();
     await expect(
@@ -259,8 +275,8 @@ export const PuzzleSurvivalRules: Story = {
 export const BareKingsRace: Story = {
   render: () => <StoryStudy kv={studyKv()} fen={DRAWN} />,
   play: async ({ canvasElement }) => {
-    const { page, press, openLines, move } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools, move } = studyPage(canvasElement);
+    await openTools('Analysis');
     await expect(
       page.queryByRole('button', { name: 'Three-Check' })
     ).toBeNull();
@@ -279,8 +295,8 @@ export const EngineAtCheckmate: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools } = studyPage(canvasElement);
+    await openTools('Analysis');
     await press('Show engine');
     await expect(
       await page.findByText('Engine lines · White’s perspective')

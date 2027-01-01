@@ -20,7 +20,7 @@ const CARD_PAGES = [
 const SETTINGS_PAGES = [
   'screens-settings-index--default',
   'screens-profile-social-privacy--default',
-  'screens-privacy--no-export',
+  'screens-privacy--privacy-choices',
 ] as const;
 
 const SIZES = [

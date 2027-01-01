@@ -41,6 +41,7 @@ import {
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
 import { useMatchRoom } from './use-match-room';
+import { usePairedGameNavigation } from './use-paired-game-navigation';
 import { useWatchedMatch } from './use-watched-match';
 
 export type MultiplayerSearchRow = {
@@ -376,7 +377,7 @@ export function useMultiplayerData(
     (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
   );
   const search = useUnmatchedSearch(rawSearch, heldGame, optimistic);
-  return {
+  const data = {
     gameId,
     myId,
     spaceId,
@@ -404,6 +405,8 @@ export function useMultiplayerData(
     loading: () =>
       searches.isLoading() || ratings.isLoading() || awaitingRoom(),
   };
+  usePairedGameNavigation(data, games.rows);
+  return data;
 }
 
 export type MultiplayerData = ReturnType<typeof useMultiplayerData>;

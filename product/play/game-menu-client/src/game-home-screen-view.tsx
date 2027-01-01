@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
 import type { GameSetupPreset } from '@platform/turn-game-shared/game-frame';
@@ -23,6 +24,7 @@ import { availableMenuPlace, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
 export const HOW_TO_PLAY_CHOICE = 'how-to-play';
+const MORE_PUZZLES = 'puzzle-modes';
 
 export type GameMenuChoiceView = {
   readonly screen: string;
@@ -133,16 +135,79 @@ function ownChoices(
   return rows;
 }
 
+/** Keep the feed and packs one tap away, and puzzle-only menus flat. */
+function usePuzzleAlternatives(game: () => GameHomeScreenViewProps) {
+  const { t } = useLingui();
+  const [choosing, setChoosing] = createSteadySignal(
+    () => [
+      game().gameId,
+      game().active,
+      game().place.screen,
+      ...game().choices.map(({ screen }) => screen),
+    ],
+    () => false
+  );
+  const close = () => setChoosing(false);
+  return createMemo(() => {
+    const choices = game().choices;
+    const otherPlay = choices.some(
+      ({ screen }) =>
+        screen === SHARED_GAME_SCREEN.matchmakingHome ||
+        screen === SHARED_GAME_SCREEN.vsHuman ||
+        screen === SHARED_GAME_SCREEN.vsBot
+    );
+    if (!otherPlay) return;
+    const labels = new Map<string, string>([
+      [SHARED_GAME_SCREEN.puzzleDaily, t`Daily`],
+      [SHARED_GAME_SCREEN.puzzleSprint, t`Sprint`],
+      [SHARED_GAME_SCREEN.puzzleSurvival, t`Survival`],
+    ]);
+    const modes = choices.filter(({ screen }) => labels.has(screen));
+    if (modes.length < 2) return;
+    const screens = modes.map(({ screen }) => screen);
+    const title = t`More puzzles`;
+    return {
+      screens,
+      row: {
+        key: MORE_PUZZLES,
+        title,
+        caption: screens.map((screen) => labels.get(screen)).join(' · '),
+        destination: 'puzzleModes',
+        dataSet: { testid: Handles.gameChoice(MORE_PUZZLES) },
+        opens: 'dialog',
+        onClick: () => setChoosing(true),
+      } satisfies GameMenuChoice,
+      chooser: {
+        title,
+        get visible() {
+          return choosing() && game().active !== false;
+        },
+        close,
+        choices: modes.map((choice) =>
+          menuChoice(choice, () => {
+            close();
+            game().onChoose(choice.screen);
+          })
+        ),
+      },
+    };
+  });
+}
+
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   const lessonStanding = useLessonStanding(() => props.game);
+  const alternatives = usePuzzleAlternatives(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
     const rows: GameMenuChoice[] = [];
+    const puzzles = alternatives();
     let builder: GameMenuChoice | undefined;
     let settings: GameMenuChoice | undefined;
     for (const choice of props.game.choices) {
+      if (choice.screen === puzzles?.screens[0]) rows.push(puzzles.row);
+      if (puzzles?.screens.includes(choice.screen)) continue;
       const row = menuChoice(choice, () => props.game.onChoose(choice.screen));
       if (choice.screen === SHARED_GAME_SCREEN.vsBot)
         row.presets = props.game.presets;
@@ -156,6 +221,10 @@ function GameMenuHub(props: {
     if (settings) rows.push(settings);
     return rows;
   });
+  const opening = () =>
+    alternatives()?.screens.some((screen) => screen === props.game.opening)
+      ? MORE_PUZZLES
+      : props.game.opening;
   return (
     <GameMenuScreen
       screenId="game-home"
@@ -176,7 +245,8 @@ function GameMenuHub(props: {
         </Show>
       }
       choices={choices()}
-      opening={props.game.opening}
+      chooser={alternatives()?.chooser}
+      opening={opening()}
     />
   );
 }

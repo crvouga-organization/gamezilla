@@ -116,8 +116,8 @@ test('legacy mastery remains visible and enters the queue without a fabricated d
   await kv.put(key, { [asKeyword('chess.study/entries')]: [previous] });
   const view = studyView(kv);
   try {
-    (await view.findByTestId('study-lines')).click();
-    flush();
+    await view.openTools('Train');
+
     expect(view.getByText('White · 1 mastered · 1 to review')).toBeTruthy();
     expect(view.getByText('Review as White')).toBeTruthy();
     expect(view.getByText('Review as Black')).toBeTruthy();

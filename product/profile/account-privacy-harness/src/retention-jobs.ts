@@ -149,7 +149,7 @@ export const completeExport = scenarioAction({
       failExport: fail,
     });
     await s.session.waitForIdle();
-    await Promise.resolve(openPrivacy.act(s, actor));
+    await Promise.resolve(openPrivacy.act(s, actor, 'export'));
   },
 });
 

@@ -105,6 +105,7 @@ test('Chess Daily Puzzle plays the scheduled board and Done returns to the daily
   await done.tap();
   await play.expect.text('Replay daily puzzle');
   await s.apply(goBackInGame, actor);
+  await s.apply(openGameChoice, actor, 'puzzle-modes');
   await ui.get(Handles.gameChoice('puzzle-daily')).expect.visible();
   expect(await s.read(puzzleStarts, actor)).toEqual([id]);
 }, 120_000);

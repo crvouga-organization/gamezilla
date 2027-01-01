@@ -1,6 +1,9 @@
 import { dinosaurPreset } from '@platform/dinosaur-pet-client/catalog';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
@@ -9,10 +12,14 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  useDeviceBack,
+  useOptionalRouter,
+} from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
+import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   DinosaurDesigner,
   useAccessContent,
@@ -302,16 +309,56 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
   );
 }
 
-function PetPreview(): JSX.Element {
+function PetPreview(props: { readonly close: () => void }): JSX.Element {
   const [look, choose] = createSignal(dinosaurPreset('classic'));
+  useDeviceBack(() => props.close, '/more');
   return (
-    <Section purpose="preference">
-      <DinosaurDesigner name={FIRST_PET.name} look={look()} change={choose} />
-      <Narrative purpose="annotation">
+    <Section purpose="sequence">
+      <Narrative purpose="guidance">
         <Trans>
-          Try a look here. Once subscribed, save it in the dinosaur studio.
+          Preview only. Changes aren't saved. You won't be charged or start a
+          trial.
         </Trans>
       </Narrative>
+      <DinosaurDesigner name={FIRST_PET.name} look={look()} change={choose} />
+      <Action
+        purpose="alternative"
+        task="back"
+        label={<Trans>Back to billing</Trans>}
+        run={props.close}
+      />
+    </Section>
+  );
+}
+
+function PetPreviewAction(): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const launcher = useContinuation();
+  const close = () => {
+    setOpen(false);
+    launcher.resume();
+  };
+  return (
+    <Section purpose="prompt">
+      <Action
+        purpose="support"
+        task="reveal"
+        opens="dialog"
+        expanded={open()}
+        label={<Trans>Preview dinosaur</Trans>}
+        run={() => setOpen(true)}
+        continuation={launcher}
+      />
+      <Surface
+        purpose="setup"
+        visible={open()}
+        onClose={close}
+        title={<Trans>Dinosaur preview</Trans>}
+      >
+        <Show when={open()}>
+          <PetPreview close={close} />
+        </Show>
+      </Surface>
     </Section>
   );
 }
@@ -358,11 +405,13 @@ export function BillingBenefits(props: {
             <Entry
               behavior="read"
               title={copy.benefit(benefit)}
-              benefit
               topic="entitlement"
             />
           )}
         </For>
+        <Show when={profile() && !props.active}>
+          <PetPreviewAction />
+        </Show>
         <Show
           when={
             props.active &&
@@ -372,9 +421,6 @@ export function BillingBenefits(props: {
           <EditProfileAppearance dinosaur={profile()} />
         </Show>
       </Collection>
-      <Show when={profile() && !props.active}>
-        <PetPreview />
-      </Show>
     </Show>
   );
 }

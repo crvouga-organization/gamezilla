@@ -6,7 +6,7 @@ import {
 import { START, trace } from '@product/chess-study-client/study-lines';
 import { withScreenFrame } from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { createSignal } from 'solid-js';
-import { expect } from 'storybook/test';
+import { expect, userEvent } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';
 import { ChessStudy } from './chess-study';
@@ -85,8 +85,8 @@ export const EditPositionWithoutKings: Story = {
 /** The position as text, copied to share it. */
 export const ShareFen: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools } = studyPage(canvasElement);
+    await openTools('Import/export');
     await press('Share or import FEN');
     await press('Copy FEN');
     await expect(await page.findByText('FEN copied.')).toBeInTheDocument();
@@ -96,8 +96,8 @@ export const ShareFen: Story = {
 /** Text that is no position: what to check, and the way back to the current one. */
 export const InvalidFen: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, paste, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, paste, openTools } = studyPage(canvasElement);
+    await openTools('Import/export');
     await press('Share or import FEN');
     await paste('Position FEN', 'rnbqkbnr/pppppppp w KQkq');
     await press('Analyze FEN');
@@ -111,9 +111,12 @@ export const InvalidFen: Story = {
 /** The whole study written as PGN, ready to copy, with the ways to export it. */
 export const ExportStudy: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, openTools } = studyPage(canvasElement);
+    await openTools('Analysis');
     await press('1. e4');
+    await userEvent.click(
+      await page.findByRole('tab', { name: 'Import/export' })
+    );
     await press('Import or export PGN');
     await press('Export entire study with line names');
     await expect(
@@ -129,8 +132,8 @@ export const ExportStudy: Story = {
 export const ChooseGames: Story = {
   render: () => <StoryStudy kv={studyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
-    const { page, press, paste, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, paste, openTools } = studyPage(canvasElement);
+    await openTools('Import/export');
     await press('Import or export PGN');
     await paste('Study PGN', TWO_GAMES);
     await press('Preview games');
@@ -147,8 +150,8 @@ export const ChooseGames: Story = {
 export const ImportChess960: Story = {
   render: () => <StoryStudy kv={studyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
-    const { page, press, paste, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, paste, openTools } = studyPage(canvasElement);
+    await openTools('Import/export');
     await press('Import or export PGN');
     await paste('Study PGN', CHESS960_GAME);
     await expect(
@@ -175,8 +178,8 @@ export const LoadFailed: Story = {
 export const SaveFailed: Story = {
   render: () => <StoryStudy kv={fullStudyKv(STORY_REPERTOIRE)} fen={START} />,
   play: async ({ canvasElement }) => {
-    const { page, press, paste, openLines } = studyPage(canvasElement);
-    await openLines();
+    const { page, press, paste, openTools } = studyPage(canvasElement);
+    await openTools('Analysis');
     await press('1. e4');
     await paste('Comment on 1. e4', 'Best by test');
     await expect(

@@ -13,7 +13,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Failure } from '@platform/ui-semantic-client/semantic-state';
+import { Alert, Failure } from '@platform/ui-semantic-client/semantic-state';
 import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
 import { ResultPractice } from '@product/how-to-play-client/lesson';
 import { paddleSize } from '@product/pong-shared/pong-arcade';
@@ -28,7 +28,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import type { PongRetry } from './pong-return';
@@ -396,16 +396,9 @@ function PongScene(props: PongSceneProps): JSX.Element {
  */
 export function PongBoardView(props: PongBoardViewProps): JSX.Element {
   const retry = usePongRetry(props);
-  const [reading, setReading] = createSignal(0);
-  const state = createMemo(() => {
-    reading();
-    return readPosition(props.position);
-  });
+  const state = createMemo(() => readPosition(props.position));
   return (
-    <Show
-      when={state()}
-      fallback={<PongUnreadable retry={() => setReading((n) => n + 1)} />}
-    >
+    <Show when={state()} fallback={<PongUnreadable />}>
       {(game) => (
         <Show
           when={
@@ -421,28 +414,30 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
   );
 }
 
-function PongUnreadable(props: { readonly retry: () => void }): JSX.Element {
+function PongUnreadable(): JSX.Element {
   const router = useOptionalRouter();
   return (
-    <Failure
-      scope="section"
-      title={t`Pong could not be opened`}
-      body={t`Return to your spaces to choose a game. If you're playing, resigning ends this one.`}
-      retry={{
-        label: t`Try again`,
-        onClick: props.retry,
-        dataSet: { testid: 'pong-unreadable-retry' },
-      }}
-      secondary={
-        router === undefined
-          ? undefined
-          : {
-              label: t`Back to Spaces`,
-              cue: 'back',
-              onClick: () => router.push('/'),
-              dataSet: { testid: 'pong-unreadable-back' },
-            }
+    <Show
+      when={router}
+      keyed
+      fallback={
+        <Alert severity="error">
+          {t`Pong could not be opened. If you're playing, resigning ends this one.`}
+        </Alert>
       }
-    />
+    >
+      {(destination) => (
+        <Failure
+          scope="section"
+          title={t`Pong could not be opened`}
+          body={t`Return to your spaces to choose a game. If you're playing, resigning ends this one.`}
+          next={{
+            label: t`Back to Spaces`,
+            onClick: () => destination.push('/'),
+            dataSet: { testid: 'pong-unreadable-back' },
+          }}
+        />
+      )}
+    </Show>
   );
 }

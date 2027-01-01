@@ -46,6 +46,38 @@
 .feedback[data-edge="top"] {
   inset-block: var(--feedback-edge) auto;
 }
+[data-game-board-stage]
+  > .region[data-game-board][data-has-feedback]:has(
+    > .feedback[data-edge="turn"]
+  ) {
+  overflow: visible;
+}
+.feedback[data-edge="turn"] {
+  container: turn-feedback / size;
+  display: grid;
+  place-items: safe center;
+  inset: var(--turn-top) auto auto var(--turn-left);
+  width: var(--turn-width);
+  height: var(--turn-height);
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--ui-space-1);
+  border-radius: 0;
+  background: var(--ui-color-bg);
+  box-shadow: none;
+  overflow: auto;
+  pointer-events: auto;
+  & > [role="alert"] {
+    font-size: var(--ui-font-size-xs);
+    line-height: var(--ui-line-height-compact);
+    @container turn-feedback (height <= 1.5rem) {
+      line-height: var(--ui-line-height-none);
+    }
+    @container turn-feedback (height >= 4rem) {
+      font-size: var(--ui-text-caption-size);
+    }
+  }
+}
 :is(.feedback, .refusal)[data-board-refusal] {
   color: var(--ui-color-destructive);
 }

@@ -45,7 +45,10 @@ test('compact play and review keep labelled steps beside a scrolling line', () =
         testId="review"
         moves={
           <PuzzleMoveHistory
-            {...VIEW.line}
+            plies={VIEW.line.plies}
+            selectedSolveIdx={VIEW.line.selectedSolveIdx}
+            interactive={VIEW.line.interactive}
+            writing={VIEW.line.writing}
             nav={nav}
             awaiting={false}
             onSeek={(index) => sought.push(index)}

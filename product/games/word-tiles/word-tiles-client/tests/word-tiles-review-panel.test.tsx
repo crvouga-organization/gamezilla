@@ -438,6 +438,14 @@ test('an invalid crossing in the original record cannot become a practice target
   flush();
   expect(view.getByRole('dialog').textContent).toContain('CX down');
   expect(view.queryByText('Try another play')).toBeNull();
+  expect(view.getByRole('dialog').textContent).toContain('word list');
+  fireEvent.click(view.getByText('Next'));
+  expect(view.getByRole('dialog').textContent).toContain('CAT across');
+  fireEvent.click(view.getByText('Try another play'));
+  expect(view.getByText(/Original play · CAT/)).toBeVisible();
+  fireEvent.click(view.getByText('Back to scoring plays'));
+  fireEvent.click(view.getByText('Previous'));
+  expect(view.queryByText('Try another play')).toBeNull();
 });
 
 test('a broken history entry disables review without losing final scoring', async () => {
