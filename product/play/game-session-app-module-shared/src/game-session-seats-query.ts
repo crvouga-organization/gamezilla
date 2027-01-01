@@ -14,6 +14,11 @@ export const gameSessionSeatsQuery = defineQuery({
   hydrates: ['chess_game_session_seats'],
   name: 'gameSessionSeats',
   changesWith: 'owner',
+  optimisticRowOwner(table, id) {
+    if (table !== 'chess_game_session_seats') return undefined;
+    const [owner, space, extra] = id.split(':');
+    return owner && space && extra === undefined ? owner : undefined;
+  },
   async run(ctx) {
     return {
       chess_game_session_seats: await ctx.db.query(

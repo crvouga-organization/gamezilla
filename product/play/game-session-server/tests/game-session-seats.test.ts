@@ -14,6 +14,7 @@ import {
   noteGameSessionSeatsMutation,
   type SeatsTold,
 } from '@product/game-session-app-module-shared/game-session-seats';
+import { gameSessionSeatsQuery } from '@product/game-session-app-module-shared/game-session-seats-query';
 import {
   finishedSessions,
   GAME_SESSION_SEATS_TABLES,
@@ -315,6 +316,25 @@ test('a device waits for the server before it takes a finished game for told', a
   expect(await phone.dueFor('alice')).toEqual(note);
   await phone.tell('alice', note);
   expect(await phone.dueFor('alice')).toBeNull();
+});
+
+test('each optimistic seat belongs to the player whose list will echo it', async () => {
+  await using phone = await openSpace(TOGETHER);
+  await phone.foretell('alice', PLAYING);
+  const { optimisticRowOwner } = gameSessionSeatsQuery;
+  const seats = await phone.db.query(sql<{ id: string; owner_id: string }>`
+    SELECT id, owner_id FROM chess_game_session_seats ORDER BY owner_id
+  `);
+  expect(seats.map((row) => row.owner_id)).toEqual(['alice', 'bob']);
+  for (const row of seats)
+    expect(optimisticRowOwner?.('chess_game_session_seats', row.id)).toBe(
+      row.owner_id
+    );
+  for (const id of ['legacy', ':space', 'alice:', 'a:b:c'])
+    expect(
+      optimisticRowOwner?.('chess_game_session_seats', id)
+    ).toBeUndefined();
+  expect(optimisticRowOwner?.('other', 'alice:space')).toBeUndefined();
 });
 
 test('a device frees its own seat at once when the game is over', async () => {
