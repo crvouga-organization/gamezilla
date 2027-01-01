@@ -8,12 +8,11 @@ import {
 async function open(
   page: Page,
   story: string,
-  viewport: { width: number; height: number }
+  viewport: { width: number; height: number },
+  family: 'game-sessions' | 'matchmaking' = 'game-sessions'
 ) {
   await page.setViewportSize(viewport);
-  await page.goto(
-    `/iframe.html?id=screens-game-sessions-${story}&viewMode=story`
-  );
+  await page.goto(`/iframe.html?id=screens-${family}-${story}&viewMode=story`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true'
@@ -121,7 +120,10 @@ for (const screen of [
       }
       await expect(
         dialog.getByTestId('game-session-history-stats')
-      ).toHaveCount(1);
+      ).toHaveCount(0);
+      await expect(dialog.getByTestId('game-session-review-start')).toHaveCount(
+        state === 'cancelled' ? 0 : 1
+      );
       await dialog.getByTestId('game-result-close').click();
       await expect(dialog).toHaveCount(0);
       await expect(controls).not.toHaveAttribute('inert');
@@ -131,9 +133,67 @@ for (const screen of [
         await expectActionClearOfBoard(action, board);
         await expectOnTop(action);
       }
+      await page.getByRole('button', { name: 'Game history' }).click();
+      const history = page.getByRole('button', { name: 'History and stats' });
+      await expect(history).toBeEnabled();
+      await expectOnTop(history);
     });
   }
 }
+
+for (const [family, story] of [
+  ['game-sessions', 'result--rematch-to-answer'],
+  ['game-sessions', 'result--four-player-rematch-to-answer'],
+  ['matchmaking', 'live-match--rematch-offered'],
+  ['matchmaking', 'result--many-players-to-answer'],
+] as const) {
+  test(`storybook integration: ${story} keeps both rematch replies reachable at 320×454`, async ({
+    page,
+  }) => {
+    await open(page, story, { width: 320, height: 454 }, family);
+    const dialog = page.getByRole('dialog', { name: 'Game over' });
+    const matched = family === 'matchmaking';
+    const prefix = matched ? 'multiplayer' : 'game-session';
+    for (const command of [
+      'accept-rematch',
+      'decline-rematch',
+      matched ? 'report' : 'review-start',
+    ]) {
+      const control = dialog.getByTestId(`${prefix}-${command}`);
+      await expect(control).toBeEnabled();
+      await expect(control).toBeInViewport({ ratio: 1 });
+      await expectOnTop(control);
+    }
+    await expect(page.getByTestId('multiplayer-new-opponent')).toHaveCount(0);
+    await expect(dialog.getByTestId('game-session-history-stats')).toHaveCount(
+      0
+    );
+  });
+}
+
+test('a finished online game keeps Review and Report in reach at 320×454', async ({
+  page,
+}) => {
+  await open(
+    page,
+    'live-match--won',
+    { width: 320, height: 454 },
+    'matchmaking'
+  );
+  const dialog = page.getByRole('dialog', { name: 'Game over' });
+  for (const command of [
+    'new-opponent',
+    'offer-rematch',
+    'open-moves',
+    'report',
+  ]) {
+    const control = dialog.getByTestId(`multiplayer-${command}`);
+    await expect(control).toBeInViewport({ ratio: 1 });
+    await expectOnTop(control);
+  }
+  await dialog.getByTestId('multiplayer-report').click();
+  await expect(page.getByTestId('multiplayer-report-send')).toBeVisible();
+});
 
 test('closing a four-player result keeps the game details and help above the seats at 320×454', async ({
   page,

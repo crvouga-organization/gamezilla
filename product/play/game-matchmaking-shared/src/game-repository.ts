@@ -422,15 +422,15 @@ export class MultiplayerGameRepository {
     const written = this.persistUpdate(before, game, nowMs, opts);
     if (!server) {
       await written;
-      await this.patchSavedPgn(game, ended, opts.clearPgn, false);
+      await this.patchSavedPgn(game, ended, false);
       return game;
     }
     const followed = Promise.all([
+      end?.archive(),
       ...(ratingWrite === undefined ? [] : [ratingWrite]),
       ...(end === null
         ? []
         : [
-            end.archive(),
             recordThinkingTimes(
               this.tx,
               { ...game, turn_times: end.fullTurnTimes },
@@ -448,29 +448,30 @@ export class MultiplayerGameRepository {
     ]);
     await Promise.allSettled([written, followed]);
     await written;
-    await this.patchSavedPgn(game, ended, opts.clearPgn, true);
-    await followed;
+    const [archivedPgn] = await followed;
+    await this.patchSavedPgn(game, ended, true, archivedPgn);
     return game;
   }
 
   private async patchSavedPgn(
     game: MultiplayerGame,
     ended: boolean,
-    clearPgn: boolean,
-    server: boolean
+    server: boolean,
+    archivedPgn?: () => string
   ) {
-    if (!clearPgn && (ended || game.outcome === 'ongoing')) return;
-    const target =
-      game.pgn.length > 0 ||
-      clearPgn ||
-      !server ||
+    if (
+      game.outcome === 'ongoing' ||
+      (ended && !archivedPgn) ||
       !hasCapturedImage(this.tx, 'chess_multiplayer_games', game.id)
-        ? game
-        : await hydrateSettledGamePgn(this.tx, game);
-    if (target.pgn.length > 0)
-      patchCapturedImage(this.tx, 'chess_multiplayer_games', target.id, {
-        pgn: target.pgn,
-      });
+    )
+      return;
+    const pgn =
+      archivedPgn?.() ??
+      (server && game.pgn === ''
+        ? (await hydrateSettledGamePgn(this.tx, game)).pgn
+        : game.pgn);
+    if (pgn.length > 0)
+      patchCapturedImage(this.tx, 'chess_multiplayer_games', game.id, { pgn });
   }
 
   private publishSaved(

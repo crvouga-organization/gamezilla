@@ -24,6 +24,7 @@ import {
   offerMultiplayerRematchMutation,
 } from './multiplayer-rematch';
 import { playMultiplayerMoveMutation } from './play-multiplayer-move-mutation';
+import { preparedOpponentSearchMutation } from './prepared-opponent-search';
 import {
   abortMultiplayerMutation,
   resignMultiplayerMutation,
@@ -36,6 +37,7 @@ import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation'
 export const MULTIPLAYER_MUTATIONS = [
   findOpponentMutation,
   findNewOpponentMutation,
+  preparedOpponentSearchMutation,
   stopFindingOpponentMutation,
   renewOpponentSearchMutation,
   takeMultiplayerDeviceControlMutation,

@@ -7,7 +7,7 @@ import { PlaySession } from '@product/game-ui-client/game-activity';
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
 
 import { type JSX, mergeProps } from '@solidjs/web';
-import { createUniqueId, Show } from 'solid-js';
+import { createMemo, createUniqueId, Show } from 'solid-js';
 import type { MultiplayerBoardSlot } from './matchmaking-screen-view';
 import type {
   MultiplayerGameCommands,
@@ -76,24 +76,23 @@ function AcceptRematchButton(props: {
       disabled={props.match.disabledReasonId !== undefined}
       describedBy={props.match.disabledReasonId}
       label={
-        <Show
-          when={props.match.game.rematchVotes}
-          fallback={
-            <Trans>
-              Accept
-              <Supplement purpose="description">
+        <>
+          <Trans>
+            Accept
+            <Supplement purpose="description">
+              {' '}
+              the multiplayer rematch
+            </Supplement>
+          </Trans>
+          <Show when={props.match.game.rematchVotes}>
+            {(votes) => (
+              <>
                 {' '}
-                the multiplayer rematch
-              </Supplement>
-            </Trans>
-          }
-        >
-          {(votes) => (
-            <Trans>
-              Accept the multiplayer rematch ({votes().agreed}/{votes().total})
-            </Trans>
-          )}
-        </Show>
+                ({votes().agreed}/{votes().total})
+              </>
+            )}
+          </Show>
+        </>
       }
       dataSet={{ testid: 'multiplayer-accept-rematch' }}
     />
@@ -183,12 +182,11 @@ function NewOpponent(props: {
 }): JSX.Element {
   const many = () => props.match.game.players > 2;
   const clock = () => props.match.game.timeControl;
-  const beside = () => props.match.game.rematch === 'answer';
   return (
     <Show when={props.match.game.newOpponent}>
       <GameCommand
         intent="find-opponent"
-        rematchOffered={beside()}
+        rematchOffered={false}
         run={props.match.commands.newOpponent}
         disabled={props.match.disabledReasonId !== undefined}
         describedBy={props.match.disabledReasonId}
@@ -207,13 +205,7 @@ function NewOpponent(props: {
                 <Supplement purpose="description">Find </Supplement>New players
               </Trans>
             </Show>
-            <Show when={clock()}>
-              {(control) => (
-                <Show when={beside()} fallback={<> · {control()}</>}>
-                  <Supplement purpose="description"> · {control()}</Supplement>
-                </Show>
-              )}
-            </Show>
+            <Show when={clock()}>{(control) => <> · {control()}</>}</Show>
           </>
         }
         dataSet={{ testid: 'multiplayer-new-opponent' }}
@@ -295,14 +287,44 @@ function ResultPrimaryAction(props: {
   );
 }
 
-/**
- * The matched game is over: the whole final position, held still, and
- * beside it (under it on a phone) a card that says how it ended and what
- * it did to the person's rating. Then one bar: a new opponent at the same
- * clock, a rematch, and the moves, which also sit beside a wide board.
- */
+function ResultCommands(props: {
+  readonly match: ResultActions;
+  readonly dialog?: boolean;
+}): JSX.Element {
+  const reply = () => props.dialog && props.match.game.rematch === 'answer';
+  const phase = () => {
+    const { rematch, newOpponent } = props.match.game;
+    return newOpponent && (rematch === 'offer' || rematch === 'offered')
+      ? 'rematch-available'
+      : rematch;
+  };
+  return (
+    <>
+      <TurnActions
+        scope="result"
+        name={t`What next`}
+        dataSet={{ phase: phase() }}
+      >
+        <RematchSecondary match={props.match} />
+        <Show when={!reply()}>
+          <Review match={props.match} />
+          <Report match={props.match} />
+        </Show>
+        <Show when={!props.dialog}>
+          <Flip match={props.match} />
+        </Show>
+      </TurnActions>
+      <Show when={reply()}>
+        <Report match={props.match} />
+      </Show>
+    </>
+  );
+}
+
+/** An incoming rematch takes precedence over a new search. The board retains its tools. */
 export function MultiplayerResultView(props: ResultProps): JSX.Element {
   const actions = useResultActions(props);
+  const reactions = createMemo(() => props.reactions);
   return (
     <MultiplayerStagePlace
       stage={props.stage}
@@ -318,40 +340,20 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         seats={props.game.players}
         notices={props.notices}
         status={null}
-        outcome={
-          <Show when={props.result}>
-            <MultiplayerResultCard result={props.result} />
-            <Show when={props.reactions}>
-              {(reactions) => (
+        outcome={<MultiplayerResultCard result={props.result} />}
+        next={<ResultPrimaryAction match={actions} />}
+        commands={<ResultCommands match={actions} />}
+        resultCommands={
+          <>
+            <ResultCommands match={actions} dialog />
+            <Show when={reactions()}>
+              {(content) => (
                 <Section purpose="alternativeActions" name={t`Reactions`}>
-                  {reactions()}
+                  {content()}
                 </Section>
               )}
             </Show>
-          </Show>
-        }
-        next={<ResultPrimaryAction match={actions} />}
-        commands={
-          <TurnActions
-            scope="result"
-            name={t`What next`}
-            dataSet={{
-              phase:
-                props.game.newOpponent &&
-                (props.game.rematch === 'offer' ||
-                  props.game.rematch === 'offered')
-                  ? 'rematch-available'
-                  : props.game.rematch,
-            }}
-          >
-            <RematchSecondary match={actions} />
-            <Show when={props.game.rematch === 'answer'}>
-              <NewOpponent match={actions} />
-            </Show>
-            <Review match={props} />
-            <Flip match={props} />
-            <Report match={actions} />
-          </TurnActions>
+          </>
         }
       >
         {props.board({})}

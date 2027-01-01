@@ -465,6 +465,12 @@
             --status-room: var(--ui-space-6);
           }
         }
+        &:has([data-offer-pending="true"]) {
+          --status-room: minmax(var(--ui-space-10), max-content);
+          & [data-game-information] > [data-stage-status] {
+            flex-basis: auto;
+          }
+        }
       }
       &:has(
           [data-has-status][data-has-history] [data-component="GameMoveList"]

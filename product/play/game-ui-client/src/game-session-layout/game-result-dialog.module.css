@@ -71,7 +71,7 @@
   --result-action-solid-basis: 100%;
 }
 .body:has(> [data-component="GameResultCard"] > :first-child [role="status"])
-  .actions:not(:empty) {
+  .actions:not(:empty):not(:has([data-phase="answer"])) {
   min-block-size: calc(88px + var(--ui-space-2));
 }
 .body:has([data-result-offer]) .actions {

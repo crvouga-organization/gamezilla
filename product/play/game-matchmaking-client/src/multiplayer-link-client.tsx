@@ -36,7 +36,7 @@ const PROFILE_MATCH_LEADERBOARD = deferredModule(
 );
 const ReturnToGameInSpace = deferredComponent(
   () => import('./return-to-game-offer'),
-  'ReturnToGameInSpace',
+  'ConnectedReturnToGameInSpace',
   { fallback: () => null }
 );
 const ReturnToActiveGame = deferredComponent(

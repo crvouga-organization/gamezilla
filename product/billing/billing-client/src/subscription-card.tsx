@@ -79,6 +79,14 @@ function SubscriptionTitle(props: { readonly view: BillingView }): JSX.Element {
   const copy = useAccessContent();
   return (
     <Switch>
+      <Match
+        when={
+          props.view.notice === 'confirming' ||
+          props.view.notice === 'unconfirmed'
+        }
+      >
+        {copy.billingDescription()}
+      </Match>
       <Match when={props.view.entitlement === 'active'}>{copy.name}</Match>
       <Match when={PAUSED.has(props.view.state)}>{copy.pausedTitle()}</Match>
       <Match

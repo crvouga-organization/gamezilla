@@ -50,6 +50,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'createPuzzleContent body.definition',
     'createPuzzleFromPack body.definition',
     'findChessOpponent timeControl',
+    'preparedOpponentSearch@v1 timeControl',
     'playMultiplayerMove uci',
     'ratePuzzleAttempt earlier.*.followedLine',
     'ratePuzzleAttempt followedLine',

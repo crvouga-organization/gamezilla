@@ -86,6 +86,11 @@ describe('asking for a rematch', () => {
       rematch: asked({ state: 'answer', by: 'jordan', agreed: 1 }),
     });
     expect(view.words().textContent).toBe('jordan offered you a rematch.');
+    expect(view.commands()).toEqual([
+      'game-session-accept-rematch',
+      'game-session-decline-rematch',
+      'game-session-review-start',
+    ]);
     fireEvent.click(view.dialog().getByTestId('game-session-accept-rematch'));
     fireEvent.click(view.dialog().getByTestId('game-session-decline-rematch'));
     expect(view.choices).toEqual([
@@ -111,6 +116,13 @@ describe('asking at other tables', () => {
     expect(view.words().textContent).toBe(
       'jordan offered you a rematch. (2 of 4 agreed)'
     );
+    expect(view.dialog().queryByTestId('game-session-new')).toBeNull();
+    expect(
+      view.dialog().queryByTestId('game-session-history-stats')
+    ).toBeNull();
+    expect(
+      view.dialog().getByTestId('game-session-decline-rematch')
+    ).toBeEnabled();
     view.turn({
       ...HOST,
       rematch: asked({ state: 'offered', by: 'You', agreed: 3, total: 4 }),

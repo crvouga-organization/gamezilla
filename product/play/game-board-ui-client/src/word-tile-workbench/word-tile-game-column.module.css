@@ -1,0 +1,29 @@
+@container game-column (width < 360px) and (height < 45rem) {
+  [data-game-column]:has(> [data-game-fixed] .layout)
+    > [data-game-heading]:first-child {
+    min-height: 1.5rem;
+    flex-basis: auto;
+  }
+  [data-game-column] > [data-game-fixed]:has(.layout) {
+    --controls-room: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    & > [data-game-slot="controls"] {
+      padding-block: 0 env(safe-area-inset-bottom, 0px);
+    }
+  }
+}
+
+@media (max-width: 549px) and (max-height: 45rem) {
+  [data-game-column]:has(.layout[data-task="match"][data-has-rack="true"])
+    > [data-game-fixed]:has([data-answering="true"]) {
+    block-size: 100%;
+    grid-template-rows: max-content max-content minmax(0, 1fr) var(
+        --status-room
+      ) var(--controls-room);
+    @media (height < 35rem) {
+      & .board {
+        min-block-size: calc(2 * var(--ui-control-size-md) + var(--ui-space-5));
+        --board-span: calc(100cqb - var(--ui-space-5));
+      }
+    }
+  }
+}

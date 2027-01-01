@@ -52,6 +52,56 @@ test('storybook integration: Sokoban cancelled touch, swipe and undo', async ({
   await inspectWarehouse(page, info, 'touch');
 });
 
+test('storybook integration: Sokoban keeps both edges of a wide draft reachable through rotation', async ({
+  page,
+}) => {
+  await openSokoban(page, 'relay--double-hull');
+  const first = page.getByTestId('relay-cell-0');
+  const last = page.getByTestId('relay-cell-14');
+  const previous = page.getByRole('button', { name: 'Show previous columns' });
+  const next = page.getByRole('button', { name: 'Show next columns' });
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Columns C–O')).toBeVisible();
+  await expect(page.getByTestId('relay-cell-1')).not.toBeInViewport();
+  await expect(page.getByTestId('relay-cell-2')).toBeInViewport({ ratio: 1 });
+  const letter = page.getByText('O', { exact: true });
+  await expect(letter).toBeInViewport({ ratio: 1 });
+  const axis = await letter.evaluate((element) => ({
+    size: Number.parseFloat(getComputedStyle(element).fontSize),
+    bottom: element.getBoundingClientRect().bottom,
+  }));
+  expect(axis.size).toBeGreaterThanOrEqual(12);
+  expect(axis.bottom).toBeLessThanOrEqual(
+    await last.evaluate((element) => element.getBoundingClientRect().top)
+  );
+  await page.keyboard.press('Home');
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('End');
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 454 });
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await previous.tap();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(previous).toBeDisabled();
+  await expect(page.getByText(/^Columns A–/)).toBeVisible();
+  await page.getByTestId('relay-tool-floor').tap();
+  await next.tap();
+  await expect(next).toBeDisabled();
+  await expect(page.getByText(/^Columns .–O$/)).toBeVisible();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Undo edit' })).toBeDisabled();
+  await last.tap();
+  await expect(last).toHaveAccessibleName('O1 Floor');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(next).toHaveCount(0);
+  await expect(previous).toHaveCount(0);
+  await expect(last).toHaveAccessibleName('O1 Floor');
+  await page.getByRole('button', { name: 'Undo edit' }).tap();
+  await expect(last).toHaveAccessibleName('O1 Wall');
+});
+
 test('storybook integration: co-op workshop ignores interrupted touches and paints once per tap', async ({
   page,
 }) => {

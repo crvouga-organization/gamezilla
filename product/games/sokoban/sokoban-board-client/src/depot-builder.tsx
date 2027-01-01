@@ -150,6 +150,7 @@ function Draft(props: { plan: Plan }) {
     assert.inRange(cols, 0, 128, 'depot draft width must be bounded');
     return Array.from({ length: cols }, (_, i) => String.fromCharCode(65 + i));
   };
+  const rows = () => props.plan.rows.map((_, i) => String(i + 1));
   const cells = createMemo((): CellGridCell[] => {
     const cols = width();
     if (cols <= 0) return [];
@@ -174,15 +175,16 @@ function Draft(props: { plan: Plan }) {
     return out;
   });
   return (
-    <WarehouseCanvas>
+    <WarehouseCanvas columns={columns()} rows={rows()}>
       <CellGridBoard
         boardTheme="sokoban"
         fill
         label={t`Co-op draft`}
         testId="relay-draft"
         cellTestId={(id) => 'relay-cell-' + id}
+        coordinates={false}
         columnLabels={columns()}
-        rowLabels={props.plan.rows.map((_, i) => String(i + 1))}
+        rowLabels={rows()}
         cells={cells()}
         onActivate={props.plan.paint}
       />

@@ -27,9 +27,12 @@ test.each([null, 'abort', 'resign'] as const)(
         };
         const plan = matchPlan(facts, capacity);
         expect(plan.direct.length).toBeLessThanOrEqual(capacity);
+        if (draw === 'answer') {
+          expect(plan).toEqual({ menu: true, direct: [], leave: null });
+        } else {
+          expect(plan.leave).toBe(leave);
+        }
         if (!plan.menu) expect(plan.direct).toEqual(['flip', 'moves']);
-        if (draw === 'answer' && plan.menu) expect(plan.leave).toBeNull();
-        else expect(plan.leave).toBe(leave);
         expect(matchPlan({ ...facts, choosing: true }, capacity).menu).toBe(
           true
         );
@@ -38,11 +41,10 @@ test.each([null, 'abort', 'resign'] as const)(
   }
 );
 
-test('session decisions reserve responses before optional actions and keep delayed offers discoverable', () => {
+test('a response keeps every other session command in the menu at any width', () => {
   const play = {
     sessionActions: [],
     canOfferDraw: false,
-    canAnswerDraw: true,
     canResign: true,
     canClaimWin: false,
     heldResign: false,
@@ -52,6 +54,7 @@ test('session decisions reserve responses before optional actions and keep delay
   };
   const facts = {
     play,
+    responding: true,
     canFlip: false,
     observing: false,
     accompanied: false,
@@ -62,20 +65,17 @@ test('session decisions reserve responses before optional actions and keep delay
   };
   for (let n = 0; n < 14; n++) {
     const plan = sessionPlan(facts, n);
-    expect(plan.menu).toBe(n < 5);
+    expect(plan).toEqual({ menu: true, direct: [] });
     expect(sessionPlan({ ...facts, record: 'empty' }, n)).toEqual(plan);
-    expect(sessionPlan({ ...facts, record: 'none' }, n).direct).not.toContain(
+    const resumed = { ...facts, responding: false };
+    expect(sessionPlan({ ...resumed, record: 'none' }, n).direct).not.toContain(
       'moves'
     );
-    expect(plan.direct).toEqual(
-      ['moves', 'history', 'resign'].slice(
-        0,
-        Math.max(0, n - 2 - Number(plan.menu))
-      )
+    expect(sessionPlan(resumed, n).direct).toEqual(
+      ['moves', 'history'].slice(0, Math.max(0, n - 1 - Number(n < 3)))
     );
-    expect(plan.direct).not.toContain('cancel');
     expect(
-      sessionPlan({ ...facts, play: { ...play, offerAgainLater: true } }, n)
+      sessionPlan({ ...resumed, play: { ...play, offerAgainLater: true } }, n)
         .menu
     ).toBe(true);
   }
@@ -85,7 +85,6 @@ test('session decisions offer cancel only when resign is neither offered nor hel
   const basePlay = {
     sessionActions: [],
     canOfferDraw: false,
-    canAnswerDraw: false,
     canResign: false,
     canClaimWin: false,
     heldResign: false,
@@ -94,6 +93,7 @@ test('session decisions offer cancel only when resign is neither offered nor hel
     canCancel: true,
   };
   const baseFacts = {
+    responding: false,
     canFlip: false,
     observing: false,
     accompanied: false,

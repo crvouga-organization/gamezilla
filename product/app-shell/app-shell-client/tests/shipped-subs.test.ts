@@ -235,6 +235,7 @@ const MUTATION_NAMES = [
   'patchAvatar',
   'performNotificationAction',
   'playMultiplayerMove',
+  'preparedOpponentSearch@v1',
   'publishAccessRules',
   'publishPuzzleContent',
   'ratePuzzleAttempt',

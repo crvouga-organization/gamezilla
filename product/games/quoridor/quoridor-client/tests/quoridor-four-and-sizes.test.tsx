@@ -42,7 +42,9 @@ test('route comparison opens on the viewer and follows a different selected pawn
     </TaskContext>
   ));
   try {
-    fireEvent.click(view.getByTestId('compare-routes'));
+    const trigger = view.getByTestId('compare-routes');
+    fireEvent.click(trigger);
+    expect(view.getByRole('dialog', { name: 'Compare routes' })).toBeDefined();
     expect(view.getByTestId('route-1')).toHaveAttribute('aria-pressed', 'true');
     expect(view.getByTestId('route-chart')).toHaveAccessibleName(
       /West gold diamond.*0, -1/
@@ -53,8 +55,21 @@ test('route comparison opens on the viewer and follows a different selected pawn
       /South red circle.*0, 1/
     );
     expect(view.getByText('South red circle leads by 1 step.')).toBeDefined();
+    fireEvent.click(view.getByTestId('show-route'));
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(view.getByTestId('compare-routes')).toBe(trigger);
+    expect(trigger).toHaveAccessibleName(/South red circle/);
+    expect(view.getByTestId('west-action-e2')).toHaveAccessibleName(
+      /shortest route for South red circle/
+    );
+    fireEvent.click(trigger);
+    expect(view.getByTestId('route-0')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(view.getByTestId('route-0'));
     expect(view.queryByTestId('route-chart')).toBeNull();
+    expect(trigger).toHaveAccessibleName('Compare routes');
+    expect(view.getByTestId('west-action-e2')).not.toHaveAccessibleName(
+      /shortest route/
+    );
     expect(actions).toEqual([]);
   } finally {
     view.unmount();

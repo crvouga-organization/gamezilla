@@ -23,6 +23,7 @@ import {
   requireOwnedMultiplayerDeviceControl,
   verifyStandaloneDeviceControl,
 } from './multiplayer-device-control';
+import { checkStopReservation } from './opponent-search-reservation';
 import { projectOpponentSearch } from './search-projection';
 
 function noSearch() {
@@ -82,17 +83,30 @@ function assertValidPendingFind(
 async function requireStopAuthority(
   ctx: MutationCtx,
   args: {
+    readonly requestId: string;
     readonly searchId: string;
+    readonly pendingFind?: string | undefined;
     readonly spaceId?: string | undefined;
     readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
   }
 ): Promise<void> {
-  const waiting = await ctx.tx.query(sql<{ readonly space_id: string | null }>`
+  const [reservation, waiting] = await Promise.all([
+    checkStopReservation(ctx, args),
+    ctx.tx.query(sql<{ readonly space_id: string | null }>`
     SELECT space_id FROM chess_opponent_searches
     WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
       AND standing = 'waiting' AND deleted_at IS NULL
-    LIMIT 1`);
+    LIMIT 1`),
+  ]);
   const row = waiting[0];
+  if (reservation !== 'legacy') {
+    if (
+      row !== undefined &&
+      (reservation === 'unclaimed' || (args.spaceId ?? null) !== row.space_id)
+    )
+      throw noSearch();
+    return;
+  }
   if (row === undefined) {
     await requireOwnedMultiplayerDeviceControl(ctx, args);
     return;

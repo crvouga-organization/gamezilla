@@ -400,12 +400,13 @@ export function buildFriendMatchHistoryRow(
 export async function archiveCompletedOnlineMatch(
   tx: MinimalSqlWriter,
   input: Omit<OnlineMatchArchiveInput, 'gameKind'>
-): Promise<void> {
+) {
   const gameKind = inferMatchGameKind(input.timeControl, input.fen);
   const chessCodec =
     gameKind === 'chess' ? await loadRegisteredChessHistoryCodec() : undefined;
   const row = buildOnlineMatchHistoryRow({ ...input, gameKind }, chessCodec);
   await insertMatchHistoryRows(tx, [row], input.endedAtIso);
+  return { row, chessCodec };
 }
 
 function writeExtraSeatsBatch(

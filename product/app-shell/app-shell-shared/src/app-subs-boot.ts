@@ -113,6 +113,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'offerMultiplayerDraw',
   'offerMultiplayerRematch',
   'playMultiplayerMove',
+  'preparedOpponentSearch@v1',
   'renewOpponentSearch',
   'reportMultiplayerOpponent',
   'publishAccessRules',
@@ -132,7 +133,11 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
 ];
 
 export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
-  ['findChessOpponent', 'performNotificationAction']
+  [
+    'findChessOpponent',
+    'preparedOpponentSearch@v1',
+    'performNotificationAction',
+  ]
 );
 
 const bootSub = <

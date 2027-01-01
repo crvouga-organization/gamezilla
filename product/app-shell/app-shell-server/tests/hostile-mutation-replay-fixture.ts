@@ -11,6 +11,7 @@ import {
 } from '@platform/sync-engine-server/known-mutations';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import {
+  contractBatchKey,
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
@@ -30,6 +31,7 @@ import {
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
@@ -58,6 +60,7 @@ const MUTATIONS = mutationRegistry([
   appendPuzzleInteractionMutation,
   ratePuzzleAttemptMutation,
   findOpponentMutation,
+  preparedOpponentSearchMutation,
   offerMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   resignMultiplayerMutation,
@@ -258,7 +261,7 @@ async function sendMutation(
       [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
     },
     body: JSON.stringify({
-      mutations: [
+      [contractBatchKey('mutations', [args])]: [
         {
           id: args.id,
           name: args.name,

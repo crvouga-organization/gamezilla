@@ -27,6 +27,7 @@ const COMMAND_BAR_CSS = readFileSync(
 );
 
 const WIDE_SESSION_FACTS: SessionFacts = {
+  responding: false,
   canFlip: false,
   observing: false,
   accompanied: true,
@@ -38,7 +39,6 @@ const WIDE_SESSION_FACTS: SessionFacts = {
     sessionActions: [],
     canResign: true,
     canOfferDraw: false,
-    canAnswerDraw: false,
     canClaimWin: false,
     heldResign: false,
     heldOfferDraw: false,

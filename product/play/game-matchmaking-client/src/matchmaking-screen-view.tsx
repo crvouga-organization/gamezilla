@@ -1,7 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   explained,
-  Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
@@ -29,6 +28,7 @@ import {
 } from './multiplayer-game-view';
 import { MultiplayerMovesView } from './multiplayer-moves-view';
 import {
+  MoveFeedback,
   MultiplayerNotices,
   MultiplayerOfflineLine,
 } from './multiplayer-notices';
@@ -74,10 +74,12 @@ export type MatchmakingScreenViewProps = {
   /** A refused command, in words. */
   readonly error: string | null;
   readonly online: boolean;
+  readonly quickSearch?: boolean;
   readonly devicePending?: boolean;
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onOpenSettings?: (() => void) | undefined;
   readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
@@ -339,12 +341,15 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       goal={props.match.goal}
       find={props.match.find}
       retry={
-        Boolean(props.match.error) && props.match.commandDenial === undefined
+        !!props.match.error &&
+        !props.match.quickSearch &&
+        !props.match.commandDenial
       }
       findRefused={!canCommand(props.match)}
       offline={!props.match.online}
       ratings={props.match.ratings}
       onChooseTimeControl={props.match.onChooseTimeControl}
+      onOpenSettings={props.match.onOpenSettings}
       onChooseStakes={props.match.onChooseStakes}
       onFind={props.match.onFind}
       returnTo={props.match.returnTo}
@@ -406,18 +411,6 @@ function PrivateSetupPlace(
       game={props.game}
       onMenu={props.onMenu}
     />
-  );
-}
-
-function MoveFeedback(props: { readonly error: string | null }): JSX.Element {
-  return (
-    <Show when={props.error}>
-      {(reason) => (
-        <Narrative purpose="metadata" update="event" testId="multiplayer-error">
-          <Trans>That didn't go through.</Trans> {reason()}
-        </Narrative>
-      )}
-    </Show>
   );
 }
 

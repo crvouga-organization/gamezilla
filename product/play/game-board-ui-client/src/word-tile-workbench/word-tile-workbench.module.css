@@ -198,20 +198,6 @@
   }
 }
 
-@container game-column (width < 360px) and (height < 45rem) {
-  [data-game-column]:has(> [data-game-fixed] .layout)
-    > [data-game-heading]:first-child {
-    min-height: 1.5rem;
-    flex-basis: auto;
-  }
-  [data-game-column] > [data-game-fixed]:has(.layout) {
-    --controls-room: calc(3.5rem + env(safe-area-inset-bottom, 0px));
-    & > [data-game-slot="controls"] {
-      padding-block: 0 env(safe-area-inset-bottom, 0px);
-    }
-  }
-}
-
 @container arena-room (min-width: 33rem) and (max-height: 27.5rem) {
   .layout[data-fill="true"][data-layout="stacked"]:not(
     [data-has-notice="true"]

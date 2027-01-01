@@ -106,6 +106,12 @@ export function FramePlayLine(props: { session: FramePlayProps }): JSX.Element {
     const undo = props.session.play.undo;
     return undo?.action === 'request' ? null : undo;
   };
+  const requester = () =>
+    props.session.table.others.find(
+      (seat) =>
+        seat.holder.kind === 'person' &&
+        seat.holder.person === pendingUndo()?.requester
+    )?.plainName;
   return (
     <Switch
       fallback={
@@ -127,12 +133,15 @@ export function FramePlayLine(props: { session: FramePlayProps }): JSX.Element {
         />
       </Match>
       <Match when={pendingUndo()}>
-        {(undo) => <FrameUndoRequestLine undo={undo()} />}
+        {(undo) => (
+          <FrameUndoRequestLine undo={undo()} requester={requester()} />
+        )}
       </Match>
       <Match when={props.session.play.drawOffered}>
         <FrameDrawOfferLine
           play={props.session.play}
           people={props.session.people}
+          turns={props.session.record?.turns !== false}
         />
       </Match>
     </Switch>

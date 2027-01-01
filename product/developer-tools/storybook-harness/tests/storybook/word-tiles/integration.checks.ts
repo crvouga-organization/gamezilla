@@ -7,7 +7,7 @@ import {
   openStory,
   recordEvidence,
 } from './evidence';
-import { playWord } from './native-input';
+import { checkDrawReplies, playWord } from './native-input';
 import { retainEvidence } from './retained-evidence';
 
 test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
@@ -33,6 +33,22 @@ const stories = [
   'accepted-exchange',
   'enlarged-coordinates',
 ];
+
+test.describe('word tiles draw offer', () => {
+  test.use({ hasTouch: true });
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 667, height: 320 },
+  ]) {
+    test(`storybook integration: word-tiles draw replies stay on the board at ${size.width}×${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await openStory(page, 'draw-offered');
+      await checkDrawReplies(page);
+    });
+  }
+});
 
 test.describe(`word tiles dark`, () => {
   for (const story of stories) {

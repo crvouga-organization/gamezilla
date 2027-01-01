@@ -93,7 +93,7 @@ export function isUnstartedAbort(
   return game.revision < requiredMoves;
 }
 
-export function archiveMultiplayerGame(
+export async function archiveMultiplayerGame(
   tx: MinimalSqlWriter,
   game: ArchivableMultiplayerGame,
   options: {
@@ -101,10 +101,9 @@ export function archiveMultiplayerGame(
     readonly clocks?: readonly (number | null)[] | undefined;
     readonly nowMs: number;
   }
-): Promise<void> {
-  if (game.outcome === 'ongoing' || isUnstartedAbort(game))
-    return Promise.resolve();
-  return archiveCompletedOnlineMatch(tx, {
+): Promise<(() => string) | undefined> {
+  if (game.outcome === 'ongoing' || isUnstartedAbort(game)) return;
+  const { row, chessCodec } = await archiveCompletedOnlineMatch(tx, {
     id: game.id,
     whiteId: game.white_id,
     blackId: game.black_id,
@@ -128,6 +127,17 @@ export function archiveMultiplayerGame(
       : { remainingClocksMs: options.clocks }),
     endedAtIso: new Date(options.nowMs).toISOString(),
   });
+  if (!hasMatchHistoryBinaryFlag(row.meta)) return () => game.pgn;
+  return () =>
+    decodeArchivedPgnFromRow(
+      {
+        meta: row.meta,
+        payload: row.payload,
+        white_id: row.whiteId,
+        black_id: row.blackId,
+      },
+      chessCodec
+    ) || game.pgn;
 }
 
 export async function readAndPrepareEnd(
@@ -147,13 +157,13 @@ export async function readAndPrepareEnd(
 ): Promise<{
   readonly fullTurnTimes: string | null;
   readonly writesArchive: boolean;
-  readonly archive: () => Promise<void>;
+  readonly archive: () => ReturnType<typeof archiveMultiplayerGame>;
 }> {
   if (isUnstartedAbort(game)) {
     return {
       fullTurnTimes: null,
       writesArchive: false,
-      archive: () => Promise.resolve(),
+      archive: () => Promise.resolve(undefined),
     };
   }
   const fullTurnTimes = await readTurnTimesForArchive(tx, game, {

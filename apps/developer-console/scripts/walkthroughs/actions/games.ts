@@ -15,7 +15,6 @@ import {
   expectNextPuzzleReady,
   solveChessPuzzleByHint,
 } from '@product/app-shell-harness/puzzle-gestures';
-import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-library-navigation';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
@@ -27,6 +26,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { expectStarterPacks, openPackSection } from './content';
 import { findWin } from './history';
 import { queue } from './play';
 import { hosting } from './variants';
@@ -91,20 +91,26 @@ async function firstAction(
         await passThreeHeartsCards(a.ui);
         await a.absent(board + 'pass');
         await a.see('game-session-content');
+        await a.see('game-session-status', 'Your turn.');
       }
     );
   if (id === 'quoridor')
     await d.step(
       ['advance', name, 'A'],
       'Advance the pawn to e2',
-      'The turn is recorded',
+      'Move history records e2 as the first move',
       async () => {
         await a.hit(board + control);
-        await a.see('game-session-review-move-1', 'e2');
+        await expectQuoridorMove(a);
       }
     );
 }
-function packs(id: string, name: string): Plan {
+
+export async function expectQuoridorMove(a: Pick<Player, 'ui' | 'see'>) {
+  await withBoardMoves(a.ui, () => a.see('game-session-review-move-1', 'e2'));
+}
+
+function packs(id: 'numberlink' | 'sokoban', name: string): Plan {
   return {
     spec: journey({
       id,
@@ -129,19 +135,13 @@ function packs(id: string, name: string): Plan {
         await d.step(
           [section, name, 'A'],
           title,
-          'The ' + section + ' section is visible',
+          section === 'play'
+            ? `The starter list shows a ${name} pack`
+            : 'The ' + section + ' section is visible',
           async () => {
-            if (section !== 'play') {
-              await a.hit(H.navBack);
-              await a
-                .loc(H.gameMenu(id))
-                .or(a.loc(H.gameChoice('puzzle-build')))
-                .filter({ visible: true })
-                .first()
-                .waitFor();
-            }
-            await openPuzzlePacksLibrary(a.ui, id, section);
+            await openPackSection(a, id, section);
             await a.see(control);
+            if (section === 'play') await expectStarterPacks(a, id);
           }
         );
     },

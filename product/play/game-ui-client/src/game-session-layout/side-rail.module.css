@@ -449,6 +449,15 @@
         flex-flow: row nowrap;
         overflow: auto hidden;
       }
+      & [data-command-part="row"]:has([data-answering="true"]) {
+        --action-direction: column;
+        --action-gap: 0;
+        --action-icon: var(--ui-space-4);
+        --action-label: var(--ui-text-caption-size);
+        & :global(.btn) {
+          padding-block: 0;
+        }
+      }
       & [data-command-part="row"] :global(.btn) {
         justify-content: center;
         min-height: 3rem;

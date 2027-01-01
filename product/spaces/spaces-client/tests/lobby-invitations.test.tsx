@@ -2,9 +2,16 @@ import { afterEach, expect, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AppLifecycleProvider } from '@platform/device-client/solid';
+import sql, { type Sql } from '@platform/sql-shared/sql';
+import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { useLobbyInvitations } from '@product/spaces-client/use-lobby-invitations';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
@@ -15,16 +22,18 @@ import {
 
 afterEach(cleanup);
 
-function invitationReads() {
+function invitationReads(watch?: SyncEngine['watch']) {
   const calls: string[] = [];
   const released: string[] = [];
   const [pending, setPending] = createSignal(false);
   const engine = syncEngineDouble({
-    watch: watchRows(() => ({
-      rows: () => (pending() ? [{ space_id: 'space-a' }] : []),
-      hydrated: () => true,
-      subscribe: () => () => undefined,
-    })),
+    watch:
+      watch ??
+      watchRows(() => ({
+        rows: () => (pending() ? [{ space_id: 'space-a' }] : []),
+        hydrated: () => true,
+        subscribe: () => () => undefined,
+      })),
     subscribeQuery(name, params, options) {
       expect(params).toEqual({});
       expect(options?.asksAgain).toBe(true);
@@ -40,11 +49,11 @@ function invitationReads() {
   return { engine, calls, released, setPending };
 }
 
-function mountInvitations() {
+function mountInvitations(watch?: SyncEngine['watch']) {
   const [account, setAccount] = createSignal<string | null>('member');
   const time = createHarnessClock();
   const lifecycle = createControllableLifecycle();
-  const reads = invitationReads();
+  const reads = invitationReads(watch);
   const [visible, setVisible] = createSignal(true);
   function Lobby() {
     useLobbyInvitations(() => (visible() ? account() : null));
@@ -73,6 +82,62 @@ function mountInvitations() {
     leave: view.unmount,
   };
 }
+
+const ENDED = '2026-12-28T08:00:00.000Z';
+
+async function lobbyRequestsWith(seats: Sql<unknown>) {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...SPACES_TABLES]);
+  try {
+    await db.run(sql`INSERT INTO friends_friendships (id, user_low, user_high, deleted_at)
+      VALUES ('one', 'alice', 'member', NULL), ('two', 'member', 'zoe', NULL),
+        ('old', 'former', 'member', ${ENDED})`);
+    await db.run(sql`INSERT INTO spaces (id, stopped_at, deleted_at)
+      VALUES ('known', NULL, NULL), ('stopped', ${ENDED}, NULL), ('deleted', NULL, ${ENDED})`);
+    await db.run(seats);
+    const read = Promise.withResolvers<void>();
+    const { watch } = createSqlWatchRegistry({
+      db,
+      bus: createTableChangeBus(),
+      timers: createHarnessClock().timers,
+      scheduleNotify(notify) {
+        notify();
+        read.resolve();
+      },
+    });
+    const { calls, released, pass, leave } = mountInvitations(watch);
+    pass(0);
+    await read.promise;
+    pass(60_000);
+    leave();
+    expect(released).toEqual(calls);
+    return calls;
+  } finally {
+    await db.disconnect();
+  }
+}
+
+test.each(['alice', 'zoe'])(
+  'the lobby requests missing details once for joined friend %s',
+  async (friend) => {
+    const calls = await lobbyRequestsWith(sql`
+      INSERT INTO spaces_users (id, space_id, user_id, joined)
+      VALUES ('a', 'first', ${friend}, TRUE), ('b', 'second', ${friend}, TRUE)`);
+    expect(calls).toEqual(['mySpaces', 'mySpaceUsers']);
+  }
+);
+
+test('known spaces and seats that do not grant lobby access need no details', async () => {
+  const calls = await lobbyRequestsWith(sql`
+    INSERT INTO spaces_users (id, space_id, user_id, joined, deleted_at)
+    VALUES ('a', 'known', 'alice', TRUE, NULL),
+      ('b', 'stopped', 'zoe', TRUE, NULL),
+      ('c', 'deleted', 'alice', TRUE, NULL),
+      ('d', 'departed', 'zoe', TRUE, ${ENDED}),
+      ('e', 'invited-friend', 'alice', FALSE, NULL),
+      ('f', 'old-friend', 'former', TRUE, NULL),
+      ('g', 'unrelated', 'stranger', TRUE, NULL)`);
+  expect(calls).toEqual(['mySpaceUsers']);
+});
 
 test('a lobby visit checks membership once and only requests missing invitation details', () => {
   const { calls, released, pass, setPending } = mountInvitations();

@@ -31,6 +31,7 @@ export const MUTATION_ACTIONS: Readonly<
   renewOpponentSearch: PERMISSION.matchmakingUse,
   takeMultiplayerDeviceControl: PERMISSION.matchmakingUse,
   findChessOpponent: PERMISSION.matchmakingUse,
+  'preparedOpponentSearch@v1': PERMISSION.matchmakingUse,
   stopFindingChessOpponent: PERMISSION.matchmakingStop,
   playMultiplayerMove: PERMISSION.gameMultiplayerPlay,
   chooseMultiplayerSetup: PERMISSION.gameMultiplayerPlay,

@@ -74,3 +74,23 @@ export async function playWord(
     }
   );
 }
+
+export async function checkDrawReplies(page: Page): Promise<void> {
+  const board = page.getByRole('region', { name: 'Scrollable word board' });
+  const offer = page.getByTestId('game-session-draw-offer');
+  const menu = page.getByRole('button', { name: 'Game menu' });
+  await expect(board).toBeInViewport({ ratio: 1 });
+  await expect(offer).toBeInViewport({ ratio: 1 });
+  await expect(offer).toContainText('1/2 agreed');
+  for (const name of ['Accept draw', 'Decline draw', 'Game menu']) {
+    const action = page.getByRole('button', { name });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await action.tap({ trial: true });
+  }
+  await expect(page.getByRole('button', { name: 'Resign' })).toBeHidden();
+  await menu.press('Enter');
+  await expect(page.getByTestId('game-session-resign')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(offer).toBeInViewport({ ratio: 1 });
+}

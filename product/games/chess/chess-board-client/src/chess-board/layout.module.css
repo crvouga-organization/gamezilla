@@ -43,3 +43,43 @@
   height: var(--ui-ring-edge);
   background: var(--ui-color-primary);
 }
+
+/* The read-only shell already gives the heading a row beside the board. */
+@media (width < 550px) and (height <= 440px) {
+  [data-space-session]:has(> [data-view-actions])
+    [data-game-column]:has(> [data-game-fixed] [data-game-surface="chess"]) {
+    & > [data-game-heading][data-component]:first-child:has([data-board-menu]) {
+      position: absolute;
+      inline-size: min(15.5rem, 56%);
+      block-size: 3rem;
+    }
+    & [data-chip-frame]:not([data-has-trailing], :has([data-has-facts]))
+      :has(> [data-chip-name]) {
+      grid-row: 1 / 3;
+      transform: none;
+    }
+    @container game-column (height < 12rem) {
+      & [data-player-rail][data-has-trailing] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0;
+      }
+    }
+  }
+}
+
+/* Wide rooms have no toast spacer. Keep reconnect updates below the turn. */
+@media (width >= 1024px) and (height > 440px) {
+  :global(body):has(
+      [data-space-session] [data-component="GameSessionContent"] [data-game-surface="chess"]
+    ):has([data-action="focus-board"][aria-pressed="false"]) {
+    & [data-game-information] [data-stage-status] {
+      anchor-name: --chess-turn;
+    }
+    & [data-toast-host="top"]:has([data-component="SpaceSessionNotice"]) {
+      position-anchor: --chess-turn;
+      inset: calc(anchor(bottom) + var(--ui-space-2)) anchor(right) auto anchor(left);
+      width: auto;
+    }
+  }
+}

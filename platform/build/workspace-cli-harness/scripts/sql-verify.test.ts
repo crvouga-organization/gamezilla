@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { resetSqlAnalysisCache, sqlParseCount } from './sql-analyze';
 import type { SqlCatalog, SqlColumnType, SqlTable } from './sql-catalog';
+import { STEP_LIMIT } from './sql-resolve-types';
 import { explainSql, sqlVerifyViolations } from './sql-verify';
 
 function table(
@@ -259,6 +260,33 @@ test('a re-export of the sql tag is still checked', () => {
     }
   );
   expect(found.join('\n')).toContain('sql-unknown-column');
+});
+
+function rulesThroughLargeImport(emptyStatements: number): string[] {
+  const bindings = `${';'.repeat(emptyStatements)}
+    export { default as query, ident } from '@platform/sql-shared/sql';
+    export { field as column };
+    const field = 'missing';
+    export const table = 'books';`;
+  const text = `import { query, ident, column, table } from './bindings';
+    export const q = query\`SELECT \${ident(column)} FROM \${ident(table)}\`;`;
+  return sqlVerifyViolations(
+    [{ path: 'product/play/example-shared/src/query.ts', text }],
+    {
+      catalog: catalog(),
+      read: (path) => (path.endsWith('/bindings.ts') ? bindings : null),
+    }
+  ).map((violation) => violation.split(': ')[1] ?? '');
+}
+
+test('module loading visits non-export statements once and still checks imported SQL', () => {
+  expect(rulesThroughLargeImport(STEP_LIMIT / 2)).toEqual([
+    'sql-unknown-column',
+  ]);
+});
+
+test('an oversized imported module still reports the analyzer walk limit', () => {
+  expect(rulesThroughLargeImport(STEP_LIMIT)).toEqual(['sql-unsupported']);
 });
 
 test('a sql() call is rejected outside fixtures and allowed in a test probe', () => {

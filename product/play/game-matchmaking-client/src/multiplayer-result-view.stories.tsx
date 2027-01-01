@@ -1,7 +1,11 @@
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { EVERYONE_LEFT } from '@product/game-matchmaking-shared/match-presence';
-import { AVERY, JORDAN } from '@product/spaces-client/spaces-story.example';
+import {
+  AVERY,
+  JORDAN,
+  MORGAN,
+} from '@product/spaces-client/spaces-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -35,13 +39,13 @@ function caption(reason: string, change: number) {
   };
 }
 
-function ratingAfter(before: number, score: string): string {
-  if (score === '1') return String(before + 8);
-  if (score === '0') return String(before - 8);
-  return String(before);
-}
+const RATED_GAME = { ...STORY_FINISHED_GAME, stakes: 'rated' } as const;
 
-function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
+function duel(
+  own: string,
+  theirs: string,
+  change: number
+): MultiplayerResultShown['players'] {
   return [
     {
       id: 'white',
@@ -49,9 +53,7 @@ function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
       avatar: <StoryAvatar who="alice" purpose="result" />,
       score: own,
       winner: own === '1',
-      detail: (
-        <Narrative purpose="metadata">{ratingAfter(1500, own)}</Narrative>
-      ),
+      detail: <Narrative purpose="metadata">{1500 + change}</Narrative>,
     },
     {
       id: 'black',
@@ -59,15 +61,13 @@ function duel(own: string, theirs: string): MultiplayerResultShown['players'] {
       avatar: <StoryAvatar who="bob" purpose="result" />,
       score: theirs,
       winner: theirs === '1',
-      detail: (
-        <Narrative purpose="metadata">{ratingAfter(1487, theirs)}</Narrative>
-      ),
+      detail: <Narrative purpose="metadata">{1487 - change}</Narrative>,
     },
   ];
 }
 
 const won = (): MultiplayerResultShown => ({
-  players: duel('1', '0'),
+  players: duel('1', '0', 8),
   verdict: 'won',
   title: 'You won',
   ...caption('By resignation.', 8),
@@ -83,7 +83,7 @@ const meta = {
   args: {
     ...storyArgs(),
     stage: 'finished',
-    game: STORY_FINISHED_GAME,
+    game: RATED_GAME,
   },
 } satisfies Meta<typeof MatchmakingScreenView>;
 export default meta;
@@ -98,12 +98,12 @@ export const RematchOffered: Story = {
     renderStory({
       result: {
         verdict: 'lost',
-        players: duel('0', '1'),
+        players: duel('0', '1', -8),
         title: 'You lost',
         ...caption('By resignation. Bob offered you a rematch.', -8),
       },
     })(args),
-  args: { game: { ...STORY_FINISHED_GAME, rematch: 'answer' } },
+  args: { game: { ...RATED_GAME, rematch: 'answer' } },
 };
 
 /** A drawn game says so, in its own tone. */
@@ -112,7 +112,7 @@ export const Drawn: Story = {
     renderStory({
       result: {
         verdict: 'drawn',
-        players: duel('½', '½'),
+        players: duel('½', '½', 0),
         title: 'The game was drawn',
         ...caption('Drawn by agreement.', 0),
       },
@@ -161,7 +161,7 @@ export const Watching: Story = {
 
 /** A rematch offered by this person waits calmly for the opponent's answer. */
 export const RematchRequested: Story = {
-  args: { game: { ...STORY_FINISHED_GAME, rematch: 'offered' } },
+  args: { game: { ...RATED_GAME, rematch: 'offered' } },
 };
 
 function tableResult(over: Parameters<typeof heartsMatch>[0]): Story {
@@ -185,6 +185,28 @@ export const ManyPlayers: Story = tableResult({
   rematch_offer_by: AVERY.id,
   rematch_votes: JSON.stringify([AVERY.id, JORDAN.id]),
 });
+
+/** Two opponents agreed. The viewer can answer or report without joining another queue. */
+export const ManyPlayersToAnswer: Story = {
+  ...tableResult({
+    rematch_offer_by: JORDAN.id,
+    rematch_votes: JSON.stringify([JORDAN.id, MORGAN.id]),
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Game over' })
+    );
+    await expect(
+      dialog.getByTestId('multiplayer-accept-rematch')
+    ).toHaveTextContent('2/4');
+    await expect(
+      dialog.getByTestId('multiplayer-decline-rematch')
+    ).toBeEnabled();
+    await expect(dialog.getByTestId('multiplayer-report')).toBeEnabled();
+    await expect(canvas.queryByTestId('multiplayer-new-opponent')).toBeNull();
+  },
+};
 
 /** Offline: a rematch waits for the connection. */
 export const Offline: Story = {
@@ -256,7 +278,7 @@ export const LostOnTime: Story = {
     renderStory({
       result: {
         verdict: 'lost',
-        players: duel('0', '1'),
+        players: duel('0', '1', -9),
         title: 'You lost',
         ...caption('Red ran out of time.', -9),
       },
@@ -269,7 +291,7 @@ export const Casual: Story = {
     renderStory({
       result: {
         verdict: 'won',
-        players: duel('1', '0'),
+        players: duel('1', '0', 0),
         title: 'You won',
         caption: 'By resignation.',
         rating: (

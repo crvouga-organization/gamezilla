@@ -1,0 +1,53 @@
+.draft {
+  display: grid;
+  grid-template-columns: var(--ui-space-5) minmax(0, 1fr);
+  width: 100%;
+  max-width: calc(var(--columns) * 5rem + 2rem + var(--ui-space-5));
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-line-height-none);
+}
+.pan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+}
+.rows,
+.columns {
+  display: grid;
+  align-items: center;
+  text-align: center;
+}
+.rows {
+  grid-auto-rows: minmax(0, 1fr);
+  padding-top: var(--ui-space-5);
+}
+.columns {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  height: var(--ui-space-5);
+}
+.viewport {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pan ~ .viewport {
+  width: round(down, 100%, var(--ui-space-6));
+  scroll-snap-type: x mandatory;
+}
+.columns > span {
+  scroll-snap-align: start;
+}
+.columns,
+.viewport > [data-board-theme="sokoban"][data-fill] {
+  min-width: calc(var(--columns) * var(--ui-space-6));
+  max-width: none;
+  padding: 0;
+}
+.viewport [data-cell]:focus-visible {
+  outline-offset: calc(-1 * var(--ui-ring-focus));
+}
