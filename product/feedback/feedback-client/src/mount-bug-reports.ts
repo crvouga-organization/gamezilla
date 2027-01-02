@@ -37,6 +37,16 @@ type BugReportSurfaceModule = {
   readonly renderBugReportSurface: typeof renderBugReportSurface;
 };
 
+function startupPending(): unknown {
+  const session = feedbackContextProviders().find(
+    ({ name }) => name === 'session'
+  );
+  const facts = session?.collect(new AbortController().signal);
+  return typeof facts === 'object' && facts !== null
+    ? Reflect.get(facts, 'startupPending')
+    : undefined;
+}
+
 export type MountBugReportsOptions = {
   readonly window: Window;
   readonly document: Document;
@@ -250,6 +260,7 @@ function installRuntime(args: {
             onCrash: createCrashReporter({
               ...options.automaticCrashes,
               screens: () => activeScreens(document),
+              startupPending,
               storage,
               clock: options.clock,
               flush: controller.flush,

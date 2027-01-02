@@ -3,12 +3,14 @@ import type { BugReportStorage } from './storage';
 
 const MAX_INCIDENTS = 3;
 const MAX_SCREENS = 8;
+const MAX_STARTUP_STAGES = 8;
 const MAX_CAUSES = 3;
 const MAX_CAUSE_POSITIONS = 4;
 const STARTUP_FAILURE =
   /^App startup failed\. Reference: (?:[a-f0-9]{7}|unknown)-[a-f0-9]{8}$/;
 const SCRIPT_POSITION = /\/([\w.-]{1,120}\.m?js:\d+:\d+)\)?$/;
 const ERROR_NAME = /^[A-Z][A-Za-z]{2,39}(?:Error|Exception)$/;
+const STARTUP_STAGE = /^[a-z]{1,20}(?:\.[a-z]{1,20}){1,3}$/;
 const SCREEN_NAME = /^[a-z]{1,30}(?:-[a-z]{1,30}){0,8}$/;
 const SQLITE_OVERLAP =
   'native SQLite transactions must not overlap on one connection';
@@ -77,6 +79,20 @@ function screenNames(mounted: () => readonly string[]): readonly string[] {
     .slice(0, MAX_SCREENS);
 }
 
+function unfinishedStartup(pending: () => unknown): readonly string[] {
+  const stages = pending();
+  if (!Array.isArray(stages)) return [];
+  const known = stages
+    .filter(
+      (stage): stage is string =>
+        typeof stage === 'string' && STARTUP_STAGE.test(stage)
+    )
+    .slice(0, MAX_STARTUP_STAGES);
+  return known.length === 0
+    ? []
+    : [`Startup was still waiting for ${known.join(', ')}`];
+}
+
 async function incidentId(signature: string): Promise<string> {
   const bytes = new TextEncoder().encode(signature);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -98,6 +114,8 @@ type CrashOptions = {
   readonly build: string;
   readonly platform: string;
   readonly screens: () => readonly string[];
+  /** What startup has begun and not finished, while the app opens. */
+  readonly startupPending: () => unknown;
   readonly flush: () => Promise<void>;
 };
 
@@ -181,7 +199,11 @@ export function createCrashReporter(
     if (seen.size >= MAX_INCIDENTS) return pending;
     const { title, evidence: own, cause } = readIncident(reason, origin);
     const causes = causesOf(reason instanceof Error ? reason : undefined);
-    const evidence = [...own, ...causes];
+    const evidence = [
+      ...own,
+      ...causes,
+      ...unfinishedStartup(options.startupPending),
+    ];
     const signature = JSON.stringify([
       options.build,
       options.platform,
