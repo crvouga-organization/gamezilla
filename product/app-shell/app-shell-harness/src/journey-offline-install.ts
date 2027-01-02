@@ -16,12 +16,17 @@ export async function firstVisit() {
   const files = new Map<string, Response>();
   let connected = false;
   let requests = 0;
-  const fetch = async () => {
+  const fetch = async (from: string | Request) => {
     requests++;
     if (!connected) throw new Error('First visit is offline');
-    return new Response('<script src="/client.js"></script>');
+    const path = typeof from === 'string' ? from : new URL(from.url).pathname;
+    return path.endsWith('.js')
+      ? new Response('export {};', {
+          headers: { 'Content-Type': 'text/javascript' },
+        })
+      : new Response('<script src="/client.js"></script>');
   };
-  const caches = visitCaches(files, fetch);
+  const caches = visitCaches(files);
   const handlers = new Map<
     string,
     (e: FetchEvent & { waitUntil: (p: Promise<void>) => void }) => void
@@ -31,8 +36,8 @@ export async function firstVisit() {
     addEventListener: handlers.set.bind(handlers),
   };
   class LocalRequest extends Request {
-    constructor(path: string, init: RequestInit) {
-      super(origin + path, init);
+    constructor(from: string | Request, init?: RequestInit) {
+      super(typeof from === 'string' ? origin + from : from, init);
     }
   }
   runInNewContext(source, {
@@ -41,7 +46,11 @@ export async function firstVisit() {
     URL,
     caches,
     fetch,
+    setTimeout: (resume: () => void) => {
+      queueMicrotask(resume);
+    },
     Request: LocalRequest,
+    Response,
     release: { entry: '/client.js', paths: ['/client.js'], version: 'first' },
   });
   const visit = visitWith(handlers, origin);
@@ -66,17 +75,15 @@ export async function firstVisit() {
   };
 }
 
-function visitCaches(
-  files: Map<string, Response>,
-  fetch: () => Promise<Response>
-) {
+function visitCaches(files: Map<string, Response>) {
   return {
     match: (path: string) => files.get(path),
+    delete: async () => {
+      const kept = files.size > 0;
+      files.clear();
+      return kept;
+    },
     open: async () => ({
-      addAll: async (requests: Request[]) => {
-        for (const request of requests)
-          files.set(new URL(request.url).pathname, await fetch());
-      },
       put: (path: string, response: Response) => files.set(path, response),
     }),
   };

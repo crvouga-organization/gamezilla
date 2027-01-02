@@ -63,6 +63,17 @@ export function readLocalPuzzleStartLedger(
   `);
 }
 
+export function readLocalPuzzleRatings(
+  s: ProductHarness,
+  actorId: string
+): Promise<{ readonly puzzle_id: string }[]> {
+  return localSql(s, actorId).query(sql<{ readonly puzzle_id: string }>`
+    SELECT puzzle_id FROM chess_puzzle_rating_events
+    WHERE deleted_at IS NULL
+    ORDER BY id ASC
+  `);
+}
+
 function unnamedKnownPuzzleId(game: TurnHarnessGame): string | null {
   const named = theKnownPuzzle(game).record.id;
   return (

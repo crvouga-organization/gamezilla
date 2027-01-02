@@ -20,6 +20,7 @@ import {
   LanguageScope,
   resolveLanguage,
 } from '@product/app-root-client/language';
+import { LanguageSetting } from '@product/app-root-client/language-setting';
 import { SettingsScreenView } from '@product/app-root-client/settings-screen-view';
 import { isolateName } from '@product/app-root-shared/i18n-boot';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
@@ -91,6 +92,35 @@ test('a saved choice wins over the device, updates the mounted screen and mirror
     (await screen.findByText('Connection status')).closest('[dir="ltr"]')
   ).toBeTruthy();
   expect(choice()).toBe('device');
+});
+
+test('a chosen language shows as chosen while it is still being saved and returns when it is refused', async () => {
+  // regression: language-choice-waits-for-its-save
+  const answer = Promise.withResolvers<boolean>();
+  renderChrome(() => (
+    <LanguagePreferenceSlot
+      value={({ children }) =>
+        children({ choice: () => 'device', save: () => answer.promise })
+      }
+    >
+      <LanguageHost>
+        <Application scope="administration">
+          <LanguageScope>
+            <LanguageSetting />
+          </LanguageScope>
+        </Application>
+      </LanguageHost>
+    </LanguagePreferenceSlot>
+  ));
+  const polish = await screen.findByTestId('language-pl');
+  const chosen = (option: Element) =>
+    option.getAttribute('aria-checked') ?? option.getAttribute('aria-pressed');
+  fireEvent.click(polish);
+  flush();
+  expect(chosen(screen.getByTestId('language-pl'))).toBe('true');
+  answer.resolve(false);
+  await screen.findByText('Couldn’t save your language. Try again.');
+  expect(chosen(screen.getByTestId('language-device'))).toBe('true');
 });
 
 const syncedAt = 1735732800000;

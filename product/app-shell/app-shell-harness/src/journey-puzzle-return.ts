@@ -9,6 +9,7 @@ import {
   preparePuzzleModelPool,
 } from '@product/chess-puzzle-harness/puzzle-model-pool';
 import {
+  readLocalPuzzleRatings,
   readLocalPuzzleStartLedger,
   useUpPuzzleStartsToday,
 } from '@product/game-session-harness/puzzle-allowance';
@@ -56,7 +57,10 @@ import { chess, type Device, device, newSpace } from './journey-app';
 import { openPuzzles, solve, solving } from './journey-play';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
+/** What each rated start leaves behind. Unlimited starts charge no quota. */
+const ratings = (d: Device) => readLocalPuzzleRatings(d.s, d.id);
 const starts = (d: Device) => readLocalPuzzleStartLedger(d.s, d.id);
 const board = (d: Device) => readPuzzleBoardPosition(d.s, d.id);
 function ready(d: Device, onReady: (id: string) => void): Transition {
@@ -157,6 +161,8 @@ function revealBothHints(d: Device): Transition[] {
 
 function openMateInTwo(d: Device): Transition {
   return via('Opens chess puzzles', 'App: Puzzles', async () => {
+    await d.hit(H.spaceMode('puzzle'));
+    await selectSpaceGameInMode(d.ui, 'chess');
     await d.w.s.apply(openPuzzleFeedSettings, d.id);
     await d.hit('puzzle-more-settings');
     await d.hit('puzzle-theme-settings');
@@ -203,7 +209,7 @@ export async function help(w: AppWorld): Promise<Path> {
     ends: {
       'Puzzles: Solved': async () => {
         expect(await readPuzzleOnBoard(d.s, d.id)).toBe(initial);
-        expect(await starts(d)).toHaveLength(1);
+        expect(await ratings(d)).toHaveLength(1);
         expect(
           await d.ui.get(H.puzzleFeedSummary).attribute('data-outcome')
         ).toBe('solved');
@@ -362,7 +368,7 @@ export async function practice(w: AppWorld): Promise<Path> {
       ...newSpace(d),
       chess(d),
       via('Opens a shared puzzle link', 'App: Puzzle links', async () => {
-        expect(await starts(d)).toHaveLength(1);
+        expect(await ratings(d)).toHaveLength(1);
         await w.journey.openLink('/chess/puzzle/01Xbe');
         await takeSpaceControlIfNeeded(d.ui);
         await d.see(H.puzzleFeedBoardFrame);
@@ -382,7 +388,7 @@ export async function practice(w: AppWorld): Promise<Path> {
     ends: {
       'Puzzles: Solving': async () => {
         expect(await solving(d)).toBe('01Xbe');
-        expect(await starts(d)).toHaveLength(1);
+        expect(await ratings(d)).toHaveLength(1);
       },
     },
   };

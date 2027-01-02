@@ -29,8 +29,8 @@ export async function showPuzzleSetup(
 ): Promise<void> {
   await leavePuzzleBoard(s, actorId);
   const ui = await actorUi(s, actorId);
-  const settings = ui.get(Handles.gameChoice('puzzle'));
-  if (await settings.isVisible()) await settings.tap({ timeoutMs: WAIT_MS });
+  const puzzles = ui.get(Handles.spaceMode('puzzle'));
+  if (await puzzles.isVisible()) await puzzles.tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.puzzleFeedSetup).expect.visible({ timeoutMs: WAIT_MS });
 }
 
