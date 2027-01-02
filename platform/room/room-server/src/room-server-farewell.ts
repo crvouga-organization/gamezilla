@@ -22,6 +22,7 @@ type ServiceContext<S extends RoomState, Identity> = {
   readonly ledger: RoomLedger<S>;
   readonly decisions: RoomDecisions<S, Identity>;
   readonly startOver: () => Promise<void>;
+  readonly canDeferOpening: (payload: RoomCommandPayload) => boolean;
 };
 
 export function openService<
@@ -40,7 +41,17 @@ export function openService<
     await onForgotten?.();
     await restore();
   };
-  const context = { storage, topic, ledger, decisions, startOver };
+  const canDeferOpening = (payload: RoomCommandPayload) =>
+    module.groupedSaves !== undefined &&
+    module.isSingleUseOpening?.(payload) === true;
+  const context = {
+    storage,
+    topic,
+    ledger,
+    decisions,
+    startOver,
+    canDeferOpening,
+  };
   return async (
     message: RoomServiceMessage<Identity>
   ): Promise<RoomServiceReceipt> => {
@@ -54,17 +65,38 @@ export function openService<
   };
 }
 
+function openingCommit<S extends RoomState, Identity>(
+  { ledger, canDeferOpening }: ServiceContext<S, Identity>,
+  mayBegin: boolean | undefined,
+  payload: RoomCommandPayload
+) {
+  if (mayBegin === false || ledger.lastSeq !== 0 || !canDeferOpening(payload))
+    return undefined;
+  return (commit: Parameters<RoomLedger<S>['commit']>[0]) =>
+    ledger.commit(
+      commit,
+      commit.effects.length === 0 ? { mayDefer: true } : undefined
+    );
+}
+
 async function answerService<S extends RoomState, Identity>(
   { isLast, mayBegin, ...command }: RoomServiceMessage<Identity>,
-  { storage, topic, ledger, decisions, startOver }: ServiceContext<S, Identity>
+  context: ServiceContext<S, Identity>
 ): Promise<RoomServiceReceipt> {
+  const { storage, topic, ledger, decisions, startOver } = context;
   const grants = [ROOM_SERVICE_GRANT];
   const decided = () => structuredClone(ledger.state);
   const forget =
     isLast === true ? storage.forget?.bind(storage, topic) : undefined;
   if (ledger.lastSeq === 0 && (forget !== undefined || mayBegin === false))
     return { ok: true, state: decided() };
-  if (forget === undefined) return decisions.inject(command, grants, decided);
+  if (forget === undefined)
+    return decisions.inject(
+      command,
+      grants,
+      decided,
+      openingCommit(context, mayBegin, command.payload)
+    );
   let isForgotten = false;
   const receipt = await decisions.inject(
     command,

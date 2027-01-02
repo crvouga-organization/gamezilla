@@ -236,9 +236,9 @@ export async function eraseIdentityInStorage(args: {
 export async function migrateLegacyBlobToV3(
   kv: Pick<DurableObjectKvStorage, 'get' | 'transaction'>,
   ns: KeyNs
-): Promise<void> {
+): Promise<boolean> {
   const raw = await kv.get(ns.legacyBlob);
-  if (raw === undefined) return;
+  if (raw === undefined) return false;
   const legacy = parseLegacyPersistedBlob(raw);
   const entries: Record<string, unknown> = singleLogWriteMap(
     ns,
@@ -260,4 +260,5 @@ export async function migrateLegacyBlobToV3(
     await putEntriesBatched(tx, entries);
     await tx.delete(ns.legacyBlob);
   });
+  return true;
 }

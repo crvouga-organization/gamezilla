@@ -31,6 +31,11 @@ export class StorageFlushTracker {
     }
   }
 
+  pinOpening(moduleName: RoomModuleName): void {
+    const pending = this.storages.get(moduleName)?.pinOpening?.();
+    if (pending !== undefined) this.ctx.waitUntil(pending);
+  }
+
   async flushAll(): Promise<void> {
     for (const storage of this.storages.values()) {
       if (storage.hasPending()) {

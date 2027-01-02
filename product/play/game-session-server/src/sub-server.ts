@@ -37,6 +37,7 @@ import {
 import {
   multiplayerRoomGrants,
   registerMatchRoomConsumers,
+  reseedEmptyMatchRoom,
 } from './multiplayer-room-server';
 import { createMultiplayerTurnReminderConsumer } from './multiplayer-turn-reminder-consumer';
 import { opponentSearchGuard } from './opponent-search-guard';
@@ -172,6 +173,7 @@ export function createGameSessionServer(
       ...(await gameSessionRoomGrants(ctx)),
       ...(await multiplayerRoomGrants(ctx)),
     ],
+    roomAdmitted: reseedEmptyMatchRoom(rooms),
     authorizeMutation: opponentSearchGuard(rooms),
     register: registerMultiplayerNoticeActions,
     registerOutbox(registry) {
