@@ -113,7 +113,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Slip prevention (chess) | ahead | [present 4/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Rule variants (pong) | ahead | [present 4/5](OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
 | Casual or rated choice | ahead | [present 4/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
-| Search | ahead | [present 4/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 
 ## Seen only in ours
 

@@ -14,7 +14,7 @@ import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation'
 
 const NOW = '2026-12-22T08:00:00.000Z';
 const HOST = 'host-account';
-const STRANGER = 'stranger-account';
+const KNOWN = 'known-account';
 const FRIEND = 'friend-account';
 const SPACE = 'new-space';
 
@@ -28,6 +28,11 @@ async function openWorld(): Promise<SqlClient> {
     INSERT INTO friends_friendships (
       id, user_low, user_high, created_at, updated_at, deleted_at
     ) VALUES (${'friendship'}, ${FRIEND}, ${HOST}, ${NOW}, ${NOW}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO friends_friendships (
+      id, user_low, user_high, created_at, updated_at, deleted_at
+    ) VALUES (${'common'}, ${FRIEND}, ${KNOWN}, ${NOW}, ${NOW}, ${null})
   `);
   return db;
 }
@@ -91,11 +96,11 @@ async function discovered(
   return spaces.map((space) => space.spaceId);
 }
 
-test('a new space is not listed to strangers, and its link still opens it', async () => {
+test('a new space is not listed to friends of friends, and its link still opens it', async () => {
   const db = await openWorld();
   await start(db);
-  expect(await discovered(db, STRANGER)).toEqual([]);
-  const byLink = await spaceByLink.run(readAs(db, STRANGER), {
+  expect(await discovered(db, KNOWN)).toEqual([]);
+  const byLink = await spaceByLink.run(readAs(db, KNOWN), {
     spaceId: SPACE,
   });
   expect(byLink['spaces']?.map((space) => space['id'])).toEqual([SPACE]);
@@ -107,22 +112,22 @@ test('friends of the host still see a new space', async () => {
   expect(await discovered(db, FRIEND)).toEqual([SPACE]);
 });
 
-test('the host lists the space for anyone and takes it off again', async () => {
+test('the host shows the space to likely friends and takes it off again', async () => {
   const db = await openWorld();
   await start(db);
   await letAnyoneFind(db, HOST, true);
-  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+  expect(await discovered(db, KNOWN)).toEqual([SPACE]);
   await letAnyoneFind(db, HOST, false);
-  expect(await discovered(db, STRANGER)).toEqual([]);
+  expect(await discovered(db, KNOWN)).toEqual([]);
 });
 
 test('nobody but the host can list the space', async () => {
   const db = await openWorld();
   await start(db);
-  await expect(letAnyoneFind(db, STRANGER, true)).rejects.toThrow(
+  await expect(letAnyoneFind(db, KNOWN, true)).rejects.toThrow(
     'Only the host can change who finds this space.'
   );
-  expect(await discovered(db, STRANGER)).toEqual([]);
+  expect(await discovered(db, KNOWN)).toEqual([]);
 });
 
 test('a space started before the choice existed keeps its place', async () => {
@@ -131,7 +136,7 @@ test('a space started before the choice existed keeps its place', async () => {
   await db.run(
     sql`UPDATE spaces SET discoverable = ${null} WHERE id = ${SPACE}`
   );
-  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+  expect(await discovered(db, KNOWN)).toEqual([SPACE]);
 });
 
 test('spaces that are not listed never crowd out the ones that are', async () => {
@@ -148,5 +153,5 @@ test('spaces that are not listed never crowd out the ones that are', async () =>
         ${false}, ${NOW}, ${'2026-12-22T09:00:00.000Z'}
       )
     `);
-  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+  expect(await discovered(db, KNOWN)).toEqual([SPACE]);
 });

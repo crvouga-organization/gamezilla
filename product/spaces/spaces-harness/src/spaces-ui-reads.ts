@@ -58,8 +58,6 @@ function lobbySpaceCardHandle(spaceLink: string): string {
   return Handles.spaceLobbyCard(linkedSpaceId(spaceLink));
 }
 
-export const RECOMMENDED_SPACES = 'recommended-spaces-section';
-
 export async function spaceDiscoverable(
   s: ProductHarness,
   actorId: string,

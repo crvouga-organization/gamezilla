@@ -40,7 +40,7 @@ Can a player find what they want and get back again?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
-| Search | ahead | [present 4/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
+| Search | level | [present 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Return to unfinished play | level | [present 4/5](OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 24 |
 
 ## Game discovery and setup

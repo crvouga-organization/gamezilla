@@ -50,6 +50,8 @@ export type TextInputProps = Omit<
   helperText?: LocalizedString | undefined;
   placeholder?: LocalizedString | undefined;
   'aria-label'?: LocalizedString | undefined;
+  /** Keep the label for assistive technology only. */
+  labelHidden?: boolean | undefined;
   /** Mask the value (`type="password"`). */
   secureTextEntry?: boolean | undefined;
   /**
@@ -111,6 +113,7 @@ const OWN_KEYS = [
   'onSubmitEditing',
   'placeholder',
   'aria-label',
+  'labelHidden',
   'secureTextEntry',
   'variant',
   'ref',
@@ -242,7 +245,11 @@ export function TextInput(props: TextInputProps): JSX.Element {
       {...dataAttrs({ component: 'TextInput', ...props.dataSet })}
     >
       <Show when={label() !== undefined}>
-        <label id={labelId} for={inputId()}>
+        <label
+          id={labelId}
+          for={inputId()}
+          class={props.labelHidden === true ? 'sr-only' : undefined}
+        >
           <FieldName>{label()}</FieldName>
         </label>
       </Show>

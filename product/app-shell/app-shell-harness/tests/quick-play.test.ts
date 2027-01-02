@@ -2,7 +2,6 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { APP_COMPOSITION } from '@product/app-shell-harness/app-composition';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
@@ -39,15 +38,11 @@ const tap = scenarioAction({
     (await actorUi(s, 'alice')).get(handle).tap(),
 });
 
-const searchFor = scenarioAction({
-  name: 'searchForGame',
-  act: async (s, name: string) => searchPeople(name)(await actorUi(s, 'alice')),
-});
-
-async function playFound(s: World, game: string) {
+async function playLink(s: World, game: string) {
   await s.apply(openSpacesTab, 'alice');
-  await s.apply(searchFor, game.replace('-', ' '));
-  await s.apply(tap, `game-found-${game}`);
+  await s.read((world) =>
+    present(world.actors.get('alice'), 'Alice').openLink(`/play/${game}`)
+  );
 }
 
 async function underWay(s: World) {
@@ -97,7 +92,7 @@ test('Online settings opens the ordinary match options without joining the pool'
 
 test('a newcomer meets an easy bot, and everyone else their own last settings', async () => {
   await using s = await openHarness();
-  await playFound(s, 'chess');
+  await playLink(s, 'chess');
   expect((await underWay(s)).difficulty.black).toBe('easy');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-new');
@@ -106,7 +101,7 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
   await underWay(s);
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
 
-  await playFound(s, 'chess');
+  await playLink(s, 'chess');
   expect((await underWay(s)).difficulty.black).toBe('hard');
 }, 120_000);
 
@@ -125,10 +120,10 @@ test('Play now opens an Easy board directly in the current space', async () => {
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
 
-test('a game found by name is played in the space already hosted', async () => {
+test('a game opened by link is played in the space already hosted', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
-  await playFound(s, 'connect-four');
+  await playLink(s, 'connect-four');
   await underWay(s);
   await (await ui(s)).get('game-session-board-column-4').expect.visible(OPENS);
   await s.apply(openSpacesTab, 'alice');
@@ -136,22 +131,22 @@ test('a game found by name is played in the space already hosted', async () => {
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
 
-test('a game under way is shown again, never replaced by another found by name', async () => {
+test('a game under way is shown again, never replaced by another opened by link', async () => {
   await using s = await openHarness();
-  await playFound(s, 'chess');
+  await playLink(s, 'chess');
   const first = await underWay(s);
-  await playFound(s, 'connect-four');
+  await playLink(s, 'connect-four');
   await (await ui(s)).get('space-still-playing').expect.visible(OPENS);
   expect((await underWay(s)).id).toBe(first.id);
 }, 120_000);
 
 test('how to play is offered beside the first game of a kind and not again', async () => {
   await using s = await openHarness();
-  await playFound(s, 'connect-four');
+  await playLink(s, 'connect-four');
   await underWay(s);
   await (await ui(s)).get(LESSON).expect.visible(OPENS);
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
-  await playFound(s, 'connect-four');
+  await playLink(s, 'connect-four');
   await underWay(s);
   await (await ui(s)).get(LESSON).expect.hidden();
 }, 120_000);
@@ -166,6 +161,6 @@ test('the ordinary way to Play Bots still waits for its own start', async () => 
 
 test('a game played alone opens on a puzzle', async () => {
   await using s = await openHarness();
-  await playFound(s, 'sokoban');
+  await playLink(s, 'sokoban');
   await (await ui(s)).get('sokoban-board').expect.visible(OPENS);
 }, 120_000);

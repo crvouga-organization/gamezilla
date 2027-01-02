@@ -226,7 +226,7 @@ export const Settings: Story = {
     const height = frame.offsetHeight;
     await expect(height).toBeGreaterThan(0);
     await expect(
-      dialog.getByRole('switch', { name: 'Let anyone find this space' })
+      dialog.getByRole('switch', { name: 'Show to people you may know' })
     ).toBeVisible();
     await userEvent.click(dialog.getByRole('tab', { name: 'People' }));
     await expect(dialog.getByText('You')).toBeVisible();

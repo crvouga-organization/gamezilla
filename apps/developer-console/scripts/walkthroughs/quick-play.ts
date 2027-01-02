@@ -35,49 +35,6 @@ export async function expectConnectFourReply(p: Pick<Player, 'ui' | 'see'>) {
   await p.see('game-session-status', 'Your turn.');
 }
 
-async function findByName(d: Director) {
-  await open(d);
-  const a = d.actor('A');
-  await d.step(
-    ['no-game', 'Search', 'A'],
-    'Search for a name that no game has',
-    'No game is offered',
-    async () => {
-      await searchPeople('jordan')(a.ui);
-      await a.see(H.searchInput);
-      await a.absent('game-found');
-    }
-  );
-  await d.step(
-    ['named', 'Search', 'A'],
-    'Search for connect',
-    'Connect Four is the first answer',
-    async () => {
-      await searchPeople('connect')(a.ui);
-      await a.see('game-found-connect-four', 'Connect Four');
-    }
-  );
-  await d.step(
-    ['play', 'Connect Four', 'A'],
-    'Press Connect Four',
-    'An empty board is ready and the guest moves first',
-    async () => {
-      await a.hit('game-found-connect-four');
-      await readyBoard(a);
-      await a.see(column);
-    }
-  );
-  await d.step(
-    ['drop', 'Connect Four', 'A'],
-    'Drop a disc in the fourth column',
-    'The computer answers and the turn returns',
-    async () => {
-      await a.loc(column).press('Enter');
-      await expectConnectFourReply(a);
-    }
-  );
-}
-
 async function playFromLobby(d: Director) {
   await open(d);
   const a = d.actor('A');
@@ -357,20 +314,5 @@ export const quickPlay: Plan[] = [
       sources: ['app-shell/play-link'],
     }),
     perform: followPlayLink,
-  },
-  {
-    spec: journey({
-      id: 'find-a-game',
-      title: 'Find a game by its name',
-      description:
-        'A guest searches for a name no game has, then for Connect Four, and plays it from the search result.',
-      features: ['games', 'navigation', 'connect-four'],
-      roles: ['Guest'],
-      routes: ['/search', ...spaceRoutes],
-      states: ['no game', 'game found', 'ready board', 'playing'],
-      sources: ['app-shell/find-a-game'],
-      theme: 'dark',
-    }),
-    perform: findByName,
   },
 ];

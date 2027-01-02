@@ -189,7 +189,7 @@ export const PrepareLink: Story = {
   },
 };
 
-/** The host has let anyone find the space: strangers see it under Discover. */
+/** The host has let anyone find the space: likely friends see it in Explore. */
 export const AnyoneCanFind: Story = { args: { anyoneCanFind: true } };
 
 /** Only the host changes discovery in General settings. */
@@ -198,7 +198,7 @@ export const LetAnyoneFind: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const choice = await body.findByRole('switch', {
-      name: 'Let anyone find this space',
+      name: 'Show to people you may know',
     });
     await expect(choice).not.toBeChecked();
     await userEvent.click(choice);

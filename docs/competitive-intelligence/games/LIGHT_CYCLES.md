@@ -19,7 +19,7 @@ _Nothing recorded._
 | Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
 | Primary navigation | unknown | [partial 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
-| Search | unknown | [present 4/5](../OURS.md#oursglobal-search) |  | 0 |
+| Search | unknown | [present 3/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |

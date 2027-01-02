@@ -193,7 +193,7 @@ function openSettings(audience: SpaceAudience) {
 test('listing a private space does not claim to open it to everyone', () => {
   openSettings({ visibility: 'private', anyone: false });
   const toggle = screen.getByRole('switch', {
-    name: 'List this space in Discover',
+    name: 'Show in Explore',
   });
   expect(toggle).not.toBeChecked();
   fireEvent.click(toggle);
@@ -212,17 +212,17 @@ test('listing a private space does not claim to open it to everyone', () => {
 test('the host cannot toggle discovery before the setting is known', () => {
   openSettings({ visibility: undefined, anyone: undefined });
   const toggle = screen.getByRole('switch', {
-    name: 'List this space in Discover',
+    name: 'Show in Explore',
   });
   expect(toggle).toBeDisabled();
 });
 
 test.each([true, false])(
-  'copying a public link leaves the Discover setting at %s',
+  'copying a public link leaves the Explore setting at %s',
   async (anyone) => {
     const { time, share } = openSettings({ visibility: 'public', anyone });
     const toggle = screen.getByRole('switch', {
-      name: 'Let anyone find this space',
+      name: 'Show to people you may know',
     });
     expect(toggle).toHaveAttribute('aria-checked', String(anyone));
     fireEvent.click(screen.getByRole('tab', { name: 'People' }));
@@ -230,7 +230,7 @@ test.each([true, false])(
     const invite = screen.getByRole('dialog', { name: 'Invite people' });
     expect(within(invite).queryByRole('switch')).toBeNull();
     expect(invite).toHaveTextContent('Anyone with the link can join');
-    expect(invite.textContent?.includes('Discover')).toBe(anyone);
+    expect(invite.textContent?.includes('Explore')).toBe(anyone);
     fireEvent.click(within(invite).getByRole('button', { name: 'Copy link' }));
     expect(await screen.findByTestId('toast')).toHaveTextContent('Link copied');
     expect(share).toHaveBeenCalledTimes(1);

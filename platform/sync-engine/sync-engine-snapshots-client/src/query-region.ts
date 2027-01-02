@@ -110,3 +110,9 @@ export function queryRegionPair<A, B, T>(
     notice: noticeFor([a, b]),
   };
 }
+
+/** Whether a first answer is in, whatever it is: nothing more is on its way. */
+export function regionSettled(region: QueryRegion<unknown>): boolean {
+  if (region.kind === 'not_downloaded') return region.sync !== 'downloading';
+  return region.kind !== 'reading';
+}

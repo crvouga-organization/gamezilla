@@ -285,10 +285,10 @@ test('the host is told what letting anyone find the space means, in words that s
     </ClockProvider>
   ));
   const toggle = screen.getByRole('switch', {
-    name: 'Let anyone find this space',
+    name: 'Show to people you may know',
   });
   const meaning =
-    "When this is on, people you don't know see it under Discover and can join.";
+    'When this is on, friends of friends and people you share a space with see it in Explore and can join.';
   expect(toggle).not.toBeChecked();
   expect(document.body.textContent).toContain(meaning);
   fireEvent.click(toggle);

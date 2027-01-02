@@ -69,12 +69,12 @@ test.each([PHONE, DESKTOP])(
 test('a long search remains editable without being repeated in the empty heading', () => {
   const query = 'a_really_long_username_that_keeps_going_and_going';
   renderSearch(PHONE, query);
-  expect(
-    screen.getByRole('searchbox', { name: 'Search games and people' })
-  ).toHaveValue(query);
+  expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue(
+    query
+  );
   const status = screen.getByRole('status');
-  expect(status).toHaveTextContent('No games or people found');
-  expect(status).toHaveTextContent('Try another game title or username.');
+  expect(status).toHaveTextContent('Nobody found');
+  expect(status).toHaveTextContent('Try another username.');
   expect(status).not.toHaveTextContent(query);
 });
 

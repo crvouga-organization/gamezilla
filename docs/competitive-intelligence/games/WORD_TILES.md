@@ -32,7 +32,7 @@
 | Guest progress carries over | unrated | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [scrabble-go.guest-to-account-carryover](../rivals/SCRABBLE_GO.md#scrabble-goguest-to-account-carryover) | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [scrabble-go.primary-navigation](../rivals/SCRABBLE_GO.md#scrabble-goprimary-navigation) 3/5 | 5 |
-| Search | unrated | [present 4/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
+| Search | unrated | [present 3/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
 | Return to unfinished play | level | [present 4/5](../OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [scrabble-go.game-catalog](../rivals/SCRABBLE_GO.md#scrabble-gogame-catalog) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |

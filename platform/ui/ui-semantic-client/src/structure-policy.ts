@@ -440,7 +440,7 @@ export function regionPlan(purpose: RegionPurpose): ScrollViewProps {
 }
 
 const listings = {
-  search: { fill: true, gap: 'xl', paddingBottom: 'xl' },
+  search: { fill: true, gap: 'xl', paddingTop: 'xs', paddingBottom: 'xl' },
   spaces: { fill: true, paddingX: 'xs', paddingY: 'xs' },
 } as const satisfies Record<string, ScrollViewProps>;
 export type ListingPurpose = keyof typeof listings;

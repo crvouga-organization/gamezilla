@@ -33,12 +33,12 @@ One verdict per feature, or per feature and game where our audit went game by ga
 
 | Verdict | Features |
 | --- | --- |
-| level | 43 |
+| level | 44 |
 | unrated | 41 |
 | unknown | 40 |
 | behind | 39 |
 | incomplete | 28 |
-| ahead | 12 |
+| ahead | 11 |
 | missing | 10 |
 | unmatched | 5 |
 
@@ -62,7 +62,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Plato](rivals/PLATO.md) | 19 | 3 | 6 | 7 | 94 |
 | [PlayOK](rivals/PLAYOK.md) | 10 | 9 | 22 | 36 | 28 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 4 | 0 | 0 | 16 | 94 |
-| [CrazyGames](rivals/CRAZYGAMES.md) | 10 | 7 | 22 | 22 | 64 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 10 | 8 | 21 | 22 | 64 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 5 | 5 | 6 | 2 | 32 |
 | [NYT Games](rivals/NYT_GAMES.md) | 4 | 0 | 0 | 21 | 25 |
 | [Poki](rivals/POKI.md) | 21 | 18 | 13 | 25 | 48 |
@@ -71,7 +71,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Fleet Battle](rivals/FLEET_BATTLE.md) | 18 | 14 | 10 | 17 | 25 |
 | [GamePigeon](rivals/GAME_PIGEON.md) | 4 | 0 | 0 | 23 | 87 |
 | [Classic Words](rivals/CLASSIC_WORDS.md) | 6 | 0 | 0 | 43 | 38 |
-| [Colonist](rivals/COLONIST.md) | 9 | 6 | 5 | 9 | 21 |
+| [Colonist](rivals/COLONIST.md) | 9 | 7 | 4 | 9 | 21 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 6 | 0 | 0 | 3 | 56 |
 | [Dot Link](rivals/DOT_LINK.md) | 3 | 0 | 0 | 5 | 57 |
 | [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md) | 4 | 0 | 0 | 6 | 80 |

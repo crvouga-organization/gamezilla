@@ -32,7 +32,7 @@
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
-| Search | ahead | [present 4/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
+| Search | level | [present 3/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionspong) |  | 0 |

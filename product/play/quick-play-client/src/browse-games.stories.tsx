@@ -2,17 +2,16 @@ import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BrowseGames } from './browse-games';
-import type { GameFound } from './game-search';
-import { GamesFoundView } from './games-found-view';
+import type { QuickPlayGame } from './quick-play-games';
 
-const CHESS: GameFound['game'] = {
+const CHESS: QuickPlayGame = {
   id: games.chess,
   name: 'Chess',
   goal: 'Trap the other king in checkmate.',
   alsoCalled: '',
   kinds: ['computer', 'person', 'puzzle'],
 };
-const SOKOBAN: GameFound['game'] = {
+const SOKOBAN: QuickPlayGame = {
   id: games.sokoban,
   name: 'Sokoban',
   goal: 'Push each crate onto a target.',
@@ -22,67 +21,13 @@ const SOKOBAN: GameFound['game'] = {
 
 const meta = {
   id: 'screens-search-games',
-  title: 'Screens/Search/Games',
-  component: GamesFoundView,
+  title: 'Screens/Play/Browse games',
+  component: BrowseGames,
   tags: ['autodocs'],
-  args: { found: [{ game: CHESS, starts: 'computer' }], onPlay: fn() },
-} satisfies Meta<typeof GamesFoundView>;
+  args: { games: [CHESS, SOKOBAN], onPlay: fn() },
+} satisfies Meta<typeof BrowseGames>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/** A named game offers its supported modes. */
-export const GameByName: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bot = await canvas.findByTestId('game-found-chess');
-    const more = canvas.getByRole('button', {
-      name: 'More ways to play Chess',
-    });
-    const overlay = within(canvasElement.ownerDocument.body);
-    await expect(bot).toHaveTextContent('Play a bot');
-    await expect(canvas.queryByText('Find match')).not.toBeInTheDocument();
-    for (const action of [bot, more]) {
-      const box = action.getBoundingClientRect();
-      await expect(box.right).toBeLessThanOrEqual(
-        canvasElement.getBoundingClientRect().right
-      );
-      await expect(box.height).toBeGreaterThanOrEqual(44);
-      await expect(box.width).toBeGreaterThanOrEqual(44);
-    }
-    await userEvent.click(bot);
-    await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'computer');
-    await userEvent.click(more);
-    await expect(args.onPlay).toHaveBeenCalledTimes(1);
-    await userEvent.click(
-      await overlay.findByRole('menuitem', { name: 'Find match' })
-    );
-    await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'person');
-    await userEvent.click(more);
-    await userEvent.click(
-      await overlay.findByRole('menuitem', { name: 'Puzzle' })
-    );
-    await expect(args.onPlay).toHaveBeenCalledWith(games.chess, 'puzzle');
-    await expect(args.onPlay).toHaveBeenCalledTimes(3);
-  },
-};
-
-/** Asking for puzzles lists the games that have them. */
-export const Puzzles: Story = {
-  args: {
-    found: [
-      { game: CHESS, starts: 'puzzle' },
-      { game: SOKOBAN, starts: 'puzzle' },
-    ],
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Sokoban puzzle')).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: /Sokoban puzzle/ })
-    );
-    await expect(args.onPlay).toHaveBeenCalledWith(games.sokoban, 'puzzle');
-  },
-};
 
 /** Browsing by mode changes the next game without changing the search field. */
 export const BrowseByMode: Story = {

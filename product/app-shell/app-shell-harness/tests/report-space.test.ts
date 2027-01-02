@@ -1,6 +1,7 @@
 import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
+import { befriendInCommon } from '@product/app-shell-harness/friend-in-common';
 import { turnSpaceDiscovery } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -9,8 +10,7 @@ import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';
-import { openHarness } from '@product/test-world-harness/open-harness';
-import { spacesSystem } from './spaces-system';
+import { openHarness } from './open-app-harness';
 
 function reports(s: ProductHarness) {
   return s.harness.serverSql.sqlClient.query(sql<{
@@ -46,11 +46,6 @@ async function lobby(s: ProductHarness, actor: string) {
 
 async function hostSpace(s: ProductHarness) {
   const { account, ui } = await lobby(s, 'alice');
-  const now = new Date(s.session.scheduler.clock.now()).toISOString();
-  await s.harness.serverSql.sqlClient.run(sql`
-    INSERT INTO profile (id, username, username_norm, created_at, updated_at)
-    VALUES (${account}, 'alice', 'alice', ${now}, ${now})
-  `);
   await ui.get(Handles.spaceStart).tap();
   await ui.get(Handles.spaceActive).expect.visible();
   const id = (await readSpaceLink(s, 'alice'))?.split('/').at(-1);
@@ -61,32 +56,32 @@ async function hostSpace(s: ProductHarness) {
 async function discover(s: ProductHarness) {
   const { account, ui } = await lobby(s, 'bob');
   const page = await actorPage(s, 'bob');
-  const tabs = page.querySelectorAll<HTMLElement>(
-    '[data-actor="bob"] [role="tab"]'
-  );
-  const tab = [...tabs].find((item) => item.textContent === 'Discover');
-  if (!tab) throw new Error('Missing Discover tab');
-  tab.click();
+  await ui.get(Handles.tabSearch).tap();
+  await ui.get(Handles.searchInput).expect.visible();
   await s.session.waitForIdle();
   return { reporter: account, ui, page };
 }
 
 test('reporting a recommended space blocks the host and sends the exact space for review', async () => {
-  await using s = await openHarness(spacesSystem, { mode: 'fast' });
+  await using s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');
   const { host, id } = await s.read(hostSpace);
   await s.apply(turnSpaceDiscovery, 'alice');
   await s.apply(signInWithGoogle, 'bob');
+  await s.read(befriendInCommon, 'alice', 'bob');
   const { reporter, ui, page } = await s.read(discover);
+  const more = ui.get(`more-space-${id}`);
   const report = ui.get(`report-space-${id}`);
   const join = ui.get(`recommended-space-join-${id}`);
   await join.expect.visible();
+  await more.tap();
   await report.tap();
   await ui.get('report-content-cancel').tap();
   await join.expect.visible();
   expect(await s.read(reports)).toEqual([]);
   expect(await s.read(blocks)).toEqual([]);
 
+  await more.tap();
   await report.tap();
   await ui.get('report-content-submit').tap();
   await s.until(
@@ -110,9 +105,7 @@ test('reporting a recommended space blocks the host and sends the exact space fo
   expect(await s.read(blocks)).toEqual([
     { blocker_id: reporter, blocked_id: host },
   ]);
-  await ui
-    .get('recommended-spaces-section')
-    .expect.text('Nothing to discover yet', { exact: false });
+  await ui.get('recommended-spaces-section').expect.hidden();
   await report.expect.hidden();
   await join.expect.hidden();
 }, 30_000);

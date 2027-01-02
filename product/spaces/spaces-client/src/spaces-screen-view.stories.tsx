@@ -138,30 +138,6 @@ export const Empty: Story = {
   },
 };
 
-/** Nobody has let strangers find their space: no game is pushed. */
-export const NothingToDiscover: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      onPlayNow={args.onPlayNow}
-      cardActions={args.cardActions}
-      recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: /Discover/ }));
-    await expect(
-      await canvas.findByText('Nothing to discover yet')
-    ).toBeVisible();
-  },
-};
-
 /**
  * Spaces to join but none hosted: no "Hosting" group, only "Shared with
  * you"; a lone card spans the row on a wide screen.
@@ -359,21 +335,6 @@ export const WithMinimizedSpace: Story = {
         await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
       }
     }
-  },
-};
-
-/**
- * The Discover tab with spaces to find: each says why it is suggested and
- * has its own Join, apart from the viewer's own spaces.
- */
-export const DiscoverSpaces: Story = {
-  ...WithRecommendedSpaces,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tab = await canvas.findByRole('tab', { name: /Discover/ });
-    await userEvent.click(tab);
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await expect(await canvas.findByText('Hearts on Thursdays')).toBeVisible();
   },
 };
 

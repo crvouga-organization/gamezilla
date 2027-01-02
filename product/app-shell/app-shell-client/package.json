@@ -62,6 +62,7 @@
     "@platform/turn-game-shared": "workspace:*",
     "@product/app-root-shared": "workspace:*",
     "@product/auth-client": "workspace:*",
+    "@product/friends-shared": "workspace:*",
     "@product/game-sensory-client": "workspace:*",
     "@product/product-identity-shared": "workspace:*",
     "@product/test-ids-shared": "workspace:*",

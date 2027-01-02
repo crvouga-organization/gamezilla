@@ -257,7 +257,7 @@ test('Share from the game opens only the invitation and closes to the game', asy
   const invite = screen.getByRole('dialog', { name: 'Invite people' });
   expect(invite).toHaveTextContent('This space is private.');
   expect(invite).not.toHaveTextContent('Anyone with the link');
-  expect(invite).not.toHaveTextContent('Discover');
+  expect(invite).not.toHaveTextContent('Explore');
   expect(screen.queryByTestId(Handles.spaceMembersClose)).toBeNull();
   expect(screen.queryByRole('switch')).toBeNull();
   expect(calls).toEqual([]);
@@ -276,5 +276,5 @@ test('unknown link access never claims that anyone can join', async () => {
   const invite = screen.getByRole('dialog', { name: 'Invite people' });
   expect(invite).toHaveTextContent('The host must be online.');
   expect(invite).not.toHaveTextContent('Anyone with the link');
-  expect(invite).not.toHaveTextContent('Discover');
+  expect(invite).not.toHaveTextContent('Explore');
 });

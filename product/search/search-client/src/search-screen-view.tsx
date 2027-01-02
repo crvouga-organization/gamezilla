@@ -2,11 +2,8 @@ import {
   deferredComponent,
   expectSoon,
 } from '@platform/async-client/deferred-component';
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  Heading,
-  Narrative,
-} from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import {
@@ -25,7 +22,14 @@ import { searchResultPhase } from '@product/search-shared/search-result-phase';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Loading as Suspense, Switch } from 'solid-js';
+import {
+  children,
+  createMemo,
+  Match,
+  Show,
+  Loading as Suspense,
+  Switch,
+} from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';
 import type { HistoryStatus } from './use-search-history';
 
@@ -50,9 +54,7 @@ export type SearchScreenViewProps = {
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
   readonly recentStatus?: HistoryStatus | undefined;
-  /** Matching games for the current query, before any people it found. */
-  readonly games?: JSX.Element | undefined;
-  /** Discoverable content (public spaces, games, people) shown while browsing Explore. */
+  /** People and spaces to explore, ahead of recent searches while the field is empty. */
   readonly explore?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
   /** Set when the person may not search people; shown once they type. */
@@ -73,8 +75,6 @@ export type SearchScreenViewProps = {
 
 type SearchResultsProps = {
   readonly query: string;
-  /** Games already answer this search, so nobody found is only a note. */
-  readonly answered?: boolean | undefined;
   readonly search: PeopleSearchState;
   readonly renderUserRow: (
     user: UserSearchResult,
@@ -136,33 +136,16 @@ function SearchNeedsConnection(props: {
 }
 
 function SearchFailed(props: {
-  readonly answered: boolean;
   readonly onRetry?: (() => Promise<unknown>) | undefined;
 }): JSX.Element {
   return (
-    <Show
-      when={props.answered}
-      fallback={
-        <Failure
-          read="absent"
-          scope="section"
-          title={<Trans>Couldn’t search for people</Trans>}
-          retry={() => Promise.resolve(props.onRetry?.())}
-          dataSet={{ testid: 'search-failed' }}
-        />
-      }
-    >
-      <Alert
-        severity="error"
-        action={{
-          label: <Trans>Try again</Trans>,
-          run: () => void props.onRetry?.(),
-        }}
-        dataSet={{ testid: 'search-failed' }}
-      >
-        <Trans>Couldn’t search for people.</Trans>
-      </Alert>
-    </Show>
+    <Failure
+      read="absent"
+      scope="section"
+      title={<Trans>Couldn’t search for people</Trans>}
+      retry={() => Promise.resolve(props.onRetry?.())}
+      dataSet={{ testid: 'search-failed' }}
+    />
   );
 }
 
@@ -172,11 +155,6 @@ function SearchResultsBody(
   const { t } = useLingui();
   return (
     <Section purpose="collection">
-      <Show when={props.answered}>
-        <Heading purpose="section">
-          <Trans>People</Trans>
-        </Heading>
-      </Show>
       <Show when={props.search.needsConnection}>
         <Alert
           cause="offline"
@@ -218,27 +196,16 @@ function SearchResultsBody(
   );
 }
 
-function SearchNobody(props: { readonly answered: boolean }): JSX.Element {
+function SearchNobody(): JSX.Element {
   return (
-    <Show
-      when={props.answered}
-      fallback={
-        <Empty
-          scope="page"
-          announce
-          subject="search"
-          title={<Trans>No games or people found</Trans>}
-          body={<Trans>Try another game title or username.</Trans>}
-          dataSet={{ testid: Handles.searchEmpty }}
-        />
-      }
-    >
-      <Section purpose="unit" testId={Handles.searchEmpty}>
-        <Narrative purpose="annotation" update="event">
-          <Trans>No people by that name.</Trans>
-        </Narrative>
-      </Section>
-    </Show>
+    <Empty
+      scope="page"
+      announce
+      subject="search"
+      title={<Trans>Nobody found</Trans>}
+      body={<Trans>Try another username.</Trans>}
+      dataSet={{ testid: Handles.searchEmpty }}
+    />
   );
 }
 
@@ -269,38 +236,19 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
           <Trans>People search is unavailable right now.</Trans>
         </Alert>
       </Match>
-      <Match when={phase() === 'needs-connection' && props.answered}>
-        <Alert
-          cause="offline"
-          dataSet={{ testid: Handles.searchNeedsConnection }}
-        >
-          <Trans>Connect to search for people.</Trans>
-        </Alert>
-      </Match>
       <Match when={phase() === 'needs-connection'}>
         <SearchNeedsConnection failed={props.search.failed} />
       </Match>
       <Match when={phase() === 'failed'}>
-        <SearchFailed
-          answered={props.answered === true}
-          onRetry={phaseState().onRetry}
-        />
+        <SearchFailed onRetry={phaseState().onRetry} />
       </Match>
       <Match when={hasResults()}>
         <SearchResultsBody
           query={props.query}
-          answered={props.answered}
           search={props.search}
           renderUserRow={props.renderUserRow}
           searching={phase() === 'searching'}
           onRetry={phaseState().onRetry}
-        />
-      </Match>
-      <Match when={phase() === 'searching' && props.answered}>
-        <Loading
-          scope="operation"
-          label={t`Searching for people…`}
-          dataSet={{ testid: Handles.searchLoading }}
         />
       </Match>
       <Match when={phase() === 'searching'}>
@@ -311,7 +259,7 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
         />
       </Match>
       <Match when={phase() === 'empty'}>
-        <SearchNobody answered={props.answered === true} />
+        <SearchNobody />
       </Match>
     </Switch>
   );
@@ -323,16 +271,11 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
   return (
     <>
       <Show when={paused()}>
-        <SearchRateLimited
-          hasResults={
-            props.answered === true || props.search.results.length > 0
-          }
-        />
+        <SearchRateLimited hasResults={props.search.results.length > 0} />
       </Show>
       <Show when={!paused() || props.search.results.length > 0}>
         <SearchPhaseContent
           query={props.query}
-          answered={props.answered}
           search={props.search}
           renderUserRow={props.renderUserRow}
           onRetry={props.onRetry}
@@ -352,12 +295,11 @@ function SearchIdle(
     | 'onClearRecent'
   >
 ): JSX.Element {
-  const { t } = useLingui();
-  const puzzle = () => t`puzzle`;
   const hasRecent = () =>
     props.recentQueries.length > 0 || props.recentStatus !== undefined;
   return (
     <Records purpose="search">
+      {props.explore}
       <Show when={hasRecent()}>
         <SearchRecentQueries
           queries={props.recentQueries}
@@ -365,20 +307,6 @@ function SearchIdle(
           onSelect={(query) => props.onSelectRecent(query)}
           onClear={() => props.onClearRecent()}
         />
-      </Show>
-      <Show
-        when={props.explore}
-        fallback={
-          <Show when={!hasRecent()}>
-            <Narrative purpose="annotation">
-              <Trans>
-                Search for people, public spaces, or games like “{puzzle()}”.
-              </Trans>
-            </Narrative>
-          </Show>
-        }
-      >
-        {(explore) => explore()}
       </Show>
     </Records>
   );
@@ -389,7 +317,8 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   expectSoon(SearchResultsList.preload);
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
-  const games = createMemo(() => props.games);
+  const explore = children(() => props.explore);
+  createSteadyRenderEffect(explore, () => undefined);
 
   return (
     <Directory
@@ -401,8 +330,9 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           name="people-search"
           value={props.query}
           onEdit={(query) => props.onQueryChange(query)}
-          placeholder={t`Search people, spaces, and games`}
-          accessibleName={t`Explore people, spaces, and games`}
+          placeholder={t`Search people`}
+          accessibleName={t`Search people`}
+          labelledByHeading
           initial
           dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
         />
@@ -410,7 +340,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
     >
       <Show when={showRecent()}>
         <SearchIdle
-          explore={props.explore}
+          explore={explore()}
           recentQueries={props.recentQueries}
           recentStatus={props.recentStatus}
           onSelectRecent={props.onSelectRecent}
@@ -419,19 +349,12 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
       </Show>
       <Show when={!showRecent()}>
         <Records purpose="search">
-          {games()}
           <Show when={props.denial}>
-            {(denial) => (
-              <Restriction
-                denial={denial()}
-                scope={games() === undefined ? 'page' : 'task'}
-              />
-            )}
+            {(denial) => <Restriction denial={denial()} scope="page" />}
           </Show>
           <Show when={props.denial === undefined}>
             <SearchResults
               query={trimmed()}
-              answered={games() !== undefined}
               search={props.search}
               renderUserRow={props.renderUserRow}
               onRetry={props.onRetry}

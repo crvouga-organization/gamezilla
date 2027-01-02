@@ -79,12 +79,12 @@ function Discoverability(props: {
       <PreferenceToggle
         title={
           props.discovery.visibility === 'public'
-            ? t`Let anyone find this space`
-            : t`List this space in Discover`
+            ? t`Show to people you may know`
+            : t`Show in Explore`
         }
         description={
           props.discovery.visibility === 'public'
-            ? t`When this is on, people you don't know see it under Discover and can join. Your friends can always see it.`
+            ? t`When this is on, friends of friends and people you share a space with see it in Explore and can join. Your friends can always see it.`
             : t`Listing this space doesn't change who can join.`
         }
         value={props.discovery.anyone === true}

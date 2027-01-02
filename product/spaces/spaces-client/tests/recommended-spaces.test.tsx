@@ -51,7 +51,7 @@ function mount(initial: readonly RecommendedSpace[]) {
   const [spaces, setSpaces] = createSignal(initial);
   const join = mock((_id: string) => {});
   const retry = mock(() => Promise.resolve());
-  const [problem, setProblem] = createSignal<'offline' | 'failed' | 'denied'>();
+  const [problem, setProblem] = createSignal<'offline' | 'failed'>();
   const issue = () => {
     const kind = problem();
     return kind && { kind, retry };
@@ -74,12 +74,7 @@ function mount(initial: readonly RecommendedSpace[]) {
     container,
     join,
     retry,
-    async pass(ms: number) {
-      await new Promise<void>((resolve) => setImmediate(resolve));
-      time.clock.advance(ms);
-      flush();
-    },
-    problem(next?: 'offline' | 'failed' | 'denied') {
+    problem(next?: 'offline' | 'failed') {
       setProblem(next);
       flush();
     },
@@ -91,7 +86,7 @@ function mount(initial: readonly RecommendedSpace[]) {
 }
 
 test.each([390, 1440])(
-  'Discover uses native host links and only cues in-app navigation at %i px',
+  'Explore uses native host links and only cues in-app navigation at %i px',
   (width) => {
     const time = createHarnessClock();
     const size = { width, height: 844 };
@@ -138,14 +133,12 @@ test('untitled recommendations name the host once and distinguish the Join butto
   expect(join).toHaveBeenCalledWith('Library');
 });
 
-test('two spaces with the same name keep distinct actions as the filter changes', () => {
+test('two spaces with the same name keep distinct actions', () => {
   const { join } = mount([open, { ...hosted, title: open.title }]);
   fireEvent.click(
     screen.getByRole('button', { name: 'Join Library (2 of 2)' })
   );
   expect(join).toHaveBeenCalledWith('Cafe');
-  choose('With friends (1)');
-  expect(screen.getByRole('button', { name: 'Join Library' })).toBeVisible();
 });
 
 test('a live recommendation refresh preserves the focused Join button and updates its name', () => {
@@ -159,43 +152,21 @@ test('a live recommendation refresh preserves the focused Join button and update
   expect(join).toHaveBeenCalledWith('Library');
 });
 
-test('Discover separates a failed read from a real empty result and offers retry', async () => {
-  const { problem, retry, pass } = mount([]);
-  for (const cause of ['offline', 'failed'] as const) {
-    problem(cause);
-    expect(screen.queryByText('Nothing to discover yet')).toBeNull();
-    expect(screen.getByText('Couldn’t load recommended spaces')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await pass(1_000);
-  }
-  expect(retry).toHaveBeenCalledTimes(2);
-  problem('denied');
-  expect(screen.getByText('Recommendations unavailable')).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
-  problem();
-  expect(screen.getByText('Nothing to discover yet')).toBeVisible();
-});
-
-test('a failed refresh keeps saved recommendations and the selected filter', () => {
+test('spaces a failed refresh left behind stay, and say so', () => {
   const { problem, retry } = mount(all);
-  choose('With friends (2)');
+  const before = shown();
   problem('offline');
   expect(
     screen.getByText('Showing saved spaces. Connect to join.')
   ).toBeVisible();
-  expect(shown()).toEqual(['Cafe', 'Club']);
+  expect(shown()).toEqual(before);
   problem('failed');
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(retry).toHaveBeenCalledTimes(1);
+  expect(shown()).toEqual(before);
   problem();
-  expect(shown()).toEqual(['Cafe', 'Club']);
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
-
-function choose(name: string) {
-  fireEvent.click(screen.getByRole('radio', { name }));
-  flush();
-}
 
 function shown() {
   return screen
@@ -205,73 +176,36 @@ function shown() {
     );
 }
 
-test('Discover filters the ranked list by friend hosts and joined friends and keeps the same Join destination', () => {
+test('spaces keep their ranked order, say who is inside and join in one press', () => {
   const { container, join } = mount(all);
   expect(shown()).toEqual(['Library', 'Cafe', 'Park', 'Club']);
   expect(container.textContent).toContain('0 joined');
-  expect(container.textContent).toContain(
-    '1 joined · Hosted by your friend morgan'
-  );
-  expect(container.textContent).toContain('4 joined · morgan hosts');
-  expect(container.textContent).not.toMatch(/Austin|nearby/i);
+  expect(container.textContent).toContain('Your friend morgan · 1 joined');
+  expect(container.textContent).toContain('morgan hosts · 4 joined');
+  expect(container.textContent).toContain('You may know morgan · 0 joined');
   expect(container.textContent).toContain('3 joined, including 2 friends');
   expect(container.textContent).not.toMatch(
-    /active now|online|playing now|friends inside/i
+    /Austin|nearby|active now|online|playing now|friends inside/i
   );
-  choose('With friends (2)');
-  expect(shown()).toEqual(['Cafe', 'Club']);
+  expect(screen.queryByRole('radiogroup')).toBeNull();
   fireEvent.click(screen.getByTestId('recommended-space-join-Club'));
-  expect(join).toHaveBeenCalledWith('Club');
   expect(join).toHaveBeenCalledTimes(1);
-  choose('All (4)');
-  expect(shown()).toEqual(['Library', 'Cafe', 'Park', 'Club']);
+  expect(join).toHaveBeenCalledWith('Club');
 });
 
-test('an active filter follows changing recommendations and always offers a way back to All', () => {
-  const { container, update } = mount(all);
-  choose('With friends (2)');
-  update([suggestion('Club', 'friends_inside', 2, 1), nearby]);
+test('with no space to join the section takes no room, whatever the reason', () => {
+  const { container, problem, update } = mount([]);
+  const nothing = () =>
+    expect(container.querySelector('[data-testid]')).toBeNull();
+  nothing();
+  expect(container.textContent).toBe('');
+  problem('offline');
+  nothing();
+  problem('failed');
+  nothing();
+  problem();
+  update([joined]);
   expect(shown()).toEqual(['Club']);
-  expect(container.textContent).toContain('2 joined, including 1 friend');
-  expect(screen.getByTestId('recommended-spaces-friends').textContent).toBe(
-    'With friends (1)'
-  );
-  update([open, nearby]);
-  expect(shown()).toEqual([]);
-  expect(screen.getByRole('status')).toHaveTextContent(
-    'No spaces with friends'
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Show all spaces' }));
-  flush();
-  expect(shown()).toEqual(['Library', 'Park']);
-  expect(screen.queryByRole('radiogroup')).toBeNull();
-});
-
-test('single-category recommendations and an empty directory need no filter', () => {
-  const { update } = mount([hosted, joined]);
-  expect(screen.queryByRole('radiogroup')).toBeNull();
-  expect(shown()).toEqual(['Cafe', 'Club']);
-  update(all);
-  choose('With friends (2)');
   update([]);
-  expect(screen.queryByRole('radiogroup')).toBeNull();
-  expect(screen.getByText('Nothing to discover yet')).toBeDefined();
-  update([open, joined]);
-  expect(shown()).toEqual(['Library', 'Club']);
-});
-
-test('with nothing to discover no game is pushed at the viewer', () => {
-  const time = createHarnessClock();
-  const size = { width: 390, height: 844 };
-  const { container } = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="content" viewport={size} collection={size}>
-        <RecommendedSpacesView spaces={[]} onJoinSpace={() => undefined} />
-      </TaskContext>
-    </ClockProvider>
-  ));
-  expect(container.textContent).toContain(
-    'A space shows up here when its host lets anyone find it.'
-  );
-  expect(screen.queryByRole('button', { name: 'Pick a game' })).toBeNull();
+  nothing();
 });

@@ -1,7 +1,3 @@
-import {
-  Collection,
-  Entry,
-} from '@platform/ui-semantic-client/semantic-collection';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -50,15 +46,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** New visitors can search for people, games and puzzles. */
+/** One field, named for a screen reader and by its placeholder for everyone else. */
 export const Idle: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('searchbox', { name: 'Search games and people' })
+      await canvas.findByRole('searchbox', { name: 'Search people' })
     ).toHaveValue('');
-    await expect(canvas.getByText(/also search for “puzzle”/)).toBeVisible();
-    await expect(canvas.queryByTestId('browse-games')).not.toBeInTheDocument();
   },
 };
 
@@ -105,17 +99,15 @@ export const ResultsWithoutFriends: Story = {
   },
 };
 
-/** A completed search with no game or person offers one way to try again. */
+/** A completed search with nobody offers one way to try again. */
 export const NoResults: Story = {
   args: { query: 'zz_nobody' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const status = await canvas.findByTestId('search-empty');
     await expect(status).toHaveAttribute('role', 'status');
-    await expect(status).toHaveTextContent('No games or people found');
-    await expect(status).toHaveTextContent(
-      'Try another game title or username.'
-    );
+    await expect(status).toHaveTextContent('Nobody found');
+    await expect(status).toHaveTextContent('Try another username.');
     await expect(canvas.getByRole('searchbox')).toBeEnabled();
   },
 };
@@ -131,37 +123,6 @@ export const Offline: Story = {
     const heading = await canvas.findByText('Connect to search for people');
     await expect(heading.closest('[role="status"]')).toBeVisible();
     await expect(canvas.queryByTestId('search-empty')).not.toBeInTheDocument();
-  },
-};
-
-/** Only people search needs the network when the game is already here. */
-export const OfflineWithGame: Story = {
-  args: { query: 'puzzle', search: { ...IDLE, needsConnection: true } },
-  render: (args) => (
-    <SearchScreenView
-      query={args.query}
-      recentQueries={args.recentQueries}
-      search={args.search}
-      renderUserRow={args.renderUserRow}
-      onQueryChange={args.onQueryChange}
-      onSelectRecent={args.onSelectRecent}
-      onClearRecent={args.onClearRecent}
-      games={
-        <Collection scope="topic" title="Games">
-          <Entry behavior="open" title="Sokoban puzzle" run={fn()} />
-        </Collection>
-      }
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole('button', { name: 'Sokoban puzzle' })
-    ).toBeVisible();
-    await expect(
-      canvas.getByText('Connect to search for people.')
-    ).toBeVisible();
-    await expect(canvas.queryByText('Connect to search for people')).toBeNull();
   },
 };
 
@@ -196,10 +157,10 @@ export const LongQuery: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('searchbox', { name: 'Search games and people' })
+      canvas.getByRole('searchbox', { name: 'Search people' })
     ).toHaveValue(args.query);
     const status = await canvas.findByTestId('search-empty');
-    await expect(status).toHaveTextContent('No games or people found');
+    await expect(status).toHaveTextContent('Nobody found');
     await expect(status).not.toHaveTextContent(args.query);
   },
 };

@@ -806,13 +806,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 2/5
 
-The Games tab in the Spaces lobby and an empty Search show all ten games before a player creates a space. Each row gives the goal and names the action. Bots and Online each list eight games, and Puzzles lists four. Typing finds games by name or mode alongside people.
+Players choose a game once they have started a space, or open one from its link. No screen lists the games before that, and games cannot be searched by name.
 
-**Why.** Players can see what each game involves, but All games shows only one action per game. Typing replaces the mode filters and clearing the search resets them.
+**Why.** Every game is a few taps away, but a player has to start a space to see what there is to play.
 
 **Limits.** Players cannot filter the catalogue by group size, playing time or difficulty.
 
-Proof: [source](../../product/play/quick-play-client/src/browse-games.tsx), [source](../../product/spaces/spaces-client/src/lobby-games.tsx), [source](../../product/app-shell/app-shell-client/src/search-with-games.tsx), [spec](../../product/app-shell/specs/play-from-lobby.feature), [test](../../product/app-shell/app-shell-client/tests/app-composition.test.tsx), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx)
+Proof: [source](../../product/play/quick-play-client/src/browse-games.tsx), [source](../../product/spaces/spaces-client/src/lobby-games.tsx), [source](../../product/app-shell/app-shell-client/src/explore-people.tsx), [spec](../../product/app-shell/specs/play-from-lobby.feature), [test](../../product/app-shell/app-shell-client/tests/app-composition.test.tsx), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx)
 
 #### ours.game-history
 
@@ -926,15 +926,15 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.global-search
 
-present · 4/5
+present · 3/5
 
-Search finds people by public profile details and games by name or alias, including group variants of Quoridor, Light Cycles and Word Tiles. Players can open a puzzle for supported games. Typing or clearing a name keeps the selected mode. Online shows player count and pace. Returning from My games and stats restores the query, mode, scroll position and focus. Recent searches stay with the active account.
+Explore finds people by public profile details. Before anything is typed it shows spaces to join, friends, and people the player may know. It does not find games. Recent searches stay with the active account.
 
-**Why.** One search reaches people, games and puzzle modes. A separate history field combines player, game, result, date, clock and opening terms offline without sending them to people search or adding them to recent searches.
+**Why.** Search reaches people but not games. A separate history field combines player, game, result, date, clock and opening terms offline without sending them to people search or adding them to recent searches.
 
 **Limits.** My games and stats can search only records and names available on this device. Search finds puzzle modes by game. Individual puzzles and spaces have separate screens.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/app-shell/app-shell-client/tests/search-return.test.tsx)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [test](../../product/app-shell/app-shell-client/tests/browse-games.test.tsx), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/search-return.test.tsx)
 
 #### ours.guest-play
 
@@ -1940,33 +1940,33 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-The main bar offers Spaces, Search, Notifications and Profile. A running space has its own controls and a way back to the game. The desktop command palette and game search provide shortcuts.
+The main bar offers Spaces, Explore, Notifications and Profile. A running space has its own controls and a way back to the game. The desktop command palette provides shortcuts.
 
 **Why.** Search can open chess or its puzzles directly if the player knows what to type. The persistent bar gives neither puzzles nor matchmaking a named destination.
 
-Proof: [source](../../product/app-shell/app-root-client/src/app-tabs.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [source](../../product/app-shell/app-root-client/src/app-commands.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [test](../../product/app-shell/app-root-client/tests/space-bar-destinations.test.tsx), [spec](../../product/app-shell/specs/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [source](../../product/play/quick-play-client/src/game-search.tsx)
+Proof: [source](../../product/app-shell/app-root-client/src/app-tabs.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [source](../../product/app-shell/app-root-client/src/app-commands.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [test](../../product/app-shell/app-root-client/tests/space-bar-destinations.test.tsx), [spec](../../product/app-shell/specs/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette)
 
 #### ours.private-game
 
 present · 3/5
 
-A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. Strangers do not find a new space until its host lets anyone find it.
+A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. Friends see a new space; friends of friends see it only once its host shows it in Explore, and strangers never do.
 
 **Why.** Privacy is the starting point and needs no setting, but it works at the level of the room: one game inside a space cannot be hidden from the other people in it.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts)
+Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [spec](../../product/app-shell/specs/explore.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts)
 
 #### ours.public-open-games
 
 partial · 2/5
 
-The Discover tab shows up to 6 recommended joinable spaces out of at most 10 found, and only those whose host lets anyone find them. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.
+Explore shows up to 6 joinable spaces of friends and people the player may know, never those of strangers. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.
 
 **Why.** A short list of rooms with an often empty state is a weak answer to a lobby where a player sees and picks a waiting opponent.
 
 **Limits.** Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found.
 
-Proof: [source](../../product/spaces/spaces-client/src/recommended-spaces-section.tsx), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/recommended-spaces.test.tsx), [test](../../product/spaces/spaces-harness/tests/recommended-spaces-visibility.test.ts), [spec](../../product/play/specs/game-session-open-places.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
+Proof: [source](../../product/spaces/spaces-client/src/recommended-spaces-section.tsx), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/recommended-spaces.test.tsx), [test](../../product/spaces/spaces-harness/tests/recommended-spaces-visibility.test.ts), [spec](../../product/play/specs/game-session-open-places.feature), [spec](../../product/app-shell/specs/explore.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
 
 #### ours.puzzle-adaptive-difficulty.chess
 

@@ -18,6 +18,7 @@ import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const NOW = '2026-12-11T08:00:00.000Z';
 const VIEWER = 'viewer-account';
+const KNOWN = 'known-account';
 const STRANGER = 'stranger-account';
 const FRIEND = 'friend-account';
 
@@ -27,7 +28,7 @@ async function openWorld(): Promise<SqlClient> {
     db,
     registerTables([...SPACES_TABLES, ...FRIENDS_TABLES, ...PROFILE_TABLES])
   );
-  for (const id of [STRANGER, FRIEND]) {
+  for (const id of [KNOWN, STRANGER, FRIEND]) {
     await db.run(sql`
       INSERT INTO profile (id, username, created_at, updated_at, deleted_at)
       VALUES (${id}, ${id}, ${NOW}, ${NOW}, ${null})
@@ -38,6 +39,9 @@ async function openWorld(): Promise<SqlClient> {
       id, user_low, user_high, created_at, updated_at, deleted_at
     ) VALUES (${'friendship'}, ${FRIEND}, ${VIEWER}, ${NOW}, ${NOW}, ${null})
   `);
+  await seedSpace(db, { id: 'past', host: FRIEND, visibility: 'private' });
+  await db.run(sql`UPDATE spaces SET stopped_at = ${NOW} WHERE id = ${'past'}`);
+  for (const id of [VIEWER, KNOWN]) await seedMember(db, 'past', id, true);
   return db;
 }
 
@@ -107,22 +111,55 @@ async function recommendedIds(db: SqlClient): Promise<readonly string[]> {
 
 describe('recommended spaces only offer spaces the viewer may join', () => {
   // regression: recommended-private-space-leak
-  test('a private space hosted by a stranger is not recommended', async () => {
+  test('a private space hosted by someone else than a friend is not recommended', async () => {
     const db = await openWorld();
-    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    await seedSpace(db, { id: 'open', host: KNOWN, visibility: 'public' });
     await seedSpace(db, {
       id: 'closed',
-      host: STRANGER,
+      host: KNOWN,
       visibility: 'private',
     });
     await seedSpace(db, { id: 'friends', host: FRIEND, visibility: 'private' });
     await seedSpace(db, {
       id: 'invited',
-      host: STRANGER,
+      host: KNOWN,
       visibility: 'private',
     });
     await seedMember(db, 'invited', VIEWER, false);
     expect(await recommendedIds(db)).toEqual(['friends', 'invited', 'open']);
+  });
+});
+
+describe('recommended spaces belong to friends and people the viewer may know', () => {
+  test('a space open to anyone is not offered while nobody ties its host to the viewer', async () => {
+    const db = await openWorld();
+    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    expect(await recommendedIds(db)).toEqual([]);
+    await db.run(sql`
+      INSERT INTO friends_friendships (
+        id, user_low, user_high, created_at, updated_at, deleted_at
+      ) VALUES (${'common'}, ${FRIEND}, ${STRANGER}, ${NOW}, ${NOW}, ${null})
+    `);
+    expect(await recommendedIds(db)).toEqual(['open']);
+  });
+
+  test('a friend inside is a tie to the space of a stranger', async () => {
+    const db = await openWorld();
+    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    await seedMember(db, 'open', FRIEND, true);
+    expect(await recommendedIds(db)).toEqual(['open']);
+  });
+
+  test('somebody who opted out of suggestions is not suggested through a space', async () => {
+    const db = await openWorld();
+    await seedSpace(db, { id: 'open', host: KNOWN, visibility: 'public' });
+    expect(await recommendedIds(db)).toEqual(['open']);
+    await db.run(sql`
+      INSERT INTO profile_privacy_settings (
+        id, owner_id, discoverable_in_recommendations, created_at, updated_at
+      ) VALUES (${KNOWN}, ${KNOWN}, ${false}, ${NOW}, ${NOW})
+    `);
+    expect(await recommendedIds(db)).toEqual([]);
   });
 });
 
@@ -131,8 +168,8 @@ async function withJoinedFriend(
   privateAccount = false
 ) {
   const db = await openWorld();
-  await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
-  await seedMember(db, 'open', STRANGER, true);
+  await seedSpace(db, { id: 'open', host: KNOWN, visibility: 'public' });
+  await seedMember(db, 'open', KNOWN, true);
   const hostOnly = await recommended(db);
   expect(hostOnly).toMatchObject([
     { participantCount: 1, friendsInsideCount: 0, reason: 'active_now' },
@@ -195,10 +232,10 @@ test.each([VIEWER, FRIEND])(
 
 test('matching cities never affect a space recommendation or reveal the host location', async () => {
   const db = await openWorld();
-  await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+  await seedSpace(db, { id: 'open', host: KNOWN, visibility: 'public' });
   const before = await recommended(db);
   expect(before).toMatchObject([{ spaceId: 'open', hostLocationLabel: null }]);
-  for (const id of [VIEWER, STRANGER]) {
+  for (const id of [VIEWER, KNOWN]) {
     await db.run(sql`
       INSERT INTO profile_details (id, owner_id, city, created_at, updated_at)
       VALUES (${id}, ${id}, ${'Austin'}, ${NOW}, ${NOW})
@@ -207,7 +244,7 @@ test('matching cities never affect a space recommendation or reveal the host loc
   await db.run(sql`
     INSERT INTO profile_privacy_settings (
       id, owner_id, location_visibility, created_at, updated_at
-    ) VALUES (${STRANGER}, ${STRANGER}, ${'city'}, ${NOW}, ${NOW})
+    ) VALUES (${KNOWN}, ${KNOWN}, ${'city'}, ${NOW}, ${NOW})
   `);
   expect(await recommended(db)).toEqual(before);
 });
@@ -215,9 +252,9 @@ test('matching cities never affect a space recommendation or reveal the host loc
 describe('recommended spaces name the host by account, not by device', () => {
   test('a space is offered with its host account and username', async () => {
     const db = await openWorld();
-    await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+    await seedSpace(db, { id: 'open', host: KNOWN, visibility: 'public' });
     expect(await recommended(db)).toMatchObject([
-      { spaceId: 'open', hostId: STRANGER, hostUsername: STRANGER },
+      { spaceId: 'open', hostId: KNOWN, hostUsername: KNOWN },
     ]);
   });
 
@@ -230,12 +267,12 @@ describe('recommended spaces name the host by account, not by device', () => {
     await db.run(sql`
       INSERT INTO friends_blocks (
         id, blocker_id, blocked_id, created_at, updated_at, deleted_at
-      ) VALUES (${'block'}, ${STRANGER}, ${VIEWER}, ${NOW}, ${NOW}, ${null})
+      ) VALUES (${'block'}, ${KNOWN}, ${VIEWER}, ${NOW}, ${NOW}, ${null})
     `);
     await seedSpace(db, { id: 'own', host: VIEWER, visibility: 'public' });
     await seedSpace(db, {
       id: 'blocked',
-      host: STRANGER,
+      host: KNOWN,
       visibility: 'public',
     });
     await seedSpace(db, { id: 'friends', host: FRIEND, visibility: 'public' });
@@ -262,7 +299,7 @@ function queryCtx(db: SqlClient, nowMs = Date.parse(NOW)) {
 test('recommended spaces exclude spaces whose host is offline', async () => {
   const db = await openWorld();
   await seedSpace(db, { id: 'online', host: FRIEND, visibility: 'public' });
-  await seedSpace(db, { id: 'offline', host: STRANGER, visibility: 'public' });
+  await seedSpace(db, { id: 'offline', host: KNOWN, visibility: 'public' });
   const runner = createRecommendedSpacesRunner({
     hasAuthority: async (topic) => topic === 'space:online',
   });
@@ -285,12 +322,12 @@ test('onlineSpaceHosts returns only open, joinable spaces with an online host', 
   });
   await seedSpace(db, {
     id: 'stranger-private-online',
-    host: STRANGER,
+    host: KNOWN,
     visibility: 'private',
   });
   await seedSpace(db, {
     id: 'stranger-public-online',
-    host: STRANGER,
+    host: KNOWN,
     visibility: 'public',
   });
   await seedSpace(db, {
@@ -328,7 +365,7 @@ test('recommendedSpaces uses batch onlineAuthorities with limit and stops early 
   for (let index = 0; index < 10; index += 1) {
     await seedSpace(db, {
       id: `space-${String(index).padStart(2, '0')}`,
-      host: STRANGER,
+      host: KNOWN,
       visibility: 'public',
     });
   }
@@ -380,12 +417,12 @@ async function openAmongAbandoned(args: {
   for (let index = 0; index < args.abandoned; index += 1) {
     await seedSpace(db, {
       id: `abandoned-${String(index).padStart(3, '0')}`,
-      host: STRANGER,
+      host: KNOWN,
       visibility: 'public',
     });
   }
   for (const id of args.open)
-    await seedSpace(db, { id, host: STRANGER, visibility: 'public' });
+    await seedSpace(db, { id, host: KNOWN, visibility: 'public' });
   const runner = createRecommendedSpacesRunner({
     hasAuthority: async (topic) => args.open.includes(topic.slice(6)),
   });
@@ -412,7 +449,7 @@ test('onlineSpaceHosts batches non-connecting space checks through onlineAuthori
   const db = await openWorld();
   await seedSpace(db, { id: 'recent', host: FRIEND, visibility: 'public' });
   await seedSpace(db, { id: 'older-a', host: FRIEND, visibility: 'public' });
-  await seedSpace(db, { id: 'older-b', host: STRANGER, visibility: 'public' });
+  await seedSpace(db, { id: 'older-b', host: KNOWN, visibility: 'public' });
   await db.run(sql`
     UPDATE spaces SET created_at = ${'2026-12-11T07:59:00.000Z'}
     WHERE id IN (${'older-a'}, ${'older-b'})

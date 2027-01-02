@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   queryRegion,
   queryRegionPair,
+  regionSettled,
 } from '@platform/sync-engine-snapshots-client/query-region';
 import type {
   QueryState,
@@ -84,4 +85,15 @@ test('saved content stays and says it is offline or could not refresh, dated by 
   expect(
     queryRegion(available(1, { kind: 'refreshing' }), (n) => n)
   ).toMatchObject({ notice: null });
+});
+
+test('a region settles on any first answer, and while offline, but not while one is on its way', () => {
+  expect(regionSettled({ kind: 'reading' })).toBe(false);
+  expect(regionSettled({ kind: 'not_downloaded', sync: 'downloading' })).toBe(
+    false
+  );
+  for (const sync of ['offline', 'failed'] as const)
+    expect(regionSettled({ kind: 'not_downloaded', sync })).toBe(true);
+  expect(regionSettled({ kind: 'denied' })).toBe(true);
+  expect(regionSettled(queryRegion(available([]), (rows) => rows))).toBe(true);
 });

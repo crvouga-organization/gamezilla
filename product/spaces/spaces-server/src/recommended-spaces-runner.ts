@@ -92,7 +92,7 @@ function scoreSpace(row: Record<string, unknown>): RecommendedSpace | null {
 
 const CANDIDATE_SPACES = 200;
 
-function spaceCandidatesCtes(viewerId: string) {
+function viewerTiesCtes(viewerId: string) {
   return sql`
     viewer_friends AS (
       SELECT user_high AS friend_id
@@ -112,6 +112,47 @@ function spaceCandidatesCtes(viewerId: string) {
       FROM friends_blocks
       WHERE deleted_at IS NULL AND blocked_id = ${viewerId}
     ),
+    viewer_seat_spaces AS (
+      SELECT space_id, joined FROM spaces_users
+      WHERE user_id = ${viewerId} AND deleted_at IS NULL
+    ),
+    known_people AS (
+      SELECT f.user_high AS user_id
+      FROM friends_friendships AS f
+      INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_low
+      WHERE f.deleted_at IS NULL
+      UNION
+      SELECT f.user_low AS user_id
+      FROM friends_friendships AS f
+      INNER JOIN viewer_friends AS vf ON vf.friend_id = f.user_high
+      WHERE f.deleted_at IS NULL
+      UNION
+      SELECT other.user_id
+      FROM viewer_seat_spaces AS mine
+      INNER JOIN spaces_users AS other ON other.space_id = mine.space_id
+      WHERE mine.joined = ${true} AND other.joined = ${true}
+        AND other.deleted_at IS NULL AND other.user_id IS NOT NULL
+    ),
+    likely_friends AS (
+      SELECT known.user_id
+      FROM known_people AS known
+      LEFT JOIN profile_privacy_settings AS shown
+        ON shown.owner_id = known.user_id AND shown.deleted_at IS NULL
+      WHERE COALESCE(shown.discoverable_in_recommendations, ${true}) = ${true}
+    ),
+    connected_spaces AS (
+      SELECT mine.space_id FROM viewer_seat_spaces AS mine
+      UNION
+      SELECT seat.space_id
+      FROM viewer_friends AS vf
+      INNER JOIN spaces_users AS seat ON seat.user_id = vf.friend_id
+      WHERE seat.deleted_at IS NULL AND seat.joined = ${true}
+    )
+  `;
+}
+
+function spacesWithTiesCte(viewerId: string) {
+  return sql`
     candidate_spaces AS (
       SELECT
         s.id, s.title, s.host_account_id AS host_id, s.visibility,
@@ -127,6 +168,12 @@ function spaceCandidatesCtes(viewerId: string) {
         )
         AND NOT EXISTS (
           SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_account_id
+        )
+        AND (
+          s.host_account_id IN (SELECT tie.friend_id FROM viewer_friends AS tie)
+          OR s.host_member_id IN (SELECT tie.friend_id FROM viewer_friends AS tie)
+          OR s.host_account_id IN (SELECT tie.user_id FROM likely_friends AS tie)
+          OR s.id IN (SELECT tie.space_id FROM connected_spaces AS tie)
         )
         AND (
           COALESCE(s.discoverable, ${true}) = ${true}
@@ -200,7 +247,7 @@ function viewerAdmissionCtes(viewerId: string) {
 
 function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
   return db.query(sql`
-    WITH ${spaceCandidatesCtes(viewerId)}, ${visibleOccupancyCte()}, ${viewerAdmissionCtes(viewerId)}
+    WITH ${viewerTiesCtes(viewerId)}, ${spacesWithTiesCte(viewerId)}, ${visibleOccupancyCte()}, ${viewerAdmissionCtes(viewerId)}
     SELECT
       cs.id, cs.title, cs.host_id, cs.host_username, cs.host_avatar_config,
       ps.presence_visibility AS host_presence_vis,

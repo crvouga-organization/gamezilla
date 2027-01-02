@@ -48,7 +48,7 @@ export function SearchRecentQueries(props: {
     <Section purpose="sequence">
       <Section purpose="collectionTitle">
         <Heading purpose="section">
-          <Trans>Recent</Trans>
+          <Trans>Recent searches</Trans>
         </Heading>
         <Action
           scope="task"

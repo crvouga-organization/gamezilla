@@ -1,6 +1,9 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
+import {
+  queryRegion,
+  regionSettled,
+} from '@platform/sync-engine-snapshots-client/query-region';
 import {
   Action,
   useOutcome,
@@ -154,11 +157,29 @@ export function RecommendedFriendsView(props: {
   );
 }
 
-/** {@link RecommendedFriendsView} from the synced suggestions, sending requests on Add. */
-export function RecommendedFriendsSection(): JSX.Element {
-  const router = useRouter();
+export function useRecommendedPeople() {
   const query = createQuery(recommendedFriends, () => ({ limit: 8 }));
   const region = createMemo(() => queryRegion(query(), (val) => val));
+  return {
+    settled: () => regionSettled(region()),
+    people: (): readonly RecommendedFriend[] => {
+      const current = region();
+      return current.kind === 'ready' ? current.values.recommendations : [];
+    },
+  };
+}
+
+/** {@link RecommendedFriendsView} from the synced suggestions. */
+export function RecommendedFriendsSection(): JSX.Element {
+  const suggested = useRecommendedPeople();
+  return <RecommendedPeople people={suggested.people()} />;
+}
+
+/** {@link RecommendedFriendsView}, sending requests on Add. */
+export function RecommendedPeople(props: {
+  readonly people: readonly RecommendedFriend[];
+}): JSX.Element {
+  const router = useRouter();
   const send = useSendFriendRequest();
   const outcome = useOutcome();
   const failureText = useFriendRequestErrorText();
@@ -168,11 +189,6 @@ export function RecommendedFriendsSection(): JSX.Element {
     () => new Map(outgoing.requests().map((r) => [r.toUserId, r.id]))
   );
   const sentIds = createMemo(() => new Set(requestIds().keys()));
-
-  const items = (): readonly RecommendedFriend[] => {
-    const r = region();
-    return r.kind === 'ready' ? r.values.recommendations : [];
-  };
 
   const onAdd = async (userId: string) => {
     if (sentIds().has(userId) || sending().has(userId)) return;
@@ -197,7 +213,7 @@ export function RecommendedFriendsSection(): JSX.Element {
 
   return (
     <RecommendedFriendsView
-      people={items()}
+      people={props.people}
       sentIds={sentIds()}
       requestIdFor={(userId) => requestIds().get(userId)}
       sendingIds={sending()}

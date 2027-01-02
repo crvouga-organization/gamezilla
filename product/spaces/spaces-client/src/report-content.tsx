@@ -3,6 +3,7 @@ import { useLogger } from '@platform/logger-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Options } from '@platform/ui-semantic-client/semantic-collection';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId } from '@platform/uuid-client/solid';
 import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
@@ -32,6 +33,49 @@ function useReportSubmission() {
   return { selected, setSelected, submit };
 }
 
+function ReportChoice(props: {
+  readonly target: ReportTarget;
+  readonly spaceName?: string | undefined;
+  readonly choose: () => void;
+}) {
+  const { t } = useLingui();
+  const testId = () => `report-${props.target.kind}-${props.target.contentId}`;
+  return (
+    <Show
+      when={props.target.kind === 'space'}
+      fallback={
+        <Action
+          scope="item"
+          purpose="alternative"
+          opens="dialog"
+          label={t`Report`}
+          name={t`Report puzzle or pack`}
+          run={props.choose}
+          dataSet={{ testid: testId() }}
+        />
+      }
+    >
+      <Options
+        scope="entry"
+        name={
+          props.spaceName
+            ? t`More for ${props.spaceName}`
+            : t`More for this space`
+        }
+        actions={[
+          {
+            task: 'report',
+            label: t`Report`,
+            run: props.choose,
+            dataSet: { testid: testId() },
+          },
+        ]}
+        dataSet={{ testid: `more-space-${props.target.contentId}` }}
+      />
+    </Show>
+  );
+}
+
 export function ReportContent(props: {
   ownerId: string;
   target: ReportTarget;
@@ -40,26 +84,15 @@ export function ReportContent(props: {
   const allowed = useCan(PERMISSION.friendsUse);
   const engine = useSyncEngine();
   const logger = useLogger('report-content');
-  const { t } = useLingui();
   const { selected, setSelected, submit } = useReportSubmission();
   return (
     <Show when={allowed() && props.ownerId.length > 0}>
-      <Action
-        scope={props.target.kind === 'space' ? 'task' : 'item'}
-        purpose={props.target.kind === 'space' ? 'support' : 'alternative'}
-        opens="dialog"
-        label={t`Report`}
-        name={
-          props.target.kind === 'space'
-            ? props.spaceName
-              ? t`Report ${props.spaceName}`
-              : t`Report space`
-            : t`Report puzzle or pack`
+      <ReportChoice
+        target={props.target}
+        spaceName={props.spaceName}
+        choose={() =>
+          setSelected({ userId: props.ownerId, target: props.target })
         }
-        run={() => setSelected({ userId: props.ownerId, target: props.target })}
-        dataSet={{
-          testid: `report-${props.target.kind}-${props.target.contentId}`,
-        }}
       />
       <Change
         consequence="destructive"

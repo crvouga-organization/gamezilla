@@ -44,6 +44,8 @@ type Identification =
 export type FieldProps = FieldValue &
   Identification & {
     meaning: FieldMeaning;
+    /** The page heading and placeholder already say what this is, so its name is only spoken. */
+    labelledByHeading?: true;
     name?: string;
     limit?: number;
     errorTestId?: string | undefined;
@@ -63,9 +65,7 @@ function hint(meaning: FieldMeaning): JSX.Element {
   return undefined;
 }
 
-const FIELD_AUTOCOMPLETE: Readonly<
-  Partial<Record<FieldMeaning, 'email' | 'username' | 'off'>>
-> = {
+const FIELD_AUTOCOMPLETE: { readonly [M in FieldMeaning]?: M | 'off' } = {
   email: 'email',
   username: 'username',
   link: 'off',
@@ -116,6 +116,7 @@ export function Field(props: FieldProps): JSX.Element {
       startAdornment={hint(props.meaning)}
       name={props.name}
       label={props.label}
+      labelHidden={props.labelledByHeading}
       aria-label={props.accessibleName}
       aria-describedby={props.describedBy}
       value={props.value}

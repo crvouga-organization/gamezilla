@@ -2590,10 +2590,10 @@
       "feature": "game-catalog",
       "game": null,
       "status": "partial",
-      "statement": "The Games tab in the Spaces lobby and an empty Search show all ten games before a player creates a space. Each row gives the goal and names the action. Bots and Online each list eight games, and Puzzles lists four. Typing finds games by name or mode alongside people.",
+      "statement": "Players choose a game once they have started a space, or open one from its link. No screen lists the games before that, and games cannot be searched by name.",
       "quality": {
         "rating": 2,
-        "reason": "Players can see what each game involves, but All games shows only one action per game. Typing replaces the mode filters and clearing the search resets them."
+        "reason": "Every game is a few taps away, but a player has to start a space to see what there is to play."
       },
       "proof": [
         {
@@ -2606,7 +2606,7 @@
         },
         {
           "kind": "source",
-          "path": "product/app-shell/app-shell-client/src/search-with-games.tsx"
+          "path": "product/app-shell/app-shell-client/src/explore-people.tsx"
         },
         {
           "kind": "spec",
@@ -2619,10 +2619,6 @@
         {
           "kind": "test",
           "path": "product/app-shell/app-shell-client/tests/browse-games.test.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/app-shell/app-shell-client/tests/game-search.test.tsx"
         },
         {
           "kind": "test",
@@ -2994,10 +2990,10 @@
       "feature": "global-search",
       "game": null,
       "status": "present",
-      "statement": "Search finds people by public profile details and games by name or alias, including group variants of Quoridor, Light Cycles and Word Tiles. Players can open a puzzle for supported games. Typing or clearing a name keeps the selected mode. Online shows player count and pace. Returning from My games and stats restores the query, mode, scroll position and focus. Recent searches stay with the active account.",
+      "statement": "Explore finds people by public profile details. Before anything is typed it shows spaces to join, friends, and people the player may know. It does not find games. Recent searches stay with the active account.",
       "quality": {
-        "rating": 4,
-        "reason": "One search reaches people, games and puzzle modes. A separate history field combines player, game, result, date, clock and opening terms offline without sending them to people search or adding them to recent searches."
+        "rating": 3,
+        "reason": "Search reaches people but not games. A separate history field combines player, game, result, date, clock and opening terms offline without sending them to people search or adding them to recent searches."
       },
       "proof": [
         {
@@ -3039,10 +3035,6 @@
         {
           "kind": "observed",
           "path": "ours.returning-guest-desktop.find-people"
-        },
-        {
-          "kind": "test",
-          "path": "product/app-shell/app-shell-client/tests/game-search.test.tsx"
         },
         {
           "kind": "test",
@@ -6482,7 +6474,7 @@
       "feature": "primary-navigation",
       "game": null,
       "status": "partial",
-      "statement": "The main bar offers Spaces, Search, Notifications and Profile. A running space has its own controls and a way back to the game. The desktop command palette and game search provide shortcuts.",
+      "statement": "The main bar offers Spaces, Explore, Notifications and Profile. A running space has its own controls and a way back to the game. The desktop command palette provides shortcuts.",
       "quality": {
         "rating": 3,
         "reason": "Search can open chess or its puzzles directly if the player knows what to type. The persistent bar gives neither puzzles nor matchmaking a named destination."
@@ -6523,14 +6515,6 @@
         {
           "kind": "observed",
           "path": "ours.returning-guest-desktop.command-palette"
-        },
-        {
-          "kind": "test",
-          "path": "product/app-shell/app-shell-client/tests/game-search.test.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/quick-play-client/src/game-search.tsx"
         }
       ],
       "limitations": []
@@ -6539,7 +6523,7 @@
       "feature": "private-game",
       "game": null,
       "status": "present",
-      "statement": "A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. Strangers do not find a new space until its host lets anyone find it.",
+      "statement": "A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. Friends see a new space; friends of friends see it only once its host shows it in Explore, and strangers never do.",
       "quality": {
         "rating": 3,
         "reason": "Privacy is the starting point and needs no setting, but it works at the level of the room: one game inside a space cannot be hidden from the other people in it."
@@ -6567,7 +6551,7 @@
         },
         {
           "kind": "spec",
-          "path": "product/spaces/specs/space-start.feature"
+          "path": "product/app-shell/specs/explore.feature"
         },
         {
           "kind": "observed",
@@ -6584,7 +6568,7 @@
       "feature": "public-open-games",
       "game": null,
       "status": "partial",
-      "statement": "The Discover tab shows up to 6 recommended joinable spaces out of at most 10 found, and only those whose host lets anyone find them. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.",
+      "statement": "Explore shows up to 6 joinable spaces of friends and people the player may know, never those of strangers. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.",
       "quality": {
         "rating": 2,
         "reason": "A short list of rooms with an often empty state is a weak answer to a lobby where a player sees and picks a waiting opponent."
@@ -6612,7 +6596,7 @@
         },
         {
           "kind": "spec",
-          "path": "product/spaces/specs/space-start.feature"
+          "path": "product/app-shell/specs/explore.feature"
         },
         {
           "kind": "observed",

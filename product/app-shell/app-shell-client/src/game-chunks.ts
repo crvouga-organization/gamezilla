@@ -102,7 +102,7 @@ const GAME_PLUGIN_ENTRIES = [
 ] as const;
 
 const NAVIGATION_ENTRIES = [
-  '/product/app-shell/app-shell-client/src/search-with-games.tsx',
+  '/product/app-shell/app-shell-client/src/explore-screen.tsx',
   '/product/spaces/spaces-client/src/space.tsx',
 ] as const;
 

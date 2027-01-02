@@ -105,7 +105,7 @@ const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   loadGames: GAME_REGISTRY.load,
 });
 
-const SearchWithGames = deferredComponent(() => import('./search-with-games'));
+const ExploreScreen = deferredComponent(() => import('./explore-screen'));
 
 const PlayLinkScreen = deferredComponent(
   () => import('./play-link-screen'),
@@ -130,7 +130,7 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,
-  createSearchClient(SearchWithGames),
+  createSearchClient(ExploreScreen),
   BILLING_CLIENT,
   PERMISSIONS_CLIENT,
   defineSubClient({

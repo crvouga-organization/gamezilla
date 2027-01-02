@@ -10,7 +10,7 @@ import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 import { APP } from '@product/app-shell-shared/app-subs';
 import { Handles } from '@product/test-ids-shared/handles';
 import { memoryHistory } from '@solidjs/router';
-import { fireEvent, render, screen } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import { harnessClientEnv } from './harness-client-env';
 
 const loading = { timeout: 10_000 };
@@ -42,6 +42,16 @@ function deviceWrites() {
   };
 }
 
+function answersWith(people: () => readonly unknown[]) {
+  return {
+    get searchPeople() {
+      return { results: people() };
+    },
+    recommendedSpaces: { spaces: [] },
+    recommendedFriends: { recommendations: [] },
+  };
+}
+
 async function searchApp(
   device?: ReturnType<typeof deviceWrites>,
   people: () => readonly unknown[] = () => []
@@ -49,11 +59,11 @@ async function searchApp(
   const harness = await harnessClientEnv({ seed: 24 });
   const { env, session } = harness;
   const server = mock(
-    createHarnessServerFetch(env.serverUrl, () => env.clock.now(), {
-      get searchPeople() {
-        return { results: people() };
-      },
-    }).fetch
+    createHarnessServerFetch(
+      env.serverUrl,
+      () => env.clock.now(),
+      answersWith(people)
+    ).fetch
   );
   await storeExampleSession(env.secureStorage, env.clock.now());
   const client = createClient(
@@ -104,7 +114,7 @@ async function searchApp(
 }
 
 const publicSearch = () =>
-  screen.getByRole('searchbox', { name: 'Search games and people' });
+  screen.getByRole('searchbox', { name: 'Search people' });
 function resultsFor(field: HTMLElement) {
   const body = field
     .closest('[data-screen]')
@@ -169,7 +179,7 @@ test('only a settled, active lookup rechecks whether a person is discoverable ag
   expect(people).toHaveBeenCalledTimes(3);
 }, 30_000);
 
-test('a denied people lookup leaves the game visible without announcing another miss or saving the query', async () => {
+test('a denied people lookup is announced once and its query is not saved', async () => {
   await using app = await searchApp();
   await app.open();
   const input = publicSearch();
@@ -178,7 +188,7 @@ test('a denied people lookup leaves the game visible without announcing another 
   expect(screen.queryByTestId(Handles.searchEmpty)).toBeNull();
   await app.settle();
   expect(screen.getByTestId(Handles.searchEmpty)).toHaveTextContent(
-    'No games or people found'
+    'Nobody found'
   );
 
   const announcements: string[] = [];
@@ -199,7 +209,6 @@ test('a denied people lookup leaves the game visible without announcing another 
     expect(screen.getByTestId(Handles.searchDenied)).toHaveTextContent(
       'People search is unavailable right now.'
     );
-    expect(screen.getByTestId('game-found-chess')).toBeVisible();
     expect(screen.queryByTestId(Handles.searchEmpty)).toBeNull();
     expect(announcements).toContain(Handles.searchDenied);
     expect(announcements).not.toContain(Handles.searchEmpty);
@@ -209,40 +218,35 @@ test('a denied people lookup leaves the game visible without announcing another 
 
   fireEvent.input(input, { target: { value: '' } });
   expect(screen.queryByTestId(Handles.searchDenied)).toBeNull();
-  expect(screen.queryByTestId('game-found')).toBeNull();
   expect(screen.queryByText('chess')).toBeNull();
   expect(screen.getByText('zz_nobody')).toBeVisible();
 }, 30_000);
 
-test('a blank Search offers lookup and recent queries without a second lobby', async () => {
+test('Explore with nobody yet says how to find people, and offers no games', async () => {
   await using app = await searchApp();
   await app.open();
-  const input = publicSearch();
-  expect(input).toHaveValue('');
+  await app.settle();
+  expect(publicSearch()).toHaveValue('');
   expect(screen.getAllByRole('searchbox')).toHaveLength(1);
-  expect(screen.queryByRole('radio')).toBeNull();
+  await waitFor(async () => {
+    await app.settle();
+    expect(screen.getByText('Find your friends')).toBeVisible();
+  }, loading);
+  expect(screen.queryByTestId('explore-people')).toBeNull();
   expect(screen.queryByTestId('browse-games')).toBeNull();
-  expect(screen.queryByTestId('open-personal-history')).toBeNull();
-  expect(screen.queryByText('People you may know')).toBeNull();
-  expect(screen.queryByText('Friend requests')).toBeNull();
   expect(app.history.get()).toBe('/search');
-  const query = '  PuZ  ';
-  fireEvent.input(input, { target: { value: query } });
-  expect(screen.getAllByTestId(/^game-found-/).length).toBeGreaterThan(1);
-  expect(screen.getByTestId('game-found-chess')).toBeVisible();
-  expect(screen.getByTestId('game-found-numberlink')).toBeVisible();
+  const query = '  CheSS  ';
+  fireEvent.input(publicSearch(), { target: { value: query } });
+  expect(screen.queryByText('Find your friends')).toBeNull();
   expect(publicSearch()).toHaveValue(query);
   await app.settle();
-  expect(app.sent('PuZ')).toBe(true);
-  fireEvent.input(input, { target: { value: '' } });
-  expect(screen.queryByTestId('game-found')).toBeNull();
-  expect(screen.queryByTestId('browse-games')).toBeNull();
-  fireEvent.click(await screen.findByText('PuZ'));
-  expect(publicSearch()).toHaveValue('PuZ');
-  expect(screen.getByTestId('game-found-word-tiles')).toHaveTextContent(
-    'puzzle'
-  );
-  expect(screen.queryByTestId('game-found-pong')).toBeNull();
+  expect(app.sent('CheSS')).toBe(true);
+  expect(screen.getByTestId(Handles.searchEmpty)).toBeVisible();
+  expect(screen.queryByText('Play a bot')).toBeNull();
+  fireEvent.input(publicSearch(), { target: { value: '' } });
+  expect(screen.getByText('Find your friends')).toBeVisible();
+  fireEvent.click(await screen.findByText('CheSS'));
+  expect(publicSearch()).toHaveValue('CheSS');
 }, 30_000);
 
 test('account changes discard drafts and keep recent searches with their owner', async () => {

@@ -27,7 +27,7 @@ export type SpaceSharingPanelProps = {
   readonly addPeopleFeedback?: JSX.Element;
   /** Whether the viewer hosts this space. */
   readonly youHost?: boolean | undefined;
-  /** Joining by link and being listed in Discover are independent. */
+  /** Joining by link and being shown in Explore are independent. */
   readonly audience?: SpaceAudience | undefined;
 };
 
@@ -73,7 +73,7 @@ function InvitationAudience(
       >
         <Narrative purpose="annotation">
           <Trans>
-            People you don’t know can also find this space in Discover.
+            People you may know can also find this space in Explore.
           </Trans>
         </Narrative>
       </Show>
