@@ -24,6 +24,7 @@ import type { MetricContract } from '@platform/observability-shared/metric-contr
 import {
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_CAUSE_METRIC,
   SYNC_TRANSPORT_METRIC,
 } from '@platform/observability-shared/metric-contract';
 import { MUTATION_REPLAYS_METRIC } from '@platform/observability-shared/mutation-metrics';
@@ -68,6 +69,7 @@ export const EMITTED_METRICS: readonly EmittedMetric[] = [
   emitted(SYNC_TARGET_METRIC),
   emitted(SYNC_PHASE_METRIC),
   emitted(SYNC_TRANSPORT_METRIC),
+  emitted(SYNC_TRANSPORT_CAUSE_METRIC),
   emitted(EXPERIENCE_TARGET_METRIC),
   emitted(RESIZE_CADENCE_METRIC),
   emitted(SERVICE_TARGET_METRIC),

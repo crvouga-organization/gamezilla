@@ -5,10 +5,13 @@ import type {
   LiveRequest,
   PubSubMux,
   PubSubMuxAuthRevoked,
+  PubSubMuxFallbackReason,
   PubSubMuxObsFrame,
+  PubSubMuxSyncHttpDetailedResult,
   PubSubMuxSyncHttpInput,
   PubSubMuxSyncRequest,
   PubSubMuxSyncResult,
+  PubSubMuxUnavailableReason,
 } from '@platform/pubsub-shared/interface';
 import {
   frameBytesAtMost,
@@ -123,6 +126,7 @@ export class MuxClientController {
       readonly isClosed: () => boolean;
       readonly activeLive: () => MuxSocketTarget | null;
       readonly settledLive?: () => MuxSocketTarget | null;
+      readonly unavailableReason?: () => PubSubMuxUnavailableReason;
     }
   ) {
     assert.ok(
@@ -133,8 +137,13 @@ export class MuxClientController {
 
   readonly client: PubSubMux = {
     isEnabled: () => this.deps.activeLive() !== null,
+    unavailableReason: () => this.deps.unavailableReason?.() ?? 'cold_start',
     syncRequest: (request, options) => this.sendSync(request, options),
-    syncHttp: (input) => this.sendSyncHttp(input),
+    syncHttp: (input) =>
+      this.sendSyncHttpDetailed(input).then((result) =>
+        result.kind === 'response' ? result.response : null
+      ),
+    syncHttpDetailed: (input) => this.sendSyncHttpDetailed(input),
     sendObs: (frame) => this.sendObs(frame),
     rebindAuth: (token) => this.sendRebind(token),
     onObsFull: (listener) => this.subscribe(this.obsFullListeners, listener),
@@ -265,20 +274,38 @@ export class MuxClientController {
     );
   }
 
-  private async sendSyncHttp(
+  private fallbackReasonOf(settled: SettledSync): PubSubMuxFallbackReason {
+    if (settled.rebind) return 'rebind';
+    return settled.result.kind === 'http' ? settled.result.reason : 'busy';
+  }
+
+  private async sendSyncHttpDetailed(
     input: PubSubMuxSyncHttpInput
-  ): Promise<Response | null> {
+  ): Promise<PubSubMuxSyncHttpDetailedResult> {
     const live = this.deps.activeLive();
-    if (live === null || input.method !== 'POST') return null;
+    if (live === null) return { kind: 'fallback', reason: 'unavailable' };
+    if (input.method !== 'POST') return { kind: 'fallback', reason: 'busy' };
     const op = muxOpFor(input);
-    const batch = op === null ? null : parseSmallBatch(input.body);
-    if (op === null || batch === null) return null;
+    if (op === null) return { kind: 'fallback', reason: 'busy' };
+    const batch = parseSmallBatch(input.body);
+    if (batch === null) return { kind: 'fallback', reason: 'too_large' };
     this.rebindIfRotated(live, input.bearer);
     const first = await this.sendSyncOutcome({ op, batch });
-    if (!this.shouldRetryRebind(live, input.bearer, first))
-      return toMuxResponse(first.result);
+    if (!this.shouldRetryRebind(live, input.bearer, first)) {
+      const response = toMuxResponse(first.result);
+      return response !== null
+        ? { kind: 'response', response }
+        : { kind: 'fallback', reason: this.fallbackReasonOf(first) };
+    }
     this.rebindIfRotated(live, input.bearer);
-    return toMuxResponse((await this.sendSyncOutcome({ op, batch })).result);
+    const retry = await this.sendSyncOutcome({ op, batch });
+    const response = toMuxResponse(retry.result);
+    return response !== null
+      ? { kind: 'response', response }
+      : {
+          kind: 'fallback',
+          reason: retry.rebind ? 'rebind' : this.fallbackReasonOf(retry),
+        };
   }
 
   private rebindIfRotated(live: MuxSocketTarget, bearer: string | null): void {

@@ -235,3 +235,112 @@ test('collectTransportAndRoomDiagnostics returns null ratios when empty', async 
       .total.total
   ).toBe(0);
 });
+
+function sampleBreakdownPoints(
+  olderAt: number,
+  recentAt: number
+): readonly CounterPoint[] {
+  return [
+    deltaPoint(
+      'sync.work.transport',
+      { 'app.sync.stage': 'read', 'app.outcome': 'http' },
+      olderAt,
+      10
+    ),
+    deltaPoint(
+      'sync.work.transport',
+      { 'app.sync.stage': 'read', 'app.outcome': 'http' },
+      recentAt,
+      6
+    ),
+    deltaPoint(
+      'sync.work.transport',
+      { 'app.sync.stage': 'read', 'app.outcome': 'socket_ok' },
+      recentAt,
+      14
+    ),
+    deltaPoint(
+      'sync.transport.cause',
+      {
+        'app.sync.stage': 'read',
+        'app.sync.cause': 'http_cold_start',
+        'app.sync.session': 'automated_under_60s',
+      },
+      recentAt,
+      4
+    ),
+    deltaPoint(
+      'sync.transport.cause',
+      {
+        'app.sync.stage': 'read',
+        'app.sync.cause': 'socket_ok',
+        'app.sync.session': 'interactive_over_60s',
+      },
+      recentAt,
+      14
+    ),
+    deltaPoint(
+      'sync.work.target',
+      {
+        'app.sync.target': 'read-fast',
+        'app.sync.cohort': 'synthetic',
+        'app.outcome': 'good',
+      },
+      recentAt,
+      12
+    ),
+    deltaPoint(
+      'sync.work.target',
+      {
+        'app.sync.target': 'read-fast',
+        'app.sync.cohort': 'foreground',
+        'app.outcome': 'good',
+      },
+      recentAt,
+      8
+    ),
+  ];
+}
+
+test('collectTransportAndRoomDiagnostics splits lastHour vs 24h causes, session duration rollups, old-bundle delta, and cohort shares', async () => {
+  const source = staticMetricSource(
+    sampleBreakdownPoints(END_MS - 3 * HOUR_MS, END_MS - 600_000)
+  );
+  const summary = await collectTransportAndRoomDiagnostics(source, END_SEC);
+  expect(summary.syncTransport.total.total).toBe(30);
+  expect(summary.lastHour.windowHours).toBe(1);
+  expect(summary.lastHour.syncTransport.total).toEqual({
+    http: 6,
+    fallback: 0,
+    socketOk: 14,
+    socketError: 0,
+    total: 20,
+    socketShare: 0.7,
+  });
+  expect(summary.lastHour.syncTransportCauses.byCause).toEqual({
+    http_cold_start: { read: 4, write: 0, total: 4 },
+    socket_ok: { read: 14, write: 0, total: 14 },
+  });
+  expect(summary.lastHour.syncTransportCauses.rollups.over60s).toEqual({
+    http: 0,
+    fallback: 0,
+    socketOk: 14,
+    socketError: 0,
+    total: 14,
+    socketShare: 1,
+  });
+  expect(summary.lastHour.syncTransportCauses.oldBundleUnattributed).toEqual({
+    http: 2,
+    fallback: 0,
+    socketOk: 0,
+    socketError: 0,
+    total: 2,
+    socketShare: 0,
+  });
+  expect(summary.lastHour.syncWorkByCohort).toEqual({
+    cohorts: { foreground: 8, synthetic: 12 },
+    total: 20,
+    syntheticShare: 0.6,
+    interactiveShare: 0.4,
+  });
+});

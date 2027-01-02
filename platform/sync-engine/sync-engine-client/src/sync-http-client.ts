@@ -1,8 +1,5 @@
 import type { Timers } from '@platform/clock-shared/types';
-import {
-  beginSyncMeasurement,
-  recordSyncTransport,
-} from '@platform/observability-shared/metric-contract';
+import { beginSyncMeasurement } from '@platform/observability-shared/metric-contract';
 import { withSpan } from '@platform/observability-shared/span';
 import type { PubSubMux } from '@platform/pubsub-shared/interface';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
@@ -27,6 +24,7 @@ import {
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { PostMutations } from './mutation-upload-queue';
+import { postSyncFirst } from './post-sync-first';
 import { readPhase } from './sync-phases';
 
 export { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
@@ -409,27 +407,14 @@ function postFirst(
   bearer: string | null,
   stage?: MeasuredStage['stage']
 ): Promise<Response> {
-  const http = (outcome: 'http' | 'fallback') => {
-    if (stage !== undefined) recordSyncTransport(stage, outcome);
-    return postJson({ ...send, bearer });
-  };
-  const mux = send.options.getMux?.();
-  if (!mux?.isEnabled() || mux.syncHttp === undefined) return http('http');
-  const { signal, ...request } = send.request;
-  signal?.throwIfAborted();
-  return mux
-    .syncHttp({
-      ...request,
-      queryPath: paths.query,
-      mutationsPath: paths.mutations,
-      bearer,
-    })
-    .then((response) => {
-      if (response === null) return http('fallback');
-      if (stage !== undefined)
-        recordSyncTransport(stage, response.ok ? 'socket_ok' : 'socket_error');
-      return response;
-    });
+  return postSyncFirst({
+    mux: send.options.getMux?.(),
+    request: send.request,
+    paths,
+    bearer,
+    stage,
+    postHttp: () => postJson({ ...send, bearer }),
+  });
 }
 
 async function sendAuthed(

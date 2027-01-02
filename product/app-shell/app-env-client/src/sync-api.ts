@@ -128,8 +128,13 @@ export async function postMutationBatch(
         mux &&
         args.mutations.some(({ name }) => RESERVATION_MUTATIONS.has(name)) &&
         !args.supportsLiveRequest?.(RESERVE_OPPONENT_SEARCH)
-      )
-        return undefined;
+      ) {
+        return {
+          ...mux,
+          isEnabled: () => false,
+          unavailableReason: () => 'live_request_bypass' as const,
+        };
+      }
       return mux;
     },
     fetchFn: (input, init) => {

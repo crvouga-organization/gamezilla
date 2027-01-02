@@ -175,6 +175,107 @@ async function readIndexes(db: CatalogDb) {
   };
 }
 
+function safeBuildSha(value: string | null): string {
+  return typeof value === 'string' && /^[0-9a-f]{7,40}$/i.test(value)
+    ? value.slice(0, 12)
+    : 'unknown';
+}
+
+function summarizeRecentBuilds(
+  builds: readonly {
+    readonly bucket: string;
+    readonly build_sha: string | null;
+    readonly events: number;
+  }[]
+) {
+  const lastHour = new Map<string, number>();
+  const last24h = new Map<string, number>();
+  for (const row of builds) {
+    const sha = safeBuildSha(row.build_sha);
+    last24h.set(sha, (last24h.get(sha) ?? 0) + row.events);
+    if (row.bucket === '1h')
+      lastHour.set(sha, (lastHour.get(sha) ?? 0) + row.events);
+  }
+  const top = (m: Map<string, number>) =>
+    [...m.entries()]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .slice(0, 10)
+      .map(([buildSha, events]) => ({ buildSha, events }));
+  return { lastHourBuilds: top(lastHour), last24hBuilds: top(last24h) };
+}
+
+async function readRecentSyncActivity(db: CatalogDb) {
+  const [builds, sessions] = await Promise.all([
+    db.query(sql<{
+      bucket: string;
+      build_sha: string | null;
+      events: number;
+    }>`
+      SELECT
+        CASE WHEN created_at >= NOW() - INTERVAL '1 hour' THEN '1h' ELSE '24h_older' END AS bucket,
+        build_sha,
+        COUNT(*)::int AS events
+      FROM sync_engine_observability_events
+      WHERE created_at >= NOW() - INTERVAL '24 hours'
+      GROUP BY 1, 2
+      ORDER BY events DESC
+      LIMIT 30
+    `),
+    db.query(sql<{
+      actors_24h: number;
+      actors_over_60s_24h: number;
+      events_24h: number;
+      events_over_60s_24h: number;
+      actors_1h: number;
+      actors_over_60s_1h: number;
+      events_1h: number;
+      events_over_60s_1h: number;
+    }>`
+      WITH per_actor AS (
+        SELECT
+          COALESCE(NULLIF(session_id, ''), NULLIF(device_id, ''), id) AS actor_key,
+          COUNT(*)::int AS events,
+          EXTRACT(EPOCH FROM (MAX(created_at) - MIN(created_at)))::double precision AS span_s,
+          BOOL_OR(created_at >= NOW() - INTERVAL '1 hour') AS in_last_hour,
+          COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '1 hour')::int AS events_1h
+        FROM sync_engine_observability_events
+        WHERE created_at >= NOW() - INTERVAL '24 hours'
+        GROUP BY 1
+      )
+      SELECT
+        COUNT(*)::int AS actors_24h,
+        COUNT(*) FILTER (WHERE span_s > 60)::int AS actors_over_60s_24h,
+        COALESCE(SUM(events), 0)::int AS events_24h,
+        COALESCE(SUM(events) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_24h,
+        COUNT(*) FILTER (WHERE in_last_hour)::int AS actors_1h,
+        COUNT(*) FILTER (WHERE in_last_hour AND span_s > 60)::int AS actors_over_60s_1h,
+        COALESCE(SUM(events_1h), 0)::int AS events_1h,
+        COALESCE(SUM(events_1h) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_1h
+      FROM per_actor
+    `),
+  ]);
+  const s = sessions[0];
+  return {
+    ...summarizeRecentBuilds(builds),
+    sessions: s
+      ? {
+          lastHour: {
+            actors: s.actors_1h,
+            actorsOver60s: s.actors_over_60s_1h,
+            events: s.events_1h,
+            eventsOver60s: s.events_over_60s_1h,
+          },
+          last24h: {
+            actors: s.actors_24h,
+            actorsOver60s: s.actors_over_60s_24h,
+            events: s.events_24h,
+            eventsOver60s: s.events_over_60s_24h,
+          },
+        }
+      : null,
+  };
+}
+
 async function databaseDiagnostics(options: DiagnosticsOptions) {
   const opened = await openPgClient({
     connectionString: required(options, 'OBS_READONLY_DATABASE_URL'),
@@ -188,7 +289,8 @@ async function databaseDiagnostics(options: DiagnosticsOptions) {
   try {
     const settings = await readSettings(opened.sqlClient);
     const indexes = await readIndexes(opened.sqlClient);
-    return { settings, ...indexes };
+    const syncActivity = await readRecentSyncActivity(opened.sqlClient);
+    return { settings, ...indexes, syncActivity };
   } finally {
     await opened.sqlClient.disconnect();
   }

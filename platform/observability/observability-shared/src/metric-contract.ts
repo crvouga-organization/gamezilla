@@ -1,5 +1,21 @@
 import { metrics } from '@opentelemetry/api';
 import { ATTR } from './attributes';
+import {
+  SYNC_TRANSPORT_CAUSE_METRIC,
+  SYNC_TRANSPORT_METRIC,
+  type SyncTransportCause,
+  type SyncTransportOutcome,
+  syncTransportSession,
+} from './sync-transport-cause';
+
+export {
+  SYNC_TRANSPORT_CAUSE_METRIC,
+  SYNC_TRANSPORT_CAUSES,
+  SYNC_TRANSPORT_METRIC,
+  SYNC_TRANSPORT_SESSIONS,
+  type SyncTransportCause,
+  type SyncTransportSession,
+} from './sync-transport-cause';
 
 type StateCell<Value> = {
   readonly read: () => Value;
@@ -23,6 +39,8 @@ export const METRIC_DIMENSION_KEYS = [
   'app.sync.stage',
   'app.sync.cohort',
   'app.sync.target',
+  'app.sync.cause',
+  'app.sync.session',
   'app.experience.target',
   'app.platform',
   'app.display.cadence',
@@ -341,21 +359,6 @@ export const SYNC_TARGET_METRIC: MetricContract = {
   },
 };
 
-type SyncTransportOutcome = 'http' | 'fallback' | 'socket_ok' | 'socket_error';
-
-export const SYNC_TRANSPORT_METRIC: MetricContract = {
-  name: 'sync.work.transport',
-  description:
-    'First sync requests by HTTP dispatch or socket response, excluding auth retries and blobs',
-  type: 'counter',
-  unit: '{request}',
-  environmentScoped: true,
-  dimensions: {
-    'app.sync.stage': ['read', 'write'],
-    'app.outcome': ['http', 'fallback', 'socket_ok', 'socket_error'],
-  },
-};
-
 export const SYNC_PHASE_METRIC: MetricContract = {
   ...SYNC_TARGET_METRIC,
   name: 'sync.work.phase',
@@ -411,6 +414,8 @@ function syncTargetRecorder(): RecordMetric {
 function createRecorder(now: () => number, options: MeasurementOptions) {
   const target = syncTargetRecorder();
   const transport = createMetric(SYNC_TRANSPORT_METRIC);
+  const transportCause = createMetric(SYNC_TRANSPORT_CAUSE_METRIC);
+  const startedAtMs = now();
   const pending = new Set<PendingMeasurement>();
   let closed = false;
   const unknown = (
@@ -449,7 +454,23 @@ function createRecorder(now: () => number, options: MeasurementOptions) {
   };
   return {
     begin,
-    transport,
+    transport: (
+      stage: 'read' | 'write',
+      outcome: SyncTransportOutcome,
+      cause?: SyncTransportCause
+    ) => {
+      transport(1, { 'app.sync.stage': stage, 'app.outcome': outcome });
+      if (cause !== undefined) {
+        transportCause(1, {
+          'app.sync.stage': stage,
+          'app.sync.cause': cause,
+          'app.sync.session': syncTransportSession(
+            options.cohort?.() ?? 'unknown',
+            now() - startedAtMs
+          ),
+        });
+      }
+    },
     unknown,
     capture: () => {
       const start = now();
@@ -502,10 +523,8 @@ export function syncPerformanceEnabled(): boolean {
 
 export function recordSyncTransport(
   stage: 'read' | 'write',
-  outcome: SyncTransportOutcome
+  outcome: SyncTransportOutcome,
+  cause?: SyncTransportCause
 ): void {
-  installedRecorder.read()?.transport(1, {
-    'app.sync.stage': stage,
-    'app.outcome': outcome,
-  });
+  installedRecorder.read()?.transport(stage, outcome, cause);
 }

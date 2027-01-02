@@ -3,11 +3,22 @@ import { counterIncrease } from '@platform/observability-archive-shared/metric-q
 import type { TimeWindow } from '@platform/observability-archive-shared/metric-selector';
 import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
 import { ATTR } from '@platform/observability-shared/attributes';
-import { SYNC_TRANSPORT_METRIC } from '@platform/observability-shared/metric-contract';
+import {
+  SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_CAUSE_METRIC,
+  SYNC_TRANSPORT_METRIC,
+} from '@platform/observability-shared/metric-contract';
 import { safeName } from './production-diagnostics';
+import {
+  ratio,
+  summarizeSyncTransport,
+  summarizeSyncTransportCauses,
+  summarizeSyncWorkByCohort,
+} from './sync-transport-breakdown';
 
 const WINDOW_HOURS = 24;
-const WINDOW_MS = WINDOW_HOURS * 3_600_000;
+const HOUR_MS = 3_600_000;
+const WINDOW_MS = WINDOW_HOURS * HOUR_MS;
 const MAX_ROOM_MODULES = 20;
 
 const ROOM_USAGE_SPECS = [
@@ -23,24 +34,10 @@ type RoomUsageField = (typeof ROOM_USAGE_SPECS)[number]['field'];
 
 export const TRANSPORT_ROOM_METRIC_NAMES: readonly string[] = [
   SYNC_TRANSPORT_METRIC.name,
+  SYNC_TRANSPORT_CAUSE_METRIC.name,
+  SYNC_TARGET_METRIC.name,
   ...ROOM_USAGE_SPECS.map((spec) => spec.name),
 ];
-
-type TransportCounts = {
-  http: number;
-  fallback: number;
-  socketOk: number;
-  socketError: number;
-};
-
-type TransportBucketSummary = {
-  readonly http: number;
-  readonly fallback: number;
-  readonly socketOk: number;
-  readonly socketError: number;
-  readonly total: number;
-  readonly socketShare: number | null;
-};
 
 type RoomUsageCounts = Record<RoomUsageField, number>;
 
@@ -54,71 +51,6 @@ type RoomUsageDerived = RoomUsageCounts & {
 type RoomUsageModuleSummary = RoomUsageDerived & {
   readonly module: string;
 };
-
-function round4(value: number): number {
-  return Math.round(value * 10_000) / 10_000;
-}
-
-function ratio(numerator: number, denominator: number): number | null {
-  return denominator > 0 ? round4(numerator / denominator) : null;
-}
-
-function emptyTransport(): TransportCounts {
-  return { http: 0, fallback: 0, socketOk: 0, socketError: 0 };
-}
-
-function addTransportOutcome(
-  target: TransportCounts,
-  outcome: string,
-  value: number
-): void {
-  if (outcome === 'http') target.http += value;
-  else if (outcome === 'fallback') target.fallback += value;
-  else if (outcome === 'socket_ok') target.socketOk += value;
-  else if (outcome === 'socket_error') target.socketError += value;
-}
-
-function finalizeTransport(counts: TransportCounts): TransportBucketSummary {
-  const total =
-    counts.http + counts.fallback + counts.socketOk + counts.socketError;
-  return {
-    http: Math.round(counts.http),
-    fallback: Math.round(counts.fallback),
-    socketOk: Math.round(counts.socketOk),
-    socketError: Math.round(counts.socketError),
-    total: Math.round(total),
-    socketShare: ratio(counts.socketOk, total),
-  };
-}
-
-function summarizeSyncTransport(
-  points: readonly MetricPoint[],
-  window: TimeWindow
-) {
-  const read = emptyTransport();
-  const write = emptyTransport();
-  const total = emptyTransport();
-  const rows = counterIncrease(
-    points,
-    { name: SYNC_TRANSPORT_METRIC.name, where: [] },
-    window,
-    ['app.sync.stage', 'app.outcome']
-  );
-  for (const { labels, value } of rows) {
-    if (value <= 0) continue;
-    const stage = labels['app.sync.stage'] ?? '';
-    const outcome = labels['app.outcome'] ?? '';
-    if (stage === 'read') addTransportOutcome(read, outcome, value);
-    else if (stage === 'write') addTransportOutcome(write, outcome, value);
-    else continue;
-    addTransportOutcome(total, outcome, value);
-  }
-  return {
-    read: finalizeTransport(read),
-    write: finalizeTransport(write),
-    total: finalizeTransport(total),
-  };
-}
 
 function emptyRoomCounts(): RoomUsageCounts {
   return {
@@ -188,12 +120,36 @@ function summarizeRoomUsage(
   };
 }
 
+function summarizeTransportWindow(
+  points: readonly MetricPoint[],
+  window: TimeWindow
+) {
+  const syncTransport = summarizeSyncTransport(points, window);
+  return {
+    syncTransport,
+    syncTransportCauses: summarizeSyncTransportCauses(
+      points,
+      window,
+      syncTransport.total
+    ),
+    syncWorkByCohort: summarizeSyncWorkByCohort(points, window),
+  };
+}
+
 export function summarizeTransportAndRoomMetrics(
   points: readonly MetricPoint[],
   window: TimeWindow
 ) {
+  const lastHourWindow: TimeWindow = {
+    fromMs: Math.max(window.fromMs, window.toMs - HOUR_MS),
+    toMs: window.toMs,
+  };
   return {
-    syncTransport: summarizeSyncTransport(points, window),
+    ...summarizeTransportWindow(points, window),
+    lastHour: {
+      windowHours: 1,
+      ...summarizeTransportWindow(points, lastHourWindow),
+    },
     roomUsage: summarizeRoomUsage(points, window),
   };
 }
