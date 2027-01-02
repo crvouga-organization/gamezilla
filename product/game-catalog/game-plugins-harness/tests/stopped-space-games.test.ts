@@ -21,7 +21,10 @@ import {
   startSpace,
   stopSpace,
 } from '@product/spaces-harness/space-actions';
-import { openSpaceShare } from '@product/spaces-harness/space-removal-actions';
+import {
+  closeSpaceShare,
+  openSpaceShare,
+} from '@product/spaces-harness/space-removal-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp, spawnActor } from '@product/test-world-harness/actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
@@ -37,14 +40,13 @@ const startAgainstBot = scenarioAction({
   act: async (s) => (await actorUi(s, 'bob')).get('game-session-start').tap(),
 });
 
-/** A space stays on the device until its invitation is opened. */
+/** A space stays on the device until its link is prepared. */
 const shareSpace = scenarioAction({
   name: 'shareSpace',
   act: async (s) => {
     await Promise.resolve(openSpaceShare.act(s, 'bob'));
-    const ui = await actorUi(s, 'bob');
-    await ui.get(Handles.spaceShareClose).tap();
-    await ui.get(Handles.spaceShareClose).expect.hidden();
+    await (await actorUi(s, 'bob')).get(Handles.spaceCopyLink).tap();
+    await Promise.resolve(closeSpaceShare.act(s, 'bob'));
   },
 });
 
