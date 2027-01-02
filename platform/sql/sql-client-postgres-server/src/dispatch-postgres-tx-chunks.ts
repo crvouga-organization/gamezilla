@@ -34,8 +34,8 @@ function strippedRowsExpr(cte: string, alias: string): string {
   return `(SELECT jsonb_agg(COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(to_jsonb(_r)) AS _e(k, v) WHERE v <> 'null'::jsonb), '{}'::jsonb)) FROM ${cte} AS _r) AS ${alias}`;
 }
 
-function columnarOrJsonbRowsExpr(cte: string, alias: string): string {
-  return `CASE WHEN (SELECT count(*) FROM ${cte}) <= 1 THEN (SELECT jsonb_agg(_r) FROM ${cte} AS _r) ELSE json_build_object('k', (SELECT json_agg(key) FROM json_object_keys((SELECT row_to_json(_t) FROM ${cte} AS _t LIMIT 1)) AS key), 'r', (SELECT json_agg((SELECT json_agg(value) FROM json_each(row_to_json(_r)))) FROM ${cte} AS _r)) END AS ${alias}`;
+function columnarOrJsonRowsExpr(cte: string, alias: string): string {
+  return `CASE WHEN (SELECT count(*) FROM ${cte}) <= 1 THEN (SELECT json_agg(_r) FROM ${cte} AS _r) ELSE json_build_object('k', (SELECT json_agg(key) FROM json_object_keys((SELECT row_to_json(_t) FROM ${cte} AS _t LIMIT 1)) AS key), 'r', (SELECT json_agg((SELECT json_agg(value) FROM json_each(row_to_json(_r)))) FROM ${cte} AS _r)) END AS ${alias}`;
 }
 
 function projectionForItem(
@@ -48,7 +48,7 @@ function projectionForItem(
     return raw(
       item.stripTopLevelNulls === true
         ? strippedRowsExpr(cte, alias)
-        : columnarOrJsonbRowsExpr(cte, alias)
+        : columnarOrJsonRowsExpr(cte, alias)
     );
   }
   const cte = `_w${String(index)}`;
@@ -63,7 +63,7 @@ function projectionForItem(
   return raw(
     item.stripTopLevelNulls === true
       ? strippedRowsExpr(cte, alias)
-      : columnarOrJsonbRowsExpr(cte, alias)
+      : columnarOrJsonRowsExpr(cte, alias)
   );
 }
 
