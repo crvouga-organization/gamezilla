@@ -7,6 +7,7 @@ import { createSignal, onCleanup } from 'solid-js';
 
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
+import { parsePublishedPage } from './release-signal';
 import { wallStartupProgress } from './startup-progress';
 import { waitForOfflineInstall } from './wait-for-offline-install';
 
@@ -172,14 +173,35 @@ function waitForDownload(
   });
 }
 
+async function isReleaseHeld(client: string): Promise<boolean> {
+  const storage = webCacheStorage();
+  const ledger = await storage?.open('offline-running');
+  for (const role of ['/waiting', '/running']) {
+    const cacheName = await (await ledger?.match(role))?.text();
+    if (cacheName === undefined) continue;
+    const page = await storage?.match('/', { cacheName, ignoreVary: true });
+    if (page && parsePublishedPage(await page.text())?.client === client)
+      return true;
+  }
+  return false;
+}
+
+/**
+ * Says whether this browser now holds the release named `client`. For some
+ * seconds after a release the servers still hand out the worker of the one
+ * before it, so finding nothing to download does not mean it arrived.
+ */
 export async function downloadGameUpdate(
+  client: string,
   signal: AbortSignal
 ): Promise<boolean> {
   const registration = await webServiceWorkers()?.getRegistration();
   if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
     return true;
+  if (await isReleaseHeld(client)) return true;
   await registration.update();
   if (signal.aborted) return false;
   const next = registration.installing ?? registration.waiting;
-  return next ? waitForDownload(next, signal) : true;
+  if (next && !(await waitForDownload(next, signal))) return false;
+  return isReleaseHeld(client);
 }

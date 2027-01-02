@@ -62,7 +62,7 @@ function openApp(worksInBackground = true, restartsUnseen = false) {
             id,
             apply: async () => {
               const outcome = state.outcomes.shift() ?? 'restarting';
-              if (outcome === 'interrupted') return outcome;
+              if (outcome !== 'restarting') return outcome;
               state.restarts.push(id);
               if (state.broken) throw new Error('refused');
               return outcome;
@@ -264,6 +264,32 @@ test('an offline app neither checks nor restarts until the network returns', asy
   device.setOnline(true);
   await wait(1);
   expect(state.restarts).toEqual(['next']);
+});
+
+// regression: old-files-after-a-release-held-updates-back
+test('a release still spreading over the servers is asked for again within seconds', async () => {
+  const { state, wait, device } = openApp();
+  device.setForeground(false);
+  await wait(10);
+  state.outcomes.push('early', 'early');
+  state.release.id = 'next';
+  await wait(10);
+  expect(state.outcomes).toHaveLength(1);
+  await wait(6);
+  expect(state.restarts).toEqual(['next']);
+});
+
+test('a failed restart does not hold back the release after it', async () => {
+  const { state, wait, device } = openApp();
+  device.setForeground(false);
+  await wait(10);
+  state.broken = true;
+  state.release.id = 'bad';
+  await wait(11);
+  state.broken = false;
+  state.release.id = 'good';
+  await wait(11);
+  expect(state.restarts).toEqual(['bad', 'good']);
 });
 
 test('a restart that fails is tried again a minute later, not every second', async () => {
