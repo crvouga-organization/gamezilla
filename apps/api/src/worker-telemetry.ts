@@ -25,10 +25,7 @@ import {
   pipelineHeartbeatContract,
 } from '@platform/observability-shared/pipeline-metrics';
 import { withSpan } from '@platform/observability-shared/span';
-import {
-  createTelemetryShareMeter,
-  TELEMETRY_SHARE_HEADER,
-} from '@platform/observability-shared/telemetry-share';
+import { TELEMETRY_SHARE_HEADER } from '@platform/observability-shared/telemetry-share';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
@@ -39,7 +36,7 @@ import {
   flushesTogether,
   isDeployed,
   localOtlpUrls,
-  metricSampleRatiosForEnv,
+  metricTargetsPerMinuteForEnv,
   type OtlpUrls,
   observabilityOff,
   ROOM_SERVICE_NAME,
@@ -48,8 +45,9 @@ import {
   traceSampleRatioForEnv,
 } from './telemetry-config';
 import {
+  createAdaptiveMetricShare,
   hasOtlpMetricPoints,
-  shouldExportMetricPayload,
+  sampleAndScaleMetricPayload,
   unitSampleFromId,
 } from './telemetry-metric-sampling';
 
@@ -143,24 +141,33 @@ function buildRoomTelemetry(
     keepFailedTraces: true,
     otlpUrl: sink.urls.traces,
     logsUrl: sink.urls.logs,
-    ...metricOptions(env, sink, metricSampleRatiosForEnv(env).room, random),
+    ...metricOptions(env, sink, metricTargetsPerMinuteForEnv(env).room, random),
   });
   return { flushWith: runtime.flushWith };
 }
 
 function directArchiveMetricExporter(args: {
   readonly sink: TelemetrySink;
-  readonly sampleRatio: number;
+  readonly targetPerMinute: number;
   readonly random: () => number;
 }) {
+  const share = createAdaptiveMetricShare({
+    now: wallClock.now,
+    targetPerMinute: args.targetPerMinute,
+  });
   return createDeltaJsonMetricExporter((body) => {
-    if (!shouldExportMetricPayload(body, args.sampleRatio, args.random)) {
+    const decision = sampleAndScaleMetricPayload(
+      body,
+      share.next(),
+      args.random
+    );
+    if (!decision.export) {
       return Promise.resolve(new Response(null, { status: 204 }));
     }
     return args.sink.http.fetch(args.sink.urls.metrics, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body,
+      body: decision.body,
     });
   });
 }
@@ -168,12 +175,16 @@ function directArchiveMetricExporter(args: {
 function metricOptions(
   env: RoomTelemetryEnv,
   sink: TelemetrySink,
-  sampleRatio: number,
+  targetPerMinute: number,
   random: () => number
 ) {
   if (!isDeployed(env)) return { metricsUrl: sink.urls.metrics };
   return {
-    metricExporter: directArchiveMetricExporter({ sink, sampleRatio, random }),
+    metricExporter: directArchiveMetricExporter({
+      sink,
+      targetPerMinute,
+      random,
+    }),
   };
 }
 
@@ -264,7 +275,12 @@ function buildWorkerTelemetry(
     ...trailRecordOptions(env),
     ...(sink === undefined
       ? {}
-      : metricOptions(env, sink, metricSampleRatiosForEnv(env).worker, random)),
+      : metricOptions(
+          env,
+          sink,
+          metricTargetsPerMinuteForEnv(env).worker,
+          random
+        )),
   });
   return withTracedFetch(env, runtime);
 }
@@ -331,22 +347,28 @@ function createDirectBrowserMetricsIngest(args: {
   readonly sink: TelemetrySink;
   readonly random: () => number;
 }) {
-  const shareMeter = createTelemetryShareMeter(wallClock.now);
-  const baseRatio = metricSampleRatiosForEnv(args.env).browser;
+  const share = createAdaptiveMetricShare({
+    now: wallClock.now,
+    targetPerMinute: metricTargetsPerMinuteForEnv(args.env).browser,
+  });
   return async (payload: ArrayBuffer): Promise<Response> => {
     if (!hasOtlpMetricPoints(payload)) {
       return new Response(null, { status: 204 });
     }
-    const share = shareMeter.report();
-    const headers = { [TELEMETRY_SHARE_HEADER]: String(share) };
-    const effectiveRatio = Math.min(baseRatio, share);
-    if (!shouldExportMetricPayload(payload, effectiveRatio, args.random)) {
+    const effectiveRatio = share.next();
+    const headers = { [TELEMETRY_SHARE_HEADER]: String(effectiveRatio) };
+    const decision = sampleAndScaleMetricPayload(
+      payload,
+      effectiveRatio,
+      args.random
+    );
+    if (!decision.export) {
       return new Response(null, { status: 204, headers });
     }
     const exported = await args.sink.http.fetch(args.sink.urls.metrics, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: payload,
+      body: decision.body,
     });
     await exported.body?.cancel();
     return new Response(null, {

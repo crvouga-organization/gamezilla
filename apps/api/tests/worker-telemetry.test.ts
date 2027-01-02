@@ -2,13 +2,15 @@ import { expect, spyOn, test } from 'bun:test';
 import { recordRoomUsageSummary } from '@apps/api/room-usage-metrics';
 import {
   isDeployed,
-  metricSampleRatiosForEnv,
+  metricTargetsPerMinuteForEnv,
   ROOM_SERVICE_NAME,
   telemetryIsDisabled,
   traceSampleRatioForEnv,
 } from '@apps/api/telemetry-config';
 import {
+  createAdaptiveMetricShare,
   hasOtlpMetricPoints,
+  sampleAndScaleMetricPayload,
   shouldExportMetricPayload,
 } from '@apps/api/telemetry-metric-sampling';
 import {
@@ -185,18 +187,75 @@ test('traceBugReportRequest executes handler and returns response', async () => 
   expect(err.status).toBe(503);
 });
 
-test('sample ratios bound production exports and keep 100% outside production', () => {
+test('adaptive metric budgets bound production R2 exports while keeping 100% at low traffic', () => {
   expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'production' })).toBe(
     0.001
   );
   expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'standard' })).toBe(1);
   expect(traceSampleRatioForEnv({})).toBe(1);
   expect(
-    metricSampleRatiosForEnv({ DEPLOYMENT_PROTECTION: 'production' })
-  ).toEqual({ worker: 0.01, room: 0.001, browser: 0.05 });
+    metricTargetsPerMinuteForEnv({ DEPLOYMENT_PROTECTION: 'production' })
+  ).toEqual({ worker: 0.5, room: 0.5, browser: 0.5 });
   expect(
-    metricSampleRatiosForEnv({ DEPLOYMENT_PROTECTION: 'standard' })
-  ).toEqual({ worker: 1, room: 1, browser: 1 });
+    metricTargetsPerMinuteForEnv({ DEPLOYMENT_PROTECTION: 'standard' })
+  ).toEqual({
+    worker: Number.POSITIVE_INFINITY,
+    room: Number.POSITIVE_INFINITY,
+    browser: Number.POSITIVE_INFINITY,
+  });
+
+  let now = 0;
+  const share = createAdaptiveMetricShare({
+    now: () => now,
+    targetPerMinute: 0.5,
+  });
+  // Low traffic: stays 1.0 (100% exported, zero blind spots)
+  for (let i = 0; i < 4; i += 1) expect(share.next()).toBe(1);
+  now += 10 * 60_000;
+  expect(share.next()).toBe(1);
+  // High traffic (500 reports in 10 min vs budget of 5): scales down to 0.01
+  for (let i = 0; i < 499; i += 1) share.next();
+  now += 10 * 60_000;
+  expect(share.next()).toBeCloseTo(0.01, 5);
+});
+
+test('sampleAndScaleMetricPayload scales sampled routine counts by 1/p and strips routine points on unsampled critical exports', () => {
+  const mixed = encodeSumMetric('http.server.request.count', [
+    {
+      asInt: '3',
+      attributes: [
+        { key: 'app.http.status_class', value: { stringValue: '2xx' } },
+      ],
+    },
+    {
+      asInt: '1',
+      attributes: [
+        { key: 'app.http.status_class', value: { stringValue: '5xx' } },
+      ],
+    },
+  ]);
+
+  const unsampled = sampleAndScaleMetricPayload(mixed, 0.1, () => 0.99);
+  expect(unsampled.export).toBe(true);
+  if (unsampled.export) {
+    const parsed = JSON.parse(new TextDecoder().decode(unsampled.body));
+    const pts =
+      parsed.resourceMetrics[0].scopeMetrics[0].metrics[0].sum.dataPoints;
+    expect(pts).toHaveLength(1);
+    expect(pts[0].asInt).toBe('1');
+    expect(pts[0].attributes[0].value.stringValue).toBe('5xx');
+  }
+
+  const sampled = sampleAndScaleMetricPayload(mixed, 0.1, () => 0.05);
+  expect(sampled.export).toBe(true);
+  if (sampled.export) {
+    const parsed = JSON.parse(new TextDecoder().decode(sampled.body));
+    const pts =
+      parsed.resourceMetrics[0].scopeMetrics[0].metrics[0].sum.dataPoints;
+    expect(pts).toHaveLength(2);
+    expect(pts[0].asInt).toBe('30');
+    expect(pts[1].asInt).toBe('1');
+  }
 });
 
 test('shouldExportMetricPayload skips empty payloads, samples routine payloads, and keeps critical failures', () => {
@@ -254,17 +313,6 @@ test('ingestBrowserMetrics exports directly to archive with x-telemetry-share an
   const okRes = await ingestBrowserMetrics?.(nonEmpty);
   expect(okRes?.status).toBe(204);
   expect(okRes?.headers.get(TELEMETRY_SHARE_HEADER)).toBe('1');
-  expect(archiveCounts.archivePuts).toBe(1);
-
-  const sampledOut = telemetryEndpointOptions(
-    env,
-    archiveHttp,
-    createId,
-    () => 0.99
-  ).ingestBrowserMetrics;
-  const skippedRes = await sampledOut?.(nonEmpty);
-  expect(skippedRes?.status).toBe(204);
-  expect(skippedRes?.headers.get(TELEMETRY_SHARE_HEADER)).toBe('1');
   expect(archiveCounts.archivePuts).toBe(1);
   expect(hubCounts.hubCalls).toBe(0);
 });
