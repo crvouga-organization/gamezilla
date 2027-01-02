@@ -72,6 +72,7 @@ function observeDelivery(
 
 export type BeforeDelivered = (delivered: {
   readonly notifyUserIds: readonly string[];
+  readonly markProcessed?: () => void;
 }) => Promise<void>;
 
 export type DeliveryResult = {
@@ -197,11 +198,28 @@ function successfulDelivery(
 
 async function handleDelivery(
   args: DeliveryArgs,
-  payload: unknown
+  payload: unknown,
+  markProcessed: () => void
 ): Promise<DeliveryResult> {
   const delivered = successfulDelivery(await runHandler(args, payload));
-  await args.beforeDelivered?.(delivered);
+  await args.beforeDelivered?.({ ...delivered, markProcessed });
   return delivered;
+}
+
+function deferredMarkProcessed(args: DeliveryArgs) {
+  let marked: Promise<unknown> | undefined;
+  const trigger = () => {
+    if (marked !== undefined) return;
+    marked = markDeliveryProcessed(args.tx, args.claim, args.clock);
+    void marked.catch(() => undefined);
+  };
+  return {
+    trigger,
+    done: () => {
+      trigger();
+      return marked ?? Promise.resolve();
+    },
+  };
 }
 
 async function invokeWithoutSavepoint(
@@ -209,10 +227,11 @@ async function invokeWithoutSavepoint(
   policy: OutboxRetryPolicy,
   payload: unknown
 ): Promise<DeliveryResult> {
-  const { tx, transaction, clock, claim } = args;
+  const { tx, transaction, claim } = args;
+  const mark = deferredMarkProcessed(args);
   try {
-    const delivered = await handleDelivery(args, payload);
-    const marked = markDeliveryProcessed(tx, claim, clock);
+    const delivered = await handleDelivery(args, payload, mark.trigger);
+    const marked = mark.done();
     if (args.pipelineCommit === true) {
       if (!schedulePipelinedCommit(tx)) schedulePipelinedCommit(transaction);
     }
@@ -387,10 +406,11 @@ async function invokeConsumerHandler(
       savepointFailed = true;
       savepointError = error;
     });
+  const mark = deferredMarkProcessed(args);
   try {
-    const delivered = await handleDelivery(args, payload);
+    const delivered = await handleDelivery(args, payload, mark.trigger);
     if (savepointFailed) throw savepointError;
-    const marked = markDeliveryProcessed(tx, claim, clock);
+    const marked = mark.done();
     if (args.pipelineCommit === true) {
       if (!schedulePipelinedCommit(tx)) schedulePipelinedCommit(transaction);
     }

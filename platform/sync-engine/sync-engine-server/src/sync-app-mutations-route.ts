@@ -105,33 +105,31 @@ function batchReplayOptions(args: PrepareNotifyArgs) {
     singleMutationOuterTx: args.singleMutationOuterTx,
     now: deps.now,
     createId: deps.createId,
-    ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
-    ...(deps.wrapMutationTx === undefined
-      ? {}
-      : { wrapMutationTx: deps.wrapMutationTx }),
-    ...(deps.turnGames === undefined ? {} : { turnGames: deps.turnGames }),
-    ...(deps.rooms === undefined ? {} : { rooms: deps.rooms }),
-    ...(deps.contentRulesAt !== undefined
-      ? { contentRulesAt: deps.contentRulesAt }
-      : {}),
-    ...(deps.executors === undefined ? {} : { executors: deps.executors }),
-    ...(deps.topicMap === undefined ? {} : { topicMap: deps.topicMap }),
+    ...(deps.authorize && { authorize: deps.authorize }),
+    ...(deps.wrapMutationTx && { wrapMutationTx: deps.wrapMutationTx }),
+    ...(deps.turnGames && { turnGames: deps.turnGames }),
+    ...(deps.rooms && { rooms: deps.rooms }),
+    ...(deps.contentRulesAt && { contentRulesAt: deps.contentRulesAt }),
+    ...(deps.executors && { executors: deps.executors }),
+    ...(deps.topicMap && { topicMap: deps.topicMap }),
   };
 }
 
 async function prepareMutationNotifyIn(args: PrepareNotifyArgs) {
   const { deps, auth, tx } = args;
+  const onFinalQuerySent = () => schedulePipelinedCommit(tx);
   openSaveWave(tx, {
     topicMap: deps.topicMap,
     now: deps.now,
-    onFinalQuerySent: () => schedulePipelinedCommit(tx),
+    onFinalQuerySent,
   });
   const result = await processMutationsBatch(
     batchReplayOptions(args),
-    async ({ applied }) => {
+    async ({ applied }, onBeforeFinalWrite) => {
       const settled = await auth;
       if (deps.pubsub === undefined || applied.length === 0) {
-        schedulePipelinedCommit(tx);
+        onBeforeFinalWrite();
+        onFinalQuerySent();
         return undefined;
       }
       return prepareMutationPush({
@@ -141,7 +139,8 @@ async function prepareMutationNotifyIn(args: PrepareNotifyArgs) {
         topicMap: deps.topicMap,
         rowImageFanout: deps.rowImageFanout === true,
         now: deps.now,
-        onFinalQuerySent: () => schedulePipelinedCommit(tx),
+        onBeforeFinalWrite,
+        onFinalQuerySent,
       });
     }
   );

@@ -3,6 +3,7 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
+import { readOwnedGameAhead } from './game-search-reads';
 import { endMultiplayerGame, type MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { matchRoomGame, matchRoomTopic } from './match-room';
@@ -105,6 +106,12 @@ export const synchronizeLiveMatchMutation = defineMutation({
   sealsAtWrite: true,
   requiresOnline: true,
   args: z.object({ gameId: z.string().min(1), requestId: z.string().min(1) }),
+  readAhead(tx, args, auth) {
+    if (auth === undefined) return;
+    void readOwnedGameAhead(tx, args.gameId, auth.actorId).catch(
+      () => undefined
+    );
+  },
   async run(ctx, args) {
     const nowMs = ctx.env.serverNow?.().getTime();
     if (nowMs === undefined) return;

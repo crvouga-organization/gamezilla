@@ -13,6 +13,7 @@ import {
   type MutationDb,
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
+import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { recentSearchIntent } from '@product/game-matchmaking-search-shared/search-config';
 import * as z from 'zod';
 import type { PlayStakes } from './match-choice';
@@ -344,15 +345,18 @@ async function prepareReservation(
   const prepared = now();
   if (!recentSearchIntent(requestId, prepared.getTime())) unavailable();
   const ownerId = ctx.env.actorId;
-  const inserted = await tryWriteReceipt(ctx.tx, {
-    input: reservationKey(ownerId, requestId),
-    kind: KIND,
-    result: {
-      ...intent,
-      expiresAtMs: prepared.getTime() + RESERVATION_MS,
-    } satisfies Reservation,
-    iso: prepared.toISOString(),
-  });
+  const inserted = await finishWriteWave(
+    ctx.tx,
+    tryWriteReceipt(ctx.tx, {
+      input: reservationKey(ownerId, requestId),
+      kind: KIND,
+      result: {
+        ...intent,
+        expiresAtMs: prepared.getTime() + RESERVATION_MS,
+      } satisfies Reservation,
+      iso: prepared.toISOString(),
+    })
+  );
   if (inserted) return;
   const winner = await readReservation(ctx.tx, ownerId, requestId);
   if (winner === undefined) unavailable();
