@@ -14,7 +14,7 @@ import {
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import { recentSearchIntent } from '@product/game-matchmaking-search-shared/search-intent';
+import { recentSearchIntent } from '@product/game-matchmaking-search-shared/opponent-search-receipt';
 import * as z from 'zod';
 import type { PlayStakes } from './match-choice';
 import {

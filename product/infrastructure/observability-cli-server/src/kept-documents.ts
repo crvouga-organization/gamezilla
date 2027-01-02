@@ -7,11 +7,6 @@ import { isRawDocumentKey } from '@platform/observability-archive-shared/telemet
 
 export const KEPT_DOCUMENTS_DIR = 'OBS_KEPT_DOCUMENTS_DIR';
 
-/**
- * Reads each raw telemetry document once for a run of several queries. A raw
- * document never changes after it is written, so a kept one is always right.
- * Hourly summaries can be rewritten and listings grow, so neither is kept.
- */
 export function keepRawDocuments(
   archive: ObjectStore,
   kept: ObjectStore

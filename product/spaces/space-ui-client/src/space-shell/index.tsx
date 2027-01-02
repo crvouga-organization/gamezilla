@@ -58,7 +58,6 @@ function useOnlyWatching(session: SpaceSessionStatus | null) {
   return () => session?.readOnly === true && !view?.reviewing();
 }
 
-/** Whether the stage is blocked for a read-only viewer: its controls are suspended while the board stays visible. */
 export function useStageBlocked(session: SpaceSessionStatus | null) {
   const live = useContext(LiveBoards);
   const replays = useContext(ReplayHost);

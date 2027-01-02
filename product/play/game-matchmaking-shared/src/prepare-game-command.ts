@@ -378,7 +378,6 @@ export async function prepareGameCommand(
   if (!isPlayableForPrepare(loaded.stored, args, ctx.env.actorId)) {
     return preparedResult(deviceControl);
   }
-  // A settled row leaves its position to the archive, and the rules need one.
   const stored = await hydrateSettledGamePgn(ctx.tx, loaded.stored);
   const roomDecision = await prepareRoomDecision(
     ctx,

@@ -34,8 +34,6 @@ export type ReserveOpponentSearchSettings = Pick<
   | 'contentRulesAt'
 >;
 
-// The mutation itself lives in game matchmaking; its read-ahead warms the
-// spaces and limits this reservation checks, so this server only names it.
 const name = 'preparedOpponentSearch@v1';
 type Parsed = Extract<PreparedMutationInput, { ok: true }>;
 

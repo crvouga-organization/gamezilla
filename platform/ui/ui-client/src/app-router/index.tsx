@@ -1,10 +1,10 @@
+import { isInPostPaintTurn } from '@platform/clock-client/post-paint-turn';
 import {
   afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
-import { isInPostPaintTurn } from '@platform/clock-client/post-paint-turn';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Href, HrefObject } from '@platform/ui-shared/href';
@@ -166,10 +166,6 @@ function createPaintedGo(
   const flush = (): void => {
     stop = (): void => undefined;
     scheduled = false;
-    // Commit one navigation per post-paint turn: each commit
-    // re-renders the matched screen, so committing every queued
-    // navigation in one timer task stacks full renders on a
-    // single frame. Remaining navigations get their own paint.
     const next = pending.shift();
     if (next !== undefined) commit(next.to, next.options);
     if (pending.length > 0 && frame !== undefined && timers !== undefined) {

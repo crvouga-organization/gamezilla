@@ -1,5 +1,5 @@
 import { gameSides } from '@platform/turn-game-shared/game-rules';
-import { opponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
+import { opponentSearchRange } from '@product/game-matchmaking-search-shared/search-range';
 import {
   matchChoiceOf,
   stakesOf,

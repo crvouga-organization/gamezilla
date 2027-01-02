@@ -4,12 +4,14 @@ import type { MetricPoint } from '@platform/observability-archive-shared/otlp-me
 import {
   SYNC_TARGET_METRIC,
   SYNC_TRANSPORT_CAUSE_METRIC,
-  SYNC_TRANSPORT_CAUSES,
   SYNC_TRANSPORT_METRIC,
-  SYNC_TRANSPORT_SESSIONS,
   type SyncTransportCause,
   type SyncTransportSession,
 } from '@platform/observability-shared/metric-contract';
+import {
+  SYNC_TRANSPORT_CAUSES,
+  SYNC_TRANSPORT_SESSIONS,
+} from '@platform/observability-shared/sync-transport-cause';
 
 function transportCause(label: string | undefined): SyncTransportCause | null {
   return SYNC_TRANSPORT_CAUSES.find((cause) => cause === label) ?? null;

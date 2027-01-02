@@ -4,7 +4,7 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import type { OpponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
+import type { OpponentSearchRange } from '@product/game-matchmaking-search-shared/search-range';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import {
   MATCHMAKING_ONLINE_COUNT_LIMIT,

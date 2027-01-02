@@ -210,7 +210,6 @@ test('new room topic grants refresh in-band over open WS with zero reconnect and
     expect(f.pubsub.liveRequest?.supports(REQUEST_NAME)).toBe(true);
     const firstConnection = f.pubsub.connection?.();
 
-    // Start an in-flight sync query right before a match starts and adds room:match-1
     const inFlight = f.pubsub.mux?.syncRequest({
       op: 'sync.q',
       batch: { queries: [{ name: 'activeMatch' }] },
@@ -219,7 +218,6 @@ test('new room topic grants refresh in-band over open WS with zero reconnect and
     f.pubsub.subscribe('room:match-1', (data) => roomMsgs.push(data));
     await settle();
 
-    // Same healthy socket stayed open; only room:match-1 was newly subscribed
     expect(f.sockets).toHaveLength(1);
     expect(f.sockets[0]?.closed).toBe(false);
     expect(f.pubsub.connection?.()).toBe(firstConnection);
@@ -232,7 +230,6 @@ test('new room topic grants refresh in-band over open WS with zero reconnect and
     );
     expect(sentOps).toEqual(['sub', 'sync.q', 'grants.refresh', 'sub']);
 
-    // In-flight sync.q resolves over WS #1 without fallback_closed
     queryGate.resolve();
     expect(await inFlight).toEqual({
       kind: 'ok',
@@ -240,7 +237,6 @@ test('new room topic grants refresh in-band over open WS with zero reconnect and
       results: { answered: 'm1' },
     });
 
-    // Both old and new topics deliver live messages on the same socket
     await f.hub.publish('user:alice', '{"kind":"u"}');
     await f.hub.publish('room:match-1', '{"kind":"r"}');
     await settle();
@@ -266,13 +262,11 @@ test('in-band grant refresh prunes revoked topic subscriptions on the server imm
     await settle();
     expect(oldMsgs).toEqual([{ v: 1 }]);
 
-    // Server revokes room:old and grants room:new
     f.setServerGrants(['user:alice', 'room:new']);
     f.pubsub.subscribe('room:new', (d) => newMsgs.push(d));
     await settle();
     expect(f.sockets).toHaveLength(1);
 
-    // Server must no longer deliver room:old even though client never sent unsub
     expect(await f.hub.publish('room:old', '{"v":2}')).toBe(0);
     expect(await f.hub.publish('room:new', '{"v":3}')).toBe(1);
     await settle();
@@ -315,7 +309,6 @@ test('tampered grants.refresh payloads are dropped and ungranted topics never lo
     f.pubsub.subscribe('user:alice', () => undefined);
     await settle();
 
-    // Asking for an unauthorized topic refreshes once, leaves it out, and never reconnects or loops
     f.pubsub.subscribe('room:not-mine', () => undefined);
     await settle();
     f.time.clock.advance(30_000);
@@ -465,7 +458,6 @@ test('concurrent post-hibernation syncHttpDetailed requests send one auth.rebind
     expect(warm.kind).toBe('response');
     expect(rebinds).toBe(1);
 
-    // Simulate DO hibernation clearing in-memory token store
     hasToken = false;
     const batch = await Promise.all(
       [1, 2, 3, 4].map((n) =>
@@ -479,9 +471,7 @@ test('concurrent post-hibernation syncHttpDetailed requests send one auth.rebind
       )
     );
     expect(batch.every((r) => r?.kind === 'response')).toBe(true);
-    // Only ONE additional auth.rebind sent for all 4 concurrent requests (total 2, not 5!)
     expect(rebinds).toBe(2);
-    // liveRequest stays alive because the same token recovered after hibernation
     expect(f.pubsub.liveRequest?.supports(REQUEST_NAME)).toBe(true);
   } finally {
     f.pubsub.close();
@@ -504,7 +494,6 @@ test('grants.refresh rate limit sheds grants.retry and timeout falls back cleanl
     const connId = f.activeConnId();
     if (connId === null) throw new Error('expected connId');
 
-    // Burn all 12 grants.refresh rate-limit tokens in 60s window
     for (let i = 0; i < 12; i += 1) {
       await f.hub.message(connId, encodeFrame({ op: 'grants.refresh' }));
     }
@@ -514,7 +503,6 @@ test('grants.refresh rate limit sheds grants.retry and timeout falls back cleanl
       op: 'grants.retry',
     });
 
-    // Advance past 60s rate window and verify unanswered refresh times out and reconnects
     f.time.clock.advance(61_000);
     await settle();
     stalled = true;

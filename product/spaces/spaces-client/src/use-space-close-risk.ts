@@ -39,7 +39,6 @@ function resolveViewerId(
   return null;
 }
 
-/** Menu navigation or an activity-log rename is no work to lose, even while it waits. */
 function losesWork(payload: Message): boolean {
   if (!SpaceDeviceCommand.is(payload)) return false;
   const inner = payload.payload.command;

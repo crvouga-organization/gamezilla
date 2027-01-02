@@ -15,6 +15,16 @@ import type {
   RecalledList,
   TopicNumbers,
 } from './list-positions-types';
+import {
+  assertBalanced,
+  type Books,
+  later,
+  type Numbers,
+  numberIn,
+  raise,
+  rowKey,
+  step,
+} from './topic-numbers';
 
 export type {
   AppliedChange,
@@ -26,8 +36,6 @@ export type {
   RowsByTable,
   TopicNumbers,
 } from './list-positions-types';
-
-type Numbers = Map<Topic, string>;
 
 type Debt = { readonly save: number; readonly numbers: OwnSave['numbers'] };
 
@@ -45,56 +53,7 @@ type List = {
 };
 
 const MOST_LISTS_KNOWN = 1_000;
-const NOTHING_SAID = '0';
 const NO_TOPICS: ReadonlySet<Topic> = new Set();
-
-function numberIn(numbers: TopicNumbers | null, topic: Topic): string {
-  return numbers?.get(topic) ?? NOTHING_SAID;
-}
-
-function later(a: string, b: string): string {
-  return compareCheckpoint(a, b) < 0 ? b : a;
-}
-
-function raise(numbers: Numbers, topic: Topic, number: string): boolean {
-  if (compareCheckpoint(number, numberIn(numbers, topic)) <= 0) return false;
-  numbers.set(topic, number);
-  return true;
-}
-
-function step(
-  numbers: Numbers | null | undefined,
-  topic: Topic,
-  number: string,
-  coversFrom?: string
-): boolean {
-  if (
-    numbers == null ||
-    !isContiguousRange(numberIn(numbers, topic), number, coversFrom)
-  )
-    return false;
-  numbers.set(topic, number);
-  return true;
-}
-
-export function rowKey(table: string, id: unknown): string {
-  return `${table}#${String(id)}`;
-}
-
-type Books = {
-  readonly open: number;
-  readonly heard: TopicNumbers;
-  readonly spoken: TopicNumbers;
-};
-
-function assertBalanced({ open, heard, spoken }: Books): void {
-  assert.nonNegativeInteger(open, 'a save ends once');
-  for (const [topic, number] of spoken)
-    assert.ok(
-      compareCheckpoint(number, numberIn(heard, topic)) <= 0,
-      'whatever was spoken was heard'
-    );
-}
 
 export class ListPositions {
   private readonly heard: Numbers = new Map();
@@ -102,7 +61,6 @@ export class ListPositions {
   private readonly doubted: Numbers = new Map();
   private readonly lists = new Map<string, List>();
   private readonly unsaved = new Set<string>();
-  // null while the first read is in flight, then its applied snapshot.
   private readonly firstReads = new Map<string, SnapshotPosition | null>();
   private placed: ReadonlySet<Topic> = NO_TOPICS;
   private savesMade = 0;
@@ -154,8 +112,6 @@ export class ListPositions {
   }
 
   place(positions: TopicNumbers): readonly Topic[] {
-    // Only the first placement can corroborate a snapshot. A push or save
-    // heard in between still needs reconciliation, even at the same number.
     for (const [scope, position] of this.firstReads) {
       if (!position) continue;
       const { topic, number } = position;
@@ -214,15 +170,8 @@ export class ListPositions {
     if (list === undefined || question === null) return;
     const confirmed = question.numbers;
     const initial = this.firstReads.delete(scope);
-    const followed = position && list.topics?.has(position.topic);
-    if (followed && !confirmed.has(position.topic)) {
-      const { topic, number } = position;
-      if (this.placed.has(topic)) {
-        if (this.heard.get(topic) === number) confirmed.set(topic, number);
-      } else if (initial && !this.heard.has(topic)) {
-        this.firstReads.set(scope, position);
-      }
-    }
+    if (position && list.topics?.has(position.topic))
+      this.confirmPosition(scope, confirmed, initial, position);
     for (const [topic, number] of list.confirmed ?? [])
       raise(confirmed, topic, number);
     list.confirmed = confirmed;
@@ -237,6 +186,21 @@ export class ListPositions {
     list.answeredAtMs = nowMs;
     this.settleDebts(list, question.saves);
     this.changed(scope);
+  }
+
+  private confirmPosition(
+    scope: string,
+    confirmed: Map<Topic, string>,
+    initial: boolean,
+    position: SnapshotPosition
+  ): void {
+    const { topic, number } = position;
+    if (confirmed.has(topic)) return;
+    if (this.placed.has(topic)) {
+      if (this.heard.get(topic) === number) confirmed.set(topic, number);
+    } else if (initial && !this.heard.has(topic)) {
+      this.firstReads.set(scope, position);
+    }
   }
 
   pass(
@@ -307,20 +271,39 @@ export class ListPositions {
     for (const [topic, number] of Object.entries(numbers))
       raise(this.heard, topic, number);
     for (const [scope, list] of this.lists) {
-      const named = { scope, name: list.name };
-      if (rows === null) {
-        if (!holds(named, null)) continue;
-        list.owedAll = debt;
-        this.changed(scope);
-        continue;
-      }
-      const holder = { name: list.name, topics: list.topics ?? NO_TOPICS };
-      for (const [table, ids] of Object.entries(rows)) {
-        if (ids.length === 0 || !holds(named, table)) continue;
-        const held = heldIds?.(holder, table, ids) ?? ids;
-        for (const id of held) list.owedRows.set(rowKey(table, id), debt);
-        this.changed(scope);
-      }
+      if (rows === null) this.oweAll(scope, list, holds, debt);
+      else this.oweRows(scope, list, { rows, holds, heldIds, debt });
+    }
+  }
+
+  private oweAll(
+    scope: string,
+    list: List,
+    holds: OwnSave['holds'],
+    debt: Debt
+  ): void {
+    if (!holds({ scope, name: list.name }, null)) return;
+    list.owedAll = debt;
+    this.changed(scope);
+  }
+
+  private oweRows(
+    scope: string,
+    list: List,
+    owed: {
+      readonly rows: NonNullable<OwnSave['rows']>;
+      readonly holds: OwnSave['holds'];
+      readonly heldIds: OwnSave['heldIds'];
+      readonly debt: Debt;
+    }
+  ): void {
+    const named = { scope, name: list.name };
+    const holder = { name: list.name, topics: list.topics ?? NO_TOPICS };
+    for (const [table, ids] of Object.entries(owed.rows)) {
+      if (ids.length === 0 || !owed.holds(named, table)) continue;
+      const held = owed.heldIds?.(holder, table, ids) ?? ids;
+      for (const id of held) list.owedRows.set(rowKey(table, id), owed.debt);
+      this.changed(scope);
     }
   }
 

@@ -1,0 +1,4 @@
+{
+  "summary": "A host alone in a space that had only been renamed was warned that unsaved progress would be lost when closing it, although a rename is no progress to lose.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-ephemeral-tabs.test.tsx"
+}

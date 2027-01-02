@@ -122,7 +122,6 @@ test('a following device keeps Space settings enabled and opens Sound controls e
   expect(screen.queryByTestId(Handles.spaceSettingsName)).toBeNull();
 });
 
-// regression: space-bar-end-beside-minimize
 test.each([
   { role: 'host', offered: 'Stop space', never: 'Leave space' },
   { role: 'guest', offered: 'Leave space', never: 'Stop space' },

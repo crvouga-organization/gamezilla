@@ -127,10 +127,6 @@ function PeoplePanel(props: {
   );
 }
 
-/**
- * Stopping or leaving is for the whole account, so a device that only follows
- * another cannot do it. A guest may still leave while play is disconnected.
- */
 function SpaceEndSettingsAction(props: {
   readonly view: SpaceManagementViewProps;
 }): JSX.Element {

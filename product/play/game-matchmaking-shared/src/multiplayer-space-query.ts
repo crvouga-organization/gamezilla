@@ -71,7 +71,6 @@ function stripArchiveColumns(
   return clean;
 }
 
-// The session query names the match in the same table on the same device.
 function namesItsMatch(game: Record<string, unknown>): Record<string, unknown> {
   return { ...game, match_id: game['match_id'] ?? game['id'] };
 }

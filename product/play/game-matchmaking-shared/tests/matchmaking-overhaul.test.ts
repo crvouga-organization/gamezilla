@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { opponentSearchRange } from '@product/game-matchmaking-search-shared/search-config';
+import { opponentSearchRange } from '@product/game-matchmaking-search-shared/search-range';
 
 describe('opponentSearchRange', () => {
   test('expands from base radius by 10 points per second up to max radius', () => {

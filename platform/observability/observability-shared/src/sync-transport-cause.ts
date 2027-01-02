@@ -19,7 +19,7 @@ export const SYNC_TRANSPORT_METRIC: MetricContract = {
   },
 };
 
-const SYNC_TRANSPORT_CAUSES = [
+export const SYNC_TRANSPORT_CAUSES = [
   'socket_ok',
   'socket_error',
   'http_no_pubsub',
@@ -36,7 +36,7 @@ const SYNC_TRANSPORT_CAUSES = [
 
 export type SyncTransportCause = (typeof SYNC_TRANSPORT_CAUSES)[number];
 
-const SYNC_TRANSPORT_SESSIONS = [
+export const SYNC_TRANSPORT_SESSIONS = [
   'interactive_under_60s',
   'interactive_over_60s',
   'automated_under_60s',
