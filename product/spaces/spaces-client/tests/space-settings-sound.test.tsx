@@ -121,3 +121,37 @@ test('a following device keeps Space settings enabled and opens Sound controls e
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();
   expect(screen.queryByTestId(Handles.spaceSettingsName)).toBeNull();
 });
+
+// regression: space-bar-end-beside-minimize
+test.each([
+  { role: 'host', offered: 'Stop space', never: 'Leave space' },
+  { role: 'guest', offered: 'Leave space', never: 'Stop space' },
+] as const)(
+  'a $role finds one way out in Space settings, $offered, and it closes them first',
+  ({ role, offered, never }) => {
+    const calls: string[] = [];
+    const time = createHarnessClock();
+    renderWithI18n(() => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <SpaceManagementView
+            page={SPACE_SETTINGS_HOME[role === 'host' ? 'manager' : 'member']}
+            onNavigate={mock()}
+            onClose={() => calls.push('close')}
+            spaceName="Game night"
+            canManage={role === 'host'}
+            people={null}
+            onLeave={() => calls.push('Leave space')}
+            onStop={
+              role === 'host' ? () => calls.push('Stop space') : undefined
+            }
+          />
+        </TaskContext>
+      </ClockProvider>
+    ));
+    flush();
+    expect(screen.queryByRole('button', { name: never })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: offered }));
+    expect(calls).toEqual(['close', offered]);
+  }
+);

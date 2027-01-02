@@ -118,7 +118,7 @@ jobs:
           path: |
             apps/stack/.cache/live-journey-report
             apps/stack/.cache/critical-journeys
-          retention-days: 7
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
           if-no-files-found: ignore

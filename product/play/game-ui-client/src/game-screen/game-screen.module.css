@@ -290,9 +290,8 @@
     > [data-game-heading] {
     --game-heading-room: var(--ui-control-size-md);
     row-gap: 0;
-    & .tools > :only-child {
-      grid-row: 1 / 3;
-      align-self: center;
+    & .tools:not(:has(> :nth-child(2))) {
+      display: flex;
     }
   }
 }

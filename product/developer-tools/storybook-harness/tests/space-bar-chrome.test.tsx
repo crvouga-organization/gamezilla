@@ -20,7 +20,7 @@ function chrome(role: Role): SpaceShellChrome {
     onMinimize: mock(),
     onLeave: mock(),
     ...(role === 'host' ? { onStop: mock() } : {}),
-    testIds: { settings: 'settings', stop: 'stop', leave: 'leave' },
+    testIds: { settings: 'settings' },
   };
 }
 
@@ -70,42 +70,23 @@ describe('space bar keeps the name accessible separately from settings', () => {
 });
 
 // regression: space-bar-end-beside-minimize
-describe('the way out that affects others is last and set apart', () => {
-  test.each([
-    { role: 'host', width: 390, end: 'Stop space' },
-    { role: 'guest', width: 390, end: 'Leave space' },
-    { role: 'host', width: 1440, end: 'Stop space' },
-    { role: 'guest', width: 1440, end: 'Leave space' },
-  ] as const)(
-    '$role at $width ends with $end behind a rule',
-    ({ role, width, end }) => {
-      const bar = banner(chrome(role), width);
-      const buttons = within(bar).getAllByRole('button');
-      const last = buttons.at(-1);
-      expect(last?.getAttribute('aria-label')).toBe(end);
-      const rule = last?.closest(
-        '[data-space-row="tools"] > *'
-      )?.previousElementSibling;
-      expect(rule?.getAttribute('data-space-row')).toBe('divider');
-      expect(rule?.getAttribute('aria-hidden')).toBe('true');
-      expect(buttons.at(-2)?.getAttribute('aria-label')).toBe('Minimize space');
-    }
-  );
-
-  test('a host is never offered Leave beside Stop', () => {
-    const bar = banner(chrome('host'), 390);
-    expect(
-      within(bar).queryByRole('button', { name: 'Leave space' })
-    ).toBeNull();
-    expect(bar.querySelectorAll('[data-space-row="divider"]')).toHaveLength(1);
-  });
-
-  test('with no way out there is no stray rule', () => {
-    const { onLeave: _leave, ...rest } = chrome('guest');
-    const bar = banner(rest, 390);
-    expect(bar.querySelector('[data-space-row="divider"]')).toBeNull();
-  });
-});
+test.each([
+  { role: 'host', width: 390 },
+  { role: 'guest', width: 390 },
+  { role: 'host', width: 1440 },
+  { role: 'guest', width: 1440 },
+] as const)(
+  '$role at $width never finds the way out that affects others beside Minimize',
+  ({ role, width }) => {
+    const bar = banner(chrome(role), width);
+    const labels = within(bar)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'));
+    expect(labels.at(-1)).toBe('Minimize space');
+    expect(labels).not.toContain('Stop space');
+    expect(labels).not.toContain('Leave space');
+  }
+);
 
 describe('People says how many are here', () => {
   test.each([390, 1440])(

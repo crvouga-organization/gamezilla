@@ -36,7 +36,7 @@ const REASON_BY_COMPONENT: Readonly<Record<string, string>> = {
     DIALOG,
   'product/billing/billing-client/src/subscription-actions.tsx CheckAgainButton':
     CARD,
-  'product/billing/billing-client/src/subscription-actions.tsx SubscriptionActionList':
+  'product/billing/billing-client/src/subscription-actions.tsx SubscriptionActions':
     CARD,
   'product/billing/billing-client/src/subscription-actions.tsx SubscribeOffer':
     CARD,
