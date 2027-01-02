@@ -5,7 +5,6 @@ import type {
   MutationDb,
   MutationEnv,
   SharedLater,
-  SkippableChange,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
@@ -23,6 +22,10 @@ import { STEP_SHARED_WITHIN_MS } from './attempt-types';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { PUZZLE_POOL_RATING_CEILING } from './pool-ratings';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
+import {
+  absorbPuzzleStart,
+  canSkipForPuzzleRatingEntries,
+} from './puzzle-rating-shared-later';
 import { ratedStartKey, ratedStartKeyPrefix } from './rated-start-key';
 import { isPuzzleScorePermille } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
@@ -114,49 +117,30 @@ export function joinPuzzleRatings(
   const earlier = flattenPuzzleRatingArgs(waiting).map(
     ({ ownerId: _ownerId, ...rest }) => rest
   );
-  if (earlier.length >= MAX_BATCHED_PUZZLE_RATINGS) return null;
+  if (
+    earlier.length >= MAX_BATCHED_PUZZLE_RATINGS ||
+    earlier.some((entry) => entry.puzzleId === next.puzzleId)
+  ) {
+    return null;
+  }
   const joined: RatePuzzleAttemptArgs = { ...next, earlier };
   return JSON.stringify(joined).length <= MAX_JOINED_BATCH_CHARS
     ? joined
     : null;
 }
 
-const skippableQuotaSchema = z.object({
-  quota: z.literal(ACTION.puzzleRatedSolve),
-});
-
-const skippableInteractionSchema = z.object({
-  ownerId: z.string().min(1),
-  puzzleId: z.string().min(1),
-});
-
-function canSkipForPuzzleRating(
-  earlier: SkippableChange,
-  waiting: RatePuzzleAttemptArgs
-): boolean {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(earlier.args);
-  } catch {
-    return false;
-  }
-  if (earlier.name === 'consumeQuota') {
-    return skippableQuotaSchema.safeParse(raw).success;
-  }
-  if (earlier.name !== 'appendPuzzleInteraction') return false;
-  const parsed = skippableInteractionSchema.safeParse(raw);
-  if (!parsed.success || parsed.data.ownerId !== waiting.ownerId) return false;
-  return flattenPuzzleRatingArgs(waiting).every(
-    (entry) => entry.puzzleId !== parsed.data.puzzleId
-  );
-}
-
 export const RATE_PUZZLE_SHARED_LATER: SharedLater<RatePuzzleAttemptArgs> = {
   waitsMs: () => STEP_SHARED_WITHIN_MS,
+  absorbs: absorbPuzzleStart,
   takesIn: {
     join: joinPuzzleRatings,
     forget: async () => ({}),
-    maySkip: canSkipForPuzzleRating,
+    maySkip: (earlier, waiting) =>
+      canSkipForPuzzleRatingEntries(
+        earlier,
+        waiting.ownerId,
+        flattenPuzzleRatingArgs(waiting)
+      ),
   },
 };
 

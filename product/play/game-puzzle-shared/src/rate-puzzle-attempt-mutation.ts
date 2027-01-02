@@ -34,6 +34,7 @@ import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import {
   type RecordedPlay,
   readRecordedMoveRows,
+  recordAbsorbedPuzzleStart,
   recordedPlay,
   recordRatedDailyTry,
 } from './recorded-play';
@@ -432,6 +433,7 @@ async function recordOutcome(
       },
       (moves) => solvesLine(args, moves, catalogue)
     ),
+    recordAbsorbedPuzzleStart(ctx, args),
   ]);
   return created;
 }
@@ -487,6 +489,7 @@ const BATCH_DEPS = {
   readPuzzleRatingState,
   puzzleOutcomeId,
   puzzleRatingEventId,
+  recordAbsorbedPuzzleStart,
   recordRatedDailyTry,
 };
 

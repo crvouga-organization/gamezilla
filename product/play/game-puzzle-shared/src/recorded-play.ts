@@ -8,6 +8,7 @@ import { recordDailyResult } from '@product/game-puzzle-daily-shared/record-dail
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf } from './puzzle-namespace';
 import { solveStars } from './puzzle-stars';
+import { puzzleAttemptedEvent } from './telemetry';
 
 export type RecordedMoveRow = {
   readonly kind: string | null;
@@ -67,6 +68,25 @@ export async function recordedPlay(
     moves.push(row.uci);
   }
   return { moves, hints, startedAt: rows[playStart]?.at ?? null };
+}
+
+export function recordAbsorbedPuzzleStart(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  entry: {
+    readonly ownerId: string;
+    readonly puzzleId: string;
+    readonly solveIdx: number;
+    readonly startedAt?: string | undefined;
+  }
+): Promise<void> {
+  if (entry.startedAt === undefined) return Promise.resolve();
+  return puzzleAttemptedEvent.record(ctx, {
+    id: `${entry.ownerId}:${entry.puzzleId}:${entry.solveIdx}:${PUZZLE_INTERACTION_KIND.started}`,
+    attributes: {
+      'puzzle.id': entry.puzzleId,
+      'subject.id': ctx.env.actorId,
+    },
+  });
 }
 
 export async function recordRatedDailyTry(

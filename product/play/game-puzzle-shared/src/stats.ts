@@ -114,8 +114,12 @@ function unratedRepeats(
     playStart.delete(row.puzzleId);
     const repeat = finished.has(row.puzzleId);
     finished.add(row.puzzleId);
-    if (start === undefined || (!repeat && compareCodeUnit(start, rated) <= 0))
-      continue;
+    const isFirstRated =
+      !repeat &&
+      (start !== undefined
+        ? compareCodeUnit(start, rated) <= 0
+        : compareCodeUnit(row.at, rated) <= 0);
+    if (isFirstRated) continue;
     repeats.push({
       activityOrder: row.activityOrder,
       puzzleId: row.puzzleId,

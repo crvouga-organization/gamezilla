@@ -26,6 +26,7 @@ import type { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import type {
   RecordedMoveRow,
   RecordedPlay,
+  recordAbsorbedPuzzleStart,
   recordRatedDailyTry,
 } from './recorded-play';
 
@@ -61,6 +62,7 @@ export type BatchDeps = {
   readonly readPuzzleRatingState: typeof readPuzzleRatingState;
   readonly puzzleOutcomeId: typeof puzzleOutcomeId;
   readonly puzzleRatingEventId: typeof puzzleRatingEventId;
+  readonly recordAbsorbedPuzzleStart: typeof recordAbsorbedPuzzleStart;
   readonly recordRatedDailyTry: typeof recordRatedDailyTry;
 };
 
@@ -511,6 +513,12 @@ export async function runBatchedPuzzleRatings(
         deps.solvesLine(entry, moves, catalogue)
       )
     );
+  }
+  const absorbedStart = entries.findLast(
+    (entry) => entry.startedAt !== undefined
+  );
+  if (absorbedStart !== undefined) {
+    writes.push(deps.recordAbsorbedPuzzleStart(ctx, absorbedStart));
   }
   if (writes.length > 0)
     await deps.finishWriteWave(ctx.tx, Promise.all(writes));
