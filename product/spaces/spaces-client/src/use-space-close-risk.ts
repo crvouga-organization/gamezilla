@@ -13,7 +13,7 @@ import {
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-commands';
 
 import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
-import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-attributes';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useHeldGameOf } from './space-module-context';
 import {

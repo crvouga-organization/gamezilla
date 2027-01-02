@@ -27,6 +27,8 @@ import {
   settleDueGame,
 } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
+import { projectSettledGameRow } from '@product/match-projection-shared/settled-game-projection';
+import { registerSettledGameProjection } from '@product/match-projection-shared/topic-map';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
 import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
 import { keepFinishedSessionsConsumer } from './kept-sessions-consumer';
@@ -177,6 +179,7 @@ export function createGameSessionServer(
   rooms: RoomServicePort,
   rules: TurnGames
 ) {
+  registerSettledGameProjection(projectSettledGameRow);
   return defineSubServer({
     telemetryEvents: MULTIPLAYER_TELEMETRY,
     name: 'game-session',
