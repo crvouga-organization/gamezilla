@@ -18,6 +18,8 @@ export type Water = {
   readonly density?: number;
   readonly cleared?: boolean;
   readonly powerDrop?: boolean;
+  readonly opponentAim?: boolean;
+  readonly premove?: boolean;
   readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
@@ -123,6 +125,8 @@ export function createWaterRenderer() {
       outlined: cell.selected,
       arrivingShot: cell[arrival],
       ...(showsDrop ? { powerDrop: true } : {}),
+      ...(cell.opponentAim === true ? { opponentAim: true } : {}),
+      ...(cell.premove === true ? { premove: true } : {}),
       ...plan(cell),
     };
     records.set(cell, rendered);

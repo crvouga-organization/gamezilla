@@ -246,6 +246,10 @@ function hasEdge(
   return String(edges?.includes(edge) === true);
 }
 
+function dataFlag(value: boolean | undefined): 'true' | undefined {
+  return value === true ? 'true' : undefined;
+}
+
 function CellButton(props: CellButtonProps): JSX.Element {
   const cell = createMemo(() => props.board.cells[props.index]);
   const id = () => cell()?.id ?? '';
@@ -258,14 +262,16 @@ function CellButton(props: CellButtonProps): JSX.Element {
       data-shade={cellShade(props.index, props.board.columnLabels.length)}
       data-cell={id()}
       data-companion-cell={props.board.guided === false ? undefined : id()}
-      data-crosshair={props.crosshair ? 'true' : undefined}
-      data-goal={cell()?.goal === true ? 'true' : undefined}
+      data-crosshair={dataFlag(props.crosshair)}
+      data-goal={dataFlag(cell()?.goal)}
       data-goal-direction={cell()?.goalDirection}
       data-testid={
         props.board.cellTestId?.(id()) ?? `${props.board.testId}-cell-${id()}`
       }
       data-shot-arrived={cell()?.arrivingShot}
-      data-power-drop={cell()?.powerDrop === true ? 'true' : undefined}
+      data-power-drop={dataFlag(cell()?.powerDrop)}
+      data-opponent-aim={dataFlag(cell()?.opponentAim)}
+      data-premove={dataFlag(cell()?.premove)}
       data-tone={cell()?.tone ?? 'open'}
       data-emphasis={cell()?.emphasis ?? 'none'}
       data-outlined={String(cell()?.outlined === true)}

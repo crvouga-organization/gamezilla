@@ -37,6 +37,7 @@ import { frameTable } from './game-frame-table';
 import type { FrameStatus } from './game-frame-view-types';
 import { gameSessionCanMove, livePlayerSide } from './game-session-can-move';
 import { useSeatNames } from './game-session-status';
+import { useBoardTargetPreview } from './use-board-target-preview';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
   GameSessionFrameModel,
@@ -163,6 +164,7 @@ function frameBoardSeats(
   return game.sides.map((side) => ({
     side,
     name: names[side](),
+    ...(game[side].kind === 'bot' ? { bot: game.difficulty[side] } : {}),
   }));
 }
 
@@ -260,6 +262,20 @@ function useFrameBoardProps(
   state: BoardState
 ): GameFrameBoardProps {
   const names = useSeatNames(model);
+  const targetPreview = useBoardTargetPreview(() => {
+    const game = model.current();
+    return {
+      gameId: game?.id ?? null,
+      mySide: model.mySide(),
+      turn: game?.turn ?? null,
+      active:
+        review.live() &&
+        game !== null &&
+        game.status === 'active' &&
+        !gameSessionTerminal(game),
+      canSend: state.interactive(),
+    };
+  });
   return mergeProps(
     frameBoardSimulationProps(model, review),
     frameBoardStateProps(state),
@@ -268,6 +284,10 @@ function useFrameBoardProps(
       get seats() {
         return frameBoardSeats(model, names);
       },
+      get opponentAim() {
+        return targetPreview.opponentAim();
+      },
+      onAimPreview: targetPreview.onAimPreview,
     }
   );
 }

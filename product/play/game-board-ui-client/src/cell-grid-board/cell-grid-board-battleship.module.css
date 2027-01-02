@@ -113,6 +113,110 @@
   z-index: 3;
 }
 .board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell[data-premove="true"] {
+  background: var(--ui-color-game-battleship-aim);
+  border: var(--ui-ring-edge) dashed var(--ui-color-game-battleship-two);
+  color: var(--ui-color-game-battleship-two);
+  z-index: 3;
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
+  .cell[data-premove="true"]
+  .glyph {
+  color: var(--ui-color-game-battleship-two);
+}
+@keyframes opponentAimPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 var(--ui-ring-edge)
+      var(--ui-color-game-battleship-one);
+  }
+  50% {
+    box-shadow: inset 0 0 0 var(--ui-ring-band)
+      var(--ui-color-game-battleship-one);
+  }
+}
+.board[data-board-theme="battleship"][data-battleship-surface="fleet"]
+  .cell[data-opponent-aim="true"] {
+  background: var(--ui-color-game-battleship-refusal);
+  box-shadow: inset 0 0 0 var(--ui-ring-edge)
+    var(--ui-color-game-battleship-one);
+  border-radius: var(--ui-radius-sm);
+  z-index: 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-board-theme="battleship"][data-battleship-surface="fleet"]
+    .cell[data-opponent-aim="true"] {
+    animation: opponentAimPulse var(--ui-duration-slow)
+      var(--ui-easing-standard) infinite;
+  }
+}
+:global([data-reduced-motion="true"])
+  .board[data-board-theme="battleship"][data-battleship-surface="fleet"]
+  .cell[data-opponent-aim="true"] {
+  animation: none;
+}
+@keyframes boardAttentionPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 var(--ui-ring-focus)
+      var(--ui-color-game-battleship-accent);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--ui-ring-band) var(--ui-color-game-battleship-accent);
+  }
+}
+[data-paired-panels] [data-side-by-side="wide"] {
+  & [data-component="BattleshipWholeBoard"][data-focus="resting"] {
+    opacity: var(--ui-opacity-resting);
+    transition: opacity var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  &
+    [data-component="BattleshipWholeBoard"][data-focus="resting"]:is(
+      :hover,
+      :focus-within,
+      :has([data-premove="true"])
+    ) {
+    opacity: 1;
+  }
+  &
+    [data-panel]:has(
+      [data-component="BattleshipWholeBoard"][data-focus="active"]
+    )
+    > :is(h2, h3, h4)::before {
+    content: "";
+    display: inline-block;
+    inline-size: var(--ui-space-2);
+    block-size: var(--ui-space-2);
+    margin-inline-end: var(--ui-space-2);
+    border-radius: var(--ui-radius-round);
+    background: var(--ui-color-game-battleship-accent);
+    vertical-align: middle;
+  }
+  &
+    [data-panel]:has(
+      [data-component="BattleshipWholeBoard"][data-focus="resting"]
+    )
+    > :is(h2, h3, h4) {
+    opacity: var(--ui-opacity-secondary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-component="BattleshipWholeBoard"][data-focus="active"]
+    .board[data-board-theme="battleship"] {
+    animation: boardAttentionPulse var(--ui-duration-slow)
+      var(--ui-easing-standard);
+  }
+}
+:global([data-reduced-motion="true"])
+  [data-paired-panels]
+  [data-side-by-side="wide"]
+  [data-component="BattleshipWholeBoard"][data-focus="active"]
+  .board[data-board-theme="battleship"] {
+  animation: none;
+}
+.board[data-board-theme="battleship"][data-battleship-surface="target"]
   .cell:is([data-emphasis="preview"], [data-emphasis="pending"])
   .glyph {
   font-size: calc(100cqw / var(--cell-grid-columns) * 0.62);

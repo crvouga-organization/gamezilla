@@ -187,6 +187,9 @@ export type GameBotChoices = {
   readonly search?: BotSearch;
   readonly difficulties: readonly BotDifficulty[];
   readonly delayMs?: number | undefined;
+  readonly thinkTimeMs?:
+    | ((position: string, difficulty: BotDifficulty, seed: number) => number)
+    | undefined;
   readonly choose?: (
     position: string,
     difficulty: BotDifficulty,
