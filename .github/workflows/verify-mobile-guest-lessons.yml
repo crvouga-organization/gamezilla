@@ -124,5 +124,6 @@ jobs:
           name: ios-guest-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ios-guest
           retention-days: 3
+          overwrite: true
           include-hidden-files: true
           if-no-files-found: error

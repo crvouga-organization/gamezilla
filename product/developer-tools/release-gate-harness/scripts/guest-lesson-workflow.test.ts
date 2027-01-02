@@ -83,6 +83,8 @@ test('each attempt uses a clean simulator and preserves its own result when test
   expect(valueAt(upload, 'if')).toBe('always()');
   expect(valueAt(upload, 'uses')).toStartWith('actions/upload-artifact@');
   expect(valueAt(upload, 'with', 'path')).toBe('${{ runner.temp }}/ios-guest');
+  expect(valueAt(upload, 'with', 'overwrite')).toBe(true);
+  expect(valueAt(upload, 'with', 'if-no-files-found')).toBe('error');
 });
 
 test('only the successful attempt supplies both the summary and exported attachments', () => {

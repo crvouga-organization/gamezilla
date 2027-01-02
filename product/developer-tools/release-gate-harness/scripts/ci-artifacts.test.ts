@@ -233,6 +233,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
         'signed-android-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-ios-${{ github.sha }}-${{ github.run_attempt }}',
         'android-${{ github.sha }}-${{ github.run_attempt }}',
+        'ios-guest-${{ github.sha }}-${{ github.run_attempt }}',
       ].includes(name)
         ? 'error'
         : 'ignore',
