@@ -15,14 +15,16 @@ export function LiveUpdates(props: {
   let stop: (() => void) | undefined;
   let closed = false;
   const start = async () => {
-    const { keepWebAppCurrent } = await import(
-      '@product/app-root-client/wall-live-update'
-    );
+    const [{ keepWebAppCurrent }, { wallCreateId }] = await Promise.all([
+      import('@product/app-root-client/wall-live-update'),
+      import('@product/app-root-client/wall-io'),
+    ]);
     if (closed) return;
     stop = keepWebAppCurrent(props.lifecycle, {
       timers: wallTimers,
       now: monotonicClock.now,
       date: wallClock.now,
+      createId: wallCreateId,
     });
   };
   onCleanup(() => {

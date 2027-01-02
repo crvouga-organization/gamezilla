@@ -1,4 +1,5 @@
 // @io-wall-ok platform build
+import { webCacheStorage } from '@platform/browser-client/web-cache-storage';
 import { webServiceWorkers } from '@platform/browser-client/web-service-workers';
 import type { Timers } from '@platform/clock-shared/types';
 import type { NetworkStatePort } from '@platform/device-shared/network-state';
@@ -143,6 +144,17 @@ export function prepareGameUpdate(
 ): Promise<boolean> | null {
   const workers = webServiceWorkers();
   return workers?.controller ? updateOfflineGames(workers, signal) : null;
+}
+
+export async function isNextReleaseOpenable(): Promise<boolean> {
+  const ledger = await webCacheStorage()?.open('offline-running');
+  const [running, waiting] = await Promise.all(
+    ['/running', '/waiting'].map(async (role) => {
+      const named = await ledger?.match(role);
+      return named?.text();
+    })
+  );
+  return running !== undefined && waiting !== undefined && running !== waiting;
 }
 
 function waitForDownload(

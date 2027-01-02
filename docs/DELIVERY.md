@@ -29,18 +29,44 @@ Nobody refreshes to get a release. Each web build publishes `/release.json`, a
 static file that costs no Worker request. It names the client program without
 its commit, so a server-only release restarts nobody.
 [Open web pages](../product/app-shell/app-root-client/src/wall-live-update.ts)
-read it every ten seconds, download the changed files beside the running ones
-and restart in place. [Installed apps](../product/app-shell/app-root-client/src/wall-mobile-live-updates.ts)
+read it every ten seconds and download the changed files beside the running
+ones. [Installed apps](../product/app-shell/app-root-client/src/wall-mobile-live-updates.ts)
 read the same file, ask the native updater only when it names another commit
 and come back to the screen people were on.
 
-[The restart rule](../product/app-shell/app-root-client/src/live-update.ts) is
-at once in a hidden web page and after five untouched seconds on screen. A
-match, an open dialog or a focused field waits for thirty seconds, or ten once
-the release is five minutes old. Unsent words and temporary storage hold the
-restart until they are gone. A rollback reaches open web pages after three
-readings of the older release. A release that does not arrive is retried
-after one minute, then at doubling intervals up to an hour.
+A restart blanks the screen for about half a second, so
+[the restart rule](../product/app-shell/app-root-client/src/live-update.ts) is
+that nobody is there to see it:
+
+| Situation | Restart |
+| --- | --- |
+| App hidden for ten seconds on Spaces, Search, Notifications, Profile or More | Yes |
+| The same screens on show but untouched for five minutes | Yes |
+| Any game, match, search for a match, open dialog, focused field, full screen or sound | No, until untouched for thirty minutes |
+| A match in another tab | No |
+| Unsent words, unsaved changes or temporary storage | Never |
+| The app has crashed | At once |
+| The app is opened or reloaded | Opens on the downloaded release |
+
+Scroll position and screen survive a restart. Files of the release before stay
+available, so a tab left open keeps working.
+[The worker](../product/app-shell/app-shell-vite-server/src/offline-worker.js)
+opens the downloaded release itself, because browsers can take minutes to hand
+over to a new worker. A page that cannot start watches for the next release with
+[code that loads nothing else](../product/app-shell/app-root-client/src/release-rescue.ts).
+A rollback reaches open web pages after three readings of the older release.
+A page restarts only once the published page really is another release. A
+release that does not arrive is retried after one minute, then at doubling
+intervals up to an hour.
+
+### Promotion gets ready during the build
+
+The promoting job starts with the build, installs its tools and
+[waits for the handoff](../product/infrastructure/infra-server/src/release-wait.ts).
+It holds the production lock while it waits, so a rollback can wait for the
+build in flight, usually under a minute. It lets go at once when the build fails
+or a newer commit replaces it. To roll back sooner, cancel the running Deploy
+Web.
 
 [Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks the specific
 artifact, SBOM, provenance and web bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)

@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { createKeptPlace } from '@product/app-root-client/kept-place';
-import { createMobileUpdateFinder } from '@product/app-root-client/mobile-live-updates';
+import {
+  createBackgroundHold,
+  createMobileUpdateFinder,
+} from '@product/app-root-client/mobile-live-updates';
 
 const OWN = 'a'.repeat(40);
 const NEXT = 'b'.repeat(40);
@@ -39,6 +42,8 @@ function phone() {
       restart: async () => {
         state.restarts += 1;
       },
+      hold: async () => undefined,
+      release: async () => undefined,
     },
   });
   const pollUntil = async (endMs: number) => {
@@ -71,7 +76,9 @@ test('a new release is asked for until its archive arrives', async () => {
   state.next = { id: 'bundle', status: 'pending' };
   const staged = await find();
   expect(staged?.id).toBe('bundle');
-  await staged?.apply();
+  expect(await staged?.apply(() => false)).toBe('interrupted');
+  expect(state.restarts).toBe(0);
+  expect(await staged?.apply(() => true)).toBe('restarting');
   expect(state.restarts).toBe(1);
 });
 
@@ -118,4 +125,29 @@ test('the place people were at is used for one start from the first screen', () 
   expect(place.take({ ...home, pathname: '/more' })).toBeUndefined();
   place.keep({ ...home, pathname: '//elsewhere.test' });
   expect(place.take(home)).toBeUndefined();
+});
+
+const settled = async () => {
+  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+};
+
+test('the phone holds its own updater only while someone plays', async () => {
+  const said: string[] = [];
+  let refuses = false;
+  const say = (word: string) => async () => {
+    said.push(word);
+    if (refuses) throw new Error('not reached');
+  };
+  const report = createBackgroundHold({
+    hold: say('hold'),
+    release: say('release'),
+  });
+  for (const isPlaying of [false, true, true, false, false]) report(isPlaying);
+  expect(said).toEqual(['release', 'hold', 'release']);
+  refuses = true;
+  report(true);
+  await settled();
+  refuses = false;
+  report(true);
+  expect(said.slice(3)).toEqual(['hold', 'hold']);
 });

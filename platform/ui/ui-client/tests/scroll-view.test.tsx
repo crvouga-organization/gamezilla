@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import { carriedScroll } from '@platform/ui-client/carried-scroll';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import {
   ScreenKeyContext,
@@ -120,4 +121,35 @@ describe('ScrollView', () => {
       error.mockRestore();
     }
   });
+});
+
+test('a list keeps its place across a restart of the app, even on a screen that forgets it', () => {
+  const show = () =>
+    render(() => (
+      <ScreenKeyContext value={() => '/carried'}>
+        <ScrollView dataSet={{ testid: 'first' }}>
+          <p class="text">First</p>
+        </ScrollView>
+        <ScrollView dataSet={{ testid: 'second' }}>
+          <p class="text">Second</p>
+        </ScrollView>
+      </ScreenKeyContext>
+    ));
+  show().getByTestId('second').scrollTop = 120;
+  const kept = carriedScroll.positions();
+  expect(kept.map(([, top]) => top)).toEqual([120]);
+  cleanup();
+  expect(carriedScroll.positions()).toEqual([]);
+
+  carriedScroll.carry(kept);
+  const restarted = show();
+  flush();
+  expect(restarted.getByTestId('first').scrollTop).toBe(0);
+  expect(restarted.getByTestId('second').scrollTop).toBe(120);
+  cleanup();
+
+  carriedScroll.carry([]);
+  const revisited = show();
+  flush();
+  expect(revisited.getByTestId('second').scrollTop).toBe(0);
 });

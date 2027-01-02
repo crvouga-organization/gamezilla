@@ -6,6 +6,7 @@ import { i18n } from '@product/app-root-shared/i18n-boot';
 import { OpeningContent } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Errored, onSettled } from 'solid-js';
+import { markAppBroken } from './app-broken';
 import { CrashScreen } from './crash-screen';
 
 type RecoveryProps = {
@@ -43,7 +44,10 @@ function CrashRecovery(
     name: 'root-error-boundary',
     now: useClock().now,
   });
-  onSettled(() => announceCrash(normalized(), logger));
+  onSettled(() => {
+    announceCrash(normalized(), logger);
+    return markAppBroken();
+  });
   return (
     <OpeningContent>
       <InteractionHost scope="recovery">

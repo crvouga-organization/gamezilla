@@ -44,14 +44,7 @@ const { materials } = buildEvidence(root);
 // regression: release-version-id-masked-output
 test('the uploaded version id reaches promotion as an artifact, never as a job output', () => {
   const build = present(jobs['release-build'], "jobs['release-build']");
-  expect(Object.keys(build.outputs ?? {})).toEqual([
-    'data_sha256',
-    'artifact_id',
-    'record_sha256',
-  ]);
-  expect(build.outputs?.['record_sha256']).toBe(
-    '${{ steps.record.outputs.sha256 }}'
-  );
+  expect(build.outputs).toBeUndefined();
   const handOver = build.steps.find((step) =>
     step.name?.startsWith('Hand the')
   );
@@ -65,9 +58,13 @@ test('the uploaded version id reaches promotion as an artifact, never as a job o
   );
   expect(fetched).toBeGreaterThanOrEqual(0);
   expect(fetched).toBeLessThan(switched);
+  expect(promote.steps[fetched]?.with).toMatchObject({
+    'artifact-ids': '${{ steps.built.outputs.artifact_id }}',
+    'digest-mismatch': 'error',
+  });
   expect(promote.steps[switched]?.env?.['VERSION_ID']).toBeUndefined();
   expect(promote.steps[switched]?.env?.['RELEASE_RECORD_SHA256']).toBe(
-    '${{ needs.release-build.outputs.record_sha256 }}'
+    '${{ steps.record.outputs.sha256 }}'
   );
   expect(promote.steps[switched]?.env?.['RELEASE_RECORD']).toBe(
     '${{ runner.temp }}/release-version/release-upload.json'
@@ -339,7 +336,7 @@ test('independent integrity signs the upload record and verifies its attestation
   expect(
     integrity.steps.some((step) => step.run?.includes('gh attestation verify'))
   ).toBe(true);
-  expect(jobs['release-promote']?.needs).toBe('release-build');
+  expect(jobs['release-promote']?.needs).toBeUndefined();
 });
 
 test('readiness requires successful measured PostgreSQL checks and valid dependent observations', () => {

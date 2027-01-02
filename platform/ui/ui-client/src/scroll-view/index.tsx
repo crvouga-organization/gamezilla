@@ -1,6 +1,7 @@
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { useCarriedScroll } from '../carried-scroll';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { flexContainerClass, spaced } from '../layout-classes';
 import type { Align } from '../layout-props';
@@ -83,9 +84,10 @@ function ScrollViewFrame(props: {
       props.view.scrollScope !== undefined,
     () => props.view.scrollScope
   );
+  const carried = useCarriedScroll(() => props.view.scrollScope);
   return (
     <div
-      ref={[props.view.ref, restoration.ref]}
+      ref={[props.view.ref, restoration.ref, carried]}
       class={scrollerClassFor(props.view)}
       {...componentDataAttrs('ScrollView', props.view.dataSet)}
       id={props.view.id}

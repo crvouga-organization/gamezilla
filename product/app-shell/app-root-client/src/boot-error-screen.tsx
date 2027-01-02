@@ -18,6 +18,7 @@ import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import { OpeningContent } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { onSettled, untrack } from 'solid-js';
+import { markAppBroken } from './app-broken';
 import {
   type LocalDatabaseBootErrorKind,
   LocalDatabaseBootErrorScreenView,
@@ -65,6 +66,7 @@ export function LocalDatabaseBootErrorScreen(props: {
         new CustomEvent('product-crash', { detail: failure })
       );
     }
+    return markAppBroken();
   });
 
   const onReset = async (): Promise<void> => {

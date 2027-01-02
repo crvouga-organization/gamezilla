@@ -54,11 +54,19 @@ export async function verifyUpdate(page: Page, fixture: Fixture) {
     )
   );
   await page.waitForFunction(async () => {
-    const keys = (await caches.keys()).filter((key) =>
-      key.startsWith('offline-play-')
-    );
-    return keys.length === 1 && keys[0]?.startsWith('offline-play-next-');
+    const running = await caches.match('/running', {
+      cacheName: 'offline-running',
+    });
+    return (await running?.text())?.startsWith('offline-play-next-');
   });
+  const kept = await page.evaluate(async () =>
+    (await caches.keys()).filter((key) => key.startsWith('offline-play-'))
+  );
+  assert.equals(
+    kept.join(),
+    old.join(),
+    'A page still open on the release before must keep its files'
+  );
   fixture.release = 'current';
 }
 export async function waitForInstallation(first: Page) {

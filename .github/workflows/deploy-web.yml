@@ -58,10 +58,6 @@ jobs:
       SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
       SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
       SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
-    outputs:
-      data_sha256: ${{ steps.record.outputs.data_sha256 }}
-      artifact_id: ${{ steps.handoff.outcome == 'success' && steps.handoff.outputs.artifact-id || '' }}
-      record_sha256: ${{ steps.record.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,21 +104,15 @@ jobs:
           VITE_COMMIT_HASH: ${{ github.sha }}
         run: bun run apps/stack/scripts/release.ts build
       - name: Package the immutable release handoff
-        id: record
         run: |
           mkdir "$RUNNER_TEMP/release-version"
           cp apps/stack/.cache/release-upload.json "$RUNNER_TEMP/release-version/"
           sha256sum apps/stack/dist/index.html | cut -d' ' -f1 > "$RUNNER_TEMP/release-version/opening.sha256"
-          digest=$(sha256sum apps/stack/.cache/release-upload.json)
-          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
           bun build --target=bun --splitting --outdir="$RUNNER_TEMP/data" \
             apps/stack/scripts/release.ts apps/api/scripts/publish-policy.ts \
             product/app-shell/app-shell-server/scripts/{release-claim,migrate-cli}.ts
           tar -C "$RUNNER_TEMP/data" -cf - . | zstd -1 -T0 -o "$RUNNER_TEMP/release-version/data.tar.zst"
-          digest=$(sha256sum "$RUNNER_TEMP/release-version/data.tar.zst")
-          echo "data_sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - name: Hand the uploaded version to promotion
-        id: handoff
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-version-${{ github.run_attempt }}
@@ -146,17 +136,13 @@ jobs:
 
   release-promote:
     name: Publish schema and switch traffic
-    needs: release-build
-    if: >-
-      !cancelled() && github.ref == 'refs/heads/main' &&
-      needs.release-build.outputs.artifact_id != '' &&
-      needs.release-build.outputs.record_sha256 != '' &&
-      needs.release-build.outputs.data_sha256 != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 16
     environment: production
     permissions:
       contents: read
+      actions: read
     concurrency:
       group: deploy-promote
       cancel-in-progress: false
@@ -185,20 +171,39 @@ jobs:
           install_args: bun
           cache_key_prefix: mise-promote-v1
           cache_save_post: true
+      - name: Wait for this run's build
+        id: built
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: bun product/infrastructure/infra-server/scripts/await-release.ts
       - name: Fetch this run's Worker version
+        if: steps.built.outputs.artifact_id != ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.release-build.outputs.artifact_id }}
+          artifact-ids: ${{ steps.built.outputs.artifact_id }}
           merge-multiple: true
+          digest-mismatch: error
           path: ${{ runner.temp }}/release-version
+      - name: Name the exact files of the build
+        if: steps.built.outputs.artifact_id != ''
+        id: record
+        run: |
+          cd "$RUNNER_TEMP/release-version"
+          sum() { sha256sum "$1" | cut -d' ' -f1; }
+          record=$(sum release-upload.json)
+          data=$(sum data.tar.zst)
+          printf 'sha256=%s\ndata_sha256=%s\n' "$record" "$data" >> "$GITHUB_OUTPUT"
       - name: Select the current release
+        if: steps.built.outputs.artifact_id != ''
         id: desired
         env:
           GITHUB_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
-          RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
+          RELEASE_RECORD_SHA256: ${{ steps.record.outputs.sha256 }}
         run: bun product/infrastructure/infra-server/scripts/promote.ts select
       - name: Publish schema and runtime permission policy
         if: steps.desired.outputs.publish == 'true'
@@ -206,8 +211,8 @@ jobs:
         env:
           PRODUCT_IDENTITY_PREPARED: configured
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          DATA_SHA256: ${{ needs.release-build.outputs.data_sha256 }}
-          RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
+          DATA_SHA256: ${{ steps.record.outputs.data_sha256 }}
+          RECORD_SHA256: ${{ steps.record.outputs.sha256 }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           cd "$RUNNER_TEMP/release-version"
@@ -223,7 +228,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
           RELEASE_SEQUENCE: ${{ steps.data.outputs.sequence }}
-          RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
+          RELEASE_RECORD_SHA256: ${{ steps.record.outputs.sha256 }}
           GITHUB_TOKEN: ${{ github.token }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: bun product/infrastructure/infra-server/scripts/promote.ts

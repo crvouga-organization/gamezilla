@@ -1,6 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { holdActivity } from '@product/app-env-client/activity-hold';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { useSearchRecovery } from './use-search-admission';
 import { useUnfinishedGame } from './use-unfinished-game';
 
@@ -17,6 +19,14 @@ export function SearchRecovery(): JSX.Element {
 
 export function ReturnToActiveGameDock(): JSX.Element {
   const { game } = useUnfinishedGame();
+  const isLive = createMemo(() => {
+    const unfinished = game();
+    return (
+      unfinished?.kind === 'custom' ||
+      (unfinished?.kind === 'matched' && unfinished.live !== undefined)
+    );
+  });
+  createSteadyEffect(isLive, (live) => (live ? holdActivity() : undefined));
   return (
     <Show when={game() !== null}>
       <DeferredReturnToActiveGame />

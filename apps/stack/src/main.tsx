@@ -16,6 +16,7 @@ import {
   coldFocusTarget,
   coldSpacesTab,
   deferredModule,
+  isDeferredDownloadError,
   prepareColdAction,
   setDeferredRetryPause,
 } from '@product/app-root-client/cold-spaces-shell';
@@ -40,6 +41,7 @@ import type {
 import { pagePress } from './page-press';
 import './polyfill-entry';
 import { replayOnReplacement } from './replay-cold-action';
+import { rescueWithNextRelease } from './rescue';
 
 const POST_REVEAL_IDLE_MS = 60_000;
 const UI_AGENT_AFTER_READY_MS = 100;
@@ -189,9 +191,25 @@ function beginColdFocus(): (() => void) | undefined {
   return target === undefined ? undefined : replayColdAction(null, target);
 }
 
+function rescueUnlessOffline(error: unknown): void {
+  if (!isDeferredDownloadError(error)) rescueWithNextRelease();
+}
+
 function reportCrash(error: unknown): void {
   const detail = error instanceof Error ? error : new Error(String(error));
   document.dispatchEvent(new CustomEvent('product-crash', { detail }));
+}
+
+function failFullRuntime(error: unknown): void {
+  rescueUnlessOffline(error);
+  reportCrash(error);
+}
+
+function loadFullRuntime() {
+  return fullRuntime.load().catch((error: unknown) => {
+    rescueUnlessOffline(error);
+    throw error;
+  });
 }
 
 function listenForStart(
@@ -217,7 +235,7 @@ function useFullRuntime(
     ColdSpacesIntent,
     typeof import('./full-browser-runtime')
   >({
-    load: () => fullRuntime.load(),
+    load: loadFullRuntime,
     prepare: (mod) =>
       mod.prepareFullBrowserRuntime(http, args.frame, contact.allowed),
     finishLoading: (mod) => mod.loadAppAhead(),
@@ -237,7 +255,7 @@ function useFullRuntime(
       args.onLeave();
     },
     later: inLaterTurn,
-    onError: reportCrash,
+    onError: failFullRuntime,
   });
   const activate = (): void => {
     contact.allow();

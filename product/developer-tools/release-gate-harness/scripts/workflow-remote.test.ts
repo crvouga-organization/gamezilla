@@ -68,9 +68,7 @@ test('delivery requires only build and production writes', () => {
     'release-build',
     'release-promote',
   ]);
-  expect(valueAt(deploy, 'jobs', 'release-promote', 'needs')).toBe(
-    'release-build'
-  );
+  expect(valueAt(deploy, 'jobs', 'release-promote', 'needs')).toBeUndefined();
   const text = readFileSync(join(WORKFLOWS, 'deploy-web.yml'), 'utf8');
   expect(text).not.toMatch(
     /factory|verify:|check-runs|smoke|needs:.*integrity/i
@@ -191,14 +189,20 @@ test('a public archive failure is reported but the completed handoff remains rea
   const deploy = deployWorkflow();
   const build = valueAt(deploy, 'jobs', 'release-build');
   expect(JSON.stringify(build)).not.toContain('continue-on-error');
-  expect(valueAt(build, 'outputs', 'artifact_id')).toContain(
-    "steps.handoff.outcome == 'success'"
+  const names = stepsOf(deploy, 'release-build').map((step) =>
+    String(step['name'])
   );
-  const condition = valueAt(deploy, 'jobs', 'release-promote', 'if');
-  expect(condition).toContain('!cancelled()');
-  for (const required of ['artifact_id', 'record_sha256', 'data_sha256'])
-    expect(condition).toContain(
-      `needs.release-build.outputs.${required} != ''`
+  const handoff = names.findIndex((name) => name.startsWith('Hand the'));
+  expect(handoff).toBeGreaterThan(0);
+  expect(names.findIndex((name) => name.startsWith('Archive'))).toBeGreaterThan(
+    handoff
+  );
+  const writer = stepsOf(deploy, 'release-promote');
+  const waited = writer.findIndex((step) => step['id'] === 'built');
+  expect(writer[waited]?.['run']).toContain('await-release.ts');
+  for (const step of writer.slice(waited + 1))
+    expect(step['if']).toMatch(
+      /^steps\.(?:built\.outputs\.artifact_id != ''|desired\.outputs\.publish == 'true'|data\.outputs\.data == 'applied')$/
     );
 });
 

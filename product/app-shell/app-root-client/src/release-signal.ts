@@ -4,6 +4,8 @@ export type Release = {
   readonly commit: string;
 };
 
+export type RunningBuild = Pick<Release, 'client' | 'sequence'>;
+
 const ROLLBACK_SIGHTINGS = 3;
 
 export function parseRelease(value: unknown): Release | undefined {
@@ -22,15 +24,21 @@ export function parseRelease(value: unknown): Release | undefined {
 
 export function parseRunningBuild(
   content: string | null | undefined
-): Pick<Release, 'client' | 'sequence'> | undefined {
+): RunningBuild | undefined {
   const parts = /^([a-f0-9]{32})\.(\d{1,15})$/.exec(content ?? '');
   return parts?.[1] && parts[2]
     ? { client: parts[1], sequence: Number(parts[2]) }
     : undefined;
 }
 
+export function parsePublishedPage(page: string): RunningBuild | undefined {
+  return parseRunningBuild(
+    /<meta name="client-build" content="([^"]*)"/.exec(page)?.[1]
+  );
+}
+
 export function createReleaseJudge(
-  running: Pick<Release, 'client' | 'sequence'>
+  running: RunningBuild
 ): (release: Release) => boolean {
   let olderSightings = 0;
   return (release) => {

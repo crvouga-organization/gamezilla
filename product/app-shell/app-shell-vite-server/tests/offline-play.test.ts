@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { build } from 'vite';
+import { createWorkerHarness, FIRST_SCRIPT } from './offline-worker-harness';
 
 test('a release with a hashed database worker saves only that copy for offline play', async () => {
   const root = mkdtempSync(join(tmpdir(), 'offline-play-'));
@@ -61,61 +62,6 @@ test('a release with a hashed database worker saves only that copy for offline p
   }
 });
 
-const FIRST_SCRIPT = '/assets/index-12345678.js';
-
-function createWorkerHarness(
-  mockFetch: (input: Request | string) => Promise<Response>,
-  paths: string[] = [FIRST_SCRIPT]
-) {
-  const listeners = new Map<string, (event: unknown) => void>();
-  const stored = new Map<string, Response>();
-  const batches: string[][] = [];
-  const cacheHandle = {
-    addAll: async (requests: Request[]) => {
-      batches.push(requests.map((request) => new URL(request.url).pathname));
-    },
-    put: async (key: string, response: Response) => {
-      stored.set(key, response);
-    },
-  };
-  const sandbox = {
-    self: {
-      location: { origin: 'https://example.test' },
-      addEventListener: (type: string, fn: (event: unknown) => void) => {
-        listeners.set(type, fn);
-      },
-      clients: { claim: async () => undefined },
-      skipWaiting: async () => undefined,
-    },
-    caches: {
-      open: async () => cacheHandle,
-      keys: async () => [],
-      delete: async () => true,
-      match: async (path: string) => stored.get(path),
-    },
-    fetch: mockFetch,
-    Request: class extends Request {
-      constructor(input: string | URL | Request, init?: RequestInit) {
-        super(
-          typeof input === 'string'
-            ? new URL(input, 'https://example.test')
-            : input,
-          init
-        );
-      }
-    },
-    Response,
-    URL,
-    release: {
-      version: 'v1',
-      entry: FIRST_SCRIPT,
-      paths,
-    },
-    setTimeout: (fn: () => void) => fn(),
-  };
-  return { listeners, stored, sandbox, batches, cacheHandle };
-}
-
 test('offline installation bounds background work and continues past an unavailable sound', async () => {
   const source = await Bun.file(
     join(import.meta.dir, '../src/offline-worker.js')
@@ -156,7 +102,7 @@ test('offline installation bounds background work and continues past an unavaila
   expect(peak).toBeGreaterThan(0);
   expect(peak).toBeLessThanOrEqual(4);
   expect([...stored.keys()].sort()).toEqual(
-    ['/', entry, ...styles, ...games.slice(1)].sort()
+    ['/', '/waiting', entry, ...styles, ...games.slice(1)].sort()
   );
 });
 

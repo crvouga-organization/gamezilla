@@ -12,6 +12,7 @@ import {
   createClient,
   deferredModule,
 } from '@product/app-root-client/create-client';
+import { keptScroll } from '@product/app-root-client/kept-scroll';
 import {
   stageFullRuntime,
   yieldMacrotask,
@@ -49,6 +50,8 @@ export type FullBrowserAppProps = {
   readonly http: BrowserHttpTransport;
   readonly onDisposeAgent: () => void;
 };
+
+keptScroll.restore();
 
 const appSubs = deferredModule(() =>
   import('@product/app-shell-shared/app-subs-boot').then((loaded) => {

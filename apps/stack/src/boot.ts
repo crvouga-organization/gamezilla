@@ -22,6 +22,7 @@ import { bugReportEndpoint } from '@product/feedback-client/sender';
 import { bootBrowserBugReports } from '@product/feedback-client/wall';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { openingReady } from './opening-ready';
+import { rescueWithNextRelease } from './rescue';
 
 export type FreshLandingClick = {
   readonly t: string | null;
@@ -110,7 +111,8 @@ export function bootProductApp(
       markRecoveryAttempted: STARTUP_RECOVERY.set,
       clearRecoveryAttempted: STARTUP_RECOVERY.clear,
       reload: () => location.reload(),
-      showFailure: (error) =>
+      showFailure: (error) => {
+        rescueWithNextRelease();
         showBrowserStartupFailure({
           document,
           reload: reloadWithCurrentModules,
@@ -120,7 +122,8 @@ export function bootProductApp(
             wallCreateId
           ),
           ...(import.meta.env.DEV ? { error } : {}),
-        }),
+        });
+      },
     });
   }
 

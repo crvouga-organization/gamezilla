@@ -63,7 +63,9 @@ describe('turbo verify/deploy graph invariants', () => {
   test('one application release goes live after its upload and the schema migration', () => {
     const tasks = loadTasks();
     const release = readText('.github/workflows/deploy-web.yml');
-    expect(release).toContain('needs: release-build');
+    expect(release.indexOf('scripts/await-release.ts')).toBeLessThan(
+      release.indexOf('release.js data')
+    );
     expect(release).toContain("steps.data.outputs.data == 'applied'");
     expect(release).toContain('release.js data');
     expect(release.indexOf('release.js data')).toBeLessThan(

@@ -8,6 +8,8 @@ export type NativeUpdater = {
     readonly status: string;
   } | null>;
   readonly restart: () => Promise<void>;
+  readonly hold: () => Promise<void>;
+  readonly release: () => Promise<void>;
 };
 
 const RECHECK_MS = 5 * 60_000;
@@ -42,7 +44,27 @@ export function createMobileUpdateFinder(ports: {
     }
     const next = await updater.next();
     return next && next.status !== 'error'
-      ? { id: next.id, apply: updater.restart }
+      ? {
+          id: next.id,
+          apply: async (mayRestart) => {
+            if (!mayRestart()) return 'interrupted';
+            await updater.restart();
+            return 'restarting';
+          },
+        }
       : undefined;
+  };
+}
+
+export function createBackgroundHold(
+  updater: Pick<NativeUpdater, 'hold' | 'release'>
+): (isPlaying: boolean) => void {
+  let held: boolean | undefined;
+  return (isPlaying) => {
+    if (held === isPlaying) return;
+    held = isPlaying;
+    void (isPlaying ? updater.hold() : updater.release()).catch(() => {
+      held = undefined;
+    });
   };
 }
