@@ -35,7 +35,7 @@ keeps them equal to `mise.toml`. [The release setup](../.github/actions/release-
 generates only what the builds read, reuses unchanged artwork, translations and
 styles, and saves caches after the handoff. A lost cache is slower, never wrong.
 Packages install while those files arrive, and translations are written beside
-the build: [only the import that reads them waits](../platform/build/vite-exports-server/src/await-generated.ts).
+the build: [only the import that reads them waits](../platform/build/generated-imports-server/src/await-generated.ts).
 
 Each native change starts a new line of phone updates. Apps installed before it
 keep updating only while
@@ -80,7 +80,7 @@ installed mobile bundle. Redeploy a fix and let verification close the issue.
 
 [Verify Source](../.github/workflows/verify-source.yml) runs independent
 Turbo tasks on main. Run a scope with `mise run verify-source -- Contracts` (`--list` shows its tasks).
-Each scope saves what passed and [drops results its revision no longer asks for](../platform/build/workspace-cli-harness/scripts/prune-turbo-cache.ts),
+Each scope saves what passed, even when another of its tasks failed, and [drops results its revision no longer asks for](../platform/build/workspace-cli-harness/scripts/prune-turbo-cache.ts),
 so scopes do not push each other out of GitHub's 10 GB.
 Slower scopes have their own workflows:
 [Typecheck](../.github/workflows/verify-typecheck.yml),

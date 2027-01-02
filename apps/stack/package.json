@@ -66,6 +66,7 @@
     "@platform/conformance-server": "workspace:*",
     "@platform/conformance-shared": "workspace:*",
     "@platform/db-indexes-harness": "workspace:*",
+    "@platform/generated-imports-server": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/kv-shared": "workspace:*",
     "@platform/layout-stability-shared": "workspace:*",

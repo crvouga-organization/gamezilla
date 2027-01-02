@@ -20,11 +20,6 @@ import {
 
 const version = installedLane();
 
-/**
- * Installed apps that still run today's web code. Each native change starts a
- * new lane, and every lane left out here stops getting updates, so add the one
- * it replaces unless the web code now needs the new native code.
- */
 export function previousLanes(runtime: string): readonly string[] {
   return runtime ===
     '1.0.0-8eae439568b3dd9085aaafe4f2dc58963108374a78c4d0a16d91fbcc60d1d77a'
@@ -51,7 +46,6 @@ type PublicationStore = Pick<ObjectStore, 'put' | 'get'>;
 
 type SharedCommit = (first: string, second: string) => string;
 
-/** Reads main's history from `history`, a repository of its own beside the checkout. */
 export function sharedCommitIn(history: string | undefined): SharedCommit {
   const where = history ? ['--git-dir', history] : [];
   return (first, second) =>

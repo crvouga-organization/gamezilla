@@ -1,5 +1,5 @@
 // @io-wall-ok timers
-import { sleep } from './sleep';
+import { sleep } from './sleep.ts';
 import type { Timers } from './types';
 
 type WallTimerHandle = ReturnType<typeof globalThis.setTimeout>;

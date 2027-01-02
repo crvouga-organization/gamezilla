@@ -340,7 +340,6 @@ test('only a lost race is published again', async () => {
   expect(attempts).toBe(1);
 });
 
-// regression: mobile-ota-history-fetch-crashes-git
 test('the shared commit is read from a history kept apart from the shallow checkout', () => {
   const root = mkdtempSync(join(tmpdir(), 'mobile-history-'));
   try {

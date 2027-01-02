@@ -154,11 +154,6 @@ async function bundleReleaseData(): Promise<void> {
   });
 }
 
-/**
- * The build keeps every core busy and the upload mostly waits for the network,
- * so the checks and the data bundle run during the upload. A failed one still
- * stops the release: the uploaded version is never handed to promotion.
- */
 async function buildAndUploadVersion() {
   const [
     ,

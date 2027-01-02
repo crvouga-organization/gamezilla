@@ -3,7 +3,7 @@ import { mkdtempSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { awaitGenerated } from '@platform/vite-exports-server/await-generated';
+import { awaitGenerated } from '@platform/generated-imports-server/await-generated';
 import { build } from 'vite';
 
 const made: string[] = [];
@@ -21,6 +21,7 @@ function project() {
   );
   writeFileSync(join(root, 'other.js'), "export const other = 'other';\n");
   const outcome = join(root, 'outcome');
+  const asked = Promise.withResolvers<void>();
   return {
     words: (text: string) =>
       writeFileSync(
@@ -36,7 +37,18 @@ function project() {
         root,
         configFile: false,
         logLevel: 'silent',
-        plugins: [awaitGenerated(/\/words$/, outcomeFile, limitMs)],
+        plugins: [
+          {
+            name: 'words-asked-for',
+            enforce: 'pre',
+            resolveId: {
+              order: 'pre',
+              filter: { id: /\/words$/ },
+              handler: () => asked.resolve(),
+            },
+          },
+          awaitGenerated(/\/words$/, outcomeFile, limitMs),
+        ],
         build: {
           write: false,
           rollupOptions: { input: join(root, 'main.js') },
@@ -45,13 +57,14 @@ function project() {
       return JSON.stringify(result);
     },
     outcome,
+    asked: asked.promise,
   };
 }
 
 test('a build started before its generator finishes uses what the generator wrote', async () => {
   const world = project();
   const built = world.build(world.outcome);
-  await Bun.sleep(300);
+  await world.asked;
   world.words('written late');
   world.finish('ok');
   expect(await built).toContain('written late');
