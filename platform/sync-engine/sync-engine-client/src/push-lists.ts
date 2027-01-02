@@ -42,8 +42,17 @@ export function noteHeard(
   const { checks } = runtime;
   const tables = pushedTables(payload);
   checks.somethingHappened();
-  if (checks.positions.hear(topic, payload.pushSeq).isMissing)
-    checks.checkSoon();
+  let isMissing: boolean;
+  if (payload.coversFromPushSeq !== undefined) {
+    isMissing = checks.positions.hear(
+      topic,
+      payload.coversFromPushSeq
+    ).isMissing;
+    checks.positions.hear(topic, payload.pushSeq);
+  } else {
+    isMissing = checks.positions.hear(topic, payload.pushSeq).isMissing;
+  }
+  if (isMissing) checks.checkSoon();
   checks.positions.pass(topic, payload.pushSeq, ({ scope, name }) => {
     const query = queryRegistry[name];
     return (

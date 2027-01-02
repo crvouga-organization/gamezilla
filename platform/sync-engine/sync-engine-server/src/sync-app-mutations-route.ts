@@ -33,14 +33,18 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Context, Hono } from 'hono';
 import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';
-import { announceAgain, publishPushMessages } from './notify-channels';
+import {
+  announceAgain,
+  publishPreparedMutationPush,
+  withCoalescedPushes,
+} from './notify-channels';
 import {
   isWithdrawal,
   type MutationsBatchBody,
   parseMutationsBatchBody,
 } from './parse-batch-body';
 import { prepareSingleBatchValue } from './prepare-mutation';
-import { prepareMutationPush, settledPushSeqs } from './prepare-mutation-push';
+import { prepareMutationPush } from './prepare-mutation-push';
 import {
   processMutationsBatch,
   repeatedAmong,
@@ -190,44 +194,39 @@ type Committed = {
 
 async function notifyAfterCommit(
   deps: MountMutationsRouteDeps,
-  committed: Committed
+  { db, auth, saves, notified: { result, push } }: Committed
 ): Promise<void> {
-  const { db, auth, saves, notified } = committed;
-  const { result, push } = notified;
-  const publishWork = (async () => {
-    if (deps.pubsub !== undefined && push !== undefined) {
-      await publishPushMessages({
-        ...push,
-        pushSeqs: await settledPushSeqs(db, push, deps.now),
-        pubsub: deps.pubsub,
-        checkpoint: deps.nextCheckpoint(),
-        label: result.applied.map((applied) => applied.name).join(','),
-      });
-    }
-  })();
-  const postCommitWork = (async () => {
-    if (result.accepted > 0) await deps.onOperationsAccepted?.();
-    const captures = result.applied.map((item) => item.capture);
-    if (captures.length > 0) await deps.onCommitted?.(captures);
+  const captures = result.applied.map((item) => item.capture);
+  const coalesce =
+    result.accepted > 0 ||
+    captures.some((c) => c.tables.includes('outbox_events'));
+  await withCoalescedPushes(coalesce ? deps.pubsub : undefined, async () => {
     const appliedIds = result.verdicts
-      .filter((verdict) => verdict.status === 'applied')
-      .map((verdict) => verdict.mutationId);
-    await deps.onCommittedMutations?.({
-      db,
-      auth,
-      mutationIds: appliedIds,
-      ...(appliedIds.length === captures.length ? { captures } : {}),
-    });
-  })();
-  await settleAll([
-    publishWork,
-    postCommitWork,
-    announceAgain(deps, {
-      db,
-      auth,
-      saves: repeatedAmong(saves, result),
-    }),
-  ]);
+      .filter((v) => v.status === 'applied')
+      .map((v) => v.mutationId);
+    const postCommitWork = (async () => {
+      if (result.accepted > 0) await deps.onOperationsAccepted?.();
+      if (captures.length > 0) await deps.onCommitted?.(captures);
+      await deps.onCommittedMutations?.({
+        db,
+        auth,
+        mutationIds: appliedIds,
+        ...(appliedIds.length === captures.length ? { captures } : {}),
+      });
+    })();
+    await settleAll([
+      publishPreparedMutationPush({
+        db,
+        pubsub: deps.pubsub,
+        push,
+        now: deps.now,
+        nextCheckpoint: deps.nextCheckpoint,
+        label: result.applied.map((applied) => applied.name).join(','),
+      }),
+      postCommitWork,
+      announceAgain(deps, { db, auth, saves: repeatedAmong(saves, result) }),
+    ]);
+  });
 }
 
 type MutationsContext = Context<{ Variables: SyncSqlVariables }>;
