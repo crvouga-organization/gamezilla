@@ -11,7 +11,8 @@
     "./room-clients-context": "./src/room-clients-context.tsx",
     "./room-connection-key": "./src/room-connection-key.ts",
     "./room-signals": "./src/room-signals.ts",
-    "./storage": "./src/storage.ts"
+    "./storage": "./src/storage.ts",
+    "./stored-rooms": "./src/stored-rooms.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

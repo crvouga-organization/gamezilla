@@ -5,15 +5,15 @@ import { MAX_PENDING_OUTBOUND_COMMANDS } from '@platform/room-shared/bounds';
 import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
 import { newCommandId } from '@platform/room-shared/ids';
 import type { ClientTransport } from '@platform/room-shared/transport';
-import type {
-  RoomActor,
-  RoomCommand,
-  RoomCommandPayload,
-  RoomError,
-  RoomEvent,
-  RoomState,
+import {
+  ROOM_ERROR_TYPE,
+  type RoomActor,
+  type RoomCommand,
+  type RoomCommandPayload,
+  type RoomError,
+  type RoomEvent,
+  type RoomState,
 } from '@platform/room-shared/types';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
@@ -58,6 +58,7 @@ import {
   commandFrame,
   commandFrames,
   connectTransport,
+  freeSpaceOnDevice,
   syncFrame,
 } from './room-client-wire';
 import { RoomInbox } from './room-inbox';
@@ -90,6 +91,7 @@ export class RoomClient<
     r.captureStatus();
     r.attachTransport();
     connectTransport(config.transport, config.onError);
+    freeSpaceOnDevice(config.storage, config.onError);
     return r;
   }
 
@@ -129,9 +131,7 @@ export class RoomClient<
   private actors: readonly RoomActor[] = EMPTY_ROSTER;
   private readonly listen = (fn: () => void) => {
     if (!this.destroyed) this.subscribers.add(fn);
-    return () => {
-      this.subscribers.delete(fn);
-    };
+    return () => this.subscribers.delete(fn);
   };
   readonly state = readable(() => this.core.display, this.listen);
   readonly confirmed = readable(() => this.core.committed, this.listen);

@@ -29,4 +29,5 @@ export interface ClientRoomStorage {
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean>;
+  freeSpace?(): Promise<void>;
 }

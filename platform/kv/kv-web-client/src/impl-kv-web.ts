@@ -104,6 +104,20 @@ export class KvImplWeb implements Kv {
     return this.change(() => fn(this.inTurn));
   }
 
+  sizes(): ReadonlyMap<string, number> {
+    const found = new Map<string, number>();
+    for (const stored of this.area.keys()) {
+      if (!stored.startsWith(this.prefix)) continue;
+      const value = this.area.get(stored);
+      if (value !== null)
+        found.set(
+          stored.slice(this.prefix.length),
+          stored.length + value.length
+        );
+    }
+    return found;
+  }
+
   onChangeElsewhere(key: Keyword, hear: () => void): () => void {
     assertKvKey(key);
     const stops = [
