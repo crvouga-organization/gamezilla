@@ -189,6 +189,8 @@ test('a command whose match ends while it starts the room leaves nothing there',
   const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
   try {
     const { at, saved } = await finishedAndEmptied(f);
+    f.storage.clearTopic(f.topic);
+    await f.coldRestart();
     const readings: MultiplayerGame[] = [f.seeded, saved];
     const games = { byId: async () => readings.shift() ?? saved };
     expect(

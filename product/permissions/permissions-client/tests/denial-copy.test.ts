@@ -43,6 +43,11 @@ const HELD_BY_EVERYONE_WHO_CAN_ASK: ReadonlySet<AppPermission> = new Set([
   PERMISSION.spacesCreate,
 ]);
 
+/** Picks a payment provider on the server. Nobody asks for it on a screen. */
+const ASKED_ONLY_BY_THE_SERVER: ReadonlySet<AppPermission> = new Set([
+  PERMISSION.billingUseTestProvider,
+]);
+
 const refs = DEFAULT_PERMISSION_POLICY.unlockRefs ?? {};
 
 const policy = buildPermissionPolicy({
@@ -136,6 +141,7 @@ describe('what a refused action says', () => {
     const silent = Object.values(PERMISSION).filter(
       (permission) =>
         !HELD_BY_EVERYONE_WHO_CAN_ASK.has(permission) &&
+        !ASKED_ONLY_BY_THE_SERVER.has(permission) &&
         refs[permission]?.not_granted?.bodyKey === undefined
     );
     expect(silent).toEqual([]);
