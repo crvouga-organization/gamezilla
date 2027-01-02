@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { holdActivity } from '@product/app-env-client/activity-hold';
+import { markAppBroken } from '@product/app-root-client/app-broken';
 import { appQuietMoment } from '@product/app-root-client/quiet-moment';
 import { watchQuietMoment } from '@product/app-root-client/web-quiet-moment';
 import { fireEvent } from '@solidjs/testing-library';
@@ -63,7 +65,7 @@ test('a volume slider is not a draft', () => {
   page.stop();
 });
 
-test('a match, an open dialog and a focused field each need a longer pause', () => {
+test('a match, an open dialog and a focused field each count as being used', () => {
   const home = open();
   expect(home.moment.isBusy()).toBe(false);
   const input = field('input');
@@ -80,4 +82,41 @@ test('a match, an open dialog and a focused field each need a longer pause', () 
   dialog.remove();
   expect(match.moment.isBusy()).toBe(true);
   match.page.stop();
+});
+
+test('only the main screens are resting places, and a held match keeps even those busy', () => {
+  for (const place of ['/', '/search', '/notifications', '/profile', '/more'])
+    expect(open(place).moment.isBusy()).toBe(false);
+  for (const place of ['/space/one', '/result/board', '/profile/edit', '/new'])
+    expect(open(place).moment.isBusy()).toBe(true);
+  const { moment } = open();
+  const release = holdActivity();
+  expect(moment.isBusy()).toBe(true);
+  release();
+  release();
+  expect(moment.isBusy()).toBe(false);
+});
+
+test('every kind of typed words is a draft, except a search which is only in use', () => {
+  const { page, moment } = open();
+  for (const type of ['text', 'email', 'password', 'tel', 'url', 'number']) {
+    const input = field('input', type);
+    input.value = '7';
+    fireEvent.input(input);
+    expect(moment.wouldLose()).toBe(true);
+    input.remove();
+  }
+  const search = field('input', 'search');
+  search.value = 'forks';
+  fireEvent.input(search);
+  expect([moment.wouldLose(), moment.isBusy()]).toEqual([false, true]);
+  page.stop();
+});
+
+test('a crash screen is known until it is left', () => {
+  const { moment } = open();
+  const recover = markAppBroken();
+  expect(moment.isBroken()).toBe(true);
+  recover();
+  expect(moment.isBroken()).toBe(false);
 });

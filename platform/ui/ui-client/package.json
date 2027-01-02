@@ -37,6 +37,7 @@
     "./button-face": "./src/button-face.ts",
     "./button-parts": "./src/button-parts/index.tsx",
     "./card": "./src/card/index.tsx",
+    "./carried-scroll": "./src/carried-scroll.ts",
     "./checkbox": "./src/checkbox/index.tsx",
     "./chip": "./src/chip/index.tsx",
     "./chip-group": "./src/chip-group/index.tsx",

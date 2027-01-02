@@ -1,4 +1,5 @@
 import { tabStorageArea } from '@platform/browser-client/web-storage-area';
+import { rescueWithNextRelease } from './rescue';
 
 export function handleBootImportFailure(error: unknown): void {
   const normalized = error instanceof Error ? error : new Error(String(error));
@@ -13,7 +14,9 @@ export function handleBootImportFailure(error: unknown): void {
       return;
     }
   } catch {
+    rescueWithNextRelease();
     throw normalized;
   }
+  rescueWithNextRelease();
   throw normalized;
 }

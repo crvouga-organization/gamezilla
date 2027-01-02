@@ -30,7 +30,10 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export { deferredModule } from '@platform/async-shared/deferred';
+export {
+  deferredModule,
+  isDeferredDownloadError,
+} from '@platform/async-shared/deferred';
 export { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 
 type ColdTopic = 'active' | 'games' | 'discover';

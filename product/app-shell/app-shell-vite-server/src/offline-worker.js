@@ -1,7 +1,9 @@
-// @io-wall-ok network storage platform timers
+// @io-wall-ok network storage platform timers coordination
 const prefix = 'offline-play-';
 const name = prefix + release.version;
 const paths = new Set(release.paths);
+const ledgerName = 'offline-running';
+const opened = { release: name };
 
 function isCorePath(path) {
   return (
@@ -142,6 +144,16 @@ async function cacheDeferred(cache, files) {
   if (incomplete) throw new Error('Incomplete offline games');
 }
 
+async function releaseNamed(role) {
+  const ledger = await caches.open(ledgerName);
+  return (await ledger.match(role))?.text();
+}
+
+async function nameRelease(role) {
+  const ledger = await caches.open(ledgerName);
+  await ledger.put(role, new Response(name));
+}
+
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
   if (!page.ok || !isPageOfRelease(await page.clone().text())) {
@@ -159,6 +171,7 @@ async function prepare() {
     await cacheCore(cache, corePaths);
     await cacheDeferred(cache, deferredPaths);
     await cache.put('/', page);
+    await nameRelease('/waiting').catch(() => undefined);
   } catch (error) {
     await caches.delete(name);
     throw error;
@@ -167,22 +180,30 @@ async function prepare() {
 
 self.addEventListener('install', (event) => event.waitUntil(prepare()));
 
+async function replaceRunningRelease() {
+  const before = await releaseNamed('/running');
+  for (const key of await caches.keys()) {
+    if (key.startsWith(prefix) && key !== name && key !== before)
+      await caches.delete(key);
+  }
+  await nameRelease('/running');
+}
+
 self.addEventListener('activate', (event) =>
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) {
-        if (key.startsWith(prefix) && key !== name) await caches.delete(key);
-      }
+      await replaceRunningRelease().catch(() => undefined);
       await self.clients.claim();
     })()
   )
 );
 
 async function cached(path) {
-  const response = await caches.match(path, {
-    cacheName: name,
-    ignoreVary: true,
-  });
+  const response =
+    (await caches.match(path, {
+      cacheName: opened.release,
+      ignoreVary: true,
+    })) ?? (await caches.match(path, { cacheName: name, ignoreVary: true }));
   if (!response) throw new Error('Offline file unavailable');
   checkScript(path, response);
   return response;
@@ -197,6 +218,28 @@ function isDocumentNavigate(request, path) {
     ) &&
     !path.includes('.')
   );
+}
+
+async function isAnyonePlaying() {
+  const { held } = await self.navigator.locks.query();
+  return held.some((lock) => lock.name.startsWith('live-update-playing:'));
+}
+
+async function startWaitingRelease() {
+  const { waiting } = self.registration;
+  if (waiting?.state !== 'installed') return undefined;
+  const next = await releaseNamed('/waiting');
+  if (!next || next === name || (await isAnyonePlaying())) return undefined;
+  const page = await caches.match('/', { cacheName: next, ignoreVary: true });
+  if (!page) return undefined;
+  opened.release = next;
+  waiting.postMessage('apply-game-update');
+  return page;
+}
+
+async function openApp(request, path) {
+  const next = await startWaitingRelease().catch(() => undefined);
+  return next ?? navigateResponse(request, path);
 }
 
 function navigateResponse(request, path) {
@@ -225,6 +268,8 @@ async function cachedOrFetchAsset(path, event) {
   try {
     return await cached(path);
   } catch {
+    const copy = await runningReleaseCopy(path).catch(() => undefined);
+    if (copy) return copy;
     const response = await fetchAssetWithRetry(event.request, path, true);
     if (response.ok && path.startsWith('/assets/')) {
       event.waitUntil(
@@ -252,7 +297,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (isDocumentNavigate(request, path)) {
-    event.respondWith(navigateResponse(request, path));
+    event.respondWith(openApp(request, path));
   }
 });
 

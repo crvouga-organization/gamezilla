@@ -128,6 +128,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
       'reloads the application code modules through the fetch it is handed; carries no feature data',
   },
   {
+    path: 'apps/stack/src/rescue.ts',
+    category: 'CONNECTIVITY_PROBE',
+    reason:
+      'reads the published release after a failed start, with no app code to rely on; carries no feature data',
+  },
+  {
     path: 'apps/stack/src/asset-fallback.ts',
     category: 'INJECTED_CLIENT',
     reason:

@@ -3,6 +3,7 @@
 import './polyfill-entry';
 import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { keptPlace } from '@product/app-root-client/kept-place';
+import { keptScroll } from '@product/app-root-client/kept-scroll';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
@@ -31,6 +32,7 @@ if (import.meta.env.PROD && import.meta.env.MODE !== 'mobile')
 
 const installed = import.meta.env.MODE === 'mobile';
 const kept = installed ? keptPlace.take(location) : undefined;
+if (installed) keptScroll.restore();
 if (kept !== undefined) history.replaceState(null, '', kept);
 const restore = !installed && hasAnyPriorLocalDatabase();
 if (location.protocol !== 'capacitor:' && (installed || restore)) {

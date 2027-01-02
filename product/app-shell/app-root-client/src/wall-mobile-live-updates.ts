@@ -1,6 +1,8 @@
 import { keptPlace } from './kept-place';
+import { keptScroll } from './kept-scroll';
 import { keepAppCurrent, type LiveUpdatePorts } from './live-update';
 import {
+  createBackgroundHold,
   createMobileUpdateFinder,
   type NativeUpdater,
 } from './mobile-live-updates';
@@ -23,7 +25,11 @@ export function keepMobileAppCurrent(
     lifecycle,
     moment: appQuietMoment(page, window),
     worksInBackground: false,
-    onWaiting: () => keptPlace.keep(location),
+    onPlaying: createBackgroundHold(updater),
+    onWaiting: () => {
+      keptPlace.keep(location);
+      keptScroll.keep();
+    },
     find: createMobileUpdateFinder({
       updater,
       commit: build.commit,

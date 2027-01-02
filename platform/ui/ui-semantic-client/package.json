@@ -7,6 +7,7 @@
   ],
   "type": "module",
   "exports": {
+    "./carried-scroll": "./src/carried-scroll.ts",
     "./semantic-action": "./src/semantic-action.tsx",
     "./semantic-arrival": "./src/semantic-arrival.tsx",
     "./semantic-collection": "./src/semantic-collection.tsx",

@@ -8,16 +8,29 @@ const ACTIVITY = [
   'input',
 ] as const;
 
-const TYPED =
-  'textarea, input:not([type]), input[type="text"], [contenteditable]';
-const EDITABLE =
-  'textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), [contenteditable]';
+const WITHOUT_WORDS = [
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'range',
+  'color',
+]
+  .map((type) => `:not([type="${type}"])`)
+  .join('');
+const EDITABLE = `textarea, input${WITHOUT_WORDS}, [contenteditable]`;
+const SEARCH = 'input[type="search"]';
 const OPEN_LAYER =
   'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"]';
 
 function wordsIn(element: Element): string {
   const value: unknown = Reflect.get(element, 'value');
   return typeof value === 'string' ? value : (element.textContent ?? '');
+}
+
+function isSounding(media: Element): boolean {
+  return media instanceof HTMLMediaElement && !media.paused && !media.muted;
 }
 
 export function watchQuietMoment(document: Document, now: () => number) {
@@ -29,7 +42,8 @@ export function watchQuietMoment(document: Document, now: () => number) {
     if (
       event.type === 'input' &&
       target instanceof Element &&
-      target.matches(TYPED)
+      target.matches(EDITABLE) &&
+      !target.matches(SEARCH)
     )
       drafts.add(target);
   };
@@ -44,8 +58,14 @@ export function watchQuietMoment(document: Document, now: () => number) {
       }
       return false;
     },
-    isEditing: () => document.activeElement?.matches(EDITABLE) === true,
-    hasOpenLayer: () => document.querySelector(OPEN_LAYER) !== null,
+    isInUse: () =>
+      document.activeElement?.matches(`select, ${EDITABLE}`) === true ||
+      document.querySelector(OPEN_LAYER) !== null ||
+      Boolean(document.fullscreenElement) ||
+      [...document.querySelectorAll(SEARCH)].some(
+        (field) => wordsIn(field).trim() !== ''
+      ) ||
+      [...document.querySelectorAll('audio, video')].some(isSounding),
     stop: () => {
       for (const type of ACTIVITY)
         document.removeEventListener(type, note, options);

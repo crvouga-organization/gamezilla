@@ -28,6 +28,9 @@ export async function createPlatformPorts(): Promise<
       check: () => CapacitorUpdater.triggerUpdateCheck(),
       next: () => CapacitorUpdater.getNextBundle(),
       restart: () => CapacitorUpdater.reload(),
+      hold: () =>
+        CapacitorUpdater.setMultiDelay({ delayConditions: [{ kind: 'kill' }] }),
+      release: () => CapacitorUpdater.cancelDelay(),
       onReady: (ready) => {
         const listening = CapacitorUpdater.addListener(
           'updaterEvent',

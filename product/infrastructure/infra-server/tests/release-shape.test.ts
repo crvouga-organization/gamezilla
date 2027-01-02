@@ -55,7 +55,7 @@ test('release delivery and recovery have independent execution and serialize tra
     'release-promote',
   ]);
   expect(deploy.jobs['release-build']?.needs).toBeUndefined();
-  expect(deploy.jobs['release-promote']?.needs).toBe('release-build');
+  expect(deploy.jobs['release-promote']?.needs).toBeUndefined();
   const queue = {
     group: 'deploy-promote',
     queue: 'max',

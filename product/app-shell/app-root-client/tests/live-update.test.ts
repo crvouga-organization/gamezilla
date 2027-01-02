@@ -3,11 +3,14 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import {
   canRestart,
+  isPlaying,
   keepAppCurrent,
+  type RestartOutcome,
   type StagedUpdate,
 } from '@product/app-root-client/live-update';
 import {
   createReleaseJudge,
+  parsePublishedPage,
   parseRelease,
   parseRunningBuild,
 } from '@product/app-root-client/release-signal';
@@ -21,6 +24,7 @@ function openApp(worksInBackground = true) {
   const time = createHarnessClock();
   const device = createControllableLifecycle();
   const restarts: string[] = [];
+  const outcomes: RestartOutcome[] = [];
   const release: { id: string | undefined } = { id: undefined };
   const state = {
     release,
@@ -30,7 +34,10 @@ function openApp(worksInBackground = true) {
     now: 0,
     busy: false,
     draft: false,
+    crashed: false,
     broken: false,
+    playing: false,
+    outcomes,
   };
   const app = keepAppCurrent({
     timers: time.timers,
@@ -40,8 +47,12 @@ function openApp(worksInBackground = true) {
       idleMs: () => state.now - state.lastTouch,
       isBusy: () => state.busy,
       wouldLose: () => state.draft,
+      isBroken: () => state.crashed,
     },
     worksInBackground,
+    onPlaying: (playing) => {
+      state.playing = playing;
+    },
     find: async (): Promise<StagedUpdate | undefined> => {
       state.finds += 1;
       const { id } = state.release;
@@ -50,8 +61,11 @@ function openApp(worksInBackground = true) {
         : {
             id,
             apply: async () => {
+              const outcome = state.outcomes.shift() ?? 'restarting';
+              if (outcome === 'interrupted') return outcome;
               state.restarts.push(id);
               if (state.broken) throw new Error('refused');
+              return outcome;
             },
           };
     },
@@ -67,8 +81,11 @@ function openApp(worksInBackground = true) {
   return { state, app, wait, device };
 }
 
-test('an app left open restarts into a release within seconds, untouched', async () => {
-  const { state, wait } = openApp();
+const MINUTES = 60;
+
+test('a page out of sight restarts into a release within seconds', async () => {
+  const { state, wait, device } = openApp();
+  device.setForeground(false);
   await wait(60);
   expect(state.restarts).toEqual([]);
   state.release.id = 'next';
@@ -76,66 +93,120 @@ test('an app left open restarts into a release within seconds, untouched', async
   expect(state.restarts).toEqual(['next']);
 });
 
-test('someone using the app is never interrupted, and is updated when they pause', async () => {
+test('a glance at another page never costs the one left open', async () => {
+  const { state, wait, device } = openApp();
+  state.release.id = 'next';
+  await wait(15, true);
+  device.setForeground(false);
+  await wait(9);
+  expect(state.restarts).toEqual([]);
+  device.setForeground(true);
+  await wait(15, true);
+  expect(state.restarts).toEqual([]);
+  device.setForeground(false);
+  await wait(10);
+  expect(state.restarts).toEqual(['next']);
+});
+
+test('a page in sight restarts only once nobody has touched it for five minutes', async () => {
   const { state, wait } = openApp();
   state.release.id = 'next';
-  await wait(120, true);
+  await wait(10 * MINUTES, true);
   expect(state.restarts).toEqual([]);
-  await wait(4);
+  await wait(5 * MINUTES - 1);
   expect(state.restarts).toEqual([]);
   await wait(1);
   expect(state.restarts).toEqual(['next']);
 });
 
-test('a newer release replaces one still waiting', async () => {
+test('a match is left alone in sight and out of sight, until it is abandoned', async () => {
+  const { state, wait, device } = openApp();
+  state.busy = true;
+  state.release.id = 'next';
+  await wait(10 * MINUTES);
+  expect(state.playing).toBe(true);
+  device.setForeground(false);
+  await wait(20 * MINUTES - 1);
+  expect(state.restarts).toEqual([]);
+  await wait(1);
+  expect(state.playing).toBe(false);
+  expect(state.restarts).toEqual(['next']);
+});
+
+test('a crashed app restarts into the release that may repair it at once', async () => {
   const { state, wait } = openApp();
+  state.busy = true;
+  await wait(20, true);
+  state.crashed = true;
+  expect(state.restarts).toEqual([]);
+  state.release.id = 'repair';
+  await wait(11, true);
+  expect(state.restarts).toEqual(['repair']);
+});
+
+test('a restart called off is offered again at the next quiet moment', async () => {
+  const { state, wait, device } = openApp();
+  state.outcomes.push('interrupted', 'interrupted');
+  device.setForeground(false);
+  state.release.id = 'next';
+  await wait(13);
+  expect(state.restarts).toEqual(['next']);
+});
+
+test('a newer release replaces one still waiting', async () => {
+  const { state, wait, device } = openApp();
   state.release.id = 'second';
   await wait(20, true);
   state.release.id = 'third';
   await wait(11, true);
-  await wait(5);
-  expect(state.restarts[0]).toBe('third');
+  device.setForeground(false);
+  await wait(10);
+  expect(state.restarts).toEqual(['third']);
 });
 
 test('a withdrawn release is dropped', async () => {
-  const { state, wait } = openApp();
+  const { state, wait, device } = openApp();
   state.release.id = 'bad';
   await wait(20, true);
   state.release.id = undefined;
   await wait(11, true);
+  device.setForeground(false);
   await wait(60);
   expect(state.restarts).toEqual([]);
 });
 
-test('leaving the page applies a waiting release at once', async () => {
-  const { state, wait, device } = openApp();
-  state.release.id = 'next';
-  await wait(15, true);
-  device.setForeground(false);
-  await settled();
-  expect(state.restarts).toEqual(['next']);
-});
-
-test('a phone leaves background work to its own updater and checks on return', async () => {
+test('a phone leaves background work to its own updater and is not restarted on return', async () => {
   const { state, wait, device } = openApp(false);
   await wait(1);
   device.setForeground(false);
   state.release.id = 'next';
   const before = state.finds;
-  await wait(60);
+  await wait(10 * MINUTES);
   expect(state.finds).toBe(before);
-  state.lastTouch = state.now;
   device.setForeground(true);
   await settled();
   expect(state.finds).toBe(before + 1);
+  await wait(60);
   expect(state.restarts).toEqual([]);
-  await wait(5);
-  expect(state.restarts).toEqual(['next']);
+});
+
+test('a phone says it is playing before any release is found', async () => {
+  const { state, wait } = openApp(false);
+  await wait(1);
+  expect(state.playing).toBe(false);
+  state.busy = true;
+  await wait(1);
+  expect(state.playing).toBe(true);
+  state.busy = false;
+  await wait(1);
+  expect(state.playing).toBe(false);
 });
 
 test('an offline app neither checks nor restarts until the network returns', async () => {
   const { state, wait, device } = openApp();
   await wait(1);
+  device.setForeground(false);
+  await wait(10);
   device.setOnline(false);
   state.release.id = 'next';
   const before = state.finds;
@@ -147,7 +218,9 @@ test('an offline app neither checks nor restarts until the network returns', asy
 });
 
 test('a restart that fails is tried again a minute later, not every second', async () => {
-  const { state, wait } = openApp();
+  const { state, wait, device } = openApp();
+  device.setForeground(false);
+  await wait(10);
   state.broken = true;
   state.release.id = 'next';
   await wait(60);
@@ -166,22 +239,19 @@ test('a closed app stops checking', async () => {
   expect([state.finds, state.restarts.length]).toEqual([before, 0]);
 });
 
-test('a match waits for a long pause, less so once the release is overdue', () => {
-  const moment = (idle: number, busy = true, loses = false) => ({
-    idleMs: () => idle,
-    isBusy: () => busy,
+test('unsent words hold a restart for as long as they are there', () => {
+  const moment = (loses: boolean, broken = false) => ({
+    idleMs: () => 24 * 3_600_000,
+    isBusy: () => false,
     wouldLose: () => loses,
+    isBroken: () => broken,
   });
-  const fresh = { foreground: true, waitedMs: 0 };
-  const overdue = { foreground: true, waitedMs: 300_000 };
-  const hidden = { foreground: false, waitedMs: 0 };
-  expect(canRestart(moment(29_999), fresh)).toBe(false);
-  expect(canRestart(moment(30_000), fresh)).toBe(true);
-  expect(canRestart(moment(9_999), overdue)).toBe(false);
-  expect(canRestart(moment(10_000), overdue)).toBe(true);
-  expect(canRestart(moment(0), hidden)).toBe(true);
-  for (const state of [fresh, overdue, hidden])
-    expect(canRestart(moment(3_600_000, false, true), state)).toBe(false);
+  for (const away of [undefined, 24 * 3_600_000]) {
+    expect(canRestart(moment(false), away)).toBe(true);
+    expect(canRestart(moment(true), away)).toBe(false);
+    expect(canRestart(moment(true, true), away)).toBe(false);
+  }
+  expect(isPlaying(moment(false))).toBe(false);
 });
 
 const build = (letter: string, sequence: number) => ({
@@ -220,6 +290,11 @@ test('a malformed release or page names nothing', () => {
     client: 'a'.repeat(32),
     sequence: 7,
   });
+  const page = (content: string) =>
+    `<head><meta name="client-build" content="${content}"></head>`;
+  expect(parsePublishedPage(page('a'.repeat(32) + '.7'))?.sequence).toBe(7);
+  for (const wrong of ['', '<head></head>', page('later')])
+    expect(parsePublishedPage(wrong)).toBeUndefined();
   for (const wrong of [null, undefined, '', 'a.7', 'a'.repeat(32)])
     expect(parseRunningBuild(wrong)).toBeUndefined();
 });

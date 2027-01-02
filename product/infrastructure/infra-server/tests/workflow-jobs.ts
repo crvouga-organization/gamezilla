@@ -22,6 +22,7 @@ const workflowStep = shape({
 });
 
 const workflowJob = shape({
+  name: optional(text),
   needs: optional(either(text, list(text))),
   if: optional(text),
   concurrency: optional(either(text, isJsonRecord)),
