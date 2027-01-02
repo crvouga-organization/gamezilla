@@ -245,10 +245,9 @@ async function persistGameCommand(args: {
 
 async function hydrateArchivedMoveTarget(
   ctx: MutationCtx,
-  kind: GameCommandInput['kind'],
   stored: MultiplayerGame
 ): Promise<MultiplayerGame> {
-  if (kind !== 'move' || stored.outcome === 'ongoing' || stored.pgn !== '')
+  if (stored.outcome === 'ongoing' || (stored.pgn !== '' && stored.fen !== ''))
     return stored;
   const { hydrateSettledGamePgn } = await import(
     '@product/match-history-shared/match-history-archive'
@@ -284,7 +283,7 @@ export async function runGameCommand(
   if (repository.checkReceipt(receipt, args.gameId, args.kind)) return;
   await assertDeviceControl(deviceControlP);
   if (args.kind === 'settle' && rawStored.outcome !== 'ongoing') return;
-  const stored = await hydrateArchivedMoveTarget(ctx, args.kind, rawStored);
+  const stored = await hydrateArchivedMoveTarget(ctx, rawStored);
   requirePlayableSeat(stored, args.kind, ctx.env.actorId);
   const rules = requireTurnGames(ctx.env);
   const decision =

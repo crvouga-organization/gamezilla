@@ -397,14 +397,21 @@ export function buildFriendMatchHistoryRow(
   };
 }
 
-export async function archiveCompletedOnlineMatch(
-  tx: MinimalSqlWriter,
+export async function prepareOnlineMatchHistoryRow(
   input: Omit<OnlineMatchArchiveInput, 'gameKind'>
 ) {
   const gameKind = inferMatchGameKind(input.timeControl, input.fen);
   const chessCodec =
     gameKind === 'chess' ? await loadRegisteredChessHistoryCodec() : undefined;
   const row = buildOnlineMatchHistoryRow({ ...input, gameKind }, chessCodec);
+  return { row, chessCodec };
+}
+
+export async function archiveCompletedOnlineMatch(
+  tx: MinimalSqlWriter,
+  input: Omit<OnlineMatchArchiveInput, 'gameKind'>
+) {
+  const { row, chessCodec } = await prepareOnlineMatchHistoryRow(input);
   await insertMatchHistoryRows(tx, [row], input.endedAtIso);
   return { row, chessCodec };
 }

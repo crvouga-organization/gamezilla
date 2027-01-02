@@ -51,6 +51,24 @@ export type MatchPublication = MatchRoomGame & {
   readonly initialPublication?: true;
 };
 
+export function settledCapturedPatch(
+  game: MultiplayerGame
+): Record<string, unknown> {
+  return {
+    ...(game.pgn.length > 0 ? { pgn: game.pgn } : {}),
+    ...(game.fen.length > 0 ? { fen: game.fen } : {}),
+    ...(game.reason !== null ? { reason: game.reason } : {}),
+    ...(game.white_rating !== null ? { white_rating: game.white_rating } : {}),
+    ...(game.black_rating !== null ? { black_rating: game.black_rating } : {}),
+    ...(game.white_rating_diff !== null
+      ? { white_rating_diff: game.white_rating_diff }
+      : {}),
+    ...(game.black_rating_diff !== null
+      ? { black_rating_diff: game.black_rating_diff }
+      : {}),
+  };
+}
+
 export async function publishMatchGame(
   ctx: OutboxSendCtx,
   game: MultiplayerGame,
@@ -64,15 +82,15 @@ export async function publishMatchGame(
     ctx.env.serverNow !== undefined &&
     game.outcome !== 'ongoing';
   const hydrated =
-    shouldHydrate && game.pgn === ''
+    shouldHydrate && (game.pgn === '' || game.fen === '')
       ? await (
           await import('@product/match-history-shared/match-history-archive')
         ).hydrateSettledGamePgn(ctx.tx, game)
       : game;
-  if (shouldHydrate && hydrated.pgn.length > 0) {
-    patchCapturedImage(ctx.tx, 'chess_multiplayer_games', hydrated.id, {
-      pgn: hydrated.pgn,
-    });
+  if (shouldHydrate) {
+    const patch = settledCapturedPatch(hydrated);
+    if (Object.keys(patch).length > 0)
+      patchCapturedImage(ctx.tx, 'chess_multiplayer_games', hydrated.id, patch);
   }
   const publication: MatchPublication = {
     ...toPublishedGame(hydrated),

@@ -48,6 +48,23 @@ const publicBoard = matchRoomGameSchema.pick({
   blue_rating_diff: true,
 });
 
+async function finishedWatchedBoard(
+  saved: Record<string, unknown> & {
+    readonly pgn: string;
+    readonly fen: string;
+    readonly mh_p?: unknown;
+  }
+) {
+  if ((saved.pgn === '' || saved.fen === '') && saved.mh_p != null) {
+    const { hydrateArchivedGameRowsAsync } = await import(
+      '@product/match-history-shared/match-history-archive'
+    );
+    const [hydrated] = await hydrateArchivedGameRowsAsync([saved]);
+    return publicBoard.parse(hydrated);
+  }
+  return publicBoard.parse(saved);
+}
+
 export async function watchedPosition(
   db: Pick<SqlClient, 'query'>,
   rooms: Pick<RoomServicePort, 'read'>,
@@ -68,16 +85,7 @@ export async function watchedPosition(
     multiplayerSideOf(saved, viewer) !== null
   )
     return null;
-  if (saved.outcome !== 'ongoing') {
-    if (saved.pgn === '' && saved.mh_p != null) {
-      const { hydrateArchivedGameRowsAsync } = await import(
-        '@product/match-history-shared/match-history-archive'
-      );
-      const [hydrated] = await hydrateArchivedGameRowsAsync([saved]);
-      return publicBoard.parse(hydrated);
-    }
-    return publicBoard.parse(saved);
-  }
+  if (saved.outcome !== 'ongoing') return finishedWatchedBoard(saved);
   const current = matchRoomGame(await rooms.read(matchRoomTopic(saved.id)));
   return publicBoard.parse(
     current?.id === saved.id && current.revision >= saved.revision

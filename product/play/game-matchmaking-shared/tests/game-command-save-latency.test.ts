@@ -13,6 +13,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -435,15 +436,16 @@ test('resignMultiplayer routes ongoing DO-authoritative turn games through the l
 
     expect(readTopics).toEqual(['space:space-1']);
     expect(sent).toHaveLength(1);
+    const saved = await new MultiplayerGameRepository(db).byId('game-1');
     expect(
-      await db.query(
-        sql<{
-          revision: number;
-          outcome: string;
-          reason: string | null;
-        }>`SELECT revision, outcome, reason FROM chess_multiplayer_games WHERE id = ${'game-1'}`
-      )
-    ).toEqual([{ revision: 2, outcome: 'black', reason: 'resignation' }]);
+      saved === null
+        ? null
+        : {
+            revision: saved.revision,
+            outcome: saved.outcome,
+            reason: saved.reason,
+          }
+    ).toEqual({ revision: 2, outcome: 'black', reason: 'resignation' });
   } finally {
     await db.disconnect();
   }
