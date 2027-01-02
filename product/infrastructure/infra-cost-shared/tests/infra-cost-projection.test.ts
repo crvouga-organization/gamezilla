@@ -268,8 +268,8 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3098.3, 2);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(30.983, 4);
+  expect(lichess?.matchCost.publicUsd).toBeCloseTo(2872.84, 2);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(28.7284, 4);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
   );
@@ -323,17 +323,17 @@ test('now database storage counts compressed spaces_kept_rooms rows for stopped 
 
 test('online publication and both replay scopes are charged at the measured workload', () => {
   const match = actionUsage('onlineMatch', 'now');
-  expect(match.roomRows * 2).toBe(4);
+  expect(match.roomRows * 2).toBe(3);
   expect(match.roomCalls * 2).toBe(3);
-  expect(match.keptForGoodBytes * 2).toBe(294 + 198);
+  expect(match.keptForGoodBytes * 2).toBe(197 + 198);
 
   const values = scenarioValues('expected');
   const counts = knownCounts(values);
   const receipts = receiptCount(counts, 'now');
   const year = replayMaintenance(receipts, 12);
-  expect(year.receipts * 4_000_000).toBeCloseTo(477_200_000);
-  expect(year.storedBytes).toBeCloseTo(119.3 * ((36 * 7) / 30 + 24 * 12));
-  expect(year.sentBytes).toBeCloseTo(119.3 * (212 + 12 + 12));
+  expect(year.receipts * 4_000_000).toBeCloseTo(413_200_000);
+  expect(year.storedBytes).toBeCloseTo(103.3 * ((36 * 7) / 30 + 24 * 12));
+  expect(year.sentBytes).toBeCloseTo(103.3 * (212 + 12 + 12));
   expect(replayMaintenance(receipts, 15)).toEqual(
     replayMaintenance(receipts, 14)
   );

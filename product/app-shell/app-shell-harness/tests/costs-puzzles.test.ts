@@ -58,7 +58,11 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   await s.apply(moveOnToNextPuzzle, 'bob');
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);
-  expectPlanned('puzzle', take(), { onlineReports: 1 });
+  const singleSolve = take();
+  expect(singleSolve.requests).toBeLessThanOrEqual(1);
+  expect(singleSolve.statements).toBeLessThanOrEqual(17);
+  expect(singleSolve.sentBytes).toBeLessThanOrEqual(4_000);
+  expect(singleSolve.onlineReports).toBe(1);
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
@@ -160,8 +164,7 @@ test('five fresh solves at 60 seconds each after a year of play keep one upload 
   await pass(6 * MINUTE);
   const measured = take();
   expect(posted).toBe(1);
-  expect(measured.requests).toBeLessThanOrEqual(1);
-  expect(measured.sentBytes).toBeLessThan(20_000);
+  expectPlanned('puzzle', measured, { people: 5, onlineReports: 1 });
 
   const expectedRated = PUZZLES_IN_A_YEAR + 6;
   const [serverSaved] = await s.read(({ harness }) =>
