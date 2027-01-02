@@ -3,6 +3,11 @@ import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 
+export function freeSpaceForSpaceRoom(kv: Kv, spaceId: string): Promise<void> {
+  const { committed, queue } = keyValueRoomClientKeywords(spaceId);
+  return new KeyValueClientRoomStorage(kv, committed, queue).freeSpace();
+}
+
 export async function createSpaceRoomStorage(
   kv: Kv,
   spaceId: string,

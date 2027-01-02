@@ -31,7 +31,10 @@ import {
 } from './space-device-command';
 import { startSpaceHostSchedules } from './space-host-schedules';
 import type { SpaceRoomModule } from './space-module-context';
-import { createSpaceRoomStorage } from './space-room-storage';
+import {
+  createSpaceRoomStorage,
+  freeSpaceForSpaceRoom,
+} from './space-room-storage';
 
 export type CreateSpaceRoomParams = {
   spaceId: string;
@@ -49,15 +52,16 @@ async function openStorageOrFallBackToMemory(
   params: CreateSpaceRoomParams,
   clientId: string | undefined
 ): Promise<KeyValueClientRoomStorage> {
+  const { kv, spaceId } = params;
+  const open = () => createSpaceRoomStorage(kv, spaceId, clientId);
   try {
-    return await createSpaceRoomStorage(params.kv, params.spaceId, clientId);
+    return await open().catch(async () => {
+      await freeSpaceForSpaceRoom(kv, spaceId);
+      return open();
+    });
   } catch (cause) {
     params.onStorageUnavailable?.(cause);
-    return createSpaceRoomStorage(
-      new KvImplInMemory(),
-      params.spaceId,
-      clientId
-    );
+    return createSpaceRoomStorage(new KvImplInMemory(), spaceId, clientId);
   }
 }
 

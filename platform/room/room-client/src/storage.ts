@@ -23,17 +23,13 @@ import { createSegmentedCommittedLog } from '@platform/room-shared/segmented-com
 import type { LogEntry } from '@platform/room-shared/types';
 import { parseUnsaved, type Unsaved } from '@platform/room-shared/unsaved';
 import { clientLiveStateKeyword, committedSegmentKeyword } from './keys';
+import { isNonNegativeInt, RoomStorageAttr } from './storage-attributes';
+import { freeStoredRooms } from './stored-rooms';
 
-const Committed = createAttrNamespace('room', 'client', 'committed');
-const Queue = createAttrNamespace('room', 'client', 'queue');
 const LiveState = createAttrNamespace('room', 'client', 'live').jsonOrNull(
   'checkpoint',
   parseRoomLiveState
 );
-
-function isNonNegativeInt(v: unknown): v is number {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 0;
-}
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -42,22 +38,6 @@ function isFiniteNumber(v: unknown): v is number {
 function isObjectRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
 }
-
-const RoomStorageAttr = {
-  lastSeq: Committed.integer('last-seq', (v): number =>
-    isNonNegativeInt(v) ? v : 0
-  ),
-  segments: Committed.integer('segments', (v): number =>
-    isNonNegativeInt(v) ? v : 0
-  ),
-  unsaved: Committed.jsonOrNull('unsaved', parseUnsaved),
-  entries: Committed.array('entries', (v): unknown[] =>
-    Array.isArray(v) ? v : []
-  ),
-  commands: Queue.array('commands', (v): unknown[] =>
-    Array.isArray(v) ? v : []
-  ),
-} as const;
 
 const LAST_SEQ_KEY = RoomStorageAttr.lastSeq.key;
 const SEGMENTS_KEY = RoomStorageAttr.segments.key;
@@ -163,6 +143,10 @@ export class KeyValueClientRoomStorage implements ClientRoomStorage {
   async resetCommitted(): Promise<void> {
     await this.log.resetCommitted();
     await this.kv.zap(clientLiveStateKeyword(this.committedKey));
+  }
+
+  freeSpace(): Promise<void> {
+    return freeStoredRooms(this.kv, this.committedKey);
   }
 
   async loadQueued(): Promise<QueuedCommand[]> {
