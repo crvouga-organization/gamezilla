@@ -255,6 +255,7 @@
         "@product/feedback-client#src",
         "@product/infra-cost-shared#src",
         "@product/infra-observability-server#src",
+        "@product/infra-report-shared#src",
         "@product/infra-secrets-server#src",
         "@product/infra-secrets-shared#src",
         "@product/infra-server#src",

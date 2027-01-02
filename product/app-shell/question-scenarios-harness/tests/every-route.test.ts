@@ -27,6 +27,8 @@ const NOT_ASKED_HERE: Readonly<Record<string, string>> = {
   'GET /api/tts/audio/:file': 'a file that never changes',
   'GET /api/tts/audio/index.json': 'a file that never changes',
   'POST /api/observability/v1/:signal': 'telemetry, which no app waits for',
+  'POST /api/withdraw/mutations':
+    'the handler of /api/mutations for one withdrawal: withdrawal.test.ts sends it',
 };
 
 async function routesOfTheServer(): Promise<readonly string[]> {

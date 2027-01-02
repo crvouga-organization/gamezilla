@@ -47,7 +47,7 @@ export function subscription([
         '/more/billing',
         ...(id === 'subscription-spaces' ? spaceRoutes : []),
       ],
-      sources: [...sources.map((s) => 'billing/' + s)],
+      sources: sources.map((s) => (s.includes('/') ? s : 'billing/' + s)),
     }),
     perform,
   };
@@ -236,6 +236,7 @@ export const subscriptionWalkthroughs: Plan[] = [
       'billing-portal',
       'subscription-cancellation',
       'cancellation-feedback',
+      'journeys/subscribe-and-manage',
     ],
     cancel,
   ]),

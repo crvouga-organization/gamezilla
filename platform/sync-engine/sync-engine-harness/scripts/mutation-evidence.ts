@@ -26,9 +26,9 @@ export const MUTANTS: readonly Mutant[] = [
   {
     id: 'duplicate-mutation-applied-again',
     evidence: /applied [2-9]\d* times:/,
-    file: 'platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts',
-    find: 'return claimed.length > 0;',
-    replace: 'return claimed.length >= 0;',
+    file: 'platform/sync-engine/sync-engine-server/src/claim-applied-mutation.ts',
+    find: 'if (claimed.length > 0) return true;',
+    replace: 'if (claimed.length >= 0) return true;',
     test: 'tests/offline-fault-adversary.property.test.ts',
   },
   {

@@ -379,10 +379,22 @@ test('real guest saves prefetch account privacy once in wave 1 and skip populati
     s.sql.includes('sync_engine_mutations_applied')
   );
   expect(guestPrivacy).toHaveLength(1);
-  expect(guestPrivacy[0]?.wave).toBe(guestClaim?.wave);
+  expect(guestPrivacy[0]?.wave).toBe(1);
+  expect(guestClaim?.wave).toBe(2);
   expect(
     sharedMetrics.statements.filter((s) => s.sql.includes('population_users'))
   ).toEqual([]);
+
+  resetMetrics(sharedMetrics);
+  const nextSave = await postMutations(warmServer, {
+    deviceId: GUEST_DEVICE_ID,
+    mutations: [{ name: 'ensureProfile', args: {} }],
+  });
+  expect(nextSave.verdicts.map((v) => v.status)).toEqual(['applied']);
+  const claimWave = sharedMetrics.statements.find((s) =>
+    s.sql.includes('sync_engine_mutations_applied')
+  )?.wave;
+  expect(claimWave).toBe(1);
 });
 
 test('cold-isolate POST /api/mutations skips client_config for public no-policy saves, reads it once for policy-checked saves, and POST /api/query skips privacy prefetch', async () => {

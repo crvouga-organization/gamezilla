@@ -12,6 +12,7 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { followableId } from '@product/app-module-shared/followable-id';
+import { readAccessConfig } from '@product/permissions-shared/read-access';
 import {
   resolveSpaceMemberId,
   spaceUserEntityId,
@@ -94,6 +95,7 @@ function readStartSpaceAhead(
   auth?: MutationReadAheadAuth
 ): void {
   void readSpaceOwner(tx, args.spaceId);
+  void readAccessConfig(tx).catch(() => undefined);
   if (auth === undefined) return;
   const actorMemberId = authMemberId(auth);
   void readHostedSpacesCached(tx, args.spaceId, actorMemberId);
