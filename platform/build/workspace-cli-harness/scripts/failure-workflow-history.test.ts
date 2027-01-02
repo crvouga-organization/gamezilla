@@ -7,6 +7,7 @@ import { scheduleObserved } from './workflow-schedule';
 test('only equivalent verification triggers share active issues', () => {
   for (const [file, trigger, same] of [
     ['verify-source', 'push', true],
+    ['verify-typecheck', 'push', true],
     ['verify-health', 'schedule', true],
     ['verify-live-journeys', 'schedule', true],
     ['verify-live-journey-diagnostics', 'schedule', false],
@@ -112,6 +113,46 @@ test('only successful equivalent checks cover a missed schedule', () => {
   expect(
     scheduleObserved({ ...run, path: '.github/workflows/deploy-web.yml' })
   ).toBeFalse();
+});
+
+test('a passing Verify Typecheck closes the issue Typecheck left in Verify Source', () => {
+  const run = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'push',
+    created_at: '',
+    updated_at: '',
+    conclusion: 'failure',
+    run_attempt: 1,
+    path: '.github/workflows/verify-typecheck.yml',
+  };
+  const job = (name: string, conclusion: string) => ({
+    name,
+    conclusion,
+    steps: [{ name: 'Run the task graph', conclusion }],
+  });
+  const encode = (value: string) =>
+    encodeURIComponent(value).replaceAll('-', '%2D');
+  const stored = (name: string) =>
+    encode(JSON.stringify(['.github/workflows/verify-source.yml', 'push'])) +
+    '.' +
+    encode(name + ' / Run the task graph');
+  const known = new Map(
+    ['Typecheck', 'Lint'].map((name, index) => {
+      const key = currentIssueKey(stored(name)) ?? '';
+      const body = `<!-- ci-result:${stored(name)} 9 1 ${'b'.repeat(40)} - -->`;
+      return [key, { number: index + 1, body }];
+    })
+  );
+  const after = (conclusion: string) =>
+    reconcile(
+      { ...run, conclusion },
+      [job('Typecheck', conclusion)],
+      known
+    ).map(({ number, state }) => ({ number, state }));
+  expect(after('failure')).toEqual([{ number: 1, state: 'open' }]);
+  expect(after('success')).toEqual([{ number: 1, state: 'closed' }]);
 });
 
 test('the serialized release journeys retain the previous failure identity', () => {
