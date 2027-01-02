@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { fireEvent, within } from '@solidjs/testing-library';
@@ -12,7 +13,7 @@ test.each([
   { game: 'Pong', width: 390, role: 'guest' },
   { game: 'Quoridor', width: 1440, role: 'host' },
 ] as const)(
-  '$game at $width exposes every $role action, the destructive one last',
+  '$game at $width keeps every tool of the $role in reach and ends with Minimize',
   ({ game, width, role }) => {
     const minimize = mock();
     const leave = mock();
@@ -24,7 +25,7 @@ test.each([
           title={game}
           onBack={mock()}
           onMembers={mock()}
-          onSettings={role === 'host' ? mock() : undefined}
+          onSettings={mock()}
           onLeave={leave}
           onStop={role === 'host' ? stop : undefined}
           onMinimize={minimize}
@@ -38,10 +39,9 @@ test.each([
     const buttons = within(bar).getAllByRole('button');
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Back to spaces',
-      ...(role === 'host' ? ['Space settings'] : []),
       'People in this space',
+      'Space settings',
       'Minimize space',
-      role === 'host' ? 'Stop space' : 'Leave space',
     ]);
     fireEvent.click(
       within(bar).getByRole('button', { name: 'Minimize space' })
@@ -49,21 +49,10 @@ test.each([
     expect(minimize).toHaveBeenCalledTimes(1);
     expect(leave).not.toHaveBeenCalled();
     expect(stop).not.toHaveBeenCalled();
-    if (role === 'host') {
-      const stopButton = within(bar).getByRole('button', {
-        name: 'Stop space',
-      });
-      const path =
-        stopButton.querySelector('svg path')?.getAttribute('d') ?? '';
-      expect(path).not.toBe('');
-      expect(path).not.toBe(
-        'M15.5 4c.28 0 .5.22.5.5v11a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11c0-.28.22-.5.5-.5zm-11-1C3.67 3 3 3.67 3 4.5v11c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-11c0-.83-.67-1.5-1.5-1.5z'
-      );
-    }
   }
 );
 
-test('permission changes update the bar; Minimize stays, before any destructive action', () => {
+test('permission changes never put a destructive action in the bar, and Minimize stays last', () => {
   const press = mock();
   const [grants, setGrants] = createSignal({
     settings: false,
@@ -98,31 +87,19 @@ test('permission changes update the bar; Minimize stays, before any destructive 
         expect(
           bar.queryByRole('button', { name: 'Space settings' }) !== null
         ).toBe(next.settings);
-        expect(
-          bar.queryByRole('button', { name: 'Leave space' }) !== null
-        ).toBe(next.leave && !next.stop);
-        expect(bar.queryByRole('button', { name: 'Stop space' }) !== null).toBe(
-          next.stop
-        );
         const labels = bar
           .getAllByRole('button')
           .map((button) => button.getAttribute('aria-label'));
-        const minimize = labels.indexOf('Minimize space');
-        expect(minimize).toBeGreaterThan(0);
-        const destructive = labels.findIndex(
-          (label) => label === 'Leave space' || label === 'Stop space'
-        );
-        if (destructive !== -1) expect(destructive).toBeGreaterThan(minimize);
-        expect(labels.length - 1).toBe(
-          destructive === -1 ? minimize : destructive
-        );
+        expect(labels).not.toContain('Leave space');
+        expect(labels).not.toContain('Stop space');
+        expect(labels.at(-1)).toBe('Minimize space');
       }
     )
   );
 });
 
 test.each([390, 1440])(
-  'at %ipx a host alone is offered to invite people from the button that later counts them',
+  'at %ipx People is the same button for a host alone and in company',
   (width) => {
     const open = mock();
     const [alone, setAlone] = createSignal(true);
@@ -133,7 +110,6 @@ test.each([390, 1440])(
           onBack={mock()}
           onMembers={open}
           presentCount={alone() ? 1 : 2}
-          inviting={alone()}
         >
           <p>Chess</p>
         </SpaceShell>
@@ -141,20 +117,18 @@ test.each([390, 1440])(
       { width }
     );
     const bar = within(within(container).getByRole('banner'));
-    const invite = bar.getByRole('button', { name: 'Invite people' });
-    fireEvent.click(invite);
+    const people = bar.getByRole('button', { name: 'People, 1 in this space' });
+    fireEvent.click(people);
     expect(open).toHaveBeenCalledTimes(1);
     setAlone(false);
     flush();
     expect(bar.getByRole('button', { name: 'People, 2 in this space' })).toBe(
-      invite
+      people
     );
-    expect(bar.queryByRole('button', { name: 'Invite people' })).toBeNull();
   }
 );
 
-test('endActionPending holds the destructive action slot without adding a button until permissions resolve', () => {
-  const stop = mock();
+test('the bar keeps the same tools while the way out is still being read', () => {
   const [ready, setReady] = createSignal(false);
   const { container } = renderUi(
     () => (
@@ -163,24 +137,21 @@ test('endActionPending holds the destructive action slot without adding a button
         onBack={mock()}
         onMembers={mock()}
         onMinimize={mock()}
-        onStop={ready() ? stop : undefined}
-        endActionPending={!ready()}
+        onStop={ready() ? mock() : undefined}
       >
         <p>Numberlink</p>
       </SpaceShell>
     ),
     { width: 390 }
   );
-  const bar = within(container).getByRole('banner');
-  const reserve = bar.querySelector('[data-space-row="end-reserve"]');
-  expect(reserve).not.toBeNull();
-  expect(reserve?.getAttribute('aria-hidden')).toBe('true');
-  expect(within(bar).queryByRole('button', { name: 'Stop space' })).toBeNull();
-  expect(within(bar).queryByRole('button', { name: 'Leave space' })).toBeNull();
-
+  const tools = () => [
+    ...present(
+      container.querySelector('[data-space-row="tools"]'),
+      'the bar has tools'
+    ).children,
+  ];
+  const before = tools();
   setReady(true);
   flush();
-
-  expect(bar.querySelector('[data-space-row="end-reserve"]')).toBeNull();
-  expect(within(bar).getByRole('button', { name: 'Stop space' })).toBeDefined();
+  expect(tools()).toEqual(before);
 });

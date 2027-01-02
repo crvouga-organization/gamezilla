@@ -80,11 +80,9 @@ describe('SpaceShell slots', () => {
   test('test ids, the back label, the notice and the space controls', () => {
     const settings = mock();
     const people = mock();
-    const onLeave = mock();
     renderSpace(() => (
       <SpaceShell
         {...CHROME}
-        onLeave={onLeave}
         backLabel="Back to Chess"
         title="Chess"
         onMembers={people}
@@ -95,7 +93,6 @@ describe('SpaceShell slots', () => {
           title: 't',
           people: 'p',
           settings: 'r',
-          leave: 'l',
         }}
       >
         <p>{'stage'}</p>
@@ -113,8 +110,6 @@ describe('SpaceShell slots', () => {
     expect(screen.getByTestId('notice')).toBeDefined();
     fireEvent.click(screen.getByTestId('r'));
     expect(settings).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByTestId('l'));
-    expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
   test('back names its default destination and Minimize is always available', () => {

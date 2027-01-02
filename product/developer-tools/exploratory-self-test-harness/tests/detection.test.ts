@@ -111,9 +111,10 @@ test('an edit without effect survives, an unused module is not reached and a bro
         placed(WITHOUT_EFFECT),
         placed({
           id: 'unused-module',
-          file: 'platform/room/room-client/src/room-sync-retry.ts',
-          find: 'args.reconnect();',
-          replace: '',
+          // Part of the web build, which no scenario loads whatever a game imports.
+          file: 'product/app-shell/app-shell-vite-server/src/crash-maps.ts',
+          find: "name: 'crash-maps-write',",
+          replace: "name: '',",
         }),
         placed({
           id: 'does-not-load',

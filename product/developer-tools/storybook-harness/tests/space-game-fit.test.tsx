@@ -1,13 +1,10 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   type SpaceGameFit,
   spaceGameFit,
   spaceGameFitDimmed,
   spaceGameFitWithBots,
 } from '@product/space-ui-client/space-game-fit';
-import { SpaceShell } from '@product/space-ui-client/space-shell';
-import { fireEvent, screen } from '@solidjs/testing-library';
-import { renderUi } from './render';
 
 function hoistedTheHostFillsMissingSeatsWithBots() {
   expect(spaceGameFitWithBots({ counts: [4], bots: true }, 2)).toEqual({
@@ -37,39 +34,5 @@ describe('spaceGameFit', () => {
   test(
     'the host fills missing seats with bots; only unplayable games dim',
     hoistedTheHostFillsMissingSeatsWithBots
-  );
-});
-
-describe('SpaceShell', () => {
-  test.each(['stopper', 'leaver'] as const)(
-    'a %s sees one destructive action',
-    (viewer) => {
-      const leave = mock();
-      const stop = mock();
-      renderUi(() => (
-        <SpaceShell
-          spaceName="Game night"
-          onBack={mock()}
-          onMembers={mock()}
-          onMinimize={mock()}
-          onLeave={leave}
-          onStop={viewer === 'stopper' ? stop : undefined}
-        >
-          <p>{'Board'}</p>
-        </SpaceShell>
-      ));
-      const host = viewer === 'stopper';
-      expect(
-        screen.queryByRole('button', {
-          name: host ? 'Leave space' : 'Stop space',
-        })
-      ).toBeNull();
-      fireEvent.click(
-        screen.getByRole('button', {
-          name: host ? 'Stop space' : 'Leave space',
-        })
-      );
-      expect(host ? stop : leave).toHaveBeenCalledTimes(1);
-    }
   );
 });

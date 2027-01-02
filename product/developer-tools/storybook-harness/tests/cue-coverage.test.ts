@@ -112,8 +112,6 @@ const SILENT: Readonly<Record<string, string>> = {
     'opening is cued by the presence it mounts with (menu-open); dismissing is silent',
   'product/play/game-board-ui-client/src/word-tile-workbench/word-tile-moves.tsx':
     'a press outside the open More list only closes it; dismissing is silent, as in Popover',
-  'platform/ui/ui-client/src/modal-backdrop/index.tsx':
-    'a scrim press closes the modal, which plays modal-close as it leaves',
   'platform/ui/ui-client/src/speaking-avatar/index.tsx':
     'pressing the companion opens the settings dialog, whose ModalRoot plays modal-open',
   'platform/ui/ui-client/src/text-input/index.tsx':

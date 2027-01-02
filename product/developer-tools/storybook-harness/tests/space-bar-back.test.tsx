@@ -45,31 +45,28 @@ function barParts(width: number, onBack: () => void) {
 
 // regression: space-bar-back-button-gap
 test.each([1440, 390])(
-  'at %ipx wide the back control is the same kind of button as the bar tools',
+  'at %ipx wide the back control is a bar button that shows where it goes',
   (width) => {
-    const { back, people } = barParts(width, mock());
-    expect(back.getAttribute('data-component')).toBe(
-      people.getAttribute('data-component')
-    );
-    expect(back.getAttribute('data-variant')).toBe(
-      people.getAttribute('data-variant')
-    );
-    expect(back.getAttribute('data-component')).not.toBe('BackIconButton');
+    const { back } = barParts(width, mock());
+    expect(back.getAttribute('data-component')).toBe('Button');
+    expect(back.getAttribute('data-variant')).toBe('ghost');
+    expect(back.textContent).toContain('Spaces');
     expect(back.querySelector('svg')).not.toBeNull();
   }
 );
 
 // regression: space-bar-back-button-gap
 test.each([1440, 390])(
-  'at %ipx wide the app status slot never sits between back and notifications',
+  'at %ipx wide the app status slot follows back and never splits the tools',
   (width) => {
-    const { back, notifications, statusSlot } = barParts(width, mock());
+    const { back, people, notifications, statusSlot } = barParts(width, mock());
     if (statusSlot === null) throw new Error('the app status slot is missing');
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(back.compareDocumentPosition(notifications) & after).toBe(after);
-    expect(notifications.compareDocumentPosition(statusSlot) & after).toBe(
+    expect(back.compareDocumentPosition(statusSlot) & after).toBe(after);
+    expect(statusSlot.compareDocumentPosition(notifications) & after).toBe(
       after
     );
+    expect(notifications.compareDocumentPosition(people) & after).toBe(after);
   }
 );
 

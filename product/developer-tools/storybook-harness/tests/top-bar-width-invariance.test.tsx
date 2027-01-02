@@ -193,7 +193,7 @@ describe('unified top-bar frame', () => {
       /\.btn\[data-face\$="-ghost"\]::after\s*\{[^}]*display:\s*none;/
     );
     expect(keysCss).toMatch(
-      /\.btn\[data-face="danger-ghost"\]:is\(:enabled:active,\s*\[data-pressed="true"\]\)\s*\{[^}]*background-color:\s*var\(--ui-color-destructive-surface\);/
+      /\.btn\[data-face="danger-ghost"\]:is\(\s*:enabled:active,\s*:enabled\[data-touch-pressed="true"\],\s*\[data-pressed="true"\]\s*\)\s*\{[^}]*background-color:\s*var\(--ui-color-destructive-surface\);/
     );
   });
 });
