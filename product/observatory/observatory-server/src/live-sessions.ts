@@ -36,33 +36,48 @@ export class LiveSessions {
     const cutoff = onlineCutoff(nowMs);
     const freshAfter = isoAt(nowMs - HEARTBEAT_WRITE_THROTTLE_MS);
     const sameGame =
-      value.game === null ? sql`game IS NULL` : sql`game = ${value.game}`;
-    const [decision] = await this.tx.query(sql<{
-      action: 'skip' | 'write' | 'full';
-    }>`
-      SELECT COALESCE((
-        SELECT CASE WHEN heartbeat_at > ${freshAfter} AND heartbeat_at <= ${now}
-          AND place = ${value.place} AND activity = ${value.activity}
-          AND ${sameGame}
-          THEN 'skip' ELSE 'write' END
-        FROM population_live_sessions
+      value.game === null
+        ? sql`population_live_sessions.game IS NULL`
+        : sql`population_live_sessions.game = excluded.game`;
+    const written = await this.tx.run(sql`
+      INSERT INTO population_live_sessions (
+        id, created_at, updated_at, account_id, device_id, place, activity, game, heartbeat_at
+      )
+      SELECT
+        ${this.ports.createId()}, ${now}, ${now},
+        ${device.accountId}, ${device.deviceId},
+        ${value.place}, ${value.activity}, ${value.game}, ${now}
+      WHERE EXISTS (
+        SELECT 1 FROM population_live_sessions
         WHERE account_id = ${device.accountId} AND device_id = ${device.deviceId}
           AND deleted_at IS NULL AND heartbeat_at > ${cutoff}
-      ), CASE WHEN EXISTS (
+      ) OR NOT EXISTS (
         SELECT 1 FROM population_live_sessions
         WHERE deleted_at IS NULL AND heartbeat_at > ${cutoff}
         LIMIT 1 OFFSET ${LIVE_SESSIONS_KEPT - 1}
-      ) THEN 'full' ELSE 'write' END) AS action`);
-    if (decision === undefined) throw new Error('Missing heartbeat decision');
-    if (decision.action === 'full') return 'full';
-    if (decision.action === 'write') {
-      await this.tx.run(sql`
-        INSERT INTO population_live_sessions (id, created_at, updated_at, account_id, device_id, place, activity, game, heartbeat_at)
-        VALUES (${this.ports.createId()}, ${now}, ${now}, ${device.accountId}, ${device.deviceId}, ${value.place}, ${value.activity}, ${value.game}, ${now})
-        ON CONFLICT (account_id, device_id) DO UPDATE SET place = excluded.place, activity = excluded.activity,
-          game = excluded.game, heartbeat_at = excluded.heartbeat_at, updated_at = excluded.updated_at, deleted_at = NULL`);
-    }
-    return 'kept';
+      )
+      ON CONFLICT (account_id, device_id) DO UPDATE SET
+        place = excluded.place,
+        activity = excluded.activity,
+        game = excluded.game,
+        heartbeat_at = excluded.heartbeat_at,
+        updated_at = excluded.updated_at,
+        deleted_at = NULL
+      WHERE NOT (
+        population_live_sessions.deleted_at IS NULL
+        AND population_live_sessions.heartbeat_at > ${freshAfter}
+        AND population_live_sessions.heartbeat_at <= ${now}
+        AND population_live_sessions.place = excluded.place
+        AND population_live_sessions.activity = excluded.activity
+        AND ${sameGame}
+      )`);
+    if (written.changes === 1) return 'kept';
+    const [existing] = await this.tx.query(sql<{ readonly ok: number }>`
+      SELECT 1 AS ok FROM population_live_sessions
+      WHERE account_id = ${device.accountId} AND device_id = ${device.deviceId}
+        AND deleted_at IS NULL AND heartbeat_at > ${cutoff}
+      LIMIT 1`);
+    return existing !== undefined ? 'kept' : 'full';
   }
 
   async end(device: LiveDevice): Promise<void> {

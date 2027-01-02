@@ -241,7 +241,10 @@ async function runSinglePass(
   const eventWrites = capture.attempted.some((part) =>
     part.getCapture().tables.includes('outbox_events')
   );
-  const more = eventWrites || (await hasDueOutboxWork(capture.deps));
+  const more =
+    eventWrites ||
+    ((capture.deps.eventIds === undefined || !result.drainedWholeBatch) &&
+      (await hasDueOutboxWork(capture.deps)));
   return { processed: totalProcessed, more, committedCaptures };
 }
 

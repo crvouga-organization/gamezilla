@@ -84,7 +84,7 @@ test('a committed mutation publishes its root and chained child before acknowled
     ).toHaveLength(4);
     expect(
       statements.filter((text) => text.includes('SELECT 1 AS due_work'))
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       await host.db.query(
         sql<{
