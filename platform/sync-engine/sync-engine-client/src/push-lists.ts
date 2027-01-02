@@ -53,12 +53,17 @@ export function noteHeard(
     isMissing = checks.positions.hear(topic, payload.pushSeq).isMissing;
   }
   if (isMissing) checks.checkSoon();
-  checks.positions.pass(topic, payload.pushSeq, ({ scope, name }) => {
-    const query = queryRegistry[name];
-    return (
-      query === undefined || isRead(query, tables, runtime.sourcesOf(scope))
-    );
-  });
+  checks.positions.pass(
+    topic,
+    payload.pushSeq,
+    ({ scope, name }) => {
+      const query = queryRegistry[name];
+      return (
+        query === undefined || isRead(query, tables, runtime.sourcesOf(scope))
+      );
+    },
+    payload.coversFromPushSeq
+  );
 }
 
 function askedAtOnceFor(
@@ -157,6 +162,7 @@ export function noteApplied(
   topic: Topic,
   change: {
     readonly number: string;
+    readonly coversFrom?: string | undefined;
     readonly saves: number;
     readonly rows: Rows;
     readonly shownIn: readonly string[];

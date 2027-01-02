@@ -3,6 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { skipAllNullRows } from '@platform/sql-client-shared/statement-cache';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import sql, { join } from '@platform/sql-shared/sql';
 
@@ -89,15 +90,39 @@ function numberedIds(changes: TopicChanges): string[] {
 
 const IDS_PER_STATEMENT = 5_000;
 
+type RaisedRow = {
+  readonly topic: string | null;
+  readonly n: number | string | bigint | null;
+};
+
+function isPostgresDb(db: Pick<SqlClient, 'query'>): boolean {
+  return 'dbScope' in db && db.dbScope !== undefined;
+}
+
 function raiseNumbers(
   db: Pick<SqlClient, 'query'>,
   ids: readonly string[],
-  ts: string
-): Promise<readonly { topic: string; n: number | string | bigint }[]> {
-  return db.query(sql<{
-    topic: string;
-    n: number | string | bigint;
-  }>`
+  ts: string,
+  hasSubkeys: boolean
+): Promise<readonly RaisedRow[]> {
+  if (hasSubkeys && isPostgresDb(db)) {
+    return db.query(
+      skipAllNullRows(sql<RaisedRow>`
+        INSERT INTO sync_engine_topic_seq (
+          id, topic, n, created_at, updated_at, deleted_at
+        )
+        VALUES ${join(ids.map((id) => sql`(${id}, ${id}, 1, ${ts}, ${ts}, ${null})`))}
+        ON CONFLICT (id) DO UPDATE
+          SET n = sync_engine_topic_seq.n + CAST(1 AS BIGINT),
+              updated_at = ${ts},
+              deleted_at = NULL
+        RETURNING
+          CASE WHEN position('#' in topic) = 0 THEN topic END AS topic,
+          CASE WHEN position('#' in topic) = 0 THEN n END AS n
+      `)
+    );
+  }
+  return db.query(sql<RaisedRow>`
     INSERT INTO sync_engine_topic_seq (
       id, topic, n, created_at, updated_at, deleted_at
     )
@@ -122,15 +147,24 @@ export async function allocateTopicPushSeqs(
     return new Map();
   }
   const ts = managedUpdatedAtIso(now);
+  const hasSubkeys = ids.length > changes.size;
   const parts = Map.groupBy(ids, (_id, at) =>
     Math.floor(at / IDS_PER_STATEMENT)
   );
   const raising = untold.getStore()?.raising(changes.keys());
-  const pending = [...parts.values()].map((part) => raiseNumbers(db, part, ts));
+  const pending = [...parts.values()].map((part) =>
+    raiseNumbers(db, part, ts, hasSubkeys)
+  );
   onFinalQuerySent?.();
   try {
     const raised = (await Promise.all(pending)).flat();
-    const numbers = new Map(raised.map((row) => [row.topic, String(row.n)]));
+    const numbers = new Map(
+      raised.flatMap((row) =>
+        row.topic === null || row.n === null
+          ? []
+          : [[row.topic, String(row.n)] as const]
+      )
+    );
     raising?.answered(numbers);
     return new Map(
       [...changes.keys()]

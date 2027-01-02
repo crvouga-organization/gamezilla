@@ -40,6 +40,19 @@ export const RETRIES_CONFLICTS_SYMBOL = Symbol.for(
   '@platform/sql-client-shared/retries-conflicting-transactions'
 );
 
+const SKIP_ALL_NULL_ROWS_SYMBOL = Symbol.for(
+  '@platform/sql-client-shared/skip-all-null-rows'
+);
+
+export function skipAllNullRows<T extends object>(query: T): T {
+  Reflect.set(query, SKIP_ALL_NULL_ROWS_SYMBOL, true);
+  return query;
+}
+
+export function shouldSkipAllNullRows(query: object): boolean {
+  return Reflect.get(query, SKIP_ALL_NULL_ROWS_SYMBOL) === true;
+}
+
 class RequestReadScopeBox {
   readonly versions = new Map<string, number>();
 }
