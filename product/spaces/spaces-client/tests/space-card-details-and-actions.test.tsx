@@ -26,7 +26,7 @@ import {
 import { SpacesList } from '@product/spaces-client/spaces-list';
 import { useSpaceCardData } from '@product/spaces-client/use-space-card-data';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
-import { GamesRoomAttr } from '@product/spaces-shared/games';
+import { GAME_HOME_SCREEN, GamesRoomAttr } from '@product/spaces-shared/games';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -77,9 +77,13 @@ function roomWith(args: {
   readonly roster: readonly RoomActor[];
   readonly joined: readonly string[];
   readonly selectedGame: string | null;
+  readonly screen?: string | undefined;
 }): Promise<Room> {
+  const screen =
+    args.screen ?? (args.selectedGame === null ? GAME_HOME_SCREEN : 'vs-bot');
   const state = {
     ...GamesRoomAttr.selected(args.selectedGame),
+    ...GamesRoomAttr.screen(screen),
     ...SpaceMembersRoomAttr.seats(
       Object.fromEntries(
         args.joined.map((id) => [id, { joinedAt: TWELVE_MINUTES_AGO }])
@@ -312,6 +316,23 @@ test("a desktop space card shows the game being played, who is in it, when it st
   expect(stopped).toEqual([SPACE]);
   expect(renamed).toEqual([SPACE]);
   expect(copied).toEqual([SPACE]);
+});
+
+test('a live space on the main menu omits the game tag even when a previous game is remembered', async () => {
+  const room = await roomWith({
+    roster: [{ id: HOST, clientId: 'away:host-device' }],
+    joined: [],
+    selectedGame: 'example-board-hill',
+    screen: GAME_HOME_SCREEN,
+  });
+  const container = await mountLiveTile({
+    viewer: HOST,
+    role: 'host',
+    room,
+  });
+  expect(
+    container.querySelector(`[data-testid="${SpaceCardTestIds.game(SPACE)}"]`)
+  ).toBeNull();
 });
 
 test('a live space with no selected game omits the game tag while still showing when it started', async () => {

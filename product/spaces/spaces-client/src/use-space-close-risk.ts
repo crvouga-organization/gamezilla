@@ -14,6 +14,7 @@ import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-commands
 
 import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useHeldGameOf } from './space-module-context';
 import {
   type SpaceOpenRoomEntry,
@@ -38,18 +39,25 @@ function resolveViewerId(
   return null;
 }
 
-/** A line for the activity list is no work to lose, even while it waits. */
+/** Menu navigation or an activity-log rename is no work to lose, even while it waits. */
 function losesWork(payload: Message): boolean {
+  if (!SpaceDeviceCommand.is(payload)) return false;
+  const inner = payload.payload.command;
   return (
-    SpaceDeviceCommand.is(payload) &&
-    !AnnounceRenamed.is(payload.payload.command)
+    !AnnounceRenamed.is(inner) &&
+    inner.type !== 'games-cmd/select-game' &&
+    inner.type !== 'games-cmd/show-screen'
   );
 }
 
 export function evaluateOpenRoomCloseRisk(
   entry: SpaceOpenRoomEntry | null,
   heldGameOf: (state: RoomState) => HeldGame | null,
-  options: { readonly isHost: boolean; readonly viewerId?: string | undefined }
+  options: {
+    readonly isHost: boolean;
+    readonly viewerId?: string | undefined;
+    readonly localSolo?: boolean | undefined;
+  }
 ): SpaceCloseRisk {
   if (entry === null) {
     return evaluateSpaceCloseRisk({
@@ -78,9 +86,10 @@ export function evaluateOpenRoomCloseRisk(
   const held = heldGameOf(state);
   const heldGameId = held === null ? null : (held.game ?? 'active');
   const hasActiveLesson = ClassroomBoard.from(state) !== null;
-  const hasUnconfirmedChanges = entry.room.unconfirmed
-    .read()
-    .some(({ payload }) => losesWork(payload));
+  const hasUnconfirmedChanges =
+    options.localSolo === true
+      ? false
+      : entry.room.unconfirmed.read().some(({ payload }) => losesWork(payload));
   return evaluateSpaceCloseRisk({
     isHost: options.isHost,
     otherPresentMemberIds,
@@ -95,11 +104,11 @@ export function useReadSpaceCloseRisk(): (
   options: { readonly isHost: boolean; readonly viewerId?: string | undefined }
 ) => SpaceCloseRisk {
   const rooms = useOptionalSpaceOpenRooms();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const heldGameOf = useHeldGameOf();
   return (spaceId, options) =>
-    evaluateOpenRoomCloseRisk(
-      rooms?.getEntry(spaceId) ?? null,
-      heldGameOf,
-      options
-    );
+    evaluateOpenRoomCloseRisk(rooms?.getEntry(spaceId) ?? null, heldGameOf, {
+      ...options,
+      localSolo: localSoloSpaces?.isLocal(spaceId) ?? false,
+    });
 }

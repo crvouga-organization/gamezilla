@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { readable } from '@platform/room-client/room-client';
 import {
   Observation,
   SampleAction,
@@ -25,7 +26,14 @@ import {
   HOSTED_SPACE,
 } from '@product/spaces-client/spaces-story.example';
 import { useRequestStopSpace } from '@product/spaces-client/stop-space-modal-provider';
-import { ClassroomBoard, startLesson } from '@product/spaces-shared/games';
+import { evaluateOpenRoomCloseRisk } from '@product/spaces-client/use-space-close-risk';
+import {
+  ClassroomBoard,
+  GAME_HOME_SCREEN,
+  SelectGame,
+  ShowGameScreen,
+  startLesson,
+} from '@product/spaces-shared/games';
 import { NoteActivity } from '@product/spaces-shared/space-activity';
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
@@ -34,6 +42,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { openSpaceRoom } from './open-space-room';
 import {
   GUEST_ID,
   HOST_ID,
@@ -475,4 +484,60 @@ test('does not auto-close an idle space when another user is present', async () 
   clock.advance(300_000);
   flush();
   expect(autoClosed).toEqual([]);
+});
+
+test('unconfirmed menu navigation commands or local solo history on the main menu never warn on close', async () => {
+  const navCommands = [
+    {
+      id: 'nav-1',
+      ts: 1,
+      payload: SpaceDeviceCommand({
+        clientId: 'host-device',
+        token: 'initial:host-device',
+        command: SelectGame({ game: 'chess', screen: 'vs-bot' }),
+      }),
+    },
+    {
+      id: 'nav-2',
+      ts: 2,
+      payload: SpaceDeviceCommand({
+        clientId: 'host-device',
+        token: 'initial:host-device',
+        command: ShowGameScreen({ screen: GAME_HOME_SCREEN }),
+      }),
+    },
+  ];
+  const room = await openSpaceRoom(SPACE_ID, {
+    state: readable(
+      () => ({ ...SpaceMembersRoomAttr.hostMemberId(HOST_ID) }),
+      () => () => undefined
+    ),
+    roster: readable(
+      () => [{ id: HOST_ID, clientId: 'host-device' }],
+      () => () => undefined
+    ),
+    unconfirmed: readable(
+      () => navCommands,
+      () => () => undefined
+    ),
+  });
+  const entry = {
+    admitted: true,
+    clientId: 'host-device',
+    isCurrent: () => true,
+    room,
+  };
+  expect(
+    evaluateOpenRoomCloseRisk(entry, () => null, {
+      isHost: true,
+      viewerId: HOST_ID,
+    }).safe
+  ).toBe(true);
+  expect(
+    evaluateOpenRoomCloseRisk(entry, () => null, {
+      isHost: true,
+      viewerId: HOST_ID,
+      localSolo: true,
+    }).safe
+  ).toBe(true);
 });

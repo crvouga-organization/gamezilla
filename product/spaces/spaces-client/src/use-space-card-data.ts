@@ -7,6 +7,7 @@ import type {
 import { storedText } from '@product/moderation-shared/stored-text';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { GAME_HOME_SCREEN } from '@product/spaces-shared/games-room-attributes';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
@@ -44,14 +45,14 @@ function resolveStatusKind(args: {
   readonly live: boolean;
   readonly heldGameId: string | null;
   readonly hasActiveLesson: boolean;
-  readonly selectedGameId: string | null;
+  readonly activeGameId: string | null;
   readonly allIdle: boolean;
 }): SpaceCardStatusKind | undefined {
   if (!args.live) return undefined;
   if (args.heldGameId !== null) return 'playing';
   if (args.hasActiveLesson) return 'lesson';
   if (args.allIdle) return 'idle';
-  if (args.selectedGameId !== null) return 'ready';
+  if (args.activeGameId !== null) return 'ready';
   return 'choosing';
 }
 
@@ -73,8 +74,14 @@ function useSpaceCardPeople(
     { equals: (a, b) => a.join('\n') === b.join('\n') }
   );
   useSyncedProfiles(guestIds);
+  const activeGameId = createMemo(() => {
+    const held = present.heldGameId();
+    if (held !== null) return held;
+    if (present.selectedScreen() === GAME_HOME_SCREEN) return null;
+    return present.selectedGameId();
+  });
   const game = createMemo(() => {
-    const id = present.selectedGameId();
+    const id = activeGameId();
     return id === null ? undefined : games.find((each) => each.id === id);
   });
   const gameTitle = createMemo(() => {
@@ -93,7 +100,7 @@ function useSpaceCardPeople(
       live: present.live(),
       heldGameId: present.heldGameId(),
       hasActiveLesson: present.hasActiveLesson(),
-      selectedGameId: present.selectedGameId(),
+      activeGameId: activeGameId(),
       allIdle: present.allIdle(),
     })
   );
