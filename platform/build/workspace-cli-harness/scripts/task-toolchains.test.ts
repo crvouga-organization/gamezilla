@@ -39,7 +39,7 @@ test.each([
   expect(toolchainsFor([taskId]).map((entry) => entry.tools)).toEqual([
     ['http:apalache', 'java'],
   ]);
-  const setup = workflow('verify-source.yml').jobs['source']?.steps?.find(
+  const setup = workflow('verify-contracts.yml').jobs['contracts']?.steps?.find(
     (step) => step.uses === './.github/actions/setup'
   );
   expect(setup?.with?.['tools']?.split(' ')).toEqual(

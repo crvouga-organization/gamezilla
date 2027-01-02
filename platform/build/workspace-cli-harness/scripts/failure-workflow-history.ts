@@ -53,9 +53,17 @@ export function resultScope(path: string, event: string) {
   return encode(JSON.stringify([path, currentEvent(path, event)]));
 }
 
+const ownWorkflow = new Map([
+  ['Typecheck', 'verify-typecheck.yml'],
+  ['Lint', 'verify-lint.yml'],
+  ['Other unit tests', 'verify-unit-tests.yml'],
+  ['Contracts', 'verify-contracts.yml'],
+]);
+
 export function resultKey(path: string, event: string, job: string) {
-  if (path === dir + 'verify-source.yml' && /^Typecheck(?: \/ |$)/.test(job))
-    path = dir + 'verify-typecheck.yml';
+  if (path === dir + 'verify-source.yml')
+    path =
+      dir + (ownWorkflow.get(job.split(' / ')[0] ?? '') ?? 'verify-source.yml');
   if (
     path === dir + 'verify-randomized-tests.yml' &&
     event === 'schedule' &&
