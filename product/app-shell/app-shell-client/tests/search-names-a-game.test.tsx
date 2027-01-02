@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -39,6 +39,7 @@ function Searched(props: {
   readonly query: string;
   readonly onPlay: (game: string, kind: string) => void;
   readonly search?: Partial<SearchScreenViewProps['search']>;
+  readonly explore?: JSX.Element;
 }): JSX.Element {
   const games = useGamesNamed(
     () => props.query,
@@ -49,6 +50,7 @@ function Searched(props: {
       query={props.query}
       recentQueries={[]}
       games={games()}
+      explore={props.explore}
       search={{
         searching: false,
         needsConnection: false,
@@ -64,7 +66,7 @@ function Searched(props: {
   );
 }
 
-function search(query: string): string[] {
+function search(query: string, explore?: () => JSX.Element): string[] {
   const time = createHarnessClock();
   const played: string[] = [];
   renderWithI18n(() => (
@@ -74,6 +76,7 @@ function search(query: string): string[] {
           <QuickPlayGamesContext value={() => GAMES}>
             <Searched
               query={query}
+              explore={explore?.()}
               onPlay={(game, kind) => played.push(`${game}:${kind}`)}
             />
           </QuickPlayGamesContext>
@@ -95,6 +98,29 @@ test.each(['', '  ', 'd'])(
     expect(played).toEqual([]);
   }
 );
+
+test('an empty search shows what there is to explore, mounted once and read where changes reach it', () => {
+  const warn = spyOn(console, 'warn');
+  const error = spyOn(console, 'error');
+  let mounted = 0;
+  const Hub = (): JSX.Element => {
+    mounted += 1;
+    return <p>{'Open spaces'}</p>;
+  };
+  try {
+    search('', () => <Hub />);
+    expect(screen.getByText('Open spaces')).toBeVisible();
+    expect(screen.queryByText(/^Search for people/)).toBeNull();
+    expect(mounted).toBe(1);
+    const logs = [...warn.mock.calls, ...error.mock.calls].flat().map(String);
+    expect(
+      logs.filter((line) => line.includes('STRICT_READ_UNTRACKED'))
+    ).toEqual([]);
+  } finally {
+    warn.mockRestore();
+    error.mockRestore();
+  }
+});
 
 test('a game takes one row and only offers alternative modes on request', async () => {
   const played = search('draughts');
