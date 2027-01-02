@@ -237,9 +237,16 @@ export function openSaveWave(
       record();
     }
     if (commitSeal(db, wave) || !wave.armed || wave.sealed) return;
-    if (pendingWrite === undefined) return;
     const waiting = pendingPrefetchSlots(saveWaveTables(db), wave);
-    if (waiting.length === 0) return;
+    if (waiting.length === 0) {
+      if (wave.record !== undefined) {
+        const record = wave.record;
+        wave.record = undefined;
+        record();
+      }
+      return;
+    }
+    if (pendingWrite === undefined) return;
     let writeSettled = false;
     void pendingWrite.then(
       () => {

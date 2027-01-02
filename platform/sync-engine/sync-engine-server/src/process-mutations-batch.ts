@@ -115,7 +115,8 @@ export function repeatedAmong(
 }
 
 type AlongsideLastRecord<T> = (
-  result: ProcessMutationsBatchResult
+  result: ProcessMutationsBatchResult,
+  flushDeferred: () => void
 ) => Promise<T>;
 
 export async function processMutationsBatch<T = undefined>(
@@ -150,13 +151,18 @@ export async function processMutationsBatch<T = undefined>(
     const writes = heldWrites();
     const preparsedInput = deps.preparsedInputs?.get(row);
     const preparedValue = deps.preparedValues?.get(row);
+    const isFinal = index === sorted.length - 1;
     const outcome: ReplayOutcome = await replayBehind(trailing, () =>
       replayMutation(
         replayDeps(
           settledAuth === undefined ? deps : { ...deps, auth: settledAuth },
           {
-            final: index === sorted.length - 1,
+            final: isFinal,
             hold: writes.hold,
+            defer:
+              isFinal && alongside !== undefined
+                ? writes.holdDeferred
+                : undefined,
             withoutSavepoint: useOuterTxWithoutSavepoint,
           },
           row,
@@ -179,22 +185,43 @@ export async function processMutationsBatch<T = undefined>(
 
   const counts = { ackSeq, accepted, repeated };
   const result = { ok: true, verdicts, applied, ...counts } as const;
-  return settleAlongside(result, trailing.written(), alongside);
+  return settleAlongside(result, trailing, alongside);
 }
 
 type HeldWrites = {
   readonly hold: (write: Promise<unknown>) => void;
+  readonly holdDeferred: (start: () => Promise<void>) => void;
+  readonly startDeferred: () => void;
+  readonly settleStarted: () => Promise<void>;
   readonly written: () => Promise<void>;
 };
 
 function heldWrites(): HeldWrites {
   const held: Promise<unknown>[] = [];
+  const deferred: (() => Promise<void>)[] = [];
+  const hold = (write: Promise<unknown>) => {
+    write.catch(() => undefined);
+    held.push(write);
+  };
+  const startDeferred = () => {
+    if (deferred.length === 0) return;
+    const pending = deferred.splice(0);
+    for (const start of pending) {
+      const write = start();
+      if (!held.includes(write)) hold(write);
+    }
+  };
   return {
-    hold: (write) => {
-      write.catch(() => undefined);
-      held.push(write);
+    hold,
+    holdDeferred: (start) => {
+      deferred.push(start);
+    },
+    startDeferred,
+    settleStarted: async () => {
+      await settleAll(held);
     },
     written: async () => {
+      startDeferred();
       await settleAll(held);
     },
   };
@@ -214,6 +241,7 @@ async function replayBehind(
 type HeldMutation = {
   readonly final: boolean;
   readonly hold: HeldWrites['hold'];
+  readonly defer: HeldWrites['holdDeferred'] | undefined;
   readonly withoutSavepoint: boolean;
 };
 
@@ -283,6 +311,7 @@ function replayDeps(
     ...savepointHooks(deps, held, row),
     ...optionalReplayDeps(deps, prepared),
     holdRecord: held.hold,
+    ...(held.defer === undefined ? {} : { deferRecord: held.defer }),
     registry: deps.registry,
     auth: deps.auth,
     sealWrites: held.final,
@@ -300,15 +329,19 @@ function replayDeps(
 
 async function settleAlongside<T>(
   result: ProcessMutationsBatchResult,
-  recorded: Promise<void>,
+  trailing: HeldWrites,
   alongside: AlongsideLastRecord<T> | undefined
 ): Promise<ProcessMutationsBatchResult & { readonly alongside?: T }> {
-  const followed = alongside?.(result);
-  await Promise.allSettled([recorded, followed]);
-  await recorded;
-  return followed === undefined
-    ? result
-    : { ...result, alongside: await followed };
+  if (alongside === undefined) {
+    await trailing.written();
+    return result;
+  }
+  const followed = alongside(result, trailing.startDeferred);
+  const [followedResult] = await Promise.allSettled([followed]);
+  if (followedResult.status === 'fulfilled') trailing.startDeferred();
+  await trailing.settleStarted();
+  if (followedResult.status === 'rejected') throw followedResult.reason;
+  return { ...result, alongside: followedResult.value };
 }
 
 export function isLeftToWorker(

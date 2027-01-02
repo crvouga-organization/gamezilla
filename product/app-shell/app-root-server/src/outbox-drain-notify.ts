@@ -143,6 +143,7 @@ export async function raiseDeliveredChanges(
     readonly transaction: SqlTx;
     readonly capture: WriteCaptureSnapshot;
     readonly notifyUserIds: readonly string[];
+    readonly onBeforeFinalWrite?: (() => void) | undefined;
   }
 ): Promise<RaisedChanges> {
   const { transaction, capture, notifyUserIds } = delivery;
@@ -155,6 +156,7 @@ export async function raiseDeliveredChanges(
       accountMutationEnv(notifyUserIds[0] ?? 'system', args)
     ),
   });
+  delivery.onBeforeFinalWrite?.();
   return {
     numbers: await allocateTopicPushSeqs(
       transaction,

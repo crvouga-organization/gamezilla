@@ -500,12 +500,13 @@ function capturedPass(input: {
     afterDelivery: afterDeliveryFor(context, tracker, drainChildren),
     scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),
-    beforeDelivered: async ({ notifyUserIds }) => {
+    beforeDelivered: async ({ notifyUserIds, markProcessed }) => {
       const captured = present(tracker.running, 'the delivery being handled');
       tracker.raised = await raiseDeliveredChanges(args, registry, {
         transaction: captured.transaction,
         capture: captured.getCapture(),
         notifyUserIds,
+        onBeforeFinalWrite: markProcessed,
       });
     },
     ...optionalDrainBounds(args, eventIds),

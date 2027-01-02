@@ -301,6 +301,7 @@ export async function prepareMutationPush(args: {
   readonly topicMap: TopicMap | undefined;
   readonly rowImageFanout: boolean;
   readonly now: () => number;
+  readonly onBeforeFinalWrite?: () => void;
   readonly onFinalQuerySent?: () => void;
 }): Promise<PreparedMutationPush> {
   const { db, topicMap } = args;
@@ -313,6 +314,7 @@ export async function prepareMutationPush(args: {
       ctx,
       rowImageFanout: args.rowImageFanout,
     });
+    args.onBeforeFinalWrite?.();
     args.onFinalQuerySent?.();
     return {
       tables: capture.tables,
@@ -329,6 +331,7 @@ export async function prepareMutationPush(args: {
     nowMs: args.now(),
   });
   const staged = stagedPush(db);
+  if (staged === undefined) args.onBeforeFinalWrite?.();
   const pushSeqs = await (staged?.pushSeqs ??
     allocateTopicPushSeqs(db, changes, args.now, args.onFinalQuerySent));
   const unannounced =

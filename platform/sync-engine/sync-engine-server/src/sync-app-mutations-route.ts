@@ -128,9 +128,10 @@ async function prepareMutationNotifyIn(args: PrepareNotifyArgs) {
   });
   const result = await processMutationsBatch(
     batchReplayOptions(args),
-    async ({ applied }) => {
+    async ({ applied }, flushDeferred) => {
       const settled = await auth;
       if (deps.pubsub === undefined || applied.length === 0) {
+        flushDeferred();
         schedulePipelinedCommit(tx);
         return undefined;
       }
@@ -141,6 +142,7 @@ async function prepareMutationNotifyIn(args: PrepareNotifyArgs) {
         topicMap: deps.topicMap,
         rowImageFanout: deps.rowImageFanout === true,
         now: deps.now,
+        onBeforeFinalWrite: flushDeferred,
         onFinalQuerySent: () => schedulePipelinedCommit(tx),
       });
     }

@@ -121,6 +121,7 @@ async function requireFinalAuthority(
 
 export const preparedOpponentSearchMutation = defineMutation({
   name: 'preparedOpponentSearch@v1',
+  sealsAtWrite: true,
   requiresOnline: true,
   pendingUx: 'pending',
   args: preparedSearchArgs,
