@@ -297,6 +297,57 @@ test('hosted coverage runs three suites with a single test worker each', () => {
   });
 });
 
+test('a suite keeps the tasks it passed even when another of its tasks failed', () => {
+  const inputs = setupSteps(
+    readFileSync(
+      join(root, '.github/actions/verification-inputs/action.yml'),
+      'utf8'
+    )
+  );
+  expect(inputs.map((step) => text(step, 'uses').split('@')[0])).toEqual([
+    'actions/cache/restore',
+  ]);
+  const outputs = setupSteps(
+    readFileSync(
+      join(root, '.github/actions/verification-outputs/action.yml'),
+      'utf8'
+    )
+  );
+  expect(outputs.map((step) => text(step, 'uses').split('@')[0])).toEqual([
+    'actions/cache/save',
+  ]);
+  expect(text(withOf(outputs[0]), 'key')).toBe(text(withOf(inputs[0]), 'key'));
+  const workflows = readdirSync(join(root, '.github/workflows'));
+  let suites = 0;
+  for (const file of workflows) {
+    const workflow = Bun.YAML.parse(
+      readFileSync(join(root, '.github/workflows', file), 'utf8')
+    );
+    for (const job of Object.keys(jsonRecordField(workflow, 'jobs') ?? {})) {
+      const steps = jobSteps(workflow, job);
+      const restore = steps.findIndex(
+        (step) => text(step, 'uses') === './.github/actions/verification-inputs'
+      );
+      if (restore < 0) continue;
+      suites++;
+      const save = steps.findIndex(
+        (step) =>
+          text(step, 'uses') === './.github/actions/verification-outputs'
+      );
+      expect({ file, job, after: save > restore + 1 }).toEqual({
+        file,
+        job,
+        after: true,
+      });
+      expect(text(steps[save], 'if')).toStartWith('${{ !cancelled() && ');
+      expect(text(withOf(steps[save]), 'scope')).toBe(
+        text(withOf(steps[restore]), 'scope')
+      );
+    }
+  }
+  expect(suites).toBeGreaterThan(5);
+});
+
 test('only Turbo decides whether a task hash is reusable across revisions', () => {
   const action = readFileSync(
     join(root, '.github/actions/verification-inputs/action.yml'),

@@ -1,0 +1,13 @@
+name: Verification outputs
+description: Save the task artifacts Turbo recorded, also when some tasks failed, so the next run reuses every task that passed
+inputs:
+  scope:
+    description: Independent suite or partition, as given to verification-inputs
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: turbo-v2-${{ inputs.scope }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
