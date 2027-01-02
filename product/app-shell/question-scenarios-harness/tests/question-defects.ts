@@ -164,15 +164,23 @@ export const QUESTION_DEFECTS: readonly KnownDefect[] = [
     among: ['opensApp', 'asks'],
   }),
   planted({
-    name: 'taking a permission that cannot be checked for a refusal',
-    breaks: 'questions.answers-are-current',
-    parts: TAKES_TROUBLE_FOR_A_REFUSAL,
-    among: ['publishAccessRules', 'asks', 'nextQuestionTakesTooLong'],
-  }),
-  planted({
     name: 'telling nobody that a space has changed',
     breaks: 'questions.changes-are-announced',
     parts: NOBODY_HEARS_OF_SPACES,
     among: ['opensApp', 'renameSpace', 'startSpace'],
+  }),
+];
+
+/**
+ * A read that fails together with others is asked again on its own, so only a
+ * permission read that travels alone can fail. That takes access rules in
+ * force and trouble at one exact statement, which a sweep tries one by one.
+ */
+export const REFUSAL_DEFECTS: readonly KnownDefect[] = [
+  planted({
+    name: 'taking a permission that cannot be checked for a refusal',
+    breaks: 'questions.answers-are-current',
+    parts: TAKES_TROUBLE_FOR_A_REFUSAL,
+    among: ['publishAccessRules', 'asks', 'nextQuestionTakesTooLong'],
   }),
 ];
