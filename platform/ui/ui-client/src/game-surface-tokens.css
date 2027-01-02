@@ -1,0 +1,293 @@
+[data-game-surface="chess"] {
+  --ui-color-background: var(--ui-color-board-border);
+  --ui-color-surface: var(--ui-color-board-dark);
+  --ui-color-surface-muted: var(--ui-color-board-dark);
+  --ui-color-surface-elevated: var(--ui-color-board-dark);
+  --ui-color-surface-overlay: var(--ui-color-board-dark);
+  --ui-color-text: var(--ui-color-board-coord-on-dark);
+  --ui-color-text-secondary: var(--ui-color-board-light);
+  --ui-color-border: var(--ui-color-board-dark);
+  --ui-color-outline: var(--ui-color-board-light);
+  --ui-color-tint: var(--ui-color-board-coord-on-dark);
+  --ui-color-tint-active: var(--ui-color-board-coord-on-dark);
+  --ui-color-tint-subtle: var(--ui-color-board-dark);
+  --ui-color-focus-ring: var(--ui-color-board-coord-on-dark);
+  --ui-color-destructive: var(--ui-color-coral);
+  --ui-color-warning: var(--ui-color-board-card-ink);
+  --ui-color-success: var(--ui-color-primary);
+  --ui-color-info: var(--ui-color-sky);
+  --ui-color-destructive-surface: var(--ui-color-board-dark);
+  --ui-color-warning-surface: var(--ui-color-board-dark);
+  --ui-color-success-surface: var(--ui-color-board-dark);
+  --ui-color-info-surface: var(--ui-color-board-dark);
+  --ui-color-on-destructive: var(--ui-color-board-border);
+  --ui-color-on-warning: var(--ui-color-board-border);
+  --ui-color-on-info: var(--ui-color-board-border);
+  --ui-color-on-primary: var(--ui-color-board-border);
+  --ui-color-on-success: var(--ui-color-board-border);
+}
+
+[data-game-surface="numberlink"] {
+  --ui-color-background: var(--ui-color-game-numberlink-canvas);
+  --ui-color-surface: var(--ui-color-game-numberlink-surface);
+  --ui-color-surface-muted: var(--ui-color-game-numberlink-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-numberlink-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-numberlink-surface);
+  --ui-color-text: var(--ui-color-game-numberlink-ink);
+  --ui-color-text-secondary: var(--ui-color-game-numberlink-muted);
+  --ui-color-border: var(--ui-color-game-numberlink-surface);
+  --ui-color-outline: var(--ui-color-game-numberlink-muted);
+  --ui-color-tint: var(--ui-color-game-numberlink-accent);
+  --ui-color-tint-active: var(--ui-color-game-numberlink-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-numberlink-surface);
+  --ui-color-focus-ring: var(--ui-color-game-numberlink-accent);
+  --ui-color-destructive: var(--ui-color-game-numberlink-one);
+  --ui-color-warning: var(--ui-color-game-numberlink-two);
+  --ui-color-success: var(--ui-color-game-numberlink-accent);
+  --ui-color-info: var(--ui-color-game-numberlink-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-numberlink-surface);
+  --ui-color-warning-surface: var(--ui-color-game-numberlink-surface);
+  --ui-color-success-surface: var(--ui-color-game-numberlink-surface);
+  --ui-color-info-surface: var(--ui-color-game-numberlink-surface);
+  --ui-color-on-destructive: var(--ui-color-game-numberlink-canvas);
+  --ui-color-on-warning: var(--ui-color-game-numberlink-canvas);
+  --ui-color-on-info: var(--ui-color-game-numberlink-canvas);
+  --ui-color-on-primary: var(--ui-color-game-numberlink-canvas);
+  --ui-color-on-success: var(--ui-color-game-numberlink-canvas);
+}
+
+[data-game-surface="connect-four"] {
+  --ui-color-background: var(--ui-color-game-connect-four-canvas);
+  --ui-color-surface: var(--ui-color-game-connect-four-surface);
+  --ui-color-surface-muted: var(--ui-color-game-connect-four-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-connect-four-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-connect-four-surface);
+  --ui-color-text: var(--ui-color-game-connect-four-ink);
+  --ui-color-text-secondary: var(--ui-color-game-connect-four-muted);
+  --ui-color-border: var(--ui-color-game-connect-four-surface);
+  --ui-color-outline: var(--ui-color-game-connect-four-muted);
+  --ui-color-tint: var(--ui-color-game-connect-four-accent);
+  --ui-color-tint-active: var(--ui-color-game-connect-four-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-connect-four-surface);
+  --ui-color-focus-ring: var(--ui-color-game-connect-four-accent);
+  --ui-color-destructive: var(--ui-color-game-connect-four-one);
+  --ui-color-warning: var(--ui-color-game-connect-four-two);
+  --ui-color-success: var(--ui-color-game-connect-four-accent);
+  --ui-color-info: var(--ui-color-game-connect-four-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-connect-four-surface);
+  --ui-color-warning-surface: var(--ui-color-game-connect-four-surface);
+  --ui-color-success-surface: var(--ui-color-game-connect-four-surface);
+  --ui-color-info-surface: var(--ui-color-game-connect-four-surface);
+  --ui-color-on-destructive: var(--ui-color-game-connect-four-on-one);
+  --ui-color-on-warning: var(--ui-color-game-connect-four-on-two);
+  --ui-color-on-info: var(--ui-color-game-connect-four-canvas);
+  --ui-color-on-primary: var(--ui-color-game-connect-four-canvas);
+  --ui-color-on-success: var(--ui-color-game-connect-four-canvas);
+}
+
+[data-game-surface="battleship"] {
+  --ui-color-background: var(--ui-color-game-battleship-canvas);
+  --ui-color-surface: var(--ui-color-game-battleship-surface);
+  --ui-color-surface-muted: var(--ui-color-game-battleship-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-battleship-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-battleship-surface);
+  --ui-color-text: var(--ui-color-game-battleship-ink);
+  --ui-color-text-secondary: var(--ui-color-game-battleship-muted);
+  --ui-color-border: var(--ui-color-game-battleship-surface);
+  --ui-color-outline: var(--ui-color-game-battleship-muted);
+  --ui-color-tint: var(--ui-color-game-battleship-accent);
+  --ui-color-tint-active: var(--ui-color-game-battleship-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-battleship-surface);
+  --ui-color-focus-ring: var(--ui-color-game-battleship-accent);
+  --ui-color-destructive: var(--ui-color-game-battleship-one);
+  --ui-color-warning: var(--ui-color-game-battleship-two);
+  --ui-color-success: var(--ui-color-game-battleship-accent);
+  --ui-color-info: var(--ui-color-game-battleship-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-battleship-surface);
+  --ui-color-warning-surface: var(--ui-color-game-battleship-surface);
+  --ui-color-success-surface: var(--ui-color-game-battleship-surface);
+  --ui-color-info-surface: var(--ui-color-game-battleship-surface);
+  --ui-color-on-destructive: var(--ui-color-game-battleship-canvas);
+  --ui-color-on-warning: var(--ui-color-game-battleship-canvas);
+  --ui-color-on-info: var(--ui-color-game-battleship-canvas);
+  --ui-color-on-primary: var(--ui-color-game-battleship-canvas);
+  --ui-color-on-success: var(--ui-color-game-battleship-canvas);
+}
+
+[data-game-surface="quoridor"] {
+  --ui-color-background: var(--ui-color-game-quoridor-canvas);
+  --ui-color-surface: var(--ui-color-game-quoridor-surface);
+  --ui-color-surface-muted: var(--ui-color-game-quoridor-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-quoridor-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-quoridor-surface);
+  --ui-color-text: var(--ui-color-game-quoridor-ink);
+  --ui-color-text-secondary: var(--ui-color-game-quoridor-muted);
+  --ui-color-border: var(--ui-color-game-quoridor-surface);
+  --ui-color-outline: var(--ui-color-game-quoridor-muted);
+  --ui-color-tint: var(--ui-color-game-quoridor-accent);
+  --ui-color-tint-active: var(--ui-color-game-quoridor-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-quoridor-surface);
+  --ui-color-focus-ring: var(--ui-color-game-quoridor-accent);
+  --ui-color-destructive: var(--ui-color-game-quoridor-one);
+  --ui-color-warning: var(--ui-color-game-quoridor-three);
+  --ui-color-success: var(--ui-color-game-quoridor-two);
+  --ui-color-info: var(--ui-color-game-quoridor-four);
+  --ui-color-destructive-surface: var(--ui-color-game-quoridor-surface);
+  --ui-color-warning-surface: var(--ui-color-game-quoridor-surface);
+  --ui-color-success-surface: var(--ui-color-game-quoridor-surface);
+  --ui-color-info-surface: var(--ui-color-game-quoridor-surface);
+  --ui-color-on-destructive: var(--ui-color-game-quoridor-canvas);
+  --ui-color-on-warning: var(--ui-color-game-quoridor-canvas);
+  --ui-color-on-info: var(--ui-color-game-quoridor-canvas);
+  --ui-color-on-primary: var(--ui-color-game-quoridor-canvas);
+  --ui-color-on-success: var(--ui-color-game-quoridor-canvas);
+}
+
+[data-game-surface="sokoban"] {
+  --ui-color-background: var(--ui-color-game-sokoban-canvas);
+  --ui-color-surface: var(--ui-color-game-sokoban-surface);
+  --ui-color-surface-muted: var(--ui-color-game-sokoban-floor-deep);
+  --ui-color-surface-elevated: var(--ui-color-game-sokoban-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-sokoban-surface);
+  --ui-color-text: var(--ui-color-game-sokoban-ink);
+  --ui-color-text-secondary: var(--ui-color-game-sokoban-muted);
+  --ui-color-border: var(--ui-color-game-sokoban-surface);
+  --ui-color-outline: var(--ui-color-game-sokoban-muted);
+  --ui-color-tint: var(--ui-color-game-sokoban-accent);
+  --ui-color-tint-active: var(--ui-color-game-sokoban-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-sokoban-surface);
+  --ui-color-focus-ring: var(--ui-color-game-sokoban-focus);
+  --ui-color-destructive: var(--ui-color-game-sokoban-one);
+  --ui-color-warning: var(--ui-color-game-sokoban-two);
+  --ui-color-success: var(--ui-color-game-sokoban-accent);
+  --ui-color-info: var(--ui-color-game-sokoban-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-sokoban-surface);
+  --ui-color-warning-surface: var(--ui-color-game-sokoban-surface);
+  --ui-color-success-surface: var(--ui-color-game-sokoban-surface);
+  --ui-color-info-surface: var(--ui-color-game-sokoban-surface);
+  --ui-color-on-destructive: var(--ui-color-game-sokoban-canvas);
+  --ui-color-on-warning: var(--ui-color-game-sokoban-canvas);
+  --ui-color-on-info: var(--ui-color-game-sokoban-canvas);
+  --ui-color-on-primary: var(--ui-color-game-sokoban-canvas);
+  --ui-color-on-success: var(--ui-color-game-sokoban-canvas);
+}
+
+[data-game-surface="word-tiles"] {
+  --ui-color-background: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-surface: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-surface-muted: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-surface-elevated: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-surface-overlay: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-text: var(--ui-color-game-word-tiles-ink);
+  --ui-color-text-secondary: var(--ui-color-game-word-tiles-muted);
+  --ui-color-border: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-outline: var(--ui-color-game-word-tiles-muted);
+  --ui-color-tint: var(--ui-color-game-word-tiles-accent);
+  --ui-color-tint-active: var(--ui-color-game-word-tiles-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-focus-ring: var(--ui-color-game-word-tiles-accent);
+  --ui-color-destructive: var(--ui-color-game-word-tiles-one);
+  --ui-color-warning: var(--ui-color-game-word-tiles-two);
+  --ui-color-success: var(--ui-color-game-word-tiles-accent);
+  --ui-color-info: var(--ui-color-game-word-tiles-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-warning-surface: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-success-surface: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-info-surface: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-on-destructive: var(--ui-color-board-card-ink);
+  --ui-color-on-warning: var(--ui-color-board-card-ink);
+  --ui-color-on-info: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-on-primary: var(--ui-color-game-word-tiles-canvas);
+  --ui-color-on-success: var(--ui-color-game-word-tiles-canvas);
+}
+
+[data-game-surface="hearts"] {
+  --ui-color-background: var(--ui-color-game-hearts-canvas);
+  --ui-color-surface: var(--ui-color-game-hearts-surface);
+  --ui-color-surface-muted: var(--ui-color-game-hearts-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-hearts-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-hearts-surface);
+  --ui-color-text: var(--ui-color-game-hearts-ink);
+  --ui-color-text-secondary: var(--ui-color-game-hearts-muted);
+  --ui-color-border: var(--ui-color-game-hearts-surface);
+  --ui-color-outline: var(--ui-color-game-hearts-muted);
+  --ui-color-tint: var(--ui-color-game-hearts-accent);
+  --ui-color-tint-active: var(--ui-color-game-hearts-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-hearts-surface);
+  --ui-color-focus-ring: var(--ui-color-game-hearts-accent);
+  --ui-color-destructive: var(--ui-color-game-hearts-one);
+  --ui-color-warning: var(--ui-color-game-hearts-two);
+  --ui-color-success: var(--ui-color-game-hearts-accent);
+  --ui-color-info: var(--ui-color-game-hearts-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-hearts-surface);
+  --ui-color-warning-surface: var(--ui-color-game-hearts-surface);
+  --ui-color-success-surface: var(--ui-color-game-hearts-surface);
+  --ui-color-info-surface: var(--ui-color-game-hearts-surface);
+  --ui-color-on-destructive: var(--ui-color-game-hearts-canvas);
+  --ui-color-on-warning: var(--ui-color-game-hearts-canvas);
+  --ui-color-on-info: var(--ui-color-game-hearts-canvas);
+  --ui-color-on-primary: var(--ui-color-game-hearts-canvas);
+  --ui-color-on-success: var(--ui-color-game-hearts-canvas);
+}
+
+[data-game-surface="pong"] {
+  --ui-color-background: var(--ui-color-game-pong-canvas);
+  --ui-color-surface: var(--ui-color-game-pong-surface);
+  --ui-color-surface-muted: var(--ui-color-game-pong-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-pong-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-pong-surface);
+  --ui-color-text: var(--ui-color-game-pong-ink);
+  --ui-color-text-secondary: var(--ui-color-game-pong-muted);
+  --ui-color-border: var(--ui-color-game-pong-surface);
+  --ui-color-outline: var(--ui-color-game-pong-muted);
+  --ui-color-tint: var(--ui-color-game-pong-accent);
+  --ui-color-tint-active: var(--ui-color-game-pong-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-pong-surface);
+  --ui-color-focus-ring: var(--ui-color-game-pong-accent);
+  --ui-color-destructive: var(--ui-color-game-pong-one);
+  --ui-color-warning: var(--ui-color-game-pong-two);
+  --ui-color-success: var(--ui-color-game-pong-accent);
+  --ui-color-info: var(--ui-color-game-pong-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-pong-surface);
+  --ui-color-warning-surface: var(--ui-color-game-pong-surface);
+  --ui-color-success-surface: var(--ui-color-game-pong-surface);
+  --ui-color-info-surface: var(--ui-color-game-pong-surface);
+  --ui-color-on-destructive: var(--ui-color-game-pong-canvas);
+  --ui-color-on-warning: var(--ui-color-game-pong-canvas);
+  --ui-color-on-info: var(--ui-color-game-pong-canvas);
+  --ui-color-on-primary: var(--ui-color-game-pong-canvas);
+  --ui-color-on-success: var(--ui-color-game-pong-canvas);
+  --ui-color-player1: #3b82f6;
+  --ui-color-player2: #fb9d4f;
+  --ui-color-player3: #3fd8c5;
+  --ui-color-player4: #9f81fa;
+}
+
+[data-game-surface="light-cycles"] {
+  --ui-color-background: var(--ui-color-game-light-cycles-canvas);
+  --ui-color-surface: var(--ui-color-game-light-cycles-surface);
+  --ui-color-surface-muted: var(--ui-color-game-light-cycles-surface);
+  --ui-color-surface-elevated: var(--ui-color-game-light-cycles-surface);
+  --ui-color-surface-overlay: var(--ui-color-game-light-cycles-surface);
+  --ui-color-text: var(--ui-color-game-light-cycles-ink);
+  --ui-color-text-secondary: var(--ui-color-game-light-cycles-muted);
+  --ui-color-border: var(--ui-color-game-light-cycles-surface);
+  --ui-color-outline: var(--ui-color-game-light-cycles-muted);
+  --ui-color-tint: var(--ui-color-game-light-cycles-accent);
+  --ui-color-tint-active: var(--ui-color-game-light-cycles-accent);
+  --ui-color-tint-subtle: var(--ui-color-game-light-cycles-surface);
+  --ui-color-focus-ring: var(--ui-color-game-light-cycles-accent);
+  --ui-color-destructive: var(--ui-color-game-light-cycles-danger);
+  --ui-color-warning: var(--ui-color-game-light-cycles-two);
+  --ui-color-success: var(--ui-color-game-light-cycles-accent);
+  --ui-color-info: var(--ui-color-game-light-cycles-accent);
+  --ui-color-destructive-surface: var(--ui-color-game-light-cycles-danger);
+  --ui-color-warning-surface: var(--ui-color-game-light-cycles-surface);
+  --ui-color-success-surface: var(--ui-color-game-light-cycles-surface);
+  --ui-color-info-surface: var(--ui-color-game-light-cycles-surface);
+  --ui-color-on-destructive: var(--ui-color-game-light-cycles-canvas);
+  --ui-color-on-warning: var(--ui-color-game-light-cycles-canvas);
+  --ui-color-on-info: var(--ui-color-game-light-cycles-canvas);
+  --ui-color-on-primary: var(--ui-color-game-light-cycles-canvas);
+  --ui-color-on-success: var(--ui-color-game-light-cycles-canvas);
+}
