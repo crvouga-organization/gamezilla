@@ -67,7 +67,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
 
 test.each([
   { seconds: 60, uploads: 1, requests: 3 },
-  { seconds: 120, uploads: 2, requests: 6 },
+  { seconds: 120, uploads: 2, requests: 4 },
 ])(
   'five fresh solves at $seconds seconds each retain five ratings with bounded uploads',
   async ({ seconds, uploads, requests }) => {
@@ -117,3 +117,66 @@ test.each([
   },
   240_000
 );
+
+test('five fresh solves at 60 seconds each after a year of play keep one upload and stay tiny', async () => {
+  await using app = await openMeteredApp();
+  const { s, pass, take } = app;
+  await s.apply(
+    stockPuzzles,
+    Array.from({ length: 10 }, (_, index) => ({
+      ...GOOD_PUZZLE,
+      rating: 1200 + 30 * index,
+    })),
+    0
+  );
+  await aMemberArrives(app, 'bob');
+  await s.apply(startSpace, 'bob');
+  await pass(MINUTE);
+  await s.apply(openPuzzleFeed, 'bob', 'chess');
+  await pass(6 * MINUTE);
+  await s.apply(playUntilSolved, 'bob');
+  await pass(6 * MINUTE);
+
+  const player = present(
+    await s.read(playerIdOf, 'bob'),
+    'signed-in puzzle player'
+  );
+  await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
+  await s.apply(restartApp, 'bob');
+  await pass(AFTER_SOLO_FALLBACK_SYNC);
+
+  let posted = 0;
+  await s.read(async ({ harness }) => {
+    harness.loadBalancer.onRoute(({ path }) => {
+      if (path === '/api/mutations') posted++;
+    });
+  });
+  take();
+  for (let i = 0; i < 5; i++) {
+    await s.apply(moveOnToNextPuzzle, 'bob');
+    await s.apply(playUntilSolved, 'bob');
+    await pass(60_000);
+  }
+  await pass(6 * MINUTE);
+  const measured = take();
+  expect(posted).toBe(1);
+  expect(measured.requests).toBeLessThanOrEqual(1);
+  expect(measured.sentBytes).toBeLessThan(20_000);
+
+  const expectedRated = PUZZLES_IN_A_YEAR + 6;
+  const [serverSaved] = await s.read(({ harness }) =>
+    harness.serverSql.sqlClient.query(sql<{ rated: number }>`
+      SELECT COUNT(DISTINCT puzzle_id) AS rated
+      FROM chess_puzzle_rating_events
+      WHERE owner_id = ${player} AND deleted_at IS NULL
+    `)
+  );
+  expect(serverSaved).toEqual({ rated: expectedRated });
+  const local = present(await s.read(actorLocalSql, 'bob'), 'device database');
+  const [localSaved] = await local.query(sql<{ rated: number }>`
+    SELECT COUNT(DISTINCT puzzle_id) AS rated
+    FROM chess_puzzle_rating_events
+    WHERE owner_id = ${player} AND deleted_at IS NULL
+  `);
+  expect(localSaved).toEqual({ rated: expectedRated });
+}, 240_000);

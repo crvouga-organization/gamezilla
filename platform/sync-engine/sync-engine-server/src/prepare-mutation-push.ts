@@ -176,6 +176,7 @@ function collectTopicsAndFanout(args: {
   readonly capture: WriteCaptureSnapshot;
   readonly fanoutRows: Readonly<Record<string, QueryRow[]>> | undefined;
   readonly ctx: TopicMapCtx;
+  readonly nowMs?: number | undefined;
 }) {
   const changes = new Map<Topic, Set<string>>();
   const partitioned = new Map<Topic, Record<string, QueryRow[]>>();
@@ -194,7 +195,11 @@ function collectTopicsAndFanout(args: {
         rowTopics: present(perRow[rowIndex], 'resolved row topics'),
         recordTopics,
         recordFanout,
-        isBehindBookmarks: entry.reachesBehindBookmarks?.(row) === true,
+        isBehindBookmarks:
+          args.nowMs === undefined
+            ? entry.reachesBehindBookmarks?.(row) === true
+            : entry.reachesBehindBookmarks?.(row, { nowMs: args.nowMs }) ===
+              true,
         changes,
         partitioned,
       });
@@ -209,6 +214,7 @@ async function resolveTopicsAndFanout(args: {
   readonly topicMap: TopicMap;
   readonly ctx: TopicMapCtx;
   readonly rowImageFanout: boolean;
+  readonly nowMs?: number | undefined;
 }) {
   const { db, capture, topicMap, ctx, rowImageFanout } = args;
   const fanoutRows = rowImageFanout
@@ -241,6 +247,7 @@ async function resolveTopicsAndFanout(args: {
     capture,
     fanoutRows,
     ctx,
+    nowMs: args.nowMs,
   });
   if (fanoutRows !== undefined) {
     await appendCompanionFanoutRows({
@@ -319,6 +326,7 @@ export async function prepareMutationPush(args: {
     topicMap,
     ctx,
     rowImageFanout: args.rowImageFanout,
+    nowMs: args.now(),
   });
   const staged = stagedPush(db);
   const pushSeqs = await (staged?.pushSeqs ??

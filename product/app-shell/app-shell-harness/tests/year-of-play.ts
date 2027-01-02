@@ -152,6 +152,7 @@ async function earlierPuzzles(past: Past): Promise<void> {
         id: marked(row['id'], time),
         puzzle_id: marked(row['puzzle_id'], time),
         at: time.at,
+        ...(table === 'chess_puzzle_interactions' ? { activity_order: 0 } : {}),
       }))
     );
 }
