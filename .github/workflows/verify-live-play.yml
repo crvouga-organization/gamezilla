@@ -1,0 +1,53 @@
+name: Verify Live Play
+run-name: "Verify Live Play · attempt ${{ github.event.workflow_run.run_attempt }} · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Deploy Web]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# The newest release waits for the check that runs, and replaces older waiters.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  live-play:
+    name: Open the live app and play
+    permissions:
+      contents: read
+      actions: write # ask for the issue of a failure now
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/deploy-web.yml' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: product/infrastructure/infra-server
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - name: Open every place and start every game
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+          RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: bun product/infrastructure/infra-server/scripts/live-play.ts
+      - name: Ask for the issue now instead of at the next sweep
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run ops-failure-reconciliation.yml --ref main
