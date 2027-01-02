@@ -36,6 +36,8 @@ import {
   classroomEvents,
   createGamesCommandRouter,
   createGamesEventReducer,
+  GameScreenShown,
+  GameSelected,
   GamesRoomAttr,
   gamesCmdNs,
   gamesEvtNs,
@@ -148,7 +150,9 @@ function mayWaitSpacePresenceEvent(event: Message): boolean {
     QuietMarked.is(event) ||
     ActivityNoted.is(event) ||
     SpaceAwayChanged.is(event) ||
-    SpaceDeviceRosterChanged.is(event)
+    SpaceDeviceRosterChanged.is(event) ||
+    GameSelected.is(event) ||
+    GameScreenShown.is(event)
   );
 }
 

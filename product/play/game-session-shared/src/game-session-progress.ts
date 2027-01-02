@@ -5,6 +5,7 @@ import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import type { GroupedSaves } from '@product/spaces-shared/game';
 import {
+  GameSessionAbsencePaused,
   GameSessionProgressed,
   type GameSessionProgressedPayload,
   GameSessionsChanged,
@@ -147,13 +148,23 @@ export function preservesSessionHistory(
 
 export const gameSessionGroupedSaves: GroupedSaves = {
   mayWait(event) {
+    if (GameSessionAbsencePaused.is(event)) return true;
+    if (GameSessionsChanged.is(event)) {
+      const current = event.payload.games.current;
+      return (
+        current !== null &&
+        current.status === 'configuring' &&
+        current.execution === undefined &&
+        current.tournamentId === undefined
+      );
+    }
     if (!GameSessionProgressed.is(event)) return false;
     const { status, execution } = event.payload.game;
     return status === 'active' && execution === undefined;
   },
   keepers(state) {
     const game = GameSessionsAttr.from(state).current;
-    if (game === null) return [];
+    if (game === null || game.status === 'configuring') return [];
     return game.sides.flatMap((side) =>
       game[side].kind === 'person' ? [game[side].person] : []
     );
