@@ -39,6 +39,7 @@ export type Live = {
   muxEnabled: boolean;
   revokedNotified: boolean;
   admitted: boolean;
+  refused: boolean;
   awaitingPong: boolean;
 };
 
@@ -105,6 +106,7 @@ export function openLink(
     muxEnabled: false,
     revokedNotified: false,
     admitted: false,
+    refused: false,
     awaitingPong: false,
   };
   return live;
@@ -185,13 +187,13 @@ export function muxUnavailableReason(
     readonly everAdmitted: boolean;
     readonly closed: boolean;
     readonly down: boolean;
-    readonly reconnecting: boolean;
+    readonly refused: boolean;
   }
 ): PubSubMuxUnavailableReason {
   if (
     flags.closed ||
     flags.down ||
-    flags.reconnecting ||
+    flags.refused ||
     live === null ||
     !live.admitted
   ) {
@@ -207,7 +209,6 @@ export function createSocketMuxController(
     readonly closed: boolean;
     readonly everAdmitted: boolean;
     readonly status: 'connecting' | 'connected' | 'down';
-    readonly reconnecting: boolean;
   }
 ): MuxClientController {
   return new MuxClientController({
@@ -218,7 +219,7 @@ export function createSocketMuxController(
       const s = state();
       return activeMuxSocket(
         s.live,
-        s.closed || s.status === 'down' || s.reconnecting
+        s.closed || s.status === 'down' || s.live?.refused === true
       );
     },
     settledLive: () => {
@@ -231,7 +232,7 @@ export function createSocketMuxController(
         everAdmitted: s.everAdmitted,
         closed: s.closed,
         down: s.status === 'down',
-        reconnecting: s.reconnecting,
+        refused: s.live?.refused === true,
       });
     },
   });
