@@ -28,6 +28,7 @@ import { DeviceAvatar } from './device-avatar';
 import { ProfileAchievements } from './profile-achievements';
 import { useProfileScreenSlots } from './profile-screen-slots';
 import { SocialActivityFeedView } from './social-activity-feed-view';
+import { useFirstActivity } from './use-first-activity';
 import { useUserActivityFeed, useUserFriendsList } from './use-social-profile';
 import { UserProfileAvatar } from './user-profile-avatar';
 
@@ -314,9 +315,19 @@ function ActivityTabContent(props: {
     useUserActivityFeed(() => props.userId);
   const slots = useProfileScreenSlots();
   const feedRegion = createMemo(() => queryRegion(feed(), (val) => val));
+  const firstActivity = useFirstActivity(() => {
+    const r = feedRegion();
+    return (
+      props.isOwnProfile &&
+      r.kind === 'ready' &&
+      !r.values.restricted &&
+      r.values.items.length === 0
+    );
+  });
   const loading = () => {
     const r = feedRegion();
     return (
+      firstActivity() ||
       r.kind === 'reading' ||
       (r.kind === 'not_downloaded' && r.sync === 'downloading')
     );
