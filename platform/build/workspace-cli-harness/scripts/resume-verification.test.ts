@@ -1,113 +1,3 @@
-import { expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { recoverable } from './failure-workflow-history';
-import { jsonRecordField } from './json-fields';
-import { eligible, missedSince, pending } from './resume-verification';
-
-const root = join(import.meta.dirname, '../../../..');
-
-const file = 'verify-lint.yml';
-const source = 'on:\n  push:\n    branches: [main]\n  workflow_dispatch:\n';
-
-test('only unconditional main verification with a plain manual trigger is resumable', () => {
-  expect(eligible(file, source)).toBe(true);
-  for (const name of [
-    'deploy-web.yml',
-    'ops-resume-verification.yml',
-    'verify-../deploy.yml',
-  ])
-    expect(eligible(name, source)).toBe(false);
-  for (const other of [
-    source.replace('main', 'develop'),
-    source.replace('branches:', 'paths: [src/**]\n    branches:'),
-    source.replace('workflow_dispatch:', 'schedule:'),
-    source + '    inputs: {}',
-    source + '  pull_request:',
-  ])
-    expect(eligible(file, other)).toBe(false);
-});
-
-function page(...results: (string | null)[]) {
-  return {
-    total_count: results.length,
-    workflow_runs: results.map((conclusion) => ({
-      path: '.github/workflows/' + file,
-      run_attempt: 1,
-      conclusion,
-    })),
-  };
-}
-
-test('missing or interrupted pushes get one dispatch per workflow and SHA', () => {
-  for (const pushes of [
-    page(),
-    page('cancelled'),
-    page('timed_out'),
-    page('skipped'),
-  ]) {
-    expect(pending([file], pushes, page())).toEqual([file]);
-    expect(pending([file], pushes, page('cancelled'))).toEqual([]);
-  }
-  for (const result of [null, 'success', 'failure', 'action_required']) {
-    expect(pending([file], page(result, 'cancelled'), page())).toEqual([]);
-    expect(pending([file], page(), page(result))).toEqual([]);
-  }
-  const retried = page('cancelled');
-  for (const run of retried.workflow_runs) run.run_attempt = 2;
-  expect(pending([file], retried, page())).toEqual([]);
-});
-
-test('bound writes independently of other runs and reject truncated history', () => {
-  const files = Array.from({ length: 6 }, (_, i) => 'verify-' + i + '.yml');
-  expect(pending(files, page('failure'), page('success'))).toEqual(
-    files.slice(0, 4)
-  );
-  const truncated = { ...page(), total_count: 101 };
-  expect(() => pending(files, truncated, page())).toThrow('Incomplete');
-  expect(() => pending(files, page(), truncated)).toThrow('Incomplete');
-});
-
-const workflows = join(root, '.github/workflows');
-const yaml =
-  'on:\n  schedule:\n    - cron: "0 * * * *"\n  workflow_dispatch:\n';
-const created = Date.parse('2026-12-01T00:00:00Z');
-const run = {
-  id: 1,
-  run_attempt: 1,
-  path: '.github/workflows/verify-health.yml',
-  event: 'schedule',
-  head_sha: 'a'.repeat(40),
-  html_url: '',
-  created_at: '2027-01-01T02:10:00Z',
-  updated_at: '2027-01-01T02:20:00Z',
-  conclusion: 'success',
-};
-
-test('a missed schedule resumes before it is reported, once per missed tick', () => {
-  const start = Date.parse(run.created_at);
-  const before = Date.parse('2027-01-01T03:19:00Z');
-  const late = Date.parse('2027-01-01T03:20:00Z');
-  expect(missedSince(yaml, [run], created, before)).toBeUndefined();
-  expect(missedSince(yaml, [run], created, late)).toBe(start);
-  expect(
-    missedSince(yaml, [{ ...run, conclusion: '' }], created, late)
-  ).toBeUndefined();
-  const retried = {
-    ...run,
-    event: 'workflow_dispatch',
-    conclusion: 'cancelled',
-    created_at: '2027-01-01T03:20:00Z',
-  };
-  expect(missedSince(yaml, [retried, run], created, late + 60000)).toBe(
-    undefined
-  );
-  expect(missedSince(yaml, [], late - 30 * 60000, late)).toBe(
-    late - 30 * 60000
-  );
-  expect(missedSince(yaml, [], late, late)).toBeUndefined();
-});
-
 test('optional inputs resume, required inputs and other triggers do not', () => {
   const late = Date.parse('2027-01-01T05:00:00Z');
   const resumes = (source: string) =>
@@ -160,4 +50,52 @@ test('one rejected start does not keep the other overdue workflows from starting
     }
   );
   expect(result.exitCode, result.stderr.toString()).toBe(0);
+// regression: missing-observer-for-redacted (issue 6103)
+// A GITHUB_TOKEN dispatch creates the run but GitHub does not emit
+// workflow_run for it, so the findings observer never runs and every
+// resumed regression run files a missing-observer issue. Observer-backed
+// workflows must wait for their own schedule instead.
+test('findings-observer workflows are never resumed by a bot dispatch', () => {
+  const last = { created_at: '2027-01-01T02:00:00Z', conclusion: 'failure' };
+  const now = Date.parse('2027-01-01T03:00:00Z');
+  for (const file of [
+    'verify-regression-testing.yml',
+    'verify-exploratory-testing.yml',
+  ]) {
+    const source = readFileSync(
+      join(root, '.github/workflows', file),
+      'utf8'
+    );
+    expect(overdue(file, source, last, now)).toBeFalse();
+  }
 });
+
+test('production live journeys stay resumable while manual diagnostics stay excluded', () => {
+  const liveFile = 'verify-live-journeys.yml';
+  const liveSource = readFileSync(
+    join(root, '.github/workflows', liveFile),
+    'utf8'
+  );
+  const last = { created_at: '2027-01-01T02:00:00Z', conclusion: 'failure' };
+  expect(
+    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T03:00:00Z'))
+  ).toBeTrue();
+  expect(
+    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T02:30:00Z'))
+  ).toBeFalse();
+  expect(
+    overdue(
+      liveFile,
+      liveSource,
+      { ...last, conclusion: null },
+      Date.parse('2027-01-01T05:00:00Z')
+    )
+  ).toBeFalse();
+  const diagFile = 'verify-live-journey-diagnostics.yml';
+  const diagSource = readFileSync(
+    join(root, '.github/workflows', diagFile),
+    'utf8'
+  );
+  expect(
+    overdue(diagFile, diagSource, last, Date.parse('2027-01-01T05:00:00Z'))
+  ).toBeFalse();

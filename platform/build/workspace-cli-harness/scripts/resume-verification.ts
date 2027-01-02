@@ -96,6 +96,26 @@ async function api(path: string, dispatch = false) {
   return response;
 }
 
+// Observer-backed workflows (verify-regression-testing.yml and
+// verify-exploratory-testing.yml) are omitted on purpose: a dispatch made
+// with GITHUB_TOKEN creates the run but GitHub does not emit workflow_run
+// for it, so ops-regression-findings.yml / ops-exploratory-findings.yml
+// never run and failure-reconciliation files a missing-observer issue for
+// every resumed run. Their own schedules still run and are observed.
+const scheduledChecks = [
+  'verify-browser-contracts.yml',
+  'verify-code-scanning.yml',
+  'verify-coverage-and-formal-models.yml',
+  'verify-dependency-security.yml',
+  'verify-exploratory-health.yml',
+  'verify-health.yml',
+  'verify-live-journeys.yml',
+  'verify-mobile-tests.yml',
+  'verify-performance.yml',
+  'verify-release-journeys.yml',
+  'verify-service-objectives.yml',
+  'verify-visual-regression.yml',
+];
 const scheduled = objectOf({
   on: objectOf({ schedule: arrayOf(objectOf({ cron: isString })) }),
 });
