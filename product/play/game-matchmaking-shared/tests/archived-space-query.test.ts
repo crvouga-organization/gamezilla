@@ -185,6 +185,25 @@ test('chessMultiplayerSpace hydrates archived PGN, strips temporary columns, and
   }
 });
 
+test('chessMultiplayerSpace and chessMultiplayerSession name the same match for a game stored without one', async () => {
+  const db = await seedSpaceDb();
+  try {
+    await db.run(sql`
+      UPDATE chess_multiplayer_games SET match_id = ${null} WHERE id = 'live-1'`);
+    const ctx = queryCtxFor(db, 'alice');
+    const inSpace = await multiplayerSpaceQuery.run(ctx, {
+      spaceId: 'space-live',
+    });
+    const inSession = await multiplayerSessionQuery.run(ctx, {});
+    const matchOf = (rows: readonly Record<string, unknown>[] | undefined) =>
+      rows?.find((row) => row['id'] === 'live-1')?.['match_id'];
+    expect(matchOf(inSpace['chess_multiplayer_games'])).toBe('live-1');
+    expect(matchOf(inSession['chess_multiplayer_games'])).toBe('live-1');
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('chessMultiplayerSession never emits duplicate archived stubs for bookmark.open or changedBehind erasure', async () => {
   const db = await seedSpaceDb();
   registerChessHistoryCodecLoader(async () => scholarsCodecPort(() => {}));
