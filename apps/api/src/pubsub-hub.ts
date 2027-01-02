@@ -19,6 +19,7 @@ import {
   decodeHubMuxIdentity,
   type HubMuxIdentity,
 } from '@platform/pubsub-websocket-server/hub-listen-only';
+import { withLocalHubDispatch } from '@platform/pubsub-websocket-server/hub-publisher';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
 import { FEATURE_FLAGS } from '@product/app-config-shared/feature-flags';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
@@ -183,9 +184,18 @@ export class PubSubHub {
       onWarn: (message, details) => hubLog.warn(message, details),
       dispatch: async (request) => {
         const runtime = await ensureProductRuntime(this.env);
-        return runtime === null
-          ? new Response(null, { status: 503 })
-          : runtime.app.fetch(request, this.env, honoCtx);
+        if (runtime === null) return new Response(null, { status: 503 });
+        const run = () => runtime.app.fetch(request, this.env, honoCtx);
+        if (this.ctx.id === undefined) return run();
+        const selfId = this.ctx.id;
+        return withLocalHubDispatch(
+          {
+            id: selfId,
+            fetch: async (hubRequest) =>
+              (await this.getHubHost()).fetch(hubRequest),
+          },
+          run
+        );
       },
       verifySession: async (identity, token) => {
         const runtime = await ensureProductRuntime(this.env);

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { crash } from '@platform/assert-shared/crash';
 import type { Timers } from '@platform/clock-shared/types';
 import type {
@@ -46,6 +47,31 @@ export type HubPublisherOptions = {
 
 export const HUB_RETRIES_AFTER_MS: readonly number[] = [100, 500, 2_000];
 
+export type LocalHubDispatch = {
+  readonly id: object;
+  readonly fetch: (request: Request) => Promise<Response>;
+};
+
+const localHubStore = new AsyncLocalStorage<LocalHubDispatch>();
+
+export function withLocalHubDispatch<T>(
+  local: LocalHubDispatch,
+  run: () => T
+): T {
+  crash(local !== null && local !== undefined, 'local hub dispatch required');
+  crash(local.id !== null && local.id !== undefined, 'local hub id required');
+  return localHubStore.run(local, run);
+}
+
+function sameHubId(a: object, b: object): boolean {
+  if (a === b) return true;
+  if ('equals' in a && typeof a.equals === 'function') {
+    return Boolean((a as { equals(other: object): boolean }).equals(b));
+  }
+  const sa = String(a);
+  return sa !== '[object Object]' && sa === String(b);
+}
+
 async function sendToHub(
   namespace: HubNamespace,
   hubName: string,
@@ -53,9 +79,12 @@ async function sendToHub(
 ): Promise<Response> {
   let response: Response;
   try {
-    response = await namespace
-      .get(namespace.idFromName(hubName))
-      .fetch(request);
+    const targetId = namespace.idFromName(hubName);
+    const local = localHubStore.getStore();
+    response =
+      local !== undefined && sameHubId(targetId, local.id)
+        ? await local.fetch(request)
+        : await namespace.get(targetId).fetch(request);
   } catch (error) {
     throw new PubSubPublishError(
       `Publish error: hub unreachable (${String(error)})`
