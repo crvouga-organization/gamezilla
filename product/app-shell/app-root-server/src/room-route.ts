@@ -43,6 +43,8 @@ export const ROOM_ACTOR_CLIENT_ID_HEADER = 'x-actor-client-id';
 
 export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
+export const ROOM_EMPTY_HEADER = 'x-room-empty';
+
 const SPACE_ROOM_PREFIX = 'space:';
 
 const MATCH_ROOM_PREFIX = 'chess-match:';
@@ -163,6 +165,18 @@ async function openRoom(
       const left = await disconnectDeparted(ns, roomGrants, args);
       if (!left) await tellRoomOfAdmission(roomAdmitted, args);
     });
+  else if (
+    topic.startsWith(MATCH_ROOM_PREFIX) &&
+    response.headers.get(ROOM_EMPTY_HEADER) === '1'
+  )
+    await settleAfterResponse(() =>
+      tellRoomOfAdmission(roomAdmitted, {
+        topic,
+        actor,
+        grants,
+        db: freshRights(),
+      })
+    );
   return response;
 }
 

@@ -22,6 +22,7 @@ export type HeldEntries = {
 
 export type EntryHolders = {
   readonly hold: (held: HeldEntries) => boolean;
+  readonly holdAny?: (held: HeldEntries) => boolean;
   readonly release: () => void;
   readonly held: () => HeldEntries | null;
 };
@@ -76,6 +77,23 @@ export class UnsavedTail {
 
   get canTakeBack(): boolean {
     return (this.missing && this.key !== null) || this.lateKey !== null;
+  }
+
+  holdOpening(entries: readonly StoredLogEntry[]): boolean {
+    if (this.options === undefined || entries.length === 0) return false;
+    const hold = this.options.holders.holdAny ?? this.options.holders.hold;
+    return hold({ after: 0, entries });
+  }
+
+  heldOpening(): readonly StoredLogEntry[] {
+    const held = this.options?.holders.held() ?? null;
+    return held !== null && held.after === 0 && held.entries.length > 0
+      ? held.entries
+      : [];
+  }
+
+  releaseHolders(): void {
+    this.options?.holders.release();
   }
 
   wakeAfter(last: StoredEventRow | null): void {

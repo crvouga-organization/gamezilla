@@ -32,10 +32,13 @@ function notedSockets(sockets: Iterable<WebSocket>): readonly Holder[] {
   });
 }
 
-function oneForEachPerson(holders: readonly Holder[]): readonly Holder[] {
+function oneForEachPerson(
+  holders: readonly Holder[],
+  requireKeeper = true
+): readonly Holder[] {
   const people = new Map<string, Holder>();
   for (const holder of holders)
-    if (holder.note.keepsEntries === true)
+    if (!requireKeeper || holder.note.keepsEntries === true)
       people.set(holder.note.identityRaw, holder);
   return [...people.values()].slice(0, PEOPLE_WHO_HOLD);
 }
@@ -60,12 +63,22 @@ function holdsMore(a: HeldEntries, b: HeldEntries): number {
   return a.after - b.after || a.entries.length - b.entries.length;
 }
 
+function writeHeld(
+  all: readonly Holder[],
+  chosen: readonly Holder[],
+  held: HeldEntries
+): boolean {
+  const bytes = encodeHeldEntriesV2(held);
+  if (bytes.byteLength > MAX_HELD_BYTES) return false;
+  const encoded: HeldEntriesV2 = { v: 2, bytes };
+  release(all.filter((holder) => !chosen.includes(holder)));
+  const written = chosen.map((holder) => rewrite(holder, encoded));
+  return written.length > 0 && !written.includes(false);
+}
+
 export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
   return {
     hold(held) {
-      const bytes = encodeHeldEntriesV2(held);
-      if (bytes.byteLength > MAX_HELD_BYTES) return false;
-      const encoded: HeldEntriesV2 = { v: 2, bytes };
       const connected = [...sockets()];
       const all = notedSockets(connected);
       if (
@@ -78,10 +91,11 @@ export function entryHolders(sockets: () => Iterable<WebSocket>): EntryHolders {
           ))
       )
         return false;
-      const chosen = oneForEachPerson(all);
-      release(all.filter((holder) => !chosen.includes(holder)));
-      const written = chosen.map((holder) => rewrite(holder, encoded));
-      return written.length > 0 && !written.includes(false);
+      return writeHeld(all, oneForEachPerson(all), held);
+    },
+    holdAny(held) {
+      const all = notedSockets(sockets());
+      return writeHeld(all, oneForEachPerson(all, false), held);
     },
     release: () => release(notedSockets(sockets())),
     held() {
