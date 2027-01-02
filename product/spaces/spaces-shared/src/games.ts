@@ -1,4 +1,3 @@
-import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -9,34 +8,18 @@ import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 import type { GameCommandContext, GameDefinition, HeldGame } from './game';
 import { CLASSROOM_SCREEN } from './game-screens';
-
-export type SelectedGameId = string | null;
-
-function readSelectedGameId(value: unknown): SelectedGameId {
-  if (value === null) return null;
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-export const GAME_HOME_SCREEN = 'choices';
-
-const SCREEN_KEY = /^[a-z][a-z0-9-]{0,63}$/;
-
-function isGameScreenKey(value: unknown): value is string {
-  return typeof value === 'string' && SCREEN_KEY.test(value);
-}
-
-function readGameScreen(value: unknown): string {
-  return isGameScreenKey(value) ? value : GAME_HOME_SCREEN;
-}
-
-const gamesRoomNs = createAttrNamespace('games');
-
-export const GamesRoomAttr = {
-  selected: gamesRoomNs.textOrNull('selected', readSelectedGameId),
-  screen: gamesRoomNs.text('screen', readGameScreen),
-} as const;
+import {
+  ClassroomBoard,
+  GAME_HOME_SCREEN,
+  GamesRoomAttr,
+  isBoundedText,
+  isGameScreenKey,
+  isLessonAttempt,
+  isLessonKey,
+  isTextUpTo,
+  type LessonAttempt,
+  type SelectedGameId,
+} from './games-room-attributes';
 
 function validateSelectGamePayload(
   payload: unknown
@@ -215,26 +198,13 @@ export function createGamesEventReducer() {
     }));
 }
 
-export { CLASSROOM_SCREEN };
-
-const key = (value: unknown): value is string =>
-  typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value);
-
-const text = (value: unknown, limit: number): value is string =>
-  typeof value === 'string' && value.length <= limit;
-
-const boundedText = (value: unknown, limit: number): value is string =>
-  text(value, limit) && value.length > 0;
-
-export type LessonAttempt = {
-  readonly lesson: string;
-  readonly run: string;
-  readonly moves: readonly string[];
-  readonly retries: number;
-  readonly refused: boolean;
-  readonly wrongAction: string | null;
-  readonly hint: boolean;
-  readonly focus: string | null;
+export {
+  CLASSROOM_SCREEN,
+  ClassroomBoard,
+  GAME_HOME_SCREEN,
+  GamesRoomAttr,
+  type LessonAttempt,
+  type SelectedGameId,
 };
 
 export type LessonChange =
@@ -288,56 +258,17 @@ function isChange(v: unknown): v is LessonChange {
   if (!isPlainRecord(v)) return false;
   switch (v['kind']) {
     case 'move':
-      return boundedText(v['action'], 8192);
+      return isBoundedText(v['action'], 8192);
     case 'focus':
-      return v['focus'] === null || boundedText(v['focus'], 64);
+      return v['focus'] === null || isBoundedText(v['focus'], 64);
     case 'refused':
-      return v['action'] === undefined || text(v['action'], 8192);
+      return v['action'] === undefined || isTextUpTo(v['action'], 8192);
     case 'hint':
       return true;
     default:
       return false;
   }
 }
-
-function boundedList(
-  value: unknown,
-  limit: number,
-  itemLimit: number
-): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length <= limit &&
-    value.every((item) => boundedText(item, itemLimit))
-  );
-}
-
-function safeCount(value: unknown): boolean {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-}
-
-function optionalText(value: unknown, limit: number): boolean {
-  return value === undefined || value === null || text(value, limit);
-}
-
-function isAttempt(v: unknown): v is LessonAttempt {
-  return (
-    isPlainRecord(v) &&
-    key(v['lesson']) &&
-    boundedText(v['run'], 128) &&
-    boundedList(v['moves'], 256, 8192) &&
-    safeCount(v['retries']) &&
-    typeof v['refused'] === 'boolean' &&
-    optionalText(v['wrongAction'], 8192) &&
-    typeof v['hint'] === 'boolean' &&
-    (v['focus'] === null || boundedText(v['focus'], 64))
-  );
-}
-
-const ns = createAttrNamespace('classroom');
-export const ClassroomBoard = ns.jsonOrNull('board', (v) =>
-  isAttempt(v) ? { ...v, wrongAction: v.wrongAction ?? null } : null
-);
 
 type Choose = { game: string; lesson: string | null; run: string | null };
 type Change = {
@@ -353,17 +284,17 @@ export const ChooseLesson = commands(
   'choose',
   (v): v is Choose =>
     isPlainRecord(v) &&
-    key(v['game']) &&
-    (v['lesson'] === null || key(v['lesson'])) &&
-    (v['run'] === null || boundedText(v['run'], 128))
+    isLessonKey(v['game']) &&
+    (v['lesson'] === null || isLessonKey(v['lesson'])) &&
+    (v['run'] === null || isBoundedText(v['run'], 128))
 );
 
 export const ChangeLesson = commands(
   'change',
   (v): v is Change =>
     isPlainRecord(v) &&
-    key(v['game']) &&
-    boundedText(v['run'], 128) &&
+    isLessonKey(v['game']) &&
+    isBoundedText(v['run'], 128) &&
     Number.isSafeInteger(v['after']) &&
     isChange(v['change'])
 );
@@ -371,7 +302,7 @@ export const ChangeLesson = commands(
 const Presented = events(
   'presented',
   (v): v is { board: LessonAttempt | null } =>
-    isPlainRecord(v) && (v['board'] === null || isAttempt(v['board']))
+    isPlainRecord(v) && (v['board'] === null || isLessonAttempt(v['board']))
 );
 
 export function classroomCommands(
