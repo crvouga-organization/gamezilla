@@ -75,6 +75,7 @@ test('ordinary test scripts leave browser integration to explicit live suites', 
 test('CI never selects a live host across an entire verification lane', () => {
   for (const file of [
     'verify-source.yml',
+    'verify-typecheck.yml',
     'verify-behavioral-tests.yml',
     'deploy-web.yml',
   ]) {
