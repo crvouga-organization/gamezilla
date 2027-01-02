@@ -21,13 +21,42 @@ export function revealNativeSplash(): void {
   }
 }
 
+export type MobileUpdateLifecycle = {
+  readonly isForeground: () => boolean;
+  readonly isOnline: () => boolean;
+  readonly subscribe: (
+    cb: (event: 'foreground' | 'background' | 'online' | 'offline') => void
+  ) => () => void;
+};
+
+// Check at once, again the moment the app returns to the foreground or the
+// network comes back, and every 15s while active. Overlapping checks are
+// skipped so a slow network cannot stack them up. The plugin's own timer
+// cannot go below 600s, so this watch is the freshness driver; it only
+// downloads and stages updates (the plugin applies them on cold start or
+// when the app backgrounds, never mid-game).
 export function watchMobileUpdates(
   timers: Pick<Timers, 'setInterval' | 'clearInterval'>,
-  active: () => boolean,
+  lifecycle: MobileUpdateLifecycle,
   check: () => Promise<unknown>
 ): () => void {
-  const interval = timers.setInterval(() => {
-    if (active()) void check().catch(() => undefined);
-  }, 60_000);
-  return () => timers.clearInterval(interval);
+  let pending = false;
+  const run = () => {
+    if (pending || !lifecycle.isForeground() || !lifecycle.isOnline()) return;
+    pending = true;
+    void check()
+      .catch(() => undefined)
+      .finally(() => {
+        pending = false;
+      });
+  };
+  run();
+  const unsubscribe = lifecycle.subscribe((event) => {
+    if (event === 'foreground' || event === 'online') run();
+  });
+  const interval = timers.setInterval(run, 15_000);
+  return () => {
+    unsubscribe();
+    timers.clearInterval(interval);
+  };
 }

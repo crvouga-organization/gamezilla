@@ -195,8 +195,7 @@ function AppBoot(props: {
     onCleanup(
       watchMobileUpdates(
         wallTimers,
-        () =>
-          platform.lifecycle.isForeground() && platform.lifecycle.isOnline(),
+        platform.lifecycle,
         platform.checkForUpdates
       )
     );
