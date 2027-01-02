@@ -81,7 +81,9 @@ export function EdgeBanner(props: EdgeBannerProps): JSX.Element {
             <div
               class={[
                 'box w-full overflow-hidden shrink-0 shadow-float',
-                { 'pointer-events-none': props.passThrough === true },
+                props.passThrough === true
+                  ? 'pointer-events-none'
+                  : 'pointer-events-auto',
               ]}
             >
               <EdgeBannerSheet {...props} />

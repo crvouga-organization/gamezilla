@@ -476,6 +476,10 @@ describe('EdgeBanner', () => {
     expect(host.compareDocumentPosition(screen.getByTestId('body'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
+    expect(host.className).toMatch(/\bpointer-events-none\b/);
+    expect(banner.parentElement?.className).toMatch(
+      /\bpointer-events-auto\b/
+    );
   });
 });
 
@@ -531,6 +535,9 @@ describe('DismissibleBanner', () => {
     const wrapper = banner.parentElement;
     if (wrapper === null) throw new Error('banner has no wrapper');
     expect(wrapper.className).toMatch(/\bpointer-events-none\b/);
+    expect(wrapper.parentElement?.className).toMatch(
+      /\bpointer-events-none\b/
+    );
     for (const name of ['Reload', 'Dismiss']) {
       const control = screen.getByRole('button', { name });
       expect(control.closest('.pointer-events-auto')?.className).toMatch(
