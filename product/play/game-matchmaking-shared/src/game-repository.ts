@@ -40,14 +40,16 @@ import {
 } from './game-search-reads';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
-import { stakesOf } from './match-choice';
+import { matchChoiceOf, stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { decodeTurnTimes, stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
+import type { MultiplayerRating } from './multiplayer-rating';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame, settledCapturedPatch } from './publish-match-game';
 import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
+import { lockOwnersAndRatingsForUpdate } from './rating-repository';
 import { recordGameTransition } from './telemetry';
 import { isDailyTimeControl } from './time-control';
 
@@ -112,6 +114,7 @@ type SaveGameWrite = {
   readonly decidedInRoom?: boolean;
   readonly turnTime?: string | undefined;
   readonly announce?: MultiplayerGame;
+  readonly prelockedRatings?: ReadonlyMap<string, MultiplayerRating>;
   readonly publish?: {
     readonly createId: () => string;
     readonly serverNow?: () => Date;
@@ -198,6 +201,33 @@ export class MultiplayerGameRepository {
     return game;
   }
 
+  async ownedWithRatings(gameId: string, ownerId: string, lockAt: number) {
+    let game = await this.readOwned(gameId, ownerId);
+    const pool =
+      game.outcome === 'ongoing' && stakesOf(game) === 'rated'
+        ? matchChoiceOf(game.time_control)?.ratingPool
+        : undefined;
+    if (pool === undefined) {
+      if (
+        await lockOwners(
+          this.tx,
+          multiplayerPeople(game),
+          new Date(lockAt).toISOString()
+        )
+      )
+        game = await this.readOwned(gameId, ownerId);
+      return { game, prelockedRatings: undefined };
+    }
+    const { insertedOwner, ratings } = await lockOwnersAndRatingsForUpdate(
+      this.tx,
+      multiplayerPeople(game),
+      pool,
+      lockAt
+    );
+    if (insertedOwner) game = await this.readOwned(gameId, ownerId);
+    return { game, prelockedRatings: ratings };
+  }
+
   async lockParticipants(
     owners: readonly string[],
     lockAt: number
@@ -256,7 +286,10 @@ export class MultiplayerGameRepository {
     before: MultiplayerGame,
     stopped: MultiplayerGame,
     nowMs: number,
-    turnTime: string | undefined
+    options: {
+      readonly turnTime: string | undefined;
+      readonly prelockedRatings?: ReadonlyMap<string, MultiplayerRating>;
+    }
   ) {
     let persistRating: (() => Promise<void>) | undefined;
     const game = await rateFinishedGame(this.tx, stopped, nowMs, {
@@ -266,9 +299,12 @@ export class MultiplayerGameRepository {
       deferPersist: (persist) => {
         persistRating = persist;
       },
+      ...(options.prelockedRatings === undefined
+        ? {}
+        : { prelockedRatings: options.prelockedRatings }),
     });
     const end = await readAndPrepareEnd(this.tx, game, {
-      turnTime,
+      turnTime: options.turnTime,
       isDaily: isDailyTimeControl(game.time_control),
       stakes: stakesOf(game),
       nowMs,
@@ -295,7 +331,12 @@ export class MultiplayerGameRepository {
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
     const { game, persistRating, end } =
       server && ended
-        ? await this.prepareFinishedSave(before, stopped, nowMs, turnTime)
+        ? await this.prepareFinishedSave(before, stopped, nowMs, {
+            turnTime,
+            ...(write.prelockedRatings === undefined
+              ? {}
+              : { prelockedRatings: write.prelockedRatings }),
+          })
         : { game: stopped, persistRating: undefined, end: null };
     const ratingWrite = persistRating?.();
     const opts: UpdateRowOptions = {

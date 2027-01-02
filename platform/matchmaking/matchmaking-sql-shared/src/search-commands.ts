@@ -23,8 +23,16 @@ import {
   primaryBucket,
   primaryRating,
 } from './matching';
-import type { OwnerLockGuard } from './owner-lock';
-import { lockOwner, lockOwnerWithWaiting } from './owner-repository';
+import {
+  hasPostgresRowLocking,
+  lockPartitionAndOwnerRowForBegin,
+  type OwnerLockGuard,
+} from './owner-lock';
+import {
+  lockOwner,
+  lockOwnerWithWaiting,
+  type OwnerWithWaitingRow,
+} from './owner-repository';
 import { lockPartitionForBegin } from './partition-lock';
 import {
   isJoinResult,
@@ -34,6 +42,7 @@ import {
   writeReceipt,
 } from './receipts';
 import { queueInsertSearchWrites } from './search-insert';
+import { activePartitionId } from './tables';
 
 export type SearchPorts = {
   readonly now: () => number;
@@ -42,13 +51,26 @@ export type SearchPorts = {
   readonly beginGuard?: OwnerLockGuard | undefined;
 };
 
+export type BeginOptions = {
+  readonly deferWrites?: (writes: readonly Promise<unknown>[]) => void;
+};
+
+function readCount(value: string | null | undefined): number | undefined {
+  if (value === null || value === undefined) return undefined;
+  const count = Number(value);
+  return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+}
+
 export class SearchCommands {
   constructor(
     private readonly tx: SqlTx,
     private readonly ports: SearchPorts
   ) {}
 
-  async begin(input: JoinInputRaw): Promise<JoinResult> {
+  async begin(
+    input: JoinInputRaw,
+    options?: BeginOptions
+  ): Promise<JoinResult> {
     assertWireFormulasInput(input.formulas, 'matchmaking.begin');
     assertKeywordRecord(assert, input.data, 'matchmaking.begin: data');
     const attrs = resolveJoinAttrs(input, 'matchmaking.begin');
@@ -58,25 +80,19 @@ export class SearchCommands {
       input.data,
       this.ports.schema.partitionKeys ?? []
     );
-    const partitionP = lockPartitionForBegin(this.tx, {
+    const locksP = this.lockBeginTargets({
       signature,
       groupSize: attrs.groupSize,
       nowMs,
-    });
-    const ownerP = lockOwnerWithWaiting(
-      this.tx,
-      input.ownerId,
       iso,
-      this.ports.beginGuard
-    );
+      ownerId: input.ownerId,
+    });
     const receiptP = readReceipt(this.tx, input, 'begin', isJoinResult);
     const authP = this.ports.authorizeBegin?.();
-    void partitionP.catch(() => undefined);
-    void ownerP.catch(() => undefined);
+    void locksP.catch(() => undefined);
     void receiptP.catch(() => undefined);
     void authP?.catch(() => undefined);
-    const acceptedCount = await partitionP;
-    const owner = await ownerP;
+    const { acceptedCount, owner } = await locksP;
     const receipt = await receiptP;
     if (receipt !== undefined) return receipt;
     await authP;
@@ -88,19 +104,80 @@ export class SearchCommands {
       await writeReceipt(this.tx, { input, kind: 'begin', result, iso });
       return result;
     }
-    return this.beginAvailable(input, {
-      attrs,
-      nowMs,
-      iso,
-      signature,
-      currentId: owner.current_id,
-      currentWaiting:
-        owner.current_waiting == null
-          ? undefined
-          : Boolean(owner.current_waiting),
-      acceptedOrder:
-        acceptedCount === undefined ? undefined : acceptedCount + 1,
+    return this.beginAvailable(
+      input,
+      {
+        attrs,
+        nowMs,
+        iso,
+        signature,
+        currentId: owner.current_id,
+        currentWaiting:
+          owner.current_waiting == null
+            ? undefined
+            : Boolean(owner.current_waiting),
+        acceptedOrder:
+          acceptedCount === undefined ? undefined : acceptedCount + 1,
+      },
+      options
+    );
+  }
+
+  private async lockBeginTargets(args: {
+    readonly signature: string;
+    readonly groupSize: number;
+    readonly nowMs: number;
+    readonly iso: string;
+    readonly ownerId: string;
+  }): Promise<{
+    readonly acceptedCount: number | undefined;
+    readonly owner: OwnerWithWaitingRow;
+  }> {
+    if (hasPostgresRowLocking(this.tx)) {
+      const combined = await lockPartitionAndOwnerRowForBegin(this.tx, {
+        partitionId: activePartitionId(args.signature, args.groupSize),
+        signature: args.signature,
+        groupSize: args.groupSize,
+        nowMs: args.nowMs,
+        ownerId: args.ownerId,
+        guard: this.ports.beginGuard,
+      });
+      const acceptedCount =
+        readCount(combined?.accepted_count) ??
+        (await lockPartitionForBegin(this.tx, {
+          signature: args.signature,
+          groupSize: args.groupSize,
+          nowMs: args.nowMs,
+        }));
+      const owner: OwnerWithWaitingRow =
+        combined !== undefined && combined.owner_id !== null
+          ? {
+              current_id: combined.current_id,
+              available: combined.available ?? true,
+              current_waiting: combined.current_waiting,
+            }
+          : await lockOwnerWithWaiting(
+              this.tx,
+              args.ownerId,
+              args.iso,
+              this.ports.beginGuard
+            );
+      return { acceptedCount, owner };
+    }
+    const partitionP = lockPartitionForBegin(this.tx, {
+      signature: args.signature,
+      groupSize: args.groupSize,
+      nowMs: args.nowMs,
     });
+    const ownerP = lockOwnerWithWaiting(
+      this.tx,
+      args.ownerId,
+      args.iso,
+      this.ports.beginGuard
+    );
+    void partitionP.catch(() => undefined);
+    void ownerP.catch(() => undefined);
+    return { acceptedCount: await partitionP, owner: await ownerP };
   }
 
   private async beginAvailable(
@@ -113,7 +190,8 @@ export class SearchCommands {
       readonly currentId: string | null;
       readonly currentWaiting: boolean | undefined;
       readonly acceptedOrder: number | undefined;
-    }
+    },
+    options?: BeginOptions
   ): Promise<JoinResult> {
     if (args.currentId !== null) {
       const stillWaiting =
@@ -145,7 +223,7 @@ export class SearchCommands {
       this.ports.schema.primaryNumericKey
     );
     const result: JoinResult = { participantId, outcome: 'started' };
-    await Promise.all([
+    const writes = [
       ...queueInsertSearchWrites(this.tx, {
         input,
         attrs: args.attrs,
@@ -157,7 +235,12 @@ export class SearchCommands {
         acceptedOrder: args.acceptedOrder,
       }),
       writeReceipt(this.tx, { input, kind: 'begin', result, iso: args.iso }),
-    ]);
+    ];
+    if (options?.deferWrites !== undefined) {
+      options.deferWrites(writes);
+      return result;
+    }
+    await Promise.all(writes);
     return result;
   }
 

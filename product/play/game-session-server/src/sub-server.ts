@@ -1,6 +1,7 @@
 import {
+  deleteEarlierSearches,
   EARLIER_SEARCH_TABLES,
-  forgetEarlierSearches,
+  readEarlierSearchIds,
 } from '@platform/matchmaking-sql-shared/earlier-searches';
 import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
 import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
@@ -9,6 +10,7 @@ import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
 import { defineSubServer } from '@product/app-module-shared/server';
 import {
+  FORMATION_WAITING_LIMIT,
   readWaitingSearches,
   scheduleFormationRetry,
   scheduleFormationRetryFor,
@@ -63,33 +65,54 @@ async function gameSessionRoomGrants(
   });
 }
 
-async function formWaitingMatches(ctx: OutboxConsumerCtx, rules: TurnGames) {
+async function formWaitingMatches(
+  ctx: OutboxConsumerCtx,
+  rules: TurnGames,
+  forgetOwnerId?: string
+) {
+  const nowMs = ctx.clock.now();
   const expired: string[] = [];
-  let retry: Promise<readonly string[]> | undefined;
+  const earlierIdsP =
+    forgetOwnerId === undefined
+      ? Promise.resolve<readonly string[]>([])
+      : readEarlierSearchIds(ctx.tx, forgetOwnerId);
+  void earlierIdsP.catch(() => undefined);
+  let ranForget: Promise<unknown> | undefined;
+  const forgetIn = (tx: OutboxConsumerCtx['tx']) => {
+    if (forgetOwnerId === undefined) return Promise.resolve();
+    ranForget ??= earlierIdsP.then((ids) =>
+      deleteEarlierSearches(tx, { ownerId: forgetOwnerId, nowMs, ids })
+    );
+    return ranForget;
+  };
   const [ids, initialWaiting] = await Promise.all([
     formGameMatches(
       ctx.tx,
       {
-        nowMs: ctx.clock.now(),
-        serverNow: () => new Date(ctx.clock.now()),
+        nowMs,
+        serverNow: () => new Date(nowMs),
         createId: ctx.createId,
         onExpired: (owners) => expired.push(...owners),
-        duringWrites: (tx) => {
-          retry ??= scheduleFormationRetry(tx, ctx.clock.now());
-          return retry;
-        },
+        ...(forgetOwnerId === undefined ? {} : { duringWrites: forgetIn }),
       },
       rules
     ),
     readWaitingSearches(ctx.tx),
   ]);
-  if (retry !== undefined) {
-    await retry;
-  } else if (expired.length) {
-    await scheduleFormationRetry(ctx.tx, ctx.clock.now());
-  } else {
-    await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting);
+  const handled = new Set([...ids, ...expired]);
+  const remaining = initialWaiting.filter(
+    (search) => !handled.has(search.owner_id)
+  );
+  const trailing: Promise<unknown>[] = [];
+  if (ranForget !== undefined) trailing.push(ranForget);
+  else if (forgetOwnerId !== undefined) trailing.push(forgetIn(ctx.tx));
+  if (remaining.length > 0) {
+    trailing.push(scheduleFormationRetryFor(ctx.tx, nowMs, remaining));
+  } else if (initialWaiting.length >= FORMATION_WAITING_LIMIT) {
+    trailing.push(scheduleFormationRetry(ctx.tx, nowMs));
   }
+  await Promise.allSettled(trailing);
+  await Promise.all(trailing);
   return {
     notifyUserIds: [...ids, ...expired],
   };
@@ -100,14 +123,7 @@ function formOpponentMatchConsumer(rules: TurnGames) {
     id: 'chess.form-opponent-match',
     on: OpponentRequested,
     erases: EARLIER_SEARCH_TABLES,
-    async handler(ctx, { ownerId }) {
-      const nowMs = ctx.clock.now();
-      const forming = formWaitingMatches(ctx, rules);
-      const forgetting = forgetEarlierSearches(ctx.tx, { ownerId, nowMs });
-      await Promise.allSettled([forming, forgetting]);
-      await forgetting;
-      return forming;
-    },
+    handler: (ctx, { ownerId }) => formWaitingMatches(ctx, rules, ownerId),
   });
 }
 

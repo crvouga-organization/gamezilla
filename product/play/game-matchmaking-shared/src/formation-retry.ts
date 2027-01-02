@@ -8,7 +8,7 @@ const FORMATION_RETRY_MS = 5_000;
 
 export const FORMATION_RETRY_EVENT_PREFIX = `${GAME_PLATFORM_NAMESPACE}.opponent-requested:retry:`;
 
-const WAITING_LIMIT = 8;
+export const FORMATION_WAITING_LIMIT = 8;
 
 type WaitingSearchRow = {
   readonly id: string;
@@ -20,7 +20,7 @@ export function readWaitingSearches(tx: SqlTx): Promise<WaitingSearchRow[]> {
     FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
     JOIN chess_opponent_searches AS s ON s.owner_id = w.owner_id AND s.search_id = w.id
     WHERE w.deleted_at IS NULL AND o.deleted_at IS NULL AND s.deleted_at IS NULL
-      AND o.available = ${true} AND o.current_id = w.id ORDER BY w.joined_at DESC, w.id ASC, o.id ASC, s.id ASC LIMIT ${WAITING_LIMIT}`);
+      AND o.available = ${true} AND o.current_id = w.id ORDER BY w.joined_at DESC, w.id ASC, o.id ASC, s.id ASC LIMIT ${FORMATION_WAITING_LIMIT}`);
 }
 
 export async function scheduleFormationRetryFor(

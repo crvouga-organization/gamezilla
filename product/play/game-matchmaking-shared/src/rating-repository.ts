@@ -1,3 +1,4 @@
+import { lockOwners } from '@platform/matchmaking-sql-shared/owner-repository';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import type { MultiplayerRating } from './multiplayer-rating';
@@ -209,5 +210,84 @@ function ratingOf(row: RatingRow | undefined): MultiplayerRating {
       row.volatility_micros ?? NEW_MULTIPLAYER_RATING.volatilityMicros
     ),
     games: Number(row.games ?? 0),
+  };
+}
+
+function parseRows<T>(raw: unknown): T[] {
+  if (raw === null || raw === undefined) return [];
+  const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  return Array.isArray(parsed) ? (parsed as T[]) : [];
+}
+
+export async function lockOwnersAndRatingsForUpdate(
+  tx: SqlTx,
+  ownerIds: readonly string[],
+  speed: MultiplayerRatingPool,
+  nowMs: number
+): Promise<{
+  readonly insertedOwner: boolean;
+  readonly ratings: ReadonlyMap<string, MultiplayerRating>;
+}> {
+  const owners: readonly string[] = [...new Set(ownerIds)].sort();
+  if (owners.length === 0) return { insertedOwner: false, ratings: new Map() };
+  const iso = new Date(nowMs).toISOString();
+  if (!hasPostgresRatingLocking(tx)) {
+    const insertedOwner = await lockOwners(tx, owners, iso);
+    const ratings = await new MultiplayerRatingRepository(tx).readMany(
+      owners,
+      speed
+    );
+    return { insertedOwner, ratings };
+  }
+  const sorted = owners
+    .map((ownerId) => ({ ownerId, id: multiplayerRatingId(ownerId, speed) }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const ratingIds = sorted.map((entry) => entry.id);
+  const [combined] = await tx.query(sql<{
+    readonly owners: unknown;
+    readonly ratings: unknown;
+  }>`
+    WITH locked_owners AS MATERIALIZED (
+      SELECT id FROM matchmaking_owners
+      WHERE id IN (${join(owners)})
+      ORDER BY id
+      FOR UPDATE
+    ), locked_ratings AS MATERIALIZED (
+      SELECT owner_id, rating, rating_deviation, volatility_micros, games
+      FROM chess_multiplayer_ratings
+      WHERE id IN (${join(ratingIds)}) AND deleted_at IS NULL
+      ORDER BY owner_id
+      FOR UPDATE
+    )
+    SELECT
+      (SELECT json_agg(_o) FROM locked_owners AS _o) AS owners,
+      (SELECT json_agg(_r) FROM locked_ratings AS _r) AS ratings`);
+  const foundOwners = new Set(
+    parseRows<{ readonly id: string }>(combined?.owners).map((r) => r.id)
+  );
+  const insertedOwner =
+    foundOwners.size < owners.length
+      ? await lockOwners(tx, owners, iso)
+      : false;
+  let rows = parseRows<RatingRow & { readonly owner_id: string }>(
+    combined?.ratings
+  );
+  if (rows.length < sorted.length) {
+    const foundRatings = new Set(rows.map((r) => r.owner_id));
+    const missing = sorted.filter((entry) => !foundRatings.has(entry.ownerId));
+    if (missing.length > 0) {
+      await insertMissingRatings(tx, missing, speed, nowMs);
+      rows = await lockRatingRowsForUpdate<RatingRow & { owner_id: string }>(
+        tx,
+        ratingIds
+      );
+    }
+  }
+  const byOwner = new Map(rows.map((row) => [row.owner_id, row]));
+  return {
+    insertedOwner,
+    ratings: new Map(
+      owners.map((ownerId) => [ownerId, ratingOf(byOwner.get(ownerId))])
+    ),
   };
 }
