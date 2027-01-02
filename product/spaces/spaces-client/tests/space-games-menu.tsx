@@ -48,7 +48,10 @@ import {
 import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
-import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
+import {
+  type StoredBrowse,
+  useStoredBrowse,
+} from '@product/spaces-client/use-offline-game-browse';
 import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import type {
   GameClientDefinition,
@@ -393,14 +396,23 @@ function SpaceTestTree(props: {
   );
 }
 
-function createSpaceRouter(browse: StoredBrowse, search = '') {
+function StoredGamesMainMenu(): JSX.Element {
+  return <GamesMainMenu browse={useStoredBrowse()} />;
+}
+
+function createSpaceRouter(browse: StoredBrowse | null, search = '') {
   const history = memoryHistory();
   history.set({ value: `/space/${SPACE_ID}${search}` });
   return createRouter({
     routes: [
       {
         path: '/space/:id',
-        component: () => <GamesMainMenu browse={browse} />,
+        component: () =>
+          browse === null ? (
+            <StoredGamesMainMenu />
+          ) : (
+            <GamesMainMenu browse={browse} />
+          ),
       },
     ],
     history: {
@@ -428,10 +440,14 @@ async function listOrLinkShown(
   );
 }
 
-function signedInStore(): SecureStorageStore {
+function signedInStore(storageFull: boolean): SecureStorageStore {
   return new SecureStorageStore({
-    getItem: () => Promise.resolve(USER_ID),
-    setItem: () => Promise.resolve(),
+    getItem: (key) =>
+      Promise.resolve(key.startsWith('space.game-browse.') ? null : USER_ID),
+    setItem: () =>
+      storageFull
+        ? Promise.reject(new Error('storage is full'))
+        : Promise.resolve(),
     deleteItem: () => Promise.resolve(),
   });
 }
@@ -447,6 +463,7 @@ type MountSpaceGamesOptions = {
   readonly search?: string;
   readonly openedBy?: string;
   readonly rules?: readonly GameDefinition[];
+  readonly storageFull?: boolean;
 };
 
 function resolveInitialRoom(options: MountSpaceGamesOptions) {
@@ -488,8 +505,12 @@ export async function mountSpaceGames(options: MountSpaceGamesOptions) {
     resolved.initialGame,
     resolved.initialScreen
   );
-  const store = signedInStore();
-  const Router = createSpaceRouter(browseState.browse, options.search);
+  const storageFull = options.storageFull === true;
+  const store = signedInStore(storageFull);
+  const Router = createSpaceRouter(
+    storageFull ? null : browseState.browse,
+    options.search
+  );
   const cues: UiCue[] = [];
   const spaceModule = createSpaceModule(
     assertRoomModuleName('space'),
