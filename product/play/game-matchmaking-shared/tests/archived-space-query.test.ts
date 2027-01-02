@@ -198,9 +198,13 @@ async function seedArchiveBranchDb() {
     VALUES ('alice', 'alice', 'alice', ${MATCH_STAMP}, ${MATCH_STAMP}),
       ('bob', 'bob', 'bob', ${MATCH_STAMP}, ${MATCH_STAMP})
   `);
+  // One player row per owner (owner_id is unique) and the space query
+  // only surfaces games whose player row belongs to the space host,
+  // so each branch gets its own space.
   await db.run(sql`
     INSERT INTO spaces (id, host_id, host_member_id)
-    VALUES ('space-branches', 'alice', 'alice')
+    VALUES ('space-fen-only', 'alice', 'alice'),
+      ('space-both-empty', 'bob', 'bob')
   `);
   await db.run(sql`
     INSERT INTO chess_multiplayer_games
@@ -212,7 +216,7 @@ async function seedArchiveBranchDb() {
   await db.run(sql`
     INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at)
     VALUES ('p-fen-only', 'alice', 'fen-only', ${MATCH_STAMP}, ${MATCH_STAMP}),
-      ('p-both-empty', 'alice', 'both-empty', ${MATCH_STAMP}, ${MATCH_STAMP})
+      ('p-both-empty', 'bob', 'both-empty', ${MATCH_STAMP}, ${MATCH_STAMP})
   `);
   await db.run(sql`
     INSERT INTO match_history (id, white_id, black_id, meta, payload, created_at, updated_at)
@@ -233,19 +237,26 @@ test('chessMultiplayerSpace hydrates settled games missing only fen, or both fen
     });
   });
   try {
-    const games =
+    const fenOnlyGames =
       (
         await multiplayerSpaceQuery.run(queryCtxFor(db, 'alice'), {
-          spaceId: 'space-branches',
+          spaceId: 'space-fen-only',
         })
       )['chess_multiplayer_games'] ?? [];
-    expect(games).toHaveLength(2);
-    const byId = new Map(games.map((game) => [game['id'], game]));
-    const fenOnly = byId.get('fen-only');
+    expect(fenOnlyGames).toHaveLength(1);
+    const fenOnly = fenOnlyGames[0];
     expect(fenOnly?.['fen']).toBe(SCHOLARS_FINAL_FEN);
     expect(fenOnly?.['pgn']).toBe('stale-pgn');
     expectNoArchiveColumns([fenOnly as Record<string, unknown>]);
-    const bothEmpty = byId.get('both-empty');
+
+    const bothEmptyGames =
+      (
+        await multiplayerSpaceQuery.run(queryCtxFor(db, 'bob'), {
+          spaceId: 'space-both-empty',
+        })
+      )['chess_multiplayer_games'] ?? [];
+    expect(bothEmptyGames).toHaveLength(1);
+    const bothEmpty = bothEmptyGames[0];
     expect(bothEmpty?.['fen']).toBe(SCHOLARS_FINAL_FEN);
     expect(String(bothEmpty?.['pgn'] ?? '')).toContain('4. Qxf7# 1-0');
     expectNoArchiveColumns([bothEmpty as Record<string, unknown>]);
