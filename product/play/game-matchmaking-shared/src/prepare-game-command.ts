@@ -5,6 +5,7 @@ import {
   requireTurnGames,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { hydrateSettledGamePgn } from '@product/match-history-shared/match-history-archive';
 import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -365,7 +366,7 @@ export async function prepareGameCommand(
   if (serverNow === undefined || ctx.env.rooms === undefined) return undefined;
   const loaded = await loadPreparedParticipants(ctx, args, permission);
   if (loaded === null) return undefined;
-  const { repository, stored, receipt, deviceControlP } = loaded;
+  const { repository, receipt, deviceControlP } = loaded;
   const deviceControl =
     deviceControlP === undefined ? undefined : await deviceControlP;
   if (repository.checkReceipt(receipt, args.gameId, args.kind)) {
@@ -374,9 +375,11 @@ export async function prepareGameCommand(
   if (deviceControl !== undefined && !deviceControl.ok) {
     return preparedResult(deviceControl);
   }
-  if (!isPlayableForPrepare(stored, args, ctx.env.actorId)) {
+  if (!isPlayableForPrepare(loaded.stored, args, ctx.env.actorId)) {
     return preparedResult(deviceControl);
   }
+  // A settled row leaves its position to the archive, and the rules need one.
+  const stored = await hydrateSettledGamePgn(ctx.tx, loaded.stored);
   const roomDecision = await prepareRoomDecision(
     ctx,
     args,
