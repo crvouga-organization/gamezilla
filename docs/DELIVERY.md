@@ -87,6 +87,8 @@ Slower scopes have their own workflows:
 [Lint](../.github/workflows/verify-lint.yml),
 [Other unit tests](../.github/workflows/verify-unit-tests.yml) and
 [Contracts](../.github/workflows/verify-contracts.yml).
+Lint and the other unit tests share their packages between machines by folder;
+`PART=1 mise run verify-source -- Lint` runs one share.
 
 * `Swift` runs SwiftPM and the native app's tests on a Mac and uploads line
   counts in `.cache/swift-coverage.json`.
