@@ -5,14 +5,13 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { SpacePerson as SpaceShellPerson } from '@product/space-ui-client/visit';
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
-import { SPACE_QUICK_ACTIONS_TEST_ID } from '@product/spaces-client/space-home-actions';
 import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
 import {
   type SpaceScreenChromeValue,
   SpaceScreenChromeValueProvider,
 } from '@product/spaces-client/space-screen-chrome';
 import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
-import { GAMES } from '@product/spaces-client/spaces-story.example';
+import { LAUNCHER_MODES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
@@ -86,14 +85,14 @@ function mount(room: Room): void {
           <SpaceScreenChromeValueProvider value={chrome(room)}>
             <SpaceScreenFrame>
               <SpaceHomeScreenView
-                games={GAMES}
+                modes={LAUNCHER_MODES}
                 offline={room.offline}
                 can={{
                   chooseGame: room.hosts,
                   setUpGame: room.hosts,
                   managePeople: room.hosts,
                 }}
-                onSelectGame={noop}
+                onSelectMode={noop}
               />
             </SpaceScreenFrame>
           </SpaceScreenChromeValueProvider>
@@ -113,18 +112,14 @@ test('a host alone opens People from the top bar without a second invite', () =>
   expect(onMembers).toHaveBeenCalledTimes(1);
 });
 
-test('the invitation stays out of the shortcuts, which read the same with and without it', () => {
+test('the mode launcher reads the same with and without the invite button', () => {
   mount({ hosts: true, people: [AVERY], onShare: noop });
-  const withInvite = screen.getByTestId(
-    SPACE_QUICK_ACTIONS_TEST_ID
-  ).textContent;
+  const withInvite = screen.getByTestId(Handles.spaceModes).textContent;
   expect(withInvite).not.toContain('Invite people');
   cleanup();
   mount({ hosts: true, people: [AVERY], onShare: noop, offline: true });
   expect(screen.queryByRole('button', { name: 'Invite people' })).toBeNull();
-  expect(screen.getByTestId(SPACE_QUICK_ACTIONS_TEST_ID).textContent).toBe(
-    withInvite
-  );
+  expect(screen.getByTestId(Handles.spaceModes).textContent).toBe(withInvite);
 });
 
 test('nobody is asked to invite once someone else is here, or without a way to share', () => {
@@ -142,10 +137,12 @@ test('nobody is asked to invite once someone else is here, or without a way to s
   }
 });
 
-test('a guest reads that only the host starts a game before the games, not after them', () => {
+test('a guest reads that only the host starts a game before the modes, not after them', () => {
   mount({ hosts: false, people: [AVERY, { ...SAM, you: true }] });
   const note = screen.getByText('Only the host starts a game.');
-  const firstTile = screen.getByTestId(Handles.gameMenu(GAMES[0]?.id ?? ''));
+  const firstTile = screen.getByTestId(
+    Handles.spaceMode(LAUNCHER_MODES[0]?.id ?? '')
+  );
   expect(
     note.compareDocumentPosition(firstTile) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();

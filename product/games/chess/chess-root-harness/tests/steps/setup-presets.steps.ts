@@ -2,8 +2,7 @@ import { expect } from 'bun:test';
 import {
   answerGameBack,
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   gameSessionTimeLeftMs,
@@ -16,7 +15,7 @@ import type { Actor } from '@product/test-world-harness/parameter-types';
 
 Given('{actor} is choosing how to play chess', async (w, actor: Actor) => {
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'chess');
+  await w.s.apply(openSpaceMode, actor, 'vs-bot', 'chess');
 });
 When(
   '{actor} starts a bot game with the 5+3 preset',
@@ -53,7 +52,9 @@ Then(
   }
 );
 When('{actor} opens custom bot setup', async (w, actor: Actor) => {
-  await w.s.apply(openGameChoice, actor, 'vs-bot');
+  const ui = await w.s.read(actorUi, actor);
+  if (!(await ui.get('play-bots-settings').isVisible()))
+    await w.s.apply(openSpaceMode, actor, 'vs-bot', 'chess');
 });
 Then(
   '{actor} can change the settings before starting the chess game',

@@ -18,7 +18,7 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
-import { GameSelected } from '@product/spaces-shared/games';
+import { GameScreenShown, GameSelected } from '@product/spaces-shared/games';
 import { composeSpaceRoomModule } from '@product/spaces-shared/load-game-plugins';
 import {
   SpaceHostObserved,
@@ -181,6 +181,9 @@ function openExampleRoom(
     ...(space.playing === undefined
       ? []
       : [GameSelected({ game: space.playing })]),
+    ...(space.screen === undefined
+      ? []
+      : [GameScreenShown({ screen: space.screen })]),
   ]);
   const observePresence = (): void => {
     const payload = log.presence(room.roster(), space.host.id);

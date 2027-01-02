@@ -7,10 +7,12 @@ import type {
   GameClientDefinition,
   GameDefinition,
 } from '@product/spaces-shared/game';
+import type { SpaceModeDefinition } from '@product/spaces-shared/space-mode';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import { GamesRegistryProvider } from './games-registry-context';
+import { SpaceModesProvider } from './space-modes-context';
 import type { SpaceRoomModule } from './space-module-context';
 import { SpaceModuleProvider } from './space-module-context';
 import {
@@ -22,6 +24,7 @@ import {
 export type GamesBootstrapFromPluginsProps = {
   readonly games: readonly GameDefinition[];
   readonly clients: readonly GameClientDefinition[];
+  readonly modes?: readonly SpaceModeDefinition[] | undefined;
   readonly ready?: boolean | undefined;
   readonly children: JSX.Element;
 };
@@ -93,9 +96,11 @@ export function GamesBootstrapFromPlugins(
   return (
     <SpaceModuleProvider value={spaceRoomModule}>
       <GamesRegistryProvider value={props.clients}>
-        <TurnGamesProvider rules={rules()} presentations={presentations()}>
-          <GameFeedback>{props.children}</GameFeedback>
-        </TurnGamesProvider>
+        <SpaceModesProvider value={props.modes ?? []}>
+          <TurnGamesProvider rules={rules()} presentations={presentations()}>
+            <GameFeedback>{props.children}</GameFeedback>
+          </TurnGamesProvider>
+        </SpaceModesProvider>
       </GamesRegistryProvider>
     </SpaceModuleProvider>
   );

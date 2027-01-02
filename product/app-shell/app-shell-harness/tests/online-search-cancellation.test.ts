@@ -111,7 +111,7 @@ test.each(['socket', 'HTTP'])(
     expect(phone.stops).toEqual([]);
     expect(socket?.steps() ?? []).not.toContain('stop');
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
   },
   120_000
 );

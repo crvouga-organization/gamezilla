@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionspong) |  | 0 |
-| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [present 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [poki.computer-opponent.pong](../rivals/POKI.md#pokicomputer-opponentpong) 3/5 | 3 |
 | Graded computer difficulty | unmatched | [present 4/5](../OURS.md#ourscomputer-difficultypong) |  | 2 |
 | Computer characters | unmatched | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 1 |

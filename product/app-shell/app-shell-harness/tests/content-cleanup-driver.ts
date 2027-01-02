@@ -2,7 +2,7 @@ import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 
 const SCREENS: Readonly<Record<string, readonly string[]>> = {
   library: ['content-library', 'content-play-packs'],
-  choices: ['game-choices', 'game-choice-puzzle-build'],
+  choices: ['space-modes', 'space-mode-puzzle-build'],
   mine: [
     'content-library',
     'content-library-mine',
@@ -35,7 +35,7 @@ const SCREENS: Readonly<Record<string, readonly string[]>> = {
 
 const LEADS: Readonly<Record<string, string>> = {
   'library:nav-back': 'choices',
-  'choices:game-choice-puzzle-build': 'mine',
+  'choices:space-mode-puzzle-build': 'mine',
   'mine:content-draft-river-document': 'builder',
   'mine:nav-back': 'choices',
   'builder:content-open-publish': 'publish',

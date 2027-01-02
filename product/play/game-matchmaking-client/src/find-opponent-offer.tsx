@@ -26,7 +26,7 @@ const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
  * or watching the host's search and game for anyone else in the space.
  */
 export function FindOpponentOffer(props: {
-  readonly gameId: string;
+  readonly gameId?: string | undefined;
   /** What seeking is for, as the game says it. */
   readonly children?: JSX.Element;
 }): JSX.Element {
@@ -45,13 +45,13 @@ export function FindOpponentOffer(props: {
   const search = useCurrentSearch(scope.searches.rows);
   const watchLive = () =>
     !seeks() &&
-    scope.games
-      .rows()
-      .some(
-        (row) =>
-          row.outcome === 'ongoing' &&
-          findPositionRules(rules, row.fen)?.id === props.gameId
-      );
+    scope.games.rows().some((row) => {
+      if (row.outcome !== 'ongoing') return false;
+      const rulesForGame = findPositionRules(rules, row.fen);
+      return props.gameId === undefined
+        ? rulesForGame !== undefined
+        : rulesForGame?.id === props.gameId;
+    });
   const offer = (): string => {
     if (holdsBack(game())) return 'return';
     return seeks() ? 'seek' : 'watch';

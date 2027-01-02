@@ -1,10 +1,9 @@
 import { expect } from 'bun:test';
 import { putOtherDeviceInSpace } from '@product/friends-harness/space-idle.steps';
 import { rememberedSpaceGuests } from '@product/friends-harness/spaces.steps';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   attemptGoBackToGameChoice,
-  attemptOpenGameChoice,
   attemptPickGame,
   goBackToGameChoiceOffered,
   hostChoosesGameShown,
@@ -62,7 +61,7 @@ async function picked(
   followers: readonly string[]
 ): Promise<void> {
   await w.s.apply(focusActor, device);
-  await w.s.apply(pickGame, device, gameOf(w).shared.id);
+  await w.s.apply(openSpaceMode, device, 'vs-human', gameOf(w).shared.id);
   for (const actor of followers) await untilView(w, actor, 'game', FOLLOW_MS);
 }
 
@@ -99,9 +98,9 @@ When(
   }
 );
 
-When("{actor} opens one of the game's choices", async (w, actor: Actor) => {
+When("{actor} tries to leave the host's choice", async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
-  await w.s.apply(attemptOpenGameChoice, actor);
+  await w.s.apply(attemptGoBackToGameChoice, actor, gameOf(w).shared.id);
 });
 
 Given('{actor} has picked the game for the space', async (w, host: Actor) =>
@@ -135,12 +134,17 @@ Given(
 );
 
 Then(
-  "{actor}'s phone is shown the game's choices within {int} seconds",
+  "{actor} is shown the host's choice within {int} seconds",
   async (w, actor: Actor, seconds: number) =>
     untilView(w, actor, 'game', seconds * SECOND_MS)
 );
 Then(
-  "{actor}'s phone and her other device are shown the game's choices within {int} seconds",
+  "{actor}'s phone is shown the host's choice within {int} seconds",
+  async (w, actor: Actor, seconds: number) =>
+    untilView(w, actor, 'game', seconds * SECOND_MS)
+);
+Then(
+  "{actor}'s phone and her other device are shown the host's choice within {int} seconds",
   async (w, actor: Actor, seconds: number) => {
     await untilView(w, actor, 'game', seconds * SECOND_MS);
     await untilView(w, otherDevice(actor), 'game', seconds * SECOND_MS);

@@ -1,9 +1,15 @@
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  Details,
+  Narrative,
+} from '@platform/ui-semantic-client/semantic-content';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import { AfterOpening } from '@product/space-ui-client/visit';
 import {
   GameSetupMode,
   GameSetupModeContext,
+  SpaceGameSelect,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
 import { useOfferGameInvites } from '@product/spaces-client/space-management-context';
@@ -162,6 +168,7 @@ function setupBody(
                 <FriendTerms session={props.session} choices={friend} />
               }
             >
+              {props.session.presets}
               {bot.difficulty()}
             </Show>
           </Show>
@@ -241,6 +248,49 @@ function PlayerSetup(props: {
   );
 }
 
+function SessionGoalHelp(props: {
+  readonly bots: boolean;
+  readonly goal: string | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={props.goal}>
+      {(goal) => (
+        <Details
+          purpose="help"
+          title={t`How to play`}
+          toggleTestId={props.bots ? 'play-bots-guide' : 'play-friend-guide'}
+        >
+          <Narrative purpose="body">{goal()}</Narrative>
+        </Details>
+      )}
+    </Show>
+  );
+}
+
+function SetupAside(props: { readonly state: SetupState }): JSX.Element {
+  return (
+    <Show when={props.state.table()}>
+      {(live) => (
+        <AfterOpening>
+          <Show
+            when={props.state.bots()}
+            fallback={<TableTerms session={live()} />}
+          >
+            <SetupTerms session={live()} />
+          </Show>
+        </AfterOpening>
+      )}
+    </Show>
+  );
+}
+
+function setupClock(
+  live: ReturnType<SetupState['table']>
+): ReturnType<typeof setupTimeControl> | 'configurable' {
+  return live ? setupTimeControl(live.setup, live.status) : 'configurable';
+}
+
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const state = useSessionSetup(props);
   const { gameName, bots, table } = state;
@@ -263,28 +313,24 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       }
       screenId={props.session.mode}
       dock={<AfterOpening>{setupDock(props, state)}</AfterOpening>}
-      aside={
-        table() ? (
-          <AfterOpening>
-            <Show when={table()}>
-              {(live) => (
-                <Show when={bots()} fallback={<TableTerms session={live()} />}>
-                  <SetupTerms session={live()} />
-                </Show>
-              )}
-            </Show>
-          </AfterOpening>
-        ) : undefined
-      }
+      aside={<SetupAside state={state} />}
     >
       <PlayConditions
         play={bots() ? 'bots' : 'friends'}
         phase={table() ? 'setup' : 'entry'}
-        name={gameName ?? props.session.title}
-        goal={props.session.goal}
-        clock={setupTimeControlOrDefault()}
+        name={gameName() ?? props.session.title}
+        goal={table() ? props.session.goal : undefined}
+        clock={setupClock(table())}
       />
       <Show when={!table() || !bots()}>
+        <SpaceGameSelect
+          disabled={table() !== null}
+          help={
+            table() === null ? (
+              <SessionGoalHelp bots={bots()} goal={props.session.goal} />
+            ) : undefined
+          }
+        />
         <PlayerSetup session={props.session} open={table() !== null} />
       </Show>
       <AfterOpening>
@@ -293,11 +339,4 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       </AfterOpening>
     </FrameLobbyPage>
   );
-
-  function setupTimeControlOrDefault() {
-    const live = table();
-    return live
-      ? setupTimeControl(live.setup, live.status)
-      : ('configurable' as const);
-  }
 }

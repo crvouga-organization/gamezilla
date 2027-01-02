@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const menuChoices = readFileSync(
-  new URL('../src/game-menu-choices.tsx', import.meta.url),
+const spaceModes = readFileSync(
+  new URL('../src/space-modes.tsx', import.meta.url),
   'utf8'
 );
 
@@ -12,9 +12,9 @@ const sharedScreens = readFileSync(
 );
 
 // regression: game-menu-deferred-chunk
-test('puzzle pack screens load apart from the game menu', () => {
+test('puzzle pack screens load apart from the space mode registry', () => {
   const experience = '@product/game-puzzle-client/puzzle-packs-experience';
-  expect(menuChoices + sharedScreens).not.toMatch(
+  expect(spaceModes + sharedScreens).not.toMatch(
     new RegExp(
       String.raw`import\s*\{[^}]*PuzzlePacksExperience[^}]*\}\s*from\s*['"]${experience}['"]`
     )
@@ -23,5 +23,5 @@ test('puzzle pack screens load apart from the game menu', () => {
     `import('${experience}')`
   );
   expect(sharedScreens).toContain('deferredComponent(');
-  expect(menuChoices).toContain('<PuzzlePacksExperience');
+  expect(spaceModes).toContain('<PuzzlePacksExperience');
 });

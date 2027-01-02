@@ -1,7 +1,4 @@
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -12,8 +9,7 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function settings(w: HarnessWorld, actor: string) {
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'chess');
-  await w.s.apply(openGameChoice, actor, 'settings');
+  await w.s.apply(openSpaceMode, actor, 'settings', 'chess');
 }
 
 Given('{actor} opens chess settings', settings);

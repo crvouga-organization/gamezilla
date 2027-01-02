@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import { JOURNEY_WAIT_MS } from '@product/app-shell-harness/journey-gestures';
 import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-library-navigation';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const unused = (): never => {
   throw new Error('Unexpected driver operation');
@@ -9,21 +10,15 @@ const unused = (): never => {
 
 function shownOn(screen: string, id: string): boolean {
   return (
-    (screen === 'games' && id === 'game-menu-numberlink') ||
     (screen === 'choice' &&
-      ['game-choices', 'game-choice-puzzle-build'].includes(id)) ||
+      [Handles.spaceModes, Handles.spaceMode('puzzle-build')].includes(id)) ||
     (screen === 'library' &&
       ['content-library', 'content-library-mine'].includes(id))
   );
 }
 
-function after(place: string): string {
-  return place === 'games' ? 'choice' : 'library';
-}
-
-function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
-  let screen = initial;
-  let from = initial;
+function restoringLibrary(destinationAppears: boolean) {
+  let screen = 'choice';
   const taps: string[] = [];
   const destinationWaits: number[] = [];
   const original = new Error(
@@ -32,7 +27,7 @@ function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
   const shown = (id: string): boolean => shownOn(screen, id);
   const visible: DriverNode['expect']['visible'] = async (options) => {
     destinationWaits.push(options?.timeoutMs ?? 0);
-    if (screen === 'loading' && destinationAppears) screen = after(from);
+    if (screen === 'loading' && destinationAppears) screen = 'library';
     if (screen === 'loading') throw new Error('Destination never appeared');
   };
   const ui: Driver = {
@@ -62,10 +57,9 @@ function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
       tap: async () => {
         taps.push(id);
         if (taps.length > 1) {
-          screen = after(screen);
+          screen = 'library';
           return;
         }
-        from = screen;
         screen = 'loading';
         throw original;
       },
@@ -76,10 +70,11 @@ function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
 }
 
 // regression: content-library-interrupted-selection-before-destination-paint
+// regression: content-library-game-menu-removed-during-restoration
 test('a removed library choice waits for its delayed destination without clicking again', async () => {
   const fixture = restoringLibrary(true);
   await openPuzzlePacksLibrary(fixture.ui, 'numberlink', 'build');
-  expect(fixture.taps).toEqual(['game-choice-puzzle-build']);
+  expect(fixture.taps).toEqual([Handles.spaceMode('puzzle-build')]);
   expect(fixture.destinationWaits).toContain(JOURNEY_WAIT_MS);
   expect(await fixture.ui.get('content-library-mine').isVisible()).toBe(true);
 });
@@ -89,27 +84,6 @@ test('an interrupted library selection preserves its original error when the des
   await expect(
     openPuzzlePacksLibrary(fixture.ui, 'numberlink', 'build')
   ).rejects.toBe(fixture.original);
-  expect(fixture.taps).toEqual(['game-choice-puzzle-build']);
-  expect(fixture.destinationWaits).toEqual([JOURNEY_WAIT_MS]);
-});
-
-// regression: content-library-game-menu-removed-during-restoration
-test('a removed game menu waits for the restored choices without tapping it again', async () => {
-  const fixture = restoringLibrary(true, 'games');
-  await openPuzzlePacksLibrary(fixture.ui, 'numberlink', 'build');
-  expect(fixture.taps).toEqual([
-    'game-menu-numberlink',
-    'game-choice-puzzle-build',
-  ]);
-  expect(fixture.destinationWaits).toContain(JOURNEY_WAIT_MS);
-  expect(await fixture.ui.get('content-library-mine').isVisible()).toBe(true);
-});
-
-test('a removed game menu retains its tap error if the library never appears', async () => {
-  const fixture = restoringLibrary(false, 'games');
-  await expect(
-    openPuzzlePacksLibrary(fixture.ui, 'numberlink', 'build')
-  ).rejects.toBe(fixture.original);
-  expect(fixture.taps).toEqual(['game-menu-numberlink']);
+  expect(fixture.taps).toEqual([Handles.spaceMode('puzzle-build')]);
   expect(fixture.destinationWaits).toEqual([JOURNEY_WAIT_MS]);
 });

@@ -31,7 +31,7 @@
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-options) |  | 0 |
-| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [present 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [unblock-me.move-help-in-play](../rivals/UNBLOCK_ME.md#unblock-memove-help-in-play) | 1 |
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [unblock-me.friends-list](../rivals/UNBLOCK_ME.md#unblock-mefriends-list) | 1 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |

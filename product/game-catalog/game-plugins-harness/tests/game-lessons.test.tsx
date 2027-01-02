@@ -31,7 +31,6 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
     const ui = mountMenu(game, { progress: memoryProgress().progress });
     try {
       await ui.launch();
-      await ui.get('game-choice-how-to-play').tap();
       await ui.get('practice-continue').tap();
       const actions = practiceControls[id];
       expect(actions?.length).toBe(lesson.length);
@@ -51,7 +50,6 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
         else await ui.get('practice-complete-dialog').expect.hidden();
         await ui.get('practice-next').tap();
       }
-      await ui.get('game-choice-how-to-play').tap();
       expect(await ui.get('practice-lesson-1').attribute('data-state')).toBe(
         'done'
       );
@@ -77,7 +75,6 @@ test('retrying a Quoridor wall discards the preview and lets the player place it
   const ui = mountMenu(game);
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-1').tap();
     await ui.get('practice-board-action-e2').wait('enabled');
     await ui.get('practice-board-action-e2').key('enter');
@@ -109,7 +106,6 @@ type SpokenLine = () => { text: string; enabled: boolean };
 
 async function playGuidedKnight(ui: LessonUi, speech: SpokenLine) {
   await ui.launch();
-  await ui.get('game-choice-how-to-play').tap();
   await ui.get('practice-lesson-3').tap();
   await ui.get('practice-prompt').wait('visible');
   expect(speech().text).toContain('Knights jump');
@@ -157,7 +153,6 @@ async function expectRememberedLessons(
   });
   try {
     await reopened.launch();
-    await reopened.get('game-choice-how-to-play').tap();
     expect(
       await reopened.get('practice-lesson-3').attribute('data-state')
     ).toBe('done');
@@ -215,7 +210,6 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
   });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-9').tap();
     await ui.get('practice-board-column-1').tap();
     await ui
@@ -240,7 +234,6 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
   });
   try {
     await reopened.launch();
-    await reopened.get('game-choice-how-to-play').tap();
     expect(
       await reopened.get('practice-lesson-9').attribute('data-state')
     ).toBe('done');
@@ -263,7 +256,6 @@ test('game lessons play board sounds and game cues on moves and completion', asy
   });
   try {
     await connectFourUi.launch();
-    await connectFourUi.get('game-choice-how-to-play').tap();
     await connectFourUi.get('practice-lesson-1').tap();
     await connectFourUi.get('practice-prompt').wait('visible');
     await connectFourUi.get('practice-board-column-4').tap();
@@ -287,7 +279,6 @@ test('game lessons play board sounds and game cues on moves and completion', asy
   });
   try {
     await chessUi.launch();
-    await chessUi.get('game-choice-how-to-play').tap();
     await chessUi.get('practice-lesson-1').tap();
     await chessUi.get('practice-prompt').wait('visible');
     const playsBefore = chessAudio.playedSources().length;
@@ -310,7 +301,6 @@ test('Quoridor Hill compares all four routes and lets South rewind a complete ro
   const ui = mountMenu(game);
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-7').tap();
     await ui.get('compare-routes').tap();
     await ui.get('route-2').tap();
@@ -349,7 +339,6 @@ test('finishing the last lesson first revisits the missing lesson before returni
   const ui = mountMenu(game, { progress: store.progress });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get(`practice-lesson-${lesson.length}`).tap();
     await ui.get('practice-prompt').wait('visible');
     await present(practiceControls['chess']?.at(-1), 'last chess lesson')(ui);
@@ -359,7 +348,7 @@ test('finishing the last lesson first revisits the missing lesson before returni
     await ui.get('practice-board-square-f3').key('enter');
     await ui.get('practice-next').expect.text('Done');
     await ui.get('practice-next').tap();
-    await ui.get('game-choice-how-to-play').expect.visible();
+    await ui.get('practice-course-complete').expect.visible();
     expect(store.saved.size).toBe(lesson.length);
   } finally {
     await ui.close();
@@ -380,7 +369,6 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
     const ui = mountMenu(game, { progress: store.progress });
     try {
       await ui.launch();
-      await ui.get('game-choice-how-to-play').tap();
       const row = ui.get('practice-lesson-' + (index + 1));
       await row.tap();
       await ui.get('practice-hint').tap();
@@ -438,7 +426,6 @@ test('connect-four lets players solve every extra defense without finishing the 
   ];
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-12').tap();
     await ui.get('practice-series').tap();
     await ui.get('series-board-column-4').tap();
@@ -474,7 +461,6 @@ test('hearts Spot practice explains a lower discard and guides the second decisi
   });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-7').tap();
     const prompt = ui.get('practice-prompt');
     await ui.get('practice-board-card-JH').tap();

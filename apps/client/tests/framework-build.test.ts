@@ -102,7 +102,7 @@ test('the shared game screens compile with the production web toolchain and no g
     'module ids are `/`-separated on every OS'
   ).toEqual([]);
   for (const screen of [
-    '/product/play/game-menu-client/src/game-menu.tsx',
+    '/product/play/game-menu-client/src/space-modes.tsx',
     '/product/play/game-session-client/src/game-session-screen.tsx',
     '/product/play/game-session-client/src/game-history.tsx',
     '/product/play/game-matchmaking-client/src/multiplayer-screen.tsx',
@@ -115,7 +115,7 @@ test('the shared game screens compile with the production web toolchain and no g
       screen
     ).toBe(true);
   const api: Record<keyof typeof framework, true> = {
-    GameMenu: true,
+    SPACE_MODE_DEFINITIONS: true,
     defineGameClient: true,
     games: true,
   };

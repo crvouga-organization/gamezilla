@@ -1,6 +1,6 @@
 import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { hostSpace, tap } from './journey-gestures';
+import { hostSpace, openGameSetupInSpace } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import {
   expectMultiplayerLoss,
@@ -21,8 +21,7 @@ async function findPong(host: JourneyHost): Promise<PongJourneyStart> {
   await prepareMultiplayerPair(host);
   const find = async (ui: Driver) => {
     await hostSpace(ui);
-    await tap(ui, 'game-menu-pong');
-    await tap(ui, 'game-choice-multiplayer');
+    await openGameSetupInSpace(ui, 'pong', 'multiplayer');
     await retirePreviousMultiplayer(ui);
     await openMultiplayerFind(ui);
     await tapFindOpponent(ui);

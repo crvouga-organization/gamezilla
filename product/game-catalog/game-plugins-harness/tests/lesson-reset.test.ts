@@ -12,7 +12,6 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
     const ui = mountMenu(game, { progress: store.progress });
     try {
       await ui.launch();
-      await ui.get('game-choice-how-to-play').tap();
       await ui.get('practice-course-complete').wait('visible');
       await ui.get('practice-settings').tap();
       await ui.get('practice-settings-surface').wait('visible');

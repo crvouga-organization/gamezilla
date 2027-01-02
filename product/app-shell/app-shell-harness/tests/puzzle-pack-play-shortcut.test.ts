@@ -6,10 +6,7 @@ import { openPuzzlePacksLibrary } from '@product/app-shell-harness/puzzle-packs-
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import { starterEditions } from '@product/game-puzzle-shared/bundled-content';
-import {
-  goBackInGame,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { goBackInGame } from '@product/game-session-harness/game-navigation';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
@@ -72,10 +69,9 @@ for (const { gameId } of GAME_PUZZLE_PACKS) {
     await using s = await openHarness();
     await s.apply(signInWithGoogle, actor);
     await s.apply(startSpace, actor);
-    await s.apply(pickGame, actor, gameId);
     const ui = await s.read(actorUi, actor);
     const board = ui.get('content-attempt');
-    const play = ui.get(Handles.gameChoice('puzzle-library'));
+    const play = ui.get(Handles.spaceMode('puzzle-library'));
     const { puzzle, pack, saved } = await leaveTwoUnfinished(s, gameId);
     const card = ui.get('content-pack-continue-card');
     await card.expect.text(puzzle.title, { exact: false });

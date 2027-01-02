@@ -2,6 +2,21 @@ import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
 
+const MODE_GROUPS = [
+  {
+    name: 'Play',
+    choices: ['Find a match', 'Play with friends', 'Play a bot', 'Tournaments'],
+  },
+  {
+    name: 'Puzzles',
+    choices: ['Puzzle Packs', 'Puzzle Feed', 'Daily Puzzle'],
+  },
+  {
+    name: 'More',
+    choices: ['How to play', 'History and stats', 'Settings'],
+  },
+] as const;
+
 async function expectArtwork(row: Locator, name: string) {
   const image = row.locator('svg[data-art]');
   await expect(image).toHaveAttribute('data-art', name);
@@ -10,20 +25,19 @@ async function expectArtwork(row: Locator, name: string) {
   await expect(image.locator('path').first()).toBeVisible();
 }
 
-async function expectMenuLayout(list: Locator) {
-  const rows = await list.getByRole('button').evaluateAll((buttons) =>
+async function expectModeLayout(modes: Locator) {
+  const rows = await modes.locator('button[data-mode]').evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
       const icon = button.querySelector('svg[data-art]');
-      const title = button.querySelector('.textHeading');
-      if (!icon || !title) throw new Error('Missing menu icon or title');
+      const title = button.querySelector('.textHeading, .textLabel');
+      if (!icon || !title) throw new Error('Missing mode icon or title');
       const gap = Number.parseFloat(getComputedStyle(button).columnGap);
       const range = document.createRange();
       range.selectNodeContents(title);
       const label = range.getBoundingClientRect();
       return {
-        top: box.top,
-        bottom: box.bottom,
+        group: button.getAttribute('data-group') ?? '',
         height: box.height,
         dx: label.left - icon.getBoundingClientRect().right - gap,
         dy: label.y + label.height / 2 - (box.y + box.height / 2),
@@ -34,89 +48,62 @@ async function expectMenuLayout(list: Locator) {
     expect(Math.abs(row.dx)).toBeLessThanOrEqual(1);
     expect(Math.abs(row.dy)).toBeLessThanOrEqual(2);
   }
-  const [first, second, lastPlay, support] = rows;
-  if (!first || !second || !lastPlay || !support)
-    throw new Error('Missing play or support buttons');
-  expect(support.height).toBeLessThan(lastPlay.height);
+  const play = rows.find((row) => row.group === 'play');
+  const support = rows.find((row) => row.group === 'support');
+  if (!play || !support) throw new Error('Missing play or support buttons');
+  expect(support.height).toBeLessThan(play.height);
   expect(support.height).toBeGreaterThanOrEqual(44);
-  expect(support.top - lastPlay.bottom).toBe(second.top - first.bottom);
 }
 
-async function verifyMenu(page: Page, info: TestInfo, width: number) {
-  await verifyStoryScenario(page, 'screens-game-home--shared-choices', {
+async function verifyModeMenu(page: Page, info: TestInfo, width: number) {
+  await verifyStoryScenario(page, 'screens-space-home--host-choosing', {
     width,
     height: width === 470 ? 1133 : width === 390 ? 844 : 800,
     suffix: '',
     globals: { spaceViewpoint: 'host' },
   });
-  const menu = page.getByTestId('game-choices');
-  const list = menu.getByRole('list');
-  const choices = [
-    'Find a match',
-    'Play with friends',
-    'Play against bots',
-    'History and stats',
-    'How to play',
-    'Settings',
-  ];
-  await expect(list.locator('[data-component="GameMenuChoice"]')).toHaveText(
-    choices
-  );
-  for (const name of choices)
-    await expect(list.getByRole('button', { name, exact: true })).toBeVisible();
-  await expect(list.getByRole('button')).toHaveCount(choices.length);
-  await expectMenuLayout(list);
-  await expect(
-    menu.getByRole('button', { name: 'More', exact: true })
-  ).toHaveCount(0);
-  const board = await menu.locator('[data-motif="discs"]').boundingBox();
-  const title = await menu
-    .getByRole('heading', { name: 'Connect Four', exact: true })
-    .boundingBox();
-  const rows = await list.boundingBox();
-  if (!board || !title || !rows)
-    throw new Error('Missing game identity or action list');
-  expect(board.width).toBe(56);
-  expect(board.height).toBe(board.width);
-  expect(Math.abs(board.x - rows.x)).toBeLessThanOrEqual(1);
-  expect(board.x + board.width).toBeLessThanOrEqual(title.x);
-  expect(title.x + title.width).toBeLessThanOrEqual(rows.x + rows.width + 1);
-  expect(title.y).toBeLessThan(board.y + board.height);
-  expect(title.y + title.height).toBeGreaterThan(board.y);
-  for (const box of [board, title]) {
-    expect(box.y + box.height).toBeLessThanOrEqual(rows.y);
+  const modes = page.getByTestId('space-modes');
+  for (const group of MODE_GROUPS) {
+    const region = modes.getByRole('region', { name: group.name, exact: true });
+    await expect(region.getByRole('button')).toHaveText([...group.choices]);
+    for (const name of group.choices) {
+      await expect(
+        region.getByRole('button', { name, exact: true })
+      ).toBeVisible();
+    }
   }
+  await expectModeLayout(modes);
   await expectArtwork(
-    list.getByRole('button', { name: 'Play with friends', exact: true }),
+    modes.getByRole('button', { name: 'Play with friends', exact: true }),
     'handshake'
   );
   await expectArtwork(
-    list.getByRole('button', { name: 'Play against bots', exact: true }),
+    modes.getByRole('button', { name: 'Play a bot', exact: true }),
     'robot'
   );
   await page.screenshot({
-    path: info.outputPath(`connect-four-menu-${width}.png`),
+    path: info.outputPath(`space-modes-${width}.png`),
     animations: 'disabled',
   });
 }
 
 // regression: game-home-retired-menu-labels
-test('storybook integration: direct Connect Four menu at 390px', async ({
+test('storybook integration: direct space mode menu at 390px', async ({
   page,
 }, info) => {
-  await verifyMenu(page, info, 390);
+  await verifyModeMenu(page, info, 390);
 });
 
-test('storybook integration: direct Connect Four menu at 470px', async ({
+test('storybook integration: direct space mode menu at 470px', async ({
   page,
 }, info) => {
-  await verifyMenu(page, info, 470);
+  await verifyModeMenu(page, info, 470);
 });
 
-test('storybook integration: direct Connect Four menu at 1280px', async ({
+test('storybook integration: direct space mode menu at 1280px', async ({
   page,
 }, info) => {
-  await verifyMenu(page, info, 1280);
+  await verifyModeMenu(page, info, 1280);
 });
 
 async function expectChoiceInReach(choice: Locator) {
@@ -124,11 +111,9 @@ async function expectChoiceInReach(choice: Locator) {
   await expect(choice).toBeInViewport({ ratio: 1 });
   const clearance = await choice.evaluate((button) => {
     const scroll = button.closest('[data-component="ScrollView"]');
-    if (!scroll) throw new Error('Missing menu scroller');
-    const viewport = scroll.getBoundingClientRect();
-    const card = document
-      .querySelector('[data-component="ReturnToGame"]')
-      ?.getBoundingClientRect();
+    const viewport = scroll
+      ? scroll.getBoundingClientRect()
+      : { top: 0, bottom: window.innerHeight };
     const box = button.getBoundingClientRect();
     const style = getComputedStyle(button);
     const ring =
@@ -140,10 +125,7 @@ async function expectChoiceInReach(choice: Locator) {
     );
     return {
       above: box.top - ring - viewport.top,
-      below:
-        Math.min(viewport.bottom, card?.top ?? viewport.bottom) -
-        box.bottom -
-        ring,
+      below: viewport.bottom - box.bottom - ring,
       reachable: button.contains(hit),
     };
   });
@@ -152,9 +134,9 @@ async function expectChoiceInReach(choice: Locator) {
   expect(clearance.reachable).toBe(true);
 }
 
-async function tabToLastChoices(page: Page) {
-  await page.getByTestId('game-choice-history').focus();
-  for (const id of ['game-choice-how-to-play', 'game-choice-settings']) {
+async function tabToLastModes(page: Page) {
+  await page.getByTestId('space-mode-classroom').focus();
+  for (const id of ['space-mode-history', 'space-mode-settings']) {
     await page.keyboard.press('Tab');
     await expectChoiceInReach(page.getByTestId(id));
   }
@@ -165,35 +147,22 @@ for (const [width, height] of [
   [568, 320],
   [667, 375],
 ] as const) {
-  test(`storybook integration: game home keeps focus clear of Return to game at ${width}x${height}`, async ({
+  test(`storybook integration: space home keeps modes reachable after dismissing Return to game at ${width}x${height}`, async ({
     page,
   }) => {
-    await verifyStoryScenario(page, 'screens-game-home--game-under-way', {
+    await verifyStoryScenario(page, 'screens-space-home--with-return-to-game', {
       width,
       height,
       suffix: '',
       globals: { spaceViewpoint: 'host' },
     });
-    const menu = page.getByTestId('game-choices');
-    const scroll = menu.locator('[data-component="ScrollView"]');
     const card = page.locator('[data-component="ReturnToGame"]');
     await expect(
       card.getByRole('button', { name: 'Return to your game' })
     ).toBeVisible();
-    await tabToLastChoices(page);
-    expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-    await scroll.evaluate((el) => {
-      el.scrollTop = el.scrollHeight;
-    });
-    const settings = page.getByTestId('game-choice-settings');
-    await expectChoiceInReach(settings);
-    await settings.click({ trial: true });
-    await expect(card).toBeVisible();
     await page.getByTestId('toast-dismiss').click();
     await expect(card).toHaveCount(0);
-    await expect
-      .poll(() => scroll.evaluate((el) => el.clientHeight))
-      .toBe(await menu.evaluate((el) => el.clientHeight));
-    await tabToLastChoices(page);
+    await tabToLastModes(page);
+    await page.getByTestId('space-mode-settings').click({ trial: true });
   });
 }

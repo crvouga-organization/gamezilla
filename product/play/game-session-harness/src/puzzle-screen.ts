@@ -9,6 +9,11 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
+import {
+  chooseSpaceGameAndMode,
+  gameFamilyOf,
+  selectSpaceGame,
+} from '@product/test-world-harness/game-tiles';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { pressToFirstHint, readPuzzleIdeaShown } from './puzzle-first-hint';
 import {
@@ -154,14 +159,19 @@ async function openPuzzleChoice(
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
   if (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) return;
-  if (await ui.get(Handles.puzzleFeedSetup).isVisible()) return;
-  if (!(await ui.get(Handles.gameChoice('puzzle')).isVisible())) {
-    await ui.get(Handles.gameMenu(gameId)).tap({ timeoutMs: WAIT_MS });
-    await ui
-      .get(Handles.gameChoice('puzzle'))
-      .expect.visible({ timeoutMs: WAIT_MS });
+  if (!(await ui.get(Handles.puzzleFeedSetup).isVisible())) {
+    const mode = ui.get(Handles.spaceMode('puzzle'));
+    await mode.expect.visible({ timeoutMs: WAIT_MS });
+    await mode.tap({ timeoutMs: WAIT_MS });
+    await ui.get(Handles.puzzleFeedSetup).wait('visible', {
+      timeoutMs: WAIT_MS,
+      visibleOr: [Handles.puzzleFeedPlayScreen],
+    });
   }
-  await ui.get(Handles.gameChoice('puzzle')).tap({ timeoutMs: WAIT_MS });
+  if (await ui.get(Handles.puzzleFeedSetup).isVisible()) {
+    await selectSpaceGame(ui, gameFamilyOf(s, gameId));
+    await chooseSpaceGameAndMode(s, ui, gameId);
+  }
 }
 
 export const openPuzzleFeed = scenarioAction({
@@ -207,7 +217,7 @@ export const leavePuzzleForGameChoices = scenarioAction({
     if (await ui.get(Handles.puzzleFeedSetup).isVisible())
       await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
     await ui
-      .get(Handles.gameChoice('puzzle'))
+      .get(Handles.spaceMode('puzzle'))
       .expect.visible({ timeoutMs: WAIT_MS });
   },
 });
@@ -222,7 +232,7 @@ async function stepTowardPuzzles(
     (await ui.get(Handles.puzzleFeedSetup).isVisible())
   )
     return true;
-  const puzzle = ui.get(Handles.gameChoice('puzzle'));
+  const puzzle = ui.get(Handles.spaceMode('puzzle'));
   if (await puzzle.isVisible()) {
     await puzzle.tap({ timeoutMs: WAIT_MS });
     return null;

@@ -65,7 +65,7 @@ test.each([
     using phone = await observePhone(s);
     const destination =
       exit === 'Back' || exit === 'reconnect and Back'
-        ? Handles.gameChoices
+        ? Handles.spaceModes
         : 'multiplayer-find';
     await duringAdmittedStart(s, async () => {
       if (exit === 'Back') {
@@ -133,7 +133,7 @@ test.each(['reconnect', 'offline Back', 'offline restart'] as const)(
     const ui = await s.read(actorUi, 'alice');
     if (route === 'offline Back') {
       await s.apply(tap, Handles.navBack);
-      await ui.get(Handles.gameChoices).expect.visible();
+      await ui.get(Handles.spaceModes).expect.visible();
     }
     expect(await s.read(serverSearch, id)).toEqual(committed);
     await s.apply(restoreActorConnection, 'alice');
@@ -147,7 +147,7 @@ test.each(['reconnect', 'offline Back', 'offline restart'] as const)(
     expect(stopped.lease_until_ms).toBe(committed.lease_until_ms);
     expect(await s.read(waitingSearchCount)).toBe(0);
     const destination =
-      route === 'offline Back' ? Handles.gameChoices : 'multiplayer-find';
+      route === 'offline Back' ? Handles.spaceModes : 'multiplayer-find';
     await ui.get(destination).expect.visible();
     await ui.get('multiplayer-waiting').expect.hidden();
     if (route === 'offline Back') {
@@ -193,7 +193,7 @@ test('a delayed recovery Stop cannot renew the unconfirmed ticket when the phone
   await ui.get('multiplayer-find').expect.visible();
   await ui.get('multiplayer-waiting').expect.hidden();
   await s.apply(tap, Handles.navBack);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   phone.expectRecovery(id);
   expect(await s.read(startedTicketIds)).toEqual([id]);
   expect(await s.read(waitingSearchCount)).toBe(0);
@@ -254,7 +254,7 @@ test('phone recovery leaves a replacement laptop search on identical terms in co
   const first = await loseActivationReply(s, phone);
   await s.apply(tap, Handles.navBack);
   const ui = await s.read(actorUi, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 
   await laptopOnline(s);
   await s.apply(laptopTap, 'match-settings-connect-four');
@@ -294,5 +294,5 @@ test('phone recovery leaves a replacement laptop search on identical terms in co
   expect(await s.read(laptopSearch)).toEqual(replacement);
   expect(await s.read(searchOf)).toEqual(replacement);
   await laptop.get('multiplayer-waiting').expect.visible();
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);

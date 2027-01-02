@@ -51,7 +51,7 @@ test('storybook integration: the games a guest sees hold still whatever the host
   );
   await page.evaluate(() => document.fonts.ready);
   const title = page.locator('[data-component="SpaceLauncher"] h2');
-  const games = page.getByRole('region', { name: 'Games', exact: true });
+  const modes = page.getByRole('region', { name: 'Play', exact: true });
   const tops: number[] = [];
   for (const name of [
     'The host',
@@ -63,9 +63,9 @@ test('storybook integration: the games a guest sees hold still whatever the host
       const next = document.createElement('span');
       next.textContent = text;
       words.replaceWith(next);
-    }, `${name} is choosing a game`);
-    const box = await games.boundingBox();
-    if (!box) throw new Error('Missing games');
+    }, `${name} is choosing a mode`);
+    const box = await modes.boundingBox();
+    if (!box) throw new Error('Missing modes');
     tops.push(box.y);
     expect(
       await title.evaluate((node) => node.scrollWidth - node.clientWidth)

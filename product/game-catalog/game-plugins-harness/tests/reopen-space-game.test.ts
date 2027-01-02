@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   closeSpaceScreen,
   joinViaLink,
@@ -26,10 +23,8 @@ import { otherDevice } from '@product/test-world-harness/platform';
 import { focusActor } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
-function watchForGameMenus(page: HTMLElement, game: string) {
-  const selector = [Handles.gameMenu(game), Handles.gameChoices]
-    .map((id) => `[data-testid="${id}"]`)
-    .join(', ');
+function watchForGameMenus(page: HTMLElement) {
+  const selector = `[data-testid="${Handles.spaceModes}"]`;
   const shown = new Set<string | null>();
   const observer = new MutationObserver(() => {
     for (const menu of page.querySelectorAll(selector))
@@ -62,12 +57,11 @@ test('reopening a space whose game changed on another device shows loading until
   const otherUi = await s.read(actorUi, other);
   await s.apply(focusActor, other);
   await otherUi.get('space-use-this-device').tap();
-  await s.apply(pickGame, other, game);
-  await s.apply(openGameChoice, other, 'puzzle');
+  await s.apply(openSpaceMode, other, 'puzzle', game);
   await otherUi.get(Handles.puzzleFeedStart).tap();
   await otherUi.get(Handles.puzzleFeedBoardFrame).expect.visible();
   await s.apply(focusActor, phone);
-  using menus = watchForGameMenus(await s.read(actorPage, phone), game);
+  using menus = watchForGameMenus(await s.read(actorPage, phone));
   const ui = await s.read(actorUi, phone);
   await ui.get(Handles.spaceLobbyCard(link.slice('/space/'.length))).tap();
   await ui.get(Handles.spaceLoading).expect.visible();

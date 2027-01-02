@@ -1604,7 +1604,7 @@ A first computer game can offer Learn. In chess the first pawn lesson also offer
 
 **Limits.** Position-based lesson selection is currently available in chess. The app does not ask about prior skill.
 
-Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [source](../../product/play/game-menu-client/src/game-menu.tsx), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [source](../../product/play/game-session-client/src/use-first-game.ts), [ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game), [ours.first-chess-game-mobile.first-game](OURS.md#oursfirst-chess-game-mobilefirst-game)
+Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [source](../../product/play/game-menu-client/src/space-modes.tsx), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [source](../../product/play/game-session-client/src/use-first-game.ts), [ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game), [ours.first-chess-game-mobile.first-game](OURS.md#oursfirst-chess-game-mobilefirst-game)
 
 #### ours.paid-tier
 
@@ -2190,7 +2190,7 @@ Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-seed-pack
 
 present · 2/5
 
-A 60-second sprint and a survival streak have their own rows in the game menu and run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.
+A 60-second sprint and a survival streak have their own mode tiles (Puzzle Sprint and Puzzle Survival) on the space launcher and run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.
 
 **Why.** The formats exist, but scores stay on one device with no leaderboard, friends table or live race, which is why people play these modes elsewhere.
 
@@ -2238,7 +2238,7 @@ From Games in the lobby or an empty Search, players can choose Online and a game
 
 **Limits.** No choice such as any clock from 3 to 10 minutes exists.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [source](../../product/spaces/spaces-client/src/use-quick-play.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/space-modes.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [source](../../product/spaces/spaces-client/src/use-quick-play.tsx), [test](../../product/spaces/spaces-client/tests/new-space-paints-before-starting.test.tsx), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.rack-tools.word-tiles
 
@@ -2610,15 +2610,15 @@ Proof: [test](../../product/games/connect-four/connect-four-client/tests/connect
 
 #### ours.setup-presets
 
-partial · 4/5
+present · 4/5
 
-Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.
+Play a bot renders one-press setup preset buttons with a Last played marker alongside configurable settings, and multi-variant families offer a variant selector beside the Game select input. Matchmaking starts at 5+0 and remembers the last clock on this device.
 
-**Why.** Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps.
+**Why.** Play a bot offers one-press setup presets that remember the last played preset on the profile alongside custom settings, while matchmaking remembers the preferred clock per device.
 
 **Limits.** Matchmaking clocks remain device-local. Custom setups cannot be saved by name.
 
-Proof: [source](../../product/play/game-menu-client/src/game-menu-places.ts), [test](../../product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
+Proof: [source](../../product/play/game-menu-client/src/play-bots-mode-screen.tsx), [source](../../product/play/game-menu-client/src/game-client.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts), [test](../../product/games/chess/specs/setup-presets.feature), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
 
 #### ours.setup-presets.battleship
 
@@ -2790,7 +2790,7 @@ The first pawn move leads to an optional easy game. Nineteen lessons progress fr
 
 **Limits.** This is a beginner course. There is no long opening or strategy curriculum.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [source](../../product/play/game-menu-client/src/game-menu.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [source](../../product/play/game-menu-client/src/space-modes.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move)
 
 #### ours.structured-lessons.connect-four
 
@@ -2892,7 +2892,7 @@ A /play/chess link opens a board ready for the first move. The installed app’s
 
 **Why.** A link or the app icon needs no decision at all and a newcomer needs one press from home without any setting, but somebody who has a space and no game under way still needs two.
 
-**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. The two-press test covers the default Connect Four action. Inside a space, only four games have shortcuts.
+**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. The two-press test covers the default Connect Four action. Inside a space, the root screen lists modes first and each mode picks its game via a Game select input.
 
 Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [source](../../product/app-shell/app-shell-client/src/play-link-screen.tsx), [test](../../product/app-shell/app-shell-harness/tests/first-move-presses.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
 
@@ -3007,19 +3007,19 @@ Reach the first legal chess move from the front page without an account.
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | player | Open the front page. | An empty list titled Spaces says that New space leads to a game. No game is visible yet. | [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding) |
-| 2 | player | Press 1: New space. | A space is created at once and shows four Play now shortcuts and ten game tiles. | [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) |
-| 3 | player | Press 2: the Chess tile. | A menu opens with a match against strangers first, friends second and computer play third. | [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
-| 4 | player | Press 3: Play against bots. | One choice of three strengths, with easy selected, stands above Start game. Side and clock are folded into one settings row. | [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) |
-| 5 | player | Press 4: Start game. | The board opens with the guest as White, and a companion says hello. | [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) |
-| 6 | player | Presses 5 and 6: the e2 pawn, then e4. | Two dots mark the legal squares after the first press, and the second press plays the move. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
-| 7 | player | Start over and take the Vs bots shortcut instead. | The shortcut opens the board directly with the same defaults, so the first move needs four presses in all. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
-| 8 | player | Repeat on a phone through the game tile. | The same six presses lead to the first move, with New space and Start game at the bottom, near the thumb. | [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard) |
+| 2 | player | Press 1: New space. | A space is created at once and shows the mode-first launcher grouped into Play, Puzzles and More. | [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) |
+| 3 | player | Press 2: Play a bot (and confirm Chess in the Game select input if another game is selected). | Play a bot opens directly with a Game select input (Choose a game) at the top, followed by strength and Start game. | [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
+| 4 | player | Review setup inside Play a bot. | The Game select input shows Chess, one choice of three strengths (with easy selected) stands above Start game, and side and clock sit in one settings row. | [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) |
+| 5 | player | Press 3: Start game. | The board opens with the guest as White, and a companion says hello. | [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) |
+| 6 | player | Presses 4 and 5: the e2 pawn, then e4. | Two dots mark the legal squares after the first press, and the second press plays the move. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 7 | player | Or switch games inside Play a bot via the Game select input. | Opening Game shows Choose a game so any eligible game can be picked without returning to the space root. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 8 | player | Repeat on a phone through Play a bot. | The same mode-first flow leads to the first move, with New space and Start game at the bottom, near the thumb. | [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard) |
 
-**Complete when.** First chess move after six presses through the game tile, or four through the Vs bots shortcut.
+**Complete when.** First chess move after five presses from the front page through New space, Play a bot and Start game (with Chess selected by default).
 
 **Branches**
 
-- Shortcuts exist only for Numberlink, Sokoban, Chess and Connect Four. The other games always pass through their menu.
+- Every mode at the space root opens directly and exposes a Game select input for its eligible games; multi-variant families also show a variant selector.
 
 **Recovery**
 
@@ -3033,12 +3033,12 @@ Reach the first legal chess move from the front page without an account.
 **Friction**
 
 - The front page asks for a new space before it shows that there are games. One line of text says that a space is where a game is picked.
-- Six presses and four pages through the game tile remain long for a first move, and only four games have a shortcut.
-- The game menu puts a match against strangers first and leaves How to play below the edge of a laptop screen, although a question mark stands beside the title.
+- Mode tiles sit at the space root while the list of games is inside each mode behind the Game select input.
 
 **Limits**
 
 - Load times were not judged because the capture computer was heavily loaded, and seconds quoted anywhere in these flows carry the same caution.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.chess-computer
 
@@ -3054,11 +3054,11 @@ Play several moves against the computer, ask for help and survive a page reload.
 
 **Entry points**
 
-- The Chess shortcut labelled Vs bots inside a space.
+- Play a bot on the mode-first space launcher, with Chess selected in the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Start an easy game through the shortcut and select a pawn. | The pawn is framed and two dots mark its legal squares. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 1 | player | Open Play a bot with Chess selected, press Start game and select a pawn. | The pawn is framed and two dots mark its legal squares. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
 | 2 | player | Play three moves. | The computer answers each one by itself, the last move is tinted, and the companion comments on the opening. | [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game) |
 | 3 | player | Press Hint once. | Sixteen squares around the king and the centre are outlined, and the companion says that one piece has not joined the game yet. | [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint) |
 | 4 | player | Press Hint again. | A single square is outlined, and the companion names the piece on it, the bishop on f1. | [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint) |
@@ -3087,6 +3087,7 @@ Play several moves against the computer, ask for help and survive a page reload.
 **Limits**
 
 - Only easy strength was played, so the gap between strengths is not judged.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.finish-computer
 
@@ -3195,17 +3196,17 @@ Get a second guest into a private game and make the first move.
 | 1 | host | Presses 1 to 3: New space, Invite people, Close. Copy link would be one more; the address was taken from the browser instead. | A panel offers Copy link and says that anyone with the link can join while the host is online. A switch that lets strangers find the space is off. | [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel) |
 | 2 | friend | Try a link to a space that does not exist, to see the failure. | It says so plainly and offers one way back. | [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space) |
 | 3 | friend | Open the link. | A page names the space and its host and says that the host chooses what everyone plays. It does not name a game. | [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives) |
-| 4 | friend | Friend press 1: Join space. | The host sees a short note under People that the friend has joined, and the chess and Connect Four shortcuts change to With friends. | [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join) |
-| 5 | host | Presses 4 and 5: the Connect Four tile, then Play with friends. | Both seats stand on top of the setup, the second one open, with Invite a friend as the main button. Meanwhile the friend sees who starts the game and one line on how to play. | [ours.friend-link-desktop.host-setup](OURS.md#oursfriend-link-desktophost-setup) [ours.friend-link-desktop.friend-waits](OURS.md#oursfriend-link-desktopfriend-waits) |
+| 4 | friend | Friend press 1: Join space. | The host sees a short note under People that the friend has joined, and the count of people goes to two on the mode-first space launcher. | [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join) |
+| 5 | host | Presses 4 to 6: Play with friends, then choose Connect Four from the Game select input. | Both seats stand on top of the setup, the second one open, with Invite a friend as the main button. Meanwhile the friend sees who starts the game and one line on how to play. | [ours.friend-link-desktop.host-setup](OURS.md#oursfriend-link-desktophost-setup) [ours.friend-link-desktop.friend-waits](OURS.md#oursfriend-link-desktopfriend-waits) |
 | 6 | host | Presses 6 and 7: Invite a friend, then the name of the friend. | The friend is asked to accept or decline, and sees the seat offered and the chosen rules. | [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited) |
 | 7 | friend | Friend press 2: Accept. | The friend is ready without another press, and the main button of the host becomes Start game. | [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) |
 | 8 | host | Press 8: Start game. Press 9 drops the first disc. | The game starts on both screens, with a takeback, a draw offer and resigning within reach. | [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game) |
 
-**Complete when.** The first disc falls after nine host presses and two friend presses, not counting Copy link.
+**Complete when.** The first disc falls after choosing Play with friends and Connect Four, inviting the friend, accepting and starting the game.
 
 **Branches**
 
-- Once a friend is present, the Chess and Connect Four shortcuts read With friends and offer a shorter way in.
+- Any eligible game can be switched in place from the Game select input inside Play with friends.
 - One device is offered for two people sharing a screen.
 
 **Recovery**
@@ -3228,6 +3229,7 @@ Get a second guest into a private game and make the first move.
 **Limits**
 
 - Both people were guest browser profiles controlled by the researcher.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.friend-rematch
 
@@ -3337,11 +3339,11 @@ Pick, solve and move on from a starter Numberlink puzzle.
 
 **Entry points**
 
-- The Numberlink shortcut in a space, or its menu.
+- Puzzle Packs on the mode-first space launcher, then Numberlink from the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 to 3: New space, the Numberlink shortcut, Start. | A starter pack of 32 small boards is recommended above the others, and its first puzzle opens. | [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) |
+| 1 | player | Open New space, press Puzzle Packs, pick Numberlink in the Game select input, then press Start. | A starter pack of 32 small boards is recommended above the others, and its first puzzle opens. | [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) |
 | 2 | player | Repeat, but press Start as soon as it appears. | A numbered list of 32 puzzles opens instead and asks for a further press. | [ours.numberlink-early-start-desktop.pack-list](OURS.md#oursnumberlink-early-start-desktoppack-list) |
 | 3 | player | Press Hint. | A complete path is drawn between one pair. | [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint) |
 | 4 | player | Drag two paths. | Each path follows the pointer along the grid, and the counts of joined pairs and filled cells update. | [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths) |
@@ -3370,6 +3372,10 @@ Pick, solve and move on from a starter Numberlink puzzle.
 - A single hint gives away a whole path, which on a small board is a third of the puzzle.
 - Packs that were never opened show the same placeholder picture, so they cannot be told apart by eye.
 
+**Limits**
+
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
+
 ### ours.flow.find-opponent
 
 **Search for a stranger and stop**
@@ -3384,19 +3390,19 @@ Start a search for a stranger, understand the wait and leave it cleanly.
 
 **Entry points**
 
-- Find a match in the Battleship menu.
+- Find a match on the mode-first space launcher, then Battleship from the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 to 3: New space, Battleship, Find a match. | One clock button and a choice between casual and rated stand above Find an opponent. | [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice) |
+| 1 | player | Open New space, press Find a match and pick Battleship from the Game select input. | One clock button and a choice between casual and rated stand above Find an opponent. | [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice) |
 | 2 | player | Presses 4 to 6: the clock button, the 30+20 clock, then Find an opponent. | Both empty boards appear under a searching label, with the own rating, the clock and the seconds waited beside them. | [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) |
-| 3 | player | Press 7: Cancel. | The menu of the game returns, but the line under Find a match still says that a search is running. | [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) |
+| 3 | player | Press 7: Cancel. | Cancel returns the host to the mode launcher at the space root. | [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) |
 
 **Complete when.** The search was stopped by choice after a few seconds, before anyone was paired.
 
 **Recovery**
 
-- Cancel stands at the end of the side panel for the whole search and leads back to the menu of the game.
+- Cancel stands at the end of the side panel for the whole search and leads back to the mode launcher.
 
 **What works**
 
@@ -3407,12 +3413,12 @@ Start a search for a stranger, understand the wait and leave it cleanly.
 **Friction**
 
 - How many people are online and how long a wait is typical stand behind Match details, so the first look says only that a search is running.
-- After cancelling, the line under Find a match keeps saying that it is searching for an opponent until the page is loaded again.
 - While waiting there is only an empty dimmed board. Nothing suggests a computer game or a puzzle in the meantime.
 
 **Limits**
 
 - The search was cancelled within seconds to avoid pairing with a real person, so pairing itself was not seen.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.settings-and-appearance
 
@@ -3518,20 +3524,20 @@ Check how each game handles its own first decisions on one shared setup.
 
 **Entry points**
 
-- The game tiles in a space, each through Play against bots and Start game.
+- Play a bot on the mode-first space launcher, switching games through the Game select input and pressing Start game.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | player | Connect Four: press Hint on the empty board, then drop three discs. | The hint outlines the three middle columns and names them in words. A later comment points out a direct threat. | [ours.connect-four-computer-desktop.setup](OURS.md#oursconnect-four-computer-desktopsetup) [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game) |
 | 2 | player | Battleship: shuffle the fleet, commit it and fire three times. | One press places all five ships and Ready becomes the main button. Then both grids stand side by side, the last shots are framed and a comment suggests where to follow up a hit. | [ours.battleship-computer-desktop.placement-empty](OURS.md#oursbattleship-computer-desktopplacement-empty) [ours.battleship-computer-desktop.placement-random](OURS.md#oursbattleship-computer-desktopplacement-random) [ours.battleship-computer-desktop.firing](OURS.md#oursbattleship-computer-desktopfiring) |
 | 3 | player | Quoridor: step forward, preview a wall and commit it. | The wall is only a preview until it is confirmed, and can be rotated or cancelled. After that it is judged as an inaccuracy with a short reason. | [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview) [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed) |
-| 4 | player | Open How to play in the Quoridor menu. | A course of thirteen lessons opens, with a search for a single topic and one button to start. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
+| 4 | player | Open How to play from the space launcher and pick Quoridor in the Game select input. | A course of thirteen lessons opens, with a search for a single topic and one button to start. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
 | 5 | player | Word Tiles: press Hint, then try two letters. | The hint outlines an area of the board and says that the first word has to cross the centre. The two tried letters are checked at once and named as not in the word list. | [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint) [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint) [ours.word-tiles-computer-desktop.live-check](OURS.md#oursword-tiles-computer-desktoplive-check) |
 | 6 | player | Hearts: pass three cards and play one trick. | The chosen cards appear in the middle of the table with the name and side of the player who gets them. Cards that may not be played are dimmed and the rule is stated. | [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing) [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick) [ours.hearts-computer-desktop.second-trick](OURS.md#ourshearts-computer-desktopsecond-trick) |
 | 7 | player | Pong and Light Cycles: start and use the keyboard. | A countdown runs and the keys are printed beside the paddle or below the arena. Points and rounds follow each other without a stop. | [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off) [ours.pong-computer-desktop.mid-game](OURS.md#ourspong-computer-desktopmid-game) [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start) [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game) |
 | 8 | player | Repeat Battleship and Hearts on a phone. | Boards span the width, a switch changes between the own fleet and the target grid, the hand wraps into two rows and the actions move to a bottom bar. | [ours.battleship-phone.placement](OURS.md#oursbattleship-phoneplacement) [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring) [ours.hearts-phone.setup](OURS.md#ourshearts-phonesetup) [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) |
 
-**Complete when.** Every game reached real play against the computer as a guest, with the same menu, setup and board layout.
+**Complete when.** Every game reached real play against the computer as a guest through the shared Play a bot mode, Game select input and board layout.
 
 **Branches**
 
@@ -3565,6 +3571,7 @@ Check how each game handles its own first decisions on one shared setup.
 
 - Each game was played for a few moves only, at easy strength.
 - The second trick in Hearts and the score in Pong were read from single pictures, not from a full game.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.learn-rules
 
@@ -3580,19 +3587,19 @@ Understand how to play before a first game.
 
 **Entry points**
 
-- The How to play row in the menu of a game inside a space.
+- How to play on the mode-first space launcher, then the game from the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 and 2: New space, then a game tile. | The game menu opens. How to play is the seventh of eight rows for Quoridor on a phone. In chess it comes after eight larger rows. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
-| 2 | player | Press 3: How to play. | A course page lists guided lessons and skill checks with progress and one Start course button. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
+| 1 | player | Presses 1 and 2: New space, then How to play on the mode launcher. | How to play opens directly under the More group of the mode launcher, with a Game select input (Choose a game) to switch between all ten games. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
+| 2 | player | Pick the game from the Game select input (Choose a game). | A course page lists guided lessons and skill checks with progress and one Start course button. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
 | 3 | player | Press 4: Start course. | The first lesson opens on the real board, and the companion gives one task beside it. | [ours.learn-connect-four-desktop.first-lesson](OURS.md#ourslearn-connect-four-desktopfirst-lesson) |
 | 4 | player | Press How it works. | A side panel gives one heading and two sentences about the rule behind this step. It covers the task while it is open. | [ours.learn-connect-four-desktop.how-it-works](OURS.md#ourslearn-connect-four-desktophow-it-works) |
 | 5 | player | Close the panel and drop a disc in the named column. | The companion says that the lesson is complete, and Next lesson appears as the main button below. No dialog covers the board. | [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete) |
 | 6 | player | Open the first lesson of four other board, card and word games. | Chess draws an arrow, Quoridor marks the legal squares, Word Tiles names tiles and squares, and Hearts outlines one card and dims the rest. | [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) [ours.learn-quoridor-desktop.first-lesson](OURS.md#ourslearn-quoridor-desktopfirst-lesson) [ours.learn-word-tiles-desktop.first-lesson](OURS.md#ourslearn-word-tiles-desktopfirst-lesson) [ours.learn-hearts-desktop.first-lesson](OURS.md#ourslearn-hearts-desktopfirst-lesson) |
 | 7 | player | Open the first lesson of the remaining games. | Battleship asks for the last of five ships, both puzzle games start on tiny boards, and both arcade games ask for one steering input. | [ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson) [ours.learn-numberlink-desktop.first-lesson](OURS.md#ourslearn-numberlink-desktopfirst-lesson) [ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson) [ours.learn-pong-desktop.first-lesson](OURS.md#ourslearn-pong-desktopfirst-lesson) [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson) |
 
-**Complete when.** The first Connect Four lesson was finished after five presses from the front page, without an account.
+**Complete when.** The first Connect Four lesson was finished from the space launcher via How to play and the Game select input, without an account.
 
 **Branches**
 
@@ -3616,12 +3623,12 @@ Understand how to play before a first game.
 - Lessons differ in how they point at the target. Chess draws an arrow, Hearts outlines the card and Sokoban sets a dot, while Connect Four only names the column.
 - Chess begins with a pawn move on a full board before saying how pieces move, and Hearts skips the pass.
 - Pong sends the ball while the task is still being read.
-- On a computer, the row for lessons stands below eight larger rows in the chess menu and starts under the edge of the window.
 - Spelling changes between center and centre from one lesson to the next.
 
 **Limits**
 
 - Only the first lesson of each course was opened, and only the Connect Four lesson was completed.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.watch-friends
 
@@ -3842,11 +3849,11 @@ Choose, solve and move on from a Sokoban puzzle.
 
 **Entry points**
 
-- The Sokoban shortcut in a space, or the puzzle packs in its menu.
+- Puzzle Packs on the mode-first space launcher, then Sokoban from the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Press the Sokoban tile, then the puzzle packs. | A pack of four teaching puzzles is recommended first, and the other packs follow in a grid. | [ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks) |
+| 1 | player | Open Puzzle Packs from the mode launcher and select Sokoban in the Game select input. | A pack of four teaching puzzles is recommended first, and the other packs follow in a grid. | [ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks) |
 | 2 | player | Open the teaching pack and its first puzzle. | A one-row warehouse appears that needs two steps. The panel counts moves and pushes. | [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle) |
 | 3 | player | Press Hint. | The worker makes one step by itself and the crate to push is outlined. | [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint) |
 | 4 | player | Press the right arrow twice. | Two of three stars appear with the advice to solve without hints for the third, and Next puzzle is the main button. | [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved) |
@@ -3856,7 +3863,7 @@ Choose, solve and move on from a Sokoban puzzle.
 
 **Branches**
 
-- The daily puzzle stands beside the packs in the menu.
+- Daily Puzzle has its own mode tile on the space launcher beside Puzzle Packs.
 - Any other pack can be opened from the grid below the recommended one.
 
 **Recovery**
@@ -3879,6 +3886,7 @@ Choose, solve and move on from a Sokoban puzzle.
 **Limits**
 
 - Only the first puzzle of the teaching pack was solved.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.look-back
 
@@ -3939,11 +3947,11 @@ Set up and play on a narrow touch screen.
 
 **Entry points**
 
-- The game tile inside a space, then Play against bots.
+- Play a bot on the mode-first space launcher, then choose each game via the Game select input.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Open the Quoridor menu. | Eight rows fit one screen, with computer play in third place. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) |
+| 1 | player | Open Play a bot and choose Quoridor from the Game select input. | Play a bot opens with the Game select input (Choose a game) and Quoridor’s three-variant selector above the strength controls. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) |
 | 2 | player | Open the setup of five games. | Every setup keeps a fixed Start game button. Light Cycles pushes its settings row half out of view. | [ours.connect-four-phone.setup](OURS.md#oursconnect-four-phonesetup) [ours.quoridor-phone.setup](OURS.md#oursquoridor-phonesetup) [ours.word-tiles-phone.setup](OURS.md#oursword-tiles-phonesetup) [ours.pong-phone.setup](OURS.md#ourspong-phonesetup) [ours.light-cycles-phone.setup](OURS.md#ourslight-cycles-phonesetup) |
 | 3 | player | Play Connect Four, Quoridor and Word Tiles. | Boards use the full width but start well down the screen, below title, companion and player rows. Word Tiles zooms into the area around the placed tile. | [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard) [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard) [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard) |
 | 4 | player | Play Pong and Light Cycles. | The wide courts take about a third of the height, with score and status above them. | [ours.pong-phone.board](OURS.md#ourspong-phoneboard) [ours.light-cycles-phone.board](OURS.md#ourslight-cycles-phoneboard) |
@@ -3968,6 +3976,7 @@ Set up and play on a narrow touch screen.
 **Limits**
 
 - A phone-sized browser window was used and not a physical phone.
+- Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 ### ours.flow.results-tour
 
@@ -4453,9 +4462,11 @@ Phone setup shows the goal of the game in one line, three strengths and a settin
 
 web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:25Z · `ours:/space/40cfbf0d-2c05-4b09-8262-35d4bc5b131b`
 
-Cancel leads back to the menu of the game. The line under Find a match keeps saying that it is searching for an opponent, although the search has ended, until the page is loaded again.
+Cancel leaves matchmaking and returns the host to the mode launcher at the space root.
 
 ![After stopping the search](../../docs/competitive-intelligence/images/ours-a91cf8b8dfb944e6.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.find-opponent-desktop.clock-choice
 
@@ -4549,13 +4560,15 @@ Setup for computer play is one choice of three strengths above one Start game bu
 
 #### ours.first-visit-desktop.catalog
 
-**Game picker inside a new space**
+**Mode launcher inside a new space**
 
 web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:39Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-Creating a space reveals a picker with four Play now shortcuts and ten game tiles, all in view at 800 pixels of height. Back, notifications, settings, invite, minimize and stop sit above it.
+Creating a space opens a mode-first launcher grouped into Play, Puzzles and More. Back, notifications, settings, invite, minimize and stop sit above it.
 
-![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
+![Mode launcher inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.first-visit-desktop.first-board
 
@@ -4569,13 +4582,15 @@ The board fills the left side at full height. The side panel holds a greeting fr
 
 #### ours.first-visit-desktop.game-menu
 
-**Chess mode menu**
+**Choosing a game inside Play a bot**
 
 web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:43Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-Pressing a game tile opens a list with rated matchmaking first, friends second and computer play third, followed by tournaments and four puzzle modes. The smaller rows below start under the edge of the window.
+Inside a mode screen, the Game select input opens Choose a game so the host can pick any eligible game for that mode without leaving it.
 
-![Chess mode menu](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
+![Choosing a game inside Play a bot](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.first-visit-desktop.landing
 
@@ -4599,13 +4614,15 @@ On a phone the chessboard spans the full width. The title, the companion's line,
 
 #### ours.first-visit-phone.catalog
 
-**Game picker on a phone**
+**Mode launcher on a phone**
 
 web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:12:45Z · `ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e`
 
-On a phone the four shortcuts and all ten games fit one screen, and the header is six small controls without labels, one of them stopping the space.
+On a phone a new space opens directly to the mode-first launcher grouped into Play, Puzzles and More, with the space bar controls above it.
 
-![Game picker on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
+![Mode launcher on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.first-visit-phone.landing
 
@@ -4683,9 +4700,11 @@ The winner sees the reason, the score and Rematch as the main button.
 
 web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:47:28Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-A short note under People says that the friend has joined, and the count of people goes to two. The shortcuts for chess and Connect Four switch from computer play to With friends.
+A short note under People says that the friend has joined, and the count of people goes to two on the mode-first space launcher.
 
 ![Host screen as the friend joins](../../docs/competitive-intelligence/images/ours-db3a58a0a2543bc0.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.friend-link-desktop.host-setup
 
@@ -5319,13 +5338,15 @@ The board starts about two fifths down the screen because the title, the compani
 
 #### ours.quoridor-phone.menu
 
-**Quoridor menu on a phone**
+**Choosing Quoridor on a phone**
 
 web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:03:31Z · `ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a`
 
-On a phone the game menu is eight rows with pictures: four large ones for rated, friends, computer and tournament play, and four smaller ones for history, practice, how to play and settings. All fit one screen.
+On a phone, selecting a mode opens the mode screen where the Game select input opens Choose a game to pick Quoridor and its variant selector offers Classic, Four-Player and King of the Hill.
 
-![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
+![Choosing Quoridor on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.quoridor-phone.setup
 
@@ -5539,13 +5560,15 @@ The first teaching puzzle needs two steps. A dot marks a square the worker can r
 
 #### ours.sokoban-puzzle-desktop.game-menu
 
-**Sokoban menu**
+**Choosing Sokoban inside Puzzle Packs**
 
 web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:24Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
-The Sokoban menu puts puzzle packs and the daily puzzle first, with history, how to play, creating puzzles and settings as smaller rows.
+Inside Puzzle Packs, the Game select input opens Choose a game to switch between games that offer puzzle packs.
 
-![Sokoban menu](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
+![Choosing Sokoban inside Puzzle Packs](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
+
+**Limits.** Attached screenshot predates the mode-first space launcher migration and awaits re-capture.
 
 #### ours.sokoban-puzzle-desktop.hint
 

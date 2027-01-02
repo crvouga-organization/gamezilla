@@ -7,7 +7,7 @@ import {
   goBackInGame,
   offeredGameChoices,
   openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   gameSystem,
@@ -67,10 +67,10 @@ test('a puzzle-only game offers the feed, challenges and stats together', async 
   await s.apply(solveKnownPuzzle, 'alice', GAME.shared.id);
   await s.apply(leavePuzzleForGameChoices, 'alice');
   expect(await s.read(offeredGameChoices, 'alice')).toEqual([
+    'history',
     'puzzle',
     'puzzle-sprint',
     'puzzle-survival',
-    'stats',
   ]);
 }, 120_000);
 
@@ -81,19 +81,18 @@ test('each challenge opens directly for the host and Back returns to the game me
   const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
   await s.apply(signInWithGoogle, 'bob');
   await s.apply(joinViaLink, 'bob', link);
-  await s.apply(pickGame, 'alice', GAME.shared.id);
   const host = await s.read(actorUi, 'alice');
   const watcher = await s.read(actorUi, 'bob');
   for (const screen of ['puzzle-sprint', 'puzzle-survival']) {
-    await s.apply(openGameChoice, 'alice', screen);
+    await s.apply(openSpaceMode, 'alice', screen, GAME.shared.id);
     await host.get('puzzle-challenge-rules').expect.visible();
     await host.get(Handles.puzzleFeedSetup).expect.hidden();
     await s.read(bringToFront, 'bob');
     await watcher.get('puzzle-challenge-waiting-for-host').expect.visible();
     await watcher.get('puzzle-challenge-rules').expect.hidden();
     await s.apply(goBackInGame, 'alice');
-    await host.get(Handles.gameChoice('puzzle')).expect.visible();
-    await host.get(Handles.gameChoice(screen)).expect.visible();
+    await host.get(Handles.spaceMode('puzzle')).expect.visible();
+    await host.get(Handles.spaceMode(screen)).expect.visible();
   }
 }, 120_000);
 

@@ -6,7 +6,6 @@ import {
 import {
   goBackInGame,
   offeredGameChoices,
-  openGameChoice,
   showsGameScreen,
 } from '@product/game-session-harness/game-navigation';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
@@ -53,11 +52,12 @@ test('a game registered only through the public contracts is offered, played and
     'vs-bot',
     'history',
     'puzzle',
-    'puzzle-modes',
+    'puzzle-sprint',
+    'puzzle-survival',
+    'tournaments',
   ]);
-  await s.apply(openGameChoice, 'alice', 'puzzle-modes');
   const ui = await s.read(actorUi, 'alice');
-  await ui.get(Handles.gameChoice('puzzle-sprint')).expect.visible();
-  await ui.get(Handles.gameChoice('puzzle-survival')).expect.visible();
-  await ui.get(Handles.gameChoice('puzzle-daily')).expect.hidden();
+  await ui.get(Handles.spaceMode('puzzle-sprint')).expect.visible();
+  await ui.get(Handles.spaceMode('puzzle-survival')).expect.visible();
+  await ui.get(Handles.spaceMode('puzzle-daily')).expect.hidden();
 }, 120_000);

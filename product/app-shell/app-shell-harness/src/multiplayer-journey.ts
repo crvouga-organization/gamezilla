@@ -1,6 +1,7 @@
 import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
+import { Handles } from '@product/test-ids-shared/handles';
 import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 import { withBoardMoves } from './game-session-move-list';
 import {
@@ -16,6 +17,7 @@ import {
   stopMultiplayerSpace,
 } from './multiplayer-search-recovery';
 import { chooseMultiplayerTimeControl } from './multiplayer-time-control-gesture';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 async function showsAnotherGame(ui: Driver): Promise<boolean> {
   if (!(await ui.get('multiplayer-game').isVisible())) return false;
@@ -32,20 +34,24 @@ export async function openMultiplayerJourney(ui: Driver): Promise<void> {
   await atTabShell(ui);
   if (
     (await showsAnotherGame(ui)) ||
-    (!(await ui.get('game-choice-multiplayer').isVisible()) &&
+    (!(await ui.get(Handles.spaceMode('multiplayer')).isVisible()) &&
       !(await ui.get('multiplayer-game').isVisible()))
   ) {
     await hostSpace(ui);
-  } else if (await ui.get('game-choice-multiplayer').isVisible()) {
-    await pressBackUntilVisible(ui, 'game-menu-chess', JOURNEY_WAIT_MS);
+  } else if (await ui.get(Handles.spaceMode('multiplayer')).isVisible()) {
+    await pressBackUntilVisible(
+      ui,
+      Handles.spaceMode('multiplayer'),
+      JOURNEY_WAIT_MS
+    );
   } else {
     return;
   }
   await ui
-    .get('game-menu-chess')
+    .get(Handles.spaceMode('multiplayer'))
     .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-  await tap(ui, 'game-menu-chess');
-  await tap(ui, 'game-choice-multiplayer');
+  await tap(ui, Handles.spaceMode('multiplayer'));
+  await selectSpaceGameInMode(ui, 'chess');
 }
 
 const FIND_ATTEMPTS = 3;

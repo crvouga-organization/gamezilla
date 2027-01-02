@@ -5,24 +5,17 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { VisitSession } from '@product/space-ui-client/testing';
 import type { SpacePerson as SpaceShellPerson } from '@product/space-ui-client/visit';
-import { SPACE_QUICK_ACTIONS_TEST_ID } from '@product/spaces-client/space-home-actions';
 import {
   SpaceHomeScreenView,
   spaceHomePeople,
-  spaceLauncherGames,
 } from '@product/spaces-client/space-home-screen-view';
 import {
   type SpaceScreenChromeValue,
   SpaceScreenChromeValueProvider,
 } from '@product/spaces-client/space-screen-chrome';
 import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
-import {
-  GAMES,
-  LAUNCHER_GAMES,
-  launcherKey,
-} from '@product/spaces-client/spaces-story.example';
+import { LAUNCHER_MODES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { paintedFrame } from './painted-frame';
@@ -95,9 +88,8 @@ function mount(input: {
   width?: number;
   following?: () => boolean;
   offline?: () => boolean;
-  preloadMenu?: () => Promise<unknown>;
-  onSelectGame?: (id: string) => void;
-  onSelectAction?: (game: string, screen: string) => void;
+  onSelectMode?: (modeId: string) => void;
+  onPrepareMode?: (modeId: string) => void;
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
@@ -105,7 +97,6 @@ function mount(input: {
   time?: ReturnType<typeof createHarnessClock>;
 }): HTMLElement {
   const time = input.time ?? createHarnessClock();
-  const preloadMenu = input.preloadMenu;
   const { container } = renderWithI18n(() => (
     <ClockProvider
       clock={time.clock}
@@ -118,21 +109,14 @@ function mount(input: {
             <SpaceScreenFrame>
               <SpaceHomeScreenView
                 offline={input.offline?.()}
-                games={
-                  preloadMenu === undefined
-                    ? GAMES
-                    : GAMES.map((game) => ({
-                        ...game,
-                        preloadMenu,
-                      }))
-                }
+                modes={LAUNCHER_MODES}
                 can={{
                   chooseGame: input.role === 'host',
                   setUpGame: input.role === 'host',
                   managePeople: input.role === 'host',
                 }}
-                onSelectGame={input.onSelectGame ?? noop}
-                onSelectAction={input.onSelectAction}
+                onSelectMode={input.onSelectMode ?? noop}
+                onPrepareMode={input.onPrepareMode}
               />
             </SpaceScreenFrame>
           </SpaceScreenChromeValueProvider>
@@ -153,7 +137,7 @@ const you = (person: SpaceShellPerson): SpaceShellPerson => ({
   you: true,
 });
 
-test('the screen is the catalogue template and launcher, in one shell', () => {
+test('the screen is the catalogue template and mode-first launcher, in one shell', () => {
   const container = mount({ role: 'host', people: [you(AVERY)] });
   expect(
     container.querySelectorAll('[data-component="SpaceStageTemplate"]')
@@ -168,47 +152,36 @@ test('the screen is the catalogue template and launcher, in one shell', () => {
   expect(
     container.querySelector('[data-component="MainMenuScreen"]')
   ).toBeNull();
-  expect(screen.queryByText('Pick a game to play.')).toBeNull();
+  expect(screen.queryByText('Pick a game')).toBeNull();
 });
 
-test('picking a game uses the participant count without building portraits', () => {
-  const onSelectGame = mock();
+test('picking a mode does not build portraits', () => {
+  const onSelectMode = mock();
   const onPeopleRead = mock();
-  mount({ role: 'host', people: [you(AVERY)], onSelectGame, onPeopleRead });
-  expect(screen.getByText('Pick a game')).toBeTruthy();
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-cards')));
-  expect(onSelectGame).toHaveBeenCalledWith('example-cards');
+  mount({ role: 'host', people: [you(AVERY)], onSelectMode, onPeopleRead });
+  expect(screen.getByText('Choose a mode')).toBeTruthy();
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
+  expect(onSelectMode).toHaveBeenCalledWith('vs-bot');
   expect(onPeopleRead).not.toHaveBeenCalled();
 });
 
-test('with more people here than a game seats, the host still picks it', () => {
-  const onSelectGame = mock();
-  mount({ role: 'host', people: [you(AVERY), ...GUESTS], onSelectGame });
-  for (const id of ['example-board', 'example-puzzle']) {
-    const tile = screen.getByTestId(Handles.gameMenu(id));
-    expect(tile.getAttribute('data-dimmed')).toBe('false');
-    fireEvent.click(tile);
-    expect(onSelectGame).toHaveBeenLastCalledWith(id);
-  }
-});
-
 // regression: space-guest-invited-to-pick-game
-test('a guest is told the host is choosing, and is not invited to pick', () => {
+test('a guest is told the host is choosing a mode, and is not invited to pick', () => {
   for (const guests of [GUESTS.slice(0, 1), GUESTS]) {
-    const onSelectGame = mock();
+    const onSelectMode = mock();
     const [me, ...others] = guests;
     if (me === undefined) throw new Error('a guest is needed');
-    mount({ role: 'guest', people: [AVERY, you(me), ...others], onSelectGame });
+    mount({ role: 'guest', people: [AVERY, you(me), ...others], onSelectMode });
     const told = screen.getByTestId(Handles.spaceHostChoosesGame);
-    expect(told.textContent).toBe('avery is choosing a game');
-    expect(screen.queryByText(/^Pick a game/)).toBeNull();
+    expect(told.textContent).toBe('avery is choosing a mode');
+    expect(screen.queryByText(/^Choose a mode/)).toBeNull();
     expect(screen.queryByText(/suggest/i)).toBeNull();
-    const tile = screen.getByTestId(Handles.gameMenu('example-board'));
+    const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
     expect(tile.getAttribute('aria-disabled')).toBe('true');
     expect(tile).not.toHaveAttribute('aria-pressed');
     expect(tile).toHaveAttribute('tabindex', '-1');
     fireEvent.click(tile);
-    expect(onSelectGame).not.toHaveBeenCalled();
+    expect(onSelectMode).not.toHaveBeenCalled();
     cleanup();
   }
 });
@@ -243,7 +216,7 @@ test('who is here is the top bar\u2019s first action, never a row of faces, at a
     expect(people.closest('[data-space-row="tools"]')).not.toBeNull();
     fireEvent.click(people);
     expect(onPeople).toHaveBeenCalledTimes(1);
-    expect(container.textContent).toContain('avery is choosing a game');
+    expect(container.textContent).toContain('avery is choosing a mode');
     cleanup();
   }
 });
@@ -265,27 +238,7 @@ test('Settings opens the space administration for its host', () => {
   expect(onSettings).toHaveBeenCalledTimes(1);
 });
 
-// regression: space-seats-explained-twice
-// regression: game-list-watch-rule-unclear
-// regression: space-game-list-repeats-spectator-rule
-test('each tile says how many play and how many watch, once', () => {
-  const container = mount({ role: 'host', people: [you(AVERY), ...GUESTS] });
-  const text = container.textContent ?? '';
-  expect(text).toContain('Pick a game');
-  expect(text).not.toMatch(/Pick a game for \d+ players/);
-  expect(text).not.toMatch(/others watch|everyone else here/);
-  const marks = GAMES.map(
-    (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
-  );
-  expect(marks).toEqual([
-    'Chess2 players · 3 watching',
-    'Hearts4 players · 1 watching',
-    'Light Cycles4 players · 1 watching',
-    'NumberlinkSolo · 4 watching',
-  ]);
-});
-
-test('the host opens People from the bar without active or idle chips in the picker', () => {
+test('the host opens People from the bar without active or idle chips in the launcher', () => {
   const onPeople = mock();
   const container = mount({
     role: 'host',
@@ -296,83 +249,18 @@ test('the host opens People from the bar without active or idle chips in the pic
     ],
     onPeople,
   });
-  expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeTruthy();
-  expect(container.textContent).not.toMatch(/Pick a game for \d+ players/);
-
+  expect(screen.getByRole('heading', { name: 'Choose a mode' })).toBeTruthy();
   expect(screen.queryByRole('region', { name: 'In this space' })).toBeNull();
   expect(container.querySelector('[data-member]')).toBeNull();
   fireEvent.click(screen.getByTestId(Handles.spaceMembersButton));
   expect(onPeople).toHaveBeenCalledTimes(1);
 });
 
-test('a waiting guest reads every game\u2019s count as the host\u2019s tile says it', () => {
-  const room = (role: Viewpoint): string[] => {
-    const [guest, ...rest] = GUESTS.slice(0, 2);
-    if (guest === undefined) throw new Error('a guest is needed');
-    const people =
-      role === 'host'
-        ? [you(AVERY), guest, ...rest]
-        : [AVERY, you(guest), ...rest];
-    mount({ role, people });
-    const marks = GAMES.map(
-      (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
-    );
-    cleanup();
-    return marks;
-  };
-  expect(room('guest')).toEqual(room('host'));
-});
-
-test('the space stories show one tile per game with all supported seat counts', () => {
-  const games = spaceLauncherGames(LAUNCHER_GAMES);
-  expect(games).toHaveLength(10);
-  const tiles = new Map(games.map((game) => [game.key, game]));
-  expect(tiles.size).toBe(games.length);
-  expect(tiles.get(launcherKey('Light Cycles'))?.players.counts).toEqual([
-    2, 3, 4,
-  ]);
-  expect(tiles.get(launcherKey('Hearts'))?.name).toBe('Hearts');
-});
-
-test('each registered game becomes one launcher tile with its harness handle', () => {
-  expect(spaceLauncherGames(GAMES).map((game) => game.testId)).toEqual(
-    GAMES.map((game) => Handles.gameMenu(game.id))
-  );
-  expect(spaceLauncherGames([{ id: 'x', title: 'X', bots: false }])).toEqual([
-    {
-      key: 'x',
-      name: 'X',
-      players: { counts: [1], bots: false },
-      testId: Handles.gameMenu('x'),
-    },
-  ]);
-});
-
-test('a game with several modes is one tile that opens its own mode', () => {
-  const mode = (id: string, players: number, name: string) => ({
-    id,
-    title: `Trails ${name}`,
-    players,
-    bots: true,
-    family: 'trails',
-    mode: { game: 'Trails' },
-  });
-  const tiles = spaceLauncherGames([
-    {
-      id: 'draughts',
-      title: 'Draughts',
-      players: 2,
-      bots: true,
-    },
-    mode('trails', 2, 'Duel'),
-    mode('trails-4', 4, 'Quad'),
-    mode('trails-3', 3, 'Trio'),
-  ]);
-  expect(tiles.map((tile) => [tile.key, tile.name, tile.players])).toEqual([
-    ['draughts', 'Draughts', { counts: [2], bots: true }],
-    ['trails', 'Trails', { counts: [2, 3, 4], bots: true }],
-  ]);
-  expect(tiles[1]?.testId).toBe(Handles.gameMenu('trails'));
+test('each registered mode renders one launcher tile with its harness handle', () => {
+  mount({ role: 'host', people: [you(AVERY)] });
+  for (const mode of LAUNCHER_MODES) {
+    expect(screen.getByTestId(Handles.spaceMode(mode.id))).toBeTruthy();
+  }
 });
 
 test('while choosing, the host is choosing, the rest watch, the quiet stay away', () => {
@@ -385,33 +273,39 @@ test('while choosing, the host is choosing, the rest watch, the quiet stay away'
   ).toEqual(['choosing', 'watching', 'away']);
 });
 
-test('preparing a game on touch or focus leaves the room on the launcher', () => {
-  const preloadMenu = mock(() => Promise.resolve());
-  const onSelectGame = mock();
-  mount({ role: 'host', people: [you(AVERY)], preloadMenu, onSelectGame });
-  const tile = screen.getByTestId(Handles.gameMenu('example-board'));
-  fireEvent.pointerDown(tile);
-  expect(preloadMenu).toHaveBeenCalledTimes(1);
-  fireEvent.focus(tile);
-  expect(preloadMenu).toHaveBeenCalledTimes(2);
-  expect(onSelectGame).not.toHaveBeenCalled();
-  fireEvent.click(tile);
-  expect(onSelectGame).toHaveBeenCalledWith('example-board');
-});
-
-// regression: game-opened-inside-the-tap-that-chose-it
-test('a tapped game shows it is opening before its screen is built', () => {
-  const time = createHarnessClock();
-  const painted = paintedFrame();
-  const onSelectGame = mock();
+test('preparing a mode on touch or focus leaves the room on the launcher', () => {
+  const onPrepareMode = mock();
+  const onSelectMode = mock();
   mount({
     role: 'host',
     people: [you(AVERY)],
-    onSelectGame,
+    onPrepareMode,
+    onSelectMode,
+  });
+  const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
+  fireEvent.pointerDown(tile);
+  expect(onPrepareMode).toHaveBeenCalledTimes(1);
+  expect(onPrepareMode).toHaveBeenLastCalledWith('vs-bot');
+  fireEvent.focus(tile);
+  expect(onPrepareMode).toHaveBeenCalledTimes(2);
+  expect(onSelectMode).not.toHaveBeenCalled();
+  fireEvent.click(tile);
+  expect(onSelectMode).toHaveBeenCalledWith('vs-bot');
+});
+
+// regression: game-opened-inside-the-tap-that-chose-it
+test('a tapped mode shows it is opening before its screen is built', () => {
+  const time = createHarnessClock();
+  const painted = paintedFrame();
+  const onSelectMode = mock();
+  mount({
+    role: 'host',
+    people: [you(AVERY)],
+    onSelectMode,
     painted,
     time,
   });
-  const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
+  const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
 
   fireEvent.click(tile);
 
@@ -422,122 +316,52 @@ test('a tapped game shows it is opening before its screen is built', () => {
   );
   expect(
     screen
-      .getByTestId(Handles.gameMenu('example-board'))
+      .getByTestId(Handles.spaceMode('multiplayer'))
       .getAttribute('aria-busy')
   ).toBeNull();
-  expect(onSelectGame).not.toHaveBeenCalled();
+  expect(onSelectMode).not.toHaveBeenCalled();
 
   painted.paint();
   time.clock.advance(0);
 
-  expect(onSelectGame).toHaveBeenCalledTimes(1);
-  expect(onSelectGame).toHaveBeenCalledWith('example-cards');
+  expect(onSelectMode).toHaveBeenCalledTimes(1);
+  expect(onSelectMode).toHaveBeenCalledWith('vs-bot');
   expect(tile.getAttribute('aria-busy')).toBeNull();
   expect(tile.querySelector('[data-activity-indicator]')).toBeNull();
 });
 
-test('a tapped shortcut shows it is opening before its screen is built', () => {
+test('a handoff while opening a mode cancels the choice and preserves the launcher', () => {
   const time = createHarnessClock();
   const painted = paintedFrame();
-  const onSelectAction = mock();
+  const [following, setFollowing] = createSignal(false);
+  const select = mock();
+  const prepare = mock();
   mount({
     role: 'host',
     people: [you(AVERY)],
-    onSelectAction,
+    onSelectMode: select,
+    onPrepareMode: prepare,
+    following,
     painted,
     time,
   });
-  const shortcut = screen
-    .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
-    .querySelector('button');
-  if (shortcut === null) throw new Error('the host is offered no shortcut');
-
-  fireEvent.click(shortcut);
-
-  expect(shortcut.getAttribute('aria-busy')).toBe('true');
-  expect(shortcut.querySelector('[data-activity-indicator]')).toHaveAttribute(
-    'aria-hidden',
-    'true'
-  );
-  expect(onSelectAction).not.toHaveBeenCalled();
-
-  painted.paint();
-  time.clock.advance(0);
-
-  expect(onSelectAction).toHaveBeenCalledTimes(1);
-  expect(shortcut.querySelector('[data-activity-indicator]')).toBeNull();
-});
-
-test.each(['game', 'shortcut'])(
-  'a handoff while opening a %s cancels the choice and preserves the launcher',
-  (kind) => {
-    const time = createHarnessClock();
-    const painted = paintedFrame();
-    const [following, setFollowing] = createSignal(false);
-    const select = mock();
-    const prepare = mock(() => Promise.resolve());
-    mount({
-      role: 'host',
-      people: [you(AVERY)],
-      onSelectGame: select,
-      onSelectAction: select,
-      preloadMenu: prepare,
-      following,
-      painted,
-      time,
-    });
-    const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
-    const shortcut = screen
-      .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
-      .querySelector('button');
-    if (!shortcut) throw new Error('missing shortcut');
-    const target = kind === 'game' ? tile : shortcut;
-    fireEvent.click(target);
-    expect(target).toHaveAttribute('aria-busy', 'true');
-    setFollowing(true);
-    flush();
-    painted.paint();
-    time.clock.advance(0);
-    expect(select).not.toHaveBeenCalled();
-    for (const control of [tile, shortcut]) {
-      expect(control).toHaveAttribute('aria-disabled', 'true');
-      fireEvent.focus(control);
-    }
-    expect(prepare).not.toHaveBeenCalled();
-    setFollowing(false);
-    flush();
-    expect(target).toBeInTheDocument();
-    expect(target).not.toHaveAttribute('aria-disabled');
-    fireEvent.click(target);
-    painted.paint();
-    time.clock.advance(0);
-    expect(select).toHaveBeenCalledTimes(1);
-  }
-);
-
-test('losing connectivity between a shortcut press and the next paint keeps the host on local choices', () => {
-  const time = createHarnessClock();
-  const painted = paintedFrame();
-  const [offline, setOffline] = createSignal(false);
-  const select = mock();
-  mount({
-    role: 'host',
-    people: [you(AVERY), ...GUESTS],
-    onSelectAction: select,
-    offline,
-    painted,
-    time,
-  });
-  const friends = screen.getByRole('button', { name: /Hearts With friends/ });
-  fireEvent.click(friends);
-  setOffline(true);
+  const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
+  fireEvent.click(tile);
+  expect(tile).toHaveAttribute('aria-busy', 'true');
+  setFollowing(true);
   flush();
   painted.paint();
   time.clock.advance(0);
   expect(select).not.toHaveBeenCalled();
-  expect(friends).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /Hearts Vs bots/ }));
+  expect(tile).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.focus(tile);
+  expect(prepare).not.toHaveBeenCalled();
+  setFollowing(false);
+  flush();
+  expect(tile).toBeInTheDocument();
+  expect(tile).not.toHaveAttribute('aria-disabled');
+  fireEvent.click(tile);
   painted.paint();
   time.clock.advance(0);
-  expect(select).toHaveBeenCalledWith('example-cards', 'vs-bot');
+  expect(select).toHaveBeenCalledTimes(1);
 });

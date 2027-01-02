@@ -4,8 +4,7 @@ import {
   gameBackOffered,
   goBackInGame,
   offeredGameChoices,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
   SHARED_GAME_CHOICES,
   showsGameScreen,
 } from '@product/game-session-harness/game-navigation';
@@ -22,13 +21,12 @@ import { gameOf } from './game-world';
 
 const SECOND_MS = 1000;
 
-async function pickedGame(w: HarnessWorld, host: string, guest: string) {
+async function hostedSpace(w: HarnessWorld, host: string, guest: string) {
   await w.s.apply(startSpace, host);
   const link = await w.s.read(readSpaceLink, host);
   if (link === null) throw new Error(`${host} has no space`);
   await w.s.apply(openSpaceLink, guest, link);
   await w.s.apply(joinFromPrompt, guest);
-  await w.s.apply(pickGame, host, gameOf(w).shared.id);
   await w.s.until((s) => offeredGameChoices(s, guest), {
     pred: (offered) =>
       SHARED_GAME_CHOICES.every((choice) => offered.includes(choice)),
@@ -47,14 +45,10 @@ Then(
   }
 );
 Given(
-  '{actor} has picked the game for the space {actor} joined',
-  async (w, host: string, guest: string) => pickedGame(w, host, guest)
-);
-Given(
   '{actor} has opened the setup for playing a friend in the space {actor} joined',
   async (w, host: string, guest: string) => {
-    await pickedGame(w, host, guest);
-    await w.s.apply(openGameChoice, host, 'vs-human');
+    await hostedSpace(w, host, guest);
+    await w.s.apply(openSpaceMode, host, 'vs-human', gameOf(w).shared.id);
     await w.s.until((s) => showsGameScreen(s, guest, 'vs-human'), {
       pred: Boolean,
     });
@@ -63,11 +57,11 @@ Given(
 When(
   '{actor} opens the setup for playing a friend',
   async (w, actor: string) => {
-    await w.s.apply(openGameChoice, actor, 'vs-human');
+    await w.s.apply(openSpaceMode, actor, 'vs-human', gameOf(w).shared.id);
   }
 );
 When('{actor} opens the setup for playing a bot', async (w, actor: string) => {
-  await w.s.apply(openGameChoice, actor, 'vs-bot');
+  await w.s.apply(openSpaceMode, actor, 'vs-bot', gameOf(w).shared.id);
 });
 When("{actor} goes back to the game's choices", async (w, actor: string) => {
   await w.s.apply(goBackInGame, actor);

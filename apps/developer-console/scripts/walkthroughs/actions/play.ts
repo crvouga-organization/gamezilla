@@ -19,9 +19,10 @@ import {
   seeSearchClock,
   seeWatchedSearch,
 } from './match-board';
+import { openMode } from './mode';
 export async function host(p: Player, target?: 'second-device') {
   await hostSpace(p.ui);
-  await p.see(H.gameMenu('chess'));
+  await p.see(H.spaceModes);
   await p.see(H.spaceStop);
   if (target === 'second-device') await prepareForSecondDevice(p);
 }
@@ -36,7 +37,7 @@ async function prepareForSecondDevice(owner: Player) {
 export async function join(p: Player, owner: Player) {
   await p.goto(spaceLinkFromLocation(await owner.takeAddress()));
   await joinFromLink(p.ui);
-  await p.see(H.gameMenu('chess'));
+  await p.see(H.spaceModes);
   await p.see(H.spaceLeave);
   await p.absent(H.spaceStop);
 }
@@ -140,46 +141,45 @@ async function menu(p: Player) {
   const id = new URL(p.page.url()).pathname.split('/').at(-1);
   if (!id) throw Error('Expected open space');
   const lobby = p.loc(H.spaceLobbyCard(id));
-  const choices = p.loc(H.gameMenu('chess'));
+  const modes = p.loc(H.spaceModes);
 
   if (await p.loc('game-result-close').isVisible())
     await p.hit('game-result-close');
   for (let n = 0; n < 5; n++) {
     if (await lobby.isVisible()) {
       await lobby.click();
-      await choices.waitFor({ state: 'visible' });
+      await modes.waitFor({ state: 'visible' });
       break;
     }
-    if (await choices.isVisible()) break;
+    if (await modes.isVisible()) break;
     const before = (await p.loc('game-session-board').isVisible())
       ? 'game-session-board'
       : (await p.loc('game-session-create').isVisible())
         ? 'game-session-create'
-        : H.gameChoices;
+        : H.spaceGameSelect;
     await p.hit(H.navBack);
     await p
       .loc(before)
       .filter({ visible: true })
       .first()
       .waitFor({ state: 'hidden' });
-    await choices
-      .or(p.loc(H.gameChoices))
+    await modes
       .or(p.loc('game-session-create'))
       .or(lobby)
       .filter({ visible: true })
       .first()
       .waitFor();
   }
-  await p.see(H.gameMenu('chess'));
+  await p.see(H.spaceModes);
 }
 async function pool(p: Player, clock: string, stakes?: 'rated') {
   if (new URL(p.page.url()).pathname === '/') {
     const lobby = p.page.locator('[data-testid^=space-lobby-card-]:visible');
     await lobby.click();
-    await p.see(H.gameMenu('chess'));
+    await p.see(H.spaceModes);
   }
 
-  await p.hit(H.gameMenu('chess'), H.gameChoice('multiplayer'));
+  await openMode(p, 'multiplayer', 'chess');
   await chooseMultiplayerTimeControl(p.ui, clock);
   if (stakes) await p.hit('multiplayer-stakes-' + stakes);
   await p.see('multiplayer-find');
@@ -336,13 +336,13 @@ async function inSpace(d: Director, a: Player, b: Player) {
   await table(d);
   await d.step(
     ['return', 'Spaces', 'AB'],
-    'Return to game selection',
-    'Basil follows Alice to the game menu',
+    'Return to mode selection',
+    'Basil follows Alice to the mode list',
     async () => {
       if (await b.loc('game-result-close').isVisible())
         await b.hit('game-result-close');
       await menu(a);
-      await b.see(H.gameMenu('chess'));
+      await b.see(H.spaceModes);
     }
   );
   await queue(d, 'AC');

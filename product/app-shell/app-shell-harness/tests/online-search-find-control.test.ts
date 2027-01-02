@@ -55,7 +55,7 @@ async function setup(s: OpenHarness) {
   const id = await startSearch(s);
   await cancel(s, id);
   const phone = await s.read(actorUi, 'alice');
-  await phone.get(Handles.gameChoices).expect.visible({ timeoutMs: 4000 });
+  await phone.get(Handles.spaceModes).expect.visible({ timeoutMs: 4000 });
   await s.apply(openSpacesTab, 'laptop');
   for (const id of [
     Handles.spacesGamesTab,

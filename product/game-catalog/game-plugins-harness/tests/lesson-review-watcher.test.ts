@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
@@ -37,10 +37,9 @@ test('a classroom watcher follows an assisted skill check without inheriting the
   if (!link) throw new Error('No classroom link');
   await s.apply(signInWithGoogle, 'bob');
   await s.apply(joinViaLink, 'bob', link);
-  await s.apply(pickGame, 'alice', 'connect-four');
+  await s.apply(openSpaceMode, 'alice', 'classroom', 'connect-four');
   const host = await s.read(actorUi, 'alice');
   const watcher = await s.read(actorUi, 'bob');
-  await host.get('game-choice-how-to-play').tap();
   await host.get('practice-find').tap();
   await host.get('practice-search').input('edge');
   await host.get('practice-lesson-1').expect.hidden();

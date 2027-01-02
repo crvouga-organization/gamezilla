@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
+  decodeSpaceActionKey,
+  encodeSpaceActionKey,
   gameToStart,
+  recentGameForMode,
   type SpaceActionGame,
-  spaceQuickActions,
   startAlone,
 } from '@product/spaces-client/space-home-actions';
 
@@ -53,74 +55,21 @@ const DISCS: SpaceActionGame = {
 
 const GAMES = [BOARD, RACE, CARDS, PATHS, DISCS];
 
-function recommended(
-  present: number,
-  history: readonly string[]
-): readonly string[] {
-  return spaceQuickActions(GAMES, present, history, (name, kind) => ({
-    title: name,
-    caption: kind,
-  })).map((action) => action.key);
-}
-
-// regression: space-home-too-many-action-lists
-test('quick actions are at most four, one per game', () => {
-  expect(recommended(1, [])).toEqual([
-    'paths:puzzle-library',
-    'board:vs-bot',
-    'race:vs-bot',
-  ]);
-});
-
-test('at most two recent picks lead, never a lesson or an absent friend', () => {
+test('space action keys round-trip and resolve the most recent game for a mode or sub-screen', () => {
+  const key = encodeSpaceActionKey('board', 'vs-bot');
+  expect(decodeSpaceActionKey(key)).toEqual({
+    gameId: 'board',
+    screen: 'vs-bot',
+  });
+  expect(decodeSpaceActionKey('invalid')).toBeNull();
   expect(
-    recommended(1, [
-      'board:classroom',
-      'board:vs-human',
-      'board:vs-bot',
-      'board:matchmaking',
-      'discs:matchmaking',
-      'race:vs-bot',
-      'gone:vs-bot',
-    ])
-  ).toEqual(['board:vs-bot', 'race:vs-bot', 'paths:puzzle-library']);
-});
-
-test('with others here, playing together leads', () => {
-  expect(recommended(4, ['race:vs-human'])).toEqual([
-    'race:vs-human',
-    'cards:vs-human',
-    'board:puzzle',
-    'paths:puzzle-library',
-  ]);
-});
-
-test('offline shortcuts keep playable history and skip online choices and private setups', () => {
-  const hidden: SpaceActionGame = {
-    ...BOARD,
-    id: 'hidden',
-    actions: [
-      { kind: 'vs-bot', screen: 'vs-bot', requiresConnection: true },
-      { kind: 'puzzle-packs', screen: 'packs', requiresConnection: true },
-    ],
-  };
-  const actions = spaceQuickActions(
-    [hidden, ...GAMES],
-    1,
-    [
-      'board:matchmaking',
-      'cards:vs-human',
-      'hidden:packs',
-      'hidden:vs-bot',
-      'race:vs-bot',
-    ],
-    (title, caption) => ({ title, caption })
-  );
-  expect(actions.map((action) => action.key)).toEqual([
-    'race:vs-bot',
-    'paths:puzzle-library',
-    'board:vs-bot',
-  ]);
+    recentGameForMode(
+      ['race:vs-human', 'board:puzzle-stats', 'paths:vs-bot'],
+      'history',
+      ['puzzle-stats']
+    )
+  ).toBe('board');
+  expect(recentGameForMode(['race:vs-human'], 'vs-bot')).toBeNull();
 });
 
 test('playing without naming a game starts the first for somebody new and the last one for everybody else', () => {

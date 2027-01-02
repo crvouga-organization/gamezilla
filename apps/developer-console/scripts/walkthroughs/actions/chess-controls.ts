@@ -2,6 +2,7 @@ import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { openMode } from './mode';
 import { authenticate, open } from './people';
 import { host } from './play';
 
@@ -11,7 +12,7 @@ const last = 'chess-board-last-move-switch';
 
 async function chessSettings(p: Player) {
   await host(p);
-  await p.hit(H.gameMenu('chess'), H.gameChoice('settings'));
+  await openMode(p, 'settings', 'chess');
   await p.see(premoves);
 }
 

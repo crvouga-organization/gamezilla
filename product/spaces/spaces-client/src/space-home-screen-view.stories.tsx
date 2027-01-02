@@ -15,27 +15,17 @@ import type { ComponentProps } from 'solid-js';
 import { createSignal, onCleanup } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { SpaceOfferProvider } from './space-offer-context';
 import {
   STORY_SPACE_CHROME,
   StorySpaceViewpoint,
 } from './space-screen-chrome-story.example';
-
-type HomeArgs = ComponentProps<typeof SpaceHomeScreenView>;
-type HomeFrame = Omit<
-  ComponentProps<typeof StorySpaceViewpoint>,
-  'viewpoint' | 'children'
->;
-type HomeContext = { readonly globals: Readonly<Record<string, unknown>> };
-
 import {
   AVERY,
   CASEY,
   JORDAN,
-  LAUNCHER_GAMES,
-  launcherKey,
+  LAUNCHER_MODES,
   MORGAN,
   PLAYBOT,
   RILEY,
@@ -43,6 +33,13 @@ import {
   SAM,
   TAYLOR,
 } from './spaces-story.example';
+
+type HomeArgs = ComponentProps<typeof SpaceHomeScreenView>;
+type HomeFrame = Omit<
+  ComponentProps<typeof StorySpaceViewpoint>,
+  'viewpoint' | 'children'
+>;
+type HomeContext = { readonly globals: Readonly<Record<string, unknown>> };
 
 const HOST_ONLY: readonly SpaceShellPerson[] = [
   { id: AVERY.id, kind: 'person', name: AVERY.name, host: true, you: true },
@@ -76,12 +73,11 @@ function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
     >
       <SpaceHomeScreenView
         offline={args.offline ?? !viewpoint.online}
-        games={args.games}
+        modes={args.modes}
         roleKnown={args.roleKnown}
         opening={args.opening}
-        onSelectGame={args.onSelectGame}
-        recentActionKeys={args.recentActionKeys}
-        onSelectAction={args.onSelectAction}
+        onSelectMode={args.onSelectMode}
+        onPrepareMode={args.onPrepareMode}
         can={viewpoint.can}
       />
     </StorySpaceViewpoint>
@@ -91,8 +87,8 @@ function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
 function homeHeading(viewpoint: SpaceStoryViewpoint): RegExp {
   if (viewpoint.paused) return /^Waiting to reconnect$/;
   if (viewpoint.following && viewpoint.can.chooseGame)
-    return /^Watching game selection$/;
-  return viewpoint.can.chooseGame ? /^Pick a game$/ : /is choosing a game$/;
+    return /^Watching mode selection$/;
+  return viewpoint.can.chooseGame ? /^Choose a mode$/ : /is choosing a mode$/;
 }
 
 function ReturnToGameOffer() {
@@ -106,11 +102,11 @@ const meta = {
   title: 'Screens/Space/Space home/Home',
   component: SpaceHomeScreenView,
   tags: ['autodocs'],
-  parameters: { appRouter: true, controls: { exclude: ['games', 'can'] } },
+  parameters: { appRouter: true, controls: { exclude: ['modes', 'can'] } },
   args: {
-    games: LAUNCHER_GAMES,
+    modes: LAUNCHER_MODES,
     can: spaceStoryViewpointOf({}).can,
-    onSelectGame: fn(),
+    onSelectMode: fn(),
   },
   render: (args, context) => home(args, context),
 } satisfies Meta<typeof SpaceHomeScreenView>;
@@ -119,18 +115,10 @@ type Story = StoryObj<typeof meta>;
 
 const HOST = { spaceViewpoint: 'host' } as const;
 
-/**
- * The host's space before a game is picked, as the product wires it: the
- * catalogue's `Templates/Space/SpaceLauncher` (the stage template with the launcher) over
- * the space's own chrome and the registered games.
- */
+/** The host's space root before a mode is picked. */
 export const HostChoosing: Story = { globals: HOST };
 
-/**
- * The same space from the toolbar's viewpoint: the host picks, a guest
- * waits, a device that follows another watches, and an offline host
- * leaves everyone waiting to reconnect.
- */
+/** The space root across host, guest, mirroring, and offline viewpoints. */
 export const Viewpoint: Story = {
   parameters: {
     spaceMatrix: SPACE_STORY_VIEWPOINT_MATRIX,
@@ -142,23 +130,14 @@ export const Viewpoint: Story = {
       await canvas.findByRole('heading', { name: homeHeading(viewpoint) })
     ).toBeVisible();
     await expectSpaceBarActions(canvasElement, viewpoint);
-    const shelf = within(await canvas.findByRole('region', { name: 'Games' }));
-    for (const game of shelf.getAllByRole('button')) {
+    const play = within(await canvas.findByRole('region', { name: 'Play' }));
+    for (const button of play.getAllByRole('button')) {
       if (viewpoint.can.chooseGame && !viewpoint.readOnly) {
-        await expect(game).toBeEnabled();
-        await expect(game).not.toHaveAttribute('aria-disabled', 'true');
+        await expect(button).toBeEnabled();
+        await expect(button).not.toHaveAttribute('aria-disabled', 'true');
       } else {
-        await expect(game).toHaveAttribute('aria-disabled', 'true');
-        await expect(game).not.toHaveAttribute('aria-pressed');
+        await expect(button).toHaveAttribute('aria-disabled', 'true');
       }
-    }
-    const shortcuts = canvas.queryByRole('region', { name: 'Play now' });
-    if (!viewpoint.can.chooseGame) await expect(shortcuts).toBeNull();
-    else if (!viewpoint.online) {
-      await expect(shortcuts).toBeVisible();
-      await expect(shortcuts).not.toHaveTextContent(
-        /Find a match|With friends/
-      );
     }
   },
 };
@@ -166,11 +145,7 @@ export const Viewpoint: Story = {
 const LONG_SPACE_NAME =
   'Friday game night with the whole family and friends from out of town';
 
-/**
- * A long space name changes nothing on screen: away from a game the bar
- * keeps the name for screen readers only, so the launcher looks exactly as
- * it does for a short name.
- */
+/** A long space name leaves the mode launcher layout untouched. */
 export const LongName: Story = {
   render: (args, context) =>
     home(args, context, { spaceName: LONG_SPACE_NAME }),
@@ -181,25 +156,22 @@ export const LongName: Story = {
   },
 };
 
-/**
- * Someone who cannot pick sees that the host is choosing and, above the
- * games, that only the host starts one.
- */
+/** Guests see the host is choosing a mode and read-only mode choices. */
 export const GuestWaiting: Story = { globals: { spaceViewpoint: 'guest' } };
 
-/** Pressing a game as host selects it for the whole space. */
-export const SelectGame: Story = {
+/** Pressing a mode as host opens that mode for the space. */
+export const SelectMode: Story = {
   globals: HOST,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByTestId(Handles.gameMenu(launcherKey('Hearts')))
+      await canvas.findByTestId(Handles.spaceMode('vs-bot'))
     );
-    await expect(args.onSelectGame).toHaveBeenCalledWith(launcherKey('Hearts'));
+    await expect(args.onSelectMode).toHaveBeenCalledWith('vs-bot');
   },
 };
 
-/** J6: who is here is the top bar's first button, at every width. */
+/** Who is here is the top bar's first button, at every width. */
 export const OpenPeople: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -220,29 +192,29 @@ export const OpenSettings: Story = {
   },
 };
 
-/** The host can invite people from the top bar. */
+/** The host alone sees every available mode and can invite from the bar. */
 export const HostAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const shelf = await canvas.findByRole('region', { name: 'Play now' });
-    await expect(within(shelf).getAllByRole('button')).toHaveLength(4);
-    await expect(shelf).not.toHaveTextContent(/Find a match|With friends/);
-    await expect(canvas.queryByText('Needs 2')).toBeNull();
+    const play = await canvas.findByRole('region', { name: 'Play' });
+    await expect(
+      within(play).getByTestId(Handles.spaceMode('vs-bot'))
+    ).toBeVisible();
   },
 };
 
-/** The game keeps its spot and name while its menu downloads. */
-export const OpeningGame: Story = {
+/** A mode keeps its spot and shows a spinner while its bundle loads. */
+export const OpeningMode: Story = {
   globals: HOST,
-  args: { opening: launcherKey('Hearts') },
+  args: { opening: 'multiplayer' },
   play: async ({ canvasElement }) => {
     const tile = await within(canvasElement).findByTestId(
-      Handles.gameMenu(launcherKey('Hearts'))
+      Handles.spaceMode('multiplayer')
     );
     await expect(tile).toHaveAttribute('aria-busy', 'true');
-    await expect(tile).toHaveAccessibleName(/Hearts/);
+    await expect(tile).toHaveAccessibleName(/Find a match/);
     await expect(tile.querySelector('[data-activity-indicator]')).toBeVisible();
   },
 };
@@ -260,26 +232,12 @@ export const InviteWhenAlone: Story = {
   },
 };
 
-/**
- * A full space (eight people and a bot): games that seat fewer than are
- * here say the rest watch, and the quick actions find opponents.
- */
+/** A full space still shows the same compact mode launcher. */
 export const ManyPeople: Story = {
   render: (args, context) => home(args, context, { people: FULL_ROOM }),
 };
 
-/** What the host played lately leads the quick actions, two at most. */
-export const WithHistory: Story = {
-  args: {
-    recentActionKeys: [
-      encodeSpaceActionKey(launcherKey('Hearts'), 'vs-human'),
-      encodeSpaceActionKey(launcherKey('Chess'), 'vs-bot'),
-      encodeSpaceActionKey(launcherKey('Numberlink'), 'puzzle-library'),
-    ],
-  },
-};
-
-/** A guest whose host has dropped off: the notice says the space will reconnect. */
+/** A guest whose host dropped off sees the reconnect notice. */
 export const GuestHostOffline: Story = {
   globals: { spaceViewpoint: 'guestHostOffline' },
   render: (args, context) => home(args, context, { people: [] }),
@@ -302,10 +260,7 @@ export const Loading: Story = {
   render: (args, context) => home(args, context, { status: 'loading' }),
 };
 
-/**
- * The viewer has an unfinished game elsewhere: the way back to it sits at
- * the top of the space's home, above the games.
- */
+/** Unfinished game offer sits at the top of the space root above the modes. */
 export const WithReturnToGame: Story = {
   render: (args, context) => (
     <SpaceOfferProvider offer={ReturnToGameOffer}>
@@ -336,15 +291,13 @@ export const FirstGuestVisits: Story = {
     const invite = () => canvas.findByTestId(Handles.spaceMembersButton);
     await expect(await invite()).toBeVisible();
     const top = async () =>
-      (await canvas.findByText('Play now')).getBoundingClientRect().top;
+      (await canvas.findByTestId(Handles.spaceModes)).getBoundingClientRect()
+        .top;
     const before = await top();
     advanceStoryTime(canvasElement, 600);
     await expect(
       await canvas.findByRole('button', { name: 'People, 2 in this space' })
     ).toBeVisible();
-    await expect(
-      canvas.queryByRole('region', { name: 'In this space' })
-    ).toBeNull();
     await expect(await top()).toBe(before);
     advanceStoryTime(canvasElement, 600);
     await expect(await invite()).toBeVisible();

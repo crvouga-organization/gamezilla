@@ -255,7 +255,7 @@ async function tapAndSettle(
     s,
     actor,
     probe.settled,
-    cancellingSetup ? () => ui.get(Handles.gameChoices).isVisible() : undefined
+    cancellingSetup ? () => ui.get(Handles.spaceModes).isVisible() : undefined
   );
   if (cancellingSetup) return;
   if (input.operation === 'offer' && refusal === '') {

@@ -3,6 +3,10 @@ import { useNavigationState } from '@platform/ui-semantic-client/semantic-naviga
 import { useCan } from '@product/permissions-client/use-can';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import {
+  GameSetupMode,
+  SpaceGameSelect,
+} from '@product/spaces-client/game-setup-mode';
+import {
   DefineBackButton,
   useGameChoicesName,
 } from '@product/spaces-client/spaces-nav-context';
@@ -137,6 +141,14 @@ export function GameSettingsGroup(props: {
       place={props.node.place}
       title={<Title />}
       subtitle={subtitle() === undefined ? undefined : <Subtitle />}
+      gameControl={
+        props.node.parent === null ? (
+          <>
+            <SpaceGameSelect />
+            <GameSetupMode />
+          </>
+        ) : undefined
+      }
       sections={settingsSections(
         props.gameId,
         props.node,

@@ -30,6 +30,7 @@ export function GameSubject(props: {
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { FadeSwitch } from '@platform/ui-client/fade-switch';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import type { StateSubject } from '@platform/ui-semantic-client/semantic-state';
 import {
   Signal,
   Supplement,
@@ -248,9 +249,13 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 
 import { GameCommand } from './game-command/index';
 import { GameModeCard } from './game-lobby/index';
+import {
+  PresetButtons,
+  type SetupPresetOption,
+} from './game-menu-screen/preset-buttons';
 import { GameActions } from './game-section/index';
 
-type Decision =
+type DirectDecision =
   | {
       task: 'invitation';
       side: string;
@@ -265,7 +270,16 @@ type Decision =
       randomize: () => void;
       choose: () => Promise<void>;
     };
-function decisions(req: Decision): JSX.Element {
+
+type Decision =
+  | DirectDecision
+  | {
+      task: 'presets';
+      presets: readonly SetupPresetOption[];
+      opening: boolean;
+    };
+
+function decisions(req: DirectDecision): JSX.Element {
   switch (req.task) {
     case 'invitation':
       return (
@@ -325,9 +339,21 @@ function decisions(req: Decision): JSX.Element {
 /** Offer the choices for one game setup decision and report the selection. */
 export function SetupDecision(props: Decision): JSX.Element {
   return (
-    <GameActions sizing={props.task === 'commit' ? 'content' : 'fill'}>
-      {decisions(props)}
-    </GameActions>
+    <Show
+      when={props.task === 'presets' ? props : undefined}
+      fallback={
+        <GameActions sizing={props.task === 'commit' ? 'content' : 'fill'}>
+          {props.task === 'presets' ? null : decisions(props)}
+        </GameActions>
+      }
+    >
+      {(presets) => (
+        <PresetButtons
+          presets={presets().presets}
+          opening={presets().opening}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -460,10 +486,44 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
     </Show>
   );
 }
+function isModeFirstHeader(terms: Conditions): boolean {
+  return terms.phase === 'entry' || terms.phase === 'choice';
+}
+
+function modeFirstSubject(terms: Conditions): StateSubject | undefined {
+  if (!isModeFirstHeader(terms)) return undefined;
+  if (terms.play === 'ranked') return 'matchmaking';
+  return terms.play === 'bots' ? 'automation' : 'friends';
+}
+
+function modeFirstTitle(terms: Conditions): JSX.Element {
+  if (terms.play === 'ranked') return <Trans>Find a match</Trans>;
+  return terms.play === 'bots' ? (
+    <Trans>Play a bot</Trans>
+  ) : (
+    <Trans>Play with friends</Trans>
+  );
+}
+
+function ModeFirstEyebrow(props: { readonly terms: Conditions }): JSX.Element {
+  const key = () => modeKey(props.terms);
+  return (
+    <Show
+      when={props.terms.play !== 'ranked'}
+      fallback={<Trans>Online matchmaking</Trans>}
+    >
+      <Phrase purpose="citation" testId={`${key()}-unrated`}>
+        <Trans>Unrated</Trans>
+      </Phrase>
+      {timeTerms(props.terms)}
+    </Show>
+  );
+}
+
 /**
  * Describe what is being played, the goal and the stakes for the
- * participants. The stakes are said once: a ranked match is a `Rated match`
- * or a `Casual match`, never `Ranked match · Rated`.
+ * participants. Before a game is committed (`entry` / `choice`), the header
+ * names only the mode so information flows top-down into the Game picker.
  */
 export function PlayConditions(
   props: Conditions & {
@@ -472,47 +532,48 @@ export function PlayConditions(
     help?: JSX.Element;
   }
 ): JSX.Element {
+  const modeFirst = () => isModeFirstHeader(props);
   const choosing = () => props.play === 'ranked' && props.choosingStakes;
   const rated = () => props.play === 'ranked';
   const key = () => modeKey(props);
   return (
     <GameModeCard
-      title={props.name}
-      summary={
-        props.phase === 'searching' ||
-        (props.play === 'bots' && props.phase === 'entry')
-          ? props.goal
-          : undefined
-      }
+      subject={modeFirstSubject(props)}
+      title={modeFirst() ? modeFirstTitle(props) : props.name}
+      summary={props.phase === 'searching' ? props.goal : undefined}
       help={
-        props.help ?? (
-          <Show when={props.phase !== 'searching' && props.goal}>
-            <Details
-              purpose="help"
-              title={t`How to play`}
-              toggleTestId={key() + '-guide'}
-            >
-              <Narrative purpose="body">{props.goal}</Narrative>
-            </Details>
-          </Show>
-        )
+        modeFirst()
+          ? undefined
+          : (props.help ?? (
+              <Show when={props.phase !== 'searching' && props.goal}>
+                <Details
+                  purpose="help"
+                  title={t`How to play`}
+                  toggleTestId={key() + '-guide'}
+                >
+                  <Narrative purpose="body">{props.goal}</Narrative>
+                </Details>
+              </Show>
+            ))
       }
       eyebrow={
-        <Show
-          when={rated()}
-          fallback={
-            <>
+        <Show when={!modeFirst()} fallback={<ModeFirstEyebrow terms={props} />}>
+          <Show
+            when={rated()}
+            fallback={
+              <>
+                <Stakes terms={props} />
+                {timeTerms(props)}
+              </>
+            }
+          >
+            <Show when={choosing() && props.play === 'ranked' && props.timed}>
+              <Trans>Find a match</Trans>
+            </Show>
+            {timeTerms(props)}
+            <Show when={!choosing()}>
               <Stakes terms={props} />
-              {timeTerms(props)}
-            </>
-          }
-        >
-          <Show when={choosing() && props.play === 'ranked' && props.timed}>
-            <Trans>Find a match</Trans>
-          </Show>
-          {timeTerms(props)}
-          <Show when={!choosing()}>
-            <Stakes terms={props} />
+            </Show>
           </Show>
         </Show>
       }

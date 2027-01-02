@@ -35,6 +35,8 @@ export type GameSettingsScreenViewProps = {
   readonly title: JSX.Element;
   /** One line under the name. */
   readonly subtitle?: JSX.Element | undefined;
+  /** Optional game parameter controls shown at the root of settings. */
+  readonly gameControl?: JSX.Element | undefined;
   /**
    * The settings the person may change, each set under the name its game
    * gave it and changed in place.
@@ -136,6 +138,7 @@ export function GameSettingsScreenView(
       decision={null}
       dataSet={{ testid: 'game-settings', place: props.place.screen }}
     >
+      {props.gameControl}
       <Show
         when={sections().length > 0 || props.rows.length > 0}
         fallback={<NothingToChange onBack={props.onBack} />}

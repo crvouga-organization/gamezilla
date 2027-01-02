@@ -14,12 +14,12 @@
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](../rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 10 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 11 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](../rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 8 |
-| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
 | Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 11 |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [chess-com.phone-layout](../rivals/CHESS_COM.md#chess-comphone-layout) 5/5 | 15 |
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Recovery after interruption | behind | [present 4/5](../OURS.md#oursreconnect-recovery) | [poki.reconnect-recovery.chess](../rivals/POKI.md#pokireconnect-recoverychess) 5/5 | 8 |
+| Short path to the first move | behind | [present 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 
 ## Every feature
 
@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 11 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 12 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionschess) | [chess-com.game-setup-options](../rivals/CHESS_COM.md#chess-comgame-setup-options) 4/5 | 10 |
-| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
+| One-press presets | behind | [present 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
 | Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.chess](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentchess) 4/5 | 16 |
 | Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultychess) | [crazygames.computer-difficulty.chess](../rivals/CRAZYGAMES.md#crazygamescomputer-difficultychess) 4/5 | 11 |
 | Computer characters | behind | [present 4/5](../OURS.md#ourscomputer-personalitieschess) | [chess-com.computer-personalities.chess](../rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 11 |

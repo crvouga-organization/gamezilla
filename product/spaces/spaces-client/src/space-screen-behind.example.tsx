@@ -7,7 +7,7 @@ import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { StorySpaceViewpoint } from './space-screen-chrome-story.example';
-import { LAUNCHER_GAMES } from './spaces-story.example';
+import { LAUNCHER_MODES } from './spaces-story.example';
 
 export const withSpaceScreenBehind = createJSXDecorator((Story, context) => {
   const viewpoint = spaceStoryViewpoint(
@@ -20,9 +20,9 @@ export const withSpaceScreenBehind = createJSXDecorator((Story, context) => {
     <>
       <StorySpaceViewpoint viewpoint={viewpoint}>
         <SpaceHomeScreenView
-          games={LAUNCHER_GAMES}
+          modes={LAUNCHER_MODES}
           can={viewpoint.can}
-          onSelectGame={fn()}
+          onSelectMode={fn()}
         />
       </StorySpaceViewpoint>
       <Story />

@@ -464,7 +464,10 @@ export function useGameSessionScreen(
   const following = () => session?.following === true;
   const scope = useGameSessionScope();
   const s = useSessionState({ mode, gameId, myId, scope, following });
-  useNeedForPlacedPieces(gameId);
+  useNeedForPlacedPieces(
+    gameId,
+    () => s.workflow.command.submitting() || s.selection.current() !== null
+  );
   useNeedUnlessPlayedAlone(s.selection.current);
   const { roomGames, visible, games, current, dismiss, aftermath } =
     s.selection;

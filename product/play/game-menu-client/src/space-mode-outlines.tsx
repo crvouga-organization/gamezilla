@@ -1,0 +1,185 @@
+import { t } from '@lingui/core/macro';
+import {
+  LINKED_MULTIPLAYER_PARAM,
+  SHARED_MATCHMAKING_SCREEN,
+} from '@product/game-matchmaking-shared/multiplayer-link';
+import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
+import { CLASSROOM_SCREEN } from '@product/spaces-shared/games';
+import type { SpaceModeOutline } from '@product/spaces-shared/space-mode';
+import { GAME_CAPABILITY_ID } from './game-capabilities';
+
+const LINKED_PUZZLE_PARAM = 'puzzle';
+
+export const SHARED_GAME_SCREEN = {
+  puzzlePacksHome: 'puzzle-library',
+  puzzleBuildHome: 'puzzle-build',
+  puzzleHistoryHome: 'puzzle-history',
+  puzzleFeedHome: 'puzzle',
+  puzzleDaily: 'puzzle-daily',
+  puzzleSprint: 'puzzle-sprint',
+  puzzleSurvival: 'puzzle-survival',
+  puzzleStats: 'stats',
+  puzzleReview: 'stats-review',
+  vsHuman: 'vs-human',
+  vsBot: 'vs-bot',
+  matchmakingHome: SHARED_MATCHMAKING_SCREEN,
+  tournaments: 'tournaments',
+  historyHome: 'history',
+  historyGames: 'game-history',
+  settings: 'settings',
+  classroom: CLASSROOM_SCREEN,
+  study: 'study',
+} as const;
+
+export const SPACE_MODE_OUTLINE = {
+  matchmaking: {
+    id: SHARED_GAME_SCREEN.matchmakingHome,
+    order: 10,
+    group: 'play',
+    subject: 'matchmaking',
+    label: () => t`Find a match`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.matchmaking],
+    quickPlayKinds: ['person'],
+    linkMatch: {
+      param: LINKED_MULTIPLAYER_PARAM,
+      stripParams: true,
+      openLinkedHistory: true,
+    },
+  },
+  vsHuman: {
+    id: SHARED_GAME_SCREEN.vsHuman,
+    order: 20,
+    group: 'play',
+    subject: 'friends',
+    label: () => t`Play with friends`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.vsHuman],
+  },
+  vsBot: {
+    id: SHARED_GAME_SCREEN.vsBot,
+    order: 30,
+    group: 'play',
+    subject: 'automation',
+    label: () => t`Play a bot`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.vsBot],
+    quickPlayKinds: ['computer'],
+    offlineCapable: true,
+    startsOnceShown: true,
+  },
+  tournaments: {
+    id: SHARED_GAME_SCREEN.tournaments,
+    order: 35,
+    group: 'play',
+    subject: 'tournaments',
+    label: () => t`Tournaments`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.tournaments],
+    roomScope: 'local',
+  },
+  puzzlePacks: {
+    id: SHARED_GAME_SCREEN.puzzlePacksHome,
+    order: 40,
+    group: 'puzzles',
+    subject: 'archive',
+    label: () => t`Puzzle Packs`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.puzzlePacks],
+    quickPlayKinds: ['puzzle'],
+    offlineCapable: true,
+    startsOnceShown: true,
+  },
+  puzzleFeed: {
+    id: SHARED_GAME_SCREEN.puzzleFeedHome,
+    order: 50,
+    group: 'puzzles',
+    subject: 'puzzle',
+    label: () => t`Puzzle Feed`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.puzzleFeed],
+    quickPlayKinds: ['puzzle'],
+    linkMatch: {
+      param: LINKED_PUZZLE_PARAM,
+      whenAbsent: [LINKED_DAILY_PARAM],
+    },
+  },
+  dailyPuzzle: {
+    id: SHARED_GAME_SCREEN.puzzleDaily,
+    order: 60,
+    group: 'puzzles',
+    subject: 'calendar',
+    label: () => t`Daily Puzzle`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.dailyPuzzle],
+    linkMatch: {
+      param: LINKED_DAILY_PARAM,
+    },
+  },
+  puzzleSprint: {
+    id: SHARED_GAME_SCREEN.puzzleSprint,
+    order: 70,
+    group: 'puzzles',
+    subject: 'time-control',
+    label: () => t`Puzzle Sprint`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.puzzleFeed],
+  },
+  puzzleSurvival: {
+    id: SHARED_GAME_SCREEN.puzzleSurvival,
+    order: 80,
+    group: 'puzzles',
+    subject: 'survival',
+    label: () => t`Puzzle Survival`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.puzzleFeed],
+  },
+  puzzleBuild: {
+    id: SHARED_GAME_SCREEN.puzzleBuildHome,
+    order: 100,
+    group: 'support',
+    subject: 'create',
+    label: () => t`Create puzzles`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.puzzleBuild],
+    offlineCapable: true,
+  },
+  classroom: {
+    id: SHARED_GAME_SCREEN.classroom,
+    order: 110,
+    group: 'support',
+    subject: 'rules',
+    label: () => t`How to play`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.lesson],
+    offlineCapable: true,
+    roomScope: 'classroom',
+  },
+  study: {
+    id: SHARED_GAME_SCREEN.study,
+    order: 120,
+    group: 'support',
+    subject: 'study',
+    label: () => t`Practice and analysis`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.study],
+    offlineCapable: true,
+    roomScope: 'local',
+  },
+  history: {
+    id: SHARED_GAME_SCREEN.historyHome,
+    order: 130,
+    group: 'support',
+    subject: 'history',
+    label: () => t`History and stats`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.history],
+    subScreens: [
+      SHARED_GAME_SCREEN.historyGames,
+      SHARED_GAME_SCREEN.puzzleHistoryHome,
+      SHARED_GAME_SCREEN.puzzleStats,
+      SHARED_GAME_SCREEN.puzzleReview,
+    ],
+    roomScope: 'local',
+  },
+  settings: {
+    id: SHARED_GAME_SCREEN.settings,
+    order: 140,
+    group: 'support',
+    subject: 'settings',
+    label: () => t`Settings`,
+    requiredCapabilities: [GAME_CAPABILITY_ID.settings],
+    offlineCapable: true,
+    roomScope: 'local',
+  },
+} as const satisfies Record<string, SpaceModeOutline>;
+
+export const SPACE_MODE_OUTLINES: readonly SpaceModeOutline[] =
+  Object.values(SPACE_MODE_OUTLINE);

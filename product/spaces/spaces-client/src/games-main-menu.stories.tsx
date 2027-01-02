@@ -22,7 +22,7 @@ function playing(
   game: GameClientDefinition,
   offline = false
 ) {
-  const open = { ...space, playing: game.id };
+  const open = { ...space, playing: game.id, screen: 'puzzle-library' };
   return spacesApp({
     path: `/space/${open.id}`,
     synced: [
@@ -52,20 +52,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof GamesMainMenu>;
 
-/** A guest asks for the list of games and is told the host picks. */
-export const HostPicksTheGame: Story = {
+/** A guest asks to return to modes and is told the host leads. */
+export const HostLeadsBackToModes: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const target = await canvas.findByRole(
       'button',
-      { name: 'Back to games' },
+      { name: 'Back to modes' },
       LOADED
     );
     await userEvent.click(target);
     const told = within(canvasElement.ownerDocument.body);
-    const shown = await told.findByText(
-      'The host picks the game for this space.'
-    );
+    const shown = await told.findByTestId(Handles.spaceHostLeads);
     await expect(shown).toBeVisible();
   },
 };
@@ -76,7 +74,7 @@ export const HostLeadsTheScreen: Story = {
     const canvas = within(canvasElement);
     const target = await canvas.findByRole(
       'button',
-      { name: 'Puzzle Packs' },
+      { name: 'Create puzzles' },
       LOADED
     );
     await userEvent.click(target);
@@ -86,8 +84,8 @@ export const HostLeadsTheScreen: Story = {
   },
 };
 
-/** Offline, a game this device never downloaded says so and offers the way back. */
-export const GameNotDownloaded: Story = {
+/** Offline, a mode this device never downloaded says so and offers the way back. */
+export const ModeNotDownloaded: Story = {
   render: () => playing(MY_SPACE, NOT_DOWNLOADED_GAME, true)(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

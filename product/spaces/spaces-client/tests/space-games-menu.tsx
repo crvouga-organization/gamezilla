@@ -31,6 +31,10 @@ import {
 } from '@product/spaces-client/game-registry-source';
 import { GamesMainMenu } from '@product/spaces-client/games-main-menu';
 import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
+import {
+  SpaceModeOutlinesContext,
+  SpaceModesProvider,
+} from '@product/spaces-client/space-modes-context';
 import { SpaceModuleProvider } from '@product/spaces-client/space-module-context';
 import {
   SpaceOpenRoomsStoreProvider,
@@ -45,15 +49,22 @@ import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import type {
   GameClientDefinition,
   GameDefinition,
 } from '@product/spaces-shared/game';
 import {
+  GAME_HOME_SCREEN,
   GamesRoomAttr,
   type SelectedGameId,
   SelectGame,
+  ShowGameScreen,
 } from '@product/spaces-shared/games';
+import type {
+  SpaceModeDefinition,
+  SpaceModeOutline,
+} from '@product/spaces-shared/space-mode';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
@@ -71,8 +82,36 @@ import {
 } from './sync-engine-double';
 
 export const SPACE_ID = '33333333-3333-4333-8333-333333333333';
+export const GAME_ID = 'crate-puzzle';
+export const MODE_ID = 'puzzle-library';
+export const OTHER_MODE_ID = 'vs-bot';
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const noop = (): void => undefined;
+
+const TEST_MODE_OUTLINES: readonly SpaceModeOutline[] = [
+  {
+    id: MODE_ID,
+    order: 10,
+    group: 'puzzles',
+    subject: 'archive',
+    label: () => 'Puzzle Packs',
+    requiredCapabilities: ['puzzle-packs'],
+    quickPlayKinds: ['puzzle'],
+    offlineCapable: true,
+    startsOnceShown: true,
+  },
+  {
+    id: OTHER_MODE_ID,
+    order: 20,
+    group: 'play',
+    subject: 'automation',
+    label: () => 'Play a bot',
+    requiredCapabilities: ['vs-bot'],
+    quickPlayKinds: ['computer'],
+    offlineCapable: true,
+    startsOnceShown: true,
+  },
+];
 
 function createBrowse(): {
   readonly browse: StoredBrowse;
@@ -124,16 +163,22 @@ function chrome(): SpaceScreenChromeValue {
   };
 }
 
-async function openHostSpaceRoom(chosen: SelectedGameId = null) {
+async function openHostSpaceRoom(
+  chosen: SelectedGameId = null,
+  initialScreen: string = GAME_HOME_SCREEN
+) {
   const base = await openSpaceRoom(SPACE_ID);
   const baseSnapshot = base.state.read;
   const baseDispatch = base.command.bind(base);
   let selected = chosen;
+  let shownScreen = initialScreen;
   let synced = true;
   const selections: SelectedGameId[] = [];
+  const screens: string[] = [];
   const { notify, watch } = watchTestRoom(base);
   return Object.assign(base, {
     selections,
+    screens,
     setSynced: (next: boolean) => {
       synced = next;
       notify();
@@ -142,6 +187,7 @@ async function openHostSpaceRoom(chosen: SelectedGameId = null) {
       () => ({
         ...baseSnapshot(),
         ...GamesRoomAttr.selected(selected),
+        ...GamesRoomAttr.screen(shownScreen),
       }),
       watch
     ),
@@ -151,8 +197,21 @@ async function openHostSpaceRoom(chosen: SelectedGameId = null) {
     ),
     command: (payload: Parameters<typeof base.command>[0]) => {
       if (SelectGame.is(payload)) {
+        const prev = selected;
         selected = payload.payload.game;
+        if (payload.payload.screen !== undefined) {
+          shownScreen = payload.payload.screen;
+          screens.push(shownScreen);
+        } else if (prev !== null && prev !== selected) {
+          shownScreen = GAME_HOME_SCREEN;
+        }
         selections.push(selected);
+        notify();
+        return;
+      }
+      if (ShowGameScreen.is(payload)) {
+        shownScreen = payload.payload.screen;
+        screens.push(shownScreen);
         notify();
         return;
       }
@@ -230,6 +289,8 @@ function HeldRoom(props: {
 function SpaceRouteProviders(props: {
   readonly games: readonly GameClientDefinition[];
   readonly outlines: readonly GameOutline[];
+  readonly modeOutlines: readonly SpaceModeOutline[];
+  readonly modes: readonly SpaceModeDefinition[];
   readonly outerErrors: unknown[];
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -237,32 +298,36 @@ function SpaceRouteProviders(props: {
     <NavigationSession history="memory">
       <SpacesNavProvider>
         <GameOutlinesContext value={props.outlines}>
-          <GamesRegistryProvider value={props.games}>
-            <SpaceSessionUiProvider
-              value={{
-                spaceId: SPACE_ID,
-                onRequestStop: noop,
-                onRequestLeave: noop,
-                onPressHome: noop,
-              }}
-            >
-              <SpaceScreenChromeValueProvider value={chrome()}>
-                <Errored
-                  fallback={(error) => {
-                    const err = error();
-                    props.outerErrors.push(err);
-                    return (
-                      <Observation testId="root-crash">
-                        {err instanceof Error ? err.message : String(err)}
-                      </Observation>
-                    );
+          <SpaceModeOutlinesContext value={props.modeOutlines}>
+            <GamesRegistryProvider value={props.games}>
+              <SpaceModesProvider value={props.modes}>
+                <SpaceSessionUiProvider
+                  value={{
+                    spaceId: SPACE_ID,
+                    onRequestStop: noop,
+                    onRequestLeave: noop,
+                    onPressHome: noop,
                   }}
                 >
-                  <SpaceScreenFrame>{props.children}</SpaceScreenFrame>
-                </Errored>
-              </SpaceScreenChromeValueProvider>
-            </SpaceSessionUiProvider>
-          </GamesRegistryProvider>
+                  <SpaceScreenChromeValueProvider value={chrome()}>
+                    <Errored
+                      fallback={(error) => {
+                        const err = error();
+                        props.outerErrors.push(err);
+                        return (
+                          <Observation testId="root-crash">
+                            {err instanceof Error ? err.message : String(err)}
+                          </Observation>
+                        );
+                      }}
+                    >
+                      <SpaceScreenFrame>{props.children}</SpaceScreenFrame>
+                    </Errored>
+                  </SpaceScreenChromeValueProvider>
+                </SpaceSessionUiProvider>
+              </SpaceModesProvider>
+            </GamesRegistryProvider>
+          </SpaceModeOutlinesContext>
         </GameOutlinesContext>
       </SpacesNavProvider>
     </NavigationSession>
@@ -277,6 +342,8 @@ function SpaceTestTree(props: {
   readonly room: Awaited<ReturnType<typeof openHostSpaceRoom>>;
   readonly games: readonly GameClientDefinition[];
   readonly outlines: readonly GameOutline[];
+  readonly modeOutlines: readonly SpaceModeOutline[];
+  readonly modes: readonly SpaceModeDefinition[];
   readonly outerErrors: unknown[];
   readonly Router: ReturnType<typeof createRouter>;
 }): JSX.Element {
@@ -303,6 +370,8 @@ function SpaceTestTree(props: {
                                 <SpaceRouteProviders
                                   games={props.games}
                                   outlines={props.outlines}
+                                  modeOutlines={props.modeOutlines}
+                                  modes={props.modes}
                                   outerErrors={props.outerErrors}
                                 >
                                   {route.children}
@@ -324,8 +393,6 @@ function SpaceTestTree(props: {
   );
 }
 
-export const GAME_ID = 'crate-puzzle';
-
 function createSpaceRouter(browse: StoredBrowse, search = '') {
   const history = memoryHistory();
   history.set({ value: `/space/${SPACE_ID}${search}` });
@@ -345,14 +412,17 @@ function createSpaceRouter(browse: StoredBrowse, search = '') {
   });
 }
 
-async function listOrLinkShown(search: string | undefined): Promise<void> {
+async function listOrLinkShown(
+  search: string | undefined,
+  modeId: string
+): Promise<void> {
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   flush();
   if (search !== undefined) return;
   await waitFor(() =>
     expect(
       screen
-        .getByTestId(Handles.gameMenu(GAME_ID))
+        .getByTestId(Handles.spaceMode(modeId))
         .getAttribute('aria-disabled')
     ).not.toBe('true')
   );
@@ -366,32 +436,64 @@ function signedInStore(): SecureStorageStore {
   });
 }
 
-export async function mountSpaceGames(options: {
+type MountSpaceGamesOptions = {
   readonly online: boolean;
   readonly originPhase?: OriginDoublePhase;
   readonly game: GameClientDefinition;
   readonly outlines?: readonly GameOutline[];
+  readonly modeOutlines?: readonly SpaceModeOutline[];
+  readonly modes?: readonly SpaceModeDefinition[];
+  readonly initialScreen?: string;
   readonly search?: string;
   readonly openedBy?: string;
   readonly rules?: readonly GameDefinition[];
-}) {
+};
+
+function resolveInitialRoom(options: MountSpaceGamesOptions) {
+  const openedByGuest = options.openedBy !== undefined;
+  return {
+    hostId: options.openedBy ?? USER_ID,
+    initialGame: openedByGuest ? options.game.id : null,
+    initialScreen:
+      options.initialScreen ?? (openedByGuest ? MODE_ID : GAME_HOME_SCREEN),
+    waitSearch: options.search ?? (openedByGuest ? 'opened' : undefined),
+  };
+}
+
+function resolveMountOptions(options: MountSpaceGamesOptions) {
+  const modeOutlines = options.modeOutlines ?? TEST_MODE_OUTLINES;
+  return {
+    ...resolveInitialRoom(options),
+    initialGames: options.outlines === undefined ? [options.game] : [],
+    originPhase: options.originPhase ?? 'available',
+    outlines: options.outlines ?? [],
+    modeOutlines,
+    modes: options.modes ?? [],
+    rules: options.rules ?? [],
+    waitModeId: options.game.modes?.[0]?.id ?? modeOutlines[0]?.id ?? MODE_ID,
+  };
+}
+
+export async function mountSpaceGames(options: MountSpaceGamesOptions) {
+  const resolved = resolveMountOptions(options);
   const [games, setGames] = createSignal<readonly GameClientDefinition[]>(
-    options.outlines === undefined ? [options.game] : []
+    resolved.initialGames
   );
   const time = createHarnessClock();
-  const origin = createOriginDouble(options.originPhase ?? 'available');
-  const sync = createSpaceEngine(options.online, options.openedBy ?? USER_ID);
+  const origin = createOriginDouble(resolved.originPhase);
+  const sync = createSpaceEngine(options.online, resolved.hostId);
   const browseState = createBrowse();
   const outerErrors: unknown[] = [];
   const room = await openHostSpaceRoom(
-    options.openedBy === undefined ? null : options.game.id
+    resolved.initialGame,
+    resolved.initialScreen
   );
   const store = signedInStore();
   const Router = createSpaceRouter(browseState.browse, options.search);
   const cues: UiCue[] = [];
   const spaceModule = createSpaceModule(
     assertRoomModuleName('space'),
-    options.rules ?? [],
+    resolved.rules,
     { now: time.clock.now, random: () => 0, authority: false }
   );
   const view = renderWithI18n(() => (
@@ -404,16 +506,16 @@ export async function mountSpaceGames(options: {
           engine={sync.engine}
           room={room}
           games={games()}
-          outlines={options.outlines ?? []}
+          outlines={resolved.outlines}
+          modeOutlines={resolved.modeOutlines}
+          modes={resolved.modes}
           outerErrors={outerErrors}
           Router={Router}
         />
       </SpaceModuleProvider>
     </FeedbackRecorder>
   ));
-  await listOrLinkShown(
-    options.search ?? (options.openedBy === undefined ? undefined : 'opened')
-  );
+  await listOrLinkShown(resolved.waitSearch, resolved.waitModeId);
 
   return {
     view,
@@ -428,23 +530,40 @@ export async function mountSpaceGames(options: {
 }
 
 export function deferredGame(
-  load: () => Promise<{ readonly Menu: () => JSX.Element }>
+  load: () => Promise<{ readonly Menu: () => JSX.Element }>,
+  modeId: string = MODE_ID
 ): GameClientDefinition {
   const Menu = deferredComponent(load, 'Menu');
+  const capabilityId = modeId === OTHER_MODE_ID ? 'vs-bot' : 'puzzle-packs';
+  const mode: SpaceModeDefinition = {
+    id: modeId,
+    order: 10,
+    group: modeId === OTHER_MODE_ID ? 'play' : 'puzzles',
+    subject: modeId === OTHER_MODE_ID ? 'automation' : 'archive',
+    label: () => (modeId === OTHER_MODE_ID ? 'Play a bot' : 'Puzzle Packs'),
+    requiredCapabilities: [capabilityId],
+    quickPlayKinds: [modeId === OTHER_MODE_ID ? 'computer' : 'puzzle'],
+    offlineCapable: true,
+    startsOnceShown: true,
+    Render: () => <Menu />,
+  };
   return {
     id: GAME_ID,
     title: 'Crate Puzzle',
     caption: 'Push every crate onto a goal',
     players: 1,
-    bots: false,
-    MainMenu: () => <Menu />,
+    bots: modeId === OTHER_MODE_ID,
+    capabilities: capabilityIdsMap([capabilityId]),
+    modes: [mode],
   };
 }
 
-export function readyGame(): GameClientDefinition {
-  return deferredGame(() =>
-    Promise.resolve({
-      Menu: () => <Observation testId="game-ready">Game ready</Observation>,
-    })
+export function readyGame(modeId: string = MODE_ID): GameClientDefinition {
+  return deferredGame(
+    () =>
+      Promise.resolve({
+        Menu: () => <Observation testId="game-ready">Game ready</Observation>,
+      }),
+    modeId
   );
 }

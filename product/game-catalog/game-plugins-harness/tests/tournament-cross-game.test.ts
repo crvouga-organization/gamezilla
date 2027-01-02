@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   goBackInGame,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { playRemainingGameSessionMoves } from '@product/game-session-harness/game-session-lineup';
@@ -33,12 +33,13 @@ async function switchGame(s: OpenHarness) {
   const link = present(await s.read(readSpaceLink, 'alice'), 'space');
   for (const actor of ['bob', 'carol'])
     await joinTournamentSpace(s, actor, link);
-  await s.apply(pickGame, 'alice', 'chess');
-  const alice = await openTournamentMenu(s, 'alice');
+  await s.apply(openSpaceMode, 'alice', 'tournaments', 'chess');
+  const alice = await s.read(actorUi, 'alice');
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
   await s.apply(attemptGoBackToGameChoice, 'alice', 'chess');
-  await s.apply(pickGame, 'alice', 'connect-four');
+  await s.apply(openSpaceMode, 'alice', 'vs-human', 'connect-four');
+  await s.apply(attemptGoBackToGameChoice, 'alice', 'connect-four');
 }
 
 async function pair(s: OpenHarness, alice: Driver) {
@@ -56,8 +57,8 @@ async function pair(s: OpenHarness, alice: Driver) {
 
 async function startSecondTournament(s: OpenHarness) {
   await s.apply(attemptGoBackToGameChoice, 'alice', 'connect-four');
-  await s.apply(pickGame, 'alice', 'connect-four');
-  const alice = await openTournamentMenu(s, 'alice');
+  await s.apply(openSpaceMode, 'alice', 'tournaments', 'connect-four');
+  const alice = await s.read(actorUi, 'alice');
   await alice.get('tournament-close').tap();
   await alice.get('tournament-confirm').tap();
   await alice.get('tournament-create').tap();

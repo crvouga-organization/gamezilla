@@ -13,6 +13,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { openMode } from './actions/mode';
 import { accounts, open } from './actions/people';
 import { hosting } from './actions/variants';
 
@@ -227,7 +228,7 @@ export async function setup(d: Director, prepare: typeof open = open) {
     'Open chess puzzle settings',
     'The solver can inspect how puzzles are selected',
     async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
+      await openMode(a, 'puzzle', 'chess');
       await a.see(H.puzzleFeedSetup);
     }
   );
@@ -289,11 +290,8 @@ async function stats(d: Director) {
     'Open chess statistics before the first attempt',
     'The provisional rating starts at 1500 with no games played',
     async () => {
-      await a.hit(
-        H.gameMenu('chess'),
-        H.gameChoice('history'),
-        H.gameChoice('stats')
-      );
+      await openMode(a, 'history', 'chess');
+      await a.hit(H.gameChoice('stats'));
       await a.see(H.chessStatsElo, '1500');
       await a.see(H.chessStatsPlayed, '0');
     }

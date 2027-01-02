@@ -8,12 +8,13 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { chessControls } from './actions/chess-controls';
+import { openMode } from './actions/mode';
 import { authenticate } from './actions/people';
 import { host } from './actions/play';
 import { hosting } from './actions/variants';
 
 async function openStudyExplorer(a: Player) {
-  await a.hit(H.gameMenu('chess'), H.gameChoice('study'));
+  await openMode(a, 'study', 'chess');
   await a.see('chess-study-board');
   if (!(await a.loc('study-lines').isVisible()))
     await a.hit('game-command-more');
@@ -83,15 +84,13 @@ async function boardAppearance(d: Director) {
   await authenticate(d, false, true);
   const a = d.actor('A');
   const b = d.actor('B');
-  const menu = H.gameMenu('chess');
-  const settings = H.gameChoice('settings');
   await d.step(
     ['choose', 'Chess settings', 'A'],
     'Choose Orchard and High contrast in chess settings',
     'Both choices appear together in the board preview',
     async () => {
       await host(a);
-      await a.hit(menu, settings);
+      await openMode(a, 'settings', 'chess');
       await a.hit('chess-board-board-theme-control-emerald');
       await a.attribute('chess-look', 'data-look', 'emerald carved');
       await a.hit('chess-board-piece-set-control-high-contrast');
@@ -113,7 +112,7 @@ async function boardAppearance(d: Director) {
     'The same account shows High contrast pieces on Orchard squares',
     async () => {
       await host(b);
-      await b.hit(menu, settings);
+      await openMode(b, 'settings', 'chess');
       await b.attribute('chess-look', 'data-look', 'emerald high-contrast');
     }
   );
@@ -142,7 +141,7 @@ async function stalemate(d: Director) {
     'Choose How to play',
     'The syllabus runs from the first pawn move to saving a draw',
     async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoice('how-to-play'));
+      await openMode(a, 'classroom', 'chess');
       await a.see('practice-lesson-1', 'Advance a pawn');
       await a.see('practice-lesson-19');
     }
@@ -189,11 +188,8 @@ async function firstLesson(d: Director) {
     'Open the first chess lesson',
     'White can move the pawn on e2',
     async () => {
-      await a.hit(
-        H.gameMenu('chess'),
-        H.gameChoice('how-to-play'),
-        'practice-continue'
-      );
+      await openMode(a, 'classroom', 'chess');
+      await a.hit('practice-continue');
       await a.see('practice-board-square-e2');
       await a.see('practice-prompt', 'two squares ahead');
     }
@@ -291,7 +287,7 @@ async function importedHistory(d: Director) {
     'Import the public games of River twice',
     'History keeps one copy and reports the duplicate',
     async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoice('history'));
+      await openMode(a, 'history', 'chess');
       await button('Lichess games').click();
       await a.page
         .getByRole('textbox', { name: /Lichess username/ })
@@ -399,7 +395,7 @@ export const chessLessons: Plan[] = [
         'Open Study and choose Play the computer',
         'The picker shows the first and last levels with Steady selected',
         async () => {
-          await a.hit(H.gameMenu('chess'), H.gameChoice('study'));
+          await openMode(a, 'study', 'chess');
           await a.see('chess-study-board');
           if (!(await a.loc('study-computer').isVisible()))
             await a.hit('game-command-more');

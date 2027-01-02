@@ -1,11 +1,13 @@
 import { MultiplayerSearchingView } from '@product/game-matchmaking-client/multiplayer-searching-view';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
-import { LessonPlayContext } from '@product/how-to-play-client/tour';
+import {
+  GameHowToPlayView,
+  LessonPlayContext,
+} from '@product/how-to-play-client/tour';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { GameHomeScreenView } from './game-home-screen-view';
 import {
   GameHowToPlay,
   type StoryGame,
@@ -18,7 +20,7 @@ import { PracticeBesidePlay } from './practice-beside-play';
 const meta = {
   id: 'screens-game-home-lessons',
   title: 'Screens/Space/Game home/Lessons',
-  component: GameHomeScreenView,
+  component: GameHowToPlayView,
   parameters: {
     appRouter: true,
     catalogLesson: true,

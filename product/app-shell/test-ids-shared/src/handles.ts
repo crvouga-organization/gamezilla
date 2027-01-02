@@ -264,6 +264,10 @@ export const Handles = {
   notificationsFriendAcceptedCard: (username: string) =>
     `notifications-friend-accepted-card-${username}`,
 
+  spaceModes: 'space-modes',
+  spaceMode: (modeId: string) => `space-mode-${modeId}`,
+  spaceGameSelect: 'space-game-select',
+  spaceGameOption: (gameId: string) => `space-game-option-${gameId}`,
   gameMenu: (gameId: string) => `game-menu-${gameId}`,
   gameModes: 'game-modes',
   gameMode: (gameId: string) => `game-modes-${gameId}`,

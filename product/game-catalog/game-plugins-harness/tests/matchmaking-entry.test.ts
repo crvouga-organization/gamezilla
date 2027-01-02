@@ -14,6 +14,7 @@ import {
   signInWithGoogle,
   signOut,
 } from '@product/test-world-harness/auth-actions';
+import { setUpSpaceGame } from '@product/test-world-harness/game-tiles';
 import { openAccount } from '@product/test-world-harness/shell-actions';
 import { openConformanceHarness } from './conformance-world';
 
@@ -21,7 +22,6 @@ const enterTwice = scenarioAction({
   name: 'reopenConnectFourMatchmaking',
   act: async (world) => {
     const ui = await actorUi(world, 'alice');
-    await ui.get(Handles.gameMenu('connect-four')).tap();
     const page = await actorPage(world, 'alice');
     const refusals: string[] = [];
     const observer = new MutationObserver((records) => {
@@ -41,10 +41,11 @@ const enterTwice = scenarioAction({
     observer.observe(page, { childList: true, subtree: true });
     try {
       for (let entry = 0; entry < 2; entry++) {
-        await ui.get(Handles.gameChoice('multiplayer')).tap();
+        await ui.get(Handles.spaceMode('multiplayer')).tap();
+        await setUpSpaceGame(world, ui, 'connect-four');
         await ui.get('multiplayer-find').expect.visible();
         await ui.get(Handles.navBack).tap();
-        await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
+        await ui.get(Handles.spaceMode('multiplayer')).expect.visible();
       }
       expect(refusals).toEqual([]);
     } finally {

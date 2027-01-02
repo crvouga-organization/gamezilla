@@ -1,13 +1,13 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
 import { perStart } from '@platform/cache-shared/fresh-start';
 
-const GAME_MENU = deferredModule(() => import('./game-menu'));
+const SHARED_SCREENS = deferredModule(() => import('./shared-game-screens'));
 
 export async function preloadGameMenu(game: {
   readonly bots: boolean;
 }): Promise<void> {
-  const menu = await GAME_MENU.load();
-  if (game.bots) await menu.preloadPlayScreens();
+  const screens = await SHARED_SCREENS.load();
+  if (game.bots) await screens.preloadPlayScreens();
 }
 
 type Download = () => Promise<unknown>;

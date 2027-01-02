@@ -11,6 +11,9 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 
 const OPPONENTS = ['computer', 'person'] as const;
+const GAME_NAME_COLLATOR = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+});
 const TIMED = { players: 2, pace: 'clock' } as const;
 const REAL_TIME = { players: 2, pace: 'real-time' } as const;
 const HEARTS = { players: 4, pace: { turnSeconds: 30 } } as const;
@@ -158,7 +161,11 @@ export function QuickPlayGames(props: {
 }): JSX.Element {
   const opponents = useOpponentGames();
   const others = useArcadeAndPuzzleGames();
-  const games = createMemo(() => [...opponents(), ...others()]);
+  const games = createMemo(() =>
+    [...opponents(), ...others()].toSorted((a, b) =>
+      GAME_NAME_COLLATOR.compare(a.name, b.name)
+    )
+  );
   const visit = createQuickMatchVisit();
   return (
     <QuickPlayGamesContext value={games}>

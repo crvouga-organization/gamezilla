@@ -8,7 +8,7 @@ import { VisitSession } from '@product/space-ui-client/testing';
 import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
 import { SpaceScreenChromeValueProvider } from '@product/spaces-client/space-screen-chrome';
 import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
-import { GAMES } from '@product/spaces-client/spaces-story.example';
+import { LAUNCHER_MODES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { type ComponentProps, createSignal, flush, Show } from 'solid-js';
@@ -53,9 +53,9 @@ test('company that arrives while a host picks a game stands under the games, not
           <SpaceScreenChromeValueProvider value={HOSTING}>
             <SpaceScreenFrame>
               <SpaceHomeScreenView
-                games={GAMES}
+                modes={LAUNCHER_MODES}
                 can={{ chooseGame: true, setUpGame: true, managePeople: true }}
-                onSelectGame={noop}
+                onSelectMode={noop}
                 companions={
                   <Show when={here()}>
                     <Phrase purpose="metadata" testId="company">
@@ -70,7 +70,7 @@ test('company that arrives while a host picks a game stands under the games, not
       </TaskContext>
     </ClockProvider>
   ));
-  const tiles = screen.getAllByTestId(new RegExp(`^${Handles.gameMenu('')}`));
+  const tiles = screen.getAllByTestId(new RegExp(`^${Handles.spaceMode('')}`));
   expect(tiles.length).toBeGreaterThan(1);
   expect(screen.queryByTestId('company')).toBeNull();
   setHere(true);

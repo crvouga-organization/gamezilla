@@ -10,12 +10,8 @@ function navigationDriver(state: NavigationState): Driver {
     throw new Error('Unexpected driver operation');
   };
   const shown = (id: string): boolean =>
-    (['games', 'restoring-game'].includes(state.screen) &&
-      id === Handles.gameMenu('numberlink')) ||
-    (['numberlink', 'restoring-choice', 'missing-choice'].includes(
-      state.screen
-    ) &&
-      [Handles.gameChoices, Handles.gameChoice('puzzle-build')].includes(id)) ||
+    (['modes', 'restoring-choice', 'missing-choice'].includes(state.screen) &&
+      [Handles.spaceModes, Handles.spaceMode('puzzle-build')].includes(id)) ||
     (state.screen === 'library' &&
       ['content-library', 'content-library-mine'].includes(id));
   const visible = (id: string): void => {
@@ -53,7 +49,7 @@ function navigationDriver(state: NavigationState): Driver {
         if (state.screen === 'missing-choice')
           throw new Error('the element is gone');
         visible(id);
-        state.screen = state.screen === 'games' ? 'numberlink' : 'library';
+        state.screen = 'library';
       },
       expect: {
         visible: async () => visible(id),
@@ -68,11 +64,9 @@ function navigationDriver(state: NavigationState): Driver {
 // regression: numberlink-journey-checks-before-library-hydration
 // regression: content-library-restored-during-game-selection
 test.each([
-  'games',
-  'numberlink',
+  'modes',
   'library',
   'loading-library',
-  'restoring-game',
   'restoring-choice',
   'missing-choice',
 ])(

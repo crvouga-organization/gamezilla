@@ -1,11 +1,14 @@
 import { createArrival } from '@platform/async-client/live-read';
 import { unlistedModule } from '@platform/async-shared/deferred';
 import { perStart } from '@platform/cache-shared/fresh-start';
+import type { CapabilityMap } from '@product/spaces-shared/capability';
 import type {
   GameClientAction,
   GameClientDefinition,
+  GameClientMode,
   GameDefinition,
 } from '@product/spaces-shared/game';
+import type { SpaceModeDefinition } from '@product/spaces-shared/space-mode';
 import {
   type Accessor,
   createContext,
@@ -19,8 +22,10 @@ export type GameOutline = {
   readonly players?: number | undefined;
   readonly bots: boolean;
   readonly family?: string | undefined;
-  readonly mode?: { readonly game: string } | undefined;
+  readonly mode?: GameClientMode | undefined;
   readonly actions?: readonly GameClientAction[] | undefined;
+  readonly capabilities?: CapabilityMap | undefined;
+  readonly offlineDisabledModes?: ReadonlySet<string> | undefined;
   readonly preloadMenu?: (() => Promise<unknown>) | undefined;
 };
 
@@ -41,6 +46,7 @@ export function useEnsureGamesLoaded(): () => void {
 export type GameRegistry = {
   readonly games: readonly GameDefinition[];
   readonly clients: readonly GameClientDefinition[];
+  readonly modes?: readonly SpaceModeDefinition[] | undefined;
 };
 
 export type DeferredGameRegistry<Games extends GameRegistry = GameRegistry> = {

@@ -71,12 +71,15 @@ test('the game menu returns to a guest space without assuming its owner name', a
   expect(journey).not.toContain('Back to Games');
 });
 
-test('leaving a syllabus verifies the game menu, room launcher and same game tile', async () => {
+test('leaving a syllabus returns to the room launcher and reopens How to play for the same game', async () => {
   const journey = await route.text();
   expect(journey).toMatch(
-    /try wait\(back, for: .*\.tap\(\)\s+_ = try menu\(\)\s+try roomBack\(\)\.tap\(\)/
+    /try roomBack\(\)\.tap\(\)\s+_ = try button\("Back to spaces", exact: true\)\s+_ = try howToPlayTile\(\)/
   );
   expect(journey).toMatch(
-    /try roomBack\(\)\.tap\(\)\s+_ = try button\("Back to spaces", exact: true\)\s+_ = try tile\(game\)/
+    /try allLessons\(\)\s+try syllabus\(game, completed: 1\)\s+try returnToLauncher\(\)/
+  );
+  expect(journey).toMatch(
+    /try openHowToPlay\(game\)\s+try syllabus\(game, completed: 1\)/
   );
 });

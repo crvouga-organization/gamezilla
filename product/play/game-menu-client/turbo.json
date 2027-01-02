@@ -19,7 +19,6 @@
         "@platform/turn-game-shared#src",
         "@platform/ui-semantic-client#src",
         "@product/auth-client#src",
-        "@product/game-companion-client#src",
         "@product/game-matchmaking-client#src",
         "@product/game-matchmaking-shared#src",
         "@product/game-puzzle-client#src",

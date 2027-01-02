@@ -8,15 +8,14 @@ import type {
   GameLesson,
   LessonStep,
 } from '@product/how-to-play-client/lesson';
-import { ClassroomView } from '@product/how-to-play-client/tour';
+import {
+  ClassroomView,
+  GameHowToPlayView,
+} from '@product/how-to-play-client/tour';
 import { type LessonAttempt, startLesson } from '@product/spaces-shared/games';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  GameHomeScreenView,
-  type GameHomeScreenViewProps,
-} from './game-home-screen-view';
 import {
   GameHowToPlay,
   type StoryGame,
@@ -28,7 +27,7 @@ import {
 const meta = {
   id: 'screens-game-home-how-to-play',
   title: 'Screens/Space/Game home/How to play',
-  component: GameHomeScreenView,
+  component: GameHowToPlayView,
   tags: ['autodocs'],
   parameters: { appRouter: true, catalogLesson: true },
   args: { gameId: games.quoridor },
@@ -43,7 +42,7 @@ const meta = {
       )}
     </Show>
   ),
-} satisfies Meta<GameHomeScreenViewProps>;
+} satisfies Meta<{ readonly gameId: string }>;
 export default meta;
 type Story = StoryObj<{ gameId?: string }>;
 

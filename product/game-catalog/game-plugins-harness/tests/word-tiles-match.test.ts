@@ -16,10 +16,7 @@ import {
   multiplayerSideOf,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { chooseGameMode } from '@product/test-world-harness/game-tiles';
@@ -182,8 +179,7 @@ async function replayFromHistory(
 }
 
 async function openBobArchive(s: OpenHarness, id: string) {
-  await s.apply(pickGame, 'bob', 'word-tiles');
-  await s.apply(openGameChoice, 'bob', 'history');
+  await s.apply(openSpaceMode, 'bob', 'history', 'word-tiles');
   const ui = await s.read(actorUi, 'bob');
   await ui.get('game-history-empty').expect.visible();
   await ui.get('history-mode-' + id).tap();
@@ -220,8 +216,7 @@ async function startMatch(s: OpenHarness, count: number) {
   const start = await groupMatchedGame(w, {
     people: async (world, people) => {
       await readyPeople(world, people);
-      await s.apply(pickGame, 'alice', id);
-      await s.apply(openGameChoice, 'alice', 'multiplayer');
+      await s.apply(openSpaceMode, 'alice', 'multiplayer', 'word-tiles');
       const ui = await s.read(actorUi, 'alice');
       await ui.get('multiplayer-find').expect.visible();
       expect(await chooseGameMode(ui, id)).toBe(true);

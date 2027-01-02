@@ -89,7 +89,7 @@ test.each(['reconnect and Back', 'app restart'] as const)(
         await restoreBeforeRelease(s);
         await s.apply(tap, Handles.navBack);
         const ui = await s.read(actorUi, 'alice');
-        await ui.get(Handles.gameChoices).expect.visible();
+        await ui.get(Handles.spaceModes).expect.visible();
       }
       expect(await s.read(waitingSearchCount)).toBe(0);
     });
@@ -98,7 +98,7 @@ test.each(['reconnect and Back', 'app restart'] as const)(
     const ui = await s.read(actorUi, 'alice');
     await ui.get('multiplayer-waiting').expect.hidden();
     if (action === 'app restart') await expectRatedSettings(s);
-    else await ui.get(Handles.gameChoices).expect.visible();
+    else await ui.get(Handles.spaceModes).expect.visible();
   },
   120_000
 );
@@ -167,7 +167,7 @@ test('browser Back through document history ends the confirmed search and return
     window.history.back();
     window.dispatchEvent(new WindowEvent('popstate'));
     expect(window.location.pathname).toBe(room);
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     await ui.get('multiplayer-waiting').expect.hidden();
     await s.until(searchOf, {
       maxMs: 4000,

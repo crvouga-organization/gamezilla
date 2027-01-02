@@ -132,7 +132,7 @@ export const decisions: Plan[] = [
         'The five-minute search continues',
         async () => {
           await b.hit(H.navBack);
-          await b.see(H.gameChoices);
+          await b.see(H.spaceModes);
           await a.see('multiplayer-waiting');
           await a.absent('multiplayer-game');
         }
@@ -143,7 +143,7 @@ export const decisions: Plan[] = [
         'Both hosts can search again',
         async () => {
           await a.hit(H.navBack);
-          await d.together('AB', (p) => p.see(H.gameChoices));
+          await d.together('AB', (p) => p.see(H.spaceModes));
         }
       );
     },

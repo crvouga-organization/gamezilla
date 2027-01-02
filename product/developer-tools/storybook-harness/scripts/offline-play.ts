@@ -115,51 +115,56 @@ async function board(page: Page, pairs: number) {
     })
     .toEqual([pairs, pairs, true]);
 }
-function quickActionsFit(buttons: Element[]) {
-  const first = buttons[0];
-  if (!first || buttons.length !== 4 || first.clientWidth === 0) return false;
+function modeTilesFit(buttons: Element[], maxRight: number) {
+  if (buttons.length === 0) return false;
   return buttons.every((button) => {
-    const lines = Array.from(button.lastElementChild?.children ?? []);
+    const box = button.getBoundingClientRect();
     return (
-      button.clientWidth === first.clientWidth &&
-      button.clientHeight === first.clientHeight &&
-      lines.length === 2 &&
-      lines.every((line) => {
-        const style = getComputedStyle(line);
-        return (
-          line.clientWidth > 0 &&
-          line.scrollWidth <= line.clientWidth &&
-          Math.abs(line.clientHeight - parseFloat(style.lineHeight)) < 1
-        );
-      })
+      box.width > 0 &&
+      box.height >= 44 &&
+      box.right <= maxRight + 1 &&
+      button.scrollWidth <= button.clientWidth + 1
     );
   });
 }
 
-async function checkQuickActions(page: Page) {
-  const cards = page.getByTestId(/^space-quick-action-/);
-  await expect(cards).toHaveCount(4);
+async function checkModeTiles(page: Page) {
+  const tiles = page.locator('[data-testid="space-modes"] button[data-mode]');
+  await expect(page.getByTestId('space-mode-vs-bot')).toBeVisible();
+  await expect(page.getByTestId('space-mode-puzzle-library')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, viewport.width]) {
     await page.setViewportSize({ ...viewport, width });
-    await expect.poll(() => cards.evaluateAll(quickActionsFit)).toBe(true);
+    await expect.poll(() => tiles.evaluateAll(modeTilesFit, width)).toBe(true);
   }
+}
+
+async function selectModeGame(page: Page, family: string) {
+  const select = page.getByTestId('space-game-select');
+  await expect(select).toBeVisible();
+  if ((await select.getAttribute('data-target')) === family) return;
+  await select.click();
+  await page.getByTestId(`space-game-option-${family}`).click();
+  await expect(select).toHaveAttribute('data-target', family);
 }
 
 async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await exact(page, 'New space').click();
-  await expect(exact(page, 'Play now')).toBeVisible();
-  await expect(page.getByText(/matchmaking/i)).toHaveCount(0);
-  if (game === 'bot') await checkQuickActions(page);
+  await expect(page.getByTestId('space-modes')).toBeVisible();
+  await expect(page.getByText(/Find a match|matchmaking/i)).toHaveCount(0);
+  if (game === 'bot') await checkModeTiles(page);
   await capture(page, game + '-choices');
   if (game === 'bot') {
-    await page.getByTestId('space-quick-action-connect-four-vs-bot').click();
+    await page.getByTestId('space-mode-vs-bot').click();
+    await selectModeGame(page, 'connect-four');
+    await page.getByTestId('game-session-start').click();
     await page.getByTestId('game-session-board-column-4').tap();
     await expect(page.getByTestId('board-moves')).toBeVisible();
     await board(page, 1);
     await capture(page, 'bot-reply');
   } else {
-    await page.getByTestId('space-quick-action-sokoban-puzzle-library').click();
+    await page.getByTestId('space-mode-puzzle-library').click();
+    await selectModeGame(page, 'sokoban');
     await page
       .getByTestId('content-bundled-bundled:sokoban:sokoban-starter')
       .click();

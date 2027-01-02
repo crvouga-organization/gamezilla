@@ -6,6 +6,7 @@ import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { SubClient } from '@product/app-module-client/client';
 import { defineSubClient } from '@product/app-module-client/client';
+import type { SpaceModeOutline } from '@product/spaces-shared/space-mode';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
@@ -21,6 +22,7 @@ import {
   SpaceDockPlace,
   SpaceDockReservationProvider,
 } from './space-dock-reservation';
+import { SpaceModeOutlinesContext } from './space-modes-context';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { SPACE_SCREEN } from './space-screen-module';
 import { SpacesScreen } from './spaces-screen';
@@ -45,6 +47,7 @@ function prefetchSpaceConfirmationModals(): Promise<void> {
 }
 
 const NO_OUTLINES: readonly GameOutline[] = [];
+const NO_MODE_OUTLINES: readonly SpaceModeOutline[] = [];
 
 function createSpaceScreen(loadRegistry: () => Promise<unknown>) {
   const Screen = deferredComponent(SPACE_SCREEN.load);
@@ -97,6 +100,7 @@ export function buildSpacesSubClient<R>(options: {
   readonly registry: R;
   readonly loadRegistry: () => Promise<unknown>;
   readonly outlines?: readonly GameOutline[] | undefined;
+  readonly modeOutlines?: readonly SpaceModeOutline[] | undefined;
   readonly GamesProvider: Component<{
     readonly registry: R;
     readonly children: JSX.Element;
@@ -112,7 +116,11 @@ export function buildSpacesSubClient<R>(options: {
       <SpaceAdmissionsInFlightContext value={admissions}>
         <SpaceDockReservationProvider>
           <GameOutlinesContext value={options.outlines ?? NO_OUTLINES}>
-            <Provider registry={options.registry}>{props.children}</Provider>
+            <SpaceModeOutlinesContext
+              value={options.modeOutlines ?? NO_MODE_OUTLINES}
+            >
+              <Provider registry={options.registry}>{props.children}</Provider>
+            </SpaceModeOutlinesContext>
           </GameOutlinesContext>
         </SpaceDockReservationProvider>
       </SpaceAdmissionsInFlightContext>

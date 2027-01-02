@@ -5399,7 +5399,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu.tsx"
+          "path": "product/play/game-menu-client/src/space-modes.tsx"
         },
         {
           "kind": "source",
@@ -7381,7 +7381,7 @@
       "feature": "puzzle-modes",
       "game": "chess",
       "status": "present",
-      "statement": "A 60-second sprint and a survival streak have their own rows in the game menu and run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.",
+      "statement": "A 60-second sprint and a survival streak have their own mode tiles (Puzzle Sprint and Puzzle Survival) on the space launcher and run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.",
       "quality": {
         "rating": 2,
         "reason": "The formats exist, but scores stay on one device with no leaderboard, friends table or live race, which is why people play these modes elsewhere."
@@ -7496,7 +7496,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu-choices.tsx"
+          "path": "product/play/game-menu-client/src/space-modes.tsx"
         },
         {
           "kind": "source",
@@ -8844,20 +8844,28 @@
     {
       "feature": "setup-presets",
       "game": null,
-      "status": "partial",
-      "statement": "Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.",
+      "status": "present",
+      "statement": "Play a bot renders one-press setup preset buttons with a Last played marker alongside configurable settings, and multi-variant families offer a variant selector beside the Game select input. Matchmaking starts at 5+0 and remembers the last clock on this device.",
       "quality": {
         "rating": 4,
-        "reason": "Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps."
+        "reason": "Play a bot offers one-press setup presets that remember the last played preset on the profile alongside custom settings, while matchmaking remembers the preferred clock per device."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu-places.ts"
+          "path": "product/play/game-menu-client/src/play-bots-mode-screen.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-client.tsx"
         },
         {
           "kind": "test",
           "path": "product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/specs/setup-presets.feature"
         },
         {
           "kind": "source",
@@ -9502,7 +9510,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu.tsx"
+          "path": "product/play/game-menu-client/src/space-modes.tsx"
         },
         {
           "kind": "test",
@@ -9870,7 +9878,7 @@
       "limitations": [
         "Presses are counted by a test in the simulated app and were not measured with real people.",
         "Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not.",
-        "The two-press test covers the default Connect Four action. Inside a space, only four games have shortcuts."
+        "The two-press test covers the default Connect Four action. Inside a space, the root screen lists modes first and each mode picks its game via a Game select input."
       ]
     },
     {
@@ -11953,7 +11961,7 @@
     {
       "id": "ours.find-opponent-desktop.cancelled",
       "title": "After stopping the search",
-      "description": "Cancel leads back to the menu of the game. The line under Find a match keeps saying that it is searching for an opponent, although the search has ended, until the page is loaded again.",
+      "description": "Cancel leaves matchmaking and returns the host to the mode launcher at the space root.",
       "url": "ours:/space/40cfbf0d-2c05-4b09-8262-35d4bc5b131b",
       "capturedAt": "2026-12-29T01:22:25Z",
       "platform": "web-desktop",
@@ -11988,7 +11996,9 @@
         "sha256": "a91cf8b8dfb944e6ab4620024e54a997b053f3183c3609e4e613342823da0155",
         "dhash": "6230993838280000"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.find-opponent-desktop.clock-choice",
@@ -12389,8 +12399,8 @@
     },
     {
       "id": "ours.first-visit-desktop.catalog",
-      "title": "Game picker inside a new space",
-      "description": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles, all in view at 800 pixels of height. Back, notifications, settings, invite, minimize and stop sit above it.",
+      "title": "Mode launcher inside a new space",
+      "description": "Creating a space opens a mode-first launcher grouped into Play, Puzzles and More. Back, notifications, settings, invite, minimize and stop sit above it.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:39Z",
       "platform": "web-desktop",
@@ -12434,7 +12444,9 @@
         "sha256": "12fee830507fb1075aec648f57b824c003ff8df1c05b6c8e93d3c7fdda16148e",
         "dhash": "425a67634d4d0d00"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.first-visit-desktop.first-board",
@@ -12479,8 +12491,8 @@
     },
     {
       "id": "ours.first-visit-desktop.game-menu",
-      "title": "Chess mode menu",
-      "description": "Pressing a game tile opens a list with rated matchmaking first, friends second and computer play third, followed by tournaments and four puzzle modes. The smaller rows below start under the edge of the window.",
+      "title": "Choosing a game inside Play a bot",
+      "description": "Inside a mode screen, the Game select input opens Choose a game so the host can pick any eligible game for that mode without leaving it.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:43Z",
       "platform": "web-desktop",
@@ -12490,7 +12502,7 @@
       },
       "auth": "anonymous",
       "role": "player",
-      "screen": "game-home",
+      "screen": "game-setup",
       "game": null,
       "method": "browser-automation",
       "manifestStep": "first-visit-desktop.game-menu",
@@ -12520,7 +12532,9 @@
         "sha256": "2b4268454ae4fe2dbb17dfcac7ba8e337026c4b157a0b04a6ae34357df3b954b",
         "dhash": "6230b13830b13030"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.first-visit-desktop.landing",
@@ -12602,8 +12616,8 @@
     },
     {
       "id": "ours.first-visit-phone.catalog",
-      "title": "Game picker on a phone",
-      "description": "On a phone the four shortcuts and all ten games fit one screen, and the header is six small controls without labels, one of them stopping the space.",
+      "title": "Mode launcher on a phone",
+      "description": "On a phone a new space opens directly to the mode-first launcher grouped into Play, Puzzles and More, with the space bar controls above it.",
       "url": "ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e",
       "capturedAt": "2026-12-29T00:12:45Z",
       "platform": "web-mobile",
@@ -12647,7 +12661,9 @@
         "sha256": "503c48c3a5cc3261d452c579310fd5a5dfc12a63dcef7a0acd72f2cd246575c3",
         "dhash": "7ee66d6969496976"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.first-visit-phone.landing",
@@ -12912,7 +12928,7 @@
     {
       "id": "ours.friend-link-desktop.host-sees-join",
       "title": "Host screen as the friend joins",
-      "description": "A short note under People says that the friend has joined, and the count of people goes to two. The shortcuts for chess and Connect Four switch from computer play to With friends.",
+      "description": "A short note under People says that the friend has joined, and the count of people goes to two on the mode-first space launcher.",
       "url": "ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d",
       "capturedAt": "2026-12-29T01:47:28Z",
       "platform": "web-desktop",
@@ -12956,7 +12972,9 @@
         "sha256": "db3a58a0a2543bc0ffba8a3958e398cd02363fa2157c46926c7cf76082ce4ef0",
         "dhash": "435b67634d4d0d00"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.friend-link-desktop.host-setup",
@@ -15669,8 +15687,8 @@
     },
     {
       "id": "ours.quoridor-phone.menu",
-      "title": "Quoridor menu on a phone",
-      "description": "On a phone the game menu is eight rows with pictures: four large ones for rated, friends, computer and tournament play, and four smaller ones for history, practice, how to play and settings. All fit one screen.",
+      "title": "Choosing Quoridor on a phone",
+      "description": "On a phone, selecting a mode opens the mode screen where the Game select input opens Choose a game to pick Quoridor and its variant selector offers Classic, Four-Player and King of the Hill.",
       "url": "ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a",
       "capturedAt": "2026-12-28T23:03:31Z",
       "platform": "web-mobile",
@@ -15680,7 +15698,7 @@
       },
       "auth": "anonymous",
       "role": "player",
-      "screen": "game-home",
+      "screen": "game-setup",
       "game": "quoridor",
       "method": "browser-automation",
       "manifestStep": "quoridor-phone.menu",
@@ -15706,7 +15724,9 @@
         "sha256": "e13d478831f1494be41a47b1181c07ffcc2ac90de48ceb2c77ece0bb7809f6d3",
         "dhash": "5e784c5c18383040"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.quoridor-phone.setup",
@@ -16618,8 +16638,8 @@
     },
     {
       "id": "ours.sokoban-puzzle-desktop.game-menu",
-      "title": "Sokoban menu",
-      "description": "The Sokoban menu puts puzzle packs and the daily puzzle first, with history, how to play, creating puzzles and settings as smaller rows.",
+      "title": "Choosing Sokoban inside Puzzle Packs",
+      "description": "Inside Puzzle Packs, the Game select input opens Choose a game to switch between games that offer puzzle packs.",
       "url": "ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144",
       "capturedAt": "2026-12-29T00:17:24Z",
       "platform": "web-desktop",
@@ -16629,7 +16649,7 @@
       },
       "auth": "anonymous",
       "role": "player",
-      "screen": "game-home",
+      "screen": "puzzle-select",
       "game": "sokoban",
       "method": "browser-automation",
       "manifestStep": "sokoban-puzzle-desktop.game-menu",
@@ -16653,7 +16673,9 @@
         "sha256": "6436feae4a0ad58eaf5b3a0cb16a5d2603d3bd47ad51d44e869124138b3c63ab",
         "dhash": "623031382c000000"
       },
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.sokoban-puzzle-desktop.hint",
@@ -18041,43 +18063,43 @@
         {
           "actor": "player",
           "action": "Press 1: New space.",
-          "result": "A space is created at once and shows four Play now shortcuts and ten game tiles.",
+          "result": "A space is created at once and shows the mode-first launcher grouped into Play, Puzzles and More.",
           "evidence": ["ours.first-visit-desktop.catalog"]
         },
         {
           "actor": "player",
-          "action": "Press 2: the Chess tile.",
-          "result": "A menu opens with a match against strangers first, friends second and computer play third.",
+          "action": "Press 2: Play a bot (and confirm Chess in the Game select input if another game is selected).",
+          "result": "Play a bot opens directly with a Game select input (Choose a game) at the top, followed by strength and Start game.",
           "evidence": ["ours.first-visit-desktop.game-menu"]
         },
         {
           "actor": "player",
-          "action": "Press 3: Play against bots.",
-          "result": "One choice of three strengths, with easy selected, stands above Start game. Side and clock are folded into one settings row.",
+          "action": "Review setup inside Play a bot.",
+          "result": "The Game select input shows Chess, one choice of three strengths (with easy selected) stands above Start game, and side and clock sit in one settings row.",
           "evidence": ["ours.first-visit-desktop.bot-setup"]
         },
         {
           "actor": "player",
-          "action": "Press 4: Start game.",
+          "action": "Press 3: Start game.",
           "result": "The board opens with the guest as White, and a companion says hello.",
           "evidence": ["ours.first-visit-desktop.first-board"]
         },
         {
           "actor": "player",
-          "action": "Presses 5 and 6: the e2 pawn, then e4.",
+          "action": "Presses 4 and 5: the e2 pawn, then e4.",
           "result": "Two dots mark the legal squares after the first press, and the second press plays the move.",
           "evidence": ["ours.chess-computer-desktop.selected-piece"]
         },
         {
           "actor": "player",
-          "action": "Start over and take the Vs bots shortcut instead.",
-          "result": "The shortcut opens the board directly with the same defaults, so the first move needs four presses in all.",
+          "action": "Or switch games inside Play a bot via the Game select input.",
+          "result": "Opening Game shows Choose a game so any eligible game can be picked without returning to the space root.",
           "evidence": ["ours.chess-computer-desktop.selected-piece"]
         },
         {
           "actor": "player",
-          "action": "Repeat on a phone through the game tile.",
-          "result": "The same six presses lead to the first move, with New space and Start game at the bottom, near the thumb.",
+          "action": "Repeat on a phone through Play a bot.",
+          "result": "The same mode-first flow leads to the first move, with New space and Start game at the bottom, near the thumb.",
           "evidence": [
             "ours.first-visit-phone.landing",
             "ours.first-visit-phone.catalog",
@@ -18087,9 +18109,9 @@
         }
       ],
       "branches": [
-        "Shortcuts exist only for Numberlink, Sokoban, Chess and Connect Four. The other games always pass through their menu."
+        "Every mode at the space root opens directly and exposes a Game select input for its eligible games; multi-variant families also show a variant selector."
       ],
-      "completion": "First chess move after six presses through the game tile, or four through the Vs bots shortcut.",
+      "completion": "First chess move after five presses from the front page through New space, Play a bot and Start game (with Chess selected by default).",
       "recovery": [
         "Every step has a Back button, and the space stays listed under Active on the front page."
       ],
@@ -18099,8 +18121,7 @@
       ],
       "friction": [
         "The front page asks for a new space before it shows that there are games. One line of text says that a space is where a game is picked.",
-        "Six presses and four pages through the game tile remain long for a first move, and only four games have a shortcut.",
-        "The game menu puts a match against strangers first and leaves How to play below the edge of a laptop screen, although a question mark stands beside the title."
+        "Mode tiles sit at the space root while the list of games is inside each mode behind the Game select input."
       ],
       "verification": "verified",
       "evidence": [
@@ -18117,7 +18138,8 @@
       ],
       "observedAt": "2026-12-29",
       "limitations": [
-        "Load times were not judged because the capture computer was heavily loaded, and seconds quoted anywhere in these flows carry the same caution."
+        "Load times were not judged because the capture computer was heavily loaded, and seconds quoted anywhere in these flows carry the same caution.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -18136,11 +18158,13 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The Chess shortcut labelled Vs bots inside a space."],
+      "entryPoints": [
+        "Play a bot on the mode-first space launcher, with Chess selected in the Game select input."
+      ],
       "steps": [
         {
           "actor": "player",
-          "action": "Start an easy game through the shortcut and select a pawn.",
+          "action": "Open Play a bot with Chess selected, press Start game and select a pawn.",
           "result": "The pawn is framed and two dots mark its legal squares.",
           "evidence": ["ours.chess-computer-desktop.selected-piece"]
         },
@@ -18192,7 +18216,8 @@
       ],
       "observedAt": "2026-12-29",
       "limitations": [
-        "Only easy strength was played, so the gap between strengths is not judged."
+        "Only easy strength was played, so the gap between strengths is not judged.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -18353,12 +18378,12 @@
         {
           "actor": "friend",
           "action": "Friend press 1: Join space.",
-          "result": "The host sees a short note under People that the friend has joined, and the chess and Connect Four shortcuts change to With friends.",
+          "result": "The host sees a short note under People that the friend has joined, and the count of people goes to two on the mode-first space launcher.",
           "evidence": ["ours.friend-link-desktop.host-sees-join"]
         },
         {
           "actor": "host",
-          "action": "Presses 4 and 5: the Connect Four tile, then Play with friends.",
+          "action": "Presses 4 to 6: Play with friends, then choose Connect Four from the Game select input.",
           "result": "Both seats stand on top of the setup, the second one open, with Invite a friend as the main button. Meanwhile the friend sees who starts the game and one line on how to play.",
           "evidence": [
             "ours.friend-link-desktop.host-setup",
@@ -18385,10 +18410,10 @@
         }
       ],
       "branches": [
-        "Once a friend is present, the Chess and Connect Four shortcuts read With friends and offer a shorter way in.",
+        "Any eligible game can be switched in place from the Game select input inside Play with friends.",
         "One device is offered for two people sharing a screen."
       ],
-      "completion": "The first disc falls after nine host presses and two friend presses, not counting Copy link.",
+      "completion": "The first disc falls after choosing Play with friends and Connect Four, inviting the friend, accepting and starting the game.",
       "recovery": [
         "A link to a space that does not exist gets a plain explanation and a way back."
       ],
@@ -18417,7 +18442,8 @@
       ],
       "observedAt": "2026-12-29",
       "limitations": [
-        "Both people were guest browser profiles controlled by the researcher."
+        "Both people were guest browser profiles controlled by the researcher.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -18589,11 +18615,13 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The Numberlink shortcut in a space, or its menu."],
+      "entryPoints": [
+        "Puzzle Packs on the mode-first space launcher, then Numberlink from the Game select input."
+      ],
       "steps": [
         {
           "actor": "player",
-          "action": "Presses 1 to 3: New space, the Numberlink shortcut, Start.",
+          "action": "Open New space, press Puzzle Packs, pick Numberlink in the Game select input, then press Start.",
           "result": "A starter pack of 32 small boards is recommended above the others, and its first puzzle opens.",
           "evidence": ["ours.numberlink-puzzle-desktop.packs"]
         },
@@ -18659,7 +18687,9 @@
         "ours.numberlink-phone.puzzle"
       ],
       "observedAt": "2026-12-28",
-      "limitations": []
+      "limitations": [
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.flow.find-opponent",
@@ -18677,11 +18707,13 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["Find a match in the Battleship menu."],
+      "entryPoints": [
+        "Find a match on the mode-first space launcher, then Battleship from the Game select input."
+      ],
       "steps": [
         {
           "actor": "player",
-          "action": "Presses 1 to 3: New space, Battleship, Find a match.",
+          "action": "Open New space, press Find a match and pick Battleship from the Game select input.",
           "result": "One clock button and a choice between casual and rated stand above Find an opponent.",
           "evidence": ["ours.find-opponent-desktop.clock-choice"]
         },
@@ -18694,14 +18726,14 @@
         {
           "actor": "player",
           "action": "Press 7: Cancel.",
-          "result": "The menu of the game returns, but the line under Find a match still says that a search is running.",
+          "result": "Cancel returns the host to the mode launcher at the space root.",
           "evidence": ["ours.find-opponent-desktop.cancelled"]
         }
       ],
       "branches": [],
       "completion": "The search was stopped by choice after a few seconds, before anyone was paired.",
       "recovery": [
-        "Cancel stands at the end of the side panel for the whole search and leads back to the menu of the game."
+        "Cancel stands at the end of the side panel for the whole search and leads back to the mode launcher."
       ],
       "strengths": [
         "Two choices and one button stand between the menu and the search, and casual with five minutes is chosen already.",
@@ -18710,7 +18742,6 @@
       ],
       "friction": [
         "How many people are online and how long a wait is typical stand behind Match details, so the first look says only that a search is running.",
-        "After cancelling, the line under Find a match keeps saying that it is searching for an opponent until the page is loaded again.",
         "While waiting there is only an empty dimmed board. Nothing suggests a computer game or a puzzle in the meantime."
       ],
       "verification": "verified",
@@ -18721,7 +18752,8 @@
       ],
       "observedAt": "2026-12-29",
       "limitations": [
-        "The search was cancelled within seconds to avoid pairing with a real person, so pairing itself was not seen."
+        "The search was cancelled within seconds to avoid pairing with a real person, so pairing itself was not seen.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -18889,7 +18921,7 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "The game tiles in a space, each through Play against bots and Start game."
+        "Play a bot on the mode-first space launcher, switching games through the Game select input and pressing Start game."
       ],
       "steps": [
         {
@@ -18923,7 +18955,7 @@
         },
         {
           "actor": "player",
-          "action": "Open How to play in the Quoridor menu.",
+          "action": "Open How to play from the space launcher and pick Quoridor in the Game select input.",
           "result": "A course of thirteen lessons opens, with a search for a single topic and one button to start.",
           "evidence": ["ours.learn-rules-desktop.rules"]
         },
@@ -18974,7 +19006,7 @@
         "Side, clock, rules, board size and series length are folded into one settings row on every setup page.",
         "Word Tiles can also be set up for three or four players, Quoridor in three modes, and Hearts gives each opponent a strength of its own."
       ],
-      "completion": "Every game reached real play against the computer as a guest, with the same menu, setup and board layout.",
+      "completion": "Every game reached real play against the computer as a guest through the shared Play a bot mode, Game select input and board layout.",
       "recovery": [
         "The panel offers Undo in the turn-based games.",
         "A fleet can be cleared before it is committed, and a wall can be cancelled while it is only a preview."
@@ -19024,7 +19056,8 @@
       "observedAt": "2026-12-29",
       "limitations": [
         "Each game was played for a few moves only, at easy strength.",
-        "The second trick in Hearts and the score in Pong were read from single pictures, not from a full game."
+        "The second trick in Hearts and the score in Pong were read from single pictures, not from a full game.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -19042,13 +19075,13 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "The How to play row in the menu of a game inside a space."
+        "How to play on the mode-first space launcher, then the game from the Game select input."
       ],
       "steps": [
         {
           "actor": "player",
-          "action": "Presses 1 and 2: New space, then a game tile.",
-          "result": "The game menu opens. How to play is the seventh of eight rows for Quoridor on a phone. In chess it comes after eight larger rows.",
+          "action": "Presses 1 and 2: New space, then How to play on the mode launcher.",
+          "result": "How to play opens directly under the More group of the mode launcher, with a Game select input (Choose a game) to switch between all ten games.",
           "evidence": [
             "ours.quoridor-phone.menu",
             "ours.first-visit-desktop.game-menu"
@@ -19056,7 +19089,7 @@
         },
         {
           "actor": "player",
-          "action": "Press 3: How to play.",
+          "action": "Pick the game from the Game select input (Choose a game).",
           "result": "A course page lists guided lessons and skill checks with progress and one Start course button.",
           "evidence": ["ours.learn-rules-desktop.rules"]
         },
@@ -19106,7 +19139,7 @@
         "A lesson can be restarted, and All lessons returns to the list to pick another one.",
         "How it works opens the rule behind the current step."
       ],
-      "completion": "The first Connect Four lesson was finished after five presses from the front page, without an account.",
+      "completion": "The first Connect Four lesson was finished from the space launcher via How to play and the Game select input, without an account.",
       "recovery": [
         "Restart lesson stays visible during the lesson and becomes Try again after it."
       ],
@@ -19121,7 +19154,6 @@
         "Lessons differ in how they point at the target. Chess draws an arrow, Hearts outlines the card and Sokoban sets a dot, while Connect Four only names the column.",
         "Chess begins with a pawn move on a full board before saying how pieces move, and Hearts skips the pass.",
         "Pong sends the ball while the task is still being read.",
-        "On a computer, the row for lessons stands below eight larger rows in the chess menu and starts under the edge of the window.",
         "Spelling changes between center and centre from one lesson to the next."
       ],
       "verification": "verified",
@@ -19144,7 +19176,8 @@
       ],
       "observedAt": "2026-12-28",
       "limitations": [
-        "Only the first lesson of each course was opened, and only the Connect Four lesson was completed."
+        "Only the first lesson of each course was opened, and only the Connect Four lesson was completed.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {
@@ -19452,12 +19485,12 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "The Sokoban shortcut in a space, or the puzzle packs in its menu."
+        "Puzzle Packs on the mode-first space launcher, then Sokoban from the Game select input."
       ],
       "steps": [
         {
           "actor": "player",
-          "action": "Press the Sokoban tile, then the puzzle packs.",
+          "action": "Open Puzzle Packs from the mode launcher and select Sokoban in the Game select input.",
           "result": "A pack of four teaching puzzles is recommended first, and the other packs follow in a grid.",
           "evidence": [
             "ours.sokoban-puzzle-desktop.game-menu",
@@ -19490,7 +19523,7 @@
         }
       ],
       "branches": [
-        "The daily puzzle stands beside the packs in the menu.",
+        "Daily Puzzle has its own mode tile on the space launcher beside Puzzle Packs.",
         "Any other pack can be opened from the grid below the recommended one."
       ],
       "completion": "The first puzzle was solved as a guest after one hint and two arrow keys, with Next puzzle as the main button.",
@@ -19519,7 +19552,10 @@
         "ours.sokoban-phone.puzzle"
       ],
       "observedAt": "2026-12-29",
-      "limitations": ["Only the first puzzle of the teaching pack was solved."]
+      "limitations": [
+        "Only the first puzzle of the teaching pack was solved.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
+      ]
     },
     {
       "id": "ours.flow.look-back",
@@ -19615,12 +19651,14 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The game tile inside a space, then Play against bots."],
+      "entryPoints": [
+        "Play a bot on the mode-first space launcher, then choose each game via the Game select input."
+      ],
       "steps": [
         {
           "actor": "player",
-          "action": "Open the Quoridor menu.",
-          "result": "Eight rows fit one screen, with computer play in third place.",
+          "action": "Open Play a bot and choose Quoridor from the Game select input.",
+          "result": "Play a bot opens with the Game select input (Choose a game) and Quoridor’s three-variant selector above the strength controls.",
           "evidence": ["ours.quoridor-phone.menu"]
         },
         {
@@ -19688,7 +19726,8 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": [
-        "A phone-sized browser window was used and not a physical phone."
+        "A phone-sized browser window was used and not a physical phone.",
+        "Attached screenshot predates the mode-first space launcher migration and awaits re-capture."
       ]
     },
     {

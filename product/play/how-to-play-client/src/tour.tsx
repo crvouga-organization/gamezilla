@@ -44,15 +44,20 @@ import { Syllabus } from './syllabus';
 export { LessonPlayContext } from './lesson-complete-dialog';
 export { ResultPracticeContext } from './result-practice';
 
-type PracticeProps = {
+type HowToPlayBaseProps = {
   title: string;
+  summary?: JSX.Element | undefined;
   lesson: GameLesson;
+  speaker?: CompanionSpeaker | undefined;
+  cues?: GameCues | undefined;
+  gameControl?: JSX.Element | undefined;
+  onCue?: ((cue: GameCue) => void) | undefined;
+};
+
+type PracticeProps = Omit<HowToPlayBaseProps, 'summary' | 'gameControl'> & {
   step: LessonStep;
   index: number;
   total: number;
-  speaker?: CompanionSpeaker | undefined;
-  cues?: GameCues | undefined;
-  onCue?: ((cue: GameCue) => void) | undefined;
   room: Classroom;
   onDone?: (() => void) | undefined;
   attempt: LessonAttempt;
@@ -462,16 +467,12 @@ function Practice(props: PracticeProps): JSX.Element {
   );
 }
 
-export function ClassroomView(props: {
-  title: string;
-  summary?: JSX.Element | undefined;
-  lesson: GameLesson;
-  speaker?: CompanionSpeaker | undefined;
-  cues?: GameCues | undefined;
-  onCue?: ((cue: GameCue) => void) | undefined;
-  room: Classroom;
-  onDone?: (() => void) | undefined;
-}): JSX.Element {
+export function ClassroomView(
+  props: HowToPlayBaseProps & {
+    room: Classroom;
+    onDone?: (() => void) | undefined;
+  }
+): JSX.Element {
   const index = () =>
     props.lesson.findIndex((step) => step.id === props.room.board()?.lesson);
   const selected = (): string | undefined => {
@@ -489,6 +490,7 @@ export function ClassroomView(props: {
           title={props.title}
           summary={props.summary}
           lesson={props.lesson}
+          gameControl={props.gameControl}
           room={props.room}
         />
       }
@@ -496,9 +498,8 @@ export function ClassroomView(props: {
       {(_run) => {
         const i = untrack(index);
         const step = props.lesson[i] ?? props.lesson[0];
-        const attempt = () => props.room.board();
         return (
-          <Show when={attempt()}>
+          <Show when={props.room.board()}>
             {(board) => (
               <Practice
                 title={props.title}
@@ -521,20 +522,16 @@ export function ClassroomView(props: {
   );
 }
 
-export function GameHowToPlayView(props: {
-  title: string;
-  summary?: JSX.Element | undefined;
-  gameId: string;
-  lesson: GameLesson;
-  activeId: string | undefined;
-  speaker?: CompanionSpeaker | undefined;
-  cues?: GameCues | undefined;
-  onCue?: ((cue: GameCue) => void) | undefined;
-  progress?: ClassroomProgress | undefined;
-  onOpen: (id: string) => void;
-  onSyllabus: () => void;
-  onDone: () => void;
-}): JSX.Element {
+export function GameHowToPlayView(
+  props: HowToPlayBaseProps & {
+    gameId: string;
+    activeId: string | undefined;
+    progress?: ClassroomProgress | undefined;
+    onOpen: (id: string) => void;
+    onSyllabus: () => void;
+    onDone: () => void;
+  }
+): JSX.Element {
   const room = localClassroom(props);
   return (
     <ClassroomView
@@ -543,6 +540,7 @@ export function GameHowToPlayView(props: {
       lesson={props.lesson}
       speaker={props.speaker}
       cues={props.cues}
+      gameControl={props.gameControl}
       onCue={props.onCue}
       onDone={props.onDone}
       room={room}

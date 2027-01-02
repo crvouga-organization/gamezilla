@@ -58,14 +58,12 @@ const GAMES: readonly GameClientDefinition[] = [
     id: 'example-puzzle',
     title: 'Path Puzzles',
     bots: false,
-    MainMenu: () => null,
   },
   {
     id: 'example-board-hill',
     title: 'Board Arena: Hill',
     mode: { game: 'Board Arena', name: 'Hill' },
     bots: true,
-    MainMenu: () => null,
   },
 ];
 

@@ -91,7 +91,7 @@ for (const { id, label, others, outside } of [
     await mode(others[0][0]).tap();
     await ui.get('game-history-empty').expect.visible();
     await s.apply(goBackInGame, 'alice');
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     await s.apply(openGameChoice, 'alice', 'vs-human');
     await ui.get(Handles.gameModes).expect.visible();
     expect(await selectedSetupMode(ui, id)).toBe(true);

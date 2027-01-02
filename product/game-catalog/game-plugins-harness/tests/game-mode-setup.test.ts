@@ -5,8 +5,7 @@ import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplay
 import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
@@ -37,12 +36,11 @@ const startSearch = scenarioAction({
   },
 });
 
-async function openGameMenu(game: string) {
+async function openSpace() {
   const s = await openConformanceHarness();
   try {
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', game);
     return s;
   } catch (error) {
     await s[Symbol.asyncDispose]();
@@ -61,11 +59,11 @@ const modes = [
 test.each(modes)(
   '$mode opens a human table with the selected number of seats',
   async ({ game, mode, seats }) => {
-    await using s = await openGameMenu(game);
+    await using s = await openSpace();
     const ui = await s.read((world) => actorUi(world, 'alice'));
     await ui.get(Handles.gameModes).expect.hidden();
-    await ui.get(Handles.gameChoice('vs-human')).expect.visible();
-    await s.apply(openGameChoice, 'alice', 'vs-human');
+    await ui.get(Handles.spaceMode('vs-human')).expect.visible();
+    await s.apply(openSpaceMode, 'alice', 'vs-human', game);
     if (game !== mode) {
       await s.apply(tap, Handles.gameModes);
       await s.apply(tap, Handles.gameMode(mode));
@@ -94,10 +92,10 @@ test.each(modes)(
 test.each(modes)(
   '$mode finds players for the selected mode',
   async ({ game, mode }) => {
-    await using s = await openGameMenu(game);
+    await using s = await openSpace();
     const ui = await s.read((world) => actorUi(world, 'alice'));
-    await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
-    await s.apply(openGameChoice, 'alice', 'multiplayer');
+    await ui.get(Handles.spaceMode('multiplayer')).expect.visible();
+    await s.apply(openSpaceMode, 'alice', 'multiplayer', game);
     await ui.get('multiplayer-find').expect.visible();
     if (game !== mode) {
       await s.apply(tap, Handles.gameModes);
@@ -114,9 +112,9 @@ test.each(modes)(
 );
 
 test('Back from play returns to setup after confirmation', async () => {
-  await using s = await openGameMenu('chess');
+  await using s = await openSpace();
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, Handles.gameChoice('vs-bot'));
+  await s.apply(openSpaceMode, 'alice', 'vs-bot', 'chess');
   await s.apply(tap, 'game-session-start');
   await ui.get('game-session-board').expect.visible();
   const link = await s.read(readSpaceLink, 'alice');
@@ -131,24 +129,24 @@ test('Back from play returns to setup after confirmation', async () => {
   await s.apply(tap, 'game-back-confirm');
   await ui.get('game-session-start').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('puzzle packs open the library first', async () => {
-  await using s = await openGameMenu('word-tiles');
+  await using s = await openSpace();
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, Handles.gameChoice('puzzle-library'));
+  await s.apply(openSpaceMode, 'alice', 'puzzle-library', 'word-tiles');
   await ui.get('content-play-packs').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test.each(['pong', 'light-cycles'])(
   '%s starts two players on one device from the menu',
   async (game) => {
-    await using s = await openGameMenu(game);
+    await using s = await openSpace();
     const ui = await s.read((world) => actorUi(world, 'alice'));
-    await s.apply(tap, Handles.gameChoice('vs-human'));
+    await s.apply(openSpaceMode, 'alice', 'vs-human', game);
     await s.apply(tap, 'friend-device-local');
     await s.apply(tap, 'game-session-create');
     await ui.get('game-session-board').expect.visible();
@@ -162,8 +160,8 @@ test.each(['pong', 'light-cycles'])(
 );
 
 test('Light Cycles searches in the selected four-rider queue', async () => {
-  await using s = await openGameMenu('light-cycles');
-  await s.apply(openGameChoice, 'alice', 'multiplayer');
+  await using s = await openSpace();
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'light-cycles');
   await s.apply(tap, Handles.gameMode('light-cycles-4'));
   await s.apply(startSearch, 'alice', 'casual');
   const found = await s.read(multiplayerView, 'alice');
@@ -172,9 +170,9 @@ test('Light Cycles searches in the selected four-rider queue', async () => {
 }, 120_000);
 
 test('Pong starts a rated search from setup without choosing a clock', async () => {
-  await using s = await openGameMenu('pong');
+  await using s = await openSpace();
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'pong');
   await s.apply(startSearch, 'alice', 'rated');
   await ui.get('multiplayer-waiting').expect.visible();
   const found = await s.read((world) => multiplayerView(world, 'alice'));
@@ -182,8 +180,7 @@ test('Pong starts a rated search from setup without choosing a clock', async () 
   expect(found.search?.stakes).toBe('rated');
   await s.apply(signInWithGoogle, 'bob');
   await s.apply(startSpace, 'bob');
-  await s.apply(pickGame, 'bob', 'pong');
-  await s.apply(tap, Handles.gameChoice('multiplayer'), 'bob');
+  await s.apply(openSpaceMode, 'bob', 'multiplayer', 'pong');
   await s.apply(startSearch, 'bob', 'rated');
   const other = await s.read((world) => actorUi(world, 'bob'));
   await other.get(Handles.multiplayerBoard).expect.visible();
@@ -199,15 +196,15 @@ test('Pong starts a rated search from setup without choosing a clock', async () 
   await s.apply(goBackInGame, 'alice');
   await s.apply(tap, 'game-back-confirm');
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test.each(['vs-human', 'vs-bot'])(
   '%s settings leave the table unopened',
   async (mode) => {
-    await using s = await openGameMenu('connect-four');
+    await using s = await openSpace();
     const ui = await s.read((world) => actorUi(world, 'alice'));
-    await s.apply(tap, Handles.gameChoice(mode));
+    await s.apply(openSpaceMode, 'alice', mode, 'connect-four');
     await ui
       .get(mode === 'vs-bot' ? 'game-session-start' : 'game-session-create')
       .expect.visible();
@@ -220,9 +217,9 @@ test.each(['vs-human', 'vs-bot'])(
 );
 
 test('Chess offers custom increments and 5+3 directly in the clock picker', async () => {
-  await using s = await openGameMenu('chess');
+  await using s = await openSpace();
   const ui = await s.read(actorUi, 'alice');
-  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'chess');
   await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-5-3').expect.visible();
   await ui.get('chess-increment').expect.visible();
@@ -234,17 +231,17 @@ test('Chess offers custom increments and 5+3 directly in the clock picker', asyn
 }, 120_000);
 
 test('Back stops the search and returns to the menu with match settings saved', async () => {
-  await using s = await openGameMenu('chess');
+  await using s = await openSpace();
   const ui = await s.read(actorUi, 'alice');
-  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'chess');
   await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-5-3').tap();
   await s.apply(startSearch, 'alice', 'rated');
   await ui.get('multiplayer-waiting').expect.visible();
   await ui.get('multiplayer-stop').expect.hidden();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
-  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await ui.get(Handles.spaceModes).expect.visible();
+  await s.apply(tap, Handles.spaceMode('multiplayer'));
   await ui.get('multiplayer-find').expect.visible();
   expect(await ui.get('multiplayer-clock-select').attribute('data-value')).toBe(
     '5+3'
@@ -253,13 +250,13 @@ test('Back stops the search and returns to the menu with match settings saved', 
     'rated'
   );
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoice('multiplayer')).expect.visible();
+  await ui.get(Handles.spaceMode('multiplayer')).expect.visible();
 }, 120_000);
 
 test('matched Chess returns to setup after a draw offer and restore', async () => {
-  await using s = await openGameMenu('chess');
+  await using s = await openSpace();
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await s.apply(tap, Handles.gameChoice('multiplayer'));
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'chess');
   await s.apply(requestGameOpponent, 'alice', '5+0');
   await ui.get('multiplayer-waiting').expect.visible();
   await s.apply(seekGameOpponent, 'bob', 'chess', '5+0');
@@ -282,5 +279,5 @@ test('matched Chess returns to setup after a draw offer and restore', async () =
   await s.apply(tap, 'game-back-confirm');
   await ui.get('multiplayer-find').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);

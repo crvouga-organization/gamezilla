@@ -5,6 +5,7 @@ import { sequentialFocusOrder } from '@platform/a11y-shared/focus';
 import { isHiddenFromAt } from '@platform/a11y-shared/visibility';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
+import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorPage,
   keyboardElement,
@@ -20,7 +21,9 @@ const play = scenarioAction({
   name: 'typeOpeningMove',
   act: async (s, move: string) => {
     const ui = await actorUi(s, 'alice');
-    await tabTo(s, 'alice', 'space-quick-action-chess-vs-bot');
+    await tabTo(s, 'alice', Handles.spaceMode('vs-bot'));
+    await ui.key('enter');
+    await tabTo(s, 'alice', 'game-session-start');
     await ui.key('enter');
     await expectGameSessionReady(ui);
     const page = await actorPage(s, 'alice');

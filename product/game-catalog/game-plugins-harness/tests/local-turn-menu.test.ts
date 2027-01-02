@@ -4,10 +4,7 @@ import {
   clickConnectFourColumn,
   connectFourColumn,
 } from '@product/connect-four-harness/connect-four-actions';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -20,10 +17,9 @@ test('one-device setup lets the second player win Connect Four on the shared boa
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'connect-four');
   const ui = await s.read(actorUi, 'alice');
-  await ui.get(Handles.gameChoice('one-device')).expect.hidden();
-  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await ui.get(Handles.spaceMode('one-device')).expect.hidden();
+  await s.apply(openSpaceMode, 'alice', 'vs-human', 'connect-four');
   await ui.get('friend-device-local').tap();
   await ui.get('game-session-create').tap();
   await ui.get('game-session-board').expect.visible();

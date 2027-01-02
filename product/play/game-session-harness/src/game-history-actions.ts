@@ -48,7 +48,7 @@ export const reviewGameSessionMove = scenarioAction({
 const HISTORY_FALLBACK_CONTROLS = [
   'game-session-commands',
   Handles.gameChoice('game-history'),
-  Handles.gameChoice('history'),
+  Handles.spaceMode('history'),
 ] as const;
 
 async function tapFirstVisibleControl(

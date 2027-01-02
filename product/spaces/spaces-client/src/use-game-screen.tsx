@@ -23,8 +23,8 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import { useGamesRegistry } from './games-registry-context';
 import { encodeSpaceActionKey } from './space-home-actions';
+import { useSpaceModeCatalog } from './space-modes-context';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useSpaceRoomSessionId } from './space-room-context';
 import { useSpaceCan } from './use-space-can';
@@ -76,31 +76,31 @@ export type VisitedGameScreen = GameScreen & {
   readonly showHistory: (screen: 'history' | 'game-history') => void;
   readonly backFromBoard: (personal: boolean) => void;
   readonly showOwn: (screen: string) => void;
+  readonly openMode: (modeId: string, gameId?: string) => void;
 };
 const ScreenContext = createContext<VisitedGameScreen | null>(null);
 
 function useRecordShownScreen(
   screen: Accessor<string>,
-  game: Accessor<string>,
+  game: Accessor<string | null>,
   space: Accessor<string | null>
 ): void {
-  const games = useGamesRegistry();
+  const catalog = useSpaceModeCatalog();
   const rooms = useSpaceOpenRooms();
   createSteadyEffect(
     () => {
       const shown = screen();
       const id = game();
       const recordable =
+        id !== null &&
         shown !== GAME_HOME_SCREEN &&
-        (games
-          .find((entry) => entry.id === id)
-          ?.actions?.some((action) => action.screen === shown) ??
-          false);
+        catalog().entry(shown) !== undefined;
       return [space(), id, shown, recordable] as const;
     },
     ([spaceId, gameId, shown, recordable]) => {
-      if (spaceId !== null) rooms.history.visit(spaceId, gameId, shown);
-      if (!recordable) return;
+      if (spaceId !== null && gameId !== null)
+        rooms.history.visit(spaceId, gameId, shown);
+      if (!recordable || gameId === null) return;
       const key = encodeSpaceActionKey(gameId, shown);
       if (rooms.recentActions.getSnapshot()[0] !== key) {
         rooms.recentActions.touch(key);
@@ -121,19 +121,19 @@ function useHostLeads(): () => void {
   };
 }
 
-function useVisitedNavigation(args: {
-  readonly game: Accessor<string>;
+type VisitedArgs = {
+  readonly game: Accessor<string | null>;
   readonly shared: GameScreen;
   readonly space: Accessor<string | null>;
   readonly lead: (screen: string) => void;
+  readonly openMode: (modeId: string, gameId?: string) => void;
   readonly canShow: Accessor<boolean>;
-}): VisitedGameScreen {
-  const { shared, space, lead } = args;
-  const lock = useContext(PlayLockContext);
+};
+
+function usePersonalScreen(args: VisitedArgs) {
   const session = useSpaceSessionStatus();
-  const blocked = () => untrack(() => session?.readOnly) || lock?.held();
   const [personal, setPersonal] = createSteadySignal(
-    () => [shared.screen(), space(), args.game()],
+    () => [args.shared.screen(), args.space(), args.game()],
     (): string | null => null
   );
   createSteadyEffect(
@@ -143,13 +143,33 @@ function useVisitedNavigation(args: {
     }
   );
   const screen = createMemo(() =>
-    session?.readOnly ? shared.screen() : (personal() ?? shared.screen())
+    session?.readOnly
+      ? args.shared.screen()
+      : (personal() ?? args.shared.screen())
   );
-  useRecordShownScreen(screen, args.game, space);
+  useRecordShownScreen(screen, args.game, args.space);
+  return { session, personal, setPersonal, screen };
+}
+
+function useVisitedNavigation(args: VisitedArgs): VisitedGameScreen {
+  const { shared, lead } = args;
+  const lock = useContext(PlayLockContext);
+  const { session, personal, setPersonal, screen } = usePersonalScreen(args);
+  const blocked = () => untrack(() => session?.readOnly) || lock?.held();
+  const setLocal = (next: string): void => {
+    setPersonal(next === untrack(shared.screen) ? null : next);
+  };
   const show = (next: string): void => {
-    if (blocked()) return;
-    if (untrack(personal) === null) lead(next);
-    else setPersonal(next === untrack(shared.screen) ? null : next);
+    if (lock?.held()) return;
+    if (untrack(personal) === null) {
+      if (!untrack(args.canShow)) {
+        lead(next);
+        return;
+      }
+      if (!untrack(() => session?.readOnly)) lead(next);
+      return;
+    }
+    if (!untrack(() => session?.readOnly)) setLocal(next);
   };
   return {
     screen,
@@ -157,7 +177,7 @@ function useVisitedNavigation(args: {
     showOwn: (next: string) => {
       if (blocked()) return;
       if (untrack(args.canShow)) show(next);
-      else setPersonal(next === untrack(shared.screen) ? null : next);
+      else setLocal(next);
     },
     showChoices: () => show(GAME_HOME_SCREEN),
     showHistory: (next) => {
@@ -175,17 +195,37 @@ function useVisitedNavigation(args: {
       if (onlyHere || !untrack(args.canShow)) setPersonal(GAME_HOME_SCREEN);
       else show(GAME_HOME_SCREEN);
     },
+    openMode: (modeId: string, gameId?: string) => {
+      if (blocked()) return;
+      if (untrack(args.canShow)) {
+        setPersonal(null);
+        args.openMode(modeId, gameId);
+      } else {
+        setLocal(modeId);
+      }
+    },
   };
 }
 
 /** Spectators can leave a board locally without moving the room. */
 export function GameScreenProvider(props: {
-  readonly game: string;
+  readonly game: string | null;
+  readonly sharedScreen?: Accessor<string> | undefined;
+  readonly canShow?: Accessor<boolean> | undefined;
+  readonly onShowScreen?: ((screen: string) => void) | undefined;
+  readonly onOpenMode?: ((modeId: string, gameId?: string) => void) | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const shared = useSharedGameScreen();
+  const fallback = useSharedGameScreen();
+  const shared: GameScreen = {
+    screen: () => props.sharedScreen?.() ?? fallback.screen(),
+    show: (next) => (props.onShowScreen ?? fallback.show)(next),
+    showChoices: () => (props.onShowScreen ?? fallback.show)(GAME_HOME_SCREEN),
+  };
   const space = useSpaceRoomSessionId();
-  const canShow = useSpaceCan(() => space() ?? '', PERMISSION.spacesShowScreen);
+  const canShow =
+    props.canShow ??
+    useSpaceCan(() => space() ?? '', PERMISSION.spacesShowScreen);
   const tellHostLeads = useHostLeads();
   const navigation = useVisitedNavigation({
     game: () => props.game,
@@ -195,6 +235,10 @@ export function GameScreenProvider(props: {
       if (next === untrack(shared.screen)) return;
       if (untrack(canShow)) shared.show(next);
       else tellHostLeads();
+    },
+    openMode: (modeId, gameId) => {
+      if (props.onOpenMode) props.onOpenMode(modeId, gameId);
+      else shared.show(modeId);
     },
     canShow,
   });
@@ -221,7 +265,8 @@ export function useOpenSpaceGameScreen(
   const selected = useSelectedSpaceGame();
   const lock = useContext(PlayLockContext);
   const dispatch = useSpaceRoomDispatch();
-  const navigation = useGameScreen();
+  const visited = useContext(ScreenContext);
+  const navigation = visited ?? useSharedGameScreen();
   return (game, screen) => {
     if (lock?.held()) return;
     if (untrack(selected) === game) {
@@ -229,7 +274,7 @@ export function useOpenSpaceGameScreen(
       return;
     }
     if (intent === 'restore') return;
-    dispatch(SelectGame({ game }));
-    dispatch(ShowGameScreen({ screen }));
+    if (visited !== null) visited.openMode(screen, game);
+    else dispatch(SelectGame({ game, screen }));
   };
 }

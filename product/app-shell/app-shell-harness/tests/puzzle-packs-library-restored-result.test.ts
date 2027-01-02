@@ -19,14 +19,14 @@ const ATTEMPT = [
 const SCREENS: Record<string, readonly string[]> = {
   solved: [...ATTEMPT, RESULT_CLOSE],
   attempt: ATTEMPT,
-  choices: [Handles.gameChoices, Handles.gameChoice('puzzle-history')],
+  choices: [Handles.spaceModes, Handles.spaceMode('history')],
   history: ['content-library', 'content-library-history', Handles.navBack],
 };
 
 const AFTER_TAP: Record<string, string> = {
   [RESULT_CLOSE]: 'attempt',
   [Handles.navBack]: 'choices',
-  [Handles.gameChoice('puzzle-history')]: 'history',
+  [Handles.spaceMode('history')]: 'history',
 };
 
 function restoredSolvedAttempt() {
@@ -95,7 +95,7 @@ test('a reopened space restored on a solved attempt closes the result before goi
   expect(fixture.taps).toEqual([
     RESULT_CLOSE,
     Handles.navBack,
-    Handles.gameChoice('puzzle-history'),
+    Handles.spaceMode('history'),
   ]);
   expect(await fixture.ui.get('content-library-history').isVisible()).toBe(
     true
@@ -264,7 +264,7 @@ const HOST_FOLLOWING_SCREENS: Record<HostFollowingScreen, readonly string[]> = {
   'solved-delayed-dialog': ['content-attempt', RESULT_CLOSE],
   'attempt-following': ['content-attempt', 'space-use-this-device'],
   'attempt-controlling': ATTEMPT,
-  choices: [Handles.gameChoices, Handles.gameChoice('puzzle-library')],
+  choices: [Handles.spaceModes, Handles.spaceMode('puzzle-library')],
   play: ['content-library', 'content-play-packs', Handles.navBack],
 };
 
@@ -273,7 +273,7 @@ const HOST_FOLLOWING_TRANSITIONS: Record<string, HostFollowingScreen> = {
   [`solved-delayed-dialog:${RESULT_CLOSE}`]: 'attempt-following',
   'attempt-following:space-use-this-device': 'attempt-controlling',
   [`attempt-controlling:${Handles.navBack}`]: 'choices',
-  [`choices:${Handles.gameChoice('puzzle-library')}`]: 'play',
+  [`choices:${Handles.spaceMode('puzzle-library')}`]: 'play',
 };
 
 type HostFollowingState = {
@@ -382,7 +382,7 @@ test('opening a content library on the host second device restoring a solved att
     RESULT_CLOSE,
     'space-use-this-device',
     Handles.navBack,
-    Handles.gameChoice('puzzle-library'),
+    Handles.spaceMode('puzzle-library'),
   ]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
@@ -394,7 +394,7 @@ test('opening a content library on a following device dismisses a delayed solved
     RESULT_CLOSE,
     'space-use-this-device',
     Handles.navBack,
-    Handles.gameChoice('puzzle-library'),
+    Handles.spaceMode('puzzle-library'),
   ]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });

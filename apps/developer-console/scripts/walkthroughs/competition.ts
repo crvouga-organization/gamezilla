@@ -9,7 +9,10 @@ import {
   readWhiteName,
   startReadyGame,
 } from '@product/app-shell-harness/game-session-journey';
-import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
+import {
+  openGameSetupInSpace,
+  stopActiveSpace,
+} from '@product/app-shell-harness/journey-gestures';
 import { startChessPuzzle } from '@product/app-shell-harness/space-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
@@ -17,6 +20,7 @@ import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { ride } from './actions/arcade';
 import { seeSessionMove } from './actions/board-moves';
 import { type Finish, flag } from './actions/material';
+import { openMode } from './actions/mode';
 import { accounts, friends, privacy } from './actions/people';
 import { formMatch, host, join, pair, queue } from './actions/play';
 import { hosting } from './actions/variants';
@@ -71,7 +75,7 @@ async function seats(d: Director) {
     'A timed table can be created in the shared space',
     async () => {
       await join(b, a);
-      await a.hit(H.gameMenu('chess'), H.gameChoice('vs-human'));
+      await openGameSetupInSpace(a.ui, 'chess', 'vs-human');
       await a.hit('game-clock-' + preset);
       await expect(a.loc('game-clock-' + preset)).toBeChecked();
       await a.see('game-session-create');
@@ -208,12 +212,10 @@ async function puzzleRating(d: Director) {
     async () => {
       await b.hit(H.navBack);
       const setup = b.loc(H.puzzleFeedSetup);
-      await setup
-        .or(b.loc(H.gameChoice('history')))
-        .first()
-        .waitFor();
+      await setup.or(b.loc(H.spaceModes)).first().waitFor();
       if (await setup.isVisible()) await b.hit(H.navBack);
-      await b.hit(H.gameChoice('history'), H.gameChoice('stats'));
+      await openMode(b, 'history', 'chess');
+      await b.hit(H.gameChoice('stats'));
       await b.see(H.chessStatsElo, '?');
       await b.see(H.chessStatsSolved, '1');
       rating = await b.loc(H.chessStatsElo).innerText();
@@ -228,11 +230,8 @@ async function puzzleRating(d: Director) {
     'Inspect the same solver after resigning the match',
     'The puzzle rating, solve count and puzzle log are unchanged',
     async () => {
-      await b.hit(
-        H.gameMenu('chess'),
-        H.gameChoice('history'),
-        H.gameChoice('stats')
-      );
+      await openMode(b, 'history', 'chess');
+      await b.hit(H.gameChoice('stats'));
       await b.see(H.chessStatsSolved, '1');
       await b.see(H.chessStatsPlayed, '1');
       await expect(b.loc(H.chessStatsElo)).toHaveText(rating);
@@ -252,7 +251,7 @@ async function searches(d: Director) {
       'A cancellation returns the guest to the menu without a game',
       async () => {
         await a.hit(H.navBack);
-        await a.see(H.gameChoices);
+        await a.see(H.spaceModes);
         await a.absent('multiplayer-waiting');
         await a.absent('multiplayer-game');
       }
@@ -262,7 +261,7 @@ async function searches(d: Director) {
       'Start another search after ' + i + ' cancellations',
       'The guest can wait again and can still stop',
       async () => {
-        await a.hit(H.gameChoice('multiplayer'));
+        await openMode(a, 'multiplayer', 'chess');
         await a.see('multiplayer-find');
         await a.absent('multiplayer-games-left');
         await a.hit('multiplayer-find');

@@ -23,7 +23,7 @@ _Nothing recorded._
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |
-| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [present 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | unknown | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 0 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultylight-cycles) |  | 0 |
 | Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |

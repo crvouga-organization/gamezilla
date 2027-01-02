@@ -174,7 +174,7 @@ test('storybook integration: a focused Minimize button keeps the choosing headin
   await expect(tip).toBeVisible();
   const bubble = await tip.boundingBox();
   const heading = await page
-    .getByRole('heading', { name: /is choosing a game/i })
+    .getByRole('heading', { name: /is choosing a mode/i })
     .boundingBox();
   if (!bubble || !heading) throw new Error('Missing tooltip or heading');
   expect(bubble.y + bubble.height).toBeLessThanOrEqual(heading.y);

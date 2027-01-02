@@ -36,7 +36,7 @@
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 1 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 1 |
 | Configurable game setup | unrated | [present 4/5](../OURS.md#oursgame-setup-optionsquoridor) | [board-game-arena.game-setup-options](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-setup-options) | 1 |
-| One-press presets | unrated | [partial 4/5](../OURS.md#ourssetup-presets) | [board-game-arena.setup-presets](../rivals/BOARD_GAME_ARENA.md#board-game-arenasetup-presets) | 1 |
+| One-press presets | unrated | [present 4/5](../OURS.md#ourssetup-presets) | [board-game-arena.setup-presets](../rivals/BOARD_GAME_ARENA.md#board-game-arenasetup-presets) | 1 |
 | Computer opponent | unmatched | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 1 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultyquoridor) |  | 0 |
 | Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |

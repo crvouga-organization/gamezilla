@@ -19,12 +19,11 @@ export async function takeSpaceControlIfNeeded(ui: Driver): Promise<void> {
 }
 
 export async function expectGamesOffered(ui: Driver): Promise<void> {
-  await expectVisible(ui, Handles.gameMenu('chess'));
+  await expectVisible(ui, Handles.spaceModes);
 }
 
 export async function startChessPuzzle(ui: Driver): Promise<void> {
-  await tap(ui, Handles.gameMenu('chess'));
-  await tap(ui, Handles.gameChoice('puzzle'));
+  await tap(ui, Handles.spaceMode('puzzle'));
   await ui
     .get(Handles.puzzleFeedStart)
     .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });

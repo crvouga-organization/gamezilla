@@ -20,43 +20,45 @@ test('a loading permission surface does not count as a completed search', async 
   ]);
 });
 
-test('a chess journey leaves Connect Four choices before finding an opponent', async () => {
+test('a chess journey selects Chess in Find a match when Connect Four was selected', async () => {
   // regression: chess-journey-inherits-other-game-choice
   const { ui, taps } = loadingScreen();
   const get = ui.get.bind(ui);
-  let choices = true;
-  let chessReady = false;
+  const mode = Handles.spaceMode('multiplayer');
+  let modeReady = false;
+  let target = 'connect-four';
+  let pickerOpen = false;
   ui.get = (id) => {
     const node = get(id);
     return {
       ...node,
+      attribute: async (name) =>
+        id === Handles.spaceGameSelect && name === 'data-target'
+          ? target
+          : node.attribute(name),
       wait: async (state, options) => {
-        if (id !== 'game-menu-chess') return node.wait(state, options);
+        if (id !== mode) return node.wait(state, options);
         expect(state).toBe('enabled');
-        expect(choices).toBe(false);
-        chessReady = true;
+        modeReady = true;
       },
       isVisible: async () => {
-        if (id === 'game-choice-multiplayer' || id === Handles.navBack)
-          return choices;
-        if (id === 'game-menu-chess') return !choices;
+        if (id === mode) return true;
+        if (id === Handles.spaceGameOption('chess')) return pickerOpen;
         return node.isVisible();
       },
       tap: async () => {
         taps.push(id);
-        if (id === Handles.navBack) choices = false;
-        if (id === 'game-menu-chess') {
-          expect(chessReady).toBe(true);
-          choices = true;
-        }
+        if (id === mode) expect(modeReady).toBe(true);
+        if (id === Handles.spaceGameSelect) pickerOpen = true;
+        if (id === Handles.spaceGameOption('chess')) target = 'chess';
       },
     };
   };
   await openMultiplayerJourney(ui);
   expect(taps).toEqual([
-    Handles.navBack,
-    'game-menu-chess',
-    'game-choice-multiplayer',
+    mode,
+    Handles.spaceGameSelect,
+    Handles.spaceGameOption('chess'),
   ]);
 });
 

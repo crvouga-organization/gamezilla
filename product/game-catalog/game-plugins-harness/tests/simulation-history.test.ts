@@ -10,7 +10,7 @@ const openHistory = scenarioAction({
   name: 'openHistoryFromGameChoices',
   act: async (s) => {
     const ui = await actorUi(s, 'alice');
-    await ui.get(Handles.gameChoice('history')).tap();
+    await ui.get(Handles.spaceMode('history')).tap();
   },
 });
 

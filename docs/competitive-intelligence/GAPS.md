@@ -31,7 +31,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
-| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
@@ -77,6 +76,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Perceived load speed | behind | [present 3/5](OURS.md#oursperceived-load-speed) | [cardgames-io.perceived-load-speed](rivals/CARDGAMES_IO.md#cardgames-ioperceived-load-speed) 5/5 | 14 |
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 24 |
+| One-press presets | behind | [present 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | [skribbl.waiting-experience](rivals/SKRIBBL.md#skribblwaiting-experience) 5/5 | 14 |
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |

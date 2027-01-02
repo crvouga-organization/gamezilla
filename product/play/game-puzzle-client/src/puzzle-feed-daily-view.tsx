@@ -19,6 +19,7 @@ import {
   Preparation,
   PreparationStep,
 } from '@product/game-ui-client/game-menu-screen';
+import { SpaceGameSelect } from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -57,6 +58,7 @@ function DailyFrame(props: {
         title={t`Daily Puzzle`}
         dataSet={{ testid: 'puzzle-daily-setup' }}
       >
+        <SpaceGameSelect />
         {props.children}
       </Collection>
     </Preparation>

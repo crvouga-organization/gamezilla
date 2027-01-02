@@ -3,7 +3,7 @@ import { verifyStoryScenario } from '../verify-story-scenario';
 
 const screens = [
   'space-person-menu--add-bot',
-  'screens-game-home--shared-choices',
+  'screens-space-home--host-choosing',
   'screens-game-sessions-setup--host-ready-to-start',
   'screens-game-sessions-setup--bot-table',
   'screens-game-sessions-home--play-bot',

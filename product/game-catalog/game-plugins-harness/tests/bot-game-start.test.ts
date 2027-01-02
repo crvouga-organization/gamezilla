@@ -3,7 +3,7 @@ import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugi
 import {
   goBackInGame,
   openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
@@ -22,8 +22,7 @@ async function openPlayBots(game: string) {
   const s = await openConformanceHarness();
   try {
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', game);
-    await s.apply(openGameChoice, 'alice', 'vs-bot');
+    await s.apply(openSpaceMode, 'alice', 'vs-bot', game);
     return s;
   } catch (error) {
     await s[Symbol.asyncDispose]();
@@ -111,7 +110,7 @@ test('a rematch starts in one press and a new game is one press from being playe
   expect(next.black.kind).toBe('bot');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-back');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('looking at Play Bots and going back leaves no set-up for the next game', async () => {
@@ -119,11 +118,12 @@ test('looking at Play Bots and going back leaves no set-up for the next game', a
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await ui.get('game-session-start').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
-  await s.apply(goBackInGame, 'alice');
-  await s.apply(pickGame, 'alice', 'connect-four');
-  await s.apply(openGameChoice, 'alice', 'vs-bot');
-  await ui.get('play-bots-mode').expect.text('Connect Four', { exact: false });
+  await ui.get(Handles.spaceModes).expect.visible();
+  await s.apply(openSpaceMode, 'alice', 'vs-bot', 'connect-four');
+  await ui.get('play-bots-mode').expect.text('Play a bot', { exact: false });
+  expect(await ui.get(Handles.spaceGameSelect).attribute('data-target')).toBe(
+    'connect-four'
+  );
   await ui.get('game-session-start').expect.visible();
   await ui.get('play-bots-setup-seats').expect.visible();
   const seen = await s.read(gameSessionView, 'alice');
@@ -188,7 +188,7 @@ test('Light Cycles configures player count and Arena before setup, including aft
 
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await s.apply(tap, Handles.gameMode('light-cycles'));
   await s.apply(tap, 'friend-device-local');

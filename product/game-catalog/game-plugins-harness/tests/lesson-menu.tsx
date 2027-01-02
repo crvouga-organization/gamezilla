@@ -18,13 +18,12 @@ import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/solid-dom-driver';
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
-import { GameHomeScreenView } from '@product/game-menu-client/game-home-screen-view';
-import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
+import { GameHowToPlayView } from '@product/how-to-play-client/tour';
 import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
 import { createSignal } from 'solid-js';
 
-function LessonMenu(props: {
+type LessonMenuProps = {
   game: GameClientRegistration;
   time: ClockContextValue;
   viewport: MountMenuOptions['viewport'];
@@ -33,11 +32,15 @@ function LessonMenu(props: {
   progress: ClassroomProgress | undefined;
   audio: ReturnType<typeof createInMemoryAudioPlaybackPort>;
   onCue: ((cue: GameCue) => void) | undefined;
-  place: GameMenuPlace;
-  onOpen: (place: GameMenuPlace) => void;
+  activeId: string | undefined;
+  onOpen: (id: string | undefined) => void;
   i18n: ReturnType<typeof setupI18n>;
-}) {
+};
+
+function LessonMenu(props: LessonMenuProps) {
   const time = props.time;
+  const lesson = props.game.lesson;
+  if (lesson === undefined) throw new Error(`${props.game.id} has no lesson`);
   return (
     <I18nProvider i18n={props.i18n}>
       <ClockProvider clock={time.clock} timers={time.timers} frame={time.frame}>
@@ -56,7 +59,7 @@ function LessonMenu(props: {
                   <GameCuePortProvider
                     port={{ play: (cue) => props.onCue?.(cue) }}
                   >
-                    <GameHomeScreenView
+                    <GameHowToPlayView
                       gameId={props.game.id}
                       speaker={props.speaker}
                       progress={props.progress}
@@ -65,14 +68,13 @@ function LessonMenu(props: {
                         props.game.presentation?.cues
                       }
                       title={props.game.title}
-                      subtitle={props.game.caption}
-                      choices={[]}
-                      onChoose={() => {
-                        throw new Error('Unexpected shared game screen');
-                      }}
-                      lesson={props.game.lesson}
-                      place={props.place}
-                      onOpen={props.onOpen}
+                      summary={props.game.caption}
+                      lesson={lesson}
+                      onCue={(cue) => props.onCue?.(cue)}
+                      activeId={props.activeId}
+                      onOpen={(id) => props.onOpen(id)}
+                      onSyllabus={() => props.onOpen(undefined)}
+                      onDone={() => props.onOpen(undefined)}
                     />
                   </GameCuePortProvider>
                 </SoundsPreferenceProvider>
@@ -129,9 +131,9 @@ export function mountMenu(
     },
     harness: {
       createRoot: () => () => {
-        const [place, setPlace] = createSignal<GameMenuPlace>({
-          screen: 'home',
-        });
+        const [activeId, setActiveId] = createSignal<string | undefined>(
+          undefined
+        );
         return (
           <LessonMenu
             game={game}
@@ -142,8 +144,8 @@ export function mountMenu(
             progress={options.progress}
             audio={audio}
             onCue={options.onCue}
-            place={place()}
-            onOpen={setPlace}
+            activeId={activeId()}
+            onOpen={setActiveId}
             i18n={i18n}
           />
         );

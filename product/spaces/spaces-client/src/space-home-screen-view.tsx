@@ -1,69 +1,40 @@
-import { present } from '@platform/assert-shared/present';
 import {
-  type AvailableGame,
   Gather,
+  type SpaceModeChoice,
   type SpacePerson,
   type SpaceViewerCan,
 } from '@product/space-ui-client/visit';
+import type {
+  SpaceModeGroup,
+  SpaceModeSubject,
+} from '@product/spaces-shared/space-mode';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
-import type { GameOutline } from './game-registry-source';
-import {
-  SPACE_QUICK_ACTIONS_TEST_ID,
-  spaceQuickActions,
-  useSpaceActionCopy,
-} from './space-home-actions';
 import { SpaceOffer } from './space-offer-context';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
-export type SpaceHomeGame = GameOutline;
+export type SpaceHomeMode = {
+  readonly id: string;
+  readonly group: SpaceModeGroup;
+  readonly subject: SpaceModeSubject;
+  readonly label: string;
+  readonly caption?: string | undefined;
+  readonly status?: JSX.Element | undefined;
+  readonly local?: boolean | undefined;
+};
 
 export type SpaceHomeScreenViewProps = {
   readonly companions?: JSX.Element;
   readonly offline?: boolean | undefined;
   readonly canDownload?: boolean | undefined;
-  readonly games: readonly SpaceHomeGame[];
+  readonly modes: readonly SpaceHomeMode[];
   readonly can: SpaceViewerCan;
-  /**
-   * `false` while it is not yet known whether this person hosts: the games
-   * wait, so a host's first press is never taken as a guest's.
-   */
   readonly roleKnown?: boolean | undefined;
-  readonly onSelectGame: (gameId: string) => void;
-  /** The tile or shortcut held until its game has downloaded (its key). */
+  readonly onSelectMode: (modeId: string) => void;
+  readonly onPrepareMode?: ((modeId: string) => void) | undefined;
   readonly opening?: string | undefined;
-  readonly recentActionKeys?: readonly string[] | undefined;
-  readonly onSelectAction?:
-    | ((gameId: string, screen: string) => void)
-    | undefined;
 };
-
-export function spaceLauncherGames(
-  games: readonly SpaceHomeGame[]
-): readonly AvailableGame[] {
-  const families = Map.groupBy(games, (game) => game.family ?? game.id);
-  return [...families].map(([family, modes]) => {
-    const opens =
-      modes.find((mode) => mode.id === family) ?? present(modes[0], 'modes[0]');
-    const counts = [...new Set(modes.map((mode) => mode.players ?? 1))].sort(
-      (a, b) => a - b
-    );
-    return {
-      key: opens.id,
-      name: opens.mode?.game ?? opens.title,
-      players: { counts, bots: modes.some((mode) => mode.bots) },
-      testId: Handles.gameMenu(opens.id),
-    };
-  });
-}
-
-function sameLauncherGames(
-  previous: readonly AvailableGame[],
-  next: readonly AvailableGame[]
-): boolean {
-  return JSON.stringify(previous) === JSON.stringify(next);
-}
 
 export function spaceHomePeople(
   people: readonly SpacePerson[]
@@ -74,64 +45,41 @@ export function spaceHomePeople(
   }));
 }
 
-function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
-  const chrome = useSpaceScreenChrome();
-  const actionCopy = useSpaceActionCopy();
-  const presentCount = createMemo(() =>
-    Math.max(1, chrome.presentCount ?? chrome.people.length)
-  );
-  const games = createMemo(() => spaceLauncherGames(props.games), {
-    equals: sameLauncherGames,
-  });
-  const quickActions = createMemo(() =>
-    props.can.chooseGame
-      ? spaceQuickActions(
-          props.games,
-          props.offline ? 1 : presentCount(),
-          props.recentActionKeys ?? [],
-          actionCopy
-        )
-      : []
-  );
-  return {
-    chrome,
-    presentCount,
-    games,
-    quickActions,
-  };
-}
-
-/** Choose a game or resume a recent activity with the people in this space. */
+/** Choose a game mode to start with the people in this space. */
 export function SpaceHomeScreenView(
   props: SpaceHomeScreenViewProps
 ): JSX.Element {
-  const model = useSpaceHomeModel(props);
+  const chrome = useSpaceScreenChrome();
+  const modes = createMemo<readonly SpaceModeChoice[]>(() =>
+    props.modes.map((mode) => ({
+      key: mode.id,
+      group: mode.group,
+      subject: mode.subject,
+      title: mode.label,
+      caption: mode.caption,
+      status: mode.status,
+      disabled: !props.can.chooseGame && mode.local !== true,
+      testId: Handles.spaceMode(mode.id),
+    }))
+  );
   return (
     <Gather
-      visit={model.chrome}
+      visit={chrome}
       notice={<SpaceScreenNotice />}
       roleKnown={props.roleKnown !== false}
       offer={<SpaceOffer />}
       company={props.companions}
       permissions={props.can}
-      present={model.presentCount()}
-      games={model.games()}
-      quickActions={model.quickActions()}
+      modes={modes()}
       prepare={(key) => {
         if (!(props.canDownload ?? !props.offline)) return;
-        const game = props.games.find((candidate) => candidate.id === key);
-        void game?.preloadMenu?.().catch(() => undefined);
+        props.onPrepareMode?.(key);
       }}
-      choose={props.onSelectGame}
+      choose={props.onSelectMode}
       opening={props.opening}
-      open={(action) => {
-        if (props.onSelectAction)
-          props.onSelectAction(action.gameKey, action.screen);
-        else props.onSelectGame(action.gameKey);
-      }}
       references={{
         waiting: Handles.spaceHostChoosesGame,
-        shortcuts: SPACE_QUICK_ACTIONS_TEST_ID,
+        modes: Handles.spaceModes,
         loading: Handles.spaceLoading,
       }}
     />

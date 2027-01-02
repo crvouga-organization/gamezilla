@@ -13,10 +13,7 @@ import { openAddress } from '@product/app-shell-harness/app-lifecycle';
 import { requirePresent } from '@product/app-shell-harness/present-value';
 import { seedBuiltInPacks } from '@product/app-shell-server/seed-built-in-packs';
 import { PUZZLE_GAME_OUTLINES } from '@product/game-plugins-shared/puzzle-game-outlines';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -136,8 +133,8 @@ test.each([
       expect(await s.read(readPuzzleOnBoard, actor)).toBe(
         scheduledId(game, number)
       );
-      expect(await ui.get(Handles.navBack).attribute('aria-label')).toBe(
-        'Back to Chess'
+      expect(await ui.get(Handles.navBack).attribute('aria-label')).toMatch(
+        /^Back to .+’s space$/
       );
     } else {
       const { board } = present(
@@ -302,9 +299,8 @@ test('the in-game daily action also offers recovery when the published pack is m
   await s.apply(prepare, 32);
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(pickGame, actor, 'numberlink');
+  await s.apply(openSpaceMode, actor, 'puzzle-daily', 'numberlink');
   const ui = await s.read(actorUi, actor);
-  await ui.get(Handles.gameChoice('puzzle-daily')).tap();
   await ui.get('daily-puzzle-unavailable').expect.visible(wait);
   await ui.get('daily-puzzle-retry').expect.visible(wait);
   await ui.get('puzzle-pack-daily-play').expect.hidden();
@@ -324,8 +320,7 @@ test('the Chess daily setup offers recovery if the scheduled row never arrives',
   await using s = await openHarness({ seed: 2112 });
   await s.apply(prepare, 32);
   await s.apply(startSpace, actor);
-  await s.apply(pickGame, actor, 'chess');
-  await s.apply(openGameChoice, actor, 'puzzle-daily');
+  await s.apply(openSpaceMode, actor, 'puzzle-daily', 'chess');
   const ui = await s.read(actorUi, actor);
   await ui.get('daily-puzzle-failed').expect.visible(wait);
   await ui.get('daily-puzzle-retry').expect.visible(wait);

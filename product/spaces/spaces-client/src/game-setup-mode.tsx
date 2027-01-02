@@ -3,6 +3,10 @@ import {
   Choice,
   SetupChoice,
 } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  GamePicker,
+  type GamePickerOption,
+} from '@product/space-ui-client/visit';
 import type {
   GameClientAction,
   GameClientMode,
@@ -10,7 +14,27 @@ import type {
 } from '@product/spaces-shared/game';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createContext, Show, useContext } from 'solid-js';
+import { createContext, createMemo, Show, useContext } from 'solid-js';
+
+type SpaceGameOption = {
+  readonly id: string;
+  readonly family: string;
+  readonly label: string;
+  readonly caption?: string | undefined;
+};
+
+export type SpaceModeGameContextValue = {
+  readonly modeId: string;
+  readonly modeLabel: string;
+  readonly games: readonly SpaceGameOption[];
+  readonly selectedFamily: string;
+  readonly selectedGame: string;
+  readonly onSelectGame: ((gameId: string, arena?: string) => void) | undefined;
+  readonly canSelect: boolean;
+};
+
+export const SpaceModeGameContext =
+  createContext<SpaceModeGameContextValue | null>(null);
 
 export const GameSetupModeContext = createContext<{
   readonly gameName?: string | undefined;
@@ -27,8 +51,58 @@ export const GameSetupModeContext = createContext<{
   readonly takeArena?: () => string | undefined;
 } | null>(null);
 
-export function useSetupGameName() {
-  return useContext(GameSetupModeContext)?.gameName;
+export function useSetupGameName(): () => string | undefined {
+  const mode = useContext(GameSetupModeContext);
+  return () => mode?.gameName;
+}
+
+/** Illustrated game select input letting a mode choose which eligible game to play. */
+export function SpaceGameSelect(props: {
+  readonly onOpen?: (() => void) | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly help?: JSX.Element | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  const mode = useContext(SpaceModeGameContext);
+  const options = createMemo<readonly GamePickerOption[]>(() =>
+    (mode?.games ?? []).map((game) => ({
+      id: game.id,
+      family: game.family,
+      label: game.label,
+      caption: game.caption,
+      testId: Handles.spaceGameOption(game.family),
+    }))
+  );
+  const idByFamily = createMemo(
+    () => new Map((mode?.games ?? []).map((game) => [game.family, game.id]))
+  );
+  return (
+    <Show when={mode !== null && options().length > 0} fallback={props.help}>
+      <GamePicker
+        label={t`Game`}
+        question={t`Choose a game`}
+        help={props.help}
+        value={mode?.selectedFamily ?? ''}
+        options={options()}
+        disabled={
+          props.disabled === true ||
+          mode?.canSelect !== true ||
+          mode?.onSelectGame === undefined ||
+          options().length <= 1
+        }
+        onOpen={props.onOpen}
+        onChange={(family) => {
+          const targetId = idByFamily().get(family);
+          if (targetId !== undefined) mode?.onSelectGame?.(targetId);
+        }}
+        triggerDataSet={
+          mode === null
+            ? { testid: Handles.spaceGameSelect }
+            : { testid: Handles.spaceGameSelect, target: mode.selectedFamily }
+        }
+      />
+    </Show>
+  );
 }
 
 function isPlayerCountFamily(
@@ -87,7 +161,7 @@ export function modeArtwork(segment: {
 }
 
 type ModeProps = {
-  activity: GameQuickActionKind;
+  activity?: GameQuickActionKind | undefined;
   onOpen?: (() => void) | undefined;
   disabled?: boolean;
   arena?: string | undefined;
@@ -98,6 +172,7 @@ function useModeSelection(props: ModeProps) {
   const supported = () =>
     mode?.segments.filter(
       (segment) =>
+        props.activity === undefined ||
         segment.actions === undefined ||
         segment.actions.some((action) => action.kind === props.activity)
     ) ?? [];

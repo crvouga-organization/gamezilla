@@ -4,6 +4,10 @@ import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import {
+  type StateSubject,
+  Subject,
+} from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -20,6 +24,8 @@ type GameModeFact = {
 
 export type GameModeCardProps = {
   gameId?: string | undefined;
+  /** Mode icon when the header names the mode rather than a chosen game. */
+  subject?: StateSubject | undefined;
   /** The mode or player count under the game name. */
   eyebrow: JSX.Element;
   /** The game's name: the screen's `h1`. */
@@ -59,10 +65,18 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
     >
       <div class={styles['modeHead']} data-layout="hero">
         <span class={styles['modeArt']}>
-          <GameEmblem
-            motif={props.gameId ? gameMotif(props.gameId) : motif()}
-            size="cover"
-          />
+          <Show
+            when={props.subject}
+            keyed
+            fallback={
+              <GameEmblem
+                motif={props.gameId ? gameMotif(props.gameId) : motif()}
+                size="cover"
+              />
+            }
+          >
+            {(subject) => <Subject subject={subject} use="destination" />}
+          </Show>
         </span>
         <div class={styles['modeWords']}>
           <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
@@ -251,6 +265,7 @@ export function Preparation(
     >
       <Show when={props.activity === 'puzzle-feed'}>
         <GameModeCard
+          subject="puzzle"
           title={props.activity === 'puzzle-feed' ? props.title : undefined}
           help={props.activity === 'puzzle-feed' ? props.help : undefined}
           eyebrow={<Trans>Rated practice</Trans>}

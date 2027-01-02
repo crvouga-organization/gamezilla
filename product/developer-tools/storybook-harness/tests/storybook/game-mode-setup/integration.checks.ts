@@ -4,11 +4,6 @@ import { verifyStoryScenario } from '../verify-story-scenario';
 
 const screens = [
   {
-    story: 'screens-game-home--classic-quoridor',
-    name: 'main-menu',
-    controls: ['game-choice-multiplayer', 'game-choice-vs-human'],
-  },
-  {
     story: 'screens-matchmaking-home--king-of-the-hill',
     name: 'match-making',
     controls: ['multiplayer-find'],
@@ -27,8 +22,7 @@ for (const screen of screens) {
     for (const handle of screen.controls)
       await expect(page.getByTestId(handle)).toBeVisible();
     const mode = page.getByRole('radio', { name: 'King of the Hill' });
-    if (screen.name === 'main-menu') await expect(mode).toHaveCount(0);
-    else await expect(mode).toBeChecked();
+    await expect(mode).toBeChecked();
     await page.screenshot({
       path: info.outputPath(`${screen.name}.png`),
       animations: 'disabled',
@@ -68,7 +62,7 @@ test('setup keeps the cover, title and help aligned across destinations', async 
     'screens-space-home--host-choosing',
     viewport
   );
-  const heading = page.getByText('Pick a game', { exact: true });
+  const heading = page.getByText('Choose a mode', { exact: true });
   await expect(heading).toHaveCount(1);
   expect(
     await heading.evaluate(
@@ -77,7 +71,6 @@ test('setup keeps the cover, title and help aligned across destinations', async 
   ).toBeLessThanOrEqual(1);
   let reference: readonly string[] | undefined;
   for (const story of [
-    'game-home--shared-choices',
     'game-sessions-home--no-game',
     'game-sessions-home--play-bot',
     'matchmaking-home--word-tiles-three',

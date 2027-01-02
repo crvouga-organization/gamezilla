@@ -103,9 +103,7 @@ test('Chess survival keeps its best streak across a restart and leaves the rated
   await shown(s, 'Final streak: 0');
   await unchanged(s);
   await s.apply(press, 'Game menu');
-  await (await s.read(actorUi, actor))
-    .get(Handles.gameChoices)
-    .expect.visible();
+  await (await s.read(actorUi, actor)).get(Handles.spaceModes).expect.visible();
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
   await openSurvival(s);

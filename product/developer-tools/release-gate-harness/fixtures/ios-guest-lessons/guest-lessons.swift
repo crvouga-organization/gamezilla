@@ -7,7 +7,6 @@ import XCTest
 // Use a dedicated fresh iPhone simulator and mobile assets aimed at unused
 // loopback. Run only mobile-ui-tests/GuestLessonsTests/testOfflineGuestLessons.
 enum GuestGame: String, CaseIterable {
-    // The launcher puts solo puzzles first when there is one person in the room.
     case numberlink = "numberlink"
     case sokoban = "sokoban"
     case chess = "chess"
@@ -146,13 +145,24 @@ final class GuestLessonJourney {
         _ = try button("Back to spaces", exact: true)
     }
 
-    private func tile(_ game: GuestGame) throws -> XCUIElement {
-        // The "Play now" shortcuts share the game name, but have no seat count.
-        let tile = web.buttons.matching(NSPredicate(
-            format: "label BEGINSWITH[c] %@ AND (label CONTAINS '1 player +' OR label ENDSWITH 'Solo')",
-            game.title
+    private func howToPlayTile() throws -> XCUIElement {
+        return try button("How to play", exact: true, scroll: true)
+    }
+
+    private func gameSelect() throws -> XCUIElement {
+        let trigger = web.buttons.matching(NSPredicate(
+            format: "label ==[c] 'Game' OR label BEGINSWITH[c] 'Game '"
         ))
-        return try wait(tile, for: "\(game.title) tile", scroll: true)
+        return try wait(trigger, for: "Game select", scroll: true)
+    }
+
+    private func chooseGame(_ game: GuestGame) throws {
+        let trigger = try gameSelect()
+        if trigger.label.range(of: game.title, options: .caseInsensitive) == nil {
+            trigger.tap()
+            try read("Choose a game")
+            try control(game.title, exact: true, scroll: true).tap()
+        }
     }
 
     private func roomBack() throws -> XCUIElement {
@@ -163,9 +173,10 @@ final class GuestLessonJourney {
         return try wait(back, for: "Back to the guest space")
     }
 
-    private func menu() throws -> XCUIElement {
+    private func openHowToPlay(_ game: GuestGame) throws {
+        try howToPlayTile().tap()
         _ = try roomBack()
-        return try button("How to play", scroll: true)
+        try chooseGame(game)
     }
 
     func rejectSaveWarning() throws {
@@ -180,7 +191,11 @@ final class GuestLessonJourney {
     }
 
     private func syllabus(_ game: GuestGame, completed: Int) throws {
-        try read("How to play \(game.title)")
+        let heading = elements.matching(NSPredicate(
+            format: "label CONTAINS[c] 'How to play' AND label CONTAINS[c] %@",
+            game.title
+        ))
+        _ = try wait(heading, for: "How to play \(game.title)", reading: true)
         let count = "\(completed) of [1-9][0-9]* lessons complete"
         let progress = elements.matching(NSPredicate(format: "label MATCHES[c] %@", count))
         _ = try wait(progress, for: count, reading: true, scroll: true)
@@ -188,11 +203,9 @@ final class GuestLessonJourney {
     }
 
     func open(_ game: GuestGame, in activity: XCTActivity) throws -> XCUIElement {
-        try tile(game).tap()
-        let course = try menu()
-        capture("\(game.rawValue)-menu", in: activity)
-        course.tap()
+        try openHowToPlay(game)
         try syllabus(game, completed: 0)
+        capture("\(game.rawValue)-menu", in: activity)
         try button("Start course", scroll: true).tap()
         try read(game.firstLesson.title)
         let target = try control(game.firstLesson.target)
@@ -218,28 +231,21 @@ final class GuestLessonJourney {
         }
     }
 
-    private func returnToLauncher(_ game: GuestGame) throws {
-        // The syllabus Back label can include a mode, e.g. Classic Quoridor.
-        let back = web.buttons.matching(NSPredicate(
-            format: "label BEGINSWITH[c] 'Back to ' AND label CONTAINS[c] %@", game.title
-        ))
-        try wait(back, for: "Back to \(game.title)").tap()
-        _ = try menu()
+    private func returnToLauncher() throws {
         try roomBack().tap()
         _ = try button("Back to spaces", exact: true)
-        _ = try tile(game)
+        _ = try howToPlayTile()
     }
 
     func leave(_ game: GuestGame) throws {
         try allLessons()
         try syllabus(game, completed: 1)
-        try returnToLauncher(game)
-        // The initial completion is optimistic. Check it again after leaving the game.
-        try tile(game).tap()
-        try menu().tap()
+        try returnToLauncher()
+        // The initial completion is optimistic. Check it again after leaving the mode.
+        try openHowToPlay(game)
         try syllabus(game, completed: 1)
         _ = try button("Continue:", scroll: true)
-        try returnToLauncher(game)
+        try returnToLauncher()
     }
 
     func capture(_ name: String, in activity: XCTActivity) {

@@ -18,10 +18,7 @@ import {
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import { returnToGame } from '@product/game-matchmaking-harness/return-to-game';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   openSpacesTab,
   startSpace,
@@ -191,7 +188,7 @@ test('Cancel on the preserved search stays at game choices when it wins', async 
   expect(await pairWithBob(s)).toHaveLength(0);
   await s.apply(refreshActorQueries, 'alice');
   const ui = await s.read(actorUi, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await ui.get('multiplayer-game').expect.hidden();
   await ui.get('return-to-game').expect.hidden();
 }, 120_000);
@@ -240,8 +237,7 @@ test('pairing leaves another game’s history open until the player chooses Retu
   await using s = await openHarness({ mode: 'fast', seed: 1 });
   await host(s, 'alice');
   await host(s, 'bob');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameChoice, 'alice', 'history');
+  await s.apply(openSpaceMode, 'alice', 'history', 'chess');
   const ui = await s.read(actorUi, 'alice');
   const history = ui.get('game-history-statistics');
   await history.expect.visible();
@@ -264,13 +260,12 @@ test('Return from history in a personal space opens the match delivered by a lat
   const path = await s.read((w) =>
     present(w.actors.get('alice'), 'alice').currentPath()
   );
-  const chess = new URLSearchParams({ game: 'chess' });
+  const chess = new URLSearchParams({ mode: 'history', game: 'chess' });
   await s.apply(
     openAddress,
     'alice',
     `${path.split('?')[0]}?${chess.toString()}`
   );
-  await s.apply(openGameChoice, 'alice', 'history');
   const ui = await s.read(actorUi, 'alice');
   const history = ui.get('game-history-statistics');
   await history.expect.visible();

@@ -5,6 +5,49 @@ import { openMultiplayerJourney } from '@product/app-shell-harness/multiplayer-j
 import { offerPong } from '@product/app-shell-harness/recover-game-session-journey.steps';
 import { Handles } from '@product/test-ids-shared/handles';
 
+const UNUSED = (): never => {
+  throw new Error('Unexpected gesture');
+};
+
+function makeNode(
+  id: string,
+  state: {
+    readonly visible: (id: string) => boolean;
+    readonly wait: (id: string) => Promise<void>;
+    readonly onWait: (
+      id: string,
+      s: Parameters<DriverNode['wait']>[0]
+    ) => Promise<void>;
+    readonly onTap: (id: string) => Promise<void>;
+    readonly target: () => string;
+  }
+): DriverNode {
+  return {
+    get: UNUSED,
+    attribute: async (name) =>
+      id === Handles.spaceGameSelect && name === 'data-target'
+        ? state.target()
+        : null,
+    tapAt: UNUSED,
+    drag: UNUSED,
+    layout: UNUSED,
+    selectFile: UNUSED,
+    input: UNUSED,
+    clear: UNUSED,
+    key: UNUSED,
+    scroll: UNUSED,
+    wait: (s) => state.onWait(id, s),
+    isVisible: async () => state.visible(id),
+    text: UNUSED,
+    tap: () => state.onTap(id),
+    expect: {
+      visible: () => state.wait(id),
+      hidden: async () => {},
+      text: UNUSED,
+    },
+  };
+}
+
 function device(
   initial: string,
   transitions: Record<string, string>,
@@ -12,79 +55,73 @@ function device(
 ) {
   let screen = initial;
   const taps: string[] = [];
-  let chessReady = false;
-  const unused = (): never => {
-    throw new Error('Unexpected gesture');
-  };
+  let modeReady = false;
+  let target = 'connect-four';
   const visible = (id: string): boolean =>
     id === Handles.spaceClose ||
     id === Handles.spaceStart ||
     id === Handles.tabSpaces ||
     id === screen ||
+    (id === Handles.spaceGameSelect && screen === choiceAfterPaint) ||
     (id === Handles.navBack && screen === 'play-friend-mode');
   const wait = async (id: string): Promise<void> => {
     screen = transitions[id] ?? screen;
     expect(visible(id) || id === Handles.spacesListReady).toBe(true);
   };
+  const onWait = async (
+    id: string,
+    state: Parameters<DriverNode['wait']>[0]
+  ): Promise<void> => {
+    if (id !== Handles.spaceMode('multiplayer')) return wait(id);
+    expect(state).toBe('enabled');
+    expect(screen).toBe('space-modes');
+    modeReady = true;
+  };
+  const onTap = async (id: string): Promise<void> => {
+    if (id === Handles.spaceMode('multiplayer')) expect(modeReady).toBe(true);
+    taps.push(id);
+    if (id === choiceAfterPaint && !visible(id)) await wait(id);
+    if (id === Handles.spaceGameOption('chess')) target = 'chess';
+    screen = transitions[id] ?? screen;
+  };
   const ui: Driver = {
     kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: async (state) => {
-        if (id !== Handles.gameMenu('chess')) return wait(id);
-        expect(state).toBe('enabled');
-        expect(screen).toBe('space-games');
-        chessReady = true;
-      },
-      isVisible: async () => visible(id),
-      text: unused,
-      tap: async () => {
-        if (id === Handles.gameMenu('chess')) expect(chessReady).toBe(true);
-        taps.push(id);
-        if (id === choiceAfterPaint && !visible(id)) await wait(id);
-        screen = transitions[id] ?? screen;
-      },
-      expect: { visible: () => wait(id), hidden: async () => {}, text: unused },
-    }),
+    launch: UNUSED,
+    close: UNUSED,
+    key: UNUSED,
+    snapshotHtml: UNUSED,
+    get: (id) =>
+      makeNode(id, { visible, wait, onWait, onTap, target: () => target }),
   };
   return { ui, taps };
 }
 
-test('multiplayer opens when the Chess choices mount after Chess is tapped', async () => {
-  const choice = Handles.gameChoice('multiplayer');
+test('multiplayer opens and selects Chess after Find a match is tapped', async () => {
+  const mode = Handles.spaceMode('multiplayer');
+  const select = Handles.spaceGameSelect;
+  const chess = Handles.spaceGameOption('chess');
   const { ui, taps } = device(
-    'space-games',
+    'space-modes',
     {
-      [Handles.gameMenu('chess')]: 'loading-chess',
-      [choice]: choice,
+      [mode]: 'loading-multiplayer',
+      [select]: select,
+      [chess]: chess,
     },
-    choice
+    chess
   );
-  expect(await ui.get(choice).isVisible()).toBe(false);
+  expect(await ui.get(select).isVisible()).toBe(false);
   await openMultiplayerJourney(ui);
   expect(taps).toEqual([
     Handles.tabSpaces,
     Handles.spaceStart,
-    Handles.gameMenu('chess'),
-    choice,
+    mode,
+    select,
+    chess,
   ]);
 });
 
 test('Pong recovery waits for the restored friend entry before going back', async () => {
-  const choice = Handles.gameChoice('vs-bot');
+  const choice = Handles.spaceMode('vs-bot');
   const { ui, taps } = device('loading-pong', {
     'play-friend-mode': 'play-friend-mode',
     [Handles.navBack]: choice,

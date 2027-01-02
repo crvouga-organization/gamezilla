@@ -12,6 +12,7 @@ import {
   expectShellShown,
   pressBackUntilVisible,
 } from '@product/test-world-harness/driver-gestures';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 const LOCAL_JOURNEY_WAIT_MS = 20_000;
 const LIVE_JOURNEY_WAIT_MS = 40_000;
@@ -40,9 +41,8 @@ export async function openGameSetupInSpace(
   destination: 'vs-human' | 'vs-bot' | 'multiplayer',
   family: string = gameId
 ): Promise<void> {
-  await tap(ui, Handles.gameMenu(family));
-  await expectVisible(ui, Handles.gameChoices);
-  await tap(ui, Handles.gameChoice(destination));
+  await tap(ui, Handles.spaceMode(destination));
+  await selectSpaceGameInMode(ui, family);
   if (gameId === family) return;
   const mode = ui.get(Handles.gameModes);
   if (!(await ui.get(Handles.gameMode(gameId)).isVisible()))

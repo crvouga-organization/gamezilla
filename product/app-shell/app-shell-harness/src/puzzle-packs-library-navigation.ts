@@ -1,14 +1,14 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   type ContentJourneySection,
-  contentControlDisappeared,
   openContentSection,
 } from '@product/game-puzzle-harness/content-journey-device';
 import { dismissGameResult } from '@product/spaces-harness/space-bar-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
-import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import { takeSpaceControlIfNeeded } from './space-gestures';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 const RESTORED = [
   'content-library',
@@ -22,14 +22,11 @@ const WATCHING_ATTEMPT = 'content-attempt-watching';
 const TAKE_CONTROL = 'space-use-this-device';
 const RESULT_CLOSE = 'game-result-close';
 
-const GAME_OPEN = [Handles.gameChoices, ...RESTORED] as const;
+const GAME_OPEN = [Handles.spaceModes, ...RESTORED] as const;
 
-async function waitForTakeoverOrControl(
-  ui: Driver,
-  gameId: string
-): Promise<void> {
+async function waitForTakeoverOrControl(ui: Driver): Promise<void> {
   const ready = [
-    Handles.gameMenu(gameId),
+    Handles.spaceModes,
     'content-open-progress',
     'content-attempt-progress',
   ];
@@ -58,10 +55,10 @@ export async function openPuzzlePacksLibrary(
   gameId: string,
   section: ContentJourneySection
 ): Promise<void> {
-  await ui.get(Handles.gameMenu(gameId)).wait('visible', {
+  await ui.get(Handles.spaceModes).wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
-    description: `${gameId} menu or its choices after space navigation`,
-    visibleOr: [...GAME_OPEN, WAITING_FOR_HOST],
+    description: 'space modes or restored puzzle content',
+    visibleOr: [...RESTORED, WAITING_FOR_HOST],
   });
   await dismissGameResult(ui, JOURNEY_WAIT_MS);
   const attemptWithoutProgress =
@@ -73,47 +70,19 @@ export async function openPuzzlePacksLibrary(
     (await ui.get(WATCHING_ATTEMPT).isVisible()) ||
     attemptWithoutProgress;
   if (wasFollowing && !(await ui.get(TAKE_CONTROL).isVisible()))
-    await waitForTakeoverOrControl(ui, gameId);
+    await waitForTakeoverOrControl(ui);
   await takeSpaceControlIfNeeded(ui);
   if (wasFollowing) {
-    await ui.get(Handles.gameMenu(gameId)).wait('visible', {
+    await ui.get(Handles.spaceModes).wait('visible', {
       timeoutMs: JOURNEY_WAIT_MS,
-      description: `${gameId} menu or its choices after taking control`,
+      description: 'space modes or puzzle content after taking control',
       visibleOr: [...GAME_OPEN],
     });
   }
-  if (!(await anyVisible(ui, GAME_OPEN)))
-    await tapOrObserve(ui, Handles.gameMenu(gameId), GAME_OPEN);
   await dismissGameResult(ui, JOURNEY_WAIT_MS);
   await openContentSection({ ui, timeoutMs: JOURNEY_WAIT_MS }, section);
-}
-
-async function anyVisible(
-  ui: Driver,
-  ids: readonly string[]
-): Promise<boolean> {
-  for (const id of ids) if (await ui.get(id).isVisible()) return true;
-  return false;
-}
-
-async function tapOrObserve(
-  ui: Driver,
-  target: string,
-  destinations: readonly [string, ...string[]]
-): Promise<void> {
-  try {
-    await ui.get(target).wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-    await tap(ui, target);
-  } catch (error) {
-    if (!contentControlDisappeared(error)) throw error;
-    const [first, ...others] = destinations;
-    try {
-      await ui
-        .get(first)
-        .wait('visible', { timeoutMs: JOURNEY_WAIT_MS, visibleOr: others });
-    } catch {
-      throw error;
-    }
+  if (await ui.get(Handles.spaceGameSelect).isVisible()) {
+    await selectSpaceGameInMode(ui, gameId);
   }
 }
 

@@ -222,14 +222,11 @@ describe('SpaceHomeDeck stage scroll mode', () => {
               roleKnown
               offer={null}
               permissions={HOST}
-              present={1}
-              games={[]}
-              quickActions={[]}
+              modes={[]}
               choose={() => {}}
-              open={() => {}}
               references={{
                 waiting: 'space-waiting',
-                shortcuts: 'space-shortcuts',
+                modes: 'space-modes',
                 loading: 'space-loading',
               }}
             />
@@ -261,7 +258,7 @@ describe('SpaceHomeDeck stage scroll mode', () => {
 
 describe('Gather', () => {
   // regression: tile-press-loses-preload
-  test('pressing a game while the viewer’s role is being read again still prepares it', async () => {
+  test('pressing a mode while the viewer’s role is being read again still prepares it', async () => {
     const [reading, setReading] = createSignal<Promise<SpaceViewerCan>>(
       Promise.resolve(HOST)
     );
@@ -278,22 +275,20 @@ describe('Gather', () => {
             roleKnown
             offer={null}
             permissions={can()}
-            present={2}
-            games={[
+            modes={[
               {
-                key: 'chess',
-                name: 'Chess',
-                players: { counts: [2], bots: true },
-                testId: 'chess',
+                key: 'vs-bot',
+                group: 'play',
+                subject: 'automation',
+                title: 'Play a bot',
+                testId: 'vs-bot',
               },
             ]}
-            quickActions={[]}
             prepare={prepare}
             choose={choose}
-            open={() => {}}
             references={{
               waiting: 'space-waiting',
-              shortcuts: 'space-shortcuts',
+              modes: 'space-modes',
               loading: 'space-loading',
             }}
           />
@@ -301,11 +296,11 @@ describe('Gather', () => {
       );
     }
     renderSpace(() => <Space />);
-    const tile = await screen.findByTestId('chess');
+    const tile = await screen.findByTestId('vs-bot');
     setReading(new Promise<SpaceViewerCan>(() => {}));
     flush();
     fireEvent.pointerDown(tile);
-    expect(prepare).toHaveBeenCalledWith('chess');
+    expect(prepare).toHaveBeenCalledWith('vs-bot');
   });
 });
 

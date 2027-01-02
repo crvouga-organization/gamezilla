@@ -11,6 +11,7 @@ import {
 import type { Scenario } from '@product/experience-harness/contracts';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { openMode } from './actions/mode';
 import {
   accounts,
   friends,
@@ -29,7 +30,7 @@ async function recentActivity(d: Director) {
     'Alice finishes the lesson and closes her space',
     async () => {
       await host(alice);
-      await alice.hit(H.gameMenu('quoridor'), H.gameChoice('how-to-play'));
+      await openMode(alice, 'classroom', 'quoridor');
       await alice.see('practice-lesson-1', 'Advance your pawn');
       const move = alice.loc('practice-board-action-e2');
       await expect(async () => {

@@ -30,15 +30,15 @@ const SECTIONS: Record<
   { readonly choice: string; readonly mark: string }
 > = {
   play: {
-    choice: Handles.gameChoice('puzzle-library'),
+    choice: Handles.spaceMode('puzzle-library'),
     mark: 'content-play-packs',
   },
   build: {
-    choice: Handles.gameChoice('puzzle-build'),
+    choice: Handles.spaceMode('puzzle-build'),
     mark: 'content-library-mine',
   },
   history: {
-    choice: Handles.gameChoice('puzzle-history'),
+    choice: Handles.spaceMode('history'),
     mark: 'content-library-history',
   },
 };

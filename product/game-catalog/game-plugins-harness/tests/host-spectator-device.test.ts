@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
@@ -31,8 +28,7 @@ test('a non-controlling host sees the spectator view without companion and can c
   await s.apply(joinViaLink, other, link);
 
   await s.apply(focusActor, phone);
-  await s.apply(pickGame, phone, 'chess');
-  await s.apply(openGameChoice, phone, 'vs-bot');
+  await s.apply(openSpaceMode, phone, 'vs-bot', 'chess');
 
   const phoneUi = await s.read(actorUi, phone);
   const otherUi = await s.read(actorUi, other);

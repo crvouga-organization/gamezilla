@@ -50,7 +50,8 @@ function spaceCommandGrant(msg: Message): RequiredGrant | null {
   if (
     msg.type === ChooseLesson.type ||
     msg.type === ChangeLesson.type ||
-    (ShowGameScreen.is(msg) && msg.payload.screen === CLASSROOM_SCREEN)
+    (ShowGameScreen.is(msg) && msg.payload.screen === CLASSROOM_SCREEN) ||
+    (SelectGame.is(msg) && msg.payload.screen === CLASSROOM_SCREEN)
   )
     return {
       key: PERMISSION.spacesLeadClassroom,

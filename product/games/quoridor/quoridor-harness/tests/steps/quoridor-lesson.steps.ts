@@ -1,8 +1,5 @@
 import { expect } from 'bun:test';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { quoridorGuide } from '@product/quoridor-client/quoridor-review';
 import {
   movePracticePawn,
@@ -21,16 +18,15 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 async function chooseClassic(w: HarnessWorld, actor: string) {
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'quoridor');
 }
 Given('{actor} has chosen Classic Quoridor for her space', chooseClassic);
 Given("{actor} is practising South's first move", async (w, actor: string) => {
   await chooseClassic(w, actor);
-  await w.s.apply(openGameChoice, actor, 'how-to-play');
+  await w.s.apply(openSpaceMode, actor, 'classroom', 'quoridor');
   await w.s.apply(openFirstPracticeLesson, actor);
 });
 When('{actor} opens its lesson', async (w, actor: string) => {
-  await w.s.apply(openGameChoice, actor, 'how-to-play');
+  await w.s.apply(openSpaceMode, actor, 'classroom', 'quoridor');
   await w.s.apply(openFirstPracticeLesson, actor);
 });
 When(

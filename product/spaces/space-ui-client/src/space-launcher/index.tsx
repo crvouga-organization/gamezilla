@@ -1,191 +1,96 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Badge } from '@platform/ui-client/badge';
 import { SdkButton } from '@platform/ui-client/button-parts';
 import { OutlineHeading } from '@platform/ui-client/heading';
+import { ChevronRightIcon } from '@platform/ui-client/icons';
 import { useStageReady } from '@platform/ui-client/screen-slot';
+import { Select } from '@platform/ui-client/select';
 import { Spinner } from '@platform/ui-client/spinner';
 import { SwapText } from '@platform/ui-client/text';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import {
+  type StateSubject,
+  Subject,
+} from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { SelectOption } from '@platform/ui-shared/select-types';
 import { GamePicture } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch, untrack } from 'solid-js';
-import {
-  type SpaceGameFit,
-  spaceGameFit,
-  spaceGameFitDimmed,
-  spaceGameFitWithBots,
-} from '../space-game-fit';
-import type { SpaceGame, SpaceViewerCan } from '../space-types';
+import { createMemo, For, Show } from 'solid-js';
+import type { SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
-export type SpaceLauncherAction = {
+type SpaceLauncherModeGroup = 'play' | 'puzzles' | 'support';
+
+export type SpaceLauncherMode = {
   readonly key: string;
-  readonly gameKey: string;
-  readonly screen: string;
+  readonly group: SpaceLauncherModeGroup;
+  readonly subject: StateSubject;
   readonly title: string;
   readonly caption?: string | undefined;
+  readonly status?: JSX.Element | undefined;
+  readonly disabled?: boolean | undefined;
   readonly testId?: string | undefined;
 };
 
 export type SpaceLauncherProps = {
-  /** The host already painted its navigation before mounting the launcher. */
   controlsPainted?: boolean;
-  /** Who may choose picks; everyone else suggests or watches. */
   can: SpaceViewerCan;
-  /** The host's name, in a guest's status line and the host's tile. */
   hostName: string;
-  /** How many people are in the space, for each game's fit. */
-  present: number;
-  /** Every game, one tile each, in the order given. */
-  games: readonly SpaceLauncherGame[];
-  /** A guest sees the tile the host is on (its `key`). */
-  lookingAt?: string | undefined;
-  /** Start preparing a requested game before the click commits. */
+  modes: readonly SpaceLauncherMode[];
   onPrepare?: ((key: string) => void) | undefined;
-  /** The host picked a game: open its setup. */
   onChoose?: ((key: string) => void) | undefined;
-  /** Recommended one-click shortcuts into game modes, shown to the host. */
-  quickActions?: readonly SpaceLauncherAction[] | undefined;
-  /** The host picked a quick action: jump straight to that game screen. */
-  onAction?: ((action: SpaceLauncherAction) => void) | undefined;
-  /** The tile or shortcut tapped and on its way open (its `key`), marked busy. */
   opening?: string | undefined;
-  /**
-   * A guest suggested a game to the host. Unset where guests cannot
-   * suggest: their tiles only show, and no line offers it.
-   */
-  onSuggest?: ((key: string) => void) | undefined;
-  /** `data-testid`s for harness bindings. */
   testIds?:
     | {
         status?: string | undefined;
-        quickActions?: string | undefined;
+        modes?: string | undefined;
       }
     | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
+const GROUP_ORDER: readonly SpaceLauncherModeGroup[] = [
+  'play',
+  'puzzles',
+  'support',
+];
+
 function useCopy(props: SpaceLauncherProps) {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
   const host = () => props.can.chooseGame;
-  const suggests = () => props.onSuggest !== undefined;
   const choosing = () =>
     props.hostName === ''
-      ? t`The host is choosing a game`
-      : t`${props.hostName} is choosing a game`;
-  const picking = () => t`Pick a game`;
-  const guestHint = () =>
-    suggests()
-      ? t`You'll join as soon as it starts. Tap a game to suggest it.`
-      : t`You'll join as soon as it starts.`;
-  const guestNote = () =>
-    suggests()
-      ? t`Only the host starts a game. Dimmed games don't fit ${props.present} players.`
-      : t`Only the host starts a game.`;
+      ? t`The host is choosing a mode`
+      : t`${props.hostName} is choosing a mode`;
   return {
     hideTitle: () => host() && !session?.paused && !session?.following,
     status: () => {
       if (session?.connecting) return t`Connecting to the space…`;
       if (session?.paused) return t`Waiting to reconnect`;
-      if (session?.following && host()) return t`Watching game selection`;
-      return host() ? picking() : choosing();
+      if (session?.following && host()) return t`Watching mode selection`;
+      return host() ? t`Choose a mode` : choosing();
     },
     hint: () => {
       if (host()) return undefined;
       if (session?.connecting) return t`This usually takes a moment.`;
       if (session?.paused)
-        return t`Game choices will update when the space reconnects.`;
+        return t`Mode choices will update when the space reconnects.`;
       if (session?.following)
         return t`The game will appear here when it starts.`;
-      return guestHint();
+      return t`You'll join as soon as it starts.`;
     },
-    showActions: host,
-    section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
-    quickActions: () => t`Play now`,
-    note: () => (host() ? '' : guestNote()),
+    note: () => (host() ? '' : t`Only the host starts a game.`),
+    groupLabel: (group: SpaceLauncherModeGroup): string =>
+      ({
+        play: t`Play`,
+        puzzles: t`Puzzles`,
+        support: t`More`,
+      })[group],
   };
-}
-
-function fitFor(
-  addsBots: boolean
-): (players: SpaceLauncherGame['players'], present: number) => SpaceGameFit {
-  return addsBots ? spaceGameFitWithBots : spaceGameFit;
-}
-
-const FIT_ORDER: Readonly<Record<SpaceGameFit['kind'], number>> = {
-  fits: 0,
-  bots: 1,
-  tooMany: 2,
-  solo: 3,
-  needs: 4,
-};
-
-function orderedGames(
-  games: readonly SpaceLauncherGame[],
-  present: number,
-  addsBots: boolean
-): SpaceLauncherGame[] {
-  const rank = (game: SpaceLauncherGame): number =>
-    FIT_ORDER[fitFor(addsBots)(game.players, present).kind];
-  return [...games].sort((a, b) => rank(a) - rank(b));
-}
-
-/**
- * `SpaceLauncher` -- the stage while the host chooses a game: a status
- * line, then a responsive grid of game icons with centered labels.
- * It looks the same for every game, so it is not a template; modes,
- * variants and head counts live in each game's own setup.
- *
- * Tiles expose their fit to assistive technology (`Needs 4`, `Solo`); a game
- * too few people are here for is dimmed. With more people than a game
- * seats, the rest watch. `can` decides the rest:
- *
- * - `can.chooseGame`: tiles are selectable (`onChoose`); a guest's suggestion is
- *   marked on its tile (`ana suggested`); when bots can fill seats the tile
- *   says so (`4 · add 2 bots`).
- * - otherwise: tapping suggests (`onSuggest`); the tile the host is on
- *   (`lookingAt`) is ringed and says `bob is looking`; the guest's own
- *   suggestion reads `You suggested` and is pressed. Without `onSuggest`
- *   a guest's tiles only show.
- */
-export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
-  const copy = useCopy(props);
-  const controlsReady = useStageReady('after-controls');
-  const Actions = () => (
-    <Show when={copy.showActions()}>
-      <SpaceLauncherActionSection
-        title={copy.quickActions()}
-        actions={props.quickActions ?? []}
-        opening={props.opening}
-        onPrepare={props.onPrepare}
-        onAction={props.onAction}
-        testId={props.testIds?.quickActions}
-      />
-    </Show>
-  );
-  const mode = useLayoutMode();
-  return (
-    <div
-      class={styles['stage']}
-      data-layout={mode()}
-      {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
-    >
-      <LauncherStatus launcher={props} copy={copy} />
-      <Actions />
-      <Show when={props.controlsPainted === true || controlsReady()}>
-        <SpaceLauncherGamesSection
-          launcher={props}
-          label={copy.section()}
-          note={copy.note()}
-        />
-      </Show>
-    </div>
-  );
 }
 
 function LauncherStatus(props: {
@@ -217,361 +122,301 @@ function LauncherStatus(props: {
   );
 }
 
-function LauncherArtwork(props: {
-  readonly gameKey: string;
+function ModeTileContent(props: {
+  readonly mode: SpaceLauncherMode;
   readonly opening: boolean;
 }): JSX.Element {
   return (
     <>
-      <GamePicture game={props.gameKey} size="cover" />
-      <Show when={props.opening}>
-        <span class={styles['opening']}>
-          <Spinner size="sm" dialOnly decorative />
+      <Subject subject={props.mode.subject} use="destination" />
+      <span class={styles['words']}>
+        <span
+          class={
+            props.mode.group === 'support'
+              ? 'text textLabel'
+              : 'text textHeading'
+          }
+        >
+          {props.mode.title}
         </span>
-      </Show>
-    </>
-  );
-}
-
-function ActionCard(props: {
-  readonly action: SpaceLauncherAction;
-  readonly opening: boolean;
-  readonly onPrepare?: ((key: string) => void) | undefined;
-  readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
-}): JSX.Element {
-  const cue = useUiCue();
-  return (
-    <SdkButton
-      type="button"
-      class={styles['actionCard']}
-      data-testid={props.action.testId}
-      onPointerDown={() => props.onPrepare?.(props.action.gameKey)}
-      onFocus={() => props.onPrepare?.(props.action.gameKey)}
-      aria-disabled={props.onAction === undefined ? 'true' : undefined}
-      aria-busy={props.opening ? 'true' : undefined}
-      onClick={() => {
-        if (props.onAction === undefined) return;
-        cue('press');
-        props.onAction(props.action);
-      }}
-    >
-      <span class={styles['actionArt']}>
-        <LauncherArtwork
-          gameKey={props.action.gameKey}
-          opening={props.opening}
-        />
-      </span>
-      <span class={styles['actionWords']}>
-        <span class={`text textLabel ${styles['actionTitle']}`}>
-          {props.action.title}
-        </span>
-        <Show when={props.action.caption}>
-          {(caption) => (
-            <span class={`text textCaption ${styles['actionCaption']}`}>
-              {caption()}
+        <Show when={props.mode.status ?? props.mode.caption}>
+          {(detail) => (
+            <span class={`text textCaption ${styles['caption']}`}>
+              {detail()}
             </span>
           )}
         </Show>
       </span>
-    </SdkButton>
+      <span class={styles['trailing']} aria-hidden="true">
+        <Show when={props.opening} fallback={<ChevronRightIcon size="md" />}>
+          <Spinner size="sm" dialOnly decorative />
+        </Show>
+      </span>
+    </>
   );
 }
 
-function holdPlaces<T extends { readonly key: string }>(
-  previous: readonly T[],
-  next: readonly T[]
-): readonly T[] {
-  const slots = new Map(previous.map((item, index) => [item.key, index]));
-  const held = new Map<number, T>();
-  const free: T[] = [];
-  for (const item of next) {
-    const slot = slots.get(item.key);
-    if (slot === undefined || slot >= next.length) free.push(item);
-    else held.set(slot, item);
-  }
-  const newcomers = free.values();
-  return next.map(
-    (item, index) => held.get(index) ?? newcomers.next().value ?? item
-  );
-}
-
-function SpaceLauncherActionSection(props: {
-  readonly title: string;
-  readonly actions: readonly SpaceLauncherAction[];
-  readonly opening: string | undefined;
+function ModeTile(props: {
+  readonly mode: () => SpaceLauncherMode | undefined;
+  readonly opening: boolean;
+  readonly watching: boolean;
   readonly onPrepare?: ((key: string) => void) | undefined;
-  readonly onAction?: ((action: SpaceLauncherAction) => void) | undefined;
-  readonly testId?: string | undefined;
+  readonly onPress?: (() => void) | undefined;
 }): JSX.Element {
-  const actions = createMemo((previous: readonly SpaceLauncherAction[] = []) =>
-    holdPlaces(previous, props.actions)
-  );
+  const cue = useUiCue();
   return (
-    <Show when={props.actions.length > 0}>
-      <section
-        class={styles['actionsSection']}
-        aria-label={props.title}
-        data-testid={props.testId}
-      >
-        <OutlineHeading
-          class={`text textSectionLabel ${styles['actionsHeader']}`}
-        >
-          {props.title}
-        </OutlineHeading>
-        <div class={styles['actionsGrid']}>
-          <For each={actions()} keyed={(action) => action.key}>
-            {(action) => (
-              <ActionCard
-                action={action()}
-                opening={props.opening === action().key}
-                onPrepare={props.onPrepare}
-                onAction={props.onAction}
+    <Show when={props.mode()}>
+      {(current) => (
+        <li class={styles['item']}>
+          <SdkButton
+            type="button"
+            class={styles['tile']}
+            data-mode={current().key}
+            data-group={current().group}
+            data-testid={current().testId}
+            aria-disabled={props.onPress === undefined ? 'true' : undefined}
+            aria-busy={props.opening ? 'true' : undefined}
+            tabindex={props.watching ? -1 : undefined}
+            onPointerDown={() => props.onPrepare?.(current().key)}
+            onFocus={() => props.onPrepare?.(current().key)}
+            onClick={() => {
+              if (props.onPress === undefined) return;
+              cue('forward');
+              props.onPress();
+            }}
+          >
+            <ModeTileContent mode={current()} opening={props.opening} />
+          </SdkButton>
+        </li>
+      )}
+    </Show>
+  );
+}
+
+function ModeSection(props: {
+  readonly group: SpaceLauncherModeGroup;
+  readonly label: string;
+  readonly note: string;
+  readonly keys: readonly string[];
+  readonly byKey: ReadonlyMap<string, SpaceLauncherMode>;
+  readonly launcher: SpaceLauncherProps;
+}): JSX.Element {
+  const isDisabled = (key: string): boolean =>
+    props.launcher.onChoose === undefined ||
+    props.byKey.get(key)?.disabled === true;
+  const press = (key: string): (() => void) | undefined => {
+    const choose = props.launcher.onChoose;
+    return choose === undefined || isDisabled(key)
+      ? undefined
+      : () => choose(key);
+  };
+  return (
+    <Show when={props.keys.length > 0}>
+      <section class={styles['section']} aria-label={props.label}>
+        <div class={styles['sectionHead']}>
+          <OutlineHeading
+            class={`text textSectionLabel ${styles['sectionTitle']}`}
+          >
+            {props.label}
+          </OutlineHeading>
+          <Show when={props.note !== ''}>
+            <p class={`text textCaption ${styles['note']}`}>
+              <SwapText>{props.note}</SwapText>
+            </p>
+          </Show>
+        </div>
+        <ul class={styles['list']} data-group={props.group}>
+          <For each={props.keys}>
+            {(key) => (
+              <ModeTile
+                mode={() => props.byKey.get(key)}
+                opening={props.launcher.opening === key}
+                watching={isDisabled(key)}
+                onPrepare={props.launcher.onPrepare}
+                onPress={press(key)}
               />
             )}
           </For>
-        </div>
+        </ul>
       </section>
     </Show>
   );
 }
 
-function viewerAddsBots(
-  can: SpaceViewerCan,
-  onSuggest: SpaceLauncherProps['onSuggest']
-): boolean {
-  return can.chooseGame || can.setUpGame || onSuggest === undefined;
+function SpaceLauncherModesSection(props: {
+  readonly launcher: SpaceLauncherProps;
+  readonly copy: ReturnType<typeof useCopy>;
+}): JSX.Element {
+  const indexed = createMemo(() => {
+    const byKey = new Map<string, SpaceLauncherMode>();
+    const keysByGroup: Record<SpaceLauncherModeGroup, string[]> = {
+      play: [],
+      puzzles: [],
+      support: [],
+    };
+    for (const mode of props.launcher.modes) {
+      byKey.set(mode.key, mode);
+      keysByGroup[mode.group].push(mode.key);
+    }
+    const firstGroup = GROUP_ORDER.find(
+      (group) => keysByGroup[group].length > 0
+    );
+    return { byKey, keysByGroup, firstGroup };
+  });
+
+  return (
+    <div class={styles['modes']} data-testid={props.launcher.testIds?.modes}>
+      <For each={GROUP_ORDER}>
+        {(group) => (
+          <ModeSection
+            group={group}
+            label={props.copy.groupLabel(group)}
+            note={indexed().firstGroup === group ? props.copy.note() : ''}
+            keys={indexed().keysByGroup[group]}
+            byKey={indexed().byKey}
+            launcher={props.launcher}
+          />
+        )}
+      </For>
+    </div>
+  );
 }
 
-function GamesHead(props: {
-  readonly label: string;
-  readonly note: string;
-}): JSX.Element {
+/**
+ * `SpaceLauncher` -- the mode-first root screen of a space: a status line,
+ * then grouped mode choices (`Play`, `Puzzles`, `More`). Selecting a mode
+ * opens that mode directly, where the game itself is chosen as a parameter.
+ */
+export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
+  const copy = useCopy(props);
+  const controlsReady = useStageReady('after-controls');
+  const mode = useLayoutMode();
   return (
-    <div class={styles['gamesHead']}>
-      <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
-        {props.label}
-      </h3>
-      <Show when={props.note !== ''}>
-        <p class={`text textCaption ${styles['note']}`}>
-          <SwapText>{props.note}</SwapText>
-        </p>
+    <div
+      class={styles['stage']}
+      data-layout={mode()}
+      {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
+    >
+      <LauncherStatus launcher={props} copy={copy} />
+      <Show when={props.controlsPainted === true || controlsReady()}>
+        <SpaceLauncherModesSection launcher={props} copy={copy} />
       </Show>
     </div>
   );
 }
 
-function SpaceLauncherGamesSection(props: {
-  readonly launcher: SpaceLauncherProps;
+export type GamePickerOption = {
+  readonly id: string;
+  readonly family: string;
   readonly label: string;
-  readonly note: string;
-}): JSX.Element {
-  const press = (key: string): (() => void) | undefined => {
-    const pressed = props.launcher.can.chooseGame
-      ? props.launcher.onChoose
-      : props.launcher.onSuggest;
-    return pressed === undefined ? undefined : () => pressed(key);
-  };
-  const shelf = untrack(() =>
-    orderedGames(
-      props.launcher.games,
-      props.launcher.present,
-      viewerAddsBots(props.launcher.can, props.launcher.onSuggest)
-    ).map((game) => game.key)
-  );
-  const placeOf = (game: SpaceLauncherGame): number => {
-    const place = shelf.indexOf(game.key);
-    return place === -1 ? shelf.length : place;
-  };
-  const games = createMemo(() =>
-    [...props.launcher.games].sort((a, b) => placeOf(a) - placeOf(b))
-  );
-  return (
-    <section class={styles['games']} aria-label={props.label}>
-      <GamesHead
-        label={props.label}
-        note={props.launcher.games.length > 0 ? props.note : ''}
-      />
-      <div class={styles['grid']}>
-        <For each={games()}>
-          {(game) => (
-            <SpaceLauncherTile
-              game={game}
-              can={props.launcher.can}
-              present={props.launcher.present}
-              hostName={props.launcher.hostName}
-              looking={
-                !props.launcher.can.chooseGame &&
-                props.launcher.lookingAt === game.key
-              }
-              opening={props.launcher.opening === game.key}
-              onPrepare={props.launcher.onPrepare}
-              onPress={press(game.key)}
-            />
-          )}
-        </For>
-      </div>
-    </section>
-  );
-}
-
-export type SpaceLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'> & {
-  suggestedBy?: { name: string; you?: boolean | undefined } | undefined;
-  testId?: string | undefined;
+  readonly caption?: string | undefined;
+  readonly testId?: string | undefined;
 };
 
-function useFitWords(): (
-  fit: SpaceGameFit,
-  present?: number,
-  guest?: boolean
-) => string {
-  const { t } = useLingui();
-  const counts = (values: readonly number[]): string => {
-    const first = values[0] ?? 1;
-    const last = values.at(-1) ?? first;
-    if (values.length === 1) {
-      return first === 1 ? t`Solo` : t`${first} players`;
-    }
-    if (last - first === values.length - 1) return t`${first}–${last} players`;
-    if (values.length === 2) return t`${first} or ${last}`;
-    return t`${values.join(', ')} players`;
-  };
-  const playersAndBots = (present: number, bots: number): string => {
-    if (present === 1)
-      return bots === 1 ? t`1 player + 1 bot` : t`1 player + ${bots} bots`;
-    return bots === 1
-      ? t`${present} players + 1 bot`
-      : t`${present} players + ${bots} bots`;
-  };
-  const watch = (n: number): string => t`${n} watching`;
-  return (fit, present, guest) => {
-    if (fit.kind === 'fits') return counts(fit.counts);
-    if (fit.kind === 'solo')
-      return present === undefined || present < 2
-        ? t`Solo`
-        : t`Solo · ${watch(present - 1)}`;
-    if (fit.kind === 'tooMany')
-      return present === undefined
-        ? t`Up to ${fit.max}`
-        : t`${fit.max} players · ${watch(present - fit.max)}`;
-    if (fit.kind === 'needs') return t`Needs ${fit.target}`;
-    if (guest === true || present === undefined)
-      return t`${fit.target} players`;
-    return playersAndBots(present, fit.bots);
-  };
-}
+type GamePickerProps = {
+  readonly label: JSX.Element;
+  readonly question?: JSX.Element | undefined;
+  readonly help?: JSX.Element | undefined;
+  readonly value: string;
+  readonly options: readonly GamePickerOption[];
+  readonly disabled?: boolean | undefined;
+  readonly onOpen?: (() => void) | undefined;
+  readonly onChange: (family: string) => void;
+  readonly triggerDataSet?: ComponentDataSet | undefined;
+};
 
-function TileMark(props: {
-  game: SpaceLauncherGame;
-  fit: SpaceGameFit;
-  present: number;
-  guest: boolean;
-  looking: boolean;
-  hostName: string;
+function GameOptionFace(props: {
+  readonly label: string;
+  readonly caption?: string | undefined;
 }): JSX.Element {
-  const { t } = useLingui();
-  const fitWords = useFitWords();
   return (
-    <Switch
-      fallback={
-        <span class={`text textCaption ${styles['fit']}`}>
-          {fitWords(props.fit, props.present, props.guest)}
-        </span>
-      }
-    >
-      <Match when={props.looking}>
-        <span class={`text textLabel ${styles['looking']}`}>
-          {t`${props.hostName} is looking`}
-        </span>
-      </Match>
-      <Match when={props.game.suggestedBy}>
-        {(by) => (
-          <Badge
-            size="sm"
-            intent="brand"
-            tone="subtle"
-            label={
-              by().you === true ? t`You suggested` : t`${by().name} suggested`
-            }
-          />
+    <span class={styles['pickerWords']}>
+      <span class={`${styles['pickerName']} text textHeading`}>
+        {props.label}
+      </span>
+      <Show when={props.caption}>
+        {(caption) => (
+          <span class={`${styles['pickerCaption']} text textCaption`}>
+            {caption()}
+          </span>
         )}
-      </Match>
-    </Switch>
+      </Show>
+    </span>
   );
 }
 
-function useCuedPress(press: () => (() => void) | undefined): () => void {
-  const cue = useUiCue();
-  return () => {
-    const run = press();
-    if (run === undefined) return;
-    cue('press');
-    run();
+function toSelectOption(option: GamePickerOption): SelectOption {
+  return {
+    value: option.family,
+    searchText: option.caption
+      ? `${option.label} ${option.caption}`
+      : option.label,
+    get preview() {
+      return (
+        <span class={styles['pickerArt']}>
+          <GamePicture game={option.id} size="lg" />
+        </span>
+      );
+    },
+    get label() {
+      return <GameOptionFace label={option.label} caption={option.caption} />;
+    },
+    dataSet:
+      option.testId === undefined ? undefined : { testid: option.testId },
   };
 }
 
-type SpaceLauncherTileProps = {
-  game: SpaceLauncherGame;
-  can: SpaceViewerCan;
-  present: number;
-  hostName: string;
-  /** The host is on this tile (shown to a guest). */
-  looking: boolean;
-  /** Tapped and on its way open: marked busy until the screen shows. */
-  opening: boolean;
-  onPrepare?: ((key: string) => void) | undefined;
-  /** Pressing does something for this viewer: unset, the tile only shows. */
-  onPress: (() => void) | undefined;
-};
+const GAME_PICKER_COLLATOR = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+});
 
-function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
-  const watching = () => !props.can.chooseGame && props.onPress === undefined;
-  const fit = () =>
-    fitFor(viewerAddsBots(props.can, props.onPress))(
-      props.game.players,
-      props.present
-    );
-  const dimmed = () => !watching() && spaceGameFitDimmed(fit());
-  const pressed = () =>
-    props.game.suggestedBy?.you === true ? 'true' : 'false';
-  const press = () => {
-    if (!props.can.chooseGame && dimmed()) return undefined;
-    return props.onPress;
-  };
-  const onClick = useCuedPress(press);
+function comparePickerOptions(
+  a: GamePickerOption,
+  b: GamePickerOption
+): number {
+  const byLabel = GAME_PICKER_COLLATOR.compare(a.label, b.label);
+  return byLabel !== 0 ? byLabel : GAME_PICKER_COLLATOR.compare(a.id, b.id);
+}
+
+function orderedPickerOptions(
+  options: readonly GamePickerOption[]
+): readonly GamePickerOption[] {
+  if (options.length <= 1) return options;
+  for (let i = 1; i < options.length; i++) {
+    const prev = options[i - 1];
+    const curr = options[i];
+    if (
+      prev !== undefined &&
+      curr !== undefined &&
+      comparePickerOptions(prev, curr) > 0
+    ) {
+      return options.toSorted(comparePickerOptions);
+    }
+  }
+  return options;
+}
+
+/** Illustrated game selector showing each eligible game's emblem, name, and tagline. */
+export function GamePicker(props: GamePickerProps): JSX.Element {
+  const layout = useLayoutMode();
+  const options = createMemo(() =>
+    orderedPickerOptions(props.options).map(toSelectOption)
+  );
   return (
-    <SdkButton
-      type="button"
-      class={styles['tile']}
-      data-game={props.game.key}
-      data-testid={props.game.testId}
-      data-dimmed={String(dimmed())}
-      data-looking={String(props.looking)}
-      aria-disabled={press() === undefined ? 'true' : undefined}
-      aria-busy={props.opening ? 'true' : undefined}
-      aria-pressed={props.can.chooseGame || watching() ? undefined : pressed()}
-      tabindex={watching() ? -1 : undefined}
-      onPointerDown={() => props.onPrepare?.(props.game.key)}
-      onFocus={() => props.onPrepare?.(props.game.key)}
-      onClick={onClick}
-    >
-      <span class={styles['art']}>
-        <LauncherArtwork gameKey={props.game.key} opening={props.opening} />
-      </span>
-      <span class={styles['words']}>
-        <span class={`text textLabel ${styles['name']}`}>
-          {props.game.name}
-        </span>
-        <span class={`text textCaption ${styles['mark']}`}>
-          <TileMark
-            game={props.game}
-            fit={fit()}
-            present={props.present}
-            guest={!props.can.chooseGame && !watching()}
-            looking={props.looking}
-            hostName={props.hostName}
-          />
-        </span>
-      </span>
-    </SdkButton>
+    <div class={styles['picker']}>
+      <Select
+        size="lg"
+        label={props.label}
+        help={props.help}
+        surfaceTitle={props.question}
+        surfacePresentation={layout() === 'wide' ? 'dropdown' : 'responsive'}
+        options={options()}
+        value={props.value}
+        onValueChange={props.onChange}
+        onOpen={props.onOpen}
+        disabled={props.disabled}
+        triggerDataSet={props.triggerDataSet}
+      />
+    </div>
   );
 }

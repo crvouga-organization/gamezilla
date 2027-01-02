@@ -13,13 +13,13 @@
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [scrabble-go.invite-by-link.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goinvite-by-linkword-tiles) 2/5 | 5 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [scrabble-go.correspondence-play.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocorrespondence-playword-tiles) | 5 |
-| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
 | Dictionary choice | incomplete | [partial 2/5](../OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [classic-words.native-app](../rivals/CLASSIC_WORDS.md#classic-wordsnative-app) | 5 |
 
 ## Every feature
 
@@ -36,7 +36,7 @@
 | Return to unfinished play | level | [present 4/5](../OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [scrabble-go.game-catalog](../rivals/SCRABBLE_GO.md#scrabble-gogame-catalog) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
-| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
+| One-press presets | ahead | [present 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [scrabble-go.computer-opponent.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocomputer-opponentword-tiles) 4/5 | 5 |
 | Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultyword-tiles) | [scrabble-go.computer-difficulty.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocomputer-difficultyword-tiles) 4/5 | 5 |
 | Computer characters | incomplete | [partial 3/5](../OURS.md#ourscomputer-personalities) | [words-with-friends.computer-personalities.word-tiles](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendscomputer-personalitiesword-tiles) 4/5 | 5 |

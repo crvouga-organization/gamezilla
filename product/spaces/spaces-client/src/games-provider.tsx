@@ -29,7 +29,11 @@ export function AppGamesProvider(props: {
   const source = untrack(() => props.registry);
   if (!isDeferredGameRegistry(source)) {
     return (
-      <GamesBootstrapFromPlugins games={source.games} clients={source.clients}>
+      <GamesBootstrapFromPlugins
+        games={source.games}
+        clients={source.clients}
+        modes={source.modes}
+      >
         {props.children}
       </GamesBootstrapFromPlugins>
     );
@@ -44,6 +48,7 @@ export function AppGamesProvider(props: {
       <GamesBootstrapFromPlugins
         games={loaded()?.games ?? []}
         clients={loaded()?.clients ?? []}
+        modes={loaded()?.modes}
         ready={loaded() !== null}
       >
         {props.children}

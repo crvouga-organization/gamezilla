@@ -2,10 +2,7 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { readSharedTexts } from '@product/game-session-harness/shared-result';
 import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import {
@@ -58,8 +55,7 @@ test.each(['playing', 'organizing'])(
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
     expect(await s.read(isInSpaceOnlyItsDeviceKnows, 'alice')).toBe(true);
-    await s.apply(pickGame, 'alice', 'connect-four');
-    await s.apply(openGameChoice, 'alice', 'tournaments');
+    await s.apply(openSpaceMode, 'alice', 'tournaments', 'connect-four');
     const host = await s.read(actorUi, 'alice');
     await host.get('tournament-create').tap();
     if (role === 'organizing') {

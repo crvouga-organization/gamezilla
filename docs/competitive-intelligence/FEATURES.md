@@ -51,7 +51,7 @@ How are games found, compared and configured before play?
 | --- | --- | --- | --- | --- |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |
 | Configurable game setup | behind | [present 4/5](OURS.md#oursgame-setup-options) | [fleet-battle.game-setup-options](rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 26 |
-| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
+| One-press presets | behind | [present 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 
 ## Playing alone
 

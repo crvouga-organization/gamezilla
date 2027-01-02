@@ -19,6 +19,7 @@ import {
 } from './game-registry-source';
 import type { LoadedGamesRuntime } from './games-bootstrap-runtime';
 import { GamesRegistryProvider } from './games-registry-context';
+import { SpaceModesProvider } from './space-modes-context';
 import { SpaceModuleProvider } from './space-module-context';
 
 const unknownRules = (): never => {
@@ -99,22 +100,24 @@ export function DeferredGamesProvider(props: {
     <EnsureGamesLoadedContext value={games.request}>
       <SpaceModuleProvider value={() => runtime()?.spaceRoomModule}>
         <GamesRegistryProvider value={loaded()?.clients ?? []}>
-          <TurnGamesProvider
-            rules={runtime()?.rules ?? EMPTY_TURN_GAMES}
-            presentations={runtime()?.presentations ?? []}
-          >
-            <GameCuePortProvider port={delegatingPort}>
-              <LazyGamesRuntimeMount
-                registry={loaded()}
-                retryToken={games.requests()}
-                onRuntime={(next) => setRuntime(next)}
-                onCuePort={(next) => {
-                  activeCuePort = next;
-                }}
-              />
-              {props.children}
-            </GameCuePortProvider>
-          </TurnGamesProvider>
+          <SpaceModesProvider value={loaded()?.modes ?? []}>
+            <TurnGamesProvider
+              rules={runtime()?.rules ?? EMPTY_TURN_GAMES}
+              presentations={runtime()?.presentations ?? []}
+            >
+              <GameCuePortProvider port={delegatingPort}>
+                <LazyGamesRuntimeMount
+                  registry={loaded()}
+                  retryToken={games.requests()}
+                  onRuntime={(next) => setRuntime(next)}
+                  onCuePort={(next) => {
+                    activeCuePort = next;
+                  }}
+                />
+                {props.children}
+              </GameCuePortProvider>
+            </TurnGamesProvider>
+          </SpaceModesProvider>
         </GamesRegistryProvider>
       </SpaceModuleProvider>
     </EnsureGamesLoadedContext>

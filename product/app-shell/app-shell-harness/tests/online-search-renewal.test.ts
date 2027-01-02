@@ -21,9 +21,15 @@ test('the game menu clears the wait on expiry and opening Find sends no renewal'
   const path = await s.read((world) =>
     present(world.actors.get('alice'), 'Alice’s space').currentPath()
   );
-  await s.apply(openAddress, 'alice', `${path.split('?')[0]}?game=chess`);
+  await s.apply(
+    openAddress,
+    'alice',
+    `${path.split('?')[0]}?mode=history&game=chess`
+  );
   const ui = await s.read(actorUi, 'alice');
-  const choice = Handles.gameChoice('multiplayer');
+  await ui.get('game-history-statistics').expect.visible();
+  await s.apply(tap, Handles.navBack);
+  const choice = Handles.spaceMode('multiplayer');
   await ui
     .get(choice)
     .expect.text('Searching for an opponent', { exact: false });

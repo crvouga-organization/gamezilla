@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   establishGameSession,
   joinGameSessions,
@@ -29,8 +26,7 @@ test.each(['vs-human', 'vs-bot'] as const)(
     await using s = await openConformanceHarness();
     if (mode === 'vs-human') await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', 'hearts');
-    await s.apply(openGameChoice, 'alice', mode);
+    await s.apply(openSpaceMode, 'alice', mode, 'hearts');
     if (mode === 'vs-human') {
       await s.apply(joinGameSessions, 'hearts', 'alice', 'bob');
       await s.read(bringToFront, 'alice');

@@ -173,6 +173,6 @@ for (const [width, height] of [
     await move.press('Enter');
     await expect(ui('next')).toHaveText('Done');
     await ui('next').press('Enter');
-    await expect(page.getByTestId('game-choice-how-to-play')).toBeVisible();
+    await expect(ui('course-complete')).toBeVisible();
   });
 }

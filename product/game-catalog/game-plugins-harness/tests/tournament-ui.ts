@@ -1,7 +1,7 @@
 import { openGameHistory } from '@product/game-session-harness/game-history-actions';
 import {
   openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { TournamentsAttr } from '@product/game-session-shared/space-tournament';
 import {
@@ -13,6 +13,7 @@ import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { restartApp } from '@product/test-world-harness/actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
+import { gameFamilyOf } from '@product/test-world-harness/game-tiles';
 import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { present } from './present-value';
@@ -26,8 +27,14 @@ export async function hostTournament(s: OpenHarness, game: string) {
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
   const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
-  await s.apply(pickGame, 'alice', game);
-  return { alice: await openTournamentMenu(s, 'alice'), link };
+  const family = await s.read(gameFamilyOf, game);
+  await s.apply(openSpaceMode, 'alice', 'tournaments', family);
+  const alice = await s.read(actorUi, 'alice');
+  if (family !== game) {
+    await alice.get('tournament-mode').tap();
+    await alice.get('tournament-mode-' + game).tap();
+  }
+  return { alice, link };
 }
 
 export async function joinTournamentSpace(

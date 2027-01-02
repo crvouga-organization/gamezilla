@@ -46,7 +46,18 @@ function choose(label: string) {
 
 test('the Games catalogue explains all ten games before starting a space', async () => {
   const { plays } = await browse();
-  expect(games()).toHaveLength(10);
+  expect(games().map((row) => row.dataset['testid'])).toEqual([
+    'browse-game-battleship',
+    'browse-game-chess',
+    'browse-game-connect-four',
+    'browse-game-hearts',
+    'browse-game-light-cycles',
+    'browse-game-numberlink',
+    'browse-game-pong',
+    'browse-game-quoridor',
+    'browse-game-sokoban',
+    'browse-game-word-tiles',
+  ]);
   expect(screen.getByTestId('browse-game-quoridor')).toHaveTextContent(
     'Race to the opposite side'
   );

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import { joinPuzzleTeam } from '@product/game-session-harness/catalogue-load';
-import { openGameChoice } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   followPuzzleImport,
   readPuzzleImport,
@@ -67,9 +67,9 @@ test('chess offers its settings to an admin without administrative tools', async
   await s.apply(startSpace, 'alice');
   await s.apply(openPuzzleFeed, 'alice', CHESS_GAME_ID);
   await s.apply(leavePuzzleForGameChoices, 'alice');
-  expect(await s.read(sees, Handles.gameChoices)).toBe(true);
-  expect(await s.read(sees, 'game-choice-settings')).toBe(true);
-  await s.apply(openGameChoice, 'alice', 'settings');
+  expect(await s.read(sees, Handles.spaceModes)).toBe(true);
+  expect(await s.read(sees, Handles.spaceMode('settings'))).toBe(true);
+  await s.apply(openSpaceMode, 'alice', 'settings', CHESS_GAME_ID);
   expect(await s.read(sees, 'game-settings')).toBe(true);
   expect(await s.read(sees, 'chess-settings-developer')).toBe(false);
 }, 30000);

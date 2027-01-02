@@ -1,46 +1,53 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
+import type { SpaceModeDefinition } from '@product/spaces-shared/space-mode';
 import type { JSX } from '@solidjs/web';
-import { GameScreenProvider, useVisitedGameScreen } from './use-game-screen';
+import { SpaceGameSelect } from './game-setup-mode';
 
-const GAME = {
-  id: 'example-puzzle',
-  title: 'Path Finder',
-  caption: 'Connect every pair',
-  players: 1,
-  bots: false,
-  actions: [{ kind: 'puzzle-packs', screen: 'puzzle-library' }],
-} satisfies Omit<GameClientDefinition, 'MainMenu'>;
-
-function ExampleGameMenu(props: {
-  readonly onBackToGames: () => void;
+function ExamplePuzzlePacksMode(props: {
+  readonly title: string;
+  readonly caption: string;
+  readonly onOpenBuild: () => void;
+  readonly onBack: () => void;
 }): JSX.Element {
-  const navigation = useVisitedGameScreen();
   return (
-    <Empty
-      subject="games"
-      scope="section"
-      title={GAME.title}
-      body={GAME.caption}
-      action={{
-        label: 'Puzzle Packs',
-        onClick: () => navigation.show('puzzle-library'),
-      }}
-      secondaryAction={{
-        label: 'Back to games',
-        onClick: () => props.onBackToGames(),
-      }}
-    />
+    <>
+      <SpaceGameSelect />
+      <Empty
+        subject="games"
+        scope="section"
+        title={props.title}
+        body={props.caption}
+        action={{
+          label: 'Create puzzles',
+          onClick: props.onOpenBuild,
+        }}
+        secondaryAction={{
+          label: 'Back to modes',
+          onClick: props.onBack,
+        }}
+      />
+    </>
   );
 }
 
-export const EXAMPLE_GAME: GameClientDefinition = {
-  ...GAME,
-  MainMenu: (props) => (
-    <GameScreenProvider game={GAME.id}>
-      <ExampleGameMenu onBackToGames={props.onBackToGames} />
-    </GameScreenProvider>
+const EXAMPLE_PACKS_MODE: SpaceModeDefinition = {
+  id: 'puzzle-library',
+  order: 40,
+  group: 'puzzles',
+  subject: 'archive',
+  label: () => 'Puzzle Packs',
+  requiredCapabilities: ['puzzle-packs'],
+  offlineCapable: true,
+  Render: (props) => (
+    <ExamplePuzzlePacksMode
+      title={props.game.title}
+      caption={props.game.caption ?? ''}
+      onOpenBuild={() => props.navigation.show('puzzle-build')}
+      onBack={props.navigation.backToModes}
+    />
   ),
 };
 
@@ -50,7 +57,27 @@ const NotDownloaded = deferredComponent(
   'Menu'
 );
 
+const NOT_DOWNLOADED_MODE: SpaceModeDefinition = {
+  ...EXAMPLE_PACKS_MODE,
+  Render: () => <NotDownloaded />,
+};
+
+const BASE_GAME = {
+  id: 'example-puzzle',
+  title: 'Path Finder',
+  caption: 'Connect every pair',
+  players: 1,
+  bots: false,
+  actions: [{ kind: 'puzzle-packs', screen: 'puzzle-library' }],
+  capabilities: capabilityIdsMap(['puzzle-packs']),
+} satisfies GameClientDefinition;
+
+export const EXAMPLE_GAME: GameClientDefinition = {
+  ...BASE_GAME,
+  modes: [EXAMPLE_PACKS_MODE],
+};
+
 export const NOT_DOWNLOADED_GAME: GameClientDefinition = {
-  ...GAME,
-  MainMenu: () => <NotDownloaded />,
+  ...BASE_GAME,
+  modes: [NOT_DOWNLOADED_MODE],
 };

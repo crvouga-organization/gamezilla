@@ -49,12 +49,12 @@ function bot(id: string, name: string, control: string, source: string): Plan {
       await hosting(d);
       const a = d.actor('A');
       await d.step(
-        ['choices', 'Game menu', 'A'],
-        'Inspect ' + name,
+        ['choices', 'Mode setup', 'A'],
+        'Open Play a bot for ' + name,
         'A computer opponent is available',
         async () => {
-          await a.hit(H.gameMenu(id));
-          await a.see(H.gameChoice('vs-bot'));
+          await openGameSetupInSpace(a.ui, id, 'vs-bot');
+          await a.see('game-session-start');
         }
       );
       await d.step(
@@ -62,7 +62,6 @@ function bot(id: string, name: string, control: string, source: string): Plan {
         'Start against bots',
         'The ' + name + ' board shows its ' + control + ' control',
         async () => {
-          await a.hit(H.gameChoice('vs-bot'));
           await a.hit('game-session-start');
           if (id === 'battleship') {
             await a.see('game-session-setup');

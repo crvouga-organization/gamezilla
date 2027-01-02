@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameSessions,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { startSpace } from '@product/spaces-harness/space-actions';
@@ -25,9 +22,8 @@ test.each([
     await using s = await openConformanceHarness();
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', id);
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoice('vs-human')).expect.visible();
+    await ui.get(Handles.spaceMode('vs-human')).expect.visible();
     await s.apply(openGameSessions, 'alice', id);
     const local = ui.get('friend-device-local');
     await local.expect.text('One device');
@@ -87,9 +83,8 @@ test.each([
     await using s = await openConformanceHarness();
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', id);
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoice('one-device')).expect.hidden();
+    await ui.get(Handles.spaceMode('one-device')).expect.hidden();
     await s.apply(openGameSessions, 'alice', id);
     if (id.startsWith('word-tiles'))
       expect(await selectedSetupMode(ui, id)).toBe(true);
