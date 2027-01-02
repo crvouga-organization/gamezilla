@@ -17,7 +17,6 @@ import type { InhouseAuthConfig } from './inhouse-auth-config';
 import { readInhouseAuthConfig } from './inhouse-auth-config';
 import type { PasskeyRelyingParty } from './passkey-relying-party';
 import { passkeyRelyingParty } from './passkey-relying-party';
-import { reconcileIdpPostgres } from './reconcile-idp-postgres';
 import { createOauthProviders } from './registry';
 
 const AUTH_PATH_PREFIX = '/auth';
@@ -135,12 +134,14 @@ export function inhouseAuthProviderWith(
   return {
     provider: IDP_PROVIDER_LABEL,
     create: (env) => createInhouseAuthProvider(env, options),
-    reconcilePostgres: ({ sqlClient, dbScope }) =>
-      reconcileIdpPostgres(sqlClient, {
+    reconcilePostgres: async ({ sqlClient, dbScope }) => {
+      const { reconcileIdpPostgres } = await import('./reconcile-idp-postgres');
+      await reconcileIdpPostgres(sqlClient, {
         dbScope,
         skipAdvisoryLock: true,
         alreadyInTransaction: false,
-      }),
+      });
+    },
   };
 }
 
