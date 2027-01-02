@@ -26,6 +26,9 @@ import {
 } from '@product/spaces-client/spaces-story.example';
 import { useRequestStopSpace } from '@product/spaces-client/stop-space-modal-provider';
 import { ClassroomBoard, startLesson } from '@product/spaces-shared/games';
+import { NoteActivity } from '@product/spaces-shared/space-activity';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -286,6 +289,42 @@ test('closing a solo empty hosted space happens immediately with no confirmation
   expect(mutate).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+// regression: renamed-empty-space-warns-of-lost-progress
+test.each([
+  { waiting: AnnounceRenamed({ title: 'Friday puzzles' }), asks: false },
+  { waiting: NoteActivity({ clientId: 'host-device', at: 1 }), asks: true },
+])(
+  'a host alone closing a space while $waiting.type waits is asked first: $asks',
+  async ({ waiting, asks }) => {
+    const room = await makeRoom({
+      state: { ...SpaceMembersRoomAttr.hostMemberId(HOST_ID) },
+      roster: [{ id: HOST_ID, clientId: 'host-device' }],
+      waiting: [
+        SpaceDeviceCommand({
+          clientId: 'host-device',
+          token: 'initial:host-device',
+          command: waiting,
+        }),
+      ],
+    });
+    const { mutate } = mountCloseEnv({
+      viewerId: HOST_ID,
+      room,
+      children: () => <StopTrigger />,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    if (asks) {
+      expect(
+        await screen.findByText(/unsaved progress in this space will be lost/i)
+      ).toBeTruthy();
+      expect(mutate).not.toHaveBeenCalled();
+      return;
+    }
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  }
+);
 
 test('closing a hosted space with another present user opens a warning dialog naming the risk', async () => {
   const room = await makeRoom({

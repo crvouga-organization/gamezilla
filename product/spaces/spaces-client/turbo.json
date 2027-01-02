@@ -22,6 +22,7 @@
         "@platform/lingui-solid-client#src",
         "@platform/logger-client#src",
         "@platform/logger-shared#src",
+        "@platform/message-shared#src",
         "@platform/observability-shared#src",
         "@platform/policy-shared#src",
         "@platform/room-adapter-web-shared#src",

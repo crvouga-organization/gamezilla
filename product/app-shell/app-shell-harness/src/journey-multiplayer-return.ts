@@ -254,7 +254,7 @@ async function waiting(w: AppWorld) {
       'Spaces: Hosting a space',
       async () => {
         await w.s.apply(returnToOwnSpace, d.id);
-        await d.see(H.spaceStop);
+        await d.see(H.spaceClose);
       }
     ),
     via('Opens chess choices', 'Games: Chess choices', async () => {

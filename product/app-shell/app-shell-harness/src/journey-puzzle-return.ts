@@ -87,7 +87,7 @@ function hosted(d: Device): Transition {
     ['Spaces: Hosting a space'],
     async () => {
       await d.w.s.apply(returnToOwnSpace, d.id);
-      await d.see(H.spaceStop);
+      await d.see(H.spaceClose);
     },
   ];
 }

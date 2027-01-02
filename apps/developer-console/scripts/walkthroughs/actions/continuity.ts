@@ -13,6 +13,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { leaveSpace } from '../space-end';
 import * as moves from './board-moves';
 import { seeOfflineSearch, seeSearchRange } from './match-board';
 import { opening } from './matches';
@@ -376,7 +377,7 @@ async function departedRematch(d: Director, a: Player, b: Player) {
         if (await p.loc('game-result-close').isVisible())
           await p.hit('game-result-close');
       });
-      await b.hit(H.spaceLeave, H.spaceLeaveConfirm, H.spaceMutationDismiss);
+      await leaveSpace(b);
       await b.see(H.spaceJoin);
       await presence(a, 1);
       await a.hit(H.spaceMembersClose, H.spaceActivityButton);

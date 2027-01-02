@@ -25,6 +25,7 @@ import { host, join } from './actions/play';
 import { dataReview } from './actions/privacy';
 import { finishSolution } from './puzzles';
 import { startBotChess } from './recovery';
+import { seeSpaceEnd } from './space-end';
 
 async function list(a: Player, b: Player) {
   await openTab(a.ui, H.tabProfile);
@@ -206,8 +207,8 @@ async function deletedHost(d: Director, playing = false) {
     async () => {
       await host(a);
       await join(b, a);
-      await a.see(H.spaceStop);
-      await b.see(H.spaceLeave);
+      await seeSpaceEnd(a, 'stop');
+      await seeSpaceEnd(b, 'leave');
     }
   );
   if (playing)
@@ -227,7 +228,7 @@ async function deletedHost(d: Director, playing = false) {
     'The space closes for the guest when its owner is withdrawn',
     async () => {
       await b.see(H.spaceStopped);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
       if (playing) await b.absent('game-session-board');
     }
   );

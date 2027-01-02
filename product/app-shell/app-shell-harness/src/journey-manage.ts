@@ -11,6 +11,7 @@ import {
   openDevices,
 } from '@product/profile-harness/account-devices';
 import { ageUsername } from '@product/profile-harness/age-username';
+import { chooseSpaceEnd } from '@product/spaces-harness/space-bar-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import {
   claimActorUsername,
@@ -21,6 +22,7 @@ import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openSettings } from '@product/test-world-harness/shell-actions';
 import { existing } from './journey-account';
 import { type Device, device, newSpace } from './journey-app';
+import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { AppWorld, Path } from './journey-route';
 import { type Transition, via } from './journey-route';
 
@@ -230,7 +232,7 @@ function correctSpaceName(d: Device): Transition[] {
       await d.hit(H.spaceMutationDismiss);
       await d.text(H.spaceSettingsName, 'Friday puzzles');
       await d.hit(H.spaceMembersClose);
-      await d.see(H.spaceStop);
+      await d.see(H.spaceClose);
     }),
   ];
 }
@@ -252,27 +254,19 @@ export async function host(w: AppWorld): Promise<Path> {
       via('Closes space sharing', 'Spaces: Hosting a space', async () => {
         await d.hit(H.spaceShareClose);
         await d.hit(H.spaceMembersClose);
-        await d.see(H.spaceStop);
+        await d.see(H.spaceClose);
       }),
       ...correctSpaceName(d),
       via(
-        'Chooses to stop the space',
-        'Spaces: Confirming stopping',
-        async () => {
-          await d.hit(H.spaceStop);
-          await d.see(H.spaceStopConfirm);
-        }
-      ),
-      via(
-        'Confirms stopping the space',
+        'Stops a space with nothing to lose',
         'Spaces: Stopping a space',
         async () => {
-          await d.hit(H.spaceStopConfirm);
-          await d.hidden(H.spaceStopConfirm);
+          expect(await chooseSpaceEnd(d.ui, 'stop', JOURNEY_WAIT_MS)).toBe(
+            'ended'
+          );
         }
       ),
       via('SpaceEnded', 'Spaces: Stopped space', async () => {
-        await d.hit(H.spaceMutationDismiss);
         await d.see(H.spaceStopped);
       }),
       via('Returns to Spaces', 'Spaces: Lobby', async () => {
@@ -283,7 +277,7 @@ export async function host(w: AppWorld): Promise<Path> {
     ends: {
       'Spaces: Lobby': async () => {
         expect(link).toBeTruthy();
-        await d.hidden(H.spaceStop);
+        await d.hidden(H.spaceClose);
         await d.see(H.spaceStart);
       },
     },

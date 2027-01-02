@@ -1,4 +1,9 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { stepsFor } from '@platform/gherkin-shared/registry';
+import {
+  chooseSpaceEnd,
+  expectSpaceEndOffered,
+} from '@product/spaces-harness/space-bar-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { DrivenRoute } from '@product/test-world-harness/product-journey';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
@@ -15,7 +20,7 @@ async function canRejoin(ui: JourneyDriver) {
 }
 async function joined(ui: JourneyDriver) {
   await expectInSpace(ui);
-  await expectVisible(ui, Handles.spaceLeave);
+  await expectSpaceEndOffered(ui, 'leave', timeoutMs);
   await ui.get(Handles.spaceJoin).expect.hidden({ timeoutMs });
 }
 
@@ -33,14 +38,14 @@ async function visit(w: JourneyWorld, name: DrivenRoute) {
         await join();
       },
       PersonJoined: () => guest('see the space bar', expectInSpace),
-      'Chooses to leave the space': () =>
-        guest('choose leave', (ui) => tap(ui, Handles.spaceLeave)),
-      'Confirms leaving the space': () =>
-        guest('confirm leaving', (ui) => tap(ui, Handles.spaceLeaveConfirm)),
-      PersonLeft: () =>
-        guest('acknowledge departure', (ui) =>
-          tap(ui, Handles.spaceMutationDismiss)
-        ),
+      'Leaves a space with nothing to lose': () =>
+        guest('leave without being asked', async (ui) => {
+          validation.ok(
+            (await chooseSpaceEnd(ui, 'leave', timeoutMs)) === 'ended',
+            'Leaving a space with no progress asked for confirmation'
+          );
+        }),
+      PersonLeft: () => guest('see the departure', canRejoin),
       'Joins the open space again': join,
     },
     observations: {
@@ -52,16 +57,12 @@ async function visit(w: JourneyWorld, name: DrivenRoute) {
             .expect.hidden({ timeoutMs });
         }),
       'Spaces: Joined a space': () => guest('guest can leave', joined),
-      'Spaces: Confirming leaving': () =>
-        guest('guest must confirm', (ui) =>
-          expectVisible(ui, Handles.spaceLeaveConfirm)
-        ),
       'Spaces: Leaving a space': async () => {
         await guest('leave submitted', (ui) =>
-          ui.get(Handles.spaceLeaveConfirm).expect.hidden({ timeoutMs })
+          ui.get(Handles.spaceClose).expect.hidden({ timeoutMs })
         );
         await host.act('host keeps the space open', (ui) =>
-          expectVisible(ui, Handles.spaceStop)
+          expectSpaceEndOffered(ui, 'stop', timeoutMs)
         );
       },
       'Spaces: Left space': () => guest('guest may return', canRejoin),
@@ -71,7 +72,7 @@ async function visit(w: JourneyWorld, name: DrivenRoute) {
     throw new Error('The hosted space changed during the visit');
 }
 
-When('a guest joins from its link and confirms leaving', (w) =>
+When('a guest joins from its link and leaves', (w) =>
   visit(w, 'Joining an open space keeps leaving available')
 );
 When('a guest joins from its link, leaves and joins again', (w) =>
@@ -82,7 +83,7 @@ Then(
   async (w) => {
     await w.journey.actAsGuest('rejoin offered', canRejoin);
     await w.journey.act('host is still in charge', (ui) =>
-      expectVisible(ui, Handles.spaceStop)
+      expectSpaceEndOffered(ui, 'stop', timeoutMs)
     );
   }
 );

@@ -149,7 +149,7 @@ async function blockedInvitation(d: Director) {
     async () => {
       await host(a);
       await join(c, a);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
     }
   );
   await d.step(

@@ -14,6 +14,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { seeSpaceEnd } from '../space-end';
 import {
   blockContact,
   grantAccess,
@@ -257,7 +258,7 @@ export async function visitFriend(d: Director) {
     async () => {
       await live.click();
       await b.see(H.spaceJoin);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
     }
   );
   await d.step(
@@ -266,8 +267,7 @@ export async function visitFriend(d: Director) {
     'Both see two people and only Alice has host controls',
     async () => {
       await joinFromLink(b.ui);
-      await b.see(H.spaceLeave);
-      await b.absent(H.spaceStop);
+      await seeSpaceEnd(b, 'leave');
       await d.together('AB', (p) => presence(p, 2));
     }
   );

@@ -19,6 +19,7 @@ type World = {
   listReady: boolean;
   confirm: boolean;
   dismiss: boolean;
+  settings: boolean;
   created: boolean;
   endLanded: boolean;
   profileReady: boolean;
@@ -65,8 +66,10 @@ function tabVisible(world: World, id: string): boolean | undefined {
 function spaceVisible(world: World, id: string): boolean | undefined {
   if (id === Handles.spaceJoin) return world.screen === 'join';
   if (id === Handles.spaceClose) return world.screen === 'in-space';
-  if (id === Handles.spaceStop)
-    return world.screen === 'in-space' && world.endLanded;
+  if (id === Handles.spaceSettings) return world.screen === 'in-space';
+  if (id === Handles.spaceManagementTabs || id === Handles.spaceMembersClose)
+    return world.settings;
+  if (id === Handles.spaceStop) return world.settings && world.endLanded;
   if (id === Handles.spaceStopConfirm) return world.confirm;
   if (id === Handles.spaceMutationDismiss) return world.dismiss;
   return undefined;
@@ -116,8 +119,11 @@ function applyNavigationTap(world: World, id: string): boolean {
 function applySpaceTap(world: World, id: string): void {
   if (id === Handles.spaceCard(HOST)) world.screen = 'join';
   else if (id === Handles.spaceJoin) world.screen = 'in-space';
-  else if (id === Handles.spaceStop) world.confirm = true;
-  else if (id === Handles.spaceStopConfirm) {
+  else if (id === Handles.spaceSettings) world.settings = true;
+  else if (id === Handles.spaceStop) {
+    world.settings = false;
+    world.confirm = true;
+  } else if (id === Handles.spaceStopConfirm) {
     world.confirm = false;
     world.dismiss = true;
   } else if (id === Handles.spaceMutationDismiss) {
@@ -153,7 +159,6 @@ function revealOnExpect(world: World, id: string): void {
   if (id === Handles.spacesListReady) world.listReady = true;
   if (id === Handles.spaceCard(HOST)) world.cardReady = true;
   if (id === Handles.profileDisplayUsername) world.profileReady = true;
-  if (id === Handles.spaceStop) world.endLanded = true;
 }
 
 function unusedNodeGesture(): Promise<never> {
@@ -171,6 +176,12 @@ function node(world: World, id: string): DriverNode {
         world.screen = 'in-space';
         throw new Error('Join disappeared as saved participation opened');
       }
+      if (id === Handles.spaceStop && !world.endLanded) {
+        world.endLanded = true;
+        const late = new Error('Timed out waiting for space-stop');
+        late.name = 'TimeoutError';
+        throw late;
+      }
       assertNodeState(world, id, 'visible');
       applyTap(world, id);
     },
@@ -184,8 +195,10 @@ function node(world: World, id: string): DriverNode {
     scroll: unusedNodeGesture,
     wait: (
       state: WaitState | WaitTextCondition,
-      _options?: DriverWaitOptions
+      options?: DriverWaitOptions
     ) => {
+      if (options?.visibleOr?.some((other) => visible(world, other)))
+        return Promise.resolve();
       assertNodeState(world, id, state);
       return Promise.resolve();
     },
@@ -225,6 +238,7 @@ function driver(
     listReady,
     confirm: false,
     dismiss: false,
+    settings: false,
     created: false,
     endLanded: true,
     profileReady,
@@ -279,7 +293,7 @@ describe('hostSpace', () => {
 
   // regression: journey-end-space-in-overflow
   // regression: journey-end-covered-by-own-overflow-menu
-  test('waits for End on a late bar before tapping it', async () => {
+  test('waits for Stop space to arrive in the settings before tapping it', async () => {
     const { ui, world } = driver(1);
     world.endLanded = false;
     await hostSpace(ui);

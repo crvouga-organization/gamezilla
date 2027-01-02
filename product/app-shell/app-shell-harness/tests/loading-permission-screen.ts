@@ -129,6 +129,7 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
         expect(['multiplayer-find', Handles.navBack]).toContain(id);
         return;
       }
+      if (id === Handles.spaceStopConfirm || id === Handles.spaceStop) return;
       expect(waitState).toBe('visible');
       if (id === 'multiplayer-dismiss') return;
       expect(

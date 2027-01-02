@@ -20,6 +20,7 @@ import {
   visitFriend,
 } from './actions/people';
 import { host } from './actions/play';
+import { seeSpaceEnd } from './space-end';
 
 async function recentActivity(d: Director) {
   const alice = d.actor('A');
@@ -74,7 +75,7 @@ async function recentActivity(d: Director) {
       await basil.page
         .getByRole('button', { name: 'Play with @' + alice.handle })
         .click();
-      await basil.see(H.spaceStop);
+      await seeSpaceEnd(basil, 'stop');
     }
   );
 }

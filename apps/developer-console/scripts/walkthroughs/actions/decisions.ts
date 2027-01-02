@@ -9,6 +9,7 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { chooseGlobalMenuItem } from '@product/test-world-harness/driver-gestures';
 import { harnessIdpAccountId } from '@product/test-world-harness/idp';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { seeSpaceEnd } from '../space-end';
 import { grantAccess } from './account-actions';
 import { seeSearchClock } from './match-board';
 import { accounts, open } from './people';
@@ -93,7 +94,7 @@ export const decisions: Plan[] = [
           await b.hit('game-session-black-decline');
           await b.absent('game-session-black-accept');
           await a.absent('game-session-black-invited');
-          await b.see(H.spaceLeave);
+          await seeSpaceEnd(b, 'leave');
         }
       );
     },

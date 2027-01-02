@@ -632,7 +632,9 @@
       "Returns to the lobby after leaving": "user",
       "Cancels space renaming": "user",
       "Chooses to stop the space": "user",
+      "Stops a space with nothing to lose": "user",
       "Chooses to leave the space": "user",
+      "Leaves a space with nothing to lose": "user",
       "Closes space sharing": "user",
       "Confirms stopping the space": "user",
       "Creates at a configured hosting limit": "user",
@@ -1417,6 +1419,9 @@
                         "Chooses to stop the space": {
                           "target": "#Spaces: Confirming stopping"
                         },
+                        "Stops a space with nothing to lose": {
+                          "target": "#Spaces: Stopping a space"
+                        },
                         "The host loses connection": {
                           "target": "#Spaces: Offline host"
                         },
@@ -1468,6 +1473,9 @@
                       "on": {
                         "Chooses to leave the space": {
                           "target": "#Spaces: Confirming leaving"
+                        },
+                        "Leaves a space with nothing to lose": {
+                          "target": "#Spaces: Leaving a space"
                         },
                         "Opens chess choices": {
                           "target": "#Games: Chess choices"
@@ -1597,8 +1605,8 @@
                     "Spaces: Confirming stopping": {
                       "id": "Spaces: Confirming stopping",
                       "meta": {
-                        "description": "Stopping the space requires the host’s confirmation.",
-                        "snapshot": "Stopping the space requires the host’s confirmation.",
+                        "description": "Stopping the space would end it for other people or lose progress, so the host confirms first.",
+                        "snapshot": "Stopping the space would end it for other people or lose progress, so the host confirms first.",
                         "confidence": "assumed",
                         "source": [
                           "product/spaces/specs/hosting-limit.dmn",
@@ -1705,8 +1713,8 @@
                     "Spaces: Confirming leaving": {
                       "id": "Spaces: Confirming leaving",
                       "meta": {
-                        "description": "The participant chooses whether to leave the open space.",
-                        "snapshot": "The participant chooses whether to leave the open space.",
+                        "description": "Leaving would lose progress, so the participant chooses whether to leave the open space.",
+                        "snapshot": "Leaving would lose progress, so the participant chooses whether to leave the open space.",
                         "confidence": "assumed",
                         "source": [
                           "product/spaces/specs/space-live-presence.feature#scenario-someone-who-leaves-can-choose-to-rejoin-the-open-space"

@@ -7,7 +7,25 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { fakeProductHarness } from './fake-product-harness';
 
+const EXITS: readonly string[] = [Handles.spaceStop, Handles.spaceLeave];
+
 function screenHarness(handles: readonly string[]): ProductHarness {
+  const shown = new Set(handles.filter((handle) => !EXITS.includes(handle)));
+  const exits = handles.filter((handle) => EXITS.includes(handle));
+  if (shown.has(Handles.spaceClose)) shown.add(Handles.spaceSettings);
+  const inSettings = [
+    Handles.spaceManagementTabs,
+    Handles.spaceMembersClose,
+    ...exits,
+  ];
+  const tap = async (handle: string): Promise<void> => {
+    if (handle === Handles.spaceSettings)
+      for (const each of inSettings) shown.add(each);
+    if (handle === Handles.spaceMembersClose)
+      for (const each of inSettings) shown.delete(each);
+    if (handle === Handles.spaceMembersButton)
+      shown.add(Handles.spaceMembersClose);
+  };
   return fakeProductHarness({
     actors: new Map([
       [
@@ -16,7 +34,12 @@ function screenHarness(handles: readonly string[]): ProductHarness {
           ui: {
             get: (handle: string) => ({
               layout: async () => null,
-              isVisible: async () => handles.includes(handle),
+              isVisible: async () => shown.has(handle),
+              tap: () => tap(handle),
+              expect: {
+                visible: async () => expect(shown.has(handle)).toBe(true),
+                hidden: async () => expect(shown.has(handle)).toBe(false),
+              },
             }),
           },
         },

@@ -121,7 +121,10 @@ test('retiring a rematch stops its space without waiting for another search to b
     const node = get(id);
     return {
       ...node,
-      isVisible: async () => id === Handles.spaceStop || node.isVisible(),
+      isVisible: async () =>
+        id === Handles.spaceClose ||
+        id === Handles.spaceStopConfirm ||
+        node.isVisible(),
       expect: {
         ...node.expect,
         visible: async (options) => {

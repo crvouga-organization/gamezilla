@@ -4,6 +4,9 @@ import { stopMultiplayerSpace } from '@product/app-shell-harness/multiplayer-sea
 import { Handles } from '@product/test-ids-shared/handles';
 import { loadingScreen } from './loading-permission-screen';
 
+const inSpace = (id: string): boolean =>
+  id === Handles.spaceClose || id === Handles.spaceStopConfirm;
+
 // regression: failed-multiplayer-journey-leaves-search
 test('cleanup stops a waiting search before stopping its space', async () => {
   const { ui, taps } = loadingScreen();
@@ -14,7 +17,7 @@ test('cleanup stops a waiting search before stopping its space', async () => {
     return {
       ...node,
       isVisible: async () =>
-        id === 'multiplayer-waiting' ? waiting : id === Handles.spaceStop,
+        id === 'multiplayer-waiting' ? waiting : inSpace(id),
       tap: async (options) => {
         if (id === Handles.navBack) waiting = false;
         await node.tap(options);
@@ -25,6 +28,7 @@ test('cleanup stops a waiting search before stopping its space', async () => {
   expect(waiting).toBe(false);
   expect(taps).toEqual([
     Handles.navBack,
+    Handles.spaceSettings,
     Handles.spaceStop,
     Handles.spaceStopConfirm,
     Handles.spaceMutationDismiss,
@@ -42,9 +46,7 @@ test.each([stopActiveSpace, stopMultiplayerSpace])(
     ui.get = (id) => ({
       ...get(id),
       isVisible: async () =>
-        id === 'game-result-close'
-          ? dialog
-          : id === Handles.spaceStop && !dialog,
+        id === 'game-result-close' ? dialog : inSpace(id) && !dialog,
       tap: async () => {
         if (id === 'game-result-close') dialog = false;
         await get(id).tap();
@@ -53,6 +55,7 @@ test.each([stopActiveSpace, stopMultiplayerSpace])(
     await stopSpace(ui);
     expect(taps).toEqual([
       'game-result-close',
+      Handles.spaceSettings,
       Handles.spaceStop,
       Handles.spaceStopConfirm,
       Handles.spaceMutationDismiss,
@@ -69,7 +72,7 @@ test('a result that covers Stop space after cleanup starts can still be dismisse
   ui.get = (id) => ({
     ...get(id),
     isVisible: async () =>
-      id === Handles.spaceStop || (id === 'game-result-close' && dialog),
+      inSpace(id) || (id === 'game-result-close' && dialog),
     tap: async () => {
       if (id === Handles.spaceStop && !intercepted) {
         intercepted = true;
@@ -83,6 +86,7 @@ test('a result that covers Stop space after cleanup starts can still be dismisse
   });
   await stopMultiplayerSpace(ui);
   expect(taps).toEqual([
+    Handles.spaceSettings,
     'game-result-close',
     Handles.spaceStop,
     Handles.spaceStopConfirm,
@@ -96,7 +100,7 @@ test('an Stop space failure with no game result keeps its original error', async
   const failure = new Error('Stop space is disabled');
   ui.get = (id) => ({
     ...get(id),
-    isVisible: async () => id === Handles.spaceStop,
+    isVisible: async () => inSpace(id),
     tap: async () => {
       throw failure;
     },
@@ -118,7 +122,7 @@ test('stopActiveSpace dismisses a game result that appears while entering the ho
         if (resultChecks === 2) dialog = true;
         return dialog;
       }
-      return id === Handles.spaceStop && !dialog && resultChecks >= 2;
+      return inSpace(id) && !dialog && resultChecks >= 2;
     },
     tap: async () => {
       if (id === 'game-result-close') dialog = false;
@@ -128,6 +132,7 @@ test('stopActiveSpace dismisses a game result that appears while entering the ho
   await stopActiveSpace(ui);
   expect(taps).toEqual([
     'game-result-close',
+    Handles.spaceSettings,
     Handles.spaceStop,
     Handles.spaceStopConfirm,
     Handles.spaceMutationDismiss,

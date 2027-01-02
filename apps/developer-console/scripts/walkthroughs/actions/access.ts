@@ -16,6 +16,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { leaveSpace, seeSpaceEnd } from '../space-end';
 import { accounts, authenticate, open } from './people';
 import { host, join, presence } from './play';
 import { hosting } from './variants';
@@ -62,7 +63,7 @@ async function add(d: Director) {
       await a.see(H.spaceAddSuccess);
       await a.hit(H.spaceShareClose);
       await b.see(H.spaceCard(a.handle));
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
       await a.verify('Active participants: 1', async () => {
         await expect(a.loc(H.spacePresenceCount)).toHaveText('1');
         return '1';
@@ -82,7 +83,7 @@ async function lobby(d: Director) {
       await b.page.reload();
       await b.hit(H.spaceCard(a.handle));
       await b.see(H.spaceJoin);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
     }
   );
   await d.step(
@@ -91,7 +92,7 @@ async function lobby(d: Director) {
     'Both people are present and Basil cannot add anyone else',
     async () => {
       await joinFromLink(b.ui);
-      await b.see(H.spaceLeave);
+      await seeSpaceEnd(b, 'leave');
       await presence(b, 2);
       await b.hit(H.spaceInviteFriends);
       await b.see(H.spaceCopyLink);
@@ -118,7 +119,7 @@ async function link(d: Director) {
       await b.see(H.spaceJoin);
       await b.page.reload();
       await b.see(H.spaceJoin);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
     }
   );
   await d.step(
@@ -223,7 +224,7 @@ async function away(d: Director) {
     'Both see exactly two people',
     async () => {
       await joinFromLink(b.ui);
-      await b.see(H.spaceLeave);
+      await seeSpaceEnd(b, 'leave');
       await d.together(d.all, (p) => presence(p, 2));
     }
   );
@@ -404,19 +405,17 @@ async function leaveOffline(d: Director) {
       await work(a, 'offline');
       await a.see(H.statusWorkOffline);
       await b.see(H.spaceHostOffline);
-      await b.see(H.spaceLeave);
+      await seeSpaceEnd(b, 'leave');
       await b.absent(H.statusConnectionMissing);
     }
   );
   await d.step(
     ['leave', 'Subscription', 'B'],
     'Leave while the host is offline',
-    'The decision is confirmed locally and subscription ends',
+    'The departure is saved locally and subscription ends',
     async () => {
-      await b.hit(H.spaceLeave);
-      await b.see(H.spaceLeaveConfirm);
-      await b.hit(H.spaceLeaveConfirm, H.spaceMutationDismiss);
-      await b.absent(H.spaceLeave);
+      await leaveSpace(b);
+      await b.absent(H.spaceClose);
       await b.see(H.spaceJoinHostOfflineTag);
     }
   );
@@ -428,7 +427,7 @@ async function leaveOffline(d: Director) {
       await work(a, 'online');
       await a.absent(H.statusWorkOffline);
       await b.see(H.spaceJoin);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
       await presence(a, 1);
     }
   );
@@ -459,7 +458,7 @@ export async function hostTwoSpaces(d: Director, prepare = open) {
     'A different space opens with games and host controls',
     async () => {
       await a.hit(H.spaceStart);
-      await a.see(H.spaceStop);
+      await seeSpaceEnd(a, 'stop');
       await a.see(H.spaceModes);
       expect(hostedId(a)).not.toBe(first);
       await a.absent(H.spacesHostingLimit);

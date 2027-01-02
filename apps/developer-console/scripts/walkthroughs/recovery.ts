@@ -69,7 +69,7 @@ async function quiet(d: Director) {
       await expect(hostRow).toContainText(/idle/i, { timeout: 160000 });
       await expect(b.loc(H.spacePresenceCount)).toHaveText('2');
       await b.see(H.spaceMembersClose);
-      await a.see(H.spaceStop);
+      await a.see(H.spaceClose);
     }
   );
   await d.step(

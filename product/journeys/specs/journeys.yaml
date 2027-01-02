@@ -116,8 +116,7 @@ journeys:
     events:
     - Opens an open space link
     - PersonJoined
-    - Chooses to leave the space
-    - Confirms leaving the space
+    - Leaves a space with nothing to lose
     - PersonLeft
     - Joins the open space again
     - PersonJoined
@@ -199,8 +198,7 @@ journeys:
     - Saves a refused space name
     - Edits the space name again
     - Saves an allowed space name
-    - Chooses to stop the space
-    - Confirms stopping the space
+    - Stops a space with nothing to lose
     - SpaceEnded
     - Returns to Spaces
     endsIn:
@@ -212,12 +210,11 @@ journeys:
     - product/spaces/specs/space-stop.feature
     tour: true
   Joining an open space keeps leaving available:
-    description: A guest joins from a link, confirms leaving, and sees the left space with rejoining available.
+    description: A guest joins from a link, leaves, and sees the left space with rejoining available.
     events:
     - Opens an open space link
     - PersonJoined
-    - Chooses to leave the space
-    - Confirms leaving the space
+    - Leaves a space with nothing to lose
     - PersonLeft
     endsIn:
     - 'Spaces: Left space'

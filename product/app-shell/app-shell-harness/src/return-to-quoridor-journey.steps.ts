@@ -1,11 +1,12 @@
 import { validation } from '@platform/assert-shared/singleton';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import { QUORIDOR_PLAYABLE } from '@product/quoridor-harness/quoridor-playable';
+import { expectSpaceEndOffered } from '@product/spaces-harness/space-bar-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
 import { withBoardMoves } from './game-session-move-list';
 import { readPublicGameSession } from './game-session-party-turn';
-import { expectVisible, tap } from './journey-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
 
 type World = JourneyWorld & { readonly memo: Map<string, unknown> };
@@ -47,11 +48,11 @@ When('Alice moves to e2 and sees the bot reply', async (w) => {
     for (const action of [
       Handles.spaceMembersButton,
       Handles.spaceSettings,
-      Handles.spaceStop,
       Handles.spaceClose,
     ]) {
       await expectVisible(ui, action);
     }
+    await expectSpaceEndOffered(ui, 'stop', JOURNEY_WAIT_MS);
   });
 });
 
