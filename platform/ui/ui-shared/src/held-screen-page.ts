@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 
+import { scriptLiteral } from './document-palette.ts';
+
 export const HELD_SCREEN_MARK = 'held-screen';
 export const HELD_SCREEN_OPT_IN = '@view-transition{navigation:auto}';
 
@@ -215,5 +217,5 @@ const IN_PAGE = [
 
 export function heldScreenScript(): string {
   const parts = IN_PAGE.map((part) => part.toString().replace(/\s+/g, ' '));
-  return `(()=>{${parts.join('\n')}\n${showHeldScreen.name}(${JSON.stringify(HELD_SCREEN)},{storage:()=>sessionStorage,timers:window})})()`;
+  return `(()=>{${parts.join('\n')}\n${showHeldScreen.name}(${scriptLiteral(HELD_SCREEN)},{storage:()=>sessionStorage,timers:window})})()`;
 }
