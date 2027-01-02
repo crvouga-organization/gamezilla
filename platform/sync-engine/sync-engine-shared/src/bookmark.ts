@@ -11,7 +11,8 @@ export type Bookmark = {
 export type QueryBookmark<P = unknown> = {
   readonly next: (
     tables: Readonly<Record<string, readonly QueryRow[]>>,
-    isWhole: boolean
+    isWhole: boolean,
+    nowMs?: number
   ) => string | null;
   readonly open: (
     ctx: Pick<QueryCtx, 'db' | 'env'>,

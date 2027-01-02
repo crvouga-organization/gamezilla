@@ -479,6 +479,7 @@ async function runDefinedQuery(
     bookmark: def.bookmark,
     limit,
     held: input.bookmark,
+    nowMs: env.now().getTime(),
     answer,
   });
 }

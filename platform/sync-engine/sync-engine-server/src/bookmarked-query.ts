@@ -22,6 +22,7 @@ type BookmarkedQuery = {
   readonly bookmark: QueryBookmark;
   readonly limit: number;
   readonly held: string;
+  readonly nowMs?: number | undefined;
   readonly answer: (bookmark: Bookmark | undefined) => Promise<QueryResponse>;
 };
 
@@ -57,13 +58,13 @@ function rowsIn(tables: QueryTables): number {
 }
 
 function withNextBookmark(
-  { bookmark, limit }: BookmarkedQuery,
+  { bookmark, limit, nowMs }: BookmarkedQuery,
   response: QueryResponse,
   changesBehind: string
 ): QueryResponse {
   if (response.status !== 'ok' || !('tables' in response)) return response;
   const isWhole = rowsIn(response.tables) < limit;
-  const mark = bookmark.next(response.tables, isWhole);
+  const mark = bookmark.next(response.tables, isWhole, nowMs);
   return mark === null
     ? response
     : { ...response, bookmark: bookmarkToken({ mark, changesBehind }) };

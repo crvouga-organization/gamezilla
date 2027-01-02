@@ -28,15 +28,20 @@ async function ask(options: {
   readonly held?: string;
   readonly response?: QueryResponse;
   readonly changesBehind?: ChangesBehind;
+  readonly nowMs?: number;
 }) {
   const asked: (Bookmark | undefined)[] = [];
+  const seenNowMs: (number | undefined)[] = [];
   const response = await answerWithBookmark({
     changesBehind: options.changesBehind ?? '0',
     limit: ROWS_ALLOWED,
     held: options.held ?? NO_BOOKMARK_YET,
+    nowMs: options.nowMs,
     bookmark: {
-      next: ({ notes = [] }, isWhole) =>
-        isWhole ? markBefore({ settled: notes, keep: 1 }) : null,
+      next: ({ notes = [] }, isWhole, nowMs) => {
+        seenNowMs.push(nowMs);
+        return isWhole ? markBefore({ settled: notes, keep: 1 }) : null;
+      },
       open: async () => [],
     },
     async answer(bookmark) {
@@ -46,6 +51,7 @@ async function ask(options: {
   });
   return {
     asked,
+    seenNowMs,
     bookmark: 'bookmark' in response ? response.bookmark : undefined,
     response,
   };
@@ -78,6 +84,11 @@ describe('a list asked for in full', () => {
   test('is what an unreadable bookmark leads to', async () => {
     const { asked } = await ask({ held: 'gibberish' });
     expect(asked).toEqual([undefined]);
+  });
+
+  test('forwards nowMs to bookmark.next', async () => {
+    const { seenNowMs } = await ask({ nowMs: 1_234_567 });
+    expect(seenNowMs).toEqual([1_234_567]);
   });
 });
 

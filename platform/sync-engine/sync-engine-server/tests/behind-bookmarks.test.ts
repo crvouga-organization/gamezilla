@@ -100,3 +100,37 @@ test('phones hear which table changed, not that the change was counted', async (
   });
   expect(heard).toMatchObject([{ tables: ['matches'] }]);
 });
+
+test('forwards nowMs to reachesBehindBookmarks', async () => {
+  await using db = await openServer();
+  const seen: (number | undefined)[] = [];
+  await prepareMutationPush({
+    db,
+    auth: {
+      actorId: 'ada',
+      deviceId: 'phone',
+      accountId: 'ada',
+      isAnon: false,
+    },
+    captures: [
+      {
+        tables: ['matches'],
+        ids: { matches: ['match'] },
+        images: { matches: [{ id: 'match', white: 'nobody', black: 'ben' }] },
+      },
+    ],
+    topicMap: {
+      matches: {
+        topics: (row) => [`user:${String(row['black'])}`],
+        reachesBehindBookmarks: (_row, ctx) => {
+          seen.push(ctx?.nowMs);
+          return ctx?.nowMs === 4_200;
+        },
+      },
+    },
+    rowImageFanout: true,
+    now: () => 4_200,
+  });
+  expect(seen).toEqual([4_200]);
+  expect(await countedFor(db, 'user:ben')).toBe(1);
+});

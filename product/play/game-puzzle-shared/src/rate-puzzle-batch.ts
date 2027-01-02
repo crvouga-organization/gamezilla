@@ -248,7 +248,7 @@ function writeProfileTracker(
         AND rating = ${tracker.initial.rating}
         AND rating_deviation = ${tracker.initial.ratingDeviation}
         AND volatility_micros = ${tracker.initial.volatilityMicros}
-      RETURNING id
+      RETURNING *
     `)
     .then((written) => {
       if (written.length !== 1) throw new Error(conflict);

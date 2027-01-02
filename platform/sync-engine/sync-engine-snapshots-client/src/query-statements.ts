@@ -17,6 +17,7 @@ import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 
 type Description = {
   readonly statements: readonly string[];
+  readonly runs: readonly (readonly string[])[];
   readonly isPermissionKnown: boolean;
   code?: string;
 };
@@ -47,13 +48,17 @@ async function descriptionOf(query: QueryDef<unknown>): Promise<Description> {
   const ctx = { db, env: STUB_QUERY_ENV };
   try {
     const params = await resolveQueryStubParams(query);
-    for (const held of bookmarkSamples(query))
+    const runs: (readonly string[])[] = [];
+    for (const held of bookmarkSamples(query)) {
+      const start = statements.length;
       await query.run({ ...ctx, ...held }, params);
+      runs.push(statements.slice(start));
+    }
     const answering = [...statements];
     const isPermissionKnown = await permissionIsKnown(query, ctx, params);
-    return { statements: answering, isPermissionKnown };
+    return { statements: answering, runs, isPermissionKnown };
   } catch {
-    return { statements: [], isPermissionKnown: false };
+    return { statements: [], runs: [], isPermissionKnown: false };
   }
 }
 
@@ -90,16 +95,18 @@ function tablesNamed(statement: string): readonly string[] {
 
 export function standsAlone(query: QueryDef<unknown>): boolean {
   const known = described.get(query);
-  const [statement, ...others] = known?.statements ?? [];
-  if (known?.isPermissionKnown !== true) return false;
-  if (statement === undefined || others.length > 0) return false;
-  if (/\blimit\b/i.test(statement)) return false;
-  const tables = new Set(tablesNamed(statement));
-  return (
-    tables.size === 1 &&
-    query.hydrates.length === 1 &&
-    query.hydrates.every((table) => tables.has(table))
-  );
+  if (known?.isPermissionKnown !== true || known.runs.length === 0)
+    return false;
+  if (query.hydrates.length !== 1) return false;
+  return known.runs.every((run) => {
+    const [statement, ...others] = run;
+    if (statement === undefined || others.length > 0) return false;
+    if (/\blimit\b/i.test(statement)) return false;
+    const tables = new Set(tablesNamed(statement));
+    return (
+      tables.size === 1 && query.hydrates.every((table) => tables.has(table))
+    );
+  });
 }
 
 export function mayRead(
