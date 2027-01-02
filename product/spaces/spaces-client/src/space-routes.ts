@@ -19,14 +19,7 @@ export function isSpaceDetailHref(href: string, spaceId: string): boolean {
 
 export const SPACE_GAME_PARAM = 'game';
 
-export const SPACE_MODE_PARAM = 'mode';
-
 export const SPACE_PLAY_PARAM = 'play';
-
-export function spaceModeHref(spaceId: string, modeId: string): string {
-  const query = new URLSearchParams({ [SPACE_MODE_PARAM]: modeId });
-  return `${spaceDetailHref(spaceId)}?${query.toString()}`;
-}
 
 export function quickPlayHref(
   spaceId: string,
@@ -65,14 +58,6 @@ export function useSpaceRouteId(): Accessor<string> {
 
 export function openSpaceDetail(router: AppRouter, spaceId: string): void {
   changeDestination(router, { visit: spaceDetailHref(spaceId) });
-}
-
-export function openSpaceDetailWithMode(
-  router: AppRouter,
-  spaceId: string,
-  modeId: string
-): void {
-  changeDestination(router, { visit: spaceModeHref(spaceId, modeId) });
 }
 
 export function closeSpaceDetail(router: AppRouter): void {
