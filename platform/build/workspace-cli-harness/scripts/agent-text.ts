@@ -35,6 +35,7 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'docs/AGENT.md': 9216,
   'docs/DELIVERY.md': 9216,
   'docs/OPTIMISTIC_CI_CD.md': 8192,
+  'docs/OPEN_APP_UPDATES.md': 3584,
   'docs/ROOT_CLEANUP_PLAN.md': 3072,
   '.agents/skills/workspace-change/SKILL.md': 1536,
   '.agents/skills/workspace-review/SKILL.md': 1536,

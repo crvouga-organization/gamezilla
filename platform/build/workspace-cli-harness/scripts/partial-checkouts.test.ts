@@ -18,10 +18,17 @@ function records(value: unknown): readonly Record<string, unknown>[] {
   return Array.isArray(value) ? value.filter(isJsonRecord) : [];
 }
 
+/** `/product/` outside cone mode names the same folder as `product`. */
+function pathOfPattern(pattern: string): string {
+  return pattern.replaceAll(/^\/|\/$/g, '');
+}
+
 function partialFiles(step: Record<string, unknown>): readonly string[] {
   const options = step['with'];
   const files = isJsonRecord(options) ? options['sparse-checkout'] : undefined;
-  return typeof files === 'string' ? files.split('\n').filter(Boolean) : [];
+  return typeof files === 'string'
+    ? files.split('\n').filter(Boolean).map(pathOfPattern)
+    : [];
 }
 
 function scriptsOf(step: Record<string, unknown>): readonly string[] {

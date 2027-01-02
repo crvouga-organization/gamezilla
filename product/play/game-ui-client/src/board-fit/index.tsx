@@ -124,6 +124,9 @@ const SMALLEST_BOARD = 200;
 
 const FILLED_WITHIN = 2;
 
+/** Under the 1/64 px a browser lays out in: only arithmetic differs by less. */
+const ARITHMETIC_SLACK = 1e-6;
+
 export function boardRoomLimit(room: {
   width: number;
   height: number;
@@ -191,7 +194,7 @@ function edgedLimit(room: BoardRoom, board: BoardBox, slope: number): number {
   const excess = board.height + room.chrome - room.height;
   return Math.max(
     room.smallest ?? SMALLEST_BOARD,
-    Math.floor(board.width - excess / slope)
+    Math.floor(board.width - excess / slope + ARITHMETIC_SLACK)
   );
 }
 
@@ -281,7 +284,7 @@ function boardRoomFitResult(
       limit = Math.max(room.smallest ?? SMALLEST_BOARD, limit - ROUNDING_STEP);
       continue;
     }
-    if (height + room.chrome <= room.height)
+    if (height + room.chrome <= room.height + ARITHMETIC_SLACK)
       return { limit, settled: true, height };
     const previousGuidance = board.height - board.width;
     const around = room.aroundDrawing?.() ?? 0;

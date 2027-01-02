@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import { prepareGameSessionPair } from '@product/app-shell-harness/game-session-pair';
+import { Handles } from '@product/test-ids-shared/handles';
 
 const unused = (): never => {
   throw new Error('unused gesture');
@@ -22,7 +23,10 @@ function pairDriver(actor: 'alice' | 'bob', state: PairState): Driver {
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: unused,
+      attribute: async (name) =>
+        id === Handles.spaceGameSelect && name === 'data-target'
+          ? 'chess'
+          : null,
       tapAt: unused,
       drag: unused,
       layout: unused,

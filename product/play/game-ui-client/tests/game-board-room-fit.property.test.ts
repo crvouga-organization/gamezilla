@@ -9,6 +9,7 @@ import {
 
 const SMALLEST = 200;
 const FILLED_WITHIN = 2;
+const ARITHMETIC_SLACK = 1e-6;
 const room = fc.record({
   width: fc.integer({ min: 240, max: 1200 }),
   height: fc.integer({ min: 200, max: 1400 }),
@@ -102,6 +103,43 @@ describe('boardRoomFit', () => {
   });
 });
 
+function widestThatFits(
+  heightAt: (width: number) => number,
+  height: number,
+  widest: number
+): number {
+  let width = widest;
+  while (width > 0 && heightAt(width) > height + ARITHMETIC_SLACK) width--;
+  return width;
+}
+
+// regression: both fit exactly, but arithmetic puts them 0.00000000000003 off
+test.each([
+  { width: 315, height: 129, edge: 6, around: 17, widest: 265 },
+  { width: 356, height: 135, edge: 25, around: 0, widest: 275 },
+])(
+  'a board $width wide whose widest fit is exact takes it',
+  ({ width, height, edge, around, widest }) => {
+    const slope = 0.400_000_000_000_000_1;
+    const heightAt = (tried: number) => edge + around + slope * tried;
+    expect(widestThatFits(heightAt, height, width)).toBe(widest);
+    const fitted = createBoardRoomFitter()(
+      {
+        width,
+        height,
+        chrome: 0,
+        boardWidth: width,
+        boardHeight: heightAt(width),
+        smallest: 1,
+        heightAt,
+        aroundDrawing: () => around,
+      },
+      2
+    );
+    expect(fitted).toEqual({ limit: widest, settled: true });
+  }
+);
+
 test('a board that is at most half fixed edges settles in two tries, whatever is around it, at most a pixel under its widest', () => {
   const board = fc.record({
     width: fc.integer({ min: 240, max: 1200 }),
@@ -116,7 +154,8 @@ test('a board that is at most half fixed edges settles in two tries, whatever is
       const fixed = edge + around;
       const boardHeight = fixed + slope * width;
       const height = Math.floor(fixed + slope * width * share);
-      const widest = Math.floor((height - fixed) / slope);
+      const heightAt = (tried: number) => fixed + slope * tried;
+      const widest = widestThatFits(heightAt, height, width);
       fc.pre(widest >= 1 && boardHeight > height + FILLED_WITHIN);
       fc.pre(edge <= slope * widest);
       const fitted = createBoardRoomFitter()(
@@ -127,7 +166,7 @@ test('a board that is at most half fixed edges settles in two tries, whatever is
           boardWidth: width,
           boardHeight,
           smallest: 1,
-          heightAt: (tried) => fixed + slope * tried,
+          heightAt,
           aroundDrawing: () => around,
         },
         2

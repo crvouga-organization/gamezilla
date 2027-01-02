@@ -393,6 +393,7 @@
         "@product/game-puzzle-shared": "workspace:*",
         "@product/infra-cost-shared": "workspace:*",
         "@product/infra-observability-server": "workspace:*",
+        "@product/infra-report-shared": "workspace:*",
         "@product/infra-secrets-server": "workspace:*",
         "@product/infra-secrets-shared": "workspace:*",
         "@product/infra-server": "workspace:*",

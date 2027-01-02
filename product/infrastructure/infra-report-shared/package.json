@@ -2,7 +2,9 @@
   "name": "@product/infra-report-shared",
   "version": "0.0.0",
   "private": true,
-  "exports": {},
+  "exports": {
+    "./live-journey-report-css": "./src/live-journey-report-css.ts"
+  },
   "scripts": {
     "generate:infra-map": "bun run scripts/render-infra-map.ts",
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

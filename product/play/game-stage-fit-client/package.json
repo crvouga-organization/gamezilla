@@ -3,11 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx",
-      "./src/*.d.ts"
-    ]
+    "./composite-scale": "./src/composite-scale.ts",
+    "./feedback-placement": "./src/feedback-placement.ts",
+    "./viewport-fit": "./src/viewport-fit.ts"
   },
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
