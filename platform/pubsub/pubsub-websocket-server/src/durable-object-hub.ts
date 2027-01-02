@@ -46,6 +46,7 @@ type DurableObjectStorage = {
 };
 
 export type HubDurableObjectState = {
+  readonly id?: object;
   readonly storage: DurableObjectStorage;
   acceptWebSocket(ws: WebSocket, tags?: string[]): void;
   getWebSockets(tag?: string): WebSocket[];

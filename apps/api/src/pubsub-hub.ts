@@ -11,6 +11,7 @@ import type {
   HubDurableObjectState,
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import type { HubMuxHandler } from '@platform/pubsub-websocket-server/hub';
+import { withLocalHubDispatch } from '@platform/pubsub-websocket-server/hub-publisher';
 import {
   HUB_MUX_HEADER,
   HUB_MUX_IDENTITY_HEADER,
@@ -183,9 +184,18 @@ export class PubSubHub {
       onWarn: (message, details) => hubLog.warn(message, details),
       dispatch: async (request) => {
         const runtime = await ensureProductRuntime(this.env);
-        return runtime === null
-          ? new Response(null, { status: 503 })
-          : runtime.app.fetch(request, this.env, honoCtx);
+        if (runtime === null) return new Response(null, { status: 503 });
+        const run = () => runtime.app.fetch(request, this.env, honoCtx);
+        if (this.ctx.id === undefined) return run();
+        const selfId = this.ctx.id;
+        return withLocalHubDispatch(
+          {
+            id: selfId,
+            fetch: async (hubRequest) =>
+              (await this.getHubHost()).fetch(hubRequest),
+          },
+          run
+        );
       },
       verifySession: async (identity, token) => {
         const runtime = await ensureProductRuntime(this.env);
