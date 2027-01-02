@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Preferences } from '@platform/design-system-client/preferences';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -178,6 +179,12 @@ export function SpaceManagementView(
 ): JSX.Element {
   const { t } = useLingui();
   const [inviting, setInviting] = createSignal(false);
+  createSteadyEffect(
+    () => props.visible !== false,
+    (open) => {
+      if (!open) setInviting(false);
+    }
+  );
   const settings = () => props.page.area === 'settings';
   const invite = () => (props.presenceOnly ? undefined : props.invitation);
   const direct = () => props.page.area === 'invite' && !!invite();

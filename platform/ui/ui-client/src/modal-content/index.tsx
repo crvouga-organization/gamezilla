@@ -10,7 +10,10 @@ import { spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';
-import { useModalDismissSwipe } from '../modal-title-id/index';
+import {
+  useModalDismissSwipe,
+  useModalEndingStyle,
+} from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
 import { useThemeLayout } from '../theme-context/index';
 
@@ -110,6 +113,7 @@ function modalContentStyle(args: {
 export function ModalContent(props: ModalContentProps): JSX.Element {
   const layout = useThemeLayout();
   const swipe = useModalDismissSwipe();
+  const endingStyle = useModalEndingStyle();
   const marginPx = spacing[MODAL_CONTENT_MARGIN_STEP];
   const padded = (): boolean => props.padded ?? true;
   const maxWidthPx = (): number =>
@@ -138,6 +142,7 @@ export function ModalContent(props: ModalContentProps): JSX.Element {
           size: props.size ?? 'medium',
           ...props.dataSet,
         })}
+        data-ending-style={endingStyle()}
         {...swipe?.attrs()}
         style={modalContentStyle({
           props,

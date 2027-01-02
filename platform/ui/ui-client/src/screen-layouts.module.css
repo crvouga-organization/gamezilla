@@ -302,6 +302,12 @@
   margin: calc(-1 * var(--ui-space-1));
 }
 
+@media (pointer: coarse) {
+  .fixed {
+    scrollbar-gutter: auto;
+  }
+}
+
 .sectionAside {
   display: grid;
   grid-template-columns: 176px minmax(0, 640px);

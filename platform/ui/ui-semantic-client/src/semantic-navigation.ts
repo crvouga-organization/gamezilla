@@ -15,6 +15,7 @@ export {
   type OpenExternalUrl,
   useOpenExternalUrl,
 } from '@platform/ui-client/external-url';
+export { useRegisterModalPrefixes } from '@platform/ui-client/navigation-transition';
 export {
   type Href,
   normalizePath,

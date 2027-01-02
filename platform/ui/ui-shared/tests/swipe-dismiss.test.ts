@@ -8,6 +8,10 @@ import {
   swipeProgress,
   swipeTransformCss,
 } from '@platform/ui-shared/escape-dismiss-stack';
+import {
+  swipeDismissDurationMs,
+  swipeRubberBandOffset,
+} from '@platform/ui-shared/swipe-physics';
 
 const DOWN_CONFIG = { directions: ['down'] as const };
 const RIGHT_CONFIG = { directions: ['right'] as const };
@@ -120,5 +124,60 @@ describe('swipe-dismiss thresholds and transforms', () => {
     expect(swipeProgress(150, 300)).toBe(0.5);
     expect(swipeBackdropOpacity(0)).toBe(1);
     expect(swipeBackdropOpacity(1)).toBeCloseTo(0.15);
+  });
+});
+
+describe('swipe-dismiss rubber-band and velocity duration', () => {
+  test('applies damped rubber-band travel on reverse drag only when configured', () => {
+    expect(swipeRubberBandOffset(0, 24)).toBe(0);
+    expect(swipeRubberBandOffset(10, 24)).toBe(10);
+    expect(swipeRubberBandOffset(-50, 0)).toBe(0);
+    const small = swipeRubberBandOffset(-24, 24);
+    const large = swipeRubberBandOffset(-240, 24);
+    expect(small).toBeLessThan(0);
+    expect(large).toBeLessThan(small);
+    expect(large).toBeGreaterThan(-24);
+
+    const rubberConfig = { directions: ['down'] as const, rubberBandPx: 24 };
+    let state = startSwipe({ x: 100, y: 200, timeMs: 0 });
+    state = moveSwipe(
+      state,
+      { x: 100, y: 212, timeMs: 16 },
+      rubberConfig,
+      SPAN_300
+    );
+    state = moveSwipe(
+      state,
+      { x: 100, y: 140, timeMs: 32 },
+      rubberConfig,
+      SPAN_300
+    );
+    expect(state.phase).toBe('dragging');
+    if (state.phase === 'dragging') {
+      expect(state.offset).toBeLessThan(0);
+      expect(state.offset).toBeGreaterThan(-24);
+      expect(swipeTransformCss('down', state.offset)).toContain('-');
+    }
+
+    const fromRestUp = moveSwipe(
+      startSwipe({ x: 100, y: 200, timeMs: 0 }),
+      { x: 100, y: 160, timeMs: 16 },
+      rubberConfig,
+      SPAN_300
+    );
+    expect(fromRestUp.phase).toBe('dragging');
+    if (fromRestUp.phase === 'dragging') {
+      expect(fromRestUp.direction).toBe('down');
+      expect(fromRestUp.offset).toBeLessThan(0);
+      expect(fromRestUp.offset).toBeGreaterThan(-24);
+    }
+  });
+
+  test('clamps velocity-aware dismiss completion duration to native bounds', () => {
+    expect(swipeDismissDurationMs(100, 300, 3.0)).toBe(120);
+    expect(swipeDismissDurationMs(100, 300, 0.1)).toBe(240);
+    const mid = swipeDismissDurationMs(150, 300, 0.9);
+    expect(mid).toBeGreaterThanOrEqual(120);
+    expect(mid).toBeLessThanOrEqual(240);
   });
 });

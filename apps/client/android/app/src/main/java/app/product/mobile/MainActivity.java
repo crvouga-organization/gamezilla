@@ -1,5 +1,8 @@
 package app.product.mobile;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -13,6 +16,8 @@ import android.util.Base64;
 import android.view.PixelCopy;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.WebMessage;
 import android.webkit.WebMessagePort;
 import android.webkit.WebView;
@@ -30,6 +35,8 @@ import java.io.ByteArrayOutputStream;
 import java.util.function.Consumer;
 import android.view.MotionEvent;
 import androidx.activity.EdgeToEdge;
+import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -39,10 +46,22 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final long SPLASH_FALLBACK_MS = 4000L;
+    private static final long SPLASH_EXIT_MS = 180L;
+
+    private volatile boolean appRevealed;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable revealFallback = () -> appRevealed = true;
+
     private volatile boolean drawing;
     private boolean fingerDown, unbuffered;
     private final RectF drawingBounds = new RectF();
     private final int[] webViewPosition = new int[2];
+
+    void revealApp() {
+        appRevealed = true;
+        mainHandler.removeCallbacks(revealFallback);
+    }
 
     volatile StrokeSurface strokeSurface;
     interface StrokeObserver {
@@ -638,10 +657,23 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
             ProductApplication.save(activity, call.getString("preference"));
+            final WebView webView = getBridge() != null ? getBridge().getWebView() : null;
             activity.runOnUiThread(() -> {
                 activity.getWindow().getDecorView().setBackgroundColor(parsed);
+                if (webView != null) {
+                    webView.setBackgroundColor(parsed);
+                }
                 call.resolve();
             });
+        }
+
+        @PluginMethod
+        public void revealApp(PluginCall call) {
+            final android.app.Activity activity = getActivity();
+            if (activity instanceof MainActivity) {
+                ((MainActivity) activity).revealApp();
+            }
+            call.resolve();
         }
     }
 
@@ -732,11 +764,44 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        final SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setKeepOnScreenCondition(() -> !appRevealed);
+        mainHandler.postDelayed(revealFallback, SPLASH_FALLBACK_MS);
+        splashScreen.setOnExitAnimationListener(splashViewProvider -> {
+            final View splashView = splashViewProvider.getView();
+            final ObjectAnimator fadeOut = ObjectAnimator.ofFloat(splashView, View.ALPHA, 1f, 0f);
+            fadeOut.setDuration(SPLASH_EXIT_MS);
+            fadeOut.setInterpolator(new DecelerateInterpolator());
+            fadeOut.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    splashViewProvider.remove();
+                }
+            });
+            fadeOut.start();
+        });
+
         registerPlugin(DrawingInputPlugin.class);
         registerPlugin(FeedbackCapturePlugin.class);
         registerPlugin(StoreBillingPlugin.class);
         registerPlugin(SystemChromePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        final int launchColor = ContextCompat.getColor(this, R.color.ic_launcher_background);
+        getWindow().getDecorView().setBackgroundColor(launchColor);
+        final WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) {
+            webView.setBackgroundColor(launchColor);
+            webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            webView.setVerticalScrollBarEnabled(false);
+            webView.setHorizontalScrollBarEnabled(false);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        mainHandler.removeCallbacks(revealFallback);
+        super.onDestroy();
     }
 }

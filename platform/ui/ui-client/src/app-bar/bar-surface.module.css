@@ -192,7 +192,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .appBarItem[aria-current="page"]:active {
+  .appBarItem[aria-current="page"]:is(:active, [data-touch-pressed="true"]) {
     transform: var(--ui-motion-nudge);
   }
 }
@@ -342,7 +342,7 @@
       transform: var(--ui-motion-lift);
     }
   }
-  .livePill:active {
+  .livePill:is(:active, [data-touch-pressed="true"]) {
     transform: var(--ui-motion-nudge);
   }
 }
@@ -513,8 +513,10 @@
   background: var(--ui-finish-bar-accent) var(--ui-color-surface);
 }
 
-[data-reduced-motion="true"] .appBarItem[aria-current="page"]:active,
-[data-reduced-motion="true"] .livePill:is(:hover, :active) {
+[data-reduced-motion="true"]
+  .appBarItem[aria-current="page"]:is(:active, [data-touch-pressed="true"]),
+[data-reduced-motion="true"]
+  .livePill:is(:hover, :active, [data-touch-pressed="true"]) {
   transform: none;
 }
 

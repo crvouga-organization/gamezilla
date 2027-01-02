@@ -59,7 +59,24 @@ function applySystemBars(
     .catch(() => undefined);
 }
 
-function createCapacitorHaptics(): HapticsPort {
+export type CapacitorHapticsApi = Pick<
+  typeof Haptics,
+  | 'selectionStart'
+  | 'selectionChanged'
+  | 'selectionEnd'
+  | 'impact'
+  | 'notification'
+>;
+
+export type CapacitorHapticsController = {
+  readonly port: HapticsPort;
+  readonly setForeground: (isActive: boolean) => void;
+};
+
+export function createCapacitorHapticsController(
+  api: CapacitorHapticsApi = Haptics
+): CapacitorHapticsController {
+  let selectionReady = false;
   let selectionChain = Promise.resolve();
   const impact = {
     light: ImpactStyle.Light,
@@ -71,23 +88,52 @@ function createCapacitorHaptics(): HapticsPort {
     warning: NotificationType.Warning,
     error: NotificationType.Error,
   } as const;
-  return buildHapticsPort((kind) => {
-    if (kind === 'selection') {
+
+  const setForeground = (isActive: boolean): void => {
+    if (isActive && !selectionReady) {
+      selectionReady = true;
       selectionChain = selectionChain
-        .then(() => Haptics.selectionStart())
-        .then(() => Haptics.selectionChanged())
-        .then(() => Haptics.selectionEnd())
+        .then(() => api.selectionStart())
+        .catch(() => {
+          selectionReady = false;
+        });
+      return;
+    }
+    if (!isActive && selectionReady) {
+      selectionReady = false;
+      selectionChain = selectionChain
+        .then(() => api.selectionEnd())
         .catch(() => undefined);
+    }
+  };
+
+  const port = buildHapticsPort((kind) => {
+    if (kind === 'selection') {
+      if (!selectionReady) {
+        selectionReady = true;
+        selectionChain = selectionChain
+          .then(() => api.selectionStart())
+          .then(() => api.selectionChanged())
+          .catch(() => {
+            selectionReady = false;
+          });
+        return;
+      }
+      selectionChain = selectionChain
+        .then(() => api.selectionChanged())
+        .catch(() => {
+          selectionReady = false;
+        });
       return;
     }
     if (kind === 'light' || kind === 'medium' || kind === 'heavy') {
-      void Haptics.impact({ style: impact[kind] }).catch(() => undefined);
+      void api.impact({ style: impact[kind] }).catch(() => undefined);
       return;
     }
-    void Haptics.notification({ type: notification[kind] }).catch(
-      () => undefined
-    );
+    void api.notification({ type: notification[kind] }).catch(() => undefined);
   });
+
+  return { port, setForeground };
 }
 
 async function createCapacitorDevice(
@@ -100,6 +146,7 @@ async function createCapacitorDevice(
   answerAppFileReads(window);
   const status = createControllableLifecycle();
   const network = createInMemoryNetworkStatePort(networkStateNone());
+  const haptics = createCapacitorHapticsController();
   let receivedNetwork = false;
   let receivedForeground = false;
   const setNetwork = (value: ConnectionStatus) => {
@@ -117,18 +164,22 @@ async function createCapacitorDevice(
     App.addListener('appStateChange', ({ isActive }) => {
       receivedForeground = true;
       status.setForeground(isActive);
+      haptics.setForeground(isActive);
     }),
     Network.getStatus().then((value) => {
       if (!receivedNetwork) setNetwork(value);
     }),
     App.getState().then((value) => {
-      if (!receivedForeground) status.setForeground(value.isActive);
+      if (!receivedForeground) {
+        status.setForeground(value.isActive);
+        haptics.setForeground(value.isActive);
+      }
     }),
   ]);
   return {
     lifecycle: status.lifecycle,
     network,
-    haptics: createCapacitorHaptics(),
+    haptics: haptics.port,
   };
 }
 
@@ -193,9 +244,7 @@ export async function createCapacitorPlatform(
   const launchIcon = createCapacitorLaunchIcon();
   const sqlPorts = createCapacitorSqlClientPorts();
   const revealApp = (): void => {
-    if (Capacitor.getPlatform() === 'ios') {
-      void SystemChrome.revealApp?.().catch(() => undefined);
-    }
+    void SystemChrome.revealApp?.().catch(() => undefined);
   };
   return {
     ...device,

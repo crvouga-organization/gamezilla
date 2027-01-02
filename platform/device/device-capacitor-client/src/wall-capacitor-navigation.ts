@@ -25,10 +25,17 @@ function presentRoute(path: string): void {
 }
 
 const OPEN_OVERLAY =
-  '[role="dialog"], [role="alertdialog"], [role="menu"][data-open], [data-modal-open="true"]';
+  '[role="dialog"], [role="alertdialog"], [role="menu"][data-open], [data-modal-open="true"], [data-component="Popover"]';
+
+function hasOpenOverlay(): boolean {
+  for (const el of document.querySelectorAll(OPEN_OVERLAY)) {
+    if (el.closest('[inert]') === null) return true;
+  }
+  return false;
+}
 
 export function handleBackButton(press: BackButtonListenerEvent): void {
-  if (document.querySelector(OPEN_OVERLAY) !== null) {
+  if (hasOpenOverlay()) {
     const focused = document.activeElement ?? document.body;
     focused.dispatchEvent(
       new KeyboardEvent('keydown', {

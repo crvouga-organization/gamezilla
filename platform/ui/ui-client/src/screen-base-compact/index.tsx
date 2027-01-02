@@ -1,7 +1,14 @@
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { useAppFrameGlobalTrailing } from '../app-frame-chrome/index';
+import {
+  type NavigationDirection,
+  type NavigationTransitionController,
+  useOptionalNavigationTransition,
+} from '../navigation-transition';
 import { useSwipeDismiss } from '../presence';
 import { ScreenBaseCompactBody } from '../screen-base-compact-body/index';
 import { ScreenBaseHeader } from '../screen-base-header/index';
@@ -10,7 +17,7 @@ import type { ScreenBasePrimaryActionRender } from '../screen-base-primary-actio
 import { WithScreenBasePrimaryAction } from '../screen-base-primary-action/index';
 import { useBodyScrolled } from '../screen-base-scroll-edge';
 import type { ScreenBaseProps } from '../screen-base-types';
-import { useScreenFocus } from '../screen-focus/index';
+import { useScreenActive, useScreenFocus } from '../screen-focus/index';
 import type { ScreenTitleScrollProps } from '../screen-title-context/index';
 import {
   ScreenTitleProvider,
@@ -20,40 +27,175 @@ import { useUiCue } from '../theme-context/index';
 import { useBreadcrumbClick } from '../use-breadcrumb-nav';
 
 const EDGE_BACK_ZONE_PX = 28;
+const PUSH_ENTRANCE_FALLBACK_MS = 380;
 
 type ShellProps = ScreenBaseProps & {
   primary: ScreenBasePrimaryActionRender | undefined;
   titleScroll: ScreenTitleScrollProps | undefined;
 };
 
-function CompactShell(props: ShellProps): JSX.Element {
-  const globalTrailing = useAppFrameGlobalTrailing();
+function compactArrivalClass(
+  direction: NavigationDirection,
+  isSubscreen: boolean,
+  arriving: boolean
+): string | undefined {
+  if (arriving) return 'screenArriving';
+  if (direction === 'push' && isSubscreen) return 'screenPushEnter';
+  if (direction === 'pop') return 'screenPopEnter';
+  if (direction === 'replace') return 'screenReplaceEnter';
+  return undefined;
+}
+
+function isRtlHost(el: HTMLElement | undefined): boolean {
+  const dir =
+    el?.closest('[dir]')?.getAttribute('dir') ??
+    el?.ownerDocument.documentElement.getAttribute('dir');
+  return dir === 'rtl';
+}
+
+function useCompactEdgeBack(args: {
+  readonly root: () => HTMLDivElement | undefined;
+  readonly headerLayout: () => ReturnType<typeof deriveHeaderLayout>;
+  readonly screenActive: () => boolean;
+}) {
   const resolveClick = useBreadcrumbClick();
   const cue = useUiCue();
-  const headerLayout = createMemo(() => deriveHeaderLayout(props.breadcrumbs));
-  const [root, setRoot] = createSignal<HTMLDivElement>();
-  useScreenFocus(root, () => props.screenId);
-  const scrolled = useBodyScrolled(root);
+  const nav = useOptionalNavigationTransition();
   const edgeBack = useSwipeDismiss({
-    directions: () => ['right'],
-    enabled: () => headerLayout().showBack,
-    edgeZone: { edge: 'left', sizePx: EDGE_BACK_ZONE_PX },
+    directions: () => (isRtlHost(args.root()) ? ['left'] : ['right']),
+    enabled: () => args.headerLayout().showBack && args.screenActive(),
+    edgeZone: { edge: 'inline-start', sizePx: EDGE_BACK_ZONE_PX },
+    completeBeforeDismiss: true,
+    onThresholdChange: (crossed) => {
+      if (crossed) cue('pick');
+    },
+    onFrame: (progress) => nav?.publishSwipeFrame(progress),
+    onProgress: (progress, settling, meta) => {
+      const dismissing = meta?.dismissing === true;
+      nav?.setSwipe({
+        active: !settling && !dismissing && progress > 0,
+        progress,
+        settling: settling && !dismissing,
+        dismissing,
+        durationMs: meta?.durationMs,
+      });
+    },
     onDismiss: () => {
-      const crumb = headerLayout().backCrumb;
+      const crumb = args.headerLayout().backCrumb;
       if (crumb !== undefined) {
+        nav?.skipNextTransition();
         cue('back');
         resolveClick(crumb)?.();
       }
     },
   });
+  onCleanup(() => nav?.clearSwipe());
+  return { edgeBack, nav };
+}
+
+function useOneShotArrival(args: {
+  readonly initial: string | undefined;
+  readonly active: () => boolean;
+  readonly root: () => HTMLDivElement | undefined;
+  readonly nav: NavigationTransitionController | undefined;
+}): () => string | undefined {
+  const timers = useOptionalTimers();
+  const [arrival, setArrival] = createSignal(args.initial);
+  createSteadyEffect(args.active, (isActive) => {
+    if (!isActive) setArrival(undefined);
+  });
+  createSteadyEffect(
+    () => (arrival() === 'screenPushEnter' ? args.root() : undefined),
+    (el) => {
+      if (el === undefined) return undefined;
+      args.nav?.notifyPushStart();
+      if (timers === undefined) return undefined;
+      let done = false;
+      const finish = (): void => {
+        if (done) return;
+        done = true;
+        setArrival(undefined);
+        args.nav?.notifyPushEnd();
+      };
+      const onEnd = (ev: AnimationEvent): void => {
+        if (ev.target === el) finish();
+      };
+      el.addEventListener('animationend', onEnd);
+      const id = timers.setTimeout(finish, PUSH_ENTRANCE_FALLBACK_MS);
+      return () => {
+        el.removeEventListener('animationend', onEnd);
+        timers.clearTimeout(id);
+        if (!done) args.nav?.notifyPushEnd();
+      };
+    }
+  );
+  return arrival;
+}
+
+function CompactShellContent(props: {
+  readonly shell: ShellProps;
+  readonly scrolled: boolean;
+  readonly globalTrailing: JSX.Element;
+}): JSX.Element {
+  return (
+    <>
+      <ScreenBaseHeader
+        breadcrumbs={props.shell.breadcrumbs}
+        actions={props.shell.actions ?? []}
+        leading={props.shell.leading}
+        largeTitle={props.shell.largeTitle}
+        scrolled={props.scrolled}
+        hideTitle={props.shell.titlePlacement === 'content'}
+        globalTrailing={props.globalTrailing}
+        renderActionsMenu={props.shell.renderActionsMenu}
+      />
+      <ScreenBaseCompactBody
+        scroll={props.shell.scroll === true}
+        largeTitle={props.shell.largeTitle === true}
+        content={props.shell.content}
+        footer={props.shell.footer}
+        bottomBar={props.shell.bottomBar}
+        primary={props.shell.primary}
+        primaryActionBottomInset={props.shell.primaryActionBottomInset ?? 0}
+        titleScroll={props.shell.titleScroll}
+      />
+    </>
+  );
+}
+
+function CompactShell(props: ShellProps): JSX.Element {
+  const globalTrailing = useAppFrameGlobalTrailing();
+  const headerLayout = createMemo(() => deriveHeaderLayout(props.breadcrumbs));
+  const screenActive = useScreenActive();
+  const [root, setRoot] = createSignal<HTMLDivElement>();
+  const { edgeBack, nav } = useCompactEdgeBack({
+    root,
+    headerLayout,
+    screenActive,
+  });
+  const arrivalClass = useOneShotArrival({
+    initial: compactArrivalClass(
+      untrack(() => nav?.direction() ?? 'initial'),
+      untrack(() => headerLayout().showBack),
+      untrack(() => props.arriving === true)
+    ),
+    active: screenActive,
+    root,
+    nav,
+  });
+  useScreenFocus(root, () => props.screenId);
+  const scrolled = useBodyScrolled(root);
+  const edgeActive = (): boolean =>
+    edgeBack.swiping() || edgeBack.settling() || edgeBack.dismissing();
   return (
     <div
       ref={(el) => {
         setRoot(el);
         edgeBack.ref(el);
       }}
-      class="box flex-1 min-h-0"
+      class={['box flex-1 min-h-0', arrivalClass()]}
       style={edgeBack.style()}
+      data-swipe-edge-back={edgeActive() ? '' : undefined}
       {...edgeBack.attrs()}
       {...dataAttrs({
         component: 'ScreenBase',
@@ -62,25 +204,10 @@ function CompactShell(props: ShellProps): JSX.Element {
         screen: props.screenId,
       })}
     >
-      <ScreenBaseHeader
-        breadcrumbs={props.breadcrumbs}
-        actions={props.actions ?? []}
-        leading={props.leading}
-        largeTitle={props.largeTitle}
+      <CompactShellContent
+        shell={props}
         scrolled={scrolled()}
-        hideTitle={props.titlePlacement === 'content'}
         globalTrailing={globalTrailing()}
-        renderActionsMenu={props.renderActionsMenu}
-      />
-      <ScreenBaseCompactBody
-        scroll={props.scroll === true}
-        largeTitle={props.largeTitle === true}
-        content={props.content}
-        footer={props.footer}
-        bottomBar={props.bottomBar}
-        primary={props.primary}
-        primaryActionBottomInset={props.primaryActionBottomInset ?? 0}
-        titleScroll={props.titleScroll}
       />
     </div>
   );

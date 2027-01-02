@@ -217,7 +217,7 @@ function RetainedProfileEditHub(props: {
   );
   const idle = useIdleWarm(
     () => props.canPrewarm() && pathname() === '/profile',
-    5500
+    1200
   );
   const retained = createMemo<boolean>((was) => {
     const path = pathname();
@@ -253,12 +253,18 @@ export function PersistentTabDeck(props: {
   const retainedPaths = createMemo(() =>
     hasProfileEdit() ? ['/more', '/profile/edit'] : ['/more']
   );
+  const modalPaths = createMemo(() =>
+    subs.routes
+      .filter((entry) => entry.presentation === 'modal')
+      .map((entry) => entry.path)
+  );
   const canPrewarmHubs = () => props.prewarmReady() && hasProfileEdit();
   return (
     <PersistentTabDeckContext value={true}>
       <PrimaryJourney
         destinations={subs.routes.filter((entry) => entry.tab === true)}
         retained={retainedPaths()}
+        modals={modalPaths()}
         primary={<TabDeckSurface prewarmReady={() => props.prewarmReady()} />}
       >
         <RetainedMoreHub screen={props.settings ?? DeferredSettings} />

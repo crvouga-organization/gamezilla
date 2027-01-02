@@ -36,6 +36,7 @@ import {
 } from 'solid-js';
 import { createMediaQuery } from '../media-query';
 import { observeElementResize } from '../observe-element-resize';
+import { installNativeTouchFeedback } from '../press-feedback';
 
 export const UI_CUES = [
   'press',
@@ -403,6 +404,11 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
     fonts,
   };
   const [host, setHost] = createSignal<HTMLElement>();
+  createSteadyEffect(host, (element) =>
+    element === undefined
+      ? undefined
+      : installNativeTouchFeedback(element.ownerDocument)
+  );
   const layout = createHostLayout(host, fixed.layout);
   const breakpoint = createMemo(() => getBreakpoint(layout().width));
 

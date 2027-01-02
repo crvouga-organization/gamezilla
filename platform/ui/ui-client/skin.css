@@ -89,6 +89,7 @@
     font-weight: var(--ui-font-weight-semibold);
     line-height: var(--ui-leading-sm);
     transition:
+      transform var(--ui-duration-fast) var(--ui-easing-spring),
       background-color var(--ui-duration-fast) var(--ui-easing-standard),
       border-color var(--ui-duration-fast) var(--ui-easing-standard),
       color var(--ui-duration-fast) var(--ui-easing-standard);
@@ -113,8 +114,19 @@
     --ui-on-icon: var(--ui-color-on-primary-soft);
   }
 
-  .clickable.chip:enabled:active {
+  .clickable.chip:enabled:is(:active, [data-touch-pressed="true"]) {
     background-color: var(--ui-color-surface-elevated);
+  }
+
+  .clickable.iconBtn {
+    transition: transform var(--ui-duration-fast) var(--ui-easing-spring);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .clickable.chip:enabled:is(:active, [data-touch-pressed="true"]),
+    .clickable.iconBtn:enabled:is(:active, [data-touch-pressed="true"]) {
+      transform: var(--ui-motion-nudge);
+    }
   }
 
   .chip:disabled {
@@ -310,10 +322,14 @@
     box-shadow: var(--ui-elev-piece);
   }
 
-  .clickable:enabled:active > .switchTrack > .switchThumb,
-  .clickable:enabled:active > .checkboxBox,
-  .clickable:enabled:active > .radioMark,
-  [data-variant="pill"] > [role="tablist"] > [role="tab"]:enabled:active {
+  .clickable:enabled:is(:active, [data-touch-pressed="true"])
+    > .switchTrack
+    > .switchThumb,
+  .clickable:enabled:is(:active, [data-touch-pressed="true"]) > .checkboxBox,
+  .clickable:enabled:is(:active, [data-touch-pressed="true"]) > .radioMark,
+  [data-variant="pill"]
+    > [role="tablist"]
+    > [role="tab"]:enabled:is(:active, [data-touch-pressed="true"]) {
     box-shadow: var(--ui-elev-button-pressed);
   }
 
@@ -378,6 +394,7 @@
     .btn,
     .fab,
     .chip,
+    .clickable.iconBtn,
     .checkboxBox,
     .segment,
     .segment > .text,
@@ -410,10 +427,15 @@
 
 [data-reduced-motion="true"] .btn:active,
 [data-reduced-motion="true"] .btn[data-pressed="true"],
+[data-reduced-motion="true"] .btn[data-touch-pressed="true"],
 [data-reduced-motion="true"] .btn:hover,
 [data-reduced-motion="true"] .fab:hover,
 [data-reduced-motion="true"] .fab:active,
-[data-reduced-motion="true"] .fab[data-pressed="true"] {
+[data-reduced-motion="true"] .fab[data-pressed="true"],
+[data-reduced-motion="true"] .fab[data-touch-pressed="true"],
+[data-reduced-motion="true"] .chip:is(:active, [data-touch-pressed="true"]),
+[data-reduced-motion="true"]
+  .clickable.iconBtn:is(:active, [data-touch-pressed="true"]) {
   transform: none;
 }
 

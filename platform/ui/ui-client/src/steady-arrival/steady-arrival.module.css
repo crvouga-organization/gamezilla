@@ -1,11 +1,20 @@
 .arrival {
   position: relative;
 }
+.screen {
+  transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+}
 .screen[data-arrived="false"] {
   opacity: 0;
   pointer-events: none;
+  transition: none;
 }
 .cover {
   position: absolute;
   inset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    transition: none;
+  }
 }

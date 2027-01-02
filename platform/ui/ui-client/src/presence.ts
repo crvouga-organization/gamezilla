@@ -1,3 +1,4 @@
+import { foregroundInput } from '@platform/clock-client/display-refresh';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -12,6 +13,8 @@ import type { UiCue } from './theme-context/index';
 import { useUiCue } from './theme-context/index';
 
 export { type SwipeDismissHandle, useSwipeDismiss } from './swipe-dismiss';
+
+const ENTER_HOLD_MS = 340;
 
 export type PresenceCues = {
   readonly open?: UiCue | undefined;
@@ -86,6 +89,32 @@ function useExitEffect(args: {
   );
 }
 
+function usePresenceMotionHold(
+  visible: Accessor<boolean>,
+  ending: Accessor<boolean>
+): void {
+  const timers = untrack(useOptionalTimers);
+  createSteadyEffect(ending, (leaving) =>
+    leaving ? foregroundInput()?.hold() : undefined
+  );
+  createSteadyEffect(visible, (shown, before) => {
+    if (!shown || before === true || timers === undefined) return undefined;
+    const release = foregroundInput()?.hold();
+    if (release === undefined) return undefined;
+    let released = false;
+    const finish = (): void => {
+      if (released) return;
+      released = true;
+      release();
+    };
+    const id = timers.setTimeout(finish, ENTER_HOLD_MS);
+    return () => {
+      timers.clearTimeout(id);
+      finish();
+    };
+  });
+}
+
 export function createPresence(
   visible: Accessor<boolean>,
   cues?: PresenceCues
@@ -97,6 +126,7 @@ export function createPresence(
     (shown, before) => shown || before === true
   );
   const ending = (): boolean => mounted() && !visible();
+  usePresenceMotionHold(visible, ending);
   useExitEffect({
     ending,
     getEl: () => el,
