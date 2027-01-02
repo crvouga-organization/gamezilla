@@ -1,0 +1,4 @@
+{
+  "summary": "An app that could not open within 30 seconds sent an automatic crash report that named BootStuckError but not the startup step it was stuck on, so nobody could tell the local database from the app's own files. Crash reports sent while the app opens now name the unfinished startup steps.",
+  "regressionTest": "product/feedback/feedback-client/tests/automatic-crashes.test.ts"
+}

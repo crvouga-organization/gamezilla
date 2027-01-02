@@ -22,6 +22,7 @@ test('an offline crash survives reopening, keeps its issue id and leaves the dra
     build: 'abcdef1',
     platform: 'ios-capacitor',
     screens: () => ['game-session-stage'],
+    startupPending: () => [],
   };
   const caught = { where: 'A failure the app caught' } as const;
   const error = new TypeError('private text');
@@ -56,7 +57,8 @@ test('an offline crash survives reopening, keeps its issue id and leaves the dra
 async function reportOf(
   reason: unknown,
   origin: CrashOrigin,
-  screens: readonly string[] = []
+  screens: readonly string[] = [],
+  startupPending: unknown = undefined
 ) {
   const device = createDevice();
   const reporter = createCrashReporter({
@@ -68,6 +70,7 @@ async function reportOf(
     build: 'abcdef1',
     platform: 'web',
     screens: () => screens,
+    startupPending: () => startupPending,
     flush: device.controller.flush,
   });
   await reporter(reason, origin);
@@ -218,4 +221,33 @@ test('a crash with a stack still says how it surfaced, so a named stuck-boot err
     'app.js:1:2',
   ]);
   expect(JSON.stringify([caught, uncaught])).not.toContain('private');
+});
+
+// regression: stuck-boot-crash-hides-what-it-waited-for
+test('a crash while the app opens says which startup step it was still waiting for, and nothing else the device offers', async () => {
+  const stuck = new Error('private text');
+  stuck.name = 'BootStuckError';
+  stuck.stack = 'private text\nstuck@https://private.example/assets/app.js:1:2';
+  const caught = { where: 'A failure the app caught' } as const;
+  const waiting = await reportOf(
+    stuck,
+    caught,
+    [],
+    [
+      'client.boot.pool',
+      'db.connect',
+      'private text',
+      { secret: 'private text' },
+    ]
+  );
+  expect(waiting.description.split('\n')).toEqual([
+    'Automatic crash: BootStuckError',
+    'A failure the app caught',
+    'app.js:1:2',
+    'Startup was still waiting for client.boot.pool, db.connect',
+  ]);
+  const opened = await reportOf(stuck, caught, [], []);
+  expect(opened.description).not.toContain('Startup was');
+  expect(opened.id).toBe(waiting.id);
+  expect(JSON.stringify([waiting, opened])).not.toContain('private');
 });
