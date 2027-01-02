@@ -477,9 +477,7 @@ describe('EdgeBanner', () => {
       Node.DOCUMENT_POSITION_FOLLOWING
     );
     expect(host.className).toMatch(/\bpointer-events-none\b/);
-    expect(banner.parentElement?.className).toMatch(
-      /\bpointer-events-auto\b/
-    );
+    expect(banner.parentElement?.className).toMatch(/\bpointer-events-auto\b/);
   });
 });
 
@@ -518,32 +516,18 @@ describe('DismissibleBanner', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  test('lets taps through the sheet to the screen beneath, keeping only its controls', () => {
+  test('takes touches on the sheet, so it can be swiped away, and nowhere else', () => {
     renderUi(() => (
       <DismissibleBannerPortalProvider>
-        <DismissibleBanner
-          visible
-          onDismiss={() => {}}
-          title="Update available"
-          actionLabel="Reload"
-          onActionClick={() => {}}
-        />
+        <DismissibleBanner visible onDismiss={() => {}} title="Signed out" />
       </DismissibleBannerPortalProvider>
     ));
     const banner = screen.getByRole('status');
-    expect(banner.className).toMatch(/\bpointer-events-none\b/);
-    const wrapper = banner.parentElement;
-    if (wrapper === null) throw new Error('banner has no wrapper');
-    expect(wrapper.className).toMatch(/\bpointer-events-none\b/);
-    expect(wrapper.parentElement?.className).toMatch(
+    const closest = banner.closest('[class*="pointer-events-"]');
+    expect(closest?.className).toMatch(/\bpointer-events-auto\b/);
+    expect(closest?.parentElement?.className).toMatch(
       /\bpointer-events-none\b/
     );
-    for (const name of ['Reload', 'Dismiss']) {
-      const control = screen.getByRole('button', { name });
-      expect(control.closest('.pointer-events-auto')?.className).toMatch(
-        /\bpointer-events-auto\b/
-      );
-    }
   });
 
   test('is not rendered while hidden', () => {

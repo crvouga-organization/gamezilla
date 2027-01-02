@@ -38,12 +38,6 @@ export type EdgeBannerProps = {
   sheet?: DismissibleBannerTone | undefined;
   /** Rendered as `data-testid` on the sheet. */
   testId?: string | undefined;
-  /**
-   * Let taps through the banner chrome to the screen beneath, re-enabling
-   * hits only on interactive controls. Use when the banner overlays content
-   * that must stay tappable; the sheet still paints over the edge.
-   */
-  passThrough?: boolean | undefined;
 };
 
 function EdgeBannerSheet(props: EdgeBannerProps): JSX.Element {
@@ -78,14 +72,7 @@ export function EdgeBanner(props: EdgeBannerProps): JSX.Element {
       {(host) => (
         <Portal mount={host()}>
           <Show when={visible()}>
-            <div
-              class={[
-                'box w-full overflow-hidden shrink-0 shadow-float',
-                props.passThrough === true
-                  ? 'pointer-events-none'
-                  : 'pointer-events-auto',
-              ]}
-            >
+            <div class="box w-full overflow-hidden shrink-0 shadow-float pointer-events-auto">
               <EdgeBannerSheet {...props} />
             </div>
           </Show>
@@ -142,14 +129,12 @@ function DismissibleBannerPromptBody(props: {
           props.onActionClick !== undefined
         }
       >
-        <span class="pointer-events-auto">
-          <Button
-            size="sm"
-            title={props.actionLabel}
-            onClick={() => props.onActionClick?.()}
-            dataSet={props.actionDataSet}
-          />
-        </span>
+        <Button
+          size="sm"
+          title={props.actionLabel}
+          onClick={() => props.onActionClick?.()}
+          dataSet={props.actionDataSet}
+        />
       </Show>
     </div>
   );
@@ -216,18 +201,16 @@ function DismissibleBannerFrame(
             onActionClick={props.onActionClick}
             actionDataSet={props.actionDataSet}
           />
-          <span class="pointer-events-auto">
-            <IconButton
-              onClick={props.dismiss}
-              cue="cancel"
-              label={t`Dismiss`}
-              aria-label={t`Dismiss`}
-              tooltip="none"
-              dataSet={{ component: 'DismissibleBannerDismiss' }}
-            >
-              <XIcon size="md" />
-            </IconButton>
-          </span>
+          <IconButton
+            onClick={props.dismiss}
+            cue="cancel"
+            label={t`Dismiss`}
+            aria-label={t`Dismiss`}
+            tooltip="none"
+            dataSet={{ component: 'DismissibleBannerDismiss' }}
+          >
+            <XIcon size="md" />
+          </IconButton>
         </div>
       </div>
     </div>
@@ -259,10 +242,10 @@ export function DismissibleBanner(props: DismissibleBannerProps): JSX.Element {
   });
 
   return (
-    <EdgeBanner position={position()} visible={props.visible} passThrough>
+    <EdgeBanner position={position()} visible={props.visible}>
       <div
         ref={swipe.ref}
-        class="box w-full pointer-events-none"
+        class="box w-full"
         role="status"
         style={swipe.style()}
         {...swipe.attrs()}
