@@ -47,7 +47,7 @@ async function playFromBoard(page: Page, phone: boolean): Promise<void> {
   else await tap(vertical);
   await expect(
     page.getByTestId('game-session-board-wall-status')
-  ).toContainText('crosses');
+  ).toContainText('Crosses another wall');
   await touch.drag(vertical, { ...vertical, x: vertical.x + step * 2 });
   await place.click();
 

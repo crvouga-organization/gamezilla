@@ -33,7 +33,7 @@ export function AccountDeviceMenuRow(
         </Section>
       }
       topic={
-        props.device.platform?.toLowerCase() === 'web' ? 'client' : 'devices'
+        props.device.platform?.toLowerCase() === 'web' ? 'browsers' : 'devices'
       }
       href={`/more/account/device/${props.device.id}`}
       navigate={() => props.onOpenDevice(props.device.id)}

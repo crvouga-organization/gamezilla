@@ -236,7 +236,10 @@ for (const [width, height] of [
       page.getByTestId('game-session-board-mode-move')
     ).toBeFocused();
     await page.keyboard.press('Tab');
-    const wall = page.getByRole('button', { name: 'Horizontal wall' });
+    const wall = page.getByRole('button', {
+      name: 'Horizontal wall',
+      exact: true,
+    });
     await expect(wall).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(wall).toHaveAttribute('aria-pressed', 'true');

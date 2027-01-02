@@ -1,3 +1,4 @@
+import { expectWaitShown } from '@platform/ui-semantic-client/testing/examples';
 import { FLEET_STORY } from '@product/game-session-client/game-session-setup-board.example';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -129,7 +130,7 @@ export const SendingDrawOffer: Story = {
     const page = await openMenu(canvasElement);
     await userEvent.click(await page.findByTestId('multiplayer-offer-draw'));
     await expect(args.commands.offerDraw).toHaveBeenCalled();
-    await expect(await page.findByLabelText('Sending')).toBeVisible();
+    await expectWaitShown(await page.findByLabelText('Sending'));
   },
 };
 

@@ -1,3 +1,4 @@
+import { expectWaitShown } from '@platform/ui-semantic-client/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PlayLinkScreenView } from './play-link-screen';
@@ -16,7 +17,8 @@ type Story = StoryObj<typeof meta>;
 export const Opening: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Opening Chess…')).toBeVisible();
+    const caption = await canvas.findByText('Opening Chess…');
+    await expectWaitShown(caption);
   },
 };
 

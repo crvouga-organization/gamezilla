@@ -50,7 +50,9 @@ test('storybook integration: the games a guest sees hold still whatever the host
     'true'
   );
   await page.evaluate(() => document.fonts.ready);
-  const title = page.locator('[data-component="SpaceLauncher"] h2');
+  const title = page
+    .locator('[data-component="SpaceLauncher"]')
+    .getByRole('heading', { name: /is choosing a mode$/ });
   const modes = page.getByRole('region', { name: 'Play', exact: true });
   const tops: number[] = [];
   for (const name of [

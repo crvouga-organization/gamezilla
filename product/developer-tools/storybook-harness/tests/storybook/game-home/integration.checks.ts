@@ -22,7 +22,8 @@ async function expectArtwork(row: Locator, name: string) {
   await expect(image).toHaveAttribute('data-art', name);
   await expect(image).toHaveAttribute('aria-hidden', 'true');
   await expect(image.locator('image')).toHaveCount(0);
-  await expect(image.locator('path').first()).toBeVisible();
+  await expect(image).toBeVisible();
+  await expect(image.locator('path').first()).toBeAttached();
 }
 
 async function expectModeLayout(modes: Locator) {
