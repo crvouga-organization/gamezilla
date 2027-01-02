@@ -114,6 +114,12 @@ test('OTA verifies the exact published checksum without consulting the moving na
     'mobile-ota-${{ github.sha }}-${{ github.run_attempt }}'
   );
   expect(deploy).toContain('steps.publish.outputs.checksum');
+  // regression: mobile-ota-history-fetch-crashes-git
+  expect(deploy).not.toContain('--unshallow');
+  expect(deploy).toContain('"$RUNNER_TEMP/main-history.git"');
+  expect(deploy).toContain(
+    'MAIN_HISTORY_DIR: ${{ runner.temp }}/main-history.git'
+  );
   expect(verify).toContain(
     'mobile-ota-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.run_attempt }}'
   );

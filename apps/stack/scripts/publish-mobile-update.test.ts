@@ -1,12 +1,18 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { installedLane, nativeLane } from '@apps/client/native-lane';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import { runCapture } from '@product/infra-secrets-server/subprocess';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import {
   previousLanes,
   publishBesideOthers,
   publishMobileUpdate,
+  sharedCommitIn,
 } from './publish-mobile-update';
 
 const version = installedLane();
@@ -313,4 +319,29 @@ test('only a lost race is published again', async () => {
     })
   ).rejects.toThrow('denied');
   expect(attempts).toBe(1);
+});
+
+// regression: mobile-ota-history-fetch-crashes-git
+test('the shared commit is read from a history kept apart from the shallow checkout', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mobile-history-'));
+  try {
+    const source = join(root, 'source');
+    runCapture('git', ['init', '--quiet', source]);
+    const commitNow = (message: string) => {
+      const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com'];
+      const options = ['--quiet', '--allow-empty', '--no-verify', '-m'];
+      runCapture('git', [
+        ...['-C', source, ...identity, '-c', 'commit.gpgsign=false'],
+        ...['commit', ...options, message],
+      ]);
+      return runCapture('git', ['-C', source, 'rev-parse', 'HEAD']);
+    };
+    const earlier = commitNow('earlier');
+    const later = commitNow('later');
+    const history = join(root, 'history.git');
+    runCapture('git', ['clone', '--quiet', '--bare', source, history]);
+    expect(sharedCommitIn(history)(earlier, later)).toBe(earlier);
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
 });
