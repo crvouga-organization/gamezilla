@@ -29,15 +29,39 @@ export type LiveReportOptions = {
   readonly now?: (() => number) | undefined;
 };
 
+function bearerFromHeaders(headers: Record<string, string>): string | null {
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() !== 'authorization') continue;
+    if (!value.startsWith('Bearer ')) return null;
+    const token = value.slice('Bearer '.length).trim();
+    return token.length > 0 ? token : null;
+  }
+  return null;
+}
+
 export function createLiveReport(options: LiveReportOptions) {
   const rpc = hc<LiveReportRPC>(
     `${options.baseUrl.replace(/\/$/, '')}/api/observatory-live`,
     { fetch: options.fetch, headers: options.headers }
   );
   const currentMux = () => options.getMux?.() ?? options.mux;
+  let boundMux: DirectMessages['mux'];
+  let boundBearer: string | null = null;
+  const syncRotatedBearer = (mux: NonNullable<DirectMessages['mux']>): void => {
+    const bearer = bearerFromHeaders(options.headers());
+    if (mux !== boundMux) {
+      boundMux = mux;
+      boundBearer = bearer;
+      return;
+    }
+    if (bearer !== null && bearer !== boundBearer) {
+      if (mux.rebindAuth(bearer)) boundBearer = bearer;
+    }
+  };
   const muxBeat = (value: LiveHeartbeat): boolean => {
     const mux = currentMux();
     if (mux === undefined || options.now === undefined) return false;
+    if (mux.isEnabled()) syncRotatedBearer(mux);
     return mux.sendObs({
       op: 'obs.beat',
       place: value.place,
@@ -65,7 +89,11 @@ export function createLiveReport(options: LiveReportOptions) {
       }
     },
     async end(): Promise<boolean> {
-      if (currentMux()?.sendObs({ op: 'obs.end' }) === true) return true;
+      const mux = currentMux();
+      if (mux !== undefined) {
+        if (mux.isEnabled()) syncRotatedBearer(mux);
+        if (mux.sendObs({ op: 'obs.end' })) return true;
+      }
       try {
         await rpc.end.$post();
         return true;

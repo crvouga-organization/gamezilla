@@ -3,9 +3,12 @@ import { CONNECTION_PREFIX, type HubStore } from './hub';
 import {
   decodeHubMuxIdentity,
   encodeHubMuxIdentity,
+  grantsThatFit,
   type HubMuxIdentity,
   parseStoredMuxIdentity,
 } from './hub-listen-only';
+
+export { grantsThatFit };
 
 type HibernatableSocket = WebSocket & {
   serializeAttachment(value: unknown): void;
@@ -27,32 +30,11 @@ type SocketHolder = {
 
 const SUB_PREFIX = 'sub|';
 const OWN_PREFIX = 'own|';
-const GRANTS_BYTES_AT_MOST = 1_800;
-const BYTES_BESIDE_A_TOPIC = 8;
 
 function isStringArray(value: unknown): value is readonly string[] {
   return (
     Array.isArray(value) && value.every((item) => typeof item === 'string')
   );
-}
-
-function bytesOf(topic: Topic): number {
-  const isPlain = [...topic].every((letter) => letter.charCodeAt(0) <= 0xff);
-  return topic.length * (isPlain ? 1 : 2) + BYTES_BESIDE_A_TOPIC;
-}
-
-export function grantsThatFit(
-  grants: readonly Topic[] | null,
-  reservedBytes = 0
-): readonly Topic[] | null {
-  if (grants === null) return null;
-  const budget = Math.max(0, GRANTS_BYTES_AT_MOST - reservedBytes);
-  let bytes = 0;
-  const tooMany = grants.findIndex((topic) => {
-    bytes += bytesOf(topic);
-    return bytes > budget;
-  });
-  return tooMany === -1 ? grants : grants.slice(0, tooMany);
 }
 
 function isHibernatableSocket(ws: WebSocket): ws is HibernatableSocket {

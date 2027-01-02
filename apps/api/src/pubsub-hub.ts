@@ -161,6 +161,7 @@ export class PubSubHub {
       { ensureProductRuntime },
       {
         createAppMuxHandler,
+        resolveServerPubSubGrants,
         toHonoExecutionContext,
         verifyServerSession,
         ingestBrowserTelemetrySample,
@@ -191,6 +192,12 @@ export class PubSubHub {
         return runtime === null
           ? { kind: 'revoked', reason: 'session_revoked', epoch: 0 }
           : verifyServerSession(runtime.app, identity, token);
+      },
+      refreshGrants: async (identity, token) => {
+        const runtime = await ensureProductRuntime(this.env);
+        return runtime === null
+          ? { kind: 'retry' }
+          : resolveServerPubSubGrants(runtime.app, identity, token);
       },
       ingestTelemetry: async (signal, payload) => {
         const runtime = await ensureProductRuntime(this.env);
@@ -261,6 +268,13 @@ export class PubSubHub {
           : { kind: 'ok' },
       authRebind: async (identity, token, connId) =>
         (await this.getMuxExecutor()).authRebind(identity, token, connId),
+      refreshGrants: async (identity, connId) => {
+        if (!this.isMuxEnabledFor(identity)) return { kind: 'retry' };
+        const executor = await this.getMuxExecutor();
+        return executor.refreshGrants === undefined
+          ? { kind: 'retry' }
+          : executor.refreshGrants(identity, connId);
+      },
     };
   }
 

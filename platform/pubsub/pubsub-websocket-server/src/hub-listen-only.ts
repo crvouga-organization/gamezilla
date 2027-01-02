@@ -38,6 +38,33 @@ export type HubMuxObsOutcome =
 
 export type HubMuxRebindOutcome = { readonly kind: 'ok' } | HubMuxRevoked;
 
+export type HubMuxGrantsOutcome =
+  | { readonly kind: 'ok'; readonly topics: readonly Topic[] | null }
+  | { readonly kind: 'retry'; readonly rebind?: true }
+  | HubMuxRevoked;
+
+const GRANTS_BYTES_AT_MOST = 1_800;
+const BYTES_BESIDE_A_TOPIC = 8;
+
+function bytesOfTopic(topic: Topic): number {
+  const isPlain = [...topic].every((letter) => letter.charCodeAt(0) <= 0xff);
+  return topic.length * (isPlain ? 1 : 2) + BYTES_BESIDE_A_TOPIC;
+}
+
+export function grantsThatFit(
+  grants: readonly Topic[] | null,
+  reservedBytes = 0
+): readonly Topic[] | null {
+  if (grants === null) return null;
+  const budget = Math.max(0, GRANTS_BYTES_AT_MOST - reservedBytes);
+  let bytes = 0;
+  const tooMany = grants.findIndex((topic) => {
+    bytes += bytesOfTopic(topic);
+    return bytes > budget;
+  });
+  return tooMany === -1 ? grants : grants.slice(0, tooMany);
+}
+
 export type HubMuxHandler = {
   readonly requestNames?: readonly string[] | undefined;
   readonly syncQuery: (
@@ -69,6 +96,10 @@ export type HubMuxHandler = {
     token: string,
     connId?: string
   ) => Promise<HubMuxRebindOutcome>;
+  readonly refreshGrants?: (
+    identity: HubMuxIdentity,
+    connId?: string
+  ) => Promise<HubMuxGrantsOutcome>;
 };
 
 function isIdentityId(value: unknown): value is string {

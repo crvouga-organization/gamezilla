@@ -31,12 +31,17 @@ export type Live = {
   readonly decoder: OrderedDecoder<DecodedHubFrame>;
   readonly socket: SocketConnection;
   readonly wantedAtConnect: readonly Topic[];
+  readonly subscribed: Set<Topic>;
   readonly unanswered: Topic[];
   readonly positions: Map<Topic, string>;
   readonly looks: Set<(isAnswered: boolean) => void>;
   returnWithinMs: number;
   answersLooks: boolean;
   muxEnabled: boolean;
+  grantsRefresh: boolean;
+  refreshWanted: readonly Topic[] | null;
+  refreshRetriedRebind: boolean;
+  refreshTimer: unknown | null;
   revokedNotified: boolean;
   admitted: boolean;
   refused: boolean;
@@ -88,6 +93,7 @@ export function openLink(
         if (frame?.op === 'grants') {
           live.answersLooks = frame.answersLooks === true;
           live.muxEnabled = frame.mux === MUX_PROTOCOL_VERSION;
+          live.grantsRefresh = live.muxEnabled && frame.grantsRefresh === true;
           events.mux?.grantRequests(live.socket, frame.requestNames, () =>
             options.credentials(false)
           );
@@ -98,12 +104,17 @@ export function openLink(
     ),
     socket,
     wantedAtConnect,
+    subscribed: new Set(),
     unanswered: [],
     positions: new Map(),
     looks: new Set(),
     returnWithinMs: 0,
     answersLooks: false,
     muxEnabled: false,
+    grantsRefresh: false,
+    refreshWanted: null,
+    refreshRetriedRebind: false,
+    refreshTimer: null,
     revokedNotified: false,
     admitted: false,
     refused: false,

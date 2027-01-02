@@ -111,4 +111,5 @@ export async function bootProductServer({
 export { ingestBrowserTelemetrySample } from '@product/app-root-server/browser-telemetry-ingress';
 export { verifyServerSession } from '@product/app-root-server/create-server';
 export { createAppMuxHandler } from '@product/app-root-server/mux-dispatch';
+export { resolveServerPubSubGrants } from '@product/app-root-server/mux-session';
 export { toHonoExecutionContext } from './worker-execution-context';

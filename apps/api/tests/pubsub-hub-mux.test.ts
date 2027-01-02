@@ -32,6 +32,7 @@ import {
   MUX_SESSION_WS_FLAG,
   resolveMuxSubjectId,
 } from '@product/app-root-shared/feature-flags';
+import { RESERVE_OPPONENT_SEARCH } from '@product/app-root-shared/live-requests';
 
 const ALICE: HubMuxIdentity = {
   actorId: 'acct-alice',
@@ -413,6 +414,8 @@ async function openMixedSockets() {
     op: 'grants',
     topics: [`user:${onId}`, 'shared:room'],
     mux: MUX_PROTOCOL_VERSION,
+    requestNames: [RESERVE_OPPONENT_SEARCH],
+    grantsRefresh: true,
   });
   expect(offSocket.server.frames()[0]).toEqual({
     op: 'grants',
@@ -453,7 +456,12 @@ test('PubSubHub mixes mux-ON and mux-OFF sockets deterministically', async () =>
     offSocket.server.ws,
     JSON.stringify({ op: 'sync.q', id: 'q1', batch: { queries: [] } })
   );
+  await hub.webSocketMessage(
+    offSocket.server.ws,
+    JSON.stringify({ op: 'grants.refresh' })
+  );
   expect(offSocket.server.closes).toEqual([
+    { code: 1008, reason: 'mux not enabled' },
     { code: 1008, reason: 'mux not enabled' },
   ]);
   expect(onSocket.server.closes).toEqual([]);

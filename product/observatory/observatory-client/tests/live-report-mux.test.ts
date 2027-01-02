@@ -97,3 +97,50 @@ test('createPatientReport.noteFull persists backoff so later heartbeats stop hit
   ).toEqual({ watched: false, full: true });
   expect(calls).toBe(0);
 });
+
+test('live report rebinds mux only when Authorization bearer rotates on an open socket', async () => {
+  const rebinds: string[] = [];
+  const sent: ObsFrame[] = [];
+  let token = 'tok-1';
+  const mux: PubSubMux = {
+    isEnabled: () => true,
+    syncRequest: async () => ({ kind: 'http', reason: 'unavailable' }),
+    sendObs: (frame) => {
+      sent.push(frame);
+      return true;
+    },
+    rebindAuth: (next) => {
+      rebinds.push(next);
+      return true;
+    },
+    onObsFull: () => () => undefined,
+    onAuthRevoked: () => () => undefined,
+  };
+  const report = createLiveReport({
+    baseUrl: 'https://api.example.test',
+    fetch: async () => {
+      throw new Error('Unexpected HTTP fallback');
+    },
+    headers: () => ({ Authorization: `Bearer ${token}` }),
+    mux,
+    now: () => 5_000,
+  });
+
+  await report.heartbeat({ place: 'spaces', activity: 'browsing', game: null });
+  await report.heartbeat({
+    place: 'spaces',
+    activity: 'playing',
+    game: 'chess',
+  });
+  expect(rebinds).toEqual([]);
+
+  token = 'tok-2';
+  await report.heartbeat({
+    place: 'spaces',
+    activity: 'playing',
+    game: 'chess',
+  });
+  await report.end();
+  expect(rebinds).toEqual(['tok-2']);
+  expect(sent).toHaveLength(4);
+});

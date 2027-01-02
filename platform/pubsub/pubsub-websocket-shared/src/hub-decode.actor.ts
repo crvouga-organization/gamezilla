@@ -26,8 +26,17 @@ export function decodeHub(raw: string): DecodedHubFrame {
   }
 }
 
-function validGrants(frame: object): boolean {
+function validTopicsField(frame: object): boolean {
   if (!('topics' in frame)) return false;
+  const value = frame.topics;
+  return (
+    value === null ||
+    (Array.isArray(value) && value.every((topic) => typeof topic === 'string'))
+  );
+}
+
+function validGrants(frame: object): boolean {
+  if (!validTopicsField(frame)) return false;
   if (
     'requestNames' in frame &&
     (!('mux' in frame) ||
@@ -35,11 +44,14 @@ function validGrants(frame: object): boolean {
       !isRequestNameList(frame.requestNames))
   )
     return false;
-  const value = frame.topics;
-  return (
-    value === null ||
-    (Array.isArray(value) && value.every((topic) => typeof topic === 'string'))
-  );
+  if (
+    'grantsRefresh' in frame &&
+    (!('mux' in frame) ||
+      frame.mux !== MUX_PROTOCOL_VERSION ||
+      frame.grantsRefresh !== true)
+  )
+    return false;
+  return true;
 }
 
 function namesTopic(frame: object): boolean {
@@ -75,6 +87,8 @@ const IS_VALID: Readonly<Record<string, (frame: object) => boolean>> = {
     'epoch' in frame &&
     typeof frame.epoch === 'number',
   'obs.full': () => true,
+  'grants.updated': validTopicsField,
+  'grants.retry': (frame) => !('rebind' in frame) || frame.rebind === true,
 };
 
 export const hubDecode: ActorDefinition<string, DecodedHubFrame> = {
