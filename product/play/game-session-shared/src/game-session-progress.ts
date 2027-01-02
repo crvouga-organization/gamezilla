@@ -91,15 +91,34 @@ export function progressedGameSessions(
   };
 }
 
+// JSON drops keys whose value is undefined, so a game reloaded from
+// storage (or a restarted room) is the same game with fewer such keys.
+// Compare history on that serialized shape, or devices holding the
+// in-memory form reject the next GameSessionsChanged and keep the
+// old game (and its hands) while private deal events still arrive.
+function withoutUndefined(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutUndefined);
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, entry]) => entry !== undefined)
+      .map(([key, entry]) => [key, withoutUndefined(entry)])
+  );
+}
+
+function sameGame(a: GameSession, b: GameSession | undefined): boolean {
+  return (
+    b !== undefined && plainDeepEqual(withoutUndefined(a), withoutUndefined(b))
+  );
+}
+
 function keepsHistoryPrefix(
   previous: GameSessions,
   next: GameSessions
 ): boolean {
   return (
     previous.history.length <= next.history.length &&
-    previous.history.every((game, index) =>
-      plainDeepEqual(game, next.history[index])
-    )
+    previous.history.every((game, index) => sameGame(game, next.history[index]))
   );
 }
 
@@ -118,11 +137,11 @@ export function preservesSessionHistory(
   if (next.current?.id !== before.id)
     return (
       next.history.length === previous.history.length + 1 &&
-      plainDeepEqual(before, next.history[previous.history.length])
+      sameGame(before, next.history[previous.history.length])
     );
   if (next.history.length !== previous.history.length) return false;
   if (before.status === 'completed' || before.status === 'cancelled')
-    return plainDeepEqual(before, next.current);
+    return sameGame(before, next.current);
   return positionEdition(before.fen) === positionEdition(next.current.fen);
 }
 

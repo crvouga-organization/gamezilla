@@ -5,17 +5,20 @@ import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { splitCommittedProposal } from '@product/game-session-harness/played-rules';
+import { gameSessionHidden } from '@product/game-session-shared/game-session-hands';
 import type { Table } from '../src/table';
 import {
   currentGame,
   mustSend,
   openTable,
   personAt,
+  seatedSides,
   send,
   WATCHER,
 } from '../src/table';
+import { TABLE_ACTIONS } from '../src/table-actions';
 import { seatEveryone, tableInput } from '../src/table-opening';
-import { inputFor, openTurns } from '../src/table-play';
+import { inputFor, openTurns, ownHand } from '../src/table-play';
 import { TURN_GAMES } from '../src/targets';
 
 const registry = createTurnGames(
@@ -110,6 +113,33 @@ for (const game of TURN_GAMES) {
       }
     });
   });
+
+  if (rules.hands !== undefined) {
+    // Regression for #5870 (word-tiles-4; same sequence in #5869, #5871,
+    // #5188): after a server restart re-reads state through JSON, a
+    // rematch must still move every device to the new deal.
+    test(`${id} deals the rematch hands to every device after a server restart`, async () => {
+      await seated(game, (table) => {
+        const act = (name: string, ...args: number[]) => {
+          present(
+            TABLE_ACTIONS.find((action) => action.name === name),
+            name
+          ).act(table, ...(args as never[]));
+        };
+        act('agreeDraw');
+        act('restart', 0);
+        act('rematch', 0);
+        const gameState = currentGame(table.state);
+        expect(gameState.status).toBe('active');
+        const hidden = present(
+          gameSessionHidden(table.state, gameState),
+          'a current deal after the rematch'
+        );
+        for (const side of seatedSides(table))
+          expect(ownHand(table, side)).toBe(rules.hands?.hand(hidden, side));
+      });
+    });
+  }
 
   if (!publicGame(game) || !capabilities['vs-human']?.localPlayers) continue;
   test(`${id} restores the complete earlier move list, turn and position only after unanimous approval`, async () => {

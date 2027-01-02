@@ -174,6 +174,40 @@ test('replay cannot replace completed history, restore an earlier result or chan
   ).toBe(games);
 });
 
+test('a completed game reloaded through JSON still moves to history after a restart', () => {
+  // In-memory games carry undoApprovals: undefined; JSON drops the key.
+  // The reloaded form must still count as the same game, or devices
+  // reject the rematch GameSessionsChanged and keep the finished game.
+  const earlier = {
+    ...newGameSession({ id: 'earlier', creator: 'alice', position: 'start' }),
+    status: 'completed' as const,
+    endedAt: 123,
+    outcome: 'draw',
+    undoApprovals: undefined,
+  };
+  const reloaded = gameSessionSchema.parse(
+    JSON.parse(JSON.stringify(earlier))
+  ) as typeof earlier;
+  expect(Object.hasOwn(reloaded, 'undoApprovals')).toBe(false);
+  const current = newGameSession({
+    id: 'rematch',
+    creator: 'alice',
+    position: 'start',
+  });
+  expect(
+    preservesSessionHistory(
+      { current: earlier, history: [] },
+      { current, history: [reloaded] }
+    )
+  ).toBe(true);
+  expect(
+    preservesSessionHistory(
+      { current: earlier, history: [] },
+      { current, history: [{ ...reloaded, outcome: 'white wins' }] }
+    )
+  ).toBe(false);
+});
+
 function playableEdition(edition?: string): GameRules {
   const prefix = edition ? '@rules/count/' + edition + ':' : 'count:';
   const position = (ply: number) => prefix + String(ply * (edition ? 2 : 1));
