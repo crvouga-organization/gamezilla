@@ -49,13 +49,19 @@ if (named !== undefined) {
 const environment = named ?? PRODUCTION_ENV_NAMES[0] ?? 'prd';
 process.argv = [...process.argv.slice(0, 2), ...argv];
 await loadQueryCredentials(argv, named, environment);
+const { archiveWithKeptDocuments, KEPT_DOCUMENTS_DIR } = await import(
+  '@product/observability-cli-server/kept-documents'
+);
 const { runObsCli } = await import('@product/observability-cli-server/cli-io');
 await runObsCli({
   production: () => ({
     environment,
-    store: telemetryArchiveStore(process.env, {
-      fetch: (input, init) => globalThis.fetch(input, init),
-    }),
+    store: archiveWithKeptDocuments(
+      telemetryArchiveStore(process.env, {
+        fetch: (input, init) => globalThis.fetch(input, init),
+      }),
+      process.env[KEPT_DOCUMENTS_DIR]
+    ),
     missing: missingTelemetryArchiveSettings(process.env),
   }),
 });
