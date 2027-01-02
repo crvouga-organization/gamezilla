@@ -19,7 +19,7 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { SelectOption } from '@platform/ui-shared/select-types';
 import { GamePicture } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import type { SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
@@ -246,6 +246,16 @@ function ModeSection(props: {
   );
 }
 
+function ModeSectionTurn(props: {
+  readonly first: boolean;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const ready = useStageReady(
+    untrack(() => props.first) ? 'immediate' : 'after-controls'
+  );
+  return <Show when={ready()}>{props.children}</Show>;
+}
+
 function SpaceLauncherModesSection(props: {
   readonly launcher: SpaceLauncherProps;
   readonly copy: ReturnType<typeof useCopy>;
@@ -271,14 +281,16 @@ function SpaceLauncherModesSection(props: {
     <div class={styles['modes']} data-testid={props.launcher.testIds?.modes}>
       <For each={GROUP_ORDER}>
         {(group) => (
-          <ModeSection
-            group={group}
-            label={props.copy.groupLabel(group)}
-            note={indexed().firstGroup === group ? props.copy.note() : ''}
-            keys={indexed().keysByGroup[group]}
-            byKey={indexed().byKey}
-            launcher={props.launcher}
-          />
+          <ModeSectionTurn first={group === indexed().firstGroup}>
+            <ModeSection
+              group={group}
+              label={props.copy.groupLabel(group)}
+              note={indexed().firstGroup === group ? props.copy.note() : ''}
+              keys={indexed().keysByGroup[group]}
+              byKey={indexed().byKey}
+              launcher={props.launcher}
+            />
+          </ModeSectionTurn>
         )}
       </For>
     </div>

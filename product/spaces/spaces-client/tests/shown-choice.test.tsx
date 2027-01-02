@@ -95,7 +95,7 @@ function paintedScreen() {
   };
 }
 
-function launcher(modes = MODES) {
+function launcher({ painted = true } = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
   const opened: string[] = [];
@@ -108,7 +108,7 @@ function launcher(modes = MODES) {
           roleKnown
           offer={null}
           permissions={HOST_CAN}
-          modes={modes}
+          modes={MODES}
           choose={(modeId) => opened.push(modeId)}
           references={REFERENCES}
         />
@@ -126,8 +126,20 @@ function launcher(modes = MODES) {
     clock.advance(0);
     flush();
   };
+  if (painted) paintThenRun();
   return { view, opened, tap, busy, paintThenRun };
 }
+
+test('each group of modes after the first is built in a later paint', () => {
+  const { view, paintThenRun } = launcher({ painted: false });
+  expect(view.queryByTestId(Handles.spaceMode('vs-bot'))).not.toBeNull();
+  expect(view.queryByTestId(Handles.spaceMode('history'))).toBeNull();
+
+  paintThenRun();
+
+  expect(view.queryByTestId(Handles.spaceMode('history'))).not.toBeNull();
+  view.unmount();
+});
 
 // regression: game-screen-built-before-the-tap-showed
 test('a tapped mode shows it is opening before the screen is built', () => {

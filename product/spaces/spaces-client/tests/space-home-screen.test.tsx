@@ -82,6 +82,8 @@ function chrome(input: {
   };
 }
 
+const PAINTS_TO_OPEN_HOME = 4;
+
 function mount(input: {
   role: Viewpoint;
   people: readonly SpaceShellPerson[];
@@ -125,10 +127,13 @@ function mount(input: {
       </TaskContext>
     </ClockProvider>
   ));
-  if (input.painted) {
-    input.painted.paint();
-    time.clock.advance(0);
-    flush();
+  const painted = input.painted;
+  if (painted) {
+    for (let paints = 0; paints < PAINTS_TO_OPEN_HOME; paints += 1) {
+      painted.paint();
+      time.clock.advance(0);
+      flush();
+    }
   }
   return container;
 }

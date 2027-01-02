@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import { AfterOpening } from '@product/space-ui-client/visit';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { BotSeatChoice } from './bot-seat-choice';
@@ -161,8 +162,12 @@ export function FriendTerms(props: {
           )}
         </Show>
       </Show>
-      <FriendRules session={props.session} />
-      <FriendBots session={props.session} />
+      <AfterOpening>
+        <FriendRules session={props.session} />
+      </AfterOpening>
+      <AfterOpening>
+        <FriendBots session={props.session} />
+      </AfterOpening>
     </Show>
   );
 }

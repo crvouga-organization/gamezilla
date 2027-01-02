@@ -1,5 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { PuzzleMode } from '@platform/turn-game-shared/puzzle-modes';
+import { Arrival } from '@platform/ui-semantic-client/semantic-arrival';
 import { AfterOpening } from '@product/space-ui-client/visit';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -24,7 +25,10 @@ export function ModeScreens(props: ModeScreensProps): JSX.Element {
       />
       <nav.Dialog />
       <AfterOpening>
-        <Show when={nav.playing()} fallback={props.setup()}>
+        <Show
+          when={nav.playing()}
+          fallback={<Arrival>{props.setup()}</Arrival>}
+        >
           {props.play()}
         </Show>
       </AfterOpening>

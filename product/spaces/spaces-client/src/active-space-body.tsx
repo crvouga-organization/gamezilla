@@ -4,6 +4,7 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useLiveSocket } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { AfterOpening } from '@product/space-ui-client/visit';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
@@ -189,9 +190,11 @@ export function ActiveSpaceBody(props: ActiveSpaceBodyProps): JSX.Element {
           hostOffline={hostOffline()}
           checkingHost={connection() === 'loading'}
         >
-          <SpaceScreenFrame arriving={!props.live}>
-            <GamesMainMenu browse={browse} />
-          </SpaceScreenFrame>
+          <AfterOpening>
+            <SpaceScreenFrame arriving={!props.live}>
+              <GamesMainMenu browse={browse} />
+            </SpaceScreenFrame>
+          </AfterOpening>
         </SpaceScreenChromeProvider>
       </SpaceQuietHost>
     </SpaceSessionUiProvider>

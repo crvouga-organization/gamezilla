@@ -8,6 +8,7 @@ import {
   type PlayMode,
 } from '@product/game-session-shared/game-session-state';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
+import { AfterOpening } from '@product/space-ui-client/visit';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useSpaceScreenChrome } from '@product/spaces-client/space-screen-chrome';
@@ -488,14 +489,16 @@ function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
           </>
         )}
       >
-        <GameSessionFrame
-          model={model}
-          gameId={() => props.gameId}
-          title={title()}
-          presets={props.presets}
-          onBackFromBoard={props.onBackFromBoard}
-          mode={props.mode}
-        />
+        <AfterOpening>
+          <GameSessionFrame
+            model={model}
+            gameId={() => props.gameId}
+            title={title()}
+            presets={props.presets}
+            onBackFromBoard={props.onBackFromBoard}
+            mode={props.mode}
+          />
+        </AfterOpening>
       </DecisionGate>
     </>
   );

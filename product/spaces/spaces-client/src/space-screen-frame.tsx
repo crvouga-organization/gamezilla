@@ -57,7 +57,7 @@ export function SpaceScreenFrame(props: {
           <Arrival>
             <Suspense fallback={<SpaceWait />}>
               <Show when={chrome.status === 'ready'} fallback={<SpaceWait />}>
-                {props.children}
+                <AfterOpening>{props.children}</AfterOpening>
               </Show>
             </Suspense>
           </Arrival>
