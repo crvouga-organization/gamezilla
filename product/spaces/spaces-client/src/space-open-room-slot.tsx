@@ -71,12 +71,15 @@ export function SpaceRoomCandidate(props: {
   const needsRoom = createMemo(
     () =>
       props.isOpen ||
+      rooms.previewIds().has(props.spaceId) ||
       (rooms.viewingIds().has(props.spaceId) && preview().status === 'live')
   );
   createSteadyEffect(
     () => ({
       pending: needsRoom() && !moduleReady(),
-      viewing: rooms.viewingIds().has(props.spaceId),
+      viewing:
+        rooms.viewingIds().has(props.spaceId) ||
+        rooms.previewIds().has(props.spaceId),
     }),
     ({ pending }) => {
       if (pending) ensureGamesLoaded();

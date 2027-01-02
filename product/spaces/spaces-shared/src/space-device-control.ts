@@ -18,6 +18,7 @@ import { spaceDeviceInControl } from '@product/spaces-device-shared/space-device
 import {
   SpaceDeviceControlAttr,
   SpaceDeviceControlChanged,
+  SpaceDeviceControlReleased,
 } from '@product/spaces-device-shared/space-device-state';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { NoteActivity } from './space-activity';
@@ -42,6 +43,13 @@ export const UseSpaceDevice = spaceDeviceCmdNs(
     isPlainRecord(value) &&
     nonempty(value['clientId']) &&
     (value['expectedToken'] === null || nonempty(value['expectedToken']))
+);
+export const ReleaseSpaceDevice = spaceDeviceCmdNs(
+  'release-device',
+  (value): value is { clientId: string; expectedToken: string } =>
+    isPlainRecord(value) &&
+    nonempty(value['clientId']) &&
+    nonempty(value['expectedToken'])
 );
 export const SpaceDeviceCommand = spaceDeviceCmdNs(
   'command',
@@ -133,9 +141,52 @@ export function useSpaceDevice(
     ],
   };
 }
+export function releaseSpaceDevice(
+  state: RoomState,
+  command: RoomCommand,
+  identity: string
+): HandleResult {
+  if (!ReleaseSpaceDevice.is(command.payload))
+    return { ok: false, error: denied('invalid device release') };
+  const release = command.payload.payload;
+  if (
+    command.clientId !== release.clientId ||
+    !viewing(state, identity, release.clientId)
+  )
+    return {
+      ok: false,
+      error: denied('device must belong to the connected member'),
+    };
+  const control = SpaceDeviceControlAttr.controls.from(state)[identity];
+  if (
+    !spaceDeviceInControl(control, release.clientId) ||
+    control?.token !== release.expectedToken
+  )
+    return {
+      ok: false,
+      error: conflict('this device no longer controls the space'),
+    };
+  return {
+    ok: true,
+    events: [
+      SpaceDeviceControlReleased({
+        memberId: identity,
+        clientId: release.clientId,
+      }),
+    ],
+  };
+}
 type CheckedCommand =
   | { command: RoomCommand; error: null }
   | { error: RoomError };
+
+function isNestedDeviceCommand(type: string): boolean {
+  return (
+    type === SpaceDeviceCommand.type ||
+    type === UseSpaceDevice.type ||
+    type === ReleaseSpaceDevice.type
+  );
+}
 
 function unwrapEnvelope(
   state: RoomState,
@@ -158,10 +209,7 @@ function unwrapEnvelope(
     control?.token !== envelope.token
   )
     return { error: conflict('this device no longer controls the space') };
-  if (
-    envelope.command.type === SpaceDeviceCommand.type ||
-    envelope.command.type === UseSpaceDevice.type
-  )
+  if (isNestedDeviceCommand(envelope.command.type))
     return { error: denied('nested device commands are not allowed') };
   return { command: { ...command, payload: envelope.command }, error: null };
 }

@@ -27,3 +27,10 @@ export function spaceDeviceCanControl(
     return !SpaceDeviceControlAttr.initialized.from(state).includes(memberId);
   return spaceDeviceInControl(control, clientId);
 }
+
+export function spaceDeviceReleased(
+  state: RoomState,
+  memberId: string
+): boolean {
+  return SpaceDeviceControlAttr.released.from(state).includes(memberId);
+}

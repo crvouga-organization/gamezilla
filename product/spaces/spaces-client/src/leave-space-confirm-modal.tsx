@@ -2,6 +2,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import type { SpaceCloseRisk } from '@product/spaces-shared/space-close-policy';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -25,13 +26,16 @@ function LeaveSpaceTitle(props: {
   );
 }
 
-function leaveSpaceCopy(): EndSpaceCopy {
+function leaveSpaceCopy(risk?: SpaceCloseRisk): EndSpaceCopy {
   return {
-    message: (
-      <Trans>
-        You'll leave on all your devices. You can rejoin while it's live.
-      </Trans>
-    ),
+    message:
+      risk?.hasUnsavedProgress === true ? (
+        <Trans>Unsaved progress in your current game will be lost.</Trans>
+      ) : (
+        <Trans>
+          You'll leave on all your devices. You can rejoin while it's live.
+        </Trans>
+      ),
     submitLabel: <Trans>Leave</Trans>,
     consequence: 'leave',
     loadingLabel: <Trans>Leaving…</Trans>,
@@ -55,6 +59,8 @@ export type LeaveSpaceConfirmModalProps = {
   asHost?: boolean;
   /** The space's name, so the question says which space it is about. */
   spaceName?: string | undefined;
+  /** Specific reason(s) leaving would cause loss. */
+  risk?: SpaceCloseRisk | undefined;
 };
 
 /** Confirm-leave shell (space-agnostic; action wiring lives at the call site). */
@@ -77,7 +83,7 @@ export function LeaveSpaceConfirmModal(
   };
   const asHost = () => confirmedAsHost() ?? props.asHost ?? false;
   const copy = createMemo(() =>
-    asHost() ? stopSpaceCopy() : leaveSpaceCopy()
+    asHost() ? stopSpaceCopy(props.risk) : leaveSpaceCopy(props.risk)
   );
   return (
     <Change
@@ -111,6 +117,7 @@ export function LeaveSpaceConfirmModal(
 export function ConnectedLeaveSpaceConfirmModal(props: {
   readonly spaceId: string;
   readonly visible: boolean;
+  readonly risk?: SpaceCloseRisk | undefined;
   readonly onClose: () => void;
   readonly onSuccess: () => void;
 }): JSX.Element {
@@ -124,6 +131,7 @@ export function ConnectedLeaveSpaceConfirmModal(props: {
       operation={() => leaveSpace(props.spaceId)}
       asHost={canStopSpace()}
       spaceName={title() || undefined}
+      risk={props.risk}
       onSuccess={props.onSuccess}
     />
   );

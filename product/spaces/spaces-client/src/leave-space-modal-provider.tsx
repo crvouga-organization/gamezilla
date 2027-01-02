@@ -1,7 +1,11 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Signal } from '@platform/ui-semantic-client/semantic-status';
+import type { SpaceCloseRisk } from '@product/spaces-shared/space-close-policy';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
+import { useLeaveSpace } from './use-leave-space';
+import { useReadSpaceCloseRisk } from './use-space-close-risk';
 
 const ConnectedLeaveSpaceConfirmModal = deferredComponent(
   () => import('./leave-space-confirm-modal'),
@@ -15,11 +19,13 @@ export function prefetchLeaveSpaceConfirmModal(): Promise<unknown> {
 
 export type RequestLeaveSpaceOptions = {
   onSuccess?: () => void;
+  confirm?: boolean;
 };
 
 type PendingLeave = {
-  spaceId: string;
-  onSuccess?: (() => void) | undefined;
+  readonly spaceId: string;
+  readonly risk?: SpaceCloseRisk | undefined;
+  readonly onSuccess?: (() => void) | undefined;
 };
 
 export type LeaveSpaceModals = {
@@ -31,25 +37,59 @@ export type LeaveSpaceModals = {
 
 const Ctx = createContext<LeaveSpaceModals | null>(null);
 
+function InstantLeaveRunner(props: {
+  readonly request: PendingLeave;
+  readonly onDone: () => void;
+  readonly onFailed: (request: PendingLeave) => void;
+}): null {
+  const leaveSpace = useLeaveSpace();
+  createSteadyEffect(
+    () => props.request,
+    (request) => {
+      void leaveSpace(request.spaceId).then(
+        () => {
+          request.onSuccess?.();
+          props.onDone();
+        },
+        () => {
+          props.onFailed(request);
+        }
+      );
+    }
+  );
+  return null;
+}
+
 /**
- * Owns leave-space confirm modals at app scope so they stay mounted through
- * loading → success even when the space drops out of the user's active list.
- * Host leave stops the space (I4) — confirm copy matches End when still host.
+ * Owns leave-space behavior at app scope: closes immediately without warning
+ * when no progress will be lost, and prompts only when active play or unsaved
+ * work is at risk.
  */
 export function LeaveSpaceModalProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const [pending, setPending] = createSignal<PendingLeave | null>(null);
+  const [instant, setInstant] = createSignal<PendingLeave | null>(null);
+  const readRisk = useReadSpaceCloseRisk();
 
   const requestLeaveSpace = (
     nextSpaceId: string,
     options?: RequestLeaveSpaceOptions
   ): void => {
     const onSuccess = options?.onSuccess;
+    const risk = readRisk(nextSpaceId, { isHost: false });
+    if (risk.safe && options?.confirm !== true) {
+      setInstant(() =>
+        onSuccess === undefined
+          ? { spaceId: nextSpaceId }
+          : { spaceId: nextSpaceId, onSuccess }
+      );
+      return;
+    }
     setPending(() =>
       onSuccess === undefined
-        ? { spaceId: nextSpaceId }
-        : { spaceId: nextSpaceId, onSuccess }
+        ? { spaceId: nextSpaceId, risk }
+        : { spaceId: nextSpaceId, risk, onSuccess }
     );
   };
 
@@ -58,11 +98,24 @@ export function LeaveSpaceModalProvider(props: {
   return (
     <Ctx value={modals}>
       {props.children}
+      <Show when={instant()} keyed>
+        {(request) => (
+          <InstantLeaveRunner
+            request={request}
+            onDone={() => setInstant((cur) => (cur === request ? null : cur))}
+            onFailed={(failed) => {
+              setInstant((cur) => (cur === failed ? null : cur));
+              setPending(() => failed);
+            }}
+          />
+        )}
+      </Show>
       <Show when={pending()}>
         {(request) => (
           <ConnectedLeaveSpaceConfirmModal
             spaceId={request().spaceId}
             visible={pending() !== null}
+            risk={request().risk}
             onClose={() => setPending(() => null)}
             onSuccess={() => pending()?.onSuccess?.()}
           />
@@ -70,6 +123,12 @@ export function LeaveSpaceModalProvider(props: {
       </Show>
     </Ctx>
   );
+}
+
+export function useOptionalRequestLeaveSpace():
+  | LeaveSpaceModals['requestLeaveSpace']
+  | null {
+  return useContext(Ctx)?.requestLeaveSpace ?? null;
 }
 
 export function useRequestLeaveSpace(): LeaveSpaceModals['requestLeaveSpace'] {

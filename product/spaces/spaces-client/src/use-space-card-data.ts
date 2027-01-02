@@ -1,10 +1,15 @@
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import type {
+  SpaceCardData,
+  SpaceCardModeKind,
+  SpaceCardStatusKind,
+} from '@product/collab-ui-client/space-directory';
 import { storedText } from '@product/moderation-shared/stored-text';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
+import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 import { useOpenSpacePeople } from './use-open-space-presence';
 import { useSpaceAccess } from './use-space-can';
 import { SpaceField } from './use-space-column';
@@ -15,6 +20,40 @@ export type SpaceCardRead = SpaceCardData & {
   readonly stopped: boolean;
   readonly loading: boolean;
 };
+
+const KNOWN_MODES: Readonly<Record<string, SpaceCardModeKind>> = {
+  'vs-human': 'vs-human',
+  'vs-bot': 'vs-bot',
+  multiplayer: 'multiplayer',
+  tournaments: 'tournaments',
+  puzzle: 'puzzle',
+  'puzzle-library': 'puzzle-library',
+  daily: 'daily',
+  classroom: 'classroom',
+  history: 'history',
+  settings: 'settings',
+};
+
+function resolveModeKind(screen: string): SpaceCardModeKind | null {
+  return Object.hasOwn(KNOWN_MODES, screen)
+    ? (KNOWN_MODES[screen] ?? null)
+    : null;
+}
+
+function resolveStatusKind(args: {
+  readonly live: boolean;
+  readonly heldGameId: string | null;
+  readonly hasActiveLesson: boolean;
+  readonly selectedGameId: string | null;
+  readonly allIdle: boolean;
+}): SpaceCardStatusKind | undefined {
+  if (!args.live) return undefined;
+  if (args.heldGameId !== null) return 'playing';
+  if (args.hasActiveLesson) return 'lesson';
+  if (args.allIdle) return 'idle';
+  if (args.selectedGameId !== null) return 'ready';
+  return 'choosing';
+}
 
 function useSpaceCardPeople(
   spaceId: Accessor<string>,
@@ -43,6 +82,21 @@ function useSpaceCardPeople(
     if (playing === undefined) return null;
     return playing.mode?.game ?? playing.presentation?.name() ?? playing.title;
   });
+  const modeKind = createMemo(() =>
+    present.live() ? resolveModeKind(present.selectedScreen()) : null
+  );
+  const modeLabel = createMemo(() =>
+    present.live() && modeKind() === null ? (game()?.mode?.name ?? null) : null
+  );
+  const statusKind = createMemo(() =>
+    resolveStatusKind({
+      live: present.live(),
+      heldGameId: present.heldGameId(),
+      hasActiveLesson: present.hasActiveLesson(),
+      selectedGameId: present.selectedGameId(),
+      allIdle: present.allIdle(),
+    })
+  );
   return {
     guests: useSpacePeople(guestIds),
     hostHere: createMemo(() =>
@@ -50,6 +104,11 @@ function useSpaceCardPeople(
     ),
     gameTitle,
     gameId: () => game()?.id ?? null,
+    modeKind,
+    modeLabel,
+    statusKind,
+    controlState: present.controlState,
+    realtime: present.live,
     isLoading: present.isLoading,
   };
 }
@@ -79,6 +138,7 @@ export function useSpaceCardData(
   const createdAt = space.column(SpaceField.createdAt);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null, hostRow);
   const { presence, can } = useSpaceAccess(spaceId);
+  const rooms = useOptionalSpaceOpenRooms();
   const people = useSpaceCardPeople(
     spaceId,
     space.column(SpaceField.hostMemberId)
@@ -106,6 +166,12 @@ export function useSpaceCardData(
       guests: people.guests(),
       gameTitle: people.gameTitle(),
       gameId: people.gameId(),
+      modeKind: people.modeKind(),
+      modeLabel: people.modeLabel(),
+      statusKind: people.statusKind(),
+      controlState: people.controlState(),
+      realtime: people.realtime(),
+      previewSubscribed: rooms?.previewIds().has(spaceId()) ?? false,
       startedAt: createdAt(),
       ...capabilities,
       stopped,

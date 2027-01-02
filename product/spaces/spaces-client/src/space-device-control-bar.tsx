@@ -55,6 +55,7 @@ export function SpaceDeviceControlProvider(props: {
         (props.checking || !control.online())
       }
       following={control.following()}
+      controlReleased={control.controlReleased()}
       online={control.online()}
       controllerAbsent={control.controllerAbsent()}
       hostWaiting={control.hostWaiting()}
@@ -62,6 +63,7 @@ export function SpaceDeviceControlProvider(props: {
       pending={control.pending()}
       failed={control.failed()}
       onTakeControl={control.takeControl}
+      onReleaseControl={control.releaseControl}
     >
       {props.children}
     </SpaceControlSession>

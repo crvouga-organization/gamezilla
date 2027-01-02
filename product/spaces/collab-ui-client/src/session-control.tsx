@@ -26,7 +26,7 @@ import {
   waiting,
 } from './device-policy';
 
-type ControlChange = 'here' | 'away' | 'reconnected';
+type ControlChange = 'here' | 'away' | 'released' | 'reconnected';
 
 function useControlChange(device: () => DeviceControlProps) {
   const { t } = useLingui();
@@ -37,11 +37,12 @@ function useControlChange(device: () => DeviceControlProps) {
   createSteadyEffect(
     () => ({
       following: device().following,
+      released: device().controlReleased === true,
       runsRoom: device().runsRoom,
       checking: device().checking,
       offline: !device().online || device().hostOffline,
     }),
-    ({ following, checking, offline, runsRoom }) => {
+    ({ following, released, checking, offline, runsRoom }) => {
       setChange(null);
       if (checking) return;
       if (offline) {
@@ -49,7 +50,7 @@ function useControlChange(device: () => DeviceControlProps) {
         return;
       }
       if (previous !== undefined && previous !== following) {
-        setChange(following ? 'away' : 'here');
+        setChange(following ? (released ? 'released' : 'away') : 'here');
       } else if (disconnected && !runsRoom) setChange('reconnected');
       previous = following;
       disconnected = false;
@@ -61,6 +62,8 @@ function useControlChange(device: () => DeviceControlProps) {
     switch (change()) {
       case 'away':
         return t`Control moved to another device.`;
+      case 'released':
+        return t`Control released.`;
       case 'here':
         return t`Control moved here.`;
       case 'reconnected':
@@ -77,7 +80,11 @@ function useControlCopy(device: () => DeviceControlProps) {
   const host = () =>
     device().hostName?.length ? device().hostName : t`The host`;
   const title = () => {
-    if (device().following) return t`Spectating`;
+    if (device().following) {
+      return device().controlReleased === true
+        ? t`Control released`
+        : t`Spectating`;
+    }
     if (device().hostOffline) return t`Paused`;
     if (disconnected(device()) && !localHost(device())) return t`Offline`;
     return '';
@@ -182,7 +189,9 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
     !waiting(props.device) &&
     !copy.detail() &&
     !change()
-      ? t`Another of your devices is in control.`
+      ? props.device.controlReleased === true
+        ? t`No device is in control.`
+        : t`Another of your devices is in control.`
       : '';
   const detail = () =>
     props.device.following && !waiting(props.device) ? '' : copy.detail();
@@ -254,6 +263,41 @@ function TakeControlButton(props: {
   );
 }
 
+function ReleaseControlButton(props: {
+  readonly device: DeviceControlProps;
+  readonly visible: boolean;
+}): JSX.Element {
+  const { t } = useLingui();
+  const canRelease = () =>
+    props.visible &&
+    !props.device.following &&
+    !waiting(props.device) &&
+    props.device.online &&
+    props.device.onReleaseControl !== undefined;
+  return (
+    <Show when={canRelease()}>
+      <Action
+        purpose="support"
+        scope="item"
+        label={props.device.pending ? t`Releasing…` : t`Release control`}
+        name={
+          props.device.pending
+            ? t`Releasing…`
+            : t`Release control on this device`
+        }
+        disabled={props.device.pending}
+        run={() => props.device.onReleaseControl?.()}
+        dataSet={{ testid: 'space-release-control' }}
+      />
+    </Show>
+  );
+}
+
+function controlAttribute(device: DeviceControlProps, locked: boolean): string {
+  if (!device.online && locked) return 'offline';
+  return device.following ? 'following' : 'controlling';
+}
+
 function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
   const { t } = useLingui();
   const copy = useControlCopy(() => props.device);
@@ -263,12 +307,7 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
       purpose="presence"
       dataSet={{
         testid: 'space-device-control-status',
-        control:
-          !props.device.online && props.locked
-            ? 'offline'
-            : props.device.following
-              ? 'following'
-              : 'controlling',
+        control: controlAttribute(props.device, props.locked),
       }}
     >
       <Show when={!spinnerOnly() && copy.title()}>
@@ -294,6 +333,7 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
       <Show when={!spinnerOnly() && props.device.following}>
         <TakeControlButton device={props.device} plan={props.plan} />
       </Show>
+      <ReleaseControlButton device={props.device} visible={!spinnerOnly()} />
       <Show when={syncing(props.device)}>
         <Loading
           scope="sync"
@@ -315,6 +355,7 @@ function DeviceToolbar(props: ControlStatusProps) {
       >
         <SpectatorBanner
           pending={props.device.pending === true}
+          released={props.device.controlReleased === true}
           notice={copy.detail()}
           onTakeControl={props.device.onTakeControl}
         />

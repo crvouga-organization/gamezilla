@@ -1,8 +1,9 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   Change,
   type ChangeProps,
 } from '@platform/ui-semantic-client/semantic-surface';
+import type { SpaceCloseRisk } from '@product/spaces-shared/space-close-policy';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -33,9 +34,35 @@ export function StopSpaceTitle(props: {
   );
 }
 
-export function stopSpaceCopy(): EndSpaceCopy {
+function stopRiskMessage(risk: SpaceCloseRisk | undefined): JSX.Element {
+  if (risk === undefined) {
+    return <Trans>Everyone leaves and can't rejoin.</Trans>;
+  }
+  if (risk.kicksOtherUsers && risk.hasUnsavedProgress) {
+    return (
+      <Trans>
+        Others will be disconnected and unsaved progress will be lost.
+      </Trans>
+    );
+  }
+  if (risk.kicksOtherUsers) {
+    return (
+      <Plural
+        value={risk.otherUserCount}
+        one="# other person will be kicked from this space."
+        other="# other people will be kicked from this space."
+      />
+    );
+  }
+  if (risk.hasUnsavedProgress) {
+    return <Trans>Unsaved progress in this space will be lost.</Trans>;
+  }
+  return <Trans>Everyone leaves and can't rejoin.</Trans>;
+}
+
+export function stopSpaceCopy(risk?: SpaceCloseRisk): EndSpaceCopy {
   return {
-    message: <Trans>Everyone leaves and can't rejoin.</Trans>,
+    message: stopRiskMessage(risk),
     submitLabel: <Trans>Stop</Trans>,
     consequence: 'end-session',
     loadingLabel: <Trans>Stopping…</Trans>,
@@ -57,6 +84,8 @@ export type StopSpaceConfirmModalProps = {
   onSuccess?: (() => void) | undefined;
   /** The space's name, so the question says which space it stops. */
   spaceName?: string | undefined;
+  /** Specific reason(s) closing this space would cause loss. */
+  risk?: SpaceCloseRisk | undefined;
 };
 
 /** Confirm-stop shell (space-agnostic; action wiring lives at the call site). */
@@ -66,22 +95,22 @@ export function StopSpaceConfirmModal(
   const onSuccess = (): void => {
     props.onSuccess?.();
   };
-  const copy = stopSpaceCopy();
+  const copy = () => stopSpaceCopy(props.risk);
   return (
     <Change
-      consequence={copy.consequence}
+      consequence={copy().consequence}
       visible={props.visible}
       onClose={props.onClose}
       title={<StopSpaceTitle spaceName={props.spaceName} />}
-      message={copy.message}
-      submitLabel={copy.submitLabel}
+      message={copy().message}
+      submitLabel={copy().submitLabel}
       operation={() => props.operation()}
       onSuccess={onSuccess}
-      loadingLabel={copy.loadingLabel}
-      successTitle={copy.successTitle}
-      successBody={copy.successBody}
-      errorTitle={copy.errorTitle}
-      errorBody={copy.errorBody}
+      loadingLabel={copy().loadingLabel}
+      successTitle={copy().successTitle}
+      successBody={copy().successBody}
+      errorTitle={copy().errorTitle}
+      errorBody={copy().errorBody}
       taskId="stop-space-confirm"
       submitDataSet={{ testid: Handles.spaceStopConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
@@ -92,6 +121,7 @@ export function StopSpaceConfirmModal(
 export function ConnectedStopSpaceConfirmModal(props: {
   readonly spaceId: string;
   readonly visible: boolean;
+  readonly risk?: SpaceCloseRisk | undefined;
   readonly onClose: () => void;
   readonly onSuccess: () => void;
 }): JSX.Element {
@@ -103,6 +133,7 @@ export function ConnectedStopSpaceConfirmModal(props: {
       onClose={props.onClose}
       operation={() => stopSpace(props.spaceId)}
       spaceName={title() || undefined}
+      risk={props.risk}
       onSuccess={props.onSuccess}
     />
   );

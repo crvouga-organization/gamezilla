@@ -212,6 +212,11 @@ export function createSpaceMembersEventReducer(
         ...spaceMemberDeparted(state, evt.payload.memberId),
         ...SpaceMembersRoomAttr.seats(seats),
         ...SpaceDeviceControlAttr.controls(controls),
+        ...SpaceDeviceControlAttr.released(
+          SpaceDeviceControlAttr.released
+            .from(state)
+            .filter((id) => id !== evt.payload.memberId)
+        ),
         ...SpaceDeviceControlAttr.roster(
           SpaceDeviceControlAttr.roster
             .from(state)

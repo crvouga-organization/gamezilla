@@ -11,10 +11,10 @@ import type {
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
-  isSpaceDeviceRoster,
   spaceDevicePresenceEvents,
   spaceDeviceRosterChanges,
-} from '@product/spaces-device-shared/space-device-state';
+} from '@product/spaces-device-shared/space-device-presence';
+import { isSpaceDeviceRoster } from '@product/spaces-device-shared/space-device-state';
 import type { GameCommandContext } from './game';
 import { MemberLeft, SpaceEnded } from './space-log-messages';
 import {

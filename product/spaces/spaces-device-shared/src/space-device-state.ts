@@ -2,11 +2,9 @@ import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import {
   createMessageNamespace,
   isPlainRecord,
-  type Message,
 } from '@platform/message-shared/message';
 import { createMessageRouter } from '@platform/message-shared/router';
 import type { RoomActor, RoomState } from '@platform/room-shared/types';
-import { isViewingSpaceClient } from './space-presence-client-id';
 
 export type SpaceDeviceControl = {
   readonly clientId: string;
@@ -51,6 +49,9 @@ export const SpaceDeviceControlAttr = {
   initialized: attrs.array('initialized', (value): readonly string[] =>
     Array.isArray(value) ? value.filter(nonempty) : []
   ),
+  released: attrs.array('released', (value): readonly string[] =>
+    Array.isArray(value) ? value.filter(nonempty) : []
+  ),
   controls: attrs.json('controls', parseControls),
   roster: attrs.array('roster', (value): readonly RoomActor[] =>
     isSpaceDeviceRoster(value) ? value : []
@@ -77,6 +78,13 @@ export const SpaceDeviceControlChanged = spaceDeviceEvtNs(
   (value): value is { memberId: string; clientId: string; token: string } =>
     isPlainRecord(value) && nonempty(value['memberId']) && isControl(value)
 );
+export const SpaceDeviceControlReleased = spaceDeviceEvtNs(
+  'control-released',
+  (value): value is { memberId: string; clientId: string } =>
+    isPlainRecord(value) &&
+    nonempty(value['memberId']) &&
+    nonempty(value['clientId'])
+);
 export const SpaceDeviceRosterChanged = spaceDeviceEvtNs(
   'roster-changed',
   (value): value is { roster: readonly RoomActor[] } =>
@@ -95,50 +103,37 @@ export const spaceDeviceEventReducer = createMessageRouter<
         payload.memberId,
       ]),
     ]),
+    ...SpaceDeviceControlAttr.released(
+      SpaceDeviceControlAttr.released
+        .from(state)
+        .filter((id) => id !== payload.memberId)
+    ),
     ...SpaceDeviceControlAttr.controls({
       ...SpaceDeviceControlAttr.controls.from(state),
       [payload.memberId]: { clientId: payload.clientId, token: payload.token },
     }),
   }))
+  .on(SpaceDeviceControlReleased, (state, _ctx, { payload }) => {
+    const controls = { ...SpaceDeviceControlAttr.controls.from(state) };
+    delete controls[payload.memberId];
+    return {
+      ...state,
+      ...SpaceDeviceControlAttr.initialized([
+        ...new Set([
+          ...SpaceDeviceControlAttr.initialized.from(state),
+          payload.memberId,
+        ]),
+      ]),
+      ...SpaceDeviceControlAttr.released([
+        ...new Set([
+          ...SpaceDeviceControlAttr.released.from(state),
+          payload.memberId,
+        ]),
+      ]),
+      ...SpaceDeviceControlAttr.controls(controls),
+    };
+  })
   .on(SpaceDeviceRosterChanged, (state, _ctx, { payload }) => ({
     ...state,
     ...SpaceDeviceControlAttr.roster(payload.roster),
   }));
-
-export function spaceDeviceRosterChanges(
-  state: RoomState,
-  roster: readonly RoomActor[]
-): boolean {
-  return (
-    JSON.stringify(SpaceDeviceControlAttr.roster.from(state)) !==
-    JSON.stringify(roster)
-  );
-}
-export function spaceDevicePresenceEvents(
-  state: RoomState,
-  roster: readonly RoomActor[],
-  token: string
-): Message[] {
-  const controls = { ...SpaceDeviceControlAttr.controls.from(state) };
-  const initialized = new Set(SpaceDeviceControlAttr.initialized.from(state));
-  const events: Message[] = [SpaceDeviceRosterChanged({ roster })];
-  for (const actor of roster) {
-    if (
-      !isViewingSpaceClient(actor.clientId) ||
-      Object.hasOwn(controls, actor.id)
-    )
-      continue;
-    const nextToken = initialized.has(actor.id)
-      ? token
-      : initialSpaceDeviceToken(actor.clientId);
-    controls[actor.id] = { clientId: actor.clientId, token: nextToken };
-    events.push(
-      SpaceDeviceControlChanged({
-        memberId: actor.id,
-        clientId: actor.clientId,
-        token: nextToken,
-      })
-    );
-  }
-  return events;
-}

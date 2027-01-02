@@ -212,6 +212,7 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       }}
       dataSet={{ component: 'SpaceShell', ...props.dataSet }}
     >
+      <Show when={props.tabStrip}>{props.tabStrip}</Show>
       <SpaceBar {...props} banner={banner()} bannerInBar={place.inBar()} />
       <SpaceSessionToasts
         session={session}
@@ -289,6 +290,8 @@ export type SpaceShellChrome = {
    */
   endActionPending?: boolean | undefined;
   onMinimize?: (() => void) | undefined;
+  /** Optional browser-style strip of open space tabs rendered above the bar. */
+  tabStrip?: JSX.Element | undefined;
   /**
    * Under row 1: a refused change, the host gone offline. Rendered once;
    * nothing shows while it renders nothing.
@@ -547,6 +550,7 @@ function Where(props: SpaceBarProps): JSX.Element {
 
 export function SpectatorBanner(props: {
   readonly pending: boolean;
+  readonly released?: boolean | undefined;
   readonly notice: string;
   readonly onTakeControl: () => void;
 }): JSX.Element {
@@ -554,12 +558,12 @@ export function SpectatorBanner(props: {
   return (
     <div
       class={styles['spectatorBanner']}
-      data-control="following"
+      data-control={props.released ? 'released' : 'following'}
       data-testid="space-device-control-status"
     >
       <span class={styles['spectatorLabel']} role="status">
         <EyeIcon size="sm" />
-        {t`Spectating`}
+        {props.released ? t`Control released` : t`Spectating`}
       </span>
       <Show
         when={!props.notice}
@@ -577,13 +581,21 @@ export function SpectatorBanner(props: {
           class={styles['spectatorReason']}
           data-testid="space-device-reason"
         >
-          {t`Another device is in control.`}
+          {props.released
+            ? t`No device is in control.`
+            : t`Another device is in control.`}
         </span>
       </Show>
       <Button
         size="sm"
         variant="ghost"
-        title={props.pending ? t`Switching…` : t`Take over`}
+        title={
+          props.pending
+            ? t`Switching…`
+            : props.released
+              ? t`Take control`
+              : t`Take over`
+        }
         aria-label={props.pending ? t`Switching…` : t`Take over on this device`}
         endIcon={<ArrowRightIcon size="sm" />}
         disabled={props.pending}

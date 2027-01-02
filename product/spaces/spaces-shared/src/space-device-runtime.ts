@@ -10,6 +10,7 @@ import { dinosaurMeetups } from '@product/spaces-device-shared/dinosaur-meetup';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   PreviewPuzzlePath,
+  ReleaseSpaceDevice,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   spaceDeviceControlFor,
@@ -121,7 +122,9 @@ export function seatedSpaceModule(
           : { ...command, clientId: issuingDeviceId(command, clientId) },
         identity
       );
-      return UseSpaceDevice.is(command.payload) && result.ok
+      return (UseSpaceDevice.is(command.payload) ||
+        ReleaseSpaceDevice.is(command.payload)) &&
+        result.ok
         ? { ok: true, events: [] }
         : result;
     },

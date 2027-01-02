@@ -53,7 +53,9 @@ function SpaceRoomCandidates(props: {
   let previousIds = new Set<string>();
   const leftIds = new Set<string>();
   const viewedIds = createMemo(() =>
-    Array.from(new Set([...props.spaceIds, ...rooms.viewingIds()]))
+    Array.from(
+      new Set([...props.spaceIds, ...rooms.viewingIds(), ...rooms.previewIds()])
+    )
   );
   createSteadyEffect(
     () => ({

@@ -126,6 +126,7 @@ export function SpaceVisit(
             activity={props.visit.activity}
             onSettings={props.visit.onSettings}
             onMinimize={props.visit.onMinimize}
+            tabStrip={props.visit.tabStrip}
             onLeave={props.visit.onLeave}
             onStop={props.visit.onStop}
             endActionPending={props.visit.endActionPending}

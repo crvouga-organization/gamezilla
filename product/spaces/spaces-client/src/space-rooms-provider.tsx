@@ -14,6 +14,12 @@ const SpacePresenceProbes = deferredComponent(
   { fallback: () => null }
 );
 
+const SpaceIdleAutoCloseManager = deferredComponent(
+  () => import('./space-idle-auto-close'),
+  'SpaceIdleAutoCloseManager',
+  { fallback: () => null }
+);
+
 export function AppSpaceRoomsProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -26,6 +32,7 @@ export function AppSpaceRoomsProvider(props: {
           <HostingAccount>
             <Show when={dbReady()}>
               <SpacePresenceProbes />
+              <SpaceIdleAutoCloseManager />
             </Show>
             {props.children}
           </HostingAccount>

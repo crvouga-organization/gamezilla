@@ -51,6 +51,8 @@ import {
   spaceActivityEvtNs,
 } from './space-activity';
 import {
+  ReleaseSpaceDevice,
+  releaseSpaceDevice,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
   unwrapSpaceDeviceCommand,
@@ -321,6 +323,8 @@ function handleSpaceCommand(
 ): HandleResult {
   if (UseSpaceDevice.is(command.payload))
     return useSpaceDevice(state, command, identity);
+  if (ReleaseSpaceDevice.is(command.payload))
+    return releaseSpaceDevice(state, command, identity);
   const checked = unwrapSpaceDeviceCommand(state, command, identity, {
     allowUninitialized:
       !route.authority &&

@@ -12,11 +12,13 @@ import {
   SubmitSimulationInput,
 } from '@product/game-simulation-shared/simulation-messages';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { spaceDeviceReleased } from '@product/spaces-device-shared/space-device-in-control';
 import { Increment } from '../src/counter';
 import { SelectGame } from '../src/games';
 import { NoteActivity } from '../src/space-activity';
 import {
   PreviewPuzzlePath,
+  ReleaseSpaceDevice,
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
   spaceDeviceControlFor,
@@ -448,4 +450,66 @@ test('leaving and rejoining revokes the old control token while a disconnect ret
   );
   expect(SpaceDeviceControlAttr.controls.from(r.state)).toEqual({});
   expect(SpaceDeviceControlAttr.roster.from(r.state)).toEqual([]);
+});
+
+test('releasing control frees a user across instances without disturbing other users, and stays released until claimed', () => {
+  const r = room();
+  r.presence([a, b, c]);
+  const aliceToken = r.control('alice')?.token ?? '';
+  const bobToken = r.control('bob')?.token ?? '';
+
+  expect(
+    r.post(
+      ReleaseSpaceDevice({ clientId: 'second', expectedToken: aliceToken }),
+      'alice',
+      'second'
+    ).ok
+  ).toBe(false);
+
+  expect(
+    r.post(
+      wrapped(
+        'first',
+        aliceToken,
+        ReleaseSpaceDevice({ clientId: 'first', expectedToken: aliceToken })
+      ),
+      'alice',
+      'first'
+    ).ok
+  ).toBe(false);
+
+  expect(
+    r.post(
+      ReleaseSpaceDevice({ clientId: 'first', expectedToken: aliceToken }),
+      'alice',
+      'first'
+    ).ok
+  ).toBe(true);
+  expect(r.control('alice')).toBeUndefined();
+  expect(spaceDeviceReleased(r.state, 'alice')).toBe(true);
+  expect(r.control('bob')?.clientId).toBe('third');
+  expect(r.post(wrapped('third', bobToken), 'bob', 'third').ok).toBe(true);
+  expect(r.post(wrapped('first', aliceToken), 'alice', 'first').ok).toBe(false);
+
+  r.presence([b, c]);
+  r.presence([a, b, c]);
+  expect(r.control('alice')).toBeUndefined();
+  expect(spaceDeviceReleased(r.state, 'alice')).toBe(true);
+
+  expect(
+    r.post(
+      UseSpaceDevice({ clientId: 'second', expectedToken: null }),
+      'alice',
+      'second'
+    ).ok
+  ).toBe(true);
+  expect(r.control('alice')?.clientId).toBe('second');
+  expect(spaceDeviceReleased(r.state, 'alice')).toBe(false);
+  expect(
+    r.post(
+      wrapped('second', r.control('alice')?.token ?? ''),
+      'alice',
+      'second'
+    ).ok
+  ).toBe(true);
 });

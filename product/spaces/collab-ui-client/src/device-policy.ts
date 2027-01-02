@@ -19,12 +19,14 @@ export type DeviceControlProps = {
   readonly hostWaiting?: boolean;
   readonly checking?: boolean;
   readonly following: boolean;
+  readonly controlReleased?: boolean;
   readonly online: boolean;
   readonly controllerAbsent?: boolean;
   readonly offlineGuests?: string;
   readonly pending?: boolean;
   readonly failed?: boolean;
   readonly onTakeControl: () => void;
+  readonly onReleaseControl?: (() => void) | undefined;
 };
 
 export function waiting(state: DeviceControlProps) {

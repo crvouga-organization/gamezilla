@@ -4,27 +4,47 @@ import {
   createRoomSnapshot,
   createRoomStatus,
 } from '@platform/room-client/room-signals';
-import type { RoomActor } from '@platform/room-shared/types';
+import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { spaceDeviceReleased } from '@product/spaces-device-shared/space-device-in-control';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+import {
+  isViewingSpaceClient,
+  spaceDeviceClientId,
+} from '@product/spaces-device-shared/space-presence-client-id';
+import { ClassroomBoard, GamesRoomAttr } from '@product/spaces-shared/games';
 import {
   idleMemberIds,
   nextIdleChangeAt,
   SpaceActivityAttr,
 } from '@product/spaces-shared/space-activity';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { SpaceQuietRoomAttr } from '@product/spaces-shared/space-quiet';
 import { type Accessor, createMemo } from 'solid-js';
 import { useRosterThroughDrops } from './ids-through-drops';
 import { type PresencePerson, presencePeople } from './presence-people';
+import { useHeldGameOf } from './space-module-context';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import { useOwnSpaceActivity } from './use-own-space-activity';
+
+export type SpacePreviewControlState =
+  | 'controlling'
+  | 'spectating'
+  | 'released'
+  | 'none';
 
 export type OpenSpacePeople = {
   readonly people: Accessor<readonly PresencePerson[]>;
   readonly live: Accessor<boolean>;
   readonly selectedGameId: Accessor<string | null>;
+  readonly selectedScreen: Accessor<string>;
+  readonly heldGameId: Accessor<string | null>;
+  readonly hasActiveLesson: Accessor<boolean>;
+  readonly controlState: Accessor<SpacePreviewControlState>;
+  readonly allIdle: Accessor<boolean>;
   readonly isLoading: Accessor<boolean>;
 };
 
@@ -85,22 +105,57 @@ function useOpenSpaceRoom(spaceId: Accessor<string>) {
   };
 }
 
-const SELECTED_GAME_KEY = 'games/selected';
+function previewControlState(
+  snapshot: RoomState,
+  memberId: string,
+  clientId: string | null
+): SpacePreviewControlState {
+  if (!memberId) return 'none';
+  if (spaceDeviceReleased(snapshot, memberId)) return 'released';
+  const control = SpaceDeviceControlAttr.controls.from(snapshot)[memberId];
+  if (control === undefined) return 'none';
+  if (clientId === null) return 'spectating';
+  return control.clientId === spaceDeviceClientId(clientId)
+    ? 'controlling'
+    : 'spectating';
+}
 
-function readSelectedGameId(state: object): string | null {
-  const value: unknown = Object.getOwnPropertyDescriptor(
-    state,
-    SELECTED_GAME_KEY
-  )?.value;
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+function areAllPresentIdle(
+  snapshot: RoomState,
+  roster: readonly RoomActor[]
+): boolean {
+  const viewing = roster.filter((actor) =>
+    isViewingSpaceClient(actor.clientId)
+  );
+  if (viewing.length === 0) return false;
+  const quiet = SpaceQuietRoomAttr.quiet.from(snapshot);
+  return viewing.every((actor) => quiet[actor.clientId] === true);
+}
+
+function useSpaceSnapshotFacts(
+  snapshot: Accessor<RoomState>,
+  roster: Accessor<readonly RoomActor[]>,
+  entry: ReturnType<typeof useSpaceOpenRoomEntry>
+) {
+  const myId = useMyId();
+  const heldGameOf = useHeldGameOf();
+  return {
+    selectedGameId: createMemo(() => GamesRoomAttr.selected.from(snapshot())),
+    selectedScreen: createMemo(() => GamesRoomAttr.screen.from(snapshot())),
+    heldGameId: createMemo(() => heldGameOf(snapshot())?.game ?? null),
+    hasActiveLesson: createMemo(() => ClassroomBoard.from(snapshot()) !== null),
+    controlState: createMemo(() =>
+      previewControlState(snapshot(), myId(), entry()?.clientId ?? null)
+    ),
+    allIdle: createMemo(() => areAllPresentIdle(snapshot(), roster())),
+  };
 }
 
 export function useOpenSpacePeople(spaceId: Accessor<string>): OpenSpacePeople {
-  const { people, snapshot, live, isLoading } = useOpenSpaceRoom(spaceId);
-  const selectedGameId = createMemo(() => readSelectedGameId(snapshot()));
-  return { people, live, selectedGameId, isLoading };
+  const { entry, roster, people, snapshot, live, isLoading } =
+    useOpenSpaceRoom(spaceId);
+  const facts = useSpaceSnapshotFacts(snapshot, roster, entry);
+  return { people, live, ...facts, isLoading };
 }
 
 export function useOpenSpacePresence(
@@ -109,6 +164,7 @@ export function useOpenSpacePresence(
   const { entry, roster, snapshot, live, people, online, isLoading } =
     useOpenSpaceRoom(spaceId);
   const myId = useMyId();
+  const facts = useSpaceSnapshotFacts(snapshot, roster, entry);
   const activity = createMemo(() =>
     SpaceActivityAttr.activity.from(snapshot())
   );
@@ -141,11 +197,10 @@ export function useOpenSpacePresence(
     roster().some((actor) => actor.id === myId())
       ? idle().has(myId())
       : own.idle();
-  const selectedGameId = createMemo(() => readSelectedGameId(snapshot()));
   return {
     people,
     live,
-    selectedGameId,
+    ...facts,
     isLoading,
     roster,
     idle,

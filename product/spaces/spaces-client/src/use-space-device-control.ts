@@ -3,6 +3,7 @@ import type { RoomActor } from '@platform/room-shared/types';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
+  ReleaseSpaceDevice,
   SpaceDeviceControlAttr,
   UseSpaceDevice,
 } from '@product/spaces-shared/space-device-control';
@@ -82,10 +83,45 @@ function viewingDeviceIds(
   );
 }
 
+function useDeviceControlActions(args: {
+  readonly clientId: () => string | null;
+  readonly online: () => boolean;
+  readonly following: () => boolean;
+  readonly token: () => string | null;
+  readonly take: ReturnType<typeof useSpaceDeviceTakeover>['take'];
+}) {
+  return {
+    takeControl: () => {
+      const id = args.clientId();
+      if (id === null || !args.online() || !args.following()) return;
+      args.take(
+        UseSpaceDevice({
+          clientId: id,
+          expectedToken: args.token(),
+        })
+      );
+    },
+    releaseControl: () => {
+      const id = args.clientId();
+      const token = args.token();
+      if (id === null || !args.online() || args.following() || !token) return;
+      args.take(
+        ReleaseSpaceDevice({
+          clientId: id,
+          expectedToken: token,
+        })
+      );
+    },
+  };
+}
+
 export function useSpaceDeviceControl() {
   const memberId = useMyId();
   const clientId = useSpaceRoomClientId();
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
+  const releasedMembers = useSpaceRoomSelector(
+    SpaceDeviceControlAttr.released.from
+  );
   const connected = useSpaceRoomStatusField('isConnected');
   const synced = useSpaceRoomStatusField('isSynced');
   const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
@@ -103,11 +139,15 @@ export function useSpaceDeviceControl() {
     online() ? (entry()?.room ?? null) : null
   );
   const control = createMemo(() => controls()[memberId()]);
+  const controlReleased = createMemo(() =>
+    releasedMembers().includes(memberId())
+  );
   const inControl = useSpaceInControl(() => spaceId() ?? '');
   const following = () => viewing() && !inControl();
   const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,
+    controlReleased,
     pending: takeover.pending,
     failed: takeover.failed,
     following,
@@ -115,16 +155,16 @@ export function useSpaceDeviceControl() {
     network,
     ...useGuestConnections(online),
     controllerAbsent: () =>
-      online() && following() && !devices().has(control()?.clientId ?? ''),
-    takeControl: () => {
-      const id = clientId();
-      if (id === null || !online() || !following()) return;
-      takeover.take(
-        UseSpaceDevice({
-          clientId: id,
-          expectedToken: control()?.token ?? null,
-        })
-      );
-    },
+      online() &&
+      following() &&
+      !controlReleased() &&
+      !devices().has(control()?.clientId ?? ''),
+    ...useDeviceControlActions({
+      clientId,
+      online,
+      following,
+      token: () => control()?.token ?? null,
+      take: takeover.take,
+    }),
   };
 }

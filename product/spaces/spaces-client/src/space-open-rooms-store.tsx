@@ -43,6 +43,8 @@ type SpaceOpenRoomsApi = {
   readonly dispatch: (spaceId: string, payload: RoomCommandPayload) => void;
   readonly viewingIds: Accessor<ReadonlySet<string>>;
   readonly view: (spaceId: string) => () => void;
+  readonly previewIds: Accessor<ReadonlySet<string>>;
+  readonly subscribePreview: (spaceId: string) => () => void;
   readonly clientId: (
     spaceId: string,
     installId: string,
@@ -132,6 +134,8 @@ type ApiDeps = {
   readonly recentActions: RecentTasks;
   readonly viewingIds: Accessor<ReadonlySet<string>>;
   readonly changeView: (spaceId: string, difference: number) => void;
+  readonly previewIds: Accessor<ReadonlySet<string>>;
+  readonly changePreview: (spaceId: string, difference: number) => void;
   readonly pendingRef: PendingRef;
   readonly committed: { readonly current: EntryMap };
 };
@@ -140,7 +144,14 @@ function createSpaceOpenRoomsApi(deps: ApiDeps): SpaceOpenRoomsApi {
   const sessionRef: { current: SpaceOpenSessionStore | null } = {
     current: null,
   };
-  const { history, recentActions, committed, pendingRef, changeView } = deps;
+  const {
+    history,
+    recentActions,
+    committed,
+    pendingRef,
+    changeView,
+    changePreview,
+  } = deps;
   onCleanup(() => sessionRef.current?.dispose());
   return {
     history,
@@ -159,6 +170,11 @@ function createSpaceOpenRoomsApi(deps: ApiDeps): SpaceOpenRoomsApi {
     view: (spaceId) => {
       changeView(spaceId, 1);
       return () => changeView(spaceId, -1);
+    },
+    previewIds: deps.previewIds,
+    subscribePreview: (spaceId) => {
+      changePreview(spaceId, 1);
+      return () => changePreview(spaceId, -1);
     },
     getEntry: (spaceId) => committed.current.get(spaceId) ?? null,
     dispatch: (spaceId, payload) => {
@@ -182,6 +198,8 @@ export function SpaceOpenRoomsStoreProvider(props: {
 }): JSX.Element {
   const [entries, setEntries] = createSignal<EntryMap>(new Map());
   const { viewingIds, changeView } = createViewTracking();
+  const { viewingIds: previewIds, changeView: changePreview } =
+    createViewTracking();
   const pendingRef: PendingRef = { current: createSpaceOpenRoomsPending() };
   const committed: { current: EntryMap } = { current: new Map() };
   const setEntry = createRegistryWriter(
@@ -197,6 +215,8 @@ export function SpaceOpenRoomsStoreProvider(props: {
     recentActions,
     viewingIds,
     changeView,
+    previewIds,
+    changePreview,
     pendingRef,
     committed,
   });

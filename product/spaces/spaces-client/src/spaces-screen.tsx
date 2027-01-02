@@ -25,7 +25,10 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
-import { useSpaceOpenRoomEntries } from './space-open-rooms-store';
+import {
+  useOptionalSpaceOpenRooms,
+  useSpaceOpenRoomEntries,
+} from './space-open-rooms-store';
 import { openSpaceDetail } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
@@ -67,15 +70,77 @@ function useOpenNewSpace(): Creation['operation'] {
   };
 }
 
-function useSpacesCardActions() {
+function usePreviewSubscriptions() {
+  const rooms = useOptionalSpaceOpenRooms();
+  const [pinnedIds, setPinnedIds] = createSignal<ReadonlySet<string>>(
+    new Set()
+  );
+  const hoverSubs = new Map<string, () => void>();
+  const pinnedSubs = new Map<string, () => void>();
+  onCleanup(() => {
+    for (const stop of hoverSubs.values()) stop();
+    hoverSubs.clear();
+    for (const stop of pinnedSubs.values()) stop();
+    pinnedSubs.clear();
+  });
+  const onPreviewHover = (spaceId: string, hovering: boolean): void => {
+    if (rooms === null) return;
+    if (hovering) {
+      if (!hoverSubs.has(spaceId)) {
+        hoverSubs.set(spaceId, rooms.subscribePreview(spaceId));
+      }
+      return;
+    }
+    const stop = hoverSubs.get(spaceId);
+    if (stop !== undefined) {
+      hoverSubs.delete(spaceId);
+      stop();
+    }
+  };
+  const onToggleSubscribe = (spaceId: string): void => {
+    if (rooms === null) return;
+    const existing = pinnedSubs.get(spaceId);
+    if (existing !== undefined) {
+      pinnedSubs.delete(spaceId);
+      existing();
+      setPinnedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(spaceId);
+        return next;
+      });
+      return;
+    }
+    pinnedSubs.set(spaceId, rooms.subscribePreview(spaceId));
+    setPinnedIds((prev) => {
+      const next = new Set(prev);
+      next.add(spaceId);
+      return next;
+    });
+  };
+  return { pinnedIds, onPreviewHover, onToggleSubscribe };
+}
+
+function useSpacesCardActions(
+  spaces: () => readonly {
+    readonly spaceId: string;
+    readonly canStop?: boolean | undefined;
+  }[]
+) {
   const link = useSpaceLink();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
+  const previews = usePreviewSubscriptions();
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
     null
   );
   const [lastRenamingSpaceId, setLastRenamingSpaceId] = createSignal('');
+  const onClose = (spaceId: string): void => {
+    const card = spaces().find((each) => each.spaceId === spaceId);
+    if (card?.canStop === true) requestStopSpace(spaceId);
+    else requestLeaveSpace(spaceId);
+  };
   const cardActions: SpaceCardQuickActions = {
+    onClose,
     onStop: (spaceId) => requestStopSpace(spaceId),
     onLeave: (spaceId) => requestLeaveSpace(spaceId),
     onRename: (spaceId) => {
@@ -84,9 +149,12 @@ function useSpacesCardActions() {
     },
     prepareCopyLink: (spaceId) => link.prepare(spaceId, 'copy-link'),
     onCopyLink: (spaceId) => link.copy(spaceId, 'copy-link'),
+    onPreviewHover: previews.onPreviewHover,
+    onToggleSubscribe: previews.onToggleSubscribe,
   };
   return {
     cardActions,
+    pinnedIds: previews.pinnedIds,
     renamingSpaceId,
     lastRenamingSpaceId,
     clearRenaming: () => setRenamingSpaceId(null),
@@ -161,22 +229,26 @@ export function SpacesScreen(): JSX.Element {
   const listReady = useSyncEngine().paintReady;
   const games = useQuickPlayGames();
   const renderGames = () => <LobbyGames games={games()} />;
-  const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
-    useSpacesCardActions();
+  const {
+    cardActions,
+    pinnedIds,
+    renamingSpaceId,
+    lastRenamingSpaceId,
+    clearRenaming,
+  } = useSpacesCardActions(lobby.spaces);
   const openSpace = (spaceId: string): void => {
     void preloadSpaceEntry();
     openSpaceDetail(router, spaceId);
-  };
-  const playNow = (): void => {
-    void preloadSpaceEntry();
-    router.push(PLAY_PATH);
   };
   return (
     <>
       <SpacesScreenView
         status={listReady() ? lobby.status() : 'loading'}
         hostedCount={lobby.hostedCount()}
-        spaces={lobby.spaces()}
+        spaces={lobby.spaces().map((space) => ({
+          ...space,
+          previewSubscribed: pinnedIds().has(space.spaceId),
+        }))}
         filter={filter()}
         onFilterChange={setFilter}
         renderGames={games().length > 0 ? renderGames : undefined}
@@ -198,7 +270,10 @@ export function SpacesScreen(): JSX.Element {
         }
         onStartSpace={startSpace}
         onOpenSpace={openSpace}
-        onPlayNow={playNow}
+        onPlayNow={() => {
+          void preloadSpaceEntry();
+          router.push(PLAY_PATH);
+        }}
         cardActions={active() ? cardActions : undefined}
         wrapLobby={(render) => <DeferredLobby>{render}</DeferredLobby>}
       />

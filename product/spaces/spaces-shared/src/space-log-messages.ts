@@ -98,6 +98,7 @@ export const spaceLogEventReducer: MessageRouter<RoomState, void, RoomState> =
       ...state,
       ...SpaceMembersRoomAttr.stopped(true),
       ...SpaceDeviceControlAttr.controls({}),
+      ...SpaceDeviceControlAttr.released([]),
       ...SpaceDeviceControlAttr.roster([]),
       ...SpaceMembersRoomAttr.seats({}),
     }));
