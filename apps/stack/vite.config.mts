@@ -28,6 +28,7 @@ import {
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
 import { compileWhileDownloading } from '@product/app-shell-vite-server/compile-while-downloading';
+import { crashMaps } from '@product/app-shell-vite-server/crash-maps';
 import {
   compileDesignSystem,
   designSystemViteSetup,
@@ -193,6 +194,7 @@ function devPlugins(): PluginOption[] {
     steadyChunkNames(),
     compileWhileDownloading(START_FILES),
     releaseSignal(process.env),
+    ...crashMaps({ mapsDir: process.env['CRASH_MAPS_DIR'], repoRoot }),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
