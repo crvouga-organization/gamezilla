@@ -1,6 +1,9 @@
-import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, spyOn, test } from 'bun:test';
 import { useSwipeDismiss } from '@platform/ui-client/presence';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
+import { preloadSwipeDismiss } from '../src/swipe-dismiss';
+
+beforeAll(preloadSwipeDismiss);
 
 afterEach(() => {
   cleanup();

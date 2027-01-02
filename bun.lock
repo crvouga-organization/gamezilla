@@ -4299,6 +4299,7 @@
         "@lingui/core": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",

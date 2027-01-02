@@ -1,7 +1,8 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { SpaceCardTestIds } from '@product/collab-ui-client/testing';
@@ -16,6 +17,8 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+
+beforeAll(preloadFloatingMenu);
 
 afterEach(cleanup);
 

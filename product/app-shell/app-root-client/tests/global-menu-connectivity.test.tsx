@@ -1,10 +1,13 @@
-import { describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, test } from 'bun:test';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import { labelInName } from '@platform/a11y-shared/name-rules';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import { Options } from '@platform/ui-semantic-client/semantic-collection';
 import { connectivityMenuAction } from '@product/app-root-client/app-header-global-menu-view';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { renderChrome } from './render-chrome';
+
+beforeAll(preloadFloatingMenu);
 
 const noop = (): void => undefined;
 

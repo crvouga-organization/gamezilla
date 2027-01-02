@@ -1,7 +1,8 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
 import type { RoomActor } from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -37,6 +38,8 @@ import {
   syncEngineDouble,
   watchRows,
 } from './sync-engine-double';
+
+beforeAll(preloadFloatingMenu);
 
 afterEach(cleanup);
 

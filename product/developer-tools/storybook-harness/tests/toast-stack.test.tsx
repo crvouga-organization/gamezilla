@@ -1,8 +1,9 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { LiveSpacePill } from '@platform/ui-client/app-bar';
 import { AppFrameChromeProvider } from '@platform/ui-client/app-frame-chrome';
 import { Notice } from '@platform/ui-client/notice';
+import { preloadSwipeDismiss } from '@platform/ui-client/presence';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import type { ToastPlacement } from '@platform/ui-client/toast-stack';
 import { ToastStack } from '@platform/ui-client/toast-stack';
@@ -10,6 +11,8 @@ import { ToastProvider, useToast } from '@platform/ui-client/toaster';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { renderUi } from './render';
+
+beforeAll(preloadSwipeDismiss);
 
 test('an alert floats outside the page, never changes it, and closes until it changes', () => {
   const [away, setAway] = createSignal(false);

@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Avatar } from '@platform/ui-client/avatar';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';

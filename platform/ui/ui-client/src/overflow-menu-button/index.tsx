@@ -9,7 +9,7 @@ import {
   iconPixels,
   MenuIcon,
 } from '../create-icon/index';
-import { FloatingMenu } from '../floating-menu/index';
+import { DeferredFloatingMenu as FloatingMenu } from '../floating-menu/deferred';
 import type { FloatingMenuPlacement } from '../floating-menu-position';
 import { IconButton, type IconButtonSize } from '../icon-button/index';
 import type { UiCue } from '../theme-context/index';

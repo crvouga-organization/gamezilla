@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, flush, Show } from 'solid-js';
 import { CommandPaletteKbd } from '../command-palette-kbd/index';
 import type { IconComponent } from '../create-icon/index';
-import { FloatingMenu } from '../floating-menu/index';
+import { DeferredFloatingMenu as FloatingMenu } from '../floating-menu/deferred';
 import type {
   FloatingMenuContent,
   FloatingMenuContentRow,

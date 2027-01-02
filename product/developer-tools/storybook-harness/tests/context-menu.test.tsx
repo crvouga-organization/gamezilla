@@ -1,10 +1,11 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { beforeAll, describe, expect, mock, test } from 'bun:test';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import {
   CONTEXT_MENU_WIDTH,
   ContextMenu,
   type ContextMenuGroup,
 } from '@platform/ui-client/context-menu';
+import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import {
   ClipboardPasteIcon,
   CopyIcon,
@@ -16,6 +17,8 @@ import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';
+
+beforeAll(preloadFloatingMenu);
 
 function groups(spy: {
   copy: () => void;

@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { assert } from '@platform/assert-shared/singleton';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { SdkButton } from '@platform/ui-client/button-parts';

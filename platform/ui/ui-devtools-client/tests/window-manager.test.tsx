@@ -1,4 +1,13 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test';
+import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
@@ -17,6 +26,8 @@ import { createSignal } from 'solid-js';
 import { WindowManager } from '../src/window-manager/index';
 import type { WindowPanel } from '../src/window-manager-types';
 import { renderUi } from './render';
+
+beforeAll(preloadFloatingMenu);
 
 function mustAt<T>(items: readonly T[], index: number): T {
   const item = items[index];

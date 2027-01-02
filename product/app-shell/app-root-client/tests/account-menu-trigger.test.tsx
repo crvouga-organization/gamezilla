@@ -1,6 +1,7 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import { labelInName } from '@platform/a11y-shared/name-rules';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import {
   GlobalMenuIdentityRoot,
@@ -19,6 +20,8 @@ import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
+
+beforeAll(preloadFloatingMenu);
 
 afterEach(cleanup);
 

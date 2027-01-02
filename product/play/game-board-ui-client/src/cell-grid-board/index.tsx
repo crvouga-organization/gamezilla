@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { assert } from '@platform/assert-shared/singleton';
 import {
   BoardRefusal,

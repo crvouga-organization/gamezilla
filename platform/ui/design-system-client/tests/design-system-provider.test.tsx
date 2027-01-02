@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, test } from 'bun:test';
 import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
@@ -30,6 +30,9 @@ import { DesignSystemProvider } from '../src/design-system-provider';
 import { useHapticsControlState } from '../src/haptics-preference';
 import { HapticsPreferenceRow } from '../src/preference-switches';
 import { SoundPreferenceRows } from '../src/sound-controls';
+import { preloadFloatingMenu } from '../src/testing';
+
+beforeAll(preloadFloatingMenu);
 
 function Controls(): JSX.Element {
   const cue = useUiCue();

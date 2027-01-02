@@ -1,4 +1,5 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { beforeAll, describe, expect, mock, test } from 'bun:test';
+import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
   SpaceActionBar,
@@ -27,6 +28,8 @@ import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, flush, Loading, Show } from 'solid-js';
 import { renderUi } from './render';
+
+beforeAll(preloadFloatingMenu);
 
 function renderSpace(ui: () => JSX.Element) {
   return renderUi(() => <SurfaceStackProvider>{ui()}</SurfaceStackProvider>);

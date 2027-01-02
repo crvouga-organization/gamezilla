@@ -442,7 +442,12 @@ function stylesheetViolations(
       code.slice(0, match.index).split('\n').length +
       ': test identifiers cannot select presentation'
   );
-  if (profile === 'design-system' && file.path === 'src/tokens.css') return out;
+  if (
+    profile === 'design-system' &&
+    (file.path === 'src/tokens.css' ||
+      file.path === 'src/game-surface-tokens.css')
+  )
+    return out;
   out.push(...shellConstraintViolations(file, code));
   out.push(...rawColorViolations(file.path, code.split('\n')));
   out.push(...literalViolations(file.path, code));

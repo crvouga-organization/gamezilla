@@ -19,7 +19,7 @@ import {
 } from './game-registry-source';
 import type { LoadedGamesRuntime } from './games-bootstrap-runtime';
 import { GamesRegistryProvider } from './games-registry-context';
-import { SpaceModesProvider } from './space-modes-context';
+import { SpaceModesProvider } from './space-modes-provider';
 import { SpaceModuleProvider } from './space-module-context';
 
 const unknownRules = (): never => {

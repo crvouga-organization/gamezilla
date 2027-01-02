@@ -100,6 +100,7 @@ product/infrastructure/infra-shared/tofu/stacks/*/*_override.tf
 
 STEPS_CATALOG.md
 platform/ui/ui-client/src/tokens.css
+platform/ui/ui-client/src/game-surface-tokens.css
 platform/ui/ui-client/src/tokens.json
 platform/ui/ui-shared/src/token-names.ts
 product/app-shell/app-root-shared/locales/*/messages.ts

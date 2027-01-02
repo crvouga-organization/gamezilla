@@ -1,10 +1,13 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
+
+beforeAll(preloadFloatingMenu);
 
 afterEach(cleanup);
 

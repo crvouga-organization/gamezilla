@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';

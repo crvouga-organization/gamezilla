@@ -12,7 +12,11 @@ import { type Accessor, onCleanup, untrack } from 'solid-js';
 import type { UiCue } from './theme-context/index';
 import { useUiCue } from './theme-context/index';
 
-export { type SwipeDismissHandle, useSwipeDismiss } from './swipe-dismiss';
+export {
+  preloadSwipeDismiss,
+  type SwipeDismissHandle,
+  useSwipeDismiss,
+} from './swipe-dismiss';
 
 const ENTER_HOLD_MS = 340;
 

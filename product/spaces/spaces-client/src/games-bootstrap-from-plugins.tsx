@@ -12,7 +12,7 @@ import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context'
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import { GamesRegistryProvider } from './games-registry-context';
-import { SpaceModesProvider } from './space-modes-context';
+import { SpaceModesProvider } from './space-modes-provider';
 import type { SpaceRoomModule } from './space-module-context';
 import { SpaceModuleProvider } from './space-module-context';
 import {

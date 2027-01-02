@@ -11,7 +11,7 @@ import {
   type PushEntrancePhase,
   useOptionalNavigationTransition,
 } from '../navigation-transition';
-import { underlayScrimFor, underlayTransformFor } from '../screen-ghost';
+import { underlayScrimFor, underlayTransformFor } from '../screen-underlay';
 import {
   useOptionalBreakpoint,
   useOptionalReducedMotion,

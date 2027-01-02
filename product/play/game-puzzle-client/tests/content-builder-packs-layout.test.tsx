@@ -1,5 +1,6 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { labelInName } from '@platform/a11y-shared/name-rules';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { CountingTrack } from '@product/game-board-ui-client/diagrams';
@@ -14,6 +15,8 @@ import {
   PHONE,
   row,
 } from './content-builder-fixtures';
+
+beforeAll(prefetchDeferred);
 
 afterEach(cleanup);
 
