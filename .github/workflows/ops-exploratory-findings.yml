@@ -1,11 +1,26 @@
 name: Ops Exploratory Findings
-run-name: "Ops Exploratory Findings · attempt ${{ github.event.workflow_run.run_attempt }} · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+run-name: "Ops Exploratory Findings · attempt ${{ github.event.workflow_run.run_attempt || inputs.attempt }} · source run ${{ github.event.workflow_run.id || inputs.run_id }} · ${{ github.event.workflow_run.head_sha || inputs.sha }}"
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Verify Exploratory Testing]
     branches: [main]
     types: [completed]
+  # GitHub starts no workflow_run for a run that the repository token dispatched, so a dispatched run asks for this itself.
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Exploration run to read
+        required: true
+        type: string
+      attempt:
+        description: Attempt of that run
+        required: true
+        type: string
+      sha:
+        description: Commit that run explored
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -20,21 +35,38 @@ jobs:
   report:
     name: Locate exploration report
     if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.path == '.github/workflows/verify-exploratory-testing.yml' &&
       github.event.workflow_run.head_branch == 'main' &&
-      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
+      github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       ready: ${{ steps.report.outputs.ready }}
     steps:
+      - name: Check that the requested run explored main
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          SOURCE_SHA: ${{ inputs.sha }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg attempt "$ATTEMPT" '
+              .path == ".github/workflows/verify-exploratory-testing.yml" and
+              .head_repository.full_name == $repo and .head_branch == "main" and
+              .event == "workflow_dispatch" and
+              .head_sha == $sha and (.run_attempt | tostring) == $attempt
+            ' >/dev/null
       - id: report
         name: Check for a completed report even if a runner failed
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.attempt }}
         run: |
           set -euo pipefail
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" |
@@ -63,14 +95,14 @@ jobs:
           generate: runtime
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
           github-token: ${{ github.token }}
-          name: exploration-findings-${{ github.event.workflow_run.run_attempt }}
+          name: exploration-findings-${{ github.event.workflow_run.run_attempt || inputs.attempt }}
           path: ${{ runner.temp }}/exploration-findings
       - name: Check the source identity
         env:
-          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
-          SOURCE_URL: ${{ github.event.workflow_run.html_url }}
+          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id || inputs.run_id }}
         run: |
           set -euo pipefail
           jq -se --arg sha "$SOURCE_COMMIT" --arg url "$SOURCE_URL" '

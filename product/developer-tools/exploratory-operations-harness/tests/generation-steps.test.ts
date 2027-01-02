@@ -245,9 +245,11 @@ test('exploration hands validated data to an independent issue writer', () => {
   expect(publish).toContain('workflows: [Verify Exploratory Testing]');
   expect(publish).toContain('runs/$RUN_ID/attempts/$ATTEMPT/jobs');
   expect(publish).toContain('exploratory-testing:report');
-  expect(publish).toContain('run-id: ${{ github.event.workflow_run.id }}');
   expect(publish).toContain(
-    'name: exploration-findings-${{ github.event.workflow_run.run_attempt }}'
+    'run-id: ${{ github.event.workflow_run.id || inputs.run_id }}'
+  );
+  expect(publish).toContain(
+    'name: exploration-findings-${{ github.event.workflow_run.run_attempt || inputs.attempt }}'
   );
   expect(publish).toContain('path: ${{ runner.temp }}/exploration-findings');
   expect(publish).not.toContain(

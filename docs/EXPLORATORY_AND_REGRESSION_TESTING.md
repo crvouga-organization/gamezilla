@@ -111,7 +111,7 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 | Workflow | When | Purpose |
 |---|---|---|
 | `verify-exploratory-testing.yml` | Every 2 hours | Explore and merge results. Compare with a live stack daily. |
-| `ops-exploratory-findings.yml` | After exploration | Validate the attempt and file issues. |
+| `ops-exploratory-findings.yml` | After exploration | Validate the attempt and file issues. Dispatched runs ask for it themselves. |
 | `verify-regression-testing.yml` | Every 15 minutes | Replay cases and open findings on `main`. |
 | `ops-regression-findings.yml` | After replay | Validate evidence and mark issues fixed or reopened. Dispatched replays ask for it themselves. |
 | `verify-exploratory-health.yml` | Every 2 hours | Report gaps in coverage and detection. |

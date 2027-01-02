@@ -269,23 +269,29 @@ test('only the matching regression attempt can resolve or reopen tracked finding
   expect(steps.at(-1)?.['run']).toContain('exploratory-findings.ts resolve');
 });
 
-test('a dispatched replay asks for its findings to be resolved', () => {
-  const verify = readYamlFixture(
-    join(WORKFLOWS, 'verify-regression-testing.yml')
-  );
-  const ops = readYamlFixture(join(WORKFLOWS, 'ops-regression-findings.yml'));
-  const job = 'regression-testing-handoff';
+test.each([
+  ['regression', 'regression-testing-resolve'],
+  ['exploratory', 'report'],
+])('a dispatched %s run starts its own findings workflow', (kind, reader) => {
+  const verify = readYamlFixture(join(WORKFLOWS, `verify-${kind}-testing.yml`));
+  const ops = readYamlFixture(join(WORKFLOWS, `ops-${kind}-findings.yml`));
+  const job = `${kind}-testing-handoff`;
   expect(valueAt(verify, 'jobs', job, 'permissions')).toEqual({
     actions: 'write',
   });
   expect(valueAt(verify, 'jobs', job, 'if')).toContain(
     "github.event_name == 'workflow_dispatch'"
   );
-  expect(
-    valueAt(ops, 'jobs', 'regression-testing-resolve', 'if')
-  ).not.toContain("workflow_run.event == 'workflow_dispatch'");
+  expect(valueAt(ops, 'jobs', reader, 'if')).not.toContain(
+    "workflow_run.event == 'workflow_dispatch'"
+  );
+  const check = stepsOf(ops, reader)[0];
+  expect(check?.['if']).toBe("github.event_name == 'workflow_dispatch'");
+  expect(check?.['run']).toContain(
+    `.path == ".github/workflows/verify-${kind}-testing.yml"`
+  );
   const command = jsonString(stepsOf(verify, job)[0]?.['run']) ?? '';
-  expect(command).toContain('ops-regression-findings.yml --ref main');
+  expect(command).toContain(`ops-${kind}-findings.yml --ref main`);
   const sent = [...command.matchAll(/-f (\w+)=/g)].map((match) => match[1]);
   const inputs = valueAt(ops, 'on', 'workflow_dispatch', 'inputs');
   expect(sent).toEqual(Object.keys(inputs ?? {}));
