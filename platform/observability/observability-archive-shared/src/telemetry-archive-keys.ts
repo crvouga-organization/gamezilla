@@ -72,6 +72,13 @@ export function rawKey(input: {
   return `${hourPrefix(input.environment, input.signal, input.atMs)}${ms}-${input.id}.json`;
 }
 
+const RAW_KEY =
+  /^telemetry\/[a-z0-9-]+\/(?:traces|logs|metrics)\/\d{4}\/\d{2}\/\d{2}\/\d{2}\/\d{13,}-[A-Za-z0-9_-]{1,64}\.json$/;
+
+export function isRawDocumentKey(key: string): boolean {
+  return RAW_KEY.test(key);
+}
+
 export function rollupKey(environment: string, atMs: number): string {
   assertTelemetryEnvironment(environment);
   return `${TELEMETRY_PREFIX}${environment}/${METRIC_ROLLUP_SIGNAL}/${hourPath(atMs)}.json`;
