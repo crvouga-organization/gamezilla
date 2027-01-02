@@ -94,15 +94,39 @@ test('every reader finds the same in a Chess960 position of the standard layout 
   );
 }, 120_000);
 
+// Chess960 spells a castle as king-to-rook (e8h8) and standard chess as
+// king-to-destination (e8g8); both name the same move, so compare hints
+// with castles spelled by their king destination.
+function castleByDestination(
+  hint: ReturnType<typeof suggestChessMove>
+): ReturnType<typeof suggestChessMove> {
+  if (hint === null || !hint.san.startsWith('O-O')) return hint;
+  const file = hint.san.startsWith('O-O-O') ? 'c' : 'g';
+  return { ...hint, uci: `${hint.from}${file}${hint.from[1]}` };
+}
+
 test('the hint is the same in both positions', () => {
   assertProperty(
     'chess960 hint',
     fc.property(game, (positions) => {
       const position = present(positions.at(-1), 'a last position');
-      expect(suggestChessMove(position)).toEqual(
-        suggestChessMove(asStandard(position))
+      expect(castleByDestination(suggestChessMove(position))).toEqual(
+        castleByDestination(suggestChessMove(asStandard(position)))
       );
     }),
     { numRuns: 2 }
+  );
+}, 120_000);
+
+test('a castling hint names the same move in both spellings', () => {
+  const position =
+    '1nbqk2r/1ppp2pp/1b5n/rBp2p2/p3p1P1/N3PP2/PPPP3P/R1BQK1NR b Hh - 2 12 960:518';
+  expect(suggestChessMove(position)).toMatchObject({ uci: 'e8h8', san: 'O-O' });
+  expect(suggestChessMove(asStandard(position))).toMatchObject({
+    uci: 'e8g8',
+    san: 'O-O',
+  });
+  expect(castleByDestination(suggestChessMove(position))).toEqual(
+    castleByDestination(suggestChessMove(asStandard(position)))
   );
 }, 120_000);
