@@ -185,6 +185,9 @@ function observeWorkspaceLayout(
   element: HTMLElement,
   onMeasure: (shape: WorkspaceShape) => void
 ): (() => void) | undefined {
+  // A closed page has no window, and nothing in it can be measured.
+  const view = element.ownerDocument.defaultView;
+  if (!view) return undefined;
   const region = element.closest<HTMLElement>('[data-game-board]');
   const content = element.closest<HTMLElement>('[data-game-board-content]');
   const parent = element.parentElement;
@@ -195,7 +198,7 @@ function observeWorkspaceLayout(
   const read = (): number | undefined => {
     const rem =
       Number.parseFloat(
-        getComputedStyle(element.ownerDocument.documentElement).fontSize
+        view.getComputedStyle(element.ownerDocument.documentElement).fontSize
       ) || 16;
     const held = heldRoom(element);
     const width = element.getBoundingClientRect().width;
@@ -213,11 +216,6 @@ function observeWorkspaceLayout(
     });
     return held;
   };
-  const view = element.ownerDocument.defaultView;
-  if (!view) {
-    read();
-    return undefined;
-  }
   const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
   const observer = createFrameResizeObserver(view, (entries) => {
     if (!workspaceResizeChanged(entries, element, snapshot)) return;
