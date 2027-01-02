@@ -12,6 +12,7 @@ import { appendCompanionFanoutRows } from '@platform/sync-engine-shared/partitio
 import {
   filterPublishableImages,
   NOTIFY_ONLY,
+  projectPublishableImages,
 } from '@platform/sync-engine-shared/row-image-guard';
 import {
   fanoutRowsForCapture,
@@ -103,11 +104,10 @@ function filterPublishableTopics(
 ): Map<Topic, Record<string, QueryRow[]>> {
   const publishable = new Map<Topic, Record<string, QueryRow[]>>();
   for (const [topic, topicRows] of partitioned) {
-    if (
-      fanoutRowsWithinCap(topicRows) &&
-      filterPublishableImages(topicRows, topicMap, ctx) === topicRows
-    )
-      publishable.set(topic, topicRows);
+    const projected = projectPublishableImages(topicRows, topicMap, ctx);
+    if (projected !== null && fanoutRowsWithinCap(projected)) {
+      publishable.set(topic, projected);
+    }
   }
   return publishable;
 }

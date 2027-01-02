@@ -3,8 +3,16 @@ import { NOTIFY_ONLY } from '@platform/sync-engine-shared/row-image-guard';
 import {
   SERVER_PRIVATE,
   type TopicMap,
+  type TopicMapCtx,
   type TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { getLoadedChessHistoryCodec } from '@product/match-history-shared/match-history-codec-registry';
+import {
+  hasMatchHistoryBinaryFlag,
+  MATCH_HISTORY_META,
+} from '@product/match-history-shared/match-history-meta';
+import { decodeUnionSessionGameRow } from '@product/match-history-shared/match-history-sql';
 import {
   hasErasedMatchHistorySeat,
   MATCH_HISTORY_TOPIC_MAP,
@@ -76,11 +84,65 @@ const ownerPrivate = {
   rowImage: noRowImage,
 } satisfies TopicMapEntry;
 
+function nonEmptyText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+function projectSettledGameRow(
+  row: QueryRow,
+  matchId: string,
+  mhRow: QueryRow
+): QueryRow | null {
+  const meta = mhRow['meta'];
+  if (MATCH_HISTORY_META.unpack(meta) === null) return null;
+  const needsChess = hasMatchHistoryBinaryFlag(meta);
+  const codec = needsChess ? getLoadedChessHistoryCodec() : undefined;
+  if (needsChess && codec === undefined) return null;
+  return decodeUnionSessionGameRow(
+    {
+      ...row,
+      match_id: matchId,
+      white_id: mhRow['white_id'] ?? row['white_id'],
+      black_id: mhRow['black_id'] ?? row['black_id'],
+      fen: row['fen'] ?? '',
+      pgn: row['pgn'] ?? '',
+      revision: row['revision'] ?? 0,
+      turn: row['turn'] ?? '',
+      reason: row['reason'] ?? '',
+      draw_offer_by: row['draw_offer_by'] ?? '',
+      rematch_offer_by: row['rematch_offer_by'] ?? '',
+      mh_m: meta,
+      mh_r: mhRow['ratings'] ?? null,
+      mh_p: mhRow['payload'] ?? null,
+      mh_begun: 1,
+    },
+    codec
+  );
+}
+
+function projectChessMultiplayerGameRow(
+  row: QueryRow,
+  _ctx: TopicMapCtx,
+  allRows: Readonly<Record<string, readonly QueryRow[]>>
+): QueryRow | null {
+  const id = nonEmptyText(row['id']);
+  if (id === undefined) return null;
+  const matchId = nonEmptyText(row['match_id']) ?? id;
+  if (row['outcome'] === 'ongoing') {
+    if (nonEmptyText(row['fen']) === undefined) return null;
+    return row['match_id'] === matchId ? row : { ...row, match_id: matchId };
+  }
+  const mhRow = allRows['match_history']?.find((mh) => mh['id'] === id);
+  return mhRow === undefined
+    ? null
+    : projectSettledGameRow(row, matchId, mhRow);
+}
+
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
-    rowImage: NOTIFY_ONLY,
+    rowImage: { project: projectChessMultiplayerGameRow },
     reachesBehindBookmarks: (row) =>
       rowOwners(row).some((id) => id.startsWith('deleted:')) ||
       hasErasedMatchHistorySeat(row['meta']),

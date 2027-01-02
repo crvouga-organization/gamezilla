@@ -3,47 +3,29 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   compareCheckpoint,
   isContiguousNext,
+  isContiguousRange,
 } from '@platform/sync-engine-shared/push-applied';
 import type { SnapshotPosition } from '@platform/sync-engine-shared/v2';
+import type {
+  AppliedChange,
+  FollowedList,
+  Moment,
+  NamedList,
+  OwnSave,
+  RecalledList,
+  TopicNumbers,
+} from './list-positions-types';
 
-export type TopicNumbers = ReadonlyMap<Topic, string>;
-
-export type RowsByTable<Row> = Readonly<Record<string, readonly Row[]>>;
-
-export type RecalledList = {
-  readonly scope: string;
-  readonly name: string;
-  readonly code: string;
-  readonly answeredAtMs: number;
-  readonly numbers: TopicNumbers;
-};
-
-export type NamedList = { readonly scope: string; readonly name: string };
-
-export type FollowedList = {
-  readonly name: string;
-  readonly topics: ReadonlySet<Topic>;
-};
-
-type RowIds = readonly string[];
-
-export type OwnSave = {
-  readonly numbers: Readonly<Record<Topic, string>>;
-  readonly rows: RowsByTable<string> | null;
-  readonly holds: (list: NamedList, table: string | null) => boolean;
-  readonly heldIds?: (list: FollowedList, table: string, ids: RowIds) => RowIds;
-};
-
-export type AppliedChange = {
-  readonly topic: Topic;
-  readonly number: string;
-  readonly saves: number;
-  readonly rows: RowsByTable<Readonly<Record<string, unknown>>>;
-  readonly shownIn: Iterable<string>;
-  readonly isComplete: (scope: string) => boolean;
-};
-
-export type Moment = { readonly numbers: TopicNumbers; readonly saves: number };
+export type {
+  AppliedChange,
+  FollowedList,
+  Moment,
+  NamedList,
+  OwnSave,
+  RecalledList,
+  RowsByTable,
+  TopicNumbers,
+} from './list-positions-types';
 
 type Numbers = Map<Topic, string>;
 
@@ -83,10 +65,14 @@ function raise(numbers: Numbers, topic: Topic, number: string): boolean {
 function step(
   numbers: Numbers | null | undefined,
   topic: Topic,
-  number: string
+  number: string,
+  coversFrom?: string
 ): boolean {
-  if (numbers == null) return false;
-  if (!isContiguousNext(numberIn(numbers, topic), number)) return false;
+  if (
+    numbers == null ||
+    !isContiguousRange(numberIn(numbers, topic), number, coversFrom)
+  )
+    return false;
   numbers.set(topic, number);
   return true;
 }
@@ -256,27 +242,31 @@ export class ListPositions {
   pass(
     topic: Topic,
     number: string,
-    isTouched: (list: NamedList) => boolean
+    isTouched: (list: NamedList) => boolean,
+    coversFrom?: string
   ): void {
     for (const [scope, list] of this.lists) {
       if (isTouched({ scope, name: list.name })) continue;
-      step(list.question?.numbers, topic, number);
-      if (list.shown.has(topic)) step(list.shown, topic, number);
-      if (step(list.confirmed, topic, number)) this.changed(scope);
+      step(list.question?.numbers, topic, number, coversFrom);
+      if (list.shown.has(topic)) step(list.shown, topic, number, coversFrom);
+      if (step(list.confirmed, topic, number, coversFrom)) this.changed(scope);
     }
   }
 
   applied(change: AppliedChange): void {
-    const { topic, number, saves, rows } = change;
+    const { topic, number, coversFrom, saves, rows } = change;
     for (const scope of change.shownIn) {
       const list = this.lists.get(scope);
       if (list === undefined || list.confirmed === null) continue;
       const shown = this.shows(list, topic);
-      const isCertain =
-        compareCheckpoint(shown, numberIn(list.confirmed, topic)) === 0;
-      if (isCertain && change.isComplete(scope)) {
-        if (step(list.confirmed, topic, number)) this.changed(scope);
-      } else if (isContiguousNext(shown, number)) list.shown.set(topic, number);
+      if (
+        compareCheckpoint(shown, numberIn(list.confirmed, topic)) === 0 &&
+        change.isComplete(scope)
+      ) {
+        if (step(list.confirmed, topic, number, coversFrom))
+          this.changed(scope);
+      } else if (isContiguousRange(shown, number, coversFrom))
+        list.shown.set(topic, number);
     }
     this.repay(rows, saves);
   }

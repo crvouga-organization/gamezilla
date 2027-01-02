@@ -6,6 +6,7 @@ export type DispatchableTxItem = {
   readonly kind: 'read' | 'write';
   readonly query: Sql<Record<string, unknown>>;
   readonly hasReturning?: boolean;
+  readonly skipAllNullRows?: boolean;
   readonly parseCell: (
     cell: unknown,
     timestampColumns: ReadonlySet<string>
@@ -39,7 +40,9 @@ function projectionForItem(
   }
   return item.hasReturning === true
     ? raw(
-        `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
+        item.skipAllNullRows === true
+          ? `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r WHERE _r IS NOT NULL) AS _r${String(index)}`
+          : `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
       )
     : raw(`(SELECT count(*) FROM _w${String(index)}) AS _c${String(index)}`);
 }

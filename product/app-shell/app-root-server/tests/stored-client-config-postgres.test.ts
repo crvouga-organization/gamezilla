@@ -173,9 +173,9 @@ test('only the latest settings are kept', async () => {
   const db = await openDatabase();
   const watched = weighing(db);
   for (let round = 0; round <= MOST_KEPT_CONFIG_VALUES; round += 1) {
-    await put(db, 'permission_policy', { round });
-    await read(watched.db);
+    await put(db, `setting_${String(round)}`, { round });
   }
+  await read(watched.db);
   const versions: unknown[] = [];
   await readStoredClientConfig(
     Object.assign(Object.create(db), {

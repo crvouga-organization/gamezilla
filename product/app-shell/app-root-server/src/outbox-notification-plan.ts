@@ -5,7 +5,7 @@ import {
   type TopicChanges,
 } from '@platform/sync-engine-shared/owner-changes';
 import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
-import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
+import { projectPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { userTopic } from '@product/app-module-shared/sync';
@@ -43,11 +43,14 @@ function filterPublishableTopics(
 ): Map<Topic, Record<string, QueryRow[]>> {
   const publishable = new Map<Topic, Record<string, QueryRow[]>>();
   for (const [topic, topicRows] of partitioned) {
-    if (
-      fanoutRowsWithinCap(topicRows) &&
-      filterPublishableImages(topicRows, args.topicMap, args.ctx) === topicRows
-    )
-      publishable.set(topic, topicRows);
+    const projected = projectPublishableImages(
+      topicRows,
+      args.topicMap,
+      args.ctx
+    );
+    if (projected !== null && fanoutRowsWithinCap(projected)) {
+      publishable.set(topic, projected);
+    }
   }
   return publishable;
 }
