@@ -26,6 +26,7 @@ export const PERMISSION = defineCatalog({
   billingView: 'billing:view',
   billingSubscribe: 'billing:subscribe',
   billingManage: 'billing:manage',
+  billingUseTestProvider: 'billing:use-test-provider',
   matchmakingUse: 'matchmaking:use',
   matchmakingView: 'matchmaking:view',
   matchmakingStop: 'matchmaking:stop',
@@ -121,6 +122,7 @@ export function isQuotaAction(action: string): action is AppQuota {
 export const ROLE = defineCatalog({
   admin: 'admin',
   baseline: 'baseline',
+  synthetic: 'synthetic',
 
   guest: 'identity:guest',
   account: 'identity:account',

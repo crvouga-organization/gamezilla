@@ -13,6 +13,7 @@ import type { SubscriptionStatus } from '@platform/payments-shared/subscription'
 import type { Facts } from '@platform/policy-shared/facts';
 export const ENTITLEMENT = 'entitlement';
 export const PURCHASE = 'subscription';
+export const SYNTHETIC = 'synthetic';
 
 export type SubscriptionSnapshot = {
   readonly status: SubscriptionStatus;
@@ -62,6 +63,7 @@ export function governingSubscription(
 export type AccessInputs = {
   readonly signedIn: boolean;
   readonly accountId?: string | null;
+  readonly synthetic?: boolean;
   readonly subscription: SubscriptionSnapshot | null;
   readonly nowMs: number;
   readonly graceMs: number;
@@ -88,6 +90,7 @@ function momentOf(inputs: AccessInputs): AccessMoment {
 export function permissionFacts(input: {
   readonly signedIn: boolean;
   readonly accountId?: string | null;
+  readonly synthetic?: boolean;
   readonly entitled: boolean;
   readonly outstandingPurchase: boolean;
   readonly billingEnabled: boolean;
@@ -99,6 +102,7 @@ export function permissionFacts(input: {
       : {
           accountId: input.signedIn ? input.accountId : null,
         }),
+    ...(input.synthetic === undefined ? {} : { [SYNTHETIC]: input.synthetic }),
     [ENTITLEMENT]: input.signedIn && input.entitled ? 'active' : 'none',
     [PURCHASE]: input.signedIn && input.outstandingPurchase ? 'live' : 'none',
     billing: input.billingEnabled ? 'on' : 'off',
@@ -114,6 +118,7 @@ export function resolveAccessFacts(inputs: AccessInputs): Facts {
   return permissionFacts({
     signedIn: inputs.signedIn,
     ...(inputs.accountId === undefined ? {} : { accountId: inputs.accountId }),
+    ...(inputs.synthetic === undefined ? {} : { synthetic: inputs.synthetic }),
     entitled,
     outstandingPurchase: live,
     billingEnabled: inputs.billingEnabled,

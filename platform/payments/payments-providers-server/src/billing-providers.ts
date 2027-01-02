@@ -83,29 +83,67 @@ async function buildProviderModule(
   }
 }
 
+function rethrowFailureFor(
+  failures: ReadonlyMap<string, SubscriptionProviderConfigError>,
+  provider: string | undefined
+): void {
+  if (provider === undefined) return;
+  const failure = failures.get(provider);
+  if (failure !== undefined) throw failure;
+}
+
+function throwFirstFailure(
+  failures: ReadonlyMap<string, SubscriptionProviderConfigError>
+): void {
+  const [firstFailure] = failures.values();
+  if (firstFailure !== undefined) throw firstFailure;
+}
+
 export async function createConfiguredSubscriptionProviders(args: {
   readonly env: SubscriptionProviderEnv;
   readonly chooseCheckout: (configured: readonly string[]) => string | null;
+  readonly chooseTestCheckout?: (
+    configured: readonly string[]
+  ) => string | null;
+  readonly requireTestCheckoutForSynthetic?: boolean;
   readonly modules?: readonly SubscriptionProviderModule[];
   readonly log?: SubscriptionProviderInitLogger;
 }): Promise<SubscriptionProviders | null> {
   const modules = args.modules ?? SUBSCRIPTION_PROVIDER_MODULES;
   const failures = new Map<string, SubscriptionProviderConfigError>();
   const built = await Promise.all(
-    modules.map((module) =>
-      buildProviderModule(module, args.env, args.log, failures)
-    )
+    modules.map(async (module) => ({
+      module,
+      billing: await buildProviderModule(module, args.env, args.log, failures),
+    }))
   );
-  const configured = built.filter((billing) => billing !== null);
-  const checkout = args.chooseCheckout(configured.map((b) => b.provider));
+  const configured = built.flatMap((entry) =>
+    entry.billing === null
+      ? []
+      : [{ module: entry.module, billing: entry.billing }]
+  );
+  const liveIds = configured
+    .filter((entry) => entry.module.mode !== 'test')
+    .map((entry) => entry.billing.provider);
+  const checkout = args.chooseCheckout(liveIds);
   if (checkout === null) {
-    if (configured.length === 0 && failures.size > 0) {
-      const [firstFailure] = failures.values();
-      if (firstFailure !== undefined) throw firstFailure;
-    }
+    if (configured.length === 0) throwFirstFailure(failures);
     return null;
   }
-  const checkoutFailure = failures.get(checkout);
-  if (checkoutFailure !== undefined) throw checkoutFailure;
-  return createSubscriptionProviders({ all: configured, checkout });
+  rethrowFailureFor(failures, checkout);
+  const testIds = configured
+    .filter((entry) => entry.module.mode === 'test')
+    .map((entry) => entry.billing.provider);
+  const testCheckout = args.chooseTestCheckout?.(testIds) ?? undefined;
+  rethrowFailureFor(failures, testCheckout);
+  return createSubscriptionProviders({
+    all: configured.map((entry) => entry.billing),
+    checkout,
+    ...(testCheckout === undefined ? {} : { testCheckout }),
+    ...(args.requireTestCheckoutForSynthetic === undefined
+      ? {}
+      : {
+          requireTestCheckoutForSynthetic: args.requireTestCheckoutForSynthetic,
+        }),
+  });
 }

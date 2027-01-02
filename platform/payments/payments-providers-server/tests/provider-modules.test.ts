@@ -15,6 +15,7 @@ import type {
   SubscriptionProviderModule,
 } from '@platform/payments-shared/provider-module';
 import { isSubscriptionProviderId } from '@platform/payments-shared/providers';
+import { createStripeProviderModule } from '@platform/payments-stripe-server/provider-module';
 import { StripeSecretKeys } from '@platform/payments-stripe-shared/secret-keys';
 
 type ReconcileLog = Parameters<
@@ -208,4 +209,36 @@ describe('createConfiguredSubscriptionProviders error isolation', () => {
     );
     await expect(result).rejects.toThrow('billing provider stripe');
   });
+});
+
+test('supports multiple Stripe provider instances with separate checkout and testCheckout roles', async () => {
+  const stripeTestModule = createStripeProviderModule({
+    provider: 'stripe-test',
+    mode: 'test',
+    keys: {
+      secretKey: 'STRIPE_TEST_SECRET_KEY',
+      webhookSecret: 'STRIPE_TEST_WEBHOOK_SECRET',
+    },
+  });
+  const providers = await createConfiguredSubscriptionProviders({
+    env: env({
+      [StripeSecretKeys.secretKey]: 'sk_live_primary',
+      STRIPE_TEST_SECRET_KEY: 'sk_test_sandbox',
+    }),
+    chooseCheckout: (configured) => {
+      expect(configured).toEqual(['stripe']);
+      return 'stripe';
+    },
+    chooseTestCheckout: (configured) => {
+      expect(configured).toEqual(['stripe-test']);
+      return 'stripe-test';
+    },
+    modules: [...SUBSCRIPTION_PROVIDER_MODULES, stripeTestModule],
+  });
+  expect(providers?.checkout.provider).toBe('stripe');
+  expect(providers?.testCheckout?.provider).toBe('stripe-test');
+  expect([...(providers?.byId.keys() ?? [])].sort()).toEqual([
+    'stripe',
+    'stripe-test',
+  ]);
 });

@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { eligible, overdue, pending } from './resume-verification';
+
+const root = join(import.meta.dirname, '../../../..');
 
 const file = 'verify-lint.yml';
 const source = 'on:\n  push:\n    branches: [main]\n  workflow_dispatch:\n';
@@ -79,8 +83,40 @@ test('missed verification schedules resume only when an equivalent check is idle
   for (const other of [
     'deploy-web.yml',
     'ops-billing-sync.yml',
+    'verify-live-journey-diagnostics.yml',
     'verify-restore-drill.yml',
     'verify-availability.yml',
   ])
     expect(overdue(other, yaml, last, now)).toBeFalse();
+});
+
+test('production live journeys stay resumable while manual diagnostics stay excluded', () => {
+  const liveFile = 'verify-live-journeys.yml';
+  const liveSource = readFileSync(
+    join(root, '.github/workflows', liveFile),
+    'utf8'
+  );
+  const last = { created_at: '2027-01-01T02:00:00Z', conclusion: 'failure' };
+  expect(
+    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T03:00:00Z'))
+  ).toBeTrue();
+  expect(
+    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T02:30:00Z'))
+  ).toBeFalse();
+  expect(
+    overdue(
+      liveFile,
+      liveSource,
+      { ...last, conclusion: null },
+      Date.parse('2027-01-01T05:00:00Z')
+    )
+  ).toBeFalse();
+  const diagFile = 'verify-live-journey-diagnostics.yml';
+  const diagSource = readFileSync(
+    join(root, '.github/workflows', diagFile),
+    'utf8'
+  );
+  expect(
+    overdue(diagFile, diagSource, last, Date.parse('2027-01-01T05:00:00Z'))
+  ).toBeFalse();
 });

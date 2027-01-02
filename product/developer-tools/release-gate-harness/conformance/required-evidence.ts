@@ -53,6 +53,7 @@ const observersByDecision: Readonly<Record<string, readonly string[]>> = {
   'hosting-limit': [app, client, server],
   'space-roles': [app, client, server],
   'observatory-access': [app, server],
+  'test-billing-provider-access': [app, server],
   'privacy-access': [app, server],
   'friend-request-reach': [app, server],
   'friend-request-roles': [app, server],
@@ -100,7 +101,14 @@ function comparisons(d: DmnDecision): RequiredEvidence[] {
         )
           return field === 'answer';
         if (!observer.startsWith(server)) return true;
-        if (['access', 'observatory-access', 'privacy-access'].includes(d.id))
+        if (
+          [
+            'access',
+            'observatory-access',
+            'privacy-access',
+            'test-billing-provider-access',
+          ].includes(d.id)
+        )
           return field === 'answer';
         return field !== 'offer';
       });

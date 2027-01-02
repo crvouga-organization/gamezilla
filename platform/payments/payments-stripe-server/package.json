@@ -16,8 +16,10 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
     "@platform/payments-shared": "workspace:*",
     "@platform/payments-stripe-shared": "workspace:*",
+    "emulates": "catalog:",
     "stripe": "catalog:"
   },
   "devDependencies": {

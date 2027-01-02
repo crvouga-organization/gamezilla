@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { emulatesWithoutAdminUiPlugin } from './emulates-worker-plugin';
 import {
   firstUsePackagePlugin,
   hybridNodePlugin,
@@ -175,6 +176,7 @@ function buildOptions(
       packedLexicon(),
       zodWithoutJsonSchemasPlugin((path) => readFileSync(path, 'utf8')),
       passkeysWithoutCertificatesPlugin((path) => readFileSync(path, 'utf8')),
+      emulatesWithoutAdminUiPlugin(),
       hybridNodePlugin(),
       packageResolvePlugin(),
     ],

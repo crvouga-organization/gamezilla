@@ -26,7 +26,12 @@ import {
   selectSpecs,
   targetEnv,
 } from './health-scope';
-import { freshDirs, writeFeatureStubs, writeSloStubs } from './health-stubs';
+import {
+  freshDirs,
+  resetLiveJourneyVideosDir,
+  writeFeatureStubs,
+  writeSloStubs,
+} from './health-stubs';
 
 const SCENARIO_TIMEOUT_MS = 15 * 60 * 1000;
 
@@ -269,6 +274,9 @@ if (import.meta.main) {
   process.stdout.write(
     `${label}${cli.objectives ? ' objectives' : ''}: ${name}${missing.length > 0 ? ` — without ${missing.join(', ')}` : ''}${tags.length > 0 ? ` — ${tags}` : ''}\n`
   );
+  if (!cli.objectives && process.env['JOURNEY_RECORD_VIDEO'] === '1') {
+    resetLiveJourneyVideosDir();
+  }
   const { lanes, features } = writeStubs(cli, { name, offers });
   if (lanes.browser.length + lanes.browserFree.length === 0) {
     console.error('health: nothing to run');

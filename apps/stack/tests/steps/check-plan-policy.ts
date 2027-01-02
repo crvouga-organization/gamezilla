@@ -15,6 +15,33 @@ import {
 } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION_POLICY_VERSION } from '@product/permissions-shared/permission-policy';
 
+function checkSyntheticBillingPermission(
+  policy: ReturnType<typeof policyAt>
+): void {
+  const synthetic = resolveSubject(policy, {
+    auth: 'verified',
+    synthetic: true,
+    entitlement: 'none',
+    subscription: 'none',
+    billing: 'on',
+  });
+  expect(
+    decide(policy, synthetic, PERMISSION.billingUseTestProvider).allowed,
+    'synthetic verified account with billing on'
+  ).toBe(true);
+  const syntheticOff = resolveSubject(policy, {
+    auth: 'verified',
+    synthetic: true,
+    entitlement: 'none',
+    subscription: 'none',
+    billing: 'off',
+  });
+  expect(
+    decide(policy, syntheticOff, PERMISSION.billingUseTestProvider).allowed,
+    'synthetic verified account with billing off'
+  ).toBe(false);
+}
+
 export function checkPlanPolicy(raw: unknown, nowMs: number): void {
   const parsed = validatePermissionPolicy(raw);
   if (!parsed.ok) throw new Error(parsed.issues.join(', '));
@@ -46,17 +73,23 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
       decide(policy, subject, PERMISSION.billingManage).allowed,
       plan
     ).toBe(!guest);
+    expect(
+      decide(policy, subject, PERMISSION.billingUseTestProvider).allowed,
+      plan
+    ).toBe(false);
     const off = resolveSubject(policy, { ...facts, billing: 'off' });
     for (const action of [
       PERMISSION.billingView,
       PERMISSION.billingSubscribe,
       PERMISSION.billingManage,
+      PERMISSION.billingUseTestProvider,
     ]) {
       expect(decide(policy, off, action).allowed, plan + ' ' + action).toBe(
         false
       );
     }
   }
+  checkSyntheticBillingPermission(policy);
 }
 
 function checkFreePlay(

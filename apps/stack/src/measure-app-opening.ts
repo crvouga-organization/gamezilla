@@ -85,10 +85,13 @@ function scriptLatency(view: Device['view'], delay: boolean): Promise<unknown> {
 
 export async function measureAppOpening(
   target: Parameters<typeof openDevice>[0],
-  devices: LiveDevices
+  devices: LiveDevices,
+  onHostOpen?: (device: Device) => Promise<void>
 ): Promise<OpeningResult> {
   const profile = devices.host === null ? 'fresh' : 'returning';
+  const openedNow = devices.host === null;
   const device = (devices.host ??= await openDevice(target));
+  if (openedNow && onHostOpen !== undefined) await onHostOpen(device);
   devices.shown = device;
   return recordOpening(device, profile, () =>
     measure(device.view, target.webOrigin, profile)

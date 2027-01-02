@@ -48,6 +48,7 @@ export const SYNTHETIC_CHECKS = [
   'journeys.reopening',
   'journeys.return-to-quoridor',
   'journeys.sokoban-packs',
+  'journeys.subscribe-and-manage',
   'journeys.word-tiles-start',
   'observatory.observatory-health',
   'profile.finding-a-person',

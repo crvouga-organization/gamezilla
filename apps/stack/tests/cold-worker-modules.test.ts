@@ -19,10 +19,10 @@ const COLD_READINESS_BYTE_CEILING = 135_000;
 const COLD_READINESS_GZIP_CEILING = 50_000;
 const COLD_READINESS_MODULE_CEILING = 30;
 const COLD_API_BYTE_CEILING = 1_250_000;
-const COLD_API_MODULE_CEILING = 68;
+const COLD_API_MODULE_CEILING = 70;
 const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
-const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
-const TOTAL_WORKER_GZIP_CEILING = 1_480_000;
+const TOTAL_WORKER_BYTE_CEILING = 6_900_000;
+const TOTAL_WORKER_GZIP_CEILING = 2_050_000;
 const FORBIDDEN_COLD = [
   'word-tiles-lexicon-enable-data',
   'node-sql-parser',
@@ -39,6 +39,8 @@ const FORBIDDEN_COLD = [
   'caching-secret-store',
   'database-url-policy',
   'worker-http',
+  'emulates/',
+  'embedded-stripe',
 ] as const;
 const FORBIDDEN_ENTRY = [
   'apps/api/src/pubsub-hub.ts',
@@ -46,6 +48,9 @@ const FORBIDDEN_ENTRY = [
   'platform/std/keyword-shared/src/',
   'product/feedback/feedback-shared/src/bug-report.ts',
   'apps/stack/src/retained-asset-store.ts',
+  'apps/stack/src/live-journey-report-route.ts',
+  'emulates/',
+  'embedded-stripe',
 ] as const;
 const FORBIDDEN_WORKER = [
   'pg-pool',
@@ -53,6 +58,9 @@ const FORBIDDEN_WORKER = [
   'pgpass/lib',
   '@opentelemetry/sdk-trace-node',
   '@opentelemetry/context-async-hooks',
+  'emulates/runtime/dist/admin-ui.js',
+  'emulates/ui/dist/system-view.js',
+  'emulates/ui/dist/styles.js',
 ] as const;
 const ZOD_TRANSLATION = /\/zod\/v4\/locales\/(?!index\.)([\w-]+)\.[cm]?js$/;
 const BARE_EXTERNALS = new Set([
@@ -311,7 +319,7 @@ function assertColdApiGraph(
   const inputs = inputPaths(outputs, cold);
   expect(
     inputs.filter((path) =>
-      /\/(paddle-(api|subscription)|apple-subscription|google-subscription)\.ts$/.test(
+      /\/(paddle-(api|subscription)|apple-subscription|google-subscription|embedded-stripe)\.ts$|\/emulates\//.test(
         path
       )
     )

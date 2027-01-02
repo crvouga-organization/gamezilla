@@ -8,6 +8,8 @@ test('only equivalent verification triggers share active issues', () => {
   for (const [file, trigger, same] of [
     ['verify-source', 'push', true],
     ['verify-health', 'schedule', true],
+    ['verify-live-journeys', 'schedule', true],
+    ['verify-live-journey-diagnostics', 'schedule', false],
     ['ops-resume-verification', 'schedule', true],
     ['ops-failure-reconciliation', 'schedule', true],
     ['ops-agent-assignment', 'schedule', false],
@@ -77,6 +79,12 @@ test('only successful equivalent checks cover a missed schedule', () => {
     path: '.github/workflows/verify-health.yml',
   };
   expect(scheduleObserved(run)).toBeTrue();
+  expect(
+    scheduleObserved({
+      ...run,
+      path: '.github/workflows/verify-live-journeys.yml',
+    })
+  ).toBeTrue();
   const assignment = {
     ...run,
     path: '.github/workflows/ops-agent-assignment.yml',

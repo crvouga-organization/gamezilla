@@ -6,6 +6,8 @@
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/import-billing-vendor.grit": [
     "!**/apps/api/src/product-server.ts",
+    "!**/apps/api/src/billing-boot.ts",
+    "!**/apps/api/src/embedded-test-stripe.ts",
     "!**/apps/api/src/pubsub-hub.ts",
     "!**/apps/api/src/worker-telemetry.ts"
   ],

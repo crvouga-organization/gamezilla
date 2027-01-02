@@ -2,7 +2,9 @@ import { assert } from '@platform/assert-shared/singleton';
 import type {
   SubscriptionProviderEnv,
   SubscriptionProviderModule,
+  SubscriptionProviderSecretDef,
 } from '@platform/payments-shared/provider-module';
+import { isSubscriptionProviderId } from '@platform/payments-shared/providers';
 import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
 import { billingStripeSecretDefs } from '@platform/payments-stripe-shared/secret-defs';
 import {
@@ -13,18 +15,43 @@ import type { StripeSubscriptionTransport } from './stripe-subscription';
 
 const STRIPE_PROVIDER = 'stripe';
 
+export type StripeProviderKeyBindings = {
+  readonly secretKey: string;
+  readonly webhookSecret: string;
+  readonly apiOrigin?: string;
+};
+
+export type StripeProviderModuleOptions = {
+  readonly provider: string;
+  readonly mode?: 'live' | 'test';
+  readonly keys: StripeProviderKeyBindings;
+  readonly secrets?: readonly SubscriptionProviderSecretDef[];
+  readonly transport?: (
+    env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>
+  ) => Promise<StripeSubscriptionTransport>;
+};
+
 async function transportOf(
-  env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>
+  env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>,
+  apiOriginKey: string | undefined
 ): Promise<StripeSubscriptionTransport> {
-  const origin = await env.readSecret(StripeBindingKeys.apiOrigin);
+  const origin =
+    apiOriginKey === undefined ? null : await env.readSecret(apiOriginKey);
   return origin === null ? { fetch: env.fetch } : { origin, fetch: env.fetch };
 }
 
 class LazyStripeSubscriptionBilling implements SubscriptionBilling {
-  readonly provider = STRIPE_PROVIDER;
   private pending: Promise<SubscriptionBilling> | undefined;
 
-  constructor(private readonly load: () => Promise<SubscriptionBilling>) {}
+  constructor(
+    readonly provider: string,
+    private readonly load: () => Promise<SubscriptionBilling>
+  ) {
+    assert.ok(
+      isSubscriptionProviderId(provider),
+      `lazy Stripe billing provider '${provider}' must be a lowercase slug`
+    );
+  }
 
   private billing(): Promise<SubscriptionBilling> {
     assert.ok(
@@ -79,53 +106,93 @@ class LazyStripeSubscriptionBilling implements SubscriptionBilling {
   }
 }
 
-export const STRIPE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
-  provider: STRIPE_PROVIDER,
-  secrets: billingStripeSecretDefs,
+export function createLazyStripeSubscriptionBilling(
+  provider: string,
+  load: () => Promise<SubscriptionBilling>
+): SubscriptionBilling {
+  return new LazyStripeSubscriptionBilling(provider, load);
+}
 
-  async create(env) {
-    const secretKey = await env.readSecret(StripeSecretKeys.secretKey);
-    if (secretKey === null) return null;
-    const webhookSecret = await env.readSecret(StripeSecretKeys.webhookSecret);
-    const transport = await transportOf(env);
-    return new LazyStripeSubscriptionBilling(async () => {
-      const { createStripeSubscriptionBilling } = await import(
-        './stripe-subscription'
-      );
-      return createStripeSubscriptionBilling({
-        secretKey,
-        webhookSecret,
-        offer: env.offer,
-        now: env.now,
-        transport,
-      });
-    });
-  },
-
-  async reconcile(env) {
-    const secretKey = await env.readSecret(StripeSecretKeys.secretKey);
-    if (secretKey === null) return null;
-    const [{ reconcileStripeOffer }, { createStripeClient }] =
-      await Promise.all([
-        import('@platform/payments-stripe-shared/offer-reconcile'),
-        import('./stripe-subscription'),
-      ]);
-    const result = await reconcileStripeOffer(
-      createStripeClient(secretKey, await transportOf(env)),
-      env.offer,
-      { callbackUrl: env.callbackUrl },
-      env.log
+async function reconcileStripeProvider(
+  options: StripeProviderModuleOptions,
+  resolveTransport: (
+    env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>
+  ) => Promise<StripeSubscriptionTransport>,
+  env: Parameters<NonNullable<SubscriptionProviderModule['reconcile']>>[0]
+) {
+  const secretKey = await env.readSecret(options.keys.secretKey);
+  if (secretKey === null) return null;
+  const [{ reconcileStripeOffer }, { createStripeClient }] = await Promise.all([
+    import('@platform/payments-stripe-shared/offer-reconcile'),
+    import('./stripe-subscription'),
+  ]);
+  const result = await reconcileStripeOffer(
+    createStripeClient(secretKey, await resolveTransport(env)),
+    env.offer,
+    { callbackUrl: env.callbackUrl },
+    env.log
+  );
+  if (result.newWebhookSecret !== null) {
+    env.log.warn(
+      `${options.provider}: created webhook endpoint ${result.webhookEndpointId}; store its secret as ${options.keys.webhookSecret}`
     );
-    if (result.newWebhookSecret !== null) {
-      env.log.warn(
-        `stripe: created webhook endpoint ${result.webhookEndpointId}; store its secret as ${StripeSecretKeys.webhookSecret}`
-      );
-    }
-    return {
-      products: result.products.length,
-      prices: result.prices.length,
-      portalConfigurationId: result.portalConfigurationId,
-      webhookEndpointId: result.webhookEndpointId,
-    };
-  },
-};
+  }
+  return {
+    products: result.products.length,
+    prices: result.prices.length,
+    portalConfigurationId: result.portalConfigurationId,
+    webhookEndpointId: result.webhookEndpointId,
+  };
+}
+
+export function createStripeProviderModule(
+  options: StripeProviderModuleOptions
+): SubscriptionProviderModule {
+  assert.ok(
+    isSubscriptionProviderId(options.provider),
+    `stripe provider module id '${options.provider}' must be a lowercase slug`
+  );
+  const resolveTransport =
+    options.transport ??
+    ((env: Pick<SubscriptionProviderEnv, 'readSecret' | 'fetch'>) =>
+      transportOf(env, options.keys.apiOrigin));
+  return {
+    provider: options.provider,
+    ...(options.mode === undefined ? {} : { mode: options.mode }),
+    secrets: options.secrets ?? [],
+
+    async create(env) {
+      const secretKey = await env.readSecret(options.keys.secretKey);
+      if (secretKey === null) return null;
+      const webhookSecret = await env.readSecret(options.keys.webhookSecret);
+      const transport = await resolveTransport(env);
+      return createLazyStripeSubscriptionBilling(options.provider, async () => {
+        const { createStripeSubscriptionBilling } = await import(
+          './stripe-subscription'
+        );
+        return createStripeSubscriptionBilling({
+          provider: options.provider,
+          secretKey,
+          webhookSecret,
+          offer: env.offer,
+          now: env.now,
+          transport,
+        });
+      });
+    },
+
+    reconcile: (env) => reconcileStripeProvider(options, resolveTransport, env),
+  };
+}
+
+export const STRIPE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule =
+  createStripeProviderModule({
+    provider: STRIPE_PROVIDER,
+    mode: 'live',
+    keys: {
+      secretKey: StripeSecretKeys.secretKey,
+      webhookSecret: StripeSecretKeys.webhookSecret,
+      apiOrigin: StripeBindingKeys.apiOrigin,
+    },
+    secrets: billingStripeSecretDefs,
+  });

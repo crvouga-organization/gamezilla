@@ -8,6 +8,7 @@ import type { BillingServices } from './billing-execution';
 import { billingRun, refuse } from './billing-execution';
 import { confirmPaidCheckout } from './confirm-paid-checkout';
 import { reconcileAccountSubscription } from './reconcile-account-subscription';
+import { selectReturnProvider } from './resolve-billing-provider';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 
@@ -15,10 +16,7 @@ export function confirmReturnExecutor(services: BillingServices) {
   return implementMutation(confirmCheckoutReturn, {
     execute: async (ctx, { sessionId, provider }) => {
       const run = billingRun(services, ctx);
-      const target =
-        provider === undefined
-          ? run.providers.checkout
-          : run.providers.byId.get(provider);
+      const target = await selectReturnProvider(run, ctx, provider);
       if (target === undefined)
         throw refuse(
           REFUSALS.providerUnavailable,

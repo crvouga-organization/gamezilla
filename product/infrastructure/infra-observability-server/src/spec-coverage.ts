@@ -30,12 +30,21 @@ const GAME_JOURNEYS: readonly SyntheticCheck[] = [
   'journeys.recover-game-session',
   'journeys.return-to-quoridor',
   'journeys.sokoban-packs',
+  'journeys.subscribe-and-manage',
   'journeys.word-tiles-start',
 ];
 
 const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
-  auth: watched('auth.sign-in', 'journeys.critical-journeys'),
-  billing: watched('billing.payments', 'journeys.critical-journeys'),
+  auth: watched(
+    'auth.sign-in',
+    'journeys.critical-journeys',
+    'journeys.subscribe-and-manage'
+  ),
+  billing: watched(
+    'billing.payments',
+    'journeys.critical-journeys',
+    'journeys.subscribe-and-manage'
+  ),
   chess: watched(
     'journeys.chess-puzzle-history',
     'journeys.critical-journeys',

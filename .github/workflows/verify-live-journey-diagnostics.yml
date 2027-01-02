@@ -1,0 +1,124 @@
+name: Verify Live Journey Diagnostics
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: Optional live feature path to investigate (empty runs every feature)
+        type: string
+        default: ''
+      capture_steps:
+        description: Save browser screenshots after each step of the selected feature
+        type: boolean
+        default: false
+      record_video:
+        description: Record videos and publish the workflow summary report
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  health-prd-diagnostic:
+    name: health:prd (diagnostic)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || '' }}
+    env:
+      HEALTH_SPEC: ${{ inputs.spec || '' }}
+      JOURNEY_CAPTURE_STEPS: ${{ inputs.spec && inputs.capture_steps && '1' || '0' }}
+      JOURNEY_RECORD_VIDEO: ${{ inputs.record_video && '1' || '0' }}
+      SECRETS_ENV: prd
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
+      API_URL: ${{ vars.API_URL }}
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      SYNTHETIC_MONITOR_TOKEN: ${{ secrets.SYNTHETIC_MONITOR_TOKEN }}
+      WEB_CLIENT_GOOGLE_CLIENT_ID: ${{ vars.WEB_CLIENT_GOOGLE_CLIENT_ID }}
+      WEB_CLIENT_GOOGLE_CLIENT_SECRET: ${{ secrets.WEB_CLIENT_GOOGLE_CLIENT_SECRET }}
+      ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
+      GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+      PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+      PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+      TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+      TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
+      TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+      PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+      PADDLE_WEBHOOK_SECRET: ${{ secrets.PADDLE_WEBHOOK_SECRET }}
+      PADDLE_CHECKOUT_URL: ${{ vars.PADDLE_CHECKOUT_URL }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+      S3_REGION: ${{ vars.S3_REGION }}
+      S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+      S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+      SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+      SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+      SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+      SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+      SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+      OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup
+        with:
+          tools: bun node gh opentofu conftest
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+          tofu-providers: 'true'
+
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+
+      - name: Prepare video encoder
+        if: ${{ inputs.record_video }}
+        timeout-minutes: 2
+        run: bun run apps/stack/src/ensure-ffmpeg.ts
+
+      - name: health:prd
+        timeout-minutes: 33
+        env:
+          TURBO_LOG_ORDER: stream
+          TURBO_OUTPUT_LOGS: full
+        run: bun run health:local
+
+      - name: Publish live journey video report
+        if: ${{ always() && !cancelled() }}
+        timeout-minutes: 5
+        run: bun run apps/stack/scripts/publish-live-journey-report.ts
+
+      - name: Upload live journey report
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-journey-report-${{ github.run_id }}-${{ env.SECRETS_ENV }}
+          path: |
+            apps/stack/.cache/live-journey-report
+            apps/stack/.cache/critical-journeys
+          retention-days: 7
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

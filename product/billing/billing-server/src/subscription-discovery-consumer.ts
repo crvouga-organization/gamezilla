@@ -6,7 +6,10 @@ import type {
   OutboxConsumerResult,
   OutboxPrepareCtx,
 } from '@platform/outbox-shared/types';
-import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import {
+  isTestSubscriptionProvider,
+  type SubscriptionProviders,
+} from '@platform/payments-shared/providers';
 import type {
   Subscription,
   SubscriptionBilling,
@@ -330,6 +333,12 @@ async function discoverOutsideTx(
     };
     const transact = transactWith(ctx.db, () => ctx.clock.now());
     for (const provider of providers?.byId.values() ?? []) {
+      if (
+        providers !== null &&
+        isTestSubscriptionProvider(providers, provider.provider)
+      ) {
+        continue;
+      }
       const found = await discoverSubscriptions(
         stepCtx,
         provider,

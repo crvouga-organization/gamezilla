@@ -44,6 +44,7 @@ export type AccessIdentity = {
   readonly actorId: string;
   readonly accountId: string | null;
   readonly isAnon: boolean;
+  readonly synthetic?: boolean;
 };
 
 const ACCESS_CACHE_KEY = 'access';
@@ -349,7 +350,16 @@ export async function readAccess(
     rulesFor(db, accountId, config),
   ]);
   return accessWithRules(
-    { configRows, accountId, subscriptions, nowMs, confirmedAtMs },
+    {
+      configRows,
+      accountId,
+      ...(identity.synthetic === undefined
+        ? {}
+        : { synthetic: identity.synthetic }),
+      subscriptions,
+      nowMs,
+      confirmedAtMs,
+    },
     rules
   );
 }
@@ -377,7 +387,15 @@ export async function readAccessForPolicy(
     rulesFor(db, accountId, config),
   ]);
   return accessWithRules(
-    { configRows, accountId, subscriptions, nowMs },
+    {
+      configRows,
+      accountId,
+      ...(identity.synthetic === undefined
+        ? {}
+        : { synthetic: identity.synthetic }),
+      subscriptions,
+      nowMs,
+    },
     rules
   );
 }

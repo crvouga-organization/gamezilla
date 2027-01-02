@@ -32,24 +32,11 @@ export default {
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }
+    if (path.startsWith('/reports/live-journeys/')) {
+      return serveLiveJourneyReportRequest(request, env);
+    }
     if (path.startsWith('/answers/') || path.startsWith('/voice/')) {
-      const [{ publicContent }, { retainedAssetStore }, { workerEdgeCache }] =
-        await Promise.all([
-          import('./public-content'),
-          import('./retained-asset-store'),
-          import('@apps/api/worker-edge-cache'),
-        ]);
-      return publicContent(
-        request,
-        () =>
-          retainedAssetStore(
-            env,
-            createGlobalHttpClient(),
-            1,
-            'public-content'
-          ),
-        { edge: workerEdgeCache(), defer: (task) => ctx.waitUntil(task) }
-      );
+      return servePublicContentRequest(request, env, ctx);
     }
     if (path === '/robots.txt') {
       return Promise.resolve(
@@ -67,6 +54,39 @@ export default {
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
+
+async function serveLiveJourneyReportRequest(
+  request: Request,
+  env: AppWorkerEnv
+): Promise<Response> {
+  const [{ serveLiveJourneyReport }, { retainedAssetStore }] =
+    await Promise.all([
+      import('./live-journey-report-route'),
+      import('./retained-asset-store'),
+    ]);
+  return serveLiveJourneyReport(request, () =>
+    retainedAssetStore(env, createGlobalHttpClient(), 1, 'live-journey-reports')
+  );
+}
+
+async function servePublicContentRequest(
+  request: Request,
+  env: AppWorkerEnv,
+  ctx: ExecutionContext
+): Promise<Response> {
+  const [{ publicContent }, { retainedAssetStore }, { workerEdgeCache }] =
+    await Promise.all([
+      import('./public-content'),
+      import('./retained-asset-store'),
+      import('@apps/api/worker-edge-cache'),
+    ]);
+  return publicContent(
+    request,
+    () =>
+      retainedAssetStore(env, createGlobalHttpClient(), 1, 'public-content'),
+    { edge: workerEdgeCache(), defer: (task) => ctx.waitUntil(task) }
+  );
+}
 
 async function serveRetainedFallback(
   request: Request,

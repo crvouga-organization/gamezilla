@@ -1,4 +1,4 @@
-import type { SubscriptionProviders } from '@platform/payments-shared/providers';
+import type { SubscriptionBilling } from '@platform/payments-shared/subscription';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { requireAction } from '@platform/sync-engine-results-shared/mutation-executor';
 import { implementMutation } from '@platform/sync-engine-server/implement-mutation';
@@ -10,30 +10,40 @@ import { CustomerLinks } from '@product/billing-shared/customer-links';
 import { SubscriptionRepository } from '@product/billing-shared/subscription-repository';
 import type { BillingServices } from './billing-execution';
 import { billingRun, providerStep, refuse } from './billing-execution';
+import { eligibleProvidersForActor } from './resolve-billing-provider';
 import { portalSchema } from './subscription-change-schema';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 
 function portalOrder(
-  providers: SubscriptionProviders,
+  allowed: readonly SubscriptionBilling[],
+  preferred: SubscriptionBilling | undefined,
   governingProvider: string | null
 ): readonly string[] {
+  const allowedIds = new Set(allowed.map((provider) => provider.provider));
   const order = [
     ...(governingProvider === null ? [] : [governingProvider]),
-    providers.checkout.provider,
-    ...providers.byId.keys(),
+    ...(preferred === undefined ? [] : [preferred.provider]),
+    ...allowedIds,
   ];
-  return [...new Set(order)].filter((id) => providers.byId.has(id));
+  return [...new Set(order)].filter((id) => allowedIds.has(id));
 }
 
 async function findCustomer(
   sql: SqlClient,
-  providers: SubscriptionProviders,
+  eligible: {
+    readonly preferred: SubscriptionBilling | undefined;
+    readonly allowed: readonly SubscriptionBilling[];
+  },
   accountId: string
 ): Promise<{ readonly provider: string; readonly customerId: string } | null> {
   const governing = await new SubscriptionRepository(sql).governing(accountId);
   const links = new CustomerLinks(sql);
-  for (const provider of portalOrder(providers, governing?.provider ?? null)) {
+  for (const provider of portalOrder(
+    eligible.allowed,
+    eligible.preferred,
+    governing?.provider ?? null
+  )) {
     const customerId = await links.customerOf(accountId, provider);
     if (customerId !== null) return { provider, customerId };
   }
@@ -44,9 +54,10 @@ export function portalExecutor(services: BillingServices) {
   return implementMutation(openBillingPortal, {
     execute: async (ctx, { returnUrl }) => {
       const run = billingRun(services, ctx);
+      const eligible = await eligibleProvidersForActor(run, ctx);
       const found = await findCustomer(
         run.deps.getSqlClient(),
-        run.providers,
+        eligible,
         run.accountId
       );
       const billing =

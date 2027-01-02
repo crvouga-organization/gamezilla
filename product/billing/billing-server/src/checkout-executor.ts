@@ -35,6 +35,12 @@ import {
   refuse,
 } from './billing-execution';
 import {
+  actorMayUseTestBillingProvider,
+  isProviderAllowedForStandardActor,
+  isProviderAllowedForSyntheticActor,
+  selectCheckoutProvider,
+} from './resolve-billing-provider';
+import {
   nullableChangeSchema,
   startCheckoutResultSchema,
 } from './subscription-change-schema';
@@ -89,11 +95,16 @@ async function projectLiveSubscription(
 
 async function settleOtherProviders(
   run: BillingRun,
-  checkoutProvider: SubscriptionBilling
+  checkoutProvider: SubscriptionBilling,
+  useTestProvider: boolean
 ): Promise<void> {
   const links = new CustomerLinks(run.deps.getSqlClient());
+  const checkAllowed = useTestProvider
+    ? isProviderAllowedForSyntheticActor
+    : isProviderAllowedForStandardActor;
   for (const other of run.providers.byId.values()) {
     if (other.provider === checkoutProvider.provider) continue;
+    if (!checkAllowed(run.providers, other.provider)) continue;
     const customerId = await links.customerOf(run.accountId, other.provider);
     if (customerId === null) continue;
     const closed = await providerReading(run, {
@@ -218,8 +229,9 @@ export function checkoutExecutor(services: BillingServices) {
       const run = billingRun(services, ctx);
       const priceKey = resolvePriceKey(args.priceKey);
       await refuseUnlessSubscribable(run, ctx);
-      const provider = run.providers.checkout;
-      await settleOtherProviders(run, provider);
+      const useTestProvider = await actorMayUseTestBillingProvider(run, ctx);
+      const provider = await selectCheckoutProvider(run, ctx);
+      await settleOtherProviders(run, provider, useTestProvider);
       const { existing, ...input } = await checkoutInput(run, provider, {
         returnUrl: args.returnUrl,
         priceKey,

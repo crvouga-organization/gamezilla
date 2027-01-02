@@ -12,7 +12,8 @@ export async function retainedAssetStore(
     | 'supported-assets'
     | 'release-assets'
     | 'mobile-updates'
-    | 'public-content' = 'release-assets'
+    | 'public-content'
+    | 'live-journey-reports' = 'release-assets'
 ): Promise<ObjectStore | null> {
   const {
     S3_ACCESS_KEY_ID: accessKeyId,

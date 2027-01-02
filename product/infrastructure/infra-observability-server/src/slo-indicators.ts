@@ -363,7 +363,7 @@ export const INDICATORS: readonly Indicator[] = [
   healthChecks({
     sli: 'payment-checks-passing',
     owner: 'billing',
-    checks: ['billing.payments'],
+    checks: ['billing.payments', 'journeys.subscribe-and-manage'],
   }),
   healthChecks({
     sli: 'bug-report-checks-passing',

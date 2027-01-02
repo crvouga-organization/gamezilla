@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
 import {
   createSubscriptionProviders,
+  isTestSubscriptionProvider,
   subscriptionCallbackPath,
 } from '@platform/payments-shared/providers';
 import type {
@@ -69,6 +70,36 @@ describe('createSubscriptionProviders', () => {
       ).toThrow('must be a lowercase slug');
     }
   });
+});
+
+test('createSubscriptionProviders registers a distinct test checkout provider instance', () => {
+  const live = adapter('stripe');
+  const testAdapter = adapter('stripe-test');
+  const providers = createSubscriptionProviders({
+    all: [live, testAdapter],
+    checkout: 'stripe',
+    testCheckout: 'stripe-test',
+    requireTestCheckoutForSynthetic: true,
+  });
+  expect(providers.checkout).toBe(live);
+  expect(providers.testCheckout).toBe(testAdapter);
+  expect(providers.requireTestCheckoutForSynthetic).toBe(true);
+  expect(isTestSubscriptionProvider(providers, 'stripe-test')).toBe(true);
+  expect(isTestSubscriptionProvider(providers, 'stripe')).toBe(false);
+  expect(() =>
+    createSubscriptionProviders({
+      all: [live],
+      checkout: 'stripe',
+      testCheckout: 'stripe',
+    })
+  ).toThrow('distinct instance');
+  expect(() =>
+    createSubscriptionProviders({
+      all: [live],
+      checkout: 'stripe',
+      testCheckout: 'stripe-test',
+    })
+  ).toThrow("test checkout provider 'stripe-test' is not configured");
 });
 
 describe('subscriptionCallbackPath', () => {

@@ -132,6 +132,7 @@ export function activeSubscriptions(rows: readonly Row[]) {
 export type AccessSnapshotInputs = {
   readonly configRows: readonly ClientConfigDbRow[];
   readonly accountId: string | null;
+  readonly synthetic?: boolean;
   readonly subscriptions: readonly SubscriptionRow[];
   readonly nowMs: number;
   readonly confirmedAtMs?: number | null;
@@ -154,6 +155,7 @@ export function accessWithRules(
     facts: resolveAccessFacts({
       signedIn: accountId !== null,
       accountId,
+      ...(args.synthetic === undefined ? {} : { synthetic: args.synthetic }),
       subscription: governingSubscription(args.subscriptions),
       nowMs: args.nowMs,
       graceMs: config.billing_grace_period_ms,
