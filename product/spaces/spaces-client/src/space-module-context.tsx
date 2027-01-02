@@ -3,7 +3,7 @@ import { defineContext } from '@platform/solid-context-client/define-context';
 import type { HeldGame } from '@product/spaces-shared/game';
 import type { SpaceModule } from '@product/spaces-shared/space-module';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 
 export type SpaceRoomModule = SpaceModule & { readonly gameRegistry?: string };
 
@@ -56,6 +56,20 @@ export function useOptionalSpaceModule(): SpaceRoomModule | undefined {
 export function useSpaceModuleReady(): Accessor<boolean> {
   const read = SpaceModuleContext.useOptional();
   return () => read?.() !== undefined;
+}
+
+/**
+ * Reactive accessor for the current module, for callers that need the
+ * module itself in a tracking scope (a memo or an effect's compute
+ * function) and then use it imperatively in the effect phase. Reading
+ * the context accessor directly in an effect callback is an untracked
+ * read, which strict diagnostics report.
+ */
+export function useSpaceModuleAccessor(): Accessor<
+  SpaceRoomModule | undefined
+> {
+  const read = SpaceModuleContext.useOptional();
+  return createMemo(() => read?.());
 }
 
 export function useHeldGameOf(): (state: RoomState) => HeldGame | null {

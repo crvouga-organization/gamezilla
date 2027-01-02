@@ -3,7 +3,11 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
-import type { RoomActor, RoomState } from '@platform/room-shared/types';
+import {
+  assertRoomModuleName,
+  type RoomActor,
+  type RoomState,
+} from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
@@ -29,6 +33,10 @@ import {
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
 import { SpaceIdleAutoCloseManager } from '@product/spaces-client/space-idle-auto-close';
 import { SpaceManagementView } from '@product/spaces-client/space-management-view';
+import {
+  SpaceModuleProvider,
+  type SpaceRoomModule,
+} from '@product/spaces-client/space-module-context';
 import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   SpaceOpenRoomsStoreProvider,
@@ -45,12 +53,14 @@ import {
   StopSpaceModalProvider,
   useRequestStopSpace,
 } from '@product/spaces-client/stop-space-modal-provider';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { ClassroomBoard, startLesson } from '@product/spaces-shared/games';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush, OBSERVE } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
 import {
   answeredEmpty,
@@ -584,4 +594,54 @@ test('does not auto-close an idle space when another user is present', async () 
   clock.advance(300_000);
   flush();
   expect(autoClosed).toEqual([]);
+});
+
+test('idle auto-close reads the space module in a tracking scope, not in its effect', async () => {
+  if (!OBSERVE) throw new Error('missing development diagnostics');
+  const untrackedReads: string[] = [];
+  const stop = OBSERVE.diagnostics.subscribe((event) => {
+    if (event.code === 'STRICT_READ_UNTRACKED')
+      untrackedReads.push(event.message);
+  });
+  try {
+    const room = await makeRoom({
+      state: { ...SpaceMembersRoomAttr.hostMemberId(HOST_ID) },
+      roster: [{ id: HOST_ID, clientId: 'host-device' }],
+    });
+    const [module, setModule] = createSignal<SpaceRoomModule>();
+    const autoClosed: string[] = [];
+    const { clock } = mountCloseEnv({
+      viewerId: HOST_ID,
+      room,
+      children: () => (
+        <SpaceModuleProvider value={module}>
+          <SpaceIdleAutoCloseManager
+            idleThresholdMs={60_000}
+            onAutoClose={(id) => {
+              autoClosed.push(id);
+            }}
+          />
+        </SpaceModuleProvider>
+      ),
+    });
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    flush();
+    // The module arrives after mount, as with deferred games; a held game
+    // must then keep the idle space open.
+    setModule({
+      ...createSpaceModule(assertRoomModuleName(SPACE_ROOM_NAME), [], {
+        now: () => 0,
+        random: () => 0.5,
+        authority: false,
+      }),
+      heldGame: () => ({ game: 'chess', screen: 'board' }),
+    });
+    flush();
+    clock.advance(300_000);
+    flush();
+    expect(autoClosed).toEqual([]);
+    expect(untrackedReads).toEqual([]);
+  } finally {
+    stop();
+  }
 });
