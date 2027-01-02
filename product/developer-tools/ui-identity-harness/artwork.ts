@@ -2,6 +2,7 @@ import {
   APP_ICON_SVG,
   appIcon,
   LAUNCH_ICON_PERCENT,
+  type LaunchIconVariant,
 } from '@platform/ui-shared/app-icon';
 import {
   COLOR_PALETTE,
@@ -30,6 +31,7 @@ export type BrandImageArtifact = {
   readonly backgroundOnly?: boolean;
   readonly transparent?: boolean;
   readonly scheme?: 'light' | 'dark';
+  readonly variant?: LaunchIconVariant;
 };
 
 function iconContainer(png: Buffer, size: number): Buffer {
@@ -46,14 +48,16 @@ function iconContainer(png: Buffer, size: number): Buffer {
 }
 
 function iconLayer(artifact: BrandImageArtifact) {
+  const variant = artifact.variant ?? 'violet';
   if (artifact.androidSplash) return { svg: APP_ICON_SVG, scale: 0.4 };
   if (artifact.splash)
     return { svg: APP_ICON_SVG, scale: LAUNCH_ICON_PERCENT / 100 };
   if (artifact.foregroundOnly)
-    return { svg: appIcon('foreground'), scale: 2 / 3 };
-  if (artifact.backgroundOnly) return { svg: appIcon('background'), scale: 1 };
+    return { svg: appIcon('foreground', variant), scale: 2 / 3 };
+  if (artifact.backgroundOnly)
+    return { svg: appIcon('background', variant), scale: 1 };
   return {
-    svg: artifact.transparent ? APP_ICON_SVG : appIcon('launcher'),
+    svg: artifact.transparent ? APP_ICON_SVG : appIcon('launcher', variant),
     scale: 1,
   };
 }

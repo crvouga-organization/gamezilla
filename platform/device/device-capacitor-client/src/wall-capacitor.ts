@@ -20,6 +20,7 @@ import { readWebNetworkState } from '@platform/device-shared/web-network-state';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { answerAppFileReads } from './wall-capacitor-app-files';
 import { createCapacitorStoreBilling } from './wall-capacitor-billing';
+import { createCapacitorLaunchIcon } from './wall-capacitor-icon';
 import {
   type AuthNavigationCoordinatorPorts,
   type AuthNavigationState,
@@ -189,6 +190,7 @@ export async function createCapacitorPlatform(
     ),
   ]);
   const storeBilling = createCapacitorStoreBilling();
+  const launchIcon = createCapacitorLaunchIcon();
   const sqlPorts = createCapacitorSqlClientPorts();
   const revealApp = (): void => {
     if (Capacitor.getPlatform() === 'ios') {
@@ -202,6 +204,7 @@ export async function createCapacitorPlatform(
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
+    ...(launchIcon !== undefined ? { launchIcon } : {}),
     ...(sqlPorts !== undefined
       ? {
           createSqlClient: sqlPorts.createSqlClient,

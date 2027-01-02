@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { LAUNCH_ICON_VARIANTS } from '@platform/ui-shared/app-icon';
 import { writeGenerated } from '@platform/workspace-cli-harness/write-generated';
 import type { ProductIdentity } from '@product/product-identity-shared/product-identity';
 import {
@@ -25,6 +26,32 @@ export function mobileImages(): BrandImageArtifact[] {
     images.push({ path, width: size, height: size, splash: false, ...options });
   }
   add(ios + '/AppIcon.appiconset/AppIcon-512@2x.png', 1024);
+  for (const variant of LAUNCH_ICON_VARIANTS.slice(1)) {
+    add(ios + '/AppIcon-' + variant + '.appiconset/AppIcon-512@2x.png', 1024, {
+      variant,
+    });
+    for (const [density, size] of Object.entries({
+      mdpi: 48,
+      hdpi: 72,
+      xhdpi: 96,
+      xxhdpi: 144,
+      xxxhdpi: 192,
+    })) {
+      const dir = client + '/android/app/src/main/res/mipmap-' + density;
+      const adaptive = size * 2.25;
+      add(dir + '/ic_launcher_' + variant + '.png', size, { variant });
+      add(dir + '/ic_launcher_round_' + variant + '.png', size, { variant });
+      add(dir + '/ic_launcher_background_' + variant + '.png', adaptive, {
+        backgroundOnly: true,
+        variant,
+      });
+      add(dir + '/ic_launcher_foreground_' + variant + '.png', adaptive, {
+        foregroundOnly: true,
+        transparent: true,
+        variant,
+      });
+    }
+  }
   for (const catalog of [ios, swift])
     add(catalog + '/Splash.imageset/splash.png', 1024, {
       splash: true,
@@ -112,6 +139,7 @@ export function createBrandImageRenderer(): (
       Boolean(artifact.transparent),
       Boolean(artifact.androidSplash),
       artifact.scheme ?? 'dark',
+      artifact.variant ?? 'violet',
       artifact.path.endsWith('.ico'),
       identity.brand.backgroundColor,
       identity.brand.markSvg,

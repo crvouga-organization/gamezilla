@@ -28,17 +28,44 @@ export function dinosaurFrame(shape: 'round' | 'rounded') {
   };
 }
 
-export function appIcon(surface: IconSurface = 'rounded'): string {
+// Launch icon variants share the DINOSAUR shapes and differ only in
+// fills, so a native build can pre-bundle them and the app can switch
+// between them at runtime (iOS alternate icons, Android activity
+// aliases) without another store build. New shapes still need a native
+// build; choosing among these does not.
+export type LaunchIconVariant = 'violet' | 'ink' | 'paper';
+
+export const LAUNCH_ICON_VARIANTS: readonly LaunchIconVariant[] = [
+  'violet',
+  'ink',
+  'paper',
+];
+
+// [tile, body, belly, eye]
+const VARIANT_FILLS: Record<
+  LaunchIconVariant,
+  readonly [string, string, string, string]
+> = {
+  violet: [ART_STYLE.tile, ART.brand, ART.paper, ART.ink],
+  ink: [ART.ink, ART.paper, ART.brand, ART.ink],
+  paper: [ART.paper, ART.brand, ART.ink, ART.paper],
+};
+
+export function appIcon(
+  surface: IconSurface = 'rounded',
+  variant: LaunchIconVariant = 'violet'
+): string {
+  const fills = VARIANT_FILLS[variant];
   const tile =
     surface === 'foreground'
       ? ''
-      : `<rect width="100%" height="100%" fill="${ART_STYLE.tile}"/>`;
+      : `<rect width="100%" height="100%" fill="${fills[0]}"/>`;
   const dinosaur =
     surface === 'background'
       ? ''
-      : DINOSAUR.map(({ d, fill }) => `<path d="${d}" fill="${fill}"/>`).join(
-          ''
-        );
+      : DINOSAUR.map(
+          ({ d }, index) => `<path d="${d}" fill="${fills[index + 1]}"/>`
+        ).join('');
   let artwork = tile + dinosaur;
   if (surface === 'rounded' || surface === 'foreground') {
     const frame = dinosaurFrame(surface === 'foreground' ? 'round' : 'rounded');

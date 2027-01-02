@@ -192,6 +192,7 @@ function AppBoot(props: {
   );
   opening?.afterReveal(() => clientEnv.audio.prepareForInteraction?.());
   if (platform) {
+    platform.applyLaunchIcon();
     onCleanup(
       watchMobileUpdates(
         wallTimers,

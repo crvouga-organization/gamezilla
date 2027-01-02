@@ -433,7 +433,9 @@ test('mobile:play requires the full signing and publisher configuration', () => 
     expect(checkScript).toContain(name);
   }
   expect(checkScript).toContain('configured=true');
-  expect(checkScript).toContain('Google Play internal release configuration is incomplete');
+  expect(checkScript).toContain(
+    'Google Play internal release configuration is incomplete'
+  );
   const published = steps.findIndex(
     (step: unknown) => valueAt(step, 'name') === 'Release to internal testers'
   );
