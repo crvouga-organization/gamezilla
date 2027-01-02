@@ -194,6 +194,9 @@ test('push verification has independent budgets, manual recovery and no upstream
   for (const name of [
     'source',
     'typecheck',
+    'lint',
+    'unit-tests',
+    'contracts',
     'behavioral-tests',
     'schema-evolution',
     'secret-scanning',
@@ -230,25 +233,42 @@ test('push verification has independent budgets, manual recovery and no upstream
   expect(script).toContain('--concurrency=2');
 });
 
-test('type errors report without waiting for the longer source suites', () => {
-  const { concurrency, jobs } = workflow('verify-typecheck.yml');
-  expect(concurrency.group).toContain('github.workflow');
-  const [job, ...others] = Object.values(jobs);
-  expect(others).toEqual([]);
-  expect(job?.steps?.at(-1)?.run).toBe('./mise-tasks/verify-source Typecheck');
-  expect(job?.if).toBeUndefined();
-  expect(job?.steps?.at(-1)?.if).toBeUndefined();
-  expect(JSON.stringify(jobs)).not.toMatch(/continue-on-error|\|\|/);
-  const tasks = selection('Typecheck');
-  expect(tasks).toContain('tc');
-  const scopes =
-    workflow('verify-source.yml').jobs['source']?.strategy?.matrix?.include;
-  expect(scopes?.map(({ scope }) => scope)).not.toContain('Typecheck');
-});
+const OWN_WORKFLOWS = {
+  'typecheck.yml': 'Typecheck',
+  'lint.yml': 'Lint',
+  'unit-tests.yml': 'Other unit tests',
+  'contracts.yml': 'Contracts',
+};
+
+test.each(Object.entries(OWN_WORKFLOWS))(
+  'slow checks queue apart from the quick source checks: %s runs %s',
+  (file, scope) => {
+    const { concurrency, jobs } = workflow('verify-' + file);
+    expect(concurrency.group).toContain('github.workflow');
+    const [job, ...others] = Object.values(jobs);
+    expect(others).toEqual([]);
+    expect(job?.name).toBe(scope);
+    expect(job?.steps?.at(-1)?.run?.replaceAll("'", '')).toBe(
+      './mise-tasks/verify-source ' + scope
+    );
+    expect(job?.if).toBeUndefined();
+    expect(job?.steps?.at(-1)?.if).toBeUndefined();
+    expect(JSON.stringify(jobs)).not.toMatch(/continue-on-error|\|\|/);
+    const scopes =
+      workflow('verify-source.yml').jobs['source']?.strategy?.matrix?.include;
+    expect(scopes?.map((entry) => entry.scope)).not.toContain(scope);
+  }
+);
 
 test('source scopes cover all unit and contract parts, repository policy and isolated test runners', () => {
   const job = present(workflow('verify-source.yml').jobs['source'], 'source');
-  const scopes = present(job.strategy?.matrix?.include, 'scopes');
+  const own = Object.entries(OWN_WORKFLOWS).map(([file, scope]) => ({
+    scope,
+    tools: Object.values(workflow('verify-' + file).jobs)[0]?.steps?.find(
+      (step) => step.uses === './.github/actions/setup'
+    )?.with?.['tools'],
+  }));
+  const scopes = [...present(job.strategy?.matrix?.include, 'scopes'), ...own];
   const selections = new Map(
     scopes.map(({ scope }) => [scope, selection(scope)])
   );

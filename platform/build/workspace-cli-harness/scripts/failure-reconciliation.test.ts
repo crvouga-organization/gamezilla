@@ -160,12 +160,10 @@ test('retired shards recover only when all replacement shards pass', () => {
 
 const replacements = {
   'verify-game-tests.yml': 'Game Tests',
-  'verify-contracts.yml': 'Contracts',
   'verify-fast-unit-tests.yml': 'Fast unit tests',
   'verify-worker-bundle.yml': 'Worker bundle',
   'verify-architecture.yml': 'Architecture',
   'verify-specifications.yml': 'Specifications',
-  'verify-lint.yml': 'Lint',
   'verify-generated-files.yml': 'Generated',
 };
 

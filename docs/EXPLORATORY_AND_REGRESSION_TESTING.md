@@ -123,7 +123,7 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 - Exploration runs read-only without production access.
 - Set `EXPLORATORY_TESTING=paused` to pause. Set `EXPLORATORY_TESTING_SHARDS` for runner count.
 
-Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. [Verify Source](../.github/workflows/verify-source.yml) runs these tests and the contract suites on changes to main.
+Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. [Verify Source](../.github/workflows/verify-source.yml), [Verify Unit Tests](../.github/workflows/verify-unit-tests.yml) and [Verify Contracts](../.github/workflows/verify-contracts.yml) run these tests and the contract suites on changes to main.
 
 ## A finding, from discovery to proof
 

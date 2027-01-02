@@ -76,6 +76,9 @@ test('CI never selects a live host across an entire verification lane', () => {
   for (const file of [
     'verify-source.yml',
     'verify-typecheck.yml',
+    'verify-lint.yml',
+    'verify-unit-tests.yml',
+    'verify-contracts.yml',
     'verify-behavioral-tests.yml',
     'deploy-web.yml',
   ]) {

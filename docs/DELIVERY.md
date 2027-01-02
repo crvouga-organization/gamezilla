@@ -120,8 +120,12 @@ commit and let matching verification close the issue.
 [Verify Source](../.github/workflows/verify-source.yml) runs independent
 Turbo tasks on main. Run a scope locally with `mise run verify-source -- Contracts`.
 Append `--list` to inspect its tasks and filters.
-[Verify Typecheck](../.github/workflows/verify-typecheck.yml) runs the `Typecheck`
-scope in its own queue, so type errors never wait for the longest suites.
+The slower scopes each have a workflow, and so a queue, of their own:
+[Typecheck](../.github/workflows/verify-typecheck.yml),
+[Lint](../.github/workflows/verify-lint.yml),
+[Other unit tests](../.github/workflows/verify-unit-tests.yml) and
+[Contracts](../.github/workflows/verify-contracts.yml). Results of the quick
+checks never wait for them.
 
 * `Swift` runs the SwiftPM suites and the native app's unit and UI tests on
   the pinned Apple toolchain. Run `mise run verify-source -- Swift` on a Mac.

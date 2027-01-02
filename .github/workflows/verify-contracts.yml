@@ -1,0 +1,33 @@
+name: Verify Contracts
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+# Separate from Verify Source so a slow suite never delays the quick checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node java http:apalache
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - uses: ./.github/actions/verification-inputs
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          scope: Contracts
+      - name: Run the task graph
+        run: ./mise-tasks/verify-source Contracts
