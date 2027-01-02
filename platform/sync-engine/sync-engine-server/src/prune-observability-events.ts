@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 
-const OBSERVABILITY_EVENT_RETENTION_MS = 30 * 86_400_000;
+export const OBSERVABILITY_EVENT_RETENTION_MS = 30 * 86_400_000;
 
 export async function pruneObservabilityEvents(
   db: Pick<SqlClient, 'query'>,

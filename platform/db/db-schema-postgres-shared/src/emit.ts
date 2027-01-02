@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   type BackfillExpression,
   printBackfillExpression,
@@ -204,4 +205,183 @@ export function provisionPrincipals(roles: {
     sql`DELETE FROM delivery_api.principals`,
     sql`INSERT INTO delivery_api.principals(runtime,delivery) VALUES (${roles.runtime},${roles.delivery})`,
   ] as const;
+}
+
+const PG_PARTITION_IDENT_RE = /^[a-z][a-z0-9_]{0,62}$/;
+const MAX_PARTITION_PARENT_IDENT_LENGTH = 54;
+const MONTHLY_PARTITION_SUFFIX_RE = /^(\d{4})_(0[1-9]|1[0-2])$/;
+const MONTHLY_TIMESTAMP_BOUND_RE = /^\d{4}-(0[1-9]|1[0-2])-01T00:00:00\.000Z$/;
+const MONTHLY_PREFIX_BOUND_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export type PartitionedTableColumn = {
+  readonly name: string;
+  readonly type: keyof typeof PG_TYPE_SQL;
+  readonly physicalPostgres?: string;
+};
+
+export type PartitionedTableSpec = {
+  readonly table: string;
+  readonly partitionColumn: string;
+  readonly columns: readonly PartitionedTableColumn[];
+};
+
+export type PartitionedIndexSpec = {
+  readonly name: string;
+  readonly table: string;
+  readonly columns: readonly string[];
+  readonly whereNull?: readonly string[];
+};
+
+function assertPartitionIdent(value: string, label: string): void {
+  assert.ok(
+    PG_PARTITION_IDENT_RE.test(value),
+    `${label} must be a valid snake_case postgres identifier: ${value}`
+  );
+}
+
+function assertMonthlyChildPartitionName(
+  table: string,
+  partitionName: string
+): void {
+  assertPartitionIdent(table, 'partition parent table');
+  assert.ok(
+    table.length <= MAX_PARTITION_PARENT_IDENT_LENGTH,
+    `partition parent table name exceeds ${String(MAX_PARTITION_PARENT_IDENT_LENGTH)} characters: ${table}`
+  );
+  assertPartitionIdent(partitionName, 'monthly partition name');
+  const expectedPrefix = `${table}_p`;
+  assert.ok(
+    partitionName.startsWith(expectedPrefix),
+    `monthly partition '${partitionName}' must belong to parent '${table}'`
+  );
+  const suffix = partitionName.slice(expectedPrefix.length);
+  assert.ok(
+    MONTHLY_PARTITION_SUFFIX_RE.test(suffix),
+    `monthly partition '${partitionName}' must end with _pYYYY_MM`
+  );
+}
+
+function assertMonthlyBoundLiteral(bound: string, label: string): void {
+  assert.ok(
+    MONTHLY_TIMESTAMP_BOUND_RE.test(bound) ||
+      MONTHLY_PREFIX_BOUND_RE.test(bound),
+    `${label} must be a UTC month start ISO timestamp or YYYY-MM prefix: ${bound}`
+  );
+}
+
+export function emitCreatePartitionedTable(
+  spec: PartitionedTableSpec
+): Sql<unknown> {
+  assertPartitionIdent(spec.table, 'partitioned table');
+  assert.ok(
+    spec.table.length <= MAX_PARTITION_PARENT_IDENT_LENGTH,
+    `partitioned table name exceeds ${String(MAX_PARTITION_PARENT_IDENT_LENGTH)} characters: ${spec.table}`
+  );
+  assertPartitionIdent(spec.partitionColumn, 'partition column');
+  assert.ok(
+    spec.columns.length > 0,
+    'partitioned table must declare at least one column'
+  );
+  const seen = new Set<string>();
+  for (const col of spec.columns) {
+    assertPartitionIdent(col.name, 'partitioned table column');
+    assert.ok(
+      !seen.has(col.name),
+      `duplicate column '${col.name}' in partitioned table '${spec.table}'`
+    );
+    seen.add(col.name);
+  }
+  assert.ok(seen.has('id'), `partitioned table '${spec.table}' requires id`);
+  assert.ok(
+    seen.has(spec.partitionColumn),
+    `partitioned table '${spec.table}' requires partition column '${spec.partitionColumn}'`
+  );
+  const pkColumns =
+    spec.partitionColumn === 'id' ? ['id'] : ['id', spec.partitionColumn];
+  const pkSet = new Set(pkColumns);
+  const columnDefs = spec.columns.map((col) => {
+    const typeSql = pgTypeOf(col);
+    return pkSet.has(col.name)
+      ? sql`${ident(col.name)} ${typeSql} NOT NULL`
+      : sql`${ident(col.name)} ${typeSql}`;
+  });
+  const pkIdents = pkColumns.map((col) => ident(col));
+  return sql`CREATE TABLE ${ident(spec.table)} (${join(columnDefs, ', ')}, PRIMARY KEY (${join(pkIdents, ', ')})) PARTITION BY RANGE (${ident(spec.partitionColumn)})`;
+}
+
+export function emitCreatePartitionedIndex(
+  spec: PartitionedIndexSpec
+): Sql<unknown> {
+  assertPartitionIdent(spec.name, 'partitioned index name');
+  assertPartitionIdent(spec.table, 'partitioned index table');
+  assert.ok(spec.columns.length > 0, 'partitioned index requires columns');
+  for (const col of spec.columns) {
+    assertPartitionIdent(col, 'partitioned index column');
+  }
+  const cols = spec.columns.map((col) => ident(col));
+  const whereClause =
+    spec.whereNull !== undefined && spec.whereNull.length > 0
+      ? (() => {
+          for (const col of spec.whereNull) {
+            assertPartitionIdent(col, 'partitioned index whereNull column');
+          }
+          return sql` WHERE ${join(
+            spec.whereNull.map((col) => sql`${ident(col)} IS NULL`),
+            ' AND '
+          )}`;
+        })()
+      : raw('');
+  return sql`CREATE INDEX IF NOT EXISTS ${ident(spec.name)} ON ${ident(spec.table)} (${join(cols, ', ')})${whereClause}`;
+}
+
+export function emitCreateMonthlyPartition(spec: {
+  readonly table: string;
+  readonly partitionName: string;
+  readonly lowerBound: string;
+  readonly upperBound: string;
+}): Sql<unknown> {
+  assertMonthlyChildPartitionName(spec.table, spec.partitionName);
+  assertMonthlyBoundLiteral(spec.lowerBound, 'lowerBound');
+  assertMonthlyBoundLiteral(spec.upperBound, 'upperBound');
+  assert.ok(
+    spec.lowerBound < spec.upperBound,
+    'monthly partition lowerBound must precede upperBound'
+  );
+  const lowerLiteral = raw(`'${spec.lowerBound}'`);
+  const upperLiteral = raw(`'${spec.upperBound}'`);
+  return sql`CREATE TABLE IF NOT EXISTS ${ident(spec.partitionName)} PARTITION OF ${ident(spec.table)} FOR VALUES FROM (${lowerLiteral}) TO (${upperLiteral})`;
+}
+
+export function emitDetachMonthlyPartition(spec: {
+  readonly table: string;
+  readonly partitionName: string;
+  readonly concurrently?: boolean;
+}): Sql<unknown> {
+  assertMonthlyChildPartitionName(spec.table, spec.partitionName);
+  if (spec.concurrently === true) {
+    return sql`ALTER TABLE ${ident(spec.table)} DETACH PARTITION ${ident(spec.partitionName)} CONCURRENTLY`;
+  }
+  return sql`ALTER TABLE ${ident(spec.table)} DETACH PARTITION ${ident(spec.partitionName)}`;
+}
+
+export function emitDropDetachedMonthlyPartition(spec: {
+  readonly table: string;
+  readonly partitionName: string;
+}): Sql<unknown> {
+  assertMonthlyChildPartitionName(spec.table, spec.partitionName);
+  return sql`DROP TABLE IF EXISTS ${ident(spec.partitionName)}`;
+}
+
+export function emitPartitionLockTimeout(timeoutMs: number): Sql<unknown> {
+  assert.inRange(
+    timeoutMs,
+    100,
+    30_000,
+    'partition lock timeout must be between 100ms and 30000ms'
+  );
+  assert.ok(
+    Number.isInteger(timeoutMs),
+    'partition lock timeout must be a whole integer number of milliseconds'
+  );
+  return raw(`SET LOCAL lock_timeout = '${String(timeoutMs)}ms'`);
 }

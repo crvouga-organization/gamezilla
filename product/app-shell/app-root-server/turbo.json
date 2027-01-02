@@ -8,6 +8,7 @@
         "@platform/async-shared#src",
         "@platform/cache-shared#src",
         "@platform/clock-shared#src",
+        "@platform/db-schema-postgres-shared#src",
         "@platform/http-client-shared#src",
         "@platform/kv-postgres-shared#src",
         "@platform/logger-shared#src",
