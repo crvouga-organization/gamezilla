@@ -6,6 +6,7 @@ import {
   unsavedText,
 } from '@platform/room-shared/unsaved';
 import {
+  lateKeyOf,
   moreMayFollow,
   type StoredEventRow,
   type StoredLogEntry,
@@ -52,6 +53,7 @@ function followsOn(
 export class UnsavedTail {
   private waiting: readonly StoredLogEntry[] = [];
   private key: string | null = null;
+  private lateKey: string | null = null;
   private missing = false;
 
   constructor(private readonly options: TailOptions | undefined) {}
@@ -72,9 +74,14 @@ export class UnsavedTail {
     return this.key !== null;
   }
 
+  get canTakeBack(): boolean {
+    return (this.missing && this.key !== null) || this.lateKey !== null;
+  }
+
   wakeAfter(last: StoredEventRow | null): void {
     assert.equals(this.waiting.length, 0, 'a room wakes up without a memory');
     this.key = moreMayFollow(last);
+    this.lateKey = this.key === null ? lateKeyOf(last) : null;
     if (last === null || this.key === null) return;
     const held = this.options?.holders.held() ?? null;
     this.missing = held?.after !== storedRowLastSeq(last);
@@ -98,12 +105,21 @@ export class UnsavedTail {
     return this.key ?? this.options.createKey();
   }
 
-  saved(through: number, key: string | null): boolean {
+  saved(
+    through: number,
+    key: string | null,
+    lateKey: string | null = null
+  ): boolean {
     assert.nonNegativeInteger(through, 'a room log is saved up to an entry');
+    assert.ok(
+      key === null || lateKey === null,
+      'active and late seal keys cannot coexist'
+    );
     const holders = this.options?.holders;
     if (key === null && this.key !== null) holders?.release();
     this.waiting = [];
     this.key = key;
+    this.lateKey = lateKey;
     this.missing = false;
     return (
       key === null || holders?.hold({ after: through, entries: [] }) === true
@@ -111,7 +127,10 @@ export class UnsavedTail {
   }
 
   returned(through: number): void {
-    assert.ok(this.missing, 'only missing entries are brought back');
+    assert.ok(
+      this.canTakeBack,
+      'only missing or late-sealed entries are brought back'
+    );
     assert.positive(through, 'brought back entries end at a number');
     this.waiting = [];
   }
@@ -139,8 +158,8 @@ export class UnsavedTail {
       .map((entry, at) => ({ ...entry, _cid: returned.ids[at] ?? '' }))
       .slice(own.length);
     if (entries.length === 0) return { outcome: 'known' };
-    const { key } = this;
-    if (!this.missing || key === null) return { outcome: 'refused' };
+    const key = this.missing ? this.key : this.lateKey;
+    if (key === null) return { outcome: 'refused' };
     const text = unsavedText(topic, returned);
     return (await isSealOf(text, returned.seal, key))
       ? { outcome: 'restored', entries, key }

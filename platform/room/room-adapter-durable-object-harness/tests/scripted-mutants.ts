@@ -167,11 +167,27 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-phone-with-another-story-is-believed',
     file: `${stored}/storage.ts`,
-    find: "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';",
-    replace:
-      "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'known';",
+    find: "if (!this.tail.canTakeBack) return 'refused';",
+    replace: "if (!this.tail.canTakeBack) return 'known';",
     test: grouped,
     evidence: /\(fail\).*starts over when the room went on without it/,
+  },
+  {
+    id: 'late-sealed-move-is-dropped',
+    file: `${stored}/storage.ts`,
+    find: 'this.nothingFollows(this.lastSeq, true);',
+    replace: 'this.nothingFollows(this.lastSeq, false);',
+    test: 'tests/late-seal-recovery.test.ts',
+    evidence:
+      /\(fail\).*restores an unopposed room-sealed move after the ten-second settle and sleep/,
+  },
+  {
+    id: 'late-seal-outlives-a-new-move',
+    file: `${stored}/unsaved-tail.ts`,
+    find: '    this.lateKey = lateKey;',
+    replace: '    if (lateKey !== null) this.lateKey = lateKey;',
+    test: 'tests/late-seal-recovery.test.ts',
+    evidence: /\(fail\).*an empty commit after settle clears the late seal/,
   },
   {
     id: 'the-game-is-judged-too-early',

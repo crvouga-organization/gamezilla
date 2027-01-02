@@ -309,7 +309,12 @@ describe('a crash loses no move', () => {
 
   test('that its player brings back, however late', async () => {
     for (const isStartedAgain of [false, true]) {
-      const { world, alice, bob, phones } = await twoPhones();
+      const { world, alice, bob, phones } = await twoPhones({
+        decide: (state, command, identity) =>
+          Bell.is(command.payload)
+            ? { ok: true as const, events: [Bell({})] }
+            : turns.decide(state, command, identity),
+      });
       await playInTurn(world, phones, 3);
       alice.link.loseWhatComes();
       await play(world, bob);
@@ -318,13 +323,18 @@ describe('a crash loses no move', () => {
       await world.reconnect(alice);
       await world.pass(3_600_000);
       expect(await saved(world)).toBe(3);
+      await world.serve({
+        operation: 'send',
+        commandId: 'note-away',
+        payload: Bell({}),
+      });
       await bob.room.persistence.flush();
       const back = isStartedAgain
         ? await world.enter('bob', { storage: bob.storage })
         : bob;
       await world.reconnect(back);
       expect([alice, back].map(confirmed)).toEqual([4, 4]);
-      expect(await saved(world)).toBe(4);
+      expect(await saved(world)).toBe(5);
       expect(world.failures).toEqual([]);
     }
   });
@@ -393,6 +403,7 @@ describe('somebody who watches', () => {
     await world.crash();
     await world.reconnect(eve);
     await world.pass(60_000);
+    expect((await world.serve({ operation: 'read' })).status).toBe(503);
     expect(await saved(world)).toBe(2);
     await world.reconnect(bob);
     await world.reconnect(alice);
@@ -503,21 +514,6 @@ test('a keeper without a new limit still forces a flush after 80 held moves, eve
   await play(world, bob);
   expect(await saved(world)).toBe(82);
   expect(phones.map(confirmed)).toEqual([82, 82]);
-  expect(world.failures).toEqual([]);
-});
-
-test('both phones recover all 120 held moves after sleep and a crash', async () => {
-  const { world, phones, alice, bob } = await twoPhones();
-  await playInTurn(world, phones, 80);
-  expect(await world.sleep()).toBe(true);
-  await playInTurn(world, phones, 41);
-  expect(await saved(world)).toBe(1);
-  expect(world.kv.rowsWritten).toBe(1);
-  await world.crash();
-  await world.reconnect(alice);
-  await world.reconnect(bob);
-  expect(await saved(world)).toBe(121);
-  expect(phones.map(confirmed)).toEqual([121, 121]);
   expect(world.failures).toEqual([]);
 });
 

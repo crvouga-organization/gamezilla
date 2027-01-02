@@ -82,7 +82,7 @@ export type RoomModeConfig = {
 
 - Unknown or malformed `stakes` fails closed to `'casual'` (matching `stakesOf` / `askedStakes`, RT-11); new matches and searches always persist explicit `'rated'` or `'casual'`.
 - Unknown, stale, errored, or blocked `relationship` fails closed to `'stranger'` (bidirectional `friends_blocks` check in `multiplayerRoomGrants`, RT-17).
-- Any `'rated'` or `'hidden-info'` or `{ kind: 'timed' }` match overrides `transport` to `'server'` and overrides `durability` to `'server-full'` (or `'server-grouped'` only for ongoing non-terminal open-info moves once verified).
+- Any `'rated'` or `'hidden-info'` or `{ kind: 'timed' }` match overrides `transport` to `'server'`; `'hidden-info'` forces `'server-full'`, while ongoing non-terminal open-info moves (rated and casual) use `'server-grouped'` (terminal, effect-bearing and disconnected moves save synchronously).
 - Any `relayOnlyRequested: true` overrides `'direct'` to `'relayed'` (or `'server'` if server relay is cheaper).
 - `reuse-U` (DO slot reuse across matches) is **unrepresentable** in `RoomModeConfig`.
 
@@ -91,7 +91,7 @@ export type RoomModeConfig = {
 | Mode / Item | Layer | Summary | Current Status |
 |---|---|---|---|
 | **`server-full`** | Durability | Every command persists to DO KV transaction before broadcast/ack. | **Shipped** (baseline). |
-| **`server-grouped`** (Item `11`) | Durability | `groupedSaves` coalesces ongoing non-terminal open-info moves in memory + sealed holder attachments while `>= 2` keepers hold entries. Terminal, private, and effect-bearing moves save synchronously. | **Shipped** (hardened RT-03, RT-08, RT-13, RT-16). |
+| **`server-grouped`** (Item `11`) | Durability | `groupedSaves` coalesces ongoing non-terminal open-info moves (rated and casual) in memory + sealed holder attachments while `>= 2` keepers hold entries, retaining `_late` seal key after `settle()` until any new command commits for unopposed late recovery. Terminal, private, and effect-bearing moves save synchronously. | **Shipped** (hardened RT-03, RT-08, RT-13, RT-16, `_late`). |
 | **`server-end-only`** (Item `12`, `N`) | Durability | Casual-only unsaved tail for ongoing non-terminal open-info moves; flush only on detach, game end, timeout, or risk. Discloses RT-07 blunder-rollback risk. | **NO-GO as specified**; conditional GO for casual open-info ongoing moves after RT-03, RT-04, RT-08, RT-13, RT-18, RT-19. |
 | **`lazy-setup-V`** | Optimization | Defer waking the Match DO until players actually enter / play the first real move. Setup/pairing lives in Postgres until genesis inside `blockConcurrencyWhile`. | **Conditional GO** (lowest-risk cost saving) after RT-12 HKDF ticket split, RT-04, RT-11 cooldowns, RT-17. |
 | **`AA`** (moves-only frames) | Wire / Framing | Transmit compact move deltas rather than full board/state snapshots on each ply; clients fold onto their verified local prefix and resync on gap. | **Planned**; must preserve `MESSAGE-ORDERING`, `INFORMATION-CONFIDENTIALITY`, and safe-integer `seq` bounds (RT-16). |
@@ -155,9 +155,9 @@ Aligned directly with [MATCH_TAMPERING_THREATS.md](MATCH_TAMPERING_THREATS.md):
 |---|---|---|
 | **`reuse-U`** (DO slot reuse) | **HARD NO-GO** | Violates one DO per match; missing `deleteAlarm()`, `lastSeq === 0` skip, no `incarnationId` isolation (RT-06, T-12). |
 | **Rated timed P2P** (`direct` / `relayed`) | **HARD NO-GO** | Client-side clocks can be paused/backdated; competitive timed play requires server/DO clock witness (RT-02, T-03). |
-| **Rated `N` / `server-end-only`** | **HARD NO-GO** | Residual quiet-blunder rollback risk (RT-07, T-14); rated games require synchronous `server-full` or verified non-terminal `server-grouped` only. |
+| **Rated `N` / `server-end-only`** | **HARD NO-GO** | Unbounded unsaved tail without `MissingEntries` recovery is disallowed; rated ongoing open-info moves use `server-grouped` with `_late` unopposed room-sealed recovery after `settle()`, while terminal/private/effect/disconnected moves save synchronously. |
 | **Hidden-info P2P** (`battleship`, `hearts`, `word-tiles`) | **HARD NO-GO** | Peer hosting exposes private state/hands/boards; hidden-info games stay strictly server-only (RT-13, T-08). |
-| **`direct` (friends P2P)** | **NO-GO as specified** | Conditional GO only for untimed/daily casual open-info unblocked friends (no free-text chat, mutual relay-only toggle) after RT-01, RT-05, RT-10, RT-11. |
+| **`direct` (friends P2P)** | **Deferred / NO-GO as specified** | Deferred to untimed/daily casual open-info unblocked friends or real-time latency play (no free-text chat, mutual relay-only toggle) after RT-01, RT-05, RT-10, RT-11. |
 | **`relayed` (TURN-only P2P)** | **NO-GO as specified** | Conditional GO for untimed/daily casual open-info turn games after all `direct` fixes + RT-05, RT-10, RT-16. |
 | **`server-N` / `server-end-only`** | **NO-GO as specified** | Conditional GO for casual/low-stakes ongoing non-terminal open-info moves after RT-03, RT-04, RT-08, RT-13, RT-18, RT-19. |
 | **`AG` / `batched-P`** | **NO-GO as specified** | Conditional GO for untimed/casual open-info turn games after RT-01, RT-08 (all-or-nothing batch validation), RT-09, RT-10, RT-11, RT-14. |

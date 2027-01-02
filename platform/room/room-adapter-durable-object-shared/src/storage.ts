@@ -23,10 +23,10 @@ import {
 } from '@platform/room-shared/unsaved';
 import { DedupOutcomeCache } from './dedup-cache';
 import {
-  emptyDedupRows,
   encodeEventBatch,
   entriesOf,
   mergedStoredEntries,
+  moreMayFollow,
   type StoredEventRow,
   type StoredLogEntry,
   unpackStoredRow,
@@ -36,6 +36,7 @@ import type { RoomDoKeyNs } from './storage-keys';
 import { dedupKey, eventKey, roomDoKeyNs } from './storage-keys';
 import type { RoomDoMeta } from './storage-migrate';
 import {
+  emptyDedupRows,
   eraseIdentityInStorage,
   migrateLegacyBlobToV3,
   writeSingleLogRows,
@@ -122,61 +123,54 @@ export class DurableObjectRoomStorage
     if (!this.tail.mayGrow) return;
     const last = this.tail.entries.at(-1);
     if (last === undefined) return this.nothingFollows();
-    await this.writeLog(
-      this.tail.entries,
-      null,
-      last.seq - this.tail.entries.length
-    );
+    await this.writeLog({
+      added: this.tail.entries,
+      moreKey: null,
+      expectedTip: last.seq - this.tail.entries.length,
+    });
     this.tail.saved(last.seq, null);
   }
 
-  private async writeLog(
-    added: readonly StoredLogEntry[],
-    moreKey: string | null,
-    expectedTip: number,
-    extraRows?: Record<string, unknown>
-  ): Promise<void> {
+  private async writeLog(args: {
+    readonly added: readonly StoredLogEntry[];
+    readonly moreKey: string | null;
+    readonly expectedTip: number;
+    readonly extraRows?: Record<string, unknown>;
+    readonly lateKey?: string | null;
+  }): Promise<void> {
     assert.ok(this.migrated, 'room storage must migrate before writing log');
-    assert.nonNegativeInteger(expectedTip, 'writeLog expectedTip');
+    assert.nonNegativeInteger(args.expectedTip, 'writeLog expectedTip');
     await this.kv.transaction(async (tx) => {
-      const singleRow = await requireRoomTip(this.ns, tx, expectedTip);
+      const singleRow = await requireRoomTip(this.ns, tx, args.expectedTip);
       await writeSingleLogRows({
         singleRow,
         tx,
         ns: this.ns,
-        added,
-        moreKey,
+        added: args.added,
+        moreKey: args.moreKey,
+        lateKey: args.lateKey ?? null,
         compactLegacy: this.legacyRowsPresent,
-        ...(extraRows === undefined ? {} : { extraRows }),
+        ...(args.extraRows === undefined ? {} : { extraRows: args.extraRows }),
       });
     });
     this.legacyRowsPresent = false;
   }
 
   private ensureV3(): Promise<void> | void {
-    assert.nonEmptyString(
-      this.ns.meta,
-      'room DO metadata key must be non-empty'
-    );
+    assert.nonEmptyString(this.ns.meta, 'room DO metadata key non-empty');
     if (this.migrated) return;
     this.migratePromise ??= this.runMigrateIfNeeded();
     return this.migratePromise;
   }
 
   private async runMigrateIfNeeded(): Promise<void> {
-    assert.nonEmptyString(
-      this.ns.meta,
-      'room DO metadata key must be non-empty'
-    );
+    assert.nonEmptyString(this.ns.meta, 'room DO metadata key non-empty');
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     if (meta === undefined) await migrateLegacyBlobToV3(this.kv, this.ns);
+    const listOpts = { prefix: this.ns.eventPrefix, reverse: true, limit: 1 };
     const [singleRow, listed] = await Promise.all([
       this.kv.get<StoredEventRow>(this.ns.singleLog),
-      this.kv.list<StoredEventRow>({
-        prefix: this.ns.eventPrefix,
-        reverse: true,
-        limit: 1,
-      }),
+      this.kv.list<StoredEventRow>(listOpts),
     ]);
     this.legacyRowsPresent = listed.size > 0;
     const tail = selectLastRow(this.ns.singleLog, singleRow, listed);
@@ -226,13 +220,14 @@ export class DurableObjectRoomStorage
     await this.ensureV3();
     if (limit !== undefined && limit <= 0) return [];
     const waitingBefore = this.tail.entries;
+    const listOpts = {
+      prefix: this.ns.eventPrefix,
+      startAfter: eventKey(this.ns, afterSeq),
+      ...(limit === undefined ? {} : { limit }),
+    };
     const [singleRow, listed] = await Promise.all([
       this.kv.get<StoredEventRow>(this.ns.singleLog),
-      this.kv.list<StoredEventRow>({
-        prefix: this.ns.eventPrefix,
-        startAfter: eventKey(this.ns, afterSeq),
-        ...(limit === undefined ? {} : { limit }),
-      }),
+      this.kv.list<StoredEventRow>(listOpts),
     ]);
     const entries: LogEntry[] = [];
     const state = { lastEmittedSeq: afterSeq };
@@ -246,9 +241,8 @@ export class DurableObjectRoomStorage
       if (
         tail !== undefined &&
         (this.lastSeq === null || tail.seq > this.lastSeq)
-      ) {
+      )
         this.lastSeq = tail.seq;
-      }
     }
     return entries;
   }
@@ -264,10 +258,7 @@ export class DurableObjectRoomStorage
     payload: Message | null,
     revision?: number
   ): Promise<boolean> {
-    assert.nonNegativeInteger(
-      expectedSeq,
-      'replaceLiveState expectedSeq must be a non-negative integer'
-    );
+    assert.nonNegativeInteger(expectedSeq, 'expectedSeq must be non-negative');
     await this.ensureV3();
     await this.flush();
     const liveState =
@@ -293,10 +284,7 @@ export class DurableObjectRoomStorage
     erasure: RoomIdentityErasure,
     invalidation: { commandId: string; entry: LogEntry }
   ): Promise<void> {
-    assert.nonEmptyString(
-      invalidation.commandId,
-      'eraseIdentity invalidation commandId must be non-empty'
-    );
+    assert.nonEmptyString(invalidation.commandId, 'commandId non-empty');
     await this.ensureV3();
     await this.flush();
     const erased = await this.kv.transaction((tx) =>
@@ -346,7 +334,7 @@ export class DurableObjectRoomStorage
       const decided = await this.getDedupOutcome(topic, commit.commandId);
       if (decided?.kind === 'rejected')
         throw new Error(
-          `DurableObjectRoomStorage.commitCommand: ${commit.commandId} was already refused`
+          `commitCommand: ${commit.commandId} was already refused`
         );
       if (decided === null) open.push(commit);
     }
@@ -401,12 +389,12 @@ export class DurableObjectRoomStorage
   ): Promise<void> {
     const added = [...this.tail.entries, ...entriesOf(commits)];
     try {
-      await this.writeLog(
+      await this.writeLog({
         added,
         moreKey,
-        expected,
-        emptyDedupRows(this.ns, commits)
-      );
+        expectedTip: expected,
+        extraRows: emptyDedupRows(this.ns, commits),
+      });
     } catch (error) {
       assert.nonNegativeInteger(last, 'a failed save leaves the log as it was');
       this.lastSeq = null;
@@ -417,17 +405,22 @@ export class DurableObjectRoomStorage
     if (!this.tail.saved(last, moreKey)) await this.nothingFollows(last);
   }
 
-  private async nothingFollows(expected = this.lastSeq): Promise<void> {
-    const through = await this.kv.transaction(async (tx) => {
+  private async nothingFollows(
+    expected = this.lastSeq,
+    keepLate = false
+  ): Promise<void> {
+    const { through, lateKey } = await this.kv.transaction(async (tx) => {
       const tail = await lastKeyedRow(this.ns, tx);
       if (expected !== null && expected !== (tail?.seq ?? 0))
         throw new Error('room log changed before the grouped save closed');
-      if (tail === null) return 0;
-      await tx.put(tail.key, encodeEventBatch(unpackStoredRow(tail.row), null));
+      if (tail === null) return { through: 0, lateKey: null };
+      const late = keepLate ? moreMayFollow(tail.row) : null;
+      const encoded = encodeEventBatch(unpackStoredRow(tail.row), null, late);
+      await tx.put(tail.key, encoded);
       if (this.tail.isMissing) await tx.delete(this.ns.missingSince);
-      return tail.seq;
+      return { through: tail.seq, lateKey: late };
     });
-    this.tail.saved(through, null);
+    this.tail.saved(through, null, lateKey);
   }
 
   private async missingSince(now: number): Promise<number | null> {
@@ -439,14 +432,14 @@ export class DurableObjectRoomStorage
   }
 
   private async settle(): Promise<void> {
-    if (this.tail.isMissing) await this.nothingFollows();
+    if (this.tail.isMissing) await this.nothingFollows(this.lastSeq, true);
   }
 
   private async takeBack(
     topic: string,
     returned: ReturnedEntries
   ): Promise<TakenBack> {
-    if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';
+    if (!this.tail.canTakeBack) return 'refused';
     const lastSeq = await this.readLastSeq();
     if (
       !Number.isSafeInteger(returned.after) ||
@@ -463,7 +456,12 @@ export class DurableObjectRoomStorage
     const beyond = await this.tail.beyond(topic, own, returned);
     if (beyond.outcome !== 'restored') return beyond.outcome;
     const last = present(beyond.entries.at(-1), 'a returned entry');
-    await this.writeLog(beyond.entries, beyond.key, lastSeq);
+    await this.writeLog({
+      added: beyond.entries,
+      moreKey: this.tail.isMissing ? beyond.key : null,
+      expectedTip: lastSeq,
+      lateKey: this.tail.isMissing ? null : beyond.key,
+    });
     this.tail.returned(last.seq);
     this.lastSeq = last.seq;
     this.hydratedEventDedup = false;
@@ -512,10 +510,7 @@ export class DurableObjectRoomStorage
   }
 
   private async readLastSeq(): Promise<number> {
-    assert.nonEmptyString(
-      this.ns.meta,
-      'room DO metadata key must be non-empty'
-    );
+    assert.nonEmptyString(this.ns.meta, 'room DO metadata key non-empty');
     if (this.lastSeq !== null) return this.lastSeq;
     const saved = await readLastSeqFrom(this.ns, this.kv);
     const lastSeq = Math.max(saved, this.tail.entries.at(-1)?.seq ?? 0);

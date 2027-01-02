@@ -23,3 +23,18 @@ test.each([
     expect(world.failures).toEqual([]);
   }
 );
+
+test('both phones recover all 120 held moves after sleep and a crash', async () => {
+  const { world, phones, alice, bob } = await twoPhones();
+  await playInTurn(world, phones, 80);
+  expect(await world.sleep()).toBe(true);
+  await playInTurn(world, phones, 41);
+  expect((await savedLog(world)).length).toBe(1);
+  expect(world.kv.rowsWritten).toBe(1);
+  await world.crash();
+  await world.reconnect(alice);
+  await world.reconnect(bob);
+  expect((await savedLog(world)).length).toBe(121);
+  expect(phones.map(confirmed)).toEqual([121, 121]);
+  expect(world.failures).toEqual([]);
+});

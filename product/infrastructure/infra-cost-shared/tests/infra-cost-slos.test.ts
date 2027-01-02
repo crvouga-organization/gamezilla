@@ -16,24 +16,11 @@ import {
   MONTHLY_LIMITS_USD,
 } from '../src/infra-cost-slos';
 import { overageAllowedUsd } from '../src/infra-cost-usage';
-import { extraRatedWritesUsd } from './rated-write-budget';
 
 const MILLION = 1_000_000;
 
-test('only rated writes can exceed the original limits and all overruns remain visible', () => {
-  const limits = costLimits();
-  for (const item of limits) {
-    const extra = item.id.startsWith('month-')
-      ? extraRatedWritesUsd(Number(item.id.slice(6)))
-      : item.id === 'action-onlineMatch'
-        ? 3.5
-        : 0;
-    expect(item.actual - extra).toBeLessThanOrEqual(item.limit);
-    expect(item.passed).toBe(item.actual <= item.limit);
-  }
-  expect(limits.find((item) => item.id === 'month-4000000')?.passed).toBe(
-    false
-  );
+test('every month and every action stays within its limit', () => {
+  expect(costLimits().filter((limit) => !limit.passed)).toEqual([]);
 });
 
 test('no limit has room to spare: tighten it when the cost falls', () => {
@@ -126,7 +113,7 @@ test('database plans are listed from small to large', () => {
 
 const PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS = 2.35;
 
-test('daily overage alarms still catch the rated write overrun at 100k and the other work stays bounded', () => {
+test('the daily check in production lets the forecast growth pass up to 100k and bounds 1M+ until Match DO', () => {
   for (const mau of FORECAST_MAU_TIERS) {
     const { bill } = forecastAt(mau);
     const cloudflareUsd = bill.lines
@@ -135,13 +122,10 @@ test('daily overage alarms still catch the rated write overrun at 100k and the o
       .reduce((sum, line) => sum + line.usd, 0);
     const requests =
       bill.lines.find((line) => line.id === 'workerRequests')?.used ?? 0;
-    if (mau === 100_000)
-      expect(cloudflareUsd).toBeGreaterThan(overageAllowedUsd(requests));
-    const other = cloudflareUsd - extraRatedWritesUsd(mau);
     if (mau <= 100_000) {
-      expect(other).toBeLessThanOrEqual(overageAllowedUsd(requests));
+      expect(cloudflareUsd).toBeLessThanOrEqual(overageAllowedUsd(requests));
     } else {
-      expect(other).toBeLessThanOrEqual(
+      expect(cloudflareUsd).toBeLessThanOrEqual(
         (requests / MILLION) * PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS
       );
     }
@@ -155,9 +139,7 @@ test('cost model is explicitly versioned', () => {
 test('limits are ratcheted tight so a 1% regression at 4M MAU fails CI', () => {
   const actual4m = forecastAt(4_000_000).bill.totalUsd;
   expect(MONTHLY_LIMITS_USD[4_000_000]).toBeLessThanOrEqual(5_850);
-  expect(actual4m * 1.01 - extraRatedWritesUsd(4_000_000)).toBeGreaterThan(
-    MONTHLY_LIMITS_USD[4_000_000]
-  );
+  expect(actual4m * 1.01).toBeGreaterThan(MONTHLY_LIMITS_USD[4_000_000]);
   expect(MONTHLY_LIMITS_USD[1_000]).toBeLessThanOrEqual(10.22);
   expect(ACTION_LIMITS_USD.openSpace).toBeLessThanOrEqual(0.09);
   expect(ACTION_LIMITS_USD.stopSpace).toBeLessThanOrEqual(0.05);

@@ -28,7 +28,6 @@ import {
   readAssumptions,
   TARGET_USD_PER_MILLION_MATCHES,
 } from '../src/infra-cost-projection';
-import { extraRatedWritesUsd } from './rated-write-budget';
 
 const MILLION = 1_000_000;
 
@@ -86,9 +85,7 @@ test('every size costs a fraction of what the earlier version would have cost', 
     const earlier = before[index]?.bill.totalUsd ?? 0;
     expect(now.bill.totalUsd).toBeLessThan(earlier);
     if (now.mau >= MILLION)
-      expect(now.bill.totalUsd - extraRatedWritesUsd(now.mau)).toBeLessThan(
-        earlier / 3.8
-      );
+      expect(now.bill.totalUsd).toBeLessThan(earlier / 3.8);
   }
 });
 
@@ -271,9 +268,8 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.publicUsd).toBeCloseTo(9736.29, 2);
-  expect(extraRatedWritesUsd(4_000_000)).toBeCloseTo(6549.6, 2);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(97.3629, 4);
+  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3186.69, 2);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(31.8669, 4);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
   );
@@ -327,7 +323,7 @@ test('now database storage counts compressed spaces_kept_rooms rows for stopped 
 
 test('online publication and both replay scopes are charged at the measured workload', () => {
   const match = actionUsage('onlineMatch', 'now');
-  expect(match.roomRows * 2).toBe(11);
+  expect(match.roomRows * 2).toBe(4);
   expect(match.roomCalls * 2).toBe(3);
   expect(match.keptForGoodBytes * 2).toBe(294 + 198);
 
@@ -346,7 +342,7 @@ test('online publication and both replay scopes are charged at the measured work
   expect(receiptCount({}, 'now')).toBe(0);
 });
 
-test('one more ply per rated seat requires one more durable write per seat', () => {
+test('80 grouped plies share one durable write per seat', () => {
   const values = {
     ...scenarioValues('expected'),
     serverFree: 0,
@@ -356,5 +352,5 @@ test('one more ply per rated seat requires one more durable write per seat', () 
     forecastAt(4_000_000, { ...values, movesPerMatch }).bill.lines.find(
       (line) => line.id === 'objectRowsWritten'
     )?.used ?? 0;
-  expect(writes(35) - writes(34)).toBeCloseTo(192_000_000);
+  expect(writes(35) - writes(34)).toBeCloseTo(192_000_000 / 80);
 });
